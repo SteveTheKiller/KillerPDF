@@ -10,7 +10,8 @@ internal static class ToolbarAvailability
     /// <summary>Whether a toolbar unit's main button runs its command.</summary>
     internal static bool MainEnabled(string id, State state) => id switch
     {
-        "new" or "open" => true,
+        // Merge builds a new document from the files its dialog picks, so it needs nothing open (#495).
+        "new" or "open" or "merge" => true,
         "undo" => state.HasDocument && state.CanUndo,
         "redo" => state.HasDocument && state.CanRedo,
         "clear" => state.HasDocument && state.CanClear,

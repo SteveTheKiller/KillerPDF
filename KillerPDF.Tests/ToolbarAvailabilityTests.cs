@@ -37,6 +37,24 @@ public sealed class ToolbarAvailabilityTests
     }
 
     [Fact]
+    public void MergeNeedsNoDocumentBecauseItBuildsANewOne()
+    {
+        // #495: Merge makes a new document from the files picked in its dialog, so it works with nothing open,
+        // from the button, Alt+Shift+B and Tool Search alike.
+        Assert.True(ToolbarAvailability.MainEnabled("merge", NoDocument));
+        Assert.True(ExpandedShortcutGate.Runs(false, false, false, System.Windows.Input.Key.B,
+            System.Windows.Input.ModifierKeys.Alt | System.Windows.Input.ModifierKeys.Shift));
+        string root = System.AppContext.BaseDirectory;
+        var directory = new System.IO.DirectoryInfo(root);
+        while (directory is not null && !System.IO.File.Exists(System.IO.Path.Combine(directory.FullName, "KillerPDF.csproj")))
+            directory = directory.Parent;
+        string search = System.IO.File.ReadAllText(System.IO.Path.Combine(directory!.FullName, "Shell", "ToolSearch.cs"));
+        int start = search.IndexOf("ToolSearchWithoutDocument =", System.StringComparison.Ordinal);
+        int end = search.IndexOf("];", start, System.StringComparison.Ordinal);
+        Assert.Contains("\"Str_Lbl_Merge\"", search[start..end], System.StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void PageCommandsFollowTheSelection()
     {
         Assert.True(ToolbarAvailability.MainEnabled("delete", ThreePagesSecondSelected));

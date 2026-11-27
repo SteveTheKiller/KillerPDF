@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Right-clicking the empty tab strip opens a card with Tabs on top and Tabs on bottom instead of a text menu.
 - The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal.
 - Merge files names itself only in its title bar. The row above the file list keeps just its buttons.
+- Merge works with no document open, from the toolbar, Alt+Shift+B or Tool Search, since it always builds a new document.
 
 ## [1.9.7] - 2026-11-27
 

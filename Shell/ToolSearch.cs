@@ -77,6 +77,7 @@ namespace KillerPDF.Shell
             "Str_KS_ToggleSidebar", "Str_KS_SidebarSide", "Str_KS_SplitPane", "Str_Toolbar_Customize",
             "Str_Watch_Title", "Str_DocumentTools_Macros", "Str_CertCatalog_Title",
             "Str_NavigationButtons_Show", "Str_Btn_Quit", "Str_Layout_TabsTop", "Str_Layout_TabsBottom",
+            "Str_Lbl_Merge",
         ];
 
         // Other words people search for, in English whatever the interface language, because the
