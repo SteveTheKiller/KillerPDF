@@ -17,8 +17,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Right-click works on a page after Rotate Left turns it upright. A page stored on its side went dead to the right button once it was turned back.
 - In Grid and Two-Page, right-clicking the first tile opens that page's menu. It used to open the current page's menu, so a blank spot could offer another page's link.
 - Rotating a page in Grid keeps the grid's zoom instead of blowing the whole grid up to one page's size.
-- Closing a tab deletes its working copies from KillerPDF's temp folder right away. They used to stay until KillerPDF exited, so opening large files over and over could fill the disk.
-- Saving deletes the copies the save was built from and the ones it replaced, instead of keeping every save's copies until exit.
+- Closing a tab or a window deletes its working copies from KillerPDF's temp folder right away. They used to stay until KillerPDF exited, so opening large files over and over could fill the disk.
+- A tab keeps at most two copies however often it is saved. Every save used to leave its copies behind until exit.
 
 ### Changed
 
