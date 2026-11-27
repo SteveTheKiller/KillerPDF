@@ -18,7 +18,7 @@ using KillerFamily.Accessibility;
 //
 // So: swallow them and pop the family card instead (CardMenu with a CardBuilder tile grid, the tab
 // and page cards' look; Steve 2026-11-27 replaced the old text-row menu with it). The card is a
-// square of three rows of three tiles with no header, Close last. Each window tile posts back the
+// grid three tiles across with no header, packed in order, Close last. Each window tile posts back the
 // exact WM_SYSCOMMAND the native menu would have sent, so behavior is identical - including Move
 // and Size, which hand off to Windows' own modal drag loops.
 //
@@ -52,7 +52,8 @@ using KillerFamily.Accessibility;
 //      that sets text options on its code-made menus. It must not replace the style.
 //   AddSystemMenuTiles(groups): runs on each open. The second row (Move, Size) has one free spot
 //      for an app tile (groups[1].Add), and the last row has two before Close
-//      (groups[2].InsertRange(0, ...)), so the card stays a square of nine. Close stays last.
+//      (groups[2].InsertRange(0, ...)). The groups only order the tiles: the card packs them three
+//      across, so six tiles make two full rows (Steve 2026-11-27). Close stays last.
 //   SystemMenuOpening(): runs each time the card opens, before it is built.
 // ============================================================
 namespace KillerPDF.Shell
@@ -181,8 +182,8 @@ namespace KillerPDF.Shell
         private FrameworkElement? _sysMenuTiles;
 
         /// <summary>
-        /// The window card's tiles, on the family card grid (CardBuilder.TileGroups), three rows of three (Steve
-        /// 2026-11-27): the window's size states; Move and Size with the third spot left to the app; then two app
+        /// The window card's tiles, in order, packed three across on the family card grid (CardBuilder.TileStrip,
+        /// Steve 2026-11-27): the window's size states; Move and Size with the third spot left to the app; then two app
         /// spots and Close, last as the family puts a destructive tile (AddSystemMenuTiles fills the free spots). A
         /// tile that does not apply stays in its spot, dimmed, as Windows grays it: no Restore for a normal window,
         /// no Maximize, Move or Size for a maximized one. Every codepoint was verified present in segmdl2.ttf by
@@ -211,6 +212,20 @@ namespace KillerPDF.Shell
             ];
         }
 
+        /// <summary>
+        /// The card's tiles in the order they show, packed three across rather than one group per row, so an app
+        /// that leaves spots free gets full rows (six tiles make two rows of three) instead of a short row with
+        /// Close alone. A seventh tile would sit alone on a third row, so the dimmed one of Maximize and Restore
+        /// steps out and the card stays two rows of three (Steve 2026-11-27); only one of them applies at a time.
+        /// </summary>
+        internal static List<KillerFamily.Controls.CardTile> PackSystemMenuTiles(List<List<KillerFamily.Controls.CardTile>> groups)
+        {
+            var tiles = new List<KillerFamily.Controls.CardTile>();
+            foreach (var group in groups) tiles.AddRange(group);
+            if (tiles.Count % 3 == 1 && groups[0].Find(t => !t.Enabled) is { } dimmed) tiles.Remove(dimmed);
+            return tiles;
+        }
+
         private ContextMenu BuildSystemMenu(bool maximized)
         {
             var menu = new ContextMenu();
@@ -221,7 +236,7 @@ namespace KillerPDF.Shell
             Func<string, string, string> text = (key, fallback) => Loc(key) is var s && s != key ? s : fallback;
             var groups = SystemMenuTiles(maximized, text, SendSysCommand);
             AddSystemMenuTiles(groups);
-            var strip = KillerFamily.Controls.CardBuilder.TileGroups(menu, "Window", groups);
+            var strip = KillerFamily.Controls.CardBuilder.TileStrip(menu, "Window", 3, PackSystemMenuTiles(groups));
             _sysMenuTiles = strip;
             menu.Items.Add(KillerFamily.Controls.CardBuilder.Slot(strip, new Thickness(0)));
 
