@@ -55,8 +55,8 @@ jobs:
           # Chocolatey moderation rejects links it cannot use, so check them before submitting.
           # A 403 or 429 from this runner is not a broken link: Cloudflare in front of our own sites
           # and jsDelivr refuse many GitHub runner addresses while the same page loads for people and
-          # for moderators. Only a missing page, an unreachable host or a raw.githubusercontent.com
-          # link stops the push.
+          # for moderators, and so is a 5xx that outlasts the retries. Only a missing page, an
+          # unreachable host or a raw.githubusercontent.com link stops the push.
           [xml]$spec = Get-Content $nuspec -Raw
           $meta = $spec.package.metadata
           $problems = @()
@@ -82,6 +82,13 @@ jobs:
                           Write-Host "$field did not load on try $attempt ($($_.Exception.Message)). Trying again in 30 seconds."
                           Start-Sleep -Seconds 30
                           continue
+                      }
+                      # Still 5xx after four tries is the site down, not the link wrong: the page answered,
+                      # it just failed. GitHub's web pages ran 504 for every repo during the v1.9.7 release
+                      # while its API and downloads worked, and that must not hold the package back.
+                      if ($status -ge 500) {
+                          Write-Host "::warning::$field answered $status four times, so the site is down, not the link: $url"
+                          break
                       }
                       $problems += "$field did not load: $url ($($_.Exception.Message))"
                       break
