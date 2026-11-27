@@ -575,7 +575,9 @@ namespace KillerPDF.Shell
                 {
                     foreach (string file in startupFiles) OpenFromExternal(file);
                 }
-                else if (App.TakeUpdateRestart() is { } updateRestart)
+                // An update restart from a window with no tabs (the restore bar still up, say) carries no
+                // files, so this launch falls through to the plain-launch path and offers the stored session.
+                else if (App.TakeUpdateRestart() is { Files.Length: > 0 } updateRestart)
                 {
                     var restored = updateRestart.Files.Where(File.Exists)
                         .Select(Controls.PdfViewer.MakeDeferredSession).ToList();
