@@ -67,15 +67,25 @@ jobs:
               $url = [string]$meta.$field
               if ($url -notmatch '^https?://') { continue }
               if (([uri]$url).Host -eq 'raw.githubusercontent.com') { $problems += "$field uses raw.githubusercontent.com, which Chocolatey does not accept: $url"; continue }
-              try { $null = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 60 }
-              catch {
-                  $status = 0
-                  if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
-                  if ($status -eq 403 -or $status -eq 429) {
-                      Write-Host "::warning::$field answered $status to this runner, which is bot protection refusing GitHub's addresses, not a missing page: $url"
-                      continue
+              # A 5xx or a timeout is the site having a bad minute, not a bad URL, so it gets four tries
+              # 30 seconds apart before it counts (v1.9.7 failed on a one-minute GitHub 504).
+              for ($attempt = 1; $attempt -le 4; $attempt++) {
+                  try { $null = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 60; break }
+                  catch {
+                      $status = 0
+                      if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
+                      if ($status -eq 403 -or $status -eq 429) {
+                          Write-Host "::warning::$field answered $status to this runner, which is bot protection refusing GitHub's addresses, not a missing page: $url"
+                          break
+                      }
+                      if (($status -eq 0 -or $status -ge 500) -and $attempt -lt 4) {
+                          Write-Host "$field did not load on try $attempt ($($_.Exception.Message)). Trying again in 30 seconds."
+                          Start-Sleep -Seconds 30
+                          continue
+                      }
+                      $problems += "$field did not load: $url ($($_.Exception.Message))"
+                      break
                   }
-                  $problems += "$field did not load: $url ($($_.Exception.Message))"
               }
           }
           if ($problems) { $problems | ForEach-Object { Write-Host "::error::$_" }; throw "The nuspec has problems Chocolatey will reject." }
