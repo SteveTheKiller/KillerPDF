@@ -28,6 +28,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal.
 - Merge files names itself only in its title bar. The row above the file list keeps just its buttons.
 - Merge works with no document open, from the toolbar, Alt+Shift+B or Tool Search, since it always builds a new document.
+- In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
 
 ## [1.9.7] - 2026-11-27
 
