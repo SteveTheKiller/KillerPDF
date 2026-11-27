@@ -166,6 +166,43 @@ public sealed class RetroTabBorderTests
         Assert.True(clip.FillContains(new Point(0.6, 44.8)));
     });
 
+    [Fact]
+    public void BottomRetroTabOnThePageEdgeCarriesThePagesLeftBorderDown() => OnSta(() =>
+    {
+        Color gray = Color.FromRgb(0x80, 0x80, 0x80), inner = Color.FromRgb(0xdf, 0xdf, 0xdf), face = Color.FromRgb(0xc0, 0xc0, 0xc0);
+        RetroTabBorder Edge(bool pageEdge)
+        {
+            var tab = Tab(new CornerRadius(0), new Thickness(0), new Grid(), retroBottomEdges: true);
+            tab.Resources["BevelLightBrush"] = Brushes.White;
+            tab.Resources["BevelDarkBrush"] = new SolidColorBrush(gray);
+            tab.Resources["BevelOuterDarkBrush"] = Brushes.Black;
+            tab.Resources["BevelInnerLightBrush"] = new SolidColorBrush(inner);
+            tab.Resources["BackgroundBrush"] = new SolidColorBrush(face);
+            tab.Background = new SolidColorBrush(face);
+            tab.PageEdgeLeft = pageEdge;
+            return tab;
+        }
+
+        // The edges are drawn in screen orientation under a flip, so screen row r lands on row 29 - r here.
+        var plain = Edge(false);
+        Assert.Equal(Colors.White, Pixel(plain, 0, 29 - 10));
+        Assert.Equal(face, Pixel(plain, 1, 29 - 10));
+
+        // The selected tab on the page's left edge continues the page's gray rule, white and #dfdfdf
+        // columns straight down instead of starting its own white highlight one column out.
+        var edge = Edge(true);
+        foreach (int row in new[] { 0, 10, 27 })
+        {
+            Assert.Equal(gray, Pixel(edge, 0, 29 - row));
+            Assert.Equal(Colors.White, Pixel(edge, 1, 29 - row));
+            Assert.Equal(inner, Pixel(edge, 2, 29 - row));
+        }
+        // The gray rule turns into the foot's #808080 line on the diagonal, under the cut corner.
+        Assert.Equal(gray, Pixel(edge, 1, 29 - 28));
+        Assert.Equal(gray, Pixel(edge, 2, 29 - 28));
+        Assert.Equal(Colors.Black, Pixel(edge, 2, 29 - 29));
+    });
+
     private static RetroTabBorder Tab(CornerRadius corners, Thickness border, UIElement content, bool retroBottomEdges = false)
     {
         var tab = new RetroTabBorder

@@ -284,6 +284,14 @@
                                             </MultiDataTrigger.Conditions>
                                             <Setter TargetName="tabBd" Property="Margin" Value="{DynamicResource TabInactiveFirstMargin}"/>
                                         </MultiDataTrigger>
+                                        <!-- 98SE bottom strip: the selected first tab carries the page's left border down. -->
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsFirst}" Value="True"/>
+                                                <Condition Binding="{Binding IsActive}" Value="True"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter TargetName="tabBd" Property="PageEdgeLeft" Value="True"/>
+                                        </MultiDataTrigger>
                                         <MultiDataTrigger>
                                             <MultiDataTrigger.Conditions>
                                                 <Condition Binding="{Binding IsLast}" Value="True"/>

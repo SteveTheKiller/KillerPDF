@@ -66,6 +66,21 @@ namespace KillerPDF.Controls
             set => SetValue(FlareRightProperty, value);
         }
 
+        /// <summary>
+        /// 98SE bottom strip: the selected tab stands on the page's left edge, so its left side is the
+        /// page's own border (#808080 rule, white, #dfdfdf) carried straight down rather than a fresh
+        /// white highlight that jogs the edge one column out.
+        /// </summary>
+        public static readonly DependencyProperty PageEdgeLeftProperty = DependencyProperty.Register(
+            nameof(PageEdgeLeft), typeof(bool), typeof(RetroTabBorder),
+            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        public bool PageEdgeLeft
+        {
+            get => (bool)GetValue(PageEdgeLeftProperty);
+            set => SetValue(PageEdgeLeftProperty, value);
+        }
+
         protected override void OnRender(DrawingContext drawingContext)
         {
             if (RetroBottomEdges || !DrawRoundedTop(drawingContext)) base.OnRender(drawingContext);
@@ -205,8 +220,19 @@ namespace KillerPDF.Controls
             // Cut corners show the strip behind the tab.
             Px(face, 0, h - 2, 1, 2); Px(face, 1, h - 1);
             Px(face, w - 1, h - 2, 1, 2); Px(face, w - 2, h - 1);
-            Px(light, 0, 0, 1, h - 2);            // left highlight
-            Px(light, 1, h - 2);                  // its diagonal into the foot
+            if (PageEdgeLeft)
+            {
+                Brush inner = (TryFindResource("BevelInnerLightBrush") as Brush) ?? Brushes.Gainsboro;
+                Px(shadow, 0, 0, 1, h - 2);       // the page's gray rule
+                Px(light, 1, 0, 1, h - 2);        // its white line
+                Px(inner, 2, 0, 1, h - 2);        // its #dfdfdf line
+                Px(shadow, 1, h - 2);             // the rule's diagonal into the foot
+            }
+            else
+            {
+                Px(light, 0, 0, 1, h - 2);        // left highlight
+                Px(light, 1, h - 2);              // its diagonal into the foot
+            }
             Px(shadow, w - 2, 0, 1, h - 2);       // right, inner
             Px(dark, w - 1, 0, 1, h - 2);         // right, outer
             Px(shadow, 2, h - 2, w - 4, 1);       // foot, inner

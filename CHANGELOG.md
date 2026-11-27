@@ -6,12 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.8] - Unreleased
 
-1.9.8 keeps your last session when you update from the restore bar, and the About card's description stays clear of the card's edge.
+1.9.8 keeps your last session when you update from the restore bar, keeps the About card's description clear of the card's edge, and keeps the page's left border unbroken on 98SE's bottom tab strip.
 
 ### Fixed
 
 - Updating while the "Restore last session" bar is up brings the bar back after the restart. The update used to skip it and then overwrite the stored session with an empty one.
 - The About card's description wraps 8px short of the card's right side, so its last word no longer runs into the edge.
+- In 98SE with the tabs at the bottom, the selected first tab carries the page's left border straight down its side. The border used to stop at the tab and jog one pixel left.
 
 ## [1.9.7] - 2026-11-27
 
