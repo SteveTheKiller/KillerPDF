@@ -1830,7 +1830,7 @@ namespace KillerPDF.Shell
                     _doc.Close();
                     _doc = reopened;
                     _currentFile = tempClean;
-                    ReleaseSuperseded(previousComplete, previousWorking,
+                    ReleaseSuperseded(previousWorking, previousComplete,
                         cleanBeforeReopen == tempClean ? null : cleanBeforeReopen);
                 }
                 else
@@ -1854,7 +1854,7 @@ namespace KillerPDF.Shell
                     // Signing reads these bytes, since the working copy lacks what the save burned in.
                     _publishedFile = Services.PublishedFileStamp.Capture(saveTarget);
                     _loadedRevision = Services.FileRevision.Capture(saveTarget);
-                    ReleaseSuperseded(previousComplete);
+                    ReleaseSuperseded(_currentFile, previousComplete);
                 }
 
                 AcceptSavedCheckpoint();
@@ -2098,7 +2098,7 @@ namespace KillerPDF.Shell
                     _doc.Close();
                     _doc = reopened;
                     _currentFile = tempClean;
-                    ReleaseSuperseded(previousComplete, previousWorking,
+                    ReleaseSuperseded(previousWorking, previousComplete,
                         cleanBeforeReopen == tempClean ? null : cleanBeforeReopen);
                     _originalFile = dlg.FileName;
                     _suggestedName = null;
@@ -2127,7 +2127,7 @@ namespace KillerPDF.Shell
                     // Signing reads these bytes, since the working copy lacks what the save burned in.
                     _publishedFile = Services.PublishedFileStamp.Capture(dlg.FileName);
                     _loadedRevision = Services.FileRevision.Capture(dlg.FileName);
-                    ReleaseSuperseded(previousComplete);
+                    ReleaseSuperseded(_currentFile, previousComplete);
                     _originalFile = dlg.FileName;
                     _suggestedName = null;
                     FileNameLabel.Text = System.IO.Path.GetFileName(dlg.FileName);

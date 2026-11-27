@@ -95,6 +95,7 @@ internal static partial class Program
             else if (args[3] == "archive-window-closed") ArchiveClosedWindow();
             else if (args[3] == "archive-next-prompt-release") ArchiveClosedWindow(releaseAtPrompt: true);
             else if (args[3] == "merge-cancel") MergeCancellation();
+            else if (args[3] == "temp-release") TempRelease();
             else if (args[3] == "radio-accessibility") RadioAccessibility();
             else if (args[3] == "radio-name-boundary") RadioAccessibility(slashOption: true);
             else if (args[3] == "keyboard-pane-owner") KeyboardPaneOwner();

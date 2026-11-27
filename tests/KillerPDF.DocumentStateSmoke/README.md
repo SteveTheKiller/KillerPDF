@@ -49,6 +49,7 @@ Cases:
 | `archive-async-working-copy-failure` | On SN01/SN02 only, deny new files in the owned session folder, observe the working-copy error, restore and prove write access, then save and freshly reopen the prior edit with abandoned extraction removed. |
 | `archive-async-empty-pdf`, `archive-async-repair-failure` | Refuse zero-page encrypted inputs through protected or repair failure, restore the prior edited document, save and reopen it, and remove abandoned extraction. |
 | `archive-window-closed`, `archive-next-prompt-release` | Keep a sibling window alive while closing a pending importing window, or cancel the first member before a later password prompt. Require correct input lifetimes, cleanup, and the sibling edit's Save and fresh reopen. |
+| `temp-release` | Open two PDFs, close one through the Close button, save the other four times through the real overwrite prompt, then close it. Require the closed tab's copies to leave the session temp folder at once, the copy count to stop growing across saves, and nothing to remain after the last tab closes. |
 | `radio-accessibility` | Open generated Alpha/Beta radio widgets, require distinct option names on their actual automation peers, select Beta, and verify mutual exclusion. |
 | `radio-name-boundary` | Require /Alpha and Alpha export values to retain distinct names on actual rendered radio peers. |
 | `keyboard-pane-owner` | Tab from pane A's document into pane B's document, route F6, and require only pane B to change view mode. |

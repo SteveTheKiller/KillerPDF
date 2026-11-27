@@ -239,10 +239,12 @@ namespace KillerPDF.Shell
         // #495: deletes the given copies that no tab, pane or window still names, so a closed tab or a
         // superseded save gives its disk space back now instead of at exit. Every open window counts,
         // both panes of each, including the files a pane has live but not yet captured into its tab.
-        internal static void ReleaseUnreferencedTemps(IReadOnlyCollection<string> candidates)
+        internal static void ReleaseUnreferencedTemps(IReadOnlyCollection<string> candidates, MainWindow? closing = null)
         {
             if (candidates.Count == 0 || Application.Current is null) return;
-            var windows = Application.Current.Windows.OfType<MainWindow>().ToList();
+            // A closing window can still be listed while its Closed event runs; its own tabs never count.
+            var windows = Application.Current.Windows.OfType<MainWindow>()
+                .Where(window => !ReferenceEquals(window, closing)).ToList();
             // A pane's active tab has not captured its live files yet, so its working copies are read from
             // the pane below and its stale snapshot counts only for the names a save never moves.
             var sessions = windows.SelectMany(window => window.AllSessions().Select(session =>
@@ -256,9 +258,20 @@ namespace KillerPDF.Shell
             App.ReleaseSessionTemps(WorkingCopyReferences.Releasable(candidates, sessions, liveFiles));
         }
 
-        // After a save, the copies the tab moved off go unless another tab or pane still names them.
-        private static void ReleaseSuperseded(params string?[] superseded)
-            => ReleaseUnreferencedTemps(superseded.OfType<string>().ToList());
+        // After a save, the copies the tab moved off go unless another tab or pane still names them. The
+        // working copy the save just left stays, because a render already under way may still read it;
+        // the next save or closing the tab removes it, so a tab never holds more than two (#495).
+        private void ReleaseSuperseded(string? keep, params string?[] superseded)
+        {
+            HashSet<string>? owned = ActiveViewer.ActiveSessionRef?.OwnedTemps;
+            var candidates = superseded.Concat(owned ?? [])
+                .OfType<string>()
+                .Where(path => !string.Equals(path, keep, StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            ReleaseUnreferencedTemps(candidates);
+            owned?.RemoveWhere(path => !File.Exists(path));
+        }
 
         // Best effort: a copy a reader still holds open stays for session cleanup to remove.
         private static void DeleteWorkingCopy(string path)

@@ -1225,6 +1225,11 @@ namespace KillerPDF.Controls
         // #495: a closed tab's copies go now rather than at exit, unless another tab or pane still
         // names them. The file it was opened from stays, because Reopen Closed Tab may open it again.
         private static void ReleaseClosedTab(DocumentSession s)
+            => Shell.MainWindow.ReleaseUnreferencedTemps(TakeReleasableTemps(s));
+
+        // The copies a closing tab may give back. Its OriginalFile and DeferredPath never count, since
+        // Reopen Closed Tab and Reopen Closed Window open those names again.
+        internal static List<string> TakeReleasableTemps(DocumentSession s)
         {
             var candidates = s.OwnedTemps.Append(s.CurrentFile).Append(s.CompleteDocumentSource?.Path)
                 .OfType<string>()
@@ -1233,7 +1238,7 @@ namespace KillerPDF.Controls
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
             s.OwnedTemps.Clear();
-            Shell.MainWindow.ReleaseUnreferencedTemps(candidates);
+            return candidates;
         }
 
         // Ctrl+Shift+Q: close every open document and reset to a single blank tab, with one combined warning

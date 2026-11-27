@@ -74,6 +74,8 @@ public sealed class WorkingCopyReferencesTests
         Assert.Contains("DeleteWorkingCopy(tempEdited);", save);
         Assert.Contains("DeleteWorkingCopy(tempSaved);", save);
         Assert.Contains("ReleaseSuperseded(", save);
+        string teardown = ShellSource.Read("Shell", "WindowTeardown.cs");
+        Assert.Contains("ReleaseUnreferencedTemps(released, closing: this);", teardown);
     }
 
     [Fact]
