@@ -5,10 +5,10 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using KillerFamily.Accessibility;
@@ -224,52 +224,89 @@ namespace KillerPDF.Shell
                 Margin = new Thickness(4),
                 Content = _toolSearchList,
             };
-            // Grain goes over the rows, so a highlighted row keeps the texture.
-            var grain = new Border { IsHitTestVisible = false, Background = (Brush)FindResource("GrainBrushShared") };
-            grain.SetResourceReference(OpacityProperty, "GrainOpacity");
-            grain.SetResourceReference(Border.CornerRadiusProperty, "FlyoutCornerRadius");
-            var layers = new Grid();
-            layers.Children.Add(scroller);
-            layers.Children.Add(grain);
+            // The list follows the family dropdown: as wide as the box, hung off its bottom edge,
+            // on the menu surface with the dropdown shadow. Grain goes over the rows, so a
+            // highlighted row keeps the texture.
             _toolSearchCard = new Border
             {
                 BorderThickness = new Thickness(1),
-                Margin = new Thickness(0, 0, 8, 8),
-                MinWidth = ToolSearchBoxWidth,
-                MaxWidth = 460,
-                Child = layers,
+                Margin = new Thickness(22, 0, 22, 26),
+                UseLayoutRounding = true,
             };
-            _toolSearchCard.SetResourceReference(Border.BackgroundProperty, "MenuBackgroundBrush");
+            KillerPDF.Controls.ThemeMotif.SetPart(_toolSearchCard, KillerPDF.Controls.MotifPart.Popup);
+            KillerPDF.Controls.ThemeMotif.SetBaseBrush(_toolSearchCard, "ComboPopupBrush");
+            _toolSearchCard.SetResourceReference(Border.BackgroundProperty, "ComboPopupBrush");
             _toolSearchCard.SetResourceReference(Border.BorderBrushProperty, "MenuBorderBrush");
-            _toolSearchCard.SetResourceReference(Border.CornerRadiusProperty, "FlyoutCornerRadius");
+            _toolSearchCard.SetResourceReference(Border.CornerRadiusProperty, "MenuCornerRadius");
+            _toolSearchCard.SetResourceReference(EffectProperty, "ComboPopupShadow");
+            var grain = new Border { IsHitTestVisible = false, Background = (Brush)FindResource("GrainBrushShared") };
+            grain.SetResourceReference(OpacityProperty, "GrainOpacity");
+            grain.SetBinding(Border.CornerRadiusProperty, new Binding(nameof(Border.CornerRadius)) { Source = _toolSearchCard });
+            var layers = new Grid();
+            layers.Children.Add(scroller);
+            layers.Children.Add(grain);
+            _toolSearchCard.Child = layers;
 
-            var field = new Grid();
+            // The magnifier sits inside the open box, where the caption button was.
+            var fieldLens = new Ellipse { Width = 6, Height = 6, StrokeThickness = 1 };
+            fieldLens.SetResourceReference(Shape.StrokeProperty, "MutedTextBrush");
+            var fieldHandle = new Line { X1 = 5, Y1 = 5, X2 = 8.5, Y2 = 8.5, StrokeThickness = 1.5 };
+            fieldHandle.SetResourceReference(Shape.StrokeProperty, "MutedTextBrush");
+            var fieldGlyph = new Canvas
+            {
+                Width = 9,
+                Height = 9,
+                Margin = new Thickness(4, 0, 8, 0),
+                IsHitTestVisible = false,
+                VerticalAlignment = VerticalAlignment.Center,
+                SnapsToDevicePixels = true,
+            };
+            fieldGlyph.Children.Add(fieldLens);
+            fieldGlyph.Children.Add(fieldHandle);
+
+            var field = new Grid { ClipToBounds = true };
+            field.ColumnDefinitions.Add(new ColumnDefinition());
+            field.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             field.Children.Add(_toolSearchHint);
             field.Children.Add(_toolSearchInput);
+            Grid.SetColumn(fieldGlyph, 1);
+            field.Children.Add(fieldGlyph);
             _toolSearchBox = new Border
             {
                 Width = 0,
                 Visibility = Visibility.Collapsed,
                 VerticalAlignment = VerticalAlignment.Center,
                 BorderThickness = new Thickness(1),
-                Margin = new Thickness(0, 0, 2, 0),
-                ClipToBounds = true,
                 Child = field,
             };
             _toolSearchBox.SetResourceReference(Border.BackgroundProperty, "BackgroundBrush");
             _toolSearchBox.SetResourceReference(Border.BorderBrushProperty, "PrimaryBrush");
             _toolSearchBox.SetResourceReference(Border.CornerRadiusProperty, "ControlCornerRadius");
+            _toolSearchCard.SetBinding(WidthProperty, new Binding(nameof(ActualWidth)) { Source = _toolSearchBox });
 
             // The flyout hangs from the box, the control that opened it. It sits in the box's tree
-            // so its theme and string resources resolve the way the window's do.
+            // so its theme and string resources resolve the way the window's do. The 1px offset
+            // shares the box's bottom edge, and the joined corners go square while it is open.
             _toolSearchPopup = new Popup
             {
                 AllowsTransparency = true,
                 StaysOpen = true,
                 Placement = PlacementMode.Bottom,
-                VerticalOffset = 4,
+                VerticalOffset = -1,
                 PlacementTarget = _toolSearchBox,
                 Child = _toolSearchCard,
+            };
+            _toolSearchPopup.Opened += (_, _) =>
+            {
+                _toolSearchBox.CornerRadius = SquareCorners(KillerFamily.Layout.ComboDrop.SquareBottom, _toolSearchBox.CornerRadius);
+                _toolSearchBox.SetResourceReference(EffectProperty, "ComboPopupShadow");
+                _toolSearchCard.CornerRadius = SquareCorners(KillerFamily.Layout.ComboDrop.SquareTop, _toolSearchCard.CornerRadius);
+            };
+            _toolSearchPopup.Closed += (_, _) =>
+            {
+                _toolSearchBox.SetResourceReference(Border.CornerRadiusProperty, "ControlCornerRadius");
+                _toolSearchBox.ClearValue(EffectProperty);
+                _toolSearchCard.SetResourceReference(Border.CornerRadiusProperty, "MenuCornerRadius");
             };
             field.Children.Add(_toolSearchPopup);
 
@@ -284,6 +321,9 @@ namespace KillerPDF.Shell
                     CloseToolSearch();
             };
         }
+
+        private static CornerRadius SquareCorners(IValueConverter square, CornerRadius radius) =>
+            (CornerRadius)square.Convert(radius, typeof(CornerRadius), null!, System.Globalization.CultureInfo.InvariantCulture);
 
         // The find box's flat template, so no default WPF focus border shows inside the box.
         private static ControlTemplate FlatSearchTextBoxTemplate()
@@ -315,23 +355,17 @@ namespace KillerPDF.Shell
             _toolSearchEntries = BuildToolSearchEntries();
             double captionHeight = TryFindResource("CaptionButtonHeight") is double height ? height : 32;
             _toolSearchBox.Height = Math.Min(24, captionHeight);
-            if (_toolSearchCard is not null)
-                _toolSearchCard.Effect = new DropShadowEffect
-                {
-                    Color = Colors.Black,
-                    BlurRadius = 14,
-                    ShadowDepth = 2,
-                    Direction = 270,
-                    Opacity = TryFindResource("FlyoutShadowOpacity") is double opacity ? opacity : 0.4,
-                };
             _toolSearchInput.Text = "";
             RefreshToolSearchResults();
+            // The box takes the magnifier's place, and the magnifier moves inside it.
+            double buttonWidth = _toolSearchBtn?.ActualWidth ?? 0;
+            if (_toolSearchBtn is not null) _toolSearchBtn.Visibility = Visibility.Collapsed;
             _toolSearchBox.Visibility = Visibility.Visible;
 
             // The box grows out of the magnifier toward the file name, then the flyout drops from it.
             if (SystemParameters.ClientAreaAnimation)
             {
-                var grow = new DoubleAnimation(0, ToolSearchBoxWidth, TimeSpan.FromMilliseconds(140))
+                var grow = new DoubleAnimation(buttonWidth, ToolSearchBoxWidth, TimeSpan.FromMilliseconds(140))
                 {
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
                 };
@@ -361,6 +395,7 @@ namespace KillerPDF.Shell
             _toolSearchBox.BeginAnimation(WidthProperty, null);
             _toolSearchBox.Width = 0;
             _toolSearchBox.Visibility = Visibility.Collapsed;
+            if (_toolSearchBtn is not null) _toolSearchBtn.Visibility = Visibility.Visible;
             if (_toolSearchInput?.IsKeyboardFocusWithin == true)
             {
                 Keyboard.ClearFocus();
