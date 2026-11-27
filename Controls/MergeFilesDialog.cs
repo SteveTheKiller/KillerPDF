@@ -101,7 +101,8 @@ internal sealed class MergeFilesDialog : Window
         DockPanel.SetDock(footer, Dock.Bottom);
         body.Children.Add(footer);
 
-        DockPanel header = DialogParts.Header(L("Str_MergeFiles_Title"),
+        // The title bar already says Merge files, so the row over the list carries only its actions (#495).
+        DockPanel header = DialogParts.Header(string.Empty,
             DialogParts.IconAction("Str_MergeFiles_AddFiles", 0xE8E5, (_, _) => AddFiles()),
             DialogParts.IconAction("Str_MergeFiles_AddFolder", 0xE8B7, (_, _) => AddFolder()),
             DialogParts.IconAction("Str_Ctx_BmMoveUp", 0xE74A, (_, _) => MoveSelected(-1)),

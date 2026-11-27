@@ -65,7 +65,10 @@ internal static class DialogParts
         VerticalAlignment = VerticalAlignment.Center
     };
 
-    /// <summary>A heading on the left and action icons on the right, on one line above a list or text.</summary>
+    /// <summary>
+    /// A heading on the left and action icons on the right, on one line above a list or text. An empty title leaves
+    /// only the icons, for a dialog whose title bar already names the list.
+    /// </summary>
     internal static DockPanel Header(string title, params Button[] icons)
     {
         var row = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
@@ -73,6 +76,7 @@ internal static class DialogParts
         foreach (Button icon in icons) strip.Children.Add(icon);
         DockPanel.SetDock(strip, Dock.Right);
         row.Children.Add(strip);
+        if (title.Length == 0) return row;
         TextBlock label = UiKit.GroupLabel(title);
         label.VerticalAlignment = VerticalAlignment.Bottom;
         label.Margin = new Thickness(0, 0, 8, 4);

@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Updating while the "Restore last session" bar is up brings the bar back after the restart. The update used to skip it and then overwrite the stored session with an empty one.
 - The About card's description wraps 8px short of the card's right side, so its last word no longer runs into the edge.
 - In 98SE with the tabs at the bottom, the selected first tab carries the page's left border straight down its side. The border used to stop at the tab and jog one pixel left.
+- In Light, the shadow under title bar text is barely there, so a dialog's name like "Merge files" no longer looks smudged.
 
 ### Changed
 
@@ -20,6 +21,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The window menu always has a Show toolbar tile, so a hidden toolbar can come back without Alt+M.
 - Right-clicking the empty tab strip opens a card with Tabs on top and Tabs on bottom instead of a text menu.
 - The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal.
+- Merge files names itself only in its title bar. The row above the file list keeps just its buttons.
 
 ## [1.9.7] - 2026-11-27
 
