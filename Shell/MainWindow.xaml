@@ -3224,8 +3224,11 @@
                                 <TextBlock x:Name="AboutLogoBlock" theme:Bevel.Enabled="True"
                                            FontFamily="{DynamicResource WordmarkFont}" FontSize="16.43" Cursor="Hand"/>
                             </Grid>
-                            <!-- Tagline (populated in code-behind with hyperlinks) -->
-                            <TextBlock x:Name="AboutTaglineBlock"
+                            <!-- Tagline (populated in code-behind with hyperlinks). The header is as wide as
+                                 the info panel, so without a right inset its lines ran to the panel's edge
+                                 and the last word sat on the card's gutter (Steve 2026-11-27). 8 keeps it
+                                 clear; SizeAboutIcon measures the column with this margin included. -->
+                            <TextBlock x:Name="AboutTaglineBlock" Margin="0,0,8,0"
                                        FontSize="11" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Grid>

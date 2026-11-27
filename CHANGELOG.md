@@ -6,11 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.8] - Unreleased
 
-1.9.8 keeps your last session when you update from the restore bar.
+1.9.8 keeps your last session when you update from the restore bar, and the About card's description stays clear of the card's edge.
 
 ### Fixed
 
 - Updating while the "Restore last session" bar is up brings the bar back after the restart. The update used to skip it and then overwrite the stored session with an empty one.
+- The About card's description wraps 8px short of the card's right side, so its last word no longer runs into the edge.
 
 ## [1.9.7] - 2026-11-27
 
