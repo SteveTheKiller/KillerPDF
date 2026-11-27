@@ -6,13 +6,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.8] - Unreleased
 
-1.9.8 keeps your last session when you update from the restore bar, keeps the About card's description clear of the card's edge, and keeps the page's left border unbroken on 98SE's bottom tab strip.
+1.9.8 keeps your last session when you update from the restore bar, fixes two edges, and turns the window menu and the tab strip menu into cards.
 
 ### Fixed
 
 - Updating while the "Restore last session" bar is up brings the bar back after the restart. The update used to skip it and then overwrite the stored session with an empty one.
 - The About card's description wraps 8px short of the card's right side, so its last word no longer runs into the edge.
 - In 98SE with the tabs at the bottom, the selected first tab carries the page's left border straight down its side. The border used to stop at the tab and jog one pixel left.
+
+### Changed
+
+- The window menu (Alt+Space, or a right-click on the title bar) is now a card of nine tiles, with Close last. It adds Full Screen and the page buttons toggle, and Size has its own icon.
+- The window menu always has a Show toolbar tile, so a hidden toolbar can come back without Alt+M.
+- Right-clicking the empty tab strip opens a card with Tabs on top and Tabs on bottom instead of a text menu.
 
 ## [1.9.7] - 2026-11-27
 

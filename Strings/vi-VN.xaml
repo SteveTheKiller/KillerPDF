@@ -156,6 +156,7 @@ Có thể thay trang bằng hình ảnh của chính nó với các vùng đã �
     <sys:String x:Key="Str_Toolbar_TextUnder">Văn bản dưới biểu tượng</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Chỉ văn bản</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Ẩn thanh công cụ</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Hiện thanh công cụ</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Menu tùy chọn công cụ được gắn</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Menu tùy chọn công cụ nổi</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Gắn hoặc thả nổi menu tùy chọn công cụ</sys:String>
@@ -2295,6 +2296,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Dlg_PageRange">Số trang hoặc phạm vi (từ 1 đến {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Bước {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Hiện các nút điều hướng trang</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Nút trang</sys:String>
     <sys:String x:Key="Str_Untitled">Không có tiêu đề</sys:String>
     <sys:String x:Key="Str_Filter_Word">Tài liệu Word</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Sổ làm việc Excel</sys:String>

@@ -16,6 +16,22 @@ public sealed class CardMenuTests
 
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine([Root(), .. parts]));
 
+    [Fact]
+    public void WindowCardIsASquareOfNineWithCloseLast()
+    {
+        // Steve 2026-11-27: no header, three rows of three, the toolbar toggle always present, Close last.
+        string kit = Between(Read("Shell", "SystemMenu.cs"), "internal static List<List<KillerFamily.Controls.CardTile>> SystemMenuTiles(", "private ContextMenu BuildSystemMenu(");
+        Assert.Contains("SC_MINIMIZE, 0xE921", kit);
+        Assert.Contains("SC_SIZE,  0xE743", kit);   // E740 is full screen's glyph; Size must not repeat it
+        Assert.Contains("SC_CLOSE, 0xE8BB, true, \"Alt+F4\"", kit);
+        Assert.DoesNotContain("SystemMenuHeader", Read("Shell", "SystemMenu.cs"));
+        string app = Between(Read("Shell", "SystemMenu.Extras.cs"), "partial void AddSystemMenuTiles(", "internal static");
+        Assert.Contains("groups[1].Add(KitTile(ViewTiles()[0]));", app);
+        Assert.Contains("groups[2].InsertRange(0,", app);
+        Assert.Contains("ToolbarTile(Loc(\"Str_Toolbar_Show\"), GestureFor(\"Alt:M\"), !_toolbarHidden, ToggleToolbarHidden)", app);
+        Assert.DoesNotContain("if (_toolbarHidden)", app);
+    }
+
     private static string Between(string text, string start, string end)
     {
         int from = text.IndexOf(start, StringComparison.Ordinal);

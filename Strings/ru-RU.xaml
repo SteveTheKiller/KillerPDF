@@ -156,6 +156,7 @@
     <sys:String x:Key="Str_Toolbar_TextUnder">Текст под иконками</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Только текст</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Скрыть панель инструментов</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Показать панель инструментов</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Закреплённое меню инструмента</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Плавающее меню инструмента</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Закрепить или открепить меню инструмента</sys:String>
@@ -2298,6 +2299,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Dlg_PageRange">Номера страниц или диапазоны (от 1 до {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Шаг {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Показывать кнопки перехода между страницами</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Кнопки страниц</sys:String>
     <sys:String x:Key="Str_Untitled">Безымянный</sys:String>
     <sys:String x:Key="Str_Filter_Word">Документ Word</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Книга Excel</sys:String>

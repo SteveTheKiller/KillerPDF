@@ -152,6 +152,7 @@ La página se puede sustituir por una imagen de sí misma con las áreas marcada
     <sys:String x:Key="Str_Toolbar_TextUnder">Texto bajo los iconos</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Solo texto</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Ocultar la barra de herramientas</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Mostrar la barra de herramientas</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Menú de herramienta acoplado</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Menú de herramienta flotante</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Acoplar o desacoplar el menú de herramienta</sys:String>
@@ -2275,6 +2276,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Dlg_PageRange">Números de página o intervalos (1 a {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Paso {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Mostrar botones de navegación de páginas</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Botones de página</sys:String>
     <sys:String x:Key="Str_Untitled">Sin título</sys:String>
     <sys:String x:Key="Str_Filter_Word">Documento de Word</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Libro de Excel</sys:String>

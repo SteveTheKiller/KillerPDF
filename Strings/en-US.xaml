@@ -157,6 +157,7 @@ The page can be replaced with an image of itself with the marked areas blacked o
     <sys:String x:Key="Str_Toolbar_TextUnder">Text under icons</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Text only</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Hide toolbar</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Show toolbar</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Docked Tool Menu</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Floating Tool Menu</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Dock or float the tool menu</sys:String>
@@ -2305,6 +2306,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Dlg_PageRange">Page numbers or ranges (1 to {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Step {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Show page navigation buttons</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Page buttons</sys:String>
     <sys:String x:Key="Str_Redact_SourceChanged">The document changed. Clear these redaction marks and search again.</sys:String>
     <sys:String x:Key="Str_Drop_Busy">Finish or cancel the current operation before importing more files.</sys:String>
     <sys:String x:Key="Str_Drop_Unsafe">The folder or archive contains an unsafe path or link and was not imported.</sys:String>

@@ -142,6 +142,7 @@
     <sys:String x:Key="Str_Toolbar_TextUnder">Besedilo pod ikonami</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Samo besedilo</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Skrij orodno vrstico</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Pokaži orodno vrstico</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Zasidran meni orodja</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Plavajoči meni orodja</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Zasidraj ali odspni meni orodja</sys:String>
@@ -2184,6 +2185,7 @@
     <sys:String x:Key="Str_Dlg_PageRange">Številke strani ali obsegi (od 1 do {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Korak {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Pokaži gumbe za krmarjenje po straneh</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Gumbi strani</sys:String>
     <sys:String x:Key="Str_Untitled">Brez naslova</sys:String>
     <sys:String x:Key="Str_Filter_Word">Dokument Word</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Excelov delovni zvezek</sys:String>

@@ -152,6 +152,7 @@
     <sys:String x:Key="Str_Toolbar_TextUnder">图标下方文本</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">仅文本</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">隐藏工具栏</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">显示工具栏</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">停靠的工具选项菜单</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">浮动的工具选项菜单</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">停靠或浮动工具选项菜单</sys:String>
@@ -2279,6 +2280,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Dlg_PageRange">页码或范围（1至{0}）</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">步骤 {0}：{1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">显示页面导航按钮</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">翻页按钮</sys:String>
     <sys:String x:Key="Str_Untitled">无标题</sys:String>
     <sys:String x:Key="Str_Filter_Word">Word 文档</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Excel 工作簿</sys:String>

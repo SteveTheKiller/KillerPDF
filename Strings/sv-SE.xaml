@@ -157,6 +157,7 @@ Sidan kan ersättas med en bild av sig själv där de markerade områdena är sv
     <sys:String x:Key="Str_Toolbar_TextUnder">Text under ikoner</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Endast text</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Dölj verktygsfältet</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Visa verktygsfältet</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Dockad verktygsmeny</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Flytande verktygsmeny</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Docka eller frigör verktygsmenyn</sys:String>
@@ -2305,6 +2306,7 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_Dlg_PageRange">Sidnummer eller intervall (1 till {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Steg {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Visa knappar för sidnavigering</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Sidknappar</sys:String>
     <sys:String x:Key="Str_Redact_SourceChanged">Dokumentet har ändrats. Rensa de här maskeringsmarkeringarna och sök igen.</sys:String>
     <sys:String x:Key="Str_Drop_Busy">Slutför eller avbryt den aktuella åtgärden innan du importerar fler filer.</sys:String>
     <sys:String x:Key="Str_Drop_Unsafe">Mappen eller arkivet innehåller en osäker sökväg eller länk och importerades inte.</sys:String>

@@ -156,6 +156,7 @@
     <sys:String x:Key="Str_Toolbar_TextUnder">アイコンの下にテキスト</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">テキストのみ</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">ツールバーを非表示</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">ツールバーを表示</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">ドッキングしたツールメニュー</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">フローティングのツールメニュー</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">ツールメニューをドッキングまたはフローティングにする</sys:String>
@@ -2295,6 +2296,7 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Dlg_PageRange">ページ番号または範囲（1から{0}）</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">手順 {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">ページ移動ボタンを表示</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">ページボタン</sys:String>
     <sys:String x:Key="Str_Untitled">無題</sys:String>
     <sys:String x:Key="Str_Filter_Word">Word 文書</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Excel ブック</sys:String>

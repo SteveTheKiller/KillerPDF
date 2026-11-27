@@ -29,9 +29,11 @@
         <Border Grid.Row="0" x:Name="TabStripBorder" Panel.ZIndex="10"
                 Height="{DynamicResource TabBandHeight}"
                 Background="Transparent" Visibility="Collapsed"
-                SizeChanged="TabStripBorder_SizeChanged">
+                SizeChanged="TabStripBorder_SizeChanged"
+                ContextMenuOpening="TabStrip_ContextMenuOpening">
+            <!-- A placeholder, so the band raises ContextMenuOpening; the handler opens the placement card instead. -->
             <Border.ContextMenu>
-                <ContextMenu Opened="TabPlacementMenu_Opened"/>
+                <ContextMenu/>
             </Border.ContextMenu>
             <Grid>
                 <!-- Match KillerShell: the strip is transparent and does not paint another grain

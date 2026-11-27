@@ -9,7 +9,6 @@ namespace KillerPDF.Shell;
 public partial class MainWindow
 {
     private const string PageNavigationSetting = "ShowPageNavigationButtons";
-    private MenuItem? _pageNavigationMenuItem;
 
     private static bool PageNavigationButtonsEnabled => App.GetSetting(PageNavigationSetting) == "1";
 
@@ -29,11 +28,6 @@ public partial class MainWindow
         PreviousPageBtn.Visibility = NextPageBtn.Visibility = visibility;
         PreviousPageBtn.IsEnabled = visible && ActiveViewer!.CanNavigatePageStep(-1);
         NextPageBtn.IsEnabled = visible && ActiveViewer!.CanNavigatePageStep(1);
-        if (_pageNavigationMenuItem is not null)
-        {
-            _pageNavigationMenuItem.IsChecked = PageNavigationButtonsEnabled;
-            _pageNavigationMenuItem.InputGestureText = GestureFor("AltShift:N");
-        }
     }
 
     private void PreviousPage_Click(object sender, RoutedEventArgs e) => NavigatePageStep(-1);

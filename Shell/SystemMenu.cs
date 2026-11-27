@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,10 +16,11 @@ using KillerFamily.Accessibility;
 // brush, style or theme in the app can reach it. The ONLY way to theme it is to suppress the
 // two messages that raise it and show our own.
 //
-// So: swallow them and pop a normal WPF ContextMenu, which picks up the app's implicit
-// ContextMenu / MenuItem / Separator styles for free. Each item posts back the exact
-// WM_SYSCOMMAND the native menu would have sent, so behavior is identical - including Move and
-// Size, which hand off to Windows' own modal drag loops.
+// So: swallow them and pop the family card instead (CardMenu with a CardBuilder tile grid, the tab
+// and page cards' look; Steve 2026-11-27 replaced the old text-row menu with it). The card is a
+// square of three rows of three tiles with no header, Close last. Each window tile posts back the
+// exact WM_SYSCOMMAND the native menu would have sent, so behavior is identical - including Move
+// and Size, which hand off to Windows' own modal drag loops.
 //
 // ---- Wiring it up -------------------------------------------------------------------------
 //   1. Drop this file in as a MainWindow partial and fix the namespace.
@@ -44,18 +46,14 @@ using KillerFamily.Accessibility;
 // the kit 2026-07-30 because three of five apps were still showing the stock white menu.
 //
 // ---- App hooks (optional partial methods; leave them out to keep the kit menu) -----------
-//   CustomizeSystemMenuItem(item, icon, command, danger): runs once per item after the kit
-//      builds it. An app that styles menu icons through its own MenuIcon style clears the
-//      icon's local font, size and alignment and sets that style here, and may clear the item's
-//      Padding to use its implicit MenuItem padding.
-//   UseSystemMenuAccessKeys(ref use): set true to show and handle Windows' access letters
-//      (R, M, S, N, X and C, with Close labeled "Alt+F4 / C") while the menu is open.
-//   CustomizeSystemMenu(menu): runs once on the new menu before any item is added, for an app
-//      that builds its code-made menus with its own style or text options.
-//   AddSystemMenuItems(menu): runs once after the separator above Close, for the app's own
-//      rows; an app that adds any ends them with its own Separator.
-//   SystemMenuOpening(): runs each time the menu opens, before the kit enables its items, so
-//      the app's own rows can show their current state.
+//   UseSystemMenuAccessKeys(ref use): set true to handle Windows' access letters (R, M, S, N, X
+//      and C) while the card is open.
+//   CustomizeSystemMenu(menu): runs on each new card after the kit sets CardMenu, for an app
+//      that sets text options on its code-made menus. It must not replace the style.
+//   AddSystemMenuTiles(groups): runs on each open. The second row (Move, Size) has one free spot
+//      for an app tile (groups[1].Add), and the last row has two before Close
+//      (groups[2].InsertRange(0, ...)), so the card stays a square of nine. Close stays last.
+//   SystemMenuOpening(): runs each time the card opens, before it is built.
 // ============================================================
 namespace KillerPDF.Shell
 {
@@ -107,26 +105,12 @@ namespace KillerPDF.Shell
 
         private void ShowSystemMenu(Point? screenPoint)
         {
-            _sysMenu ??= BuildSystemMenu();
+            if (_sysMenu is { IsOpen: true }) _sysMenu.IsOpen = false;
             SystemMenuOpening();
-
             bool maximized = WindowState == WindowState.Maximized;
-            // Windows grays out what does not apply: you cannot Restore a normal window, cannot
-            // Maximize an already-maximized one, and cannot Move or Size while maximized. It also
-            // bolds the default item: Restore when maximized, Close otherwise.
-            int defaultCommand = maximized ? SC_RESTORE : SC_CLOSE;
-            foreach (object o in _sysMenu.Items)
-            {
-                if (o is not MenuItem mi || mi.Tag is not int cmd) continue;
-                mi.IsEnabled = cmd switch
-                {
-                    SC_RESTORE  => maximized,
-                    SC_MAXIMIZE => !maximized,
-                    SC_MOVE or SC_SIZE => !maximized,
-                    _ => true,
-                };
-                mi.FontWeight = cmd == defaultCommand ? FontWeights.Bold : FontWeights.Normal;
-            }
+            // Built fresh on every open, so each tile's dimmed state matches the window as it is now.
+            _sysMenu = BuildSystemMenu(maximized);
+            bool keyboard = screenPoint is null;
 
             // See the TRAP note in the header: without a PlacementTarget an Absolute-placement
             // menu has no inheritance context and misses window-level implicit styles.
@@ -167,6 +151,18 @@ namespace KillerPDF.Shell
             _sysMenu.HorizontalOffset = origin.X;
             _sysMenu.VerticalOffset = origin.Y;
 
+            if (keyboard && _sysMenuTiles is { } tiles)
+            {
+                // Alt+Space: focus lands on the first tile that applies, so the arrows and Enter work at once. Close
+                // is the last tile, so Alt+Space, Enter never closes the window.
+                var windowCard = _sysMenu;
+                windowCard.Opened += (_, _) => windowCard.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() =>
+                {
+                    if (!windowCard.IsOpen) return;
+                    foreach (var tile in FindTiles(tiles))
+                        if (tile.IsEnabled && tile.IsVisible && tile.Focusable) { tile.Focus(); return; }
+                }));
+            }
             _sysMenu.IsOpen = true;
             Controls.Anim.FadeIn(_sysMenu);
         }
@@ -176,77 +172,89 @@ namespace KillerPDF.Shell
         internal static Point SystemMenuOrigin(Point cardCorner, Thickness halo)
             => new(cardCorner.X - halo.Left, cardCorner.Y - halo.Top);
 
-        partial void CustomizeSystemMenuItem(MenuItem item, Glyph icon, int command, bool danger);
         partial void UseSystemMenuAccessKeys(ref bool use);
         partial void CustomizeSystemMenu(ContextMenu menu);
-        partial void AddSystemMenuItems(ContextMenu menu);
+        partial void AddSystemMenuTiles(List<List<KillerFamily.Controls.CardTile>> groups);
         partial void SystemMenuOpening();
 
-        private ContextMenu BuildSystemMenu()
+        // The open card's tile grid, where keyboard focus starts.
+        private FrameworkElement? _sysMenuTiles;
+
+        /// <summary>
+        /// The window card's tiles, on the family card grid (CardBuilder.TileGroups), three rows of three (Steve
+        /// 2026-11-27): the window's size states; Move and Size with the third spot left to the app; then two app
+        /// spots and Close, last as the family puts a destructive tile (AddSystemMenuTiles fills the free spots). A
+        /// tile that does not apply stays in its spot, dimmed, as Windows grays it: no Restore for a normal window,
+        /// no Maximize, Move or Size for a maximized one. Every codepoint was verified present in segmdl2.ttf by
+        /// RENDERING it. E921/E922/E923 are the caption buttons' own glyphs, so the card and the caption agree; E7C2
+        /// is the four-way move arrow, E743 a window with its corner grip (E740, the diagonal arrow, is the apps'
+        /// full screen glyph), E8BB the caption's Close.
+        /// </summary>
+        internal static List<List<KillerFamily.Controls.CardTile>> SystemMenuTiles(bool maximized, Func<string, string, string> text, Action<int> send)
+        {
+            KillerFamily.Controls.CardTile Tile(string key, string fallback, int cmd, int glyph, bool enabled, string? keys = null)
+                => new(char.ConvertFromUtf32(glyph), text(key, fallback), keys, () => send(cmd), false, enabled);
+            return
+            [
+                [
+                    Tile("Str_Sys_Minimize", "Minimize", SC_MINIMIZE, 0xE921, true),
+                    Tile("Str_Sys_Maximize", "Maximize", SC_MAXIMIZE, 0xE922, !maximized),
+                    Tile("Str_Sys_Restore",  "Restore",  SC_RESTORE,  0xE923, maximized),
+                ],
+                [
+                    Tile("Str_Sys_Move",  "Move",  SC_MOVE,  0xE7C2, !maximized),
+                    Tile("Str_Sys_Size",  "Size",  SC_SIZE,  0xE743, !maximized),
+                ],
+                [
+                    Tile("Str_Sys_Close", "Close", SC_CLOSE, 0xE8BB, true, "Alt+F4"),
+                ],
+            ];
+        }
+
+        private ContextMenu BuildSystemMenu(bool maximized)
         {
             var menu = new ContextMenu();
+            menu.SetResourceReference(StyleProperty, "CardMenu");
             CustomizeSystemMenu(menu);
+            // Loc() returns the key itself when a string is missing; fall back to English so a
+            // half-translated locale never shows "Str_Sys_Move" on a tile.
+            Func<string, string, string> text = (key, fallback) => Loc(key) is var s && s != key ? s : fallback;
+            var groups = SystemMenuTiles(maximized, text, SendSysCommand);
+            AddSystemMenuTiles(groups);
+            var strip = KillerFamily.Controls.CardBuilder.TileGroups(menu, "Window", groups);
+            _sysMenuTiles = strip;
+            menu.Items.Add(KillerFamily.Controls.CardBuilder.Slot(strip, new Thickness(0)));
+
             bool accessKeys = false;
             UseSystemMenuAccessKeys(ref accessKeys);
-
-            // Every codepoint below was verified present in segmdl2.ttf by RENDERING it, not
-            // trusted from documentation - this repo has shipped a missing-glyph box before.
-            // E923/E921/E922/E8BB are the same four the title-bar caption buttons draw, so the
-            // menu and the caption agree. E7C2 is the four-way move arrow, E740 the diagonal
-            // resize arrow.
-            MenuItem Add(string key, string fallback, int cmd, int glyph, string gesture = "", bool danger = false)
+            if (accessKeys)
             {
-                var mi = new MenuItem { Tag = cmd, Padding = new Thickness(12, 7, 24, 7), InputGestureText = gesture };
-                mi.SetResourceReference(HeaderedItemsControl.HeaderProperty, key);
-                // Loc() returns the key itself when a string is missing; fall back to English so a
-                // half-translated locale never shows "Str_Sys_Move" in the menu.
-                if (Loc(key) == key) mi.Header = fallback;
-
-                var ico = new Glyph
+                // Windows' access letters, handled while the card is open.
+                menu.KeyDown += (_, e) =>
                 {
-                    Text = char.ConvertFromUtf32(glyph),
-                    FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"),
-                    FontSize = 12,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
+                    if (Keyboard.Modifiers != ModifierKeys.None) return;
+                    int cmd = e.Key switch
+                    {
+                        Key.R => maximized ? SC_RESTORE : 0, Key.M => maximized ? 0 : SC_MOVE, Key.S => maximized ? 0 : SC_SIZE,
+                        Key.N => SC_MINIMIZE, Key.X => maximized ? 0 : SC_MAXIMIZE, Key.C => SC_CLOSE, _ => 0,
+                    };
+                    if (cmd == 0) return;
+                    menu.IsOpen = false;
+                    SendSysCommand(cmd);
+                    e.Handled = true;
                 };
-                ico.SetResourceReference(TextBlock.ForegroundProperty,
-                                         danger ? "MenuDangerBrush" : "MutedTextBrush");
-                mi.Icon = ico;
-
-                if (accessKeys)
-                {
-                    string letter = cmd switch
-                    {
-                        SC_RESTORE => "R", SC_MOVE => "M", SC_SIZE => "S",
-                        SC_MINIMIZE => "N", SC_MAXIMIZE => "X", _ => "C",
-                    };
-                    if (cmd == SC_CLOSE) mi.InputGestureText = "Alt+F4 / C";
-                    else if (gesture.Length == 0) mi.InputGestureText = letter;
-                    menu.KeyDown += (_, e) =>
-                    {
-                        if (Keyboard.Modifiers != ModifierKeys.None || e.Key.ToString() != letter || !mi.IsEnabled) return;
-                        menu.IsOpen = false;
-                        SendSysCommand(cmd);
-                        e.Handled = true;
-                    };
-                }
-
-                CustomizeSystemMenuItem(mi, ico, cmd, danger);
-                mi.Click += (_, _) => SendSysCommand(cmd);
-                menu.Items.Add(mi);
-                return mi;
             }
-
-            Add("Str_Sys_Restore",  "Restore",  SC_RESTORE,  0xE923);
-            Add("Str_Sys_Move",     "Move",     SC_MOVE,     0xE7C2);
-            Add("Str_Sys_Size",     "Size",     SC_SIZE,     0xE740);
-            Add("Str_Sys_Minimize", "Minimize", SC_MINIMIZE, 0xE921);
-            Add("Str_Sys_Maximize", "Maximize", SC_MAXIMIZE, 0xE922);
-            menu.Items.Add(new Separator());
-            AddSystemMenuItems(menu);
-            Add("Str_Sys_Close",    "Close",    SC_CLOSE,    0xE8BB, gesture: "Alt+F4", danger: true);
             return menu;
+        }
+
+        private static IEnumerable<System.Windows.Controls.Primitives.ButtonBase> FindTiles(DependencyObject root)
+        {
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+                if (child is System.Windows.Controls.Primitives.ButtonBase button) yield return button;
+                foreach (var inner in FindTiles(child)) yield return inner;
+            }
         }
 
         private void SendSysCommand(int cmd)

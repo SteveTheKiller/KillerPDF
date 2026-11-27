@@ -166,8 +166,10 @@ public sealed class TabPlacementTests
     {
         var document = ViewerMarkup();
         var strip = Named(document, "TabStripBorder");
-        Assert.Contains(strip.Elements(), item => item.Name.LocalName == "Border.ContextMenu"
-            && item.Elements().Any(menu => (string?)menu.Attribute("Opened") == "TabPlacementMenu_Opened"));
+        // The band opens the placement card from ContextMenuOpening; the XAML menu is only the placeholder that
+        // makes WPF raise it.
+        Assert.Equal("TabStrip_ContextMenuOpening", (string?)strip.Attribute("ContextMenuOpening"));
+        Assert.Contains(strip.Elements(), item => item.Name.LocalName == "Border.ContextMenu");
         var grid = strip.Parent!;
         Assert.Equal(3, grid.Elements().Single(item => item.Name.LocalName == "Grid.RowDefinitions").Elements().Count());
         Assert.Equal("1", (string?)Named(document, "CardRow").Attribute(XName.Get("Row", "http://schemas.microsoft.com/winfx/2006/xaml/presentation"))

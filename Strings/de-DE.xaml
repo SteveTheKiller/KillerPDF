@@ -152,6 +152,7 @@ Die Seite kann durch ein Bild ihrer selbst ersetzt werden, in dem die markierten
     <sys:String x:Key="Str_Toolbar_TextUnder">Text unter Symbol</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Nur Text</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Symbolleiste ausblenden</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Symbolleiste einblenden</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Angedocktes Werkzeugmenü</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Schwebendes Werkzeugmenü</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Werkzeugmenü andocken oder schweben lassen</sys:String>
@@ -2284,6 +2285,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_Dlg_PageRange">Seitenzahlen oder Bereiche (1 bis {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Schritt {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Schaltflächen zur Seitennavigation anzeigen</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Seitentasten</sys:String>
     <sys:String x:Key="Str_Untitled">Unbenannt</sys:String>
     <sys:String x:Key="Str_Filter_Word">Word-Dokument</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Excel-Arbeitsmappe</sys:String>

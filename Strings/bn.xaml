@@ -152,6 +152,7 @@
     <sys:String x:Key="Str_Toolbar_TextUnder">আইকনের নিচে লেখা</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">শুধু লেখা</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">টুলবার লুকান</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">টুলবার দেখান</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">ডক করা টুল মেনু</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">ভাসমান টুল মেনু</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">টুল মেনু ডক বা ভাসমান করুন</sys:String>
@@ -2275,6 +2276,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Dlg_PageRange">পৃষ্ঠা নম্বর বা পরিসর (1 থেকে {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">ধাপ {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">পৃষ্ঠা নেভিগেশন বোতাম দেখান</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">পৃষ্ঠা বোতাম</sys:String>
     <sys:String x:Key="Str_Untitled">শিরোনামহীন</sys:String>
     <sys:String x:Key="Str_Filter_Word">Word ডকুমেন্ট</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Excel ওয়ার্কবুক</sys:String>

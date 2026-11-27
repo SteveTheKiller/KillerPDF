@@ -6,7 +6,6 @@ namespace KillerPDF.Controls;
 
 public partial class PdfViewer
 {
-    private static readonly object TabPlacementMenuTag = new();
     private static readonly Transform BottomTabTransform = (Transform)new ScaleTransform(1, -1).GetAsFrozen();
     private static readonly string[] TabPlacementMargins =
     [
@@ -26,28 +25,27 @@ public partial class PdfViewer
 
     private void NewTab_Click(object sender, RoutedEventArgs e) => Host?.NewDocumentTab(this);
 
-    private void TabPlacementMenu_Opened(object sender, RoutedEventArgs e)
-        => AddTabPlacementMenuItems((ContextMenu)sender);
-
-    private void AddTabPlacementMenuItems(ContextMenu menu)
+    // The blank band and its buttons open the tab placement card: the same two tiles the tab card carries, on the
+    // family card (Steve 2026-11-27: the old text rows read as the stock menu). A tab's own right-click is handled
+    // by Tab_RightClick and never reaches the band.
+    private void TabStrip_ContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
-        for (int index = menu.Items.Count - 1; index >= 0; index--)
-            if (menu.Items[index] is FrameworkElement item && ReferenceEquals(item.Tag, TabPlacementMenuTag))
-                menu.Items.RemoveAt(index);
-        if (menu.Items.Count > 0) menu.Items.Add(new Separator { Tag = TabPlacementMenuTag });
-        void AddChoice(bool bottom)
-        {
-            var item = MakeMenuItem(Loc(bottom ? "Str_Layout_TabsBottom" : "Str_Layout_TabsTop"),
-                (_, _) => Host?.SetTabPlacement(bottom), GestureFor(bottom ? "AltShift:Down" : "AltShift:Up"),
-                bottom ? "\uE70D" : "\uE70E");
-            item.Tag = TabPlacementMenuTag;
-            item.IsCheckable = true;
-            item.IsChecked = TabsAtBottom == bottom;
-            menu.Items.Add(item);
-        }
-        AddChoice(false);
-        AddChoice(true);
+        e.Handled = true;
+        if (Host is not { } host) return;
+        var menu = MakeThemedMenu();
+        host.FillCardMenu(menu, 3, TabPlacementTiles());
+        menu.PlacementTarget = TabStripBorder;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+        menu.IsOpen = true;
     }
+
+    private Features.ViewerCardTile[] TabPlacementTiles() =>
+    [
+        new(GlyphText(0xE70E), Loc("Str_Layout_TabsTop"), "AltShift:Up", () => Host?.SetTabPlacement(false), true)
+            { Checked = !TabsAtBottom },
+        new(GlyphText(0xE70D), Loc("Str_Layout_TabsBottom"), "AltShift:Down", () => Host?.SetTabPlacement(true), true)
+            { Checked = TabsAtBottom },
+    ];
 
     private void ApplyTabPlacementChrome(bool show)
     {

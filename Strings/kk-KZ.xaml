@@ -77,6 +77,7 @@
     <sys:String x:Key="Str_Toolbar_TextUnder">Мәтін белгішенің астында</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Тек мәтін</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Құралдар тақтасын жасыру</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Құралдар тақтасын көрсету</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Бекітілген құрал мәзірі</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Қалқымалы құрал мәзірі</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Құрал мәзірін бекіту немесе қалқытып қою</sys:String>
@@ -2298,6 +2299,7 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Dlg_PageRange">Бет нөмірлері немесе ауқымдары (1 мен {0} аралығы)</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">{0}-қадам: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Беттерді шарлау түймелерін көрсету</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Бет түймелері</sys:String>
     <sys:String x:Key="Str_Untitled">Атаусыз</sys:String>
     <sys:String x:Key="Str_Filter_Word">Word құжаты</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Excel жұмыс кітабы</sys:String>

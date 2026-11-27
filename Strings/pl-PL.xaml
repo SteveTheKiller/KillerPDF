@@ -156,6 +156,7 @@ Stronę można zastąpić jej obrazem z zaczernionymi zaznaczonymi obszarami. Te
     <sys:String x:Key="Str_Toolbar_TextUnder">Tekst pod ikonami</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Tylko tekst</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Ukryj pasek narzędzi</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Pokaż pasek narzędzi</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Zadokowane menu narzędzia</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Pływające menu narzędzia</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Zadokuj lub odepnij menu narzędzia</sys:String>
@@ -2283,6 +2284,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Dlg_PageRange">Numery stron lub zakresy (od 1 do {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Krok {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Pokaż przyciski nawigacji po stronach</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Przyciski stron</sys:String>
     <sys:String x:Key="Str_Untitled">Bez tytułu</sys:String>
     <sys:String x:Key="Str_Filter_Word">Dokument Word</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Skoroszyt Excel</sys:String>

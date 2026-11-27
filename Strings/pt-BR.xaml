@@ -156,6 +156,7 @@ A página pode ser substituída por uma imagem dela mesma com as áreas marcadas
     <sys:String x:Key="Str_Toolbar_TextUnder">Texto sob os ícones</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Somente texto</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Ocultar barra de ferramentas</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Mostrar barra de ferramentas</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Menu da ferramenta acoplado</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Menu da ferramenta flutuante</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Acoplar ou destacar o menu da ferramenta</sys:String>
@@ -2295,6 +2296,7 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_Dlg_PageRange">Números de página ou intervalos (1 a {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Etapa {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Mostrar botões de navegação de páginas</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Botões de página</sys:String>
     <sys:String x:Key="Str_Untitled">Sem título</sys:String>
     <sys:String x:Key="Str_Filter_Word">Documento do Word</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Pasta de trabalho do Excel</sys:String>

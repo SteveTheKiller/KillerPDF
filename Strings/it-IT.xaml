@@ -156,6 +156,7 @@ La pagina può essere sostituita da un'immagine di sé stessa con le aree contra
     <sys:String x:Key="Str_Toolbar_TextUnder">Testo sotto le icone</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Solo testo</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Nascondi barra strumenti</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Mostra barra strumenti</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Menu dello strumento ancorato</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Menu dello strumento mobile</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Ancora o sgancia il menu dello strumento</sys:String>
@@ -2295,6 +2296,7 @@ Vuoi ridimensionare le pagine a una dimensione supportata? Le pagine manterranno
     <sys:String x:Key="Str_Dlg_PageRange">Numeri di pagina o intervalli (da 1 a {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Passaggio {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Mostra i pulsanti di navigazione delle pagine</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Pulsanti pagina</sys:String>
     <sys:String x:Key="Str_Untitled">Senza titolo</sys:String>
     <sys:String x:Key="Str_Filter_Word">Documento Word</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Cartella di lavoro di Excel</sys:String>

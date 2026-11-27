@@ -156,6 +156,7 @@ Az oldal lecserélhető a saját képére, amelyen a megjelölt területek feket
     <sys:String x:Key="Str_Toolbar_TextUnder">Szöveg az ikonok alatt</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Csak szöveg</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Eszköztár elrejtése</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Eszköztár megjelenítése</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Rögzített eszközmenü</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Lebegő eszközmenü</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Eszközmenü rögzítése vagy lebegtetése</sys:String>
@@ -2282,6 +2283,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Dlg_PageRange">Oldalszámok vagy tartományok (1 és {0} között)</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">{0}. lépés: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Oldalnavigációs gombok megjelenítése</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Lapozógombok</sys:String>
     <sys:String x:Key="Str_Untitled">Névtelen</sys:String>
     <sys:String x:Key="Str_Filter_Word">Word-dokumentum</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Excel-munkafüzet</sys:String>

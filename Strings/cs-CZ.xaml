@@ -156,6 +156,7 @@ Stránku lze nahradit jejím obrázkem se začerněnými označenými oblastmi. 
     <sys:String x:Key="Str_Toolbar_TextUnder">Text pod ikonami</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Pouze text</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Skrýt panel nástrojů</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Zobrazit panel nástrojů</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Ukotvená nabídka nástroje</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Plovoucí nabídka nástroje</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Ukotvit nebo uvolnit nabídku nástroje</sys:String>
@@ -2280,6 +2281,7 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Dlg_PageRange">Čísla stránek nebo rozsahy (1 až {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Krok {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Zobrazit tlačítka pro přechod mezi stránkami</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Tlačítka stránek</sys:String>
     <sys:String x:Key="Str_Untitled">Bez názvu</sys:String>
     <sys:String x:Key="Str_Filter_Word">Dokument Word</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Excelový sešit</sys:String>

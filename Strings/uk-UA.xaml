@@ -156,6 +156,7 @@
     <sys:String x:Key="Str_Toolbar_TextUnder">Текст під піктограмами</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Лише текст</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Сховати панель інструментів</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Показати панель інструментів</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Закріплене меню інструмента</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Плаваюче меню інструмента</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Закріпити або відкріпити меню інструмента</sys:String>
@@ -2295,6 +2296,7 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Dlg_PageRange">Номери сторінок або діапазони (від 1 до {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Крок {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Показувати кнопки переходу між сторінками</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Кнопки сторінок</sys:String>
     <sys:String x:Key="Str_Untitled">Без назви</sys:String>
     <sys:String x:Key="Str_Filter_Word">Документ Word</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Книга Excel</sys:String>

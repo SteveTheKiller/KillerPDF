@@ -156,6 +156,7 @@ Siden kan erstattes med et bilde av seg selv der de markerte områdene er sverte
     <sys:String x:Key="Str_Toolbar_TextUnder">Tekst under ikoner</sys:String>
     <sys:String x:Key="Str_Toolbar_TextOnly">Bare tekst</sys:String>
     <sys:String x:Key="Str_Toolbar_Hide">Skjul verktøylinjen</sys:String>
+    <sys:String x:Key="Str_Toolbar_Show">Vis verktøylinjen</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Forankret verktøymeny</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Flytende verktøymeny</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Forankre eller frigjør verktøymenyen</sys:String>
@@ -2295,6 +2296,7 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_Dlg_PageRange">Sidetall eller områder (1 til {0})</sys:String>
     <sys:String x:Key="Str_Watch_FailedStep">Trinn {0}: {1}</sys:String>
     <sys:String x:Key="Str_NavigationButtons_Show">Vis knapper for sidenavigering</sys:String>
+    <sys:String x:Key="Str_NavigationButtons_Tile">Sideknapper</sys:String>
     <sys:String x:Key="Str_Untitled">Uten navn</sys:String>
     <sys:String x:Key="Str_Filter_Word">Word-dokument</sys:String>
     <sys:String x:Key="Str_Filter_Excel">Excel-regneark</sys:String>
