@@ -6,12 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.8] - 2026-11-27
 
-1.9.8 is a quick bugfix release for the restore bar, right-clicks on turned pages and in Grid, temp copies that piled up until exit, and Merge with nothing open.
+1.9.8 is a quick bugfix release for the restore bar, right-clicks on turned pages and in Grid, temp copies that piled up until exit, OCR of screenshots, and Merge with nothing open.
 
 ### Fixed
 
 - Updating while the "Restore last session" bar is up brings the bar back after the restart. The update used to skip it and then overwrite the stored session with an empty one.
-- Closing a tab or a window deletes its working copies from KillerPDF's temp folder right away, and a saved tab keeps at most two. They used to pile up until KillerPDF exited, so opening or saving large files over and over could fill the disk (#495).
+- Closing a tab or a window deletes its working copies from KillerPDF's temp folder right away, and a saved tab keeps only its current working copy and the one before it. They used to pile up until KillerPDF exited, so opening or saving large files over and over could fill the disk (#495).
+- OCR reads a screenshot, such as a pasted spreadsheet, at about one and a half times its own resolution. Blown up to the usual OCR size, whole columns of numbers came out wrong or went missing.
 - Right-click works on a page after Rotate Left turns it upright, and on the first tile in Grid and Two-Page. The turned page used to ignore the right button, and the first tile opened the current page's menu instead of its own.
 - Rotating a page in Grid keeps the grid's zoom instead of blowing the whole grid up to one page's size.
 - In Light, title bar text has almost no shadow, so a dialog name like "Merge files" no longer looks smudged (#495).
