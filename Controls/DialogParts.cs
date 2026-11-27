@@ -72,7 +72,8 @@ internal static class DialogParts
     internal static DockPanel Header(string title, params Button[] icons)
     {
         var row = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-        var strip = new StackPanel { Orientation = Orientation.Horizontal };
+        // Right-aligned too, so the icons stay on the right when no title takes the rest of the row.
+        var strip = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         foreach (Button icon in icons) strip.Children.Add(icon);
         DockPanel.SetDock(strip, Dock.Right);
         row.Children.Add(strip);
