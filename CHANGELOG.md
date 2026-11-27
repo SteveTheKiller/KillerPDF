@@ -6,30 +6,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.8] - Unreleased
 
-1.9.8 keeps your last session when you update from the restore bar, fixes right-clicks on turned pages and in Grid, and turns the window menu and the tab strip menu into cards.
+1.9.8 is a quick bugfix release for the restore bar, right-clicks on turned pages and in Grid, temp copies that piled up until exit, and Merge with nothing open.
 
 ### Fixed
 
 - Updating while the "Restore last session" bar is up brings the bar back after the restart. The update used to skip it and then overwrite the stored session with an empty one.
+- Closing a tab or a window deletes its working copies from KillerPDF's temp folder right away, and a saved tab keeps at most two. They used to pile up until KillerPDF exited, so opening or saving large files over and over could fill the disk (#495).
+- Right-click works on a page after Rotate Left turns it upright, and on the first tile in Grid and Two-Page. The turned page used to ignore the right button, and the first tile opened the current page's menu instead of its own.
+- Rotating a page in Grid keeps the grid's zoom instead of blowing the whole grid up to one page's size.
+- In Light, title bar text has almost no shadow, so a dialog name like "Merge files" no longer looks smudged (#495).
 - The About card's description wraps 8px short of the card's right side, so its last word no longer runs into the edge.
 - In 98SE with the tabs at the bottom, the selected first tab carries the page's left border straight down its side. The border used to stop at the tab and jog one pixel left.
-- In Light, the shadow under title bar text is barely there, so a dialog's name like "Merge files" no longer looks smudged.
-- Right-click works on a page after Rotate Left turns it upright. A page stored on its side went dead to the right button once it was turned back.
-- In Grid and Two-Page, right-clicking the first tile opens that page's menu. It used to open the current page's menu, so a blank spot could offer another page's link.
-- Rotating a page in Grid keeps the grid's zoom instead of blowing the whole grid up to one page's size.
-- Closing a tab or a window deletes its working copies from KillerPDF's temp folder right away. They used to stay until KillerPDF exited, so opening large files over and over could fill the disk.
-- A tab keeps at most two copies however often it is saved. Every save used to leave its copies behind until exit.
-- In the What's new card, the notes start 4px below the app icon, the same gap as above it. The icon used to touch the notes.
-- In 98SE, the What's new card names KillerPDF once, in its caption, with the app icon as tall as the caption. The row under the caption repeated the icon and name.
+- The What's new card's notes start 4px below the app icon instead of touching it. In 98SE, the card names KillerPDF once, in its caption, with the icon as tall as the caption.
 
 ### Changed
 
-- The window menu (Alt+Space, or a right-click on the title bar) is now a card of nine tiles, with Close last. It adds Full Screen and the page buttons toggle, and Size has its own icon.
-- The window menu always has a Show toolbar tile, so a hidden toolbar can come back without Alt+M.
+- Merge files works with no document open, from the toolbar, Alt+Shift+B or Tool Search, and names itself only in its title bar (#495).
+- The window menu (Alt+Space, or a right-click on the title bar) is now a card of nine tiles, with Close last. It adds Full Screen, the page buttons toggle and a Show toolbar tile that is always there, and Size has its own icon.
 - Right-clicking the empty tab strip opens a card with Tabs on top and Tabs on bottom instead of a text menu.
 - The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal.
-- Merge files names itself only in its title bar. The row above the file list keeps just its buttons.
-- Merge works with no document open, from the toolbar, Alt+Shift+B or Tool Search, since it always builds a new document.
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
 - The What's new card's Got it button is taller and sits centered beside the header.
 
