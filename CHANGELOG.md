@@ -19,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The window menu (Alt+Space, or a right-click on the title bar) is now a card of nine tiles, with Close last. It adds Full Screen and the page buttons toggle, and Size has its own icon.
 - The window menu always has a Show toolbar tile, so a hidden toolbar can come back without Alt+M.
 - Right-clicking the empty tab strip opens a card with Tabs on top and Tabs on bottom instead of a text menu.
+- The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal.
 
 ## [1.9.7] - 2026-11-27
 

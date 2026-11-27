@@ -67,8 +67,7 @@ public sealed class RetroTabBorderTests
             Assert.Equal(255, foot.A);
             Assert.True(foot.G > 150 && foot.B < 64, $"Side {x} above the foot is {foot}.");
         }
-        // The foot curves out into the card (#528), so the face fills the side column on the last row.
-        Assert.Equal(Colors.White, Pixel(tab, 0, 29));
+        // The foot curves out into the card (#528), so the face fills the last row inside the side.
         Assert.Equal(Colors.White, Pixel(tab, 1, 29));
 
         // A solid ring (the focused pane's) is drawn as it is.
@@ -120,17 +119,53 @@ public sealed class RetroTabBorderTests
         host.Measure(new Size(220, 30));
         host.Arrange(new Rect(0, 0, 220, 30));
 
-        // The last row: the tab's side column, then four face pixels outside it, then the curve's
-        // two edge pixels, then the card line carrying on under the next tab.
+        // The foot is the 6px top corner turned inside out: the side runs straight down to six rows
+        // above the last, then curves out and lands on the last row six pixels past the side.
+        Assert.Equal(edge, Pixel(host, 199, 23));
+        // The last row: the tab's side column, then the face outside it, then the curve landing,
+        // then the card line carrying on under the next tab.
         Assert.Equal(Colors.White, Pixel(host, 199, 29));
-        foreach (int x in new[] { 200, 201, 202, 203 })
+        foreach (int x in new[] { 200, 201 })
             Assert.Equal(pane, Pixel(host, x, 29));
-        Assert.Equal(edge, Pixel(host, 204, 29));
-        Assert.Equal(edge, Pixel(host, 205, 29));
-        Assert.Equal(line, Pixel(host, 206, 29));
-        // The row above: two face pixels, then the curve.
-        Assert.Equal(pane, Pixel(host, 201, 28));
-        Assert.Equal(edge, Pixel(host, 202, 28));
+        Color landing = Pixel(host, 204, 29);
+        Assert.True(landing.B > 200 && landing.R < 64, $"The curve's landing is {landing}.");
+        Assert.Equal(line, Pixel(host, 205, 29));
+    });
+
+    [Fact]
+    public void TheFootIsAnArcNotAStaircase() => OnSta(() =>
+    {
+        // Steve 2026-11-27: the old foot was four rows of hand-placed pixels and read as a straight
+        // diagonal. An arc's stroke moves out slowly where it leaves the side and quickly where it
+        // lands, so the row where the stroke crosses the 45-degree line sits nearer the bottom.
+        Color edge = Color.FromRgb(0, 0, 255);
+        var tab = Tab(new CornerRadius(8, 8, 0, 0), new Thickness(1, 1, 1, 0), new Grid());
+        tab.Background = Brushes.White;
+        tab.BorderBrush = new SolidColorBrush(edge);
+        var host = new Grid { Width = 220, Height = 30, Background = Brushes.Black };
+        tab.Width = 200;
+        tab.HorizontalAlignment = HorizontalAlignment.Left;
+        host.Children.Add(tab);
+        host.Measure(new Size(220, 30));
+        host.Arrange(new Rect(0, 0, 220, 30));
+
+        // Rows counted up from the last one: how far out from the side the stroke is darkest.
+        int Out(int up)
+        {
+            int best = 0, bestBlue = -1;
+            for (int dx = 0; dx <= 9; dx++)
+            {
+                Color c = Pixel(host, 199 + dx, 29 - up);
+                int blue = c.B - c.R;
+                if (blue > bestBlue) { bestBlue = blue; best = dx; }
+            }
+            return best;
+        }
+        // Radius 8: the stroke leaves the side seven rows up and lands seven pixels out.
+        Assert.Equal(0, Out(7));
+        Assert.Equal(7, Out(0));
+        // Halfway up it has barely left the side, which a straight diagonal would have half done.
+        Assert.True(Out(4) <= 2, $"Four rows up the stroke is {Out(4)} out.");
     });
 
     [Theory]

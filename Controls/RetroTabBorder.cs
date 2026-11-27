@@ -147,45 +147,62 @@ namespace KillerPDF.Controls
         /// runs from the tab into the pane's border without a hard corner.
         /// </summary>
         /// <remarks>
-        /// Drawn pixel by pixel in the edge's own color, like the 98SE edges below. An anti-aliased
-        /// arc this small came out as dim half-pixels that read as a break between the tab's side
-        /// and the card. The tab's last row is the card's top border row (the card tucks into the
-        /// band by 1px), so the curve lands on that row.
+        /// The foot is the top corner turned inside out (Steve 2026-11-27): the same radius and the same 1px stroke, drawn
+        /// as the same kind of arc, so the bottom curve reads as the top one reversed. It was a four-row pixel staircase,
+        /// which came out as a straight diagonal. The arc leaves the side column at the radius's height and lands on the
+        /// tab's last row, which is the card's top border row (the card tucks into the band by 1px).
         /// </remarks>
         private void DrawFlare(DrawingContext dc, Rect outer, Thickness b)
         {
-            int w = (int)Math.Round(outer.Width), h = (int)Math.Round(outer.Height);
-            if (h < 12 || w < 24 || BorderBrush is not Brush edge || b.Left <= 0 || b.Right <= 0) return;
-            // Per row, counted up from the tab's last row: the curve's pixels and how far out the
-            // face reaches, both as offsets outward from the side column.
-            (int From, int To, int Face)[] rows = { (5, 6, 4), (3, 4, 2), (2, 2, 1), (1, 1, 0) };
-            void Px(Brush brush, int x, int y, int cw = 1) => dc.DrawRectangle(brush, null, new Rect(x, y, cw, 1));
+            double w = Math.Round(outer.Width), h = Math.Round(outer.Height);
+            if (BorderBrush is not Brush border || b.Left <= 0 || b.Right <= 0) return;
+            // A fading outline (an unfocused pane) is all but gone at the foot, where the card's own edge runs up the
+            // side beneath it, so the curve carries that edge on. A solid ring carries itself.
+            Brush edge = BorderBrush is SolidColorBrush ? border : DividerBrush ?? border;
             // The face inside the curve lies outside the tab. A theme's painted face (Trash Polka's ink, ThemeMotif) is
             // clipped to the tab's own rectangle and paints nothing there, so the card's top line under the next tab
             // showed through and ran on to the tab's side (Steve 2026-11-26). Out there the face takes the pane's own
             // solid color: the active tab's face is ContentPaneBrush, the base the painted face is laid over.
             Brush? outside = Background is SolidColorBrush ? Background
                 : TryFindResource("ContentPaneBrush") as SolidColorBrush ?? Background;
-            for (int k = 0; k < rows.Length; k++)
+            if (FlareLeft) Foot(CornerRadius.TopLeft, 0, -1);
+            if (FlareRight) Foot(CornerRadius.TopRight, w - 1, 1);
+
+            // side: the side column's left x. dir: -1 curves left, 1 curves right.
+            void Foot(double radius, double side, int dir)
             {
-                int y = h - 1 - k;
-                var (from, to, face) = rows[k];
-                // Left: the side column is 0 and outward is negative.
-                if (FlareLeft)
-                {
-                    if (Background != null) Px(Background, 0, y);
-                    if (outside != null && face > 0) Px(outside, -face, y, face);
-                    Px(edge, -to, y, to - from + 1);
-                }
-                // Right: the side column is w - 1 and outward is positive.
-                if (FlareRight)
-                {
-                    if (Background != null) Px(Background, w - 1, y);
-                    if (outside != null && face > 0) Px(outside, w, y, face);
-                    Px(edge, w - 1 + from, y, to - from + 1);
-                }
+                // The stroke's outer edge takes the top corner's radius and its inner edge one less, the top's own pair,
+                // with the face on the far side of the stroke from the arc's center.
+                double r = Math.Min(radius, Math.Min(h / 2, w / 4));
+                if (r < 2) return;
+                double near = r - 1;
+                // The center sits out from the side and up from the last row, so the stroke is the side column where it
+                // leaves and the last row where it lands.
+                var center = new Point(dir > 0 ? side + 1 + near : side - near, h - 1 - near);
+                var box = new Rect(Math.Min(side, center.X), center.Y, Math.Abs(center.X - side) + (dir > 0 ? 0 : 1), h - center.Y);
+                var quarter = new RectangleGeometry(box);
+                var hole = new EllipseGeometry(center, near, near);
+                Geometry faceArea = new CombinedGeometry(GeometryCombineMode.Exclude, quarter, hole);
+                Geometry stroke = new CombinedGeometry(GeometryCombineMode.Intersect, quarter,
+                    new CombinedGeometry(GeometryCombineMode.Exclude, new EllipseGeometry(center, r, r), hole));
+                // The face runs under the stroke, so the stroke's edge never shows the strip through a seam. Inside the
+                // tab (the side column) it is the tab's own face; outside it is the pane color.
+                var column = new RectangleGeometry(new Rect(side, center.Y, 1, h - center.Y));
+                var beyond = new RectangleGeometry(dir > 0
+                    ? new Rect(side + 1, center.Y, center.X - side - 1, h - center.Y)
+                    : new Rect(center.X, center.Y, side - center.X, h - center.Y));
+                if (Background != null) dc.DrawGeometry(Background, null, new CombinedGeometry(GeometryCombineMode.Intersect, faceArea, column));
+                if (outside != null) dc.DrawGeometry(outside, null, new CombinedGeometry(GeometryCombineMode.Intersect, faceArea, beyond));
+                dc.DrawGeometry(edge, null, stroke);
             }
         }
+
+        /// <summary>
+        /// The foot's curve reaches past the tab into its neighbors. Only the tab's own rectangle takes the pointer, so a
+        /// click on the neighbor's close button or title at the foot reaches the neighbor.
+        /// </summary>
+        protected override HitTestResult? HitTestCore(PointHitTestParameters hitTestParameters)
+            => new Rect(RenderSize).Contains(hitTestParameters.HitPoint) ? base.HitTestCore(hitTestParameters) : null;
 
         private static Geometry TopRounded(Rect rect, double left, double right)
         {
