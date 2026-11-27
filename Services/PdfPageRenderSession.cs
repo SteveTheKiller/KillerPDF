@@ -24,6 +24,8 @@ internal sealed class PdfPageRenderSession : IDisposable
     private readonly int _maximumHeight;
     private readonly double _scale;
     private readonly bool _forPrinting;
+    private readonly EngineDocument _document;
+    private KillerPdf.Engine.Documents.PdfPageContentReader? _contentReader;
     // One shared cache per parsed document. Attached via a ConditionalWeakTable so the cache
     // is reclaimed automatically when the document itself becomes unreachable. Passing it to
     // every PdfPageRenderer built for the same document means viewer, sidebar-thumbnail,
@@ -77,6 +79,7 @@ internal sealed class PdfPageRenderSession : IDisposable
     {
         _engineRenderer = new EngineRenderer(document, InstalledPdfFontResolver.Instance,
             SharedCacheFor(document), WicJpegDecoder.Instance);
+        _document = document;
         _enginePages = sizedPages;
         _maximumWidth = maximumWidth;
         _maximumHeight = maximumHeight;
@@ -303,6 +306,33 @@ internal sealed class PdfPageRenderSession : IDisposable
             }), cancellationToken);
         rendered.RequireComplete(pageIndex);
         return rendered;
+    }
+
+    /// <summary>The base page for OCR: nearer its largest image's own pixels when the usual
+    /// <paramref name="maximum"/> would blow that image up (<see cref="OcrRenderSize"/>), else at the session's size.</summary>
+    internal PdfRenderedPage RenderOcrPage(int pageIndex, int maximum, CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_engineRenderer is null, this);
+        if (pageIndex < 0 || pageIndex >= _enginePages.Count)
+            throw new ArgumentOutOfRangeException(nameof(pageIndex));
+        EnginePageInformation page = _enginePages[pageIndex];
+        bool quarterTurn = page.Rotation is 90 or 270;
+        double width = (float)(quarterTurn ? page.Height : page.Width);
+        double height = (float)(quarterTurn ? page.Width : page.Height);
+        IReadOnlyList<KillerPdf.Engine.Documents.PdfExtractedImage> images;
+        try
+        {
+            _contentReader ??= new KillerPdf.Engine.Documents.PdfPageContentReader(_document);
+            images = _contentReader.Read(pageIndex, cancellationToken).Images;
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException and not OperationCanceledException)
+        {
+            // A page whose content cannot be read for its images still renders and reads at the usual size.
+            images = [];
+        }
+        return OcrRenderSize.For(width, height, images, maximum) is { } size
+            ? RenderBasePage(pageIndex, size.Width, size.Height, cancellationToken)
+            : RenderBasePage(pageIndex, cancellationToken);
     }
 
     // Printing and image export pass requireComplete: false and name the incomplete pages

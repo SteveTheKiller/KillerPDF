@@ -345,9 +345,11 @@ public sealed class RenderBoundaryTests
         Assert.Contains("exception is not OperationCanceledException", boundary,
             StringComparison.Ordinal);
         Assert.Equal(2, Count(rasterize, "cancellationToken: ct"));
-        Assert.Contains("RenderBasePage(pages[i], ct)", ocr, StringComparison.Ordinal);
-        Assert.Contains("RenderBasePage(pageIdx, ct)", ocr, StringComparison.Ordinal);
-        Assert.Equal(2, Count(ocr, "RenderBasePage(i, ct)"));
+        // Every recognizing render sizes the page by its largest image (OcrRenderSize) and keeps the token.
+        Assert.Contains("RenderOcrPage(pages[i], OcrRenderMax, ct)", ocr, StringComparison.Ordinal);
+        Assert.Contains("RenderOcrPage(pageIdx, OcrRenderMax, ct)", ocr, StringComparison.Ordinal);
+        Assert.Equal(2, Count(ocr, "RenderOcrPage(i, OcrRenderMax, ct)"));
+        Assert.Contains("RenderBasePage(pageIndex, size.Width, size.Height, cancellationToken)", boundary, StringComparison.Ordinal);
         Assert.Contains("session.RenderBasePage(pageIndex, ct)", ocr, StringComparison.Ordinal);
         Assert.Contains("session.RenderBasePage(pageIndex, size.Width, size.Height, ct)", ocr, StringComparison.Ordinal);
         Assert.Contains("RenderViewingPage(lease, i, renderW, token,", viewer);

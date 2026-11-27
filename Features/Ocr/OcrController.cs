@@ -68,7 +68,7 @@ namespace KillerPDF.Features
                         int progress = i;
                         _host.Window.Dispatcher.Invoke(() => _host.SetBusyMessage(
                             $"{_host.Loc("Str_Busy_Ocr")} {progress + 1}/{pages.Length}"));
-                        PdfRenderedPage page = renderSession.RenderBasePage(pages[i], ct);
+                        PdfRenderedPage page = renderSession.RenderOcrPage(pages[i], OcrRenderMax, ct);
                         int w = page.Width;
                         int h = page.Height;
                         ReadOnlyMemory<byte> bgra = page.Pixels;
@@ -148,7 +148,7 @@ namespace KillerPDF.Features
             {
                 using var renderSession = PdfPageRenderSession.OpenEngineFirst(
                     file, OcrRenderMax, OcrRenderMax, protection);
-                PdfRenderedPage page = renderSession.RenderBasePage(pageIdx, ct);
+                PdfRenderedPage page = renderSession.RenderOcrPage(pageIdx, OcrRenderMax, ct);
                 int w = page.Width;
                 int h = page.Height;
                 ReadOnlyMemory<byte> bgra = page.Pixels;
@@ -321,7 +321,7 @@ namespace KillerPDF.Features
                 if (ct.IsCancellationRequested) return (i, 0);
                 report(i, pages);
 
-                PdfRenderedPage page = renderSession.RenderBasePage(i, ct);
+                PdfRenderedPage page = renderSession.RenderOcrPage(i, OcrRenderMax, ct);
                 int w = page.Width;
                 int h = page.Height;
                 byte[] bgra = page.Pixels;
@@ -722,7 +722,7 @@ namespace KillerPDF.Features
                 if (ct.IsCancellationRequested) return 0;
                 report(i, pageCount);
 
-                PdfRenderedPage page = renderSession.RenderBasePage(i, ct);
+                PdfRenderedPage page = renderSession.RenderOcrPage(i, OcrRenderMax, ct);
                 int w = page.Width;
                 int h = page.Height;
                 byte[] bgra = page.Pixels;

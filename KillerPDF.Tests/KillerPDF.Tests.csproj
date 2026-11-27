@@ -87,6 +87,7 @@
     <Compile Include="..\Services\OcrPdfOutputSuggestion.cs" Link="Services\OcrPdfOutputSuggestion.cs" />
     <Compile Include="..\Services\SourceFontKind.cs" Link="Services\SourceFontKind.cs" />
     <Compile Include="..\Services\ScanPixels.cs" Link="Services\ScanPixels.cs" />
+    <Compile Include="..\Services\OcrRenderSize.cs" Link="Services\OcrRenderSize.cs" />
     <Compile Include="..\Services\TranslationFileReader.cs" Link="Services\TranslationFileReader.cs" />
     <Compile Include="..\Services\ProcessTempFiles.cs" Link="Services\ProcessTempFiles.cs" />
     <Compile Include="..\Services\TwainScan.cs" Link="Services\TwainScan.cs" />
