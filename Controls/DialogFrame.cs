@@ -181,6 +181,9 @@ namespace KillerPDF
                         if (!wordmarkRun) run.SetResourceReference(System.Windows.Documents.TextElement.FontFamilyProperty, "FileNameFont");
                         if (!shadow) run.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty,
                             run.Text == "PDF" ? "AccentLogo" : wordmarkRun ? "TextBrush" : "FilenameBrush");
+                        // The shadow sits behind the wordmark only. The title words never carry one,
+                        // as the main window's file name doesn't.
+                        else if (!wordmarkRun) run.Foreground = Brushes.Transparent;
                     }
                 }
                 return sp;

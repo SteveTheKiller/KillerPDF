@@ -15,7 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - OCR reads a screenshot, such as a pasted spreadsheet, at about one and a half times its own resolution. Blown up to the usual OCR size, whole columns of numbers came out wrong or went missing.
 - Right-click works on a page after Rotate Left turns it upright, and on the first tile in Grid and Two-Page. The turned page used to ignore the right button, and the first tile opened the current page's menu instead of its own.
 - Rotating a page in Grid keeps the grid's zoom instead of blowing the whole grid up to one page's size.
-- In Light, title bar text has almost no shadow, so a dialog name like "Merge files" no longer looks smudged (#495).
+- A dialog's title bar name, such as "Merge files", has no shadow in any theme, so it no longer looks smudged. Only the wordmark keeps its shadow, as in the main window (#495).
 - The About card's description wraps 8px short of the card's right side, so its last word no longer runs into the edge.
 - In 98SE with the tabs at the bottom, the selected first tab carries the page's left border straight down its side. The border used to stop at the tab and jog one pixel left.
 - The What's new card's notes start 4px below the app icon instead of touching it. In 98SE, the card names KillerPDF once, in its caption, with the icon as tall as the caption.
@@ -24,6 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - Merge files works with no document open, from the toolbar, Alt+Shift+B or Tool Search, and names itself only in its title bar (#495).
 - The window menu (Alt+Space, or a right-click on the title bar) is now a card of nine tiles, with Close last. It adds Full Screen, the page buttons toggle and a Show toolbar tile that is always there, and Size has its own icon.
+- Tool Search's box takes the magnifier's place, with the magnifier inside it. Its results hang straight off the box at the same width, like every other dropdown.
 - Right-clicking the empty tab strip opens a card with Tabs on top and Tabs on bottom instead of a text menu.
 - The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal.
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
