@@ -34,8 +34,11 @@ public partial class PdfViewer
         if (Host is not { } host) return;
         var menu = MakeThemedMenu();
         host.FillCardMenu(menu, 3, TabPlacementTiles());
-        menu.PlacementTarget = TabStripBorder;
-        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+        // From the keyboard (Shift+F10 or the menu key) there is no pointer, so the card opens under what has focus.
+        bool keyboard = e.CursorLeft < 0 || e.CursorTop < 0;
+        menu.PlacementTarget = keyboard && e.OriginalSource is UIElement source ? source : TabStripBorder;
+        menu.Placement = keyboard ? System.Windows.Controls.Primitives.PlacementMode.Bottom
+            : System.Windows.Controls.Primitives.PlacementMode.MousePoint;
         menu.IsOpen = true;
     }
 

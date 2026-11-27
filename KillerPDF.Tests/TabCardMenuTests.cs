@@ -18,7 +18,14 @@ public sealed class TabCardMenuTests
         int start = source.IndexOf("private void Tab_RightClick(", System.StringComparison.Ordinal);
         int end = source.IndexOf("private static string GlyphText(", start, System.StringComparison.Ordinal);
         Assert.True(start >= 0 && end > start);
-        return source[start..end];
+        string body = source[start..end];
+        // The two placement tiles are the ones the empty strip's card shows, built once in TabPlacementTiles.
+        Assert.Contains(".. TabPlacementTiles(),", body);
+        string placement = Read("Controls", "Viewer", "PdfViewer.TabPlacement.cs");
+        int tilesStart = placement.IndexOf("private Features.ViewerCardTile[] TabPlacementTiles()", System.StringComparison.Ordinal);
+        int tilesEnd = placement.IndexOf("];", tilesStart, System.StringComparison.Ordinal);
+        Assert.True(tilesStart >= 0 && tilesEnd > tilesStart);
+        return body + placement[tilesStart..tilesEnd];
     }
 
     [Fact]

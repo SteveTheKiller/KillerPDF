@@ -526,10 +526,7 @@ namespace KillerPDF.Controls
                 // Ctrl+Shift+N moves the active tab the same way; dragging a tab out of the window does too.
                 new(GlyphText(0xE8A7), Loc("Str_Ctx_MoveToNewWindow"), "CtrlShift:N", () => Host?.TearOutTab(this, s), movable),
                 new(GlyphText(0xE8AB), Loc("Str_Card_Move"), null, null, moveTo.IsEnabled) { Flyout = moveTo },
-                new(GlyphText(0xE70E), Loc("Str_Layout_TabsTop"), "AltShift:Up", () => Host?.SetTabPlacement(false), true)
-                    { Checked = !TabsAtBottom },
-                new(GlyphText(0xE70D), Loc("Str_Layout_TabsBottom"), "AltShift:Down", () => Host?.SetTabPlacement(true), true)
-                    { Checked = TabsAtBottom },
+                .. TabPlacementTiles(),
             ]);
             menu.PlacementTarget = fe;
             menu.IsOpen = true;
