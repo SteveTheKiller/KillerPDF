@@ -1809,6 +1809,7 @@ namespace KillerPDF.Shell
                     var completeSource = CompleteDocumentSource.Capture(tempEdited);
                     // The working copy reopens before the destination changes: a failed reopen then
                     // leaves the file on disk untouched and the tab on its current document.
+                    string cleanBeforeReopen = tempClean;
                     var reopened = ReopenCleanWorkingCopy(ref tempClean);
                     // A failed publish leaves the tab on its current document, so the copy just
                     // reopened is closed here instead of holding its file until the app exits.
@@ -1818,6 +1819,10 @@ namespace KillerPDF.Shell
                         reopened.Close();
                         throw;
                     }
+                    // Publish copied the finished bytes out, so the copy they were built in is done (#495).
+                    DeleteWorkingCopy(tempEdited);
+                    string? previousComplete = _completeDocumentSource?.Path;
+                    string? previousWorking = _currentFile;
                     _completeDocumentSource = completeSource;
                     // Signing reads these bytes, since the working copy lacks what the save burned in.
                     _publishedFile = Services.PublishedFileStamp.Capture(saveTarget);
@@ -1825,6 +1830,8 @@ namespace KillerPDF.Shell
                     _doc.Close();
                     _doc = reopened;
                     _currentFile = tempClean;
+                    ReleaseSuperseded(previousComplete, previousWorking,
+                        cleanBeforeReopen == tempClean ? null : cleanBeforeReopen);
                 }
                 else
                 {
@@ -1840,10 +1847,14 @@ namespace KillerPDF.Shell
                     PdfEngineIntegration.ApplyPageRotations(tempSaved, finalRotations);
                     var completeSource = CompleteDocumentSource.Capture(tempSaved);
                     keptProtection = ProtectedDocumentFiles.Publish(tempSaved, saveTarget, publishUnder);
+                    // Publish copied the finished bytes out, so the copy they were built in is done (#495).
+                    DeleteWorkingCopy(tempSaved);
+                    string? previousComplete = _completeDocumentSource?.Path;
                     _completeDocumentSource = completeSource;
                     // Signing reads these bytes, since the working copy lacks what the save burned in.
                     _publishedFile = Services.PublishedFileStamp.Capture(saveTarget);
                     _loadedRevision = Services.FileRevision.Capture(saveTarget);
+                    ReleaseSuperseded(previousComplete);
                 }
 
                 AcceptSavedCheckpoint();
@@ -2068,6 +2079,7 @@ namespace KillerPDF.Shell
                     var completeSource = CompleteDocumentSource.Capture(tempEdited);
                     // The working copy reopens before the destination changes: a failed reopen then
                     // leaves the file on disk untouched and the tab on its current document.
+                    string cleanBeforeReopen = tempClean;
                     var reopened = ReopenCleanWorkingCopy(ref tempClean);
                     try { keptProtection = ProtectedDocumentFiles.Publish(tempEdited, dlg.FileName, publishUnder); }
                     catch
@@ -2075,6 +2087,10 @@ namespace KillerPDF.Shell
                         reopened.Close();
                         throw;
                     }
+                    // Publish copied the finished bytes out, so the copy they were built in is done (#495).
+                    DeleteWorkingCopy(tempEdited);
+                    string? previousComplete = _completeDocumentSource?.Path;
+                    string? previousWorking = _currentFile;
                     _completeDocumentSource = completeSource;
                     // Signing reads these bytes, since the working copy lacks what the save burned in.
                     _publishedFile = Services.PublishedFileStamp.Capture(dlg.FileName);
@@ -2082,6 +2098,8 @@ namespace KillerPDF.Shell
                     _doc.Close();
                     _doc = reopened;
                     _currentFile = tempClean;
+                    ReleaseSuperseded(previousComplete, previousWorking,
+                        cleanBeforeReopen == tempClean ? null : cleanBeforeReopen);
                     _originalFile = dlg.FileName;
                     _suggestedName = null;
                     FileNameLabel.Text = System.IO.Path.GetFileName(dlg.FileName);
@@ -2102,10 +2120,14 @@ namespace KillerPDF.Shell
                     PdfEngineIntegration.ApplyPageRotations(tempSaved, finalRotations);
                     var completeSource = CompleteDocumentSource.Capture(tempSaved);
                     keptProtection = ProtectedDocumentFiles.Publish(tempSaved, dlg.FileName, publishUnder);
+                    // Publish copied the finished bytes out, so the copy they were built in is done (#495).
+                    DeleteWorkingCopy(tempSaved);
+                    string? previousComplete = _completeDocumentSource?.Path;
                     _completeDocumentSource = completeSource;
                     // Signing reads these bytes, since the working copy lacks what the save burned in.
                     _publishedFile = Services.PublishedFileStamp.Capture(dlg.FileName);
                     _loadedRevision = Services.FileRevision.Capture(dlg.FileName);
+                    ReleaseSuperseded(previousComplete);
                     _originalFile = dlg.FileName;
                     _suggestedName = null;
                     FileNameLabel.Text = System.IO.Path.GetFileName(dlg.FileName);

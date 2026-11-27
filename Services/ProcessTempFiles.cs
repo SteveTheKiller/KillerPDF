@@ -116,6 +116,29 @@ internal sealed class ProcessTempFiles : IDisposable
         File.SetLastWriteTimeUtc(marker, DateTime.UtcNow);
     }
 
+    /// <summary>
+    /// Deletes copies this process made that nothing uses any more, such as a closed tab's working copy, so
+    /// the session folder holds only what is open rather than everything opened since launch (#495). A path
+    /// this process did not create is left alone, and nothing is deleted while the session is kept for a recovery.
+    /// </summary>
+    public void Release(IEnumerable<string> released)
+    {
+        lock (paths)
+        {
+            if (retainedForRecovery || owned.IsValueCreated
+                && File.Exists(Path.Combine(owned.Value.Directory, RecoveryRetentionName))) return;
+            foreach (string path in released)
+            {
+                int index = paths.FindIndex(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+                if (index < 0) continue;
+                // A copy something still has open stays registered, so exit cleanup tries it again.
+                try { if (File.Exists(path)) File.Delete(path); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+                paths.RemoveAt(index);
+            }
+        }
+    }
+
     public void CleanupOwned()
     {
         lock (paths)

@@ -1481,6 +1481,9 @@ namespace KillerPDF
         /// <summary>Deletes all temp files registered this session (best-effort).</summary>
         internal static void CleanupSessionTemps() => SessionTempFiles.Value.CleanupOwned();
 
+        /// <summary>Deletes this session's copies that nothing uses any more, such as a closed tab's (#495).</summary>
+        internal static void ReleaseSessionTemps(IEnumerable<string> paths) => SessionTempFiles.Value.Release(paths);
+
         /// <summary>
         /// Reclaims process-owned temporary files only after their owner releases its lease.
         /// Legacy files have no ownership proof and are left alone.

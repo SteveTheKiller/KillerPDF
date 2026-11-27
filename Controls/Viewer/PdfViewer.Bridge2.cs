@@ -143,7 +143,12 @@ namespace KillerPDF.Controls
         private object? _fieldMarksDocument;
         private RepeatedFieldMarks _fieldMarks = new();
         private Services.PublishedFileStamp? _publishedFile;
-        private Services.CompleteDocumentSource? _completeDocumentSource;
+        private Services.CompleteDocumentSource? _completeDocumentSourceValue;
+        private Services.CompleteDocumentSource? _completeDocumentSource
+        {
+            get => _completeDocumentSourceValue;
+            set { _completeDocumentSourceValue = value; RecordOwnedTemp(value?.Path); }
+        }
         private string? _suggestedName;
         private Services.FileRevision? _loadedRevision;
         private bool _asyncOpenPending;

@@ -236,6 +236,30 @@ namespace KillerPDF.Shell
             return WorkingCopyReferences.InUse(path, sessions, liveFiles);
         }
 
+        // #495: deletes the given copies that no tab, pane or window still names, so a closed tab or a
+        // superseded save gives its disk space back now instead of at exit. Every open window counts,
+        // both panes of each, including the files a pane has live but not yet captured into its tab.
+        internal static void ReleaseUnreferencedTemps(IReadOnlyCollection<string> candidates)
+        {
+            if (candidates.Count == 0 || Application.Current is null) return;
+            var windows = Application.Current.Windows.OfType<MainWindow>().ToList();
+            // A pane's active tab has not captured its live files yet, so its working copies are read from
+            // the pane below and its stale snapshot counts only for the names a save never moves.
+            var sessions = windows.SelectMany(window => window.AllSessions().Select(session =>
+                ReferenceEquals(session, window.Viewer.ActiveSessionRef) || ReferenceEquals(session, window.ViewerB.ActiveSessionRef)
+                    ? new WorkingCopyReferences.SessionFiles(null, session.OriginalFile, session.DeferredPath, IsEdited: false)
+                    : new WorkingCopyReferences.SessionFiles(session.CurrentFile, session.OriginalFile, session.DeferredPath,
+                        IsEdited: false, CompleteSource: session.CompleteDocumentSource?.Path))).ToList();
+            var liveFiles = windows.SelectMany(window => new[] { window.Viewer, window.ViewerB })
+                .SelectMany(pane => new[] { pane.CurrentFileRef, pane.OriginalFileRef, pane.CompleteDocumentSourceRef?.Path })
+                .ToList();
+            App.ReleaseSessionTemps(WorkingCopyReferences.Releasable(candidates, sessions, liveFiles));
+        }
+
+        // After a save, the copies the tab moved off go unless another tab or pane still names them.
+        private static void ReleaseSuperseded(params string?[] superseded)
+            => ReleaseUnreferencedTemps(superseded.OfType<string>().ToList());
+
         // Best effort: a copy a reader still holds open stays for session cleanup to remove.
         private static void DeleteWorkingCopy(string path)
         {

@@ -48,6 +48,53 @@ namespace KillerPDF.Tests
             finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
         }
 
+        // #495: a closed tab's copies go when the tab does, not when KillerPDF exits, so opening a large
+        // file again and again cannot fill the temp folder. Only this process's own copies are touched.
+        [Fact]
+        public void ReleaseDeletesOnlyItsOwnCopies()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "kp-release-" + Guid.NewGuid().ToString("N"));
+            string outsider = Path.Combine(Path.GetTempPath(), "kp-release-user-" + Guid.NewGuid().ToString("N") + ".pdf");
+            try
+            {
+                using var temps = new ProcessTempFiles(root);
+                string copy = temps.CreatePath("complete");
+                string kept = temps.CreatePath("complete");
+                File.WriteAllText(copy, "working bytes");
+                File.WriteAllText(kept, "another tab's bytes");
+                File.WriteAllText(outsider, "the user's own file");
+
+                temps.Release([copy, outsider]);
+
+                Assert.False(File.Exists(copy));
+                Assert.True(File.Exists(kept));
+                Assert.True(File.Exists(outsider));
+            }
+            finally
+            {
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+                if (File.Exists(outsider)) File.Delete(outsider);
+            }
+        }
+
+        [Fact]
+        public void ReleaseKeepsCopiesRetainedForRecovery()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "kp-release-retained-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                using var temps = new ProcessTempFiles(root);
+                string copy = temps.CreatePath("complete");
+                File.WriteAllText(copy, "unsaved working bytes");
+                temps.RetainForRecovery(null);
+
+                temps.Release([copy]);
+
+                Assert.True(File.Exists(copy));
+            }
+            finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+        }
+
         [Fact]
         public void RecoveryRetentionProtectsWorkingBytesFromBothCleanupPaths()
         {

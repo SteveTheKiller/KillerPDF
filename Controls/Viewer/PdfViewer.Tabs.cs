@@ -51,6 +51,9 @@ namespace KillerPDF.Controls
             // Set on a restored tab that hasn't been loaded yet (lazy tabs): Doc stays null until the
             // user first switches to it, so startup doesn't render every reopened PDF.
             public string? DeferredPath;
+            // The temp copies this tab has worked on: opens, decrypted copies, edits and saves. Closing
+            // the tab deletes the ones nothing else names, so Temp holds only what is open (#495).
+            public readonly HashSet<string> OwnedTemps = new(StringComparer.OrdinalIgnoreCase);
 
             public double ZoomLevel = 1.0;
             public DeferredManualZoom? PendingZoom;
@@ -1150,6 +1153,7 @@ namespace KillerPDF.Controls
                 s.RenderCache.Clear();
                 s.RenderCacheSize.Clear();
                 CompactLohSoon();
+                ReleaseClosedTab(s);
                 RebuildTabStrip();
                 return;
             }
@@ -1207,7 +1211,29 @@ namespace KillerPDF.Controls
                 if (!next.HasReadDocument && next.DeferredPath != null) MaterializeDeferred(next);
                 else RenderActiveSession();
             }
+            // After the next tab is applied, so the live fields no longer name the closed tab's copies.
+            ReleaseClosedTab(s);
             RebuildTabStrip();
+        }
+
+        private void RecordOwnedTemp(string? path)
+        {
+            if (_active is { } session && !string.IsNullOrEmpty(path) && App.IsCleanupOwnedPath(path))
+                session.OwnedTemps.Add(path);
+        }
+
+        // #495: a closed tab's copies go now rather than at exit, unless another tab or pane still
+        // names them. The file it was opened from stays, because Reopen Closed Tab may open it again.
+        private static void ReleaseClosedTab(DocumentSession s)
+        {
+            var candidates = s.OwnedTemps.Append(s.CurrentFile).Append(s.CompleteDocumentSource?.Path)
+                .OfType<string>()
+                .Where(path => !string.Equals(path, s.OriginalFile, StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(path, s.DeferredPath, StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            s.OwnedTemps.Clear();
+            Shell.MainWindow.ReleaseUnreferencedTemps(candidates);
         }
 
         // Ctrl+Shift+Q: close every open document and reset to a single blank tab, with one combined warning
@@ -1256,6 +1282,7 @@ namespace KillerPDF.Controls
             SetActiveSession(blank2);
             ApplySessionState(blank2);
             ShowEmptyState();
+            foreach (var s in docTabs) ReleaseClosedTab(s);
             RebuildTabStrip();
         }
 

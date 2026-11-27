@@ -95,7 +95,13 @@ namespace KillerPDF.Controls
         // switching swaps by reference. They forward for now because the window still owns the
         // active session; when the viewer holds its own, this whole block goes.
         private PdfWorkingDocument? _doc;
-        private string? _currentFile;
+        private string? _currentFileValue;
+        // Every working copy a tab moves onto is recorded against it, so closing the tab can delete them (#495).
+        private string? _currentFile
+        {
+            get => _currentFileValue;
+            set { _currentFileValue = value; RecordOwnedTemp(value); }
+        }
         // Settable: the tab switch rebinds all three by reference.
         private Dictionary<int, List<PageAnnotation>> _annotations = [];
         private Dictionary<int, (int w, int h)> _renderDims = [];

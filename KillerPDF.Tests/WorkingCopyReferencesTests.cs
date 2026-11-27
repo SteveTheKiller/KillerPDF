@@ -45,6 +45,38 @@ public sealed class WorkingCopyReferencesTests
         => Assert.True(WorkingCopyReferences.InUse(Copy, [], [null, Copy]));
 
     [Fact]
+    public void AnotherTabsCompleteSourceKeepsIt()
+        => Assert.True(WorkingCopyReferences.InUse(Copy, [new(null, null, null, IsEdited: false, CompleteSource: Copy)], []));
+
+    // #495: a closed tab gives back every copy it took that no open tab or pane still names.
+    [Fact]
+    public void AClosedTabReleasesOnlyCopiesNothingElseNames()
+    {
+        const string current = @"C:\Temp\KillerPDF\current.pdf";
+        const string complete = @"C:\Temp\KillerPDF\complete.pdf";
+        const string decrypted = @"C:\Temp\KillerPDF\dec.pdf";
+        const string shared = @"C:\Temp\KillerPDF\shared.pdf";
+        const string live = @"C:\Temp\KillerPDF\live.pdf";
+        IReadOnlyList<string> releasable = WorkingCopyReferences.Releasable(
+            [current, complete, decrypted, shared, live],
+            [new(null, null, null, IsEdited: false, CompleteSource: shared)],
+            [live, null]);
+        Assert.Equal([current, complete, decrypted], releasable);
+    }
+
+    [Fact]
+    public void ClosingATabAndSavingReleaseTheirCopies()
+    {
+        string tabs = ShellSource.Read("Controls", "Viewer", "PdfViewer.Tabs.cs");
+        string close = ShellSource.Between(tabs, "private void CloseTabCore(DocumentSession s)", "private void CloseAllTabs()");
+        Assert.Equal(2, close.Split("ReleaseClosedTab(s)").Length - 1);
+        string save = ShellSource.Read("Shell", "FileOperations.cs");
+        Assert.Contains("DeleteWorkingCopy(tempEdited);", save);
+        Assert.Contains("DeleteWorkingCopy(tempSaved);", save);
+        Assert.Contains("ReleaseSuperseded(", save);
+    }
+
+    [Fact]
     public void TheWindowFeedsEveryNameIntoTheCheck()
     {
         string reload = ShellSource.Read("Shell", "TempReload.cs");
