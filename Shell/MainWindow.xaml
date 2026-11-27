@@ -3452,9 +3452,16 @@
                 <Border Grid.RowSpan="3" Panel.ZIndex="1" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/>
                 <Border Grid.Row="0" Height="{DynamicResource DialogTitleBarHeight}" Background="{DynamicResource DialogTitleBarBrush}"
                         Visibility="{DynamicResource AboutCaptionVisibility}">
-                    <Grid Margin="5,0,2,0">
-                        <TextBlock Text="KillerPDF" VerticalAlignment="Center" FontFamily="{DynamicResource ChromeFontFamily}"
-                                   FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ChromeTextBrush}"/>
+                    <Grid Margin="2,0,2,0">
+                        <!-- 98SE: the caption carries the icon, as tall as the caption, and the name,
+                             and the row under it leaves them out (About.Extras.cs). -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <icons:AppIcon Source="pack://application:,,,/Resources/kp-icon.ico"
+                                   Width="{DynamicResource DialogTitleBarHeight}" Height="{DynamicResource DialogTitleBarHeight}" Margin="0,0,4,0"
+                                   VerticalAlignment="Center" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                            <TextBlock Text="KillerPDF" VerticalAlignment="Center" FontFamily="{DynamicResource ChromeFontFamily}"
+                                       FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ChromeTextBrush}"/>
+                        </StackPanel>
                         <Button Click="WhatsNewClose_Click" HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Width="{DynamicResource DialogCloseWidth}" Height="{DynamicResource DialogCloseHeight}"
                                 Content="{DynamicResource AboutCloseGlyph}" Style="{StaticResource OverlayCloseButton}"
