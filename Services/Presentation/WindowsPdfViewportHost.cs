@@ -240,6 +240,11 @@ internal partial class WindowsPdfViewportHost : HwndHost
             handled = BridgeWheel(wParam, lParam);
         else if (hwnd == Viewport && (message == 0x201 || editorMouseBridge && message is 0x200 or 0x202))
             handled = BridgeEditorMouse(message, wParam, lParam);
+        else if (hwnd == Viewport && message is 0x204 or 0x205)
+            handled = BridgeRightMouse(message, wParam, lParam);
+        // The overlay raises its own menu from the bridged button; the page window must not raise a second one.
+        else if (hwnd == Viewport && message == 0x7B)
+            handled = Overlay is not null;
         return 0;
     }
     protected virtual nint OnOverlayMessage(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)

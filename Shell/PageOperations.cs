@@ -65,10 +65,17 @@ namespace KillerPDF.Shell
                             rotations, indices, delta),
                     documentUndo: documentUndo);
                 PageList.SelectedIndex = Math.Min(restoreIdx, PageList.Items.Count - 1);
-                // After a rotation the page aspect ratio changes; always fit-to-page so the
-                // full rotated page is visible regardless of the previous zoom level.
-                FitToPage();
-                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, (Action)(() => FitToPage()));
+                // After a rotation the page aspect ratio changes; fit-to-page so the full rotated page is
+                // visible regardless of the previous zoom level. Grid keeps its zoom: a page fit there blows
+                // the whole grid up to one page's size.
+                if (_viewMode != ViewMode.Grid)
+                {
+                    FitToPage();
+                    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, (Action)(() =>
+                    {
+                        if (_viewMode != ViewMode.Grid) FitToPage();
+                    }));
+                }
                 SetStatus(string.Format(Loc("Str_Rotated"), indices.Count));
             }
             catch (Exception ex)

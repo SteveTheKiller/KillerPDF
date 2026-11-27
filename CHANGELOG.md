@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.8] - Unreleased
 
-1.9.8 keeps your last session when you update from the restore bar, fixes two edges, and turns the window menu and the tab strip menu into cards.
+1.9.8 keeps your last session when you update from the restore bar, fixes right-clicks on turned pages and in Grid, and turns the window menu and the tab strip menu into cards.
 
 ### Fixed
 
@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The About card's description wraps 8px short of the card's right side, so its last word no longer runs into the edge.
 - In 98SE with the tabs at the bottom, the selected first tab carries the page's left border straight down its side. The border used to stop at the tab and jog one pixel left.
 - In Light, the shadow under title bar text is barely there, so a dialog's name like "Merge files" no longer looks smudged.
+- Right-click works on a page after Rotate Left turns it upright. A page stored on its side went dead to the right button once it was turned back.
+- In Grid and Two-Page, right-clicking the first tile opens that page's menu. It used to open the current page's menu, so a blank spot could offer another page's link.
+- Rotating a page in Grid keeps the grid's zoom instead of blowing the whole grid up to one page's size.
 
 ### Changed
 

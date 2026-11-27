@@ -685,8 +685,14 @@ namespace KillerPDF.Controls
         {
             _annotationCanvas.ContextMenu = menu;
             _annotationCanvas.ContextMenuOpening += (s, e) =>
-                PopulateContextMenu(System.Windows.Input.Mouse.GetPosition(_annotationCanvas),
-                    Math.Max(0, _currentPage));
+            {
+                // The menu is for the page under the click. In Grid and Two-Page the current page can be another
+                // tile, and building for it offered that page's links on this one.
+                int page = _annotationCanvas.Tag is int shown ? shown : Math.Max(0, _currentPage);
+                if (_viewMode == ViewMode.Grid) _currentPage = page;
+                _activeCanvas = _annotationCanvas;
+                PopulateContextMenu(System.Windows.Input.Mouse.GetPosition(_annotationCanvas), page);
+            };
         }
 
         // Per-pane cache flush for the per-pane invert toggle: only THIS pane's sessions hold

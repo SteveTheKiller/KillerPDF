@@ -197,6 +197,19 @@ internal partial class WindowsPdfViewportHost
         return true;
     }
 
+    // The overlay is clear where nothing is drawn on it, so a right click on the page reaches the native page window
+    // under it. The button goes on to the overlay at the same point, where the page canvas opens its menu.
+    bool BridgeRightMouse(uint message, nint wParam, nint lParam)
+    {
+        if (Overlay is not { } overlay || !OverlayRoot.IsVisible) return false;
+        var point = new PointI { X = unchecked((short)(lParam.ToInt64() & 0xffff)), Y = unchecked((short)((lParam.ToInt64() >> 16) & 0xffff)) };
+        if (!ClientToScreen(Viewport, ref point) || !ScreenToClient(overlay.Handle, ref point)) return false;
+        nint packed = (nint)((point.X & 0xffff) | ((point.Y & 0xffff) << 16));
+        // A press first moves WPF's pointer there, so the menu is built for what is under the click.
+        if (message == 0x204 && !PostMessage(overlay.Handle, 0x200, wParam, packed)) return false;
+        return PostMessage(overlay.Handle, message, wParam, packed);
+    }
+
     void ReleaseEditorMouse(nint hwnd, int message)
     {
         if (message != 0x202 || !editorMouseBridge) return;
