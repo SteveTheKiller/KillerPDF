@@ -221,7 +221,27 @@ namespace KillerPDF.Shell
         {
             if (ShortcutsOverlay.Visibility == Visibility.Visible) FadeOverlayOut(ShortcutsOverlay);
             Controls.GrainTexture.Track(WhatsNewGrainBrush);
+            SpaceWhatsNewNotes();
             ClipWhatsNewNotes();
+        }
+
+        /// <summary>The header copies the title bar, whose 27px icon sits 4px down and hangs past the
+        /// 29px bar into the toolbar. The card has no toolbar, so the notes pane drops to leave the
+        /// same gap under the icon as over it. 98SE's 16px icon fits its bar and needs nothing.</summary>
+        private void SpaceWhatsNewNotes()
+        {
+            double bar = TryFindResource("TitleBarHeight") is double b ? b : 29;
+            double icon = TryFindResource("TitleIconSize") is double i ? i : 27;
+            double shift = TryFindResource("TitleLogoTransform") is TranslateTransform t ? t.Y : 0;
+            double above = (bar - icon) / 2 + shift;
+            double top = Math.Max(0, Math.Round(above + icon + above - bar));
+            WhatsNewNotes.Margin = new Thickness(4, top, 4, 4);
+            // The choice and Got it center on the whole band down to the notes, not on the bar alone.
+            WhatsNewActions.Margin = new Thickness(0, 0, 0, -top);
+            // 98SE names the card in its blue caption, so the row under it drops the icon and name
+            // instead of saying KillerPDF a second time.
+            bool caption = TryFindResource("AboutCaptionVisibility") is Visibility v && v == Visibility.Visible;
+            WhatsNewLogo.Visibility = caption ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void WhatsNewNotesClip_SizeChanged(object sender, SizeChangedEventArgs e) => ClipWhatsNewNotes();

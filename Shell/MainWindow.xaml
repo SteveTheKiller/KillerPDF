@@ -3476,7 +3476,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="{DynamicResource TitleLogoMargin}"
+                    <StackPanel x:Name="WhatsNewLogo" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="{DynamicResource TitleLogoMargin}"
                                 RenderTransform="{DynamicResource TitleLogoTransform}" IsHitTestVisible="False">
                         <icons:AppIcon Source="pack://application:,,,/Resources/kp-icon.ico"
                                Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}" Margin="{DynamicResource TitleIconMargin}" VerticalAlignment="Center"
@@ -3501,13 +3501,13 @@
                             </StackPanel>
                         </Grid>
                     </StackPanel>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel x:Name="WhatsNewActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <CheckBox x:Name="WhatsNewShowCheck" VerticalAlignment="Center" Margin="0,0,12,0" Padding="8,0,0,0"
                                   Style="{StaticResource ThemeCheck}" FontSize="11"
                                   Click="WhatsNewShowCheck_Click">
                             <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}"/>
                         </CheckBox>
-                        <Button x:Name="WhatsNewGotIt" Style="{StaticResource OutlineButton}" Padding="12,1" FontSize="12"
+                        <Button x:Name="WhatsNewGotIt" Style="{StaticResource OutlineButton}" Padding="12,3" FontSize="12"
                                 VerticalAlignment="Center" Click="WhatsNewClose_Click">
                             <TextBlock Text="{DynamicResource Str_WhatsNew_GotIt}"
                                        FontFamily="{DynamicResource UiFont}" FontSize="12" FontWeight="SemiBold"
@@ -3515,8 +3515,9 @@
                         </Button>
                     </StackPanel>
                 </Grid>
-                <!-- The notes pane: 4px in from the card, lifted with the About panel's shadow. -->
-                <Grid Grid.Row="2" Margin="4,0,4,4">
+                <!-- The notes pane: 4px in from the card, lifted with the About panel's shadow. Its top
+                     margin (About.Extras.cs) leaves the gap above the header's icon below it too. -->
+                <Grid x:Name="WhatsNewNotes" Grid.Row="2" Margin="4,0,4,4">
                     <Border Background="{DynamicResource AboutPanelBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False">
                         <Border.Effect>
                             <DropShadowEffect Color="Black" BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="{DynamicResource AboutShadowOpacity}"/>

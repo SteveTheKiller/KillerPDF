@@ -234,7 +234,8 @@ namespace KillerPDF.Shell
             // The 98SE pane reaches the frame while rounded themes retain a 4px outer gutter.
             // Reapply the saved sidebar side so switching away from 98SE restores that right edge.
             ApplySidebarSide();
-            // The What's new notes clip is a local value cut to the old theme's corner.
+            // The What's new notes clip and top gap are local values worked out from the old theme.
+            SpaceWhatsNewNotes();
             ClipWhatsNewNotes();
             // Refresh snapshot FindResource calls that were set as local values.
             // SetResourceReference bindings update automatically; sidebar tabs and

@@ -19,6 +19,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Rotating a page in Grid keeps the grid's zoom instead of blowing the whole grid up to one page's size.
 - Closing a tab or a window deletes its working copies from KillerPDF's temp folder right away. They used to stay until KillerPDF exited, so opening large files over and over could fill the disk.
 - A tab keeps at most two copies however often it is saved. Every save used to leave its copies behind until exit.
+- In the What's new card, the notes start 4px below the app icon, the same gap as above it. The icon used to touch the notes.
+- In 98SE, the What's new card names KillerPDF once, in its caption. The row under the caption repeated the icon and name.
 
 ### Changed
 
@@ -29,6 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Merge files names itself only in its title bar. The row above the file list keeps just its buttons.
 - Merge works with no document open, from the toolbar, Alt+Shift+B or Tool Search, since it always builds a new document.
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
+- The What's new card's Got it button is taller and sits centered beside the header.
 
 ## [1.9.7] - 2026-11-27
 
