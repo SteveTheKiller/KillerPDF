@@ -40,7 +40,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
-- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, below Theme. It holds everything the About card used to carry, from the startup update check to Clear all Data, and About now only shows the version and signature. Behavior and Startup sit side by side, and every option lights up under the pointer. The keyboard focus ring outlines that same lit row. Clear all Data is a button outlined in red beside Close, and Close is the default button.
+- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, below Theme. It holds everything the About card used to carry, from the startup update check to Clear all Data, and About now only shows the version and signature. Behavior and Startup sit side by side, and every option lights up under the pointer. The keyboard focus ring outlines that same lit row. Clear all Data is a button outlined in red beside Close that fills red on hover, and Close is the default button.
 - App Settings can turn back on the two prompts a "don't ask again" box used to switch off for good: the question about open tabs when closing, and the warning before a page becomes a picture.
 
 ## [1.9.7] - 2026-11-27

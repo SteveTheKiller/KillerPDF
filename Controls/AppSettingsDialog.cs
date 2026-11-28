@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
 
 namespace KillerPDF;
 
@@ -115,26 +116,63 @@ internal sealed class AppSettingsDialog : Window
         Loaded += (_, _) => CloseToTray.Focus();
     }
 
-    // The secondary button with its words and outline in the danger red. The themed button repaints its own brushes
-    // when built, on every hover change and when the theme flips it to the classic 98SE face, so the red goes back on
-    // whenever its text brush changes. 98SE's beveled face has no outline, so there the red is the text alone.
+    // The danger button: the default button's shape in the danger red. At rest it is hollow, with a red outline and red
+    // words over the theme's own face (Trash Polka's painted ink shows through); on hover it fills with the red and the
+    // words take whichever of white or near-black reads on it. 98SE's beveled face has no outline or hover fill, so
+    // there the red is the words alone. The themed button repaints its own brushes when built, on every hover change
+    // and on a theme switch, one brush at a time, so the red goes back on after each of those changes. It goes back on
+    // from the dispatcher, ahead of the next frame: setting a brush from inside another brush's change notification
+    // is re-entrant and throws.
     private static void Danger(Button button)
     {
-        bool painting = false;
-        void Red()
+        bool painting = false, queued = false;
+        void Paint()
         {
+            queued = false;
             if (painting) return;
             painting = true;
             button.SetResourceReference(ForegroundProperty, "DangerRed");
-            button.SetResourceReference(BorderBrushProperty, "DangerRed");
+            if (button.TryFindResource("UseDialogCaption") is not true)
+            {
+                button.SetResourceReference(BorderBrushProperty, "DangerRed");
+                if (button.IsMouseOver)
+                {
+                    button.SetResourceReference(BackgroundProperty, "DangerRed");
+                    button.Foreground = OnRed(button.TryFindResource("DangerRed") as SolidColorBrush);
+                }
+                else
+                {
+                    button.SetResourceReference(BackgroundProperty, "ButtonFaceBrush");
+                }
+            }
             painting = false;
         }
-        var foreground = System.ComponentModel.DependencyPropertyDescriptor.FromProperty(ForegroundProperty, typeof(Button));
-        void Repaint(object? sender, EventArgs e) => Red();
-        Red();
-        foreground.AddValueChanged(button, Repaint);
-        // The descriptor holds the button strongly, so the hook comes off when the window closes.
-        button.Unloaded += (_, _) => foreground.RemoveValueChanged(button, Repaint);
+        void Repaint(object? sender, EventArgs e)
+        {
+            if (painting || queued) return;
+            queued = true;
+            button.Dispatcher.BeginInvoke(Paint, System.Windows.Threading.DispatcherPriority.Normal);
+        }
+        var watched = new[] { ForegroundProperty, BackgroundProperty, BorderBrushProperty }
+            .Select(p => System.ComponentModel.DependencyPropertyDescriptor.FromProperty(p, typeof(Button))).ToArray();
+        Paint();
+        foreach (var d in watched) d.AddValueChanged(button, Repaint);
+        // The descriptors hold the button strongly, so the hooks come off when the window closes.
+        button.Unloaded += (_, _) => { foreach (var d in watched) d.RemoveValueChanged(button, Repaint); };
+    }
+
+    // White or near-black, whichever has the higher contrast on the theme's danger red.
+    private static Brush OnRed(SolidColorBrush? red)
+    {
+        Color c = red?.Color ?? Color.FromRgb(0xef, 0x44, 0x44);
+        static double Channel(byte v) { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }
+        double l = 0.2126 * Channel(c.R) + 0.7152 * Channel(c.G) + 0.0722 * Channel(c.B);
+        Color dark = Color.FromRgb(0x14, 0x14, 0x14);
+        double darkL = 0.2126 * Channel(dark.R) + 0.7152 * Channel(dark.G) + 0.0722 * Channel(dark.B);
+        if (1.05 / (l + 0.05) >= (l + 0.05) / (darkL + 0.05)) return Brushes.White;
+        var onRed = new SolidColorBrush(dark);
+        onRed.Freeze();
+        return onRed;
     }
 
     private static CheckBox Check(string labelKey, string automationId)
