@@ -7,7 +7,8 @@ using KillerPDF.Features.About;
 // APP-OWNED: the App Settings window (Controls/AppSettingsDialog.cs), opened by Ctrl+, or the gear under Theme on
 // the rail. It holds every app-wide choice the About card used to carry: Check for updates on startup, Show
 // changelog after updates, Restore last session, Close to system tray, Show Shortcuts in Menus, Confirm before
-// opening links, Don't remember recently opened files, and Clear all Data.
+// opening links, Don't remember recently opened files, Ask about open tabs when closing, Warn before a page becomes
+// a picture, and Clear all Data.
 namespace KillerPDF.Shell
 {
     public partial class MainWindow
@@ -26,6 +27,13 @@ namespace KillerPDF.Shell
         private readonly CheckBox LinkConfirmCheck = new();
         private readonly CheckBox NoRecentCheck = new();
         private readonly ComboBox RestoreSessionCombo = NewRestoreSessionCombo();
+        // The two prompts a "don't ask again" box turns off for good (Steve 2026-11-28): the quit prompt's Remember
+        // my choice (RememberChoiceLocked, WindowChrome.cs) and the rasterize warning's Don't warn me again
+        // (RotateWarnAck, Rotate.cs). Ticked means the prompt shows, so both read as the inverse of their setting.
+        private readonly CheckBox AskOpenTabsCheck = new();
+        private readonly CheckBox RasterWarnCheck = new();
+        internal const string AskOpenTabsOffSetting = "RememberChoiceLocked";
+        internal const string RasterWarnOffSetting = "RotateWarnAck";
 
         private static ComboBox NewRestoreSessionCombo()
         {
@@ -61,6 +69,8 @@ namespace KillerPDF.Shell
             SyncWhatsNewChecks();
             NoRecentCheck.IsChecked = App.GetSetting(App.NoRecentFilesSetting) == "1";
             LinkConfirmCheck.IsChecked = App.GetSetting(ConfirmLinksSetting) == "1";
+            AskOpenTabsCheck.IsChecked = App.GetSetting(AskOpenTabsOffSetting) != "1";
+            RasterWarnCheck.IsChecked = App.GetSetting(RasterWarnOffSetting) != "1";
             SyncRestoreSessionChoice();
         }
 
@@ -77,12 +87,17 @@ namespace KillerPDF.Shell
             Bind(dlg.CloseToTray, AboutCloseToTray);
             Bind(dlg.LinkConfirm, LinkConfirmCheck);
             Bind(dlg.NoRecent, NoRecentCheck);
+            Bind(dlg.AskOpenTabs, AskOpenTabsCheck);
+            Bind(dlg.RasterWarn, RasterWarnCheck);
             dlg.RestoreSession.SetBinding(Selector.SelectedIndexProperty,
                 new Binding(nameof(ComboBox.SelectedIndex)) { Source = RestoreSessionCombo, Mode = BindingMode.TwoWay });
             dlg.StartupUpdateCheck.Click += AboutStartupUpdateCheck_Click;   // Shell/About.cs
             dlg.WhatsNew.Click += AboutWhatsNewCheck_Click;                 // Shell/WhatsNew.cs
             dlg.CloseToTray.Click += AboutCloseToTray_Click;                // Shell/About.Extras.cs
             dlg.ClearData.Click += AboutClearData_Click;                    // Shell/About.Extras.cs
+            // Clicks only: the sync above sets the boxes without writing anything back.
+            dlg.AskOpenTabs.Click += (_, _) => App.SetSetting(AskOpenTabsOffSetting, dlg.AskOpenTabs.IsChecked == true ? "0" : "1");
+            dlg.RasterWarn.Click += (_, _) => App.SetSetting(RasterWarnOffSetting, dlg.RasterWarn.IsChecked == true ? "0" : "1");
 
             _appSettings = dlg;
             try

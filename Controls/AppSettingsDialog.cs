@@ -9,9 +9,12 @@ namespace KillerPDF;
 /// <summary>
 /// App Settings (Ctrl+, or the gear under Theme on the rail): every app-wide choice the About card used to carry,
 /// in an ordinary dialog. The window only lays the settings out. Shell/AppSettings.cs binds each box to the value it
-/// shows and acts on every click. It is a plain window: the settings sit 8 px in from the window's sides under their
-/// headings with no boxes around them, Behavior on the left and Startup on the right, 16 px apart. Each option is a
+/// shows and acts on every click. It is a plain window spaced like Insert Pages and Macros (Steve 2026-11-28): the
+/// settings sit 8 px in from the window's sides, 6 px under the title and 16 px above the bottom edge, under their
+/// headings with no boxes around them, Behavior on the left and Startup on the right, 4 px apart. Each option is a
 /// ThemeCheck row, the theme flyout's on/off row, so it lights up under the pointer like every other option row.
+/// Behavior also brings back the two prompts a "don't ask again" box can turn off for good: the quit prompt's
+/// question about open tabs and the warning that a page will become a picture.
 /// </summary>
 internal sealed class AppSettingsDialog : Window
 {
@@ -22,6 +25,8 @@ internal sealed class AppSettingsDialog : Window
     internal CheckBox ShowShortcuts { get; }
     internal CheckBox LinkConfirm { get; }
     internal CheckBox NoRecent { get; }
+    internal CheckBox AskOpenTabs { get; }
+    internal CheckBox RasterWarn { get; }
     internal Hyperlink ClearData { get; }
 
     internal AppSettingsDialog(Window owner)
@@ -45,6 +50,8 @@ internal sealed class AppSettingsDialog : Window
             });
         LinkConfirm = Check("Str_LinkConfirmSetting", "AppSettingsLinkConfirm");
         NoRecent = Check("Str_NoRecentSetting", "AppSettingsNoRecent");
+        AskOpenTabs = Check("Str_Settings_AskOpenTabs", "AppSettingsAskOpenTabs");
+        RasterWarn = Check("Str_Settings_RasterWarn", "AppSettingsRasterWarn");
 
         // #502: what a plain launch does with the last session's tabs. Tags are the setting's own values.
         RestoreSession = new ComboBox { FontSize = 11, MinWidth = 84, Height = 22, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
@@ -63,18 +70,18 @@ internal sealed class AppSettingsDialog : Window
         restoreLabel.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
         restoreRow.Children.Add(restoreLabel);
 
-        // 8 px from the window's sides to the settings and the buttons, as Insert Pages.
-        var body = new StackPanel { Margin = new Thickness(8, 8, 8, 8) };
+        // 8 px from the window's sides to the settings and the buttons, as Insert Pages and Macros.
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 16) };
 
-        // Behavior and Startup side by side, 16 px apart. Tab runs down the left column, then the right.
+        // Behavior and Startup side by side, 4 px apart. Tab runs down the left column, then the right.
         var columns = new Grid();
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
+        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4) });
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         columns.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         columns.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Place(columns, Heading("Str_Settings_Behavior"), 0, 0);
-        Place(columns, Rows(CloseToTray, ShowShortcuts, LinkConfirm, NoRecent), 1, 0);
+        Place(columns, Rows(CloseToTray, ShowShortcuts, LinkConfirm, NoRecent, AskOpenTabs, RasterWarn), 1, 0);
         Place(columns, Heading("Str_Settings_Startup"), 0, 2);
         body.Children.Add(columns);
 
@@ -132,7 +139,7 @@ internal sealed class AppSettingsDialog : Window
     private static TextBlock Heading(string key)
     {
         TextBlock heading = UiKit.GroupLabel(L(key));
-        heading.Margin = new Thickness(0, 0, 0, 6);
+        heading.Margin = new Thickness(0, 0, 0, 5);
         return heading;
     }
 

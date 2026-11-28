@@ -1553,6 +1553,8 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Settings_Title">アプリの設定</sys:String>
     <sys:String x:Key="Str_Settings_Startup">スタートアップ</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">動作</sys:String>
+    <sys:String x:Key="Str_Settings_AskOpenTabs">閉じるときに開いているタブについて確認する</sys:String>
+    <sys:String x:Key="Str_Settings_RasterWarn">ページが画像に変換される前に警告する</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">保存されたすべての設定、ダウンロード済みの OCR 言語パック、一時ファイルを削除します。&#10;&#10;PDF ファイルには影響しません。続行しますか？</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">設定、言語パック、一時ファイルを消去しました。&#10;&#10;このセッションで使用中のファイルの消去を完了するには、KillerPDF を再起動してください。</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - 予期しないエラー</sys:String>

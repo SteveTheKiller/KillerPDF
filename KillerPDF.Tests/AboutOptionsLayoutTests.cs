@@ -107,6 +107,27 @@ public sealed class AboutOptionsLayoutTests
         Assert.Contains("SyncAppSettingsValues();", beforeShow, StringComparison.Ordinal);
     }
 
+    // A "don't ask again" box turned the quit prompt's tab question and the rasterize warning off with no way back
+    // but Clear all Data (Steve 2026-11-28). App Settings shows both as Behavior rows, ticked while the prompt shows,
+    // reads them from the same settings the prompts check, and writes only on a click.
+    [Fact]
+    public void TurnedOffPromptsCanBeTurnedBackOn()
+    {
+        string wiring = ShellSource.Read("Shell", "AppSettings.cs");
+        Assert.Contains("AskOpenTabsOffSetting = \"RememberChoiceLocked\"", wiring, StringComparison.Ordinal);
+        Assert.Contains("RasterWarnOffSetting = \"RotateWarnAck\"", wiring, StringComparison.Ordinal);
+        Assert.Contains("App.GetSetting(\"RememberChoiceLocked\") != \"1\"", ShellSource.Read("Shell", "WindowChrome.cs"), StringComparison.Ordinal);
+        Assert.Contains("App.GetSetting(\"RotateWarnAck\") != \"1\"", ShellSource.Read("Shell", "Rotate.cs"), StringComparison.Ordinal);
+        string sync = ShellSource.Between(wiring, "private void SyncAppSettingsValues()", "private void SettingsButton_Click");
+        Assert.Contains("AskOpenTabsCheck.IsChecked = App.GetSetting(AskOpenTabsOffSetting) != \"1\";", sync, StringComparison.Ordinal);
+        Assert.Contains("RasterWarnCheck.IsChecked = App.GetSetting(RasterWarnOffSetting) != \"1\";", sync, StringComparison.Ordinal);
+        Assert.Contains("dlg.AskOpenTabs.Click += (_, _) => App.SetSetting(AskOpenTabsOffSetting, dlg.AskOpenTabs.IsChecked == true ? \"0\" : \"1\");", wiring, StringComparison.Ordinal);
+        Assert.Contains("dlg.RasterWarn.Click += (_, _) => App.SetSetting(RasterWarnOffSetting, dlg.RasterWarn.IsChecked == true ? \"0\" : \"1\");", wiring, StringComparison.Ordinal);
+
+        string dialog = ShellSource.Read("Controls", "AppSettingsDialog.cs");
+        Assert.Contains("Rows(CloseToTray, ShowShortcuts, LinkConfirm, NoRecent, AskOpenTabs, RasterWarn)", dialog, StringComparison.Ordinal);
+    }
+
     // The sync sets the link box from the settings; that must not write the value straight back, or Clear all Data
     // leaves a ConfirmLinks entry in the store it just emptied.
     [Fact]
@@ -118,13 +139,17 @@ public sealed class AboutOptionsLayoutTests
         Assert.Contains("return;", handler, StringComparison.Ordinal);
     }
 
-    // A plain window: 8 px from the window sides, the two columns 16 px apart, no boxes around the settings.
+    // A plain window spaced like Insert Pages and Macros (Steve 2026-11-28): 8 px from the window sides, 6 px under
+    // the title, 16 px above the bottom, the two columns 4 px apart, headings 5 px above their rows, no boxes.
     [Fact]
     public void TheDialogIsAPlainWindow()
     {
         string dialog = ShellSource.Read("Controls", "AppSettingsDialog.cs");
-        Assert.Contains("new StackPanel { Margin = new Thickness(8, 8, 8, 8) }", dialog, StringComparison.Ordinal);
-        Assert.Contains("new ColumnDefinition { Width = new GridLength(16) }", dialog, StringComparison.Ordinal);
+        Assert.Contains("new StackPanel { Margin = new Thickness(8, 6, 8, 16) }", dialog, StringComparison.Ordinal);
+        Assert.Contains("new DockPanel { Margin = new Thickness(8, 6, 8, 16) }", ShellSource.Read("Controls", "MacroDialog.cs"), StringComparison.Ordinal);
+        Assert.Contains("new StackPanel { Margin = new Thickness(8, 6, 8, 16) }", ShellSource.Read("Controls", "InsertPagesDialog.cs"), StringComparison.Ordinal);
+        Assert.Contains("new ColumnDefinition { Width = new GridLength(4) }", dialog, StringComparison.Ordinal);
+        Assert.Contains("heading.Margin = new Thickness(0, 0, 0, 5);", dialog, StringComparison.Ordinal);
         Assert.DoesNotContain("DialogParts.Well(", dialog, StringComparison.Ordinal);
         Assert.Contains("Title = \"KillerPDF - \" + L(\"Str_Settings_Title\")", dialog, StringComparison.Ordinal);
     }
@@ -137,7 +162,8 @@ public sealed class AboutOptionsLayoutTests
         foreach (string file in Directory.GetFiles(Path.Combine(dir!.FullName, "Strings"), "*.xaml"))
         {
             string text = File.ReadAllText(file);
-            foreach (string key in new[] { "Str_Settings_Title", "Str_Settings_Startup", "Str_Settings_Behavior" })
+            foreach (string key in new[] { "Str_Settings_Title", "Str_Settings_Startup", "Str_Settings_Behavior",
+                "Str_Settings_AskOpenTabs", "Str_Settings_RasterWarn" })
                 Assert.True(text.Contains($"x:Key=\"{key}\"", StringComparison.Ordinal), $"{Path.GetFileName(file)} lacks {key}");
         }
     }

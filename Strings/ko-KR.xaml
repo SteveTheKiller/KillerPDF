@@ -1563,6 +1563,8 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Settings_Title">앱 설정</sys:String>
     <sys:String x:Key="Str_Settings_Startup">시작</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">동작</sys:String>
+    <sys:String x:Key="Str_Settings_AskOpenTabs">닫을 때 열린 탭에 대해 묻기</sys:String>
+    <sys:String x:Key="Str_Settings_RasterWarn">페이지가 그림으로 바뀌기 전에 경고</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">저장된 모든 설정, 다운로드한 OCR 언어 팩 및 임시 파일이 삭제됩니다.&#10;&#10;PDF 파일은 영향을 받지 않습니다. 계속하시겠습니까?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">설정, 언어 팩 및 임시 파일을 지웠습니다.&#10;&#10;이 세션에서 아직 사용 중인 파일까지 지우려면 KillerPDF를 다시 시작하세요.</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - 예기치 않은 오류</sys:String>

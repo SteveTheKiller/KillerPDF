@@ -1553,6 +1553,8 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Settings_Title">Cài đặt ứng dụng</sys:String>
     <sys:String x:Key="Str_Settings_Startup">Khởi động</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Hành vi</sys:String>
+    <sys:String x:Key="Str_Settings_AskOpenTabs">Hỏi về các tab đang mở khi đóng</sys:String>
+    <sys:String x:Key="Str_Settings_RasterWarn">Cảnh báo trước khi trang chuyển thành hình ảnh</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Thao tác này sẽ xóa tất cả cài đặt đã lưu, gói ngôn ngữ OCR đã tải xuống và các tệp tạm thời.&#10;&#10;Các tệp PDF của bạn sẽ không bị ảnh hưởng. Bạn có muốn tiếp tục không?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">Đã xóa cài đặt, gói ngôn ngữ và tệp tạm thời.&#10;&#10;Hãy khởi động lại KillerPDF để hoàn tất việc dọn dẹp mọi tệp vẫn đang được sử dụng trong phiên này.</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - Lỗi không mong muốn</sys:String>

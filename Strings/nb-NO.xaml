@@ -1553,6 +1553,8 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_Settings_Title">Appinnstillinger</sys:String>
     <sys:String x:Key="Str_Settings_Startup">Oppstart</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Virkemåte</sys:String>
+    <sys:String x:Key="Str_Settings_AskOpenTabs">Spør om åpne faner ved lukking</sys:String>
+    <sys:String x:Key="Str_Settings_RasterWarn">Advar før en side blir til et bilde</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Dette sletter alle lagrede innstillinger, nedlastede OCR-språkpakker og midlertidige filer.&#10;&#10;PDF-filene dine påvirkes ikke. Vil du fortsette?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">Innstillinger, språkpakker og midlertidige filer er tømt.&#10;&#10;Start KillerPDF på nytt for å fullføre tømmingen av filer som fortsatt er i bruk i denne økten.</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - Uventet feil</sys:String>
