@@ -53,7 +53,13 @@ public partial class MainWindow
             using (var reopened = PdfWorkingDocument.Open(candidate, _protection)) { }
             var complete = CompleteDocumentSource.Capture(candidate);
             SaveExactCopy(candidate, destination, openCopy, kept);
-            if (!openCopy) _completeDocumentSource = complete;
+            if (!openCopy)
+            {
+                // The tab moves to the new complete copy; the one it replaces goes like every other save's (#495).
+                string? previousComplete = _completeDocumentSource?.Path;
+                _completeDocumentSource = complete;
+                ReleaseSuperseded(_currentFile, previousComplete);
+            }
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {

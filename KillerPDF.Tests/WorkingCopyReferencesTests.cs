@@ -78,6 +78,19 @@ public sealed class WorkingCopyReferencesTests
         Assert.Contains("ReleaseUnreferencedTemps(released, closing: this);", teardown);
     }
 
+    // A certified form save replaces the tab's complete copy too, so it lets the old one go like every other save.
+    [Fact]
+    public void ACertifiedFormSaveReleasesTheCompleteCopyItReplaces()
+    {
+        string certified = ShellSource.Read("Shell", "CertifiedFormSave.cs");
+        string save = ShellSource.Between(certified, "private bool TrySaveCertifiedFormFill(", "catch (Exception error)");
+        int capture = save.IndexOf("string? previousComplete = _completeDocumentSource?.Path;", StringComparison.Ordinal);
+        int replace = save.IndexOf("_completeDocumentSource = complete;", StringComparison.Ordinal);
+        int release = save.IndexOf("ReleaseSuperseded(_currentFile, previousComplete);", StringComparison.Ordinal);
+        Assert.True(capture >= 0 && capture < replace, "the old complete copy is not captured before it is replaced");
+        Assert.True(release > replace, "the replaced complete copy is never released");
+    }
+
     [Fact]
     public void TheWindowFeedsEveryNameIntoTheCheck()
     {
