@@ -10,7 +10,8 @@ namespace KillerPDF;
 /// App Settings (Ctrl+, or the gear under Theme on the rail): every app-wide choice the About card used to carry,
 /// in an ordinary dialog. The window only lays the settings out. Shell/AppSettings.cs binds each box to the value it
 /// shows and acts on every click. It is a plain window: the settings sit 8 px in from the window's sides under their
-/// headings with no boxes around them, and the two columns are 16 px apart.
+/// headings with no boxes around them, Behavior on the left and Startup on the right, 16 px apart. Each option is a
+/// ThemeCheck row, the theme flyout's on/off row, so it lights up under the pointer like every other option row.
 /// </summary>
 internal sealed class AppSettingsDialog : Window
 {
@@ -53,7 +54,8 @@ internal sealed class AppSettingsDialog : Window
         RestoreSession.Items.Add(new ComboBoxItem { Tag = "never", Content = L("Str_RestoreSession_Never") });
         System.Windows.Automation.AutomationProperties.SetName(RestoreSession, L("Str_RestoreSession"));
         System.Windows.Automation.AutomationProperties.SetAutomationId(RestoreSession, "AppSettingsRestoreSession");
-        var restoreRow = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 6, 0, 0) };
+        // Inset to the boxes' column so the label lines up with the rows' box edge.
+        var restoreRow = new DockPanel { LastChildFill = true, Margin = new Thickness(-4, 2, 0, 0) };
         DockPanel.SetDock(RestoreSession, Dock.Right);
         restoreRow.Children.Add(RestoreSession);
         var restoreLabel = new TextBlock { Text = L("Str_RestoreSession"), FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
@@ -62,22 +64,21 @@ internal sealed class AppSettingsDialog : Window
         restoreRow.Children.Add(restoreLabel);
 
         // 8 px from the window's sides to the settings and the buttons, as Insert Pages.
-        var body = new StackPanel { Margin = new Thickness(8, 8, 8, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 8, 8, 8) };
 
-        // Startup and Behavior side by side, 16 px apart. Tab runs down the left column, then the right.
+        // Behavior and Startup side by side, 16 px apart. Tab runs down the left column, then the right.
         var columns = new Grid();
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         columns.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         columns.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        Place(columns, Heading("Str_Settings_Startup"), 0, 0);
-        Place(columns, Rows(StartupUpdateCheck, WhatsNew, restoreRow), 1, 0);
-        Place(columns, Heading("Str_Settings_Behavior"), 0, 2);
-        Place(columns, Rows(CloseToTray, ShowShortcuts, LinkConfirm, NoRecent), 1, 2);
+        Place(columns, Heading("Str_Settings_Behavior"), 0, 0);
+        Place(columns, Rows(CloseToTray, ShowShortcuts, LinkConfirm, NoRecent), 1, 0);
+        Place(columns, Heading("Str_Settings_Startup"), 0, 2);
         body.Children.Add(columns);
 
-        // Clear all Data, the window's one destructive action, sits in the footer's left corner away from Close,
+        // Clear all Data, the window's one destructive action, sits at the left of Close's row, away from it,
         // dim until the pointer is on it.
         ClearData = new Hyperlink(new Run(L("Str_ClearAllData"))) { TextDecorations = null, Cursor = Cursors.Hand };
         var linkStyle = new Style(typeof(Hyperlink));
@@ -93,15 +94,35 @@ internal sealed class AppSettingsDialog : Window
         var close = UiKit.Make(L("Str_DocumentTools_Close"), accent: false);
         close.IsCancel = true;
         close.Click += (_, _) => Close();
-        body.Children.Add(DialogParts.Footer([close], clearDataText));
+
+        // No footer row: Startup is one row shorter than Behavior, so Clear all Data and Close sit under it, docked to
+        // the column's foot. The column is a DockPanel, so if the two ever outgrow Behavior the row grows to fit them
+        // instead of drawing them over Restore last session.
+        var footer = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 6, 0, 0) };
+        DockPanel.SetDock(close, Dock.Right);
+        footer.Children.Add(close);
+        clearDataText.VerticalAlignment = VerticalAlignment.Center;
+        footer.Children.Add(clearDataText);
+        var startup = new DockPanel { LastChildFill = false };
+        DockPanel.SetDock(footer, Dock.Bottom);
+        startup.Children.Add(footer);
+        StackPanel startupRows = Rows(StartupUpdateCheck, WhatsNew, restoreRow);
+        DockPanel.SetDock(startupRows, Dock.Top);
+        startup.Children.Add(startupRows);
+        Place(columns, startup, 1, 2);
 
         Content = DialogFrame.Frame(this, owner, Title, Close, body);
-        Loaded += (_, _) => StartupUpdateCheck.Focus();
+        Loaded += (_, _) => CloseToTray.Focus();
     }
 
     private static CheckBox Check(string labelKey, string automationId)
     {
-        CheckBox box = UiKit.CheckBox(L(labelKey));
+        // The theme flyout's ThemeCheck row: the hover fill and grain reach 4 px past the box on the left. Rows sit
+        // flush, their own 4 px padding spacing them, and the label keeps the text color when ticked: the mark
+        // carries the accent, as the boxes here always did.
+        var box = new CheckBox { Content = new TextBlock { Text = L(labelKey), TextWrapping = TextWrapping.Wrap }, Margin = new Thickness(4, 0, 0, 0) };
+        box.SetResourceReference(StyleProperty, "ThemeCheck");
+        box.SetResourceReference(ForegroundProperty, "TextBrush");
         System.Windows.Automation.AutomationProperties.SetName(box, L(labelKey));
         System.Windows.Automation.AutomationProperties.SetAutomationId(box, automationId);
         return box;
@@ -114,15 +135,11 @@ internal sealed class AppSettingsDialog : Window
         return heading;
     }
 
-    // One column of settings, 6 px between rows.
+    // One column of settings. The rows carry their own spacing.
     private static StackPanel Rows(params FrameworkElement[] rows)
     {
         var box = new StackPanel();
-        for (int i = 0; i < rows.Length; i++)
-        {
-            if (i > 0 && rows[i].Margin == default) rows[i].Margin = new Thickness(0, 6, 0, 0);
-            box.Children.Add(rows[i]);
-        }
+        foreach (FrameworkElement row in rows) box.Children.Add(row);
         return box;
     }
 

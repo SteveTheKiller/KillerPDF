@@ -33,7 +33,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
-- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, below Theme. It holds everything the About card used to carry, from the startup update check to Clear all Data, and About now only shows the version and signature.
+- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, below Theme. It holds everything the About card used to carry, from the startup update check to Clear all Data, and About now only shows the version and signature. Behavior and Startup sit side by side, and every option lights up under the pointer.
 
 ## [1.9.7] - 2026-11-27
 
