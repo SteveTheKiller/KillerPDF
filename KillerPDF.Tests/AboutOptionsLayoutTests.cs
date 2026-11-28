@@ -4,8 +4,8 @@ using Xunit;
 
 namespace KillerPDF.Tests;
 
-// The About card's settings stack in two independent columns, so a label that wraps on one side never changes the
-// spacing on the other, and Clear all Data sits in the bottom-right corner outside the rows.
+// The About card shows what the app is. Every app-wide setting it used to carry lives in App Settings, the window
+// behind the rail gear and Ctrl+, (Steve 2026-11-27).
 public sealed class AboutOptionsLayoutTests
 {
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
@@ -20,31 +20,6 @@ public sealed class AboutOptionsLayoutTests
     private static XElement Named(XDocument xaml, string name) =>
         xaml.Descendants().Single(e => (string?)e.Attribute(X + "Name") == name);
 
-    [Theory]
-    [InlineData("AboutStartupUpdateCheck", "0")]
-    [InlineData("AboutCloseToTray", "0")]
-    [InlineData("LinkConfirmCheck", "0")]
-    [InlineData("NoRecentCheck", "2")]
-    public void EachColumnStacksOnItsOwn(string name, string column)
-    {
-        XElement check = Named(Window(), name);
-        XElement stack = check.Parent!;
-        Assert.Equal("StackPanel", stack.Name.LocalName);
-        Assert.Equal(column, (string?)stack.Attribute("Grid.Column") ?? "0");
-        Assert.Null(check.Attribute("Grid.Row"));
-    }
-
-    // The one drop-down (Restore last session) sits last in the left column, under the check boxes (Steve 2026-11-23).
-    [Fact]
-    public void RestoreLastSessionIsTheLastRowOnTheLeft()
-    {
-        XElement row = Named(Window(), "RestoreSessionCombo").Parent!;
-        XElement stack = row.Parent!;
-        Assert.Equal("StackPanel", stack.Name.LocalName);
-        Assert.Equal("0", (string?)stack.Attribute("Grid.Column") ?? "0");
-        Assert.Same(row, stack.Elements().Last());
-    }
-
     // The SHA line sets the card width and the tagline wraps to it, so it must be monospace: a proportional
     // font made every build's hash a different width and the tagline rows shifted with it (Steve 2026-11-23).
     [Fact]
@@ -53,17 +28,83 @@ public sealed class AboutOptionsLayoutTests
         Assert.Equal("Consolas", (string?)Named(Window(), "AboutSha256Block").Attribute("FontFamily"));
     }
 
-    [Fact]
-    public void ClearAllDataSitsInTheBottomRightCornerOutsideTheRows()
+    [Theory]
+    [InlineData("AboutStartupUpdateCheck")]
+    [InlineData("AboutWhatsNewCheck")]
+    [InlineData("AboutCloseToTray")]
+    [InlineData("LinkConfirmCheck")]
+    [InlineData("NoRecentCheck")]
+    [InlineData("RestoreSessionCombo")]
+    public void TheAboutCardCarriesNoSettings(string name)
     {
-        XElement link = Window().Descendants().Single(e => e.Name.LocalName == "Hyperlink"
-            && (string?)e.Attribute("Click") == "AboutClearData_Click");
-        XElement block = link.Parent!;
-        Assert.Equal("Grid", block.Parent!.Name.LocalName);
-        Assert.Equal("Right", (string?)block.Attribute("HorizontalAlignment"));
-        Assert.Equal("Bottom", (string?)block.Attribute("VerticalAlignment"));
-        Assert.Null(block.Attribute("Grid.Row"));
-        // It drops into the card's foot below the last check box instead of sitting against it.
-        Assert.Equal("0,0,0,-14", (string?)block.Attribute("Margin"));
+        Assert.DoesNotContain(Window().Descendants(), e => (string?)e.Attribute(X + "Name") == name);
+    }
+
+    [Fact]
+    public void ClearAllDataLeftTheAboutCard()
+    {
+        Assert.DoesNotContain(Window().Descendants(), e => (string?)e.Attribute("Click") == "AboutClearData_Click");
+    }
+
+    // The gear sits at the very bottom of the rail, below Theme, with Theme's look.
+    [Fact]
+    public void TheGearIsTheBottomRailButton()
+    {
+        XDocument xaml = Window();
+        XElement gear = Named(xaml, "SettingsButton");
+        Assert.Equal("SettingsButton_Click", (string?)gear.Attribute("Click"));
+        XElement theme = Named(xaml, "ThemeButton");
+        Assert.Same(theme.Parent, gear.Parent);
+        Assert.Same(theme, gear.ElementsBeforeSelf().Last());
+        Assert.Equal((string?)theme.Attribute("Width"), (string?)gear.Attribute("Width"));
+        Assert.Equal((string?)theme.Attribute("Height"), (string?)gear.Attribute("Height"));
+        string layout = ShellSource.Read("Shell", "SidebarLayout.cs");
+        Assert.Contains("{ SettingsButton, ThemeButton,", layout, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CtrlCommaOpensAppSettings()
+    {
+        string keys = ShellSource.Read("Shell", "KeyboardShortcuts.cs");
+        string branch = ShellSource.Between(keys, "else if (key == Key.OemComma && mods == ModifierKeys.Control)", "else if");
+        Assert.Contains("ShowAppSettings();", branch, StringComparison.Ordinal);
+        Assert.Matches("B\\(\"%ctrl%\\+,\",\\s*\"Str_Settings_Title\"", ShellSource.Read("Services", "ShortcutTable.cs"));
+    }
+
+    // Every box the dialog shows is bound to the value the About card used to hold, and its click goes to the same
+    // handler, so moving the rows changed nothing about what a setting does.
+    [Theory]
+    [InlineData("StartupUpdateCheck", "AboutStartupUpdateCheck_Click")]
+    [InlineData("WhatsNew", "AboutWhatsNewCheck_Click")]
+    [InlineData("CloseToTray", "AboutCloseToTray_Click")]
+    [InlineData("ClearData", "AboutClearData_Click")]
+    public void EachSettingKeepsItsHandler(string control, string handler)
+    {
+        string wiring = ShellSource.Read("Shell", "AppSettings.cs");
+        Assert.Contains($"dlg.{control}.Click += {handler};", wiring, StringComparison.Ordinal);
+    }
+
+    // Family dialog spacing: 8 px from the window sides, 4 px between the side-by-side boxes, 8 px inside each box.
+    [Fact]
+    public void TheDialogKeepsTheFamilySpacing()
+    {
+        string dialog = ShellSource.Read("Controls", "AppSettingsDialog.cs");
+        Assert.Contains("new StackPanel { Margin = new Thickness(8, 6, 8, 16) }", dialog, StringComparison.Ordinal);
+        Assert.Contains("new ColumnDefinition { Width = new GridLength(4) }", dialog, StringComparison.Ordinal);
+        Assert.Contains("new StackPanel { Margin = new Thickness(8) }", dialog, StringComparison.Ordinal);
+        Assert.Contains("Title = \"KillerPDF - \" + L(\"Str_Settings_Title\")", dialog, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EveryLanguageNamesTheWindowAndItsGroups()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "KillerPDF.sln"))) dir = dir.Parent;
+        foreach (string file in Directory.GetFiles(Path.Combine(dir!.FullName, "Strings"), "*.xaml"))
+        {
+            string text = File.ReadAllText(file);
+            foreach (string key in new[] { "Str_Settings_Title", "Str_Settings_Startup", "Str_Settings_Behavior" })
+                Assert.True(text.Contains($"x:Key=\"{key}\"", StringComparison.Ordinal), $"{Path.GetFileName(file)} lacks {key}");
+        }
     }
 }

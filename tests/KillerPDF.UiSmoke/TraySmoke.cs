@@ -76,13 +76,12 @@ internal static class TraySmoke
             owner.WindowStartupLocation = WindowStartupLocation.Manual;
             owner.Left = -10000; owner.Top = -10000; owner.ShowInTaskbar = false; owner.ShowActivated = false;
             owner.Show(); Pump();
-            OpenAbout(owner);
-            CheckBox option = Find<CheckBox>(owner, "AboutCloseToTray");
-            if (option.IsChecked == true) throw new InvalidOperationException("Close to tray must default off.");
-            Capture(owner, Path.Combine(folder, "about-default.png"));
-            option.IsChecked = true;
-            option.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
-            CloseAbout(owner);
+            InAppSettings(app, owner, (dialog, option) =>
+            {
+                if (option.IsChecked == true) throw new InvalidOperationException("Close to tray must default off.");
+                Capture(dialog, Path.Combine(folder, "settings-default.png"));
+                Click(option, true);
+            });
             owner.Close(); Pump();
             if (owner.IsVisible || !app.Windows.Cast<Window>().Contains(owner))
                 throw new InvalidOperationException("Enabled close did not hide the live window.");
@@ -90,10 +89,11 @@ internal static class TraySmoke
             TrayCallback(0x0202);
             Wait(() => owner.IsVisible);
             report.Add("PASS tray click restores the window");
-            OpenAbout(owner);
-            if (option.IsChecked != true) throw new InvalidOperationException("About did not retain the tray setting.");
-            Capture(owner, Path.Combine(folder, "about-enabled.png"));
-            CloseAbout(owner);
+            InAppSettings(app, owner, (dialog, option) =>
+            {
+                if (option.IsChecked != true) throw new InvalidOperationException("App Settings did not retain the tray setting.");
+                Capture(dialog, Path.Combine(folder, "settings-enabled.png"));
+            });
             owner.Close(); Pump();
             InvokeTrayItem(app, "Str_Tray_Open", "KillerPDF");
             Wait(() => owner.IsVisible);
@@ -102,10 +102,7 @@ internal static class TraySmoke
             owner.GetType().GetMethod("RestoreAndActivate", BindingFlags.Public | BindingFlags.Instance)!.Invoke(owner, null);
             Wait(() => owner.IsVisible);
             report.Add("PASS external-launch activation restores the hidden window");
-            OpenAbout(owner);
-            option.IsChecked = false;
-            option.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
-            CloseAbout(owner);
+            InAppSettings(app, owner, (_, option) => Click(option, false));
             bool closed = false;
             owner.Closed += (_, _) => closed = true;
             owner.Close();
@@ -121,11 +118,7 @@ internal static class TraySmoke
             owner.Left = -10000; owner.Top = -10000; owner.ShowInTaskbar = false; owner.ShowActivated = false;
             app.MainWindow = owner;
             owner.Show(); Pump();
-            OpenAbout(owner);
-            option = Find<CheckBox>(owner, "AboutCloseToTray");
-            option.IsChecked = true;
-            option.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
-            CloseAbout(owner);
+            InAppSettings(app, owner, (_, option) => Click(option, true));
             string fixture = Path.Combine(folder, "unsaved-source.pdf");
             byte[] original = Fixture();
             File.WriteAllBytes(fixture, original);
@@ -167,11 +160,48 @@ internal static class TraySmoke
         finally { app.Shutdown(); }
     }
 
-    private static void OpenAbout(Window owner)
+    // App Settings (Controls/AppSettingsDialog.cs) is modal, so ShowAppSettings blocks here while a timer inside the
+    // dialog's own loop hands its close-to-tray box to the check, then closes the window.
+    private static void InAppSettings(Application app, Window owner, Action<Window, CheckBox> act)
     {
-        Find<TextBlock>(owner, "VersionLabel").RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
-            { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
-        Wait(() => Find<Grid>(owner, "AboutOverlay") is { IsVisible: true, Opacity: >= 0.99 });
+        bool acted = false;
+        Exception? failure = null;
+        var watch = Stopwatch.StartNew();
+        var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(25) };
+        timer.Tick += (_, _) =>
+        {
+            Window? dialog = null;
+            try
+            {
+                if (watch.Elapsed > TimeSpan.FromSeconds(20)) throw new TimeoutException("App Settings did not open.");
+                dialog = app.Windows.Cast<Window>().FirstOrDefault(window => window.GetType().Name == "AppSettingsDialog" && window.IsVisible);
+                if (dialog is null) return;
+                timer.Stop();
+                act(dialog, (CheckBox)dialog.GetType().GetProperty("CloseToTray", Members)!.GetValue(dialog)!);
+                acted = true;
+            }
+            catch (Exception error) { failure = error; timer.Stop(); }
+            finally
+            {
+                if (dialog is not null || failure is not null)
+                    foreach (Window window in app.Windows.Cast<Window>().Where(window => window.GetType().Name == "AppSettingsDialog").ToArray())
+                        window.Close();
+            }
+        };
+        timer.Start();
+        try
+        {
+            owner.GetType().GetMethod("ShowAppSettings", Members)!.Invoke(owner, null);
+            if (failure is not null) throw failure;
+            if (!acted) throw new InvalidOperationException("App Settings closed before the check reached it.");
+        }
+        finally { timer.Stop(); }
+    }
+
+    private static void Click(CheckBox option, bool value)
+    {
+        option.IsChecked = value;
+        option.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
     }
 
     private static void VerifyRegistrationFailure(Assembly assembly, List<string> report)
@@ -284,13 +314,6 @@ internal static class TraySmoke
             if (!closed) window.Close();
             ((IDisposable)tray).Dispose();
         }
-    }
-
-    private static void CloseAbout(Window owner)
-    {
-        Find<Grid>(owner, "AboutOverlay").RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
-            { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
-        Wait(() => !Find<Grid>(owner, "AboutOverlay").IsVisible);
     }
 
     private static void InvokeTrayItem(Application app, string key, params object[] arguments)

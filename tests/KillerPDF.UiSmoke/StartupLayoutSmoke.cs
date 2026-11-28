@@ -76,29 +76,19 @@ internal static class StartupLayoutSmoke
         label.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
         var about = (FrameworkElement)owner.FindName("AboutOverlay");
         Wait(() => about.IsVisible && about.Opacity > .95, "About opens from version label");
-        var link = (CheckBox)owner.FindName("LinkConfirmCheck");
-        var startup = (FrameworkElement)owner.FindName("AboutStartupUpdateCheck");
-        TextBlock clear = Descendants<TextBlock>(about).Single(block => block.Inlines.OfType<Hyperlink>()
-            .Any(hyperlink => hyperlink.Inlines.OfType<Run>().Any(run => run.Text == "Clear all Data")));
+        // Every setting moved to App Settings, so the card itself carries no check box and no Clear all Data.
+        if (Descendants<CheckBox>(about).Any())
+            throw new InvalidOperationException("The About card still carries a setting.");
+        if (Descendants<TextBlock>(about).Any(block => block.Inlines.OfType<Hyperlink>()
+            .Any(hyperlink => hyperlink.Inlines.OfType<Run>().Any(run => run.Text == "Clear all Data"))))
+            throw new InvalidOperationException("Clear all Data is still on the About card.");
         Type manager = owner.GetType().Assembly.GetType("KillerPDF.Services.ThemeManager", true)!;
         Type theme = owner.GetType().Assembly.GetType("KillerPDF.Services.Theme", true)!;
         foreach (string name in new[] { "Dark", "Light", "SE98" })
         {
             manager.GetMethod("Apply")!.Invoke(null, [Enum.Parse(theme, name)]);
             Pump(); owner.UpdateLayout(); Pump();
-            Point check = link.TransformToAncestor(about).Transform(new Point(0, link.ActualHeight / 2));
-            Point first = startup.TransformToAncestor(about).Transform(new Point(0, 0));
-            Point action = clear.TransformToAncestor(about).Transform(new Point(0, clear.ActualHeight / 2));
             CaptureOwnedWindow(owner, Path.Combine(folder, "about-" + name + ".png"));
-            var tray = (CheckBox)owner.FindName("AboutCloseToTray");
-            var recent = (CheckBox)owner.FindName("NoRecentCheck");
-            double SquareY(CheckBox control)
-            {
-                var square = (FrameworkElement)control.Template.FindName("box", control);
-                return square.TransformToAncestor(about).Transform(new Point()).Y;
-            }
-            if (Math.Abs(SquareY(tray) - SquareY(recent)) > 1)
-                throw new InvalidOperationException($"About checkbox squares differ in {name}.");
             var zoom = (ComboBox)owner.FindName("ZoomBox");
             zoom.ApplyTemplate();
             var editor = (TextBox)zoom.Template.FindName("PART_EditableTextBox", zoom);
@@ -107,11 +97,87 @@ internal static class StartupLayoutSmoke
             if (input.ActualHeight > editor.ActualHeight + 0.5)
                 throw new InvalidOperationException($"Zoom text exceeds editor in {name}: {input.ActualHeight}/{editor.ActualHeight}.");
             File.AppendAllText(Path.Combine(folder, "alignment.txt"),
-                $"{name}: squares={SquareY(tray):F2}/{SquareY(recent):F2}, zoom={zoom.ActualHeight}, editor={editor.ActualHeight}, root={input.ActualHeight}\n");
-            if (Math.Abs(check.X - first.X) > 2 || action.X <= check.X || Math.Abs(check.Y - action.Y) > 2)
-                throw new InvalidOperationException($"Unbalanced About columns in {name}: startup={first}, links={check}, clear={action}.");
+                $"{name}: zoom={zoom.ActualHeight}, editor={editor.ActualHeight}, root={input.ActualHeight}\n");
         }
-        File.WriteAllText(Path.Combine(folder, "result.txt"), "PASS About link confirmation left and Clear all Data right share the bottom row in Dark, Light and 98SE.");
+        about.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
+        Wait(() => !about.IsVisible, "About closes");
+        // The dialog is modal, so the theme cannot change under it: each theme gets a freshly opened window.
+        foreach (string name in new[] { "Dark", "Light", "SE98", "TrashPolka" })
+        {
+            manager.GetMethod("Apply")!.Invoke(null, [Enum.Parse(theme, name)]);
+            Pump(); owner.UpdateLayout(); Pump();
+            AppSettings(owner, folder, name);
+        }
+        File.WriteAllText(Path.Combine(folder, "result.txt"),
+            "PASS About carries no settings; App Settings rows line up across Startup and Behavior and Clear all Data sits left of Close in Dark, Light, 98SE and Trash Polka.");
         return 0;
+    }
+
+    // App Settings is modal, so ShowAppSettings blocks while a timer inside the dialog's loop checks it.
+    private static void AppSettings(Window owner, string folder, string name)
+    {
+        Exception? failure = null;
+        bool checkedAll = false;
+        var watch = Stopwatch.StartNew();
+        var timer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(25) };
+        timer.Tick += (_, _) =>
+        {
+            Window? dialog = null;
+            try
+            {
+                if (watch.Elapsed > TimeSpan.FromSeconds(20)) throw new TimeoutException("App Settings did not open.");
+                dialog = Application.Current.Windows.Cast<Window>().FirstOrDefault(window => window.GetType().Name == "AppSettingsDialog" && window.IsVisible);
+                if (dialog is null) return;
+                timer.Stop();
+                T Part<T>(string property) => (T)dialog.GetType().GetProperty(property, Members)!.GetValue(dialog)!;
+                var startup = Part<CheckBox>("StartupUpdateCheck");
+                var tray = Part<CheckBox>("CloseToTray");
+                var recent = Part<CheckBox>("NoRecent");
+                Hyperlink clear = Part<Hyperlink>("ClearData");
+                TextBlock clearText = Descendants<TextBlock>(dialog).Single(block => block.Inlines.OfType<Hyperlink>().Contains(clear));
+                Button close = Descendants<Button>(dialog).Single(button => button.IsCancel);
+                {
+                    dialog.UpdateLayout();
+                    Point Square(CheckBox control)
+                    {
+                        // UiKit.CheckTemplate: the square is the first child of the template's "root" row.
+                        var square = (FrameworkElement)((Panel)control.Template.FindName("root", control)).Children[0];
+                        return square.TransformToAncestor(dialog).Transform(new Point());
+                    }
+                    Point left = Square(startup), right = Square(tray), last = Square(recent);
+                    Point link = clearText.TransformToAncestor(dialog).Transform(new Point(0, clearText.ActualHeight / 2));
+                    Point button = close.TransformToAncestor(dialog).Transform(new Point(0, close.ActualHeight / 2));
+                    CaptureOwnedWindow(dialog, Path.Combine(folder, "settings-" + name + ".png"));
+                    foreach (double scale in new[] { 1.1, 1.25 })
+                    {
+                        // The same window rasterized at 110% and 125% display scale.
+                        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(dialog.ActualWidth * scale),
+                            (int)Math.Ceiling(dialog.ActualHeight * scale), 96 * scale, 96 * scale, System.Windows.Media.PixelFormats.Pbgra32);
+                        bitmap.Render(dialog);
+                        var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                        png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                        using var output = File.Create(Path.Combine(folder, $"settings-{name}-{scale * 100:0}.png"));
+                        png.Save(output);
+                    }
+                    File.AppendAllText(Path.Combine(folder, "alignment.txt"),
+                        $"{name} settings: startup={left}, tray={right}, recent={last}, clear={link}, close={button}\n");
+                    if (Math.Abs(left.Y - right.Y) > 1 || right.X <= left.X || last.Y <= right.Y)
+                        throw new InvalidOperationException($"App Settings columns are off in {name}: startup={left}, tray={right}, recent={last}.");
+                    if (link.X >= button.X || Math.Abs(link.Y - button.Y) > 3)
+                        throw new InvalidOperationException($"Clear all Data is not left of Close in {name}: clear={link}, close={button}.");
+                }
+                checkedAll = true;
+            }
+            catch (Exception error) { failure = error; timer.Stop(); }
+            finally { if (dialog is not null || failure is not null) dialog?.Close(); }
+        };
+        timer.Start();
+        try
+        {
+            owner.GetType().GetMethod("ShowAppSettings", Members)!.Invoke(owner, null);
+            if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+            if (!checkedAll) throw new InvalidOperationException("App Settings closed before the check reached it.");
+        }
+        finally { timer.Stop(); }
     }
 }

@@ -67,7 +67,7 @@ public sealed class WhatsNewTests
     {
         string root = RepositoryRoot();
         string xaml = File.ReadAllText(Path.Combine(root, "Shell", "MainWindow.xaml"));
-        foreach (string name in new[] { "WhatsNewOverlay", "WhatsNewTitle", "WhatsNewList", "WhatsNewScroller", "WhatsNewShowCheck", "AboutWhatsNewCheck" })
+        foreach (string name in new[] { "WhatsNewOverlay", "WhatsNewTitle", "WhatsNewList", "WhatsNewScroller", "WhatsNewShowCheck" })
             Assert.Contains($"x:Name=\"{name}\"", xaml, StringComparison.Ordinal);
         string[] keys = { "Str_WhatsNew_Title", "Str_WhatsNew_GotIt", "Str_WhatsNew_ShowAfterUpdates", "Str_WhatsNew_Security",
             "Str_WhatsNew_Fixed", "Str_WhatsNew_Changed", "Str_WhatsNew_Added", "Str_WhatsNew_Removed", "Str_WhatsNew_Deprecated" };

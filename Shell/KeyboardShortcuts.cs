@@ -394,6 +394,12 @@ namespace KillerPDF.Shell
                 OpenDocumentInfo();
                 e.Handled = true;
             }
+            else if (key == Key.OemComma && mods == ModifierKeys.Control)
+            {
+                // App Settings (AppSettings.cs), the settings key every Killer Tools app shares.
+                ShowAppSettings();
+                e.Handled = true;
+            }
             else if (key == Key.F5) { if (HasReadingDocument) SetViewMode(ViewMode.Continuous); e.Handled = true; }
             else if (key == Key.F6) { if (HasReadingDocument) SetViewMode(ViewMode.Single);     e.Handled = true; }
             else if (key == Key.F7) { if (HasReadingDocument) SetViewMode(ViewMode.TwoPage);    e.Handled = true; }

@@ -2395,7 +2395,7 @@
                             <Button x:Name="ThemeButton" Click="ThemeButton_Click"
                                     Cursor="Hand" FocusVisualStyle="{x:Null}"
                                     ToolTip="{DynamicResource Str_Theme}"
-                                    Width="24" Height="24" Padding="0">
+                                    Width="24" Height="24" Padding="0" Margin="0,0,0,6">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border Background="Transparent">
@@ -2440,6 +2440,33 @@
                                         <!-- Items are built in code by the kit's ThemePicker (Controls/ThemePicker.cs) each time it opens. -->
                                     </ContextMenu>
                                 </Button.ContextMenu>
+                            </Button>
+                            <!-- E713 (the standard gear): App Settings, Ctrl+, (Shell/AppSettings.cs). Last on the
+                                 rail, directly below Theme. The tooltip and its shortcut come from ShortcutGestures.cs. -->
+                            <Button x:Name="SettingsButton" Click="SettingsButton_Click"
+                                    Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                    AutomationProperties.Name="{DynamicResource Str_Settings_Title}"
+                                    Width="24" Height="24" Padding="0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="Transparent">
+                                            <TextBlock kl:GlyphInk.Center="True" Text="&#xE713;"
+                                                       FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
                             </Button>
                         </StackPanel>
                     </Grid>
@@ -3315,94 +3342,8 @@
                                    FontFamily="{DynamicResource UiFont}" FontSize="12" FontWeight="SemiBold"
                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"/>
                     </Button>
-                    <!-- Settings wrap in two equal columns inside the SHA-sized info panel. -->
-                    <Grid Margin="0,12,0,0" Width="{Binding ActualWidth, ElementName=AboutInfoGrid}">
-                    <!-- Each column stacks on its own, so a label that wraps on one side never changes the
-                         spacing on the other. Clear all Data floats in the bottom-right corner, outside
-                         the rows. -->
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <!-- First, like every Killer Tools About card: the way back after the
-                             update prompt's "Always check on startup" box was cleared. -->
-                        <CheckBox x:Name="AboutStartupUpdateCheck" VerticalAlignment="Top" Margin="0" Padding="10,0,10,0"
-                                  Style="{StaticResource ThemeCheck}" FontSize="11"
-                                  Click="AboutStartupUpdateCheck_Click">
-                            <TextBlock Text="{DynamicResource Str_StartupUpdateCheck}" TextWrapping="Wrap"/>
-                        </CheckBox>
-                        <CheckBox x:Name="AboutCloseToTray" VerticalAlignment="Top" Margin="0,6,0,0" Padding="10,0,10,0"
-                                  Style="{StaticResource ThemeCheck}" FontSize="11"
-                                  ToolTip="{DynamicResource Str_About_CloseToTrayHint}"
-                                  Click="AboutCloseToTray_Click">
-                            <TextBlock Text="{DynamicResource Str_About_CloseToTray}" TextWrapping="Wrap"/>
-                        </CheckBox>
-                        <!-- Confirm-before-opening-links. Lived as a hidden row in the Settings
-                             panel and came back here when that panel was dissolved: About is where
-                             the data-hygiene and safety controls live. Off by default, so link
-                             clicks stay immediate unless you ask for the prompt. -->
-                        <CheckBox x:Name="LinkConfirmCheck"
-                                  VerticalAlignment="Top" Margin="0,6,0,0" Padding="10,0,10,0"
-                                  Style="{StaticResource ThemeCheck}" FontSize="11"
-                                  Checked="LinkConfirmCheck_Toggled" Unchecked="LinkConfirmCheck_Toggled">
-                            <TextBlock Text="{DynamicResource Str_LinkConfirmSetting}" TextWrapping="Wrap"/>
-                        </CheckBox>
-                        <!-- #502: what a plain launch does with the last session's tabs; Ask is the default. The one
-                             drop-down sits under the check boxes, last in the column (Steve 2026-11-23). -->
-                        <DockPanel Margin="0,6,0,0" LastChildFill="True">
-                            <ComboBox x:Name="RestoreSessionCombo" DockPanel.Dock="Right" FontSize="11"
-                                      MinWidth="84" Height="22" VerticalAlignment="Center" Margin="8,0,0,0"
-                                      AutomationProperties.Name="{DynamicResource Str_RestoreSession}"
-                                      SelectionChanged="RestoreSessionCombo_SelectionChanged">
-                                <ComboBoxItem Tag="always" Content="{DynamicResource Str_RestoreSession_Always}"/>
-                                <ComboBoxItem Tag="ask" Content="{DynamicResource Str_RestoreSession_Ask}"/>
-                                <ComboBoxItem Tag="never" Content="{DynamicResource Str_RestoreSession_Never}"/>
-                            </ComboBox>
-                            <TextBlock Text="{DynamicResource Str_RestoreSession}" FontFamily="{DynamicResource UiFont}"
-                                       FontSize="11" Foreground="{DynamicResource TextBrush}"
-                                       TextWrapping="Wrap" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </StackPanel>
-                    <StackPanel Grid.Column="2">
-                        <CheckBox VerticalAlignment="Top" Margin="0" Padding="10,0,10,0"
-                                  Style="{StaticResource ThemeCheck}" FontSize="11"
-                                  IsChecked="{Binding Source={x:Static kl:ShortcutHints.Current}, Path=Enabled, Mode=TwoWay}">
-                            <TextBlock Text="{DynamicResource Str_About_ShowShortcutsInMenus}" TextWrapping="Wrap"/>
-                        </CheckBox>
-                        <CheckBox x:Name="NoRecentCheck" VerticalAlignment="Top" Margin="0,6,0,0" Padding="10,0,10,0"
-                                  Style="{StaticResource ThemeCheck}" FontSize="11"
-                                  Checked="NoRecentCheck_Toggled" Unchecked="NoRecentCheck_Toggled">
-                            <TextBlock Text="{DynamicResource Str_NoRecentSetting}" TextWrapping="Wrap"/>
-                        </CheckBox>
-                        <!-- The What's new card's own box, so a user who cleared it can turn it back on
-                             (Shell/WhatsNew.cs keeps the two in step). -->
-                        <CheckBox x:Name="AboutWhatsNewCheck" VerticalAlignment="Top" Margin="0,6,0,0" Padding="10,0,10,0"
-                                  Style="{StaticResource ThemeCheck}" FontSize="11"
-                                  Click="AboutWhatsNewCheck_Click">
-                            <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}" TextWrapping="Wrap"/>
-                        </CheckBox>
-                    </StackPanel>
-                    <!-- The negative bottom margin drops the link into the card's 18px foot, clear of the last
-                         check box, without making the card any taller (Steve 2026-11-23). -->
-                    <TextBlock Grid.Column="2" FontFamily="{DynamicResource UiFont}" FontSize="10" Margin="0,0,0,-14"
-                               HorizontalAlignment="Right" VerticalAlignment="Bottom" TextWrapping="Wrap">
-                        <Hyperlink TextDecorations="None" Cursor="Hand" Click="AboutClearData_Click">
-                            <Hyperlink.Style>
-                                <Style TargetType="Hyperlink">
-                                    <Setter Property="Foreground" Value="{DynamicResource TextFooter}"/>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Foreground" Value="{DynamicResource DangerRed}"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Hyperlink.Style>
-                            <Run Text="{DynamicResource Str_ClearAllData}"/>
-                        </Hyperlink>
-                    </TextBlock>
-                    </Grid>
+                    <!-- The settings that sat here moved to App Settings (Ctrl+, or the rail's gear,
+                         Shell/AppSettings.cs). -->
                     </StackPanel>
                 </Grid>
                 <!-- Modern close: anchored to the CARD's corner (root grid), not pushed inward by

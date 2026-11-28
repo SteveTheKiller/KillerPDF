@@ -154,7 +154,7 @@ namespace KillerPDF.Shell
                 pane.ActiveSessionRef?.OriginalFile,
                 App.IsCleanupOwnedPath);
 
-        // ── The setting, in the About card under Check for updates on startup ─────────────────────
+        // ── The setting, in App Settings under Startup (Shell/AppSettings.cs) ──────────────────────
 
         private bool _syncingRestoreSessionChoice;
 

@@ -453,12 +453,10 @@ namespace KillerPDF.Shell
             Viewer.DocInvert = App.GetSetting("DocInvert") == "1";
             BitmapHelpers.DocInvertImages = App.GetSetting("DocInvertImages") == "1";   // moon right-click opt-in
             DocInvertBtn.Tag = Viewer.DocInvert ? "on" : null;              // rail moon lit while active
-            // #146: the privacy toggle lives in the About window; init once - only its own
-            // handler changes it afterwards (change-guarded, so this init is a no-op there).
-            NoRecentCheck.IsChecked = App.GetSetting(App.NoRecentFilesSetting) == "1";
-            // Same deal for the link-confirm toggle beside it (default off).
-            LinkConfirmCheck.IsChecked = App.GetSetting(ConfirmLinksSetting) == "1";
-            SyncRestoreSessionChoice();   // #502: Always / Ask / Never, change-guarded the same way
+            // App Settings (AppSettings.cs): hook the values' handlers, then read them once. Only their own
+            // handlers change them afterwards, and those are change-guarded, so this init is a no-op there.
+            InitAppSettingsValues();
+            SyncAppSettingsValues();
             _sidebarSide = SidebarSides.Parse(App.GetSetting(SidebarSides.SettingName));
             RestoreToolSettings();   // Draw + Text tool styles carry across sessions
             Loaded += (_, _) => AdjustZoomBoxWidth();   // fit the zoom box to the longest localized term

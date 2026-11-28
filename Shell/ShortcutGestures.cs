@@ -139,6 +139,7 @@ namespace KillerPDF.Shell
             Tip(DocInfoRailBtn, "Str_TT_DocInfo", "F4");
             Tip(ShortcutHelpRailBtn, "Str_TT_KeyboardShortcuts", "F1");
             Tip(VersionLabel, "Str_TT_About", "F12");
+            Tip(SettingsButton, "Str_Settings_Title", "Ctrl:Comma");
             SyncSidebarToggleTip();
 
             Tip(ViewContinuousRadio, "Str_View_Continuous", "F5");

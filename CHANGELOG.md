@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.8] - 2026-11-27
 
-1.9.8 is a quick bugfix release for the restore bar, right-clicks on turned pages and in Grid, temp copies that piled up until exit, OCR of screenshots, and Merge with nothing open.
+1.9.8 moves the app's settings into their own App Settings window and fixes the restore bar, right-clicks on turned pages and in Grid, temp copies that piled up until exit, OCR of screenshots, and Merge with nothing open.
 
 ### Fixed
 
@@ -30,6 +30,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal. The curve lands right on the page's border at every app size, takes on the tab strip's shadow where it lands, and carries the tab's grain inside it.
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
 - The What's new card's Got it button is taller and sits centered beside the header.
+
+### Added
+
+- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, below Theme. It holds everything the About card used to carry, from the startup update check to Clear all Data, and About now only shows the version and signature.
 
 ## [1.9.7] - 2026-11-27
 

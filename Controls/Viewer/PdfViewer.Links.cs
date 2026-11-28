@@ -54,7 +54,7 @@ namespace KillerPDF.Controls
         private const double LinkHitPad = 5;
 
         // Persisted opt-IN for the click-safety confirmation prompt, surfaced as the
-        // "Confirm before opening links" toggle on the About card footer.
+        // "Confirm before opening links" toggle in App Settings (Ctrl+,), under Behavior.
         //
         // Positive sense and default OFF: links keep opening immediately unless you ask for the
         // prompt. ONE key, deliberately - a hardcoded master switch plus an inverted

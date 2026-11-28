@@ -12,8 +12,9 @@ namespace KillerPDF.Shell
     /// <summary>
     /// APP-OWNED: what KillerPDF's About card adds to the shared core (Shell/About.cs): the two-run
     /// wordmark and linked tagline, the card opening above a tool window or dialog the main window
-    /// owns, the Close to system tray row, Clear all Data, and the unsaved-changes gate and document
-    /// reopen the update hooks use (Features/About/AboutController.Extras.cs).
+    /// owns, the unsaved-changes gate and document reopen the update hooks use
+    /// (Features/About/AboutController.Extras.cs), and the Close to system tray and Clear all Data
+    /// handlers, whose controls live in App Settings now (Shell/AppSettings.cs).
     /// </summary>
     public partial class MainWindow : IAboutTray, IAboutUpdateRestart
     {
@@ -393,7 +394,7 @@ namespace KillerPDF.Shell
         /// </summary>
         private void AboutClearData_Click(object sender, RoutedEventArgs e)
         {
-            Window owner = _aboutHost ?? this;
+            Window owner = (Window?)_appSettings ?? _aboutHost ?? this;
             var res = KillerDialog.Show(owner,
                 Loc("Str_ClearDataConfirm"),
                 Loc("Str_ClearAllData"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
@@ -405,6 +406,7 @@ namespace KillerPDF.Shell
                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+            SyncAppSettingsValues();   // App Settings shows the old value of a setting that was just deleted
             SetStatus(Loc("Str_St_DataCleared"));
             KillerDialog.Show(owner,
                 Loc("Str_ClearDataDone"),

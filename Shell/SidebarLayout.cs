@@ -855,8 +855,9 @@ namespace KillerPDF.Shell
 
         private const string RailOrderSetting = "SidebarRailOrder";
 
-        // The family rail order (RailOrder): theme, language and shortcuts hold the rail's edge,
-        // and the panel and window buttons can be dragged into any order above them.
+        // The family rail order (RailOrder): the App Settings gear, theme, language and shortcuts
+        // hold the rail's edge, the gear outermost so it is the last icon, directly below Theme.
+        // The panel and window buttons can be dragged into any order above them.
         private void InitRailOrder()
         {
             foreach (var (button, _) in RailPanelButtons())
@@ -866,7 +867,7 @@ namespace KillerPDF.Shell
                     Converter = new BooleanToVisibilityConverter()
                 });
             RailOrder.Attach(SidebarRailStack,
-                new FrameworkElement[] { ThemeButton, LangButton, ShortcutHelpRailBtn },
+                new FrameworkElement[] { SettingsButton, ThemeButton, LangButton, ShortcutHelpRailBtn },
                 new FrameworkElement[]
                 {
                     SplitPaneRailBtn, SidebarPagesTab, SidebarOutlinesTab, SidebarCommentsTab, SidebarAttachmentsTab,
