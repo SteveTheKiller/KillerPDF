@@ -4,7 +4,7 @@ All notable changes to The KillerPDF.Engine are documented here. Application cha
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.9.8] - 2026-11-27
+## [1.9.8] - 2026-11-28
 
 The 1.9.8 engine package matches the KillerPDF quick bugfix release.
 

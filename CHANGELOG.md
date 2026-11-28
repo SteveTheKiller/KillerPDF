@@ -4,7 +4,7 @@ All notable changes to KillerPDF are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.9.8] - 2026-11-27
+## [1.9.8] - 2026-11-28
 
 1.9.8 moves the app's settings into their own App Settings window and fixes the restore bar, right-clicks on turned pages and in Grid, temp copies that piled up until exit, OCR of screenshots, and Merge with nothing open.
 
