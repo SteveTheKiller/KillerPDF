@@ -377,13 +377,27 @@
                                             </MultiDataTrigger.Conditions>
                                             <Setter TargetName="tabBd" Property="Margin" Value="{DynamicResource TabActiveOnlyMargin}"/>
                                         </MultiDataTrigger>
-                                        <!-- One pane open (neither focused nor dimmed): the active tab's
-                                             sides fade out toward its foot instead of stopping dead, and
-                                             RetroTabBorder runs the card's edge up beneath them, the same
-                                             as KillerShell. 98SE's focus thickness is 0 and its focus
-                                             padding is its active padding, so nothing there changes. -->
+                                        <!-- One pane open (neither focused nor dimmed): the active tab has
+                                             no outline at all. It is the page's own surface, so the page's
+                                             top edge stops at the tab's sides and nothing is drawn around
+                                             it. The padding is the plain tab padding, which is the outlined
+                                             padding plus the thickness, so the title does not move. -->
                                         <MultiDataTrigger>
                                             <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding UseRetroTabChrome}" Value="False"/>
+                                                <Condition Binding="{Binding IsActive}" Value="True"/>
+                                                <Condition Binding="{Binding PaneFocused}" Value="False"/>
+                                                <Condition Binding="{Binding PaneDimmed}" Value="False"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter TargetName="tabBd" Property="BorderThickness" Value="0"/>
+                                            <Setter TargetName="tabBd" Property="Padding" Value="{DynamicResource TabPadding}"/>
+                                            <Setter TargetName="tabBd" Property="BorderBrush" Value="{x:Null}"/>
+                                        </MultiDataTrigger>
+                                        <!-- 98SE keeps its classic lone tab: the right shadow edge and its
+                                             active padding. -->
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding UseRetroTabChrome}" Value="True"/>
                                                 <Condition Binding="{Binding IsActive}" Value="True"/>
                                                 <Condition Binding="{Binding PaneFocused}" Value="False"/>
                                                 <Condition Binding="{Binding PaneDimmed}" Value="False"/>

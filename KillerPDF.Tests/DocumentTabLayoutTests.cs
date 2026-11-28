@@ -207,23 +207,31 @@ public sealed class DocumentTabLayoutTests
             && (string?)element.Attribute("Property") == "CornerRadius"
             && (string?)element.Attribute("Value") == "{DynamicResource TabActiveCornerRadius}");
 
-        // One pane open: the active tab wears the pane's own border, with no accent on its outline (#528).
-        XElement lone = document.Descendants().Single(element => element.Name.LocalName == "MultiDataTrigger"
+        // One pane open: the active tab has no outline, so it is the page's own surface (#528).
+        // 98SE keeps its classic lone tab.
+        XElement Lone(string retro) => document.Descendants().Single(element => element.Name.LocalName == "MultiDataTrigger"
             && element.Descendants().Any(condition => condition.Name.LocalName == "Condition"
                 && (string?)condition.Attribute("Binding") == "{Binding PaneDimmed}" && (string?)condition.Attribute("Value") == "False")
             && element.Descendants().Any(condition => condition.Name.LocalName == "Condition"
-                && (string?)condition.Attribute("Binding") == "{Binding PaneFocused}"));
-        string[] conditions = lone.Descendants().Where(element => element.Name.LocalName == "Condition")
+                && (string?)condition.Attribute("Binding") == "{Binding PaneFocused}")
+            && element.Descendants().Any(condition => condition.Name.LocalName == "Condition"
+                && (string?)condition.Attribute("Binding") == "{Binding UseRetroTabChrome}" && (string?)condition.Attribute("Value") == retro));
+        string[] Conditions(XElement trigger) => trigger.Descendants().Where(element => element.Name.LocalName == "Condition")
             .Select(condition => $"{(string?)condition.Attribute("Binding")}={(string?)condition.Attribute("Value")}").ToArray();
-        Assert.Equal(new[] { "{Binding IsActive}=True", "{Binding PaneFocused}=False", "{Binding PaneDimmed}=False" }, conditions);
-        string[] setters = lone.Descendants().Where(element => element.Name.LocalName == "Setter")
+        string[] Setters(XElement trigger) => trigger.Descendants().Where(element => element.Name.LocalName == "Setter")
             .Select(setter => $"{(string?)setter.Attribute("Property")}={(string?)setter.Attribute("Value")}").ToArray();
+        XElement lone = Lone("False"), retroLone = Lone("True");
+        Assert.Equal(new[] { "{Binding UseRetroTabChrome}=False", "{Binding IsActive}=True", "{Binding PaneFocused}=False", "{Binding PaneDimmed}=False" },
+            Conditions(lone));
+        Assert.Equal(new[] { "BorderThickness=0", "Padding={DynamicResource TabPadding}", "BorderBrush={x:Null}" }, Setters(lone));
+        Assert.Equal(new[] { "{Binding UseRetroTabChrome}=True", "{Binding IsActive}=True", "{Binding PaneFocused}=False", "{Binding PaneDimmed}=False" },
+            Conditions(retroLone));
         Assert.Equal(new[]
         {
             "BorderThickness={DynamicResource TabFocusThickness}",
             "Padding={DynamicResource TabFocusPadding}",
             "BorderBrush={DynamicResource PaneBorderBrush}",
-        }, setters);
+        }, Setters(retroLone));
 
         // Split view: the other pane's active tab keeps its accent line, desaturated.
         XElement dimmed = document.Descendants().Single(element => element.Name.LocalName == "DataTrigger"
