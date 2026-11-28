@@ -1379,8 +1379,6 @@
                     <Border x:Name="bd" Background="Transparent"
                             CornerRadius="3"
                             Margin="-8,0,2,0"/>
-                    <!-- Grain over the hover fill, under the ring and label, as on menu rows and card tiles. -->
-                    <Border x:Name="RadioGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="3" Margin="-8,0,2,0" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                     <Border Margin="-8,0,2,0" Padding="{DynamicResource ThemeRadioPadding}">
                         <!-- DockPanel (not a horizontal StackPanel) so the content fills the row
                              width, letting a right-aligned column (e.g. language codes) reach the
@@ -1411,7 +1409,6 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="ring" Property="Stroke" Value="{DynamicResource RadioHoverFgBrush}"/>
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
-                            <Setter TargetName="RadioGrain" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <!-- Checked AND hovered: dot and label follow the same key. Declared last
                              so it wins both single triggers. -->
@@ -1461,8 +1458,6 @@
                     <Border x:Name="bd" Background="Transparent"
                             CornerRadius="3"
                             Margin="-8,0,2,0"/>
-                    <!-- Grain over the hover fill, under the box and label, as on menu rows and card tiles. -->
-                    <Border x:Name="CheckGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="3" Margin="-8,0,2,0" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                     <Border Margin="-8,0,2,0" Padding="{DynamicResource ThemeRadioPadding}">
                         <DockPanel LastChildFill="True" Background="Transparent">
                             <!-- Centered on the label's capitals for whatever font the theme uses (Controls/CapCenterMargin.cs). A fixed nudge only fits one face. -->
@@ -1488,7 +1483,6 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="ring" Property="BorderBrush" Value="{DynamicResource RadioHoverFgBrush}"/>
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
-                            <Setter TargetName="CheckGrain" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -3223,7 +3217,7 @@
                     <StackPanel Orientation="Horizontal" Background="Transparent">
                         <Border x:Name="ring" Width="15" Height="15" CornerRadius="8"
                                 VerticalAlignment="Top" Margin="0,2,0,0"
-                                Background="{DynamicResource SurfaceBrush}"
+                                Background="{DynamicResource RadioWellBrush}"
                                 BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1">
                             <Border x:Name="dot" Width="7" Height="7" CornerRadius="4"
                                     Background="{DynamicResource PrimaryBrush}"

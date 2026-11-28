@@ -136,13 +136,57 @@ namespace KillerPDF.Controls
             ButtonRow.Children.Insert(ButtonRow.Children.IndexOf(OkButton), button);
         }
 
-        /// <summary>Enter and Esc both answer Cancel, for a prompt whose OK replaces something.</summary>
+        /// <summary>Enter and Esc both answer Cancel, for a prompt whose OK replaces something. The accent follows
+        /// Enter onto Cancel, and OK takes the danger red.</summary>
         public void DefaultToCancel()
         {
             OkButton.IsDefault = false;
+            CancelButton.Style = (Style)FindResource("OutlineButton");
             CancelButton.IsDefault = true;
             CancelButton.IsCancel = true;
+            PaintDanger(OkButton);
             Loaded += (_, _) => CancelButton.Focus();
+        }
+
+        // The danger button: OutlineButton's shape in the theme's danger red. At rest it is hollow, with a red outline
+        // and red words over the theme's button face; on hover and press it fills with the red and the words take
+        // whichever of white or near-black reads on it. 98SE's beveled gray button keeps its face and edge, and the
+        // red is the words alone. OutlineButton's template reads its brushes by key, so the button's own resources
+        // answer those keys. The dialog is modal, so the theme can't change under it.
+        private static void PaintDanger(System.Windows.Controls.Button button)
+        {
+            if (button.TryFindResource("DangerRed") is not System.Windows.Media.SolidColorBrush red) return;
+            var words = OnRed(red.Color);
+            if (button.TryFindResource("UseDialogCaption") is true)
+            {
+                button.Resources["OutlineTextBrush"] = red;
+                button.Resources["OutlineHoverTextBrush"] = red;
+                return;
+            }
+            System.Windows.Media.Color c = red.Color;
+            var pressed = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(c.A,
+                (byte)(c.R * 0.72), (byte)(c.G * 0.72), (byte)(c.B * 0.72)));
+            pressed.Freeze();
+            if (button.TryFindResource("ButtonFaceBrush") is System.Windows.Media.Brush face)
+                button.Resources["OutlineFaceBrush"] = face;
+            button.Resources["OutlineRestBrush"] = red;
+            button.Resources["OutlineTextBrush"] = red;
+            button.Resources["OutlineHoverBrush"] = red;
+            button.Resources["OutlinePressedFillBrush"] = pressed;
+            button.Resources["OutlineHoverTextBrush"] = words;
+        }
+
+        // White or near-black, whichever has the higher contrast on the danger red.
+        private static System.Windows.Media.Brush OnRed(System.Windows.Media.Color c)
+        {
+            static double Channel(byte v) { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : System.Math.Pow((s + 0.055) / 1.055, 2.4); }
+            double l = 0.2126 * Channel(c.R) + 0.7152 * Channel(c.G) + 0.0722 * Channel(c.B);
+            var dark = System.Windows.Media.Color.FromRgb(0x14, 0x14, 0x14);
+            double darkL = 0.2126 * Channel(dark.R) + 0.7152 * Channel(dark.G) + 0.0722 * Channel(dark.B);
+            if (1.05 / (l + 0.05) >= (l + 0.05) / (darkL + 0.05)) return System.Windows.Media.Brushes.White;
+            var onRed = new System.Windows.Media.SolidColorBrush(dark);
+            onRed.Freeze();
+            return onRed;
         }
 
         // The wordmark and plain caption carry the app's own name: "Killer" plus the accent word

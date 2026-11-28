@@ -58,6 +58,37 @@ public sealed class DialogButtonRoleTests
         Assert.Contains("saveBtn.IsDefault = true;", source);
     }
 
+    // The Replace prompt moved Enter onto Cancel but left the accent on Replace; the accent follows Enter, and the
+    // destructive answer takes the danger red.
+    [Fact]
+    public void ReplacePromptPutsTheAccentOnCancel()
+    {
+        string source = Read("Controls", "ConfirmDialog.xaml.cs");
+        Match method = Regex.Match(source, @"public void DefaultToCancel\(\)\s*\{.*?\n        \}", RegexOptions.Singleline);
+        Assert.True(method.Success, "DefaultToCancel was not found.");
+        Assert.Contains("CancelButton.Style = (Style)FindResource(\"OutlineButton\");", method.Value);
+        Assert.Contains("PaintDanger(OkButton);", method.Value);
+        Match paint = Regex.Match(source, @"private static void PaintDanger\(.*?\n        \}", RegexOptions.Singleline);
+        Assert.True(paint.Success, "PaintDanger was not found.");
+        foreach (string key in new[] { "OutlineRestBrush", "OutlineTextBrush", "OutlineHoverBrush", "OutlineHoverTextBrush" })
+            Assert.Contains($"button.Resources[\"{key}\"]", paint.Value);
+    }
+
+    // Checkbox and radio wells are a dark see-through fill on every ordinary theme, and the rows carry no grain.
+    [Fact]
+    public void CheckAndRadioWellsAreDarkWithoutGrain()
+    {
+        string theme = Read("Services", "ThemeManager.cs");
+        Assert.DoesNotContain("SetIfAbsent(\"RadioWellBrush\", Transparent);", theme);
+        Assert.Contains("combined[\"RadioWellBrush\"] = well;", theme);
+        Assert.Contains("SetIfAbsent(\"CheckBoxBackgroundBrush\", combined[\"RadioWellBrush\"]);", theme);
+        foreach (string file in new[] { Read("Controls", "Controls.xaml"), Read("Shell", "MainWindow.xaml") })
+        {
+            Assert.DoesNotContain("CheckGrain", file);
+            Assert.DoesNotContain("RadioGrain", file);
+        }
+    }
+
     // A message box whose Enter is moved onto the safe answer paints the action it was moved off in the danger red.
     [Fact]
     public void SafeDefaultPromptPaintsTheActionRed()
