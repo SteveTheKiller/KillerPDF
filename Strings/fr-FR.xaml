@@ -1849,6 +1849,7 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_RestoreSession_Ask">Demander</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Jamais</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">Restaurer la dernière session ({0} fichiers) ?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">Restaurer la dernière session ({0} fichier) ?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Restaurer</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Fermer</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Non rouverts, car déplacés ou supprimés : {0}</sys:String>

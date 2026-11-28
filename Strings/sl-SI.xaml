@@ -1742,6 +1742,7 @@
     <sys:String x:Key="Str_RestoreSession_Ask">Vprašaj</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Nikoli</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">Obnovim zadnjo sejo (število datotek: {0})?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">Obnovim zadnjo sejo ({0} datoteka)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Obnovi</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Zapri</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Ni znova odprto, ker so bile datoteke premaknjene ali izbrisane: {0}</sys:String>

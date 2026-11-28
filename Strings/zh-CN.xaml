@@ -1833,6 +1833,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_RestoreSession_Ask">询问</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">从不</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">恢复上次会话（{0} 个文件）？</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">恢复上次会话（{0} 个文件）？</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">恢复</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">关闭</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">以下文件已移动或删除，未重新打开：{0}</sys:String>

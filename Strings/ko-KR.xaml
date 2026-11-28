@@ -1859,6 +1859,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_RestoreSession_Ask">묻기</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">안 함</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">마지막 세션(파일 {0}개)을 복원하시겠습니까?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">마지막 세션(파일 {0}개)을 복원하시겠습니까?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">복원</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">무시</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">이동되었거나 삭제되어 다시 열지 못한 파일: {0}</sys:String>

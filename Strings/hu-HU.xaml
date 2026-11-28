@@ -1836,6 +1836,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_RestoreSession_Ask">Kérdezzen</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Soha</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">Visszaállítja a legutóbbi munkamenetet ({0} fájl)?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">Visszaállítja a legutóbbi munkamenetet ({0} fájl)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Visszaállítás</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Bezárás</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Nem nyílt meg újra, mert áthelyezték vagy törölték: {0}</sys:String>

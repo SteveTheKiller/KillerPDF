@@ -1837,6 +1837,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_RestoreSession_Ask">Pytaj</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Nigdy</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">Przywrócić ostatnią sesję (liczba plików: {0})?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">Przywrócić ostatnią sesję ({0} plik)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Przywróć</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Zamknij</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Nie otwarto ponownie, bo pliki przeniesiono lub usunięto: {0}</sys:String>

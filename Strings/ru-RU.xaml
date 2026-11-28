@@ -1852,6 +1852,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_RestoreSession_Ask">Спрашивать</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Никогда</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">Восстановить последний сеанс (файлов: {0})?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">Восстановить последний сеанс ({0} файл)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Восстановить</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Закрыть</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Не открыты повторно, так как перемещены или удалены: {0}</sys:String>

@@ -1852,6 +1852,7 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_RestoreSession_Ask">Сұрау</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Ешқашан</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">Соңғы сеансты қалпына келтіру керек пе ({0} файл)?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">Соңғы сеансты қалпына келтіру керек пе ({0} файл)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Қалпына келтіру</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Жабу</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Жылжытылған немесе жойылған, сондықтан қайта ашылмады: {0}</sys:String>

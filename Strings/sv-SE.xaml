@@ -1859,6 +1859,7 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_RestoreSession_Ask">Fråga</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Aldrig</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">Vill du återställa senaste session ({0} filer)?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">Vill du återställa senaste session ({0} fil)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Återställ</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Avfärda</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Öppnades inte igen eftersom de har flyttats eller tagits bort: {0}</sys:String>

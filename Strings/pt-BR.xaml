@@ -1849,6 +1849,7 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_RestoreSession_Ask">Perguntar</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Nunca</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">Restaurar a última sessão ({0} arquivos)?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">Restaurar a última sessão ({0} arquivo)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Restaurar</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Fechar</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Não reabertos porque foram movidos ou excluídos: {0}</sys:String>

@@ -92,7 +92,8 @@ namespace KillerPDF.Controls
             bar.Padding = new Thickness(7);
             void Relabel()
             {
-                message.Text = string.Format(host.Loc("Str_RestoreSession_Prompt"), fileCount);
+                // One stored file reads "(1 file)", not "(1 files)".
+                message.Text = string.Format(host.Loc(fileCount == 1 ? "Str_RestoreSession_PromptOne" : "Str_RestoreSession_Prompt"), fileCount);
                 AutomationProperties.SetName(bar, message.Text);
             }
             Relabel();

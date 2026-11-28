@@ -1834,6 +1834,7 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_RestoreSession_Ask">Zeptat se</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Nikdy</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">Obnovit poslední relaci (počet souborů: {0})?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">Obnovit poslední relaci ({0} soubor)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Obnovit</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Zavřít</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Znovu neotevřeno, protože soubory byly přesunuty nebo odstraněny: {0}</sys:String>

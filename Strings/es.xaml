@@ -1829,6 +1829,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_RestoreSession_Ask">Preguntar</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Nunca</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">¿Restaurar la última sesión ({0} archivos)?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">¿Restaurar la última sesión ({0} archivo)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Restaurar</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Cerrar</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">No se volvieron a abrir porque se movieron o eliminaron: {0}</sys:String>

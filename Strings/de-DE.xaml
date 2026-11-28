@@ -1838,6 +1838,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_RestoreSession_Ask">Fragen</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Nie</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">Letzte Sitzung wiederherstellen ({0} Dateien)?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">Letzte Sitzung wiederherstellen ({0} Datei)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Wiederherstellen</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Schließen</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Nicht wieder geöffnet, weil verschoben oder gelöscht: {0}</sys:String>

@@ -1859,6 +1859,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_RestoreSession_Ask">Ask</sys:String>
     <sys:String x:Key="Str_RestoreSession_Never">Never</sys:String>
     <sys:String x:Key="Str_RestoreSession_Prompt">Restore last session ({0} files)?</sys:String>
+    <sys:String x:Key="Str_RestoreSession_PromptOne">Restore last session ({0} file)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Restore</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Dismiss</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Not reopened because they were moved or deleted: {0}</sys:String>
