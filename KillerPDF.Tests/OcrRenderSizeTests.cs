@@ -43,6 +43,32 @@ public class OcrRenderSizeTests
         Assert.Equal((1200, 600), OcrRenderSize.For(600, 300,
             [Image(0, 250, 50, 50, 20, 20), Image(0, 0, 600, 300, 800, 400)], 2600));
 
+    // A 96 dpi full-page background under a 300 dpi scanned insert of small print: sizing the page from the
+    // background read 60 of 96 words (none at 5 pt), against 94 at the usual size. The sharper insert decides.
+    [Fact]
+    public void ASharperScanOnALowResolutionBackgroundKeepsItsDetail() =>
+        Assert.Null(OcrRenderSize.For(612, 792,
+            [Image(0, 0, 612, 792, 816, 1056), Image(54, 468, 360, 252, 1500, 1050)], 2600));
+
+    [Fact]
+    public void ASharperImageRaisesThePageOnlyAsFarAsItNeeds()
+    {
+        // A 96 dpi background and a 140 dpi insert: the page renders for the insert, at 210 dpi.
+        var size = OcrRenderSize.For(612, 792,
+            [Image(0, 0, 612, 792, 816, 1056), Image(54, 468, 360, 252, 700, 490)], 2600);
+        Assert.NotNull(size);
+        Assert.InRange(size.Value.Height, 2305, 2312);
+    }
+
+    [Fact]
+    public void ASharpLogoDoesNotUndoTheScreenshotSize()
+    {
+        var size = OcrRenderSize.For(612, 792,
+            [Image(36, 428, 540, 252.1, 859, 401), Image(36, 700, 100, 50, 1000, 500)], 2600);
+        Assert.NotNull(size);
+        Assert.InRange(Math.Max(size.Value.Width, size.Value.Height), 1880, 1900);
+    }
+
     [Fact]
     public void APageWithNoImageKeepsTheUsualOcrSize() =>
         Assert.Null(OcrRenderSize.For(612, 792, [], 2600));
