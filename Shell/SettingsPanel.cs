@@ -408,6 +408,7 @@ namespace KillerPDF.Shell
         {
             _toolbarHidden = hidden;
             ToolbarRowBorder.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;
+            TitleToolbarBtn.Visibility = hidden ? Visibility.Visible : Visibility.Collapsed;
             App.SetSetting("ToolbarHidden", hidden ? "1" : "0");
             SyncToolbarMenuChecks();
             SetStatus(hidden ? string.Format(Loc("Str_St_ToolbarHidden"), GestureFor("Alt:M")) : Loc("Str_St_ToolbarShown"));

@@ -262,7 +262,7 @@ namespace KillerPDF.Shell
         {
             // Restore directly - SetToolbarHidden would overwrite the "Ready" status line at startup.
             if (App.GetSetting("ToolbarHidden") == "1")
-            { _toolbarHidden = true; ToolbarRowBorder.Visibility = Visibility.Collapsed; }
+            { _toolbarHidden = true; ToolbarRowBorder.Visibility = Visibility.Collapsed; TitleToolbarBtn.Visibility = Visibility.Visible; }
         }
 
         // The picker card's last row: Customize, Hide toolbar, and the tool menu placement a click switches to.

@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 1.9.9 brings bug fixes.
 
+### Added
+
+- With the toolbar hidden (Alt+M), a "..." button in the title bar opens a Toolbar card with every toolbar command as a tile, followed by Customize toolbar and Hide toolbar, which brings the toolbar back.
+
 ### Fixed
 
 - With Windows scaling above 100%, such as a 4K monitor at 150%, the page's border no longer shows as a line under the active tab.

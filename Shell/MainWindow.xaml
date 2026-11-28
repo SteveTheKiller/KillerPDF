@@ -1671,6 +1671,17 @@
                            Foreground="{DynamicResource FilenameBrush}" FontFamily="{DynamicResource FileNameFont}" FontSize="{DynamicResource FileNameFontSize}"
                            RenderTransform="{DynamicResource FileNameTransform}" TextOptions.TextFormattingMode="Ideal"/>
                 <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="{DynamicResource CaptionButtonsMargin}">
+                    <!-- Shown only while the toolbar is hidden: opens the Toolbar card (Shell/TitleBarToolbarCard.cs). -->
+                    <Button x:Name="TitleToolbarBtn" Style="{StaticResource ChromeButton}" Visibility="Collapsed"
+                            Click="TitleToolbarBtn_Click" ToolTip="{DynamicResource Str_Bar_More}"
+                            AutomationProperties.Name="{DynamicResource Str_Bar_More}"
+                            Foreground="{DynamicResource CaptionGlyphBrush}">
+                        <Grid Height="{DynamicResource CaptionButtonHeight}">
+                            <a11y:Glyph Text="&#xE712;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       FontWeight="{DynamicResource CaptionGlyphWeight}"/>
+                        </Grid>
+                    </Button>
                     <!-- Tool search (Ctrl+K): the magnifier and the box it opens, built in Shell/ToolSearch.cs. -->
                     <StackPanel x:Name="ToolSearchHost" Orientation="Horizontal" Margin="0,0,12,0"/>
                     <Button Click="MinimizeBtn_Click" Style="{StaticResource ChromeButton}" ToolTip="{DynamicResource Str_Sys_Minimize}"

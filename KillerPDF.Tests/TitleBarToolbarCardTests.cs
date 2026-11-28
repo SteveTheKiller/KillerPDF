@@ -1,0 +1,84 @@
+using System.IO;
+using KillerPDF.Services;
+using Xunit;
+
+namespace KillerPDF.Tests;
+
+// With the toolbar hidden, a "..." button in the title bar opens a Toolbar card holding every toolbar command
+// as a tile, then Customize and Hide toolbar (filled, Alt+M), as KillerShot does (Steve 2026-11-28).
+public sealed class TitleBarToolbarCardTests
+{
+    private static string Root()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "KillerPDF.sln"))) dir = dir.Parent;
+        return dir?.FullName ?? throw new InvalidOperationException("repo root not found");
+    }
+
+    private static string Read(params string[] parts) => File.ReadAllText(Path.Combine([Root(), .. parts]));
+
+    [Fact]
+    public void TheCardListsTheBarInOrderThenTheMoreMenuWithoutSeparators()
+    {
+        var ids = ToolbarCard.Ids(["new", "-", "open"], ["select", "-", "search"], ["compare"]);
+
+        Assert.Equal(["new", "open", "select", "search", "compare"], ids);
+    }
+
+    [Fact]
+    public void ACommandIsListedOnce()
+    {
+        var ids = ToolbarCard.Ids(["new", "open"], ["select"], ["open", "select", "merge"]);
+
+        Assert.Equal(["new", "open", "select", "merge"], ids);
+    }
+
+    [Theory]
+    [InlineData("compare")]
+    [InlineData("transform")]
+    [InlineData("formfield")]
+    public void AButtonTheBarDrawsGetsAFontGlyphOnItsTile(string id)
+    {
+        string glyph = ToolbarCard.TileGlyph(id, "DrawnByTheBar");
+
+        Assert.Single(glyph);
+    }
+
+    [Fact]
+    public void AFontGlyphIsKept()
+    {
+        Assert.Equal("\uE7C3", ToolbarCard.TileGlyph("new", "\uE7C3"));
+    }
+
+    [Fact]
+    public void TheTitleBarHasAHiddenToolbarButtonBesideToolSearch()
+    {
+        string xaml = Read("Shell", "MainWindow.xaml");
+        int button = xaml.IndexOf("x:Name=\"TitleToolbarBtn\"", StringComparison.Ordinal);
+        int search = xaml.IndexOf("x:Name=\"ToolSearchHost\"", StringComparison.Ordinal);
+
+        Assert.True(button >= 0, "the title bar has no TitleToolbarBtn");
+        Assert.True(button < search, "the toolbar button sits before tool search");
+        string tag = xaml[xaml.LastIndexOf('<', button)..xaml.IndexOf('>', button)];
+        Assert.Contains("Visibility=\"Collapsed\"", tag);
+        Assert.Contains("Click=\"TitleToolbarBtn_Click\"", tag);
+    }
+
+    [Fact]
+    public void TheButtonShowsExactlyWhileTheToolbarIsHidden()
+    {
+        Assert.Contains("TitleToolbarBtn.Visibility = hidden ? Visibility.Visible : Visibility.Collapsed;", Read("Shell", "SettingsPanel.cs"));
+        Assert.Contains("TitleToolbarBtn.Visibility = Visibility.Visible;", Read("Shell", "ToolbarStyle.Extras.cs"));
+    }
+
+    [Fact]
+    public void TheCardEndsWithCustomizeAndAFilledHideToolbar()
+    {
+        string card = Read("Shell", "TitleBarToolbarCard.cs");
+
+        Assert.Contains("ToolbarCard.Ids(_toolbarLayout.Left, _toolbarLayout.Right, _toolbarLayout.More)", card);
+        Assert.Contains("Loc(\"Str_Toolbar_Header\")", card);
+        Assert.Contains("new(\"\\uE73F\", Loc(\"Str_Toolbar_Hide\"), \"Alt:M\", ToggleToolbarHidden, false, true) { Checked = true }", card);
+        Assert.Contains("FlyoutPlacement.AttachBelowRight(menu, TitleToolbarBtn)", card);
+    }
+}
