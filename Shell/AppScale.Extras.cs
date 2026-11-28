@@ -55,6 +55,8 @@ namespace KillerPDF.Shell
             }
             Viewer.RescaleRestrictionNotice();
             ViewerB.RescaleRestrictionNotice();
+            Viewer.SetAppScaled(scale != 1.0);
+            ViewerB.SetAppScaled(scale != 1.0);
             FitRailToColumn();
 
             // Keep the sidebar's LOGICAL width constant across the change: the column and

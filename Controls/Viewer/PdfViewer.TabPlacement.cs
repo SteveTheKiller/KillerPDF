@@ -50,13 +50,27 @@ public partial class PdfViewer
             { Checked = TabsAtBottom },
     ];
 
+    // At app size the strip scales and the page does not, so the active tab's foot ends on a
+    // part-covered device row. The page's stroke tucked one unit under it showed through that row
+    // as a line across the foot. Off 100% the page tucks one stroke further, so the tab's own
+    // fill covers the stroke and the row under the foot is the page's ink, as KillerShell does.
+    private bool _appScaled;
+
+    internal void SetAppScaled(bool scaled)
+    {
+        if (_appScaled == scaled) return;
+        _appScaled = scaled;
+        ApplyTabPlacementChrome(TabStripBorder.Visibility == Visibility.Visible);
+    }
+
     private void ApplyTabPlacementChrome(bool show)
     {
         bool bottom = TabsAtBottom && show;
         Transform tabTransform = bottom ? BottomTabTransform : Transform.Identity;
         if (!ReferenceEquals(TabStripBorder.Resources["TabPlacementTransform"], tabTransform))
             TabStripBorder.Resources["TabPlacementTransform"] = tabTransform;
-        CardRow.Margin = new Thickness(0, bottom ? 3 : show ? -1 : 3, 0, bottom ? -1 : 0);
+        double tuck = -1 - (_appScaled ? (bottom ? PaneBorder.BorderThickness.Bottom : PaneBorder.BorderThickness.Top) : 0);
+        CardRow.Margin = new Thickness(0, bottom ? 3 : show ? tuck : 3, 0, bottom ? tuck : 0);
         TabStripFade.RenderTransform = tabTransform;
         RetroTabJoinLine.VerticalAlignment = bottom ? VerticalAlignment.Top : VerticalAlignment.Bottom;
         RetroTabInnerJoin.VerticalAlignment = bottom ? VerticalAlignment.Top : VerticalAlignment.Bottom;

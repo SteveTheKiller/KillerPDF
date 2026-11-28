@@ -27,10 +27,16 @@ public sealed class TabPlacementTests
                     "PreviewMouseMove", "PreviewMouseLeftButtonUp", "Click", "MouseEnter", "MouseLeave", "SizeChanged"];
                 foreach (var attribute in markup.DescendantsAndSelf().Attributes().Where(item => events.Contains(item.Name.LocalName)).ToList())
                     attribute.Remove();
+                // App attached properties (TabTitleScroll.HoverSource) live in the app assembly this parse cannot see.
+                foreach (var attribute in markup.DescendantsAndSelf().Attributes()
+                             .Where(item => item.Name.NamespaceName.StartsWith("clr-namespace:KillerPDF", StringComparison.Ordinal)).ToList())
+                    attribute.Remove();
                 // The face is the app's RetroTabBorder; this assembly reads it as the Border it derives from.
                 markup.Name = XName.Get("Border", "http://schemas.microsoft.com/winfx/2006/xaml/presentation");
                 markup.Attribute("RetroBottomEdges")?.Remove();
                 markup.Attribute("DividerBrush")?.Remove();
+                markup.Attribute("FootEdge")?.Remove();
+                markup.Attribute("FootShade")?.Remove();
                 var context = new ParserContext();
                 context.XmlnsDictionary.Add("", "http://schemas.microsoft.com/winfx/2006/xaml/presentation");
                 context.XmlnsDictionary.Add("x", "http://schemas.microsoft.com/winfx/2006/xaml");

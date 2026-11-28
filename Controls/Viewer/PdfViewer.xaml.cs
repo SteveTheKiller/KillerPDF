@@ -24,6 +24,12 @@ namespace KillerPDF.Controls
 
         internal void AttachHost(IViewerHost host) => Host = host;
 
+        /// <summary>The card whose edge line the active tab's foot curves land on (RetroTabBorder.FootEdge).</summary>
+        public Border TabFootEdge => PaneBorder;
+
+        /// <summary>The strip's shadow over that line, which the foot curves take on (RetroTabBorder.FootShade).</summary>
+        public Border TabFootShade => TabStripFade;
+
         /// <summary>This viewer's per-view state - page maps, view mode, zoom, render cancellation,
         /// continuous bookkeeping. MainWindow's `_view` reads it back from here, so a second pane
         /// gets its own simply by existing.</summary>

@@ -17,6 +17,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Rotating a page in Grid keeps the grid's zoom instead of blowing the whole grid up to one page's size.
 - A dialog's title bar name, such as "Merge files", has no shadow in any theme, so it no longer looks smudged. Only the wordmark keeps its shadow, as in the main window (#495).
 - The About card's description wraps 8px short of the card's right side, so its last word no longer runs into the edge.
+- At app sizes other than 100%, the active tab and the page are one surface. The page's border used to show through as a light line across the bottom of the tab.
 - In 98SE with the tabs at the bottom, the selected first tab carries the page's left border straight down its side. The border used to stop at the tab and jog one pixel left.
 - The What's new card's notes start 4px below the app icon instead of touching it. In 98SE, the card names KillerPDF once, in its caption, with the icon as tall as the caption.
 
@@ -26,7 +27,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The window menu (Alt+Space, or a right-click on the title bar) is now a card of nine tiles, with Close last. It adds Full Screen, the page buttons toggle and a Show toolbar tile that is always there, and Size has its own icon.
 - Tool Search's box takes the magnifier's place, with the magnifier inside it. Its results hang straight off the box at the same width, like every other dropdown.
 - Right-clicking the empty tab strip opens a card with Tabs on top and Tabs on bottom instead of a text menu.
-- The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal.
+- The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal. The curve lands right on the page's border at every app size, takes on the tab strip's shadow where it lands, and carries the tab's grain inside it.
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
 - The What's new card's Got it button is taller and sits centered beside the header.
 
