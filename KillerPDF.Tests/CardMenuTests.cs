@@ -138,6 +138,8 @@ public sealed class CardMenuTests
         Assert.Contains("{ Checked = paired }", side);
         Assert.Contains("SidebarSideShortcut(side)", side);   // each side tile shows its own chord
         Assert.DoesNotContain("new MenuItem", side);
+        // Alone on the card, the section carries the same card title as the toolbar card (Steve 2026-11-28).
+        Assert.Contains("CardBuilder.Header(Loc(\"Str_Card_Sidebar\"))", side);
         Assert.Contains("\"CardMenu\"", card);
         // The scanner cleanup, the extract-from-page tools and the moves fold into three submenus.
         Assert.Contains("cleanUp.Items.Add(", card);

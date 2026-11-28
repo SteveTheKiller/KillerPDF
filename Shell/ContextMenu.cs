@@ -954,13 +954,21 @@ namespace KillerPDF.Shell
             {
                 menu.Items.Add(new Separator());
                 // Sharing a card with page or document actions, the section says it is about the sidebar
-                // (Steve 2026-11-19). The blank-rail card is only this section, so it needs no label.
+                // (Steve 2026-11-19).
                 var title = new TextBlock { Text = Loc("Str_Card_Sidebar"), FontSize = 11, Margin = new Thickness(4, 2, 0, 6), IsHitTestVisible = false };
                 title.SetResourceReference(TextBlock.ForegroundProperty, "DimTextBrush");
                 var heading = CardSlot(title, new Thickness(0));
                 heading.Name = "SidebarSectionHeading";
                 heading.Focusable = false;
                 menu.Items.Add(heading);
+            }
+            else
+            {
+                // Alone on the card, as on the blank rail or with nothing open, the section gets the card title the
+                // toolbar card has (Steve 2026-11-28).
+                var header = KillerFamily.Controls.CardBuilder.Header(Loc("Str_Card_Sidebar"));
+                header.Name = "SidebarCardHeader";
+                menu.Items.Add(header);
             }
             bool twoPage = _viewMode is ViewMode.TwoPage or ViewMode.TwoPageContinuous;
             // In a two-page view Top finishes the first row, and Left, Bottom and Right make the second, laid out like
