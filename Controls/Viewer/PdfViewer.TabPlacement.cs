@@ -54,10 +54,21 @@ public partial class PdfViewer
     // part-covered device row. The page's stroke tucked one unit under it showed through that row
     // as a line across the foot. Off 100% the page tucks one stroke further, so the tab's own
     // fill covers the stroke and the row under the foot is the page's ink, as KillerShell does.
+    // Windows scaling lands the foot on the same part-covered row (a 4K monitor at 150%), so the test is the real
+    // device scale, app size times Windows scaling, checked again on Loaded and when the window changes monitor
+    // (Steve 2026-11-28).
+    private double _appScale = 1;
     private bool _appScaled;
 
-    internal void SetAppScaled(bool scaled)
+    internal void SetAppScale(double scale)
     {
+        _appScale = scale;
+        RefreshTabTuck();
+    }
+
+    private void RefreshTabTuck()
+    {
+        bool scaled = Math.Abs(_appScale * VisualTreeHelper.GetDpi(this).DpiScaleY - 1) > 0.001;
         if (_appScaled == scaled) return;
         _appScaled = scaled;
         ApplyTabPlacementChrome(TabStripBorder.Visibility == Visibility.Visible);

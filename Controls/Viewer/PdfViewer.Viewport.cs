@@ -2276,6 +2276,7 @@ namespace KillerPDF.Controls
         protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
         {
             base.OnDpiChanged(oldDpi, newDpi);
+            RefreshTabTuck();
             if (HasReadDocument) StartRerenderTimer();
         }
 

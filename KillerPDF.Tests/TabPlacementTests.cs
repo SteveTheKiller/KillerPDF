@@ -189,6 +189,24 @@ public sealed class TabPlacementTests
             ?? (string?)Named(document, "CardRow").Attribute("Grid.Row"));
     }
 
+    // Windows scaling put the same part-covered row under the active tab's foot as the app size did, so a 4K
+    // monitor at 150% showed the page's border across the foot. The deeper tuck follows the real device scale,
+    // app size times Windows scaling, and is checked again when the window moves to another monitor (Steve 2026-11-28).
+    [Fact]
+    public void PageTucksUnderTheTabsByDeviceScaleNotAppSizeAlone()
+    {
+        string placement = File.ReadAllText(Path.Combine(Root(), "Controls", "Viewer", "PdfViewer.TabPlacement.cs"));
+        Assert.Contains("_appScale * VisualTreeHelper.GetDpi(this).DpiScaleY", placement);
+        Assert.DoesNotContain("SetAppScaled(", placement);
+        string dpi = File.ReadAllText(Path.Combine(Root(), "Controls", "Viewer", "PdfViewer.Viewport.cs"));
+        int start = dpi.IndexOf("protected override void OnDpiChanged(", StringComparison.Ordinal);
+        Assert.Contains("RefreshTabTuck();", dpi.Substring(start, dpi.IndexOf("private void ResetZoom()", start, StringComparison.Ordinal) - start));
+        Assert.Contains("Loaded += (_, _) => RefreshTabTuck();", File.ReadAllText(Path.Combine(Root(), "Controls", "Viewer", "PdfViewer.xaml.cs")));
+        string scale = File.ReadAllText(Path.Combine(Root(), "Shell", "AppScale.Extras.cs"));
+        Assert.Contains("Viewer.SetAppScale(scale);", scale);
+        Assert.Contains("ViewerB.SetAppScale(scale);", scale);
+    }
+
     private static XElement Named(XDocument document, string name) => document.Descendants().Single(item =>
         (string?)item.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml")) == name);
 
