@@ -34,6 +34,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The What's new card's Got it button is taller and sits centered beside the header.
 - The release date on the About card is bold as well as italic, so it reads clearly against the artwork.
 - Every dialog sits 8px from the window's sides and bottom edge. Most used to leave 20px on the sides and a wider gap under the buttons.
+- The Restore last session bar keeps its buttons 8px from its edge above and below, as it already did at the ends.
 
 ### Added
 
