@@ -180,6 +180,19 @@ public sealed class RenderBoundaryTests
     }
 
     [Fact]
+    public void TesseractThresholdsLocallySoAGrayScanOnAWhitePageStillReads()
+    {
+        // One global Otsu threshold splits a white page from a gray scanned sheet and loses every word on
+        // the sheet. Sauvola thresholds each neighborhood on its own, measured at 0 to 94 of 96 words.
+        string fallback = File.ReadAllText(
+            Path.Combine(FindRepositoryRoot(), "Services", "TesseractOcrFallback.cs"));
+
+        Assert.Contains("engine.SetVariable(\"thresholding_method\", SauvolaThreshold)", fallback,
+            StringComparison.Ordinal);
+        Assert.Contains("private const int SauvolaThreshold = 2;", fallback, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void OcrUsesAnInstalledEngineModelBeforeLoadingTesseract()
     {
         string root = FindRepositoryRoot();

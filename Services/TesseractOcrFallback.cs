@@ -76,11 +76,18 @@ namespace KillerPDF.Services
             return pix;
         }
 
+        // Tesseract's default is one Otsu threshold for the whole page. A gray scanned sheet or photo on a
+        // white page splits at the paper's edge, so every word on the sheet is lost. Sauvola thresholds
+        // each neighborhood against its own background.
+        private const int SauvolaThreshold = 2;
+
         private TesseractEngine NativeEngine()
         {
             if (_engine is not null) return _engine;
             if (_usesDefaultDataPath) OcrNativeBootstrap.EnsureReady();
-            return _engine = new TesseractEngine(_dataPath, _language, EngineMode.Default);
+            var engine = new TesseractEngine(_dataPath, _language, EngineMode.Default);
+            engine.SetVariable("thresholding_method", SauvolaThreshold);
+            return _engine = engine;
         }
 
         public void Dispose() => _engine?.Dispose();
