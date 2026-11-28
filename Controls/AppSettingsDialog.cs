@@ -84,13 +84,13 @@ internal sealed class AppSettingsDialog : Window
         Place(columns, Heading("Str_Settings_Startup"), 0, 2);
         body.Children.Add(columns);
 
-        // Clear all Data, the window's one destructive action, is a button in the danger red at the left of Close's
-        // row, away from Close. It still asks before it deletes anything.
+        // Clear all Data, the window's one destructive action, is a button outlined in the danger red at the left of
+        // Close's row, away from Close. It still asks before it deletes anything. Close is the default button.
         ClearData = UiKit.Make(L("Str_ClearAllData"), accent: false);
         System.Windows.Automation.AutomationProperties.SetAutomationId(ClearData, "AppSettingsClearData");
         Danger(ClearData);
 
-        var close = UiKit.Make(L("Str_DocumentTools_Close"), accent: false);
+        var close = UiKit.Make(L("Str_DocumentTools_Close"), accent: true);
         close.IsCancel = true;
         close.Click += (_, _) => Close();
 
@@ -115,12 +115,15 @@ internal sealed class AppSettingsDialog : Window
         Loaded += (_, _) => CloseToTray.Focus();
     }
 
-    // The secondary button with its words in the danger red. Its edge stays: the outlined face is see-through over
-    // an edge fill, so a red edge would tint the whole face. The themed button sets its own text brush when built and
-    // on every hover change, so the red goes back on after each of those.
+    // The secondary button with its words and outline in the danger red. The themed button sets its own brushes when
+    // built and on every hover change, so the red goes back on after each of those.
     private static void Danger(Button button)
     {
-        void Red() => button.SetResourceReference(ForegroundProperty, "DangerRed");
+        void Red()
+        {
+            button.SetResourceReference(ForegroundProperty, "DangerRed");
+            button.SetResourceReference(BorderBrushProperty, "DangerRed");
+        }
         Red();
         button.MouseEnter += (_, _) => Red();
         button.MouseLeave += (_, _) => Red();
