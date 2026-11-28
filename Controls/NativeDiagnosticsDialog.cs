@@ -34,7 +34,7 @@ internal sealed class NativeDiagnosticsDialog : Window
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 
-        var body = new Grid { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new Grid { Margin = new Thickness(8, 6, 8, 8) };
         body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         body.RowDefinitions.Add(new RowDefinition());
         body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });

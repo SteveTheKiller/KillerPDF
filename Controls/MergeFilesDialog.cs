@@ -78,7 +78,7 @@ internal sealed class MergeFilesDialog : Window
         AllowDrop = true;
         DialogFrame.Configure(this, owner);
 
-        var body = new DockPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
         var cancel = UiKit.Make(L("Str_Btn_Cancel"), accent: false);
         cancel.IsCancel = true;
         cancel.Click += (_, _) => Close();

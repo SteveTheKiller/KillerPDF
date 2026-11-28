@@ -10,7 +10,7 @@ namespace KillerPDF;
 /// App Settings (Ctrl+, or the gear under Theme on the rail): every app-wide choice the About card used to carry,
 /// in an ordinary dialog. The window only lays the settings out. Shell/AppSettings.cs binds each box to the value it
 /// shows and acts on every click. It is a plain window spaced like Insert Pages and Macros (Steve 2026-11-28): the
-/// settings sit 8 px in from the window's sides, 6 px under the title and 16 px above the bottom edge, under their
+/// settings sit 8 px in from the window's sides and bottom edge and 6 px under the title, under their
 /// headings with no boxes around them, Behavior on the left and Startup on the right, 4 px apart. Each option is a
 /// ThemeCheck row, the theme flyout's on/off row, so it lights up under the pointer like every other option row.
 /// Behavior also brings back the two prompts a "don't ask again" box can turn off for good: the quit prompt's
@@ -71,7 +71,7 @@ internal sealed class AppSettingsDialog : Window
         restoreRow.Children.Add(restoreLabel);
 
         // 8 px from the window's sides to the settings and the buttons, as Insert Pages and Macros.
-        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
 
         // Behavior and Startup side by side, 4 px apart. Tab runs down the left column, then the right.
         var columns = new Grid();
@@ -123,6 +123,22 @@ internal sealed class AppSettingsDialog : Window
         Loaded += (_, _) => CloseToTray.Focus();
     }
 
+    // ThemeCheck draws its hover fill from 8 px left of the box's layout edge to 2 px short of its right edge, and the
+    // row is only as tall as the box. The family ring, drawn around the layout bounds, started on the box and ran
+    // past the fill, so the dots and the fill never lined up. This ring traces the fill's own edge instead.
+    private static readonly Style RowFocusStyle = BuildRowFocusStyle();
+
+    private static Style BuildRowFocusStyle()
+    {
+        var ring = new FrameworkElementFactory(typeof(KillerFamily.Accessibility.FocusRing));
+        ring.SetValue(MarginProperty, new Thickness(-8, 0, 2, 0));
+        ring.SetValue(KillerFamily.Accessibility.FocusRing.InsetProperty, 0.0);
+        var style = new Style(typeof(Control));
+        style.Setters.Add(new Setter(Control.TemplateProperty, new ControlTemplate(typeof(Control)) { VisualTree = ring }));
+        style.Seal();
+        return style;
+    }
+
     private static CheckBox Check(string labelKey, string automationId)
     {
         // The theme flyout's ThemeCheck row: the hover fill and grain reach 4 px past the box on the left. Rows sit
@@ -131,6 +147,7 @@ internal sealed class AppSettingsDialog : Window
         var box = new CheckBox { Content = new TextBlock { Text = L(labelKey), TextWrapping = TextWrapping.Wrap }, Margin = new Thickness(4, 0, 0, 0) };
         box.SetResourceReference(StyleProperty, "ThemeCheck");
         box.SetResourceReference(ForegroundProperty, "TextBrush");
+        box.FocusVisualStyle = RowFocusStyle;
         System.Windows.Automation.AutomationProperties.SetName(box, L(labelKey));
         System.Windows.Automation.AutomationProperties.SetAutomationId(box, automationId);
         return box;

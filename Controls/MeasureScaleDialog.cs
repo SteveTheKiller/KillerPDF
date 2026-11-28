@@ -68,7 +68,7 @@ internal sealed class MeasureScaleDialog : Window
             Number(realPerPaper, culture), realUnit, current?.Precision ?? MeasurementUnits.DefaultPrecision(realUnit),
             false, true);
 
-        var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
 
         _ratio = UiKit.Radio(L("Str_MeasureScale_Ratio"));
         _ratio.GroupName = "MeasureScaleMode";

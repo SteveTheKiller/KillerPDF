@@ -46,7 +46,7 @@ internal sealed class GuidedTasksDialog : Window
         // the opening size, which at a large scale is most of the screen.
         DialogFrame.KeepDeclaredMinimum(this);
         Id(this, "GuidedTasksDialog", "Str_Guided_Title");
-        var body = new DockPanel { Margin = new Thickness(14, 4, 14, 12), LayoutTransform = new ScaleTransform(scale, scale) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8), LayoutTransform = new ScaleTransform(scale, scale) };
         _run = Button("Str_Btn_Run", "GuidedRun", true); _run.IsDefault = true;
         _cancel = Button("Str_Btn_Cancel", "GuidedCancel");
         _open = Button("Str_Btn_Open", "GuidedOpen"); _open.Visibility = Visibility.Collapsed;

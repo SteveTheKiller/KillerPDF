@@ -33,10 +33,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
 - The What's new card's Got it button is taller and sits centered beside the header.
 - The release date on the About card is bold as well as italic, so it reads clearly against the artwork.
+- Every dialog sits 8px from the window's sides and bottom edge. Most used to leave 20px on the sides and a wider gap under the buttons.
 
 ### Added
 
-- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, below Theme. It holds everything the About card used to carry, from the startup update check to Clear all Data, and About now only shows the version and signature. Behavior and Startup sit side by side, and every option lights up under the pointer.
+- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, below Theme. It holds everything the About card used to carry, from the startup update check to Clear all Data, and About now only shows the version and signature. Behavior and Startup sit side by side, and every option lights up under the pointer. The keyboard focus ring outlines that same lit row.
 - App Settings can turn back on the two prompts a "don't ask again" box used to switch off for good: the question about open tabs when closing, and the warning before a page becomes a picture.
 
 ## [1.9.7] - 2026-11-27

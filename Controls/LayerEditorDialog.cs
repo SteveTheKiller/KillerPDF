@@ -22,7 +22,7 @@ internal sealed class LayerEditorDialog : Window
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 
-        var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
         // The column names, then the layers in a well.
         var header = CreateGrid();
         header.Margin = new Thickness(11, 0, 7, 2);

@@ -40,7 +40,7 @@ internal sealed class TextFieldPresetsDialog : Window
         MinHeight = 320;
         DialogFrame.Configure(this, owner, resizable: true);
 
-        var body = new DockPanel { Margin = new Thickness(20, 6, 20, 16), LastChildFill = true };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8), LastChildFill = true };
 
         var hint = new TextBlock
         {

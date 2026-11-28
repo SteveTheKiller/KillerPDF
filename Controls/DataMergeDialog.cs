@@ -36,7 +36,7 @@ internal sealed class DataMergeDialog : Window
         Width = 850; Height = 560; MinWidth = 650; MinHeight = 380;
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
-        var body = new DockPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
         // The mapping list's actions are icons in its header; Profile settings opens its own window, so it keeps its
         // words, on the footer's left beside the output choice.
         DockPanel header = DialogParts.Header(L("Str_DocumentTools_DataMerge"),

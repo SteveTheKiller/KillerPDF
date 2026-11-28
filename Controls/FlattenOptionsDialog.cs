@@ -41,7 +41,7 @@ internal sealed class FlattenOptionsDialog : Window
 
         Style? comboStyle = owner.TryFindResource("DarkComboBox") as Style;
         Style? sliderStyle = owner.TryFindResource("DarkSlider") as Style;
-        var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
 
         body.Children.Add(UiKit.GroupLabel(L("Str_Tf_ColorMode")));
         _colorMode = new ComboBox

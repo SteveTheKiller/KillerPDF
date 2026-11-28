@@ -23,7 +23,7 @@ internal sealed class PortfolioEditorDialog : Window
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 
-        var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
         Choice[] views =
         [
             new(L("Str_Portfolio_Details"), PdfCollectionView.Details),

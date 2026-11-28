@@ -24,7 +24,7 @@ internal sealed class NativePdfConversionDialog : Window
         SizeToContent = SizeToContent.Height;
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
-        var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
         body.Children.Add(UiKit.GroupLabel(L("Str_Print_Paper")));
         _paper = new ComboBox
         {

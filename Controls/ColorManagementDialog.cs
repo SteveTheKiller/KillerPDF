@@ -29,7 +29,7 @@ internal sealed class ColorManagementDialog : Window
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner, resizable: true);
         AutomationProperties.SetAutomationId(this, "ColorManagementDialog");
-        var body = new DockPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
         var close = UiKit.Make(L("Str_DocumentTools_Close"), accent: false);
         close.IsCancel = true;
         AutomationProperties.SetAutomationId(close, "ColorManagementClose");

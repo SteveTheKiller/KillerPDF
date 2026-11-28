@@ -33,7 +33,7 @@ namespace KillerPDF
 
         private void BuildUi(Window owner, string? filePath)
         {
-            var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+            var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
 
             _title    = AddField(owner, body, L("Str_DocInfo_Title"),    _info.Title);
             _author   = AddField(owner, body, L("Str_DocInfo_Author"),   _info.Author);

@@ -7,12 +7,15 @@ namespace KillerPDF.Tests;
 // and viewer classes need a real window to construct, so what they must do is pinned here.
 internal static class ShellSource
 {
-    internal static string Read(params string[] parts)
+    internal static string Read(params string[] parts) => File.ReadAllText(Path.Combine([Root(), .. parts]));
+
+    /// <summary>The app project's folder, the one that holds KillerPDF.csproj.</summary>
+    internal static string Root()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "KillerPDF.csproj")))
             directory = directory.Parent;
-        return File.ReadAllText(Path.Combine([directory!.FullName, .. parts]));
+        return directory!.FullName;
     }
 
     /// <summary>The text from the first <paramref name="start"/> up to the next <paramref name="end"/>.</summary>

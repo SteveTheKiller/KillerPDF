@@ -26,7 +26,7 @@ internal sealed class ReduceSizeDialog : Window
         DialogFrame.Configure(this, owner);
 
         Style? sliderStyle = owner.TryFindResource("DarkSlider") as Style;
-        var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
 
         var hint = new TextBlock
         {

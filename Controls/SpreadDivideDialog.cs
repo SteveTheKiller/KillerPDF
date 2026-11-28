@@ -155,7 +155,7 @@ internal sealed class SpreadDivideDialog : Window
         DockPanel.SetDock(footer, Dock.Bottom);
         side.Children.Add(footer);
         side.Children.Add(options);
-        var body = new Grid { Margin = new Thickness(12, 0, 20, 16) };
+        var body = new Grid { Margin = new Thickness(8, 0, 8, 8) };
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         body.Children.Add(pagePane);

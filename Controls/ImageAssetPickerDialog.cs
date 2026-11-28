@@ -91,7 +91,7 @@ internal sealed class ImageAssetPickerDialog : Window
         right.Children.Add(namePanel);
         right.Children.Add(UiKit.PaneWithShadow(previewFrame));
 
-        var content = new Grid { Margin = new Thickness(20, 6, 20, 0) };
+        var content = new Grid { Margin = new Thickness(8, 6, 8, 0) };
         content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(240) });
         content.ColumnDefinitions.Add(new ColumnDefinition());
         Grid.SetColumn(left, 0);
@@ -106,7 +106,7 @@ internal sealed class ImageAssetPickerDialog : Window
         _use.IsDefault = true;
         _use.Click += (_, _) => UseSelected();
         var actions = UiKit.ButtonRow(cancel, _use);
-        actions.Margin = new Thickness(20, 14, 20, 16);
+        actions.Margin = new Thickness(8, 10, 8, 8);
 
         var body = new DockPanel();
         DockPanel.SetDock(actions, Dock.Bottom);

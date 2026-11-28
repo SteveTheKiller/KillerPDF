@@ -82,7 +82,7 @@ internal sealed class ScanTextReviewDialog : Window
         // One footer row: the count and Select all / Clear on the left, Cancel and Save on the right.
         var footer = DialogParts.Footer([cancel, save], _count, all, none);
 
-        var body = new DockPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
         DockPanel.SetDock(hint, Dock.Top);
         DockPanel.SetDock(header, Dock.Top);
         DockPanel.SetDock(footer, Dock.Bottom);

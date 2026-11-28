@@ -21,7 +21,7 @@ internal sealed class DocumentCommandDialog : Window
         SizeToContent = SizeToContent.Height;
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
-        var body = new DockPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
         var choices = new UniformGrid { Columns = CommandLauncher.Columns(commands.Length) };
         // UniformGrid gives every cell the tallest child's height, so Close in a tile cell centers on the tiles.
         KeyboardNavigation.SetDirectionalNavigation(choices, KeyboardNavigationMode.Cycle);

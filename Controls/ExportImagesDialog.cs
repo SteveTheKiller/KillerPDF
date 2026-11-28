@@ -46,7 +46,7 @@ namespace KillerPDF
 
         private void BuildUi()
         {
-            var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+            var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
 
             body.Children.Add(UiKit.GroupLabel(L("Str_ExportImg_Format")));
             var formatRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };

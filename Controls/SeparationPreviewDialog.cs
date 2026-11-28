@@ -131,7 +131,7 @@ internal sealed class SeparationPreviewDialog : Window
         side.Children.Add(_status);
         side.Children.Add(DialogParts.Well(_list));
 
-        var body = new Grid { Margin = new Thickness(12, 0, 20, 16) };
+        var body = new Grid { Margin = new Thickness(8, 0, 8, 8) };
         body.ColumnDefinitions.Add(new ColumnDefinition());
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         body.Children.Add(pageColumn);

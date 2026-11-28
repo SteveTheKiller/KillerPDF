@@ -41,7 +41,7 @@ internal sealed class DeletePagesDialog : Window
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 
-        var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
         string rangeLabel = string.Format(L("Str_Dlg_PageRange"), pageCount);
         body.Children.Add(UiKit.GroupLabel(rangeLabel));
         _range = UiKit.Field();

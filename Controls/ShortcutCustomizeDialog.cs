@@ -29,7 +29,7 @@ internal sealed class ShortcutCustomizeDialog : Window
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 
-        var body = new DockPanel { Margin = new Thickness(20, 6, 20, 16), LastChildFill = true };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8), LastChildFill = true };
 
         var hint = new TextBlock
         {

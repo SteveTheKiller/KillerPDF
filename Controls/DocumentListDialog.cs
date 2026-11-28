@@ -15,7 +15,7 @@ internal sealed class DocumentListDialog : Window
         Width = 650; Height = 480; MinWidth = 400; MinHeight = 300;
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
-        var body = new DockPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
         int index = 0;
         foreach (string label in labels)
             _list.Items.Add(new ListBoxItem { Content = label, Tag = index++ });

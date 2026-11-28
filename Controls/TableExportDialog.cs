@@ -68,7 +68,7 @@ internal sealed class TableExportDialog : Window
         // dialog wants (a large app scale on a short screen), the body is clipped at its bottom edge, and at a scale
         // such as 2.5 layout rounding pushed buttons flush with that edge half a pixel past it.
         double bodyScale = Math.Clamp(scale, 0.7, 2.5);
-        var body = new DockPanel { Margin = new Thickness(20, 6, 20, 14),
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8),
             LayoutTransform = new ScaleTransform(bodyScale, bodyScale) };
         _format = new ComboBox { ItemsSource = new[] { "XLSX", "CSV" }, SelectedIndex = 0,
             Style = UiKit.DarkComboStyle, MinWidth = 85 };

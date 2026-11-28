@@ -90,9 +90,9 @@ internal sealed class MacroDialog : Window
         _run.IsDefault = true;
 
         // The two panes sit 8 from the window's sides and 8 from each other, as the file picker's panes do; 20 on the
-        // sides left a wide empty margin around them (Steve 2026-11-26). The footer keeps the 20 every dialog footer has.
-        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 16) };
-        var bottom = new StackPanel { Margin = new Thickness(12, 0, 12, 0) };
+        // sides left a wide empty margin around them (Steve 2026-11-26). The footer and the bottom edge get the same 8.
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
+        var bottom = new StackPanel();
         DockPanel.SetDock(bottom, Dock.Bottom);
         _availability.Margin = new Thickness(0, 8, 0, 8);
         _availability.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");

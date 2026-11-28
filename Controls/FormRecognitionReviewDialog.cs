@@ -63,7 +63,7 @@ internal sealed class FormRecognitionReviewDialog : Window
             Margin = new Thickness(KillerPDF.Controls.PageWindowLayout.PageMargin)
         });
         pane.Child = pageHost;
-        var columns = new Grid { Margin = new Thickness(12, 0, 20, 16) };
+        var columns = new Grid { Margin = new Thickness(8, 0, 8, 8) };
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) });
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });

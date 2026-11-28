@@ -30,7 +30,7 @@ internal sealed class RedactionFinishDialog : Window
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 
-        var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
         body.Children.Add(new TextBlock
         {
             Text = L("Str_RedactFinish_Message"),

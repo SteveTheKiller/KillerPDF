@@ -20,7 +20,7 @@ internal sealed class TableOfContentsDialog : Window
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 
-        var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
         body.Children.Add(new TextBlock
         {
             Text = string.Format(L("Str_DocumentTools_TocEntries"), entryCount),

@@ -25,7 +25,7 @@ internal sealed class BookmarkDetectionDialog : Window
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 
-        var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
         // The three limits share one row; each label sits on its field even when a translation wraps.
         var limits = new Grid { Margin = new Thickness(0, 0, 0, 10) };
         foreach (int column in new[] { 0, 2, 4 })

@@ -51,7 +51,7 @@ internal sealed class CustomizeToolbarDialog : Window
         MinHeight = 420;
         DialogFrame.Configure(this, owner, resizable: true);
 
-        var body = new DockPanel { Margin = new Thickness(20, 6, 20, 16), LastChildFill = true };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8), LastChildFill = true };
 
         var hint = new TextBlock
         {

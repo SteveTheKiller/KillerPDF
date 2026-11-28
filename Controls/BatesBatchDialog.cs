@@ -17,7 +17,7 @@ internal sealed class BatesBatchDialog : Window
         Title = "KillerPDF - " + L("Str_Production_Bates"); Width = 620; SizeToContent = SizeToContent.Height; MinWidth = 500;
         MaxHeight = Math.Max(400, SystemParameters.WorkArea.Height - 60);
         UseLayoutRounding = true; DialogFrame.Configure(this, owner);
-        var body = new DockPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
         var cancel = UiKit.Make(L("Str_Btn_Cancel"), accent: false);
         cancel.IsCancel = true; cancel.Click += (_, _) => Close();
         var apply = UiKit.Make(L("Str_Tf_Apply"), accent: true);

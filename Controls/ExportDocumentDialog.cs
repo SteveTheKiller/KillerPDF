@@ -33,7 +33,7 @@ internal sealed class ExportDocumentDialog : Window
         DialogFrame.Configure(this, owner, resizable: false);
         AutomationProperties.SetAutomationId(this, "ExportDocumentDialog");
 
-        var body = new StackPanel { Margin = new Thickness(20, 6, 20, 16) };
+        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
         Window? scaleOwner = owner;
         while (scaleOwner is not null && scaleOwner is not MainWindow) scaleOwner = scaleOwner.Owner;
         double scale = scaleOwner is MainWindow main ? main.AppScale : 1;

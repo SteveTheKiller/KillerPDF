@@ -139,19 +139,33 @@ public sealed class AboutOptionsLayoutTests
         Assert.Contains("return;", handler, StringComparison.Ordinal);
     }
 
-    // A plain window spaced like Insert Pages and Macros (Steve 2026-11-28): 8 px from the window sides, 6 px under
-    // the title, 16 px above the bottom, the two columns 4 px apart, headings 5 px above their rows, no boxes.
+    // A plain window spaced like Insert Pages and Macros (Steve 2026-11-28): 8 px from the window sides and bottom,
+    // 6 px under the title, the two columns 4 px apart, headings 5 px above their rows, no boxes.
     [Fact]
     public void TheDialogIsAPlainWindow()
     {
         string dialog = ShellSource.Read("Controls", "AppSettingsDialog.cs");
-        Assert.Contains("new StackPanel { Margin = new Thickness(8, 6, 8, 16) }", dialog, StringComparison.Ordinal);
-        Assert.Contains("new DockPanel { Margin = new Thickness(8, 6, 8, 16) }", ShellSource.Read("Controls", "MacroDialog.cs"), StringComparison.Ordinal);
-        Assert.Contains("new StackPanel { Margin = new Thickness(8, 6, 8, 16) }", ShellSource.Read("Controls", "InsertPagesDialog.cs"), StringComparison.Ordinal);
+        Assert.Contains("new StackPanel { Margin = new Thickness(8, 6, 8, 8) }", dialog, StringComparison.Ordinal);
+        Assert.Contains("new DockPanel { Margin = new Thickness(8, 6, 8, 8) }", ShellSource.Read("Controls", "MacroDialog.cs"), StringComparison.Ordinal);
+        Assert.Contains("new StackPanel { Margin = new Thickness(8, 6, 8, 8) }", ShellSource.Read("Controls", "InsertPagesDialog.cs"), StringComparison.Ordinal);
         Assert.Contains("new ColumnDefinition { Width = new GridLength(4) }", dialog, StringComparison.Ordinal);
         Assert.Contains("heading.Margin = new Thickness(0, 0, 0, 5);", dialog, StringComparison.Ordinal);
         Assert.DoesNotContain("DialogParts.Well(", dialog, StringComparison.Ordinal);
         Assert.Contains("Title = \"KillerPDF - \" + L(\"Str_Settings_Title\")", dialog, StringComparison.Ordinal);
+    }
+
+    // Every dialog sits 8 px from the window's sides and bottom (Steve 2026-11-28): the old 20 px sides and the
+    // 16 px chin under the buttons are gone from every dialog body.
+    [Fact]
+    public void NoDialogKeepsTheOldWideMargins()
+    {
+        string[] old = ["Thickness(20, 6, 20,", "Thickness(12, 0, 20,", "Thickness(8, 6, 8, 16)"];
+        foreach (string file in Directory.GetFiles(Path.Combine(ShellSource.Root(), "Controls"), "*Dialog.cs"))
+        {
+            string source = File.ReadAllText(file);
+            foreach (string margin in old)
+                Assert.False(source.Contains(margin, StringComparison.Ordinal), Path.GetFileName(file) + " still has " + margin);
+        }
     }
 
     [Fact]

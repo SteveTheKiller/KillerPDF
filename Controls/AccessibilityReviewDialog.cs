@@ -61,7 +61,7 @@ internal sealed class AccessibilityReviewDialog : Window
         // the opening size, which at a large scale is most of the screen.
         DialogFrame.KeepDeclaredMinimum(this);
         Id(this, "AccessibilityReviewDialog");
-        var body = new DockPanel { Margin = new Thickness(12, 4, 12, 12),
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8),
             LayoutTransform = new ScaleTransform(scale, scale) };
 
         // Close alone on the footer row; everything else sits beside the problem it acts on.
