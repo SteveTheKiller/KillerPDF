@@ -180,6 +180,8 @@
                                             Cursor="Hand" Background="Transparent"
                                             BorderThickness="0,0,1,0" BorderBrush="{DynamicResource TabDividerFadeBrush}"
                                             DividerBrush="{DynamicResource PaneBorderBrush}"
+                                            FootEdge="{Binding TabFootEdge, RelativeSource={RelativeSource AncestorType=local:PdfViewer}}"
+                                            FootShade="{Binding TabFootShade, RelativeSource={RelativeSource AncestorType=local:PdfViewer}}"
                                             ToolTip="{Binding TabTip}"
                                             MouseDown="Tab_MouseDown"
                                             MouseRightButtonUp="Tab_RightClick"
@@ -191,9 +193,15 @@
                                                  squares off the corner the border just rounded.
                                                  On the active tab RetroTabBorder also clips it to
                                                  the face, 1px inside the outline's corners. -->
+                                            <!-- The grain reaches out past the tab's sides under its foot's curves
+                                                 (RetroTabBorder.FaceBleed), so the face inside each curve carries the
+                                                 same texture as the tab instead of a flat fill. The tab clips its child
+                                                 to the face plus those two stretches. -->
+                                            <Grid IsHitTestVisible="False" Margin="{Binding FaceBleed, ElementName=tabBd}">
                                             <Border x:Name="tabGrain" IsHitTestVisible="False"
                                                     CornerRadius="{Binding CornerRadius, ElementName=tabBd}" Margin="-12,-4,-5,-5"
                                                     Background="{DynamicResource GrainTileBrush}" Opacity="0"/>
+                                            </Grid>
                                             <!-- TabTitleFontSize / TabCloseFontSize (ThemeManager): 12 and
                                                  17 to match KillerShell, 11 and 14 on 98SE. -->
                                             <DockPanel x:Name="tabContents" LastChildFill="True" VerticalAlignment="Center"
