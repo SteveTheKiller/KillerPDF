@@ -1009,13 +1009,15 @@ namespace KillerPDF
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Top
             };
-            var contBtn = MakeCrashButton(CrashText("Str_Crash_Continue", "Continue"), 88);
+            // One default button: Continue, or Quit when the crash is fatal and Continue is off. It takes Enter; Esc
+            // quits through the frame. The rest are secondary.
+            var contBtn = MakeCrashButton(CrashText("Str_Crash_Continue", "Continue"), 88, accent: !isFatal);
             contBtn.IsEnabled = !isFatal;
-            contBtn.FontWeight = isFatal ? FontWeights.Normal : FontWeights.SemiBold;
+            contBtn.IsDefault = !isFatal;
             contBtn.Margin = new Thickness(0, 0, 8, 0);
             contBtn.Click += (_, _) => { complete(true); win.Close(); };
-            var quitBtnCtrl = MakeCrashButton(CrashText("Str_Crash_Quit", "Quit"), 72);
-            quitBtnCtrl.FontWeight = isFatal ? FontWeights.SemiBold : FontWeights.Normal;
+            var quitBtnCtrl = MakeCrashButton(CrashText("Str_Crash_Quit", "Quit"), 72, accent: isFatal);
+            quitBtnCtrl.IsDefault = isFatal;
             quitBtnCtrl.Click += (_, _) => { complete(false); win.Close(); };
             rightBtns.Children.Add(contBtn);
             rightBtns.Children.Add(quitBtnCtrl);
@@ -1070,9 +1072,9 @@ namespace KillerPDF
             };
         }
 
-        private static Button MakeCrashButton(string label, double width = 88)
+        private static Button MakeCrashButton(string label, double width = 88, bool accent = false)
         {
-            var btn = UiKit.Make(label, accent: true);
+            var btn = UiKit.Make(label, accent);
             btn.Padding = new Thickness(10, 4, 10, 4);
             // A floor, not a fixed width: "Protokolle öffnen" and other translations are wider than the English
             // label the widths were picked for (#508).

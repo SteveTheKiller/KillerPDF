@@ -346,9 +346,11 @@ namespace KillerPDF.Shell
             }
             var cancelBtn = UiKit.Make(Loc("Str_Btn_Cancel"), accent: false);
             cancelBtn.Margin = new Thickness(0, 0, 8, 0);
+            cancelBtn.IsCancel = true;
             cancelBtn.Click += (s, e) => win.Close();
             btnPanel.Children.Add(cancelBtn);
             var saveBtn = UiKit.Make(Loc("Str_Sig_SaveSig"), accent: true);
+            saveBtn.IsDefault = true;
             saveBtn.Click += (s, e) =>
             {
                 if (!imageMode && strokes.Count == 0)

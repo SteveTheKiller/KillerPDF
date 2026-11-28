@@ -306,11 +306,21 @@ namespace KillerPDF
             {
                 int idx = i;
                 var btn = Sized(UiKit.Make(labels[i], accent: i == accentIndex));
+                // Enter picks the accent choice.
+                btn.IsDefault = i == accentIndex;
                 btn.Margin = new Thickness(8, 0, 0, 0);
                 btn.Click += (_, _2) => { result = idx; win.Close(); };
                 btnPanel.Children.Add(btn);
             }
             root.Children.Add(ButtonRowHost(btnPanel));
+            // Esc closes without a choice (-1), the same as the title bar's X. This window is wrapped, not framed, so
+            // the frame's Esc handling doesn't reach it.
+            win.PreviewKeyDown += (_, e) =>
+            {
+                if (e.Key != System.Windows.Input.Key.Escape) return;
+                e.Handled = true;
+                win.Close();
+            };
 
             var contentGrid = new Grid();
             var grain = DialogFrame.GrainTexture(owner);

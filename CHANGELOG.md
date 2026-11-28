@@ -13,6 +13,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Updating while the "Restore last session" bar is up brings the bar back after the restart. The update used to skip it and then overwrite the stored session with an empty one.
 - The "Restore last session" bar says "1 file" for a single stored file instead of "1 files".
 - The keyboard focus ring on check rows, such as Film Grain in the theme flyout and the Watched Folder and OCR options, outlines the row's lit area. It used to start on the box and run past the row's edge.
+- The crash window has one default button, Continue, or Quit when KillerPDF can't continue. Every button used to look like the default.
+- The color picker's OK and Cancel are the same buttons as every other dialog's. OK used to have a solid fill.
+- Enter and Esc work in the unsaved-changes prompt and the other choice prompts, and in the signature editor.
 - Closing a tab or a window deletes its working copies from KillerPDF's temp folder right away, and a saved tab keeps only its current working copy and the one before it. They used to pile up until KillerPDF exited, so opening or saving large files over and over could fill the disk (#495).
 - OCR reads a screenshot, such as a pasted spreadsheet, at about one and a half times its own resolution. Blown up to the usual OCR size, whole columns of numbers came out wrong or went missing. A sharper scan on the same page, such as a receipt on a low-resolution background, still reads at its own detail.
 - OCR reads a gray scanned sheet or photo placed on a white page. Before, the whole sheet could come back with no text at all.

@@ -443,39 +443,12 @@ namespace KillerPDF
             b.MouseLeave += (_, _) => { b.Background = (b == _replaceBtn && _replaceArmed) ? R("RowSelectedBrush") : R("PaneBrush"); };
             return b;
         }
+        // OK and Cancel are the family's default and secondary buttons on every theme: the default is hollow in the
+        // accent and fills on hover, Trash Polka's sit on the ink, and 98SE's are beveled.
         private static Button MakeButton(string text, bool primary)
         {
-            // 98SE: the shared kit button already carries the beveled ChipFace treatment, so the
-            // dialog's OK / Cancel match the classic toolbar instead of the modern accent pair.
-            if (Services.ThemeManager.Current == Services.Theme.SE98)
-            {
-                var se = UiKit.Make(text, primary);
-                se.Height = 28; se.MinWidth = 74; se.Padding = new Thickness(12, 0, 12, 0);
-                return se;
-            }
-            var btn = new Button { Content = text, Height = 28, MinWidth = 74, Padding = new Thickness(12, 0, 12, 0),
-                BorderThickness = new Thickness(1), Cursor = Cursors.Hand };
-            var style = new Style(typeof(Button));
-            style.Setters.Add(new Setter(Control.TemplateProperty, MakeBtnTemplate()));
-            // Rest brushes match UiKit.Make's accent pair (SelectionFg on SelectionBg): the old
-            // PrimaryBrush-on-RowSelectedBrush pairing put accent text on an accent-tinted fill,
-            // which left "OK" unreadable at rest on several themes until hover repainted it (#227).
-            style.Setters.Add(new Setter(Control.ForegroundProperty, primary ? R("SelectionFg") : R("TextBrush")));
-            style.Setters.Add(new Setter(Control.BackgroundProperty, primary ? R("SelectionBg") : R("PaneBrush")));
-            style.Setters.Add(new Setter(Control.BorderBrushProperty, primary ? R("PrimaryBrush") : R("CardBorderBrush")));
-            // Hover: OK fills solid accent (OnPrimaryBrush text for contrast); Cancel goes a shade grayer.
-            var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-            if (primary)
-            {
-                hover.Setters.Add(new Setter(Control.BackgroundProperty, R("PrimaryBrush")));
-                hover.Setters.Add(new Setter(Control.ForegroundProperty, R("OnPrimaryBrush")));
-            }
-            else
-            {
-                hover.Setters.Add(new Setter(Control.BackgroundProperty, R("CardBorderBrush")));
-            }
-            style.Triggers.Add(hover);
-            btn.Style = style;
+            var btn = UiKit.Make(text, primary);
+            btn.Height = 28; btn.MinWidth = 74; btn.Padding = new Thickness(12, 0, 12, 0);
             return btn;
         }
         private static ControlTemplate MakeBtnTemplate()
