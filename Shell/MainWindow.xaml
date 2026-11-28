@@ -3279,8 +3279,9 @@
                             <StackPanel Margin="0,0,0,10">
                                 <TextBlock Text="{DynamicResource Str_About_Version}" Foreground="{DynamicResource MutedTextBrush}"
                                            FontFamily="{DynamicResource UiFont}" FontSize="11" Margin="0,0,0,2"/>
-                                <!-- One row, two ends: version accent left, release date dim and
-                                     italic hard right, so a user can tell how old their build is.
+                                <!-- One row, two ends: version accent left, release date dim, bold
+                                     and italic hard right (bold so the slant stays readable, Steve
+                                     2026-11-28), so a user can tell how old their build is.
                                      Bottom-aligned so the two sizes share a baseline. Family
                                      standard, see code/CLAUDE.md. -->
                                 <Grid>
@@ -3291,7 +3292,7 @@
                                                Cursor="Hand" MouseLeftButtonDown="AboutVersion_Click"/>
                                     <TextBlock x:Name="AboutReleaseDateBlock"
                                                FontFamily="{DynamicResource UiFont}" FontSize="11"
-                                               FontStyle="Italic"
+                                               FontStyle="Italic" FontWeight="Bold"
                                                Foreground="{DynamicResource MutedTextBrush}"
                                                HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
                                 </Grid>

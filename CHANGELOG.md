@@ -32,6 +32,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal. The curve lands right on the page's border at every app size, takes on the tab strip's shadow where it lands, and carries the tab's grain inside it.
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
 - The What's new card's Got it button is taller and sits centered beside the header.
+- The release date on the About card is bold as well as italic, so it reads clearly against the artwork.
 
 ### Added
 
