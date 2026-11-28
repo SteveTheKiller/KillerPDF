@@ -84,14 +84,14 @@ public sealed class AboutOptionsLayoutTests
         Assert.Contains($"dlg.{control}.Click += {handler};", wiring, StringComparison.Ordinal);
     }
 
-    // Family dialog spacing: 8 px from the window sides, 4 px between the side-by-side boxes, 8 px inside each box.
+    // A plain window: 8 px from the window sides, the two columns 16 px apart, no boxes around the settings.
     [Fact]
-    public void TheDialogKeepsTheFamilySpacing()
+    public void TheDialogIsAPlainWindow()
     {
         string dialog = ShellSource.Read("Controls", "AppSettingsDialog.cs");
-        Assert.Contains("new StackPanel { Margin = new Thickness(8, 6, 8, 16) }", dialog, StringComparison.Ordinal);
-        Assert.Contains("new ColumnDefinition { Width = new GridLength(4) }", dialog, StringComparison.Ordinal);
-        Assert.Contains("new StackPanel { Margin = new Thickness(8) }", dialog, StringComparison.Ordinal);
+        Assert.Contains("new StackPanel { Margin = new Thickness(8, 8, 8, 16) }", dialog, StringComparison.Ordinal);
+        Assert.Contains("new ColumnDefinition { Width = new GridLength(16) }", dialog, StringComparison.Ordinal);
+        Assert.DoesNotContain("DialogParts.Well(", dialog, StringComparison.Ordinal);
         Assert.Contains("Title = \"KillerPDF - \" + L(\"Str_Settings_Title\")", dialog, StringComparison.Ordinal);
     }
 

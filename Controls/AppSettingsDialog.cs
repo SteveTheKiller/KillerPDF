@@ -9,8 +9,8 @@ namespace KillerPDF;
 /// <summary>
 /// App Settings (Ctrl+, or the gear under Theme on the rail): every app-wide choice the About card used to carry,
 /// in an ordinary dialog. The window only lays the settings out. Shell/AppSettings.cs binds each box to the value it
-/// shows and acts on every click. Spacing follows the family dialog rule: the boxes sit 8 px in from the window's
-/// sides, headings go above their boxes, boxes side by side are 4 px apart and their content is inset 8 px all round.
+/// shows and acts on every click. It is a plain window: the settings sit 8 px in from the window's sides under their
+/// headings with no boxes around them, and the two columns are 16 px apart.
 /// </summary>
 internal sealed class AppSettingsDialog : Window
 {
@@ -61,21 +61,20 @@ internal sealed class AppSettingsDialog : Window
         restoreLabel.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
         restoreRow.Children.Add(restoreLabel);
 
-        // 8 px from the window's sides to the boxes and the buttons, as Insert Pages.
-        var body = new StackPanel { Margin = new Thickness(8, 6, 8, 16) };
+        // 8 px from the window's sides to the settings and the buttons, as Insert Pages.
+        var body = new StackPanel { Margin = new Thickness(8, 8, 8, 16) };
 
-        // Startup and Behavior side by side. Headings share the first row and the boxes the second, so the two
-        // boxes are always the same height. Tab runs down the left box, then down the right.
+        // Startup and Behavior side by side, 16 px apart. Tab runs down the left column, then the right.
         var columns = new Grid();
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4) });
+        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         columns.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         columns.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Place(columns, Heading("Str_Settings_Startup"), 0, 0);
-        Place(columns, DialogParts.Well(Box(StartupUpdateCheck, WhatsNew, restoreRow)), 1, 0);
+        Place(columns, Rows(StartupUpdateCheck, WhatsNew, restoreRow), 1, 0);
         Place(columns, Heading("Str_Settings_Behavior"), 0, 2);
-        Place(columns, DialogParts.Well(Box(CloseToTray, ShowShortcuts, LinkConfirm, NoRecent)), 1, 2);
+        Place(columns, Rows(CloseToTray, ShowShortcuts, LinkConfirm, NoRecent), 1, 2);
         body.Children.Add(columns);
 
         // Clear all Data, the window's one destructive action, sits in the footer's left corner away from Close,
@@ -111,14 +110,14 @@ internal sealed class AppSettingsDialog : Window
     private static TextBlock Heading(string key)
     {
         TextBlock heading = UiKit.GroupLabel(L(key));
-        heading.Margin = new Thickness(0, 0, 0, 5);
+        heading.Margin = new Thickness(0, 0, 0, 6);
         return heading;
     }
 
-    // 8 all round inside the box, 6 between rows.
-    private static StackPanel Box(params FrameworkElement[] rows)
+    // One column of settings, 6 px between rows.
+    private static StackPanel Rows(params FrameworkElement[] rows)
     {
-        var box = new StackPanel { Margin = new Thickness(8) };
+        var box = new StackPanel();
         for (int i = 0; i < rows.Length; i++)
         {
             if (i > 0 && rows[i].Margin == default) rows[i].Margin = new Thickness(0, 6, 0, 0);
