@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using KillerPDF.Features.About;
 
 // APP-OWNED: the App Settings window (Controls/AppSettingsDialog.cs), opened by Ctrl+, or the gear under Theme on
 // the rail. It holds every app-wide choice the About card used to carry: Check for updates on startup, Show
