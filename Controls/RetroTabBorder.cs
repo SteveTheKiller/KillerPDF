@@ -19,14 +19,6 @@ namespace KillerPDF.Controls
     /// </remarks>
     public sealed class RetroTabBorder : Border
     {
-        public RetroTabBorder()
-        {
-            // The card's line can move without the tab being laid out again (the card's margin, the app size), so the
-            // foot is measured after every layout pass while the tab is shown.
-            Loaded += (_, _) => { LayoutUpdated -= OnLayoutUpdated; LayoutUpdated += OnLayoutUpdated; MeasureFoot(); };
-            Unloaded += (_, _) => LayoutUpdated -= OnLayoutUpdated;
-        }
-
         public static readonly DependencyProperty RetroBottomEdgesProperty = DependencyProperty.Register(
             nameof(RetroBottomEdges), typeof(bool), typeof(RetroTabBorder),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -55,7 +47,7 @@ namespace KillerPDF.Controls
         /// </summary>
         public static readonly DependencyProperty FlareLeftProperty = DependencyProperty.Register(
             nameof(FlareLeft), typeof(bool), typeof(RetroTabBorder),
-            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsArrange | FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
 
         public bool FlareLeft
         {
@@ -66,7 +58,7 @@ namespace KillerPDF.Controls
         /// <summary>The same as <see cref="FlareLeft"/> for a tab standing on the card's right edge.</summary>
         public static readonly DependencyProperty FlareRightProperty = DependencyProperty.Register(
             nameof(FlareRight), typeof(bool), typeof(RetroTabBorder),
-            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsArrange | FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
 
         public bool FlareRight
         {
@@ -114,15 +106,11 @@ namespace KillerPDF.Controls
             // On a single pane the outline's sides fade out toward the tab's foot, and the card's
             // own edge only starts below the tab, which left a gap between the two. The card's
             // edge runs on up the sides beneath the outline, so the accent fades into it.
-            // A flaring side stops on the row its curve lands on: past it the side line showed as a stray dot beyond the
-            // curve, in the extra row the card tucks under off 100%.
             if (DividerBrush is Brush edge && BorderBrush is not SolidColorBrush)
             {
-                double landing = Math.Min(outer.Height, Landing(Math.Round(outer.Height)).Foot);
-                double leftFoot = FlareLeft ? landing : outer.Height, rightFoot = FlareRight ? landing : outer.Height;
-                if (b.Left > 0 && leftFoot > r.TopLeft) dc.DrawRectangle(edge, null, new Rect(0, r.TopLeft, b.Left, leftFoot - r.TopLeft));
-                if (b.Right > 0 && rightFoot > r.TopRight)
-                    dc.DrawRectangle(edge, null, new Rect(outer.Width - b.Right, r.TopRight, b.Right, rightFoot - r.TopRight));
+                if (b.Left > 0) dc.DrawRectangle(edge, null, new Rect(0, r.TopLeft, b.Left, outer.Height - r.TopLeft));
+                if (b.Right > 0)
+                    dc.DrawRectangle(edge, null, new Rect(outer.Width - b.Right, r.TopRight, b.Right, outer.Height - r.TopRight));
             }
             if (BorderBrush != null)
                 dc.DrawGeometry(BorderBrush, null, new CombinedGeometry(GeometryCombineMode.Exclude, outerShape, face));
@@ -135,8 +123,7 @@ namespace KillerPDF.Controls
         /// The active tab's grain sits in the child and reaches past the padding to cover the
         /// whole face, so it kept square corners over the rounded face. Clipping the child to the
         /// face (in the child's own coordinates) rounds the grain with it; the title and close
-        /// button sit inside the padding and are untouched. Where the foot flares, the clip also takes
-        /// in the stretch beside the tab inside each curve, which the grain reaches out over (FaceBleed).
+        /// button sit inside the padding and are untouched.
         /// </summary>
         protected override Size ArrangeOverride(Size arrangeSize)
         {
@@ -148,32 +135,9 @@ namespace KillerPDF.Controls
                 bool rounded = !RetroBottomEdges && (r.TopLeft > 0 || r.TopRight > 0) &&
                                r.BottomLeft <= 0 && r.BottomRight <= 0 && b.Top > 0;
                 double w = arranged.Width - b.Left - b.Right, h = arranged.Height - b.Top - b.Bottom;
-                if (!(rounded && w > 0 && h > 0)) child.Clip = null;
-                else
-                {
-                    Geometry face = TopRounded(new Rect(-p.Left, -p.Top, w, h), Math.Max(0, r.TopLeft - 1), Math.Max(0, r.TopRight - 1));
-                    double fw = Math.Round(arranged.Width), fh = Math.Round(arranged.Height);
-                    if (Flares(out _, out _))
-                    {
-                        var shape = new GeometryGroup { FillRule = FillRule.Nonzero };
-                        shape.Children.Add(face);
-                        var shift = new TranslateTransform(-b.Left - p.Left, -b.Top - p.Top);
-                        foreach (FootParts? foot in new[]
-                                 {
-                                     FlareLeft ? FootShape(r.TopLeft, 0, -1, fw, fh) : null,
-                                     FlareRight ? FootShape(r.TopRight, fw - 1, 1, fw, fh) : null,
-                                 })
-                            if (foot != null)
-                            {
-                                Geometry placed = foot.Outside.Clone();
-                                placed.Transform = shift;
-                                shape.Children.Add(placed);
-                            }
-                        shape.Freeze();
-                        face = shape;
-                    }
-                    child.Clip = face;
-                }
+                child.Clip = rounded && w > 0 && h > 0
+                    ? TopRounded(new Rect(-p.Left, -p.Top, w, h), Math.Max(0, r.TopLeft - 1), Math.Max(0, r.TopRight - 1))
+                    : null;
             }
             return arranged;
         }
@@ -186,8 +150,7 @@ namespace KillerPDF.Controls
         /// The foot is the top corner turned inside out (Steve 2026-11-27): the same radius and the same 1px stroke, drawn
         /// as the same kind of arc, so the bottom curve reads as the top one reversed. It was a four-row pixel staircase,
         /// which came out as a straight diagonal. The arc leaves the side column at the radius's height and lands on the
-        /// card's border line (FootEdge), wherever the card tucks under the strip. Without FootEdge it lands on the tab's
-        /// last row.
+        /// tab's last row, which is the card's top border row (the card tucks into the band by 1px).
         /// </remarks>
         private void DrawFlare(DrawingContext dc, Rect outer, Thickness b)
         {
@@ -202,260 +165,36 @@ namespace KillerPDF.Controls
             // solid color: the active tab's face is ContentPaneBrush, the base the painted face is laid over.
             Brush? outside = Background is SolidColorBrush ? Background
                 : TryFindResource("ContentPaneBrush") as SolidColorBrush ?? Background;
-            if (FlareLeft && FootShape(CornerRadius.TopLeft, 0, -1, w, h) is { } left) Foot(left, _shadeLeft);
-            if (FlareRight && FootShape(CornerRadius.TopRight, w - 1, 1, w, h) is { } right) Foot(right, _shadeRight);
+            if (FlareLeft) Foot(CornerRadius.TopLeft, 0, -1);
+            if (FlareRight) Foot(CornerRadius.TopRight, w - 1, 1);
 
-            void Foot(FootParts f, Color shade)
+            // side: the side column's left x. dir: -1 curves left, 1 curves right.
+            void Foot(double radius, double side, int dir)
             {
+                // The stroke's outer edge takes the top corner's radius and its inner edge one less, the top's own pair,
+                // with the face on the far side of the stroke from the arc's center.
+                double r = Math.Min(radius, Math.Min(h / 2, w / 4));
+                if (r < 2) return;
+                double near = r - 1;
+                // The center sits out from the side and up from the last row, so the stroke is the side column where it
+                // leaves and the last row where it lands.
+                var center = new Point(dir > 0 ? side + 1 + near : side - near, h - 1 - near);
+                var box = new Rect(Math.Min(side, center.X), center.Y, Math.Abs(center.X - side) + (dir > 0 ? 0 : 1), h - center.Y);
+                var quarter = new RectangleGeometry(box);
+                var hole = new EllipseGeometry(center, near, near);
+                Geometry faceArea = new CombinedGeometry(GeometryCombineMode.Exclude, quarter, hole);
+                Geometry stroke = new CombinedGeometry(GeometryCombineMode.Intersect, quarter,
+                    new CombinedGeometry(GeometryCombineMode.Exclude, new EllipseGeometry(center, r, r), hole));
                 // The face runs under the stroke, so the stroke's edge never shows the strip through a seam. Inside the
-                // tab (the side column) it is the tab's own face; outside it is the pane color, under the grain that
-                // reaches out over it from the child (FaceBleed).
-                // The side column takes the face down to the tab's last row, over the outline's side, which is solid at
-                // the foot and otherwise showed as a dot past the curve where the card tucks further under.
-                Geometry faceArea = new CombinedGeometry(GeometryCombineMode.Exclude, f.Quarter, f.Hole);
-                if (Background != null) dc.DrawGeometry(Background, null, new CombinedGeometry(GeometryCombineMode.Exclude, f.Column, f.Hole));
-                if (outside != null) dc.DrawGeometry(outside, null, new CombinedGeometry(GeometryCombineMode.Intersect, faceArea, f.Beyond));
-                if (outside != null) dc.DrawGeometry(outside, null, f.Past);
-                dc.DrawGeometry(edge, null, f.Stroke);
-                // The strip's shadow (FootShade) lies over the card's line but under the tab, so the line it lands on
-                // reads darker than the curve drawn here: a bright step where they met. The curve takes that shadow on
-                // toward its foot, none where it leaves the side and the line's own at the landing.
-                if (shade.A > 0)
-                {
-                    Rect span = f.Quarter.Bounds;
-                    var fade = new LinearGradientBrush { MappingMode = BrushMappingMode.Absolute,
-                        StartPoint = new Point(0, span.Top), EndPoint = new Point(0, Math.Max(span.Top, span.Bottom - Landing(h).Row)) };
-                    fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, shade.R, shade.G, shade.B), 0));
-                    fade.GradientStops.Add(new GradientStop(shade, 1));
-                    fade.Freeze();
-                    dc.DrawGeometry(fade, null, f.Stroke);
-                }
+                // tab (the side column) it is the tab's own face; outside it is the pane color.
+                var column = new RectangleGeometry(new Rect(side, center.Y, 1, h - center.Y));
+                var beyond = new RectangleGeometry(dir > 0
+                    ? new Rect(side + 1, center.Y, center.X - side - 1, h - center.Y)
+                    : new Rect(center.X, center.Y, side - center.X, h - center.Y));
+                if (Background != null) dc.DrawGeometry(Background, null, new CombinedGeometry(GeometryCombineMode.Intersect, faceArea, column));
+                if (outside != null) dc.DrawGeometry(outside, null, new CombinedGeometry(GeometryCombineMode.Intersect, faceArea, beyond));
+                dc.DrawGeometry(edge, null, stroke);
             }
-        }
-
-        /// <summary>One foot's curve: the stroke, the corner box it sits in, and the face beside the tab inside it.</summary>
-        private sealed record FootParts(Geometry Quarter, Geometry Hole, Geometry Stroke, Geometry Column, Geometry Beyond, Geometry Past, Geometry Outside);
-
-        /// <summary>
-        /// The curve on one side. side: the side column's left x. dir: -1 curves left, 1 curves right. The curve lands
-        /// on the card's edge line where FootEdge says it runs, or on the tab's last row without one.
-        /// </summary>
-        private FootParts? FootShape(double radius, double side, int dir, double w, double h)
-        {
-            // The stroke's outer edge takes the top corner's radius and its inner edge one less, the top's own pair,
-            // with the face on the far side of the stroke from the arc's center. Where it lands, the stroke is as thick
-            // as the card's line, so the two are one line.
-            double r = Math.Min(radius, Math.Min(h / 2, w / 4));
-            if (r < 2) return null;
-            (double foot, double row) = Landing(h);
-            double near = r - 1;
-            // The center sits out from the side and up from the landing line, so the stroke is the side column where it
-            // leaves and the card's line where it lands.
-            var center = new Point(dir > 0 ? side + 1 + near : side - near, foot - r);
-            var box = new Rect(Math.Min(side, center.X), center.Y, Math.Abs(center.X - side) + (dir > 0 ? 0 : 1), foot - center.Y);
-            var quarter = new RectangleGeometry(box);
-            var hole = new EllipseGeometry(center, near, Math.Max(0, r - row));
-            Geometry stroke = new CombinedGeometry(GeometryCombineMode.Intersect, quarter,
-                new CombinedGeometry(GeometryCombineMode.Exclude, new EllipseGeometry(center, r, r), hole));
-            // The side column runs on to the tab's last row; beside the tab stops on the landing row.
-            var column = new RectangleGeometry(new Rect(side, center.Y, 1, h - center.Y));
-            var beyond = new RectangleGeometry(dir > 0
-                ? new Rect(side + 1, center.Y, center.X - side - 1, foot - center.Y)
-                : new Rect(center.X, center.Y, side - center.X, foot - center.Y));
-            // Past the landing, where the card tucks under the strip, the tab's face runs on to its last row over the
-            // card's line and the strip's shadow. Beside the tab it runs on the same way out to where the curve lands:
-            // stopping at the tab's side left the shadow there as a dark stub sticking out of the line over the curve.
-            var past = new RectangleGeometry(dir > 0
-                ? new Rect(side + 1, foot, Math.Max(0, center.X - side - 1), Math.Max(0, h - foot))
-                : new Rect(center.X, foot, Math.Max(0, side - center.X), Math.Max(0, h - foot)));
-            // Past the stroke: the side column and the stretch beside the tab, which the child's grain covers.
-            Geometry outsideStroke = new CombinedGeometry(GeometryCombineMode.Exclude,
-                new GeometryGroup { FillRule = FillRule.Nonzero, Children = { beyond, column, past } }, new EllipseGeometry(center, r, r));
-            return new FootParts(quarter, hole, stroke, column, beyond, past, outsideStroke);
-        }
-
-        public static readonly DependencyProperty FootEdgeProperty = DependencyProperty.Register(
-            nameof(FootEdge), typeof(Border), typeof(RetroTabBorder),
-            new FrameworkPropertyMetadata(null, (d, _) => ((RetroTabBorder)d).MeasureFoot()));
-        /// <summary>
-        /// The card whose edge line the foot's curves land on (PdfViewer.TabFootEdge). Where that line runs is measured,
-        /// not worked out: off 100% the app size is a zoom with layout rounding off (AppScale), so the line sits a fraction
-        /// of a device row from any whole unit. A curve placed in whole units landed half a row off it, a blocky ear one
-        /// pixel above the line at each foot.
-        /// </summary>
-        public Border? FootEdge
-        {
-            get => (Border?)GetValue(FootEdgeProperty);
-            set => SetValue(FootEdgeProperty, value);
-        }
-
-        public static readonly DependencyProperty FootShadeProperty = DependencyProperty.Register(
-            nameof(FootShade), typeof(Border), typeof(RetroTabBorder),
-            new FrameworkPropertyMetadata(null, (d, _) => ((RetroTabBorder)d).MeasureFoot()));
-        /// <summary>
-        /// The strip's shadow (PdfViewer.TabFootShade), painted over the card's line and under the tabs. Each foot's curve
-        /// takes on what it lays over the line where the curve lands. Its Background and OpacityMask are read as solid or
-        /// linear gradient brushes; anything else casts no shade on the curve.
-        /// </summary>
-        public Border? FootShade
-        {
-            get => (Border?)GetValue(FootShadeProperty);
-            set => SetValue(FootShadeProperty, value);
-        }
-
-        // The card's line in the tab's own units: the far edge (where the curve lands) and its thickness. NaN when unmeasured.
-        private double _footLine = double.NaN, _footRow = 1;
-        // What FootShade lays over the line where each foot lands. Transparent for none.
-        private Color _shadeLeft, _shadeRight;
-
-        /// <summary>Where the curve lands: the measured line, or the tab's last row.</summary>
-        private (double Foot, double Row) Landing(double h)
-            => double.IsNaN(_footLine) ? (h, 1) : (_footLine, _footRow);
-
-        private void OnLayoutUpdated(object? sender, EventArgs e) => MeasureFoot();
-
-        /// <summary>Finds the card's line in the tab's units, and re-lays the tab when it moved.</summary>
-        private void MeasureFoot()
-        {
-            double line = double.NaN, row = 1;
-            if (FootEdge is { } pane && Flares(out CornerRadius r, out _) && ActualHeight > 0 && pane.ActualHeight > 0
-                && PresentationSource.FromVisual(this) is { RootVisual: { } root, CompositionTarget: { } target }
-                && PresentationSource.FromVisual(pane) != null)
-            {
-                try
-                {
-                    double h = Math.Round(ActualHeight), ph = pane.ActualHeight;
-                    // The tab stands on the side of the card its foot is nearer; the line is that side's border.
-                    bool top = TransformToVisual(pane).Transform(new Point(0, h)).Y < ph / 2;
-                    Thickness b = pane.BorderThickness;
-                    double t = top ? b.Top : b.Bottom;
-                    GeneralTransform toRoot = pane.TransformToAncestor(root);
-                    GeneralTransform toTab = root.TransformToDescendant(this) ?? throw new InvalidOperationException();
-                    // The card draws its line one whole device row per unit of thickness, from its outer edge rounded to
-                    // the nearest device row: at 125% the edge at 61.25 draws on row 61 and the edge at 653.75 on row
-                    // 653, never across two. The curve lands on that same band, in the tab's own units.
-                    double dpi = target.TransformToDevice.M22;
-                    if (!(dpi > 0)) throw new InvalidOperationException();
-                    double outer = toRoot.Transform(new Point(0, top ? 0 : ph)).Y * dpi;
-                    double inward = toRoot.Transform(new Point(0, top ? t : ph - t)).Y * dpi - outer;
-                    double edge = Math.Floor(outer + 0.5), rows = Math.Max(1, Math.Round(Math.Abs(inward)));
-                    double Local(double device) => toTab.Transform(new Point(0, device / dpi)).Y;
-                    double a = Local(edge), z = Local(edge + Math.Sign(inward) * rows);
-                    double far = Math.Max(a, z), near = Math.Min(a, z);
-                    // Only a line at the foot counts: a card edge anywhere else (mid-move, a tab in another strip) leaves
-                    // the curve on the tab's last row.
-                    double radius = Math.Max(r.TopLeft, r.TopRight);
-                    if (t > 0 && far - near > 0 && far > h - radius / 2 && far <= h + 4)
-                    {
-                        line = far;
-                        row = far - near;
-                    }
-                }
-                catch (InvalidOperationException)
-                {
-                    // Not in the same tree yet, or the tab is squashed flat mid-animation.
-                }
-            }
-            Color shadeLeft = default, shadeRight = default;
-            if (!double.IsNaN(line) && FootShade is { } shadow && Flares(out CornerRadius fr, out _))
-            {
-                double mid = line - row / 2, w = Math.Round(ActualWidth);
-                shadeLeft = ShadeAt(shadow, new Point(-fr.TopLeft / 2, mid));
-                shadeRight = ShadeAt(shadow, new Point(w + fr.TopRight / 2, mid));
-            }
-            bool same = double.IsNaN(line) ? double.IsNaN(_footLine)
-                : !double.IsNaN(_footLine) && Math.Abs(line - _footLine) < 0.001 && Math.Abs(row - _footRow) < 0.001;
-            if (same && shadeLeft == _shadeLeft && shadeRight == _shadeRight) return;
-            bool moved = !same;
-            _footLine = line;
-            _footRow = row;
-            _shadeLeft = shadeLeft;
-            _shadeRight = shadeRight;
-            if (moved) InvalidateArrange();
-            InvalidateVisual();
-        }
-
-        /// <summary>What the shadow lays over the point (in the tab's units): its color, alpha included.</summary>
-        private Color ShadeAt(Border shadow, Point local)
-        {
-            try
-            {
-                if (!shadow.IsVisible || !(shadow.ActualWidth > 0) || !(shadow.ActualHeight > 0)) return default;
-                Point p = TransformToVisual(shadow).Transform(local);
-                if (p.X < 0 || p.Y < 0 || p.X > shadow.ActualWidth || p.Y > shadow.ActualHeight) return default;
-                var rel = new Point(p.X / shadow.ActualWidth, p.Y / shadow.ActualHeight);
-                if (BrushAt(shadow.Background, rel) is not Color fill) return default;
-                double mask = shadow.OpacityMask == null ? 1 : BrushAt(shadow.OpacityMask, rel) is Color m ? m.A / 255.0 : 0;
-                double alpha = fill.A / 255.0 * mask * shadow.Opacity;
-                return alpha <= 0 ? default : Color.FromArgb((byte)Math.Round(Math.Min(1, alpha) * 255), fill.R, fill.G, fill.B);
-            }
-            catch (InvalidOperationException)
-            {
-                return default; // Not in the same tree.
-            }
-        }
-
-        /// <summary>A solid or bounding-box linear gradient brush's color at a point relative to the box, or null.</summary>
-        private static Color? BrushAt(Brush? brush, Point rel)
-        {
-            Color c;
-            if (brush is SolidColorBrush solid) c = solid.Color;
-            else if (brush is LinearGradientBrush linear && linear.MappingMode == BrushMappingMode.RelativeToBoundingBox
-                     && linear.GradientStops.Count > 0 && linear.RelativeTransform.Value.IsIdentity && linear.Transform.Value.IsIdentity)
-            {
-                Vector run = linear.EndPoint - linear.StartPoint;
-                double t = run.LengthSquared > 0 ? Math.Max(0, Math.Min(1, ((rel - linear.StartPoint) * run) / run.LengthSquared)) : 0;
-                GradientStop? below = null, above = null;
-                foreach (GradientStop stop in linear.GradientStops)
-                {
-                    if (stop.Offset <= t && (below == null || stop.Offset >= below.Offset)) below = stop;
-                    if (stop.Offset >= t && (above == null || stop.Offset < above.Offset)) above = stop;
-                }
-                if (below == null) c = above!.Color;
-                else if (above == null || above.Offset <= below.Offset) c = below.Color;
-                else
-                {
-                    double k = (t - below.Offset) / (above.Offset - below.Offset);
-                    byte Mix(byte a, byte b) => (byte)Math.Round(a + (b - a) * k);
-                    c = Color.FromArgb(Mix(below.Color.A, above.Color.A), Mix(below.Color.R, above.Color.R),
-                        Mix(below.Color.G, above.Color.G), Mix(below.Color.B, above.Color.B));
-                }
-            }
-            else return null;
-            return Color.FromArgb((byte)Math.Round(c.A * Math.Max(0, Math.Min(1, brush.Opacity))), c.R, c.G, c.B);
-        }
-
-        private static readonly DependencyPropertyKey FaceBleedPropertyKey = DependencyProperty.RegisterReadOnly(
-            nameof(FaceBleed), typeof(Thickness), typeof(RetroTabBorder), new PropertyMetadata(new Thickness(0)));
-        public static readonly DependencyProperty FaceBleedProperty = FaceBleedPropertyKey.DependencyProperty;
-        /// <summary>
-        /// How far the face's grain reaches out past each side, under the foot's curves (negative, for a Margin). The face
-        /// beside the tab inside each curve is face too: a plain fill there showed as a flat patch in the middle of the
-        /// grain around it. The child is clipped to the face plus those two stretches, so nothing else of it shows.
-        /// </summary>
-        public Thickness FaceBleed => (Thickness)GetValue(FaceBleedProperty);
-
-        private bool Flares(out CornerRadius r, out Thickness b)
-        {
-            r = CornerRadius; b = BorderThickness;
-            return !RetroBottomEdges && (r.TopLeft > 0 || r.TopRight > 0) && r.BottomLeft <= 0 && r.BottomRight <= 0
-                   && b.Top > 0 && b.Left > 0 && b.Right > 0;
-        }
-
-        private void UpdateFaceBleed()
-        {
-            var bleed = Flares(out CornerRadius r, out _)
-                ? new Thickness(FlareLeft && r.TopLeft >= 2 ? -r.TopLeft : 0, 0, FlareRight && r.TopRight >= 2 ? -r.TopRight : 0, 0)
-                : new Thickness(0);
-            if (FaceBleed != bleed) SetValue(FaceBleedPropertyKey, bleed);
-        }
-
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
-        {
-            base.OnPropertyChanged(e);
-            if (e.Property == CornerRadiusProperty || e.Property == BorderThicknessProperty || e.Property == FlareLeftProperty
-                || e.Property == FlareRightProperty || e.Property == RetroBottomEdgesProperty)
-                UpdateFaceBleed();
         }
 
         /// <summary>
