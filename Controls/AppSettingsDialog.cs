@@ -115,19 +115,26 @@ internal sealed class AppSettingsDialog : Window
         Loaded += (_, _) => CloseToTray.Focus();
     }
 
-    // The secondary button with its words and outline in the danger red. The themed button sets its own brushes when
-    // built and on every hover change, so the red goes back on after each of those.
+    // The secondary button with its words and outline in the danger red. The themed button repaints its own brushes
+    // when built, on every hover change and when the theme flips it to the classic 98SE face, so the red goes back on
+    // whenever its text brush changes. 98SE's beveled face has no outline, so there the red is the text alone.
     private static void Danger(Button button)
     {
+        bool painting = false;
         void Red()
         {
+            if (painting) return;
+            painting = true;
             button.SetResourceReference(ForegroundProperty, "DangerRed");
             button.SetResourceReference(BorderBrushProperty, "DangerRed");
+            painting = false;
         }
+        var foreground = System.ComponentModel.DependencyPropertyDescriptor.FromProperty(ForegroundProperty, typeof(Button));
+        void Repaint(object? sender, EventArgs e) => Red();
         Red();
-        button.MouseEnter += (_, _) => Red();
-        button.MouseLeave += (_, _) => Red();
-        button.Loaded += (_, _) => Red();
+        foreground.AddValueChanged(button, Repaint);
+        // The descriptor holds the button strongly, so the hook comes off when the window closes.
+        button.Unloaded += (_, _) => foreground.RemoveValueChanged(button, Repaint);
     }
 
     private static CheckBox Check(string labelKey, string automationId)
