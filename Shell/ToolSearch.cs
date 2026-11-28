@@ -224,7 +224,7 @@ namespace KillerPDF.Shell
                 Margin = new Thickness(4),
                 Content = _toolSearchList,
             };
-            // The list follows the family dropdown: as wide as the box, hung off its bottom edge,
+            // The list follows the family dropdown: at least as wide as the box, hung off its bottom edge,
             // on the menu surface with the dropdown shadow. Grain goes over the rows, so a
             // highlighted row keeps the texture.
             _toolSearchCard = new Border
@@ -282,7 +282,8 @@ namespace KillerPDF.Shell
             _toolSearchBox.SetResourceReference(Border.BackgroundProperty, "BackgroundBrush");
             _toolSearchBox.SetResourceReference(Border.BorderBrushProperty, "PrimaryBrush");
             _toolSearchBox.SetResourceReference(Border.CornerRadiusProperty, "ControlCornerRadius");
-            _toolSearchCard.SetBinding(WidthProperty, new Binding(nameof(ActualWidth)) { Source = _toolSearchBox });
+            // At least as wide as the box, and wider when a long tool name beside its shortcut needs the room.
+            _toolSearchCard.SetBinding(MinWidthProperty, new Binding(nameof(ActualWidth)) { Source = _toolSearchBox });
 
             // The flyout hangs from the box, the control that opened it. It sits in the box's tree
             // so its theme and string resources resolve the way the window's do. The 1px offset
@@ -639,7 +640,6 @@ namespace KillerPDF.Shell
                 FontFamily = UiKit.UiFont,
                 FontSize = 12,
                 VerticalAlignment = VerticalAlignment.Center,
-                TextTrimming = TextTrimming.CharacterEllipsis,
             };
             name.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
             var keys = new TextBlock
