@@ -197,6 +197,9 @@ namespace KillerPDF
                 bool isDefault = defaultResult is MessageBoxResult dr ? res == dr : accent;
                 // Shared themed button (UiKit.Make) so this dialog matches the print dialog et al.
                 var btn = Sized(UiKit.Make(label, isDefault));
+                // When Enter is moved onto the safe answer, the action it was moved off is the destructive one, so it
+                // takes the danger red.
+                if (accent && !isDefault) UiKit.Danger(btn);
                 btn.Margin = new Thickness(8, 0, 0, 0);
                 btn.IsDefault = isDefault;
                 btn.IsCancel  = res == MessageBoxResult.Cancel;   // Esc triggers Cancel where there is one

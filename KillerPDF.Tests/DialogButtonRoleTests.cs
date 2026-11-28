@@ -58,6 +58,26 @@ public sealed class DialogButtonRoleTests
         Assert.Contains("saveBtn.IsDefault = true;", source);
     }
 
+    // A message box whose Enter is moved onto the safe answer paints the action it was moved off in the danger red.
+    [Fact]
+    public void SafeDefaultPromptPaintsTheActionRed()
+    {
+        string source = Read("Controls", "KillerDialog.cs");
+        Match maker = Regex.Match(source, @"Button MakeBtn\(string label, MessageBoxResult res, bool accent = false\)\s*\{.*?\n            \}", RegexOptions.Singleline);
+        Assert.True(maker.Success, "KillerDialog.Show's MakeBtn was not found.");
+        Assert.Contains("if (accent && !isDefault) UiKit.Danger(btn);", maker.Value);
+    }
+
+    // The danger style lives in the kit, and App Settings uses it instead of a private copy.
+    [Fact]
+    public void ClearAllDataUsesTheSharedDangerStyle()
+    {
+        Assert.Contains("public static Button Danger(Button button)", Read("Controls", "UiKit.cs"));
+        string settings = Read("Controls", "AppSettingsDialog.cs");
+        Assert.Contains("UiKit.Danger(ClearData);", settings);
+        Assert.DoesNotContain("private static void Danger(", settings);
+    }
+
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine([RepoRoot, .. parts]));
 
     private static string FindRepoRoot()
