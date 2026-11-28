@@ -85,11 +85,15 @@ namespace KillerPDF.Shell
             bar.BeginAnimation(UIElement.OpacityProperty, anim);
         }
 
-        // Confirm-before-opening-links (About card footer). One key, positive sense - see the
-        // ConfirmLinksSetting comment in Links.cs. Writing the same value back on the init sync is
-        // a harmless no-op, so this needs no change guard.
+        // Confirm-before-opening-links (App Settings). One key, positive sense - see the
+        // ConfirmLinksSetting comment in Links.cs. The guard keeps a sync from the settings from
+        // writing the value straight back, so Clear all Data leaves the store empty.
         private void LinkConfirmCheck_Toggled(object sender, RoutedEventArgs e)
-            => App.SetSetting(ConfirmLinksSetting, LinkConfirmCheck.IsChecked == true ? "1" : "0");
+        {
+            bool on = LinkConfirmCheck.IsChecked == true;
+            if ((App.GetSetting(ConfirmLinksSetting) == "1") == on) return;
+            App.SetSetting(ConfirmLinksSetting, on ? "1" : "0");
+        }
 
         // Privacy section (#146): don't remember recently opened files. Turning it ON also clears
         // the existing list (matching the user's privacy expectation on a shared machine); the

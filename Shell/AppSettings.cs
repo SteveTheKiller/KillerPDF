@@ -48,11 +48,16 @@ namespace KillerPDF.Shell
         }
 
         /// <summary>
-        /// Reads KillerPDF's own values from the settings: #146's don't-remember-recent-files box, the link prompt
-        /// box beside it (default off) and #502's Always / Ask / Never. At startup and after Clear all Data.
+        /// Reads every value App Settings shows from the settings: the startup update check, the What's New card,
+        /// Close to tray, #146's don't-remember-recent-files box, the link prompt box (default off) and #502's
+        /// Always / Ask / Never. At startup, after Clear all Data and each time App Settings opens, so a cold Ctrl+,
+        /// or a change made in another window never shows a stale value.
         /// </summary>
         private void SyncAppSettingsValues()
         {
+            AboutStartupUpdateCheck.IsChecked = AboutController.StartupCheckEnabled;
+            AboutCloseToTray.IsChecked = AboutController.CloseToTrayEnabled;
+            SyncWhatsNewChecks();
             NoRecentCheck.IsChecked = App.GetSetting(App.NoRecentFilesSetting) == "1";
             LinkConfirmCheck.IsChecked = App.GetSetting(ConfirmLinksSetting) == "1";
             SyncRestoreSessionChoice();
@@ -82,7 +87,7 @@ namespace KillerPDF.Shell
             try
             {
                 // Read fresh: another window, the link prompt or Clear all Data can change a value while this is shut.
-                SyncRestoreSessionChoice();
+                SyncAppSettingsValues();
                 dlg.ShowDialog();
             }
             finally { _appSettings = null; }

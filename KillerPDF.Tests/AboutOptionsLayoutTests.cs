@@ -84,12 +84,46 @@ public sealed class AboutOptionsLayoutTests
         Assert.Contains($"dlg.{control}.Click += {handler};", wiring, StringComparison.Ordinal);
     }
 
+    // App Settings opens before the About card ever has (a cold Ctrl+,), from another window, or right after Clear
+    // all Data. Every value it binds must be read from the settings each time it opens, not left at a new() box's
+    // unchecked default.
+    [Fact]
+    public void EveryBoundValueIsReadFreshWhenTheWindowOpens()
+    {
+        string wiring = ShellSource.Read("Shell", "AppSettings.cs");
+        string sync = ShellSource.Between(wiring, "private void SyncAppSettingsValues()", "private void SettingsButton_Click");
+        string show = ShellSource.Between(wiring, "internal void ShowAppSettings()", "private static void Bind(");
+        var bound = System.Text.RegularExpressions.Regex.Matches(show, @"Bind\(dlg\.\w+, (\w+)\);");
+        Assert.NotEmpty(bound);
+        foreach (System.Text.RegularExpressions.Match m in bound)
+        {
+            string value = m.Groups[1].Value;
+            bool read = sync.Contains(value + ".IsChecked = ", StringComparison.Ordinal)
+                || (value == "AboutWhatsNewCheck" && sync.Contains("SyncWhatsNewChecks();", StringComparison.Ordinal));
+            Assert.True(read, $"SyncAppSettingsValues never reads {value}");
+        }
+        Assert.Contains("SyncRestoreSessionChoice();", sync, StringComparison.Ordinal);
+        string beforeShow = show[..show.IndexOf("dlg.ShowDialog();", StringComparison.Ordinal)];
+        Assert.Contains("SyncAppSettingsValues();", beforeShow, StringComparison.Ordinal);
+    }
+
+    // The sync sets the link box from the settings; that must not write the value straight back, or Clear all Data
+    // leaves a ConfirmLinks entry in the store it just emptied.
+    [Fact]
+    public void SyncingTheLinkBoxWritesNothing()
+    {
+        string panel = ShellSource.Read("Shell", "SettingsPanel.cs");
+        string handler = ShellSource.Between(panel, "private void LinkConfirmCheck_Toggled(", "private void NoRecentCheck_Toggled(");
+        Assert.Contains("App.GetSetting(ConfirmLinksSetting) == \"1\"", handler, StringComparison.Ordinal);
+        Assert.Contains("return;", handler, StringComparison.Ordinal);
+    }
+
     // A plain window: 8 px from the window sides, the two columns 16 px apart, no boxes around the settings.
     [Fact]
     public void TheDialogIsAPlainWindow()
     {
         string dialog = ShellSource.Read("Controls", "AppSettingsDialog.cs");
-        Assert.Contains("new StackPanel { Margin = new Thickness(8, 8, 8, 16) }", dialog, StringComparison.Ordinal);
+        Assert.Contains("new StackPanel { Margin = new Thickness(8, 8, 8, 8) }", dialog, StringComparison.Ordinal);
         Assert.Contains("new ColumnDefinition { Width = new GridLength(16) }", dialog, StringComparison.Ordinal);
         Assert.DoesNotContain("DialogParts.Well(", dialog, StringComparison.Ordinal);
         Assert.Contains("Title = \"KillerPDF - \" + L(\"Str_Settings_Title\")", dialog, StringComparison.Ordinal);
