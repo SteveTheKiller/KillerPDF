@@ -6,46 +6,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.8] - 2026-11-28
 
-1.9.8 moves the app's settings into their own App Settings window and fixes the restore bar, right-clicks on turned pages and in Grid, temp copies that piled up until exit, OCR of screenshots and gray scans, and Merge with nothing open.
+1.9.8 brings more UI improvements and bug fixes, and moves the app's settings into their own App Settings window.
 
 ### Fixed
 
 - Updating while the "Restore last session" bar is up brings the bar back after the restart. The update used to skip it and then overwrite the stored session with an empty one.
 - The "Restore last session" bar says "1 file" for a single stored file instead of "1 files".
-- The keyboard focus ring on check rows, such as Film Grain in the theme flyout and the Watched Folder and OCR options, outlines the row's lit area. It used to start on the box and run past the row's edge.
-- The crash window has one default button, Continue, or Quit when KillerPDF can't continue. Every button used to look like the default.
-- The color picker's OK and Cancel are the same buttons as every other dialog's. OK used to have a solid fill.
-- Enter and Esc work in the unsaved-changes prompt and the other choice prompts, and in the signature editor.
-- Prompts where Enter answers Cancel or No, such as overwriting a file or dropping a signature, put the accent on that safe answer and show the destructive answer in red.
-- Closing a tab or a window deletes its working copies from KillerPDF's temp folder right away, and a saved tab keeps only its current working copy and the one before it. They used to pile up until KillerPDF exited, so opening or saving large files over and over could fill the disk (#495).
-- OCR reads a screenshot, such as a pasted spreadsheet, at about one and a half times its own resolution. Blown up to the usual OCR size, whole columns of numbers came out wrong or went missing. A sharper scan on the same page, such as a receipt on a low-resolution background, still reads at its own detail.
+- Closing a tab or a window deletes its working copies from KillerPDF's temp folder right away, and a saved tab keeps only its current copy and the one before it. They used to pile up until exit and could fill the disk (#495).
+- OCR reads a screenshot, such as a pasted spreadsheet, at about one and a half times its own resolution. Blown up to the usual OCR size, whole columns of numbers came out wrong or went missing.
 - OCR reads a gray scanned sheet or photo placed on a white page. Before, the whole sheet could come back with no text at all.
-- Right-click works on a page after Rotate Left turns it upright, and on the first tile in Grid and Two-Page. The turned page used to ignore the right button, and the first tile opened the current page's menu instead of its own.
+- Right-click works on a page after Rotate Left turns it upright, and on the first tile in Grid and Two-Page.
 - Rotating a page in Grid keeps the grid's zoom instead of blowing the whole grid up to one page's size.
-- A dialog's title bar name, such as "Merge files", has no shadow in any theme, so it no longer looks smudged. Only the wordmark keeps its shadow, as in the main window (#495).
-- The About card's description wraps 8px short of the card's right side, so its last word no longer runs into the edge.
-- At app sizes other than 100%, the active tab and the page are one surface. The page's border used to show through as a light line across the bottom of the tab.
-- In 98SE with the tabs at the bottom, the selected first tab carries the page's left border straight down its side. The border used to stop at the tab and jog one pixel left.
-- The What's new card's notes start 4px below the app icon instead of touching it. In 98SE, the card names KillerPDF once, in its caption, with the icon as tall as the caption.
+- Enter and Esc work in the unsaved-changes prompt, the other choice prompts and the signature editor.
+- Every dialog has one default button, the one Enter presses, including the crash window and the color picker. A prompt where Enter answers Cancel or No shows its destructive answer in red.
+- A dialog's title bar name no longer looks smudged, because only the wordmark keeps its shadow (#495).
+- The active tab and the page are one seamless surface at every app size, and in 98SE with the tabs at the bottom.
 
 ### Changed
 
-- Merge files works with no document open, from the toolbar, Alt+Shift+B or Tool Search, and names itself only in its title bar (#495).
-- The window menu (Alt+Space, or a right-click on the title bar) is now a card of nine tiles, with Close last. It adds Full Screen, the page buttons toggle and a Show toolbar tile that is always there, and Size has its own icon.
-- Tool Search's box takes the magnifier's place, with the magnifier inside it. Its results hang straight off the box at its width, like every other dropdown, and grow wider to fit a long tool name.
-- Right-clicking the empty tab strip opens a card with Tabs on top and Tabs on bottom instead of a text menu.
-- The picture card starts with nine tiles in three rows, with the three turns on their own row. Paste, Color Correction, Copy Text and Reset Size start in the Hidden drawer, and Reset in the card's editor brings a customized card back to this layout.
-- The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal. The curve lands right on the page's border at every app size, takes on the tab strip's shadow where it lands, and carries the tab's grain inside it.
-- In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
-- The What's new card's Got it button is taller and sits centered beside the header.
-- The release date on the About card is bold as well as italic, so it reads clearly against the artwork.
-- Every dialog sits 8px from the window's sides and bottom edge. Most used to leave 20px on the sides and a wider gap under the buttons.
-- The Restore last session bar keeps its buttons 8px from its edge above and below, as it already did at the ends.
+- Merge files works with no document open, from the toolbar, Alt+Shift+B or Tool Search (#495).
+- The window menu (Alt+Space) and the empty tab strip's right-click open cards of tiles instead of text menus. The window menu adds Full Screen, the page buttons toggle and Show toolbar.
+- Tool Search's box takes the magnifier's place, and its results hang straight off the box like every other dropdown.
+- The picture card starts with nine tiles in three rows. The less common tools start in the Hidden drawer, and Reset brings a customized card back to this layout.
+- The active tab's foot curves into the page with the same round corner as its top.
+- Panes in Blood, Greed and Cyanotic are a shade lighter, so they stand out from the window.
 - Checkboxes and radio buttons have a dark box in every theme, a lighter one in Light, and no grain under the pointer.
+- Dialogs, cards and the Restore last session bar have tighter, more even spacing.
 
 ### Added
 
-- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, below Theme. It holds everything the About card used to carry, from the startup update check to Clear all Data, and About now only shows the version and signature. Behavior and Startup sit side by side, and every option lights up under the pointer. The keyboard focus ring outlines that same lit row. Clear all Data is a button outlined in red beside Close that fills red on hover, and Close is the default button.
+- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail. It holds everything the About card used to carry, from the startup update check to Clear all Data, and About now only shows the version and signature.
 - App Settings can turn back on the two prompts a "don't ask again" box used to switch off for good: the question about open tabs when closing, and the warning before a page becomes a picture.
 
 ## [1.9.7] - 2026-11-27
