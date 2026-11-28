@@ -90,9 +90,13 @@ public sealed class TabPlacementTests
                     && (string?)element.Attribute("TargetType") == "MenuItem"
                     && element.Attribute(XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml")) == null
                     && element.Parent?.Parent?.Name.LocalName == "Window.Resources");
-                var optionMarkup = new XElement(document.Descendants().Single(element => element.Name.LocalName == "CheckBox"
-                    && ((string?)element.Attribute("IsChecked"))?.Contains("ShortcutHints.Current") == true));
-                optionMarkup.Attribute("Style")?.Remove();
+                // The option lives in App Settings (Controls/AppSettingsDialog.cs), built in code. The box here
+                // carries the same binding, and the source check keeps the two from drifting apart.
+                string dialog = File.ReadAllText(Path.Combine(Root(), "Controls", "AppSettingsDialog.cs"));
+                Assert.Contains("ShowShortcuts.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty,", dialog);
+                Assert.Contains("new Binding(nameof(KillerFamily.Layout.ShortcutHints.Enabled))", dialog);
+                Assert.Contains("Source = KillerFamily.Layout.ShortcutHints.Current,", dialog);
+                Assert.Contains("Mode = BindingMode.TwoWay", dialog);
                 var context = new ParserContext();
                 context.XmlnsDictionary.Add("", "http://schemas.microsoft.com/winfx/2006/xaml/presentation");
                 context.XmlnsDictionary.Add("x", "http://schemas.microsoft.com/winfx/2006/xaml");
@@ -100,7 +104,10 @@ public sealed class TabPlacementTests
                 var saved = new Dictionary<string, string>();
                 string? Read(string key) => saved.TryGetValue(key, out string? value) ? value : null;
                 ShortcutHints.Initialize(Read, (key, value) => saved[key] = value);
-                var option = (CheckBox)XamlReader.Parse(optionMarkup.ToString(), context);
+                var option = new CheckBox();
+                option.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty,
+                    new System.Windows.Data.Binding(nameof(ShortcutHints.Enabled))
+                    { Source = ShortcutHints.Current, Mode = System.Windows.Data.BindingMode.TwoWay });
                 var item = new MenuItem { Header = "Open", InputGestureText = "Ctrl+O",
                     Style = (Style)XamlReader.Parse(menuStyle.ToString(), context) };
                 item.ApplyTemplate();
