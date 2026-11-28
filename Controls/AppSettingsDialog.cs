@@ -1,8 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 
 namespace KillerPDF;
 
@@ -14,7 +12,8 @@ namespace KillerPDF;
 /// headings with no boxes around them, Behavior on the left and Startup on the right, 4 px apart. Each option is a
 /// ThemeCheck row, the theme flyout's on/off row, so it lights up under the pointer like every other option row.
 /// Behavior also brings back the two prompts a "don't ask again" box can turn off for good: the quit prompt's
-/// question about open tabs and the warning that a page will become a picture.
+/// question about open tabs and the warning that a page will become a picture. Clear all Data is a red button at the
+/// left of Close's row.
 /// </summary>
 internal sealed class AppSettingsDialog : Window
 {
@@ -27,7 +26,7 @@ internal sealed class AppSettingsDialog : Window
     internal CheckBox NoRecent { get; }
     internal CheckBox AskOpenTabs { get; }
     internal CheckBox RasterWarn { get; }
-    internal Hyperlink ClearData { get; }
+    internal Button ClearData { get; }
 
     internal AppSettingsDialog(Window owner)
     {
@@ -85,32 +84,25 @@ internal sealed class AppSettingsDialog : Window
         Place(columns, Heading("Str_Settings_Startup"), 0, 2);
         body.Children.Add(columns);
 
-        // Clear all Data, the window's one destructive action, sits at the left of Close's row, away from it,
-        // dim until the pointer is on it.
-        ClearData = new Hyperlink(new Run(L("Str_ClearAllData"))) { TextDecorations = null, Cursor = Cursors.Hand };
-        var linkStyle = new Style(typeof(Hyperlink));
-        linkStyle.Setters.Add(new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension("TextFooter")));
-        var hover = new Trigger { Property = ContentElement.IsMouseOverProperty, Value = true };
-        hover.Setters.Add(new Setter(TextElement.ForegroundProperty, new DynamicResourceExtension("DangerRed")));
-        linkStyle.Triggers.Add(hover);
-        ClearData.Style = linkStyle;
-        var clearDataText = new TextBlock(ClearData) { FontSize = 11 };
-        clearDataText.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
-        System.Windows.Automation.AutomationProperties.SetAutomationId(clearDataText, "AppSettingsClearData");
+        // Clear all Data, the window's one destructive action, is a button in the danger red at the left of Close's
+        // row, away from Close. It still asks before it deletes anything.
+        ClearData = UiKit.Make(L("Str_ClearAllData"), accent: false);
+        System.Windows.Automation.AutomationProperties.SetAutomationId(ClearData, "AppSettingsClearData");
+        Danger(ClearData);
 
         var close = UiKit.Make(L("Str_DocumentTools_Close"), accent: false);
         close.IsCancel = true;
         close.Click += (_, _) => Close();
 
-        // No footer row: Startup is one row shorter than Behavior, so Clear all Data and Close sit under it, docked to
-        // the column's foot. The column is a DockPanel, so if the two ever outgrow Behavior the row grows to fit them
+        // No footer row: Startup is one row shorter than Behavior, so the two buttons sit under it, docked to the
+        // column's foot. The column is a DockPanel, so if they ever outgrow Behavior the row grows to fit them
         // instead of drawing them over Restore last session.
-        var footer = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 6, 0, 0) };
+        var footer = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 6, 0, 0) };
+        DockPanel.SetDock(ClearData, Dock.Left);
+        footer.Children.Add(ClearData);
         DockPanel.SetDock(close, Dock.Right);
         footer.Children.Add(close);
-        clearDataText.VerticalAlignment = VerticalAlignment.Center;
-        footer.Children.Add(clearDataText);
-        // Rows first, then the buttons, so Tab reaches the Startup settings before Close.
+        // Rows first, then the buttons, so Tab reaches the Startup settings before Clear all Data and Close.
         var startup = new DockPanel { LastChildFill = false };
         StackPanel startupRows = Rows(StartupUpdateCheck, WhatsNew, restoreRow);
         DockPanel.SetDock(startupRows, Dock.Top);
@@ -123,20 +115,16 @@ internal sealed class AppSettingsDialog : Window
         Loaded += (_, _) => CloseToTray.Focus();
     }
 
-    // ThemeCheck draws its hover fill from 8 px left of the box's layout edge to 2 px short of its right edge, and the
-    // row is only as tall as the box. The family ring, drawn around the layout bounds, started on the box and ran
-    // past the fill, so the dots and the fill never lined up. This ring traces the fill's own edge instead.
-    private static readonly Style RowFocusStyle = BuildRowFocusStyle();
-
-    private static Style BuildRowFocusStyle()
+    // The secondary button with its words in the danger red. Its edge stays: the outlined face is see-through over
+    // an edge fill, so a red edge would tint the whole face. The themed button sets its own text brush when built and
+    // on every hover change, so the red goes back on after each of those.
+    private static void Danger(Button button)
     {
-        var ring = new FrameworkElementFactory(typeof(KillerFamily.Accessibility.FocusRing));
-        ring.SetValue(MarginProperty, new Thickness(-8, 0, 2, 0));
-        ring.SetValue(KillerFamily.Accessibility.FocusRing.InsetProperty, 0.0);
-        var style = new Style(typeof(Control));
-        style.Setters.Add(new Setter(Control.TemplateProperty, new ControlTemplate(typeof(Control)) { VisualTree = ring }));
-        style.Seal();
-        return style;
+        void Red() => button.SetResourceReference(ForegroundProperty, "DangerRed");
+        Red();
+        button.MouseEnter += (_, _) => Red();
+        button.MouseLeave += (_, _) => Red();
+        button.Loaded += (_, _) => Red();
     }
 
     private static CheckBox Check(string labelKey, string automationId)
@@ -147,7 +135,6 @@ internal sealed class AppSettingsDialog : Window
         var box = new CheckBox { Content = new TextBlock { Text = L(labelKey), TextWrapping = TextWrapping.Wrap }, Margin = new Thickness(4, 0, 0, 0) };
         box.SetResourceReference(StyleProperty, "ThemeCheck");
         box.SetResourceReference(ForegroundProperty, "TextBrush");
-        box.FocusVisualStyle = RowFocusStyle;
         System.Windows.Automation.AutomationProperties.SetName(box, L(labelKey));
         System.Windows.Automation.AutomationProperties.SetAutomationId(box, automationId);
         return box;

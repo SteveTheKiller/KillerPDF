@@ -12,6 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - Updating while the "Restore last session" bar is up brings the bar back after the restart. The update used to skip it and then overwrite the stored session with an empty one.
 - The "Restore last session" bar says "1 file" for a single stored file instead of "1 files".
+- The keyboard focus ring on check rows, such as Film Grain in the theme flyout and the Watched Folder and OCR options, outlines the row's lit area. It used to start on the box and run past the row's edge.
 - Closing a tab or a window deletes its working copies from KillerPDF's temp folder right away, and a saved tab keeps only its current working copy and the one before it. They used to pile up until KillerPDF exited, so opening or saving large files over and over could fill the disk (#495).
 - OCR reads a screenshot, such as a pasted spreadsheet, at about one and a half times its own resolution. Blown up to the usual OCR size, whole columns of numbers came out wrong or went missing. A sharper scan on the same page, such as a receipt on a low-resolution background, still reads at its own detail.
 - OCR reads a gray scanned sheet or photo placed on a white page. Before, the whole sheet could come back with no text at all.
@@ -39,7 +40,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
-- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, below Theme. It holds everything the About card used to carry, from the startup update check to Clear all Data, and About now only shows the version and signature. Behavior and Startup sit side by side, and every option lights up under the pointer. The keyboard focus ring outlines that same lit row.
+- App Settings opens with Ctrl+, or the new gear at the bottom of the sidebar rail, below Theme. It holds everything the About card used to carry, from the startup update check to Clear all Data, and About now only shows the version and signature. Behavior and Startup sit side by side, and every option lights up under the pointer. The keyboard focus ring outlines that same lit row. Clear all Data is a red button beside Close.
 - App Settings can turn back on the two prompts a "don't ask again" box used to switch off for good: the question about open tabs when closing, and the warning before a page becomes a picture.
 
 ## [1.9.7] - 2026-11-27

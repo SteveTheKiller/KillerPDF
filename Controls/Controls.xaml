@@ -7,6 +7,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:kl="clr-namespace:KillerFamily.Layout"
                     xmlns:input="clr-namespace:KillerFamily.Controls"
+                    xmlns:a11y="clr-namespace:KillerFamily.Accessibility"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:kui="clr-namespace:KillerPDF.Controls"
                     xmlns:snap="clr-namespace:KillerFamily.Windowing"
@@ -1438,6 +1439,21 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <!-- The keyboard focus ring outlines the same lit row as the hover fill (-8,0,2,0). The row is
+             16px tall, so the automatic ring would be the compact one around the layout bounds instead. -->
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style TargetType="Control">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="Control">
+                                <a11y:FocusRing Margin="-8,0,2,0"/>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">

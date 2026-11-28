@@ -133,20 +133,19 @@ internal static class StartupLayoutSmoke
                 var startup = Part<CheckBox>("StartupUpdateCheck");
                 var tray = Part<CheckBox>("CloseToTray");
                 var recent = Part<CheckBox>("NoRecent");
-                Hyperlink clear = Part<Hyperlink>("ClearData");
-                TextBlock clearText = Descendants<TextBlock>(dialog).Single(block => block.Inlines.OfType<Hyperlink>().Contains(clear));
+                Button clear = Part<Button>("ClearData");
                 Button close = Descendants<Button>(dialog).Single(button => button.IsCancel);
                 {
                     dialog.UpdateLayout();
                     Point Square(CheckBox control)
                     {
-                        // UiKit.CheckTemplate: the square is the first child of the template's "root" row.
-                        var square = (FrameworkElement)((Panel)control.Template.FindName("root", control)).Children[0];
+                        // ThemeCheck: the square is the template's "ring" border.
+                        var square = (FrameworkElement)control.Template.FindName("ring", control);
                         return square.TransformToAncestor(dialog).Transform(new Point());
                     }
                     Point left = Square(startup), right = Square(tray), last = Square(recent);
-                    Point link = clearText.TransformToAncestor(dialog).Transform(new Point(0, clearText.ActualHeight / 2));
-                    Point button = close.TransformToAncestor(dialog).Transform(new Point(0, close.ActualHeight / 2));
+                    Point link = clear.TransformToAncestor(dialog).Transform(new Point());
+                    Point button = close.TransformToAncestor(dialog).Transform(new Point());
                     CaptureOwnedWindow(dialog, Path.Combine(folder, "settings-" + name + ".png"));
                     foreach (double scale in new[] { 1.1, 1.25 })
                     {
@@ -163,7 +162,8 @@ internal static class StartupLayoutSmoke
                         $"{name} settings: startup={left}, tray={right}, recent={last}, clear={link}, close={button}\n");
                     if (Math.Abs(left.Y - right.Y) > 1 || right.X <= left.X || last.Y <= right.Y)
                         throw new InvalidOperationException($"App Settings columns are off in {name}: startup={left}, tray={right}, recent={last}.");
-                    if (link.X >= button.X || Math.Abs(link.Y - button.Y) > 3)
+                    // Clear all Data is a button at the left of Close's row.
+                    if (link.X + clear.ActualWidth >= button.X || Math.Abs(link.Y - button.Y) > 1)
                         throw new InvalidOperationException($"Clear all Data is not left of Close in {name}: clear={link}, close={button}.");
                 }
                 checkedAll = true;
