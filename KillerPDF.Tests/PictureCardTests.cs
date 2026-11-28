@@ -66,9 +66,10 @@ public sealed class PictureCardTests
             "Str_ColorCorrection", "Str_Ctx_CopyText", "Str_Ctx_ResetSize", "Str_Ctx_RotateCCWShort", "Str_Ctx_UpsideDown",
             "Str_Ctx_RotateCWShort" })
             Assert.Contains("Loc(\"" + key + "\")", grid);
-        // Twelve tiles in four full rows, and Paste, Raise and Lower start in the Hidden drawer.
+        // Nine tiles in three full rows (Steve 2026-11-28): Paste, Color Correction, Copy Text, Reset Size, Raise and
+        // Lower start in the Hidden drawer.
         Assert.Contains("clipboard, turns, changes, tools, layers, spares", grid);
-        Assert.Contains("[\"\\uE77F\", \"\\uE70E\", \"\\uE70D\"]", grid);
+        Assert.Contains("[\"\\uE77F\", \"\\uE790\", \"\\uEE6F\", \"\\uE799\", \"\\uE70E\", \"\\uE70D\"]", grid);
         // Raise and Lower only reorder placed pictures.
         Assert.Contains("if (placed && _annotations.TryGetValue(picture.PageIndex", grid);
     }

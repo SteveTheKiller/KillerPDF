@@ -26,10 +26,10 @@ namespace KillerPDF.Shell
             AddNavRow(_ctxMenu, picture.PageIndex);
             _ctxMenu.Items.Add(CardSlot(WithHeaderDelete(PictureCardHeader(picture), canRemove), new Thickness(4, 2, 4, 6)));
 
-            // Family card grid (KillerUI CardBuilder.TileGroups): three across, four full rows by default, most used
-            // first: Copy, Cut and Save; the three turns; the two flips and Replace; Color Correction, Copy Text and
-            // Reset Size. Paste, Raise and Lower start in the Hidden drawer, and Delete sits in the header. A picture
-            // that is part of the page can be edited only when it can leave the page (canRemove).
+            // Family card grid (KillerUI CardBuilder.TileGroups): three across, three full rows by default (Steve
+            // 2026-11-28): Copy, Cut and Save; the three turns; the two flips and Replace. Paste, Color Correction,
+            // Copy Text, Reset Size, Raise and Lower start in the Hidden drawer, and Delete sits in the header. A
+            // picture that is part of the page can be edited only when it can leave the page (canRemove).
             bool canEdit = placed || canRemove;
             CardTile[] clipboard =
             [
@@ -71,7 +71,7 @@ namespace KillerPDF.Shell
             ];
             // A spare in the Hidden drawer: Select All, for picking up everything on the page from here.
             CardTile[] spares = [Spare("selectall", new("\uE8B3", Loc("Str_Ctx_SelectAll"), "Ctrl:A", SelectAllInView, false, true))];
-            var strip = EditableTileGroups(_ctxMenu, "Picture", ["\uE8C8", "\uE8C6"], ["\uE77F", "\uE70E", "\uE70D"],
+            var strip = EditableTileGroups(_ctxMenu, "Picture", ["\uE8C8", "\uE8C6"], ["\uE77F", "\uE790", "\uEE6F", "\uE799", "\uE70E", "\uE70D"],
                 clipboard, turns, changes, tools, layers, spares);
             _ctxMenu.Items.Add(CardSlot(strip, new Thickness(0)));
             FocusFirstActionFromKeyboard(_ctxMenu, strip);

@@ -28,6 +28,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The window menu (Alt+Space, or a right-click on the title bar) is now a card of nine tiles, with Close last. It adds Full Screen, the page buttons toggle and a Show toolbar tile that is always there, and Size has its own icon.
 - Tool Search's box takes the magnifier's place, with the magnifier inside it. Its results hang straight off the box at its width, like every other dropdown, and grow wider to fit a long tool name.
 - Right-clicking the empty tab strip opens a card with Tabs on top and Tabs on bottom instead of a text menu.
+- The picture card starts with nine tiles in three rows, with the three turns on their own row. Paste, Color Correction, Copy Text and Reset Size start in the Hidden drawer, and Reset in the card's editor brings a customized card back to this layout.
 - The active tab's foot curves into the page with the same round corner as its top, instead of a stepped diagonal. The curve lands right on the page's border at every app size, takes on the tab strip's shadow where it lands, and carries the tab's grain inside it.
 - In Blood, Greed and Cyanotic, panes are a shade lighter and their borders brighter, so they stand out from the window background.
 - The What's new card's Got it button is taller and sits centered beside the header.
