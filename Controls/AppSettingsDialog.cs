@@ -54,8 +54,8 @@ internal sealed class AppSettingsDialog : Window
         RestoreSession.Items.Add(new ComboBoxItem { Tag = "never", Content = L("Str_RestoreSession_Never") });
         System.Windows.Automation.AutomationProperties.SetName(RestoreSession, L("Str_RestoreSession"));
         System.Windows.Automation.AutomationProperties.SetAutomationId(RestoreSession, "AppSettingsRestoreSession");
-        // Inset to the boxes' column so the label lines up with the rows' box edge.
-        var restoreRow = new DockPanel { LastChildFill = true, Margin = new Thickness(-4, 2, 0, 0) };
+        // The label starts where the boxes and the heading start.
+        var restoreRow = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 2, 0, 0) };
         DockPanel.SetDock(RestoreSession, Dock.Right);
         restoreRow.Children.Add(RestoreSession);
         var restoreLabel = new TextBlock { Text = L("Str_RestoreSession"), FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
@@ -103,12 +103,13 @@ internal sealed class AppSettingsDialog : Window
         footer.Children.Add(close);
         clearDataText.VerticalAlignment = VerticalAlignment.Center;
         footer.Children.Add(clearDataText);
+        // Rows first, then the buttons, so Tab reaches the Startup settings before Close.
         var startup = new DockPanel { LastChildFill = false };
-        DockPanel.SetDock(footer, Dock.Bottom);
-        startup.Children.Add(footer);
         StackPanel startupRows = Rows(StartupUpdateCheck, WhatsNew, restoreRow);
         DockPanel.SetDock(startupRows, Dock.Top);
         startup.Children.Add(startupRows);
+        DockPanel.SetDock(footer, Dock.Bottom);
+        startup.Children.Add(footer);
         Place(columns, startup, 1, 2);
 
         Content = DialogFrame.Frame(this, owner, Title, Close, body);
