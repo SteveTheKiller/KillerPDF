@@ -16,6 +16,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - With Windows scaling above 100%, such as a 4K monitor at 150%, the page's border no longer shows as a line under the active tab.
 
+### Changed
+
+- The About card's info panel sits 8px from the card's sides and foot, without the tall gap underneath.
+
 ## [1.9.8] - 2026-11-28
 
 1.9.8 brings more UI improvements and bug fixes, and moves the app's settings into their own App Settings window.

@@ -3210,8 +3210,8 @@
                     </Border.Background>
                 </Border>
                 <!-- 8 in from the card's sides. 1.9.7 tried the 4px window gutter here and the
-                     tagline ran into the card's right edge (Steve 2026-11-26). -->
-                <Grid Grid.Row="1" Margin="8,8,8,18">
+                     tagline ran into the card's right edge (Steve 2026-11-26). The foot is 8 too: no chin. -->
+                <Grid Grid.Row="1" Margin="8,8,8,8">
                     <StackPanel Margin="0">
                     <!-- Header: bloody KillerPDF icon to the left of the title + tagline.
                          A Grid (not a horizontal StackPanel) so the text column is bounded and the
