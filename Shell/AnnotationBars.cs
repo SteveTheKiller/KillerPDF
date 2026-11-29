@@ -275,7 +275,7 @@ namespace KillerPDF.Shell
                     bool active = _shapeKind == kind;
                     glyph.StrokeThickness = 1.5;
                     glyph.Fill = Brushes.Transparent;
-                    glyph.SetResourceReference(Shape.StrokeProperty, active ? "SelectionAccent" : "MutedTextBrush");
+                    ToolOptionsControls.FollowFace(glyph);
                     var toggle = ToolOptionsControls.IconToggle(glyph, active, Loc(tipKey), () =>
                     {
                         if (_shapeKind == kind) { ShowDrawSettings(tool); return; }

@@ -101,7 +101,7 @@ namespace KillerPDF.Shell
         {
             bool active = ActiveViewer.MeasureMode == kind;
             foreach (Shape shape in GlyphShapes(glyph))
-                shape.SetResourceReference(Shape.StrokeProperty, active ? "SelectionAccent" : "MutedTextBrush");
+                Controls.ToolOptionsControls.FollowFace(shape);
             var button = Controls.ToolOptionsControls.IconToggle(glyph, active, Loc(tipKey), () =>
             {
                 // A checked toggle unchecks itself when pressed again; rebuild so it shows checked.

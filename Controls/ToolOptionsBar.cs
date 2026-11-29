@@ -348,8 +348,8 @@ namespace KillerPDF.Controls
                 Text = ((char)0xE712).ToString(), FontSize = 13,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
             };
+            // No color of its own: it takes the face's text color, which turns while the menu is open.
             glyph.SetResourceReference(TextBlock.FontFamilyProperty, "IconFont");
-            glyph.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
             return glyph;
         }
 
