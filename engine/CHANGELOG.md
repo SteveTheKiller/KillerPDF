@@ -10,7 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
-- DFKai-SB, MingLiU, PMingLiU and the other DynaLab stroke fonts draw correctly instead of as scrambled strokes. The engine now runs these fonts' own TrueType instructions, which put each stroke in place. Other fonts are unchanged.
+- DFKai-SB, MingLiU, PMingLiU and the other DynaLab stroke fonts draw correctly instead of as scrambled strokes. The engine runs only these fonts' own TrueType instructions, which put each stroke in place.
 
 ## [1.9.8] - 2026-11-28
 

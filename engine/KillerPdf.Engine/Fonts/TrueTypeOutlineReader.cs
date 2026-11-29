@@ -40,6 +40,15 @@ internal sealed class TrueTypeOutlineReader
 
     internal PdfGlyphBounds? Bounds(ushort glyph)
     {
+        // A stroke font's glyf box surrounds the strokes before its instructions move them, so
+        // redaction and text boxes take the box of the outline that is actually drawn.
+        if (_tricky && Outline(glyph) is { } drawn)
+        {
+            var points = drawn.Contours.SelectMany(contour => contour.Points).ToList();
+            if (points.Count == 0) return new PdfGlyphBounds(0, 0, 0, 0);
+            return new PdfGlyphBounds(points.Min(point => point.X), points.Min(point => point.Y),
+                points.Max(point => point.X), points.Max(point => point.Y));
+        }
         int stride = _longLocations ? 4 : 2;
         if (_loca == 0 || _glyf == 0 || glyph >= _font.GlyphCount || (glyph + 2) * stride > _locaLength) return null;
         var data = _font.FontData.Span;

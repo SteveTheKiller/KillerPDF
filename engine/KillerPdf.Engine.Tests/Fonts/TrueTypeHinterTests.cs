@@ -73,6 +73,32 @@ public sealed class TrueTypeHinterTests
     }
 
     [Fact]
+    public void Outline_DrawsAGlyphWhoseProgramNeverEndsUnhinted()
+    {
+        // The glyph program shifts point 1, then loops: PUSHW[0] -3; JMPR.
+        TrueTypeFont font = TrueTypeFont.LoadForExtraction(BuildFont([.. ShiftPointOne, 0xB8, 0xFF, 0xFD, 0x1C]));
+        var reader = new TrueTypeOutlineReader(font, "DFKai-SB");
+
+        PdfGlyphOutline outline = Assert.IsType<PdfGlyphOutline>(reader.Outline(0));
+
+        Assert.Equal(0, Assert.Single(outline.Contours).Points[1].X);
+        Assert.Equal(new PdfGlyphBounds(0, 0, 500, 500), reader.Bounds(0));
+    }
+
+    [Fact]
+    public void Bounds_ForATrickyFontSurroundTheHintedOutline()
+    {
+        // Point 1 moves from x 0 to x 500, then point 2 moves from x 500 to x 1000.
+        byte[] program = [.. ShiftPointOne, 0xB9, 0x00, 0x02, 0x40, 0x00, 0x38];
+        TrueTypeFont font = TrueTypeFont.LoadForExtraction(BuildFont(program));
+
+        PdfGlyphBounds bounds = Assert.IsType<PdfGlyphBounds>(new TrueTypeOutlineReader(font, "MingLiU").Bounds(0));
+
+        Assert.Equal(1000, bounds.Right, 0.5);
+        Assert.Equal(500, bounds.Top, 0.5);
+    }
+
+    [Fact]
     public void Outline_CallsFunctionsDefinedInTheFontProgram()
     {
         // fpgm: PUSHB 0; FDEF; PUSHW 1, 16384; SHPIX; ENDF. The glyph calls function 0.

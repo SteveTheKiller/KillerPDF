@@ -32,7 +32,7 @@ internal sealed class TrueTypeHinter
     private const byte OnCurve = 0x01;
     private const byte TouchX = 0x08;
     private const byte TouchY = 0x10;
-    private const int MaxInstructionsPerRun = 4_000_000;
+    private const int MaxInstructionsPerRun = 1_000_000;
     private const int MaxCallDepth = 64;
 
     private readonly TrueTypeFont _font;
@@ -60,6 +60,9 @@ internal sealed class TrueTypeHinter
     private int _fdotp;
     private long _budget;
     private bool _inPrep;
+    // Set once a glyph program runs out of instructions; the rest of the face then draws
+    // unhinted, so a looping program cannot spend the whole budget again on every glyph.
+    private bool _exhausted;
 
     private byte[] _code = [];
     private int _ip;
@@ -250,13 +253,14 @@ internal sealed class TrueTypeHinter
     /// <summary>The grid-fitted outline of a glyph, or null to fall back to the plain outline.</summary>
     internal PdfGlyphOutline? Outline(ushort glyph)
     {
+        if (_exhausted) return null;
         try
         {
             _cvt = (int[])_cvtAfterPrep.Clone();
             _storage = (int[])_storageAfterPrep.Clone();
             _twilight = _twilightAfterPrep.Clone();
             HintedGlyph? hinted = Load(glyph, 0);
-            if (hinted is null) return null;
+            if (hinted is null || _exhausted) return null;
             double toEm = 1000d / (Ppem * 64d);
             int originX = hinted.PhantomX[0];
             var contours = new PdfGlyphContour[hinted.Ends.Count];
@@ -538,7 +542,11 @@ internal sealed class TrueTypeHinter
         _orusScale = orusScale;
         ComputeFunctions();
         try { Run(instructions); }
-        catch (HintingFault) { } // Keep what the program did before it faulted.
+        catch (HintingFault)
+        {
+            // Keep what the program did before it faulted, unless it never finished.
+            if (_budget < 0) _exhausted = true;
+        }
     }
 
     private static double F2Dot14(ReadOnlySpan<byte> data, ref int position)
