@@ -249,7 +249,7 @@ namespace KillerPDF.Controls
         }
 
         /// <summary>The footer row: an optional link on the left, then Cancel and the primary
-        /// button on the right, 8 apart, 16 in from both sides so they line up with the options, 8 above
+        /// button on the right, 8 apart, 16 in from both sides so they line up with the options (Steve 2026-11-28: they stay lined up, not 8), 8 above
         /// and 8 below (12 above until 1.9.7, 12 below until 1.9.9).</summary>
         public static FrameworkElement Footer(FrameworkElement? link, Button cancel, Button primary)
         {
