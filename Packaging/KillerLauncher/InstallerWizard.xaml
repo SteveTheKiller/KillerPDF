@@ -214,7 +214,7 @@
                   Background="#B8000000" FocusManager.IsFocusScope="True" DismissRequested="NoticeOk_Click"
                   AutomationProperties.Name="{Binding Text, ElementName=NoticeHeading}"
                   AutomationProperties.HelpText="{Binding Text, ElementName=NoticeMessage}">
-                <Border Width="390" MinHeight="150" Padding="22,18,22,16" HorizontalAlignment="Center"
+                <Border Width="362" Padding="8" HorizontalAlignment="Center"
                         VerticalAlignment="Center" Background="#303030" BorderBrush="#515151"
                         BorderThickness="1" CornerRadius="6">
                     <Border.Effect><DropShadowEffect Color="Black" BlurRadius="20" ShadowDepth="5" Direction="270" Opacity="0.85"/></Border.Effect>
@@ -230,7 +230,7 @@
                             <TextBlock x:Name="NoticeHeading" Grid.Column="1" FontSize="16" FontWeight="SemiBold"
                                        Foreground="#f0f0f0" VerticalAlignment="Center" TextWrapping="Wrap"/>
                         </Grid>
-                        <TextBlock x:Name="NoticeMessage" Grid.Row="1" Margin="42,13,0,20" Foreground="#c8c8c8"
+                        <TextBlock x:Name="NoticeMessage" Grid.Row="1" Margin="42,8,0,8" Foreground="#c8c8c8"
                                    LineHeight="18" TextWrapping="Wrap"/>
                         <Button x:Name="NoticeOk" Grid.Row="2" Content="{local:Loc OK}" Style="{StaticResource PrimaryButton}"
                                 HorizontalAlignment="Right" IsDefault="True" Click="NoticeOk_Click"/>

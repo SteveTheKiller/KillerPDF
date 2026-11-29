@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Chinese text in DFKai-SB, MingLiU, PMingLiU and the other DynaLab stroke fonts shows as proper characters instead of scrambled strokes.
 - With Windows scaling above 100%, such as a 4K monitor at 150%, the page's border no longer shows as a line under the active tab.
 - The rename, signature, image picker, measurement and split dialogs sit 8px from the window's sides and 8px around their buttons, instead of up to 20px. The page windows keep 8px under their buttons instead of 12px.
+- The installer's error box keeps 8px around its message and OK button, instead of up to 22px.
 - Letters with a thin outline in a second color, such as a red heading outlined in darker red, no longer turn into a solid bar in thumbnails and zoomed-out pages.
 
 ### Changed
