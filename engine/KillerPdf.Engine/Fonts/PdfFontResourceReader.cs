@@ -98,7 +98,7 @@ public static class PdfFontResourceReader
             TrueTypeFont? substitute = subtype is not null and not "Type3"
                 ? PdfStandardFontSubstitutes.Find(metricsName,
                     Get(descriptor, "Flags") is PdfInteger fallbackFlags ? fallbackFlags.Value : 0) : null;
-            var embeddedOutlines = embedded is null ? null : new TrueTypeOutlineReader(embedded);
+            var embeddedOutlines = embedded is null ? null : new TrueTypeOutlineReader(embedded, fontName);
             var substituteOutlines = substitute is null ? null : new TrueTypeOutlineReader(substitute);
             var widths = new Dictionary<uint, double>();
             var simpleText = new Dictionary<uint, string>();

@@ -1,0 +1,147 @@
+using System.Buffers.Binary;
+using System.Text;
+using KillerPdf.Engine.Fonts;
+using Xunit;
+
+namespace KillerPdf.Engine.Tests.Fonts;
+
+public sealed class TrueTypeHinterTests
+{
+    // PUSHW[1] 1, 16384; SHPIX: moves point 1 right by 256 pixels, which is 500 units at 512 ppem.
+    private static readonly byte[] ShiftPointOne = [0xB9, 0x00, 0x01, 0x40, 0x00, 0x38];
+
+    [Theory]
+    [InlineData("ABCDEF+DFKai-SB", true)]
+    [InlineData("DFKaiShu-SB-Estd-BF", true)]
+    [InlineData("JHBOHJ+PMingLiU", true)]
+    [InlineData("MingLiU-Identity-H", true)]
+    [InlineData("ABCDEF+ArialMT", false)]
+    [InlineData("EmbeddedFont", false)]
+    [InlineData(null, false)]
+    public void IsTricky_MatchesTheStrokeFontsWithOrWithoutASubsetPrefix(string? name, bool expected) =>
+        Assert.Equal(expected, TrueTypeHinter.IsTricky(name));
+
+    [Fact]
+    public void Outline_RunsTheGlyphProgramForATrickyFont()
+    {
+        TrueTypeFont font = TrueTypeFont.LoadForExtraction(BuildFont(ShiftPointOne));
+
+        PdfGlyphOutline outline = Assert.IsType<PdfGlyphOutline>(
+            new TrueTypeOutlineReader(font, "ABCDEF+DFKai-SB").Outline(0));
+
+        IReadOnlyList<PdfGlyphPoint> points = Assert.Single(outline.Contours).Points;
+        Assert.Equal(500, points[1].X, 0.5);
+        Assert.Equal(500, points[1].Y, 0.5);
+        Assert.Equal(500, points[2].X, 0.5);
+        Assert.Equal(0, points[0].X, 0.5);
+    }
+
+    [Fact]
+    public void Outline_LeavesOrdinaryFontsUnhinted()
+    {
+        TrueTypeFont font = TrueTypeFont.LoadForExtraction(BuildFont(ShiftPointOne));
+
+        PdfGlyphOutline outline = Assert.IsType<PdfGlyphOutline>(
+            new TrueTypeOutlineReader(font, "ABCDEF+ArialMT").Outline(0));
+
+        Assert.Equal(0, Assert.Single(outline.Contours).Points[1].X);
+    }
+
+    [Fact]
+    public void Outline_KeepsTheMovesAGlyphProgramMadeBeforeItFaulted()
+    {
+        // The trailing POP underflows the empty stack.
+        TrueTypeFont font = TrueTypeFont.LoadForExtraction(BuildFont([.. ShiftPointOne, 0x21]));
+
+        PdfGlyphOutline outline = Assert.IsType<PdfGlyphOutline>(
+            new TrueTypeOutlineReader(font, "MingLiU").Outline(0));
+
+        Assert.Equal(500, Assert.Single(outline.Contours).Points[1].X, 0.5);
+    }
+
+    [Fact]
+    public void Outline_FallsBackToThePlainOutlineWhenTheFontProgramNeverEnds()
+    {
+        // PUSHW[0] -3; JMPR jumps back to the push forever.
+        TrueTypeFont font = TrueTypeFont.LoadForExtraction(
+            BuildFont(ShiftPointOne, fontProgram: [0xB8, 0xFF, 0xFD, 0x1C]));
+
+        PdfGlyphOutline outline = Assert.IsType<PdfGlyphOutline>(
+            new TrueTypeOutlineReader(font, "DFKai-SB").Outline(0));
+
+        Assert.Equal(0, Assert.Single(outline.Contours).Points[1].X);
+    }
+
+    [Fact]
+    public void Outline_CallsFunctionsDefinedInTheFontProgram()
+    {
+        // fpgm: PUSHB 0; FDEF; PUSHW 1, 16384; SHPIX; ENDF. The glyph calls function 0.
+        byte[] fontProgram = [0xB0, 0x00, 0x2C, .. ShiftPointOne, 0x2D];
+        TrueTypeFont font = TrueTypeFont.LoadForExtraction(BuildFont([0xB0, 0x00, 0x2B], fontProgram));
+
+        PdfGlyphOutline outline = Assert.IsType<PdfGlyphOutline>(
+            new TrueTypeOutlineReader(font, "PMingLiU").Outline(0));
+
+        Assert.Equal(500, Assert.Single(outline.Contours).Points[1].X, 0.5);
+    }
+
+    // One 500-unit square glyph at 1000 units per em, with the given glyph and font programs.
+    private static byte[] BuildFont(byte[] glyphProgram, byte[]? fontProgram = null)
+    {
+        var glyph = new List<byte>();
+        void Word(int value) { glyph.Add((byte)(value >> 8)); glyph.Add((byte)value); }
+        Word(1); Word(0); Word(0); Word(500); Word(500);
+        Word(3);
+        Word(glyphProgram.Length);
+        glyph.AddRange(glyphProgram);
+        glyph.AddRange([0x01, 0x01, 0x01, 0x01]);
+        foreach (int delta in new[] { 0, 0, 500, 0 }) Word(delta);
+        foreach (int delta in new[] { 0, 500, 0, -500 }) Word(delta);
+        if (glyph.Count % 2 != 0) glyph.Add(0);
+
+        var tables = new SortedDictionary<string, byte[]>(StringComparer.Ordinal)
+        {
+            ["head"] = Table(54, bytes => { U16(bytes, 18, 1000); U16(bytes, 40, 500); U16(bytes, 42, 500); U16(bytes, 50, 1); }),
+            ["hhea"] = Table(36, bytes => { U16(bytes, 4, 800); U16(bytes, 6, unchecked((ushort)-200)); U16(bytes, 34, 1); }),
+            ["hmtx"] = Table(4, bytes => U16(bytes, 0, 1000)),
+            ["maxp"] = Table(32, bytes =>
+            {
+                BinaryPrimitives.WriteUInt32BigEndian(bytes, 0x00010000);
+                U16(bytes, 4, 1);
+                U16(bytes, 16, 4);
+                U16(bytes, 18, 4);
+                U16(bytes, 20, 4);
+                U16(bytes, 24, 16);
+            }),
+            ["loca"] = Table(8, bytes => BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(4), (uint)glyph.Count)),
+            ["glyf"] = [.. glyph],
+        };
+        if (fontProgram is not null) tables["fpgm"] = fontProgram;
+
+        int offset = 12 + tables.Count * 16;
+        byte[] result = new byte[offset + tables.Values.Sum(table => (table.Length + 3) & ~3)];
+        BinaryPrimitives.WriteUInt32BigEndian(result, 0x00010000);
+        U16(result, 4, tables.Count);
+        int record = 12;
+        foreach ((string tag, byte[] table) in tables)
+        {
+            Encoding.ASCII.GetBytes(tag).CopyTo(result, record);
+            BinaryPrimitives.WriteUInt32BigEndian(result.AsSpan(record + 8), (uint)offset);
+            BinaryPrimitives.WriteUInt32BigEndian(result.AsSpan(record + 12), (uint)table.Length);
+            table.CopyTo(result, offset);
+            record += 16;
+            offset += (table.Length + 3) & ~3;
+        }
+        return result;
+    }
+
+    private static byte[] Table(int length, Action<byte[]> fill)
+    {
+        byte[] bytes = new byte[length];
+        fill(bytes);
+        return bytes;
+    }
+
+    private static void U16(byte[] target, int offset, int value) =>
+        BinaryPrimitives.WriteUInt16BigEndian(target.AsSpan(offset), (ushort)value);
+}

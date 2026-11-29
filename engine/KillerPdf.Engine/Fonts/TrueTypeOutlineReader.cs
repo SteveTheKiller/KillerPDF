@@ -16,9 +16,15 @@ internal sealed class TrueTypeOutlineReader
     private readonly Dictionary<ushort, PdfGlyphOutline?> _outlineCache = [];
     private readonly Lock _outlineLock = new();
 
-    internal TrueTypeOutlineReader(TrueTypeFont font)
+    // Set for the stroke-assembled CJK faces that only draw correctly with their instructions.
+    private readonly bool _tricky;
+    private TrueTypeHinter? _hinter;
+    private bool _hinterTried;
+
+    internal TrueTypeOutlineReader(TrueTypeFont font, string? requestedName = null)
     {
         _font = font;
+        _tricky = TrueTypeHinter.IsTricky(requestedName) || TrueTypeHinter.IsTricky(font.PostScriptName);
         var data = font.FontData.Span;
         // Take table locations from the loaded face: a collection face's directory is not at
         // the start of the data, and damaged directories may hold records the face skipped.
@@ -58,7 +64,13 @@ internal sealed class TrueTypeOutlineReader
         {
             if (_outlineCache.TryGetValue(glyph, out PdfGlyphOutline? cached))
                 return cached;
-            PdfGlyphOutline? outline = Outline(glyph, [], 0);
+            PdfGlyphOutline? outline = null;
+            if (_tricky)
+            {
+                if (!_hinterTried) { _hinterTried = true; _hinter = TrueTypeHinter.TryCreate(_font, this); }
+                outline = _hinter?.Outline(glyph);
+            }
+            outline ??= Outline(glyph, [], 0);
             _outlineCache.Add(glyph, outline);
             return outline;
         }
@@ -286,7 +298,7 @@ internal sealed class TrueTypeOutlineReader
         }
     }
 
-    private bool TryGlyphRange(ushort glyph, out ReadOnlySpan<byte> glyphData)
+    internal bool TryGlyphRange(ushort glyph, out ReadOnlySpan<byte> glyphData)
     {
         glyphData = default;
         int stride = _longLocations ? 4 : 2;

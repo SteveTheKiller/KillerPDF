@@ -4,6 +4,14 @@ All notable changes to The KillerPDF.Engine are documented here. Application cha
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.9]
+
+1.9.9 draws the Taiwanese stroke fonts correctly.
+
+### Fixed
+
+- DFKai-SB, MingLiU, PMingLiU and the other DynaLab stroke fonts draw correctly instead of as scrambled strokes. The engine now runs these fonts' own TrueType instructions, which put each stroke in place. Other fonts are unchanged.
+
 ## [1.9.8] - 2026-11-28
 
 The 1.9.8 engine package matches the KillerPDF quick bugfix release.
