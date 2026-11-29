@@ -104,6 +104,12 @@ public sealed class ToolOptionsBarTests
                 Assert.Equal("SelectionBg", SetterKey(pressed, "face", Border.BackgroundProperty));
                 Assert.Equal("SelectionFg", SetterKey(pressed, null, Control.ForegroundProperty));
                 Assert.True(triggers.IndexOf(pressed) > triggers.IndexOf(hover));
+                // The Win98 bar edge: raised on hover, sunk while held. Its thickness tokens are 0
+                // outside 98SE, whose hover fill matches the bar.
+                Assert.Equal("ToolHoverBevelLightThickness", SetterKey(hover, "bevelLight", Border.BorderThicknessProperty));
+                Assert.Equal("ToolHoverBevelDarkThickness", SetterKey(hover, "bevelDark", Border.BorderThicknessProperty));
+                Assert.Equal("BevelDarkBrush", SetterKey(pressed, "bevelLight", Border.BorderBrushProperty));
+                Assert.Equal("BevelLightBrush", SetterKey(pressed, "bevelDark", Border.BorderBrushProperty));
                 Assert.DoesNotContain(triggers.SelectMany(t => t.Setters.OfType<Setter>()), s => s.Property == UIElement.EffectProperty);
             }
 

@@ -183,7 +183,7 @@ namespace KillerPDF.Controls
             return button;
         }
 
-        // The main toolbar's button face (Shell/MainWindow.xaml ToolbarButton): no edge, the row hover
+        // The main toolbar's button face (Shell/MainWindow.xaml ToolbarButton): no edge outside 98SE, the row hover
         // fill with grain over it and under the glyph, and the selection fill and text while pressed.
         // The checked mode buttons keep that selection face, as the main toolbar's active tool does.
         // Glyphs read their color from the content's TextElement.Foreground, so text turns with the face.
@@ -203,9 +203,21 @@ namespace KillerPDF.Controls
             var content = new FrameworkElementFactory(typeof(ContentPresenter)) { Name = "content" };
             content.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
             content.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            // The Win98 bar edge, as on the main toolbar: 0 thick on every theme but 98SE, where the
+            // hover fill is the bar's own gray, so the raised edge is what shows the hover.
+            var bevelLight = new FrameworkElementFactory(typeof(Border)) { Name = "bevelLight" };
+            bevelLight.SetValue(UIElement.IsHitTestVisibleProperty, false);
+            bevelLight.SetResourceReference(Border.BorderBrushProperty, "BevelLightBrush");
+            bevelLight.SetResourceReference(Border.BorderThicknessProperty, "ToolBevelLightThickness");
+            var bevelDark = new FrameworkElementFactory(typeof(Border)) { Name = "bevelDark" };
+            bevelDark.SetValue(UIElement.IsHitTestVisibleProperty, false);
+            bevelDark.SetResourceReference(Border.BorderBrushProperty, "BevelDarkBrush");
+            bevelDark.SetResourceReference(Border.BorderThicknessProperty, "ToolBevelDarkThickness");
             root.AppendChild(face);
             root.AppendChild(grain);
             root.AppendChild(content);
+            root.AppendChild(bevelLight);
+            root.AppendChild(bevelDark);
 
             var template = new ControlTemplate(owner) { VisualTree = root };
             // The resting text color, as a trigger rather than a local value or a style, so the pressed
@@ -221,16 +233,22 @@ namespace KillerPDF.Controls
             var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
             hover.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("RowHoverBrush"), "face"));
             hover.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, "grain"));
+            hover.Setters.Add(new Setter(Border.BorderThicknessProperty,
+                new DynamicResourceExtension("ToolHoverBevelLightThickness"), "bevelLight"));
+            hover.Setters.Add(new Setter(Border.BorderThicknessProperty,
+                new DynamicResourceExtension("ToolHoverBevelDarkThickness"), "bevelDark"));
             template.Triggers.Add(hover);
             // After hover so it wins while the button is held down.
             var pressed = new Trigger { Property = ButtonBase.IsPressedProperty, Value = true };
             AddSelectionFace(pressed);
+            AddSunkenEdge(pressed);
             template.Triggers.Add(pressed);
             if (checkedFace)
             {
                 // Last of the three, so a checked button keeps its face under the pointer.
                 var on = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = true };
                 AddSelectionFace(on);
+                AddSunkenEdge(on);
                 template.Triggers.Add(on);
             }
             var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
@@ -245,6 +263,18 @@ namespace KillerPDF.Controls
         {
             trigger.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("SelectionBg"), "face"));
             trigger.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("SelectionFg")));
+        }
+
+        // A held or checked button sinks: the edge swaps its light and dark sides and shows at the
+        // hover thickness even when the pointer has left, as a latched Win98 toolbar button does.
+        private static void AddSunkenEdge(Trigger trigger)
+        {
+            trigger.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("BevelDarkBrush"), "bevelLight"));
+            trigger.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("BevelLightBrush"), "bevelDark"));
+            trigger.Setters.Add(new Setter(Border.BorderThicknessProperty,
+                new DynamicResourceExtension("ToolHoverBevelLightThickness"), "bevelLight"));
+            trigger.Setters.Add(new Setter(Border.BorderThicknessProperty,
+                new DynamicResourceExtension("ToolHoverBevelDarkThickness"), "bevelDark"));
         }
 
         private static ControlTemplate CheckTemplate()

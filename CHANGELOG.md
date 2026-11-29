@@ -20,6 +20,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The portable copy's PORTABLE link sits in the footer between the version and the copyright, as text instead of a button, and still opens the install dialog.
 - The version, PORTABLE and copyright links in the footer brighten and underline under the pointer and dim while clicked.
 - The buttons on the tool options bars (Bold, Italic, Strikethrough, Underline, size steppers, shape and measure types, colors) look like the main toolbar's. They have no box, light up under the pointer and fill with the selection color while pressed or on.
+- The main toolbar's buttons fill with the selection color while pressed.
+- On 98SE, the main toolbar and tool options buttons raise a beveled edge under the pointer and sink it while pressed, since the hover color matches the bar.
 
 ### Added
 

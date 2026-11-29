@@ -28,6 +28,30 @@ public sealed class ToolbarSelectedVisualTests
         Assert.Contains("btn.Tag = t == tool ? \"selected\" : null;", selectionSource, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void ToolbarButtonsFillWithTheSelectionWhilePressedAndCarryThe98SeEdge()
+    {
+        var document = XDocument.Load(Path.Combine(FindRepositoryRoot(), "Shell", "MainWindow.xaml"));
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        XElement toolbarStyle = document.Descendants()
+            .Single(element => element.Name.LocalName == "Style" &&
+                (string?)element.Attribute(x + "Key") == "ToolbarButton");
+        XElement[] triggers = [.. toolbarStyle.Descendants().Where(element => element.Name.LocalName == "Trigger")];
+        int hover = Array.FindIndex(triggers, t => (string?)t.Attribute("Property") == "IsMouseOver");
+        int pressed = Array.FindIndex(triggers, t => (string?)t.Attribute("Property") == "IsPressed");
+        Assert.True(pressed > hover && hover >= 0);
+
+        string? Value(XElement trigger, string? target, string property) => (string?)trigger.Elements()
+            .Single(s => (string?)s.Attribute("TargetName") == target && (string?)s.Attribute("Property") == property)
+            .Attribute("Value");
+        Assert.Equal("{DynamicResource SelectionBg}", Value(triggers[pressed], null, "Background"));
+        Assert.Equal("{DynamicResource SelectionFg}", Value(triggers[pressed], null, "Foreground"));
+        Assert.Equal("{DynamicResource ToolHoverBevelLightThickness}", Value(triggers[hover], "ToolbarBevelLight", "BorderThickness"));
+        Assert.Equal("{DynamicResource ToolHoverBevelDarkThickness}", Value(triggers[hover], "ToolbarBevelDark", "BorderThickness"));
+        Assert.Equal("{DynamicResource BevelDarkBrush}", Value(triggers[pressed], "ToolbarBevelLight", "BorderBrush"));
+        Assert.Equal("{DynamicResource BevelLightBrush}", Value(triggers[pressed], "ToolbarBevelDark", "BorderBrush"));
+    }
+
     private static string FindRepositoryRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

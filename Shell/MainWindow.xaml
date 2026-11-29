@@ -126,11 +126,25 @@
                             <!-- Grain over the hover fill, under the glyph, as on menu rows and card tiles. -->
                             <Border x:Name="ToolbarGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                             <ContentPresenter x:Name="ToolbarButtonContent" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <!-- The Win98 bar edge: flat at rest, raised on hover, sunk while pressed.
+                                 The thicknesses are 0 on every theme but 98SE, where the hover fill
+                                 is the bar's own gray and the edge is the only hover cue. -->
+                            <Border x:Name="ToolbarBevelLight" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource ToolBevelLightThickness}"/>
+                            <Border x:Name="ToolbarBevelDark" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource ToolBevelDarkThickness}"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
                                 <Setter TargetName="ToolbarGrain" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="ToolbarBevelLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
+                                <Setter TargetName="ToolbarBevelDark" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
+                            </Trigger>
+                            <!-- After hover so it wins while the button is held down. -->
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource SelectionBg}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
+                                <Setter TargetName="ToolbarBevelLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
+                                <Setter TargetName="ToolbarBevelDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.4"/>
