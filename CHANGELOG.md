@@ -8,17 +8,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 1.9.9 brings bug fixes.
 
-### Added
-
-- With the toolbar hidden (Alt+M), a "..." button in the title bar opens a Toolbar card with every toolbar command as a tile, followed by Customize toolbar and Hide toolbar, which brings the toolbar back.
-
 ### Fixed
 
 - With Windows scaling above 100%, such as a 4K monitor at 150%, the page's border no longer shows as a line under the active tab.
 
 ### Changed
 
+- Hiding and showing the toolbar (Alt+M) slides it shut and open the same way the sidebar does.
 - The About card's info panel sits 8px from the card's sides and foot, without the tall gap underneath.
+
+### Added
+
+- With the toolbar hidden (Alt+M), a "..." button in the title bar opens a Toolbar card with every toolbar command as a tile, followed by Customize toolbar and Hide toolbar, which brings the toolbar back.
 
 ## [1.9.8] - 2026-11-28
 
