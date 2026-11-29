@@ -49,15 +49,22 @@ public sealed class PdfFillStrokeTextWeightTests
             $"Outline text all but vanished at 25%, ink {ink:F0}.");
     }
 
-    [Fact]
-    public void Render_FillAndStrokeTextInTwoColorsKeepsAVisibleOutlineWhenZoomedOut()
+    // A stroke over its own fill in another color still sits on the letter, so it keeps its true width. With the
+    // one-pixel floor a thin red outline on red letters (issue19360.pdf) turned a heading into a solid bar, 5.5 times
+    // the true weight at 25%. Two paints stay two antialiased layers, so edge pixels still count their overlap twice
+    // and up to 15% extra weight is allowed.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(0.5)]
+    [InlineData(0.25)]
+    public void Render_FillAndStrokeTextInTwoColorsKeepsItsWeightWhenZoomedOut(double zoom)
     {
-        // White letters with a thin black outline are outline text on a white page, not synthetic bold, so the
-        // outline keeps the thinnest visible line as stroke-only text does.
-        double outlined = Ink(Mixed, 2, 0.05, 0.25, false, "1 g 0 G");
-        double outlineOnly = Ink(Mixed, 1, 0.05, 0.25, false, "1 g 0 G");
-        Assert.True(outlined > 0.6 * outlineOnly,
-            $"A white-filled outline all but vanished at 25%, ink {outlined:F0} against {outlineOnly:F0} for the outline alone.");
+        const string reds = "1 0 0 rg 0.8 0 0 RG";
+        double reference = Ink(Mixed, 2, 0.3, 4, false, reds) / Ink(Mixed, 0, 0.3, 4, false, reds);
+        double zoomed = Ink(Mixed, 2, 0.3, zoom, false, reds) / Ink(Mixed, 0, 0.3, zoom, false, reds);
+        Assert.True(reference > 1.05, $"The outline should add weight at 400%, ratio {reference:F3}.");
+        Assert.True(Math.Abs(zoomed - reference) < 0.15 * reference,
+            $"Outlined weight at {zoom:P0} is {zoomed:F3} times regular, at 400% it is {reference:F3}.");
     }
 
     [Fact]

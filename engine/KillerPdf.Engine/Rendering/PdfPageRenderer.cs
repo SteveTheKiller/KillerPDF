@@ -1742,10 +1742,12 @@ public sealed partial class PdfPageRenderer
                             // antialiased layers count their overlap twice on edge pixels and small
                             // bold text came out heavier the further the page zoomed out.
                             List<List<Point>>? widenedGlyph = null;
-                            // Only a stroke in the fill's own paint is synthetic bold. A stroke in another color is an
-                            // outline, which keeps its thinnest visible line like stroke-only text.
+                            // Only a stroke in the fill's own paint is synthetic bold and joins the fill as one shape.
+                            // Any stroke over the letter's own fill keeps its true width, in any color, because a
+                            // one-pixel floor on small text paints the whole letter in the outline color.
                             bool syntheticBold = paintMode == 2 && state.FillPattern is null && state.StrokePattern is null
                                 && state.FillAlpha == state.StrokeAlpha && state.PaintFill == state.PaintStroke;
+                            bool strokeOverFill = paintMode == 2;
                             if (syntheticBold && state.DashPattern.Count == 0)
                             {
                                 double pageRadius = state.LineWidth * state.Transform.StrokeScale / 2;
@@ -1782,7 +1784,7 @@ public sealed partial class PdfPageRenderer
                             {
                                 if (state.StrokePattern is not null)
                                     PaintStroke(glyphPaths ??= FlattenGlyphOutline(outline, glyphTransform),
-                                        strokeAddsWeight: syntheticBold);
+                                        strokeAddsWeight: strokeOverFill);
                                 else StrokePaths(pixels, options.Width,
                                     options.Height, scaleX, scaleY,
                                     glyphPaths ??= FlattenGlyphOutline(outline, glyphTransform),
@@ -1792,7 +1794,7 @@ public sealed partial class PdfPageRenderer
                                     state.BlendMode, state.Clips, state.GraphicsSoftMask,
                                     state.Knockout,
                                     cancellationToken, state.AlphaIsShape, state.StrokeAdjust,
-                                    strokeAddsWeight: syntheticBold);
+                                    strokeAddsWeight: strokeOverFill);
                             }
                             if (clipsText)
                             {

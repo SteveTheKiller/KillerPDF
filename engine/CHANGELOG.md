@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - DFKai-SB, MingLiU, PMingLiU and the other DynaLab stroke fonts draw correctly instead of as scrambled strokes. The engine runs only these fonts' own TrueType instructions, which put each stroke in place.
+- A thin outline over a letter's own fill in another color keeps its true width at small sizes. A one-pixel minimum painted the whole letter in the outline color.
 
 ## [1.9.8] - 2026-11-28
 
