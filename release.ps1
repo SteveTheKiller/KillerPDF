@@ -656,7 +656,7 @@ try {
     # block (version, released, size, sha256), the verEgg footer on every page, and the
     # translated footers in kp-i18n.js are rewritten and committed BEFORE the tag.
     # Two site-specific differences from Killendar's copy: the hash is stored LOWERCASE
-    # here, and the size row carries a '~' prefix. ReadAllText/WriteAllText keep the files
+    # here, and the size row is the exact size with no '~' prefix. ReadAllText/WriteAllText keep the files
     # BOM-less UTF-8 (PS 5.1 Set-Content -Encoding UTF8 adds a BOM).
     # ONE source of truth for the release date: the csproj <ReleaseDate> the preflight
     # already checked against the CHANGELOG - Get-Date would stamp whatever day the script
@@ -675,7 +675,7 @@ try {
     $releaseFields = @(
         @{ Pattern = '(<span class="k"[^>]*>version</span>&nbsp;<span class="v">)KillerPDF v[0-9]+\.[0-9]+\.[0-9]+'; Value = "KillerPDF v$Version" },
         @{ Pattern = '(<span class="k"[^>]*>released</span>&nbsp;<span class="v">)[0-9]{4}-[0-9]{2}-[0-9]{2}'; Value = $releaseDate },
-        @{ Pattern = '(<span class="k"[^>]*>size</span>&nbsp;<span class="v">)[^<]*'; Value = "~$exeMB MB exe" },
+        @{ Pattern = '(<span class="k"[^>]*>size</span>&nbsp;<span class="v">)[^<]*'; Value = "$exeMB MB exe" },
         @{ Pattern = '(<span class="v hash">)[0-9A-Fa-f]{32}<br>[0-9A-Fa-f]{32}'; Value = $hashLower.Substring(0, 32) + '<br>' + $hashLower.Substring(32, 32) }
     )
     foreach ($field in $releaseFields) {
@@ -696,7 +696,7 @@ try {
         Write-Host "    DryRun: would write these release facts to pdf-landing and commit:" -ForegroundColor Yellow
         Write-Host "      version  : KillerPDF v$Version"
         Write-Host "      released : $releaseDate"
-        Write-Host "      size     : ~$exeMB MB exe"
+        Write-Host "      size     : $exeMB MB exe"
         Write-Host "      sha256   : $hashLower"
         Write-Host "      verEgg   : v$Version on index, help, technical, engine, about + kp-i18n.js"
     } else {
