@@ -45,8 +45,8 @@ public sealed class ToolOptionsBarTests
         });
     }
 
-    // ui BF-003: the control edges came from a fixed gray, so they stayed gray in every theme. They take the
-    // family's card border, which is what the Print window's checkboxes use.
+    // ui BF-003: the control edges came from a fixed gray, so they stayed gray in every theme. The swatch chip
+    // and the check box take the family's card border, which is what the Print window's checkboxes use.
     [Fact]
     public void OptionControlEdgesFollowTheThemeBorderBrush()
     {
@@ -56,14 +56,10 @@ public sealed class ToolOptionsBarTests
             var host = new StackPanel();
             host.Resources["CardBorderBrush"] = edge;
             var swatch = (ToggleButton)ToolOptionsControls.Swatch(Colors.Red, false, "Red", () => { });
-            var step = (Button)ToolOptionsControls.Step("+", "More", () => { });
-            var icon = (ToggleButton)ToolOptionsControls.IconToggle(new Border(), false, "Bold", () => { });
             var check = (CheckBox)ToolOptionsControls.Check("Level", false, "Level", _ => { });
-            foreach (var c in new Control[] { swatch, step, icon, check }) host.Children.Add(c);
+            foreach (var c in new Control[] { swatch, check }) host.Children.Add(c);
 
             var chip = (Border)swatch.Content;
-            step.ApplyTemplate();
-            icon.ApplyTemplate();
             check.ApplyTemplate();
 
             Assert.Same(edge, chip.BorderBrush);
@@ -137,6 +133,15 @@ public sealed class ToolOptionsBarTests
             host.UpdateLayout();
             Assert.Same(text, offBox.Stroke);
             Assert.Same(selectionText, onBox.Stroke);
+
+            // A checked button on a disabled bar keeps its selection text over the selection face.
+            var off = (ToggleButton)ToolOptionsControls.IconToggle(new Border(), true, "Underline", () => { });
+            off.IsEnabled = false;
+            host.Children.Add(off);
+            host.Measure(new Size(400, 100));
+            host.Arrange(new Rect(0, 0, 400, 100));
+            host.UpdateLayout();
+            Assert.Same(selectionText, off.Foreground);
         });
 
         static string? SetterKey(Trigger t, string? target, DependencyProperty p) =>

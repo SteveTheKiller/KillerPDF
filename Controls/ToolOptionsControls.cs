@@ -210,9 +210,14 @@ namespace KillerPDF.Controls
             var template = new ControlTemplate(owner) { VisualTree = root };
             // The resting text color, as a trigger rather than a local value or a style, so the pressed
             // and checked setters below can override it and the app's implicit button styles still apply.
-            var enabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = true };
-            enabled.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("TextBrush")));
-            template.Triggers.Add(enabled);
+            // One for each IsEnabled value, both ahead of the checked face, so a checked button on a
+            // disabled bar keeps its selection text.
+            foreach (bool isEnabled in new[] { true, false })
+            {
+                var resting = new Trigger { Property = UIElement.IsEnabledProperty, Value = isEnabled };
+                resting.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("TextBrush")));
+                template.Triggers.Add(resting);
+            }
             var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
             hover.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("RowHoverBrush"), "face"));
             hover.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, "grain"));
@@ -230,7 +235,6 @@ namespace KillerPDF.Controls
             }
             var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
             disabled.Setters.Add(new Setter(UIElement.OpacityProperty, 0.4));
-            disabled.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("TextBrush")));
             template.Triggers.Add(disabled);
             return template;
         }
