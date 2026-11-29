@@ -21,7 +21,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - Hiding and showing the toolbar (Alt+M) slides it shut and open the same way the sidebar does.
-- The About card's info panel sits 8px from the card's sides and foot, without the tall gap underneath.
 - The portable copy's PORTABLE link sits in the footer between the version and the copyright, as text instead of a button, and still opens the install dialog.
 - The version, PORTABLE and copyright links in the footer brighten under the pointer, without an underline, and dim while clicked.
 - The buttons on the tool options bars (Bold, Italic, Strikethrough, Underline, size steppers, shape and measure types, colors) look like the main toolbar's. They have no box, light up under the pointer and fill with the selection color while pressed or on.
