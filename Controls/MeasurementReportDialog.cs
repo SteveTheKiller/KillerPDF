@@ -37,7 +37,7 @@ internal sealed class MeasurementReportDialog : Window
 
         string report = ReportText(results);
         bool any = results.Count > 0;
-        var table = new Grid { Margin = new Thickness(12, 4, 12, 10) };
+        var table = new Grid { Margin = new Thickness(8, 4, 8, 8) };
         table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

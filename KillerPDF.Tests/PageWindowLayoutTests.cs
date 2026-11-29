@@ -295,7 +295,8 @@ public sealed class PageWindowLayoutTests
     }
 
     // One row (spec 2.2): Reset all on the left as a button Tab reaches, then Cancel and the
-    // primary 8 apart, the primary's right edge 16 in from the 456 column (440).
+    // primary 8 apart, the primary's right edge 16 in from the 456 column (440), 8 above and 8
+    // below the buttons (12 below until 1.9.9, Steve 2026-11-28).
     [Fact]
     public void TheFooterIsOneRowWithResetAllThenCancelThenApply()
     {
@@ -320,6 +321,8 @@ public sealed class PageWindowLayoutTests
             Assert.True(l.Right <= c.Left);
             Assert.Equal(8, a.Left - c.Right, 3);
             Assert.Equal(440, a.Right, 3);
+            Assert.Equal(8, a.Top, 3);
+            Assert.Equal(8, footer.DesiredSize.Height - a.Bottom, 3);
         });
     }
 

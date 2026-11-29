@@ -69,7 +69,7 @@ internal sealed class SplitDialog : Window
         // The choices sit in a well, as every other dialog's content does, with the file name row under the two
         // choices it belongs to and lined up with their text. The summary and any problem stay under the well. Loose
         // on the window, the choices, the dimmed name field and the summary read as unrelated lines (Steve 2026-11-26).
-        var choices = new StackPanel { Margin = new Thickness(12, 4, 12, 12) };
+        var choices = new StackPanel { Margin = new Thickness(8, 4, 8, 8) };
         foreach (RadioButton choice in new[] { _range, _list, _everyPage, _everyN }) choices.Children.Add(choice);
         body.Children.Add(DialogParts.Well(choices));
 

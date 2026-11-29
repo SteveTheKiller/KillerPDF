@@ -653,7 +653,7 @@ namespace KillerPDF
         {
             string? result = null;
 
-            var win = new Window { Width = 420, SizeToContent = SizeToContent.Height };
+            var win = new Window { Width = 396, SizeToContent = SizeToContent.Height };
             DialogFrame.Configure(win, owner, fade: true);
 
             void CloseCancel() { result = null; win.Close(); }
@@ -661,13 +661,13 @@ namespace KillerPDF
             var body = new StackPanel();
             body.Children.Add(new Border
             {
-                Padding = new Thickness(20, 4, 20, 10),
+                Padding = new Thickness(8, 4, 8, 10),
                 Child = new TextBlock { Text = message, Foreground = R("TextBrush"), FontSize = 13, TextWrapping = TextWrapping.Wrap }
             });
 
             TextBox box = UiKit.Field();
             box.Text = initial;
-            body.Children.Add(new Border { Padding = new Thickness(20, 0, 20, 4), Child = box });
+            body.Children.Add(new Border { Padding = new Thickness(8, 0, 8, 0), Child = box });
 
             var okBtn = UiKit.Make(confirmText, accent: true);
             okBtn.IsDefault = true;
@@ -675,7 +675,7 @@ namespace KillerPDF
             var cancelBtn = UiKit.Make(L("Str_Btn_Cancel", "Cancel"), accent: false);
             cancelBtn.IsCancel = true;
             cancelBtn.Click += (_, _2) => CloseCancel();
-            body.Children.Add(new Border { Padding = new Thickness(16, 12, 16, 16), Child = UiKit.ButtonRow(okBtn, cancelBtn) });
+            body.Children.Add(new Border { Padding = new Thickness(8), Child = UiKit.ButtonRow(okBtn, cancelBtn) });
 
             win.Content = DialogFrame.Frame(win, owner, title, CloseCancel, body, scale: OwnerScale(owner));
             win.Loaded += (_, _2) => { box.Focus(); box.SelectAll(); };
@@ -688,7 +688,7 @@ namespace KillerPDF
         {
             string? result = null;
 
-            var win = new Window { Width = 420, SizeToContent = SizeToContent.Height };
+            var win = new Window { Width = 396, SizeToContent = SizeToContent.Height };
             DialogFrame.Configure(win, owner, fade: true);
 
             void CloseCancel() { result = null; win.Close(); }
@@ -696,7 +696,7 @@ namespace KillerPDF
             var body = new StackPanel();
             body.Children.Add(new Border
             {
-                Padding = new Thickness(20, 4, 20, 10),
+                Padding = new Thickness(8, 4, 8, 10),
                 Child = new TextBlock { Text = message, Foreground = R("TextBrush"), FontSize = 13, TextWrapping = TextWrapping.Wrap }
             });
 
@@ -706,14 +706,14 @@ namespace KillerPDF
             box.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
             box.VerticalContentAlignment = VerticalAlignment.Top;
             box.Height = 120;
-            body.Children.Add(new Border { Padding = new Thickness(20, 0, 20, 4), Child = box });
+            body.Children.Add(new Border { Padding = new Thickness(8, 0, 8, 0), Child = box });
 
             var okBtn = UiKit.Make(confirmText, accent: true);
             okBtn.Click += (_, _2) => { result = box.Text; win.Close(); };
             var cancelBtn = UiKit.Make(L("Str_Btn_Cancel", "Cancel"), accent: false);
             cancelBtn.IsCancel = true;
             cancelBtn.Click += (_, _2) => CloseCancel();
-            body.Children.Add(new Border { Padding = new Thickness(16, 12, 16, 16), Child = UiKit.ButtonRow(okBtn, cancelBtn) });
+            body.Children.Add(new Border { Padding = new Thickness(8), Child = UiKit.ButtonRow(okBtn, cancelBtn) });
 
             win.Content = DialogFrame.Frame(win, owner, title, CloseCancel, body, scale: OwnerScale(owner));
             win.Loaded += (_, _2) => box.Focus();

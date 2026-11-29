@@ -249,10 +249,11 @@ namespace KillerPDF.Controls
         }
 
         /// <summary>The footer row: an optional link on the left, then Cancel and the primary
-        /// button on the right, 8 apart, 16 in from both sides, 8 above and 12 below (12 above until 1.9.7).</summary>
+        /// button on the right, 8 apart, 16 in from both sides so they line up with the options, 8 above
+        /// and 8 below (12 above until 1.9.7, 12 below until 1.9.9).</summary>
         public static FrameworkElement Footer(FrameworkElement? link, Button cancel, Button primary)
         {
-            var row = new DockPanel { Margin = new Thickness(OptionsInset, 8, OptionsInset, 12), LastChildFill = false };
+            var row = new DockPanel { Margin = new Thickness(OptionsInset, 8, OptionsInset, 8), LastChildFill = false };
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             cancel.Margin = new Thickness(0);
             primary.Margin = new Thickness(8, 0, 0, 0);

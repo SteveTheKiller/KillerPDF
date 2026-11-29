@@ -106,7 +106,7 @@ internal sealed class ImageAssetPickerDialog : Window
         _use.IsDefault = true;
         _use.Click += (_, _) => UseSelected();
         var actions = UiKit.ButtonRow(cancel, _use);
-        actions.Margin = new Thickness(8, 10, 8, 8);
+        actions.Margin = new Thickness(8);
 
         var body = new DockPanel();
         DockPanel.SetDock(actions, Dock.Bottom);

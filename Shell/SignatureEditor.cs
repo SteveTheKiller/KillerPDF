@@ -48,7 +48,7 @@ namespace KillerPDF.Shell
         private SignatureEdit? OpenSignatureEditor(SignatureDraft draft, string title)
         {
             bool imageMode = draft.Picture is not null;
-            var win = new Window { Title = title, Width = 460, SizeToContent = SizeToContent.Height };
+            var win = new Window { Title = title, Width = 452, SizeToContent = SizeToContent.Height };
             DialogFrame.Configure(win, this);
             win.Resources["ChromeCloseCorner"] = new CornerRadius(0, UiKit.RadWindow.TopRight, 0, 0);
 
@@ -59,7 +59,7 @@ namespace KillerPDF.Shell
                 Background = Brushes.White,
                 BorderBrush = new SolidColorBrush(Color.FromRgb(0xcc, 0xcc, 0xcc)),
                 BorderThickness = new Thickness(1),
-                Margin = new Thickness(12, 12, 12, 4),
+                Margin = new Thickness(8, 8, 8, 4),
                 CornerRadius = UiKit.RadControl,
                 Height = 170
             };
@@ -191,7 +191,7 @@ namespace KillerPDF.Shell
             }
 
             // ---- Controls ------------------------------------------------------------------------------
-            var controls = new Grid { Margin = new Thickness(14, 6, 12, 0) };
+            var controls = new Grid { Margin = new Thickness(8, 6, 8, 0) };
             controls.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             controls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             controls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
@@ -330,7 +330,7 @@ namespace KillerPDF.Shell
 
             // ---- Buttons -------------------------------------------------------------------------------
             SignatureEdit? result = null;
-            var btnPanel = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(12, 10, 12, 12) };
+            var btnPanel = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8) };
             if (!imageMode)
             {
                 var clearBtn = UiKit.Make(Loc("Str_Sig_Clear"), accent: false);

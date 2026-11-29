@@ -173,7 +173,7 @@ internal static class DialogParts
     /// </summary>
     internal static DockPanel Footer(Button[] confirm, params UIElement[] left)
     {
-        var footer = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
+        var footer = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
         StackPanel buttons = UiKit.ButtonRow(confirm);
         buttons.VerticalAlignment = VerticalAlignment.Center;
         buttons.Margin = new Thickness(12, 0, 0, 0);
