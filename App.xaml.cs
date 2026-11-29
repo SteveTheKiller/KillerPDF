@@ -1057,6 +1057,10 @@ namespace KillerPDF
             trig.Setters.Add(new Setter(Button.BackgroundProperty, hoverBg));
             trig.Setters.Add(new Setter(Button.ForegroundProperty, Brushes.White));
             s.Triggers.Add(trig);
+            // Pressed lightens the hover fill, like the Windows caption close button.
+            var pressed = new Trigger { Property = Button.IsPressedProperty, Value = true };
+            pressed.Setters.Add(new Setter(UIElement.OpacityProperty, 0.75));
+            s.Triggers.Add(pressed);
 
             return new Button
             {
@@ -1709,6 +1713,9 @@ namespace KillerPDF
             hoverTrigger.Setters.Add(new Setter(Button.BackgroundProperty, redHover));
             hoverTrigger.Setters.Add(new Setter(Button.ForegroundProperty, Brushes.White));
             closeBtnStyle.Triggers.Add(hoverTrigger);
+            var pressedTrigger = new Trigger { Property = Button.IsPressedProperty, Value = true };
+            pressedTrigger.Setters.Add(new Setter(UIElement.OpacityProperty, 0.75));
+            closeBtnStyle.Triggers.Add(pressedTrigger);
 
             var closeBtn = new Button
             {

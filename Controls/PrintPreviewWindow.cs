@@ -349,6 +349,8 @@ namespace KillerPDF
             hover.Setters.Add(new Setter(Border.BackgroundProperty, R("ComboButtonHoverBrush"), "face"));
             template.Triggers.Add(hover);
             var pressed = new Trigger { Property = System.Windows.Controls.Primitives.ButtonBase.IsPressedProperty, Value = true };
+            pressed.Setters.Add(new Setter(Border.BackgroundProperty, R("SelectionBg"), "face"));
+            pressed.Setters.Add(new Setter(Control.ForegroundProperty, R("SelectionFg")));
             pressed.Setters.Add(new Setter(Border.BorderBrushProperty, R("BevelDarkBrush"), "light"));
             pressed.Setters.Add(new Setter(Border.BorderBrushProperty, R("BevelLightBrush"), "dark"));
             template.Triggers.Add(pressed);
@@ -1264,6 +1266,10 @@ namespace KillerPDF
             var baseStyle = new Trigger { Property = UIElement.IsEnabledProperty, Value = true };
             baseStyle.Setters.Add(normal);
             template.Triggers.Add(baseStyle);
+            var pressed = new Trigger { Property = System.Windows.Controls.Primitives.ButtonBase.IsPressedProperty, Value = true };
+            pressed.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("SelectionBg"), "face"));
+            pressed.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("SelectionFg")));
+            template.Triggers.Add(pressed);
             var on = new Trigger { Property = System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, Value = true };
             on.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("SelectionAccent"), "face"));
             on.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("OnPrimaryBrush")));

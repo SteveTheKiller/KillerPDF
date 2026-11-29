@@ -208,7 +208,8 @@ namespace KillerFamily.Controls
         /// <summary>
         /// The family card grid. Rules (Steve 2026-11-19), which this method enforces so apps don't relearn them:
         /// 1. Aim for three tiles across (CardColumns), so every card is the page cards' width. A long caption wraps
-        ///    inside its tile; it never widens the card. The one exception (Steve 2026-11-23): a fixed card of exactly
+        ///    inside its tile; it never widens the card, unless one word is wider than a caption (FitLongestWord,
+        ///    Steve 2026-11-28). The other exception (Steve 2026-11-23): a fixed card of exactly
         ///    four tiles that would leave a tile alone on a row is one row of four instead, wider by one tile, since a
         ///    lone tile with two empty spots beside it looks wrong.
         /// 2. Related tiles are one group and share a row: Copy, Cut and Paste; the turns; Save and Replace; Raise and
@@ -1287,6 +1288,42 @@ namespace KillerFamily.Controls
             else for (int i = 0; i < n; i++) foreach (var d in Descendants(VisualTreeHelper.GetChild(root, i))) yield return d;
         }
 
+        /// <summary>The caption width a tile wraps at (CardQuickButton's Caption), unless one word needs more.</summary>
+        public const double CaptionWidth = 80;
+
+        /// <summary>
+        /// A caption wraps between words, but a single word wider than the caption (Russian "администратора", German
+        /// "Eingabeaufforderung") would break mid-word. Rather than cut it, the card's captions widen to the longest
+        /// word, through the card's CardCaptionWidth resource, and the card grows by the same amount per column, so
+        /// every column stays equal (Steve 2026-11-28, the one exception to "a caption never widens the card").
+        /// English cards never hit this and keep the family width.
+        /// </summary>
+        private static void FitLongestWord(ContextMenu card, IEnumerable<string> captions, int across)
+        {
+            var face = new Typeface(card.FontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+            double widest = 0;
+            foreach (string caption in captions)
+                foreach (string word in caption.Split([' ', ' '], StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var text = new FormattedText(word, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, 11, Brushes.Black, 1.0);
+                    widest = Math.Max(widest, text.WidthIncludingTrailingWhitespace);
+                }
+            double need = Math.Ceiling(widest) + 2;
+            // A card rebuilt on each opening gets its width set again by its owner; a width that no longer matches
+            // the one this left means the card starts over at the family caption width.
+            if (!(card.Resources["CardCaptionWidthFor"] is double left && left == card.MaxWidth))
+                card.Resources["CardCaptionWidth"] = CaptionWidth;
+            double now = (double)card.Resources["CardCaptionWidth"];
+            if (need > now && across > 0)
+            {
+                card.Resources["CardCaptionWidth"] = need;
+                double grow = (need - now) * across;
+                if (card.MaxWidth is > 0 and < double.PositiveInfinity) card.MaxWidth += grow;
+                if (card.MinWidth > 0) card.MinWidth += grow;
+            }
+            card.Resources["CardCaptionWidthFor"] = card.MaxWidth;
+        }
+
         private static Border Strip(ContextMenu card, string name, Panel grid, List<CardTile?> list)
         {
             foreach (var tile in list)
@@ -1340,6 +1377,13 @@ namespace KillerFamily.Controls
                 button.SetValue(TileProperty, tile);
                 grid.Children.Add(button);
             }
+            int across = grid switch
+            {
+                Grid g when g.ColumnDefinitions.Count > 0 => g.ColumnDefinitions.Count,
+                UniformGrid u when u.Columns > 0 => u.Columns,
+                _ => list.Count(t => t is not null),
+            };
+            FitLongestWord(card, list.Where(t => t is not null).Select(t => (t!.Shown ?? t.Caption).TrimEnd('.', '…').TrimEnd()), across);
             var strip = new Border { Padding = new Thickness(0), Child = grid };
             strip.SetResourceReference(Border.BorderBrushProperty, "MenuBorderBrush");
             AutomationProperties.SetName(strip, name);

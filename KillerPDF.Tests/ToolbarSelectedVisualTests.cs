@@ -52,6 +52,30 @@ public sealed class ToolbarSelectedVisualTests
         Assert.Equal("{DynamicResource BevelLightBrush}", Value(triggers[pressed], "ToolbarBevelDark", "BorderBrush"));
     }
 
+    // Radios, checks, disclosure arrows and swatches mark their state another way; a fill there
+    // would cover the dot, the arrow or the color itself.
+    private static readonly string[] NoPressedFill = ["ThemeRadio", "TreeExpander", "OutlineExpander", "CardSwatch", ""];
+
+    [Theory]
+    [InlineData("Controls", "Controls.xaml")]
+    [InlineData("Shell", "MainWindow.xaml")]
+    public void EveryButtonStyleWithAHoverLookAlsoHasAPressedLook(string folder, string file)
+    {
+        var document = XDocument.Load(Path.Combine(FindRepositoryRoot(), folder, file));
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        string[] missing = [.. document.Descendants()
+            .Where(element => element.Name.LocalName == "Style" &&
+                ((string?)element.Attribute("TargetType") ?? "").EndsWith("Button", StringComparison.Ordinal))
+            .Where(style => !NoPressedFill.Contains((string?)style.Attribute(x + "Key") ?? ""))
+            .Where(style => Triggers(style, "IsMouseOver") && !Triggers(style, "IsPressed"))
+            .Select(style => (string?)style.Attribute(x + "Key") ?? "(implicit)")];
+
+        Assert.Empty(missing);
+
+        static bool Triggers(XElement style, string property) => style.Descendants()
+            .Any(element => element.Name.LocalName == "Trigger" && (string?)element.Attribute("Property") == property);
+    }
+
     private static string FindRepositoryRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

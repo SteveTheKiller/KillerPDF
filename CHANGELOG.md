@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Chinese text in DFKai-SB, MingLiU, PMingLiU and the other DynaLab stroke fonts shows as proper characters instead of scrambled strokes.
 - With Windows scaling above 100%, such as a 4K monitor at 150%, the page's border no longer shows as a line under the active tab.
 - The rename, signature, image picker, measurement and split dialogs sit 8px from the window's sides and 8px around their buttons, instead of up to 20px. The page windows keep 8px under their buttons instead of 12px.
+- Letters with a thin outline in a second color, such as a red heading outlined in darker red, no longer turn into a solid bar in thumbnails and zoomed-out pages.
 
 ### Changed
 
@@ -21,8 +22,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The portable copy's PORTABLE link sits in the footer between the version and the copyright, as text instead of a button, and still opens the install dialog.
 - The version, PORTABLE and copyright links in the footer brighten and underline under the pointer and dim while clicked.
 - The buttons on the tool options bars (Bold, Italic, Strikethrough, Underline, size steppers, shape and measure types, colors) look like the main toolbar's. They have no box, light up under the pointer and fill with the selection color while pressed or on.
-- The main toolbar's buttons fill with the selection color while pressed.
+- Every button fills with the selection color while pressed, from the main toolbar to tabs, sidebars, the footer, calendars, dialogs and the window caption buttons.
 - On 98SE, the main toolbar and tool options buttons raise a beveled edge under the pointer and sink it while pressed, since the hover color matches the bar.
+- Card tile captions wrap in full instead of cutting off after two lines, and a card widens its captions when one word is too long, so long Russian and German words show whole.
+- Horizontal scrollbars float over the content like the vertical ones, without an empty strip along the bottom. 98SE keeps its classic bar row.
 
 ### Added
 

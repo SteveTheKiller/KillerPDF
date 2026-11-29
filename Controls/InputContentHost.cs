@@ -27,6 +27,17 @@ namespace KillerFamily.Controls
 
         /// <summary>The compact inset, plus any room the field reserves on one side beyond the other
         /// (the file dialog's path box keeps clear of its recent-locations arrow that way).</summary>
+        /// <summary>
+        /// Dim italic text an empty field shows until it gets focus ("Search"). The DarkTextBox template draws it;
+        /// a field without one shows nothing.
+        /// </summary>
+        public static readonly DependencyProperty HintProperty = DependencyProperty.RegisterAttached(
+            "Hint", typeof(string), typeof(InputContentHost), new FrameworkPropertyMetadata(null));
+
+        public static string? GetHint(DependencyObject element) => (string?)element.GetValue(HintProperty);
+
+        public static void SetHint(DependencyObject element, string? value) => element.SetValue(HintProperty, value);
+
         private static object Compact(Thickness? compact, Thickness field)
         {
             if (compact is not Thickness inset) return field;

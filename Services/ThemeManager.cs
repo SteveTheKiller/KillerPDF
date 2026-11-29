@@ -875,6 +875,9 @@ namespace KillerPDF.Services
             SetIfAbsent("ScrollArrowSize", 0.0);
             // 12, the width the ScrollBar style already used. 98SE asks for 16, a real Win98 bar.
             SetIfAbsent("ScrollBarThickness", 12.0);
+            // 2: a scroll viewport runs on under its horizontal bar, which floats over the
+            // content as the vertical one does. 98SE states 1, a reserved Win98 bar row.
+            SetIfAbsent("ScrollViewportRowSpan", 2);
             SetIfAbsent("ScrollThumbBrush", Transparent);
             SetIfAbsent("ScrollThumbHoverBrush", Transparent);
             // 4,0 - the inset the thumb already had, which is what makes it read as a slim
