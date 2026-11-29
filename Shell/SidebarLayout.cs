@@ -318,20 +318,18 @@ namespace KillerPDF.Shell
             UpdateFooterFade();
         }
 
-        // Portable follows the document area: centred under the pane in single view, centred on
-        // the pane divider in split view. When that spot would run into the page-size readout it
-        // anchors immediately left of it instead. The status text trims before the badge.
+        // The document controls get what the version corner leaves, which includes the portable
+        // link when it shows, so the status text trims before either one.
         private double _footerMinimumWidth;
         private bool _footerMinimumWidthQueued;
 
         private void UpdateFooterFade()
         {
-            if (StatusText is null || PortableBadge is null || FooterBorder is null
+            if (StatusText is null || FooterBorder is null
                 || FooterDocumentControls is null || FooterVersionCell is null) return;
-            if (Viewer is null || PortableBadge.Parent is not FrameworkElement host || host.ActualWidth <= 0) return;
+            if (Viewer is null || FooterVersionCell.Parent is not FrameworkElement host || host.ActualWidth <= 0) return;
 
-            double badgeReserve = PortableBadge.Visibility == Visibility.Visible ? PortableBadge.ActualWidth + 16 : 0;
-            double fixedWidth = FooterVersionCell.DesiredSize.Width + badgeReserve + 48;
+            double fixedWidth = FooterVersionCell.DesiredSize.Width + 48;
             double margins = FooterDocumentControls.Margin.Left + FooterDocumentControls.Margin.Right;
             double widestTool = Math.Max(PageSizeLabel.DesiredSize.Width, ZoomBox.DesiredSize.Width);
             double minimumTools = widestTool + 48 + margins;
@@ -353,32 +351,6 @@ namespace KillerPDF.Shell
             if (Math.Abs(FooterDocumentControls.MaxWidth - available) > .5)
                 FooterDocumentControls.MaxWidth = available;
             UpdateFooterToolsOverflow();
-
-            Grid.SetColumn(PortableBadge, 0);
-            Grid.SetColumnSpan(PortableBadge, 4);
-            PortableBadge.HorizontalAlignment = HorizontalAlignment.Left;
-
-            double badgeWidth = PortableBadge.ActualWidth;
-            if (PortableBadge.Visibility != Visibility.Visible || badgeWidth <= 0)
-            {
-                PortableBadge.Margin = new Thickness(0);
-                StatusText.MaxWidth = double.PositiveInfinity;
-                return;
-            }
-
-            double X(UIElement e, double x) => e.TranslatePoint(new Point(x, 0), host).X;
-            bool split = ViewerB is not null && ViewerB.Visibility == Visibility.Visible && ViewerB.ActualWidth > 0;
-            double target = split
-                ? (X(Viewer, Viewer.ActualWidth) + X(ViewerB!, 0)) / 2   // the divider between the panes
-                : X(Viewer, Viewer.ActualWidth / 2);                     // the middle of the pane
-
-            double anchoredLeft = X(FooterDocumentControls, 0) - 8 - badgeWidth;   // just left of the page size
-            double left = Math.Min(target - badgeWidth / 2, anchoredLeft);
-            double statusLeft = X(StatusText, 0);
-            left = Math.Max(left, statusLeft);
-
-            PortableBadge.Margin = new Thickness(left, 0, 0, 0);
-            StatusText.MaxWidth = Math.Max(0, left - statusLeft - 16);
         }
 
         private void FooterAnchor_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateFooterFade();

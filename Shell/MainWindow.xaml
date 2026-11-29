@@ -2834,23 +2834,6 @@
                     <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelDarkBrush}" BorderThickness="{DynamicResource FooterCellLightThickness}"/>
                     <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelLightBrush}" BorderThickness="{DynamicResource FooterCellDarkThickness}"/>
                 </Grid>
-                <!-- Portable install action sits immediately left of the document controls. -->
-                <Grid x:Name="PortableBadge" Grid.Column="1" Panel.ZIndex="3"
-                      HorizontalAlignment="Right" VerticalAlignment="Center"
-                      Margin="6,0,8,0" Visibility="Collapsed">
-                    <Button x:Name="InstallBtn" Content="{DynamicResource Str_Portable}"
-                            Click="Install_Click" Style="{StaticResource OutlineButton}"
-                            ToolTip="{DynamicResource Str_Portable_InstallTip}"
-                            FontFamily="{DynamicResource UiFont}" FontSize="10"
-                            Padding="8,1"
-                            VerticalAlignment="Center">
-                        <!-- The footer action is deliberately a plain rectangle even in themes
-                             whose larger dialog controls use rounded corners. -->
-                        <Button.Resources>
-                            <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
-                        </Button.Resources>
-                    </Button>
-                </Grid>
                 <Grid x:Name="FooterDocumentControls" Grid.Column="2"
                       HorizontalAlignment="Right" Margin="{DynamicResource FooterCellMargin}" SizeChanged="FooterAnchor_SizeChanged">
                     <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelDarkBrush}"
@@ -2978,9 +2961,11 @@
                                 Visibility="Collapsed" Click="FooterToolsNext_Click" ToolTip="{DynamicResource Str_Scroll_Right}"/>
                     </Grid>
                 </Grid>
-                <!-- The version and copyright are the KillerUI kit's footer corner, at the family spacing from the grip. -->
+                <!-- The version, the portable link and the copyright are the KillerUI kit's footer corner,
+                     at the family spacing from the grip. -->
                 <kfc:FooterCorner x:Name="FooterVersionCell" Grid.Column="3"
-                                  SizeChanged="FooterAnchor_SizeChanged" VersionClick="VersionLabel_Click"/>
+                                  SizeChanged="FooterAnchor_SizeChanged" VersionClick="VersionLabel_Click"
+                                  PortableClick="Install_Click"/>
             </Grid>
             </Grid>
         </Border>

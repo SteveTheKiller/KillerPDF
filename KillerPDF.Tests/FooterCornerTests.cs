@@ -28,4 +28,16 @@ public sealed class FooterCornerTests
         // 25 puts the copyright 8 px clear of the grip, whose dots start 17 px in from the window's edge.
         Assert.Contains("public const double CornerGap = 25;", Read("Controls", "FooterCorner.cs"));
     }
+
+    // The portable action is a text link in the corner, between the version and the copyright, and it still
+    // opens the install dialog. The old outlined button floated in the footer's middle.
+    [Fact]
+    public void ThePortableLinkLivesInTheCornerAndOpensTheInstallDialog()
+    {
+        string window = Read("Shell", "MainWindow.xaml");
+        Assert.DoesNotContain("x:Name=\"PortableBadge\"", window);
+        Assert.DoesNotContain("x:Name=\"InstallBtn\"", window);
+        Assert.Contains("PortableClick=\"Install_Click\"", window);
+        Assert.Contains("PortableBadge => FooterVersionCell.PortableText", Read("Shell", "MainWindow.xaml.cs"));
+    }
 }

@@ -1,22 +1,21 @@
 #nullable enable
-using System;
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Navigation;
 
 namespace KillerFamily.Controls
 {
     /// <summary>
-    /// The right end of every app's footer: the version label, which opens the app's About card, and the
-    /// copyright with its link to thekiller.net. The spacing lives here so no app can drift from it: 12 px
-    /// after the version and 25 px after the copyright, which ends the text 8 px before the corner grip's
-    /// 13 px canvas, set 4 px in from the edge (steve-rules: the same 8 px in every app). The cell margin, its padding and
-    /// the 98SE bevel come from the theme (FooterCellMargin, FooterCornerPadding, FooterBevel*). The app sets
-    /// <see cref="VersionText"/>'s text and handles <see cref="VersionClick"/>.
+    /// The right end of every app's footer: the version label, which opens the app's About card, the
+    /// portable link, which opens the install dialog and shows only while the app runs portable, and the
+    /// copyright, which links to thekiller.net. All three are <see cref="FooterLink"/>s with the same hover
+    /// and press look. The spacing lives here so no app can drift from it: 12 px after the version and
+    /// after the portable link, and 25 px after the copyright, which ends the text 8 px before the corner
+    /// grip's 13 px canvas, set 4 px in from the edge (steve-rules: the same 8 px in every app). The cell
+    /// margin, its padding and the 98SE bevel come from the theme (FooterCellMargin, FooterCornerPadding,
+    /// FooterBevel*). The app sets <see cref="VersionText"/>'s text, handles <see cref="VersionClick"/> and
+    /// <see cref="PortableClick"/>, and shows <see cref="PortableText"/> when it runs portable.
     /// </summary>
     public sealed class FooterCorner : Grid
     {
@@ -29,11 +28,20 @@ namespace KillerFamily.Controls
         /// <summary>The version label. The app sets its text, such as "v1.9.3".</summary>
         public TextBlock VersionText { get; }
 
-        /// <summary>The copyright line with its link.</summary>
+        /// <summary>The portable link, collapsed until the app shows it for a portable copy.</summary>
+        public TextBlock PortableText { get; }
+
+        /// <summary>The copyright line, a link to thekiller.net.</summary>
         public TextBlock Copyright { get; }
+
+        /// <summary>The address the copyright opens.</summary>
+        public const string CopyrightUri = "https://thekiller.net";
 
         /// <summary>The version label was clicked; the app opens its About card.</summary>
         public event MouseButtonEventHandler? VersionClick;
+
+        /// <summary>The portable link was clicked; the app opens its install dialog.</summary>
+        public event RoutedEventHandler? PortableClick;
 
         public FooterCorner()
         {
@@ -61,19 +69,22 @@ namespace KillerFamily.Controls
             row.Children.Add(divider);
 
             VersionText = Text(VersionGap);
-            VersionText.Cursor = Cursors.Hand;
             VersionText.SetResourceReference(ToolTipProperty, "Str_TT_About");
+            FooterLink.SetIsLink(VersionText, true);
             VersionText.MouseLeftButtonDown += (sender, e) => VersionClick?.Invoke(sender, e);
             row.Children.Add(VersionText);
 
+            PortableText = Text(VersionGap);
+            PortableText.Visibility = Visibility.Collapsed;
+            PortableText.SetResourceReference(TextBlock.TextProperty, "Str_Portable");
+            PortableText.SetResourceReference(ToolTipProperty, "Str_Portable_InstallTip");
+            FooterLink.AddClickHandler(PortableText, (sender, e) => PortableClick?.Invoke(sender, e));
+            row.Children.Add(PortableText);
+
+            // The whole line is the link, so the pointer, the underline and the click all agree.
             Copyright = Text(CornerGap);
-            var year = new Run("© 2026 ");
-            year.SetResourceReference(TextElement.ForegroundProperty, "TextFooter");
-            var link = new Hyperlink(new Run("Steve the Killer")) { NavigateUri = new Uri("https://thekiller.net"), TextDecorations = null };
-            link.SetResourceReference(TextElement.ForegroundProperty, "TextFooter");
-            link.RequestNavigate += Open;
-            Copyright.Inlines.Add(year);
-            Copyright.Inlines.Add(link);
+            Copyright.Text = "© 2026 Steve the Killer";
+            FooterLink.SetNavigateUri(Copyright, CopyrightUri);
             row.Children.Add(Copyright);
 
             Children.Add(row);
@@ -86,14 +97,6 @@ namespace KillerFamily.Controls
             text.SetResourceReference(TextBlock.ForegroundProperty, "TextFooter");
             text.SetResourceReference(TextBlock.FontFamilyProperty, "BrandSansFont");
             return text;
-        }
-
-        // No registered handler or a failed shell launch must not take the window down.
-        private static void Open(object sender, RequestNavigateEventArgs e)
-        {
-            try { Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true }); }
-            catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException) { }
-            e.Handled = true;
         }
     }
 }
