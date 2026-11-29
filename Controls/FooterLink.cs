@@ -10,8 +10,8 @@ namespace KillerFamily.Controls
     /// <summary>
     /// The footer's text links: the version label, the portable link and the copyright. Each one is its
     /// own target (About, the install dialog, thekiller.net), so each one shows the same two states while
-    /// it is pointed at and pressed: full opacity and an underline under the pointer, and a dip to
-    /// <see cref="PressedOpacity"/> while the button is down. No shadow, glow or lift, as on every button.
+    /// it is pointed at and pressed: a lighter gray at full opacity under the pointer, with no underline,
+    /// and the family's DangerRed while the button is down. No shadow, glow or lift, as on every button.
     ///
     /// Set <c>kfc:FooterLink.IsLink="True"</c> on a TextBlock for the states alone, when the element
     /// already handles its own click (the version label opens About on mouse down). Handle
@@ -27,8 +27,13 @@ namespace KillerFamily.Controls
         /// <summary>Opacity under the pointer.</summary>
         public const double HoverOpacity = 1.0;
 
-        /// <summary>Opacity while the mouse button is held on the link.</summary>
-        public const double PressedOpacity = 0.5;
+        /// <summary>Opacity while the mouse button is held on the link, which turns red then.</summary>
+        public const double PressedOpacity = 1.0;
+
+        /// <summary>The resource a pressed link takes its color from, and the color when no theme has it.</summary>
+        public const string PressedBrushKey = "DangerRed";
+        private static readonly System.Windows.Media.Brush PressedFallback =
+            (System.Windows.Media.Brush)new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xE0, 0x44, 0x44)).GetAsFrozen();
 
         public static readonly DependencyProperty IsLinkProperty = DependencyProperty.RegisterAttached(
             "IsLink", typeof(bool), typeof(FooterLink), new PropertyMetadata(false, OnIsLinkChanged));
@@ -67,6 +72,9 @@ namespace KillerFamily.Controls
 
         private static readonly DependencyProperty PressedProperty = DependencyProperty.RegisterAttached(
             "Pressed", typeof(bool), typeof(FooterLink), new PropertyMetadata(false));
+
+        private static readonly DependencyProperty RedIsLocalProperty = DependencyProperty.RegisterAttached(
+            "RedIsLocal", typeof(bool), typeof(FooterLink), new PropertyMetadata(false));
 
         /// <summary>True while the mouse button is held on the link.</summary>
         public static bool IsPressed(DependencyObject element) => (bool)element.GetValue(PressedProperty);
@@ -131,7 +139,16 @@ namespace KillerFamily.Controls
             bool pressed = (bool)el.GetValue(PressedProperty);
             bool over = el.IsMouseOver || pressed;
             if (!double.IsNaN(rest)) el.Opacity = pressed ? PressedOpacity : over ? HoverOpacity : rest;
-            if (el is TextBlock text) text.TextDecorations = over ? TextDecorations.Underline : null;
+            if (el is not TextBlock text) return;
+            // SetCurrentValue keeps the app's theme reference under the red, and InvalidateProperty hands it back.
+            // A link that only inherits its color takes the red as its own value and clears it again.
+            bool inherits = ReferenceEquals(text.ReadLocalValue(TextBlock.ForegroundProperty), DependencyProperty.UnsetValue)
+                || (bool)text.GetValue(RedIsLocalProperty);
+            var red = el.TryFindResource(PressedBrushKey) as System.Windows.Media.Brush ?? PressedFallback;
+            if (pressed && inherits) { text.SetValue(RedIsLocalProperty, true); text.Foreground = red; }
+            else if (pressed) text.SetCurrentValue(TextBlock.ForegroundProperty, red);
+            else if (inherits) { text.ClearValue(RedIsLocalProperty); text.ClearValue(TextBlock.ForegroundProperty); }
+            else text.InvalidateProperty(TextBlock.ForegroundProperty);
         }
 
         // No registered handler or a failed shell launch must not take the window down.
