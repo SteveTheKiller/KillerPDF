@@ -26,6 +26,8 @@
     <Compile Include="..\Controls\MotifPlacement.cs" Link="Controls\MotifPlacement.cs" />
     <Compile Include="..\Services\PageCardLayout.cs" Link="Services\PageCardLayout.cs" />
     <Compile Include="..\Services\OcrSparseWordMerge.cs" Link="Services\OcrSparseWordMerge.cs" />
+    <Compile Include="..\Services\OcrWordBoxRepair.cs" Link="Services\OcrWordBoxRepair.cs" />
+    <Compile Include="..\Services\OcrRuleLines.cs" Link="Services\OcrRuleLines.cs" />
     <Compile Include="..\Services\ToolbarCard.cs" Link="Services\ToolbarCard.cs" />
     <Compile Include="..\Controls\ComboDrop.cs" Link="Controls\ComboDrop.cs" />
     <Compile Include="..\Controls\AltDrag.cs" Link="Controls\AltDrag.cs" />

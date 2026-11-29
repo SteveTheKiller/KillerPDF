@@ -27,27 +27,13 @@ namespace KillerPDF.Services
                 engine.SetVariable("tessedit_char_whitelist", characterWhitelist);
             try
             {
-                using Pix pix = CreateGrayscalePix(image, cancellationToken);
-                string text;
-                float confidence;
-                List<PdfOcrPixelWord> words;
-                // Tesseract allows one live page per engine, so each pass is disposed before the next starts.
-                using (Page page = engine.Process(pix))
-                {
-                    text = page.GetText() ?? "";
-                    confidence = page.GetMeanConfidence();
-                    words = ReadWords(page);
-                }
-                // A whitelisted read is a small field crop; a second pass there only costs time.
-                if (restricted) return new PdfOcrResult(text, confidence, words);
-
+                // Whitelisted field reads keep their pixels untouched; rule stripping was measured on whole pages only.
+                var gray = new Gray(restricted ? image.Pixels
+                    : OcrRuleLines.Strip(image.Pixels.Span, image.Width, image.Height), image.Width, image.Height);
                 cancellationToken.ThrowIfCancellationRequested();
-                // The words already read are painted out first, so the sparse pass only recognizes what is left.
-                List<PdfOcrPixelWord> sparse;
-                using (Pix leftover = CreateGrayscalePix(image, cancellationToken, words))
-                using (Page page = engine.Process(leftover, PageSegMode.SparseText))
-                    sparse = ReadWords(page);
-                return OcrSparseWordMerge.Merge(text, confidence, words, sparse);
+                using Pix pix = CreateGrayscalePix(gray, cancellationToken);
+                using Page page = engine.Process(pix);
+                return new PdfOcrResult(page.GetText() ?? "", page.GetMeanConfidence(), ReadWords(page, gray));
             }
             finally
             {
@@ -56,9 +42,13 @@ namespace KillerPDF.Services
             }
         }
 
-        private static List<PdfOcrPixelWord> ReadWords(Page page)
+        private readonly record struct Gray(ReadOnlyMemory<byte> Pixels, int Width, int Height);
+
+        private static List<PdfOcrPixelWord> ReadWords(Page page, Gray image)
         {
             var words = new List<PdfOcrPixelWord>();
+            var squashed = new List<(int Letters, int Leading, int Trailing)>();
+            var letters = new List<(int Left, int Right)>();
             using var iter = page.GetIterator();
             iter.Begin();
             do
@@ -68,18 +58,43 @@ namespace KillerPDF.Services
                     string word = iter.GetText(PageIteratorLevel.Word) ?? "";
                     if (!string.IsNullOrWhiteSpace(word) && bounds.X2 > bounds.X1 && bounds.Y2 > bounds.Y1)
                     {
-                        words.Add(new PdfOcrPixelWord(word,
-                            iter.GetConfidence(PageIteratorLevel.Word) / 100f,
-                            bounds.X1, bounds.Y1, bounds.X2, bounds.Y2));
+                        float confidence = iter.GetConfidence(PageIteratorLevel.Word) / 100f;
+                        letters.Clear();
+                        do
+                        {
+                            if (iter.TryGetBoundingBox(PageIteratorLevel.Symbol, out var letter))
+                                letters.Add((letter.X1, letter.X2));
+                        }
+                        while (!iter.IsAtFinalOf(PageIteratorLevel.Word, PageIteratorLevel.Symbol)
+                            && iter.Next(PageIteratorLevel.Word, PageIteratorLevel.Symbol));
+                        (int leading, int trailing) = OcrWordBoxRepair.SquashedLetters(letters);
+                        words.Add(new PdfOcrPixelWord(word, confidence, bounds.X1, bounds.Y1, bounds.X2, bounds.Y2));
+                        squashed.Add((letters.Count, leading, trailing));
                     }
                 }
             }
             while (iter.Next(PageIteratorLevel.Word));
+
+            // Repaired after every word is known, so each box stops at its neighbors on the same line.
+            for (int i = 0; i < words.Count; i++)
+            {
+                (int count, int leading, int trailing) = squashed[i];
+                if (leading == 0 && trailing == 0) continue;
+                PdfOcrPixelWord word = words[i];
+                int floor = 0, ceiling = image.Width;
+                foreach (PdfOcrPixelWord other in words)
+                {
+                    if (ReferenceEquals(other, word) || other.Bottom <= word.Top || other.Top >= word.Bottom) continue;
+                    if (other.Right <= word.Left) floor = Math.Max(floor, other.Right);
+                    else if (other.Left >= word.Right) ceiling = Math.Min(ceiling, other.Left);
+                }
+                words[i] = OcrWordBoxRepair.Repair(word, count, leading, trailing,
+                    image.Pixels.Span, image.Width, image.Height, floor, ceiling);
+            }
             return words;
         }
 
-        private static unsafe Pix CreateGrayscalePix(PdfOcrPreparedImage image,
-            CancellationToken cancellationToken, IReadOnlyList<PdfOcrPixelWord>? paintOut = null)
+        private static unsafe Pix CreateGrayscalePix(Gray image, CancellationToken cancellationToken)
         {
             Pix pix = Pix.Create(image.Width, image.Height, 8);
             PixData data = pix.GetData();
@@ -93,14 +108,6 @@ namespace KillerPDF.Services
                 for (int x = 0; x < image.Width; x++)
                     PixData.SetDataByte(row, x, pixels[source + x]);
             }
-            if (paintOut is not null)
-                foreach (PdfOcrPixelWord word in paintOut)
-                    for (int y = Math.Max(0, word.Top); y < Math.Min(image.Height, word.Bottom); y++)
-                    {
-                        uint* row = start + y * data.WordsPerLine;
-                        for (int x = Math.Max(0, word.Left); x < Math.Min(image.Width, word.Right); x++)
-                            PixData.SetDataByte(row, x, 255);
-                    }
             return pix;
         }
 
