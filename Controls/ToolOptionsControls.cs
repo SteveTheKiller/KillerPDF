@@ -248,7 +248,6 @@ namespace KillerPDF.Controls
                 // Last of the three, so a checked button keeps its face under the pointer.
                 var on = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = true };
                 AddSelectionFace(on);
-                AddSunkenEdge(on);
                 template.Triggers.Add(on);
             }
             var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
@@ -265,8 +264,8 @@ namespace KillerPDF.Controls
             trigger.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("SelectionFg")));
         }
 
-        // A held or checked button sinks: the edge swaps its light and dark sides and shows at the
-        // hover thickness even when the pointer has left, as a latched Win98 toolbar button does.
+        // A held button sinks: the edge swaps its light and dark sides at the hover thickness.
+        // A checked button keeps the plain selection face at rest, like the main toolbar's active tool.
         private static void AddSunkenEdge(Trigger trigger)
         {
             trigger.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("BevelDarkBrush"), "bevelLight"));
