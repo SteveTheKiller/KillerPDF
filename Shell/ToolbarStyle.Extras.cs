@@ -85,7 +85,7 @@ namespace KillerPDF.Shell
                 if (bar is null) continue;
                 foreach (var btn in DescendantButtons(bar))
                     if (ReferenceEquals(btn, ToolPanBtn))
-                        _toolbarButtons.Add((btn, PanGlyph, "Str_Lbl_Pan"));
+                        _toolbarButtons.Add((btn, PanGlyph, "Str_Lbl_Hand"));
                     else if (ReferenceEquals(btn, ToolRotateBtn))
                         _toolbarButtons.Add((btn, TransformGlyph, "Str_Lbl_Rotate"));
                     else if (ReferenceEquals(btn, ComparePdfBtn))
@@ -289,7 +289,7 @@ namespace KillerPDF.Shell
         partial void ToolbarCaptionShedRank(string labelKey, ref int rank) => rank = labelKey switch
         {
             "Str_Lbl_ZoomOut" or "Str_Lbl_ZoomIn" => 0,
-            "Str_Lbl_Pan" or "Str_Lbl_Select" => 1,
+            "Str_Lbl_Hand" or "Str_Lbl_Select" => 1,
             "Str_Lbl_Undo" or "Str_Ctx_Redo" or "Str_Lbl_Clear" => 2,
             "Str_Lbl_New" or "Str_Lbl_Open" or "Str_Lbl_Close"
                 or "Str_Lbl_Save" or "Str_Lbl_Flatten" or "Str_Lbl_Ocr" or "Str_Lbl_Print" => 3,

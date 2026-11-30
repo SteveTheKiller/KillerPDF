@@ -1763,7 +1763,7 @@
                 <!-- Edit tools + zoom -->
                 <StackPanel x:Name="RightContainer" Orientation="Horizontal" HorizontalAlignment="Right">
                     <StackPanel x:Name="RightBar" Orientation="Horizontal">
-                    <Button x:Name="ToolPanBtn" Style="{StaticResource ToolbarButton}" Click="ToolPan_Click" ToolTip="{DynamicResource Str_TT_PanTool}">
+                    <Button x:Name="ToolPanBtn" Style="{StaticResource ToolbarButton}" Click="ToolPan_Click" ToolTip="{DynamicResource Str_TT_HandTool}">
                         <Path Width="14" Height="16" Stretch="Uniform"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                               StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"

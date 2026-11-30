@@ -234,6 +234,7 @@ namespace KillerPDF
             B("%ctrl%+%shift%+P",     "Str_Protect_Name",   "File", Cap("CtrlShift:P")),
 
             B("V",               "Str_Lbl_Select",    "Tools", Cap("V")),
+            B("P",               "Str_Lbl_Hand",      "Tools", Cap("P")),
             // One letter per tool. Tools used to take the number row by toolbar position as well,
             // which renumbered every time a tool was added and could not reach past the tenth.
             B("T",               "Str_Lbl_Text",      "Tools", Cap("T")),
@@ -298,7 +299,6 @@ namespace KillerPDF
             B("%ctrl%+1 / 2 / 3",  "Str_KS_ZoomPresets", "Nav", Cap("Ctrl:D1", "Str_Zoom_ActualSize"),
                                                             Cap("Ctrl:D2", "Str_Zoom_FitWidth"),
                                                             Cap("Ctrl:D3", "Str_Zoom_FitPage")),
-            B("P",             "Str_Lbl_Pan",        "Nav", Cap("P")),
             B("%middledrag%",  "Str_KS_PanView",     "Nav"),
             B("%spacedrag%",   "Str_KS_PanView",     "Nav", Cap("Space")),
             B("F9",            "Str_KS_ToggleSidebar","Nav", Cap("F9")),

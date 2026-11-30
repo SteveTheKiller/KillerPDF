@@ -163,7 +163,10 @@ public sealed class BookShortcutGateTests
         {
             var bindings = ShortcutTable.KsAll.Where(b => b.LabelKey == label || b.Caps.Any(c => c.LabelKey == label)).ToList();
             Assert.True(bindings.Count > 0, label + " is not in the shortcut table");
-            Assert.All(bindings, b => Assert.DoesNotContain(b.Cat, new[] { "Tools", "Edit" }));
+            if (label == "Str_Lbl_Hand")
+                Assert.All(bindings, b => Assert.Equal("Tools", b.Cat));
+            else
+                Assert.All(bindings, b => Assert.DoesNotContain(b.Cat, new[] { "Tools", "Edit" }));
         }
         string search = ShellSource.Read("Shell", "ToolSearch.cs");
         Assert.Contains("ToolSearchReadingCommands.Admits(HasReadingDocument, labelKey)", search);

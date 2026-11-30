@@ -34,10 +34,10 @@ namespace KillerPDF.Shell
         internal static readonly ToolbarLayout DefaultToolbarLayout = new(
             ["new", "close", "open", "save", "ocr", "flatten", "print", "undo", "redo", "compare", "-", "merge", "extract",
              "-", "delete", "moveup", "movedown"],
-            ["pan", "select", "text", "highlight", "line", "shape", "draw", "image", "signature", "crop", "transform",
+            ["select", "text", "highlight", "line", "shape", "draw", "image", "signature", "crop", "transform",
              "colorcorrection", "measure", "redact", "stamp", "-", "formfield", "-", "clear",
              "-", "search"],
-            []);
+            ["pan"]);
 
         // Buttons leave the bar for the More menu in this order as the window narrows, a group at a
         // time: the most occasional first, the text-markup tools last. File basics lose their
@@ -97,7 +97,7 @@ namespace KillerPDF.Shell
             Add("delete", DeletePagesBtn, DeletePagesBtn, MiDelete, "\uE8C6", "Str_Lbl_Delete", null, Delete_Click);
             Add("moveup", MovePageUpBtn, MovePageUpBtn, MiMoveUp, "\uE74A", "Str_Lbl_MoveUp", null, MoveUp_Click);
             Add("movedown", MovePageDownBtn, MovePageDownBtn, MiMoveDown, "\uE74B", "Str_Lbl_MoveDown", null, MoveDown_Click);
-            Add("pan", ToolPanBtn, ToolPanBtn, null, PanGlyph, "Str_Lbl_Pan", "P", ToolPan_Click);
+            Add("pan", ToolPanBtn, ToolPanBtn, null, PanGlyph, "Str_Lbl_Hand", "P", ToolPan_Click);
             Add("select", ToolSelectBtn, ToolSelectBtn, null, "\uE8B0", "Str_Lbl_Select", "V", ToolSelect_Click);
             Add("text", ToolTextBtn, ToolTextBtn, MiText, "\uE8D2", "Str_Lbl_Text", "T", ToolText_Click);
             Add("highlight", ToolHighlightBtn, ToolHighlightBtn, MiHighlight, "\uE7E6", "Str_Lbl_Highlight", "H", ToolHighlight_Click);
@@ -223,6 +223,7 @@ namespace KillerPDF.Shell
         internal static ToolbarLayout NormalizeToolbarLayout(ToolbarLayout layout)
         {
             var known = DefaultToolbarLayout.Left.Concat(DefaultToolbarLayout.Right)
+                .Concat(DefaultToolbarLayout.More)
                 .Where(id => id != ToolbarSeparatorToken).ToHashSet();
             var seen = new HashSet<string>();
             List<string> Clean(IEnumerable<string> ids, bool separators)
@@ -244,6 +245,8 @@ namespace KillerPDF.Shell
                 left.Add(id);
             foreach (string id in DefaultToolbarLayout.Right.Where(id => id != ToolbarSeparatorToken && !seen.Contains(id)))
                 right.Add(id);
+            foreach (string id in DefaultToolbarLayout.More.Where(id => id != ToolbarSeparatorToken && !seen.Contains(id)))
+                more.Add(id);
             return new ToolbarLayout(left, right, more);
         }
 

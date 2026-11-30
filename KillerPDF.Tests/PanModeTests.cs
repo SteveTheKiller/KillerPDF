@@ -1,4 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
 using KillerPDF.Controls;
 using KillerPDF.Services;
 using Xunit;
@@ -24,7 +28,7 @@ public sealed class PanModeTests
     public void PanShortcutIsRemappableAndAdmittedForReadingBooks()
     {
         Assert.Contains(ShortcutRemap.Commands, command =>
-            command.Original.Layer == KbLayer.Base && command.Original.Id == "P" && command.LabelKey == "Str_Lbl_Pan");
+            command.Original.Layer == KbLayer.Base && command.Original.Id == "P" && command.LabelKey == "Str_Lbl_Hand");
 
         var remap = new ShortcutRemap();
         Assert.Equal("Str_Lbl_Select", remap.Assign(new KsCap(KbLayer.Base, "P", ""), new KsCap(KbLayer.Base, "V", "")));
@@ -32,8 +36,50 @@ public sealed class PanModeTests
         Assert.Null(remap.Translate(KbLayer.Base, "P"));
         Assert.Equal<(KbLayer, string)?>((KbLayer.Base, "P"), remap.Translate(KbLayer.Base, "Q"));
 
-        Assert.True(ToolSearchReadingCommands.Admits(hasReadingDocument: true, "Str_Lbl_Pan"));
-        Assert.False(ToolSearchReadingCommands.Admits(hasReadingDocument: false, "Str_Lbl_Pan"));
+        Assert.True(ToolSearchReadingCommands.Admits(hasReadingDocument: true, "Str_Lbl_Hand"));
+        Assert.False(ToolSearchReadingCommands.Admits(hasReadingDocument: false, "Str_Lbl_Hand"));
+    }
+
+    [Fact]
+    public void HandToolStartsInMoreMenuAndMissingMoreIdsDoNotLandOnCustomBars()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "KillerPDF.sln"))) dir = dir.Parent;
+        Assert.NotNull(dir);
+        string config = AppContext.BaseDirectory.Contains(@"\Release\") ? "Release" : "Debug";
+        string dll = Path.Combine(dir!.FullName, "bin", config, "net10.0-windows", "KillerPDF.dll");
+        Assert.True(File.Exists(dll), "build KillerPDF first: " + dll);
+
+        Assembly app = Assembly.LoadFrom(dll);
+        Type window = app.GetType("KillerPDF.Shell.MainWindow", throwOnError: true)!;
+        Type layoutType = window.GetNestedType("ToolbarLayout", BindingFlags.NonPublic | BindingFlags.Public)!;
+        const BindingFlags Any = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+        object defaults = window.GetField("DefaultToolbarLayout", Any)!.GetValue(null)!;
+        MethodInfo normalize = window.GetMethod("NormalizeToolbarLayout", Any)!;
+
+        static string[] List(Type type, object layout, string name) =>
+            [.. (IEnumerable<string>)type.GetProperty(name)!.GetValue(layout)!];
+
+        Assert.Equal("select", List(layoutType, defaults, "Right")[0]);
+        Assert.DoesNotContain("pan", List(layoutType, defaults, "Right"));
+        Assert.Contains("pan", List(layoutType, defaults, "More"));
+
+        object legacyCustom = Activator.CreateInstance(layoutType,
+            new[] { "new", "open" },
+            new[] { "select", "text" },
+            new[] { "compare" })!;
+        object normalized = normalize.Invoke(null, [legacyCustom])!;
+        Assert.DoesNotContain("pan", List(layoutType, normalized, "Left"));
+        Assert.DoesNotContain("pan", List(layoutType, normalized, "Right"));
+        Assert.Contains("pan", List(layoutType, normalized, "More"));
+
+        object placedOnBar = Activator.CreateInstance(layoutType,
+            new[] { "new", "open" },
+            new[] { "pan", "select", "text" },
+            Array.Empty<string>())!;
+        object normalizedBar = normalize.Invoke(null, [placedOnBar])!;
+        Assert.Contains("pan", List(layoutType, normalizedBar, "Right"));
+        Assert.DoesNotContain("pan", List(layoutType, normalizedBar, "More"));
     }
 
     [Fact]
