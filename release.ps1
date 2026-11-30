@@ -644,7 +644,7 @@ try {
         } else {
             Write-Host "    Updating README source link to $Tag"
             [System.IO.File]::WriteAllText($readmePath, $readmeNew)
-            git commit README.md -m "v${Version} - docs: point README source link at release" --quiet
+            git commit --only README.md -m "v${Version} - docs: point README source link at release" --quiet
             if ($LASTEXITCODE -ne 0) { throw "README source-link commit failed" }
         }
     }
@@ -715,8 +715,11 @@ try {
 
         $siteDirty = git status --porcelain pdf-landing
         if ($siteDirty) {
-            git add pdf-landing
-            git commit -m "v${Version} - docs: update landing release info" --quiet
+            $siteCommitFiles = @(Get-ChildItem -LiteralPath $siteDir -Filter '*.html' -File -Recurse | ForEach-Object { $_.FullName }) +
+                @((Join-Path $siteDir 'kp-i18n.js'), (Join-Path $siteDir 'engine/engine-site-facts.js'))
+            git add -- @siteCommitFiles
+            if ($LASTEXITCODE -ne 0) { throw "Landing page staging failed. Nothing was pushed or published." }
+            git commit --only @siteCommitFiles -m "v${Version} - docs: update landing release info" --quiet
             if ($LASTEXITCODE -ne 0) { throw "Landing page commit failed" }
             Write-Host "    pdf-landing updated to v$Version (pushed with the release)"
             Write-Host "    Remember: killerpdf.net does NOT auto-deploy. Drag pdf-landing/ into Cloudflare Pages." -ForegroundColor Yellow
@@ -762,6 +765,7 @@ try {
     }
 
     git fetch origin $defaultBranch --quiet
+    if ($LASTEXITCODE -ne 0) { throw "Could not refresh origin before release publication. Nothing was pushed or published." }
     if ($releaseBase -ne (git rev-parse "origin/$defaultBranch").Trim()) {
         if ($DryRun) { Write-Warning "Local $defaultBranch and origin/$defaultBranch differ. A real release requires pushing or pulling first." }
         else { throw "origin/$defaultBranch moved while the release ran. Pull, then run the release again. Local release commits were not pushed." }
@@ -835,6 +839,7 @@ try {
 
     Write-Host "`n==> Tagging $Tag..." -ForegroundColor Cyan
     git tag -a $Tag -m "KillerPDF $Tag"
+    if ($LASTEXITCODE -ne 0) { throw "Tag creation failed. No release tag was pushed or published." }
     git push origin $Tag
     if ($LASTEXITCODE -ne 0) { throw "Tag push failed. The release commits are on origin/$defaultBranch but no tag or release exists; push $Tag and create the release, or delete the local tag and run again." }
 
