@@ -234,6 +234,7 @@ namespace KillerPDF
             B("%ctrl%+%shift%+P",     "Str_Protect_Name",   "File", Cap("CtrlShift:P")),
 
             B("V",               "Str_Lbl_Select",    "Tools", Cap("V")),
+            B("P",               "Str_Lbl_Hand",      "Tools", Cap("P")),
             // One letter per tool. Tools used to take the number row by toolbar position as well,
             // which renumbered every time a tool was added and could not reach past the tenth.
             B("T",               "Str_Lbl_Text",      "Tools", Cap("T")),
