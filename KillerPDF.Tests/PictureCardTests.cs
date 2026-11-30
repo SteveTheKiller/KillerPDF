@@ -60,7 +60,7 @@ public sealed class PictureCardTests
     public void BothKindsOfPictureGetTheFullCard()
     {
         string card = Read("Shell", "PictureCard.cs");
-        string grid = Between(card, "private void AddPictureCard(", "private FrameworkElement PictureCardHeader(");
+        string grid = Between(card, "private void AddPictureCard(", "private MenuItem PictureCardHeader(");
 
         foreach (string key in new[] { "Str_Ctx_FlipHorizontal", "Str_Ctx_FlipVertical", "Str_Ctx_ReplacePicture",
             "Str_ColorCorrection", "Str_Ctx_CopyText", "Str_Ctx_ResetSize", "Str_Ctx_RotateCCWShort", "Str_Ctx_UpsideDown",

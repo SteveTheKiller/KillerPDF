@@ -23,7 +23,7 @@ namespace KillerPDF.Shell
 
             // Every object card opens with the same nav row as the page card: Back, Forward, Undo, Redo, Print and the page.
             AddNavRow(_ctxMenu, hit.PageIndex);
-            _ctxMenu.Items.Add(CardSlot(WithHeaderDelete(AnnotationCardHeader(hit, multi, targets.Count), true), new Thickness(4, 2, 4, 6)));
+            _ctxMenu.Items.Add(AnnotationCardHeader(hit, multi, targets.Count));
 
             _annotations.TryGetValue(hit.PageIndex, out var pageList);
             int idx = pageList?.IndexOf(hit) ?? -1;
@@ -122,18 +122,16 @@ namespace KillerPDF.Shell
 
         // A mark card's Delete sits at the right end of its header, a nav-row icon button with the Del shortcut in its
         // tooltip, so the strip below keeps its room for the other actions (Steve 2026-11-19). One entry: no Delete tile.
-        private FrameworkElement WithHeaderDelete(FrameworkElement header, bool enabled) =>
-            WithHeaderAction(header, NavRowButton(_ctxMenu!, "\uE74D", "Str_Ctx_DeleteSel", "Del", DeleteSelected, enabled));
+        private FrameworkElement HeaderDelete(bool enabled) =>
+            NavRowButton(_ctxMenu!, "\uE74D", "Str_Ctx_DeleteSel", "Del", DeleteSelected, enabled);
 
-        // Any object card's header button: it docks right, ahead of the title, so the title trims before the button goes.
-        private static FrameworkElement WithHeaderAction(FrameworkElement header, FrameworkElement button)
+        // Every object card's header is the kit's (KillerUI CardBuilder.Header): an optional icon, the title, a dim line,
+        // the divider over the tiles, and the card's header button docked at the right, so a long title scrolls under
+        // the pointer instead of pushing the button off.
+        private static MenuItem ObjectCardHeader(string title, string meta, FrameworkElement? icon = null, FrameworkElement? button = null)
         {
-            if (header is not DockPanel dock) return header;
-            button.VerticalAlignment = VerticalAlignment.Center;
-            button.Margin = new Thickness(8, 0, 0, 0);
-            DockPanel.SetDock(button, Dock.Right);
-            dock.Children.Insert(dock.Children.Count - 1, button);
-            return dock;
+            if (button is not null) button.Margin = new Thickness(8, 0, 0, 0);
+            return KillerFamily.Controls.CardBuilder.Header(title, meta, icon, actions: button);
         }
 
         // The Arrange tile's grid, six rows of three: align across, align down, spacing across, spacing down, matching
@@ -280,37 +278,22 @@ namespace KillerPDF.Shell
             if (gesture is null) ActiveViewer.RefreshSelectedTextBar();
         }
 
-        private FrameworkElement AnnotationCardHeader(PageAnnotation hit, bool multi, int count)
+        // A mark card's header: the mark's color dot, what it is, and its page, with Delete at the right end.
+        private MenuItem AnnotationCardHeader(PageAnnotation hit, bool multi, int count)
         {
             Color? color = hit switch { InkAnnotation ink => ink.GetColor(), HighlightAnnotation h => h.GetColor(), TextAnnotation t => t.GetColor(), MeasurementAnnotation m => m.GetColor(), _ => null };
             string title = multi ? string.Format(Loc("Str_Card_ItemsSelected"), count) : AnnotationKindLabel(hit);
             string meta = string.Format(Loc("Str_PageLabel"), hit.PageIndex + 1);
             if (!multi && color is { } shade && hit is HighlightAnnotation or InkAnnotation or MeasurementAnnotation)
                 meta += " · " + (int)Math.Round(shade.A / 255.0 * 100) + "%";
-            return ObjectCardHeader(title, meta, color);
-        }
-
-        // An object card's header: an optional color dot, the title and a dim line under it.
-        private static FrameworkElement ObjectCardHeader(string titleText, string meta, Color? color)
-        {
-            var dot = new Ellipse { Width = 10, Height = 10, StrokeThickness = 1, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
-            dot.SetResourceReference(Shape.StrokeProperty, "MenuBorderBrush");
-            if (color is { } c) dot.Fill = new SolidColorBrush(Color.FromRgb(c.R, c.G, c.B));
-            else dot.Visibility = Visibility.Collapsed;
-
-            var title = new TextBlock { Text = titleText, FontSize = 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
-            title.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-            var sub = new TextBlock { Text = meta, FontSize = 11, Margin = new Thickness(0, 1, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
-            sub.SetResourceReference(TextBlock.ForegroundProperty, "DimTextBrush");
-            var text = new StackPanel();
-            text.Children.Add(title);
-            text.Children.Add(sub);
-            var header = new DockPanel();
-            DockPanel.SetDock(dot, Dock.Left);
-            header.Children.Add(dot);
-            header.Children.Add(text);
-            System.Windows.Automation.AutomationProperties.SetName(header, title.Text);
-            return header;
+            FrameworkElement? dot = null;
+            if (color is { } c)
+            {
+                var ellipse = new Ellipse { Width = 10, Height = 10, StrokeThickness = 1, Fill = new SolidColorBrush(Color.FromRgb(c.R, c.G, c.B)) };
+                ellipse.SetResourceReference(Shape.StrokeProperty, "MenuBorderBrush");
+                dot = ellipse;
+            }
+            return ObjectCardHeader(title, meta, dot, HeaderDelete(true));
         }
 
         private FrameworkElement CardColorRow(List<PageAnnotation> targets)

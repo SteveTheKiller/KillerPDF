@@ -72,9 +72,8 @@ namespace KillerPDF.Shell
             string author = string.IsNullOrWhiteSpace(comment.Author) ? Loc("Str_Comments_NoAuthor") : comment.Author;
             string meta = author + " · " + string.Format(Loc("Str_PageLabel"), comment.PageIndex + 1);
             bool canChange = _doc is not null && _currentFile is not null;
-            var header = WithHeaderAction(ObjectCardHeader(Loc("Str_Annot_Comment"), meta, null),
-                NavRowButton(_ctxMenu, "\uE74D", "Str_Ctx_DeleteSel", null, () => DeleteComment(comment), canChange));
-            _ctxMenu.Items.Add(CardSlot(header, new Thickness(4, 2, 4, 6)));
+            _ctxMenu.Items.Add(ObjectCardHeader(Loc("Str_Annot_Comment"), meta,
+                button: NavRowButton(_ctxMenu, "\uE74D", "Str_Ctx_DeleteSel", null, () => DeleteComment(comment), canChange)));
             // A reply points at its comment by name, so a comment saved without one cannot take replies.
             CardTile[] actions =
             [

@@ -24,7 +24,7 @@ namespace KillerPDF.Shell
             bool canRemove = placed || ActiveViewer.CanDeleteSelectedSourceImageExt;
             // The nav row every object card shares with the page card.
             AddNavRow(_ctxMenu, picture.PageIndex);
-            _ctxMenu.Items.Add(CardSlot(WithHeaderDelete(PictureCardHeader(picture), canRemove), new Thickness(4, 2, 4, 6)));
+            _ctxMenu.Items.Add(PictureCardHeader(picture, canRemove));
 
             // Family card grid (KillerUI CardBuilder.TileGroups): three across, three full rows by default (Steve
             // 2026-11-28): Copy, Cut and Save; the three turns; the two flips and Replace. Paste, Color Correction,
@@ -77,28 +77,14 @@ namespace KillerPDF.Shell
             FocusFirstActionFromKeyboard(_ctxMenu, strip);
         }
 
-        private FrameworkElement PictureCardHeader(ImageAnnotation picture)
+        // The picture card's header: the kit's picture glyph, its pixel size and page, and Delete at the right end.
+        private MenuItem PictureCardHeader(ImageAnnotation picture, bool canRemove)
         {
-            var title = new TextBlock { Text = Loc("Str_Card_Picture"), FontSize = 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
-            title.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            string title = Loc("Str_Card_Picture");
             string meta = string.Format(Loc("Str_PageLabel"), picture.PageIndex + 1);
             if (PicturePixels(picture) is { } size) meta = $"{size.Width} × {size.Height} px · " + meta;
-            var sub = new TextBlock { Text = meta, FontSize = 11, Margin = new Thickness(0, 1, 0, 0) };
-            sub.SetResourceReference(TextBlock.ForegroundProperty, "DimTextBrush");
-            var glyph = new TextBlock
-            {
-                Text = "\uEB9F", FontSize = 18, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center,
-                FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets")
-            };
-            glyph.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryBrush");
-            var text = new StackPanel();
-            text.Children.Add(title);
-            text.Children.Add(sub);
-            var header = new DockPanel();
-            DockPanel.SetDock(glyph, Dock.Left);
-            header.Children.Add(glyph);
-            header.Children.Add(text);
-            System.Windows.Automation.AutomationProperties.SetName(header, title.Text + ", " + meta);
+            var header = ObjectCardHeader(title, meta, KillerFamily.Controls.CardBuilder.HeaderGlyph("\uEB9F", "PrimaryBrush"), HeaderDelete(canRemove));
+            System.Windows.Automation.AutomationProperties.SetName(header, title + ", " + meta);
             return header;
         }
 

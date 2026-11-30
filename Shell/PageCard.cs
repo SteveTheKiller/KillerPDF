@@ -25,7 +25,7 @@ namespace KillerPDF.Shell
             int selected = PageList.SelectedItems.Count;
             var row = page < PageList.Items.Count ? PageList.Items[page] as PageThumbnailVm : null;
 
-            menu.Items.Add(CardSlot(PageCardHeader(menu, page, selected, row), new Thickness(4, 2, 4, 6)));
+            menu.Items.Add(PageCardHeader(menu, page, selected, row));
             CardTile[] pageRow =
             [
                 new("\uE8C8", Loc("Str_Ctx_DuplicatePage"), null, () => DuplicatePage(page), false, true),
@@ -108,43 +108,22 @@ namespace KillerPDF.Shell
             return menu;
         }
 
-        private FrameworkElement PageCardHeader(ContextMenu menu, int page, int selected, PageThumbnailVm? row)
+        // The kit's card header (KillerUI CardBuilder.Header) with the page's thumbnail as its icon.
+        private MenuItem PageCardHeader(ContextMenu menu, int page, int selected, PageThumbnailVm? row)
         {
-            var thumb = new Border
-            {
-                Width = 26, Height = 34, Margin = new Thickness(0, 0, 12, 0), Background = Brushes.White,
-                BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Center
-            };
+            var thumb = new Border { Width = 26, Height = 34, Background = Brushes.White, BorderThickness = new Thickness(1) };
             thumb.SetResourceReference(Border.BorderBrushProperty, "MenuBorderBrush");
             var image = new Image { Stretch = Stretch.Uniform };
             if (row is not null) image.SetBinding(Image.SourceProperty, new Binding(nameof(PageThumbnailVm.Thumbnail)) { Source = row });
             thumb.Child = image;
 
             int count = _doc?.PageCount ?? 0;
-            var title = new TextBlock
-            {
-                Text = selected > 1 ? string.Format(Loc("Str_Card_PagesSelected"), selected) : string.Format(Loc("Str_PageOf"), page + 1, count),
-                FontSize = 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis
-            };
-            title.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-            var meta = new TextBlock { Text = selected > 1 ? string.Format(Loc("Str_PageOf"), page + 1, count) : PageCardMeta(page), FontSize = 11, Margin = new Thickness(0, 1, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
-            meta.SetResourceReference(TextBlock.ForegroundProperty, "DimTextBrush");
-            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            text.Children.Add(title);
-            text.Children.Add(meta);
-            var header = new DockPanel();
-            DockPanel.SetDock(thumb, Dock.Left);
-            header.Children.Add(thumb);
+            string title = selected > 1 ? string.Format(Loc("Str_Card_PagesSelected"), selected) : string.Format(Loc("Str_PageOf"), page + 1, count);
+            string meta = selected > 1 ? string.Format(Loc("Str_PageOf"), page + 1, count) : PageCardMeta(page);
             // Delete sits at the header's right, the same trash button the mark cards carry there (Steve 2026-11-19), and
             // Insert Blank Page After took its tile.
             var delete = NavRowButton(menu, "\uE74D", "Str_Ctx_DeletePages", "Del", () => Delete_Click(this, new RoutedEventArgs()), true);
-            delete.VerticalAlignment = VerticalAlignment.Center;
-            delete.Margin = new Thickness(8, 0, 0, 0);
-            DockPanel.SetDock(delete, Dock.Right);
-            header.Children.Add(delete);
-            header.Children.Add(text);
-            System.Windows.Automation.AutomationProperties.SetName(header, title.Text);
-            return header;
+            return ObjectCardHeader(title, meta, thumb, delete);
         }
 
         // "8.5 × 11 in · Portrait · 2 markups": size in the Measure bar's units, then orientation, then the page's markup.

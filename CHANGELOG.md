@@ -18,6 +18,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Letters with a thin outline in a second color, such as a red heading outlined in darker red, no longer turn into a solid bar in thumbnails and zoomed-out pages.
 - OCR reads text inside ruled tables, such as account codes on a scanned coding sheet, a row between two heavy rules, and colored country tables. Those used to come out missing or as junk.
 - Selecting or finding OCR text covers a word's opening letters, such as the "(W" in "(While", instead of skipping them.
+- In the file dialog, F4 or Alt+Down opens the recent locations and the arrow keys walk them. Screen readers name the path box, the sort button and the file list.
+- Enter and Space on the footer version open About, as a click does.
+- A card opened over another card stays open.
 
 ### Changed
 
@@ -29,6 +32,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On 98SE, the main toolbar and tool options buttons raise a beveled edge under the pointer and sink it while pressed, since the hover color matches the bar.
 - Card tile captions wrap in full instead of cutting off after two lines, and a card widens its captions when one word is too long, so long Russian and German words show whole.
 - Horizontal scrollbars float over the content like the vertical ones, without an empty strip along the bottom. 98SE keeps its classic bar row.
+- The page, picture, markup and comment cards share one header. A long title fades at the card's edge, scrolls to its end once when the card opens, and scrolls again under the pointer.
+- Card dividers and menu separators fade out at their ends, and a card of four tiles sits two by two.
+- The icon in the file dialog and confirmation boxes sits square in the caption's corner, 2px in and 2px down.
+- On 98SE, icon-only buttons are flat Windows 98 toolbar buttons, the default button has a black frame, push buttons sink when pressed, and the main button is gray instead of colored.
 
 ### Added
 

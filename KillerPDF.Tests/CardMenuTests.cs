@@ -116,7 +116,7 @@ public sealed class CardMenuTests
         Assert.Equal(3, Count(strip, "Loc(\"Str_"));
         Assert.Contains("Str_Ctx_InsertBlank", strip);
         Assert.DoesNotContain("Str_Ctx_DeletePages", strip);
-        Assert.Contains("NavRowButton(menu, \"\\uE74D\", \"Str_Ctx_DeletePages\"", Between(card, "private FrameworkElement PageCardHeader(", "private string PageCardMeta("));
+        Assert.Contains("NavRowButton(menu, \"\\uE74D\", \"Str_Ctx_DeletePages\"", Between(card, "private MenuItem PageCardHeader(", "private string PageCardMeta("));
         Assert.Contains("menu.MinWidth = menu.MaxWidth = 320;", card);
         // Rotation is a second tile row matching the first (Steve 2026-11-14: the outline buttons stuck out): Rotate CCW,
         // Upside Down (a half turn) and Rotate CW.
