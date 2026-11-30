@@ -1267,6 +1267,9 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_FD_FolderTooLong">Tên này quá dài. Hãy dùng tối đa 255 ký tự.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">Ở đây đã có thư mục hoặc tệp với tên này.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">Không thể tạo thư mục:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Sắp xếp</sys:String>
+    <sys:String x:Key="Str_FD_Location">Vị trí</sys:String>
+    <sys:String x:Key="Str_FD_Files">Tệp</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Chế độ xem chi tiết</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Chế độ xem biểu tượng</sys:String>
     <sys:String x:Key="Str_TT_ViewList">Chế độ xem danh sách</sys:String>

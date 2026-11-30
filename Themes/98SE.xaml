@@ -261,24 +261,28 @@
 
     <Thickness x:Key="TabInactiveBevelDarkThickness" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,0,1,0</Thickness>
 
-    <!-- Win98 tab edges: 1px white top and left, 1px #808080 right, then 1px black outside
-         that. The bevel pair draws the white and the #808080; the outline Border draws the
-         black in the tab's own 1px right border column. Every margin reaches the tab's foot
-         so the side lines run down to the page line as they do in the real control. -->
-    <Thickness x:Key="TabBevelMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-8,-6,-5,-2</Thickness>
+    <!-- One Win98 bevel for every tab, selected or not: 1px white top and left, 1px #808080
+         right, then 1px black outside that. The white top stops one column short of the
+         #808080 and the #808080 starts one row below the top, which leaves the cut corner the
+         real control has; the black runs the full height. The bevel pair draws the white and
+         the #808080; the outline Border draws the black. The selected tab uses these same
+         margins. It differs only in size and in carrying its side lines down through the
+         page's white line, which the page line itself draws (Tabs.cs UpdateRetroTabInnerJoin). -->
+    <Thickness x:Key="TabBevelMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-8,-4,-4,-4</Thickness>
+    <Thickness x:Key="TabBevelDarkMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-8,-3,-5,-4</Thickness>
     <SolidColorBrush x:Key="TabOuterOutlineBrush" Color="#000000" po:Freeze="True"/>
     <Thickness x:Key="TabOuterOutlineThickness">0,0,1,0</Thickness>
     <!-- The dark rule at the foot of the tab band. A Win98 tab strip has only the page's white
          top line under the unselected tabs, so this one is transparent here. -->
     <SolidColorBrush x:Key="RetroTabJoinLineBrush" Color="#00000000" po:Freeze="True"/>
 
-    <Thickness x:Key="TabActiveOuterOutlineMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-8,-4,-5,-4</Thickness>
+    <Thickness x:Key="TabActiveOuterOutlineMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-8,-4,-6,-4</Thickness>
 
-    <Thickness x:Key="TabInactiveOuterOutlineMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-8,-6,-6,-2</Thickness>
+    <Thickness x:Key="TabInactiveOuterOutlineMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-8,-4,-6,-4</Thickness>
 
     <Thickness x:Key="TabActiveBevelLightMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-8,-4,-4,-4</Thickness>
 
-    <Thickness x:Key="TabActiveBevelDarkMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-8,-4,-4,-4</Thickness>
+    <Thickness x:Key="TabActiveBevelDarkMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-8,-3,-5,-4</Thickness>
 
     <SolidColorBrush x:Key="TabActiveInnerBevelBrush" Color="#dfdfdf" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
     <Thickness x:Key="TabActiveInnerBevelThickness" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0</Thickness>
@@ -374,12 +378,20 @@
     <sys:Double x:Key="DetailsDividerWidth" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">0</sys:Double>
 
     <Thickness x:Key="TabMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,5,0,0</Thickness>
-    <Thickness x:Key="TabActiveMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-2,3,0,0</Thickness>
+    <!-- A selected Win98 tab spreads 2px over each neighbor, hiding the neighbor's facing edge:
+         its white left edge lands on the left neighbor's #808080, and its #808080 and black
+         right edges land on the right neighbor's first two columns. The right edges already sit
+         one column outside the tab (TabActiveOuterOutlineMargin), so the right side needs 1. -->
+    <Thickness x:Key="TabActiveMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-2,3,-1,0</Thickness>
     <Thickness x:Key="TabInactiveFirstMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,5,0,0</Thickness>
     <Thickness x:Key="TabInactiveLastMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,5,0,0</Thickness>
-    <Thickness x:Key="TabActiveFirstMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,3,0,0</Thickness>
-    <Thickness x:Key="TabActiveLastMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-2,3,0,0</Thickness>
-    <Thickness x:Key="TabActiveOnlyMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,3,0,0</Thickness>
+    <Thickness x:Key="TabActiveFirstMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,3,-1,0</Thickness>
+    <Thickness x:Key="TabActiveLastMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">-2,3,-1,0</Thickness>
+    <Thickness x:Key="TabActiveOnlyMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,3,-1,0</Thickness>
+    <!-- A Win98 tab's #808080 and black right edges hang 2px outside its box, over the next tab.
+         The last tab has no next tab, so a strip that sizes its tabs to fill the band leaves
+         this much room after them, or the band's edge cuts both lines off. -->
+    <sys:Double x:Key="TabEdgeOverhang">2</sys:Double>
     <Visibility x:Key="RetroTabJoinVisibility" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">Visible</Visibility>
     <Visibility x:Key="RetroActiveTabOutlineVisibility" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">Visible</Visibility>
     <sys:Double x:Key="TabBandHeight" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">28</sys:Double>
@@ -444,13 +456,14 @@
 
     <Thickness x:Key="MenuBevelInnerMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">1</Thickness>
 
-    <!-- Win98 menu rows: about 18 px each with no gap between them, 3 px in from the frame. -->
-    <Thickness x:Key="ThemeRadioMargin">0</Thickness>
-    <Thickness x:Key="ThemeRadioPadding">4,1,10,1</Thickness>
+    <!-- Theme menu rows: the card themes' 4 px padding with half their 8 px gap, so 98SE reads a
+         little tighter than the others without crushing the rows together. -->
+    <Thickness x:Key="ThemeRadioMargin">0,0,0,4</Thickness>
+    <Thickness x:Key="ThemeRadioPadding">4,4,10,4</Thickness>
     <!-- The two-column language lists (locale picker, OCR languages): looser than a menu row, tighter than the card themes. -->
     <Thickness x:Key="LanguageRowMargin">0,0,0,4</Thickness>
     <Thickness x:Key="LanguageRowPadding">0,2,0,2</Thickness>
-    <Thickness x:Key="ThemeCommandRowPadding">14,2,6,2</Thickness>
+    <Thickness x:Key="ThemeCommandRowPadding">14,4,6,4</Thickness>
     <Thickness x:Key="ThemeFlyoutInnerMargin">11,6,3,3</Thickness>
     <Thickness x:Key="AccentStripDotMargin">0,0,0,2</Thickness>
 
@@ -469,9 +482,15 @@
     <Visibility x:Key="DialogInlineSelVisibility" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">Collapsed</Visibility>
 
     <Thickness x:Key="DialogContentMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">3,3,3,3</Thickness>
+    <!-- A dialog body's inset inside the frame. Win98 Explorer keeps 2px of gray between its frame and
+         the sunken white area, so with DialogContentMargin's 3 the body sits 1px further in. The
+         bottom is the Shut Down dialog's chin: 9px of gray under the buttons, so 8 more here. -->
+    <Thickness x:Key="DialogBodyMargin">1,1,1,8</Thickness>
     <!-- The raised frame is the dialog edge; the ordinary card ring would double its right/bottom. -->
     <Thickness x:Key="DialogOuterBorderThickness">0</Thickness>
-    <Thickness x:Key="DialogTitleBarPadding">8,0,2,0</Thickness>
+    <!-- Left 1: the 19px caption icon is 1 down from the band's top (TitleIconMargin), so 1 in
+         from its left puts it square in the corner. -->
+    <Thickness x:Key="DialogTitleBarPadding">1,0,2,0</Thickness>
 
     <Thickness x:Key="DialogRowMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">3,0,3,0</Thickness>
 
@@ -579,11 +598,25 @@
 
     <SolidColorBrush x:Key="ChipEdgeBrush" Color="#00000000" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
 
+    <!-- An icon-only SurfaceButton is a Win98 toolbar button: no face of its own at rest, under the
+         pointer or pressed, only its 1px edge, so it takes the white of a list or the gray of a bar. -->
+    <SolidColorBrush x:Key="IconButtonFaceBrush" Color="#00000000" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
+
+    <SolidColorBrush x:Key="IconButtonHoverFaceBrush" Color="#00000000" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
+
+    <SolidColorBrush x:Key="IconButtonPressedFaceBrush" Color="#00000000" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
+
     <SolidColorBrush x:Key="ChipHoverBrush" Color="#dfdfdf" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
 
     <SolidColorBrush x:Key="OutlineFaceBrush" Color="#c0c0c0" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
 
     <SolidColorBrush x:Key="OutlineTextBrush" Color="#000000" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
+
+    <!-- A Windows 98 push button is never colored: the main button is the same gray and black as the
+         rest, marked only by its black default frame. -->
+    <SolidColorBrush x:Key="PrimaryButtonFaceBrush" Color="#c0c0c0" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
+
+    <SolidColorBrush x:Key="PrimaryButtonTextBrush" Color="#000000" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
 
     <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#dfdfdf" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
 
@@ -658,9 +691,13 @@
     <FontFamily x:Key="FooterStatusFont" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">Consolas</FontFamily>
     <FontFamily x:Key="FooterMetaFont" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">Consolas</FontFamily>
 
-    <sys:Double x:Key="TitleIconSize" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">16</sys:Double>
+    <sys:Double x:Key="TitleIconSize" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">19</sys:Double>
 
-    <Thickness x:Key="TitleIconMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,0,4,0</Thickness>
+    <!-- 19 in the 20px band, 1 down and (DialogTitleBarPadding) 1 in, so the icon fills the band
+         and sits square in its corner (Steve 2026-11-28: 16 read too small, 18 left room under
+         it). The art is flush top-left in every ico frame with 1-2px of clear padding at its
+         right and bottom, so a 19px box shows about 1px of band below the art, as above it. -->
+    <Thickness x:Key="TitleIconMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,1,4,0</Thickness>
 
     <Thickness x:Key="TitleBarPadding" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">4,2,0,0</Thickness>
 

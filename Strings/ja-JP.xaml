@@ -1267,6 +1267,9 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_FD_FolderTooLong">名前が長すぎます。255 文字以内にしてください。</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">同じ名前のフォルダーまたはファイルが既にあります。</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">フォルダーを作成できませんでした:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">並べ替え</sys:String>
+    <sys:String x:Key="Str_FD_Location">場所</sys:String>
+    <sys:String x:Key="Str_FD_Files">ファイル</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">詳細表示</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">アイコン表示</sys:String>
     <sys:String x:Key="Str_TT_ViewList">一覧表示</sys:String>

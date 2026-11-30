@@ -1162,6 +1162,9 @@ Windows параметрлері - Әдепкі қолданбалар ашыл�
     <sys:String x:Key="Str_FD_FolderTooLong">Бұл атау тым ұзын. Ең көбі 255 таңба пайдаланыңыз.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">Мұнда мұндай атаумен қалта немесе файл бұрыннан бар.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">Қалтаны жасау мүмкін болмады:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Сұрыптау</sys:String>
+    <sys:String x:Key="Str_FD_Location">Орны</sys:String>
+    <sys:String x:Key="Str_FD_Files">Файлдар</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Толық көрініс</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Белгіше көрінісі</sys:String>
     <sys:String x:Key="Str_TT_ViewList">Тізім көрінісі</sys:String>

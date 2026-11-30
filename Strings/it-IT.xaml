@@ -1267,6 +1267,9 @@ Vuoi ridimensionare le pagine a una dimensione supportata? Le pagine manterranno
     <sys:String x:Key="Str_FD_FolderTooLong">Il nome è troppo lungo. Usa al massimo 255 caratteri.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">Qui esiste già una cartella o un file con questo nome.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">Non è stato possibile creare la cartella:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Ordina</sys:String>
+    <sys:String x:Key="Str_FD_Location">Percorso</sys:String>
+    <sys:String x:Key="Str_FD_Files">File</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Vista dettagli</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Vista icone</sys:String>
     <sys:String x:Key="Str_TT_ViewList">Vista elenco</sys:String>

@@ -19,6 +19,7 @@
 
     <kui:ThumbViewportFloorConverter x:Key="ThumbFloor"/>
     <kui:LastChildConverter x:Key="IsLastChild"/>
+    <kui:GlyphContentConverter x:Key="IsGlyphContent"/>
 
     <!-- Family brand faces, bundled in Fonts/ with their licenses beside them: Punktype
          (commercial license) for "Killer", Lacquer (OFL) for the app name and primary headings, and
@@ -69,8 +70,10 @@
 
     <Style x:Key="PrimaryButton" TargetType="Button">
         <Setter Property="AutomationProperties.Name" Value="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}"/>
-        <Setter Property="Background" Value="{DynamicResource PrimaryFillBrush}"/>
-        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+        <!-- The accent fill and its text on every ordinary theme; 98SE states Win98's button gray and
+             black, since a Windows 98 push button is never colored (ThemeManager fills these in). -->
+        <Setter Property="Background" Value="{DynamicResource PrimaryButtonFaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonTextBrush}"/>
         <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="Padding" Value="10,6"/>
@@ -96,21 +99,39 @@
                     </Border>
                     <!-- Raised bevel. Nothing on any theme but 98SE, where a default button is a
                          real raised control rather than a flat accent slab. -->
-                    <Border IsHitTestVisible="False"
+                    <Grid x:Name="bevels">
+                    <Border x:Name="rbLight" IsHitTestVisible="False"
                             BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
-                    <Border IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                            BorderBrush="{DynamicResource BevelDarkBrush}"  BorderThickness="{DynamicResource BevelDarkThickness}"/>
-                    <Border IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
+                    <!-- #dfdfdf under the #808080, so the gray takes the inner corners as Win32's DrawEdge does. -->
+                    <Border x:Name="rbInnerLight" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
                             BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
-                    <Border IsHitTestVisible="False"
+                    <Border x:Name="rbDark" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
+                            BorderBrush="{DynamicResource BevelDarkBrush}"  BorderThickness="{DynamicResource BevelDarkThickness}"/>
+                    <Border x:Name="rbOuterDark" IsHitTestVisible="False"
                             BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
                     </Grid>
+                    <!-- Win98's default button: a 1px black frame all round, with the raised bevel one pixel in.
+                         BevelOuterDarkBrush is black on 98SE and transparent on every other theme. -->
+                    <Border x:Name="defaultRing" IsHitTestVisible="False" Visibility="Collapsed"
+                            BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="1"/>
+                    </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsDefault" Value="True">
+                            <Setter TargetName="defaultRing" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="bevels" Property="Margin" Value="1"/>
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="tint" Property="Background" Value="#2EFFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="tint" Property="Background" Value="#38000000"/>
+                            <!-- Sunken on 98SE, the Windows 98 pressed button: black and gray on the top and
+                                 left, white and light gray on the bottom and right. The bevel brushes are
+                                 transparent on every other theme, so nothing changes there. -->
+                            <Setter TargetName="rbLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
+                            <Setter TargetName="rbInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
+                            <Setter TargetName="rbDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
+                            <Setter TargetName="rbOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5"/>
@@ -155,16 +176,27 @@
                                           VerticalAlignment="Center"/>
                     </Border>
                     <!-- Raised button bevel. Nothing on any theme but 98SE. -->
-                    <Border IsHitTestVisible="False"
+                    <Grid x:Name="bevels">
+                    <Border x:Name="rbLight" IsHitTestVisible="False"
                             BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
-                    <Border IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                            BorderBrush="{DynamicResource BevelDarkBrush}"  BorderThickness="{DynamicResource BevelDarkThickness}"/>
-                    <Border IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
+                    <!-- #dfdfdf under the #808080, so the gray takes the inner corners as Win32's DrawEdge does. -->
+                    <Border x:Name="rbInnerLight" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
                             BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
-                    <Border IsHitTestVisible="False"
+                    <Border x:Name="rbDark" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
+                            BorderBrush="{DynamicResource BevelDarkBrush}"  BorderThickness="{DynamicResource BevelDarkThickness}"/>
+                    <Border x:Name="rbOuterDark" IsHitTestVisible="False"
                             BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
                     </Grid>
+                    <!-- Win98's default button: a 1px black frame all round, with the raised bevel one pixel in.
+                         BevelOuterDarkBrush is black on 98SE and transparent on every other theme. -->
+                    <Border x:Name="defaultRing" IsHitTestVisible="False" Visibility="Collapsed"
+                            BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="1"/>
+                    </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsDefault" Value="True">
+                            <Setter TargetName="defaultRing" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="bevels" Property="Margin" Value="1"/>
+                        </Trigger>
                         <!-- OnOutlineBtnBrush, NOT OnPrimaryBrush: the fill here is
                              OutlineBtnBrush, and the two tokens diverge. White on Sepulchre's
                              #4faaa8 measures 2.75:1 and on Black's #00ff66 just 1.36:1.
@@ -183,6 +215,11 @@
                             <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource OutlinePressedFillBrush}"/>
                             <Setter Property="Foreground" Value="{DynamicResource OutlineHoverTextBrush}"/>
                             <Setter TargetName="label" Property="Effect" Value="{x:Null}"/>
+                            <!-- Sunken on 98SE, as PrimaryButton; transparent bevels everywhere else. -->
+                            <Setter TargetName="rbLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
+                            <Setter TargetName="rbInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
+                            <Setter TargetName="rbDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
+                            <Setter TargetName="rbOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5"/>
@@ -249,6 +286,20 @@
                             BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource ToolBevelLightThickness}"/>
                     <Border x:Name="tbDark" IsHitTestVisible="False"
                             BorderBrush="{DynamicResource BevelDarkBrush}"  BorderThickness="{DynamicResource ToolBevelDarkThickness}"/>
+                    <!-- Raised push-button bevel, OutlineButton's four layers: a secondary button in a
+                         98SE window stands up at rest like Close beside it, and sinks on press. Drawn
+                         over the bar-button edge so hover does not double it. Nothing on any theme
+                         but 98SE. -->
+                    <Border x:Name="rbLight" IsHitTestVisible="False"
+                            BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
+                    <!-- The inner light line under the inner dark one, so the bottom-right line takes the inner
+                         corners as Win32's DrawEdge does, raised or pressed. -->
+                    <Border x:Name="rbInnerLight" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
+                            BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
+                    <Border x:Name="rbDark" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
+                            BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/>
+                    <Border x:Name="rbOuterDark" IsHitTestVisible="False"
+                            BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <!-- Order matters: IsPressed after IsMouseOver so it wins. -->
@@ -265,7 +316,40 @@
                             <Setter TargetName="border" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                             <Setter TargetName="tbLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
                             <Setter TargetName="tbDark"  Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                            <!-- Sunken: black and gray on the top and left, white and light gray on the
+                                 bottom and right, the Windows 98 pressed button. -->
+                            <Setter TargetName="rbLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
+                            <Setter TargetName="rbInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
+                            <Setter TargetName="rbDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
+                            <Setter TargetName="rbOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
                         </Trigger>
+                        <!-- An icon-only button (GlyphContentConverter.cs) is a toolbar button, not a push
+                             button: no raised bevel, and on 98SE no gray face either, so it sits flat on a
+                             white list or a gray bar alike and raises its 1px edge only under the pointer,
+                             like Explorer's Back and Copy. Background goes on the button itself, so a face
+                             the button sets locally still wins. The three faces mirror ChipFaceBrush,
+                             ToolHoverFaceBrush and SurfaceBrush on every other theme, so nothing changes there. -->
+                        <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource IsGlyphContent}}" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource IconButtonFaceBrush}"/>
+                            <Setter TargetName="rbLight" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="rbInnerLight" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="rbDark" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="rbOuterDark" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource IsGlyphContent}}" Value="True"/>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource IconButtonHoverFaceBrush}"/>
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource IsGlyphContent}}" Value="True"/>
+                                <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True"/>
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource IconButtonPressedFaceBrush}"/>
+                        </MultiDataTrigger>
                         <!-- Checked/selected state - same Tag="on" convention and the same
                              SelectionBg/SelectionFg pair every other checkable button style in
                              this file uses (ToolbarButton, RailButton). Declared after
@@ -329,15 +413,17 @@
                         </Grid>
                     </Border>
                     <!-- Recessed field bevel - brushes CROSSED against the thicknesses so it
-                         sinks rather than raises. Nothing on any theme but 98SE. -->
+                         sinks rather than raises. Nothing on any theme but 98SE. The thicknesses
+                         are the field's own InputBevel* keys, not the PaneBevel* ones, so a host
+                         that stands its wells down (an app's tabbed pane) keeps its fields sunken. -->
                     <Border IsHitTestVisible="False"
-                            BorderBrush="{DynamicResource PaneBevelDarkBrush}"  BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
+                            BorderBrush="{DynamicResource PaneBevelDarkBrush}"  BorderThickness="{DynamicResource InputBevelLightThickness}"/>
                     <Border IsHitTestVisible="False"
-                            BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
+                            BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource InputBevelDarkThickness}"/>
                     <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}"
-                            BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource PaneBevel2LightThickness}"/>
+                            BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource InputBevel2LightThickness}"/>
                     <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}"
-                            BorderBrush="{DynamicResource PaneBevelLight2Brush}" BorderThickness="{DynamicResource PaneBevel2DarkThickness}"/>
+                            BorderBrush="{DynamicResource PaneBevelLight2Brush}" BorderThickness="{DynamicResource InputBevel2DarkThickness}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <!-- Before the compact trigger, so a compact theme's own floor wins. Only for
@@ -1269,7 +1355,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Separator">
-                    <Border Background="{TemplateBinding Background}" Height="{TemplateBinding Height}"/>
+                    <Border Background="{TemplateBinding Background}" Height="{TemplateBinding Height}"
+                            OpacityMask="{x:Static input:CardBuilder.DividerFade}"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

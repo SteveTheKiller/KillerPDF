@@ -1268,6 +1268,9 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_FD_FolderTooLong">이름이 너무 깁니다. 255자 이하로 입력하세요.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">이 위치에 같은 이름의 폴더나 파일이 이미 있습니다.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">폴더를 만들 수 없습니다:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">정렬</sys:String>
+    <sys:String x:Key="Str_FD_Location">위치</sys:String>
+    <sys:String x:Key="Str_FD_Files">파일</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">자세히 보기</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">아이콘 보기</sys:String>
     <sys:String x:Key="Str_TT_ViewList">목록 보기</sys:String>

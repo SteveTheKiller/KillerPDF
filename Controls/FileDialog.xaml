@@ -202,7 +202,8 @@
         <Style x:Key="PickerTitleRow" TargetType="StackPanel">
             <Setter Property="Orientation" Value="Horizontal"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
+            <!-- Stretch: the icon is pinned to TitleIconMargin's top, the text centers in the band. -->
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
             <!-- 2 puts the icon 3 in from the card, as DialogFrame does (6 until KillerPDF 1.9.7). -->
             <Setter Property="Margin" Value="2,0,0,0"/>
             <Style.Triggers>
@@ -309,7 +310,7 @@
                 <Grid>
                     <StackPanel Style="{StaticResource PickerTitleRow}">
                     <kui:AppIcon x:Name="TitleIcon" Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}"
-                                 Margin="{DynamicResource TitleIconMargin}" VerticalAlignment="Center"
+                                 Margin="{DynamicResource TitleIconMargin}" VerticalAlignment="Top"
                                  RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                     <!-- The family wordmark, then the caller's Title ("Save PDF as") in the main
                          window's file name face, as DialogFrame titles its dialogs. The wordmark
@@ -394,12 +395,16 @@
                      focus border. The chevron overlays the box's right edge (the box pads 28 to
                      clear it) and drops the recent-locations list, like Explorer's address bar. -->
                 <Grid Grid.Column="1">
+                    <!-- Named for what it is; the path is the box's value, which a screen reader reads after it. -->
                     <TextBox x:Name="PathBox" Style="{StaticResource DialogPickerTextBox}"
-                             AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
+                             AutomationProperties.Name="{DynamicResource Str_FD_Location}"
+                             AutomationProperties.HelpText="{DynamicResource Str_TT_RecentLocations}"
+                             AutomationProperties.AcceleratorKey="F4"
                              FontFamily="{DynamicResource UiFont}" FontSize="12" Padding="8,0,28,0"
                              VerticalContentAlignment="Center" KeyDown="PathBox_KeyDown"/>
                     <Button x:Name="RecentsBtn" Content="{DynamicResource ComboChevGlyph}" Click="RecentsBtn_Click"
                             ToolTip="{DynamicResource Str_TT_RecentLocations}"
+                            AutomationProperties.Name="{DynamicResource Str_TT_RecentLocations}"
                             Style="{StaticResource PickerComboArrowBtn}"
                             HorizontalAlignment="Right"/>
                     <!-- Recent locations: the family dropdown list, built exactly like the implicit
@@ -420,6 +425,7 @@
                                          AutomationProperties.Name="{DynamicResource Str_TT_RecentLocations}"
                                          ItemContainerStyle="{StaticResource RecentsRow}"
                                          SelectionChanged="RecentsList_SelectionChanged"
+                                         PreviewKeyDown="RecentsList_PreviewKeyDown"
                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
@@ -435,7 +441,9 @@
                     </Popup>
                 </Grid>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center">
+                    <!-- Its tooltip is a panel, which a screen reader would read as a type name. -->
                     <Button x:Name="SortButton" Style="{StaticResource PickerViewBtn}" Content="&#xE8CB;"
+                            AutomationProperties.Name="{DynamicResource Str_FD_Sort}"
                             Click="SortButton_Click" Margin="0,0,6,0">
                         <Button.ToolTip>
                             <StackPanel Orientation="Horizontal">
@@ -684,7 +692,7 @@
                         </Grid>
                         <Grid>
                             <ListBox x:Name="FileList" Background="Transparent" BorderThickness="0" Style="{StaticResource PickerPaneList}"
-                                     AutomationProperties.Name="{DynamicResource Str_Col_Name}"
+                                     AutomationProperties.Name="{DynamicResource Str_FD_Files}"
                                      ItemContainerStyle="{StaticResource PickerRow}"
                                      ItemTemplate="{StaticResource RowTemplate}"
                                      ItemsPanel="{StaticResource PanelStack}"

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace KillerPDF.Controls
 {
@@ -111,6 +112,44 @@ namespace KillerPDF.Controls
                     UpdateFade(clip, title, scrolled: true);
             };
             Shift(title).BeginAnimation(TranslateTransform.XProperty, slide);
+        }
+
+        /// <summary>
+        /// For a card header line (CardBuilder.LineScroll): a second after the clip is shown, a cut-off line
+        /// scrolls to its end, holds there, and slides back, so the whole line is read without hovering
+        /// (Steve 2026-11-28). Hovering still scrolls it as a tab title does, and takes over a run in progress.
+        /// </summary>
+        public static void PlayWhenShown(Border clip)
+        {
+            clip.Loaded += (_, _) =>
+            {
+                var wait = new DispatcherTimer(DispatcherPriority.Background, clip.Dispatcher) { Interval = TimeSpan.FromSeconds(1) };
+                wait.Tick += (_, _) =>
+                {
+                    wait.Stop();
+                    if (!clip.IsVisible || TitleIn(clip) is not TextBlock title || GetHoverSource(clip) is { IsMouseOver: true }) return;
+                    double overflow = Overflow(clip, title);
+                    if (overflow <= 0) return;
+                    var there = TimeSpan.FromSeconds(overflow / PixelsPerSecond);
+                    var held = there + TimeSpan.FromSeconds(1.5);
+                    var trip = new DoubleAnimationUsingKeyFrames();
+                    trip.KeyFrames.Add(new EasingDoubleKeyFrame(-overflow, KeyTime.FromTimeSpan(there), new SineEase { EasingMode = EasingMode.EaseInOut }));
+                    trip.KeyFrames.Add(new LinearDoubleKeyFrame(-overflow, KeyTime.FromTimeSpan(held)));
+                    trip.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(held + TimeSpan.FromMilliseconds(250)), new SineEase { EasingMode = EasingMode.EaseOut }));
+                    // The fade sits on the left edge only while the line rests at its end, as during a hover.
+                    bool atEnd = false;
+                    trip.CurrentTimeInvalidated += (s, _) =>
+                    {
+                        if (s is not Clock { CurrentTime: TimeSpan now }) return;
+                        bool end = now >= there && now < held;
+                        if (end == atEnd) return;
+                        atEnd = end;
+                        UpdateFade(clip, title, scrolled: end);
+                    };
+                    Shift(title).BeginAnimation(TranslateTransform.XProperty, trip);
+                };
+                wait.Start();
+            };
         }
 
         private static void OnLeave(object sender, MouseEventArgs e)

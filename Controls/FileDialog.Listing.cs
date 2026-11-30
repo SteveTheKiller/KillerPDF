@@ -75,12 +75,14 @@ namespace KillerPDF.Controls
                     PathBox.Text = directory;
                     _raw.AddRange(result.Entries.Take(PickerDirectoryListing.MaximumEntries));
                 });
-                await ApplySortAsync();
-                token.ThrowIfCancellationRequested();
+                // The folder is read and current, so Accept and Up work now. Drawing thousands of rows
+                // can take seconds, and accepting never looks at them.
                 IsDirectoryListingBusy = false;
                 IsDirectoryListingAvailable = true;
                 RefreshAcceptEnabled();
                 UpButton.IsEnabled = System.IO.Directory.GetParent(directory) != null;
+                await ApplySortAsync();
+                token.ThrowIfCancellationRequested();
                 UpdateInfoSummary();
                 if (attempt > 0 && !string.IsNullOrWhiteSpace(_recoveryReason)) SelMeta.Text += " | " + _recoveryReason;
                 MutateListingRows(SyncPlacesSelection);

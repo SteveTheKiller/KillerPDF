@@ -73,9 +73,10 @@
                         MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Panel.ZIndex="1">
                     <Grid>
                     <Grid Margin="{DynamicResource DialogTitleBarPadding}">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <!-- The app icon leads the caption, as it does in the main title bar. -->
-                        <local:AppIcon x:Name="TitleIcon" VerticalAlignment="Center"
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Stretch">
+                        <!-- The app icon leads the caption, as it does in the main title bar, pinned
+                             to TitleIconMargin's top so it never lands on a half pixel. -->
+                        <local:AppIcon x:Name="TitleIcon" VerticalAlignment="Top"
                                Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}"
                                Margin="{DynamicResource TitleIconMargin}"
                                RenderOptions.BitmapScalingMode="NearestNeighbor"/>

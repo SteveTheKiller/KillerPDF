@@ -22,6 +22,9 @@ namespace KillerFamily.Layout
     /// every theme, every language fallback and every app size. Reading the family's own metrics
     /// is not enough: for a fallback list such as "Killer Sans UI, Segoe UI" WPF reports the
     /// metrics of Segoe UI while the label draws in Killer Sans UI.
+    /// The H is laid out in Display mode because the family's windows, and the flyouts they open,
+    /// draw text in Display mode. Ideal mode put 98SE's capitals at the line box's middle while
+    /// Display mode draws them 1.2px below it, which left every ring in its theme menu 1.5px high.
     /// </remarks>
     public sealed class CapCenterMargin : IMultiValueConverter
     {
@@ -55,7 +58,7 @@ namespace KillerFamily.Layout
             {
                 var typeface = new Typeface(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
                 var text = new FormattedText("H", CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                    typeface, size, Brushes.Black, 1.0);
+                    typeface, size, Brushes.Black, null, TextFormattingMode.Display, 1.0);
                 Rect ink = text.BuildGeometry(new Point(0, 0)).Bounds;
                 if (!ink.IsEmpty) shift = (ink.Top + ink.Bottom) / 2 - text.Height / 2;
                 if (double.IsNaN(shift) || double.IsInfinity(shift)) shift = 0;

@@ -1223,6 +1223,9 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_FD_FolderTooLong">Ta nazwa jest zbyt długa. Użyj najwyżej 255 znaków.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">Folder lub plik o takiej nazwie już tu istnieje.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">Nie udało się utworzyć folderu:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Sortuj</sys:String>
+    <sys:String x:Key="Str_FD_Location">Lokalizacja</sys:String>
+    <sys:String x:Key="Str_FD_Files">Pliki</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Widok szczegółów</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Widok ikon</sys:String>
     <sys:String x:Key="Str_TT_ViewList">Widok listy</sys:String>

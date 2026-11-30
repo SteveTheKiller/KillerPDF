@@ -1233,6 +1233,9 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_FD_FolderTooLong">Dieser Name ist zu lang. Verwenden Sie höchstens 255 Zeichen.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">Hier gibt es bereits einen Ordner oder eine Datei mit diesem Namen.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">Der Ordner konnte nicht erstellt werden:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Sortieren</sys:String>
+    <sys:String x:Key="Str_FD_Location">Speicherort</sys:String>
+    <sys:String x:Key="Str_FD_Files">Dateien</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Detailansicht</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Symbolansicht</sys:String>
     <sys:String x:Key="Str_TT_ViewList">Listenansicht</sys:String>

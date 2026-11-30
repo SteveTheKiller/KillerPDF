@@ -1267,6 +1267,9 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_FD_FolderTooLong">Ця назва задовга. Використовуйте не більше 255 символів.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">Тут уже є папка або файл із такою назвою.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">Не вдалося створити папку:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Сортування</sys:String>
+    <sys:String x:Key="Str_FD_Location">Розташування</sys:String>
+    <sys:String x:Key="Str_FD_Files">Файли</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Подробиці</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Піктограми</sys:String>
     <sys:String x:Key="Str_TT_ViewList">Список</sys:String>

@@ -1265,6 +1265,9 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_FD_FolderTooLong">Ez a név túl hosszú. Legfeljebb 255 karaktert használjon.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">Itt már van ilyen nevű mappa vagy fájl.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">A mappát nem sikerült létrehozni:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Rendezés</sys:String>
+    <sys:String x:Key="Str_FD_Location">Hely</sys:String>
+    <sys:String x:Key="Str_FD_Files">Fájlok</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Részletes nézet</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Ikonnézet</sys:String>
     <sys:String x:Key="Str_TT_ViewList">Listanézet</sys:String>

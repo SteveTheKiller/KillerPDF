@@ -567,10 +567,15 @@ namespace KillerPDF.Services
             SetIfAbsent("ConfirmButtonGap", new Thickness(0, 0, 8, 0));
             SetIfAbsent("DialogButtonHeight", 26.0);
             SetIfAbsent("DialogContentMargin", new Thickness(0));
+            // A dialog body's inset inside the card: the family 8, and 1 on 98SE (98SE.xaml).
+            SetIfAbsent("DialogBodyMargin", new Thickness(8));
             SetIfAbsent("DialogOuterBorderThickness", new Thickness(1));
             // Right 2: the card themes' close X has no visible face, so it reads against the card's
             // corner and sits as far in from the right edge as down from the top (16 px).
-            SetIfAbsent("DialogTitleBarPadding", new Thickness(6, 0, 2, 0));
+            // Left 2: the caption icon sits as far in from the card's left edge as down from its top
+            // (the 27px icon centered in the 32px band), so it reads centered in the corner, as
+            // FileDialog's PickerTitleRow and KillerPDF 1.9.7's DialogFrame place it.
+            SetIfAbsent("DialogTitleBarPadding", new Thickness(2, 0, 2, 0));
             SetIfAbsent("DialogFieldMargin", new Thickness(16, 12, 16, 0));
             // 10, the halo every dialog already reserved for its drop shadow. 98SE sets 0: it
             // casts no shadow, and an invisible 10px gutter would put the resize grab outside
@@ -617,7 +622,7 @@ namespace KillerPDF.Services
             combined["DialogCaptionRow36"] = dialogCaptionBand ? bandRow : new GridLength(36);
             // Their caption padding: 16 or 14 a side on the card themes, and the confirm dialog's
             // own caption padding on a band theme so the X sits in the same place in every dialog.
-            var bandPadding = combined["DialogTitleBarPadding"] is Thickness tp ? tp : new Thickness(6, 0, 2, 0);
+            var bandPadding = combined["DialogTitleBarPadding"] is Thickness tp ? tp : new Thickness(2, 0, 2, 0);
             combined["DialogCaptionPadding16"] = dialogCaptionBand ? bandPadding : new Thickness(16, 0, 16, 0);
             combined["DialogCaptionPadding14"] = dialogCaptionBand ? bandPadding : new Thickness(14, 0, 14, 0);
             SetIfAbsent("EdgeFadeOpacity", 1.0);
@@ -849,6 +854,12 @@ namespace KillerPDF.Services
             SetIfAbsent("PaneBevelLight2Brush", Transparent);
             SetIfAbsent("PaneBevelLightBrush", Transparent);
             SetIfAbsent("PaneBevelLightThickness", new Thickness(0));
+            // The text field's sunken bevel (Controls.xaml TextBox) follows the theme's pane bevel but
+            // has its own keys, so a host that zeroes PaneBevel* to stand its wells down keeps its fields sunken.
+            SetIfAbsent("InputBevelLightThickness", combined["PaneBevelLightThickness"]);
+            SetIfAbsent("InputBevelDarkThickness", combined["PaneBevelDarkThickness"]);
+            SetIfAbsent("InputBevel2LightThickness", combined["PaneBevel2LightThickness"]);
+            SetIfAbsent("InputBevel2DarkThickness", combined["PaneBevel2DarkThickness"]);
             Mirror("PaneEdgeBrush", "PaneBorderBrush");
             SetIfAbsent("PaneShadowOpacity", 0.6);
             // The well inside a checkbox's box and a radio's ring: a dark see-through fill over whatever
@@ -1044,6 +1055,11 @@ namespace KillerPDF.Services
             // The toolbar buttons' hovered face (Controls.xaml ViewToggleBtn). Mirrors the wash
             // above so it reads its source AFTER it exists; 98SE states the flat button face.
             Mirror("ToolHoverFaceBrush", "SurfaceHoverBrush");
+            // An icon-only SurfaceButton's faces (Controls.xaml): the chip face, hover and pressed fills
+            // every SurfaceButton already had. 98SE states them transparent, a Win98 toolbar button.
+            Mirror("IconButtonFaceBrush", "ChipFaceBrush");
+            Mirror("IconButtonHoverFaceBrush", "ToolHoverFaceBrush");
+            Mirror("IconButtonPressedFaceBrush", "SurfaceBrush");
             // The selection's EXISTING values, moved into the contract rather than replaced by
             // it: DarkTextBox drew a PrimaryBrush selection at 0.3. TextFieldBrush itself is
             // computed further up (before SearchFieldBrush mirrors it), where the gradient
@@ -1135,7 +1151,10 @@ namespace KillerPDF.Services
             // completed here rather than in AppStyles.xaml so 98SE can state its own face; a font
             // picked in Fonts still overrides it from the top-level application dictionary.
             SetIfAbsent("MonoFont", KillerSansUiStack);
-            SetIfAbsent("TitleIconMargin", new Thickness(0, 0, 7, 0));
+            // Top 2: the dialog caption icons are pinned to the band's top (27 in 32 centered is
+            // 2.5, which rounds a pixel either way per dialog), 2 down matching DialogTitleBarPadding's
+            // 2 in, so the icon sits square in the corner.
+            SetIfAbsent("TitleIconMargin", new Thickness(0, 2, 7, 0));
             SetIfAbsent("TitleIconSize", 27.0);
             SetIfAbsent("TitleTextMargin", new Thickness(0));
             SetIfAbsent("TitleWordmarkBoldSize", 22.52);
@@ -1516,6 +1535,14 @@ namespace KillerPDF.Services
             // the accent overlay, for the same reason as TabActiveRingBrush above.
             if (!combined.Contains("GridSelectedTextBrush"))
                 combined["GridSelectedTextBrush"] = combined["PrimaryBrush"];
+
+            // PrimaryButton's face and caption: the accent fill and its on-accent text, as it always
+            // drew. A theme may state its own; 98SE states Win98's button gray and black, because a
+            // Windows 98 push button is never colored. HERE, after the accent overlay, like the above.
+            if (!combined.Contains("PrimaryButtonFaceBrush"))
+                combined["PrimaryButtonFaceBrush"] = combined["PrimaryFillBrush"];
+            if (!combined.Contains("PrimaryButtonTextBrush"))
+                combined["PrimaryButtonTextBrush"] = combined["OnPrimaryBrush"];
 
             // Highlighted ComboBox item text - same shape: the PrimaryBrush the trigger always
             // set, white on 98SE where the highlight bar is the solid navy MenuHoverBrush.

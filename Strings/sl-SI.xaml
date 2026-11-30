@@ -1175,6 +1175,9 @@
     <sys:String x:Key="Str_FD_FolderTooLong">To ime je predolgo. Uporabite največ 255 znakov.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">Mapa ali datoteka s tem imenom tu že obstaja.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">Mape ni bilo mogoče ustvariti:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Razvrsti</sys:String>
+    <sys:String x:Key="Str_FD_Location">Mesto</sys:String>
+    <sys:String x:Key="Str_FD_Files">Datoteke</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Podroben pogled</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Pogled z ikonami</sys:String>
     <sys:String x:Key="Str_TT_ViewList">Seznam</sys:String>

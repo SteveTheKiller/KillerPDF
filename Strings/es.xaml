@@ -1227,6 +1227,9 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_FD_FolderTooLong">Ese nombre es demasiado largo. Usa 255 caracteres como máximo.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">Aquí ya hay una carpeta o un archivo con ese nombre.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">No se pudo crear la carpeta:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Ordenar</sys:String>
+    <sys:String x:Key="Str_FD_Location">Ubicación</sys:String>
+    <sys:String x:Key="Str_FD_Files">Archivos</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Vista de detalles</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Vista de iconos</sys:String>
     <sys:String x:Key="Str_TT_ViewList">Vista de lista</sys:String>

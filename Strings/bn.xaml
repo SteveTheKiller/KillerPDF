@@ -1227,6 +1227,9 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_FD_FolderTooLong">নামটি অনেক দীর্ঘ। সর্বোচ্চ ২৫৫টি অক্ষর ব্যবহার করুন।</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">এখানে এই নামে আগে থেকেই একটি ফোল্ডার বা ফাইল আছে।</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">ফোল্ডারটি তৈরি করা যায়নি:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">সাজান</sys:String>
+    <sys:String x:Key="Str_FD_Location">অবস্থান</sys:String>
+    <sys:String x:Key="Str_FD_Files">ফাইল</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">বিস্তারিত দেখা</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">আইকন দেখা</sys:String>
     <sys:String x:Key="Str_TT_ViewList">তালিকা দেখা</sys:String>

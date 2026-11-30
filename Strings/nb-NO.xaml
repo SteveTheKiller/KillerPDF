@@ -1267,6 +1267,9 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_FD_FolderTooLong">Dette navnet er for langt. Bruk maksimalt 255 tegn.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">Det finnes allerede en mappe eller fil med dette navnet her.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">Mappen kunne ikke opprettes:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Sorter</sys:String>
+    <sys:String x:Key="Str_FD_Location">Plassering</sys:String>
+    <sys:String x:Key="Str_FD_Files">Filer</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Detaljvisning</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Ikonvisning</sys:String>
     <sys:String x:Key="Str_TT_ViewList">Listevisning</sys:String>

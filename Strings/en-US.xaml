@@ -1268,6 +1268,9 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_FD_FolderTooLong">That name is too long. Use 255 characters or fewer.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">There's already a folder or file with that name here.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">The folder couldn't be created:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Sort</sys:String>
+    <sys:String x:Key="Str_FD_Location">Location</sys:String>
+    <sys:String x:Key="Str_FD_Files">Files</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Details view</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Icon view</sys:String>
     <sys:String x:Key="Str_TT_ViewList">List view</sys:String>

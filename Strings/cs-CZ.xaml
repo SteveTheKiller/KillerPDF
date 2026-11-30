@@ -1232,6 +1232,9 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_FD_FolderTooLong">Tento název je příliš dlouhý. Použijte nejvýše 255 znaků.</sys:String>
     <sys:String x:Key="Str_FD_FolderExists">Složka nebo soubor s tímto názvem už tady existuje.</sys:String>
     <sys:String x:Key="Str_FD_FolderFailed">Složku se nepodařilo vytvořit:</sys:String>
+    <sys:String x:Key="Str_FD_Sort">Seřadit</sys:String>
+    <sys:String x:Key="Str_FD_Location">Umístění</sys:String>
+    <sys:String x:Key="Str_FD_Files">Soubory</sys:String>
     <sys:String x:Key="Str_TT_ViewDetails">Zobrazení podrobností</sys:String>
     <sys:String x:Key="Str_TT_ViewIcons">Zobrazení ikon</sys:String>
     <sys:String x:Key="Str_TT_ViewList">Zobrazení seznamu</sys:String>

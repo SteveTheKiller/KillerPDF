@@ -1265,18 +1265,65 @@ namespace KillerPDF.Controls
             finally { _recentsProbing = false; }
         }
 
-        private async void RecentsBtn_Click(object sender, RoutedEventArgs e)
+        private async void RecentsBtn_Click(object sender, RoutedEventArgs e) => await OpenRecentsAsync();
+
+        private async System.Threading.Tasks.Task<bool> OpenRecentsAsync()
         {
             // Stale entries (unplugged drive, deleted folder) are filtered at open rather than
             // scrubbed from the store - the drive may be back tomorrow.
             var list = await ProbeRecentsAsync();
-            if (list == null || list.Count == 0 || _closing) return;
+            if (list == null || list.Count == 0 || _closing) return false;
 
             _navigating = true;              // rebinding must not raise a navigation
             RecentsList.ItemsSource = list;
             RecentsList.SelectedItem = null;
             _navigating = false;
             RecentsPopup.IsOpen = true;
+            return true;
+        }
+
+        // From the keyboard the first location takes focus, so the arrows walk the list.
+        private async void OpenRecentsFromKeyboard()
+        {
+            if (!await OpenRecentsAsync()) return;
+            RecentsList.UpdateLayout();
+            (RecentsList.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem)?.Focus();
+        }
+
+        // The arrows move focus without selecting, since a selection navigates at once (a click);
+        // Enter or Space goes to the focused location, and Escape hands focus back to the path box.
+        private void RecentsList_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            int count = RecentsList.Items.Count;
+            if (count == 0) return;
+            int index = Keyboard.FocusedElement is ListBoxItem focused
+                ? RecentsList.ItemContainerGenerator.IndexFromContainer(focused) : -1;
+            int next = e.Key switch
+            {
+                Key.Down => Math.Min(count - 1, index + 1),
+                Key.Up => Math.Max(0, index - 1),
+                Key.Home => 0,
+                Key.End => count - 1,
+                _ => -2,
+            };
+            if (next >= 0)
+            {
+                e.Handled = true;
+                RecentsList.ScrollIntoView(RecentsList.Items[next]);
+                (RecentsList.ItemContainerGenerator.ContainerFromIndex(next) as ListBoxItem)?.Focus();
+                return;
+            }
+            if (e.Key is Key.Enter or Key.Space && index >= 0)
+            {
+                e.Handled = true;
+                RecentsList.SelectedIndex = index;
+            }
+            else if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                RecentsPopup.IsOpen = false;
+                PathBox.Focus();
+            }
         }
 
         // The recents list joins the path box like a dropdown joins its box: square corners where
@@ -1438,6 +1485,14 @@ namespace KillerPDF.Controls
 
         private void PathBox_KeyDown(object sender, KeyEventArgs e)
         {
+            // F4 or Alt+Down drops the recent locations, as in Explorer's address bar, since the
+            // chevron is not a tab stop.
+            if (e.Key == Key.F4 || (e.Key == Key.System && e.SystemKey == Key.Down))
+            {
+                e.Handled = true;
+                OpenRecentsFromKeyboard();
+                return;
+            }
             if (e.Key != Key.Enter) return;
             var typed = PathBox.Text?.Trim().Trim('"');
             e.Handled = true;

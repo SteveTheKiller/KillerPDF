@@ -116,7 +116,7 @@ namespace KillerPDF.Shell
 
         /// <summary>The footer version opens the About card, as in every app. One overlay at a
         /// time, so the F1 overlay steps aside first.</summary>
-        private void VersionLabel_Click(object sender, MouseButtonEventArgs e)
+        private void VersionLabel_Click(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
             bool handled = false;
