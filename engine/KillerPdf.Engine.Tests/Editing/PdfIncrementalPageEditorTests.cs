@@ -12992,6 +12992,35 @@ public sealed class PdfIncrementalPageEditorTests
             StringComparison.OrdinalIgnoreCase);
     }
 
+    // ISO 32000-1 12.4.2: a range with neither /S nor /P is valid and has empty labels.
+    [Fact]
+    public void Build_KeepsPageLabelRangesWithNeitherStyleNorPrefix()
+    {
+        byte[] source = RawPdfFixtures.RawPdf(
+            "<< /Type /Catalog /Pages 2 0 R /PageLabels << /Nums [0 << /S /r >> 1 << >> 3 << /S /D /St 2 >>] >> >>",
+            "<< /Type /Pages /Count 4 /Kids [3 0 R 4 0 R 5 0 R 6 0 R] >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>");
+
+        PdfDocument edited = PdfDocument.Open(
+            new PdfIncrementalPageEditor(PdfDocument.Open(source)).RemovePage(0).Build());
+        (long PageIndex, PdfDictionary Label)[] ranges = PageLabelRanges(edited);
+
+        Assert.Equal([0L, 2L], ranges.Select(range => range.PageIndex));
+        Assert.Empty(ranges[0].Label);
+        AssertLabel(ranges[1].Label, "D", null, 2);
+        Assert.Equal(["", "", "2"], PdfPageLabelReader.Read(edited));
+
+        PdfDocument merged = PdfDocument.Open(
+            new PdfIncrementalPageEditor(PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage().Build()))
+                .AddImportedDocument(PdfDocument.Open(source))
+                .Build());
+
+        Assert.Equal(["1", "i", "", "", "2"], PdfPageLabelReader.Read(merged));
+    }
+
     [Fact]
     public void Build_RemovesPageLabelsWhenEveryPageIsDeleted()
     {
