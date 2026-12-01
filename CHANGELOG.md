@@ -10,7 +10,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
-- Release automation stops when staging, fetching or tag creation fails.
 - In Light, text fields have a darker edge, so they stand out from the window.
 - Chinese text in DFKai-SB, MingLiU, PMingLiU and the other DynaLab stroke fonts shows as proper characters instead of scrambled strokes.
 - With Windows scaling above 100%, such as a 4K monitor at 150%, the page's border no longer shows as a line under the active tab.
