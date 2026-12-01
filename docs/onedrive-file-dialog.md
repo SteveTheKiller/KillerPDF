@@ -27,7 +27,7 @@ No new interface strings or package dependencies were added.
 - The Release build of the application succeeded. Some earlier build attempts failed with `.baml` and `.xaml` errors; the cause was not confirmed.
 - 87 tests selected for the file dialog and related interface code passed. No new tests were added, and they do not run the new OneDrive code.
 - The full application test suite did not finish: the test host hung and the run was aborted, with some failures reported before that. It was not compared against a run without this change.
-- The dialog has not been visually verified as part of this change. The icon was extracted separately and checked.
+- Manual test: the change was compiled, installed and tried on one Windows machine, where it works correctly.
 
 ## Español
 
@@ -56,4 +56,4 @@ No se han añadido textos de interfaz ni dependencias de paquetes.
 - La compilación Release de la aplicación terminó correctamente. Algunos intentos anteriores fallaron con errores de archivos `.baml` y `.xaml`; no se confirmó la causa.
 - Pasaron 87 tests seleccionados del diálogo de archivos y de código de interfaz relacionado. No se han añadido tests nuevos, y esos no ejecutan el código nuevo de OneDrive.
 - La batería completa de tests de la aplicación no terminó: el proceso de tests se bloqueó y se anuló la ejecución, con algunos fallos notificados antes. No se comparó con una ejecución sin este cambio.
-- El diálogo no se ha comprobado visualmente como parte de este cambio. El icono se extrajo y se revisó por separado.
+- Prueba manual: el cambio se compiló, se instaló y se probó en un equipo con Windows, donde funciona correctamente.
