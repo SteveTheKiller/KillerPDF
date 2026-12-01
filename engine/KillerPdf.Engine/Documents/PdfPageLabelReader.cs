@@ -63,8 +63,8 @@ public static class PdfPageLabelReader
                 start = Resolve(startValue) is PdfInteger integer && integer.Value > 0
                     ? integer.Value
                     : throw new InvalidOperationException("A page-label start must be a positive integer.");
-            if (style is null && prefix.Length == 0)
-                throw new InvalidOperationException("A page-label range has neither a style nor a prefix.");
+            // ISO 32000-1 12.4.2: /S and /P are both optional, so a range with neither labels its pages
+            // with an empty string.
             return new Range(entry.Key, style, prefix, start);
         }
 
