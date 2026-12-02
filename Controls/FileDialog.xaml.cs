@@ -700,6 +700,23 @@ namespace KillerPDF.Controls
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+
+            // OneDrive goes right below Pictures (or after the pins when Pictures is not listed);
+            // the folder name is its label. One the user pinned stays where they put it.
+            string pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+            int at = found.FindIndex(f => OneDriveFolders.SameFolder(f.Path, pictures)) + 1;
+            if (at == 0) at = found.FindLastIndex(f => f.Pinned) + 1;
+            foreach (var folder in OneDriveFolders.Find())
+            {
+                if (pinnedPaths.Any(p => OneDriveFolders.SameFolder(p, folder))) continue;
+                int listed = found.FindIndex(f => OneDriveFolders.SameFolder(f.Path, folder));
+                if (listed >= 0)
+                {
+                    found.RemoveAt(listed);
+                    if (listed < at) at--;
+                }
+                found.Insert(at++, (null, folder, false, true));
+            }
             return found;
         }
 
