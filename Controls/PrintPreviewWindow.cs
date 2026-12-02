@@ -46,6 +46,15 @@ namespace KillerPDF
 
         private readonly List<PrintQueue> _queues = [];
         private PrintQueue? _queue;
+        // Process-local only: Windows defaults are used again after the application exits.
+        private sealed record SessionPrintSettings(string? Printer, bool Duplex, int Binding,
+            int Color, int Orientation, int Paper, int Source, int Position, int Margins,
+            int PagesPerSheet, int Scale, string ScalePercent, string Copies, int Subset,
+            bool Reverse, int ColorHandling, int ColorProfile, int ColorIntent, bool ColorBpc,
+            PrintTicket? DriverTicket);
+        private static SessionPrintSettings? _sessionPrintSettings;
+        private ComboBox _positionCombo = null!, _marginsCombo = null!, _nupCombo = null!, _scaleCombo = null!;
+        private CheckBox _reverseCheck = null!;
         private LocalPrintServer? _server;   // kept alive: queues reference their server
         private bool _landscape;
         private int _previewIndex;
@@ -179,6 +188,8 @@ namespace KillerPDF
             BuildUi();
             LoadPrinters();
             UpdateDuplexAvailability();
+            RestoreSessionPrintSettings();
+            Closed += (_, _) => SaveSessionPrintSettings();
             RefreshArea();
             UpdatePreview();
             // Opens exactly as tall as the open options and the buttons, wide enough for the
@@ -751,6 +762,7 @@ namespace KillerPDF
             Cell(essentials, " ", _subsetCombo);
 
             var reverseCheck = UiKit.CheckBox(S("Str_Print_Reverse"));
+            _reverseCheck = reverseCheck;
             reverseCheck.Checked   += (_, _) => { _reverse = true;  _previewIndex = 0; UpdatePreview(); };
             reverseCheck.Unchecked += (_, _) => { _reverse = false; _previewIndex = 0; UpdatePreview(); };
 
@@ -770,6 +782,7 @@ namespace KillerPDF
             Cell(layoutGrid, S("Str_Print_Orientation"), orient);
 
             var position = new ComboBox();
+            _positionCombo = position;
             ApplyComboStyle(position);
             // (resource key, horizontal 0/1/2, vertical 0/1/2)
             var positions = new (string key, int h, int v)[]
@@ -796,6 +809,7 @@ namespace KillerPDF
 
             // Margins: an extra inset applied inside the printable area.
             var margins = new ComboBox();
+            _marginsCombo = margins;
             ApplyComboStyle(margins);
             var marginOpts = new (string name, double inches)[]
             {
@@ -816,6 +830,7 @@ namespace KillerPDF
 
             // Pages per sheet (N-up): KillerPDF composes the sheet itself.
             var nup = new ComboBox();
+            _nupCombo = nup;
             ApplyComboStyle(nup);
             foreach (var n in new[] { "1", "2", "4", "6", "9" }) nup.Items.Add(n);
             nup.SelectedIndex = 0;
@@ -829,6 +844,7 @@ namespace KillerPDF
             Cell(layoutGrid, S("Str_Print_PagesPerSheet"), nup);
 
             var scale = new ComboBox();
+            _scaleCombo = scale;
             ApplyComboStyle(scale);
             scale.Items.Add(S("Str_Print_Fit"));
             scale.Items.Add(S("Str_Print_Actual"));
@@ -936,7 +952,6 @@ namespace KillerPDF
             _duplexCheck = UiKit.CheckBox(S("Str_Print_TwoSided"));
             _duplexCheck.Checked   += (_, _) => { _duplex = true;  UpdateFlipAvailability(); };
             _duplexCheck.Unchecked += (_, _) => { _duplex = false; UpdateFlipAvailability(); };
-            _duplexCheck.IsChecked = App.GetSetting("PrintDuplex") == "1";   // restore; cleared below if unsupported
             // Print on both sides with Reverse order directly under it: a compact pair of two 22
             // high rows, level with the labelled Flip pages on beside it.
             ToolTipService.SetShowOnDisabled(_duplexCheck, true);
@@ -1415,6 +1430,60 @@ namespace KillerPDF
 
         // ---- Behavior --------------------------------------------------------
 
+        private void RestoreSessionPrintSettings()
+        {
+            var saved = _sessionPrintSettings;
+            if (saved is null)
+            {
+                if (_duplexCheck.IsEnabled) _duplexCheck.IsChecked = true;
+                return;
+            }
+
+            int printer = _queues.FindIndex(q => q.FullName == saved.Printer);
+            if (printer >= 0) _printerCombo.SelectedIndex = printer;
+            bool samePrinter = printer >= 0;
+            if (samePrinter)
+            {
+                SelectAvailable(_paperCombo, saved.Paper);
+                SelectAvailable(_sourceCombo, saved.Source);
+                _driverTicket = saved.DriverTicket?.Clone();
+            }
+            _duplexCheck.IsChecked = _duplexCheck.IsEnabled && saved.Duplex;
+            SelectAvailable(_flipCombo, saved.Binding);
+            SelectAvailable(_colorCombo, saved.Color);
+            SelectAvailable(_orientCombo, saved.Orientation);
+            SelectAvailable(_positionCombo, saved.Position);
+            SelectAvailable(_marginsCombo, saved.Margins);
+            SelectAvailable(_nupCombo, saved.PagesPerSheet);
+            SelectAvailable(_scaleCombo, saved.Scale);
+            _scaleBox.Text = saved.ScalePercent;
+            _copiesBox.Text = saved.Copies;
+            SelectAvailable(_subsetCombo, saved.Subset);
+            _reverseCheck.IsChecked = saved.Reverse;
+            SelectAvailable(_handlingCombo, saved.ColorHandling);
+            SelectAvailable(_colorProfileCombo, saved.ColorProfile);
+            SelectAvailable(_intentCombo, saved.ColorIntent);
+            _bpcCheck.IsChecked = saved.ColorBpc;
+            UpdateDriverColorConfirmation();
+        }
+
+        private static void SelectAvailable(ComboBox combo, int index)
+        {
+            if (index >= 0 && index < combo.Items.Count) combo.SelectedIndex = index;
+        }
+
+        private void SaveSessionPrintSettings()
+        {
+            _sessionPrintSettings = new SessionPrintSettings(_queue?.FullName, _duplex,
+                _flipCombo.SelectedIndex, _colorCombo.SelectedIndex, _orientCombo.SelectedIndex,
+                _paperCombo.SelectedIndex, _sourceCombo.SelectedIndex, _positionCombo.SelectedIndex,
+                _marginsCombo.SelectedIndex, _nupCombo.SelectedIndex, _scaleCombo.SelectedIndex,
+                _scaleBox.Text, _copiesBox.Text, _subsetCombo.SelectedIndex, _reverse,
+                _handlingCombo.SelectedIndex, _colorProfileCombo.SelectedIndex,
+                _intentCombo.SelectedIndex, _bpcCheck.IsChecked == true,
+                _driverTicket?.Clone());
+        }
+
         private void LoadPrinters()
         {
             try
@@ -1436,9 +1505,7 @@ namespace KillerPDF
 
             foreach (var q in _queues) _printerCombo.Items.Add(q.FullName);
 
-            string? savedPrinter = App.GetSetting("PrintPrinter");
-            int sel = !string.IsNullOrEmpty(savedPrinter) ? _queues.FindIndex(q => q.FullName == savedPrinter) : -1;
-            if (sel < 0) sel = def != null ? _queues.FindIndex(q => q.FullName == def.FullName) : 0;
+            int sel = def != null ? _queues.FindIndex(q => q.FullName == def.FullName) : 0;
             if (_queues.Count > 0)
             {
                 _printerCombo.SelectedIndex = sel >= 0 ? sel : 0;
@@ -1786,11 +1853,9 @@ namespace KillerPDF
         {
             try
             {
-                if (_queue != null) App.SetSetting("PrintPrinter", _queue.FullName);
                 App.SetSetting("PrintGrayscale",     _grayscale    ? "1" : "0");
                 App.SetSetting("PrintScaleMode",     _scaleMode.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 App.SetSetting("PrintCustomPct",     _customPct.ToString(System.Globalization.CultureInfo.InvariantCulture));
-                App.SetSetting("PrintDuplex",        _duplex       ? "1" : "0");
                 App.SetSetting("PrintDuplexBinding", _duplexShort  ? "1" : "0");
                 App.SetSetting("PrintColorManaged",  _appManagesColor ? "1" : "0");
                 App.SetSetting("PrintColorProfile",  _colorProfileSha ?? "");

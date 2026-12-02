@@ -16,6 +16,26 @@ public sealed class PrintBindingPickerTests
     }
 
     [Fact]
+    public void PrintDialogStartsWithSystemDefaultPrinterAndDuplexWhenAvailable()
+    {
+        string source = Preview();
+        Assert.Contains("LocalPrintServer.GetDefaultPrintQueue()", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("App.GetSetting(\"PrintPrinter\")", source, StringComparison.Ordinal);
+        Assert.Contains("if (_duplexCheck.IsEnabled) _duplexCheck.IsChecked = true;", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("App.GetSetting(\"PrintDuplex\")", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void PrintChoicesAreRestoredFromProcessSessionWhenDialogReopens()
+    {
+        string source = Preview();
+        Assert.Contains("private static SessionPrintSettings? _sessionPrintSettings;", source, StringComparison.Ordinal);
+        Assert.Contains("RestoreSessionPrintSettings();", source, StringComparison.Ordinal);
+        Assert.Contains("Closed += (_, _) => SaveSessionPrintSettings();", source, StringComparison.Ordinal);
+        Assert.Contains("_driverTicket = saved.DriverTicket?.Clone();", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void SavedBindingLoadsIntoTheTicketValueBeforeThePickerShowsIt()
     {
         string source = Preview();
