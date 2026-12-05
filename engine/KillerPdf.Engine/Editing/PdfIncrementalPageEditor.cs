@@ -10957,8 +10957,7 @@ public sealed class PdfIncrementalPageEditor
                     throw new InvalidOperationException("A page-label /St value must be positive.");
                 start = integer.Value;
             }
-            if (style is null && prefix is null)
-                throw new InvalidOperationException("A page-label range has neither a style nor a prefix.");
+            // ISO 32000-1 12.4.2: a range with neither /S nor /P has empty labels, and is rewritten as << >>.
             return new PageLabelRange(range.Key, style, prefix, start);
         }).ToArray();
 
