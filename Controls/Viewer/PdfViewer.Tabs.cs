@@ -313,10 +313,8 @@ namespace KillerPDF.Controls
 
         // ── Per-document view state (persisted across restarts, keyed by file path) ──────────────────
         // So reopening a file restores how you left it (fit mode, zoom, view mode, page) instead of the
-        // per-view-mode default. Stored as one registry value: lines of
-        // "path|fit|zoom|view|page|scrollH|scrollV|trueZoom", most
-        // recent first, capped. '|' and newline are both illegal in Windows paths, so they're safe delimiters.
-        private const int DocStatesMax = 40;
+        // per-view-mode default. Services/DocStateHistory.cs keeps the list, and keeps nothing while
+        // "Don't remember recently opened files" is on.
 
         private static void SaveDocState(string? path, FitMode fit, double zoom, ViewMode view, int page,
             double scrollH, double scrollV, double? trueZoom = null)
@@ -330,19 +328,10 @@ namespace KillerPDF.Controls
                 scrollH.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 scrollV.ToString(System.Globalization.CultureInfo.InvariantCulture));
             entry = DocumentViewportState.AppendTrueZoom(entry, trueZoom);
-            var lines = new List<string> { entry };
-            var raw = App.GetSetting("DocStates");
-            if (!string.IsNullOrEmpty(raw))
-                foreach (var line in raw!.Split('\n'))
-                {
-                    if (line.Length == 0) continue;
-                    int bar = line.IndexOf('|');
-                    string lpath = bar > 0 ? line[..bar] : line;
-                    if (!string.Equals(lpath, path, StringComparison.OrdinalIgnoreCase))
-                        lines.Add(line);
-                }
-            if (lines.Count > DocStatesMax) lines = lines.GetRange(0, DocStatesMax);
-            App.SetSetting("DocStates", string.Join("\n", lines));
+            string? kept = DocStateHistory.Remember(App.GetSetting(DocStateHistory.Setting), path, entry,
+                noRecentFiles: App.GetSetting(App.NoRecentFilesSetting) == "1");
+            if (kept == null) App.RemoveSetting(DocStateHistory.Setting);
+            else App.SetSetting(DocStateHistory.Setting, kept);
         }
 
         private static bool TryGetDocState(string? path, out FitMode fit, out double zoom,
@@ -351,7 +340,7 @@ namespace KillerPDF.Controls
             fit = FitMode.None; zoom = 1.0; view = ViewMode.Continuous; page = 0;
             scrollH = 0; scrollV = 0; trueZoom = null;
             if (string.IsNullOrEmpty(path)) return false;
-            var raw = App.GetSetting("DocStates");
+            var raw = App.GetSetting(DocStateHistory.Setting);
             if (string.IsNullOrEmpty(raw)) return false;
             foreach (var line in raw!.Split('\n'))
             {

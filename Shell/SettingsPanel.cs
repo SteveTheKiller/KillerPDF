@@ -96,8 +96,9 @@ namespace KillerPDF.Shell
         }
 
         // Privacy section (#146): don't remember recently opened files. Turning it ON also clears
-        // the existing list (matching the user's privacy expectation on a shared machine); the
-        // guard makes the settings-open sync a no-op so opening the panel never wipes anything.
+        // the existing list and where each file was left (matching the user's privacy expectation
+        // on a shared machine); the guard makes the settings-open sync a no-op so opening the panel
+        // never wipes anything.
         private void NoRecentCheck_Toggled(object sender, RoutedEventArgs e)
         {
             bool off = NoRecentCheck.IsChecked == true;
@@ -106,6 +107,7 @@ namespace KillerPDF.Shell
             {
                 App.SetSetting(App.NoRecentFilesSetting, "1");
                 App.ClearRecentFiles();
+                App.RemoveSetting(Services.DocStateHistory.Setting);
                 PopulateRecentFilesList();   // start screen hides its Recent box immediately
             }
             else
