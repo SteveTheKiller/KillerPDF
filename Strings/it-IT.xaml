@@ -1558,8 +1558,11 @@ Vuoi ridimensionare le pagine a una dimensione supportata? Le pagine manterranno
     <sys:String x:Key="Str_Settings_Title">Impostazioni app</sys:String>
     <sys:String x:Key="Str_Settings_Startup">Avvio</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Comportamento</sys:String>
+    <sys:String x:Key="Str_Settings_Privacy">Privacy</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Chiedi delle schede aperte alla chiusura</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Avvisa prima che una pagina diventi un'immagine</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSites">Dimentica i siti attendibili</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSitesHint">Chiedi di nuovo prima di aprire i PDF da {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Ciò eliminerà tutte le impostazioni salvate, i pacchetti lingua OCR scaricati e i file temporanei.&#10;&#10;I file PDF non sono interessati.&#10;Vuoi continuare?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">Sono state cancellate le impostazioni, i pacchetti lingua e i file temporanei.&#10;&#10;Per completare la cancellazione di tutti i file ancora in uso in questa sessione riavvia KillerPDF.</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - Errore imprevisto</sys:String>

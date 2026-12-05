@@ -1541,8 +1541,11 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Settings_Title">應用程式設定</sys:String>
     <sys:String x:Key="Str_Settings_Startup">啟動</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">行為</sys:String>
+    <sys:String x:Key="Str_Settings_Privacy">隱私</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">關閉時詢問開啟的分頁</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">頁面變成圖片前發出警告</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSites">忘記受信任的網站</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSitesHint">開啟來自 {0} 的 PDF 前再次詢問</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">這會刪除所有已儲存的設定、已下載的 OCR 語言包和暫存檔案。&#10;&#10;您的 PDF 檔案不受影響。要繼續嗎?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">設定、語言包和暫存檔案已清除。&#10;&#10;請重新啟動 KillerPDF，以完成清除本次工作階段中仍在使用的檔案。</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - 未預期的錯誤</sys:String>

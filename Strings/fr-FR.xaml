@@ -1558,8 +1558,11 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_Settings_Title">Paramètres de l'application</sys:String>
     <sys:String x:Key="Str_Settings_Startup">Démarrage</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Comportement</sys:String>
+    <sys:String x:Key="Str_Settings_Privacy">Confidentialité</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Demander pour les onglets ouverts à la fermeture</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Avertir avant qu'une page devienne une image</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSites">Oublier les sites de confiance</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSitesHint">Redemander avant d'ouvrir les PDF de {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Cela supprimera tous les paramètres enregistrés, les modules linguistiques OCR téléchargés et les fichiers temporaires.&#10;&#10;Vos fichiers PDF ne sont pas affectés. Continuer ?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">Les paramètres, les modules linguistiques et les fichiers temporaires ont été effacés.&#10;&#10;Redémarrez KillerPDF pour terminer la suppression des fichiers encore utilisés durant cette session.</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - Erreur inattendue</sys:String>

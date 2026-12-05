@@ -72,6 +72,17 @@ namespace KillerPDF.Shell
             AskOpenTabsCheck.IsChecked = App.GetSetting(AskOpenTabsOffSetting) != "1";
             RasterWarnCheck.IsChecked = App.GetSetting(RasterWarnOffSetting) != "1";
             SyncRestoreSessionChoice();
+            if (_appSettings != null) SyncForgetSites(_appSettings);
+        }
+
+        // Forget trusted sites works only while a site is trusted, and its tooltip names the sites it forgets.
+        private static void SyncForgetSites(AppSettingsDialog dlg)
+        {
+            IReadOnlyList<string> hosts = Services.BrowserHostTrust.Trusted(App.GetSetting(Services.BrowserHostTrust.Setting));
+            dlg.ForgetSites.IsEnabled = hosts.Count > 0;
+            dlg.ForgetSites.ToolTip = hosts.Count > 0
+                ? string.Format(Loc("Str_Settings_ForgetSitesHint"), string.Join(", ", hosts))
+                : null;
         }
 
         private void SettingsButton_Click(object sender, RoutedEventArgs e) => ShowAppSettings();
@@ -98,6 +109,11 @@ namespace KillerPDF.Shell
             // Clicks only: the sync above sets the boxes without writing anything back.
             dlg.AskOpenTabs.Click += (_, _) => App.SetSetting(AskOpenTabsOffSetting, dlg.AskOpenTabs.IsChecked == true ? "0" : "1");
             dlg.RasterWarn.Click += (_, _) => App.SetSetting(RasterWarnOffSetting, dlg.RasterWarn.IsChecked == true ? "0" : "1");
+            dlg.ForgetSites.Click += (_, _) =>
+            {
+                App.RemoveSetting(Services.BrowserHostTrust.Setting);
+                SyncForgetSites(dlg);
+            };
 
             _appSettings = dlg;
             try

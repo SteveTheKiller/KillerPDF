@@ -40,6 +40,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
+- App Settings has Forget trusted sites, so KillerPDF asks again before opening a browser PDF from a site you chose to always open. Its tooltip lists those sites.
 - With the toolbar hidden (Alt+M), a "..." button in the title bar opens a Toolbar card with every toolbar command as a tile, followed by Customize toolbar and Hide toolbar, which brings the toolbar back.
 
 ## [1.9.8] - 2026-11-28

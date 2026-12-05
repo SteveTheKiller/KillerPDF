@@ -1558,8 +1558,11 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Settings_Title">Параметри застосунку</sys:String>
     <sys:String x:Key="Str_Settings_Startup">Запуск</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Поведінка</sys:String>
+    <sys:String x:Key="Str_Settings_Privacy">Конфіденційність</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Запитувати про відкриті вкладки під час закриття</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Попереджати, перш ніж сторінка стане зображенням</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSites">Забути довірені сайти</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSitesHint">Знову питати перед відкриттям PDF із сайтів: {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Буде видалено всі збережені параметри, завантажені мовні пакети OCR і тимчасові файли.&#10;&#10;Ваші файли PDF не постраждають. Продовжити?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">Параметри, мовні пакети й тимчасові файли очищено.&#10;&#10;Перезапустіть KillerPDF, щоб завершити очищення файлів, які ще використовуються в цьому сеансі.</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - Неочікувана помилка</sys:String>

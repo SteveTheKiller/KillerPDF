@@ -1539,8 +1539,11 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Settings_Title">Uygulama Ayarları</sys:String>
     <sys:String x:Key="Str_Settings_Startup">Başlangıç</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Davranış</sys:String>
+    <sys:String x:Key="Str_Settings_Privacy">Gizlilik</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Kapatırken açık sekmeleri sor</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Bir sayfa resme dönüşmeden önce uyar</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSites">Güvenilen siteleri unut</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSitesHint">Şu sitelerden PDF açmadan önce yeniden sor: {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Bu işlem kayıtlı tüm ayarları, indirilen OCR dil paketlerini ve geçici dosyaları siler.&#10;&#10;PDF dosyalarınız etkilenmez. Devam edilsin mi?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">Ayarlar, dil paketleri ve geçici dosyalar temizlendi.&#10;&#10;Bu oturumda hâlâ kullanımda olan dosyaların temizlenmesini tamamlamak için KillerPDF'i yeniden başlatın.</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - Beklenmeyen hata</sys:String>

@@ -29,6 +29,14 @@ public sealed class BrowserHostTrustTests
     }
 
     [Fact]
+    public void TheTrustedHostsAreListedOnceEachInLowercase()
+    {
+        Assert.Equal(["a.example", "b.example"], BrowserHostTrust.Trusted("a.example; B.example;;A.EXAMPLE"));
+        Assert.Empty(BrowserHostTrust.Trusted(null));
+        Assert.Empty(BrowserHostTrust.Trusted(""));
+    }
+
+    [Fact]
     public void AnInternationalHostIsShownAndStoredInItsAsciiForm()
     {
         var target = new Uri("https://xn--80ak6aa92e.com/a.pdf");

@@ -1547,8 +1547,11 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Settings_Title">Ustawienia aplikacji</sys:String>
     <sys:String x:Key="Str_Settings_Startup">Uruchamianie</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Zachowanie</sys:String>
+    <sys:String x:Key="Str_Settings_Privacy">Prywatność</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Pytaj o otwarte karty przy zamykaniu</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Ostrzegaj, zanim strona zmieni się w obraz</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSites">Zapomnij zaufane witryny</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSitesHint">Pytaj ponownie przed otwarciem plików PDF z: {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Spowoduje to usunięcie wszystkich zapisanych ustawień, pobranych pakietów językowych OCR i plików tymczasowych.&#10;&#10;Twoje pliki PDF pozostaną nienaruszone. Kontynuować?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">Ustawienia, pakiety językowe i pliki tymczasowe zostały wyczyszczone.&#10;&#10;Uruchom ponownie KillerPDF, aby dokończyć usuwanie plików nadal używanych w tej sesji.</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - Nieoczekiwany błąd</sys:String>

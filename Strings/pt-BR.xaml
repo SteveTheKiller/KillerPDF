@@ -1558,8 +1558,11 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_Settings_Title">Configurações do aplicativo</sys:String>
     <sys:String x:Key="Str_Settings_Startup">Inicialização</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Comportamento</sys:String>
+    <sys:String x:Key="Str_Settings_Privacy">Privacidade</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Perguntar sobre as abas abertas ao fechar</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Avisar antes que uma página vire imagem</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSites">Esquecer sites confiáveis</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSitesHint">Perguntar de novo antes de abrir PDFs de {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Isso excluirá todas as configurações salvas, os pacotes de idioma de OCR baixados e os arquivos temporários.&#10;&#10;Seus arquivos PDF não serão afetados. Continuar?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">As configurações, os pacotes de idioma e os arquivos temporários foram apagados.&#10;&#10;Reinicie o KillerPDF para concluir a limpeza de quaisquer arquivos ainda em uso nesta sessão.</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - Erro inesperado</sys:String>

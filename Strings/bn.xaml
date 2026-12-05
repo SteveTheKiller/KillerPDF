@@ -1539,8 +1539,11 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Settings_Title">অ্যাপ সেটিংস</sys:String>
     <sys:String x:Key="Str_Settings_Startup">স্টার্টআপ</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">আচরণ</sys:String>
+    <sys:String x:Key="Str_Settings_Privacy">গোপনীয়তা</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">বন্ধ করার সময় খোলা ট্যাব সম্পর্কে জিজ্ঞাসা করুন</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">পৃষ্ঠা ছবিতে পরিণত হওয়ার আগে সতর্ক করুন</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSites">বিশ্বস্ত সাইটগুলো ভুলে যান</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSitesHint">{0} থেকে পিডিএফ খোলার আগে আবার জিজ্ঞাসা করুন</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">এটি সংরক্ষিত সব সেটিংস, ডাউনলোড করা OCR ভাষা প্যাক এবং অস্থায়ী ফাইল মুছে ফেলবে।&#10;&#10;আপনার PDF ফাইলগুলি প্রভাবিত হবে না। চালিয়ে যাবেন?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">সেটিংস, ভাষা প্যাক এবং অস্থায়ী ফাইল মুছে ফেলা হয়েছে।&#10;&#10;এই সেশনে এখনও ব্যবহৃত ফাইলগুলি মোছা সম্পূর্ণ করতে KillerPDF পুনরায় চালু করুন।</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - অপ্রত্যাশিত ত্রুটি</sys:String>

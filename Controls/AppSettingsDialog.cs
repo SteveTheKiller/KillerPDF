@@ -9,11 +9,12 @@ namespace KillerPDF;
 /// in an ordinary dialog. The window only lays the settings out. Shell/AppSettings.cs binds each box to the value it
 /// shows and acts on every click. It is a plain window spaced like Insert Pages and Macros (Steve 2026-11-28): the
 /// settings sit 8 px in from the window's sides and bottom edge and 6 px under the title, under their
-/// headings with no boxes around them, Behavior on the left and Startup on the right, 4 px apart. Each option is a
-/// ThemeCheck row, the theme flyout's on/off row, so it lights up under the pointer like every other option row.
-/// Behavior also brings back the two prompts a "don't ask again" box can turn off for good: the quit prompt's
-/// question about open tabs and the warning that a page will become a picture. Clear all Data is a red button at the
-/// left of Close's row.
+/// headings with no boxes around them, in two balanced columns 4 px apart: Behavior on the left, Startup and Privacy
+/// on the right, and one button row under both. Each option is a ThemeCheck row, the theme flyout's on/off row, so it
+/// lights up under the pointer like every other option row. Behavior also brings back the two prompts a "don't ask
+/// again" box can turn off for good: the quit prompt's question about open tabs and the warning that a page will
+/// become a picture. Forget trusted sites brings back the question before a browser PDF downloads from a site the
+/// user chose to always open; it and Clear all Data, a red button, sit at the left of Close's row.
 /// </summary>
 internal sealed class AppSettingsDialog : Window
 {
@@ -26,6 +27,7 @@ internal sealed class AppSettingsDialog : Window
     internal CheckBox NoRecent { get; }
     internal CheckBox AskOpenTabs { get; }
     internal CheckBox RasterWarn { get; }
+    internal Button ForgetSites { get; }
     internal Button ClearData { get; }
 
     internal AppSettingsDialog(Window owner)
@@ -72,17 +74,22 @@ internal sealed class AppSettingsDialog : Window
         // 8 px from the window's sides to the settings and the buttons, as Insert Pages and Macros.
         var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
 
-        // Behavior and Startup side by side, 4 px apart. Tab runs down the left column, then the right.
+        // Two balanced columns, 4 px apart: Behavior's five rows on the left, Startup's three and Privacy's one on the
+        // right, then one button row under both. Tab runs down the left column, then the right, then the buttons.
         var columns = new Grid();
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4) });
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        columns.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        columns.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        Place(columns, Heading("Str_Settings_Behavior"), 0, 0);
-        Place(columns, Rows(CloseToTray, ShowShortcuts, LinkConfirm, NoRecent, AskOpenTabs, RasterWarn), 1, 0);
-        Place(columns, Heading("Str_Settings_Startup"), 0, 2);
+        TextBlock privacy = Heading("Str_Settings_Privacy");
+        privacy.Margin = new Thickness(0, 8, 0, 5);
+        Place(columns, Column(Heading("Str_Settings_Behavior"), Rows(CloseToTray, ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn)), 0, 0);
+        Place(columns, Column(Heading("Str_Settings_Startup"), Rows(StartupUpdateCheck, WhatsNew, restoreRow), privacy, Rows(NoRecent)), 0, 2);
         body.Children.Add(columns);
+
+        // Forget trusted sites sits with Clear all Data, the other button that wipes saved data. Shell/AppSettings.cs
+        // enables it only while a site is trusted.
+        ForgetSites = UiKit.Make(L("Str_Settings_ForgetSites"), accent: false);
+        System.Windows.Automation.AutomationProperties.SetAutomationId(ForgetSites, "AppSettingsForgetSites");
 
         // Clear all Data, the window's one destructive action, is a button outlined in the danger red at the left of
         // Close's row, away from Close. It still asks before it deletes anything. Close is the default button.
@@ -94,22 +101,17 @@ internal sealed class AppSettingsDialog : Window
         close.IsCancel = true;
         close.Click += (_, _) => Close();
 
-        // No footer row: Startup is one row shorter than Behavior, so the two buttons sit under it, docked to the
-        // column's foot. The column is a DockPanel, so if they ever outgrow Behavior the row grows to fit them
-        // instead of drawing them over Restore last session.
-        var footer = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 6, 0, 0) };
+        // One button row under both columns: Forget trusted sites and Clear all Data at the left, 4 px apart, and
+        // Close at the right.
+        var footer = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 8, 0, 0) };
+        DockPanel.SetDock(ForgetSites, Dock.Left);
+        footer.Children.Add(ForgetSites);
+        ClearData.Margin = new Thickness(4, 0, 0, 0);
         DockPanel.SetDock(ClearData, Dock.Left);
         footer.Children.Add(ClearData);
         DockPanel.SetDock(close, Dock.Right);
         footer.Children.Add(close);
-        // Rows first, then the buttons, so Tab reaches the Startup settings before Clear all Data and Close.
-        var startup = new DockPanel { LastChildFill = false };
-        StackPanel startupRows = Rows(StartupUpdateCheck, WhatsNew, restoreRow);
-        DockPanel.SetDock(startupRows, Dock.Top);
-        startup.Children.Add(startupRows);
-        DockPanel.SetDock(footer, Dock.Bottom);
-        startup.Children.Add(footer);
-        Place(columns, startup, 1, 2);
+        body.Children.Add(footer);
 
         Content = DialogFrame.Frame(this, owner, Title, Close, body);
         Loaded += (_, _) => CloseToTray.Focus();
@@ -134,6 +136,9 @@ internal sealed class AppSettingsDialog : Window
         heading.Margin = new Thickness(0, 0, 0, 5);
         return heading;
     }
+
+    // A heading and its rows, stacked.
+    private static StackPanel Column(params FrameworkElement[] parts) => Rows(parts);
 
     // One column of settings. The rows carry their own spacing.
     private static StackPanel Rows(params FrameworkElement[] rows)

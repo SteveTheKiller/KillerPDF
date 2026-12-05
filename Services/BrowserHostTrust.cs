@@ -17,6 +17,9 @@ namespace KillerPDF.Services
         internal static bool IsTrusted(string? saved, Uri target) =>
             Hosts(saved).Contains(DisplayHost(target), StringComparer.Ordinal);
 
+        /// <summary>The hosts KillerPDF opens browser PDFs from without asking, as App Settings lists them.</summary>
+        internal static IReadOnlyList<string> Trusted(string? saved) => Hosts(saved);
+
         /// <summary>Returns the setting value with the target's host added.</summary>
         internal static string Add(string? saved, Uri target)
         {

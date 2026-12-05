@@ -1457,8 +1457,11 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Settings_Title">Қолданба параметрлері</sys:String>
     <sys:String x:Key="Str_Settings_Startup">Іске қосу</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Әрекет</sys:String>
+    <sys:String x:Key="Str_Settings_Privacy">Құпиялылық</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Жабу кезінде ашық қойындылар туралы сұрау</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Бет суретке айналмас бұрын ескерту</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSites">Сенімді сайттарды ұмыту</sys:String>
+    <sys:String x:Key="Str_Settings_ForgetSitesHint">Мына сайттардан PDF ашпас бұрын қайта сұрау: {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Бұл барлық сақталған параметрлерді, жүктелген OCR тіл бумаларын және уақытша файлдарды жояды.&#10;&#10;PDF файлдарыңызға әсер етпейді. Жалғастыру керек пе?</sys:String>
     <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">Параметрлер, тіл бумалары және уақытша файлдар тазаланды.&#10;&#10;Осы сеанста әлі қолданылып жатқан файлдарды аяқтау үшін KillerPDF-ті қайта іске қосыңыз.</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - Күтпеген қате</sys:String>

@@ -138,7 +138,19 @@ public sealed class AboutOptionsLayoutTests
         Assert.Contains("dlg.RasterWarn.Click += (_, _) => App.SetSetting(RasterWarnOffSetting, dlg.RasterWarn.IsChecked == true ? \"0\" : \"1\");", wiring, StringComparison.Ordinal);
 
         string dialog = ShellSource.Read("Controls", "AppSettingsDialog.cs");
-        Assert.Contains("Rows(CloseToTray, ShowShortcuts, LinkConfirm, NoRecent, AskOpenTabs, RasterWarn)", dialog, StringComparison.Ordinal);
+        Assert.Contains("Rows(CloseToTray, ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn)", dialog, StringComparison.Ordinal);
+    }
+
+    // The two columns balance (Steve 2026-12-05): five Behavior rows on the left, Startup's three rows and Privacy's
+    // one on the right, and one button row under both, the data buttons at the left and Close at the right.
+    [Fact]
+    public void TheColumnsBalance()
+    {
+        string dialog = ShellSource.Read("Controls", "AppSettingsDialog.cs");
+        Assert.Contains("Column(Heading(\"Str_Settings_Behavior\"), Rows(CloseToTray, ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn))", dialog, StringComparison.Ordinal);
+        Assert.Contains("Column(Heading(\"Str_Settings_Startup\"), Rows(StartupUpdateCheck, WhatsNew, restoreRow), privacy, Rows(NoRecent))", dialog, StringComparison.Ordinal);
+        Assert.Contains("Heading(\"Str_Settings_Privacy\")", dialog, StringComparison.Ordinal);
+        Assert.Contains("footer.Children.Add(ForgetSites);", dialog, StringComparison.Ordinal);
     }
 
     // The sync sets the link box from the settings; that must not write the value straight back, or Clear all Data
@@ -190,7 +202,7 @@ public sealed class AboutOptionsLayoutTests
         {
             string text = File.ReadAllText(file);
             foreach (string key in new[] { "Str_Settings_Title", "Str_Settings_Startup", "Str_Settings_Behavior",
-                "Str_Settings_AskOpenTabs", "Str_Settings_RasterWarn" })
+                "Str_Settings_AskOpenTabs", "Str_Settings_RasterWarn", "Str_Settings_Privacy" })
                 Assert.True(text.Contains($"x:Key=\"{key}\"", StringComparison.Ordinal), $"{Path.GetFileName(file)} lacks {key}");
         }
     }
