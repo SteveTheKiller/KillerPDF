@@ -20,11 +20,11 @@
     <kui:ThumbViewportFloorConverter x:Key="ThumbFloor"/>
     <kui:LastChildConverter x:Key="IsLastChild"/>
 
-    <!-- Family brand faces, bundled in Fonts/ with their licenses beside them: Punktype
-         (commercial license) for "Killer", Lacquer (OFL) for the app name and primary headings, and
-         Killer Sans (OFL) for secondary headings and the footer. -->
-    <FontFamily x:Key="WordmarkFont">/KillerPDF;component/Fonts/#Punktype</FontFamily>
-    <FontFamily x:Key="WordmarkAccentFont">/KillerPDF;component/Fonts/#Lacquer</FontFamily>
+    <!-- Family brand faces, bundled in Fonts/ with their licenses beside them. The wordmark and
+         primary headings are Killer Sans UI (OFL) for the modern Dark theme; Killer Sans (OFL) carries
+         secondary headings and the footer. -->
+    <FontFamily x:Key="WordmarkFont">/KillerPDF;component/Fonts/#Killer Sans UI</FontFamily>
+    <FontFamily x:Key="WordmarkAccentFont">/KillerPDF;component/Fonts/#Killer Sans UI</FontFamily>
     <FontFamily x:Key="BrandSansFont">/KillerPDF;component/Fonts/#Killer Sans</FontFamily>
 
     <kl:TooltipTextConverter x:Key="TooltipTextConverter"/>

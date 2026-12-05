@@ -1,4 +1,4 @@
-﻿<Window x:Class="KillerPDF.Shell.MainWindow" Icon="pack://application:,,,/Resources/kp-icon.ico"
+<Window x:Class="KillerPDF.Shell.MainWindow" Icon="pack://application:,,,/Resources/kp-icon.ico"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:kl="clr-namespace:KillerFamily.Layout"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -1641,9 +1641,9 @@
                                FontFamily="{DynamicResource ChromeFontFamily}" FontSize="11" FontWeight="Bold"
                                Foreground="{DynamicResource ChromeTextBrush}" VerticalAlignment="Center"
                                Margin="{DynamicResource TitleTextMargin}"/>
-                    <Grid VerticalAlignment="Center" Margin="0,-18,0,-22" Visibility="{DynamicResource WordmarkVisibility}">
+                    <Grid VerticalAlignment="Center" Margin="0,0,0,0" Visibility="{DynamicResource WordmarkVisibility}">
                         <!-- Lacquer's drips give the line a deep descent, so the centered wordmark sits low; lift it so "PDF" reaches up toward the top edge. -->
-                        <Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
+                        <Grid.RenderTransform><TranslateTransform Y="0"/></Grid.RenderTransform>
                         <!-- Soft drop shadow: a blurred, offset copy behind the crisp wordmark -->
                         <StackPanel Orientation="Horizontal" Margin="1,2,0,0" Opacity="{DynamicResource WordmarkShadowOpacity}">
                             <StackPanel.Effect><BlurEffect Radius="3"/></StackPanel.Effect>
@@ -1651,7 +1651,7 @@
                         </StackPanel>
                         <TextBlock Margin="1,2,0,0" Opacity="{DynamicResource WordmarkAccentShadowOpacity}" IsHitTestVisible="False"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="Transparent"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock theme:Bevel.Enabled="True"><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="{DynamicResource TextBrush}"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
+                            <TextBlock theme:Bevel.Enabled="False" FontWeight="SemiBold" TextOptions.TextFormattingMode="Ideal"><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="{DynamicResource TextBrush}"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                         </StackPanel>
                     </Grid>
                 </StackPanel>
@@ -3431,15 +3431,15 @@
                                    FontFamily="{DynamicResource ChromeFontFamily}" FontSize="11" FontWeight="Bold"
                                    Foreground="{DynamicResource ChromeTextBrush}" VerticalAlignment="Center"
                                    Margin="{DynamicResource TitleTextMargin}"/>
-                        <Grid VerticalAlignment="Center" Margin="0,-18,0,-22" Visibility="{DynamicResource WordmarkVisibility}">
-                            <Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
+                        <Grid VerticalAlignment="Center" Margin="0,0,0,0" Visibility="{DynamicResource WordmarkVisibility}">
+                            <Grid.RenderTransform><TranslateTransform Y="0"/></Grid.RenderTransform>
                             <StackPanel Orientation="Horizontal" Margin="1,2,0,0" Opacity="{DynamicResource WordmarkShadowOpacity}">
                                 <StackPanel.Effect><BlurEffect Radius="3"/></StackPanel.Effect>
                                 <TextBlock><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="#D8000000"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
                             </StackPanel>
                             <TextBlock Margin="1,2,0,0" Opacity="{DynamicResource WordmarkAccentShadowOpacity}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="Transparent"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock theme:Bevel.Enabled="True"><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="{DynamicResource TextBrush}"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
+                                <TextBlock theme:Bevel.Enabled="False" FontWeight="SemiBold" TextOptions.TextFormattingMode="Ideal"><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="{DynamicResource TextBrush}"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                             </StackPanel>
                         </Grid>
                     </StackPanel>

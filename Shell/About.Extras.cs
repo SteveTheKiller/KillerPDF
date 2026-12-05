@@ -268,15 +268,15 @@ namespace KillerPDF.Shell
             hl.Inlines.Add(new Run("Killer")
             {
                 FontFamily = UiKit.WordmarkFont,
-                FontSize   = 16.43,
-                FontWeight = FontWeights.Normal,
+                FontSize   = 24,
+                FontWeight = FontWeights.SemiBold,
                 Foreground = Res("TextBrush")
             });
             hl.Inlines.Add(new Run("PDF")
             {
                 FontFamily = UiKit.WordmarkFontPdf,
-                FontSize   = 31.83,
-                FontWeight = FontWeights.Normal,
+                FontSize   = 24,
+                FontWeight = FontWeights.SemiBold,
                 Foreground = Res("AccentLogo")
             });
             hl.Click += (_, _) => WebLink.Open("https://killerpdf.net");
@@ -292,15 +292,15 @@ namespace KillerPDF.Shell
             shadow.Inlines.Add(new Run("Killer")
             {
                 FontFamily = UiKit.WordmarkFont,
-                FontSize   = 16.43,
-                FontWeight = FontWeights.Normal,
+                FontSize   = 24,
+                FontWeight = FontWeights.SemiBold,
                 Foreground = shadowBrush
             });
             shadow.Inlines.Add(new Run("PDF")
             {
                 FontFamily = UiKit.WordmarkFontPdf,
-                FontSize   = 31.83,
-                FontWeight = FontWeights.Normal,
+                FontSize   = 24,
+                FontWeight = FontWeights.SemiBold,
                 Foreground = shadowBrush
             });
         }
@@ -352,7 +352,7 @@ namespace KillerPDF.Shell
         {
             double width = AboutInfoGrid.ActualWidth;
             if (width <= 0) return;
-            const double gap = 15, inset = 4, artRightPad = 0.125;
+            const double gap = 15, inset = 4, artRightPad = 0.02;
             static double IconMargin(double s) => gap - System.Math.Round(s * artRightPad);
             double size = 0;
             for (int i = 0; i < 12; i++)

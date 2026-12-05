@@ -2,72 +2,74 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <SolidColorBrush x:Key="TextFieldBrush" Color="#101010" po:Freeze="True"/>
+    <SolidColorBrush x:Key="TextFieldBrush" Color="#0b0e12" po:Freeze="True"/>
 
-    <sys:Double x:Key="GrainOpacity">0.24</sys:Double>
-    <sys:Double x:Key="IconShadowOpacity">0.9</sys:Double>
+    <!-- The modern surface texture is a faint dot grid rather than film grain, so it stays
+         quiet at every window size. GrainOpacity is the layer's share of the tile's own alpha. -->
+    <sys:Double x:Key="GrainOpacity">0.30</sys:Double>
+    <sys:Double x:Key="IconShadowOpacity">0.35</sys:Double>
 
     <!-- Text-stroke shadows behind button labels. Light nulls these: any Effect
          rasterizes ClearType, so on a light surface the label just looks blurry. -->
-    <DropShadowEffect x:Key="TextStroke"     Color="Black" BlurRadius="3" ShadowDepth="0.8" Direction="270" Opacity="0.7"/>
-    <DropShadowEffect x:Key="TextStrokeSoft" Color="Black" BlurRadius="2" ShadowDepth="0.6" Direction="270" Opacity="0.45"/>
+    <DropShadowEffect x:Key="TextStroke"     Color="Black" BlurRadius="3" ShadowDepth="0.8" Direction="270" Opacity="0.4"/>
+    <DropShadowEffect x:Key="TextStrokeSoft" Color="Black" BlurRadius="2" ShadowDepth="0.6" Direction="270" Opacity="0.28"/>
 
-    <!-- Accent -->
-    <SolidColorBrush x:Key="PrimaryBrush" Color="#22bb56" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#22bb56" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#22bb56" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="HeaderLineBrush" Color="#22bb56" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <!-- Near-black, matching the Black family. This is the text ON a filled accent button, and
-         Dark's accents are mid-tone rather than deep: white measures 2.38 to 3.94 across the six
-         (blue, teal, orange and purple all under 3), near-black measures 5.32 to 8.83. -->
-    <SolidColorBrush x:Key="OnPrimaryBrush" Color="#1c1c1c" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="OutlineBtnBrush" Color="#22bb56" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="InputHoverBrush" Color="#707070" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="TextFooter"          Color="#858585" po:Freeze="True"/>
+    <!-- Accent: emerald, a shade cooler and brighter than the old #22bb56. -->
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#22c55e" po:Freeze="True"/>
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#22c55e" po:Freeze="True"/>
+    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#22c55e" po:Freeze="True"/>
+    <SolidColorBrush x:Key="HeaderLineBrush" Color="#22c55e" po:Freeze="True"/>
+    <!-- Near-black, near the accent's own hue: this is the text ON the filled accent button.
+         White on emerald measures under 2.2:1; this measures about 8:1. -->
+    <SolidColorBrush x:Key="OnPrimaryBrush" Color="#06140c" po:Freeze="True"/>
+    <SolidColorBrush x:Key="OutlineBtnBrush" Color="#22c55e" po:Freeze="True"/>
+    <SolidColorBrush x:Key="InputHoverBrush" Color="#5d6877" po:Freeze="True"/>
+    <SolidColorBrush x:Key="TextFooter"          Color="#7c8797" po:Freeze="True"/>
 
-    <!-- Surface tiers -->
-    <SolidColorBrush x:Key="BackgroundBrush" Color="#1c1c1c" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="SurfaceBrush" Color="#333333" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="PaneBrush" Color="#3a3a3a" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="TableHeaderBrush" Color="#333333" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="CardBorderBrush" Color="#4a4a4a" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="TreeLineBrush"       Color="#3d3d3d" po:Freeze="True"/>
-    <SolidColorBrush x:Key="WarnBrush"           Color="#d9a218" po:Freeze="True"/>
+    <!-- Surface tiers: a cool near-black desk, quietly raised panes, and hairline borders
+         instead of the old mid-gray separators. -->
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#0f1115" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#161a20" po:Freeze="True"/>
+    <SolidColorBrush x:Key="PaneBrush" Color="#1c212a" po:Freeze="True"/>
+    <SolidColorBrush x:Key="TableHeaderBrush" Color="#1a1f27" po:Freeze="True"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#262d38" po:Freeze="True"/>
+    <SolidColorBrush x:Key="TreeLineBrush"       Color="#232a34" po:Freeze="True"/>
+    <SolidColorBrush x:Key="WarnBrush"           Color="#f2b84b" po:Freeze="True"/>
     <!-- The status dot's "all fine" green. A real traffic light needs three fixed colors; using
          the accent here meant "fine" was whatever accent you had picked (MainWindow.xaml.cs
          ApplyStatusTone). Muted on purpose - it sits in the footer permanently. -->
-    <SolidColorBrush x:Key="OkBrush"             Color="#3fb950" po:Freeze="True"/>
-    <SolidColorBrush x:Key="PaneBorderBrush" Color="#555555" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
+    <SolidColorBrush x:Key="OkBrush"             Color="#34d399" po:Freeze="True"/>
+    <SolidColorBrush x:Key="PaneBorderBrush" Color="#2c343f" po:Freeze="True"/>
 
     <!-- Text -->
-    <SolidColorBrush x:Key="TextBrush" Color="#f2f2f2" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="MutedTextBrush" Color="#bdbdbd" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="ChromeTextBrush" Color="#b6b6b6" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="DimTextBrush" Color="#9e9e9e" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
+    <SolidColorBrush x:Key="TextBrush" Color="#f4f6f8" po:Freeze="True"/>
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#aab4c0" po:Freeze="True"/>
+    <SolidColorBrush x:Key="ChromeTextBrush" Color="#9aa4b2" po:Freeze="True"/>
+    <SolidColorBrush x:Key="DimTextBrush" Color="#7d8794" po:Freeze="True"/>
 
     <!-- Grid rows -->
-    <SolidColorBrush x:Key="RowAltBrush" Color="#18FFFFFF" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="RowHoverBrush" Color="#404040" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="RowSelectedBrush"    Color="#0d2a18" po:Freeze="True"/>
-    <LinearGradientBrush x:Key="SelectionBg" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"  StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#387552" Offset="0"/><GradientStop Color="#104E2B" Offset="1"/></LinearGradientBrush>
-    <SolidColorBrush x:Key="SelectionFg" Color="#ffffff" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
+    <SolidColorBrush x:Key="RowAltBrush" Color="#0AFFFFFF" po:Freeze="True"/>
+    <SolidColorBrush x:Key="RowHoverBrush" Color="#1f2530" po:Freeze="True"/>
+    <SolidColorBrush x:Key="RowSelectedBrush"    Color="#10281b" po:Freeze="True"/>
+    <LinearGradientBrush x:Key="SelectionBg" StartPoint="0,0" EndPoint="0,1" po:Freeze="True"><GradientStop Color="#1d6b45" Offset="0"/><GradientStop Color="#0d3b27" Offset="1"/></LinearGradientBrush>
+    <SolidColorBrush x:Key="SelectionFg" Color="#ffffff" po:Freeze="True"/>
 
     <!-- Inputs / menus / scrollbar -->
-<SolidColorBrush x:Key="InputBorderBrush" Color="#2e2e2e" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-<SolidColorBrush x:Key="MenuBackgroundBrush" Color="#141414" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-<SolidColorBrush x:Key="TerminalBackgroundBrush" Color="#3a3a3a" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-<SolidColorBrush x:Key="MenuBorderBrush" Color="#404040" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="MenuTextBrush"       Color="#f2f2f2" po:Freeze="True"/>
-    <SolidColorBrush x:Key="MenuHoverBrush" Color="#404040" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="OutlinePressedBrush" Color="#0d2a18" po:Freeze="True"/>
-    <SolidColorBrush x:Key="ScrollThumbBrush"    Color="#5522bb56" po:Freeze="True"/>
+    <SolidColorBrush x:Key="InputBorderBrush" Color="#2a323d" po:Freeze="True"/>
+    <SolidColorBrush x:Key="MenuBackgroundBrush" Color="#14181e" po:Freeze="True"/>
+    <SolidColorBrush x:Key="TerminalBackgroundBrush" Color="#1c212a" po:Freeze="True"/>
+    <SolidColorBrush x:Key="MenuBorderBrush" Color="#2a323d" po:Freeze="True"/>
+    <SolidColorBrush x:Key="MenuTextBrush"       Color="#f4f6f8" po:Freeze="True"/>
+    <SolidColorBrush x:Key="MenuHoverBrush" Color="#232b36" po:Freeze="True"/>
+    <SolidColorBrush x:Key="OutlinePressedBrush" Color="#10281b" po:Freeze="True"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush"    Color="#4d22c55e" po:Freeze="True"/>
 
     <!-- Resting accent edge: the accent at 40%, for a lip that has to read as accent-colored
          without claiming to be the live thing. The active tab of the UNFOCUSED pane uses it,
          the same way the site's feature cards carry a dim tab-edge until hovered. Every
          accent overlay redefines it, or picking an accent would leave this one behind. -->
-    <SolidColorBrush x:Key="TabEdgeBrush"        Color="#6622bb56" po:Freeze="True"/>
-    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#22bb56" po:Freeze="True"/>
+    <SolidColorBrush x:Key="TabEdgeBrush"        Color="#6622c55e" po:Freeze="True"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#22c55e" po:Freeze="True"/>
 
     <!-- Device-type label colors (bright, for dark panes) -->
     <SolidColorBrush x:Key="TypeRouter"     Color="#F0A030" po:Freeze="True"/>
@@ -97,36 +99,42 @@
     <SolidColorBrush x:Key="KsCatTabs"      Color="#ffd319" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatHelp"      Color="#39ff14" po:Freeze="True"/>
 
-    <CornerRadius x:Key="WindowCornerRadius" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">7</CornerRadius>
-
-    <CornerRadius x:Key="PanelCornerRadius" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">6</CornerRadius>
-
-    <CornerRadius x:Key="ControlCornerRadius" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">4</CornerRadius>
-
-    <CornerRadius x:Key="SmallCornerRadius" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">3</CornerRadius>
-
+    <!-- Geometry: a modern card language - 10px windows, 8px panels, 6px controls. -->
+    <CornerRadius x:Key="WindowCornerRadius">10</CornerRadius>
+    <CornerRadius x:Key="PanelCornerRadius">8</CornerRadius>
+    <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+    <CornerRadius x:Key="SmallCornerRadius">4</CornerRadius>
     <CornerRadius x:Key="FlyoutCornerRadius">4</CornerRadius>
+    <CornerRadius x:Key="AccentSwatchCornerRadius">10</CornerRadius>
 
-    <CornerRadius x:Key="AccentSwatchCornerRadius" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">9</CornerRadius>
+    <SolidColorBrush x:Key="TitleBarBrush" Color="#0f1115" po:Freeze="True"/>
 
-    <SolidColorBrush x:Key="TitleBarBrush" Color="#1c1c1c" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
+    <SolidColorBrush x:Key="AppBorderBrush" Color="#2a323d" po:Freeze="True"/>
 
-    <SolidColorBrush x:Key="AppBorderBrush" Color="#3f3f3f" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-
-    <SolidColorBrush x:Key="ComboHighlightTextBrush" Color="#E0E0E0"/>
-    <SolidColorBrush x:Key="AccentLogo"     Color="#1ea54c" po:Freeze="True"/>
-    <SolidColorBrush x:Key="RadioAccent"    Color="#22bb56" po:Freeze="True"/>
-    <SolidColorBrush x:Key="SelectionAccent" Color="#22bb56" po:Freeze="True"/>
-    <sys:Double x:Key="PaneShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.6</sys:Double>
-    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#FF404040" po:Freeze="True"/>
-    <sys:Double x:Key="TitleBarHeight" xmlns:sys="clr-namespace:System;assembly=mscorlib">29</sys:Double>
-    <sys:Double x:Key="BarShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.38</sys:Double>
+    <SolidColorBrush x:Key="ComboHighlightTextBrush" Color="#E6EBF2" po:Freeze="True"/>
+    <SolidColorBrush x:Key="AccentLogo"     Color="#21c55d" po:Freeze="True"/>
+    <SolidColorBrush x:Key="RadioAccent"    Color="#22c55e" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SelectionAccent" Color="#22c55e" po:Freeze="True"/>
+    <sys:Double x:Key="PaneShadowOpacity">0.5</sys:Double>
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#232b36" po:Freeze="True"/>
+    <sys:Double x:Key="TitleBarHeight">34</sys:Double>
+    <!-- A 20px mark inside a 34px bar, on the modern 8px gap. -->
+    <sys:Double x:Key="TitleIconSize">20</sys:Double>
+    <Thickness x:Key="TitleIconMargin">0,0,8,0</Thickness>
+    <sys:Double x:Key="BarShadowOpacity">0.28</sys:Double>
     <SolidColorBrush x:Key="DialogTitleBarBrush" Color="Transparent" po:Freeze="True"/>
-    <SolidColorBrush x:Key="FooterBackgroundBrush" Color="#FF1C1C1C" po:Freeze="True"/>
-    <sys:Double x:Key="FlyoutShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.55</sys:Double>
-    <sys:Double x:Key="WordmarkShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.45</sys:Double>
-    <SolidColorBrush x:Key="MenuSeparatorBrush" Color="#FF2E2E2E" po:Freeze="True"/>
-    <sys:Double x:Key="TitleWordmarkBoldSize" xmlns:sys="clr-namespace:System;assembly=mscorlib">22.52</sys:Double>
-    <sys:Double x:Key="TitleWordmarkSize" xmlns:sys="clr-namespace:System;assembly=mscorlib">15</sys:Double>
-    <SolidColorBrush x:Key="FileDialogPaneBrush" Color="#FF3A3A3A" po:Freeze="True"/>
+    <SolidColorBrush x:Key="FooterBackgroundBrush" Color="#0f1115" po:Freeze="True"/>
+    <sys:Double x:Key="FlyoutShadowOpacity">0.5</sys:Double>
+    <sys:Double x:Key="WordmarkShadowOpacity">0.22</sys:Double>
+    <SolidColorBrush x:Key="MenuSeparatorBrush" Color="#242b35" po:Freeze="True"/>
+    <!-- One uniform wordmark: the grunge pairing (15px Punktype + 22.5px dripping Lacquer)
+         becomes a single 16px wordmark with the PDF half in the accent. -->
+    <sys:Double x:Key="TitleWordmarkBoldSize">16</sys:Double>
+    <sys:Double x:Key="TitleWordmarkSize">16</sys:Double>
+    <SolidColorBrush x:Key="FileDialogPaneBrush" Color="#1c212a" po:Freeze="True"/>
+
+    <!-- Type: headings move from the dripping display face to the UI face's semibold. -->
+    <FontFamily x:Key="HeadingFont">/KillerPDF;component/Fonts/#Killer Sans UI</FontFamily>
+    <FontFamily x:Key="SearchTitleFont">/KillerPDF;component/Fonts/#Killer Sans UI</FontFamily>
 </ResourceDictionary>
+

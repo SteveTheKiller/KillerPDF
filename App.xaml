@@ -145,16 +145,15 @@
                  embedded wordmark faces silently fall back in the other build. The name after
                  # must match the font's name table; an approximate name makes WPF substitute the
                  system font. -->
-            <!-- Family brand faces (licenses in Fonts/): Punktype (commercial license) for "Killer",
-                 Lacquer (OFL) for the app name and dialog headings, and Killer Sans (OFL) for the footer.
-                 The wordmark sizes put the app name's capitals at 1.55x the height of Killer's, the
-                 same as the websites. -->
-            <FontFamily x:Key="WordmarkFont">./Fonts/#Punktype</FontFamily>
-            <FontFamily x:Key="WordmarkFontPdf">./Fonts/#Lacquer</FontFamily>
+            <!-- Family brand faces (licenses in Fonts/): the wordmark and dialog headings now use
+                 Killer Sans UI (OFL) so the app's own chrome reads as one modern face. The display
+                 faces stay bundled for the other themes, and Killer Sans stays on the footer. -->
+            <FontFamily x:Key="WordmarkFont">./Fonts/#Killer Sans UI</FontFamily>
+            <FontFamily x:Key="WordmarkFontPdf">./Fonts/#Killer Sans UI</FontFamily>
             <!-- The kit's Controls.xaml names the KillerPDF assembly, but a release build is
                  KillerPDF.App, so the dialogs' "PDF" found no Lacquer there and fell back to the
                  system font. A path relative to this file follows the real assembly name. -->
-            <FontFamily x:Key="WordmarkAccentFont">./Fonts/#Lacquer</FontFamily>
+            <FontFamily x:Key="WordmarkAccentFont">./Fonts/#Killer Sans UI</FontFamily>
             <FontFamily x:Key="BrandSansFont">./Fonts/#Killer Sans</FontFamily>
             <FontFamily x:Key="MonoFont">./Fonts/#Killer Sans UI, Segoe UI, Microsoft JhengHei UI, Nirmala UI</FontFamily>
             <FontFamily x:Key="IconFont">Segoe MDL2 Assets</FontFamily>
