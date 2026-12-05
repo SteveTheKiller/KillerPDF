@@ -150,6 +150,9 @@ internal static class ScrollOverlaySmoke
             .Cast<object>().Select(unit => (
                 Id: (string)unit.GetType().GetProperty("Id")!.GetValue(unit)!,
                 Bar: (FrameworkElement)unit.GetType().GetProperty("Bar")!.GetValue(unit)!)).ToArray();
+        object layout = type.GetProperty("CurrentToolbarLayout", Members)!.GetValue(window)!;
+        var inMoreMenu = ((IEnumerable<string>)layout.GetType().GetProperty("More")!.GetValue(layout)!)
+            .ToHashSet(StringComparer.Ordinal);
         var report = new List<string>();
         int failures = 0;
         var outlineFixture = new TreeView
@@ -188,7 +191,7 @@ internal static class ScrollOverlaySmoke
                 Settle(root, width, 800);
                 report.Add($"{mode} width={width} gap={right.TranslatePoint(new Point(), grid).X - left.ActualWidth:F1}");
                 Render(grid, Path.Combine(folder, $"{mode}-{width}.png"));
-                foreach (var unit in units.Where(unit => unit.Bar.Visibility == Visibility.Collapsed))
+                foreach (var unit in units.Where(unit => unit.Bar.Visibility == Visibility.Collapsed && !inMoreMenu.Contains(unit.Id)))
                 {
                     unit.Bar.Visibility = Visibility.Visible;
                     Call("SyncToolbarSeparators"); Call("MeasureToolbarBars");
