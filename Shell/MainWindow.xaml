@@ -3032,8 +3032,7 @@
                 <!-- The version, the portable link and the copyright are the KillerUI kit's footer corner,
                      at the family spacing from the grip. -->
                 <kfc:FooterCorner x:Name="FooterVersionCell" Grid.Column="3"
-                                  SizeChanged="FooterAnchor_SizeChanged" VersionClick="VersionLabel_Click"
-                                  PortableClick="Install_Click"/>
+                                  SizeChanged="FooterAnchor_SizeChanged" PortableClick="Install_Click"/>
             </Grid>
             </Grid>
         </Border>

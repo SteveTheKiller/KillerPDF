@@ -345,8 +345,12 @@ namespace KillerPDF.Shell
                 { TabDragGhost, TabDropCaret, ShortcutsOverlay, AboutOverlay, WhatsNewOverlay })
                 KillerPDF.Presentation.ViewportOcclusion.SetOccludes(over, true);
             // Trash Polka: the second pane (card and active tab) carries its own piece, pinned to the window like the first.
-            Controls.ThemeMotif.SetSecondPane(ViewerB, true);            // The footer version is the kit FooterCorner's; the name keeps FindName("VersionLabel") working.
+            Controls.ThemeMotif.SetSecondPane(ViewerB, true);
+            // The footer version is the kit FooterCorner's; the name keeps FindName("VersionLabel") working.
             RegisterName("VersionLabel", VersionLabel);
+            // A click, Enter or Space on the version opens About. The link's Click covers all three; the kit's
+            // VersionClick is a mouse event and cannot carry this RoutedEventArgs handler.
+            KillerFamily.Controls.FooterLink.AddClickHandler(VersionLabel, VersionLabel_Click);
             RestoreWindowBounds();
             _about = new Features.About.AboutController(this);
             _ownsWindowGeometry = App.RegisterDocumentWindow(this);

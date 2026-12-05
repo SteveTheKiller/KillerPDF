@@ -40,6 +40,19 @@ public sealed class AboutOptionsLayoutTests
         Assert.DoesNotContain(Window().Descendants(), e => (string?)e.Attribute(X + "Name") == name);
     }
 
+    // The footer version opens About on a click and on Enter or Space. The kit's VersionClick is a mouse event, so
+    // binding it in XAML to the RoutedEventArgs handler made MainWindow fail to load at startup. The kit link's Click
+    // covers the mouse and the keys.
+    [Fact]
+    public void TheFooterVersionOpensAboutThroughTheLinkClick()
+    {
+        Assert.Null(Named(Window(), "FooterVersionCell").Attribute("VersionClick"));
+        Assert.Contains("FooterLink.AddClickHandler(VersionLabel, VersionLabel_Click);",
+            ShellSource.Read("Shell", "MainWindow.xaml.cs"), StringComparison.Ordinal);
+        Assert.Contains("private void VersionLabel_Click(object sender, RoutedEventArgs e)",
+            ShellSource.Read("Shell", "About.cs"), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ClearAllDataLeftTheAboutCard()
     {
