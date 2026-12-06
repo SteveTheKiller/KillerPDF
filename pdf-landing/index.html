@@ -34,7 +34,11 @@
 .hero2 .hero-icon { height: clamp(96px,10vw,132px); width: auto; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5)); }
 .hero2 .wm-logo { height: clamp(64px,6.6vw,92px); filter: drop-shadow(0 4px 7px rgba(0,0,0,0.5)); }
 .hero2 .tagline { margin: 18px 0 24px; max-width: 520px; font-size: 16.5px; color: var(--text2); }
-.hero2 .cta-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; }
+/* The pitch column below the tagline is one width: buttons, package commands, links and facts all
+   start and end on the same edges. Each button takes the full width of that column. */
+.hero2 { --cta-w: 400px; }
+.hero2 .cta-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; max-width: var(--cta-w); }
+.hero2 .cta-row .download-btn, .hero2 .cta-row .gh-btn { display: flex; box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 10px 14px; font-size: 15px; }
 /* Flat buttons: no shadow and no lift. */
 .download-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--btn); color: var(--btn-text); font-size: 15px; font-weight: 700; padding: 13px 24px; border: 0; border-radius: 6px; transition: filter 0.15s; }
 .download-btn:hover { filter: brightness(1.25); color: var(--btn-text); }
@@ -42,11 +46,13 @@
 .gh-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; font-size: 14px; font-weight: 700; padding: 11.5px 18px; border-radius: 6px; transition: background 0.15s; }
 .gh-btn:hover { background: color-mix(in srgb, var(--text) 14%, transparent); color: var(--accent); }
 .gh-btn svg { width: 16px; height: 16px; fill: currentColor; }
-.hero2 .package-commands { justify-content: start; margin: 18px 0 0; max-width: none; text-align: left; }
-.hero2 .package-commands pre { margin: 0; }
+.hero2 .package-commands { display: grid; grid-template-columns: 56px minmax(0, 1fr); justify-content: stretch; align-items: center; gap: 4px 12px; width: 100%; max-width: var(--cta-w); margin: 16px 0 0; text-align: left; }
+.hero2 .package-commands .terminal-icon { grid-row: 1 / span 2; }
+.hero2 .package-commands pre { box-sizing: border-box; width: 100%; margin: 0; }
+.hero2 .b-facts { width: 100%; max-width: var(--cta-w); grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
 .b-links { display: flex; flex-wrap: wrap; margin-top: 16px; font-size: 13px; }
 .b-links a { color: var(--accent); }
-.b-links a + a::before { content: "\00B7"; display: inline-block; margin: 0 9px; color: var(--muted); }
+.b-links a:not(:last-child)::after { content: "\00B7"; display: inline-block; margin: 0 9px; color: var(--muted); }
 .b-facts { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 30px; margin-top: 14px; font: 12.5px/1.75 Consolas, monospace; }
 .b-facts .row { display: flex; gap: 8px; white-space: nowrap; }
 .b-facts .k { color: var(--accent); }
@@ -115,6 +121,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
   .engine-intro-grid { grid-template-columns: 1fr; gap: 20px; }
 }
 @media (max-width: 560px) {
+  .hero2 .b-facts { grid-template-columns: minmax(0, 1fr); }
   .hero2 .hero-lockup { gap: 10px; min-width: 0; }
   .hero2 .hero-icon { height: 76px; }
   .hero2 .wm-logo { width: min(100%, 240px); height: auto; }
