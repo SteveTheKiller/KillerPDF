@@ -15,10 +15,15 @@ internal readonly record struct LaunchTarget(string Path, int? Page)
         ? Path + "#page=" + page.ToString(CultureInfo.InvariantCulture)
         : Path;
 
-    /// <summary>The launch's file and page. The file is the first argument that is not a switch.</summary>
+    /// <summary>
+    /// The launch's file and page. As in 1.9.8, the file leads the line: only --page and --lang-file pairs may
+    /// come before it. Any other switch first means the launch names no document, so a switch's own values,
+    /// such as the render recovery manifest, are never opened.
+    /// </summary>
     internal static LaunchTarget? FromArguments(IReadOnlyList<string> arguments, Func<string, bool> exists)
     {
         string? file = null;
+        bool otherSwitch = false;
         int? page = null;
         for (int index = 0; index < arguments.Count; index++)
         {
@@ -30,8 +35,12 @@ internal readonly record struct LaunchTarget(string Path, int? Page)
                 continue;
             }
             if (Same(argument, "--lang-file")) { index++; continue; }
-            if (argument.StartsWith('/') || argument.StartsWith("--", StringComparison.Ordinal)) continue;
-            file ??= argument;
+            if (argument.StartsWith('/') || argument.StartsWith("--", StringComparison.Ordinal))
+            {
+                otherSwitch = true;
+                continue;
+            }
+            if (file is null && !otherSwitch) file = argument;
         }
         if (file is null) return null;
         LaunchTarget target = FromText(file, exists);

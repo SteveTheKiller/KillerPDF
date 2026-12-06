@@ -67,6 +67,18 @@ public sealed class LaunchTargetTests
             LaunchTarget.FromArguments(["--lang-file", @"C:\de.xaml", Report], Exists));
     }
 
+    // A switch's own values are never the document: the render recovery relaunch names its manifest, and the
+    // test hosts name KillerPDF.dll. As in 1.9.8, only a file that leads the line opens.
+    [Theory]
+    [InlineData("--render-recovery|4242|" + Report + "|C:\\Kept")]
+    [InlineData("--host|" + Report + "|Dark|C:\\Out")]
+    [InlineData("--page|49|--startup-smoke|" + Report)]
+    [InlineData("/silent|" + Report)]
+    public void AFileAfterAnotherSwitchIsNotTheDocument(string line)
+    {
+        Assert.Null(LaunchTarget.FromArguments(Args(line), Exists));
+    }
+
     [Fact]
     public void TheForwardedMessageReadsBackAsTheSameTarget()
     {
