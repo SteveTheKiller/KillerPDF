@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 
 namespace KillerPdf.Engine.Documents;
 
@@ -33,8 +34,17 @@ internal static class PdfReadingOrder
     {
         if (letters.Count < 2 || !DrawnLeftToRight(letters[0], letters[^1])
             || !IsRightToLeft(string.Concat(letters.Select(letter => letter.Value)))) return letters;
-        return Reorder(letters, letter => letter.Value.Any(IsLeftToRight));
+        // A mark drawn as its own glyph turns around with the letter before it, and stays after it.
+        var units = new List<List<PdfExtractedLetter>>(letters.Count);
+        foreach (PdfExtractedLetter letter in letters)
+            if (units.Count != 0 && IsMark(letter.Value)) units[^1].Add(letter);
+            else units.Add([letter]);
+        return [.. Reorder(units, unit => unit.Any(letter => letter.Value.Any(IsLeftToRight))).SelectMany(unit => unit)];
     }
+
+    private static bool IsMark(string value) =>
+        value.Length != 0 && value.EnumerateRunes().All(rune => Rune.GetUnicodeCategory(rune)
+            is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark);
 
     /// <summary>Words with each row of right-to-left words on a line turned to reading order.</summary>
     internal static List<PdfExtractedWord> Words(List<PdfExtractedWord> words)

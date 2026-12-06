@@ -97,6 +97,10 @@ public sealed class PdfReadingOrderTests
     {
         PdfPageContent page = Page(DrawLetters(["ג", "ב", "ּ", "א"]));
         Assert.Equal("אבּג", Assert.Single(page.Lines).Text);
+        PdfExtractedWord word = Assert.Single(page.Words);
+        Assert.Equal(["א", "ב", "ּ", "ג"], word.Letters.Select(letter => letter.Value));
+        Assert.Equal("אבּג", word.Text);
+        Assert.Equal(page.Lines[0].Text, page.Text);
     }
 
     [Fact]
