@@ -766,6 +766,7 @@ public static partial class PdfContentRedaction
         // The annotations the redaction removes from such a page are drawn into its image, so a scan held in
         // a page-sized stamp stays outside the boxes instead of leaving them on a blank page (#499). The
         // annotations that stay are left out of the image and keep working; form fields leave with their values.
+        // Clearing keeps every annotation, so none is drawn into the image.
         var boxed = new PdfIncrementalUpdateBuilder(document);
         foreach (int pageIndex in rasterPages)
         {
@@ -789,8 +790,9 @@ public static partial class PdfContentRedaction
             items.Add(boxed.AddObject(new PdfStream(new PdfDictionary([]), PdfContentStreamWriter.Write(tail))));
             var entries = page.Dictionary.ToDictionary(entry => entry.Key, entry => entry.Value);
             entries[ContentsName] = new PdfArray(items);
-            List<PdfObject> removed = [.. IntersectingAnnotations(document, page, geometry, byPage[pageIndex])
-                .Where(item => Resolve(document, item) is PdfDictionary annotation && !IsNamed(annotation, SubtypeName, "Widget"))];
+            List<PdfObject> removed = options.RemoveOnly ? []
+                : [.. IntersectingAnnotations(document, page, geometry, byPage[pageIndex])
+                    .Where(item => Resolve(document, item) is PdfDictionary annotation && !IsNamed(annotation, SubtypeName, "Widget"))];
             if (removed.Count != 0) entries[AnnotsName] = new PdfArray(removed);
             else entries.Remove(AnnotsName);
             boxed.ReplaceObject(page.Reference.ObjectNumber, new PdfDictionary(entries));

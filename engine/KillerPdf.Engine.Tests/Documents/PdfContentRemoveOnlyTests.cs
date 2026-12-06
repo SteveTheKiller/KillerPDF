@@ -82,6 +82,36 @@ public sealed class PdfContentRemoveOnlyTests
         Assert.True(green[1] > 200 && green[0] < 60 && green[2] < 60, $"Expected green, got {string.Join(",", green)}.");
     }
 
+    // A page cleared as an image used to bake a crossing annotation into its pixels and keep it live as well.
+    [Fact]
+    public void ARasterPageKeepsACrossingAnnotationLiveAndOutOfItsImage()
+    {
+        PdfDocument document = PdfDocument.Open(CreatePdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R /Annots [6 0 R] >>",
+            Helvetica,
+            Stream("BT /F1 14 Tf 72 700 Td (Body text stays) Tj ET BT /F1 12 Tf 290 30 Td (Page 7) Tj ET"),
+            "<< /Type /Annot /Subtype /Square /Rect [200 20 300 50] /F 4 /AP << /N 7 0 R >> >>",
+            "<< /Type /XObject /Subtype /Form /BBox [0 0 100 30] /Length 24 >>\nstream\n1 0 0 rg 0 0 100 30 re f\nendstream"
+        ]));
+
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(document,
+            [new PdfRedactionRegion(0, new PdfContentBounds(250, 10, 370, 60))],
+            RemoveOnly with { ApprovedRasterPages = [0], RasterDpi = 72 });
+
+        Assert.True(result.Verification.Succeeded, result.Verification.ToText());
+        PdfDocument output = PdfDocument.Open(result.Document);
+        Assert.Contains(new PdfPageContentReader(output).Read(0).Images,
+            image => image.ResourceName == PdfContentRedaction.RedactionImageName);
+        var renderer = new PdfPageRenderer(output);
+        PdfRenderedPage bare = renderer.Render(0, new PdfRenderOptions(612, 792, includeAnnotations: false) { CacheResult = false });
+        Assert.Equal(new byte[] { 255, 255, 255, 255 }, Pixel(bare, 225, 792 - 35));
+        PdfRenderedPage marked = renderer.Render(0, new PdfRenderOptions(612, 792) { CacheResult = false });
+        byte[] red = Pixel(marked, 225, 792 - 35); // BGRA
+        Assert.True(red[2] > 200 && red[1] < 60 && red[0] < 60, $"Expected red, got {string.Join(",", red)}.");
+    }
+
     private static byte[] Pixel(PdfRenderedPage page, int x, int y) =>
         page.Pixels.Slice((y * page.Width + x) * 4, 4).ToArray();
 
