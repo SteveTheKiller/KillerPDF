@@ -7,6 +7,22 @@ internal sealed class TrueTypeOutlineReader
     internal sealed class GlyphRecursionException() : FormatException(
         "A compound TrueType glyph is cyclic or too deeply nested.");
 
+    internal sealed class GlyphTooLargeException() : FormatException(
+        "A compound TrueType glyph has too many components or points.");
+
+    // Caps on one glyph's whole compound tree, far above any real font. Components can share a child,
+    // so without them a chain of compounds is exponential work.
+    internal const int MaxComponentsPerGlyph = 65_536;
+    internal const int MaxPointsPerGlyph = 1_000_000;
+
+    // The glyphs being expanded, and the components and points one top-level glyph has used so far.
+    private sealed class GlyphWalk
+    {
+        internal HashSet<ushort> Active { get; } = [];
+        internal int Components { get; set; }
+        internal long Points { get; set; }
+    }
+
     private readonly TrueTypeFont _font;
     private readonly int _loca;
     private readonly int _locaLength;
@@ -79,14 +95,15 @@ internal sealed class TrueTypeOutlineReader
                 if (!_hinterTried) { _hinterTried = true; _hinter = TrueTypeHinter.TryCreate(_font, this); }
                 outline = _hinter?.Outline(glyph);
             }
-            outline ??= Outline(glyph, [], 0);
+            outline ??= Outline(glyph, new GlyphWalk(), 0);
             _outlineCache.Add(glyph, outline);
             return outline;
         }
     }
 
-    private PdfGlyphOutline? Outline(ushort glyph, HashSet<ushort> active, int depth)
+    private PdfGlyphOutline? Outline(ushort glyph, GlyphWalk walk, int depth)
     {
+        HashSet<ushort> active = walk.Active;
         if (depth > 32 || !active.Add(glyph))
             throw new GlyphRecursionException();
         try
@@ -94,7 +111,7 @@ internal sealed class TrueTypeOutlineReader
             if (!TryGlyphRange(glyph, out ReadOnlySpan<byte> data)) return null;
             if (data.Length == 0) return new PdfGlyphOutline([]);
             int contourCount = BinaryPrimitives.ReadInt16BigEndian(data);
-            if (contourCount < 0) return CompoundOutline(data, active, depth);
+            if (contourCount < 0) return CompoundOutline(data, walk, depth);
             if (contourCount == 0) return new PdfGlyphOutline([]);
             if (contourCount > 4_096 || data.Length < 10 + contourCount * 2 + 2)
                 throw new FormatException("A TrueType simple glyph is invalid.");
@@ -159,7 +176,7 @@ internal sealed class TrueTypeOutlineReader
     }
 
     private PdfGlyphOutline CompoundOutline(
-        ReadOnlySpan<byte> data, HashSet<ushort> active, int depth)
+        ReadOnlySpan<byte> data, GlyphWalk walk, int depth)
     {
         const ushort ArgumentsAreWords = 0x0001;
         const ushort ArgumentsAreCoordinates = 0x0002;
@@ -228,8 +245,11 @@ internal sealed class TrueTypeOutlineReader
                 c = ReadF2Dot14(data, ref position);
                 d = ReadF2Dot14(data, ref position);
             }
-            PdfGlyphOutline component = Outline(componentGlyph, active, depth + 1)
+            if (++walk.Components > MaxComponentsPerGlyph) throw new GlyphTooLargeException();
+            PdfGlyphOutline component = Outline(componentGlyph, walk, depth + 1)
                 ?? new PdfGlyphOutline([]);
+            walk.Points += component.Contours.Sum(contour => (long)contour.Points.Count);
+            if (walk.Points > MaxPointsPerGlyph) throw new GlyphTooLargeException();
             double offsetX, offsetY;
             double unitScale = 1000d / _font.UnitsPerEm;
             if ((flags & ArgumentsAreCoordinates) != 0)

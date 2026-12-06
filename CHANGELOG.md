@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 1.9.9 adds text stamps with dates and pick lists, a highlighter brush, clearing an area before stamping, a Hand tool and opening at a page, and fixes Hebrew and Arabic search, Taiwanese stroke fonts and printing of broken PDFs.
 
+### Security
+
+- A PDF with a crafted TrueType font can no longer hang KillerPDF by nesting compound glyphs.
+
 ### Fixed
 
 - Switching tabs with Crop on no longer crashes KillerPDF (#544).

@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 1.9.9 reads Hebrew and Arabic in reading order, draws the Taiwanese stroke fonts correctly and can clear part of a page without a redaction box.
 
+### Security
+
+- A TrueType glyph built from a chain of compound glyphs stops at 65,536 components or 1,000,000 points. A crafted font could make one glyph exponential work and hang the render.
+
 ### Fixed
 
 - Extracted words and lines in Hebrew and Arabic that a PDF draws left to right come back in reading order, so text search and redaction find them. Numbers and Latin letters inside keep their own order, and text already stored in reading order is left alone (#545).

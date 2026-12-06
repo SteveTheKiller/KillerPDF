@@ -161,6 +161,50 @@ public sealed class TrueTypeHinterTests
         Assert.All(compound.Contours, contour => Assert.Equal(500, contour.Points[1].X, 0.5));
     }
 
+    // A chain of compound glyphs, each holding 16 copies of the next, ending in a square: depth levels of
+    // fan-out visit 16^depth squares.
+    private static byte[] FanOutFont(int depth) =>
+        BuildFont([.. Enumerable.Range(0, depth).Select(level => CompoundGlyph(level + 1, 16)), SquareGlyph([])]);
+
+    [Theory]
+    [InlineData("ABCDEF+ArialMT")]
+    [InlineData("DFKai-SB")]
+    public void Outline_RefusesACompoundGlyphThatVisitsTooManyComponents(string name)
+    {
+        // 16^4 squares and the compounds above them are 69,904 components, past the 65,536 cap.
+        TrueTypeFont font = TrueTypeFont.LoadForExtraction(FanOutFont(4));
+
+        Assert.ThrowsAny<FormatException>(() => new TrueTypeOutlineReader(font, name).Outline(0));
+    }
+
+    [Theory]
+    [InlineData("ABCDEF+ArialMT")]
+    [InlineData("DFKai-SB")]
+    public async Task Outline_StopsADeepFanOutQuickly(string name)
+    {
+        // Eight levels would visit 16^8 squares without the cap.
+        TrueTypeFont font = TrueTypeFont.LoadForExtraction(FanOutFont(8));
+        var reader = new TrueTypeOutlineReader(font, name);
+
+        await Task.Run(() => Assert.ThrowsAny<FormatException>(() => reader.Outline(0)))
+            .WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
+    [Theory]
+    [InlineData("ABCDEF+ArialMT")]
+    [InlineData("DFKai-SB")]
+    public void Outline_DrawsACompoundGlyphBelowTheCap(string name)
+    {
+        // 16^3 squares: 4,368 components in all.
+        TrueTypeFont font = TrueTypeFont.LoadForExtraction(FanOutFont(3));
+
+        PdfGlyphOutline outline = Assert.IsType<PdfGlyphOutline>(new TrueTypeOutlineReader(font, name).Outline(0));
+
+        Assert.Equal(4096, outline.Contours.Count);
+        Assert.All(outline.Contours, contour => Assert.Equal(
+            [(0d, 0d), (0d, 500d), (500d, 500d), (500d, 0d)], contour.Points.Select(point => (point.X, point.Y))));
+    }
+
     // One 500-unit square glyph at 1000 units per em, with the given glyph and font programs.
     private static byte[] BuildFont(byte[] glyphProgram, byte[]? fontProgram = null) =>
         BuildFont([SquareGlyph(glyphProgram)], fontProgram);

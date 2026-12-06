@@ -67,6 +67,9 @@ internal sealed class TrueTypeHinter
     // Set once a glyph program runs out of instructions; the rest of the face then draws
     // unhinted, so a looping program cannot spend the whole budget again on every glyph.
     private bool _exhausted;
+    // Components and points the current glyph's compound tree has used, against the reader's caps.
+    private int _components;
+    private long _points;
 
     private byte[] _code = [];
     private int _ip;
@@ -267,6 +270,8 @@ internal sealed class TrueTypeHinter
             _storage = (int[])_storageAfterPrep.Clone();
             _twilight = _twilightAfterPrep.Clone();
             _budget = MaxInstructions;
+            _components = 0;
+            _points = 0;
             HintedGlyph? hinted = Load(glyph, 0);
             if (hinted is null || _exhausted) return null;
             double toEm = 1000d / (Ppem * 64d);
@@ -454,7 +459,12 @@ internal sealed class TrueTypeHinter
                 a = F2Dot14(data, ref position); b = F2Dot14(data, ref position);
                 c = F2Dot14(data, ref position); d = F2Dot14(data, ref position);
             }
+            if (++_components > TrueTypeOutlineReader.MaxComponentsPerGlyph)
+                throw new TrueTypeOutlineReader.GlyphTooLargeException();
             HintedGlyph part = Load(child, depth + 1) ?? new HintedGlyph();
+            _points += part.X.Count;
+            if (_points > TrueTypeOutlineReader.MaxPointsPerGlyph)
+                throw new TrueTypeOutlineReader.GlyphTooLargeException();
             bool transformed = a != 1 || b != 0 || c != 0 || d != 1;
             int baseCount = result.X.Count;
             for (int point = 0; point < part.X.Count; point++)
