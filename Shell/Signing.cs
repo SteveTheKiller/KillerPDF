@@ -30,7 +30,7 @@ namespace KillerPDF.Shell
             if (Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.Escape)
             {
                 HideSignaturePopup();
-                if (_currentTool == EditTool.Signature && _pendingSignature is null) SetTool(EditTool.Select);
+                if (_currentTool == EditTool.Signature && !HasArmedPlacement) SetTool(EditTool.Select);
                 e.Handled = true;
                 return true;
             }
@@ -395,7 +395,7 @@ namespace KillerPDF.Shell
             void ClosePicker()
             {
                 HideSignaturePopup();
-                if (_currentTool == EditTool.Signature && _pendingSignature is null)
+                if (_currentTool == EditTool.Signature && !HasArmedPlacement)
                     SetTool(EditTool.Select);
             }
 
@@ -649,6 +649,8 @@ namespace KillerPDF.Shell
             });
 
             AddSigSection(Loc("Str_Sig_Initials"), SignatureKind.Initials);
+
+            AddTextStampSection(stack, classicCaption);
 
             // Match the Settings/menu popups: themed modal surface + accent border + film grain.
             var sigContent = new Grid();

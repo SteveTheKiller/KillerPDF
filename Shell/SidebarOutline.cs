@@ -964,7 +964,7 @@ namespace KillerPDF.Shell
             if (_signaturePopup is not null)
             {
                 HideSignaturePopup();
-                if (_currentTool == EditTool.Signature && _pendingSignature is null)
+                if (_currentTool == EditTool.Signature && !HasArmedPlacement)
                     SetTool(EditTool.Select);
                 return;
             }

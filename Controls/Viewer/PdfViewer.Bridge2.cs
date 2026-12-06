@@ -210,6 +210,7 @@ namespace KillerPDF.Controls
         private void HideDrawSettings() => Host!.HideDrawSettings();
         private void PlaceImageFromDialog(Point pos, int pageIdx) => Host!.PlaceImageFromDialog(pos, pageIdx);
         private void PlaceSignature(Point pos, int pageIdx) => Host!.PlaceSignature(pos, pageIdx);
+        private bool PlaceTextStamp(Point pos, int pageIdx) => Host!.PlaceTextStamp(pos, pageIdx);
         private void ShowSignaturePopup() => Host!.ShowSignaturePopup();
         private void FillSignField(bool initials, int objNum, int pageIndex,
                                    double x, double y, double w, double h)

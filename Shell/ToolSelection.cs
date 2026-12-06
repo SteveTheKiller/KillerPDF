@@ -138,6 +138,8 @@ namespace KillerPDF.Shell
             {
                 _signatureDragOrigin = null;
                 HideSignaturePopup();
+                _pendingTextStampTemplate = null;
+                _pendingTextStampText = null;
                 _pendingSignature = null;
             }
 

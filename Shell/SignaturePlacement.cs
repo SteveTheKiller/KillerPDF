@@ -94,10 +94,13 @@ public partial class MainWindow
     {
         if (_signaturePlacementHint?.Parent is Panel prior) prior.Children.Remove(_signaturePlacementHint);
         _signaturePlacementHint = null;
-        if (_pendingSignature is not { } signature || _doc is null || PagePreviewPanel.Parent is not Grid grid) return;
+        string? key = _pendingTextStampText is not null ? "Str_St_PlaceTextStamp"
+            : _pendingSignature is { } signature
+                ? signature.Kind == SignatureKind.Initials ? "Str_St_PlaceInitials" : "Str_St_PlaceSignature"
+                : null;
+        if (key is null || _doc is null || PagePreviewPanel.Parent is not Grid grid) return;
         var text = new TextBlock { FontFamily = UiKit.UiFont, TextWrapping = TextWrapping.Wrap, MaxWidth = 360 };
-        text.SetResourceReference(TextBlock.TextProperty,
-            signature.Kind == SignatureKind.Initials ? "Str_St_PlaceInitials" : "Str_St_PlaceSignature");
+        text.SetResourceReference(TextBlock.TextProperty, key);
         text.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
         var hint = new Border
         {

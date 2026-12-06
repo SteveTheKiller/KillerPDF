@@ -238,6 +238,12 @@ namespace KillerPDF.Shell
             get => ActiveViewer.PendingSignatureRef;
             set
             {
+                // Arming a signature drops an armed text stamp, so one click never places both.
+                if (value is not null)
+                {
+                    _pendingTextStampTemplate = null;
+                    _pendingTextStampText = null;
+                }
                 ActiveViewer.PendingSignatureRef = value;
                 ActiveViewer.ResetSignatureGhost();
                 UpdateSignaturePlacementHint();
@@ -480,6 +486,7 @@ namespace KillerPDF.Shell
             IndexToolbarButtons();
             OutlineTree.SelectedItemChanged += OutlineTree_SelectedItemChanged;
             LoadSignatures();
+            LoadTextStamps();
             BuildContextMenu();
             SetTool(EditTool.Select);
             TrackGrainBrushes();

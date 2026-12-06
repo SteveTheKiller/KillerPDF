@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.9]
 
-1.9.9 brings bug fixes, a Hand tool, a highlighter brush, clearing an area before stamping, and OneDrive in the file dialog.
+1.9.9 brings bug fixes, a Hand tool, a highlighter brush, clearing an area before stamping, text stamps with dates and pick lists, and OneDrive in the file dialog.
 
 ### Fixed
 
@@ -54,6 +54,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - KillerPDF can open a PDF at a given page from the command line, with `--page N` or `file.pdf#page=N`. A file that's already open switches to its tab and goes to that page, and a page past the end opens at the last one (#555).
 - The Highlight tool has a Brush next to Box, for painting freehand over handwriting, scans and pictures. Its strokes highlight like a box does, so the writing under them stays dark, and Size sets the width (#514, thanks @bharath6115).
 - The Stamp window has Remove Content in Area, for one rectangle placed like the stamps, over the same page range. Text, pictures and drawings in it come off the pages with no box left behind, before the page numbers and watermark go on, so a new number can replace an old one or a footer. The preview shows the area cleared, and one Undo brings back both the content and the old stamps (#541, thanks @terada-d).
+- The Sign card has Text Stamps, saved stamps of your own text such as "Received 2026/12/05 Terada", in your font, size and color with an optional frame. `{date:yyyy/MM/dd}` and other date formats fill in when the stamp is placed, and a `g` in the format gives the Japanese era, such as 令和8年. Lists you set up once, such as names or review comments, come with a default and can be changed from a drop-down when placing. A placed stamp is ordinary markup that never changes afterward (#542, thanks @terada-d).
 
 ## [1.9.8] - 2026-11-28
 

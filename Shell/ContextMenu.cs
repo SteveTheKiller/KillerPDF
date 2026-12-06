@@ -202,6 +202,7 @@ namespace KillerPDF.Shell
                 new("\uEE56", Loc("Str_Lbl_Signature"), "G", () =>
                 {
                     _activeCanvas = CanvasForPage(pageIdx);
+                    if (PlaceTextStamp(pt, pageIdx)) return;
                     if (_pendingSignature is not null) PlaceSignature(pt, pageIdx);
                     else { SetTool(EditTool.Signature); ShowSignaturePopup(); }
                 }, false, true),

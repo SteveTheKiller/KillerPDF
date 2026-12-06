@@ -109,6 +109,7 @@ namespace KillerPDF.Features
         FrameworkElement BuildBarHost(FrameworkElement content);
         void PlaceImageFromDialog(Point position, int pageIndex);
         void PlaceSignature(Point position, int pageIndex);
+        bool PlaceTextStamp(Point position, int pageIndex);
         void ShowSignaturePopup();
         void FillSignField(bool initials, int objectNumber, int pageIndex,
             double x, double y, double width, double height);

@@ -1812,7 +1812,8 @@ namespace KillerPDF.Controls
                     break;
 
                 case EditTool.Signature:
-                    if (_pendingSignature is not null)
+                    if (PlaceTextStamp(pos, pageIdx)) e.Handled = true;
+                    else if (_pendingSignature is not null)
                     {
                         PlaceSignature(pos, pageIdx);
                         e.Handled = true;

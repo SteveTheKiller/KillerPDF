@@ -101,6 +101,7 @@ namespace KillerPDF.Shell
         void IViewerHost.PlaceImageFromDialog(Point position, int pageIndex)
             => PlaceImageFromDialog(position, pageIndex);
         void IViewerHost.PlaceSignature(Point position, int pageIndex) => PlaceSignature(position, pageIndex);
+        bool IViewerHost.PlaceTextStamp(Point position, int pageIndex) => PlaceTextStamp(position, pageIndex);
         void IViewerHost.ShowSignaturePopup() => ShowSignaturePopup();
         void IViewerHost.FillSignField(bool initials, int objectNumber, int pageIndex,
             double x, double y, double width, double height)
