@@ -11,7 +11,8 @@ namespace KillerPDF.Shell
     // resolved when it is placed. The placed stamp is an ordinary text box, with its frame grouped to it.
     public partial class MainWindow
     {
-        private readonly TextStampStore _textStampStore = new();
+        // One library for every window, read once, so one window's save never writes over another's stamps.
+        private static TextStampStore _textStampStore => TextStampStore.Shared;
         private TextStampTemplate? _pendingTextStampTemplate;
         private string? _pendingTextStampText;
 
@@ -19,8 +20,8 @@ namespace KillerPDF.Shell
 
         private void LoadTextStamps()
         {
-            _textStampStore.Load();
-            if (_textStampStore.PreservedDamagedFile is { } kept)
+            // Only the window that reads the file says it was damaged.
+            if (_textStampStore.EnsureLoaded() && _textStampStore.PreservedDamagedFile is { } kept)
                 Dispatcher.BeginInvoke(() => KillerDialog.Show(this,
                     string.Format(Loc("Str_Warn_TextStampsDamaged"), kept), Loc("Str_Dlg_AppTitle"),
                     MessageBoxButton.OK, MessageBoxImage.Warning),
@@ -193,6 +194,7 @@ namespace KillerPDF.Shell
             if (dialog.Saved)
             {
                 _textStampStore.Library.Variables = dialog.Result;
+                TextStampTokens.RenameVariables(_textStampStore.Library, dialog.Renames);
                 PersistTextStamps();
             }
             ShowSignaturePopup();

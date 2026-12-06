@@ -41,6 +41,85 @@ public sealed class TextStampTests
     [Fact]
     public void AnEraFormatUsesTheJapaneseCalendar() => Assert.Equal("令和8年12月5日", Resolve("{date:ggy年M月d日}"));
 
+    // BF-B01: only an era letter outside quotes and escapes means the Japanese calendar, and the one-letter
+    // standard format g is the culture's general date, not an era.
+    [Theory]
+    [InlineData("{date:'Signed' yyyy-MM-dd}", "Signed 2026-12-05")]
+    [InlineData("{date:\"Signing\" yyyy}", "Signing 2026")]
+    [InlineData("{date:yyyy \\g}", "2026 g")]
+    [InlineData("{date:g}", "12/05/2026 09:07")]
+    public void AQuotedOrStandardGIsNotAnEra(string text, string expected)
+    {
+        CultureInfo before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            Assert.Equal(expected, Resolve(text));
+        }
+        finally { CultureInfo.CurrentCulture = before; }
+    }
+
+    [Fact]
+    public void AnEraOutsideQuotesStillUsesTheJapaneseCalendar() =>
+        Assert.Equal("令和8年 'g'", Resolve("{date:ggy年 \"'g'\"}"));
+
+    // BF-B02: renaming a list rewrites its tokens in every template, all at once, and leaves escapes alone.
+    [Theory]
+    [InlineData("{Name} [{Comment}]", "{Person} [{Comment}]")]
+    [InlineData("{{Name}}", "{{Name}}")]
+    [InlineData("{{{Name}}}", "{{{Person}}}")]
+    [InlineData("{Names} {date:yyyy} {name}", "{Names} {date:yyyy} {name}")]
+    [InlineData("open {Name", "open {Name")]
+    [InlineData("}}{Name}", "}}{Person}")]
+    public void RenamingAListRewritesItsTokens(string text, string expected) =>
+        Assert.Equal(expected, TextStampTokens.RenameVariables(text, new Dictionary<string, string> { ["Name"] = "Person" }));
+
+    [Fact]
+    public void SwappingTwoListNamesSwapsTheirTokens() =>
+        Assert.Equal("{B} {A}", TextStampTokens.RenameVariables("{A} {B}", new Dictionary<string, string> { ["A"] = "B", ["B"] = "A" }));
+
+    [Fact]
+    public void RenamingAListRewritesEveryTemplateInTheLibrary()
+    {
+        var library = new TextStampLibrary
+        {
+            Templates = [new TextStampTemplate { Text = "{Name} OK" }, new TextStampTemplate { Text = "{date} {Name}" }]
+        };
+
+        TextStampTokens.RenameVariables(library, new Dictionary<string, string> { ["Name"] = "担当" });
+
+        Assert.Equal(["{担当} OK", "{date} {担当}"], library.Templates.Select(template => template.Text));
+    }
+
+    // BF-B03: every window shares one library, loaded once, so a second window never reloads over the first.
+    [Fact]
+    public void TheSharedLibraryLoadsOnceSoEveryWindowSeesTheSameStamps()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "killerpdf-textstamps-" + Guid.NewGuid().ToString("N"));
+        string file = Path.Combine(folder, "text-stamps.json");
+        try
+        {
+            var store = new TextStampStore(folder, file);
+            Assert.True(store.EnsureLoaded());
+            TextStampLibrary first = store.Library;
+            first.Templates.Add(new TextStampTemplate { Name = "Received", Text = "{date}" });
+
+            // A second window asks for the library: it is not read again, so the first window's stamp is still there.
+            Assert.False(store.EnsureLoaded());
+            Assert.Same(first, store.Library);
+            store.Library.Templates.Add(new TextStampTemplate { Name = "Checked", Text = "OK" });
+            Assert.True(store.Persist());
+
+            var reread = new TextStampStore(folder, file);
+            reread.Load();
+            Assert.Equal(["Received", "Checked"], reread.Library.Templates.Select(template => template.Name));
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+    }
+
+    [Fact]
+    public void ThereIsOneSharedStore() => Assert.Same(TextStampStore.Shared, TextStampStore.Shared);
+
     [Fact]
     public void ListVariablesTakeTheirChosenValues() =>
         Assert.Equal("2026/12/05 Yamada [Checked]",

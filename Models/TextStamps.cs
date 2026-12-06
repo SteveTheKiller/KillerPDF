@@ -80,6 +80,44 @@ namespace KillerPDF
             return output.ToString();
         }
 
+        // A renamed list keeps its place in every stamp: each {Old} token becomes {New}, read the way Resolve reads
+        // them, so {{ and }} stay escapes. All names change in one pass, so swapping two names swaps their tokens.
+        internal static string RenameVariables(string text, IReadOnlyDictionary<string, string> renames)
+        {
+            ArgumentNullException.ThrowIfNull(text);
+            if (renames.Count == 0) return text;
+            var output = new StringBuilder(text.Length);
+            for (int index = 0; index < text.Length;)
+            {
+                char character = text[index];
+                if ((character == '{' || character == '}') && index + 1 < text.Length && text[index + 1] == character)
+                {
+                    output.Append(character).Append(character);
+                    index += 2;
+                    continue;
+                }
+                int closing = character == '{' ? text.IndexOf('}', index + 1) : -1;
+                if (closing < 0)
+                {
+                    output.Append(character);
+                    index++;
+                    continue;
+                }
+                string token = text[(index + 1)..closing];
+                if (renames.TryGetValue(token, out string? renamed)) output.Append('{').Append(renamed).Append('}');
+                else output.Append(text, index, closing + 1 - index);
+                index = closing + 1;
+            }
+            return output.ToString();
+        }
+
+        internal static void RenameVariables(TextStampLibrary library, IReadOnlyDictionary<string, string> renames)
+        {
+            if (renames.Count == 0) return;
+            foreach (TextStampTemplate template in library.Templates)
+                template.Text = RenameVariables(template.Text, renames);
+        }
+
         // The list variables a template uses, once each, in the order they first appear.
         internal static IReadOnlyList<TextStampVariable> ListVariables(string text, IEnumerable<TextStampVariable> variables)
         {
@@ -124,7 +162,7 @@ namespace KillerPDF
         private static CultureInfo DateCulture(string format)
         {
             CultureInfo culture;
-            if (format.Contains('g'))
+            if (HasEra(format))
             {
                 culture = (CultureInfo)CultureInfo.GetCultureInfo("ja-JP").Clone();
                 culture.DateTimeFormat.Calendar = new JapaneseCalendar();
@@ -134,6 +172,26 @@ namespace KillerPDF
             culture.DateTimeFormat.DateSeparator = "/";
             culture.DateTimeFormat.TimeSeparator = ":";
             return culture;
+        }
+
+        // An era is a g that .NET reads as a format letter: not inside '...' or "...", not after a backslash, and
+        // not the one-letter standard format g, which is the culture's general date and time.
+        private static bool HasEra(string format)
+        {
+            if (format.Length == 1) return false;
+            for (int index = 0; index < format.Length; index++)
+            {
+                char character = format[index];
+                if (character == '\\') { index++; continue; }
+                if (character == '\'' || character == '"')
+                {
+                    for (index++; index < format.Length && format[index] != character; index++)
+                        if (format[index] == '\\') index++;
+                    continue;
+                }
+                if (character == 'g') return true;
+            }
+            return false;
         }
     }
 

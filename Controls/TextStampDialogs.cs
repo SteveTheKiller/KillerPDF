@@ -250,6 +250,10 @@ internal sealed class TextStampEditorDialog : Window
         dialog.ShowDialog();
         if (!dialog.Saved) return;
         _library.Variables = dialog.Result;
+        // The library's templates are the window's own list, so a rename reaches them now; the stamp open here
+        // is a copy, so its text box is rewritten too, or saving it would put the old name back.
+        TextStampTokens.RenameVariables(_library, dialog.Renames);
+        _text.Text = TextStampTokens.RenameVariables(_text.Text, dialog.Renames);
         BuildInsertRow();
         Refresh();
     }
@@ -295,13 +299,22 @@ internal sealed class TextStampListsDialog : Window
     private TextStampVariable? _shown;
     private bool _loading;
 
+    // Each list's name when the dialog opened, so a save knows which lists were renamed, however many times.
+    private readonly Dictionary<TextStampVariable, string> _openedNames = [];
+
     internal bool Saved { get; private set; }
     internal List<TextStampVariable> Result => _variables;
+
+    /// <summary>Old name to new name for every list renamed and kept, for rewriting the templates' tokens.</summary>
+    internal IReadOnlyDictionary<string, string> Renames => _variables
+        .Where(variable => _openedNames.TryGetValue(variable, out string? opened) && opened != variable.Name)
+        .ToDictionary(variable => _openedNames[variable], variable => variable.Name, StringComparer.Ordinal);
 
     internal TextStampListsDialog(Window owner, IEnumerable<TextStampVariable> variables)
     {
         _variables = [.. variables.Select(variable => new TextStampVariable
             { Name = variable.Name, Values = [.. variable.Values], Default = variable.Default })];
+        foreach (TextStampVariable variable in _variables) _openedNames[variable] = variable.Name;
         Title = "KillerPDF - " + TextStampPreview.L("Str_TStamp_ListsTitle");
         Width = 460;
         Height = 460;

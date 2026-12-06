@@ -26,6 +26,25 @@ namespace KillerPDF.Services
         /// <summary>The path a damaged library was moved aside to by the last <see cref="Load"/>, or null.</summary>
         public string? PreservedDamagedFile { get; private set; }
 
+        private static readonly Lazy<TextStampStore> SharedStore = new(() => new TextStampStore());
+
+        /// <summary>
+        /// The one library every window edits. A store per window read the file once each, so the later save of
+        /// one window wrote its stale copy over the stamps another window had added (BF-B03).
+        /// </summary>
+        internal static TextStampStore Shared => SharedStore.Value;
+
+        private bool _loaded;
+
+        /// <summary>Reads the library the first time only; true on that first read, so a damaged file is reported once.</summary>
+        public bool EnsureLoaded()
+        {
+            if (_loaded) return false;
+            Load();
+            _loaded = true;
+            return true;
+        }
+
         public void Load()
         {
             PreservedDamagedFile = null;
