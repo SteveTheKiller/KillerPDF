@@ -184,7 +184,7 @@ public sealed class PdfBurnRotationTests
     {
         // Visual frame is 1191x842, rendered at 2x. A 300x60 canvas rect must burn as 150x30.
         // The #169 regression scaled against the raw 842x1191 box instead, which burns exactly
-        // 106.07x42.45 - the aspect-ratio squeeze from terada-d's measurements.
+        // 106.07x42.45 - the aspect-ratio squeeze reported in #169.
         string pdf = BurnHighlightContent(rotate, null, BoxW, BoxH, 2382, 1684, new Rect(200, 400, 300, 60));
 
         var rects = RectSizes(pdf);

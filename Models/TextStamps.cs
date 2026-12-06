@@ -204,7 +204,7 @@ namespace KillerPDF
         {
             double points = double.IsFinite(template.FontSize) ? Math.Clamp(template.FontSize, 4, 200) : 14;
             double size = double.IsFinite(pointsPerUnit) && pointsPerUnit > 0 ? points / pointsPerUnit : points;
-            // The family the saved file will draw with: a name such as 寺田 is not in Segoe UI, so it takes the
+            // The family the saved file will draw with: a name such as 山田 is not in Segoe UI, so it takes the
             // first installed family that has every letter, and the box is measured in that same family.
             string family = Services.FontCoverage.PickFamily(
                 string.IsNullOrWhiteSpace(template.FontName) ? "Segoe UI" : template.FontName, text);
