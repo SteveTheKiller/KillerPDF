@@ -47,6 +47,9 @@ namespace KillerPDF.Services
         private static extern IntPtr SHGetFileInfo(string pszPath, uint dwFileAttributes,
                                                    ref SHFILEINFO psfi, uint cbFileInfo, uint uFlags);
 
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern uint ExtractIconEx(string file, int index, IntPtr[]? large, IntPtr[] small, uint count);
+
         [DllImport("user32.dll")]
         private static extern bool DestroyIcon(IntPtr hIcon);
 
@@ -217,19 +220,30 @@ namespace KillerPDF.Services
             lock (CacheGate) if (_places.TryGetValue(path, out var hit)) return hit;
 
             ImageSource? img = null;
-            var info = new SHFILEINFO();
-            IntPtr res = SHGetFileInfo(path, 0, ref info, (uint)Marshal.SizeOf(info),
-                                       SHGFI_ICON | SHGFI_SMALLICON);
-            if (res != IntPtr.Zero && info.hIcon != IntPtr.Zero)
+            // A OneDrive root takes the icon Explorer's navigation pane uses, which a path query does not return.
+            IntPtr handle = IntPtr.Zero;
+            if (OneDriveFolders.ExplorerIcon(path) is { } cloud)
+            {
+                var small = new IntPtr[1];
+                if (ExtractIconEx(cloud.File, cloud.Index, null, small, 1) > 0) handle = small[0];
+            }
+            if (handle == IntPtr.Zero)
+            {
+                var info = new SHFILEINFO();
+                if (SHGetFileInfo(path, 0, ref info, (uint)Marshal.SizeOf(info),
+                                  SHGFI_ICON | SHGFI_SMALLICON) != IntPtr.Zero)
+                    handle = info.hIcon;
+            }
+            if (handle != IntPtr.Zero)
             {
                 try
                 {
                     img = Imaging.CreateBitmapSourceFromHIcon(
-                        info.hIcon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+                        handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
                     img.Freeze();
                 }
                 catch { img = null; }
-                finally { DestroyIcon(info.hIcon); }
+                finally { DestroyIcon(handle); }
             }
 
             lock (CacheGate) _places[path] = img;
