@@ -144,16 +144,13 @@ namespace KillerPDF.Controls
             int pi = _currentPage;
             if (pi < 0) return;
             var canvas = VisibleCanvasForPage(pi) ?? CanvasForPage(pi);
-            if (canvas is null || canvas.Width <= 0 || canvas.Height <= 0) return;
+            if (canvas is null || CropMath.DefaultBox(canvas.Width, canvas.Height) is not Rect box) return;
 
             _cropPageIndex = pi;
             _activeCanvas  = canvas;
             _gestureCanvas = canvas;
             _gesturePage   = pi;
-
-            double w = canvas.Width, h = canvas.Height;
-            double mx = w * 0.08, my = h * 0.08;
-            _cropCanvasRect = new Rect(mx, my, Math.Max(10, w - 2 * mx), Math.Max(10, h - 2 * my));
+            _cropCanvasRect = box;
 
             _cropPreviewRect = new Rectangle
             {
@@ -179,7 +176,7 @@ namespace KillerPDF.Controls
             var rect = _cropCanvasRect;
             var canvas = _activeCanvas;
             HideCropConfirmBar();
-            if (canvas is null || canvas.Width <= 0 || rect.Width <= 1 || rect.Height <= 1) return;
+            if (canvas is null || !CropMath.HasSize(canvas.Width, canvas.Height) || rect.Width <= 1 || rect.Height <= 1) return;
             _cropCanvasRect = rect;
             _cropPreviewRect = new Rectangle
             {
@@ -495,6 +492,8 @@ namespace KillerPDF.Controls
                 handle.LayoutTransform = new ScaleTransform(scaleX, scaleY);
                 Point corner = _activeCanvas.TranslatePoint(canvasCorners[i], layer);
                 double left = corner.X + offsets[i].dx, top = corner.Y + offsets[i].dy;
+                // A page not laid out yet maps to NaN, which Margin refuses (#544): leave that handle where it is.
+                if (!double.IsFinite(left) || !double.IsFinite(top)) continue;
                 if (layer is Canvas)
                 {
                     handle.Margin = new Thickness();

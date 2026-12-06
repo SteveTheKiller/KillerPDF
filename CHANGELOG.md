@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In the file dialog, F4 or Alt+Down opens the recent locations and the arrow keys walk them. Screen readers name the path box, the sort button and the file list.
 - Enter and Space on the footer version open About, as a click does.
 - A card opened over another card stays open.
+- Switching tabs with Crop on no longer crashes KillerPDF (#544).
 - PDFs whose page labels have a range with neither a style nor a prefix take headers, footers and a table of contents, and their pages can be inserted, removed, moved and merged. Those used to fail (#548, thanks @andretorresdg).
 
 ### Changed

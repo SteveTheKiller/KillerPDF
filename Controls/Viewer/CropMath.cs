@@ -53,6 +53,24 @@ namespace KillerPDF.Controls
             => cropPageIndex >= 0 ? cropPageIndex : currentPage;
 
         /// <summary>
+        /// Whether a page canvas has a real size yet. A canvas that has not been laid out, such as the page of
+        /// a tab just switched to, has a NaN Width, which a plain "&lt;= 0" check lets through (#544).
+        /// </summary>
+        internal static bool HasSize(double width, double height)
+            => double.IsFinite(width) && double.IsFinite(height) && width > 0 && height > 0;
+
+        /// <summary>
+        /// The box Crop shows before the user draws one: 8% in from each edge, at least 10 across. Null while
+        /// the canvas has no size yet.
+        /// </summary>
+        internal static Rect? DefaultBox(double width, double height)
+        {
+            if (!HasSize(width, height)) return null;
+            double mx = width * 0.08, my = height * 0.08;
+            return new Rect(mx, my, Math.Max(10, width - 2 * mx), Math.Max(10, height - 2 * my));
+        }
+
+        /// <summary>
         /// Chooses the pages a crop applies to: every page when All is checked, else a typed range,
         /// else just the page holding the box. Returns <c>null</c> when the typed range is invalid.
         /// </summary>

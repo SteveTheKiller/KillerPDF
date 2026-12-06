@@ -17,6 +17,25 @@ public sealed class CropMathTests
         return result;
     }
 
+    // #544: switching to a tab with Crop on reached the default box before the new page was laid out. Its
+    // canvas Width was NaN, which slipped past a "<= 0" check, and the handles got an Auto,Auto margin.
+    [Theory]
+    [InlineData(double.NaN, 400)]
+    [InlineData(300, double.NaN)]
+    [InlineData(0, 400)]
+    [InlineData(300, -1)]
+    [InlineData(double.PositiveInfinity, 400)]
+    public void NoDefaultBoxOnACanvasWithoutASize(double width, double height)
+    {
+        Assert.Null(CropMath.DefaultBox(width, height));
+    }
+
+    [Fact]
+    public void TheDefaultBoxSitsEightPercentInFromEachEdge()
+    {
+        Assert.Equal(new Rect(24, 40, 252, 420), CropMath.DefaultBox(300, 500));
+    }
+
     [Fact]
     public void RangeEndingAtIntMaxReturnsAtOnceWithTheDocumentsPages()
     {
