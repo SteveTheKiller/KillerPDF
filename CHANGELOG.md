@@ -26,6 +26,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Esc closes Find in one press, the shortcuts card keeps its full size every time it opens, and shortcut keys read `Ctrl+,` and `Alt+Shift+↑` instead of key names (#546).
 - A PDF opened from File Explorer brings KillerPDF to the front when it starts, instead of leaving it behind Explorer on the taskbar (#551).
 - Find, Find and Redact, the `redact` command and text export read Hebrew and Arabic in reading order, so a word like שלום is found and redacted. Those used to be stored backwards and missed (#545).
+- Redacting a scanned page whose scan sits in a stamp keeps the scan around the black boxes. Turning that page into an image used to leave only the boxes on a blank page (#499).
 - PDFs whose page labels have a range with neither a style nor a prefix take headers, footers and a table of contents, and their pages can be inserted, removed, moved and merged. Those used to fail (#548, thanks @andretorresdg).
 
 ### Changed

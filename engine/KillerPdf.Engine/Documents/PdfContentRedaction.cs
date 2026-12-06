@@ -339,7 +339,7 @@ public static partial class PdfContentRedaction
         Dictionary<int, HiddenArea[]> rasterHidden, CancellationToken cancellationToken)
     {
         Dictionary<int, PdfImage> images = rasterPages.Count == 0 ? []
-            : RenderRasterPages(document, tree, covers, rasterPages, options, cancellationToken);
+            : RenderRasterPages(document, tree, byPage, covers, rasterPages, options, cancellationToken);
         PdfIndirectReference? overlayFont = null;
 
         var update = new PdfIncrementalUpdateBuilder(document);
@@ -742,10 +742,13 @@ public static partial class PdfContentRedaction
     }
 
     private static Dictionary<int, PdfImage> RenderRasterPages(PdfDocument document, PdfPageTree tree,
-        Dictionary<int, PdfRedactionRegion[]> covers, HashSet<int> rasterPages,
+        Dictionary<int, PdfContentBounds[]> byPage, Dictionary<int, PdfRedactionRegion[]> covers, HashSet<int> rasterPages,
         PdfContentRedactionOptions options, CancellationToken cancellationToken)
     {
         // Render from a copy whose replaced pages carry the filled regions, so the boxes are in the pixels.
+        // The annotations the redaction removes from such a page are drawn into its image, so a scan held in
+        // a page-sized stamp stays outside the boxes instead of leaving them on a blank page (#499). The
+        // annotations that stay are left out of the image and keep working; form fields leave with their values.
         var boxed = new PdfIncrementalUpdateBuilder(document);
         foreach (int pageIndex in rasterPages)
         {
@@ -769,6 +772,10 @@ public static partial class PdfContentRedaction
             items.Add(boxed.AddObject(new PdfStream(new PdfDictionary([]), PdfContentStreamWriter.Write(tail))));
             var entries = page.Dictionary.ToDictionary(entry => entry.Key, entry => entry.Value);
             entries[ContentsName] = new PdfArray(items);
+            List<PdfObject> removed = [.. IntersectingAnnotations(document, page, geometry, byPage[pageIndex])
+                .Where(item => Resolve(document, item) is PdfDictionary annotation && !IsNamed(annotation, SubtypeName, "Widget"))];
+            if (removed.Count != 0) entries[AnnotsName] = new PdfArray(removed);
+            else entries.Remove(AnnotsName);
             boxed.ReplaceObject(page.Reference.ObjectNumber, new PdfDictionary(entries));
         }
         PdfDocument boxedDocument = PdfDocument.Open(boxed.Build());
@@ -790,7 +797,7 @@ public static partial class PdfContentRedaction
                 dpi /= 2;
             }
             var render = new PdfRenderOptions(quarter ? height : width, quarter ? width : height,
-                includeAnnotations: false, includeFormFields: false) { CacheResult = false };
+                includeAnnotations: true, includeFormFields: false) { CacheResult = false };
             PdfRenderedPage rendered = renderer.Render(pageIndex, render, cancellationToken);
             byte[] rgb = Unrotate(rendered, geometry.Rotation, width, height);
             // The covers drawn in the content run after the file's own state, which an unmatched q can
