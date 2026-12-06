@@ -27,9 +27,11 @@ namespace KillerPDF.Services
                 engine.SetVariable("tessedit_char_whitelist", characterWhitelist);
             try
             {
-                // Whitelisted field reads keep their pixels untouched; rule stripping was measured on whole pages only.
+                // Whitelisted field reads keep their pixels untouched; flattening and rule stripping were measured on
+                // whole pages only. Fills go first, so a dark cell is white before the stripper looks for rules.
                 var gray = new Gray(restricted ? image.Pixels
-                    : OcrRuleLines.Strip(image.Pixels.Span, image.Width, image.Height), image.Width, image.Height);
+                    : OcrRuleLines.Strip(OcrBackground.Flatten(image.Pixels.Span, image.Width, image.Height),
+                        image.Width, image.Height), image.Width, image.Height);
                 cancellationToken.ThrowIfCancellationRequested();
                 using Pix pix = CreateGrayscalePix(gray, cancellationToken);
                 using Page page = engine.Process(pix);

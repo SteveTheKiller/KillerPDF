@@ -50,6 +50,34 @@ public sealed class OcrRuleLinesTests
     }
 
     [Fact]
+    public void ADarkFilledCellKeepsItsText()
+    {
+        byte[] gray = White();
+        // A brown cell 180 pixels wide and 45 tall, darker than the ink cutoff, with dark text inside it.
+        for (int y = 200; y < 245; y++)
+            for (int x = 50; x < 230; x++) gray[y * Width + x] = 111;
+        Fill(gray, 60, 212, 64, 236);     // the upright of an A
+        Fill(gray, 60, 212, 80, 215);     // its top bar
+        Fill(gray, 50, 100, 1550, 104);   // a real rule elsewhere on the page
+        byte[] stripped = OcrRuleLines.Strip(gray, Width, Height);
+        Assert.Equal(0, stripped[224 * Width + 62]);
+        Assert.Equal(0, stripped[213 * Width + 70]);
+        Assert.Equal(111, stripped[205 * Width + 150]);
+        Assert.Equal(255, stripped[102 * Width + 400]);
+    }
+
+    [Fact]
+    public void ARuleCrossingColumnRulesIsStillStripped()
+    {
+        byte[] gray = White();
+        Fill(gray, 50, 100, 1550, 103);
+        for (int x = 100; x < 1550; x += 120) Fill(gray, x, 20, x + 3, 380);
+        byte[] stripped = OcrRuleLines.Strip(gray, Width, Height);
+        Assert.Equal(255, stripped[101 * Width + 160]);
+        Assert.Equal(255, stripped[300 * Width + 221]);
+    }
+
+    [Fact]
     public void TheShortestRuleGrowsWithTheImage()
     {
         Assert.Equal(150, OcrRuleLines.ShortestRuleFor(1885));

@@ -17,7 +17,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The rename, signature, image picker, measurement and split dialogs sit 8px from the window's sides and 8px around their buttons, instead of up to 20px. The page windows keep 8px under their buttons instead of 12px.
 - The installer's error box keeps 8px around its message and OK button, instead of up to 22px.
 - Letters with a thin outline in a second color, such as a red heading outlined in darker red, no longer turn into a solid bar in thumbnails and zoomed-out pages.
-- OCR reads text inside ruled tables, such as account codes on a scanned coding sheet, a row between two heavy rules, and colored country tables. Those used to come out missing or as junk.
+- OCR reads text inside ruled tables, such as account codes on a scanned coding sheet, a row between two heavy rules, and colored country tables, including dark text on a dark cell fill. Those used to come out missing or as junk.
 - Selecting or finding OCR text covers a word's opening letters, such as the "(W" in "(While", instead of skipping them.
 - In the file dialog, F4 or Alt+Down opens the recent locations and the arrow keys walk them. Screen readers name the path box, the sort button and the file list.
 - Enter and Space on the footer version open About, as a click does.
