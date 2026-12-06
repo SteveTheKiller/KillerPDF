@@ -11,7 +11,7 @@ namespace KillerPdf.Engine.Fonts;
 /// </summary>
 /// <remarks>
 /// The programs come from untrusted PDFs, so every stack, storage, CVT, zone, jump and call
-/// access is checked and each run has an instruction budget. A fault in the font or prep program
+/// access is checked and each program and glyph has an instruction budget. A fault in the font or prep program
 /// turns hinting off for the face; a fault in a glyph program keeps the points as they stand,
 /// as FreeType does when it is not pedantic.
 /// </remarks>
@@ -32,7 +32,8 @@ internal sealed class TrueTypeHinter
     private const byte OnCurve = 0x01;
     private const byte TouchX = 0x08;
     private const byte TouchY = 0x10;
-    private const int MaxInstructionsPerRun = 1_000_000;
+    // One budget each for fpgm and prep, and one for a whole glyph, shared by all its components.
+    private const int MaxInstructions = 1_000_000;
     private const int MaxCallDepth = 64;
 
     private readonly TrueTypeFont _font;
@@ -60,6 +61,9 @@ internal sealed class TrueTypeHinter
     private int _fdotp;
     private long _budget;
     private bool _inPrep;
+    // Set after prep: FDEF and IDEF belong to fpgm and prep, and a glyph program that uses them faults,
+    // as in FreeType, so one glyph cannot change how later glyphs run.
+    private bool _definitionsSealed;
     // Set once a glyph program runs out of instructions; the rest of the face then draws
     // unhinted, so a looping program cannot spend the whole budget again on every glyph.
     private bool _exhausted;
@@ -228,14 +232,17 @@ internal sealed class TrueTypeHinter
         _glyph = new Zone(0, []);
         _zp0 = _zp1 = _zp2 = _glyph;
         ComputeFunctions();
+        _budget = MaxInstructions;
         Run(Table("fpgm"));
 
         _gs = GraphicsState.Default;
         _zp0 = _zp1 = _zp2 = _glyph;
         ComputeFunctions();
         _inPrep = true;
+        _budget = MaxInstructions;
         try { Run(Table("prep")); }
         finally { _inPrep = false; }
+        _definitionsSealed = true;
 
         // The MS rasterizer keeps none of these from the prep program.
         _gs.PvX = _gs.FvX = _gs.DvX = 0x4000;
@@ -259,6 +266,7 @@ internal sealed class TrueTypeHinter
             _cvt = (int[])_cvtAfterPrep.Clone();
             _storage = (int[])_storageAfterPrep.Clone();
             _twilight = _twilightAfterPrep.Clone();
+            _budget = MaxInstructions;
             HintedGlyph? hinted = Load(glyph, 0);
             if (hinted is null || _exhausted) return null;
             double toEm = 1000d / (Ppem * 64d);
@@ -316,6 +324,8 @@ internal sealed class TrueTypeHinter
     private HintedGlyph? Load(ushort glyph, int depth)
     {
         if (depth > 32) throw new TrueTypeOutlineReader.GlyphRecursionException();
+        // Once the budget is spent the glyph falls back, so the remaining components are not walked.
+        if (_exhausted) throw new HintingFault("The glyph ran too many instructions.");
         if (!_reader.TryGlyphRange(glyph, out ReadOnlySpan<byte> data)) return null;
         var result = new HintedGlyph();
         if (data.Length == 0)
@@ -810,7 +820,6 @@ internal sealed class TrueTypeHinter
         _ip = 0;
         _sp = 0;
         _calls.Clear();
-        _budget = MaxInstructionsPerRun;
         while (true)
         {
             if (_ip >= _code.Length)
@@ -1024,6 +1033,7 @@ internal sealed class TrueTypeHinter
             case 0x2C: // FDEF
             {
                 int function = Pop();
+                if (_definitionsSealed) throw new HintingFault("FDEF outside the font and prep programs.");
                 if (_functions.Count >= 65_536 && !_functions.ContainsKey(function))
                     throw new HintingFault("Too many functions.");
                 _functions[function] = Define();
@@ -1225,6 +1235,7 @@ internal sealed class TrueTypeHinter
             case 0x89: // IDEF
             {
                 int opcode = Pop();
+                if (_definitionsSealed) throw new HintingFault("IDEF outside the font and prep programs.");
                 _instructionDefinitions[opcode & 0xFF] = Define();
                 break;
             }

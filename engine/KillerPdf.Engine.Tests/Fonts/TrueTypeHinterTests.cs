@@ -111,8 +111,62 @@ public sealed class TrueTypeHinterTests
         Assert.Equal(500, Assert.Single(outline.Contours).Points[1].X, 0.5);
     }
 
+    [Theory]
+    [InlineData(new byte[] { 0xB0, 0x00, 0x2C }, new byte[] { 0xB0, 0x00, 0x2B })] // FDEF 0, then CALL 0
+    [InlineData(new byte[] { 0xB0, 0x92, 0x89 }, new byte[] { 0x92 })] // IDEF 0x92, then opcode 0x92
+    public void Outline_KeepsADefinitionInAGlyphProgramOutOfLaterGlyphs(byte[] define, byte[] use)
+    {
+        // Glyph 0 defines a function or instruction that shifts point 1; glyph 1 uses it.
+        byte[] data = BuildFont([SquareGlyph([.. define, .. ShiftPointOne, 0x2D]), SquareGlyph(use)]);
+        var fresh = new TrueTypeOutlineReader(TrueTypeFont.LoadForExtraction(data), "DFKai-SB");
+        var afterGlyphZero = new TrueTypeOutlineReader(TrueTypeFont.LoadForExtraction(data), "DFKai-SB");
+        afterGlyphZero.Outline(0);
+
+        PdfGlyphOutline expected = Assert.IsType<PdfGlyphOutline>(fresh.Outline(1));
+        PdfGlyphOutline actual = Assert.IsType<PdfGlyphOutline>(afterGlyphZero.Outline(1));
+
+        Assert.Equal(0, Assert.Single(expected.Contours).Points[1].X, 0.5);
+        Assert.Equal(Assert.Single(expected.Contours).Points, Assert.Single(actual.Contours).Points);
+    }
+
+    [Fact]
+    public void Outline_SharesOneInstructionBudgetAcrossACompoundGlyph()
+    {
+        // Function 1 is empty; function 0 calls it 1000 times. Glyph 0 calls function 0 600 times, about
+        // 600,000 instructions, then shifts point 1. Two copies of it are more than one glyph's budget.
+        byte[] fontProgram = [0xB0, 0x01, 0x2C, 0x2D, 0xB0, 0x00, 0x2C, 0xB8, 0x03, 0xE8, 0xB0, 0x01, 0x2A, 0x2D];
+        byte[] slow = [0xB8, 0x02, 0x58, 0xB0, 0x00, 0x2A, .. ShiftPointOne];
+        byte[] data = BuildFont([SquareGlyph(slow), CompoundGlyph(0, 2)], fontProgram);
+
+        PdfGlyphOutline single = Assert.IsType<PdfGlyphOutline>(
+            new TrueTypeOutlineReader(TrueTypeFont.LoadForExtraction(data), "DFKai-SB").Outline(0));
+        PdfGlyphOutline compound = Assert.IsType<PdfGlyphOutline>(
+            new TrueTypeOutlineReader(TrueTypeFont.LoadForExtraction(data), "DFKai-SB").Outline(1));
+
+        Assert.Equal(500, Assert.Single(single.Contours).Points[1].X, 0.5);
+        Assert.Equal(2, compound.Contours.Count);
+        Assert.Equal(0, compound.Contours[0].Points[1].X);
+    }
+
+    [Fact]
+    public void Outline_HintsEveryComponentOfAnOrdinaryCompoundGlyph()
+    {
+        TrueTypeFont font = TrueTypeFont.LoadForExtraction(
+            BuildFont([SquareGlyph(ShiftPointOne), CompoundGlyph(0, 3)]));
+
+        PdfGlyphOutline compound = Assert.IsType<PdfGlyphOutline>(
+            new TrueTypeOutlineReader(font, "DFKai-SB").Outline(1));
+
+        Assert.Equal(3, compound.Contours.Count);
+        Assert.All(compound.Contours, contour => Assert.Equal(500, contour.Points[1].X, 0.5));
+    }
+
     // One 500-unit square glyph at 1000 units per em, with the given glyph and font programs.
-    private static byte[] BuildFont(byte[] glyphProgram, byte[]? fontProgram = null)
+    private static byte[] BuildFont(byte[] glyphProgram, byte[]? fontProgram = null) =>
+        BuildFont([SquareGlyph(glyphProgram)], fontProgram);
+
+    // A 500-unit square with the given glyph program.
+    private static byte[] SquareGlyph(byte[] glyphProgram)
     {
         var glyph = new List<byte>();
         void Word(int value) { glyph.Add((byte)(value >> 8)); glyph.Add((byte)value); }
@@ -124,7 +178,28 @@ public sealed class TrueTypeHinterTests
         foreach (int delta in new[] { 0, 0, 500, 0 }) Word(delta);
         foreach (int delta in new[] { 0, 500, 0, -500 }) Word(delta);
         if (glyph.Count % 2 != 0) glyph.Add(0);
+        return [.. glyph];
+    }
 
+    // A compound glyph that places the given glyph at the origin the given number of times.
+    private static byte[] CompoundGlyph(int child, int count)
+    {
+        var glyph = new List<byte>();
+        void Word(int value) { glyph.Add((byte)(value >> 8)); glyph.Add((byte)value); }
+        Word(-1); Word(0); Word(0); Word(500); Word(500);
+        for (int index = 0; index < count; index++)
+        {
+            Word(index < count - 1 ? 0x0022 : 0x0002);
+            Word(child);
+            glyph.AddRange([0, 0]);
+        }
+        return [.. glyph];
+    }
+
+    // A font with the given glyphs, sharing one advance width, and the given font program.
+    private static byte[] BuildFont(IReadOnlyList<byte[]> glyphs, byte[]? fontProgram = null)
+    {
+        byte[] glyf = [.. glyphs.SelectMany(glyph => glyph)];
         var tables = new SortedDictionary<string, byte[]>(StringComparer.Ordinal)
         {
             ["head"] = Table(54, bytes => { U16(bytes, 18, 1000); U16(bytes, 40, 500); U16(bytes, 42, 500); U16(bytes, 50, 1); }),
@@ -133,14 +208,22 @@ public sealed class TrueTypeHinterTests
             ["maxp"] = Table(32, bytes =>
             {
                 BinaryPrimitives.WriteUInt32BigEndian(bytes, 0x00010000);
-                U16(bytes, 4, 1);
+                U16(bytes, 4, glyphs.Count);
                 U16(bytes, 16, 4);
                 U16(bytes, 18, 4);
                 U16(bytes, 20, 4);
                 U16(bytes, 24, 16);
             }),
-            ["loca"] = Table(8, bytes => BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(4), (uint)glyph.Count)),
-            ["glyf"] = [.. glyph],
+            ["loca"] = Table((glyphs.Count + 1) * 4, bytes =>
+            {
+                int offset = 0;
+                for (int index = 0; index < glyphs.Count; index++)
+                {
+                    offset += glyphs[index].Length;
+                    BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan((index + 1) * 4), (uint)offset);
+                }
+            }),
+            ["glyf"] = glyf,
         };
         if (fontProgram is not null) tables["fpgm"] = fontProgram;
 
