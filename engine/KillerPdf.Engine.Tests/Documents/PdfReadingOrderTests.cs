@@ -1,0 +1,84 @@
+using KillerPdf.Engine.Authoring;
+using KillerPdf.Engine.Documents;
+using Xunit;
+
+namespace KillerPdf.Engine.Tests.Documents;
+
+// Issue #545: Hebrew and Arabic drawn left to right come out in reading order for search, redaction and text export.
+public sealed class PdfReadingOrderTests
+{
+    private const double Advance = 10;
+
+    // One glyph per character, each drawn after the last, left to right or right to left along one baseline.
+    private static List<PdfExtractedLetter> Draw(string drawn, double y = 700, bool rightToLeft = false)
+    {
+        var letters = new List<PdfExtractedLetter>();
+        for (int i = 0; i < drawn.Length; i++)
+        {
+            double x = rightToLeft ? 500 - (i + 1) * Advance : 50 + i * Advance;
+            letters.Add(new PdfExtractedLetter(drawn[i].ToString(), new PdfContentBounds(x, y - 2, x + Advance, y + 10),
+                "Arial", 12, 12, new PdfPoint(x, y), new PdfPoint(x + Advance, y)));
+        }
+        return letters;
+    }
+
+    private static PdfPageContent Page(params List<PdfExtractedLetter>[] lines) =>
+        new(612, 792, lines.SelectMany(line => line), [], [], [], []);
+
+    [Fact]
+    public void HebrewDrawnLeftToRightReadsInOrder()
+    {
+        PdfPageContent page = Page(Draw("ןחבמ הז םלוע םולש"));
+        Assert.Equal("שלום עולם זה מבחן", page.Text);
+        Assert.Equal("שלום עולם זה מבחן", Assert.Single(page.Lines).Text);
+    }
+
+    [Fact]
+    public void ArabicDrawnLeftToRightReadsInOrder()
+    {
+        PdfPageContent page = Page(Draw("رابتخا اذه ملاعلاب ابحرم"));
+        Assert.Equal("مرحبا بالعالم هذا اختبار", page.Text);
+    }
+
+    [Fact]
+    public void NumbersInsideRightToLeftTextKeepTheirDigitOrder()
+    {
+        PdfPageContent page = Page(Draw("לקש 250 ריחמ"), Draw("Mixed: price 100 לקש end", 650));
+        Assert.Equal("מחיר 250 שקל Mixed: price שקל 100 end", page.Text);
+        Assert.Equal("Mixed: price שקל 100 end", page.Lines[1].Text);
+    }
+
+    [Fact]
+    public void SearchFindsHebrewAndCoversItsGlyphs()
+    {
+        PdfPageContent page = Page(Draw("ןחבמ הז םלוע םולש"));
+        PdfRedactionMatch match = Assert.Single(PdfRedactionSearch.Find([page],
+            new PdfRedactionSearchOptions { Kind = PdfRedactionSearchKind.ExactText, Query = "שלום" }).Matches);
+        // "םולש" is the last four glyphs drawn, at the right end of the line.
+        Assert.Equal(50 + 13 * Advance, match.Bounds.Left, 3);
+        Assert.Equal(50 + 17 * Advance, match.Bounds.Right, 3);
+        PdfRedactionMatch part = Assert.Single(PdfRedactionSearch.Find([page],
+            new PdfRedactionSearchOptions { Kind = PdfRedactionSearchKind.ExactText, Query = "של" }).Matches);
+        // The first two letters in reading order are the rightmost two glyphs.
+        PdfContentBounds area = Assert.Single(part.Areas);
+        Assert.Equal(50 + 15 * Advance, area.Left, 3);
+        Assert.Equal(50 + 17 * Advance, area.Right, 3);
+        Assert.Single(PdfRedactionSearch.Find([page],
+            new PdfRedactionSearchOptions { Kind = PdfRedactionSearchKind.ExactText, Query = "שלום עולם" }).Matches);
+    }
+
+    [Fact]
+    public void TextStoredInReadingOrderIsLeftAlone()
+    {
+        PdfPageContent page = Page(Draw("שלום עולם", rightToLeft: true));
+        Assert.Equal("שלום עולם", Assert.Single(page.Lines).Text);
+    }
+
+    [Fact]
+    public void EnglishIsUntouched()
+    {
+        PdfPageContent page = Page(Draw("Account 12345 here"));
+        Assert.Equal("Account 12345 here", page.Text);
+        Assert.Equal("Account 12345 here", Assert.Single(page.Lines).Text);
+    }
+}

@@ -59,15 +59,16 @@ public sealed class PdfExtractedWord
 {
     internal PdfExtractedWord(IEnumerable<PdfExtractedLetter> letters)
     {
-        Letters = Array.AsReadOnly(letters.ToArray());
+        Letters = Array.AsReadOnly(PdfReadingOrder.Letters(letters.ToArray()).ToArray());
         Text = string.Concat(Letters.Select(l => l.Value));
         BoundingBox = PdfContentBounds.Union(Letters.Select(l => l.BoundingBox));
     }
-    /// <summary>Gets the word text.</summary>
+    /// <summary>Gets the word text in reading order.</summary>
     public string Text { get; }
     /// <summary>Gets the word bounds.</summary>
     public PdfContentBounds BoundingBox { get; }
-    /// <summary>Gets the constituent characters in content order.</summary>
+    /// <summary>Gets the constituent characters in reading order, which is content order except for
+    /// right-to-left text drawn left to right.</summary>
     public IReadOnlyList<PdfExtractedLetter> Letters { get; }
 }
 
@@ -206,12 +207,12 @@ public sealed class PdfExtractedLine
         Runs = Array.AsReadOnly(runs.ToArray());
         RunTexts = Array.AsReadOnly(Runs.Select((run, index) =>
             index > 0 && PdfTextJoin.IsWordGap(Runs[index - 1], run) ? " " + run.Text : run.Text).ToArray());
-        Text = string.Concat(RunTexts);
+        Text = PdfReadingOrder.Line(string.Concat(RunTexts), Runs);
         BoundingBox = PdfContentBounds.Union(Runs.Select(run => run.BoundingBox));
         WritingDirection = Runs[0].WritingDirection;
     }
 
-    /// <summary>Gets the line text in content order.</summary>
+    /// <summary>Gets the line text in reading order.</summary>
     public string Text { get; }
     /// <summary>Gets the line bounds in PDF points.</summary>
     public PdfContentBounds BoundingBox { get; }
@@ -410,6 +411,6 @@ public sealed class PdfPageContent
             current.Add(letter);
         }
         Flush();
-        return words;
+        return PdfReadingOrder.Words(words);
     }
 }
