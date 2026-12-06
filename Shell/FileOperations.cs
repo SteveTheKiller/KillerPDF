@@ -2640,8 +2640,13 @@ namespace KillerPDF.Shell
                 // Capture every live editor value before yielding. The worker finishes an owned
                 // saved copy using the same persistence components as Save and Save Flattened.
                 PrintCopy.Write(_doc, tempClean);
-                WriteRedactionMarksToDocument(tempClean);
-                WriteMeasurementsToDocument(tempClean);
+                var marksSnap = ActiveViewer.RedactionMarksForSave();
+                var measurementsSnap = ActiveViewer.MeasurementsForSave();
+                Action<string> markup = path =>
+                {
+                    PdfEngineIntegration.WriteRedactionMarks(path, marksSnap);
+                    PdfEngineIntegration.WriteMeasurements(path, measurementsSnap);
+                };
                 Action<string>? burn = annotsSnap.Values.Any(list => list.Count > 0) || stampSnap is not null
                     ? path =>
                     {
@@ -2655,7 +2660,7 @@ namespace KillerPDF.Shell
                     System.IO.File.Copy(tempClean, printPath, true);
                     // The print copy is deleted afterward, so a damaged signed or usage-rights file is readied
                     // for it instead of refused. The copy still holds its rights until they are cleared next.
-                    PrintCopy.Ready(printPath, burn, formSnap, finalRotations);
+                    PrintCopy.Ready(printPath, burn, formSnap, finalRotations, markup);
                 });
             }
             catch (Exception ex)

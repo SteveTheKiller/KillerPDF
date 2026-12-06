@@ -133,9 +133,12 @@ namespace KillerPDF.Controls
 
         /// <summary>Saves the document's unapplied marks into the file being written.</summary>
         internal void WriteRedactionMarksToDocument(string path) =>
-            PdfEngineIntegration.WriteRedactionMarks(path, [.. _redactMarks.Select(mark =>
-                new PdfEngineIntegration.RedactionMarkData(mark.PageIndex, mark.Left, mark.Bottom, mark.Right, mark.Top,
-                    mark.OverlayText, PdfFill(mark.Fill), mark.AnnotationFlags))]);
+            PdfEngineIntegration.WriteRedactionMarks(path, RedactionMarksForSave());
+
+        // The marks as the file stores them, captured on the UI thread for a worker to write (#552, #553).
+        internal List<PdfEngineIntegration.RedactionMarkData> RedactionMarksForSave() => [.. _redactMarks.Select(mark =>
+            new PdfEngineIntegration.RedactionMarkData(mark.PageIndex, mark.Left, mark.Bottom, mark.Right, mark.Top,
+                mark.OverlayText, PdfFill(mark.Fill), mark.AnnotationFlags))];
 
         private static byte ToByte(double component) => (byte)Math.Round(Math.Clamp(component, 0, 1) * 255);
 

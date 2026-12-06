@@ -28,6 +28,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Find, Find and Redact, the `redact` command and text export read Hebrew and Arabic in reading order, so a word like שלום is found and redacted. Those used to be stored backwards and missed (#545).
 - Redacting a scanned page whose scan sits in a stamp keeps the scan around the black boxes. Turning that page into an image used to leave only the boxes on a blank page (#499).
 - PDFs whose page labels have a range with neither a style nor a prefix take headers, footers and a table of contents, and their pages can be inserted, removed, moved and merged. Those used to fail (#548, thanks @andretorresdg).
+- PDFs that open fine but break the format's rules, such as a dictionary that names the same key twice or an update that changes an object's generation, print again. They used to stop with a duplicate key or invalid generation transition error (#552, #553).
 
 ### Changed
 

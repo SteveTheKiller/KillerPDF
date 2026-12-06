@@ -16,12 +16,16 @@ internal static class PrintCopy
     /// <summary>Readies the copy for the printer off the UI thread. A damaged signed or usage-rights
     /// file is readied instead of refused, its signatures are cleared, and the overlays drawn by
     /// <paramref name="burn"/> go in between the two link strips, ahead of the form values and the
-    /// page rotations.</summary>
+    /// page rotations. The redaction marks and measurements in <paramref name="markup"/> are written
+    /// once the copy is repaired, as Save writes them: a file only recovery reads, such as one with a
+    /// key named twice or a generation that jumps, failed there before (#552, #553).</summary>
     internal static void Ready(string path, Action<string>? burn,
-        PdfEngineIntegration.FormEdits formValues, IReadOnlyDictionary<int, int> rotations)
+        PdfEngineIntegration.FormEdits formValues, IReadOnlyDictionary<int, int> rotations,
+        Action<string>? markup = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         PdfEngineIntegration.PrepareThrowawayCopy(path);
+        markup?.Invoke(path);
         PdfEngineIntegration.ClearInvalidatedSignatures(path);
         PdfEngineIntegration.StripLinkAppearances(path);
         burn?.Invoke(path);
