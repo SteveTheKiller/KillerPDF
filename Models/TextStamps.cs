@@ -157,18 +157,14 @@ namespace KillerPDF
         }
 
         // Month and day names follow the app's culture, but / and : stay as typed: .NET reads them as the
-        // culture's separators, which would turn 2026/12/05 into 2026.12.05 in German. A format with an era
-        // (g) uses the Japanese calendar, so ggy年 reads 令和8年.
+        // culture's separators, which would turn 2026/12/05 into 2026.12.05 in German. The era (g) follows the
+        // app's language like every other letter, so English reads A.D. and German n. Chr. Japanese counts years
+        // by era, so with Japanese chosen an era uses the Japanese calendar and ggy年 reads 令和8年.
         private static CultureInfo DateCulture(string format)
         {
-            CultureInfo culture;
-            if (HasEra(format))
-            {
-                culture = (CultureInfo)CultureInfo.GetCultureInfo("ja-JP").Clone();
+            var culture = (CultureInfo)CultureInfo.CurrentCulture.Clone();
+            if (HasEra(format) && culture.TwoLetterISOLanguageName == "ja")
                 culture.DateTimeFormat.Calendar = new JapaneseCalendar();
-            }
-            else culture = (CultureInfo)CultureInfo.CurrentCulture.Clone();
-            if (culture.IsReadOnly) culture = (CultureInfo)culture.Clone();
             culture.DateTimeFormat.DateSeparator = "/";
             culture.DateTimeFormat.TimeSeparator = ":";
             return culture;

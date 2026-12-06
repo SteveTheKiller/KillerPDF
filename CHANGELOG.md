@@ -4,6 +4,14 @@ All notable changes to KillerPDF are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.10] - Unreleased
+
+1.9.10 makes the era in a text stamp's date follow the app's language.
+
+### Fixed
+
+- A `g` in a text stamp's date gives the era in the app's language, such as AD in English or n. Chr. in German, and 令和 only in Japanese. It used to give the Japanese era in every language.
+
 ## [1.9.9] - 2026-12-05
 
 1.9.9 adds text stamps with dates and pick lists, a highlighter brush, clearing an area before stamping, a Hand tool and opening at a page, and fixes Hebrew and Arabic search, Taiwanese stroke fonts and printing of broken PDFs.

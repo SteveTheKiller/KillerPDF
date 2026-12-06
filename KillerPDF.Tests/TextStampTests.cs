@@ -38,8 +38,36 @@ public sealed class TextStampTests
         finally { CultureInfo.CurrentCulture = before; }
     }
 
+    private static string ResolveIn(string culture, string text)
+    {
+        CultureInfo before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo(culture);
+            return Resolve(text);
+        }
+        finally { CultureInfo.CurrentCulture = before; }
+    }
+
+    // The era (g) follows the app's language like every other date letter. Japanese reads it as the Japanese era.
     [Fact]
-    public void AnEraFormatUsesTheJapaneseCalendar() => Assert.Equal("令和8年12月5日", Resolve("{date:ggy年M月d日}"));
+    public void InJapaneseAnEraUsesTheJapaneseCalendar() =>
+        Assert.Equal("令和8年12月5日", ResolveIn("ja-JP", "{date:ggy年M月d日}"));
+
+    [Theory]
+    [InlineData("en-US", "2026 AD")]
+    [InlineData("de-DE", "2026 n. Chr.")]
+    [InlineData("fr-FR", "2026 ap. J.-C.")]
+    public void InEveryOtherLanguageAnEraIsThatLanguagesOwn(string culture, string expected) =>
+        Assert.Equal(expected, ResolveIn(culture, "{date:yyyy g}"));
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("pt-BR")]
+    [InlineData("ru-RU")]
+    public void OnlyJapaneseGetsTheJapaneseEra(string culture) =>
+        Assert.DoesNotContain("令和", ResolveIn(culture, "{date:ggy}"));
 
     // BF-B01: only an era letter outside quotes and escapes means the Japanese calendar, and the one-letter
     // standard format g is the culture's general date, not an era.
@@ -61,7 +89,7 @@ public sealed class TextStampTests
 
     [Fact]
     public void AnEraOutsideQuotesStillUsesTheJapaneseCalendar() =>
-        Assert.Equal("令和8年 'g'", Resolve("{date:ggy年 \"'g'\"}"));
+        Assert.Equal("令和8年 'g'", ResolveIn("ja-JP", "{date:ggy年 \"'g'\"}"));
 
     // BF-B02: renaming a list rewrites its tokens in every template, all at once, and leaves escapes alone.
     [Theory]
