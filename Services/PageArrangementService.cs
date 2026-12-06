@@ -29,24 +29,16 @@ internal static class PageArrangementService
         {
             ct.ThrowIfCancellationRequested();
             if (page >= content.NumberOfPages) continue;
-            List<(double, double, int)> baselines;
+            List<PdfExtractedWord> words;
             try
             {
-                baselines = [.. content.GetPage(page + 1).GetWords()
-                    .Where(word => word.Letters.Count > 0)
-                    .Select(word =>
-                    {
-                        var first = word.Letters[0];
-                        var last = word.Letters[^1];
-                        return (last.EndBaseLine.X - first.StartBaseLine.X,
-                            last.EndBaseLine.Y - first.StartBaseLine.Y, word.Letters.Count);
-                    })];
+                words = [.. content.GetPage(page + 1).GetWords().Where(word => word.Letters.Count > 0)];
             }
             catch (Exception error) when (error is FormatException or NotSupportedException or InvalidOperationException)
             {
                 continue;
             }
-            if (baselines.Count > 0) result[page] = PageGeometry.UprightRotation(baselines);
+            if (words.Count > 0) result[page] = PageGeometry.UprightFromWords(words);
         }
         return result;
     }

@@ -304,9 +304,8 @@ namespace KillerPDF.Controls
             string family = "Segoe UI";
             bool bold = false, italic = false;
             double? originLeft = null, baseline = null;
-            if (firstWord.Letters.Count > 0)
+            if (PdfTextEditPlacement.OriginLetter(firstWord) is { } letter)
             {
-                var letter = firstWord.Letters[0];
                 double points = letter.PointSize > 0 ? letter.PointSize : letter.FontSize;
                 if (points > 0) fontSize = points * frame.CanvasUnitsPerPoint;
                 Point origin = frame.ToCanvas(letter.StartBaseLine.X, letter.StartBaseLine.Y);

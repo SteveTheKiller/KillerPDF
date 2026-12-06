@@ -369,9 +369,8 @@ namespace KillerPDF.Controls
                 var firstWord = lineWords.First().Word;
                 try
                 {
-                    if (firstWord.Letters.Count > 0)
+                    if (PdfTextEditPlacement.OriginLetter(firstWord) is { } letter)
                     {
-                        var letter = firstWord.Letters[0];
                         // PointSize is the glyph size in points. FontSize is the size as written in the
                         // content stream, which only matches the point size when the text matrix doesn't
                         // scale: a generator that emits "/F1 1 Tf" and scales through Tm reports FontSize

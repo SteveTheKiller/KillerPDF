@@ -59,7 +59,11 @@ public sealed class PdfExtractedWord
 {
     internal PdfExtractedWord(IEnumerable<PdfExtractedLetter> letters)
     {
-        Letters = Array.AsReadOnly(PdfReadingOrder.Letters(letters.ToArray()).ToArray());
+        PdfExtractedLetter[] drawn = letters.ToArray();
+        IReadOnlyList<PdfExtractedLetter> reading = PdfReadingOrder.Letters(drawn);
+        DrawnLetters = Array.AsReadOnly(drawn);
+        // Most words are already in reading order, so they share one list.
+        Letters = ReferenceEquals(reading, drawn) ? DrawnLetters : Array.AsReadOnly(reading.ToArray());
         Text = string.Concat(Letters.Select(l => l.Value));
         BoundingBox = PdfContentBounds.Union(Letters.Select(l => l.BoundingBox));
     }
@@ -70,6 +74,10 @@ public sealed class PdfExtractedWord
     /// <summary>Gets the constituent characters in reading order, which is content order except for
     /// right-to-left text drawn left to right.</summary>
     public IReadOnlyList<PdfExtractedLetter> Letters { get; }
+    /// <summary>Gets the constituent characters in content order, the order their glyphs were drawn.
+    /// The first and last of these are the ends of the word's baseline; for right-to-left text drawn
+    /// left to right they are the reverse of <see cref="Letters"/>.</summary>
+    public IReadOnlyList<PdfExtractedLetter> DrawnLetters { get; }
 }
 
 /// <summary>An image placement in PDF coordinates.</summary>

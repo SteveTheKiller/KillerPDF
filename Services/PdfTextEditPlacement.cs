@@ -1,7 +1,18 @@
+using KillerPdf.Engine.Documents;
+
 namespace KillerPDF.Services;
 
 internal static class PdfTextEditPlacement
 {
+    /// <summary>
+    /// The letter a replacement line takes its left origin, baseline, size and font from: the
+    /// first glyph drawn in the line's leftmost word. Text editing and Find and Replace both use
+    /// it, so the two place a replacement the same way. Drawing order, not reading order: Hebrew
+    /// drawn left to right reads from its rightmost glyph.
+    /// </summary>
+    public static PdfExtractedLetter? OriginLetter(PdfExtractedWord word) =>
+        word.DrawnLetters.Count > 0 ? word.DrawnLetters[0] : null;
+
     public static double LeftFromOrigin(
         double sourceOrigin, double borderInset, double paddingLeft, double fallbackLeft)
     {

@@ -96,6 +96,23 @@ internal static class PageGeometry
     }
 
     /// <summary>
+    /// The page rotation that shows a page's extracted words upright, or null without a clear
+    /// majority. Each word votes with its baseline from where its first drawn glyph starts to
+    /// where its last drawn glyph ends. Drawing order, not reading order: Hebrew drawn left to
+    /// right reads from its rightmost glyph, and that baseline would vote the page upside down.
+    /// </summary>
+    internal static int? UprightFromWords(IEnumerable<KillerPdf.Engine.Documents.PdfExtractedWord> words) =>
+        UprightRotation(words
+            .Where(word => word.DrawnLetters.Count > 0)
+            .Select(word =>
+            {
+                var first = word.DrawnLetters[0];
+                var last = word.DrawnLetters[^1];
+                return (last.EndBaseLine.X - first.StartBaseLine.X,
+                    last.EndBaseLine.Y - first.StartBaseLine.Y, word.DrawnLetters.Count);
+            }));
+
+    /// <summary>
     /// The page rotation (0, 90, 180 or 270, clockwise like the PDF /Rotate entry) that shows
     /// text upright, from text baselines in page space with y pointing up. Each baseline counts
     /// by its weight, its letter count. Returns null without a clear majority.

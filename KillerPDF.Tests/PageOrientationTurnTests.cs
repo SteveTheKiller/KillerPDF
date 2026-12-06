@@ -57,17 +57,9 @@ public sealed class PageOrientationTurnTests
     private static int? UprightFromText(string file)
     {
         using var content = PdfContentDocument.Open(file, null);
-        List<(double, double, int)> baselines = [.. content.GetPage(1).GetWords()
-            .Where(word => word.Letters.Count > 0)
-            .Select(word =>
-            {
-                var first = word.Letters[0];
-                var last = word.Letters[^1];
-                return (last.EndBaseLine.X - first.StartBaseLine.X,
-                    last.EndBaseLine.Y - first.StartBaseLine.Y, word.Letters.Count);
-            })];
-        Assert.NotEmpty(baselines);
-        return PageGeometry.UprightRotation(baselines);
+        var words = content.GetPage(1).GetWords().ToList();
+        Assert.NotEmpty(words);
+        return PageGeometry.UprightFromWords(words);
     }
 
     private static byte[] Pdf(int rotation, string content)
