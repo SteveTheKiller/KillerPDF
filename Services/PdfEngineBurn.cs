@@ -731,8 +731,12 @@ internal static class PdfEngineBurn
             foreach (WpfPoint point in ink.Points.Skip(1)) content.LineTo(point.X * sx, point.Y * sy);
             content.ClosePath().FillEvenOdd();
         }
-        content.SetStrokeRgb(ink.ColorR / 255d, ink.ColorG / 255d, ink.ColorB / 255d)
-            .SetOpacity(1, ink.ColorA / 255d).SetLineWidth(Math.Max(.01, ink.StrokeWidth * sx));
+        content.SetStrokeRgb(ink.ColorR / 255d, ink.ColorG / 255d, ink.ColorB / 255d);
+        // A Brush stroke multiplies like a highlight box (#514), so the text under it stays dark.
+        if (PdfBurn.IsHighlighterStroke(ink))
+            content.SetGraphicsState(new PdfGraphicsState(1, ink.ColorA / 255d, PdfBlendMode.Multiply));
+        else content.SetOpacity(1, ink.ColorA / 255d);
+        content.SetLineWidth(Math.Max(.01, ink.StrokeWidth * sx));
         if (ink.SquareEnds)
             content.SetLineCap(PdfLineCap.ProjectingSquare).SetLineJoin(PdfLineJoin.Miter)
                 .SetMiterLimit(InkAnnotation.SquareMiterLimit);

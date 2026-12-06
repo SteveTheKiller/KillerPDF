@@ -1535,6 +1535,8 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Boks: dra et rektangel</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Ellipse: dra en oval</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Fri form: klikk punkter, klikk på det første punktet eller dobbeltklikk for å lukke, Esc avbryter, Backspace fjerner siste punkt</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Boks: dra over tekst for å følge linjene, eller tegn en boks hvor som helst</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Pensel: mal på frihånd over håndskrift, skanninger og bilder</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Fyll innsiden av formen</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Nylige filer</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Lagringsvalg</sys:String>

@@ -39,7 +39,8 @@ internal static class StampPreviewMarkup
 
     /// <summary>True for session markup the preview keeps in the page layer, under the stamps.</summary>
     internal static bool StaysInPage(PageAnnotation annotation) =>
-        annotation is HighlightAnnotation highlight && PdfBurn.IsHighlighterMark(highlight);
+        annotation is HighlightAnnotation highlight && PdfBurn.IsHighlighterMark(highlight)
+        || annotation is InkAnnotation ink && PdfBurn.IsHighlighterStroke(ink);
 
     /// <summary>
     /// Writes the preview's two layers for one page of <paramref name="clean"/> (the saved working copy):

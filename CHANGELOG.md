@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.9]
 
-1.9.9 brings bug fixes, a Hand tool, and OneDrive in the file dialog.
+1.9.9 brings bug fixes, a Hand tool, a highlighter brush, and OneDrive in the file dialog.
 
 ### Fixed
 
@@ -51,6 +51,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A Hand tool (P) drags the page around, in the toolbar's More menu (#539, thanks @Shakil-Ahmmed-Dev).
 - The file dialog lists OneDrive below Pictures with Explorer's icon, while OneDrive is signed in and shows in Explorer (#547, thanks @BabuteDreams).
 - KillerPDF can open a PDF at a given page from the command line, with `--page N` or `file.pdf#page=N`. A file that's already open switches to its tab and goes to that page, and a page past the end opens at the last one (#555).
+- The Highlight tool has a Brush next to Box, for painting freehand over handwriting, scans and pictures. Its strokes highlight like a box does, so the writing under them stays dark, and Size sets the width (#514, thanks @bharath6115).
 
 ## [1.9.8] - 2026-11-28
 

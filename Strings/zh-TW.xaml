@@ -1518,6 +1518,8 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">方框 - 拖曳繪製矩形</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">橢圓 - 拖曳繪製橢圓</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">自由形狀 - 按一下新增點；按一下第一個點或按兩下閉合，Esc 取消，Backspace 刪除最後一個點</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">方框 - 在文字上拖曳可沿行醒目提示，在其他位置拖曳可繪製方框</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">筆刷 - 在手寫、掃描和圖片上徒手塗抹</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">填滿形狀內部</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">最近的檔案</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">儲存選項</sys:String>

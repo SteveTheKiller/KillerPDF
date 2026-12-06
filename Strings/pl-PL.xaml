@@ -1524,6 +1524,8 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Prostokąt - przeciągnij, aby narysować</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Elipsa - przeciągnij, aby narysować owal</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Kształt dowolny - klikaj, aby dodać punkty; kliknij pierwszy punkt lub kliknij dwukrotnie, aby zamknąć, Esc anuluje, Backspace usuwa ostatni punkt</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Prostokąt - przeciągnij po tekście, aby zaznaczyć jego wiersze, lub narysuj prostokąt w dowolnym miejscu</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Pędzel - maluj odręcznie po piśmie odręcznym, skanach i obrazach</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Wypełnia wnętrze kształtu</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Ostatnie pliki</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Opcje zapisu</sys:String>

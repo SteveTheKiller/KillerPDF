@@ -141,6 +141,11 @@ namespace KillerPDF
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         public bool SquareEnds { get; set; }
 
+        // A stroke from the Highlight tool's Brush (#514): it multiplies like a highlight box, so the paper takes the
+        // color and the text under it stays dark. Not written when false, so ink serializes as before.
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        public bool Highlighter { get; set; }
+
         // How long a sharp corner may get before it is cut flat, as a multiple of the stroke width: PDF's M operator.
         // WPF measures its limit against half the width, so the screen and thumbnail use twice this. At 4 a corner
         // reaches at most 2 widths past its point, inside the Z's inset, so a long, flat Z never spikes past its field.

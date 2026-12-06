@@ -2,8 +2,9 @@ using System.Windows.Media;
 
 namespace KillerPDF.Controls;
 
-// The draw bar's look (PdfViewer.DrawLook.cs): the highlighter, line and pen colors, the opacity and the width.
-internal sealed record DrawToolLook(Color Highlight, Color Line, Color Draw, byte Opacity, double Width)
+// The draw bar's look (PdfViewer.DrawLook.cs): the highlighter, line and pen colors, the opacity, the width and the
+// highlighter Brush's width (#514).
+internal sealed record DrawToolLook(Color Highlight, Color Line, Color Draw, byte Opacity, double Width, double HighlightWidth = 40)
 {
     /// <summary>
     /// Setting by setting, a value changed on the bar since the selection put its look there is a deliberate choice and
@@ -16,7 +17,8 @@ internal sealed record DrawToolLook(Color Highlight, Color Line, Color Draw, byt
         Settle(toolLook.Line, synced.Line, current.Line),
         Settle(toolLook.Draw, synced.Draw, current.Draw),
         current.Opacity == synced.Opacity ? toolLook.Opacity : current.Opacity,
-        current.Width == synced.Width ? toolLook.Width : current.Width);
+        current.Width == synced.Width ? toolLook.Width : current.Width,
+        current.HighlightWidth == synced.HighlightWidth ? toolLook.HighlightWidth : current.HighlightWidth);
 
     private static Color Settle(Color toolColor, Color synced, Color current)
     {

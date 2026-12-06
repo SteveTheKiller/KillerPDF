@@ -1544,6 +1544,8 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">상자: 끌어서 사각형 그리기</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">타원: 끌어서 타원 그리기</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">자유형: 점을 클릭합니다. 첫 번째 점을 클릭하거나 두 번 클릭하면 닫히고, Esc는 취소, Backspace는 마지막 점을 제거합니다</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">상자: 텍스트 위로 끌면 줄을 따라 강조하고, 다른 곳에서는 상자를 그립니다</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">브러시: 손글씨, 스캔, 그림 위에 자유롭게 칠합니다</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">도형 내부 채우기</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">최근 파일</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">저장 옵션</sys:String>

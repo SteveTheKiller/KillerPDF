@@ -1521,6 +1521,8 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Obdélník - tažením nakreslíte obdélník</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Elipsa - tažením nakreslíte ovál</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Volný tvar - klikáním přidáváte body; kliknutím na první bod nebo dvojklikem uzavřete, Esc zruší, Backspace odebere poslední bod</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Obdélník - tažením přes text zvýrazníte jeho řádky, jinde nakreslíte obdélník</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Štětec - volně malujte přes rukopis, skeny a obrázky</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Vyplní vnitřek tvaru</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Nedávné soubory</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Možnosti ukládání</sys:String>

@@ -257,6 +257,16 @@ namespace KillerPDF.Controls
                             _activeCanvas.Children.Add(rect);
                         }
                         break;
+                    case InkAnnotation ia when ia.Points.Count >= 2 && PdfBurn.IsHighlighterStroke(ia):
+                    {
+                        // A Brush stroke (#514) multiplies like a highlight box: the mark is the stroke's outline.
+                        var strokeArea = PdfBurn.HighlighterStrokeGeometry(ia);
+                        var strokeBounds = strokeArea.Bounds;
+                        if (strokeBounds.IsEmpty || !IsFinitePositive(strokeBounds.Width) || !IsFinitePositive(strokeBounds.Height)) continue;
+                        _activeCanvas.Children.Add(HighlighterLook.Build(_activeCanvas, strokeBounds, strokeArea,
+                            ia.GetColor(), markDark ??= HighlighterDarkLook(pageIndex)));
+                        break;
+                    }
                     case InkAnnotation ia:
                         if (ia.Points.Count < 2) continue;
                         if (ia.HasFill)
@@ -1680,6 +1690,27 @@ namespace KillerPDF.Controls
                 case EditTool.Strikethrough:
                 case EditTool.Underline:
                     ClearSelection();
+                    if (_currentTool == EditTool.Highlight && _highlightBrush && !_highlightErase)
+                    {
+                        // Brush (#514): a freehand highlighter stroke over anything, text, handwriting or pictures.
+                        _isDrawing = true;
+                        _activeInk = new InkAnnotation { PageIndex = pageIdx, Highlighter = true, StrokeWidth = _highlightWidth };
+                        _activeInk.SetColor(_highlightColor);
+                        _activeInk.Points.Add(pos);
+                        var brushLine = new Polyline
+                        {
+                            Stroke = new SolidColorBrush(_highlightColor),
+                            StrokeThickness = _highlightWidth,
+                            StrokeLineJoin = PenLineJoin.Round,
+                            StrokeStartLineCap = PenLineCap.Round,
+                            StrokeEndLineCap = PenLineCap.Round
+                        };
+                        brushLine.Points.Add(pos);
+                        _activeCanvas.Children.Add(brushLine);
+                        _activePreview = brushLine;
+                        _activeCanvas.CaptureMouse();
+                        break;
+                    }
                     // #127 Phase 2: on text these tools FLOW along the character runs exactly like
                     // text selection; the release turns the selected lines into per-line annotations.
                     // Off text, Highlight drags the box below like a highlighter on paper, so scans and
@@ -2255,6 +2286,11 @@ namespace KillerPDF.Controls
                     poly.Points.Add(pos);
                     break;
 
+                case EditTool.Highlight when _activePreview is Polyline brushLine && _activeInk is not null:
+                    _activeInk.Points.Add(pos);
+                    brushLine.Points.Add(pos);
+                    break;
+
                 case EditTool.Line when _activePreview is Polyline lp && _activeInk is not null && _activeInk.Points.Count >= 2:
                     // Straight line: the second point follows the cursor (endpoint), no points added.
                     // "Level" snaps to the nearest axis - horizontal when the drag is wider than tall,
@@ -2613,6 +2649,20 @@ namespace KillerPDF.Controls
                 case EditTool.Shape when _activePreview is Shape:
                     // #127 Phase 3: rectangle/ellipse drag commit - see Shapes.cs.
                     CommitShapeDrag(pageIdx);
+                    break;
+
+                case EditTool.Highlight when _activeInk is not null:
+                    // Brush (#514): commit the stroke; a click without a drag leaves a dot, as the pen does.
+                    if (_activeInk.Points.Count == 1)
+                    {
+                        var brushDot = _activeInk.Points[0];
+                        _activeInk.Points.Add(new Point(brushDot.X + 0.25 <= releaseCanvas.ActualWidth
+                            ? brushDot.X + 0.25 : brushDot.X - 0.25, brushDot.Y));
+                    }
+                    AddAnnotation(_activeInk);
+                    _activeCanvas?.Children.Remove(_activePreview);
+                    RenderAllAnnotations(pageIdx);
+                    _activeInk = null;
                     break;
 
                 case EditTool.Draw when _activeInk is not null:

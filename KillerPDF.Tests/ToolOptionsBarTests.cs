@@ -231,7 +231,7 @@ public sealed class ToolOptionsBarTests
     // their Apply and the readouts never go).
     [Theory]
     [InlineData(EditTool.Text, new[] { "blur", "spacing", "fillopacity", "opacity", "paragraph", "fill" })]
-    [InlineData(EditTool.Highlight, new[] { "eraser", "opacity" })]
+    [InlineData(EditTool.Highlight, new[] { "eraser", "opacity", "size" })]
     [InlineData(EditTool.Shape, new[] { "opacity", "size", "fill" })]
     [InlineData(EditTool.Draw, new[] { "opacity", "size" })]
     [InlineData(EditTool.Line, new[] { "opacity", "size" })]

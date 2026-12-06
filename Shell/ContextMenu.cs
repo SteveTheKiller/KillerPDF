@@ -616,7 +616,8 @@ namespace KillerPDF.Shell
                 FillG = ink.FillG,
                 FillB = ink.FillB,
                 FillA = ink.FillA,
-                SquareEnds = ink.SquareEnds
+                SquareEnds = ink.SquareEnds,
+                Highlighter = ink.Highlighter
             },
             SignatureAnnotation s => new SignatureAnnotation
             {

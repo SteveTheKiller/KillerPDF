@@ -1525,6 +1525,8 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Rechteck - ziehen Sie ein Rechteck auf</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Ellipse - ziehen Sie ein Oval auf</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Freiform - Punkte anklicken; Klick auf den ersten Punkt oder Doppelklick schließt, Esc zum Abbrechen, Rücktaste entfernt den letzten Punkt</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Rechteck - über Text ziehen markiert seine Zeilen, sonst wird ein Rechteck aufgezogen</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Pinsel - freihand über Handschrift, Scans und Bilder malen</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Füllt das Innere der Form</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Zuletzt verwendete Dateien</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Speicheroptionen</sys:String>

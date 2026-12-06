@@ -30,6 +30,8 @@ namespace KillerPDF.Controls
         private byte _drawOpacity = 255;
         private bool _lineLevel = true;
         private bool _highlightErase;
+        private bool _highlightBrush;          // #514: the Highlight tool paints freehand strokes instead of boxes
+        private double _highlightWidth = 40;   // the Brush's stroke width in render pixels, about one line of 12 pt text
         private bool _drawErase;
         private Color _highlightColor = Color.FromArgb(80, 255, 255, 0);
         private Color _lineAnnotColor = Color.FromArgb(255, 220, 38, 38);

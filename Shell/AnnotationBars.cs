@@ -291,6 +291,36 @@ namespace KillerPDF.Shell
                     Loc("Str_Bar_ShapeFill"), value => _shapeFill = value, Loc("Str_Bar_TT_ShapeFill")));
             }
 
+            // The Highlight tool's kinds (#514): Box follows text or drags a rectangle, Brush paints freehand strokes
+            // over handwriting, scans and pictures.
+            if (tool == EditTool.Highlight)
+            {
+                var kinds = BarGroup();
+                foreach (var (brush, glyph, tipKey, id) in new (bool, Shape, string, string)[]
+                {
+                    (false, new Rectangle { Width = 13, Height = 9 }, "Str_Bar_TT_HighlightBox", "HighlightKindBox"),
+                    (true, new Polyline
+                    {
+                        Width = 13, Height = 11, StrokeLineJoin = PenLineJoin.Round,
+                        StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+                        Points = [new Point(1.5, 9), new Point(4.5, 3.5), new Point(8, 8), new Point(11.5, 2)]
+                    }, "Str_Bar_TT_HighlightBrush", "HighlightKindBrush"),
+                })
+                {
+                    glyph.StrokeThickness = brush ? 2.5 : 1.5;
+                    glyph.Fill = Brushes.Transparent;
+                    ToolOptionsControls.FollowFace(glyph);
+                    var toggle = ToolOptionsControls.IconToggle(glyph, _highlightBrush == brush, Loc(tipKey), () =>
+                    {
+                        _highlightBrush = brush;
+                        ShowDrawSettings(tool);
+                    });
+                    AutomationProperties.SetAutomationId(toggle, id);
+                    kinds.Children.Add(toggle);
+                }
+                bar.Add(ToolOptionGroup.Kinds, kinds);
+            }
+
             var activeColor = usesDrawStyle ? _drawColor
                             : isLineTool ? Color.FromRgb(_lineAnnotColor.R, _lineAnnotColor.G, _lineAnnotColor.B)
                             : Color.FromRgb(_highlightColor.R, _highlightColor.G, _highlightColor.B);
@@ -306,16 +336,22 @@ namespace KillerPDF.Shell
                 () => OpenColorPicker(activeColor, ApplyPick, () => ShowDrawSettings(tool)));
             bar.Add(ToolOptionGroup.Color, colorGroup, colorChip);
 
-            if (usesDrawStyle)
+            // The Brush's width, also for a selected Brush stroke while the tool is on Box.
+            bool brushSize = tool == EditTool.Highlight && (_highlightBrush || _selectedAnnotation is InkAnnotation { Highlighter: true });
+            if (usesDrawStyle || brushSize)
             {
-                var sizeSlider = BarSlider(1, 60, _drawWidth, LabelName(Loc("Str_Bar_Size")));
+                double width = brushSize ? _highlightWidth : _drawWidth;
+                var sizeSlider = brushSize
+                    ? BarSlider(4, 120, width, LabelName(Loc("Str_Bar_Size")))
+                    : BarSlider(1, 60, width, LabelName(Loc("Str_Bar_Size")));
                 sizeSlider.TickFrequency = 1;
                 sizeSlider.IsSnapToTickEnabled = true;
-                var sizeReadout = BarReadout($"{_drawWidth:F0}px");
+                var sizeReadout = BarReadout($"{width:F0}px");
                 var sizeGesture = new Controls.SliderGesture(sizeSlider);
                 sizeSlider.ValueChanged += (_, e) =>
                 {
-                    _drawWidth = e.NewValue;
+                    if (brushSize) _highlightWidth = e.NewValue;
+                    else _drawWidth = e.NewValue;
                     sizeReadout.Text = $"{e.NewValue:F0}px";
                     ApplyDrawStyleToSelection(sizeGesture);
                 };

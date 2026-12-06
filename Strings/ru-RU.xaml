@@ -1538,6 +1538,8 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Прямоугольник - перетащите прямоугольник</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Эллипс - перетаскивание овала</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Произвольная форма: щелкайте, чтобы ставить точки; щелкните первую точку или дважды щелкните, чтобы закрыть, клавиша Esc отменяет, клавиша Backspace удаляет последнюю точку</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Прямоугольник: проведите по тексту, чтобы выделить его строки, или нарисуйте прямоугольник в любом месте</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Кисть: рисуйте от руки поверх рукописного текста, сканов и изображений</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Заполните форму изнутри</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Последние файлы</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Параметры сохранения</sys:String>

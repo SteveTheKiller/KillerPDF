@@ -1535,6 +1535,8 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Caixa - arraste um retângulo</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Elipse - arraste um oval</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Forma livre - clique em pontos; clique no primeiro ponto ou clique duas vezes para fechar, Esc cancela, Backspace remove o último ponto</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Caixa - arraste sobre o texto para seguir suas linhas ou desenhe uma caixa em qualquer lugar</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Pincel - pinte à mão livre sobre escrita à mão, digitalizações e imagens</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Preencher o interior da forma</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Arquivos recentes</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Opções de salvamento</sys:String>

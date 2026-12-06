@@ -1535,6 +1535,8 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Hộp - kéo một hình chữ nhật</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Hình elip - kéo một hình bầu dục</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Tự do - nhấp các điểm; nhấp vào điểm đầu tiên hoặc nhấp đúp để đóng, Esc để hủy, Backspace để xóa điểm cuối cùng</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Hộp - kéo trên văn bản để tô theo dòng, hoặc vẽ hộp ở bất kỳ đâu</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Cọ - tô tự do lên chữ viết tay, bản quét và hình ảnh</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Làm đầy bên trong hình dạng</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Tệp gần đây</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Tùy chọn lưu</sys:String>

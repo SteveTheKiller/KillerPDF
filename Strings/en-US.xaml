@@ -1544,6 +1544,8 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Box: drag a rectangle</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Ellipse: drag an oval</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Freeform: click points; click the first point or double-click to close, Esc cancels, Backspace removes the last point</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Box: drag over text to follow its lines, or drag a box anywhere</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Brush: paint freehand over handwriting, scans and pictures</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Fill the inside of the shape</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Recent files</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Save options</sys:String>

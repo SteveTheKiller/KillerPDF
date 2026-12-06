@@ -258,6 +258,8 @@ namespace KillerPDF.Controls
         internal byte DrawOpacityRef { get => _drawOpacity; set => _drawOpacity = value; }
         internal bool LineLevelRef { get => _lineLevel; set => _lineLevel = value; }
         internal bool HighlightEraseRef { get => _highlightErase; set => _highlightErase = value; }
+        internal bool HighlightBrushRef { get => _highlightBrush; set => _highlightBrush = value; }
+        internal double HighlightWidthRef { get => _highlightWidth; set => _highlightWidth = value; }
         internal bool DrawEraseRef { get => _drawErase; set => _drawErase = value; }
         internal Color HighlightColorRef { get => _highlightColor; set => _highlightColor = value; }
         internal Color LineAnnotColorRef { get => _lineAnnotColor; set => _lineAnnotColor = value; }

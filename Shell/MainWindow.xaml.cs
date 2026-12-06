@@ -119,6 +119,8 @@ namespace KillerPDF.Shell
         private byte _drawOpacity { get => ActiveViewer.DrawOpacityRef; set => ActiveViewer.DrawOpacityRef = value; }
         private bool _lineLevel { get => ActiveViewer.LineLevelRef; set => ActiveViewer.LineLevelRef = value; }
         private bool _highlightErase { get => ActiveViewer.HighlightEraseRef; set => ActiveViewer.HighlightEraseRef = value; }
+        private bool _highlightBrush { get => ActiveViewer.HighlightBrushRef; set => ActiveViewer.HighlightBrushRef = value; }
+        private double _highlightWidth { get => ActiveViewer.HighlightWidthRef; set => ActiveViewer.HighlightWidthRef = value; }
         private bool _drawErase { get => ActiveViewer.DrawEraseRef; set => ActiveViewer.DrawEraseRef = value; }
         private Color _highlightColor { get => ActiveViewer.HighlightColorRef; set => ActiveViewer.HighlightColorRef = value; }
         // Strikethrough / underline lines: opaque red by default.
@@ -842,6 +844,8 @@ namespace KillerPDF.Shell
                 App.SetSetting("DrawColor",     ToolColorHex(draw.Draw));
                 App.SetSetting("DrawWidth",     draw.Width.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 App.SetSetting("DrawOpacity",   draw.Opacity.ToString());
+                App.SetSetting("HighlightWidth", draw.HighlightWidth.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                App.SetSetting("HighlightBrush", _highlightBrush ? "1" : "0");
                 App.SetSetting("TextFontSize",  _textFontSize.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 App.SetSetting("TextFontName",  _textFontName);
                 App.SetSetting("TextBold",      _textBold ? "1" : "0");
@@ -863,6 +867,9 @@ namespace KillerPDF.Shell
                 if (double.TryParse(App.GetSetting("DrawWidth"), System.Globalization.NumberStyles.Float,
                         System.Globalization.CultureInfo.InvariantCulture, out double dw) && dw > 0) _drawWidth = dw;
                 if (byte.TryParse(App.GetSetting("DrawOpacity"), out byte dop)) _drawOpacity = dop;
+                if (double.TryParse(App.GetSetting("HighlightWidth"), System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out double hw) && hw > 0) _highlightWidth = hw;
+                _highlightBrush = App.GetSetting("HighlightBrush") == "1";
 
                 if (double.TryParse(App.GetSetting("TextFontSize"), System.Globalization.NumberStyles.Float,
                         System.Globalization.CultureInfo.InvariantCulture, out double tfs) && tfs > 0) _textFontSize = tfs;

@@ -1434,6 +1434,8 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Қорап - тіктөртбұрыш сүйреңіз</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Эллипс - сопақ сүйреңіз</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Еркін пішін - нүктелерді басыңыз; жабу үшін бірінші нүктені басыңыз немесе екі рет басыңыз, Esc болдырмайды, Backspace соңғы нүктені жояды</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Тіктөртбұрыш - мәтін үстінен сүйреп оның жолдарын белгілеңіз немесе кез келген жерге тіктөртбұрыш сызыңыз</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Қылқалам - қолжазба, сканерленген беттер мен суреттердің үстінен еркін бояңыз</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Пішіннің ішін толтыру</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Жақындағы файлдар</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Сақтау параметрлері</sys:String>

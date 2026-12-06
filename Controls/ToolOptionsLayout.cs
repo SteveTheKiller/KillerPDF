@@ -27,7 +27,7 @@ namespace KillerPDF.Controls
                 ToolOptionGroup.Report, ToolOptionGroup.Units, ToolOptionGroup.Color],
             EditTool.Text => [ToolOptionGroup.Blur, ToolOptionGroup.Spacing, ToolOptionGroup.FillOpacity,
                 ToolOptionGroup.Opacity, ToolOptionGroup.Paragraph, ToolOptionGroup.Fill],
-            EditTool.Highlight => [ToolOptionGroup.Eraser, ToolOptionGroup.Opacity],
+            EditTool.Highlight => [ToolOptionGroup.Eraser, ToolOptionGroup.Opacity, ToolOptionGroup.Size],
             EditTool.Shape => [ToolOptionGroup.Opacity, ToolOptionGroup.Size, ToolOptionGroup.Fill],
             EditTool.Draw or EditTool.Line => [ToolOptionGroup.Opacity, ToolOptionGroup.Size],
             EditTool.Underline or EditTool.Strikethrough => [ToolOptionGroup.Opacity],

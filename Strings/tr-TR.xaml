@@ -1516,6 +1516,8 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Kutu - bir dikdörtgen sürükleyin</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Elips - bir oval sürükleyin</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Serbest biçim - nokta eklemek için tıklayın; kapatmak için ilk noktaya tıklayın veya çift tıklayın, Esc iptal eder, Backspace son noktayı siler</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Kutu - satırlarını izlemek için metnin üzerinde sürükleyin veya herhangi bir yere kutu çizin</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Fırça - el yazısı, taramalar ve resimler üzerine serbestçe boyayın</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Şeklin içini doldurur</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Son kullanılan dosyalar</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Kaydetme seçenekleri</sys:String>

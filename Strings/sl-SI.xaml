@@ -1432,6 +1432,8 @@
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Okvir: povlecite pravokotnik</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Elipsa: povlecite oval</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Prostoročno: kliknite točke; kliknite prvo točko ali dvokliknite za zaključek, Esc prekliče, Backspace odstrani zadnjo točko</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Okvir: povlecite čez besedilo, da označite njegove vrstice, ali narišite okvir kjer koli</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Čopič: prostoročno barvajte čez rokopis, skene in slike</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Zapolni notranjost oblike</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Nedavne datoteke</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Možnosti shranjevanja</sys:String>

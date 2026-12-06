@@ -1523,6 +1523,8 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Téglalap - húzással rajzolhat</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Ellipszis - húzással rajzolhat oválist</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Szabad forma - kattintással pontokat helyez el; az első pontra kattintva vagy dupla kattintással zárja, Esc megszakítja, Backspace törli az utolsó pontot</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Téglalap - szövegen húzva a sorait jelöli ki, máshol téglalapot rajzol</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Ecset - szabadkézzel fessen kézírásra, beolvasott lapokra és képekre</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Kitölti az alakzat belsejét</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Legutóbbi fájlok</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Mentési lehetőségek</sys:String>

@@ -1535,6 +1535,8 @@ Vuoi ridimensionare le pagine a una dimensione supportata? Le pagine manterranno
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Riquadro: trascina un rettangolo</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Ellisse: trascina un ovale</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">A mano libera: fai clic per aggiungere punti; fai clic sul primo punto o fai doppio clic per chiudere, 'Esc' per annullare, 'Backspace' per rimuovere l'ultimo punto</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Riquadro: trascina sul testo per seguirne le righe o disegna un riquadro ovunque</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Pennello: dipingi a mano libera su scrittura a mano, scansioni e immagini</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Riempi l'interno della forma</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">File recenti</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Opzioni salvataggio</sys:String>

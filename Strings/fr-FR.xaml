@@ -1535,6 +1535,8 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Boîte - tracez un rectangle</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Ellipse - tracez un ovale</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Forme libre - cliquez pour placer des points ; cliquez sur le premier point ou double-cliquez pour fermer, Échap annule, Retour arrière supprime le dernier point</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Rectangle - faites glisser sur le texte pour suivre ses lignes, ou tracez un rectangle n'importe où</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Pinceau - peignez à main levée sur l'écriture manuscrite, les numérisations et les images</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Remplit l'intérieur de la forme</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Fichiers récents</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Options d'enregistrement</sys:String>

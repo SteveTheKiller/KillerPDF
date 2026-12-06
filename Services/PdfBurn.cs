@@ -13,6 +13,26 @@ internal static class PdfBurn
     internal static bool IsHighlighterMark(HighlightAnnotation highlight) =>
         highlight is not CoverAnnotation && !highlight.IsShape && highlight.Style == HighlightStyle.Fill;
 
+    /// <summary>A Highlight tool Brush stroke (#514), which multiplies like a highlighter mark.</summary>
+    internal static bool IsHighlighterStroke(InkAnnotation ink) => ink.Highlighter && !ink.HasFill;
+
+    /// <summary>A highlighter stroke's painted outline in canvas units: the stroke widened with round ends.</summary>
+    internal static Geometry HighlighterStrokeGeometry(InkAnnotation ink)
+    {
+        var figure = new PathFigure { StartPoint = ink.Points[0], IsClosed = false, IsFilled = false };
+        for (int index = 1; index < ink.Points.Count; index++)
+            figure.Segments.Add(new LineSegment(ink.Points[index], true));
+        var path = new PathGeometry();
+        path.Figures.Add(figure);
+        var pen = new Pen(Brushes.Black, Math.Max(0.5, ink.StrokeWidth))
+        {
+            StartLineCap = PenLineCap.Round,
+            EndLineCap = PenLineCap.Round,
+            LineJoin = PenLineJoin.Round
+        };
+        return path.GetWidenedPathGeometry(pen);
+    }
+
     internal static Geometry? HighlightEraseGeometry(HighlightAnnotation highlight)
     {
         if (highlight.Erases is not { Count: > 0 } erases) return null;

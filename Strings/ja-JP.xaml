@@ -1535,6 +1535,8 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">ボックス - ドラッグで長方形を描きます</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">楕円 - ドラッグで楕円を描きます</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">フリーフォーム - クリックで点を追加。最初の点をクリックまたはダブルクリックで閉じる、Esc でキャンセル、Backspace で最後の点を削除</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">ボックス - テキスト上をドラッグすると行に沿って強調し、それ以外では四角形を描きます</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">ブラシ - 手書き文字、スキャン、画像の上をフリーハンドで塗ります</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">図形の内側を塗りつぶします</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">最近使ったファイル</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">保存オプション</sys:String>

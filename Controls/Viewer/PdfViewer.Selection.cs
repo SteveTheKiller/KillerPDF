@@ -84,7 +84,8 @@ namespace KillerPDF.Controls
             if (TextMarkupToolPolicy.FollowsText(_currentTool) && _currentFile is not null)
             {
                 bool erasing = _currentTool == EditTool.Highlight && _highlightErase;
-                if (erasing || !_renderDims.TryGetValue(pageIdx, out var markDims) || markDims.w <= 0 || markDims.h <= 0)
+                bool brushing = _currentTool == EditTool.Highlight && _highlightBrush;   // #514: the Brush ignores text
+                if (erasing || brushing || !_renderDims.TryGetValue(pageIdx, out var markDims) || markDims.w <= 0 || markDims.h <= 0)
                     return CursorForTool(_currentTool);
                 var markRuns = SelectionPageRuns(pageIdx);
                 if (markRuns is null || markRuns.Chars.Count == 0) return CursorForTool(_currentTool);

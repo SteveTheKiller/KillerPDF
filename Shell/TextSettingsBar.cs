@@ -199,6 +199,12 @@ namespace KillerPDF.Shell
                     ha.SetColor(ha.IsShape ? _drawColor : ha.Style == HighlightStyle.Fill ? _highlightColor : _lineAnnotColor);
                     touched.Add(ha.PageIndex);
                 }
+                else if (a is InkAnnotation { Highlighter: true } brush)
+                {
+                    brush.SetColor(_highlightColor);
+                    brush.StrokeWidth = _highlightWidth;
+                    touched.Add(brush.PageIndex);
+                }
                 else if (a is InkAnnotation ia)
                 {
                     ia.SetColor(_drawColor);

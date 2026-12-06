@@ -1535,6 +1535,8 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Прямокутник - перетягніть прямокутник</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Еліпс - перетягніть овал</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Довільна - натискайте точки; натисніть першу точку або двічі клацніть, щоб замкнути, Esc скасовує, Backspace видаляє останню точку</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Прямокутник - проведіть по тексту, щоб виділити його рядки, або намалюйте прямокутник будь-де</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Пензель - малюйте від руки поверх рукописного тексту, сканів і зображень</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Залити внутрішню частину фігури</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Нещодавні файли</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Параметри збереження</sys:String>

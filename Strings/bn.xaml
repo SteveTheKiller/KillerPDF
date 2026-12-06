@@ -1516,6 +1516,8 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Bar_TT_ShapeBox">বাক্স - একটি আয়তক্ষেত্র টানুন</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">উপবৃত্ত - একটি ডিম্বাকৃতি টানুন</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">ফ্রিফর্ম - পয়েন্ট যোগ করতে ক্লিক করুন; বন্ধ করতে প্রথম পয়েন্টে ক্লিক বা ডাবল ক্লিক করুন, Esc বাতিল করে, Backspace শেষ পয়েন্ট মুছে দেয়</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">বক্স - টেক্সটের উপর টেনে লাইন ধরে চিহ্নিত করুন, বা যেকোনো জায়গায় বক্স আঁকুন</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">ব্রাশ - হাতের লেখা, স্ক্যান ও ছবির উপর মুক্তহস্তে রং করুন</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">আকৃতির ভিতরটা পূরণ করে</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">সাম্প্রতিক ফাইল</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">সংরক্ষণের বিকল্প</sys:String>

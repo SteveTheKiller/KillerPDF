@@ -1516,6 +1516,8 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Caja - arrastre un rectángulo</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Elipse - arrastre un óvalo</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Forma libre - haga clic para añadir puntos; clic en el primer punto o doble clic para cerrar, Esc cancela, Retroceso elimina el último punto</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Rectángulo - arrastre sobre el texto para seguir sus líneas, o dibuje un rectángulo en cualquier lugar</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Pincel - pinte a mano alzada sobre escritura a mano, escaneos e imágenes</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Rellena el interior de la forma</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Archivos recientes</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Opciones de guardado</sys:String>

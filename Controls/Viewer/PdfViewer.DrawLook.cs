@@ -11,7 +11,7 @@ public partial class PdfViewer
     // follows for borrowed page ink (ReleaseSelectedTextLook). The rules live in DrawToolLook.cs.
     private readonly DrawLookLease _drawLookLease = new();
 
-    private DrawToolLook CurrentDrawLook() => new(_highlightColor, _lineAnnotColor, _drawColor, _drawOpacity, _drawWidth);
+    private DrawToolLook CurrentDrawLook() => new(_highlightColor, _lineAnnotColor, _drawColor, _drawOpacity, _drawWidth, _highlightWidth);
 
     private static bool IsDrawBarTool(EditTool? tool) => tool is EditTool.Draw or EditTool.Highlight or EditTool.Strikethrough
         or EditTool.Underline or EditTool.Shape or EditTool.Line or EditTool.Measure;
@@ -45,6 +45,14 @@ public partial class PdfViewer
                 break;
             case InkAnnotation ink:
                 _drawLookLease.Borrow(CurrentDrawLook());
+                if (ink.Highlighter)
+                {
+                    // A Brush stroke (#514) opens the Highlight bar with its color and width.
+                    _highlightColor = ink.GetColor();
+                    _highlightWidth = ink.StrokeWidth;
+                    tool = EditTool.Highlight;
+                    break;
+                }
                 _drawColor = ink.GetColor();
                 _drawOpacity = ink.GetColor().A;
                 _drawWidth = ink.StrokeWidth;
@@ -107,7 +115,8 @@ public partial class PdfViewer
     private void ReleaseSelectedDrawLook(bool refreshBar = true)
     {
         if (_drawLookLease.Release(CurrentDrawLook()) is not { } look) return;
-        (_highlightColor, _lineAnnotColor, _drawColor, _drawOpacity, _drawWidth) = (look.Highlight, look.Line, look.Draw, look.Opacity, look.Width);
+        (_highlightColor, _lineAnnotColor, _drawColor, _drawOpacity, _drawWidth, _highlightWidth) =
+            (look.Highlight, look.Line, look.Draw, look.Opacity, look.Width, look.HighlightWidth);
         // Whichever draw bar the selection left up, the active draw tool's own bar comes back showing its own look.
         if (refreshBar && IsDrawBarTool(_currentTool) && IsDrawBarTool(_annotBarTool)) ShowDrawSettings(_currentTool);
     }

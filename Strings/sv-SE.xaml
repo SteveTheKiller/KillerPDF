@@ -1544,6 +1544,8 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Ruta: dra en rektangel</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Ellips: dra en oval</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Frihand: klicka på punkter; klicka på den första punkten eller dubbelklicka för att stänga, Esc avbryter, Backspace tar bort den sista punkten</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBox">Ruta: dra över text för att följa raderna, eller rita en ruta var som helst</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Pensel: måla på frihand över handskrift, skanningar och bilder</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Fyll formens insida</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Senaste filer</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Sparalternativ</sys:String>
