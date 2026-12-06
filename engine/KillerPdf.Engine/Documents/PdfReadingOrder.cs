@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace KillerPdf.Engine.Documents;
 
 // Issue #545: LibreOffice, Word and browsers draw Hebrew and Arabic left to right, one glyph after another, so the page
@@ -72,9 +74,10 @@ internal static class PdfReadingOrder
         if (runs.Count == 0 || !text.Any(IsRightToLeft)) return text;
         if (!DrawnLeftToRight(runs[0].Letters[0], runs[^1].Letters[^1])) return text;
         string[] tokens = text.Split(' ');
-        for (int i = 0; i < tokens.Length; i++)
+        HashSet<int>? starts = LetterStarts(text, runs);
+        for (int i = 0, offset = 0; i < tokens.Length; offset += tokens[i].Length + 1, i++)
             if (tokens[i].Length > 1 && IsRightToLeft(tokens[i]))
-                tokens[i] = new string(Reorder(tokens[i].ToCharArray(), IsLeftToRight).ToArray());
+                tokens[i] = string.Concat(Reorder(Units(tokens[i], offset, starts), unit => unit.Any(IsLeftToRight)));
         var ordered = new List<string>(tokens.Length);
         int index = 0;
         while (index < tokens.Length)
@@ -87,6 +90,40 @@ internal static class PdfReadingOrder
             index = end + 1;
         }
         return string.Join(' ', ordered);
+    }
+
+    // Where each letter starts in the line text, or null when the text does not line up with the letters.
+    private static HashSet<int>? LetterStarts(string text, IReadOnlyList<PdfExtractedTextRun> runs)
+    {
+        var starts = new HashSet<int>();
+        int position = 0;
+        foreach (PdfExtractedLetter letter in runs.SelectMany(run => run.Letters))
+        {
+            string value = letter.Value;
+            if (value.Length == 0) continue;
+            // The join adds a space before a letter that follows a word gap.
+            if (!text.AsSpan(position).StartsWith(value) && position < text.Length && text[position] == ' ') position++;
+            if (!text.AsSpan(position).StartsWith(value)) return null;
+            starts.Add(position);
+            position += value.Length;
+        }
+        return position == text.Length ? starts : null;
+    }
+
+    // A token cut into its letters, never inside a letter's text or a grapheme cluster, so ligatures,
+    // marks and surrogate pairs turn around whole.
+    private static List<string> Units(string token, int offset, HashSet<int>? letterStarts)
+    {
+        var units = new List<string>();
+        int start = 0;
+        for (int index = 0; index < token.Length; index += StringInfo.GetNextTextElementLength(token, index))
+            if (index > start && (letterStarts is null || letterStarts.Contains(offset + index)))
+            {
+                units.Add(token[start..index]);
+                start = index;
+            }
+        units.Add(token[start..]);
+        return units;
     }
 
     private static bool DrawnLeftToRight(PdfExtractedLetter first, PdfExtractedLetter last) =>

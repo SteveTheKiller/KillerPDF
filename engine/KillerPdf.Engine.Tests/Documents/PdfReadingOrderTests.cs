@@ -22,6 +22,19 @@ public sealed class PdfReadingOrderTests
         return letters;
     }
 
+    // One glyph per given letter value, so a letter can carry several UTF-16 characters.
+    private static List<PdfExtractedLetter> DrawLetters(string[] drawn, double y = 700)
+    {
+        var letters = new List<PdfExtractedLetter>();
+        for (int i = 0; i < drawn.Length; i++)
+        {
+            double x = 50 + i * Advance;
+            letters.Add(new PdfExtractedLetter(drawn[i], new PdfContentBounds(x, y - 2, x + Advance, y + 10),
+                "Arial", 12, 12, new PdfPoint(x, y), new PdfPoint(x + Advance, y)));
+        }
+        return letters;
+    }
+
     private static PdfPageContent Page(params List<PdfExtractedLetter>[] lines) =>
         new(612, 792, lines.SelectMany(line => line), [], [], [], []);
 
@@ -65,6 +78,25 @@ public sealed class PdfReadingOrderTests
         Assert.Equal(50 + 17 * Advance, area.Right, 3);
         Assert.Single(PdfRedactionSearch.Find([page],
             new PdfRedactionSearchOptions { Kind = PdfRedactionSearchKind.ExactText, Query = "שלום עולם" }).Matches);
+    }
+
+    // A letter holding a ligature, a pointed letter or a surrogate pair turns around whole in the line text.
+    [Fact]
+    public void LineKeepsMultiCharacterLettersWhole()
+    {
+        // Drawn left to right: "سلام" with a lam-alef ligature, then "שׁ" (shin and its dot) and a surrogate pair.
+        PdfPageContent page = Page(DrawLetters(["م", "لا", "س"]), DrawLetters(["ג", "😀", "שׁ", "א"], 650));
+        Assert.Equal("سلام", page.Lines[0].Text);
+        Assert.Equal("אשׁ😀ג", page.Lines[1].Text);
+        Assert.Equal(page.Text, string.Join(" ", page.Lines.Select(line => line.Text)));
+    }
+
+    // A mark drawn as a glyph of its own stays on the letter it belongs to.
+    [Fact]
+    public void LineKeepsACombiningMarkOnItsLetter()
+    {
+        PdfPageContent page = Page(DrawLetters(["ג", "ב", "ּ", "א"]));
+        Assert.Equal("אבּג", Assert.Single(page.Lines).Text);
     }
 
     [Fact]
