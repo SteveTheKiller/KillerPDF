@@ -168,7 +168,7 @@ internal static class CliProtectionGate
         {
             string argument = arguments[index];
             if (!argument.StartsWith("--", StringComparison.Ordinal)) continue;
-            if (Same(argument, "--lang-file")) { index++; continue; }
+            if (Same(argument, "--lang-file") || Same(argument, LaunchTarget.PageSwitch)) { index++; continue; }
             if (WindowSwitches.Any(known => Same(argument, known)) || File.Exists(argument)) continue;
             return true;
         }

@@ -567,6 +567,10 @@ namespace KillerPDF.Shell
                 FlushPendingExternalOpen();   // a forward that landed before the panes were wired
 
                 var args = Environment.GetCommandLineArgs();
+                // #555: the document this launch names, with the page it asks for (--page N or file.pdf#page=N).
+                Services.LaunchTarget? launch = args.Length > 1
+                    && Services.LaunchTarget.FromArguments(args[1..], File.Exists) is { } named
+                    && File.Exists(named.Path) ? named : null;
                 // #513: the files of an Explorer open that started KillerPDF as its command handler.
                 IReadOnlyList<string> explorerFiles = App.TakeExplorerLaunch()?.Paths ?? [];
                 // #267 follow-up: route every killerpdf: launch to OpenFromExternal, valid or not.
@@ -607,8 +611,10 @@ namespace KillerPDF.Shell
                         EnsureInitialSession();
                     }
                     RebuildTabStrip();
-                    if (args.Length > 1 && (File.Exists(args[1]) || Services.ProtocolRegistrar.IsHandoffLaunch(args[1]))
-                        && !updateRestart.Files.Contains(args[1], StringComparer.OrdinalIgnoreCase))
+                    if (launch is { } restartLaunch
+                        && !updateRestart.Files.Contains(restartLaunch.Path, StringComparer.OrdinalIgnoreCase))
+                        OpenFromExternal(restartLaunch.Message);
+                    else if (launch is null && args.Length > 1 && Services.ProtocolRegistrar.IsHandoffLaunch(args[1]))
                         OpenFromExternal(args[1]);
                     foreach (string file in explorerFiles)
                         if (!updateRestart.Files.Contains(file, StringComparer.OrdinalIgnoreCase)) OpenFromExternal(file);
@@ -626,10 +632,9 @@ namespace KillerPDF.Shell
                     // later launches of the same selection forward.
                     foreach (string image in openedImages) OpenFromExternal(image);
                 }
-                else if (args.Length > 1 && (System.IO.File.Exists(args[1]) ||
-                    Services.ProtocolRegistrar.IsHandoffLaunch(args[1])))
+                else if (launch is not null || args.Length > 1 && Services.ProtocolRegistrar.IsHandoffLaunch(args[1]))
                 {
-                    OpenFromExternal(args[1]);
+                    OpenFromExternal(launch?.Message ?? args[1]);
                 }
                 else
                 {

@@ -282,10 +282,14 @@ namespace KillerPDF
                     Shutdown(images.All(image => InstanceChannel.Value.TrySend(Path.GetFullPath(image))) ? 0 : 1);
                     return;
                 }
-                var fwd = e.Args.FirstOrDefault(a => !a.StartsWith('/'));
+                // #555: the page a launch names goes across in the message, as path#page=N.
+                Services.LaunchTarget? target = Services.LaunchTarget.FromArguments(e.Args, File.Exists);
+                string? fwd = target is { } named && File.Exists(named.Path)
+                    ? (named with { Path = Path.GetFullPath(named.Path) }).Message
+                    : target?.Message;
                 // #513: a PDF opened with Shift held asks the running window for a new window.
-                if (StartedWithShift && fwd is not null && File.Exists(fwd))
-                    fwd = Services.ShiftLaunch.Mark(Path.GetFullPath(fwd));
+                if (StartedWithShift && target is { } shifted && File.Exists(shifted.Path))
+                    fwd = Services.ShiftLaunch.Mark(Path.GetFullPath(shifted.Path));
                 Shutdown(InstanceChannel.Value.ForwardLaunch(fwd));
                 return;
             }

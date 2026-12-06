@@ -62,9 +62,13 @@ namespace KillerPDF.Shell
                 return;
             }
 
-            if (!string.IsNullOrEmpty(path) && File.Exists(path))
+            // #555: a launch can carry the page to open at, as path#page=N.
+            LaunchTarget launch = string.IsNullOrEmpty(path) ? default : LaunchTarget.FromText(path, File.Exists);
+            if (!string.IsNullOrEmpty(path) && File.Exists(launch.Path))
             {
-                ActiveViewer.OpenInNewTabExt(path!);
+                var viewer = ActiveViewer;
+                TabOpen opened = viewer.OpenInNewTabExt(launch.Path);
+                if (launch.Page is int page) ShowLaunchPage(viewer, opened, page);
                 return;
             }
             if (ProtocolRegistrar.TryGetTargetUrl(path, out var target, out var rejection) && target != null)
@@ -80,6 +84,20 @@ namespace KillerPDF.Shell
             // stays silent because that is a plain path that simply is not on disk any more.
             if (rejection != ProtocolRegistrar.HandoffRejection.NotAHandoff)
                 ShowRefusedHandoff(rejection);
+        }
+
+        // The page shows once the tab has its document, whether it just opened or was already open and only
+        // switched to. Layout settles first, so a continuous view scrolls to the right place.
+        private async void ShowLaunchPage(Controls.PdfViewer viewer, TabOpen opened, int page)
+        {
+            var session = viewer.ActiveSessionExt;
+            bool loaded;
+            try { loaded = opened.Completion is null ? viewer.HasReadDocumentExt : await opened.Completion; }
+            catch (System.Exception) { return; }
+            if (!loaded || _windowResourcesReleased) return;
+            await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+            if (!ReferenceEquals(viewer.ActiveSessionExt, session) || !viewer.HasReadDocumentExt) return;
+            viewer.NavigateToPageExt(LaunchTarget.PageIndex(page, viewer.ReadPageCountExt));
         }
 
         private void QueueExternalImage(string path)

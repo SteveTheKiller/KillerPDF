@@ -47,6 +47,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - With the toolbar hidden (Alt+M), a "..." button in the title bar opens a Toolbar card with every toolbar command as a tile, followed by Customize toolbar and Hide toolbar, which brings the toolbar back.
 - A Hand tool (P) drags the page around, in the toolbar's More menu (#539, thanks @Shakil-Ahmmed-Dev).
 - The file dialog lists OneDrive below Pictures with Explorer's icon, while OneDrive is signed in and shows in Explorer (#547, thanks @BabuteDreams).
+- KillerPDF can open a PDF at a given page from the command line, with `--page N` or `file.pdf#page=N`. A file that's already open switches to its tab and goes to that page, and a page past the end opens at the last one (#555).
 
 ## [1.9.8] - 2026-11-28
 

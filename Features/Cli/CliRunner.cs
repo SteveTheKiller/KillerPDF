@@ -414,6 +414,7 @@ namespace KillerPDF.Features
             "Existing --command forms stay compatible.",
             "",
             "  killerpdf <file.pdf>                                    open in the app",
+            "  killerpdf <file.pdf> --page <n>                         open at page n (also <file.pdf>#page=<n>)",
             "  killerpdf version | -v                                print version",
             "  killerpdf help | -h | /?                              this text",
             "  killerpdf verify | /verify                            verify every installed payload file",
