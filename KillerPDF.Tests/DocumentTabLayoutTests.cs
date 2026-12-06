@@ -86,13 +86,14 @@ public sealed class DocumentTabLayoutTests
         string ThicknessValue(string key) => themes.Select(theme => theme.Descendants()
             .SingleOrDefault(element => element.Name.LocalName == "Thickness" &&
                 (string?)element.Attribute(x + "Key") == key)).First(element => element != null)!.Value;
-        Assert.Equal("-8,-4,-5,-4", ThicknessValue("TabActiveOuterOutlineMargin"));
-        Assert.Equal("-8,-6,-6,-2", ThicknessValue("TabInactiveOuterOutlineMargin"));
+        // KillerUI e140474: a selected Win98 tab spreads over its neighbors' facing edges.
+        Assert.Equal("-8,-4,-6,-4", ThicknessValue("TabActiveOuterOutlineMargin"));
+        Assert.Equal("-8,-4,-6,-4", ThicknessValue("TabInactiveOuterOutlineMargin"));
         Assert.Equal("8,4,5,4", ThicknessValue("TabPadding"));
-        Assert.Equal("-2,3,0,0", ThicknessValue("TabActiveMargin"));
-        Assert.Equal("0,3,0,0", ThicknessValue("TabActiveFirstMargin"));
-        Assert.Equal("-2,3,0,0", ThicknessValue("TabActiveLastMargin"));
-        Assert.Equal("0,3,0,0", ThicknessValue("TabActiveOnlyMargin"));
+        Assert.Equal("-2,3,-1,0", ThicknessValue("TabActiveMargin"));
+        Assert.Equal("0,3,-1,0", ThicknessValue("TabActiveFirstMargin"));
+        Assert.Equal("-2,3,-1,0", ThicknessValue("TabActiveLastMargin"));
+        Assert.Equal("0,3,-1,0", ThicknessValue("TabActiveOnlyMargin"));
     }
 
     [Fact]

@@ -63,7 +63,14 @@ public sealed class ExportImagesScaleTests
         string window = Read("Shell", "MainWindow.xaml");
         int style = window.IndexOf("x:Key=\"TabCloseButton\"", StringComparison.Ordinal);
         string body = window[style..window.IndexOf("</Style>", style, StringComparison.Ordinal)];
-        Assert.DoesNotContain("TargetName=\"Bd\" Property=\"Background\"", body, StringComparison.Ordinal);
+        // Hover only turns the X red. The one fill is the press, which every button shares.
+        int hover = body.IndexOf("Property=\"IsMouseOver\"", StringComparison.Ordinal);
+        string hoverTrigger = body[hover..body.IndexOf("</Trigger>", hover, StringComparison.Ordinal)];
+        Assert.DoesNotContain("TargetName=\"Bd\" Property=\"Background\"", hoverTrigger, StringComparison.Ordinal);
+        int pressed = body.IndexOf("Property=\"IsPressed\"", StringComparison.Ordinal);
+        string pressedTrigger = body[pressed..body.IndexOf("</Trigger>", pressed, StringComparison.Ordinal)];
+        Assert.Contains("TargetName=\"Bd\" Property=\"Background\" Value=\"{DynamicResource SelectionBg}\"", pressedTrigger, StringComparison.Ordinal);
+        Assert.Equal(2, body.Split("TargetName=\"Bd\" Property=\"Background\"").Length);
         Assert.Contains("<Setter Property=\"Foreground\" Value=\"{DynamicResource DangerRed}\"/>", body, StringComparison.Ordinal);
     }
 
