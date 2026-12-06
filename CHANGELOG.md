@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.9]
 
-1.9.9 brings bug fixes.
+1.9.9 brings bug fixes, a Hand tool, and OneDrive in the file dialog.
 
 ### Fixed
 
@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In the file dialog, F4 or Alt+Down opens the recent locations and the arrow keys walk them. Screen readers name the path box, the sort button and the file list.
 - Enter and Space on the footer version open About, as a click does.
 - A card opened over another card stays open.
+- PDFs whose page labels have a range with neither a style nor a prefix take headers, footers and a table of contents, and their pages can be inserted, removed, moved and merged. Those used to fail (#548, thanks @andretorresdg).
 
 ### Changed
 
@@ -42,6 +43,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - App Settings has Forget trusted sites, so KillerPDF asks again before opening a browser PDF from a site you chose to always open. Its tooltip lists those sites.
 - With the toolbar hidden (Alt+M), a "..." button in the title bar opens a Toolbar card with every toolbar command as a tile, followed by Customize toolbar and Hide toolbar, which brings the toolbar back.
+- A Hand tool (P) drags the page around, in the toolbar's More menu (#539, thanks @Shakil-Ahmmed-Dev).
+- The file dialog lists OneDrive below Pictures with Explorer's icon, while OneDrive is signed in and shows in Explorer (#547, thanks @BabuteDreams).
 
 ## [1.9.8] - 2026-11-28
 
