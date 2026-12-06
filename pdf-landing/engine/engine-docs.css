@@ -55,3 +55,31 @@ html[data-theme="light"] .engine-doc .syntax-punctuation{color:#53615a}
 .doc-error{padding:18px;border:1px solid #a63f3f;border-radius:8px;background:rgba(166,63,63,.12)}
 @media(max-width:900px){.engine-shell{grid-template-columns:1fr}.engine-sidebar{position:static;max-height:none}.docs-nav{display:flex;gap:5px;overflow-x:auto;padding:8px}.docs-nav-group{display:contents}.docs-nav-label,.page-outline{display:none}.docs-nav a{white-space:nowrap;border-left:0;border-radius:5px;padding:7px 10px}.engine-doc-wrap{padding:26px 20px 38px}}
 @media(max-width:560px){.engine-doc-hero{align-items:flex-start}.engine-doc-mark{width:64px}.doc-pager{grid-template-columns:1fr}.doc-pager a:last-child{text-align:left;align-items:flex-start}}
+/* Overview: the command and the numbers in a band, the rest under the landing page's app tabs (kp.css .features2). */
+body[data-doc="overview"] .engine-doc-wrap{max-width:1180px}
+.overview-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;margin-top:24px;align-items:stretch}
+.overview-band>section,.overview-tiles li{border-radius:8px;border:1px solid var(--card-line);box-shadow:0 10px 22px rgba(0,0,0,.22);background:var(--modal) var(--grain-img) repeat;background-size:256px 256px}
+.engine-doc{--card-line:color-mix(in srgb,var(--text) 18%,var(--modal))}
+.overview-band>section{padding:16px 20px 18px}
+.overview-band>section>h2{margin-top:0!important}
+.overview-band>section>:last-child{margin-bottom:0!important}
+.engine-doc .engine-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.engine-doc .engine-stat{min-width:0;padding:11px 12px;border:1px solid var(--pane-border);border-radius:6px;background:color-mix(in srgb,var(--panel) 72%,transparent)}
+.engine-doc .engine-stat b{display:block;color:var(--accent);font:700 24px 'Courier New',monospace}
+.engine-doc .engine-stat span{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;line-height:1.35}
+.overview-caption{margin:8px 2px 0!important;font-size:12.5px;color:var(--muted)}
+.engine-doc .features2{margin-top:26px}
+.engine-doc .features2 .tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin-bottom:-1px}
+.engine-doc .features2 .tabs::-webkit-scrollbar{display:none}
+.engine-doc .features2 .tab{flex:0 0 auto;min-width:0;white-space:nowrap;padding:8px 15px 10px 13px;font-weight:normal}
+.engine-doc .features2 .tab.on{margin-bottom:0;padding-bottom:10px}
+.engine-doc .features2 .feature-stage{background:var(--modal) var(--grain-img) repeat fixed;background-size:256px 256px;border:1px solid var(--tab-line);border-radius:7px}
+.engine-doc .feature-stage>[data-panel]{display:none;padding:24px 28px 28px}
+.engine-doc .feature-stage>[data-panel].on{display:block}
+.engine-doc .feature-stage>[data-panel]>h2{display:none}
+.engine-doc .feature-stage>[data-panel]>:last-child{margin-bottom:0}
+.overview-tiles{list-style:none;margin:0!important;padding:0!important;display:grid;gap:10px}
+.overview-tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.overview-tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.overview-tiles li{margin:0!important;padding:12px 15px;font-size:14px;line-height:1.55}
+@media(max-width:900px){.overview-band,.overview-tiles.three,.overview-tiles.two{grid-template-columns:1fr}.engine-doc .feature-stage>[data-panel]{padding:18px 16px 20px}}

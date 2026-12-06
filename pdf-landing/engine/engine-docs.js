@@ -194,6 +194,8 @@
   function outline() {
     var container = document.getElementById('pageOutline');
     if (!container) return;
+    /* The overview's sections are tabs, so the sidebar's copy of that list would be a second navigator. */
+    if (docId === 'overview') { container.innerHTML = ''; container.hidden = true; return; }
     var headings = [].slice.call(document.querySelectorAll('#engineDoc h2'));
     container.innerHTML = headings.map(function (heading) { return '<a href="#' + heading.id + '">' + heading.textContent + '</a>'; }).join('');
   }
@@ -229,12 +231,102 @@
     return markdown;
   }
 
+  /* Overview layout: the install command and the project numbers sit side by side in a band that
+     stays visible, and the remaining sections become the landing page's app-style tabs. Sections
+     are recognized by shape (a code block, a table, a long list), never by heading text, so every
+     translated overview gets the same layout. */
+  function overviewLayout() {
+    var doc = document.getElementById('engineDoc');
+    var sections = [], current = null;
+    [].slice.call(doc.children).forEach(function (el) {
+      if (el.tagName === 'H2') {
+        current = document.createElement('section');
+        current.setAttribute('data-panel', el.id);
+        doc.insertBefore(current, el);
+        sections.push(current);
+      }
+      if (current) current.appendChild(el);
+    });
+    if (sections.length < 3) return;
+    var band = document.createElement('div');
+    band.className = 'overview-band';
+    var panels = sections.filter(function (section) {
+      var table = section.querySelector('table');
+      if (table) statTiles(table);
+      if (table || section.querySelector('pre')) {
+        section.removeAttribute('data-panel');
+        band.appendChild(section);
+        return false;
+      }
+      var list = section.querySelector('ul');
+      if (list) list.className = 'overview-tiles ' + (list.children.length > 10 ? 'three' : 'two');
+      return true;
+    });
+    if (band.children.length) doc.appendChild(band);
+    if (!panels.length) return;
+    var wrap = document.createElement('section'), strip = document.createElement('div'), stage = document.createElement('div');
+    wrap.className = 'features2'; strip.className = 'tabs'; stage.className = 'feature-stage';
+    strip.setAttribute('role', 'tablist');
+    panels.forEach(function (panel) {
+      var heading = panel.querySelector('h2'), button = document.createElement('button');
+      button.className = 'tab'; button.type = 'button'; button.setAttribute('role', 'tab');
+      button.setAttribute('data-target', panel.getAttribute('data-panel'));
+      button.innerHTML = heading.innerHTML;
+      strip.appendChild(button);
+      stage.appendChild(panel);
+    });
+    wrap.appendChild(strip); wrap.appendChild(stage); doc.appendChild(wrap);
+    var tabs = [].slice.call(strip.children);
+    function pick(id) {
+      var hit = tabs.some(function (tab) { return tab.getAttribute('data-target') === id; });
+      if (!hit) return false;
+      tabs.forEach(function (tab, n) {
+        var on = tab.getAttribute('data-target') === id;
+        tab.classList.toggle('on', on); tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      tabs.forEach(function (tab, n) { tab.classList.toggle('before-on', !!tabs[n + 1] && tabs[n + 1].classList.contains('on')); });
+      stage.classList.toggle('first-on', tabs[0].classList.contains('on'));
+      panels.forEach(function (panel) { panel.classList.toggle('on', panel.getAttribute('data-panel') === id); });
+      return true;
+    }
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var id = tab.getAttribute('data-target');
+        pick(id);
+        if (history.replaceState) history.replaceState(null, '', '#' + id);
+      });
+    });
+    window.addEventListener('hashchange', function () { pick(decodeURIComponent(location.hash.slice(1))); });
+    var want = decodeURIComponent(location.hash.slice(1)) || new URLSearchParams(location.search).get('cat');
+    if (!pick(want)) pick(tabs[0].getAttribute('data-target'));
+  }
+
+  /* The project-scale table becomes the landing page's stat tiles: value, then measure, with the
+     table's own column header kept as the caption. */
+  function statTiles(table) {
+    var head = table.querySelectorAll('th'), rows = [].slice.call(table.querySelectorAll('tbody tr'));
+    var box = document.createElement('div');
+    box.className = 'engine-stats';
+    rows.forEach(function (row) {
+      var cells = row.children, tile = document.createElement('div');
+      tile.className = 'engine-stat';
+      tile.innerHTML = '<b>' + cells[1].innerHTML + '</b><span>' + cells[0].innerHTML + '</span>';
+      box.appendChild(tile);
+    });
+    var caption = document.createElement('p');
+    caption.className = 'overview-caption';
+    if (head[1]) caption.innerHTML = head[1].innerHTML;
+    table.parentNode.replaceChild(box, table);
+    box.parentNode.insertBefore(caption, box.nextSibling);
+  }
+
   function showMarkdown(markdown) {
     markdown = normalizeCurrentFacts(markdown);
     document.getElementById('engineDoc').innerHTML = renderMarkdown(markdown);
     if (docId === 'overview') {
       var repeatedTitle = document.querySelector('#engineDoc > h1:first-child');
       if (repeatedTitle) repeatedTitle.remove();
+      overviewLayout();
     }
     outline();
   }

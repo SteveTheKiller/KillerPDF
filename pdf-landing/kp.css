@@ -1076,3 +1076,127 @@ html[data-theme="trashpolka"][data-theme] .accent-bar .pill {
   background-position: 0 0, 0 0;
   background-attachment: local, local;
 }
+
+/* ---- App-style tabs: the landing page's "What it does" and the subpages kp-tabs.js builds ----
+   Matched to the app's document tabs (PdfViewer tab template + RetroTabBorder). Inactive: bare
+   muted Killer Sans, faded 1px divider. Active: the pane's own fill, a 1px outline in the lighter
+   pane-border tone, 6px top corners, and a foot that is the top corner turned inside out on both
+   sides, except a side standing on the stage's edge, which runs straight down. The accent is a 2px
+   line inside the foot, fading at both ends. No accent ring on the tab or the stage. */
+html.kp-tabs-pending .content-inner { visibility: hidden; }
+.features2 { --tab-line: color-mix(in srgb, var(--text) 26%, var(--modal)); --card-line: color-mix(in srgb, var(--text) 18%, var(--modal)); }
+.features2 .tabs { display: flex; flex-wrap: wrap; position: relative; z-index: 2; }
+.features2 .tab { position: relative; min-width: 160px; text-align: left; padding: 8px 14px 10px 12px; font: 13px var(--kt-font-ui); color: var(--muted); background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; cursor: pointer; }
+.features2 .tab:hover { color: var(--text); }
+.features2 .tab:not(.on):not(.before-on):not(:last-child)::after { content: ""; position: absolute; right: 0; top: 24%; bottom: 24%; width: 1px; background: linear-gradient(180deg, transparent, var(--tab-line) 30%, var(--tab-line) 70%, transparent); }
+.features2 .tab.on { color: var(--text); border-color: var(--tab-line); margin-bottom: -1px; padding-bottom: 11px; z-index: 3;
+  background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--accent) 70%, transparent) 12px calc(100% - 3px) / calc(100% - 24px) 2px no-repeat scroll,
+              var(--modal) var(--grain-img) repeat fixed; background-size: calc(100% - 24px) 2px, 256px 256px; }
+.features2 .tab.on::before, .features2 .tab.on::after { content: ""; position: absolute; bottom: 0; width: 7px; height: 7px; }
+.features2 .tab.on::after { right: -7px; background: radial-gradient(circle at 100% 0, transparent 6px, var(--tab-line) 6px, var(--tab-line) 7px, var(--modal) 7px); }
+.features2 .tab.on::before { left: -7px; background: radial-gradient(circle at 0 0, transparent 6px, var(--tab-line) 6px, var(--tab-line) 7px, var(--modal) 7px); }
+.features2 .tab.on:first-child::before, .features2 .tab.on:last-child::after { content: none; }
+.features2 .feature-stage { background-attachment: fixed; min-height: 0; }
+.features2 .feature-stage.first-on { border-top-left-radius: 0; }
+html[data-theme] body .content .features2 .feature-stage,
+html[data-theme] body .content .features2 .feature-stage:hover { box-shadow: 0 12px 26px rgba(0,0,0,.26); transform: none; border-color: var(--tab-line); }
+
+/* Subpages: full-width pane (the outline became the strip), tabs sized to their labels on one row
+   that scrolls sideways like the app's own strip instead of wrapping. */
+html body.kp-tabbed .shell { grid-template-columns: minmax(0, 1fr) !important; }
+html body.kp-tabbed .content { margin: 8px 8px 0 8px !important; }
+.kp-tabbed .features2 { margin-top: 22px; }
+.kp-tabbed .features2 .tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-bottom: -1px; }
+.kp-tabbed .features2 .tabs::-webkit-scrollbar { display: none; }
+.kp-tabbed .features2 .tab { flex: 0 0 auto; min-width: 0; white-space: nowrap; padding: 8px 15px 10px 13px; }
+.kp-tabbed .features2 .tab.on { margin-bottom: 0; padding-bottom: 10px; }
+.kp-tabbed .features2 .feature-stage { background: var(--modal) var(--grain-img) repeat fixed; background-size: 256px 256px; border: 1px solid var(--tab-line); border-radius: 7px; }
+html[data-theme] body.kp-tabbed .content .feature-stage > [data-panel] { display: none; margin: 0; padding: 24px 28px 28px; min-width: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+html[data-theme] body.kp-tabbed .content .feature-stage > [data-panel].on { display: block; }
+.kp-tabbed .feature-stage > [data-panel] > :last-child { margin-bottom: 0; }
+.kp-tabbed .t-lead, .kp-tabbed .t-card, .kp-tabbed .c-card, .kp-tabbed .kb-note { border-radius: 8px; border: 1px solid var(--card-line); box-shadow: 0 12px 26px rgba(0,0,0,.26); background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; }
+
+/* Help: one category per tab, its rows a two-column grid of cards showing three lines. */
+body.kp-tabbed[data-tabs="help"] .content-inner { max-width: 1320px; }
+.kp-tabbed .help-pane > .help-cat { display: none; }
+.kp-tabbed .acc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html[data-theme] body.kp-tabbed .content .acc-grid .acc-item { margin: 0; border: 1px solid var(--card-line); box-shadow: 0 12px 26px rgba(0,0,0,.26); cursor: pointer; }
+.kp-tabbed .acc-grid .acc-item.open { grid-column: 1 / -1; cursor: default; }
+.kp-tabbed .acc-grid .acc-head { padding: 14px 18px 6px; align-items: baseline; }
+.kp-tabbed .acc-grid .acc-head .chev { display: none; }
+.kp-tabbed .acc-grid .acc-body { max-height: none !important; overflow: visible; }
+.kp-tabbed .acc-grid .acc-body-inner { padding: 0 18px 16px; }
+.kp-tabbed .acc-grid .acc-item:not(.open) .acc-body-inner { height: calc(3 * 1.6em + 16px); overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2.2em), transparent calc(100% - 14px)); mask-image: linear-gradient(180deg, #000 calc(100% - 2.2em), transparent calc(100% - 14px)); }
+.kp-tabbed .acc-grid .acc-item:not(.open) .acc-body-inner p { display: inline; margin: 0; }
+.kp-tabbed .acc-grid .acc-item:not(.open) .acc-body-inner p + p::before { content: " "; }
+.kp-tabbed .acc-grid .acc-item:not(.open) .acc-body-inner pre { display: none; }
+.kp-tabbed .acc-grid .acc-item:not(.open):hover .acc-head { color: var(--accent); }
+.kp-tabbed .kb-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+.kp-tabbed .kb-note { padding: 14px 18px; font-size: 13.5px; line-height: 1.6; color: var(--text2); }
+.kp-tabbed .kb-note p { margin: 0; }
+.kp-tabbed .kb-note b { color: var(--text); }
+.kp-tabbed .kb-note code { font-family: Consolas, monospace; font-size: 12px; background: var(--panel); padding: 1px 6px; border-radius: 4px; color: var(--text); }
+
+/* Technical: one chapter per tab. The intro stays in full; each subsection is a card showing three
+   lines that opens full width with its tables, code and diagrams. */
+body.kp-tabbed[data-tabs="technical"] .content-inner { max-width: 1320px; }
+.kp-tabbed[data-tabs="technical"] .features2 .tab { padding: 8px 8px 10px 7px; }
+.kp-tabbed .tech-sec > h2 { display: none; }
+.kp-tabbed .t-lead { padding: 18px 22px; margin-bottom: 12px; font-size: 14.5px; line-height: 1.68; color: var(--text2); }
+.kp-tabbed .t-lead p, .kp-tabbed .t-card.open .t-body p { margin: 0 0 10px; }
+.kp-tabbed .t-lead table { margin: 6px 0 12px; }
+.kp-tabbed .t-lead > :first-child { margin-top: 0; }
+.kp-tabbed .t-lead > :last-child { margin-bottom: 0; }
+.kp-tabbed .t-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kp-tabbed .t-card { padding: 14px 18px 16px; cursor: pointer; min-width: 0; scroll-margin-top: 84px; }
+.kp-tabbed .t-card.open { grid-column: 1 / -1; cursor: default; }
+.kp-tabbed .t-card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--text); font-family: inherit; letter-spacing: 0; }
+.kp-tabbed .t-card:not(.open):hover h3, .kp-tabbed .t-card.open h3 { color: var(--accent); }
+.kp-tabbed .t-body { font-size: 14px; line-height: 1.6; color: var(--text2); }
+.kp-tabbed .t-card:not(.open) .t-body { height: calc(3 * 1.6em); overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.8em), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 1.8em), transparent); }
+.kp-tabbed .t-card:not(.open) .t-body p { display: inline; margin: 0; }
+.kp-tabbed .t-card:not(.open) .t-body p + p::before { content: " "; }
+.kp-tabbed .t-card:not(.open) .t-body > :not(p) { display: none; }
+.kp-tabbed .t-card.open .t-body > :last-child { margin-bottom: 0; }
+.kp-tabbed .tech-sec table { width: 100%; }
+.kp-tabbed .tech-sec .diagram { max-width: 860px; margin-left: auto; margin-right: auto; }
+.kp-tabbed .tech-sec code { overflow-wrap: anywhere; }
+
+/* About: the four sections as tabs; the maker's photo beside the text. */
+body.kp-tabbed[data-tabs="about"] .content-inner { max-width: 1180px; }
+.kp-tabbed .about-card > h2 { display: none; }
+.kp-tabbed .about-card p { max-width: 900px; margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--text2); }
+.kp-tabbed .about-card p:last-child { margin-bottom: 0; }
+.kp-tabbed #contact .contact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kp-tabbed #also .also-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
+.about-portrait { display: block; width: 240px; height: 280px; object-fit: cover; object-position: 44% 38%; border-radius: 8px; border: 1px solid var(--pane-border); margin: 0 0 16px; }
+html[data-theme] body.kp-tabbed .content #maker.on { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 28px; align-items: start; }
+.kp-tabbed #maker > p { grid-column: 2; }
+.kp-tabbed .about-portrait { grid-column: 1; grid-row: 1 / span 6; margin: 0; border-color: var(--card-line); box-shadow: 0 10px 22px rgba(0,0,0,.22); }
+
+/* Corpus: the six sections as tabs; steps, adapters and result meanings as cards. */
+body.kp-tabbed[data-tabs="corpus"] .content-inner { max-width: 1180px; }
+.kp-tabbed .corpus-sec { font-size: var(--kt-body-size); line-height: var(--kt-body-leading); color: var(--text2); }
+.kp-tabbed .corpus-sec > h2 { font-family: var(--kt-font-section); font-weight: normal; font-size: 22px; color: var(--accent); margin: 0 0 12px; letter-spacing: .5px; }
+.kp-tabbed .corpus-sec > p { margin: 0 0 12px; max-width: 980px; }
+.kp-tabbed .corpus-sec .result-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kp-tabbed .corpus-sec .provenance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.kp-tabbed .c-grid { display: grid; gap: 12px; margin: 14px 0; }
+.kp-tabbed .c-grid.steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kp-tabbed .c-grid.pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kp-tabbed .c-card { min-width: 0; padding: 14px 18px 16px; }
+.kp-tabbed .c-card h3 { margin: 0 0 8px !important; font-size: 15px; font-weight: 600; color: var(--text); }
+.kp-tabbed .c-card p { margin: 0 0 8px; }
+.kp-tabbed .c-card > :last-child { margin-bottom: 0; }
+.kp-tabbed .c-card .codeblock { margin: 8px 0; }
+
+@media (max-width: 900px) {
+  .kp-tabbed .acc-grid, .kp-tabbed .kb-notes, .kp-tabbed .t-grid, .kp-tabbed #contact .contact-grid, .kp-tabbed #also .also-grid,
+  .kp-tabbed .corpus-sec .result-grid, .kp-tabbed .corpus-sec .provenance, .kp-tabbed .c-grid.steps, .kp-tabbed .c-grid.pairs { grid-template-columns: 1fr; }
+  html[data-theme] body.kp-tabbed .content #maker.on { grid-template-columns: 1fr; }
+  .kp-tabbed #maker > p { grid-column: 1; }
+  .kp-tabbed .about-portrait { grid-row: auto; width: 100%; height: 260px; margin-bottom: 16px; }
+  html[data-theme] body.kp-tabbed .content .feature-stage > [data-panel] { padding: 18px 16px 20px; }
+}

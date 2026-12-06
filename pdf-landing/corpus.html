@@ -11,7 +11,8 @@
 <meta name="description" content="The KillerPDF Corpus is an open, reproducible collection for PDF reliability, conformance, malformed-input and performance testing.">
 <link rel="icon" type="image/x-icon" href="kp-icon.ico">
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="4036b11d-f6c0-4254-b448-933d3e38b0cb"></script>
-<link rel="stylesheet" href="kp.css?v=38">
+<script>/* kp-tabs.js turns the page into tabs at the end of body; hold the paint until then (or 2.5 s). */(function(){var d=document.documentElement;d.classList.add('kp-tabs-pending');setTimeout(function(){d.classList.remove('kp-tabs-pending');},2500);})();</script>
+<link rel="stylesheet" href="kp.css?v=39">
 <link rel="stylesheet" href="corpus-results.css?v=2">
 <style>
 .page-hero{padding:44px 26px 0}.page-hero .eyebrow{font-family:var(--kt-font-section);font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}.page-title{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(8px,1.4vw,16px);font-family:var(--kt-font-page-title);font-size:clamp(36px,6vw,62px);line-height:1.05;color:var(--text);text-shadow:0 2px 2px rgba(0,0,0,.4),0 5px 12px rgba(0,0,0,.3)}.page-title .wm-logo{display:block;width:clamp(220px,34vw,395px);height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)) drop-shadow(0 5px 12px rgba(0,0,0,.3))}.page-title .corpus-icon{display:block;width:clamp(58px,8vw,82px);height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}.page-hero p{max-width:790px;color:var(--text2);font-size:17px;line-height:1.65}.hero-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:18px}.corpus-dl{display:flex;width:max-content;margin:0 auto;align-items:center;justify-content:center;gap:8px;background:var(--btn);color:var(--btn-text);font-family:inherit;font-size:14px;font-weight:700;padding:9px 18px;border:1px solid transparent;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}.hero-actions .corpus-dl{box-sizing:border-box;min-width:210px;width:auto;margin:0;white-space:nowrap}.corpus-dl:hover{filter:brightness(1.1);color:var(--btn-text)}.corpus-dl.secondary{background:transparent;color:var(--accent);border-color:var(--accent);box-shadow:none}.corpus-dl.secondary:hover{background:var(--accent);color:var(--accent-text);filter:none}.corpus-dl svg{width:14px;height:14px;fill:currentColor}.copy-labels{display:inline-grid}.copy-labels span{grid-area:1/1}.copy-labels .copied{visibility:hidden}.corpus-dl.is-copied .copy-labels .idle{visibility:hidden}.corpus-dl.is-copied .copy-labels .copied{visibility:visible}.content-inner{max-width:980px;margin:0 auto;padding:0 30px 30px}.corpus-sec{scroll-margin-top:82px;margin:0 0 34px}.corpus-sec h2{font-family:var(--kt-font-card-title);font-size:27px;font-weight:normal;letter-spacing:.4px;margin:6px 0 10px;text-shadow:0 2px 6px rgba(0,0,0,.38)}.corpus-sec h3{font-family:var(--kt-font-section);font-size:17px;font-weight:normal;color:var(--accent);margin:22px 0 7px}.corpus-sec>p,.corpus-sec>.method{font-size:16px;line-height:1.6;color:var(--text2)}.lede{font-size:inherit;color:var(--text2)}
@@ -31,7 +32,7 @@
 @media (max-width: 1050px) { .corpus-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
-<body class="compact-sidebar sidebar-first">
+<body class="compact-sidebar sidebar-first" data-tabs="corpus">
 <div class="topbar">
 <a href="index.html" class="tb-home" title="KillerPDF home"><img class="tb-icon" src="kp-icon.png" alt="KillerPDF" width="44" height="44"><img class="wm-logo tb-wm" src="brand/killerpdf-logo-dark-green.svg" alt="KillerPDF"></a>
 <a class="tb-dl" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF.exe"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span>Download</span></a>
@@ -103,6 +104,7 @@
 
 <footer class="statusbar"><span class="left"><a href="https://github.com/SteveTheKiller/KillerPDF-Corpus" target="_blank" rel="noopener">Corpus on GitHub</a> &middot; Reproducible PDF testing &middot; Part of <a href="https://killertools.net" target="_blank" rel="noopener">killertools.net</a></span><span class="right"><span id="verEgg">v1.9.9</span> &middot; &copy; 2026 <b><a href="https://thekiller.net" target="_blank" rel="noopener">Steve the Killer</a></b></span><a class="reddit-community" href="https://www.reddit.com/r/KillerTools/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 8c2.648 0 5.028 .826 6.675 2.14a2.5 2.5 0 0 1 2.326 4.36c0 3.59 -4.03 6.5 -9 6.5c-4.875 0 -8.845 -2.8 -9 -6.294l-1 -.206a2.5 2.5 0 0 1 2.326 -4.36c1.646 -1.313 4.026 -2.14 6.674 -2.14l.999 0"/><path d="M12 8l1 -5l6 1"/><path d="M18 4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M8.5 13a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0"/><path d="M14.5 13a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0"/><path d="M10 17c.667 .333 1.333 .5 2 .5s1.333 -.167 2 -.5"/></svg><span>r/KillerTools</span></a>
 </footer>
+<script src="kp-tabs.js?v=1"></script>
 <script src="engine/engine-site-facts.js?v=1.9.9"></script>
 <script src="kp-site-info.js?v=2"></script>
 <script src="trash-polka.js?v=1"></script>
