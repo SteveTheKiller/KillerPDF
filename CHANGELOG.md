@@ -24,6 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A card opened over another card stays open.
 - Switching tabs with Crop on no longer crashes KillerPDF (#544).
 - Esc closes Find in one press, the shortcuts card keeps its full size every time it opens, and shortcut keys read `Ctrl+,` and `Alt+Shift+↑` instead of key names (#546).
+- A PDF opened from File Explorer brings KillerPDF to the front when it starts, instead of leaving it behind Explorer on the taskbar (#551).
 - PDFs whose page labels have a range with neither a style nor a prefix take headers, footers and a table of contents, and their pages can be inserted, removed, moved and merged. Those used to fail (#548, thanks @andretorresdg).
 
 ### Changed

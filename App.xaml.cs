@@ -192,6 +192,7 @@ namespace KillerPDF
                     return;
                 }
                 ExplorerLaunch = request;
+                StartedByExplorerCommand = true;
             }
 
             // #479: Save as KillerPDF on images in Explorer. Headless like the CLI, and before the
@@ -333,6 +334,10 @@ namespace KillerPDF
             var mainWindow = new MainWindow();
             StartupTrace.Mark("MainWindow constructed");
             mainWindow.Show();
+            // #551: COM starts the open verb's process, not Explorer, so Windows does not bring its first
+            // window forward the way it does for a program the foreground app started. Explorer does grant
+            // the process foreground permission before Execute, and it holds until here, so claim it.
+            if (StartedByExplorerCommand) mainWindow.RestoreAndActivate();
             Controls.ThemeMotif.PrewarmWhenIdle(mainWindow);
             StartupTrace.Mark("MainWindow.Show returned");
             // After Show: under OnLastWindowClose, a prompt shown before the main window is the app's
@@ -475,6 +480,9 @@ namespace KillerPDF
 
         /// <summary>#513: the selection Explorer handed this process as the open verb's command handler.</summary>
         private static Services.ExplorerOpenRequest? ExplorerLaunch;
+
+        // #551: this process is the Explorer open verb's command handler, which COM started.
+        private static bool StartedByExplorerCommand;
 
         /// <summary>
         /// The Explorer selection that started KillerPDF, once. On a cold start the first window is the new
