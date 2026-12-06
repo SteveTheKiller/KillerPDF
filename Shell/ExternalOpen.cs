@@ -152,7 +152,9 @@ namespace KillerPDF.Shell
         private void FlushNewWindowFiles()
         {
             _newWindowTimer?.Stop();
-            var files = _newWindowFiles.Where(File.Exists).Distinct(System.StringComparer.OrdinalIgnoreCase).ToList();
+            // Each entry can carry its page as path#page=N, which the new window's OpenFromExternal reads.
+            var files = _newWindowFiles.Where(file => ShiftLaunch.NamesFile(file, File.Exists))
+                .Distinct(System.StringComparer.OrdinalIgnoreCase).ToList();
             _newWindowFiles.Clear();
             if (_windowResourcesReleased) return;
             OpenInNewWindow(files);

@@ -32,6 +32,22 @@ internal static partial class ShiftLaunch
     }
 
     /// <summary>
+    /// What a second launch sends the running window: the file's full path with its page (#555), marked when
+    /// Shift was held, so the new window opens at that page too. A file that is not there goes as typed, unmarked.
+    /// </summary>
+    internal static string? ForwardMessage(LaunchTarget? target, bool shiftHeld, Func<string, bool> exists, Func<string, string> fullPath)
+    {
+        if (target is not { } named) return null;
+        if (!exists(named.Path)) return named.Message;
+        string message = (named with { Path = fullPath(named.Path) }).Message;
+        return shiftHeld ? Mark(message) : message;
+    }
+
+    /// <summary>Whether a forwarded message names a file on disk, with or without a #page=N.</summary>
+    internal static bool NamesFile(string message, Func<string, bool> exists) =>
+        exists(LaunchTarget.FromText(message, exists).Path);
+
+    /// <summary>
     /// A marked launch opens a new window, unless KillerPDF itself was just started by a Shift launch:
     /// then the window it opened is the new window, and the rest of the selection joins it.
     /// </summary>

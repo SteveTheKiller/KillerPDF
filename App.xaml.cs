@@ -283,14 +283,10 @@ namespace KillerPDF
                     Shutdown(images.All(image => InstanceChannel.Value.TrySend(Path.GetFullPath(image))) ? 0 : 1);
                     return;
                 }
-                // #555: the page a launch names goes across in the message, as path#page=N.
+                // #555: the page a launch names goes across in the message, as path#page=N. #513: a PDF
+                // opened with Shift held marks that whole message, page and all, to ask for a new window.
                 Services.LaunchTarget? target = Services.LaunchTarget.FromArguments(e.Args, File.Exists);
-                string? fwd = target is { } named && File.Exists(named.Path)
-                    ? (named with { Path = Path.GetFullPath(named.Path) }).Message
-                    : target?.Message;
-                // #513: a PDF opened with Shift held asks the running window for a new window.
-                if (StartedWithShift && target is { } shifted && File.Exists(shifted.Path))
-                    fwd = Services.ShiftLaunch.Mark(Path.GetFullPath(shifted.Path));
+                string? fwd = Services.ShiftLaunch.ForwardMessage(target, StartedWithShift, File.Exists, Path.GetFullPath);
                 Shutdown(InstanceChannel.Value.ForwardLaunch(fwd));
                 return;
             }

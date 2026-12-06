@@ -40,6 +40,49 @@ public sealed class ShiftLaunchTests
         Assert.Equal(expected, ShiftLaunch.OpensNewWindow(primaryStartedWithShift, TimeSpan.FromSeconds(secondsSinceStart)));
     }
 
+    // BF-A05: a Shift launch of file.pdf#page=7 or file.pdf --page 7 opens the new window at that page.
+    private const string Book = @"C:\Data\book.pdf";
+    private static bool OnDisk(string path) => path == Book;
+
+    [Fact]
+    public void AShiftLaunchKeepsItsPage()
+    {
+        string? message = ShiftLaunch.ForwardMessage(new LaunchTarget(Book, 7), shiftHeld: true, OnDisk, path => path);
+
+        Assert.True(ShiftLaunch.TryUnmark(message!, out string marked));
+        Assert.True(ShiftLaunch.NamesFile(marked, OnDisk));
+        Assert.Equal(new LaunchTarget(Book, 7), LaunchTarget.FromText(marked, OnDisk));
+    }
+
+    [Fact]
+    public void AShiftLaunchForwardsTheFullPath()
+    {
+        string? message = ShiftLaunch.ForwardMessage(new LaunchTarget("book.pdf", 3), shiftHeld: true,
+            path => path is "book.pdf" or Book, path => @"C:\Data\" + path);
+
+        Assert.True(ShiftLaunch.TryUnmark(message!, out string marked));
+        Assert.Equal(new LaunchTarget(Book, 3), LaunchTarget.FromText(marked, OnDisk));
+    }
+
+    [Fact]
+    public void APlainLaunchStillCarriesItsPageUnmarked()
+    {
+        string? message = ShiftLaunch.ForwardMessage(new LaunchTarget(Book, 7), shiftHeld: false, OnDisk, path => path);
+
+        Assert.False(ShiftLaunch.TryUnmark(message!, out _));
+        Assert.Equal(new LaunchTarget(Book, 7), LaunchTarget.FromText(message!, OnDisk));
+    }
+
+    [Fact]
+    public void AMissingFileIsNeverMarked()
+    {
+        string? message = ShiftLaunch.ForwardMessage(new LaunchTarget(@"C:\Data\gone.pdf", null), shiftHeld: true, OnDisk, path => path);
+
+        Assert.Equal(@"C:\Data\gone.pdf", message);
+        Assert.Null(ShiftLaunch.ForwardMessage(null, shiftHeld: true, OnDisk, path => path));
+        Assert.False(ShiftLaunch.NamesFile(@"C:\Data\gone.pdf#page=2", OnDisk));
+    }
+
     [Fact]
     public void ShiftIsReadBeforeAnythingElseAtStartup()
     {
