@@ -558,6 +558,13 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_Stamp_Opacity">Opacité</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Refléter sur les pages en vis-à-vis (bord extérieur)</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">{0} page(s) tamponnée(s)</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">Supprimer le contenu d'une zone</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">Le texte, les images et les dessins de cette zone sont retirés des pages, sans laisser de cadre, avant l'ajout des numéros de page et du filigrane.</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">Largeur (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">Hauteur (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Zone effacée sur {0} page(s)</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">Impossible d'effacer la zone : {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La page {0} contient, sous la zone, une image numérisée, un dégradé ou une illustration qui ne peut pas être supprimé séparément.&#10;&#10;La page peut être remplacée par une image d'elle-même avec la zone effacée en blanc. Le texte en dehors de la zone reste consultable par recherche, mais rien d'autre sur cette page ne pourra plus être modifié.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Tamponner les pages (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Tamponner les pages</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Bas centre</sys:String>

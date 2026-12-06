@@ -114,7 +114,16 @@ namespace KillerPDF.Shell
 
         private void ApplyStampSpec(StampSpec spec)
         {
-            ActiveViewer.PushUndoExt(new UndoEntry(UndoKind.StampSpecification, StampSnapshot: _docStampSpec?.Clone()));
+            // Remove content in area (#541) runs first and only on this Apply: the area's settings stay for
+            // next time, its switch does not, so changing a stamp later never clears the pages again.
+            bool clearing = spec.ClrEnabled;
+            spec.ClrEnabled = false;
+            int cleared = 0;
+            // A cancelled or failed clear leaves the stamps as they were, and the status bar says why.
+            if (clearing && !ActiveViewer.ClearStampArea(spec, out cleared)) return;
+            // A cleared file pushed its own undo entry, which brings the earlier stamps back with the content.
+            if (cleared == 0)
+                ActiveViewer.PushUndoExt(new UndoEntry(UndoKind.StampSpecification, StampSnapshot: _docStampSpec?.Clone()));
             _docStampSpec = (spec.NumbersEnabled || spec.WmEnabled) ? spec : null;
             UpdateStampIndicator();
             RebuildStamps();
@@ -122,7 +131,11 @@ namespace KillerPDF.Shell
             MarkDirty();
             int pages = 0;
             foreach (var kv in _stamps) if (kv.Value.Count > 0) pages++;
-            SetStatus(string.Format(Loc("Str_Stamp_Applied"), pages));
+            string status = string.Format(Loc("Str_Stamp_Applied"), pages);
+            if (cleared > 0)
+                status = _docStampSpec is null ? string.Format(Loc("Str_Stamp_Cleared"), cleared)
+                    : string.Format(Loc("Str_Stamp_Cleared"), cleared) + ". " + status;
+            SetStatus(status);
         }
 
         // Regenerates the per-page stamp instances from the active spec.

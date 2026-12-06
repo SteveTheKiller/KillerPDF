@@ -480,6 +480,13 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Stamp_Opacity">不透明度</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">在對開頁上鏡射（外側邊緣）</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">已蓋章 {0} 頁</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">移除區域內容</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">此區域中的文字、圖片和繪圖會從頁面中移除，不留下任何方框，然後再加上頁碼和浮水印。</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">寬度 (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">高度 (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">已清除 {0} 頁上的區域</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">無法清除區域：{0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">第 {0} 頁的區域下有無法單獨刪除的掃描影像、漸層或圖形。&#10;&#10;可以將該頁替換為其本身的影像，並將該區域清為白色。區域外的文字仍可搜尋，但該頁上的其他內容之後將無法編輯。</sys:String>
     <sys:String x:Key="Str_Pos_Custom">自訂（在預覽上拖曳）</sys:String>
     <sys:String x:Key="Str_TT_StampTool">蓋章頁面 (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">蓋章頁面</sys:String>

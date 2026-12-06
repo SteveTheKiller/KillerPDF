@@ -558,6 +558,13 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Stamp_Opacity">不透明度</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">見開きページでミラー (外側)</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">{0} ページにスタンプを適用しました</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">範囲の内容を削除</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">この範囲のテキスト、画像、図形はページから削除され、枠は残りません。ページ番号と透かしはその後に追加されます。</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">幅 (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">高さ (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">{0} ページの範囲を消去しました</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">範囲を消去できませんでした: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0} ページの範囲の下に、単独では削除できないスキャン画像、グラデーション、またはアートワークがあります。&#10;&#10;このページを、範囲を白く消去したページ自身の画像に置き換えることができます。範囲外のテキストは検索できるままですが、そのページのそれ以外の部分は以後編集できなくなります。</sys:String>
     <sys:String x:Key="Str_TT_StampTool">ページにスタンプ (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">ページにスタンプ</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">下部中央</sys:String>

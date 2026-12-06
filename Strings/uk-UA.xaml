@@ -558,6 +558,13 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Stamp_Opacity">Непрозорість</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Віддзеркалювати на суміжних сторінках (зовнішній край)</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">Штамп проставлено на сторінках: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">Видалити вміст області</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">Текст, зображення й малюнки в цій області зникають зі сторінок, без рамки на їхньому місці, ще до того, як буде додано номери сторінок і водяний знак.</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">Ширина (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">Висота (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Область очищено на сторінках: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">Не вдалося очистити область: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">На сторінці {0} під областю є відскановане зображення, градієнт або графіка, які не можна видалити окремо.&#10;&#10;Сторінку можна замінити її зображенням, на якому область очищено до білого. Текст поза областю залишиться доступним для пошуку, але нічого іншого на цій сторінці згодом редагувати не можна.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Штамп на сторінках (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Штамп на сторінках</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Знизу по центру</sys:String>

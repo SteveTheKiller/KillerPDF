@@ -558,6 +558,13 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Stamp_Opacity">Непрозрачность</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Зеркальное отображение на разворотах (внешний край)</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">Проштамповано {0} страница(ы)</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">Удалить содержимое области</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">Текст, изображения и рисунки в этой области удаляются со страниц, без рамки на их месте, до того как будут добавлены номера страниц и водяной знак.</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">Ширина (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">Высота (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Область очищена на страницах: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">Не удалось очистить область: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">На странице {0} под областью находится отсканированное изображение, градиент или графика, которые нельзя удалить отдельно.&#10;&#10;Страницу можно заменить её изображением, на котором область очищена до белого. Текст вне области останется доступным для поиска, но больше ничего на этой странице изменить будет нельзя.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Добавить штампы поверх страницы (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Добавить штампы поверх страницы</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Нижний центр</sys:String>

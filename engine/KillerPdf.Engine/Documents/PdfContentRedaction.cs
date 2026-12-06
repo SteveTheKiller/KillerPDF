@@ -74,6 +74,13 @@ public sealed record PdfContentRedactionOptions
     public IReadOnlyList<string> ProhibitedText { get; init; } = [];
     /// <summary>Gets the font resolver used when rendering replacement page images.</summary>
     public IPdfFontResolver? FontResolver { get; init; }
+    /// <summary>
+    /// Gets whether the regions only clear the page, so other content can take their place: the text,
+    /// images and drawings under them still go, but no box or overlay text is drawn, the covered part of a
+    /// picture turns white like paper, and annotations, form fields and the XFA packet stay. Set
+    /// <see cref="ClearDocumentMetadata"/> to false as well to keep the document information.
+    /// </summary>
+    public bool RemoveOnly { get; init; }
 }
 
 /// <summary>A verified content-level redaction.</summary>
@@ -222,6 +229,9 @@ public static partial class PdfContentRedaction
         if (document.IsEncrypted && !options.RemoveEncryption)
             throw new NotSupportedException("Redacting an encrypted document requires removing its encryption.");
         PdfRedactionRegion[] regionList = [.. regions];
+        // Clearing paints a partly covered picture like paper and leaves no overlay text.
+        if (options.RemoveOnly)
+            regionList = [.. regionList.Select(region => region with { OverlayText = null, FillColor = region.FillColor ?? PaperFill })];
         PdfPageTree tree = PdfPageTree.Read(document);
         Dictionary<int, PdfContentBounds[]> byPage = ReachingPastTheCrop(document, tree, GroupRegions(regionList, tree.Pages.Count));
         PdfContentRedactionPlan plan = AnalyzePages(document, tree, byPage, cancellationToken, out RetiredContent retired);
@@ -262,7 +272,7 @@ public static partial class PdfContentRedaction
         }
         byte[] output = written.Bytes;
         PdfRedactionVerificationReport verification = Verify(output, regionList, rasterPages,
-            options.ProhibitedText, options.ClearDocumentMetadata, rasterHidden, cancellationToken) with
+            options.ProhibitedText, options.ClearDocumentMetadata, rasterHidden, cancellationToken, options.RemoveOnly) with
         {
             ReferenceRepairs = Array.AsReadOnly(preflightRepairs.Concat(written.ReferenceRepairs).ToArray())
         };
@@ -391,8 +401,9 @@ public static partial class PdfContentRedaction
                 }));
                 resources = WithEntry(resources, Name("Font"), Name(OverlayFontName), overlayFont, document);
             }
-            foreach (PdfRedactionRegion cover in pageCovers)
-                AddCover(instructions, cover, geometry);
+            if (!options.RemoveOnly)
+                foreach (PdfRedactionRegion cover in pageCovers)
+                    AddCover(instructions, cover, geometry);
             PdfIndirectReference contentReference = update.AddObject(
                 new PdfStream(new PdfDictionary([]), PdfContentStreamWriter.Write(instructions)));
             var entries = page.Dictionary
@@ -401,13 +412,16 @@ public static partial class PdfContentRedaction
                 .ToDictionary(entry => entry.Key, entry => entry.Value);
             entries[ContentsName] = contentReference;
             entries[ResourcesName] = resources;
-            List<PdfObject> removed = IntersectingAnnotations(document, page, geometry, pageRegions);
+            // Clearing keeps the page's annotations and fields: it only tidies what the page draws.
+            List<PdfObject> removed = options.RemoveOnly ? []
+                : IntersectingAnnotations(document, page, geometry, pageRegions);
             removed.AddRange(HiddenAnnotations(document, page, geometry, rewriter.HiddenPageAreas));
             PdfArray? annotations = RemainingAnnotations(document, page, removed, removedAnnotations, removedWidgets);
             if (annotations is not null) entries[AnnotsName] = annotations;
             // A widget the field tree places on this page but the page does not list cannot be shown to be
             // clear of the areas, so it leaves with its value instead of blocking the page.
-            foreach (PdfObject widget in CoveredFieldWidgets(document, tree, pageIndex, geometry, pageRegions))
+            foreach (PdfObject widget in options.RemoveOnly ? []
+                         : CoveredFieldWidgets(document, tree, pageIndex, geometry, pageRegions))
                 if (widget is PdfIndirectReference orphan)
                 {
                     removedWidgets.Add(orphan.ObjectNumber);
@@ -424,7 +438,8 @@ public static partial class PdfContentRedaction
         PdfDictionary catalog = tree.Catalog;
         var catalogEntries = catalog.ToDictionary(entry => entry.Key, entry => entry.Value);
         bool catalogChanged = false;
-        if (catalog.TryGetValue(AcroFormName, out PdfObject? acroFormValue))
+        // Pruning also drops the XFA packet, which clearing keeps unless a hidden widget had to go.
+        if ((!options.RemoveOnly || removedWidgets.Count != 0) && catalog.TryGetValue(AcroFormName, out PdfObject? acroFormValue))
             catalogChanged |= PruneFields(document, update, acroFormValue, removedWidgets, catalogEntries);
         if (catalog.TryGetValue(StructTreeRootName, out PdfObject? structureValue))
             catalogChanged |= CleanStructure(document, update, structureValue, touchedContent, removedAnnotations,
@@ -480,7 +495,8 @@ public static partial class PdfContentRedaction
     internal static PdfRedactionVerificationReport Verify(ReadOnlyMemory<byte> output,
         IEnumerable<PdfRedactionRegion> regions, IReadOnlyCollection<int> rasterPages,
         IEnumerable<string>? prohibitedText, bool expectMetadataCleared,
-        IReadOnlyDictionary<int, HiddenArea[]> rasterHidden, CancellationToken cancellationToken = default)
+        IReadOnlyDictionary<int, HiddenArea[]> rasterHidden, CancellationToken cancellationToken = default,
+        bool removeOnly = false)
     {
         ArgumentNullException.ThrowIfNull(regions);
         ArgumentNullException.ThrowIfNull(rasterPages);
@@ -495,7 +511,7 @@ public static partial class PdfContentRedaction
             findings.Add(new("DocumentInformation", "The output contains a document-information dictionary."));
         if (expectMetadataCleared && tree.Catalog.ContainsKey(MetadataName))
             findings.Add(new("XmpMetadata", "The output contains XMP metadata."));
-        if (HasXfaForm(document, tree))
+        if (!removeOnly && HasXfaForm(document, tree))
             findings.Add(new("XfaFormData", "The output still carries an XFA form packet, whose datasets repeat field values."));
         Dictionary<int, PdfContentBounds[]> byPage = GroupRegions(regionList, tree.Pages.Count);
         Dictionary<int, PdfRedactionRegion[]> covers = GroupCovers(regionList);
@@ -510,7 +526,8 @@ public static partial class PdfContentRedaction
             PdfPageContent content = reader.Read(pageIndex, cancellationToken);
             PageGeometry pageGeometry = Geometry(document, tree.Pages[pageIndex]);
             var vectors = new ContentRewriter(document, null, pageRegions, textOnly: false, vectorFonts, cancellationToken);
-            vectors.RewritePage(tree.Pages[pageIndex], pageGeometry, covers[pageIndex]);
+            // A cleared area has no box for the check to expect.
+            vectors.RewritePage(tree.Pages[pageIndex], pageGeometry, removeOnly ? [] : covers[pageIndex]);
             if (vectors.RemovedPaths != 0 || vectors.Reasons.Contains("Vector"))
                 findings.Add(new("VectorInRegion", "Vector geometry remains inside a redacted area.", pageIndex));
             if (vectors.Reasons.Contains("RedactionCover"))
@@ -539,9 +556,9 @@ public static partial class PdfContentRedaction
                     findings.Add(new("ShadingInRegion", "A shading remains inside a redacted area.", pageIndex));
                     break;
                 }
-            if (IntersectingAnnotations(document, tree.Pages[pageIndex], pageGeometry, pageRegions).Count != 0)
+            if (!removeOnly && IntersectingAnnotations(document, tree.Pages[pageIndex], pageGeometry, pageRegions).Count != 0)
                 findings.Add(new("AnnotationInRegion", "An annotation remains over a redacted area.", pageIndex));
-            if (FieldWidgetRemains(document, tree, pageIndex, pageGeometry, pageRegions))
+            if (!removeOnly && FieldWidgetRemains(document, tree, pageIndex, pageGeometry, pageRegions))
                 findings.Add(new("FieldInRegion", "A form field widget remains over a redacted area.", pageIndex));
             foreach (PdfName key in RemovedPageKeys)
                 if (tree.Pages[pageIndex].Dictionary.ContainsKey(key))
@@ -1334,6 +1351,7 @@ public static partial class PdfContentRedaction
     private const double MinimumOverlaySize = 3;
     private const double OverlayPadding = 2;
     private static readonly PdfRgbColor DefaultFill = new(0, 0, 0);
+    private static readonly PdfRgbColor PaperFill = new(1, 1, 1);
 
     /// <summary>True when overlay text can be drawn exactly with the standard overlay font.</summary>
     public static bool SupportsOverlayText(string text)

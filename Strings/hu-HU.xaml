@@ -558,6 +558,13 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Stamp_Opacity">Átlátszatlanság</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Tükrözés a szemközti oldalakon (külső él)</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">{0} oldal bélyegezve</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">Tartalom eltávolítása a területről</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">A terület szövege, képei és rajzai lekerülnek az oldalakról, keret nélkül, még az oldalszámok és a vízjel felkerülése előtt.</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">Szélesség (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">Magasság (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">A terület kiürítve {0} oldalon</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">A terület nem üríthető ki: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">A(z) {0}. oldalon a terület alatt beolvasott kép, színátmenet vagy grafika van, amely önmagában nem távolítható el.&#10;&#10;Az oldal lecserélhető a saját képére, amelyen a terület fehér. A területen kívüli szöveg kereshető marad, de az oldalon semmi más nem lesz utána szerkeszthető.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Oldalak bélyegzése (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Oldalak bélyegzése</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Alul középen</sys:String>

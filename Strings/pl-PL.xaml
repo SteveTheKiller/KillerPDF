@@ -548,6 +548,13 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Stamp_Opacity">Krycie</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Odbicie na sąsiadujących stronach (zewnętrzna krawędź)</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">Ostemplowano {0} stronę(-y)</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">Usuń Zawartość z Obszaru</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">Tekst, obrazy i rysunki z tego obszaru znikają ze stron, bez pozostawiania ramki, zanim zostaną dodane numery stron i znak wodny.</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">Szerokość (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">Wysokość (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Wyczyszczono obszar na {0} stronie(-ach)</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">Nie udało się wyczyścić obszaru: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Strona {0} zawiera pod obszarem zeskanowany obraz, gradient lub grafikę, których nie da się usunąć osobno.&#10;&#10;Stronę można zastąpić jej obrazem z obszarem wyczyszczonym na biało. Tekst poza obszarem pozostanie możliwy do wyszukania, ale niczego innego na tej stronie nie będzie można później edytować.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Ostempluj strony (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Ostempluj strony</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Dolny środek</sys:String>

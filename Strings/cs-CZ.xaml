@@ -558,6 +558,13 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Stamp_Opacity">Krytí</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Zrcadlit na protilehlých stránkách (vnější okraj)</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">Orazítkováno stránek: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">Odstranit obsah v oblasti</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">Text, obrázky a kresby v této oblasti zmizí ze stránek, aniž by po nich zůstal rámeček, ještě před přidáním čísel stránek a vodoznaku.</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">Šířka (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">Výška (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Oblast vyčištěna na stránkách: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">Oblast se nepodařilo vyčistit: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Stránka {0} obsahuje pod oblastí naskenovaný obrázek, přechod nebo grafiku, které nelze odstranit samostatně.&#10;&#10;Stránku lze nahradit jejím obrázkem s oblastí vyčištěnou do bílé. Text mimo oblast zůstane prohledávatelný, ale nic jiného na této stránce už nebude možné upravit.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Razítkování stránek (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Razítkovat stránky</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Dole uprostřed</sys:String>

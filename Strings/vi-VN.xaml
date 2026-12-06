@@ -558,6 +558,13 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Stamp_Opacity">Độ mờ</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Đối xứng trên các trang đối diện (cạnh ngoài)</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">Đã đóng dấu {0} trang</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">Xóa nội dung trong vùng</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">Văn bản, hình ảnh và hình vẽ trong vùng này bị gỡ khỏi các trang, không để lại khung nào, trước khi số trang và hình mờ được thêm vào.</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">Chiều rộng (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">Chiều cao (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Đã dọn vùng trên {0} trang</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">Không thể dọn vùng: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Trang {0} có hình quét, dải chuyển màu hoặc hình vẽ bên dưới vùng mà không thể xóa riêng.&#10;&#10;Có thể thay trang bằng hình ảnh của chính nó với vùng được làm trắng. Văn bản ngoài vùng vẫn tìm kiếm được, nhưng sau đó không thể chỉnh sửa gì khác trên trang đó.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Đóng dấu trang (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Đóng dấu trang</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Giữa dưới</sys:String>

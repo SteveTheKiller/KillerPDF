@@ -478,6 +478,13 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Stamp_Opacity">অস্বচ্ছতা</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">মুখোমুখি পৃষ্ঠায় মিরর করুন (বাইরের প্রান্ত)</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">{0}টি পৃষ্ঠা স্ট্যাম্প করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">এলাকার বিষয়বস্তু সরান</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">এই এলাকার লেখা, ছবি ও আঁকা পৃষ্ঠা থেকে সরে যায়, কোনো বাক্স থাকে না, আর তারপর পৃষ্ঠা নম্বর ও ওয়াটারমার্ক বসে।</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">প্রস্থ (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">উচ্চতা (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">{0}টি পৃষ্ঠায় এলাকাটি পরিষ্কার করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">এলাকাটি পরিষ্কার করা যায়নি: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0} নম্বর পৃষ্ঠায় এলাকার নিচে স্ক্যান করা ছবি, গ্রেডিয়েন্ট বা চিত্র আছে যা আলাদাভাবে মোছা যায় না।&#10;&#10;পৃষ্ঠাটিকে তার নিজের একটি ছবি দিয়ে বদলানো যায়, যেখানে এলাকাটি সাদা করে পরিষ্কার করা থাকবে। এলাকার বাইরের লেখা খোঁজা যাবে, কিন্তু সেই পৃষ্ঠার আর কিছু পরে সম্পাদনা করা যাবে না।</sys:String>
     <sys:String x:Key="Str_Pos_Custom">কাস্টম (প্রিভিউতে টেনে আনুন)</sys:String>
     <sys:String x:Key="Str_TT_StampTool">পৃষ্ঠা স্ট্যাম্প করুন (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">পৃষ্ঠা স্ট্যাম্প করুন</sys:String>

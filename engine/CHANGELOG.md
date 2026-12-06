@@ -6,12 +6,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.9]
 
-1.9.9 draws the Taiwanese stroke fonts correctly.
+1.9.9 draws the Taiwanese stroke fonts correctly and can clear part of a page without a redaction box.
 
 ### Fixed
 
 - DFKai-SB, MingLiU, PMingLiU and the other DynaLab stroke fonts draw correctly instead of as scrambled strokes. The engine runs only these fonts' own TrueType instructions, which put each stroke in place.
 - A thin outline over a letter's own fill in another color keeps its true width at small sizes. A one-pixel minimum painted the whole letter in the outline color.
+
+### Added
+
+- `PdfContentRedactionOptions.RemoveOnly` clears the regions so other content can take their place. Text, images and drawings under them still go, but no box or overlay text is drawn, a partly covered picture turns white there, and annotations, form fields and the XFA packet stay.
 
 ## [1.9.8] - 2026-11-28
 

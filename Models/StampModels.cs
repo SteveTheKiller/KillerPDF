@@ -40,7 +40,55 @@ namespace KillerPDF
         public double  WmCustomX = 0.5;        // used when WmPosH == -1 (Custom): center as a fraction of page
         public double  WmCustomY = 0.5;
 
+        // ---- Remove content in area (#541) ----
+        // Clears what the pages already draw in one rectangle, such as old page numbers, a logo or a footer,
+        // before the page numbers and watermark go on. It runs once, on the Apply that turns it on: the content
+        // is gone from the file then, and Undo brings it back. The area is in fractions of the page as shown.
+        public bool   ClrEnabled;
+        public int    ClrPosH    = 1;          // 0 left, 1 center, 2 right, -1 custom
+        public int    ClrPosV    = 2;          // 0 top, 1 middle, 2 bottom
+        public double ClrWidth   = 0.3;
+        public double ClrHeight  = 0.06;
+        public double ClrCustomX = 0.5;        // used when ClrPosH == -1 (Custom): center as a fraction of page
+        public double ClrCustomY = 0.95;
+        public string ClrRange   = "";         // "" = all pages
+
         public StampSpec Clone() => (StampSpec)MemberwiseClone();
+    }
+
+    // Where the Remove content area sits, shared by the Stamp preview and Apply so both clear the same place.
+    // Presets sit inside the same margins the stamps use (5% of the width, 4% of the height); Custom centers the
+    // area where it was dragged. The result is in fractions of the page as shown, kept on the page.
+    internal static class StampClearArea
+    {
+        public static System.Windows.Rect Fractions(StampSpec spec)
+        {
+            double w = Math.Clamp(spec.ClrWidth, 0.01, 1), h = Math.Clamp(spec.ClrHeight, 0.01, 1);
+            double x, y;
+            if (spec.ClrPosH < 0)
+            {
+                x = spec.ClrCustomX - w / 2;
+                y = spec.ClrCustomY - h / 2;
+            }
+            else
+            {
+                const double mx = 0.05, my = 0.04;
+                x = spec.ClrPosH == 0 ? mx : spec.ClrPosH == 2 ? 1 - w - mx : (1 - w) / 2;
+                y = spec.ClrPosV == 0 ? my : spec.ClrPosV == 1 ? (1 - h) / 2 : 1 - h - my;
+            }
+            x = Math.Clamp(x, 0, 1 - w);
+            y = Math.Clamp(y, 0, 1 - h);
+            return new System.Windows.Rect(x, y, w, h);
+        }
+
+        // The area on one page, in the unrotated, crop-relative points redaction uses. The fractions are of the
+        // page as shown, so a page turned by a quarter puts the same corner of the screen under the area.
+        public static KillerPdf.Engine.Documents.PdfContentBounds PageBounds(System.Windows.Rect fractions,
+            double pageWidth, double pageHeight, int rotation)
+        {
+            var (left, bottom, right, top) = Services.RedactionGeometry.CanvasToPage(fractions, pageWidth, pageHeight, 1, 1, rotation);
+            return new KillerPdf.Engine.Documents.PdfContentBounds(left, bottom, right, top);
+        }
     }
 
     // The one size rule for an image watermark, shared by the dialog preview, the on-page stamp and

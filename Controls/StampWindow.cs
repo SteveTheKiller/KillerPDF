@@ -78,6 +78,13 @@ namespace KillerPDF
         private UIElement[] _wmTextOnly = [], _wmImageOnly = [];
         private FrameworkElement _previewColumn = null!;
 
+        // Remove content in area controls (#541)
+        private CheckBox _clrEnable = null!;
+        private ComboBox _clrPos = null!;
+        private Slider _clrWidth = null!, _clrHeight = null!;
+        private TextBox _clrRange = null!;
+        private TwoColumnPanel _clrBody = null!;
+
         private readonly Style? _darkSlider, _darkCombo;
 
         // Brush, never SolidColorBrush: any theme may state a surface as a gradient.
@@ -153,6 +160,8 @@ namespace KillerPDF
             options.Children.Add(BuildWatermarkSection());
             options.Children.Add(PageWindowLayout.Divider());
             options.Children.Add(BuildNumbersSection());
+            options.Children.Add(PageWindowLayout.Divider());
+            options.Children.Add(BuildClearSection());
 
             // ---- Preview: the framed page, with the stepper under the frame ----
             bool paged = _pageProvider != null && _pageCount > 1;
@@ -346,6 +355,43 @@ namespace KillerPDF
             return wrap;
         }
 
+        // ---------- Remove content in area section (#541) ----------
+        // One rectangle, placed like the stamps, whose text, pictures and drawings come off the pages before the
+        // page numbers and watermark go on, so a stamp can replace old numbers, a logo or a footer in one Apply.
+        private StackPanel BuildClearSection()
+        {
+            var wrap = new StackPanel();
+            _clrEnable = SectionToggle(S("Str_Stamp_SecClear"), _spec.ClrEnabled);
+            System.Windows.Automation.AutomationProperties.SetAutomationId(_clrEnable, "StampClearArea");
+            _clrEnable.Checked   += (_, _2) => { UpdateEnabledStates(); Schedule(); };
+            _clrEnable.Unchecked += (_, _2) => { UpdateEnabledStates(); Schedule(); };
+
+            var hint = PageWindowLayout.Hint(S("Str_Stamp_ClearHint"));
+            _clrPos = MakePosCombo(_spec.ClrPosH, _spec.ClrPosV);
+            _clrPos.SelectionChanged += (_, _2) => Schedule();
+            _clrRange = MakeField(_spec.ClrRange);
+            _clrRange.ToolTip = S("Str_Crop_RangeTip");
+            _clrRange.TextChanged += (_, _2) => Schedule();
+            var widthCell = SliderBoxRow(S("Str_Stamp_AreaWidth"), 1, 100, _spec.ClrWidth * 100, out _clrWidth, out _);
+            var heightCell = SliderBoxRow(S("Str_Stamp_AreaHeight"), 1, 100, _spec.ClrHeight * 100, out _clrHeight, out _);
+
+            _clrBody = Grid2(
+                Span(hint),
+                PageWindowLayout.Labeled(S("Str_Stamp_Position"), _clrPos), PageWindowLayout.Labeled(S("Str_Stamp_Pages"), _clrRange),
+                widthCell, heightCell);
+            wrap.Children.Add(PageWindowLayout.HeaderRow(_clrEnable, _clrBody, S("Str_Stamp_SecClear")));
+            wrap.Children.Add(_clrBody);
+            return wrap;
+        }
+
+        // The area's place and size from the controls, written into the spec the preview and Apply read.
+        private void ReadClearArea()
+        {
+            (_spec.ClrPosH, _spec.ClrPosV) = (Positions[Math.Max(0, _clrPos.SelectedIndex)].h, Positions[Math.Max(0, _clrPos.SelectedIndex)].v);
+            _spec.ClrWidth = _clrWidth.Value / 100.0;
+            _spec.ClrHeight = _clrHeight.Value / 100.0;
+        }
+
         // ---------- shared builders ----------
         private static CheckBox SectionToggle(string text, bool on)
         {
@@ -493,10 +539,11 @@ namespace KillerPDF
             // A section's controls work only while its checkbox has it on.
             _wmBody?.IsEnabled = _wmEnable?.IsChecked == true;
             _numBody?.IsEnabled = _numEnable?.IsChecked == true;
+            _clrBody?.IsEnabled = _clrEnable?.IsChecked == true;
             // Nothing to apply unless at least one section is enabled - EXCEPT when the document
             // already has stamps: applying with both sections off is how they are removed (#145).
             _applyBtn?.IsEnabled = _hadExisting
-                || _numEnable?.IsChecked == true || _wmEnable?.IsChecked == true;
+                || _numEnable?.IsChecked == true || _wmEnable?.IsChecked == true || _clrEnable?.IsChecked == true;
         }
 
         // Mirroring only makes sense for a left/right position, so gray it out on a centered one.
@@ -671,6 +718,29 @@ namespace KillerPDF
             double pxPerPt = _pageHpt > 0 ? ph / _pageHpt : 1;   // preview pixels per PDF point
             double mx = pw * 0.05, my = ph * 0.04;
 
+            // The cleared area goes first, under both stamps, as plain paper with a dashed edge showing where it is.
+            if (_clrEnable.IsChecked == true && ParseRange(_clrRange.Text, _pageCount).Contains(_pageIndex))
+            {
+                ReadClearArea();
+                Rect area = StampClearArea.Fractions(_spec);
+                double aw = area.Width * pw, ah = area.Height * ph;
+                var paper = new Border { Width = aw, Height = ah, Background = Brushes.White };
+                var edge = new System.Windows.Shapes.Rectangle
+                {
+                    Width = aw, Height = ah, StrokeThickness = 1, StrokeDashArray = [4, 3], IsHitTestVisible = false
+                };
+                edge.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "SelectionAccent");
+                var areaHost = new Grid { Width = aw, Height = ah };
+                areaHost.Children.Add(paper);
+                areaHost.Children.Add(edge);
+                System.Windows.Automation.AutomationProperties.SetAutomationId(areaHost, "StampClearAreaPreview");
+                if (_spec.ClrPosH < 0)   // custom: drag the area anywhere on the page
+                    MakeDraggable(areaHost, aw, ah, pw, ph, (fx, fy) => { _spec.ClrCustomX = fx; _spec.ClrCustomY = fy; });
+                Canvas.SetLeft(areaHost, area.X * pw);
+                Canvas.SetTop(areaHost, area.Y * ph);
+                _overlay.Children.Add(areaHost);
+            }
+
             // Watermark sits under the page-number text (drawn first).
             if (_wmEnable.IsChecked == true && ParseRange(_wmRange.Text, _pageCount).Contains(_pageIndex))
             {
@@ -826,6 +896,11 @@ namespace KillerPDF
             _wmImageLabel.Text = System.IO.Path.GetFileName(_wmImagePath ?? "");
             _spec.NumCustomX = d.NumCustomX; _spec.NumCustomY = d.NumCustomY;
             _spec.WmCustomX = d.WmCustomX; _spec.WmCustomY = d.WmCustomY;
+            _clrPos.SelectedIndex = PositionIndex(d.ClrPosH, d.ClrPosV);
+            _clrWidth.Value = d.ClrWidth * 100;
+            _clrHeight.Value = d.ClrHeight * 100;
+            _clrRange.Text = d.ClrRange;
+            _spec.ClrCustomX = d.ClrCustomX; _spec.ClrCustomY = d.ClrCustomY;
             Schedule();
         }
 
@@ -852,6 +927,10 @@ namespace KillerPDF
             _spec.WmImagePath = _wmImagePath;
             _spec.WmRange = _wmRange.Text.Trim();
             (_spec.WmPosH, _spec.WmPosV) = (Positions[Math.Max(0, _wmPos.SelectedIndex)].h, Positions[Math.Max(0, _wmPos.SelectedIndex)].v);
+
+            _spec.ClrEnabled = _clrEnable.IsChecked == true;
+            _spec.ClrRange = _clrRange.Text.Trim();
+            ReadClearArea();
 
             Result = _spec;
             Applied = true;

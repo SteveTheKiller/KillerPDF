@@ -801,15 +801,17 @@ namespace KillerPDF.Controls
         /// no region of their own (they share covered content), so they cannot be skipped: every one is approved or
         /// the redaction is cancelled.
         /// </summary>
-        internal bool ApproveEveryRasterPage(IReadOnlyList<int> rasterPages, Window? reviewOwner = null)
+        internal bool ApproveEveryRasterPage(IReadOnlyList<int> rasterPages, Window? reviewOwner = null,
+            bool clearing = false)
         {
             var approved = new List<int>();
             var skipped = new HashSet<int>();
-            return ApproveRasterPages(rasterPages, approved, skipped, reviewOwner) && skipped.Count == 0;
+            return ApproveRasterPages(rasterPages, approved, skipped, reviewOwner, clearing) && skipped.Count == 0;
         }
 
+        // clearing: the Stamp window's Remove content in area asks, so the page is cleared to white, not blacked out.
         internal bool ApproveRasterPages(IReadOnlyList<int> rasterPages, List<int> approved, HashSet<int> skipped,
-            Window? reviewOwner = null)
+            Window? reviewOwner = null, bool clearing = false)
         {
             bool approveRest = false;
             Window? owner = reviewOwner ?? Window.GetWindow(this);
@@ -822,7 +824,8 @@ namespace KillerPDF.Controls
                     ? [Loc("Str_Redact_ConvertPage"), Loc("Str_Redact_ConvertAll"), Loc("Str_Redact_SkipPage"), Loc("Str_Btn_Cancel")]
                     : [Loc("Str_Redact_ConvertPage"), Loc("Str_Redact_SkipPage"), Loc("Str_Btn_Cancel")];
                 int choice = KillerDialog.ShowChoices(owner,
-                    string.Format(Loc("Str_Redact_RasterPrompt"), page + 1), labels, 0, Loc("Str_Lbl_Redact"));
+                    string.Format(Loc(clearing ? "Str_Stamp_ClearRasterPrompt" : "Str_Redact_RasterPrompt"), page + 1),
+                    labels, 0, Loc(clearing ? "Str_Stamp_Suffix" : "Str_Lbl_Redact"));
                 if (!more && choice >= 1) choice++;   // align the two-button layout with the four-button one
                 switch (choice)
                 {
@@ -832,6 +835,76 @@ namespace KillerPDF.Controls
                     default: return false;
                 }
             }
+            return true;
+        }
+
+        /// <summary>
+        /// The Stamp window's Remove content in area (#541), in unrotated, crop-relative page points: the area is
+        /// placed on each page as shown, so a turned page clears the same corner the preview showed.
+        /// </summary>
+        internal List<PdfRedactionRegion> StampClearRegions(StampSpec spec)
+        {
+            var regions = new List<PdfRedactionRegion>();
+            if (_doc is null) return regions;
+            PdfEngineDocumentSession session = EnsureEngineDocumentSession();
+            Rect area = StampClearArea.Fractions(spec);
+            foreach (int page in PdfBurn.StampPageRange(spec.ClrRange, session.PageCount))
+            {
+                double width = session.Pages[page].Width, height = session.Pages[page].Height;
+                if (width <= 0 || height <= 0) continue;
+                regions.Add(new PdfRedactionRegion(page, StampClearArea.PageBounds(area, width, height, EffectiveRotation(page))));
+            }
+            return regions;
+        }
+
+        /// <summary>
+        /// Clears the Stamp window's area from the page content before its stamps go on (#541), as a redaction
+        /// without the box: the file's own text, pictures and drawings there go, and the session's markup stays.
+        /// A page that can only be cleared as an image asks first, like redaction. False means cancelled or failed,
+        /// with the reason on the status bar, so the stamps stay as they were too. <paramref name="cleared"/> counts
+        /// the cleared pages; a cleared file has its undo entry, which also brings back the earlier stamps.
+        /// </summary>
+        internal bool ClearStampArea(StampSpec spec, out int cleared)
+        {
+            cleared = 0;
+            if (_doc is null || _currentFile is null) return false;
+            List<PdfRedactionRegion> regions = StampClearRegions(spec);
+            if (regions.Count == 0) return true;
+            PdfContentRedactionPlan plan;
+            try { plan = PdfEngineIntegration.AnalyzeRedaction(EnsureEngineDocumentSession().Document, regions); }
+            catch (Exception ex)
+            {
+                SetStatus(string.Format(Loc("Str_Stamp_ClearFailed"), ex.Message));
+                return false;
+            }
+            var approved = new List<int>();
+            var skipped = new HashSet<int>();
+            if (!ApproveRasterPages(plan.RasterPages, approved, skipped, clearing: true)) return false;
+            regions.RemoveAll(region => skipped.Contains(region.PageIndex));
+            if (regions.Count == 0) return true;
+
+            Exception? failure = null;
+            bool done = false;
+            Mouse.OverrideCursor = Cursors.Wait;
+            try
+            {
+                SaveTempAndReload(keepAnnotations: true, preserveZoom: true, finalizeSavedFile: path =>
+                {
+                    PdfEngineIntegration.ApplyRedaction(path, regions, approved,
+                        pages => Dispatcher.Invoke(() => ApproveEveryRasterPage(pages, clearing: true)), removeOnly: true);
+                    done = true;
+                });
+            }
+            catch (Exception ex) { failure = ex; }
+            finally { Mouse.OverrideCursor = null; }
+
+            if (failure is OperationCanceledException) return false;
+            if (failure is not null || !done)
+            {
+                SetStatus(string.Format(Loc("Str_Stamp_ClearFailed"), failure?.Message ?? string.Empty));
+                return false;
+            }
+            cleared = regions.Select(region => region.PageIndex).Distinct().Count();
             return true;
         }
 

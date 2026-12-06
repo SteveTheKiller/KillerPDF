@@ -3163,6 +3163,9 @@ namespace KillerPDF.Controls
                 AnnotSnapshot: CaptureAllAnnotationState(),
                 PageRotations: new Dictionary<int, int>(_pageRotations),
                 RedactionSnapshot: CaptureRedactionMarksExt(),
+                // The Stamp window clears page content and changes the stamps in one Apply (#541), so
+                // one Ctrl+Z brings both back. Every other edit leaves the stamps as they were.
+                StampSnapshot: _docStampSpec?.Clone(),
                 FormSnapshot: SnapshotFormValuesForPrint());
 
         private PageAnnotation? CloneHistoryAnnotation(PageAnnotation annotation)
@@ -3397,6 +3400,8 @@ namespace KillerPDF.Controls
                     foreach (var pair in entry.PageRotations)
                         _pageRotations[pair.Key] = pair.Value;
                 RestoreRedactionMarksExt(entry.RedactionSnapshot ?? new([]));
+                _docStampSpec = entry.StampSnapshot?.Clone();
+                RebuildStampInstancesExt();
                 if (entry.FormSnapshot is { } forms)
                 {
                     _formTextValues = new(forms.TextValues);

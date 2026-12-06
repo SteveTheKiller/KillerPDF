@@ -478,6 +478,13 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Stamp_Opacity">Saydamlık</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Karşılıklı sayfalarda yansıt (dış kenar)</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">{0} sayfa damgalandı</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">Alandaki İçeriği Kaldır</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">Bu alandaki metin, resim ve çizimler, geride kutu bırakmadan, sayfa numaraları ve filigran eklenmeden önce sayfalardan kaldırılır.</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">Genişlik (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">Yükseklik (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">{0} sayfada alan temizlendi</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">Alan temizlenemedi: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0}. sayfada alanın altında tek başına kaldırılamayan taranmış bir görüntü, geçiş veya çizim var.&#10;&#10;Sayfa, alanı beyaza temizlenmiş kendi görüntüsüyle değiştirilebilir. Alanın dışındaki metin aranabilir kalır, ancak bu sayfadaki başka hiçbir şey daha sonra düzenlenemez.</sys:String>
     <sys:String x:Key="Str_Pos_Custom">Özel (önizlemede sürükle)</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Sayfaları Damgala (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Sayfaları Damgala</sys:String>

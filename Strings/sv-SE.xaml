@@ -559,6 +559,13 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_Stamp_Opacity">Opacitet</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Spegla på motstående sidor (ytterkant)</sys:String>
     <sys:String x:Key="Str_Stamp_Applied">Stämplade {0} sida/sidor</sys:String>
+    <sys:String x:Key="Str_Stamp_SecClear">Ta bort innehåll i område</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearHint">Text, bilder och teckningar i det här området tas bort från sidorna, utan att någon ruta lämnas kvar, innan sidnummer och vattenstämpel läggs på.</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaWidth">Bredd (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_AreaHeight">Höjd (%)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Rensade området på {0} sida/sidor</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearFailed">Det gick inte att rensa området: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Sidan {0} har en skannad bild, en toning eller grafik under området som inte kan tas bort separat.&#10;&#10;Sidan kan ersättas med en bild av sig själv där området är rensat till vitt. Text utanför området förblir sökbar, men inget annat på sidan kan redigeras efteråt.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Stämpla sidor (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Stämpla sidor</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Nederst i mitten</sys:String>

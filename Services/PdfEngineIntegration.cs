@@ -2655,10 +2655,12 @@ internal static partial class PdfEngineIntegration
     /// page needing an image the first plan did not (#499). This re-plans on the bytes it redacts and
     /// hands any page not yet approved to <paramref name="approveMore"/>; false cancels with the file
     /// untouched. Without the callback such a page still fails as the engine refuses it.
+    /// With <paramref name="removeOnly"/> the regions only clear the page for the Stamp window's Remove content
+    /// in area (#541): no box is drawn, and the annotations, fields and document information stay.
     /// </remarks>
     internal static PdfContentRedactionResult ApplyRedaction(string path,
         IReadOnlyList<PdfRedactionRegion> regions, IReadOnlyCollection<int> approvedRasterPages,
-        Func<IReadOnlyList<int>, bool>? approveMore = null)
+        Func<IReadOnlyList<int>, bool>? approveMore = null, bool removeOnly = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(regions);
@@ -2678,7 +2680,9 @@ internal static partial class PdfEngineIntegration
             {
                 ApprovedRasterPages = approved,
                 AllowSignatureInvalidation = true,
-                FontResolver = InstalledPdfFontResolver.Instance
+                FontResolver = InstalledPdfFontResolver.Instance,
+                RemoveOnly = removeOnly,
+                ClearDocumentMetadata = !removeOnly
             });
         ReplaceWithBuiltResult(path, result.Document.ToArray());
         return result;
