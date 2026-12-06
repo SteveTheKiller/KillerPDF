@@ -73,7 +73,11 @@ internal static class StartupLayoutSmoke
     {
         owner.Opacity = 1;
         var label = (UIElement)owner.FindName("VersionLabel");
-        label.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
+        // The version opens About through the kit link's Click, which a click, Enter and Space all raise. A raised
+        // mouse press is no click, because the link also needs the pointer over it on release.
+        var click = (RoutedEvent)owner.GetType().Assembly.GetType("KillerFamily.Controls.FooterLink", true)!
+            .GetField("ClickEvent")!.GetValue(null)!;
+        label.RaiseEvent(new RoutedEventArgs(click, label));
         var about = (FrameworkElement)owner.FindName("AboutOverlay");
         Wait(() => about.IsVisible && about.Opacity > .95, "About opens from version label");
         // Every setting moved to App Settings, so the card itself carries no check box and no Clear all Data.
