@@ -167,6 +167,7 @@
     <sys:String x:Key="Str_KS_Title">Bližnjice na tipkovnici</sys:String>
     <sys:String x:Key="Str_KS_FormField">Izpolnljivo besedilno polje</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Naslednja vrsta oblike</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Označi: okvir ali čopič</sys:String>
     <sys:String x:Key="Str_ToolSearch">Poišči orodja</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Ni ustreznih orodij ali ukazov</sys:String>
     <sys:String x:Key="Str_KS_File">DATOTEKA</sys:String>

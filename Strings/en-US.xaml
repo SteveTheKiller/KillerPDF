@@ -184,6 +184,7 @@ The page can be replaced with an image of itself with the marked areas blacked o
     <sys:String x:Key="Str_KS_Title">Keyboard Shortcuts</sys:String>
     <sys:String x:Key="Str_KS_FormField">Fillable text field</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Next shape type</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Highlight Box or Brush</sys:String>
     <sys:String x:Key="Str_ToolSearch">Search Tools</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">No matching tools or commands</sys:String>
     <sys:String x:Key="Str_KS_File">FILE</sys:String>

@@ -183,6 +183,7 @@
     <sys:String x:Key="Str_KS_Title">Комбінації клавіш</sys:String>
     <sys:String x:Key="Str_KS_FormField">Текстове поле для заповнення</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Наступний тип фігури</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Виділення: прямокутник або пензель</sys:String>
     <sys:String x:Key="Str_ToolSearch">Пошук інструментів</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Немає відповідних інструментів або команд</sys:String>
     <sys:String x:Key="Str_KS_File">ФАЙЛ</sys:String>

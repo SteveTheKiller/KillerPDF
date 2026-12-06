@@ -183,6 +183,7 @@ Có thể thay trang bằng hình ảnh của chính nó với các vùng đã �
     <sys:String x:Key="Str_KS_Title">Phím tắt bàn phím</sys:String>
     <sys:String x:Key="Str_KS_FormField">Trường văn bản điền được</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Loại hình vẽ tiếp theo</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Đánh dấu: hộp hoặc cọ</sys:String>
     <sys:String x:Key="Str_ToolSearch">Tìm công cụ</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Không có công cụ hoặc lệnh phù hợp</sys:String>
     <sys:String x:Key="Str_KS_File">TỆP</sys:String>

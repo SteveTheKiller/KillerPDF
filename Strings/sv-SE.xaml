@@ -184,6 +184,7 @@ Sidan kan ersättas med en bild av sig själv där de markerade områdena är sv
     <sys:String x:Key="Str_KS_Title">Kortkommandon</sys:String>
     <sys:String x:Key="Str_KS_FormField">Ifyllbart textfält</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Nästa formtyp</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Färgmarkering: ruta eller pensel</sys:String>
     <sys:String x:Key="Str_ToolSearch">Sök verktyg</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Inga matchande verktyg eller kommandon</sys:String>
     <sys:String x:Key="Str_KS_File">FIL</sys:String>

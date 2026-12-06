@@ -183,6 +183,7 @@ Stronę można zastąpić jej obrazem z zaczernionymi zaznaczonymi obszarami. Te
     <sys:String x:Key="Str_KS_Title">Skróty Klawiaturowe</sys:String>
     <sys:String x:Key="Str_KS_FormField">Wypełnialne pole tekstowe</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Następny typ kształtu</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Podświetl: prostokąt lub pędzel</sys:String>
     <sys:String x:Key="Str_ToolSearch">Szukaj narzędzi</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Brak pasujących narzędzi i poleceń</sys:String>
     <sys:String x:Key="Str_KS_File">PLIK</sys:String>

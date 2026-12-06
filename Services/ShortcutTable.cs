@@ -239,6 +239,7 @@ namespace KillerPDF
             // which renumbered every time a tool was added and could not reach past the tenth.
             B("T",               "Str_Lbl_Text",      "Tools", Cap("T")),
             B("H",               "Str_Lbl_Highlight", "Tools", Cap("H")),
+            B("%shift%+H",       "Str_KS_HighlightKind", "Tools", Cap("Shift:H")),
             B("L (%or% U)",      "Str_Lbl_Line",      "Tools", Cap("L"), Cap("U")),
             B("O",               "Str_Lbl_Shape",     "Tools", Cap("O")),
             B("%shift%+O",       "Str_KS_NextShape",  "Tools", Cap("Shift:O")),

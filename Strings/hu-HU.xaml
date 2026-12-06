@@ -183,6 +183,7 @@ Az oldal lecserélhető a saját képére, amelyen a megjelölt területek feket
     <sys:String x:Key="Str_KS_Title">Billentyűparancsok</sys:String>
     <sys:String x:Key="Str_KS_FormField">Kitölthető szövegmező</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Következő alakzattípus</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Kiemelés: téglalap vagy ecset</sys:String>
     <sys:String x:Key="Str_ToolSearch">Eszközök keresése</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Nincs egyező eszköz vagy parancs</sys:String>
     <sys:String x:Key="Str_KS_File">FÁJL</sys:String>

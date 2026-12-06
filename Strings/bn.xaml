@@ -179,6 +179,7 @@
     <sys:String x:Key="Str_KS_Title">কীবোর্ড শর্টকাট</sys:String>
     <sys:String x:Key="Str_KS_FormField">পূরণযোগ্য টেক্সট ক্ষেত্র</sys:String>
     <sys:String x:Key="Str_KS_NextShape">পরবর্তী আকৃতির ধরন</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">হাইলাইট বক্স বা ব্রাশ</sys:String>
     <sys:String x:Key="Str_ToolSearch">টুল খুঁজুন</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">মিলে যাওয়া কোনো টুল বা কমান্ড নেই</sys:String>
     <sys:String x:Key="Str_KS_File">ফাইল</sys:String>

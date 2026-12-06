@@ -635,6 +635,14 @@ namespace KillerPDF.Shell
                 CycleMeasureMode();
                 e.Handled = true;
             }
+            else if (key == Key.H && mods == ModifierKeys.Shift && _doc is not null
+                     && ShortcutsOverlay.Visibility != Visibility.Visible
+                     && AboutOverlay.Visibility != Visibility.Visible)
+            {
+                // Shift+H pairs with the Highlight key H: switches between Box and Brush (#514).
+                ToggleHighlightKind();
+                e.Handled = true;
+            }
             // App-wide accessibility size (AppScale.cs), distinct from the Ctrl+wheel page zoom:
             // Ctrl+Shift +/- steps the whole-app size, Ctrl+Shift+0 resets it. Works with no
             // mouse; the wheel-over-logo gesture drives the same scale.

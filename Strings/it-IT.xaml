@@ -183,6 +183,7 @@ La pagina può essere sostituita da un'immagine di sé stessa con le aree contra
     <sys:String x:Key="Str_KS_Title">Scorciatoie tastiera</sys:String>
     <sys:String x:Key="Str_KS_FormField">Campo testo compilabile</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Tipo di forma successivo</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Evidenzia: riquadro o pennello</sys:String>
     <sys:String x:Key="Str_ToolSearch">Cerca strumenti</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Nessuno strumento o comando corrispondente</sys:String>
     <sys:String x:Key="Str_KS_File">FILE</sys:String>

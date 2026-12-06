@@ -183,6 +183,7 @@ Siden kan erstattes med et bilde av seg selv der de markerte områdene er sverte
     <sys:String x:Key="Str_KS_Title">Hurtigtaster</sys:String>
     <sys:String x:Key="Str_KS_FormField">Fyllbart tekstfelt</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Neste formtype</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Utheving: boks eller pensel</sys:String>
     <sys:String x:Key="Str_ToolSearch">Søk i verktøy</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Ingen samsvarende verktøy eller kommandoer</sys:String>
     <sys:String x:Key="Str_KS_File">FIL</sys:String>

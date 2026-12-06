@@ -179,6 +179,7 @@
     <sys:String x:Key="Str_KS_Title">键盘快捷键</sys:String>
     <sys:String x:Key="Str_KS_FormField">可填写文本字段</sys:String>
     <sys:String x:Key="Str_KS_NextShape">下一个形状类型</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">高亮标记：方框或画笔</sys:String>
     <sys:String x:Key="Str_ToolSearch">搜索工具</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">没有匹配的工具或命令</sys:String>
     <sys:String x:Key="Str_KS_File">文件</sys:String>

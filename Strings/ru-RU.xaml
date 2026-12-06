@@ -183,6 +183,7 @@
     <sys:String x:Key="Str_KS_Title">Сочетания клавиш</sys:String>
     <sys:String x:Key="Str_KS_FormField">Заполняемое текстовое поле</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Следующий тип формы</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Маркер: прямоугольник или кисть</sys:String>
     <sys:String x:Key="Str_ToolSearch">Поиск инструментов</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Нет подходящих инструментов или команд</sys:String>
     <sys:String x:Key="Str_KS_File">ФАЙЛ</sys:String>

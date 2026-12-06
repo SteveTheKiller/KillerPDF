@@ -183,6 +183,7 @@
     <sys:String x:Key="Str_KS_Title">キーボードショートカット</sys:String>
     <sys:String x:Key="Str_KS_FormField">入力可能なテキストフィールド</sys:String>
     <sys:String x:Key="Str_KS_NextShape">次の図形の種類</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">ハイライト: ボックスまたはブラシ</sys:String>
     <sys:String x:Key="Str_ToolSearch">ツールを検索</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">一致するツールやコマンドはありません</sys:String>
     <sys:String x:Key="Str_KS_File">ファイル</sys:String>

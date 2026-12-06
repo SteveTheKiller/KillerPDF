@@ -179,6 +179,7 @@ La página se puede sustituir por una imagen de sí misma con las áreas marcada
     <sys:String x:Key="Str_KS_Title">Atajos de teclado</sys:String>
     <sys:String x:Key="Str_KS_FormField">Campo de texto rellenable</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Siguiente tipo de forma</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Resaltar: rectángulo o pincel</sys:String>
     <sys:String x:Key="Str_ToolSearch">Buscar herramientas</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">No hay herramientas ni comandos que coincidan</sys:String>
     <sys:String x:Key="Str_KS_File">ARCHIVO</sys:String>

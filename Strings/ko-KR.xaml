@@ -184,6 +184,7 @@
     <sys:String x:Key="Str_KS_Title">바로 가기 키</sys:String>
     <sys:String x:Key="Str_KS_FormField">입력 가능한 텍스트 필드</sys:String>
     <sys:String x:Key="Str_KS_NextShape">다음 도형 유형</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">강조 표시: 상자 또는 브러시</sys:String>
     <sys:String x:Key="Str_ToolSearch">도구 검색</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">일치하는 도구나 명령이 없습니다</sys:String>
     <sys:String x:Key="Str_KS_File">파일</sys:String>

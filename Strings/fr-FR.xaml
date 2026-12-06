@@ -183,6 +183,7 @@ La page peut être remplacée par une image d'elle-même avec les zones marquée
     <sys:String x:Key="Str_KS_Title">Raccourcis clavier</sys:String>
     <sys:String x:Key="Str_KS_FormField">Champ de texte remplissable</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Type de forme suivant</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Surligner : rectangle ou pinceau</sys:String>
     <sys:String x:Key="Str_ToolSearch">Rechercher des outils</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Aucun outil ni aucune commande ne correspond</sys:String>
     <sys:String x:Key="Str_KS_File">FICHIER</sys:String>

@@ -183,6 +183,7 @@ Stránku lze nahradit jejím obrázkem se začerněnými označenými oblastmi. 
     <sys:String x:Key="Str_KS_Title">Klávesové zkratky</sys:String>
     <sys:String x:Key="Str_KS_FormField">Vyplnitelné textové pole</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Další typ tvaru</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Zvýraznění: obdélník nebo štětec</sys:String>
     <sys:String x:Key="Str_ToolSearch">Hledat nástroje</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Žádné odpovídající nástroje ani příkazy</sys:String>
     <sys:String x:Key="Str_KS_File">SOUBOR</sys:String>

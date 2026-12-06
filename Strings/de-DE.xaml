@@ -179,6 +179,7 @@ Die Seite kann durch ein Bild ihrer selbst ersetzt werden, in dem die markierten
     <sys:String x:Key="Str_KS_Title">Tastenkürzel</sys:String>
     <sys:String x:Key="Str_KS_FormField">Ausfüllbares Textfeld</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Nächste Formart</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Hervorheben: Rechteck oder Pinsel</sys:String>
     <sys:String x:Key="Str_ToolSearch">Werkzeuge suchen</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Keine passenden Werkzeuge oder Befehle</sys:String>
     <sys:String x:Key="Str_KS_File">DATEI</sys:String>

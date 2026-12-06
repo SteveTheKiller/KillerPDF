@@ -179,6 +179,7 @@ Sayfa, işaretli alanları karartılmış kendi görüntüsüyle değiştirilebi
     <sys:String x:Key="Str_KS_Title">Klavye Kısayolları</sys:String>
     <sys:String x:Key="Str_KS_FormField">Doldurulabilir metin alanı</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Sonraki şekil türü</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Vurgula: kutu veya fırça</sys:String>
     <sys:String x:Key="Str_ToolSearch">Araç ara</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Eşleşen araç veya komut yok</sys:String>
     <sys:String x:Key="Str_KS_File">DOSYA</sys:String>

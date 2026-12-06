@@ -54,6 +54,15 @@ namespace KillerPDF.Shell
             else SetTool(EditTool.Shape);
         }
 
+        /// <summary>Shift+H: switches the Highlight tool between Box and Brush and arms it, the same
+        /// change as clicking the other kind button on the highlight bar (#514).</summary>
+        private void ToggleHighlightKind()
+        {
+            _highlightBrush = !_highlightBrush;
+            if (_currentTool == EditTool.Highlight) ShowDrawSettings(EditTool.Highlight);
+            else SetTool(EditTool.Highlight);
+        }
+
         /// <summary>Mouse-down entry for the Shapes tool (called from Canvas_MouseLeftButtonDown).</summary>
         private void ShapeToolMouseDown(int pageIdx, Point pos, MouseButtonEventArgs e)
         {

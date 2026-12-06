@@ -181,6 +181,7 @@
     <sys:String x:Key="Str_KS_Title">鍵盤快速鍵</sys:String>
     <sys:String x:Key="Str_KS_FormField">可填寫文字欄位</sys:String>
     <sys:String x:Key="Str_KS_NextShape">下一個形狀類型</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">螢光標記：方框或筆刷</sys:String>
     <sys:String x:Key="Str_ToolSearch">搜尋工具</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">沒有符合的工具或命令</sys:String>
     <sys:String x:Key="Str_KS_File">檔案</sys:String>

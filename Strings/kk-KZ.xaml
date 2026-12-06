@@ -104,6 +104,7 @@
     <sys:String x:Key="Str_KS_Title">Пернелер тіркесімі</sys:String>
     <sys:String x:Key="Str_KS_FormField">Толтырылатын мәтін өрісі</sys:String>
     <sys:String x:Key="Str_KS_NextShape">Келесі пішін түрі</sys:String>
+    <sys:String x:Key="Str_KS_HighlightKind">Бояп белгілеу: тіктөртбұрыш немесе қылқалам</sys:String>
     <sys:String x:Key="Str_ToolSearch">Құралдарды іздеу</sys:String>
     <sys:String x:Key="Str_ToolSearch_None">Сәйкес құралдар немесе пәрмендер жоқ</sys:String>
     <sys:String x:Key="Str_KS_File">ФАЙЛ</sys:String>
