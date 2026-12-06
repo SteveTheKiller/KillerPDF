@@ -4,12 +4,15 @@ All notable changes to The KillerPDF.Engine are documented here. Application cha
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.9.9]
+## [1.9.9] - 2026-12-05
 
-1.9.9 draws the Taiwanese stroke fonts correctly and can clear part of a page without a redaction box.
+1.9.9 reads Hebrew and Arabic in reading order, draws the Taiwanese stroke fonts correctly and can clear part of a page without a redaction box.
 
 ### Fixed
 
+- Extracted words and lines in Hebrew and Arabic that a PDF draws left to right come back in reading order, so text search and redaction find them. Numbers and Latin letters inside keep their own order, and text already stored in reading order is left alone (#545).
+- Redacting a page whose scan sits in a stamp annotation draws that annotation into the page image, so the scan stays around the redaction boxes instead of leaving only the boxes on a blank page (#499).
+- A page-label range with neither a style nor a prefix reads as empty labels, so page edits on those PDFs no longer fail (#548).
 - DFKai-SB, MingLiU, PMingLiU and the other DynaLab stroke fonts draw correctly instead of as scrambled strokes. The engine runs only these fonts' own TrueType instructions, which put each stroke in place.
 - A thin outline over a letter's own fill in another color keeps its true width at small sizes. A one-pixel minimum painted the whole letter in the outline color.
 

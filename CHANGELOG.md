@@ -4,57 +4,50 @@ All notable changes to KillerPDF are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.9.9]
+## [1.9.9] - 2026-12-05
 
-1.9.9 brings bug fixes, a Hand tool, a highlighter brush, clearing an area before stamping, text stamps with dates and pick lists, and OneDrive in the file dialog.
+1.9.9 adds text stamps with dates and pick lists, a highlighter brush, clearing an area before stamping, a Hand tool and opening at a page, and fixes Hebrew and Arabic search, Taiwanese stroke fonts and printing of broken PDFs.
 
 ### Fixed
 
-- With "Don't remember recently opened files" on, KillerPDF no longer keeps the page and zoom each file was left at, and turning it on clears that list too.
-- In Light, text fields have a darker edge, so they stand out from the window.
-- Chinese text in DFKai-SB, MingLiU, PMingLiU and the other DynaLab stroke fonts shows as proper characters instead of scrambled strokes.
-- With Windows scaling above 100%, such as a 4K monitor at 150%, the page's border no longer shows as a line under the active tab.
-- The rename, signature, image picker, measurement and split dialogs sit 8px from the window's sides and 8px around their buttons, instead of up to 20px. The page windows keep 8px under their buttons instead of 12px.
-- The installer's error box keeps 8px around its message and OK button, instead of up to 22px.
-- Letters with a thin outline in a second color, such as a red heading outlined in darker red, no longer turn into a solid bar in thumbnails and zoomed-out pages.
-- OCR reads text inside ruled tables, such as account codes on a scanned coding sheet, a row between two heavy rules, and colored country tables, including dark text on a dark cell fill. Those used to come out missing or as junk.
-- Selecting or finding OCR text covers a word's opening letters, such as the "(W" in "(While", instead of skipping them.
-- In the file dialog, F4 or Alt+Down opens the recent locations and the arrow keys walk them. Screen readers name the path box, the sort button and the file list.
-- Enter and Space on the footer version open About, as a click does.
-- A card opened over another card stays open.
 - Switching tabs with Crop on no longer crashes KillerPDF (#544).
-- Esc closes Find in one press, the shortcuts card keeps its full size every time it opens, and shortcut keys read `Ctrl+,` and `Alt+Shift+↑` instead of key names (#546).
-- A PDF opened from File Explorer brings KillerPDF to the front when it starts, instead of leaving it behind Explorer on the taskbar (#551).
 - Find, Find and Redact, the `redact` command and text export read Hebrew and Arabic in reading order, so a word like שלום is found and redacted. Those used to be stored backwards and missed (#545).
+- PDFs that open fine but break the format's rules, such as a dictionary that names the same key twice or an update that changes an object's generation, print again. They used to stop with a duplicate key or invalid generation transition error (#552, #553).
 - Redacting a scanned page whose scan sits in a stamp keeps the scan around the black boxes. Turning that page into an image used to leave only the boxes on a blank page (#499).
 - PDFs whose page labels have a range with neither a style nor a prefix take headers, footers and a table of contents, and their pages can be inserted, removed, moved and merged. Those used to fail (#548, thanks @andretorresdg).
-- PDFs that open fine but break the format's rules, such as a dictionary that names the same key twice or an update that changes an object's generation, print again. They used to stop with a duplicate key or invalid generation transition error (#552, #553).
+- Chinese text in DFKai-SB, MingLiU, PMingLiU and the other DynaLab stroke fonts shows as proper characters instead of scrambled strokes.
+- OCR reads text inside ruled tables, such as account codes on a scanned coding sheet, a row between two heavy rules, and colored country tables, including dark text on a dark cell fill. Those used to come out missing or as junk. Selecting or finding OCR text also covers a word's opening letters, such as the "(W" in "(While".
+- With "Don't remember recently opened files" on, KillerPDF no longer keeps the page and zoom each file was left at, and turning it on clears that list too.
+- A PDF opened from File Explorer brings KillerPDF to the front when it starts, instead of leaving it behind Explorer on the taskbar (#551).
+- Letters with a thin outline in a second color, such as a red heading outlined in darker red, no longer turn into a solid bar in thumbnails and zoomed-out pages.
+- Esc closes Find in one press, the shortcuts card keeps its full size every time it opens, and shortcut keys read `Ctrl+,` and `Alt+Shift+↑` instead of key names (#546).
+- In the file dialog, F4 or Alt+Down opens the recent locations and the arrow keys walk them. Screen readers name the path box, the sort button and the file list.
+- With Windows scaling above 100%, such as a 4K monitor at 150%, the page's border no longer shows as a line under the active tab.
+- A card opened over another card stays open, and Enter and Space on the footer version open About, as a click does.
+- In Light, text fields have a darker edge, so they stand out from the window.
+- The rename, signature, image picker, measurement and split dialogs and the installer's error box sit 8px from their sides and 8px around their buttons, instead of up to 22px. The page windows keep 8px under their buttons instead of 12px.
 
 ### Changed
 
+- Every button fills with the selection color while pressed, from the main toolbar to tabs, sidebars, the footer, calendars, dialogs and the window caption buttons. The buttons on the tool options bars (Bold, Italic, Strikethrough, Underline, size steppers, shape and measure types, colors) look like the main toolbar's, with no box, and light up under the pointer.
 - Hiding and showing the toolbar (Alt+M) slides it shut and open the same way the sidebar does.
-- The portable copy's PORTABLE link sits in the footer between the version and the copyright, as text instead of a button, and still opens the install dialog.
-- The version, PORTABLE and copyright links in the footer brighten under the pointer, without an underline, and dim while clicked.
-- The buttons on the tool options bars (Bold, Italic, Strikethrough, Underline, size steppers, shape and measure types, colors) look like the main toolbar's. They have no box, light up under the pointer and fill with the selection color while pressed or on.
-- Every button fills with the selection color while pressed, from the main toolbar to tabs, sidebars, the footer, calendars, dialogs and the window caption buttons.
-- On 98SE, the main toolbar and tool options buttons raise a beveled edge under the pointer and sink it while pressed, since the hover color matches the bar.
 - Card tile captions wrap in full instead of cutting off after two lines, and a card widens its captions when one word is too long, so long Russian and German words show whole.
+- The page, picture, markup and comment cards share one header. A long title fades at the card's edge, scrolls to its end once when the card opens, and scrolls again under the pointer. Card dividers and menu separators fade out at their ends, and a card of four tiles sits two by two.
 - Horizontal scrollbars float over the content like the vertical ones, without an empty strip along the bottom. 98SE keeps its classic bar row.
-- The page, picture, markup and comment cards share one header. A long title fades at the card's edge, scrolls to its end once when the card opens, and scrolls again under the pointer.
-- Card dividers and menu separators fade out at their ends, and a card of four tiles sits two by two.
+- The portable copy's PORTABLE link sits in the footer between the version and the copyright, as text instead of a button, and still opens the install dialog. The footer's links brighten under the pointer, without an underline, and dim while clicked.
+- On 98SE, icon-only buttons are flat Windows 98 toolbar buttons, the default button has a black frame, push buttons sink when pressed, and the main button is gray instead of colored. The toolbar and tool options buttons raise a beveled edge under the pointer and sink it while pressed.
 - The icon in the file dialog and confirmation boxes sits square in the caption's corner, 2px in and 2px down.
-- On 98SE, icon-only buttons are flat Windows 98 toolbar buttons, the default button has a black frame, push buttons sink when pressed, and the main button is gray instead of colored.
 
 ### Added
 
-- App Settings has Forget trusted sites, so KillerPDF asks again before opening a browser PDF from a site you chose to always open. Its tooltip lists those sites.
-- With the toolbar hidden (Alt+M), a "..." button in the title bar opens a Toolbar card with every toolbar command as a tile, followed by Customize toolbar and Hide toolbar, which brings the toolbar back.
-- A Hand tool (P) drags the page around, in the toolbar's More menu (#539, thanks @Shakil-Ahmmed-Dev).
-- The file dialog lists OneDrive below Pictures with Explorer's icon, while OneDrive is signed in and shows in Explorer (#547, thanks @BabuteDreams).
-- KillerPDF can open a PDF at a given page from the command line, with `--page N` or `file.pdf#page=N`. A file that's already open switches to its tab and goes to that page, and a page past the end opens at the last one (#555).
+- The Sign card has Text Stamps, saved stamps of your own text such as "Received 2026/12/05 Terada", in your font, size and color with an optional frame. `{date:yyyy/MM/dd}` and other date formats fill in when the stamp is placed, and a `g` in the format gives the Japanese era, such as 令和8年. Lists you set up once, such as names or review comments, come with a default and can be changed from a drop-down when placing. A placed stamp is ordinary markup that never changes afterward (#542, thanks @terada-d).
 - The Highlight tool has a Brush next to Box, for painting freehand over handwriting, scans and pictures. Its strokes highlight like a box does, so the writing under them stays dark, Size sets the width, and Shift+H switches between Box and Brush (#514, thanks @bharath6115).
 - The Stamp window has Remove Content in Area, for one rectangle placed like the stamps, over the same page range. Text, pictures and drawings in it come off the pages with no box left behind, before the page numbers and watermark go on, so a new number can replace an old one or a footer. The preview shows the area cleared, and one Undo brings back both the content and the old stamps (#541, thanks @terada-d).
-- The Sign card has Text Stamps, saved stamps of your own text such as "Received 2026/12/05 Terada", in your font, size and color with an optional frame. `{date:yyyy/MM/dd}` and other date formats fill in when the stamp is placed, and a `g` in the format gives the Japanese era, such as 令和8年. Lists you set up once, such as names or review comments, come with a default and can be changed from a drop-down when placing. A placed stamp is ordinary markup that never changes afterward (#542, thanks @terada-d).
+- A Hand tool (P) drags the page around, in the toolbar's More menu (#539, thanks @Shakil-Ahmmed-Dev).
+- KillerPDF can open a PDF at a given page from the command line, with `--page N` or `file.pdf#page=N`. A file that's already open switches to its tab and goes to that page, and a page past the end opens at the last one (#555).
+- The file dialog lists OneDrive below Pictures with Explorer's icon, while OneDrive is signed in and shows in Explorer (#547, thanks @BabuteDreams).
+- With the toolbar hidden (Alt+M), a "..." button in the title bar opens a Toolbar card with every toolbar command as a tile, followed by Customize toolbar and Hide toolbar, which brings the toolbar back.
+- App Settings has Forget trusted sites, so KillerPDF asks again before opening a browser PDF from a site you chose to always open. Its tooltip lists those sites.
 
 ## [1.9.8] - 2026-11-28
 
