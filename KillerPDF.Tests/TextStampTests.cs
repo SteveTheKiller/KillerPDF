@@ -14,7 +14,7 @@ public sealed class TextStampTests
 {
     private static readonly DateTime Now = new(2026, 12, 5, 9, 7, 0);
 
-    private static readonly TextStampVariable Name = new() { Name = "Name", Values = ["Terada", "Yamada"], Default = "Terada" };
+    private static readonly TextStampVariable Name = new() { Name = "Name", Values = ["Mara", "Yamada"], Default = "Mara" };
     private static readonly TextStampVariable Comment = new() { Name = "Comment", Values = ["OK", "Checked", "Needs fix"], Default = "OK" };
 
     private static string Resolve(string text, params (string Name, string Value)[] values) =>
@@ -126,7 +126,7 @@ public sealed class TextStampTests
             Resolve("{date:yyyy/MM/dd} {Name} [{Comment}]", ("Name", "Yamada"), ("Comment", "Checked")));
 
     [Fact]
-    public void AJapaneseVariableNameWorks() => Assert.Equal("寺田 確認", Resolve("{名前} {判定}", ("名前", "寺田"), ("判定", "確認")));
+    public void AJapaneseVariableNameWorks() => Assert.Equal("山田 確認", Resolve("{名前} {判定}", ("名前", "山田"), ("判定", "確認")));
 
     [Theory]
     [InlineData("{Unknown} stays", "{Unknown} stays")]
@@ -135,7 +135,7 @@ public sealed class TextStampTests
     [InlineData("open {Name", "open {Name")]
     [InlineData("{date:%}", "{date:%}")]
     public void AnythingItCannotReadStaysAsText(string text, string expected) =>
-        Assert.Equal(expected, Resolve(text, ("Name", "Terada")));
+        Assert.Equal(expected, Resolve(text, ("Name", "Mara")));
 
     [Fact]
     public void ThePickerAsksForEachListVariableOnceInOrder()
@@ -175,7 +175,7 @@ public sealed class TextStampTests
             reread.Load();
             Assert.Null(reread.PreservedDamagedFile);
             Assert.Equal("{date:yyyy/MM/dd} {Name}", Assert.Single(reread.Library.Templates).Text);
-            Assert.Equal(["Terada", "Yamada"], Assert.Single(reread.Library.Variables).Values);
+            Assert.Equal(["Mara", "Yamada"], Assert.Single(reread.Library.Variables).Values);
 
             File.WriteAllText(file, "{ not json");
             var damaged = new TextStampStore(folder, file);
@@ -213,7 +213,7 @@ public sealed class TextStampTests
         {
             File.WriteAllBytes(path, new PdfDocumentBuilder().AddPage(300, 200, new PdfContentStreamBuilder()).Build());
             var template = new TextStampTemplate { Text = "{date:yyyy/MM/dd} {名前}", Frame = true };
-            var stamp = TextStampPlacement.Build(template, Resolve(template.Text, ("名前", "寺田")), 0, new Point(20, 20), 300, 200);
+            var stamp = TextStampPlacement.Build(template, Resolve(template.Text, ("名前", "山田")), 0, new Point(20, 20), 300, 200);
             var annotations = new Dictionary<int, List<PageAnnotation>> { [0] = [.. stamp] };
 
             // The print and flatten burn draws the stamp into the page, so its glyphs must come from a font that has them.
@@ -221,7 +221,7 @@ public sealed class TextStampTests
 
             string text = new PdfPageContentReader(PdfDocument.Open(File.ReadAllBytes(path))).Read(0).Text;
             Assert.Contains("2026/12/05", text);
-            Assert.Contains("寺田", text);
+            Assert.Contains("山田", text);
         }
         finally { Directory.Delete(folder, true); }
     }
@@ -231,11 +231,11 @@ public sealed class TextStampTests
     {
         var template = new TextStampTemplate { Text = "x", FontSize = 14, Frame = true };
 
-        IReadOnlyList<PageAnnotation> stamp = TextStampPlacement.Build(template, "2026/12/05 Terada [OK]", 2, new Point(40, 50), 600, 800);
+        IReadOnlyList<PageAnnotation> stamp = TextStampPlacement.Build(template, "2026/12/05 Mara [OK]", 2, new Point(40, 50), 600, 800);
 
         var text = Assert.IsType<TextAnnotation>(stamp[1]);
         var frame = Assert.IsType<InkAnnotation>(stamp[0]);
-        Assert.Equal("2026/12/05 Terada [OK]", text.Content);
+        Assert.Equal("2026/12/05 Mara [OK]", text.Content);
         Assert.Equal(2, text.PageIndex);
         Assert.NotEqual("", text.GroupId);
         Assert.Equal(text.GroupId, frame.GroupId);
@@ -267,7 +267,7 @@ public sealed class TextStampTests
     {
         var template = new TextStampTemplate { Text = "x", FontSize = 14, Frame = true };
 
-        IReadOnlyList<PageAnnotation> stamp = TextStampPlacement.Build(template, "2026/12/05 Terada", 0, new Point(590, 790), 600, 800);
+        IReadOnlyList<PageAnnotation> stamp = TextStampPlacement.Build(template, "2026/12/05 Mara", 0, new Point(590, 790), 600, 800);
 
         var frame = Assert.IsType<InkAnnotation>(stamp[0]);
         Assert.True(frame.Points.Max(point => point.X) <= 600);
