@@ -23,81 +23,59 @@
 <meta name="twitter:description" content="Free, open-source PDF editor for Windows that also reads EPUB books and DjVu scans. Installer or portable edition. No account, subscription, or telemetry. GPLv3.">
 <meta name="twitter:image" content="https://killerpdf.net/og-image.jpg">
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="4036b11d-f6c0-4254-b448-933d3e38b0cb"></script>
-<link rel="stylesheet" href="kp.css?v=38">
+<link rel="stylesheet" href="kp.css?v=39">
 <style>
 /* ---- Page-specific (landing) ---- */
-.content-inner { max-width: 1100px; margin: 0 auto; padding: 0 28px 50px; }
+.content-inner { max-width: 1180px; margin: 0 auto; padding: 0 28px 50px; }
 
-/* Hero */
-.hero { padding: 12px 0 30px; text-align: center; }
-.hero .wm-logo { height: clamp(64px, 11.9vw, 124px); margin: 0 auto; filter: drop-shadow(0 4px 7px rgba(0,0,0,0.5)); }
-.hero .hero-lockup { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2vw, 22px); flex-wrap: wrap; }
-.hero .hero-lockup .wm-logo { margin: 0; }
-.hero .hero-icon { height: clamp(120px, 24vw, 230px); width: auto; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5)); }
-.hero .tagline { margin: 10px auto 0; max-width: 600px; font-size: 16px; color: var(--text2); }
-.hero-grid { display: flex; flex-wrap: wrap; gap: 30px 40px; align-items: center; justify-content: center; margin: 38px auto 0; max-width: 980px; text-align: left; }
-
-/* Terminal (flat, no glow) */
-.terminal { background: #161616; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 16px 36px rgba(0,0,0,0.45); flex: 0 1 auto; width: max-content; max-width: 100%; }
-.terminal-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.07); }
-.terminal-dots { display: flex; gap: 7px; }
-.terminal-dot { width: 11px; height: 11px; border-radius: 50%; }
-.terminal-dot.red { background:#ff5f57; } .terminal-dot.yellow { background:#febc2e; } .terminal-dot.green { background:#28c840; }
-.terminal-title { font-family: Consolas, monospace; font-size: 11px; color: rgba(255,255,255,0.42); margin-left: 4px; }
-.terminal-body { padding: 18px 20px; font-family: Consolas, monospace; font-size: 13px; line-height: 1.85; color: #d4d4d4; white-space: nowrap; overflow-x: auto; }
-.terminal-body .prompt { color: #1ea54c; font-weight: bold; }
-.terminal-body .cmd { color: #fff; font-weight: bold; }
-.terminal-body .label { color: #1ea54c; }
-.terminal-body .hash { word-break: break-all; color: #9a9a9a; }
-.terminal-body .cursor { display: inline-block; width: 8px; height: 15px; background: #1ea54c; vertical-align: text-bottom; animation: blink 1s step-end infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-
-/* Download CTA (flat) */
-.hero-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; flex: 0 1 360px; }
-.cta-row { display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; }
-.download-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 360px; background: var(--btn); color: var(--btn-text); font-size: 15px; font-weight: 700; padding: 14px 28px; border-radius: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.35); transition: filter 0.15s, transform 0.1s, box-shadow 0.15s; }
-.download-btn:hover { filter: brightness(1.4); transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0,0,0,0.5); color: var(--btn-text); }
-.download-btn:active { transform: translateY(1px); }
+/* Hero: the pitch on the left, the app crossfading on the right. */
+.hero2 { display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.2fr); gap: 44px; align-items: center; padding: 40px 0 30px; }
+.hero2 .hero-lockup { display: flex; align-items: center; gap: 16px; }
+.hero2 .hero-icon { height: clamp(96px,10vw,132px); width: auto; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5)); }
+.hero2 .wm-logo { height: clamp(64px,6.6vw,92px); filter: drop-shadow(0 4px 7px rgba(0,0,0,0.5)); }
+.hero2 .tagline { margin: 18px 0 24px; max-width: 520px; font-size: 16.5px; color: var(--text2); }
+.hero2 .cta-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; }
+/* Flat buttons: no shadow and no lift. */
+.download-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--btn); color: var(--btn-text); font-size: 15px; font-weight: 700; padding: 13px 24px; border: 0; border-radius: 6px; transition: filter 0.15s; }
+.download-btn:hover { filter: brightness(1.25); color: var(--btn-text); }
 .download-btn svg { width: 18px; height: 18px; fill: currentColor; }
-.gh-btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; max-width: 360px; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; font-size: 15px; font-weight: 700; padding: 12.5px 24px; border-radius: 6px; transition: background 0.15s, color 0.15s; }
-.gh-btn:hover { background: color-mix(in srgb, var(--text) 16%, transparent); color: var(--accent); }
-.gh-btn svg { width: 18px; height: 18px; fill: currentColor; }
-.brochure-btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; max-width: 360px; margin-top: 20px; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; font-size: 14px; font-weight: 700; padding: 11px 24px; border-radius: 6px; transition: background 0.15s, color 0.15s, border-color 0.15s; }
-.brochure-btn:hover { background: color-mix(in srgb, var(--text) 16%, transparent); color: var(--accent); }
-.brochure-btn img { height: 18px; width: auto; display: block; }
-.hero-blurbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 980px; margin: 28px auto 0; text-align: left; }
-.blurb h3 { font-family: var(--kt-font-section); font-size: 15px; font-weight: normal; letter-spacing: .5px; color: var(--accent); margin-bottom: 7px; text-shadow: 0 2px 5px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.5); }
-.blurb p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
-.blurb-list { list-style: none; }
-.blurb-list li { font-size: 13.5px; color: var(--muted); line-height: 1.5; padding-left: 16px; position: relative; margin-bottom: 5px; }
-.blurb-list li:last-child { margin-bottom: 0; }
-.blurb-list li::before { content: "\203A"; position: absolute; left: 3px; color: var(--accent); font-weight: 700; }
+.gh-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; font-size: 14px; font-weight: 700; padding: 11.5px 18px; border-radius: 6px; transition: background 0.15s; }
+.gh-btn:hover { background: color-mix(in srgb, var(--text) 14%, transparent); color: var(--accent); }
+.gh-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.hero2 .package-commands { justify-content: start; margin: 18px 0 0; max-width: none; text-align: left; }
+.hero2 .package-commands pre { margin: 0; }
+.b-links { display: flex; flex-wrap: wrap; margin-top: 16px; font-size: 13px; }
+.b-links a { color: var(--accent); }
+.b-links a + a::before { content: "\00B7"; display: inline-block; margin: 0 9px; color: var(--muted); }
+.b-facts { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 30px; margin-top: 14px; font: 12.5px/1.75 Consolas, monospace; }
+.b-facts .row { display: flex; gap: 8px; white-space: nowrap; }
+.b-facts .k { color: var(--accent); }
+.b-facts .v { color: var(--text); }
+.b-facts .row:last-child { grid-column: 1 / -1; white-space: normal; }
+.b-facts .hash { color: var(--muted); word-break: break-all; }
+.b-facts .hash br { display: none; }
+/* Screenshots crossfade; the pills are the site's existing .feature-rail/.feature-tab. */
+.shotfade { position: relative; display: block; width: 100%; aspect-ratio: 1250 / 940; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.shotfade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .9s ease; }
+.shotfade img.on { opacity: 1; }
+.hero2 .feature-rail { padding-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .shotfade img { transition: none; } }
 
-/* Feature carousel: one idea at a time instead of a wall of cards. */
-.features { padding: 44px 0 26px; }
-.features-heading { margin-bottom: 16px; }
-.features-heading h2 { font-family: var(--kt-font-card-title); font-size: 24px; font-weight: normal; letter-spacing: .5px; color: var(--text); margin: 0; }
-.feature-carousel { position: relative; }
-.feature-stage { min-height: 190px; background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; border: 1px solid var(--pane-border); border-left: 2px solid var(--tab-edge); border-right: 2px solid var(--tab-edge); border-radius: 7px; box-shadow: 0 12px 26px rgba(0,0,0,.26); overflow: hidden; }
-.feature-card { min-height: 190px; padding: 34px clamp(150px,16vw,190px) 32px clamp(28px,5vw,54px); position: relative; }
-.js .feature-card { display: none; }
-.feature-card.is-active { display: block; animation: feature-in .18s ease-out; }
-.feature-number { display: none; }
-.feature-card h3 { font-family: var(--kt-font-section); font-size: clamp(20px,2.5vw,27px); font-weight: normal; letter-spacing: .6px; margin-bottom: 10px; color: var(--accent); text-shadow: 0 3px 7px rgba(0,0,0,.52); }
-.feature-card p { max-width: 830px; font-size: 14px; color: var(--text2); line-height: 1.68; }
-.feature-card code { display: inline-block; margin-top: 6px; background: var(--panel); padding: 3px 8px; border-radius: 4px; font-family: Consolas,monospace; font-size: 13px; color: var(--text); white-space: nowrap; }
-.feature-controls { position: absolute; top: 26px; right: 28px; z-index: 2; display: grid; grid-template-columns: 36px 58px 36px; align-items: center; gap: 6px; }
-.feature-arrow { width: 36px; height: 34px; border: 1px solid var(--pane-border); border-radius: 5px; background: var(--panel); color: var(--text); font-size: 17px; cursor: pointer; transition: border-color .15s,color .15s,transform .1s; }
-.feature-arrow:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
-.feature-arrow:focus-visible, .feature-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.feature-count { color: var(--muted); font: 11px Consolas,monospace; text-align: center; }
+/* Features: the app's document tabs over one group per pane (tab chrome lives in kp.css). */
+.sec-h { margin: 30px 0 14px; font: 24px var(--kt-font-card-title); letter-spacing: .5px; color: var(--text); font-weight: normal; }
+html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 30px; align-items: start; padding: 28px; }
+.fx-shot { position: sticky; top: 16px; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.fx-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--pane-border); border-radius: 6px; }
+.fx-list { display: flex; flex-direction: column; gap: 16px; }
+.fx h3 { margin-bottom: 4px; font-family: var(--kt-font-card-title); font-weight: normal; font-size: 17px; letter-spacing: .4px; color: var(--accent); }
+.fx p { font-size: 13.5px; line-height: 1.6; color: var(--text2); }
+.fx p + p { margin-top: 6px; }
+.fx code { display: inline-block; margin-top: 6px; padding: 1px 6px; border-radius: 3px; background: var(--panel); font: 12px Consolas,monospace; color: var(--text); white-space: nowrap; }
+.feature-tab:focus-visible, .tab:focus-visible, .shotfade:focus-visible, .fx-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .feature-rail { display: flex; justify-content: center; gap: 8px; padding: 15px 8px 2px; }
 .feature-tab { width: 24px; height: 5px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb,var(--muted) 36%,transparent); font-size: 0; cursor: pointer; transition: width .16s,background .16s; }
 .feature-tab:hover { background: color-mix(in srgb,var(--accent) 62%,transparent); }
 .feature-tab[aria-selected="true"] { width: 42px; background: var(--accent); }
-html[data-theme="light"] .blurb h3, html[data-theme="light"] .feature-card h3 { text-shadow: none; }
-@keyframes feature-in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .feature-card.is-active { animation: none; } .feature-rail { scroll-behavior: auto; } }
 
 /* Engine introduction */
 .engine-intro { margin: 18px 0 4px; padding: 26px 28px; background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; border: 1px solid var(--pane-border); border-left: 2px solid var(--tab-edge); border-right: 2px solid var(--tab-edge); border-radius: 7px; box-shadow: 0 12px 26px rgba(0,0,0,.26); }
@@ -122,42 +100,28 @@ html body .engine-copy .engine-lockup img.wm-logo { height: min(81.7383px, 16.7c
 .engine-stat span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.35; }
 html[data-theme="light"] .engine-lockup { text-shadow: none; }
 
-/* Sidebar (the app's thumbnail pane) */
-/* Keep at least 2px of top clearance: thumbnails lift 2px on hover, and a zero
-   top inset makes the scroll container clip the hovered thumbnail's top border. */
-.sb-thumbs { padding: 4px 12px 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; flex: 1; }
-.sb-thumb { flex-shrink: 0; border: 2px solid transparent; border-radius: 5px; overflow: hidden; cursor: pointer; background: var(--panel); transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s; position: relative; }
-.sb-thumb:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); box-shadow: 0 12px 24px rgba(0,0,0,0.62); z-index: 2; }
-.sb-thumb img { display: block; width: 100%; height: auto; }
-.sb-thumb .lbl { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; font-family: Consolas, monospace; text-align: center; padding: 3px 0; background: rgba(0,0,0,0.6); color: #fff; }
+/* Get it: the install card and the license note under everything else. */
+.getit { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 28px; align-items: center; margin-top: 18px; }
+.getit .note { font-size: 13px; line-height: 1.55; color: var(--muted); }
 
-/* Narrow screens: stack everything, drop the screenshot strip to the bottom */
+/* Narrow screens: one column everywhere. */
 @media (max-width: 900px) {
   .content-inner { padding: 0 16px 42px; }
-  .hero-grid { flex-direction: column; align-items: stretch; }
-  .terminal { min-width: 0; width: 100%; flex: 1 1 auto; }
-  .terminal-body { font-size: 12px; }
-  .hero-blurbs { grid-template-columns: 1fr; gap: 22px; }
+  .hero2 { grid-template-columns: minmax(0,1fr); gap: 26px; padding-top: 26px; }
+  html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { grid-template-columns: minmax(0,1fr); gap: 20px; padding: 20px; }
+  .fx-shot { position: static; }
+  .getit { grid-template-columns: minmax(0,1fr); gap: 14px; }
   .engine-intro { padding: 22px 20px; }
   .engine-intro-grid { grid-template-columns: 1fr; gap: 20px; }
-  .hero-cta { width: min(100%, 360px); align-self: center; flex: 0 0 auto; order: 1; align-items: center; text-align: center; }
-  .hero-info { width: max-content; max-width: 100%; align-self: center; flex: 0 0 auto; order: 0; }
-  .sb-thumbs { flex-direction: row; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; -webkit-mask-image: none; mask-image: none; }
-  .sb-thumb { flex: 0 0 auto; width: 240px; min-width: 240px; }
 }
 @media (max-width: 560px) {
-  .hero { padding: 28px 0 22px; }
-  .hero .hero-lockup { flex-direction: column; gap: 12px; min-width: 0; }
-  .hero .hero-icon { height: 116px; max-width: 100%; }
-  .hero .wm-logo { width: min(100%, 320px); height: auto; }
-  .hero .tagline { font-size: 15px; }
-  .features { padding: 28px 0 18px; }
-  .features-heading h2 { font-size: 20px; }
-  .feature-stage, .feature-card { min-height: 250px; }
-  .feature-card { padding: 74px 24px 26px; }
-  .feature-controls { top: 20px; left: 24px; right: auto; }
-  .feature-card h3 { font-size: 22px; }
-  .feature-card p { font-size: 14px; line-height: 1.62; }
+  .hero2 .hero-lockup { gap: 10px; min-width: 0; }
+  .hero2 .hero-icon { height: 76px; }
+  .hero2 .wm-logo { width: min(100%, 240px); height: auto; }
+  .hero2 .tagline { font-size: 15px; }
+  .b-facts { grid-template-columns: minmax(0,1fr); }
+  .hero2 .package-commands { grid-template-columns: 56px minmax(0,1fr); }
+  .sec-h { font-size: 20px; }
   .feature-rail { gap: 5px; padding-inline: 0; }
   .feature-tab { width: 14px; }
   .feature-tab[aria-selected="true"] { width: 28px; }
@@ -172,12 +136,9 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 .package-commands code { font: 13px/1.6 Consolas, 'Courier New', monospace; white-space: pre; user-select: all; }
 .package-commands .manager { color: var(--accent); font-weight: 700; }
 .package-commands .verb { color: var(--text2); }
-.brochure-link { display: flex; align-items: center; justify-content: flex-start; gap: 7px; margin-top: 24px; font-size: 13px; color: var(--accent); }
-.brochure-link img { width: 18px; height: auto; }
-.brochure-link:hover { text-decoration: underline; }
 </style>
 </head>
-<body>
+<body class="kp-tabbed" data-tabs="home">
 
 <!-- Wordmark glyphs, rendered from Punktype and Lacquer -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -261,14 +222,13 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="content-scroll">
 <div class="content-inner">
 
-<section class="hero">
+<section class="hero2">
+<div class="hero2-copy">
 <div class="hero-lockup">
 <span class="hero-icon-frame"><img class="hero-icon" src="kp-icon.png" alt="" aria-hidden="true" width="230" height="230"></span>
 <span class="hero-wordmark-frame"><img class="wm-logo" src="brand/killerpdf-logo-dark-green.svg" alt="KillerPDF"></span>
 </div>
 <p class="tagline" data-i18n="pi19_tagline">View, edit, redact, OCR, convert, organize, compare, fill, sign, and batch process PDFs<br>locally, privately, and without an account.</p>
-<div class="hero-grid">
-<div class="hero-cta">
 <div class="cta-row">
 <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF.exe" class="download-btn"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span data-i18n="download">Download for Windows</span></a>
 <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-Portable.exe" class="gh-btn"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="portable_download">Download portable version</span></a>
@@ -278,77 +238,106 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <pre><code><span class="manager">winget</span> <span class="verb">install</span> killerpdf</code></pre>
 <pre><code><span class="manager">choco</span> <span class="verb">install</span> killerpdf</code></pre>
 </div>
-<a href="https://github.com/SteveTheKiller/KillerPDF" class="gh-btn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.29 3.44 9.77 8.2 11.36.6.11.82-.26.82-.58v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.38-1.34-1.75-1.34-1.75-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.17 0 0 1.01-.32 3.3 1.23A11.5 11.5 0 0112 6.8c1.02 0 2.05.14 3 .4 2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0024 12.5C24 5.87 18.63.5 12 .5z"/></svg><span data-i18n="gh_btn">Source on GitHub</span></a>
+<div class="b-links">
+<a href="https://apps.microsoft.com/detail/XPDCHHP2XLG338" target="_blank" rel="noopener">Microsoft Store</a>
+<a href="https://github.com/SteveTheKiller/KillerPDF" target="_blank" rel="noopener"><span data-i18n="gh_btn">Source on GitHub</span></a>
+<a href="https://github.com/SteveTheKiller/KillerPDF/raw/main/KillerPDF.pdf" target="_blank" rel="noopener"><span data-i18n="brochure_btn">Informational Brochure (PDF)</span></a>
 </div>
-<div class="hero-info">
+<div class="b-facts">
 <div class="row"><span class="k" data-i18n="ui_extra_11">version</span>&nbsp;<span class="v">KillerPDF v1.9.9</span></div>
 <div class="row"><span class="k" data-i18n="ui_extra_12">released</span>&nbsp;<span class="v">2026-12-05</span></div>
 <div class="row"><span class="k" data-i18n="ui_extra_13">size</span>&nbsp;<span class="v">42.65 MB exe</span></div>
 <div class="row"><span class="k" data-i18n="ui_extra_14">platform</span>&nbsp;<span class="v">Windows 10/11 x64</span></div>
 <div class="row"><span class="k">sha256</span>&nbsp;<span class="v hash">a8f01917ad1af2db8a487dcebdbfda1f<br>4dd08f17483f653dabffe15a414da7e6</span></div>
-<p class="note" data-i18n="hero_note">Install or run portable. Free, open source, GPLv3.<br>No accounts or subscriptions required.<br>No telemetry is sent and no ads... ever.</p>
 </div>
 </div>
-<div class="hero-blurbs">
-<div class="blurb"><h3 data-i18n="b3_t">The people's editor</h3><p data-i18n="b3_d">Much of what KillerPDF does was requested by the people who use it. The <a href="https://github.com/SteveTheKiller/KillerPDF/issues" target="_blank" rel="noopener">GitHub issues</a> page is open to anyone, so anybody can request a feature or report a bug.<br><br>Your suggestions genuinely shape where this goes next. Read the story behind the app on the <a href="about.html">About</a> page.</p>
-<a href="https://github.com/SteveTheKiller/KillerPDF/raw/main/KillerPDF.pdf" class="brochure-link" target="_blank" rel="noopener"><img src="brand/brochure-doc.png" alt=""><span data-i18n="brochure_btn">Informational Brochure (PDF)</span></a>
+<div class="hero2-shots">
+<button class="shotfade" type="button">
+<img class="on" src="screenshots/01.png" data-shot-key="shot_197_tabs" alt="" width="1250" height="940">
+<img src="screenshots/06.png" data-shot-key="shot_197_insert" alt="" width="1250" height="940">
+<img src="screenshots/10.png" data-shot-key="shot_197_layers" alt="" width="1250" height="940">
+<img src="screenshots/16.png" data-shot-key="shot_19_10" alt="" width="1250" height="940">
+<img src="screenshots/04.png" data-shot-key="shot_197_doctools" alt="" width="1250" height="940">
+<img src="screenshots/15.png" data-shot-key="shot_183_02" alt="" width="1250" height="940">
+</button>
+<div class="feature-rail" role="tablist">
+<button class="feature-tab" type="button" role="tab" aria-selected="true">1</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">2</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">3</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">4</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">5</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">6</button>
 </div>
-<div class="blurb"><h3 data-i18n="b2_t">Built from scratch</h3><p data-i18n="b2_d">KillerPDF is written in C# and WPF on .NET. It renders through The KillerPDF.Engine and runs OCR on Tesseract, with language models downloaded on demand so the base download stays small.<br><br>PDF creation, editing, validation, encryption, and writing are powered by <a href="./engine/index.html">The KillerPDF.Engine</a>, an independent .NET library built from scratch for PDF 2.0 and modern PDF/A. The <a href="technical.html">Technical</a> page shows how it all fits together.</p></div>
-<div class="blurb"><h3 data-i18n="b1_t">Fully featured</h3><ul class="blurb-list" data-i18n="pi193_b1_d">
-<li>Five view modes, tabs and split panes</li>
-<li>Reads EPUB books and DjVu scans</li>
-<li>Edit PDF text in place, by line or paragraph</li>
-<li>Permanent redaction with pattern search</li>
-<li>AES-256 protection and certificate signing</li>
-<li>Export to Word, Excel, PowerPoint and more</li>
-<li>OCR scans in twenty-two languages, on device</li>
-<li>Fill, recognize and flatten forms</li>
-<li>Guided tasks, macros and automatic folders</li>
-<li>Seventy-three commands for scripts</li>
-</ul></div>
 </div>
 </section>
 
-<section class="features">
-<div class="features-heading">
-<h2 data-i18n="features_h">What it does</h2>
+<section class="features2" aria-labelledby="features-title">
+<h2 class="sec-h" id="features-title" data-i18n="features_h">What it does</h2>
+<div class="tabs" role="tablist">
+<button class="tab on" type="button" role="tab" id="grp-tab-0" aria-controls="grp-0" aria-selected="true" data-tab="0" data-i18n="grp_view">View &amp; read</button>
+<button class="tab" type="button" role="tab" id="grp-tab-1" aria-controls="grp-1" aria-selected="false" data-tab="1" data-i18n="grp_edit">Edit &amp; mark up</button>
+<button class="tab" type="button" role="tab" id="grp-tab-2" aria-controls="grp-2" aria-selected="false" data-tab="2" data-i18n="grp_protect">Redact &amp; protect</button>
+<button class="tab" type="button" role="tab" id="grp-tab-3" aria-controls="grp-3" aria-selected="false" data-tab="3" data-i18n="grp_forms">Forms &amp; review</button>
+<button class="tab" type="button" role="tab" id="grp-tab-4" aria-controls="grp-4" aria-selected="false" data-tab="4" data-i18n="grp_convert">Convert &amp; OCR</button>
+<button class="tab" type="button" role="tab" id="grp-tab-5" aria-controls="grp-5" aria-selected="false" data-tab="5" data-i18n="grp_batch">Organize &amp; automate</button>
 </div>
-<div class="feature-carousel" aria-roledescription="carousel" aria-label="KillerPDF features">
-<div class="feature-controls">
-<button class="feature-arrow feature-prev" type="button" aria-label="Previous feature">&#8592;</button>
-<span class="feature-count" aria-hidden="true"></span>
-<button class="feature-arrow feature-next" type="button" aria-label="Next feature">&#8594;</button>
+<div class="feature-stage first-on">
+<div class="tabpanel on" data-panel="0" id="grp-0" role="tabpanel" aria-labelledby="grp-tab-0">
+<button class="fx-shot" type="button" data-shot-key="shot_19_03"><img src="screenshots/12.png" alt="" width="1250" height="940" loading="lazy"></button>
+<div class="fx-list">
+<div class="fx"><h3 data-i18n="f_view_t">View &amp; navigate</h3><p data-i18n="f_view_d_193">The KillerPDF.Engine rendering with five view modes: single page, continuous scroll, two-page, two-page continuous, and a grid of every page, with an optional book layout for the two-page views. Open several PDFs in tabs, with search, outlines, and clickable links.</p></div>
+<div class="fx"><h3 data-i18n="pi193_f_books_t">EPUB books &amp; DjVu</h3><p data-i18n="pi193_f_books_d">Open EPUB books and DjVu scans in tabs without converting them first, with every view mode, thumbnails, outlines, search and copy, and links you can follow in EPUB books. Long books show their first page right away and keep counting in the background, and Convert to PDF makes a PDF copy whenever you want one. The original file is never changed.</p></div>
+<div class="fx"><h3 data-i18n="f_search_t">Search &amp; select text</h3><p data-i18n="f_search_d">Search the whole document with every result highlighted as you scroll. Text selection follows columns and reading order, so copying one column no longer pulls in the next.</p></div>
+<div class="fx"><h3 data-i18n="f_split_t">Split pane</h3><p data-i18n="f_split_d_172">F10 shows two documents side by side in one window, sharing the same toolbar and sidebar while keeping independent view and invert settings. Drag a tab from one pane to the other, and F10 again closes the split.</p></div>
+<div class="fx"><h3 data-i18n="pi19_f_toolsearch_t">Search Tools</h3><p data-i18n="pi19_f_toolsearch_d">Press Ctrl+K and type what you want to do. Every tool and command is listed by name with its shortcut, in English and in the interface language, and Enter runs it. Shortcuts are customizable and every tool is one letter.</p></div>
+<div class="fx"><h3 data-i18n="pi193_f_color_t">Color management</h3><p data-i18n="pi193_f_color_d">Pages are color-managed on standard monitors that have a color profile, and CMYK colors follow one working profile everywhere a page is shown, printed or exported. A printer proof previews a document on a given printer and paper, with paper and black ink simulation, overprint and gamut warnings. HDR output is still in progress.</p></div>
+<div class="fx"><h3 data-i18n="f_themes_t">Themes &amp; languages</h3><p data-i18n="f_themes_d_172">Fourteen themes - Dark, Light, Black, 98SE, Trash Polka, Blood, Greed, Cyanotic, Ectoplasm, Decay, Malaise, Sepulchre, Delirium and Mourning - all switchable live. Five of them - Dark, Light, Black, 98SE and Trash Polka - each take one of eight accent colors, so 49 looks in all. UI localized in twenty-two languages, including Vietnamese, Kazakh, Polish, Hungarian and Russian.</p></div>
 </div>
-<div class="feature-stage" aria-live="polite">
-<div class="feature-card"><h3 data-i18n="f_annot_t">Annotate &amp; edit</h3><p data-i18n="pi193_f_annot_d">Edit a PDF's own text in place, by line or by paragraph, with Find and Replace across the document, plus text boxes, freehand drawing, lines, shapes with optional fill, and text-hugging highlights, each with its own color, opacity and width. Select, move and resize the pictures already in a PDF, or lift part of a scan out as a new picture with Extract Image.</p></div>
-<div class="feature-card"><h3 data-i18n="pi19_f_redact_t">Permanent redaction</h3><p data-i18n="pi19_f_redact_d">Mark areas by hand, by search, or by pattern for email addresses, phone numbers, Social Security numbers, payment cards and IBANs, then remove the content from the page itself, text in form fields and annotations included. The result is verified before it is saved, and a whole-page raster fallback never happens without asking.</p></div>
-<div class="feature-card"><h3 data-i18n="pi19_f_protect_t">Protect &amp; verify</h3><p data-i18n="pi19_f_protect_d">Save AES-256 encrypted copies with passwords, permissions or certificate recipients. Inspect signers, certificate chains, trusted timestamps and later changes, and manage the certificates KillerPDF trusts without touching Windows.</p></div>
-<div class="feature-card"><h3 data-i18n="f_sign_t">Forms &amp; signing</h3><p data-i18n="pi19_f_sign_d">Fill PDF forms and save them back, recognize fields on a flat form, exchange FDF and XFDF data, convert supported XFA layouts and flatten fields. Draw or import reusable signatures, or sign with a certificate from Windows or a .pfx file, with an RFC 3161 timestamp.</p></div>
-<div class="feature-card"><h3 data-i18n="pi19_f_export_t">Export to Office &amp; more</h3><p data-i18n="pi19_f_export_d">Export to Word, Excel, PowerPoint, HTML, Markdown, text or JSON with a page range and a review of what the format cannot carry. Pull a ruled table into XLSX or CSV after correcting its cells, or export pages as images.</p><p data-i18n="pi195_f_export_epub">Save a PDF as an EPUB 3 book that reflows like a real ebook, with chapters and a table of contents.</p></div>
-<div class="feature-card"><h3 data-i18n="pi19_f_convert_t">Convert &amp; scan in</h3><p data-i18n="pi193_f_convert_d">Turn an EPUB book into a PDF with its text, links and bookmarks, or a DjVu scan into a PDF with its text layer and bookmarks, turn a .docx or .xlsx into a PDF without Office, convert legacy .doc and .xls through an installed Word or Excel with macros disabled, or scan straight into a new PDF through TWAIN.</p></div>
-<div class="feature-card"><h3 data-i18n="f_ocr_t">OCR built in</h3><p data-i18n="pi19_f_ocr_d">OCR a page or a dragged region to the clipboard, make a scanned PDF searchable, or convert a scan's words into real, editable text with a review of the uncertain ones. Twenty-two languages, all on device; every model, English included, downloads on first use and stays cached.</p></div>
-<div class="feature-card"><h3 data-i18n="f_compare_t">Compare PDFs</h3><p data-i18n="f_compare_d">Page navigation, zoom and scrolling stay synchronized. Difference regions are marked directly over the pages, with a changed percentage for each pair. The results also identify different page dimensions and pages that exist in only one document. You can export the comparison report without changing either source PDF.</p></div>
-<div class="feature-card"><h3 data-i18n="f_view_t">View &amp; navigate</h3><p data-i18n="f_view_d_193">The KillerPDF.Engine rendering with five view modes: single page, continuous scroll, two-page, two-page continuous, and a grid of every page, with an optional book layout for the two-page views. Open several PDFs in tabs, with search, outlines, and clickable links.</p></div>
-<div class="feature-card"><h3 data-i18n="pi193_f_books_t">EPUB books &amp; DjVu</h3><p data-i18n="pi193_f_books_d">Open EPUB books and DjVu scans in tabs without converting them first, with every view mode, thumbnails, outlines, search and copy, and links you can follow in EPUB books. Long books show their first page right away and keep counting in the background, and Convert to PDF makes a PDF copy whenever you want one. The original file is never changed.</p></div>
-<div class="feature-card"><h3 data-i18n="f_org_t">Organize pages</h3><p data-i18n="pi19_f_org_d">Merge PDFs and extract pages, drag to reorder, rotate, reverse, fix the orientation of scans, straighten them and divide spreads. Edit bookmarks, attachments, layers and page labels, generate a table of contents, and drop a folder or .zip to merge everything inside.</p></div>
-<div class="feature-card"><h3 data-i18n="f_search_t">Search &amp; select text</h3><p data-i18n="f_search_d">Search the whole document with every result highlighted as you scroll. Text selection follows columns and reading order, so copying one column no longer pulls in the next.</p></div>
-<div class="feature-card"><h3 data-i18n="pi19_f_toolsearch_t">Search Tools</h3><p data-i18n="pi19_f_toolsearch_d">Press Ctrl+K and type what you want to do. Every tool and command is listed by name with its shortcut, in English and in the interface language, and Enter runs it. Shortcuts are customizable and every tool is one letter.</p></div>
-<div class="feature-card"><h3 data-i18n="f_transform_t">Transform</h3><p data-i18n="pi19_f_transform_d">Rotate, scale, flip, straighten with a level line, correct perspective, tune levels, and fix exposure, saturation and white balance, all with a live preview, while annotations follow the page.</p></div>
-<div class="feature-card"><h3 data-i18n="pi19_f_measure_t">Measure</h3><p data-i18n="pi19_f_measure_d">Calibrated distance, perimeter, area and angle with snapping, nine units and a drawing scale per page or document. Measurements save as standard PDF annotations, so other viewers show them too, and a report lists them as CSV or JSON.</p></div>
-<div class="feature-card"><h3 data-i18n="f_print_t">Print &amp; flatten</h3><p data-i18n="f_print_d_193">A real in-app print preview in a compact two-column window, with printer paper and source controls, scale, margins, N-up, subsets, duplex, a one, two or book sheet preview, and live preparation and spool progress at 300 DPI. When KillerPDF is your default PDF app, Windows prints through it too. Or flatten or export pages as images.</p></div>
-<div class="feature-card"><h3 data-i18n="pi193_f_color_t">Color management</h3><p data-i18n="pi193_f_color_d">Pages are color-managed on standard monitors that have a color profile, and CMYK colors follow one working profile everywhere a page is shown, printed or exported. A printer proof previews a document on a given printer and paper, with paper and black ink simulation, overprint and gamut warnings. HDR output is still in progress.</p></div>
-<div class="feature-card"><h3 data-i18n="pi19_f_review_t">Review &amp; repair</h3><p data-i18n="pi19_f_review_d">A preflight report with confirmed corrections, an accessibility review with guided repairs and Undo, print production and separations reports, a navigation audit that repairs bad links, and Reduce File Size for a smaller copy.</p></div>
-<div class="feature-card"><h3 data-i18n="pi19_f_production_t">Production tools</h3><p data-i18n="pi19_f_production_d">Headers, footers, page numbers and continuous Bates numbering across a batch of files; N-up, booklet, step and repeat, cut and stack, manual and poster layouts with printer's marks, previewed before they are saved.</p></div>
-<div class="feature-card"><h3 data-i18n="f_split_t">Split pane</h3><p data-i18n="f_split_d_172">F10 shows two documents side by side in one window, sharing the same toolbar and sidebar while keeping independent view and invert settings. Drag a tab from one pane to the other, and F10 again closes the split.</p></div>
-<div class="feature-card"><h3 data-i18n="f_cli_t">Automation &amp; command line</h3><p data-i18n="pi193_f_cli_d">Seventy-three commands from PowerShell or cmd with no window: merge, split, redact, protect, sign, export, OCR, print, impose, data merge and more, each with a script-friendly exit code and JSON reports where it counts. Passwords can arrive on standard input.</p></div>
-<div class="feature-card"><h3 data-i18n="pi19_f_automate_t">Guided tasks &amp; macros</h3><p data-i18n="pi19_f_automate_d">Prepare a PDF for email, clean up a scan, remove sensitive information or create a fillable form through reviewed steps. Save compatible tasks as macros, run them on a stack of files or an automatic folder, and merge CSV, JSON or XLSX data into forms.</p></div>
-<div class="feature-card"><h3 data-i18n="f_stamp_t">Stamps &amp; watermarks</h3><p data-i18n="f_stamp_d">Stamp page numbers or a text watermark across any page range - positioned, sized, and styled - applied as a single undo.</p></div>
-<div class="feature-card"><h3 data-i18n="f_open_t">Open &amp; repair PDFs</h3><p data-i18n="f_open_d">Opens password-protected PDFs by prompting instead of erroring, and repairs damaged or broken-xref files so they open and print.</p></div>
-<div class="feature-card"><h3 data-i18n="f_docinfo_t">Document info</h3><p data-i18n="f_docinfo_d">View and edit a PDF's title, author, subject, keywords, and creator metadata, saved back into the file.</p></div>
-<div class="feature-card"><h3 data-i18n="f_install_t">Install or run portable</h3><p data-i18n="f_install_d">Drop the exe anywhere and run it, or use the built-in installer - per-user with no admin rights, or for everyone on the computer (needs an administrator). You can also grab it from the command line:<br><code>winget install killerpdf</code></p></div>
-<div class="feature-card"><h3 data-i18n="f_themes_t">Themes &amp; languages</h3><p data-i18n="f_themes_d_172">Fourteen themes - Dark, Light, Black, 98SE, Trash Polka, Blood, Greed, Cyanotic, Ectoplasm, Decay, Malaise, Sepulchre, Delirium and Mourning - all switchable live. Five of them - Dark, Light, Black, 98SE and Trash Polka - each take one of eight accent colors, so 49 looks in all. UI localized in twenty-two languages, including Vietnamese, Kazakh, Polish, Hungarian and Russian.</p></div>
 </div>
-<div class="feature-rail" role="tablist" aria-label="Choose a feature"></div>
+<div class="tabpanel" data-panel="1" id="grp-1" role="tabpanel" aria-labelledby="grp-tab-1">
+<button class="fx-shot" type="button" data-shot-key="shot_19_02"><img src="screenshots/11.png" alt="" width="1250" height="940" loading="lazy"></button>
+<div class="fx-list">
+<div class="fx"><h3 data-i18n="f_annot_t">Annotate &amp; edit</h3><p data-i18n="pi193_f_annot_d">Edit a PDF's own text in place, by line or by paragraph, with Find and Replace across the document, plus text boxes, freehand drawing, lines, shapes with optional fill, and text-hugging highlights, each with its own color, opacity and width. Select, move and resize the pictures already in a PDF, or lift part of a scan out as a new picture with Extract Image.</p></div>
+<div class="fx"><h3 data-i18n="f_stamp_t">Stamps &amp; watermarks</h3><p data-i18n="f_stamp_d">Stamp page numbers or a text watermark across any page range - positioned, sized, and styled - applied as a single undo.</p></div>
+<div class="fx"><h3 data-i18n="pi19_f_measure_t">Measure</h3><p data-i18n="pi19_f_measure_d">Calibrated distance, perimeter, area and angle with snapping, nine units and a drawing scale per page or document. Measurements save as standard PDF annotations, so other viewers show them too, and a report lists them as CSV or JSON.</p></div>
+<div class="fx"><h3 data-i18n="f_transform_t">Transform</h3><p data-i18n="pi19_f_transform_d">Rotate, scale, flip, straighten with a level line, correct perspective, tune levels, and fix exposure, saturation and white balance, all with a live preview, while annotations follow the page.</p></div>
+<div class="fx"><h3 data-i18n="f_compare_t">Compare PDFs</h3><p data-i18n="f_compare_d">Page navigation, zoom and scrolling stay synchronized. Difference regions are marked directly over the pages, with a changed percentage for each pair. The results also identify different page dimensions and pages that exist in only one document. You can export the comparison report without changing either source PDF.</p></div>
+</div>
+</div>
+<div class="tabpanel" data-panel="2" id="grp-2" role="tabpanel" aria-labelledby="grp-tab-2">
+<button class="fx-shot" type="button" data-shot-key="shot_19_10"><img src="screenshots/16.png" alt="" width="1250" height="940" loading="lazy"></button>
+<div class="fx-list">
+<div class="fx"><h3 data-i18n="pi19_f_redact_t">Permanent redaction</h3><p data-i18n="pi19_f_redact_d">Mark areas by hand, by search, or by pattern for email addresses, phone numbers, Social Security numbers, payment cards and IBANs, then remove the content from the page itself, text in form fields and annotations included. The result is verified before it is saved, and a whole-page raster fallback never happens without asking.</p></div>
+<div class="fx"><h3 data-i18n="pi19_f_protect_t">Protect &amp; verify</h3><p data-i18n="pi19_f_protect_d">Save AES-256 encrypted copies with passwords, permissions or certificate recipients. Inspect signers, certificate chains, trusted timestamps and later changes, and manage the certificates KillerPDF trusts without touching Windows.</p></div>
+<div class="fx"><h3 data-i18n="f_open_t">Open &amp; repair PDFs</h3><p data-i18n="f_open_d">Opens password-protected PDFs by prompting instead of erroring, and repairs damaged or broken-xref files so they open and print.</p></div>
+<div class="fx"><h3 data-i18n="f_docinfo_t">Document info</h3><p data-i18n="f_docinfo_d">View and edit a PDF's title, author, subject, keywords, and creator metadata, saved back into the file.</p></div>
+</div>
+</div>
+<div class="tabpanel" data-panel="3" id="grp-3" role="tabpanel" aria-labelledby="grp-tab-3">
+<button class="fx-shot" type="button" data-shot-key="shot_19_13"><img src="screenshots/17.png" alt="" width="1250" height="940" loading="lazy"></button>
+<div class="fx-list">
+<div class="fx"><h3 data-i18n="f_sign_t">Forms &amp; signing</h3><p data-i18n="pi19_f_sign_d">Fill PDF forms and save them back, recognize fields on a flat form, exchange FDF and XFDF data, convert supported XFA layouts and flatten fields. Draw or import reusable signatures, or sign with a certificate from Windows or a .pfx file, with an RFC 3161 timestamp.</p></div>
+<div class="fx"><h3 data-i18n="pi19_f_review_t">Review &amp; repair</h3><p data-i18n="pi19_f_review_d">A preflight report with confirmed corrections, an accessibility review with guided repairs and Undo, print production and separations reports, a navigation audit that repairs bad links, and Reduce File Size for a smaller copy.</p></div>
+</div>
+</div>
+<div class="tabpanel" data-panel="4" id="grp-4" role="tabpanel" aria-labelledby="grp-tab-4">
+<button class="fx-shot" type="button" data-shot-key="shot_1890_07"><img src="screenshots/14.png" alt="" width="1250" height="940" loading="lazy"></button>
+<div class="fx-list">
+<div class="fx"><h3 data-i18n="pi19_f_export_t">Export to Office &amp; more</h3><p data-i18n="pi19_f_export_d">Export to Word, Excel, PowerPoint, HTML, Markdown, text or JSON with a page range and a review of what the format cannot carry. Pull a ruled table into XLSX or CSV after correcting its cells, or export pages as images.</p><p data-i18n="pi195_f_export_epub">Save a PDF as an EPUB 3 book that reflows like a real ebook, with chapters and a table of contents.</p></div>
+<div class="fx"><h3 data-i18n="pi19_f_convert_t">Convert &amp; scan in</h3><p data-i18n="pi193_f_convert_d">Turn an EPUB book into a PDF with its text, links and bookmarks, or a DjVu scan into a PDF with its text layer and bookmarks, turn a .docx or .xlsx into a PDF without Office, convert legacy .doc and .xls through an installed Word or Excel with macros disabled, or scan straight into a new PDF through TWAIN.</p></div>
+<div class="fx"><h3 data-i18n="f_ocr_t">OCR built in</h3><p data-i18n="pi19_f_ocr_d">OCR a page or a dragged region to the clipboard, make a scanned PDF searchable, or convert a scan's words into real, editable text with a review of the uncertain ones. Twenty-two languages, all on device; every model, English included, downloads on first use and stays cached.</p></div>
+</div>
+</div>
+<div class="tabpanel" data-panel="5" id="grp-5" role="tabpanel" aria-labelledby="grp-tab-5">
+<button class="fx-shot" type="button" data-shot-key="shot_19_15"><img src="screenshots/18.png" alt="" width="1250" height="940" loading="lazy"></button>
+<div class="fx-list">
+<div class="fx"><h3 data-i18n="f_org_t">Organize pages</h3><p data-i18n="pi19_f_org_d">Merge PDFs and extract pages, drag to reorder, rotate, reverse, fix the orientation of scans, straighten them and divide spreads. Edit bookmarks, attachments, layers and page labels, generate a table of contents, and drop a folder or .zip to merge everything inside.</p></div>
+<div class="fx"><h3 data-i18n="f_print_t">Print &amp; flatten</h3><p data-i18n="f_print_d_193">A real in-app print preview in a compact two-column window, with printer paper and source controls, scale, margins, N-up, subsets, duplex, a one, two or book sheet preview, and live preparation and spool progress at 300 DPI. When KillerPDF is your default PDF app, Windows prints through it too. Or flatten or export pages as images.</p></div>
+<div class="fx"><h3 data-i18n="pi19_f_production_t">Production tools</h3><p data-i18n="pi19_f_production_d">Headers, footers, page numbers and continuous Bates numbering across a batch of files; N-up, booklet, step and repeat, cut and stack, manual and poster layouts with printer's marks, previewed before they are saved.</p></div>
+<div class="fx"><h3 data-i18n="f_cli_t">Automation &amp; command line</h3><p data-i18n="pi193_f_cli_d">Seventy-three commands from PowerShell or cmd with no window: merge, split, redact, protect, sign, export, OCR, print, impose, data merge and more, each with a script-friendly exit code and JSON reports where it counts. Passwords can arrive on standard input.</p></div>
+<div class="fx"><h3 data-i18n="pi19_f_automate_t">Guided tasks &amp; macros</h3><p data-i18n="pi19_f_automate_d">Prepare a PDF for email, clean up a scan, remove sensitive information or create a fillable form through reviewed steps. Save compatible tasks as macros, run them on a stack of files or an automatic folder, and merge CSV, JSON or XLSX data into forms.</p></div>
+</div>
+</div>
 </div>
 </section>
 
@@ -386,15 +375,14 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 </div>
 </section>
 
-</div>
-</div>
-</div>
+<section class="engine-intro getit" id="getit">
+<div class="fx"><h3 data-i18n="f_install_t">Install or run portable</h3><p data-i18n="f_install_d">Drop the exe anywhere and run it, or use the built-in installer - per-user with no admin rights, or for everyone on the computer (needs an administrator). You can also grab it from the command line:<br><code>winget install killerpdf</code></p></div>
+<p class="note" data-i18n="hero_note">Install or run portable. Free, open source, GPLv3.<br>No accounts or subscriptions required.<br>No telemetry is sent and no ads... ever.</p>
+</section>
 
-<aside class="sidebar">
-<div class="sb-thumbs" id="sbThumbs"></div>
-<div class="sb-fade sb-fade-top" aria-hidden="true"></div>
-<div class="sb-fade sb-fade-bottom" aria-hidden="true"></div>
-</aside>
+</div>
+</div>
+</div>
 </div>
 
 <footer class="statusbar">
@@ -411,7 +399,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 </div>
 <div class="egg-toast" id="eggToast"></div>
 
-<script src="kp-i18n.js?v=31"></script>
+<script src="kp-i18n.js?v=32"></script>
 <script src="brand-layout.js?v=1"></script>
 <script src="engine/engine-site-facts.js?v=1.9.5"></script>
 <script src="kp-site-info.js?v=2"></script>
@@ -419,79 +407,70 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <script src="kp.js?v=24"></script>
 <script>
 (function () {
-  // Feature carousel. The original translated headings and descriptions remain in the document,
-  // so language changes continue to use the shared I18N dictionary without duplicating content.
-  var featureCarousel = document.querySelector('.feature-carousel');
-  if (featureCarousel) {
-    var featureCards = Array.prototype.slice.call(featureCarousel.querySelectorAll('.feature-card'));
-    var featureRail = featureCarousel.querySelector('.feature-rail');
-    var featureCount = featureCarousel.querySelector('.feature-count');
-    var featureIndex = 0;
-    var featureTabs = [];
-
-    featureCards.forEach(function (card, index) {
-      var heading = card.querySelector('h3');
-      var copy = document.createElement('div');
-      var number = document.createElement('div');
-      var tab = document.createElement('button');
-      while (card.firstChild) copy.appendChild(card.firstChild);
-      number.className = 'feature-number';
-      number.setAttribute('aria-hidden', 'true');
-      number.textContent = String(index + 1).padStart(2, '0');
-      copy.className = 'feature-copy';
-      card.appendChild(number);
-      card.appendChild(copy);
-      card.id = 'feature-slide-' + index;
-      card.setAttribute('role', 'tabpanel');
-      card.setAttribute('aria-roledescription', 'slide');
-      card.setAttribute('aria-labelledby', 'feature-tab-' + index);
-
-      tab.className = 'feature-tab';
-      tab.type = 'button';
-      tab.id = 'feature-tab-' + index;
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-controls', card.id);
-      tab.textContent = heading ? heading.textContent : ('Feature ' + (index + 1));
-      tab.title = tab.textContent;
-      tab.setAttribute('aria-label', tab.textContent);
-      tab.addEventListener('click', function () { showFeature(index, true); });
-      featureRail.appendChild(tab);
-      featureTabs.push(tab);
-    });
-
-    function refreshFeatureLabels() {
-      featureCards.forEach(function (card, index) {
-        var heading = card.querySelector('h3');
-        if (heading) {
-          featureTabs[index].textContent = heading.textContent;
-          featureTabs[index].title = heading.textContent;
-          featureTabs[index].setAttribute('aria-label', heading.textContent);
-        }
-      });
-    }
-    function showFeature(index, focusTab) {
-      featureIndex = (index + featureCards.length) % featureCards.length;
-      featureCards.forEach(function (card, i) {
-        var active = i === featureIndex;
-        card.classList.toggle('is-active', active);
-        card.hidden = !active;
-        featureTabs[i].setAttribute('aria-selected', active ? 'true' : 'false');
-        featureTabs[i].tabIndex = active ? 0 : -1;
-      });
-      featureCount.textContent = String(featureIndex + 1).padStart(2, '0') + ' / ' + String(featureCards.length).padStart(2, '0');
-      if (focusTab) featureTabs[featureIndex].focus({ preventScroll: true });
-    }
-    featureCarousel.querySelector('.feature-prev').addEventListener('click', function () { showFeature(featureIndex - 1, false); });
-    featureCarousel.querySelector('.feature-next').addEventListener('click', function () { showFeature(featureIndex + 1, false); });
-    featureCarousel.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { showFeature(featureIndex - 1, true); e.preventDefault(); }
-      else if (e.key === 'ArrowRight') { showFeature(featureIndex + 1, true); e.preventDefault(); }
-      else if (e.key === 'Home') { showFeature(0, true); e.preventDefault(); }
-      else if (e.key === 'End') { showFeature(featureCards.length - 1, true); e.preventDefault(); }
-    });
-    document.addEventListener('kpdf-languagechange', refreshFeatureLabels);
-    showFeature(0, false);
+  // The tagline's translations carry a line break for the old centered hero; the left-aligned
+  // hero wraps on its own, so the break becomes a space after every language change.
+  function unbreakTagline() {
+    document.querySelectorAll('.hero2 .tagline br').forEach(function (br) { br.replaceWith(' '); });
   }
+  unbreakTagline();
+  document.addEventListener('kpdf-languagechange', unbreakTagline);
+
+  // Hero screenshots crossfade every five seconds; a pill picks one, hovering holds it.
+  var fade = document.querySelector('.shotfade');
+  var fadeImgs = fade ? Array.prototype.slice.call(fade.querySelectorAll('img')) : [];
+  var pills = Array.prototype.slice.call(document.querySelectorAll('.hero2 .feature-tab'));
+  var fadeIndex = 0, fadeTimer = null;
+  function showShot(n) {
+    fadeImgs[fadeIndex].classList.remove('on');
+    pills[fadeIndex].setAttribute('aria-selected', 'false');
+    fadeIndex = n;
+    fadeImgs[fadeIndex].classList.add('on');
+    pills[fadeIndex].setAttribute('aria-selected', 'true');
+  }
+  function stopFade() { if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; } }
+  function startFade() {
+    stopFade();
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    fadeTimer = setInterval(function () { showShot((fadeIndex + 1) % fadeImgs.length); }, 5000);
+  }
+  if (fadeImgs.length && fadeImgs.length === pills.length) {
+    pills.forEach(function (p, n) { p.addEventListener('click', function () { showShot(n); startFade(); }); });
+    fade.addEventListener('mouseenter', stopFade);
+    fade.addEventListener('mouseleave', startFade);
+    fade.addEventListener('focus', stopFade);
+    fade.addEventListener('blur', startFade);
+    startFade();
+  }
+
+  // Feature groups: the app's document tabs. The translated card copy stays in the document,
+  // so language changes keep using the shared I18N dictionary.
+  var groupTabs = Array.prototype.slice.call(document.querySelectorAll('.features2 .tab'));
+  var groupPanes = Array.prototype.slice.call(document.querySelectorAll('.features2 .tabpanel'));
+  var groupStage = document.querySelector('.features2 .feature-stage');
+  function pickGroup(n, focus) {
+    groupTabs.forEach(function (t, i) {
+      var on = i === n;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      t.classList.toggle('before-on', i === n - 1);
+      groupPanes[i].classList.toggle('on', on);
+    });
+    if (groupStage) groupStage.classList.toggle('first-on', n === 0);
+    if (focus) groupTabs[n].focus({ preventScroll: true });
+  }
+  groupTabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { pickGroup(i, false); });
+    t.addEventListener('keydown', function (e) {
+      var n = groupTabs.length, k = -1;
+      if (e.key === 'ArrowRight') k = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') k = (i + n - 1) % n;
+      else if (e.key === 'Home') k = 0;
+      else if (e.key === 'End') k = n - 1;
+      if (k >= 0) { pickGroup(k, true); e.preventDefault(); }
+    });
+  });
+  if (groupTabs.length) pickGroup(0, false);
 
   var SHOTS = [
     { key: 'shot_197_tabs', src: 'screenshots/01.png', desc: 'Five documents open in tabs with the Trash Polka theme' },
@@ -516,8 +495,8 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
     { key: 'shot_1890_13', src: 'screenshots/20.png', desc: 'Two-Page view in the Brazilian Portuguese interface' },
     { key: 'shot_1890_14', src: 'screenshots/21.png', desc: 'Keyboard shortcuts overlay' }
   ];
-  // EVERY file in screenshots/ belongs in the list above - the strip is this array, not the
-  // folder, so a new .png dropped in the folder is invisible until it is added here.
+  // Every screenshot the page shows needs its caption key in the list above: an img or .fx-shot
+  // with a data-shot-key not listed here gets no alt text and no lightbox.
 
   // These captions cannot use data-i18n: that mechanism swaps innerHTML on a node, and a caption
   // has to land in alt, title and aria-label as well. So the shot's key is resolved against the
@@ -530,46 +509,34 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
     var dict = (window.I18N && window.I18N[lang]) || null;
     return (dict && dict[shot.key] != null) ? dict[shot.key] : shot.desc;
   }
-  var sbThumbs = document.getElementById('sbThumbs');
   var lightbox = document.getElementById('lightbox');
   var lightboxImg = document.getElementById('lightboxImg');
   var lightboxCaption = document.getElementById('lightboxCaption');
   var lastLightboxTrigger = null;
+  var shotByKey = {};
+  SHOTS.forEach(function (s) { shotByKey[s.key] = s; });
 
-  // Build the sidebar screenshot thumbnails (scrollable, like the app). Click = pop out.
-  SHOTS.forEach(function (shot) {
-    var b = document.createElement('button');
-    var text = shotText(shot);
-    b.className = 'sb-thumb'; b.title = text;
-    b.setAttribute('aria-label', text);
-    // The caption is re-read on every language change, so the element carries its key.
-    b.dataset.shotKey = shot.key;
-    b.innerHTML = '<img src="' + shot.src + '" alt="" loading="lazy">';
-    var alt = b.querySelector('img');
-    // alt is set as a property rather than interpolated into the markup above: a translated
-    // caption can contain a quote or an angle bracket, which would break out of the attribute.
-    if (alt) alt.alt = text;
-    var tim = b.querySelector('img');
-    if (tim) tim.title = text;
-    b.addEventListener('click', function () { openLightbox(shot, b); });
-    var im = b.querySelector('img');
-    if (im) { im.addEventListener('load', updateFade); im.addEventListener('error', updateFade); }
-    sbThumbs.appendChild(b);
-  });
-
-  // Fade the bottom of the strip while it overflows and isn't scrolled to the last shot,
-  // matching the app sidebar (no fade once the last screenshot is in view).
-  var fadeTop = document.querySelector('.sb-fade-top');
-  var fadeBottom = document.querySelector('.sb-fade-bottom');
-  function updateFade() {
-    var scrolledDown = sbThumbs.scrollTop > 2;
-    var more = sbThumbs.scrollHeight - sbThumbs.clientHeight - sbThumbs.scrollTop > 2;
-    if (fadeTop) fadeTop.classList.toggle('on', scrolledDown);
-    if (fadeBottom) fadeBottom.classList.toggle('on', more);
+  // Every page screenshot carries its caption key, so alt text follows the language and a click
+  // pops the shot out. alt is set as a property: a translated caption can contain a quote.
+  function captionShots() {
+    document.querySelectorAll('img[data-shot-key], .fx-shot[data-shot-key]').forEach(function (el) {
+      var shot = shotByKey[el.dataset.shotKey];
+      if (!shot) return;
+      var img = el.tagName === 'IMG' ? el : el.querySelector('img');
+      if (img) img.alt = shotText(shot);
+    });
   }
-  sbThumbs.addEventListener('scroll', updateFade, { passive: true });
-  window.addEventListener('resize', updateFade);
-  updateFade();
+  captionShots();
+  if (fade) fade.addEventListener('click', function () {
+    var shot = shotByKey[fadeImgs[fadeIndex].dataset.shotKey];
+    if (shot) openLightbox(shot, fade);
+  });
+  document.querySelectorAll('.fx-shot[data-shot-key]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var shot = shotByKey[b.dataset.shotKey];
+      if (shot) openLightbox(shot, b);
+    });
+  });
 
   var openShot = null;   // which shot the lightbox is showing, so it can be re-captioned
 
@@ -591,17 +558,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
   // switching language with a screenshot expanded would otherwise leave its caption in the old
   // one until it was closed and reopened.
   document.addEventListener('kpdf-languagechange', function () {
-    var byKey = {};
-    SHOTS.forEach(function (s) { byKey[s.key] = s; });
-    sbThumbs.querySelectorAll('.sb-thumb').forEach(function (b) {
-      var shot = byKey[b.dataset.shotKey];
-      if (!shot) return;
-      var text = shotText(shot);
-      b.title = text;
-      b.setAttribute('aria-label', text);
-      var im = b.querySelector('img');
-      if (im) { im.alt = text; im.title = text; }
-    });
+    captionShots();
     if (openShot) {
       var t = shotText(openShot);
       lightboxImg.alt = t;
