@@ -167,6 +167,14 @@ namespace KillerPDF.Shell
             if (editableTextFocused && key == Key.Escape
                 && mods == ModifierKeys.None)
             {
+                // Esc in the Find or Replace box closes the bar in one press (#546). Dropping focus here
+                // first meant the bar needed a second Esc.
+                if (e.OriginalSource is TextBox findBox && (findBox == _searchBox || findBox == _replaceBox))
+                {
+                    CloseSearchBar();
+                    e.Handled = true;
+                    return;
+                }
                 // Escape abandons a page edit. Losing focus alone would commit it.
                 if (_activeTextBox is { IsFocused: true }) ActiveViewer.CancelActiveTextEditExt();
                 Keyboard.ClearFocus();

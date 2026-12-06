@@ -127,9 +127,13 @@ namespace KillerPDF.Shell
             if (persist) App.SetSetting(KsViewSetting, keyboard ? "keyboard" : "list");
         }
 
+        // Measured on the grid the overlay fills, not on the overlay. Each open sizes the card while the overlay is
+        // still collapsed, which read as 0 by 0 and fell back to the old 920 by 620 card on every open after the
+        // first (#546).
         private void SizeShortcutCard()
         {
-            var (w, h) = Services.ShortcutCardSize.Caps(ShortcutsOverlay.ActualWidth, ShortcutsOverlay.ActualHeight);
+            var area = ShortcutsOverlay.Parent as FrameworkElement ?? ShortcutsOverlay;
+            var (w, h) = Services.ShortcutCardSize.Caps(area.ActualWidth, area.ActualHeight);
             ShortcutCardGrid.MaxWidth  = w;
             ShortcutCardGrid.MaxHeight = h;
         }

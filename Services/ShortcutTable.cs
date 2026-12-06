@@ -309,8 +309,8 @@ namespace KillerPDF
               Cap("CtrlAltShift:Up", "Str_Sidebar_Top"), Cap("CtrlAltShift:Down", "Str_Sidebar_Bottom")),
             B("%ctrl%+%tab%",  "Str_KS_NextTab",     "Nav", Cap("Ctrl:Tab")),
             B("%ctrl%+%shift%+%tab%", "Str_KS_PrevTab", "Nav", Cap("CtrlShift:Tab")),
-            B("%alt%+%shift%+Up", "Str_Layout_TabsTop", "View", Cap("AltShift:Up")),
-            B("%alt%+%shift%+Down", "Str_Layout_TabsBottom", "View", Cap("AltShift:Down")),
+            B("%alt%+%shift%+↑", "Str_Layout_TabsTop", "View", Cap("AltShift:Up")),
+            B("%alt%+%shift%+↓", "Str_Layout_TabsBottom", "View", Cap("AltShift:Down")),
             B("%ctrl%+%shift%+N", "Str_Ctx_MoveToNewWindow", "Nav", Cap("CtrlShift:N")),
             B("%ctrl%+%shift%+T", "Str_Ctx_ReopenClosedTab", "Nav", Cap("CtrlShift:T")),
 
