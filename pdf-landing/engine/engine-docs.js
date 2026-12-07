@@ -10,6 +10,8 @@
     { id: 'overview', title: 'Overview', file: 'index.html', group: 'Engine' },
     { id: 'getting-started', title: 'Getting started', file: 'getting-started.html', group: 'Start here' },
     { id: 'reading-pdfs', title: 'Reading PDFs', file: 'reading-pdfs.html', group: 'Work with documents' },
+    { id: 'epub-djvu', title: 'EPUB and DjVu', file: 'epub-djvu.html', group: 'Work with documents' },
+    { id: 'color-proofing', title: 'Color and proofing', file: 'color-proofing.html', group: 'Work with documents' },
     { id: 'creating-pdfs', title: 'Creating PDFs', file: 'creating-pdfs.html', group: 'Work with documents' },
     { id: 'editing-pdfs', title: 'Editing PDFs', file: 'editing-pdfs.html', group: 'Work with documents' },
     { id: 'validation', title: 'Validation', file: 'validation.html', group: 'Standards and security' },
@@ -17,6 +19,14 @@
     { id: 'api', title: 'API guide', file: 'api.html', group: 'Reference' },
     { id: 'architecture', title: 'Architecture', file: 'architecture.html', group: 'Reference' }
   ];
+  pages.forEach(function (page) { page.en = page.title; });
+  /* A local preview cannot point the address at another file, so it carries the open page as ?doc=. */
+  var localPreview = location.protocol === 'file:';
+  if (localPreview) {
+    var askedDoc = null;
+    try { askedDoc = new URLSearchParams(location.search).get('doc'); } catch (e) {}
+    if (askedDoc && pageOf(askedDoc)) docId = askedDoc;
+  }
 
   function esc(value) {
     return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -395,7 +405,7 @@
       if (ui.titles && ui.titles[page.id]) page.title = ui.titles[page.id];
       if (ui.groups && ui.groups[page.group]) page.group = ui.groups[page.group];
     });
-    if (lang === 'sl' && ui.titles && ui.titles[docId]) document.title = ui.titles[docId] + ' | The KillerPDF.Engine';
+    if (lang === 'sl' && ui.titles && ui.titles[docId]) document.title = docTitle(pageOf(docId));
     document.getElementById('docTabs').innerHTML = tabs();
     markTabs();
     var kicker = document.getElementById('devGuideTitle');
@@ -416,12 +426,117 @@
     if (lang === 'en' || !/^[a-z]{2}(-[a-z]{2})?$/.test(lang)) return;
     var script = document.createElement('script');
     script.async = false;
-    script.src = './docs-i18n/' + lang + '.js?v=5';
+    script.src = './docs-i18n/' + lang + '.js?v=6';
     script.onload = applyDocsL10n;
     document.body.appendChild(script);
   }
 
+  function pageOf(id) {
+    for (var i = 0; i < pages.length; i++) if (pages[i].id === id) return pages[i];
+    return null;
+  }
+
+  function docTitle(page) {
+    var ui = (L10N && L10N.ui) || {};
+    if (lang === 'sl' && ui.titles && ui.titles[page.id]) return ui.titles[page.id] + ' | The KillerPDF.Engine';
+    return page.id === 'overview' ? 'The KillerPDF.Engine developer guide' : page.en + ' | The KillerPDF.Engine';
+  }
+
+  /* The guide page a link points at, if it is one of ours in this folder. */
+  function pageFromHref(href) {
+    var url;
+    try { url = new URL(href, location.href); } catch (e) { return null; }
+    if (url.protocol !== location.protocol || url.host !== location.host) return null;
+    var dir = location.pathname.replace(/[^\/]*$/, '');
+    if (url.pathname.slice(0, dir.length) !== dir) return null;
+    var name = url.pathname.slice(dir.length) || 'index.html';
+    for (var i = 0; i < pages.length; i++) if (pages[i].file === name) return { page: pages[i], hash: url.hash };
+    return null;
+  }
+
+  function loadDoc() {
+    var local = L10N && L10N.docs && L10N.docs[docId];
+    if (local) { showMarkdown(local); return; }
+    if (window.KPDF_ENGINE_DOCS && window.KPDF_ENGINE_DOCS[docId]) { showMarkdown(window.KPDF_ENGINE_DOCS[docId]); return; }
+    var wanted = docId;
+    fetch('./docs/' + docId + '.md', { credentials: 'same-origin' })
+      .then(function (response) { if (!response.ok) throw new Error('HTTP ' + response.status); return response.text(); })
+      .then(function (markdown) { if (wanted === docId) showMarkdown(markdown); })
+      .catch(function () {
+        if (window.location.protocol === 'file:') loadLocalMarkdown(); else showLoadError();
+      });
+  }
+
+  /* Switching tabs swaps only the article: the page, its scroll position, and the strip stay put.
+     The address follows along, so Back, Forward, bookmarks, and reloads still land on the right page. */
+  function addressFor(page, hash) {
+    if (!localPreview) return page.file + (hash || '');
+    var url = new URL(location.href);
+    url.searchParams.set('doc', page.id);
+    url.hash = hash || '';
+    return url.href;
+  }
+
+  function currentPage() {
+    if (localPreview) {
+      var asked = new URLSearchParams(location.search).get('doc');
+      var page = pageOf(asked) || pageOf(document.body.getAttribute('data-doc-file') || '');
+      if (page) return { page: page, hash: location.hash };
+    }
+    return pageFromHref(location.href);
+  }
+
+  function openPage(page, hash, push) {
+    if (push) {
+      try { history.pushState({ doc: page.id }, '', addressFor(page, hash)); }
+      catch (e) { location.href = page.file + (hash || ''); return; }
+    }
+    docId = page.id;
+    document.body.setAttribute('data-doc', docId);
+    document.title = docTitle(page);
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.href = 'https://killerpdf.net/engine/' + (docId === 'overview' ? '' : page.file);
+    [].forEach.call(document.querySelectorAll('#docTabs .tab'), function (tab) {
+      var on = tab.getAttribute('data-page') === docId;
+      tab.classList.toggle('on', on);
+      if (on) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+    });
+    markTabs();
+    hero();
+    document.getElementById('engineDoc').setAttribute('data-panel', docId);
+    loadDoc();
+    if (!hash) {
+      var strip = document.getElementById('docTabs');
+      if (strip.getBoundingClientRect().top < 0) strip.scrollIntoView({ block: 'start' });
+    }
+  }
+
+  function routeClicks() {
+    document.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var link = event.target.closest && event.target.closest('a[href]');
+      if (!link || link.target || !(link.closest('#docTabs') || link.closest('#engineDoc'))) return;
+      var hit = pageFromHref(link.href);
+      if (!hit) return;
+      if (hit.page.id === docId) {
+        /* A section link on this page is an ordinary hash change; the open tab itself does nothing. */
+        if (!hit.hash) event.preventDefault();
+        return;
+      }
+      event.preventDefault();
+      openPage(hit.page, hit.hash, true);
+    });
+    window.addEventListener('popstate', function () {
+      var hit = currentPage();
+      if (hit && hit.page.id !== docId) openPage(hit.page, hit.hash, false);
+    });
+  }
+
+  var fileDoc = document.body.getAttribute('data-doc') || 'overview';
   shell();
+  document.body.setAttribute('data-doc-file', fileDoc);
+  document.body.setAttribute('data-doc', docId);
+  if (docId !== fileDoc) document.title = docTitle(pageOf(docId));
   document.body.classList.add('kp-tabbed');
   hero();
   markTabs();
@@ -429,16 +544,9 @@
   /* Fonts and the hero change the strip's layout after this point, so bring the open tab into view again. */
   window.addEventListener('load', markTabs);
   window.addEventListener('hashchange', function () { follow(decodeURIComponent(location.hash.slice(1)), true); });
-  if (window.KPDF_ENGINE_DOCS && window.KPDF_ENGINE_DOCS[docId]) {
-    showMarkdown(window.KPDF_ENGINE_DOCS[docId]);
-  } else {
-    fetch('./docs/' + docId + '.md', { credentials: 'same-origin' })
-      .then(function (response) { if (!response.ok) throw new Error('HTTP ' + response.status); return response.text(); })
-      .then(showMarkdown)
-      .catch(function () {
-        if (window.location.protocol === 'file:') loadLocalMarkdown(); else showLoadError();
-      });
-  }
+  if (history.replaceState) try { history.replaceState({ doc: docId }, ''); } catch (e) {}
+  routeClicks();
+  loadDoc();
   loadDocsL10n();
   loadSharedScript('../kp-i18n.js?v=30');
   loadSharedScript('../trash-polka.js?v=1');
