@@ -66,6 +66,101 @@ public sealed class OcrNumberColumnTests : IDisposable
         Assert.True(missing.Length == 0, "OCR lost these codes: " + string.Join(", ", missing));
     }
 
+    private static readonly string[][] ShortCodeRows =
+    [
+        ["10", "Daily Running"], ["20", "Visiting Crews"], ["30", "Road Kit"], ["35", "Road Kit v2"], ["39", "Kit v3"],
+        ["50", "Rehearsal Space"], ["51", "Held for Later"], ["52", "With Setlist Notes ()"], ["60", "(No Setlist Notes)"],
+        ["65", "v4  (No Setlist Notes)"], ["69", "Other (No Setlist Notes)"], ["80", "Archive"],
+    ];
+
+    // The retired row is struck through, and the struck code is not expected back. That one row was enough for
+    // Tesseract's page layout to drop every code below it.
+    private const string StruckCode = "51";
+
+    [Fact]
+    public void MakeSearchableKeepsTwoDigitCodesBelowAStruckThroughRow()
+    {
+        string picture = Path.Combine(folder, "codes.png");
+        DrawShadedCodeTable(picture);
+        string scanned = Path.Combine(folder, "codes.pdf");
+        string searchable = Path.Combine(folder, "codes-searchable.pdf");
+        string text = Path.Combine(folder, "codes.txt");
+        Assert.Equal(0, Run("merge", scanned, picture));
+        Assert.Equal(0, Run("ocr", scanned, searchable));
+        Assert.Equal(0, Run("export", searchable, text));
+
+        string[] found = File.ReadAllText(text).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        string[] missing = ShortCodeRows.Select(r => r[0]).Where(code => code != StruckCode && !found.Contains(code)).ToArray();
+        Assert.True(missing.Length == 0, "OCR lost these codes: " + string.Join(", ", missing));
+        Assert.Contains("Rehearsal", found);
+    }
+
+    // A landscape letter page at 161 dpi (1770 x 1368) with a title, a footer and one bordered table: a filled header
+    // row, rows shaded every other line, and two-digit codes against the left border with their descriptions about
+    // 235 pixels to the right.
+    private static void DrawShadedCodeTable(string path)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                const int width = 1770, height = 1368;
+                const double dpi = 161, size = 24;
+                var regular = new Typeface(new FontFamily("Calibri"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+                var bold = new Typeface(new FontFamily("Calibri"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+                var visual = new DrawingVisual();
+                using (DrawingContext dc = visual.RenderOpen())
+                {
+                    // Drawn in pixels, so the picture keeps these sizes at its letter-page dpi.
+                    dc.PushTransform(new ScaleTransform(96 / dpi, 96 / dpi));
+                    dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, width, height));
+                    void Text(string s, double x, double y, bool heavy, double em) => dc.DrawText(new FormattedText(s,
+                        CultureInfo.InvariantCulture, FlowDirection.LeftToRight, heavy ? bold : regular, em, Brushes.Black, 1.0),
+                        new Point(x, y));
+                    Text("Booking Codes", 705, 128, true, 40);
+                    const double left = 324, right = 1075, top = 205, row = 44.5;
+                    var header = new SolidColorBrush(Color.FromRgb(155, 194, 230));
+                    var shade = new SolidColorBrush(Color.FromRgb(221, 235, 247));
+                    var border = new Pen(new SolidColorBrush(Color.FromRgb(191, 191, 191)), 1.5);
+                    var strike = new Pen(Brushes.Black, 1.6);
+                    dc.DrawRectangle(header, null, new Rect(left, top, right - left, row));
+                    Text("Code Group", left + 9, top + 4, true, size);
+                    Text("Description", left + 245, top + 4, true, size);
+                    for (int i = 0; i < ShortCodeRows.Length; i++)
+                    {
+                        double y = top + row * (i + 1);
+                        if (i % 2 == 1) dc.DrawRectangle(shade, null, new Rect(left, y, right - left, row));
+                        dc.DrawLine(border, new Point(left, y), new Point(right, y));
+                        Text(ShortCodeRows[i][0], left + 9, y + 4, false, size);
+                        Text(ShortCodeRows[i][1], left + 244, y + 4, false, size);
+                        if (ShortCodeRows[i][0] != StruckCode) continue;
+                        double middle = y + 4 + size * 0.62;
+                        dc.DrawLine(strike, new Point(left + 9, middle), new Point(left + 9 + size * 1.02, middle));
+                        dc.DrawLine(strike, new Point(left + 244, middle), new Point(left + 244 + size * 6.1, middle));
+                    }
+                    double bottom = top + row * (ShortCodeRows.Length + 1);
+                    dc.DrawLine(border, new Point(left, bottom), new Point(right, bottom));
+                    dc.DrawLine(border, new Point(left, top), new Point(left, bottom));
+                    Text("Booking Codes - Sheet1.xlsx", 132, 1043, false, 19);
+                    Text("3/14/2026", 1503, 1043, false, 19);
+                    dc.Pop();
+                }
+                var bitmap = new RenderTargetBitmap(width, height, dpi, dpi, PixelFormats.Pbgra32);
+                bitmap.Render(visual);
+                var encoder = new PngBitmapEncoder();
+                encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                using FileStream file = File.Create(path);
+                encoder.Save(file);
+            }
+            catch (Exception ex) { failure = ex; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (failure != null) throw failure;
+    }
+
     // A 1250 x 1620 page, the size a letter scan reaches at about 150 dpi, with two side-by-side code tables in a box.
     private static void DrawCodeSheet(string path)
     {

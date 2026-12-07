@@ -33,9 +33,30 @@ namespace KillerPDF.Services
                     : OcrRuleLines.Strip(OcrBackground.Flatten(image.Pixels.Span, image.Width, image.Height),
                         image.Width, image.Height), image.Width, image.Height);
                 cancellationToken.ThrowIfCancellationRequested();
-                using Pix pix = CreateGrayscalePix(gray, cancellationToken);
-                using Page page = engine.Process(pix);
-                return new PdfOcrResult(page.GetText() ?? "", page.GetMeanConfidence(), ReadWords(page, gray));
+                string text;
+                float confidence;
+                List<PdfOcrPixelWord> words;
+                // Tesseract allows one live page per engine, so each pass is disposed before the next starts.
+                using (Pix pix = CreateGrayscalePix(gray, cancellationToken))
+                using (Page page = engine.Process(pix))
+                {
+                    text = page.GetText() ?? "";
+                    confidence = page.GetMeanConfidence();
+                    words = ReadWords(page, gray);
+                }
+                // A whitelisted read is a small field crop; a second pass there only costs time.
+                if (restricted) return new PdfOcrResult(text, confidence, words);
+
+                // Rule stripping is not always enough for the automatic layout: one struck-through row in a code
+                // table still made it drop every code below. The words already read are painted out, and a sparse
+                // pass, which skips layout analysis, reads what is left.
+                cancellationToken.ThrowIfCancellationRequested();
+                var leftover = new Gray(PaintOut(gray, words), gray.Width, gray.Height);
+                List<PdfOcrPixelWord> sparse;
+                using (Pix pix = CreateGrayscalePix(leftover, cancellationToken))
+                using (Page page = engine.Process(pix, PageSegMode.SparseText))
+                    sparse = ReadWords(page, leftover);
+                return OcrSparseWordMerge.Merge(text, confidence, words, sparse);
             }
             finally
             {
@@ -45,6 +66,18 @@ namespace KillerPDF.Services
         }
 
         private readonly record struct Gray(ReadOnlyMemory<byte> Pixels, int Width, int Height);
+
+        private static byte[] PaintOut(Gray image, IReadOnlyList<PdfOcrPixelWord> words)
+        {
+            byte[] pixels = image.Pixels.ToArray();
+            foreach (PdfOcrPixelWord word in words)
+            {
+                int left = Math.Clamp(word.Left, 0, image.Width), right = Math.Clamp(word.Right, 0, image.Width);
+                for (int y = Math.Max(0, word.Top); y < Math.Min(image.Height, word.Bottom); y++)
+                    pixels.AsSpan(y * image.Width + left, right - left).Fill(255);
+            }
+            return pixels;
+        }
 
         private static List<PdfOcrPixelWord> ReadWords(Page page, Gray image)
         {
