@@ -1180,9 +1180,11 @@ body.kp-tabbed[data-tabs="about"] .content-inner { max-width: 1180px; }
 .kp-tabbed #contact .contact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .kp-tabbed #also .also-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
 .about-portrait { display: block; width: 240px; height: 280px; object-fit: cover; object-position: 44% 38%; border-radius: 8px; border: 1px solid var(--pane-border); margin: 0 0 16px; }
-html[data-theme] body.kp-tabbed .content #maker.on { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 28px; align-items: start; }
-.kp-tabbed #maker > p { grid-column: 2; }
+/* The maker tab floats the photo right and lets the story wrap around it. */
+html[data-theme] body.kp-tabbed .content #maker.on { display: flow-root; }
+.kp-tabbed #maker > p { max-width: none; }
 .kp-tabbed .about-portrait { grid-column: 1; grid-row: 1 / span 6; margin: 0; border-color: var(--card-line); box-shadow: 0 10px 22px rgba(0,0,0,.22); }
+.kp-tabbed #maker .about-portrait { float: right; margin: 4px 0 14px 28px; }
 
 /* Corpus: the six sections as tabs; steps, adapters and result meanings as cards. */
 body.kp-tabbed[data-tabs="corpus"] .content-inner { max-width: 1180px; }
@@ -1203,12 +1205,11 @@ body.kp-tabbed[data-tabs="corpus"] .content-inner { max-width: 1180px; }
 @media (max-width: 900px) {
   .kp-tabbed .acc-grid, .kp-tabbed .kb-notes, .kp-tabbed .t-grid, .kp-tabbed #contact .contact-grid, .kp-tabbed #also .also-grid,
   .kp-tabbed .corpus-sec .result-grid, .kp-tabbed .corpus-sec .provenance, .kp-tabbed .c-grid.steps, .kp-tabbed .c-grid.pairs { grid-template-columns: 1fr; }
-  html[data-theme] body.kp-tabbed .content #maker.on { grid-template-columns: 1fr; }
-  .kp-tabbed #maker > p { grid-column: 1; }
   .kp-tabbed .about-portrait { grid-row: auto; width: 240px; max-width: 100%; height: 280px; margin-bottom: 16px; }
   html[data-theme] body.kp-tabbed .content .feature-stage > [data-panel] { padding: 18px 16px 20px; }
 }
 @media (max-width: 560px) {
+  .kp-tabbed #maker .about-portrait { float: none; margin: 0 0 16px; }
   /* Two-column tables stack: each row becomes its label over its detail. Wider tables scroll sideways. */
   .kp-tabbed .tech-sec table:not(:has(tr > :nth-child(3))) :is(thead, tr:not(:has(> td))) { display: none; }
   .kp-tabbed .tech-sec table:not(:has(tr > :nth-child(3))),
