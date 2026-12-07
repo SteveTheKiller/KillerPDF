@@ -1546,21 +1546,26 @@ namespace KillerPDF.Controls
                         // owns the DRAG even if an unselected annotation (e.g. a paragraph-covering
                         // highlight) sits underneath - a plain CLICK still selects that annotation,
                         // resolved on mouse-up via _txtSelClickAnnot. An already-selected annotation
-                        // keeps drag priority so click-then-drag moves it. Empty page, Shift, and
-                        // OCR region capture all keep the classic marquee below.
+                        // keeps drag priority so click-then-drag moves it, and a text box always does
+                        // (SelectPressPolicy). Empty page, Shift, and OCR region capture all keep the
+                        // classic marquee below.
                         bool selectedUnderPress = (_selectedAnnotation is not null
                                 && _selectedAnnotation.PageIndex == pageIdx
                                 && HitTestAnnotation(_selectedAnnotation, pos, out _))
                             || _selectedSet.Any(a => a.PageIndex == pageIdx
                                 && HitTestAnnotation(a, pos, out _));
-                        if (!_ocrRegionMode && !shiftSel && !selectedUnderPress
+                        PageAnnotation? topUnderPress = null;
+                        Rect topUnderPressBounds = default;
+                        if (_annotations.TryGetValue(pageIdx, out var underPress))
+                            for (int i = underPress.Count - 1; i >= 0; i--)
+                                if (IsDraggable(underPress[i]) && HitTestAnnotation(underPress[i], pos, out Rect ub))
+                                { topUnderPress = underPress[i]; topUnderPressBounds = ub; break; }
+                        if (SelectPressPolicy.TextMayOwnPress(shiftSel, _ocrRegionMode, selectedUnderPress, topUnderPress)
                             && TryBeginTextSelection(pageIdx, pos))
                         {
                             ClearSelection();
-                            if (_annotations.TryGetValue(pageIdx, out var underPress))
-                                for (int i = underPress.Count - 1; i >= 0; i--)
-                                    if (IsDraggable(underPress[i]) && HitTestAnnotation(underPress[i], pos, out Rect ub))
-                                    { _txtSelClickAnnot = underPress[i]; _txtSelClickAnnotBounds = ub; break; }
+                            _txtSelClickAnnot = topUnderPress;
+                            _txtSelClickAnnotBounds = topUnderPressBounds;
                             if (_viewMode == ViewMode.Grid) _currentPage = pageIdx;
                             _activeCanvas.CaptureMouse();
                             e.Handled = true;
