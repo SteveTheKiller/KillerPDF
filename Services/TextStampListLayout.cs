@@ -12,13 +12,17 @@ namespace KillerPDF.Services
         private const double BottomGap = 4;
 
         /// <summary>
-        /// The tallest the list may be: everything below the card's top except the rest of the card. The card's height
-        /// includes the list's current height, which is taken back out first.
+        /// The tallest the list may be: everything below the card's top except the rest of the card, in whole rows. The
+        /// card's height includes the list's current height, which is taken back out first. Whole rows keep a stamp from
+        /// being cut in half at the top of the list, under the heading, when it opens scrolled to the stamp used last.
         /// </summary>
-        internal static double ListHeight(double boundsHeight, double cardTop, double cardHeight, double listHeight)
+        internal static double ListHeight(double boundsHeight, double cardTop, double cardHeight, double listHeight,
+            double rowHeight)
         {
             double room = boundsHeight - cardTop - (cardHeight - listHeight) - BottomGap;
-            return double.IsFinite(room) ? Math.Max(ShortestList, Math.Floor(room)) : ShortestList;
+            if (!double.IsFinite(room)) return ShortestList;
+            if (double.IsFinite(rowHeight) && rowHeight > 0) room = Math.Floor(room / rowHeight) * rowHeight;
+            return Math.Max(ShortestList, Math.Floor(room));
         }
 
         /// <summary>

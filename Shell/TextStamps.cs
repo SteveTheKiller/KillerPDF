@@ -114,8 +114,9 @@ namespace KillerPDF.Shell
         private void FitTextStampList(FrameworkElement card, FrameworkElement bounds)
         {
             if (_textStampScroll is not { } scroll || !ReferenceEquals(card, _signaturePopup)) return;
+            double rowHeight = scroll.Content is Panel { Children.Count: > 0 } list ? list.Children[0].RenderSize.Height : 0;
             scroll.MaxHeight = TextStampListLayout.ListHeight(bounds.ActualHeight, card.Margin.Top,
-                card.ActualHeight, scroll.ActualHeight);
+                card.ActualHeight, scroll.ActualHeight, rowHeight);
         }
 
         // The list opens with the stamp picked last in view, so a long list does not start over at the top.

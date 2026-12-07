@@ -8,23 +8,24 @@ namespace KillerPDF.Tests;
 public sealed class TextStampListLayoutTests
 {
     [Fact]
-    public void TheListFillsTheRoomBelowTheCard()
+    public void TheListFillsTheRoomBelowTheCardInWholeRows()
     {
         // A 900 tall document area, the card at 40 and 500 tall, of which the list is 170: the rest of the card
-        // takes 330, so the list can reach 900 - 40 - 330 - 4 = 526.
-        Assert.Equal(526, TextStampListLayout.ListHeight(900, 40, 500, 170));
+        // takes 330, so the room is 900 - 40 - 330 - 4 = 526. That holds ten whole 48 tall rows, 480.
+        Assert.Equal(480, TextStampListLayout.ListHeight(900, 40, 500, 170, 48));
+        Assert.Equal(526, TextStampListLayout.ListHeight(900, 40, 500, 170, 0));
     }
 
     [Fact]
     public void AShortWindowStillShowsTheOldHeight() =>
-        Assert.Equal(TextStampListLayout.ShortestList, TextStampListLayout.ListHeight(500, 40, 500, 170));
+        Assert.Equal(TextStampListLayout.ShortestList, TextStampListLayout.ListHeight(500, 40, 500, 170, 48));
 
     [Fact]
     public void TheShortestListIsTheOldFixedHeight() => Assert.Equal(170, TextStampListLayout.ShortestList);
 
     [Fact]
     public void AnUnmeasuredCardKeepsTheOldHeight() =>
-        Assert.Equal(TextStampListLayout.ShortestList, TextStampListLayout.ListHeight(0, 0, 0, 0));
+        Assert.Equal(TextStampListLayout.ShortestList, TextStampListLayout.ListHeight(0, 0, 0, 0, 0));
 
     [Theory]
     [InlineData(0, 0)]     // the first stamp is already in view
