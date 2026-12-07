@@ -12,7 +12,7 @@ dotnet add package KillerPdf.Engine
 
 [Getting started](getting-started.html)
 
-Use the task guides in the sidebar when you already know what you need to do.
+Use the task guides in the tabs above when you already know what you need to do.
 
 ## What the engine covers
 

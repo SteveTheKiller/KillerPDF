@@ -149,18 +149,93 @@
     }).join('');
   }
 
-  function navigation() {
-    var groups = [], names = [];
-    pages.forEach(function (page) {
-      if (names.indexOf(page.group) < 0) { names.push(page.group); groups.push({ name: page.group, pages: [] }); }
-      groups[names.indexOf(page.group)].pages.push(page);
-    });
-    return groups.map(function (group) {
-      return '<div class="docs-nav-group"><span class="docs-nav-label">' + group.name + '</span>' + group.pages.map(function (page) {
-        var active = page.id === docId ? ' class="on" aria-current="page"' : '';
-        return '<a href="' + page.file + '" data-page="' + page.id + '"' + active + '>' + page.title + '</a>' + (page.id === docId ? '<div class="page-outline" id="pageOutline"></div>' : '');
-      }).join('') + '</div>';
+  /* The guide's pages are the site's app-style tabs (kp.css .features2), one link per page. */
+  function tabs() {
+    return pages.map(function (page) {
+      var on = page.id === docId;
+      return '<a class="tab' + (on ? ' on' : '') + '" href="' + page.file + '" data-page="' + page.id + '"' + (on ? ' aria-current="page"' : '') + '>' + page.title + '</a>';
     }).join('');
+  }
+
+  /* As in kp-tabs.js: the tab before the open one drops its divider, the stage squares its corner
+     under a first tab, and a strip wider than the page fades at the edge that has more tabs past it. */
+  function markTabs() {
+    var strip = document.getElementById('docTabs');
+    var all = [].slice.call(strip.children), hit = strip.querySelector('.on');
+    all.forEach(function (tab, n) { tab.classList.toggle('before-on', !!all[n + 1] && all[n + 1].classList.contains('on')); });
+    document.getElementById('docStage').classList.toggle('first-on', !!all[0] && all[0].classList.contains('on'));
+    if (hit) strip.scrollLeft = Math.max(0, hit.offsetLeft - 40);
+  }
+
+  function fadeEdges() {
+    var strip = document.getElementById('docTabs');
+    function update() {
+      var rest = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
+      strip.classList.toggle('more-left', strip.scrollLeft > 2);
+      strip.classList.toggle('more-right', rest > 2);
+    }
+    strip.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+    if (window.MutationObserver) new MutationObserver(update).observe(strip, { childList: true, subtree: true, characterData: true });
+    update();
+  }
+
+  function el(tag, cls) { var node = document.createElement(tag); if (cls) node.className = cls; return node; }
+
+  /* Technical's chapter layout (kp-tabs.js sideNav): the parts are listed down the left and the
+     picked one shows beside the list. */
+  function sideNav(host, items, labelOf, idOf) {
+    var split = el('div', 't-split'), nav = el('nav', 't-nav'), view = el('div', 't-view');
+    var buttons = items.map(function (it) {
+      var button = el('button');
+      button.type = 'button';
+      button.innerHTML = labelOf(it);
+      button.addEventListener('click', function () {
+        select(it);
+        if (history.replaceState) history.replaceState(null, '', '#' + idOf(it));
+      });
+      nav.appendChild(button);
+      return button;
+    });
+    items.forEach(function (it) { view.appendChild(it); });
+    split.appendChild(nav); split.appendChild(view); host.appendChild(split);
+    function select(it) {
+      items.forEach(function (x, n) {
+        var on = x === it;
+        x.classList.toggle('on', on); buttons[n].classList.toggle('on', on);
+        if (on) buttons[n].setAttribute('aria-current', 'true'); else buttons[n].removeAttribute('aria-current');
+      });
+    }
+    host.tSelect = select;
+    select(items[0]);
+  }
+
+  /* A hash names a section or anything inside one: show that section, and scroll to it if asked. */
+  function follow(id, scroll) {
+    var target = id && document.getElementById(id);
+    var part = target && target.closest && target.closest('.t-card');
+    if (!part) return false;
+    for (var h = part.parentNode; h; h = h.parentNode) if (h.tSelect) { h.tSelect(part); break; }
+    if (scroll) target.scrollIntoView({ block: 'start' });
+    return true;
+  }
+
+  /* Every guide page: the intro reads across the top of the stage, and each ## section becomes a
+     part of the list. The page's own h1 stays for screen readers; the open tab shows its title. */
+  function sectionLayout(doc) {
+    var lead = el('div', 't-lead'), cards = [], current = null;
+    var title = doc.querySelector(':scope > h1');
+    [].slice.call(doc.children).forEach(function (node) {
+      if (node === title) return;
+      if (node.tagName === 'H2') { current = el('section', 't-card'); cards.push(current); }
+      (current || lead).appendChild(node);
+    });
+    if (lead.children.length) doc.appendChild(lead);
+    if (cards.length < 2) { cards.forEach(function (card) { doc.appendChild(card); }); return; }
+    sideNav(doc, cards,
+      function (card) { return card.querySelector('h2').innerHTML; },
+      function (card) { return card.querySelector('h2').id; });
   }
 
   function shell() {
@@ -171,33 +246,18 @@
       '<div class="tgrp" role="group" aria-label="Theme">' + themeButtons() + '</div>' +
       '<div class="acc-fly accent-switch" id="accentSwitch"><button class="acc-toggle" id="accentToggle" aria-haspopup="true" aria-expanded="false" title="Accent color"></button><div class="acc-pop" id="accentPop" hidden role="group" aria-label="Accent color"><span class="acc-pop-label">accent:</span>' +
       '<button class="acc" data-accent="red" style="background:#EA524C;color:#EA524C" title="Red"></button><button class="acc" data-accent="orange" style="background:#E8962C;color:#E8962C" title="Orange"></button><button class="acc" data-accent="yellow" style="background:#EAD900;color:#EAD900" title="Yellow"></button><button class="acc" data-accent="green" style="background:#22BB56;color:#22BB56" title="Green"></button><button class="acc" data-accent="teal" style="background:#1FB8A8;color:#1FB8A8" title="Teal"></button><button class="acc" data-accent="blue" style="background:#50AEE8;color:#50AEE8" title="Blue"></button><button class="acc" data-accent="purple" style="background:#C08FE6;color:#C08FE6" title="Purple"></button><button class="acc" data-accent="magenta" style="background:#FF6CD1;color:#FF6CD1" title="Magenta"></button></div></div></div>' +
-      '<div class="shell engine-shell"><aside class="sidebar engine-sidebar"><div class="sb-tabs"><span class="on">Developer guide</span></div><nav class="docs-nav" aria-label="Engine documentation">' + navigation() + '</nav></aside>' +
-      '<main class="content"><div class="content-scroll"><div class="engine-doc-wrap"><div id="engineHero"></div><article class="engine-doc" id="engineDoc"><p>Loading documentation...</p></article><nav class="doc-pager" id="docPager" aria-label="Documentation pages"></nav></div></div></main></div>' +
+      '<div class="shell"><main class="content"><div class="content-scroll"><div class="engine-doc-wrap"><section class="page-hero engine-hero" id="engineHero"></section>' +
+      '<section class="features2 engine-tabs"><nav class="tabs" id="docTabs" aria-label="Engine documentation">' + tabs() + '</nav>' +
+      '<div class="feature-stage" id="docStage"><article class="engine-doc on" id="engineDoc" data-panel="' + docId + '"><p>Loading documentation...</p></article></div></section></div></div></main></div>' +
       '<footer class="statusbar"><span class="left"><a href="https://github.com/SteveTheKiller/KillerPDF/tree/main/engine">Engine source</a> &middot; <a href="https://www.nuget.org/packages/KillerPdf.Engine">NuGet</a> &middot; MPL 2.0</span><span class="right"><span id="verEgg">v' + window.KPDF_ENGINE_FACTS.version + '</span> &middot; &copy; 2026 <b><a href="https://thekiller.net">Steve the Killer</a></b></span><a class="reddit-community" href="https://www.reddit.com/r/KillerTools/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 8c2.648 0 5.028 .826 6.675 2.14a2.5 2.5 0 0 1 2.326 4.36c0 3.59 -4.03 6.5 -9 6.5c-4.875 0 -8.845 -2.8 -9 -6.294l-1 -.206a2.5 2.5 0 0 1 2.326 -4.36c1.646 -1.313 4.026 -2.14 6.674 -2.14l.999 0"/><path d="M12 8l1 -5l6 1"/><path d="M18 4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M8.5 13a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0"/><path d="M14.5 13a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0"/><path d="M10 17c.667 .333 1.333 .5 2 .5s1.333 -.167 2 -.5"/></svg><span>r/KillerTools</span></a></footer>';
   }
 
+  /* Every page opens like Help and Technical: the kicker over the lockup. Only the overview's lockup
+     is its h1, since the other pages keep their own. */
   function hero() {
-    if (docId !== 'overview') return;
-    document.getElementById('engineHero').innerHTML = '<div class="engine-doc-hero"><img class="engine-doc-mark" src="../killerpdf-engine-icon.png?v=2" alt=""><h1 class="engine-doc-brand"><span>The</span><img class="wm-logo engine-doc-wordmark" src="../brand/killerpdf-logo-dark-green.svg" alt="KillerPDF"><span>Engine</span></h1></div>';
-  }
-
-  function pager() {
-    var labels = (L10N && L10N.ui) || {};
-    var index = pages.findIndex(function (page) { return page.id === docId; });
-    var previous = index > 0 ? pages[index - 1] : null;
-    var next = index >= 0 && index < pages.length - 1 ? pages[index + 1] : null;
-    var html = previous ? '<a href="' + previous.file + '"><small>' + (labels.previous || 'Previous') + '</small><span>' + previous.title + '</span></a>' : '<span></span>';
-    html += next ? '<a href="' + next.file + '"><small>' + (labels.next || 'Next') + '</small><span>' + next.title + '</span></a>' : '<span></span>';
-    document.getElementById('docPager').innerHTML = html;
-  }
-
-  function outline() {
-    var container = document.getElementById('pageOutline');
-    if (!container) return;
-    /* The overview's sections are tabs, so the sidebar's copy of that list would be a second navigator. */
-    if (docId === 'overview') { container.innerHTML = ''; container.hidden = true; return; }
-    var headings = [].slice.call(document.querySelectorAll('#engineDoc h2'));
-    container.innerHTML = headings.map(function (heading) { return '<a href="#' + heading.id + '">' + heading.textContent + '</a>'; }).join('');
+    var tag = docId === 'overview' ? 'h1' : 'div';
+    var kicker = (L10N && L10N.ui && L10N.ui.devguide) || 'Developer guide';
+    document.getElementById('engineHero').innerHTML = '<span class="page-title" id="devGuideTitle">' + esc(kicker) + '</span><div class="engine-doc-hero"><img class="engine-doc-mark" src="../killerpdf-engine-icon.png?v=2" alt=""><' + tag + ' class="engine-doc-brand"><span>The</span><img class="wm-logo engine-doc-wordmark" src="../brand/killerpdf-logo-dark-green.svg" alt="KillerPDF"><span>Engine</span></' + tag + '></div>';
   }
 
   function loadSharedScript(source) {
@@ -232,16 +292,16 @@
   }
 
   /* Overview layout: the install command and the project numbers sit side by side in a band that
-     stays visible, and the remaining sections become the landing page's app-style tabs. Sections
-     are recognized by shape (a code block, a table, a long list), never by heading text, so every
-     translated overview gets the same layout. */
+     stays visible, and the remaining sections are listed down the left like every other page's
+     parts. Sections are recognized by shape (a code block, a table, a long list), never by heading
+     text, so every translated overview gets the same layout. */
   function overviewLayout() {
     var doc = document.getElementById('engineDoc');
     var sections = [], current = null;
     [].slice.call(doc.children).forEach(function (el) {
       if (el.tagName === 'H2') {
         current = document.createElement('section');
-        current.setAttribute('data-panel', el.id);
+        current.className = 't-card';
         doc.insertBefore(current, el);
         sections.push(current);
       }
@@ -254,7 +314,7 @@
       var table = section.querySelector('table');
       if (table) statTiles(table);
       if (table || section.querySelector('pre')) {
-        section.removeAttribute('data-panel');
+        section.className = '';
         band.appendChild(section);
         return false;
       }
@@ -264,41 +324,12 @@
     });
     if (band.children.length) doc.appendChild(band);
     if (!panels.length) return;
-    var wrap = document.createElement('section'), strip = document.createElement('div'), stage = document.createElement('div');
-    wrap.className = 'features2'; strip.className = 'tabs'; stage.className = 'feature-stage';
-    strip.setAttribute('role', 'tablist');
-    panels.forEach(function (panel) {
-      var heading = panel.querySelector('h2'), button = document.createElement('button');
-      button.className = 'tab'; button.type = 'button'; button.setAttribute('role', 'tab');
-      button.setAttribute('data-target', panel.getAttribute('data-panel'));
-      button.innerHTML = heading.innerHTML;
-      strip.appendChild(button);
-      stage.appendChild(panel);
-    });
-    wrap.appendChild(strip); wrap.appendChild(stage); doc.appendChild(wrap);
-    var tabs = [].slice.call(strip.children);
-    function pick(id) {
-      var hit = tabs.some(function (tab) { return tab.getAttribute('data-target') === id; });
-      if (!hit) return false;
-      tabs.forEach(function (tab, n) {
-        var on = tab.getAttribute('data-target') === id;
-        tab.classList.toggle('on', on); tab.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      tabs.forEach(function (tab, n) { tab.classList.toggle('before-on', !!tabs[n + 1] && tabs[n + 1].classList.contains('on')); });
-      stage.classList.toggle('first-on', tabs[0].classList.contains('on'));
-      panels.forEach(function (panel) { panel.classList.toggle('on', panel.getAttribute('data-panel') === id); });
-      return true;
-    }
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        var id = tab.getAttribute('data-target');
-        pick(id);
-        if (history.replaceState) history.replaceState(null, '', '#' + id);
-      });
-    });
-    window.addEventListener('hashchange', function () { pick(decodeURIComponent(location.hash.slice(1))); });
-    var want = decodeURIComponent(location.hash.slice(1)) || new URLSearchParams(location.search).get('cat');
-    if (!pick(want)) pick(tabs[0].getAttribute('data-target'));
+    var topics = el('div', 'overview-topics');
+    doc.appendChild(topics);
+    if (panels.length < 2) { topics.appendChild(panels[0]); return; }
+    sideNav(topics, panels,
+      function (panel) { return panel.querySelector('h2').innerHTML; },
+      function (panel) { return panel.querySelector('h2').id; });
   }
 
   /* The project-scale table becomes the landing page's stat tiles: value, then measure, with the
@@ -322,13 +353,16 @@
 
   function showMarkdown(markdown) {
     markdown = normalizeCurrentFacts(markdown);
-    document.getElementById('engineDoc').innerHTML = renderMarkdown(markdown);
+    var doc = document.getElementById('engineDoc');
+    doc.innerHTML = renderMarkdown(markdown);
     if (docId === 'overview') {
       var repeatedTitle = document.querySelector('#engineDoc > h1:first-child');
       if (repeatedTitle) repeatedTitle.remove();
       overviewLayout();
+    } else {
+      sectionLayout(doc);
     }
-    outline();
+    follow(decodeURIComponent(location.hash.slice(1)), true);
   }
 
   function loadLocalMarkdown() {
@@ -362,10 +396,10 @@
       if (ui.groups && ui.groups[page.group]) page.group = ui.groups[page.group];
     });
     if (lang === 'sl' && ui.titles && ui.titles[docId]) document.title = ui.titles[docId] + ' | The KillerPDF.Engine';
-    var docsNav = document.querySelector('.docs-nav');
-    if (docsNav) docsNav.innerHTML = navigation();
-    var sbTab = document.querySelector('.sb-tabs .on');
-    if (sbTab && ui.devguide) sbTab.textContent = ui.devguide;
+    document.getElementById('docTabs').innerHTML = tabs();
+    markTabs();
+    var kicker = document.getElementById('devGuideTitle');
+    if (kicker && ui.devguide) kicker.textContent = ui.devguide;
     if (ui.nav) {
       var navLinks = document.querySelectorAll('.tb-nav a');
       var navKeys = ['help', 'technical', 'engine', 'corpus', 'about'];
@@ -376,21 +410,25 @@
     var sourceLink = document.querySelector('.statusbar .left a');
     if (sourceLink && ui.engineSource) sourceLink.textContent = ui.engineSource;
     if (l10n.docs && l10n.docs[docId]) showMarkdown(l10n.docs[docId]);
-    pager();
   }
 
   function loadDocsL10n() {
     if (lang === 'en' || !/^[a-z]{2}(-[a-z]{2})?$/.test(lang)) return;
     var script = document.createElement('script');
     script.async = false;
-    script.src = './docs-i18n/' + lang + '.js?v=4';
+    script.src = './docs-i18n/' + lang + '.js?v=5';
     script.onload = applyDocsL10n;
     document.body.appendChild(script);
   }
 
   shell();
+  document.body.classList.add('kp-tabbed');
   hero();
-  pager();
+  markTabs();
+  fadeEdges();
+  /* Fonts and the hero change the strip's layout after this point, so bring the open tab into view again. */
+  window.addEventListener('load', markTabs);
+  window.addEventListener('hashchange', function () { follow(decodeURIComponent(location.hash.slice(1)), true); });
   if (window.KPDF_ENGINE_DOCS && window.KPDF_ENGINE_DOCS[docId]) {
     showMarkdown(window.KPDF_ENGINE_DOCS[docId]);
   } else {
