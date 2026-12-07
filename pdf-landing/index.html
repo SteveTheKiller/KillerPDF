@@ -442,7 +442,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
   function stopFade() { if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; } }
   function startFade() {
     stopFade();
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    /* Reduced motion still rotates; the CSS drops the fade so the swap is instant. */
     fadeTimer = setInterval(function () { showShot((fadeIndex + 1) % fadeImgs.length); }, 5000);
   }
   if (fadeImgs.length && fadeImgs.length === pills.length) {
