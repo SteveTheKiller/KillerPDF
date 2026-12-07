@@ -73,12 +73,14 @@
 
 /* Features: the app's document tabs over one group per pane (tab chrome lives in kp.css). */
 .sec-h { margin: 30px 0 14px; font: 24px var(--kt-font-card-title); letter-spacing: .5px; color: var(--text); font-weight: normal; }
-/* The screenshot floats left and the features run beside it, then wrap underneath, so a long group
-   leaves no empty column under the picture. */
+/* The screenshot floats left and the features stack beside it, then continue underneath, so a long
+   group leaves no empty column under the picture. Each feature is its own block context, so it sits
+   whole beside the picture or under it and never wraps its last line around the picture's corner. */
 html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display: flow-root; padding: 28px; }
 .fx-shot { float: left; display: block; width: 54%; margin: 0 30px 16px 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .fx-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--pane-border); border-radius: 6px; }
 .fx-list { display: block; }
+.fx-list > * { display: flow-root; }
 .fx + .fx { margin-top: 16px; }
 .fx h3 { margin-bottom: 4px; font-family: var(--kt-font-card-title); font-weight: normal; font-size: 17px; letter-spacing: .4px; color: var(--accent); }
 .fx p { font-size: 13.5px; line-height: 1.6; color: var(--text2); }
