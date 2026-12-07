@@ -484,7 +484,7 @@ Windows параметрлері - Әдепкі қолданбалар ашыл�
     <sys:String x:Key="Str_Stamp_AreaHeight">Биіктігі (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">{0} бетте аймақ тазартылды</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Аймақты тазарту мүмкін болмады: {0}</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0}-беттегі аймақтың астында бөлек жоюға болмайтын сканерленген сурет, градиент немесе графика бар.&#10;&#10;Бетті аймағы ақ түске тазартылған өз суретімен ауыстыруға болады. Аймақтан тыс мәтін іздеуге қолжетімді болып қалады, бірақ осы беттегі басқа ештеңені кейін өңдеу мүмкін болмайды.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0}-беттегі аймақтың астында бөлек жоюға болмайтын сканерленген сурет, градиент немесе графика бар.&#10;&#10;Бетті аймағы айналасындағы түспен толтырылған өз суретімен ауыстыруға болады. Аймақтан тыс мәтін іздеуге қолжетімді болып қалады, бірақ осы беттегі басқа ештеңені кейін өңдеу мүмкін болмайды.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Беттерге мөр (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Беттерге мөр</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Төменгі ортасы</sys:String>

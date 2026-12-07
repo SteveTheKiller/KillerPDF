@@ -565,7 +565,7 @@ Vuoi ridimensionare le pagine a una dimensione supportata? Le pagine manterranno
     <sys:String x:Key="Str_Stamp_AreaHeight">Altezza (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">Area ripulita su {0} pagine</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Impossibile ripulire l'area: {0}</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La pagina {0} contiene, sotto l'area, un'immagine scansionata, una sfumatura o un'illustrazione che non può essere rimossa da sola.&#10;&#10;La pagina può essere sostituita da un'immagine di sé stessa con l'area resa bianca. Il testo fuori dall'area resta ricercabile, ma nient'altro in quella pagina potrà più essere modificato.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La pagina {0} contiene, sotto l'area, un'immagine scansionata, una sfumatura o un'illustrazione che non può essere rimossa da sola.&#10;&#10;La pagina può essere sostituita da un'immagine di sé stessa con l'area riempita del colore che la circonda. Il testo fuori dall'area resta ricercabile, ma nient'altro in quella pagina potrà più essere modificato.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Timbra pagine (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Timbra pagine</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">In basso al centro</sys:String>

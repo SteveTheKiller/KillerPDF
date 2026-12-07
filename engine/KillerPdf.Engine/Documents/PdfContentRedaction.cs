@@ -77,7 +77,8 @@ public sealed record PdfContentRedactionOptions
     /// <summary>
     /// Gets whether the regions only clear the page, so other content can take their place: the text,
     /// images and drawings under them still go, but no box or overlay text is drawn, the covered part of a
-    /// picture turns white like paper, and annotations, form fields and the XFA packet stay. Set
+    /// picture or of a page turned into an image takes the color around the area (paper white when its edge
+    /// has no single color), and annotations, form fields and the XFA packet stay. Set
     /// <see cref="ClearDocumentMetadata"/> to false as well to keep the document information.
     /// </summary>
     public bool RemoveOnly { get; init; }
@@ -229,10 +230,12 @@ public static partial class PdfContentRedaction
         if (document.IsEncrypted && !options.RemoveEncryption)
             throw new NotSupportedException("Redacting an encrypted document requires removing its encryption.");
         PdfRedactionRegion[] regionList = [.. regions];
-        // Clearing paints a partly covered picture like paper and leaves no overlay text.
-        if (options.RemoveOnly)
-            regionList = [.. regionList.Select(region => region with { OverlayText = null, FillColor = region.FillColor ?? PaperFill })];
         PdfPageTree tree = PdfPageTree.Read(document);
+        // Clearing leaves no overlay text and fills what it has to paint, a partly covered picture or a page
+        // turned into an image, with the color around the area, so a colored page gets no white box.
+        if (options.RemoveOnly)
+            regionList = [.. MatchSurroundings(document, tree, regionList, options, cancellationToken)
+                .Select(region => region with { OverlayText = null })];
         Dictionary<int, PdfContentBounds[]> byPage = ReachingPastTheCrop(document, tree, GroupRegions(regionList, tree.Pages.Count));
         PdfContentRedactionPlan plan = AnalyzePages(document, tree, byPage, cancellationToken, out RetiredContent retired);
         var approved = new HashSet<int>(options.ApprovedRasterPages);
@@ -844,6 +847,123 @@ public static partial class PdfContentRedaction
                 rgb[offset + 1] = green;
                 rgb[offset + 2] = blue;
             }
+    }
+
+    // The band around an area the clearing fill is measured from, in points: the point touching the area
+    // is left out, so a stroke along its edge does not count.
+    private const int SurroundingsInner = 2, SurroundingsOuter = 4;
+    // The share of the band one color must hold for the area to take it. Anything less is a mixed edge.
+    private const double SurroundingsShare = 0.6;
+
+    // Gives each clearing region without a fill the color around it on its own page, as drawn without
+    // annotations, or paper white when the edge has no single color or the page cannot be drawn.
+    private static PdfRedactionRegion[] MatchSurroundings(PdfDocument document, PdfPageTree tree,
+        PdfRedactionRegion[] regions, PdfContentRedactionOptions options, CancellationToken cancellationToken)
+    {
+        var result = (PdfRedactionRegion[])regions.Clone();
+        PdfPageRenderer? renderer = null;
+        foreach (var page in Enumerable.Range(0, result.Length)
+                     .Where(index => result[index].FillColor is null)
+                     .GroupBy(index => result[index].PageIndex))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            byte[]? rgb = null;
+            int width = 0, height = 0;
+            PageGeometry geometry = default;
+            if (page.Key >= 0 && page.Key < tree.Pages.Count)
+            {
+                geometry = Geometry(document, tree.Pages[page.Key]);
+                try
+                {
+                    renderer ??= new PdfPageRenderer(document, options.FontResolver);
+                    double scale = Math.Min(1, PdfRenderOptions.MaximumDimension / Math.Max(geometry.Width, geometry.Height));
+                    width = Math.Max(1, (int)Math.Ceiling(geometry.Width * scale));
+                    height = Math.Max(1, (int)Math.Ceiling(geometry.Height * scale));
+                    bool quarter = geometry.Rotation is 90 or 270;
+                    PdfRenderedPage rendered = renderer.Render(page.Key, new PdfRenderOptions(quarter ? height : width,
+                        quarter ? width : height, includeAnnotations: false, includeFormFields: false) { CacheResult = false },
+                        cancellationToken);
+                    rgb = Unrotate(rendered, geometry.Rotation, width, height);
+                }
+                catch (Exception error) when (error is FormatException or InvalidOperationException
+                    or NotSupportedException or ArgumentException)
+                {
+                    rgb = null;
+                }
+            }
+            foreach (int index in page)
+                result[index] = result[index] with
+                {
+                    FillColor = rgb is null ? PaperFill
+                        : SurroundingColor(rgb, width, height, result[index].Bounds, geometry) ?? PaperFill
+                };
+        }
+        return result;
+    }
+
+    private static PdfRgbColor? SurroundingColor(byte[] rgb, int width, int height, PdfContentBounds area,
+        PageGeometry geometry)
+    {
+        double scaleX = width / geometry.Width, scaleY = height / geometry.Height;
+        int left = (int)Math.Floor(area.Left * scaleX), right = (int)Math.Ceiling(area.Right * scaleX);
+        int top = (int)Math.Floor((geometry.Height - area.Top) * scaleY);
+        int bottom = (int)Math.Ceiling((geometry.Height - area.Bottom) * scaleY);
+        return SurroundingColor(rgb, width, height, 3, 0, 2, left, top, right, bottom, scaleY);
+    }
+
+    /// <summary>
+    /// Gets the color a clearing fills an area with: the color that holds most of the band just outside the
+    /// area in a page bitmap, as it appears there exactly, or null (paper white) when no one color holds most
+    /// of it. Colors within a step of 16 per channel count together, so scan noise and antialiased text along
+    /// the edge neither split a background nor tint the result. The Stamp window's preview uses it on its
+    /// page image to show the area the way it will be cleared.
+    /// </summary>
+    /// <param name="bgra">Display-oriented 32-bit BGRA pixels, as a page preview holds them.</param>
+    /// <param name="width">The bitmap width in pixels.</param>
+    /// <param name="height">The bitmap height in pixels.</param>
+    /// <param name="left">The area's left pixel column.</param>
+    /// <param name="top">The area's top pixel row.</param>
+    /// <param name="right">The column just past the area.</param>
+    /// <param name="bottom">The row just past the area.</param>
+    /// <param name="pixelsPerPoint">The bitmap's scale, which sizes the measured band like the clearing's.</param>
+    public static PdfRgbColor? SurroundingColor(ReadOnlySpan<byte> bgra, int width, int height,
+        int left, int top, int right, int bottom, double pixelsPerPoint)
+    {
+        if (width <= 0 || height <= 0 || bgra.Length < (long)width * height * 4) throw new ArgumentException(
+            "The pixels must hold the whole bitmap.", nameof(bgra));
+        return SurroundingColor(bgra, width, height, 4, 2, 0, left, top, right, bottom, pixelsPerPoint);
+    }
+
+    private static PdfRgbColor? SurroundingColor(ReadOnlySpan<byte> pixels, int width, int height, int channels,
+        int red, int blue, int left, int top, int right, int bottom, double pixelsPerPoint)
+    {
+        double scale = double.IsFinite(pixelsPerPoint) && pixelsPerPoint > 0 ? pixelsPerPoint : 1;
+        int inner = Math.Max(1, (int)Math.Round(SurroundingsInner * scale));
+        int outer = Math.Max(inner, (int)Math.Round(SurroundingsOuter * scale));
+        var exact = new Dictionary<int, int>();
+        int total = 0;
+        for (int y = Math.Max(0, top - outer); y < Math.Min(height, bottom + outer); y++)
+        {
+            int dy = y < top ? top - y : y >= bottom ? y - bottom + 1 : 0;
+            for (int x = Math.Max(0, left - outer); x < Math.Min(width, right + outer); x++)
+            {
+                int dx = x < left ? left - x : x >= right ? x - right + 1 : 0;
+                int distance = Math.Max(dx, dy);
+                if (distance < inner || distance > outer) continue;
+                int offset = (y * width + x) * channels;
+                int color = pixels[offset + red] << 16 | pixels[offset + 1] << 8 | pixels[offset + blue];
+                exact[color] = exact.GetValueOrDefault(color) + 1;
+                total++;
+            }
+        }
+        if (total == 0) return null;
+        static int Bucket(int color) => (color >> 20 & 0xF) << 8 | (color >> 12 & 0xF) << 4 | (color >> 4 & 0xF);
+        var (bucket, held) = exact.GroupBy(entry => Bucket(entry.Key))
+            .Select(group => (group.Key, Count: group.Sum(entry => entry.Value)))
+            .MaxBy(group => group.Count);
+        if (held < total * SurroundingsShare) return null;
+        int chosen = exact.Where(entry => Bucket(entry.Key) == bucket).MaxBy(entry => entry.Value).Key;
+        return new PdfRgbColor((chosen >> 16 & 0xFF) / 255.0, (chosen >> 8 & 0xFF) / 255.0, (chosen & 0xFF) / 255.0);
     }
 
     /// <summary>Converts a display-oriented BGRA page bitmap into unrotated RGB samples.</summary>

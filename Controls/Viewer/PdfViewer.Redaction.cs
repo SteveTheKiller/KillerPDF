@@ -812,7 +812,7 @@ namespace KillerPDF.Controls
             return ApproveRasterPages(rasterPages, approved, skipped, reviewOwner, clearing) && skipped.Count == 0;
         }
 
-        // clearing: the Stamp window's Remove content in area asks, so the page is cleared to white, not blacked out.
+        // clearing: the Stamp window's Remove content in area asks, so the area takes the page's color, not black.
         internal bool ApproveRasterPages(IReadOnlyList<int> rasterPages, List<int> approved, HashSet<int> skipped,
             Window? reviewOwner = null, bool clearing = false)
         {

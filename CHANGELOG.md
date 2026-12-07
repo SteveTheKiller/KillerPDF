@@ -6,11 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.10] - Unreleased
 
-1.9.10 makes the era in a text stamp's date follow the app's language.
+1.9.10 makes the era in a text stamp's date follow the app's language, and Remove Content in Area matches the page's own color.
 
 ### Fixed
 
 - A `g` in a text stamp's date gives the era in the app's language, such as AD in English or n. Chr. in German, and 令和 only in Japanese. It used to give the Japanese era in every language.
+- Remove Content in Area fills the cleared area with the color around it, in the preview and on the page, so a page with a colored background no longer gets a white box. An edge with no single color still clears to white.
 
 ## [1.9.9] - 2026-12-05
 

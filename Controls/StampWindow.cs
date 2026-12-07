@@ -28,6 +28,9 @@ namespace KillerPDF
         // The page's markup alone, drawn over the stamps as Apply orders them (#478); null when the page has none.
         private BitmapSource? _markupSrc;
         private double _pageWpt, _pageHpt;
+        // The page image's pixels for measuring the cleared area's color, and the image they were read from.
+        private BitmapSource? _clearPixelsSrc;
+        private byte[]? _clearPixels;
         private readonly int _pageCount;
         private int _pageIndex;
         // The page the preview bitmap shows; the stepper returns to it when a page cannot be drawn.
@@ -708,6 +711,31 @@ namespace KillerPDF
             return set;
         }
 
+        // The cleared area takes the color around it on the page, as Apply measures it, or paper white when its
+        // edge has no single color. The page's pixels are read once per page image.
+        private Brush ClearAreaFill(Rect area)
+        {
+            BitmapSource src = _pageSrc;
+            int w = src.PixelWidth, h = src.PixelHeight;
+            if (w <= 0 || h <= 0) return Brushes.White;
+            if (!ReferenceEquals(src, _clearPixelsSrc) || _clearPixels is null)
+            {
+                BitmapSource bgra = src.Format == PixelFormats.Bgra32 ? src : new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+                var pixels = new byte[w * h * 4];
+                bgra.CopyPixels(pixels, w * 4, 0);
+                _clearPixels = pixels;
+                _clearPixelsSrc = src;
+            }
+            KillerPdf.Engine.Authoring.PdfRgbColor? color = KillerPdf.Engine.Documents.PdfContentRedaction.SurroundingColor(
+                _clearPixels, w, h, (int)Math.Floor(area.X * w), (int)Math.Floor(area.Y * h),
+                (int)Math.Ceiling(area.Right * w), (int)Math.Ceiling(area.Bottom * h), _pageHpt > 0 ? h / _pageHpt : 1);
+            if (color is not { } fill) return Brushes.White;
+            var brush = new SolidColorBrush(Color.FromRgb((byte)Math.Round(fill.Red * 255),
+                (byte)Math.Round(fill.Green * 255), (byte)Math.Round(fill.Blue * 255)));
+            brush.Freeze();
+            return brush;
+        }
+
         private void RenderPreview()
         {
             _overlay.Children.Clear();
@@ -718,13 +746,14 @@ namespace KillerPDF
             double pxPerPt = _pageHpt > 0 ? ph / _pageHpt : 1;   // preview pixels per PDF point
             double mx = pw * 0.05, my = ph * 0.04;
 
-            // The cleared area goes first, under both stamps, as plain paper with a dashed edge showing where it is.
+            // The cleared area goes first, under both stamps, in the color Apply fills it with, with a dashed edge
+            // showing where it is.
             if (_clrEnable.IsChecked == true && ParseRange(_clrRange.Text, _pageCount).Contains(_pageIndex))
             {
                 ReadClearArea();
                 Rect area = StampClearArea.Fractions(_spec);
                 double aw = area.Width * pw, ah = area.Height * ph;
-                var paper = new Border { Width = aw, Height = ah, Background = Brushes.White };
+                var paper = new Border { Width = aw, Height = ah, Background = ClearAreaFill(area) };
                 var edge = new System.Windows.Shapes.Rectangle
                 {
                     Width = aw, Height = ah, StrokeThickness = 1, StrokeDashArray = [4, 3], IsHitTestVisible = false

@@ -565,7 +565,7 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_Stamp_AreaHeight">Altura (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">Área limpa em {0} página(s)</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Não foi possível limpar a área: {0}</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">A página {0} tem uma imagem digitalizada, um degradê ou uma ilustração sob a área que não pode ser removida sozinha.&#10;&#10;A página pode ser substituída por uma imagem dela mesma com a área em branco. O texto fora da área continua pesquisável, mas nada mais nessa página poderá ser editado depois.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">A página {0} tem uma imagem digitalizada, um degradê ou uma ilustração sob a área que não pode ser removida sozinha.&#10;&#10;A página pode ser substituída por uma imagem dela mesma com a área preenchida com a cor ao redor dela. O texto fora da área continua pesquisável, mas nada mais nessa página poderá ser editado depois.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Carimbar páginas (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Carimbar páginas</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Inferior central</sys:String>

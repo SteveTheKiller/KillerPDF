@@ -510,7 +510,7 @@
     <sys:String x:Key="Str_Stamp_AreaHeight">Višina (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">Območje počiščeno na straneh: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Območja ni bilo mogoče počistiti: {0}</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Na strani {0} je pod območjem optično prebrana slika, preliv ali grafika, ki je ni mogoče odstraniti samostojno.&#10;&#10;Stran lahko nadomestite z njeno sliko, na kateri je območje počiščeno v belo. Besedilo zunaj območja ostane iskalno, druge vsebine na tej strani pa pozneje ni več mogoče urejati.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Na strani {0} je pod območjem optično prebrana slika, preliv ali grafika, ki je ni mogoče odstraniti samostojno.&#10;&#10;Stran lahko nadomestite z njeno sliko, na kateri je območje zapolnjeno z barvo okolice. Besedilo zunaj območja ostane iskalno, druge vsebine na tej strani pa pozneje ni več mogoče urejati.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Ožigosaj strani (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Ožigosaj strani</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Spodaj na sredini</sys:String>

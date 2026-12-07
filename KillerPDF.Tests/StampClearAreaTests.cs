@@ -107,6 +107,9 @@ public sealed class StampClearAreaTests
         Assert.Contains("\"StampClearArea\"", window);
         Assert.Contains("\"StampClearAreaPreview\"", window);
         Assert.Contains("|| _clrEnable?.IsChecked == true", window);
+        // The preview fills the area with the color Apply measures around it, not plain white.
+        Assert.Contains("Background = ClearAreaFill(area)", window);
+        Assert.Contains("PdfContentRedaction.SurroundingColor(", window);
     }
 
     private static byte[] Pdf(string content)

@@ -485,7 +485,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Stamp_AreaHeight">Altura (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">Área despejada en {0} página(s)</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">No se pudo despejar el área: {0}</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La página {0} tiene una imagen escaneada, un degradado o una ilustración bajo el área que no se puede eliminar por separado.&#10;&#10;La página se puede sustituir por una imagen de sí misma con el área en blanco. El texto fuera del área sigue siendo buscable, pero nada más de esa página se podrá editar después.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La página {0} tiene una imagen escaneada, un degradado o una ilustración bajo el área que no se puede eliminar por separado.&#10;&#10;La página se puede sustituir por una imagen de sí misma con el área rellena del color que la rodea. El texto fuera del área sigue siendo buscable, pero nada más de esa página se podrá editar después.</sys:String>
     <sys:String x:Key="Str_Pos_Custom">Personalizada (arrastrar en la vista previa)</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Sellar páginas (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Sellar páginas</sys:String>

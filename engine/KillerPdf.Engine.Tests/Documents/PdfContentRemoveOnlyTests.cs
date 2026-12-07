@@ -112,6 +112,137 @@ public sealed class PdfContentRemoveOnlyTests
         Assert.True(red[2] > 200 && red[1] < 60 && red[0] < 60, $"Expected red, got {string.Join(",", red)}.");
     }
 
+    // A page cleared as an image, such as one with artwork under the area, used to get a white box on a colored page.
+    [Fact]
+    public void AColoredPageClearsToItsOwnColor()
+    {
+        PdfDocument document = PdfDocument.Open(CreatePdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+            Helvetica,
+            Stream("0 0 1 rg 0 0 612 792 re f BT 1 1 1 rg /F1 12 Tf 290 30 Td (Page 7) Tj ET")
+        ]));
+        PdfRedactionRegion[] regions = [new PdfRedactionRegion(0, new PdfContentBounds(250, 10, 370, 60))];
+
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(document, regions,
+            RemoveOnly with { ApprovedRasterPages = [0], RasterDpi = 72 });
+
+        Assert.True(result.Verification.Succeeded, result.Verification.ToText());
+        PdfDocument output = PdfDocument.Open(result.Document);
+        Assert.DoesNotContain("Page 7", Letters(output, 0));
+        PdfRenderedPage page = new PdfPageRenderer(output).Render(0, new PdfRenderOptions(612, 792));
+        Assert.Equal(new byte[] { 255, 0, 0, 255 }, Pixel(page, 310, 792 - 35));
+    }
+
+    [Fact]
+    public void APartlyCoveredBackgroundPictureIsPaintedWithItsOwnColor()
+    {
+        // A 1 by 1 teal picture stretched over the whole page.
+        PdfDocument document = PdfDocument.Open(CreatePdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 400] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>",
+            "<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length 3 >>\nstream\n"
+                + Encoding.Latin1.GetString([0, 128, 128]) + "\nendstream",
+            Stream("q 400 0 0 400 0 0 cm /Im1 Do Q")
+        ]));
+
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(document,
+            [new PdfRedactionRegion(0, new PdfContentBounds(150, 10, 250, 50))], RemoveOnly);
+
+        Assert.True(result.Verification.Succeeded, result.Verification.ToText());
+        PdfRenderedPage page = new PdfPageRenderer(PdfDocument.Open(result.Document)).Render(0, new PdfRenderOptions(400, 400));
+        Assert.Equal(new byte[] { 128, 128, 0, 255 }, Pixel(page, 200, 400 - 30));
+    }
+
+    // Antialiased text brushing the edge of the area must not turn a white page's cleared area off-white.
+    [Fact]
+    public void AWhitePageWithTextAtTheEdgeStillClearsToPureWhite()
+    {
+        PdfDocument document = PdfDocument.Open(CreatePdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+            Helvetica,
+            Stream("BT /F1 12 Tf 290 30 Td (Page 7) Tj ET BT /F1 11 Tf 230 62 Td (Footnote text right above the area) Tj ET "
+                + "0.5 w 240 8 m 380 8 l S")
+        ]));
+
+        // The rule crossing the area makes this a page cleared as an image.
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(document,
+            [new PdfRedactionRegion(0, new PdfContentBounds(250, 10, 370, 60))],
+            RemoveOnly with { ApprovedRasterPages = [0], RasterDpi = 72 });
+
+        Assert.True(result.Verification.Succeeded, result.Verification.ToText());
+        PdfRenderedPage page = new PdfPageRenderer(PdfDocument.Open(result.Document)).Render(0, new PdfRenderOptions(612, 792));
+        Assert.Equal(new byte[] { 255, 255, 255, 255 }, Pixel(page, 310, 792 - 35));
+    }
+
+    // An edge split between two colors has no one color to match, so the area clears to paper.
+    [Fact]
+    public void AnEdgeOfTwoColorsClearsToWhite()
+    {
+        PdfDocument document = PdfDocument.Open(CreatePdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+            Helvetica,
+            Stream("1 0 0 rg 0 0 310 792 re f 0 0 1 rg 310 0 302 792 re f BT 1 1 1 rg /F1 12 Tf 290 30 Td (Page 7) Tj ET")
+        ]));
+        PdfRedactionRegion[] regions = [new PdfRedactionRegion(0, new PdfContentBounds(250, 10, 370, 60))];
+
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(document, regions,
+            RemoveOnly with { ApprovedRasterPages = [0], RasterDpi = 72 });
+
+        Assert.True(result.Verification.Succeeded, result.Verification.ToText());
+        PdfRenderedPage page = new PdfPageRenderer(PdfDocument.Open(result.Document)).Render(0, new PdfRenderOptions(612, 792));
+        Assert.Equal(new byte[] { 255, 255, 255, 255 }, Pixel(page, 300, 792 - 35));
+    }
+
+    // The color is measured around the area on the page as stored, so a turned page matches the edge the user saw.
+    [Fact]
+    public void ATurnedPageMeasuresTheEdgeOfItsOwnArea()
+    {
+        // Only a band around the area is green; the rest of the page is white.
+        PdfDocument document = PdfDocument.Open(CreatePdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Rotate 90 /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+            Helvetica,
+            Stream("0 1 0 rg 200 0 220 90 re f BT 0 0 0 rg /F1 12 Tf 290 30 Td (Page 7) Tj ET")
+        ]));
+        PdfRedactionRegion[] regions = [new PdfRedactionRegion(0, new PdfContentBounds(250, 10, 370, 60))];
+
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(document, regions,
+            RemoveOnly with { ApprovedRasterPages = [0], RasterDpi = 72 });
+
+        Assert.True(result.Verification.Succeeded, result.Verification.ToText());
+        // Turned 90 degrees, the page shows 792 wide and 612 tall; the area's center (310, 35) lands at (34, 310).
+        PdfRenderedPage page = new PdfPageRenderer(PdfDocument.Open(result.Document)).Render(0, new PdfRenderOptions(792, 612));
+        Assert.Equal(new byte[] { 0, 255, 0, 255 }, Pixel(page, 34, 310));
+    }
+
+    // The Stamp window's preview measures its own page image the same way.
+    [Fact]
+    public void APreviewBitmapGivesTheColorAroundTheAreaOrNoneForAMixedEdge()
+    {
+        const int width = 100, height = 100;
+        var bgra = new byte[width * height * 4];
+        for (int pixel = 0; pixel < width * height; pixel++)
+        {
+            bool left = pixel % width < 50;
+            bgra[pixel * 4] = (byte)(left ? 200 : 10);        // blue
+            bgra[pixel * 4 + 1] = (byte)(left ? 120 : 10);    // green
+            bgra[pixel * 4 + 2] = (byte)(left ? 30 : 220);    // red
+            bgra[pixel * 4 + 3] = 255;
+        }
+
+        Assert.Equal(new KillerPdf.Engine.Authoring.PdfRgbColor(30 / 255.0, 120 / 255.0, 200 / 255.0),
+            PdfContentRedaction.SurroundingColor(bgra, width, height, 10, 40, 30, 60, pixelsPerPoint: 1));
+        Assert.Null(PdfContentRedaction.SurroundingColor(bgra, width, height, 30, 40, 70, 60, pixelsPerPoint: 1));
+    }
+
     private static byte[] Pixel(PdfRenderedPage page, int x, int y) =>
         page.Pixels.Slice((y * page.Width + x) * 4, 4).ToArray();
 

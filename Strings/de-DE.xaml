@@ -485,7 +485,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_Stamp_AreaHeight">Höhe (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">Bereich auf {0} Seite(n) geleert</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Der Bereich konnte nicht geleert werden: {0}</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Seite {0} enthält unter dem Bereich ein gescanntes Bild, einen Verlauf oder eine Grafik, die sich nicht einzeln entfernen lassen.&#10;&#10;Die Seite kann durch ein Bild ihrer selbst ersetzt werden, in dem der Bereich weiß ist. Text außerhalb des Bereichs bleibt durchsuchbar, aber sonst lässt sich auf dieser Seite danach nichts mehr bearbeiten.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Seite {0} enthält unter dem Bereich ein gescanntes Bild, einen Verlauf oder eine Grafik, die sich nicht einzeln entfernen lassen.&#10;&#10;Die Seite kann durch ein Bild ihrer selbst ersetzt werden, in dem der Bereich mit der Farbe seiner Umgebung gefüllt ist. Text außerhalb des Bereichs bleibt durchsuchbar, aber sonst lässt sich auf dieser Seite danach nichts mehr bearbeiten.</sys:String>
     <sys:String x:Key="Str_Pos_Custom">Benutzerdefiniert (in der Vorschau ziehen)</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Seiten stempeln (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Seiten stempeln</sys:String>

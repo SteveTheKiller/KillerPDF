@@ -566,7 +566,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Stamp_AreaHeight">높이 (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">페이지 {0}개에서 영역을 지웠습니다</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">영역을 지울 수 없습니다: {0}</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0} 페이지의 영역 아래에 따로 제거할 수 없는 스캔 이미지, 그라데이션 또는 아트워크가 있습니다.&#10;&#10;영역을 흰색으로 지운 페이지 이미지로 해당 페이지를 바꿀 수 있습니다. 영역 밖의 텍스트는 계속 검색할 수 있지만, 이후 해당 페이지의 다른 내용은 편집할 수 없습니다.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0} 페이지의 영역 아래에 따로 제거할 수 없는 스캔 이미지, 그라데이션 또는 아트워크가 있습니다.&#10;&#10;영역을 주변 색으로 채운 페이지 이미지로 해당 페이지를 바꿀 수 있습니다. 영역 밖의 텍스트는 계속 검색할 수 있지만, 이후 해당 페이지의 다른 내용은 편집할 수 없습니다.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">페이지 스탬프 (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">페이지 스탬프</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">아래쪽 가운데</sys:String>
