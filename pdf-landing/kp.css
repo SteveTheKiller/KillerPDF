@@ -1129,22 +1129,17 @@ html[data-theme] body.kp-tabbed .content .feature-stage > [data-panel].on { disp
 .kp-tabbed .feature-stage > [data-panel] > :last-child { margin-bottom: 0; }
 .kp-tabbed .c-card, .kp-tabbed .kb-note { border-radius: 8px; border: 1px solid var(--card-line); box-shadow: 0 12px 26px rgba(0,0,0,.26); background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; }
 
-/* Help: one category per tab, its rows a two-column grid of cards showing three lines. */
+/* Help: one category per tab. Its topics are listed down the left (the Technical list below) and the
+   picked one reads in full beside the list, flat on the stage, with nothing to click open. */
 body.kp-tabbed[data-tabs="help"] .content-inner { max-width: 1320px; }
 .kp-tabbed .help-pane > .help-cat { display: none; }
-.kp-tabbed .acc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-html[data-theme] body.kp-tabbed .content .acc-grid .acc-item { margin: 0; border: 1px solid var(--card-line); box-shadow: 0 12px 26px rgba(0,0,0,.26); cursor: pointer; }
-.kp-tabbed .acc-grid .acc-item.open { grid-column: 1 / -1; cursor: default; }
-.kp-tabbed .acc-grid .acc-head { padding: 14px 18px 6px; align-items: baseline; }
-.kp-tabbed .acc-grid .acc-head .chev { display: none; }
-.kp-tabbed .acc-grid .acc-body { max-height: none !important; overflow: visible; }
-.kp-tabbed .acc-grid .acc-body-inner { padding: 0 18px 16px; }
-.kp-tabbed .acc-grid .acc-item:not(.open) .acc-body-inner { height: calc(3 * 1.6em + 16px); overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2.2em), transparent calc(100% - 14px)); mask-image: linear-gradient(180deg, #000 calc(100% - 2.2em), transparent calc(100% - 14px)); }
-.kp-tabbed .acc-grid .acc-item:not(.open) .acc-body-inner p { display: inline; margin: 0; }
-.kp-tabbed .acc-grid .acc-item:not(.open) .acc-body-inner p + p::before { content: " "; }
-.kp-tabbed .acc-grid .acc-item:not(.open) .acc-body-inner pre { display: none; }
-.kp-tabbed .acc-grid .acc-item:not(.open):hover .acc-head { color: var(--accent); }
+.kp-tabbed .acc-grid { display: block; }
+html[data-theme] body.kp-tabbed .content .acc-grid .acc-item { margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.kp-tabbed .acc-grid .acc-head { padding: 0 0 10px; align-items: baseline; font-size: 16px; color: var(--accent); cursor: default; pointer-events: none; }
+.kp-tabbed .acc-grid .acc-head .chev, .kp-tabbed .t-nav .kbd, .kp-tabbed .t-nav .chev { display: none; }
+.kp-tabbed .acc-grid .acc-body { max-height: none !important; overflow: visible; font-size: 14.5px; line-height: 1.68; color: var(--text2); }
+.kp-tabbed .acc-grid .acc-body-inner { padding: 0; }
+.kp-tabbed .t-split .acc-item:not(.on) { display: none; }
 .kp-tabbed .kb-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
 .kp-tabbed .kb-note { padding: 14px 18px; font-size: 13.5px; line-height: 1.6; color: var(--text2); }
 .kp-tabbed .kb-note p { margin: 0; }

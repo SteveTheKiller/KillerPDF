@@ -71,16 +71,6 @@
     body.classList.add('kp-tabbed');
   }
 
-  /* Cards that show three lines and open full width on click. */
-  function cardClicks(selector, open) {
-    [].forEach.call(document.querySelectorAll(selector), function (c) {
-      c.addEventListener('click', function (e) {
-        if (c.classList.contains('open') || e.target.closest('a')) return;
-        open(c);
-      });
-    });
-  }
-
   var setups = {
     help: function () {
       var inner = document.querySelector('.content-inner');
@@ -112,8 +102,13 @@
       var anchor = el('div'); inner.appendChild(anchor);
       var wrap = build(outlineItems(false), panels, anchor);
       anchor.parentNode.removeChild(anchor);
-      /* A click anywhere on a closed card opens it, through the page's own accordion handler. */
-      cardClicks('.acc-grid .acc-item', function (it) { it.querySelector('.acc-head').click(); });
+      /* A category's topics are listed down the left, and the picked one shows in full. */
+      panels.forEach(function (p) {
+        var g = p.querySelector(':scope > .acc-grid');
+        if (!g) return;
+        sideNav(p, kids(g), function (it) { return it.querySelector('.acc-head'); },
+          function () { return p.getAttribute('data-panel'); });
+      });
       return wrap;
     },
 
@@ -137,7 +132,10 @@
         if (lead.children.length) sec.appendChild(lead);
         if (cards.children.length) sec.appendChild(cards);
         sec.insertBefore(h2, sec.firstChild);
-        sideNav(sec, h2, lead, [].slice.call(cards.children));
+        /* The intro is listed under the chapter's own name. */
+        sideNav(sec, (lead.parentNode ? [lead] : []).concat(kids(cards)),
+          function (p) { return p === lead ? h2 : p.querySelector('h3'); },
+          function (p) { return p === lead ? sec.id : p.querySelector('h3').id; });
       });
       var wrap = build(outlineItems(true), secs, gridEl);
       gridEl.parentNode.removeChild(gridEl);
@@ -177,27 +175,27 @@
     }
   };
 
-  /* A Technical chapter with more than one part lists its parts down the left, and the picked part
-     shows beside the list, one at a time. The intro is listed under the chapter's own name. The
-     buttons copy their headings' data-i18n keys, so a language change relabels them too. */
-  function sideNav(sec, h2, lead, cards) {
-    var items = (lead.parentNode ? [lead] : []).concat(cards);
+  /* A Technical chapter or Help category with more than one part lists its parts down the left, and
+     the picked part shows beside the list, one at a time. `host` keeps its first child (the hidden
+     heading) and the rest moves beside the list. The buttons copy their headings' data-i18n keys,
+     so a language change relabels them too. */
+  function sideNav(host, items, labelOf, idOf) {
     if (items.length < 2) return;
     var split = el('div', 't-split'), nav = el('nav', 't-nav'), view = el('div', 't-view');
     var buttons = items.map(function (it) {
-      var src = it === lead ? h2 : it.querySelector('h3'), b = el('button'), key = src.getAttribute('data-i18n');
+      var src = labelOf(it), b = el('button'), key = src.getAttribute('data-i18n');
       b.type = 'button';
       if (key) b.setAttribute('data-i18n', key);
       b.innerHTML = src.innerHTML;
       b.addEventListener('click', function () {
         select(it);
-        if (history.replaceState) history.replaceState(null, '', '#' + (it === lead ? sec.id : src.id));
+        if (history.replaceState) history.replaceState(null, '', '#' + idOf(it));
       });
       nav.appendChild(b);
       return b;
     });
-    while (sec.children.length > 1) view.appendChild(sec.children[1]);
-    split.appendChild(nav); split.appendChild(view); sec.appendChild(split);
+    while (host.children.length > 1) view.appendChild(host.children[1]);
+    split.appendChild(nav); split.appendChild(view); host.appendChild(split);
     function select(it) {
       items.forEach(function (x, n) {
         var on = x === it;
@@ -205,14 +203,13 @@
         if (on) buttons[n].setAttribute('aria-current', 'true'); else buttons[n].removeAttribute('aria-current');
       });
     }
-    sec.tSelect = select;
+    host.tSelect = select;
     select(items[0]);
   }
 
-  /* Shows the Technical part (intro or subsection) that holds a linked element. */
+  /* Shows the listed part (Technical intro or subsection, Help topic) that holds a linked element. */
   function openCard(part) {
-    var sec = part && part.closest('.tech-sec');
-    if (sec && sec.tSelect) sec.tSelect(part);
+    for (var h = part && part.parentNode; h; h = h.parentNode) if (h.tSelect) { h.tSelect(part); return; }
   }
 
   try {
@@ -248,10 +245,8 @@
       var panel = target && target.closest('.feature-stage > [data-panel]');
       if (!panel) return false;
       pick(panel.getAttribute('data-panel'));
-      var part = target.closest('.t-lead, .t-card');
+      var part = target.closest('.t-lead, .t-card, .acc-item');
       if (part) openCard(part);
-      var acc = target.closest('.acc-item');
-      if (acc && !acc.classList.contains('open')) acc.querySelector('.acc-head').click();
       if (scroll) target.scrollIntoView({ block: 'start' });
       return true;
     }
@@ -269,11 +264,11 @@
     var want = decodeURIComponent((location.hash || '').slice(1)) || q.get('cat');
     if (!follow(want, false)) pick(tabs[0].getAttribute('data-target'));
     fadeEdges();
-    /* ?open=N opens the Nth card of the shown Help tab. */
+    /* ?open=N shows the Nth topic of the shown Help tab. */
     var o = q.get('open');
     if (mode === 'help' && o !== null) {
       var shown = wrap.querySelector('.help-pane.on'), its = shown ? shown.querySelectorAll('.acc-item') : [];
-      if (its[+o]) its[+o].querySelector('.acc-head').click();
+      if (its[+o]) openCard(its[+o]);
     }
   } finally {
     done();
