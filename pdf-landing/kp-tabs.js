@@ -12,6 +12,24 @@
   function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
   function kids(parent) { return [].slice.call(parent.children); }
 
+  /* A strip wider than the page gets more-left / more-right while tabs sit past that edge, so the
+     CSS can fade it and a phone shows there is more to scroll to. */
+  function fadeEdges() {
+    [].forEach.call(document.querySelectorAll('.features2 .tabs'), function (s) {
+      function update() {
+        var rest = s.scrollWidth - s.clientWidth - s.scrollLeft;
+        s.classList.toggle('more-left', s.scrollLeft > 2);
+        s.classList.toggle('more-right', rest > 2);
+      }
+      s.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      window.addEventListener('load', update);
+      /* A language change rewrites the labels and so the strip's width. */
+      if (window.MutationObserver) new MutationObserver(update).observe(s, { childList: true, subtree: true, characterData: true });
+      update();
+    });
+  }
+
   /* The outline's links, in order: { id, label html, data-i18n key }. */
   function outlineItems(topOnly) {
     var nav = document.querySelector('.outline');
@@ -217,6 +235,7 @@
     var q = new URLSearchParams(location.search);
     var want = decodeURIComponent((location.hash || '').slice(1)) || q.get('cat');
     if (!follow(want, false)) pick(tabs[0].getAttribute('data-target'));
+    fadeEdges();
     /* ?open=N opens the Nth card of the shown Help tab. */
     var o = q.get('open');
     if (mode === 'help' && o !== null) {

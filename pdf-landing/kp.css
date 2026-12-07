@@ -1112,6 +1112,10 @@ html body.kp-tabbed .content { margin: 8px 8px 0 8px !important; }
 .kp-tabbed .features2 { margin-top: 22px; }
 .kp-tabbed .features2 .tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-bottom: -1px; }
 .kp-tabbed .features2 .tabs::-webkit-scrollbar { display: none; }
+/* A strip wider than the page fades at whichever edge has more tabs past it (kp-tabs.js and the home page script set the classes). */
+.features2 .tabs.more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+.features2 .tabs.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
+.features2 .tabs.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
 .kp-tabbed .features2 .tab { flex: 0 0 auto; min-width: 0; white-space: nowrap; padding: 8px 15px 10px 13px; }
 .kp-tabbed .features2 .tab.on { margin-bottom: 0; padding-bottom: 10px; }
 .kp-tabbed .features2 .feature-stage { background: var(--modal) var(--grain-img) repeat fixed; background-size: 256px 256px; border: 1px solid var(--tab-line); border-radius: 7px; }
@@ -1201,6 +1205,16 @@ body.kp-tabbed[data-tabs="corpus"] .content-inner { max-width: 1180px; }
   .kp-tabbed .corpus-sec .result-grid, .kp-tabbed .corpus-sec .provenance, .kp-tabbed .c-grid.steps, .kp-tabbed .c-grid.pairs { grid-template-columns: 1fr; }
   html[data-theme] body.kp-tabbed .content #maker.on { grid-template-columns: 1fr; }
   .kp-tabbed #maker > p { grid-column: 1; }
-  .kp-tabbed .about-portrait { grid-row: auto; width: 100%; height: 260px; margin-bottom: 16px; }
+  .kp-tabbed .about-portrait { grid-row: auto; width: 240px; max-width: 100%; height: 280px; margin-bottom: 16px; }
   html[data-theme] body.kp-tabbed .content .feature-stage > [data-panel] { padding: 18px 16px 20px; }
+}
+@media (max-width: 560px) {
+  /* Two-column tables stack: each row becomes its label over its detail. Wider tables scroll sideways. */
+  .kp-tabbed .tech-sec table:not(:has(tr > :nth-child(3))) :is(thead, tr:not(:has(> td))) { display: none; }
+  .kp-tabbed .tech-sec table:not(:has(tr > :nth-child(3))),
+  .kp-tabbed .tech-sec table:not(:has(tr > :nth-child(3))) :is(tbody, tr, td, th) { display: block; width: auto; }
+  .kp-tabbed .tech-sec table:not(:has(tr > :nth-child(3))) :is(td, th):first-child { padding-bottom: 2px; border-bottom: 0; }
+  .kp-tabbed .tech-sec table:not(:has(tr > :nth-child(3))) :is(td, th) + td { padding-top: 0; }
+  .kp-tabbed .tech-sec table:has(tr > :nth-child(3)) { display: block; overflow-x: auto; }
+  .kp-tabbed .tech-sec table:has(tr > :nth-child(3)) :is(th, td) { min-width: 130px; }
 }
