@@ -67,7 +67,9 @@ namespace KillerPDF.Controls
                 textBox.Focus();
                 Keyboard.Focus(textBox);
                 if (selectAll) textBox.SelectAll();
-                if (!ReferenceEquals(_tehBox, textBox)) AttachTextEditResizeHandles(textBox);
+                if (!ReferenceEquals(_tehBox, textBox)
+                    && TextEditHandlesPolicy.OffersResize(rewritesPageLine: _pendingDirectEdit is not null))
+                    AttachTextEditResizeHandles(textBox);
             }));
         }
 
