@@ -23,9 +23,10 @@ internal static class PrintColorConverter
             pixels[index + 2] = gray;
         }
 
+        // An opaque print page stays opaque, so the job carries no alpha channel to flatten (#557).
         BitmapSource result = BitmapSource.Create(
             bgra.PixelWidth, bgra.PixelHeight, bgra.DpiX, bgra.DpiY,
-            PixelFormats.Bgra32, null, pixels, stride);
+            source.Format == PixelFormats.Bgr32 ? PixelFormats.Bgr32 : PixelFormats.Bgra32, null, pixels, stride);
         result.Freeze();
         return result;
     }

@@ -1992,7 +1992,9 @@ namespace KillerPDF
                         // KillerPDF-managed color (#520): the job carries the printer profile's
                         // device values, which the preview showed back as a soft proof.
                         layout.PrinterColor?.ConvertSrgbBgra32(pixels, cancellationToken);
-                        var bs =BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, pixels, w * 4);   // #141
+                        // The page is drawn on white paper, so it goes to the job opaque: a Bgra32 page
+                        // became a transparent PNG in the XPS, which a print support app crashed on (#557).
+                        var bs = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgr32, null, pixels, w * 4);   // #141
                         bs.Freeze();
                         hiPages[idx] = bs; hiW[idx] = w; hiH[idx] = h;
                         int shown = done;

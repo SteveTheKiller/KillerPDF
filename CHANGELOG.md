@@ -6,12 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.10] - Unreleased
 
-1.9.10 makes the era in a text stamp's date follow the app's language, and Remove Content in Area matches the page's own color.
+1.9.10 makes the era in a text stamp's date follow the app's language, Remove Content in Area matches the page's own color, and print jobs send opaque pages.
 
 ### Fixed
 
 - A `g` in a text stamp's date gives the era in the app's language, such as AD in English or n. Chr. in German, and 令和 only in Japanese. It used to give the Japanese era in every language.
 - Remove Content in Area fills the cleared area with the color around it, in the preview and on the page, so a page with a colored background no longer gets a white box. An edge with no single color still clears to white. When a page would have to become an image, its button now reads "Skip removal on this page", since the new page number still goes on.
+- Print jobs send each page as an opaque image instead of one with a transparency channel, which some printer apps, such as Canon's print helper on the Windows IPP Class Driver, crashed on while Windows showed the job as printed. Jobs come out smaller as well.
 
 ## [1.9.9] - 2026-12-05
 

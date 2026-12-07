@@ -2100,7 +2100,8 @@ namespace KillerPDF.Features
                     int w = rendered.Width, h = rendered.Height;
                     int rot = rotations != null && idx < rotations.Length ? rotations[idx] : 0;
                     if (rot != 0) (raw, w, h) = BitmapHelpers.RotateBitmap(raw, w, h, rot);
-                    var bs = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, raw, w * 4);
+                    // Opaque, like the print window's job: the page is drawn on white paper (#557).
+                    var bs = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgr32, null, raw, w * 4);
                     bs.Freeze();
                     document.Add(bs);
                 }
