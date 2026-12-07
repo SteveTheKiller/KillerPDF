@@ -823,9 +823,11 @@ namespace KillerPDF.Controls
                 int page = rasterPages[index];
                 if (approveRest) { approved.Add(page); continue; }
                 bool more = index < rasterPages.Count - 1;
+                // Clearing skips only the removal on that page; its stamps still go on.
+                string skip = Loc(clearing ? "Str_Stamp_SkipRemoval" : "Str_Redact_SkipPage");
                 string[] labels = more
-                    ? [Loc("Str_Redact_ConvertPage"), Loc("Str_Redact_ConvertAll"), Loc("Str_Redact_SkipPage"), Loc("Str_Btn_Cancel")]
-                    : [Loc("Str_Redact_ConvertPage"), Loc("Str_Redact_SkipPage"), Loc("Str_Btn_Cancel")];
+                    ? [Loc("Str_Redact_ConvertPage"), Loc("Str_Redact_ConvertAll"), skip, Loc("Str_Btn_Cancel")]
+                    : [Loc("Str_Redact_ConvertPage"), skip, Loc("Str_Btn_Cancel")];
                 int choice = KillerDialog.ShowChoices(owner,
                     string.Format(Loc(clearing ? "Str_Stamp_ClearRasterPrompt" : "Str_Redact_RasterPrompt"), page + 1),
                     labels, 0, Loc(clearing ? "Str_Stamp_Suffix" : "Str_Lbl_Redact"));

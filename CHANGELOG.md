@@ -11,7 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - A `g` in a text stamp's date gives the era in the app's language, such as AD in English or n. Chr. in German, and 令和 only in Japanese. It used to give the Japanese era in every language.
-- Remove Content in Area fills the cleared area with the color around it, in the preview and on the page, so a page with a colored background no longer gets a white box. An edge with no single color still clears to white.
+- Remove Content in Area fills the cleared area with the color around it, in the preview and on the page, so a page with a colored background no longer gets a white box. An edge with no single color still clears to white. When a page would have to become an image, its button now reads "Skip removal on this page", since the new page number still goes on.
 
 ## [1.9.9] - 2026-12-05
 

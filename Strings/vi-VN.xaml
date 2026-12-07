@@ -565,6 +565,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Stamp_AreaHeight">Chiều cao (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">Đã dọn vùng trên {0} trang</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Không thể dọn vùng: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_SkipRemoval">Bỏ qua việc xóa trên trang này</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Trang {0} có hình quét, dải chuyển màu hoặc hình vẽ bên dưới vùng mà không thể xóa riêng.&#10;&#10;Có thể thay trang bằng hình ảnh của chính nó với vùng được tô bằng màu xung quanh nó. Văn bản ngoài vùng vẫn tìm kiếm được, nhưng sau đó không thể chỉnh sửa gì khác trên trang đó.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Đóng dấu trang (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Đóng dấu trang</sys:String>

@@ -566,6 +566,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Stamp_AreaHeight">Height (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">Cleared the area on {0} page(s)</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Couldn't clear the area: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_SkipRemoval">Skip removal on this page</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Page {0} has a scanned image, gradient, or artwork under the area that can't be removed on its own.&#10;&#10;The page can be replaced with an image of itself with the area filled in with the color around it. Text outside the area stays searchable, but nothing else on that page can be edited afterward.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Stamp Pages (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Stamp Pages</sys:String>

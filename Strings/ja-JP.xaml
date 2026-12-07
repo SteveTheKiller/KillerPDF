@@ -565,6 +565,7 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Stamp_AreaHeight">高さ (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">{0} ページの範囲を消去しました</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">範囲を消去できませんでした: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_SkipRemoval">このページの削除をスキップ</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0} ページの範囲の下に、単独では削除できないスキャン画像、グラデーション、またはアートワークがあります。&#10;&#10;このページを、範囲を周囲の色で塗りつぶしたページ自身の画像に置き換えることができます。範囲外のテキストは検索できるままですが、そのページのそれ以外の部分は以後編集できなくなります。</sys:String>
     <sys:String x:Key="Str_TT_StampTool">ページにスタンプ (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">ページにスタンプ</sys:String>

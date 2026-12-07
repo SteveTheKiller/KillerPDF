@@ -565,6 +565,7 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_Stamp_AreaHeight">Hauteur (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">Zone effacée sur {0} page(s)</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Impossible d'effacer la zone : {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_SkipRemoval">Ignorer l'effacement sur cette page</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La page {0} contient, sous la zone, une image numérisée, un dégradé ou une illustration qui ne peut pas être supprimé séparément.&#10;&#10;La page peut être remplacée par une image d'elle-même avec la zone remplie de la couleur qui l'entoure. Le texte en dehors de la zone reste consultable par recherche, mais rien d'autre sur cette page ne pourra plus être modifié.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Tamponner les pages (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Tamponner les pages</sys:String>

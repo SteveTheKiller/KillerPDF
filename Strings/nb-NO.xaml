@@ -565,6 +565,7 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_Stamp_AreaHeight">Høyde (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">Tømte området på {0} side(r)</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Kunne ikke tømme området: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_SkipRemoval">Hopp over fjerning på denne siden</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Side {0} har et skannet bilde, en fargeovergang eller en illustrasjon under området som ikke kan fjernes for seg.&#10;&#10;Siden kan erstattes med et bilde av seg selv der området er fylt med fargen rundt det. Tekst utenfor området forblir søkbar, men ingenting annet på siden kan redigeres etterpå.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Stempl sider (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Stempl sider</sys:String>

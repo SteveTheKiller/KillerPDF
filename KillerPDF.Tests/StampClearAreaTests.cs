@@ -100,6 +100,20 @@ public sealed class StampClearAreaTests
         Assert.Contains("ApproveRasterPages(plan.RasterPages, approved, skipped, clearing: true)", redaction);
     }
 
+    // Skipping a page in the clearing prompt skips only the removal; the stamps still go on, so the button says so.
+    [Fact]
+    public void TheClearingPromptSkipsTheRemovalNotThePage()
+    {
+        string redaction = ShellSource.Read("Controls", "Viewer", "PdfViewer.Redaction.cs");
+        Assert.Contains("string skip = Loc(clearing ? \"Str_Stamp_SkipRemoval\" : \"Str_Redact_SkipPage\");", redaction);
+        Assert.DoesNotContain("Loc(\"Str_Redact_SkipPage\"), Loc(\"Str_Btn_Cancel\")", redaction);
+
+        string english = ShellSource.Read("Strings", "en-US.xaml");
+        Assert.Contains("<sys:String x:Key=\"Str_Stamp_SkipRemoval\">Skip removal on this page</sys:String>", english);
+        foreach (string locale in Directory.GetFiles(Path.Combine(ShellSource.Root(), "Strings"), "*.xaml"))
+            Assert.Contains("x:Key=\"Str_Stamp_SkipRemoval\"", File.ReadAllText(locale));
+    }
+
     [Fact]
     public void TheStampWindowHasTheSectionAndPreviewsTheArea()
     {

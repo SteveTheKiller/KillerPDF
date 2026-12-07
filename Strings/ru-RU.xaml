@@ -565,6 +565,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Stamp_AreaHeight">Высота (%)</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">Область очищена на страницах: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Не удалось очистить область: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_SkipRemoval">Пропустить удаление на этой странице</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">На странице {0} под областью находится отсканированное изображение, градиент или графика, которые нельзя удалить отдельно.&#10;&#10;Страницу можно заменить её изображением, на котором область залита цветом вокруг неё. Текст вне области останется доступным для поиска, но больше ничего на этой странице изменить будет нельзя.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Добавить штампы поверх страницы (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Добавить штампы поверх страницы</sys:String>
