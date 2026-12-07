@@ -239,6 +239,7 @@
     <Compile Include="..\Models\StampModels.cs" Link="Models\StampModels.cs" />
     <Compile Include="..\Models\TextStamps.cs" Link="Models\TextStamps.cs" />
     <Compile Include="..\Services\TextStampStore.cs" Link="Services\TextStampStore.cs" />
+    <Compile Include="..\Services\TextStampListLayout.cs" Link="Services\TextStampListLayout.cs" />
     <Compile Include="..\Shell\SidebarSide.cs" Link="Shell\SidebarSide.cs" />
     <Compile Include="..\Shell\ToolMenuIcons.cs" Link="Shell\ToolMenuIcons.cs" />
     <Compile Include="..\Shell\WindowFloor.cs" Link="Shell\WindowFloor.cs" />

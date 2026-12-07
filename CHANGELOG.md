@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.10] - Unreleased
 
-1.9.10 makes the era in a text stamp's date follow the app's language, Remove Content in Area matches the page's own color, print jobs send opaque pages, and OCR keeps the codes in shaded tables.
+1.9.10 makes the era in a text stamp's date follow the app's language, Remove Content in Area matches the page's own color, print jobs send opaque pages, OCR keeps the codes in shaded tables, and the Sign card's text stamp list uses the window's height.
 
 ### Fixed
 
@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Remove Content in Area fills the cleared area with the color around it, in the preview and on the page, so a page with a colored background no longer gets a white box. An edge with no single color still clears to white. When a page would have to become an image, its button now reads "Skip removal on this page", since the new page number still goes on.
 - Print jobs send each page as an opaque image instead of one with a transparency channel, which some printer apps, such as Canon's print helper on the Windows IPP Class Driver, crashed on while Windows showed the job as printed. Jobs come out smaller as well.
 - OCR keeps short codes in the first column of a shaded table. A struck-through row used to make it drop every code below that row. A struck-through code itself still isn't read.
+
+### Changed
+
+- The Sign card's text stamp list reaches down to the bottom of the window instead of stopping after three stamps, and it opens with the stamp you picked last in view.
 
 ## [1.9.9] - 2026-12-05
 

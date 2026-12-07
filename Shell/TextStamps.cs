@@ -15,6 +15,9 @@ namespace KillerPDF.Shell
         private static TextStampStore _textStampStore => TextStampStore.Shared;
         private TextStampTemplate? _pendingTextStampTemplate;
         private string? _pendingTextStampText;
+        // The open Sign card's stamp list, which follows the window's height (#542).
+        private ScrollViewer? _textStampScroll;
+        private const string LastTextStampSetting = "TextStampLastUsed";
 
         private bool HasArmedPlacement => _pendingSignature is not null || _pendingTextStampText is not null;
 
@@ -62,16 +65,19 @@ namespace KillerPDF.Shell
             });
 
             TextStampLibrary library = _textStampStore.Library;
+            _textStampScroll = null;
             if (library.Templates.Count > 0)
             {
                 var list = new StackPanel();
                 foreach (TextStampTemplate template in library.Templates) list.Children.Add(TextStampTile(template));
-                stack.Children.Add(new ScrollViewer
+                // Starts at the old fixed height; FitTextStampList grows it once the card is laid out.
+                _textStampScroll = new ScrollViewer
                 {
-                    MaxHeight = 170, Content = list,
+                    MaxHeight = TextStampListLayout.ShortestList, Content = list,
                     VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                     HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
-                });
+                };
+                stack.Children.Add(_textStampScroll);
             }
             else
             {
@@ -101,6 +107,26 @@ namespace KillerPDF.Shell
             row.Children.Add(create);
             row.Children.Add(lists);
             stack.Children.Add(row);
+        }
+
+        // The stamp list reaches down to the bottom of the document area. It runs once the card is laid out, and again
+        // when the window resizes or the card is dragged, since a card moved up has more room below it.
+        private void FitTextStampList(FrameworkElement card, FrameworkElement bounds)
+        {
+            if (_textStampScroll is not { } scroll || !ReferenceEquals(card, _signaturePopup)) return;
+            scroll.MaxHeight = TextStampListLayout.ListHeight(bounds.ActualHeight, card.Margin.Top,
+                card.ActualHeight, scroll.ActualHeight);
+        }
+
+        // The list opens with the stamp picked last in view, so a long list does not start over at the top.
+        private void ScrollToLastTextStamp()
+        {
+            if (_textStampScroll is not { Content: Panel list } scroll || list.Children.Count == 0) return;
+            int index = TextStampListLayout.IndexOf(_textStampStore.Library.Templates, App.GetSetting(LastTextStampSetting));
+            if (index < 0 || index >= list.Children.Count) return;
+            var tops = list.Children.OfType<UIElement>().Select(row => row.TranslatePoint(new Point(), list).Y).ToList();
+            double rowHeight = list.Children[index].RenderSize.Height;
+            scroll.ScrollToVerticalOffset(TextStampListLayout.OpeningOffset(index, tops, rowHeight, scroll.ViewportHeight));
         }
 
         private UIElement TextStampTile(TextStampTemplate template)
@@ -203,6 +229,7 @@ namespace KillerPDF.Shell
         // A template with lists asks for them first; the date is read when it is chosen, so the stamp says now.
         private void ChooseTextStamp(TextStampTemplate template)
         {
+            App.SetSetting(LastTextStampSetting, template.Id);
             HideSignaturePopup();
             DateTime now = DateTime.Now;
             IReadOnlyList<TextStampVariable> lists = TextStampTokens.ListVariables(template.Text, _textStampStore.Library.Variables);

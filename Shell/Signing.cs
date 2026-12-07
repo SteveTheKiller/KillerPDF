@@ -282,7 +282,7 @@ namespace KillerPDF.Shell
         /// clamped to stay inside, and persists the resulting position under <paramref name="keyPrefix"/>.
         /// </summary>
         private static void EnablePanelDrag(FrameworkElement handle, FrameworkElement panel, FrameworkElement bounds,
-                                     string keyPrefix)
+                                     string keyPrefix, Action? moved = null)
         {
             handle.Cursor = DragCursors.Open;
             Point start = default;
@@ -318,6 +318,7 @@ namespace KillerPDF.Shell
                 DragCursors.EndDrag();
                 App.SetSetting(keyPrefix + "Left", ((int)panel.Margin.Left).ToString());
                 App.SetSetting(keyPrefix + "Top",  ((int)panel.Margin.Top).ToString());
+                moved?.Invoke();
                 e.Handled = true;
             };
         }
@@ -744,7 +745,13 @@ namespace KillerPDF.Shell
                     // Place it (saved position, or default to the old top-right spot) and wire up
                     // dragging now that ActualWidth/Height are known.
                     ApplySavedPanelPosition(popup, previewGrid, "SigPopup", fallbackRightInset: 80, fallbackTop: 4);
-                    EnablePanelDrag(sigHeader, popup, previewGrid, "SigPopup");
+                    FitTextStampList(popup, previewGrid);
+                    popup.UpdateLayout();
+                    ScrollToLastTextStamp();
+                    SizeChangedEventHandler refit = (_, _) => FitTextStampList(popup, previewGrid);
+                    previewGrid.SizeChanged += refit;
+                    popup.Unloaded += (_, _) => previewGrid.SizeChanged -= refit;
+                    EnablePanelDrag(sigHeader, popup, previewGrid, "SigPopup", () => FitTextStampList(popup, previewGrid));
                     popup.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
                     popup.BeginAnimation(UIElement.OpacityProperty,
                         new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(110)))
