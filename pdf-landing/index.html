@@ -29,10 +29,14 @@
 .content-inner { max-width: 1180px; margin: 0 auto; padding: 0 28px 50px; }
 
 /* Hero: the pitch on the left, the app crossfading on the right. */
-.hero2 { display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.2fr); gap: 44px; align-items: center; padding: 40px 0 30px; }
-.hero2 .hero-lockup { display: flex; align-items: center; gap: 16px; }
-.hero2 .hero-icon { height: clamp(96px,10vw,132px); width: auto; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5)); }
-.hero2 .wm-logo { height: clamp(64px,6.6vw,92px); filter: drop-shadow(0 4px 7px rgba(0,0,0,0.5)); }
+.hero2 { --hero-icon-h: clamp(112px,11.5vw,156px); display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.2fr); gap: 10px 44px; align-items: start; padding: 40px 0 30px; }
+/* The logo runs centered across the top of the hero, and the pitch and the screenshot start together
+   under it, the screenshot level with the tagline. */
+.hero2 > .hero-lockup { grid-column: 1 / -1; }
+.hero2 .hero2-shots { margin-top: 18px; }
+.hero2 .hero-lockup { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.hero2 .hero-icon { height: var(--hero-icon-h); width: auto; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5)); }
+.hero2 .wm-logo { height: clamp(76px,7.8vw,108px); filter: drop-shadow(0 4px 7px rgba(0,0,0,0.5)); }
 .hero2 .tagline { margin: 18px 0 24px; max-width: 520px; font-size: 16.5px; color: var(--text2); }
 /* The pitch column below the tagline is one width: buttons, package commands, links and facts all
    start and end on the same edges. Each button takes the full width of that column. */
@@ -64,7 +68,7 @@
 .b-facts .hash br { display: inline; }
 /* Screenshots crossfade; the pills are the site's existing .feature-rail/.feature-tab. */
 .shotfade { position: relative; display: block; width: 100%; aspect-ratio: 1250 / 940; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.shotfade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .9s ease; }
+.shotfade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; opacity: 0; transition: opacity .9s ease; }
 .shotfade img.on { opacity: 1; }
 /* The shadow follows the drawn picture, not the letterboxed box around it. */
 .shotfade img { filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .38)); }
@@ -123,6 +127,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 @media (max-width: 900px) {
   .content-inner { padding: 0 16px 42px; }
   .hero2 { grid-template-columns: minmax(0,1fr); gap: 26px; padding-top: 26px; }
+  .hero2 .hero2-shots { margin-top: 0; }
   html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { padding: 20px; }
   .fx-shot { float: none; width: 100%; margin: 0 0 20px; }
   .getit { grid-template-columns: minmax(0,1fr); gap: 14px; }
@@ -239,11 +244,11 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="content-inner">
 
 <section class="hero2">
-<div class="hero2-copy">
 <div class="hero-lockup">
 <span class="hero-icon-frame"><img class="hero-icon" src="kp-icon.png" alt="" aria-hidden="true" width="230" height="230"></span>
 <span class="hero-wordmark-frame"><img class="wm-logo" src="brand/killerpdf-logo-dark-green.svg" alt="KillerPDF"></span>
 </div>
+<div class="hero2-copy">
 <p class="tagline" data-i18n="pi19_tagline">View, edit, redact, OCR, convert, organize, compare, fill, sign, and batch process PDFs<br>locally, privately, and without an account.</p>
 <div class="cta-row">
 <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF.exe" class="download-btn"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span data-i18n="download">Download for Windows</span></a>
