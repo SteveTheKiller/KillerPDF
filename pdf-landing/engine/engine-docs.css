@@ -58,7 +58,8 @@ html[data-theme="light"] .engine-doc .syntax-punctuation{color:#53615a}
 /* Overview: the command and the numbers in a band, the rest under the landing page's app tabs (kp.css .features2). */
 body[data-doc="overview"] .engine-doc-wrap{max-width:1180px}
 .overview-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;margin-top:24px;align-items:stretch}
-.overview-band>section,.overview-tiles li{border-radius:8px;border:1px solid var(--card-line);box-shadow:0 10px 22px rgba(0,0,0,.22);background:var(--modal) var(--grain-img) repeat;background-size:256px 256px}
+/* Grain backgrounds for these and the tab stage are set in kp.css: --grain-img is a relative url, and from this folder it would point at engine/grain-*.png, which does not exist. */
+.overview-band>section,.overview-tiles li{border-radius:8px;border:1px solid var(--card-line);box-shadow:0 10px 22px rgba(0,0,0,.22)}
 .engine-doc{--card-line:color-mix(in srgb,var(--text) 18%,var(--modal))}
 .overview-band>section{padding:16px 20px 18px}
 .overview-band>section>h2{margin-top:0!important}
@@ -73,7 +74,10 @@ body[data-doc="overview"] .engine-doc-wrap{max-width:1180px}
 .engine-doc .features2 .tabs::-webkit-scrollbar{display:none}
 .engine-doc .features2 .tab{flex:0 0 auto;min-width:0;white-space:nowrap;padding:8px 15px 10px 13px;font-weight:normal}
 .engine-doc .features2 .tab.on{margin-bottom:0;padding-bottom:10px}
-.engine-doc .features2 .feature-stage{background:var(--modal) var(--grain-img) repeat fixed;background-size:256px 256px;border:1px solid var(--tab-line);border-radius:7px}
+.engine-doc .features2 .feature-stage{border:1px solid var(--tab-line);border-radius:7px}
+/* The first tab stands on a square corner, and the panel is see-through so the stage's grain shows. */
+.engine-doc .features2 .feature-stage.first-on{border-top-left-radius:0}
+html[data-theme] body .engine-doc .feature-stage>[data-panel]{margin:0;border:0;border-radius:0;background:none;box-shadow:none;transform:none}
 .engine-doc .feature-stage>[data-panel]{display:none;padding:24px 28px 28px}
 .engine-doc .feature-stage>[data-panel].on{display:block}
 .engine-doc .feature-stage>[data-panel]>h2{display:none}

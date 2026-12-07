@@ -981,6 +981,10 @@ html[data-theme="light"] { --grain-img:url('grain-a28.png'); }
 /* Black: the apps' highlights-only grain at their 0.18 layer opacity (GrainTexture.cs, seed 1337). */
 html[data-theme="hc"] { --grain-img:url('grain-a13-highlights.png'); }
 html[data-grain="off"] { --grain-img:none; }
+/* The grain url resolves against the stylesheet that uses it, so the engine docs' grained surfaces
+   are set here rather than in engine/engine-docs.css, one folder down. */
+.engine-doc .features2 .feature-stage, .engine-doc .overview-band > section, .engine-doc .overview-tiles li { background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; }
+.engine-doc .features2 .feature-stage { background-attachment: fixed; }
 .tgrp-sep { flex-basis: 100%; height: 1px; margin: 2px 0; background: linear-gradient(90deg, transparent, var(--border), transparent); }
 .tgrp-grain { flex-basis: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-family: var(--kt-font-ui); font-size: 14px; color: var(--text); cursor: pointer; user-select: none; }
 .tgrp-grain input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
@@ -1101,7 +1105,8 @@ html.kp-tabs-pending .content-inner { visibility: hidden; }
 .features2 .tab.on::before { left: -7px; background: radial-gradient(circle at 0 0, transparent 6px, var(--tab-line) 6px, var(--tab-line) 7px, var(--modal) 7px); }
 .features2 .tab.on:first-child::before, .features2 .tab.on:last-child::after { content: none; }
 .features2 .feature-stage { background-attachment: fixed; min-height: 0; }
-.features2 .feature-stage.first-on { border-top-left-radius: 0; }
+/* The first tab stands on a square corner; the tabbed pages' 7px stage radius must not win over it. */
+.features2 .feature-stage.first-on, .kp-tabbed .features2 .feature-stage.first-on { border-top-left-radius: 0; }
 html[data-theme] body .content .features2 .feature-stage,
 html[data-theme] body .content .features2 .feature-stage:hover { box-shadow: 0 12px 26px rgba(0,0,0,.26); transform: none; border-color: var(--tab-line); }
 
@@ -1122,7 +1127,7 @@ html body.kp-tabbed .content { margin: 8px 8px 0 8px !important; }
 html[data-theme] body.kp-tabbed .content .feature-stage > [data-panel] { display: none; margin: 0; padding: 24px 28px 28px; min-width: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
 html[data-theme] body.kp-tabbed .content .feature-stage > [data-panel].on { display: block; }
 .kp-tabbed .feature-stage > [data-panel] > :last-child { margin-bottom: 0; }
-.kp-tabbed .t-lead, .kp-tabbed .t-card, .kp-tabbed .c-card, .kp-tabbed .kb-note { border-radius: 8px; border: 1px solid var(--card-line); box-shadow: 0 12px 26px rgba(0,0,0,.26); background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; }
+.kp-tabbed .c-card, .kp-tabbed .kb-note { border-radius: 8px; border: 1px solid var(--card-line); box-shadow: 0 12px 26px rgba(0,0,0,.26); background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; }
 
 /* Help: one category per tab, its rows a two-column grid of cards showing three lines. */
 body.kp-tabbed[data-tabs="help"] .content-inner { max-width: 1320px; }
@@ -1146,28 +1151,32 @@ html[data-theme] body.kp-tabbed .content .acc-grid .acc-item { margin: 0; border
 .kp-tabbed .kb-note b { color: var(--text); }
 .kp-tabbed .kb-note code { font-family: Consolas, monospace; font-size: 12px; background: var(--panel); padding: 1px 6px; border-radius: 4px; color: var(--text); }
 
-/* Technical: one chapter per tab. The intro stays in full; each subsection is a card showing three
-   lines that opens full width with its tables, code and diagrams. */
+/* Technical: one chapter per tab, read top to bottom. The intro and every subsection sit flat on the
+   stage, each subsection under its heading and a thin rule, with nothing to click open. */
 body.kp-tabbed[data-tabs="technical"] .content-inner { max-width: 1320px; }
 .kp-tabbed[data-tabs="technical"] .features2 .tab { padding: 8px 8px 10px 7px; }
 .kp-tabbed .tech-sec > h2 { display: none; }
-.kp-tabbed .t-lead { padding: 18px 22px; margin-bottom: 12px; font-size: 14.5px; line-height: 1.68; color: var(--text2); }
-.kp-tabbed .t-lead p, .kp-tabbed .t-card.open .t-body p { margin: 0 0 10px; }
-.kp-tabbed .t-lead table { margin: 6px 0 12px; }
-.kp-tabbed .t-lead > :first-child { margin-top: 0; }
-.kp-tabbed .t-lead > :last-child { margin-bottom: 0; }
-.kp-tabbed .t-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.kp-tabbed .t-card { padding: 14px 18px 16px; cursor: pointer; min-width: 0; scroll-margin-top: 84px; }
-.kp-tabbed .t-card.open { grid-column: 1 / -1; cursor: default; }
-.kp-tabbed .t-card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--text); font-family: inherit; letter-spacing: 0; }
-.kp-tabbed .t-card:not(.open):hover h3, .kp-tabbed .t-card.open h3 { color: var(--accent); }
-.kp-tabbed .t-body { font-size: 14px; line-height: 1.6; color: var(--text2); }
-.kp-tabbed .t-card:not(.open) .t-body { height: calc(3 * 1.6em); overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.8em), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 1.8em), transparent); }
-.kp-tabbed .t-card:not(.open) .t-body p { display: inline; margin: 0; }
-.kp-tabbed .t-card:not(.open) .t-body p + p::before { content: " "; }
-.kp-tabbed .t-card:not(.open) .t-body > :not(p) { display: none; }
-.kp-tabbed .t-card.open .t-body > :last-child { margin-bottom: 0; }
+.kp-tabbed :is(.t-lead, .t-body) { font-size: 14.5px; line-height: 1.68; color: var(--text2); }
+.kp-tabbed .t-lead { margin-bottom: 24px; }
+.kp-tabbed :is(.t-lead, .t-body) p { margin: 0 0 10px; }
+.kp-tabbed :is(.t-lead, .t-body) table { margin: 6px 0 12px; }
+.kp-tabbed :is(.t-lead, .t-body) > :first-child { margin-top: 0; }
+.kp-tabbed :is(.t-lead, .t-body) > :last-child { margin-bottom: 0; }
+.kp-tabbed .t-grid { display: block; }
+.kp-tabbed .t-card { min-width: 0; padding-top: 20px; border-top: 1px solid var(--card-line); scroll-margin-top: 84px; }
+.kp-tabbed .t-card + .t-card { margin-top: 24px; }
+.kp-tabbed .tech-sec > h2 + .t-grid > .t-card:first-child { padding-top: 0; border-top: 0; }
+.kp-tabbed .t-card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: var(--accent); font-family: inherit; letter-spacing: 0; }
+/* With JavaScript, a chapter of several parts lists them down the left and shows the picked one. */
+.kp-tabbed .t-split { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; align-items: start; }
+.kp-tabbed .t-nav { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 2px; padding-right: 14px; border-right: 1px solid var(--card-line); }
+.kp-tabbed .t-nav button { padding: 7px 10px; border: 0; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; background: none; color: var(--muted); font: 13.5px/1.35 var(--kt-font-ui); text-align: left; cursor: pointer; }
+.kp-tabbed .t-nav button:hover { color: var(--text); }
+.kp-tabbed .t-nav button.on { border-left-color: var(--accent); background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+.kp-tabbed .t-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.kp-tabbed .t-split .t-lead:not(.on), .kp-tabbed .t-split .t-card:not(.on) { display: none; }
+.kp-tabbed .t-split .t-lead { margin-bottom: 0; }
+.kp-tabbed .t-split .t-card { margin: 0; padding-top: 0; border-top: 0; }
 .kp-tabbed .tech-sec table { width: 100%; }
 .kp-tabbed .tech-sec .diagram { max-width: 860px; margin-left: auto; margin-right: auto; }
 .kp-tabbed .tech-sec code { overflow-wrap: anywhere; }
@@ -1207,6 +1216,10 @@ body.kp-tabbed[data-tabs="corpus"] .content-inner { max-width: 1180px; }
   .kp-tabbed .corpus-sec .result-grid, .kp-tabbed .corpus-sec .provenance, .kp-tabbed .c-grid.steps, .kp-tabbed .c-grid.pairs { grid-template-columns: 1fr; }
   .kp-tabbed .about-portrait { grid-row: auto; width: 240px; max-width: 100%; height: 280px; margin-bottom: 16px; }
   html[data-theme] body.kp-tabbed .content .feature-stage > [data-panel] { padding: 18px 16px 20px; }
+  .kp-tabbed .t-split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .kp-tabbed .t-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 0 0 14px; border-right: 0; border-bottom: 1px solid var(--card-line); }
+  .kp-tabbed .t-nav button { padding: 5px 11px; border: 1px solid var(--card-line); border-radius: 999px; }
+  .kp-tabbed .t-nav button.on { border-color: var(--accent); }
 }
 @media (max-width: 560px) {
   .kp-tabbed #maker .about-portrait { float: none; margin: 0 0 16px; }

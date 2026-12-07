@@ -55,11 +55,13 @@
 .b-links a:not(:last-child)::after { content: "\00B7"; display: inline-block; margin: 0 9px; color: var(--muted); }
 .b-facts { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 30px; margin-top: 14px; font: 12.5px/1.75 Consolas, monospace; }
 .b-facts .row { display: flex; gap: 8px; white-space: nowrap; }
-.b-facts .k { color: var(--accent); }
+/* Every key takes the width of the longest one, so the values start on one line in each column. */
+.b-facts .k { flex: 0 0 8ch; color: var(--accent); }
 .b-facts .v { color: var(--text); }
 .b-facts .row:last-child { grid-column: 1 / -1; white-space: normal; }
 .b-facts .hash { color: var(--muted); word-break: break-all; }
-.b-facts .hash br { display: none; }
+/* The hash breaks at its middle, two even halves under each other. */
+.b-facts .hash br { display: inline; }
 /* Screenshots crossfade; the pills are the site's existing .feature-rail/.feature-tab. */
 .shotfade { position: relative; display: block; width: 100%; aspect-ratio: 1250 / 940; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .shotfade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .9s ease; }
@@ -69,10 +71,13 @@
 
 /* Features: the app's document tabs over one group per pane (tab chrome lives in kp.css). */
 .sec-h { margin: 30px 0 14px; font: 24px var(--kt-font-card-title); letter-spacing: .5px; color: var(--text); font-weight: normal; }
-html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 30px; align-items: start; padding: 28px; }
-.fx-shot { position: sticky; top: 16px; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+/* The screenshot floats left and the features run beside it, then wrap underneath, so a long group
+   leaves no empty column under the picture. */
+html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display: flow-root; padding: 28px; }
+.fx-shot { float: left; display: block; width: 54%; margin: 0 30px 16px 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .fx-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--pane-border); border-radius: 6px; }
-.fx-list { display: flex; flex-direction: column; gap: 16px; }
+.fx-list { display: block; }
+.fx + .fx { margin-top: 16px; }
 .fx h3 { margin-bottom: 4px; font-family: var(--kt-font-card-title); font-weight: normal; font-size: 17px; letter-spacing: .4px; color: var(--accent); }
 .fx p { font-size: 13.5px; line-height: 1.6; color: var(--text2); }
 .fx p + p { margin-top: 6px; }
@@ -114,8 +119,8 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 @media (max-width: 900px) {
   .content-inner { padding: 0 16px 42px; }
   .hero2 { grid-template-columns: minmax(0,1fr); gap: 26px; padding-top: 26px; }
-  html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { grid-template-columns: minmax(0,1fr); gap: 20px; padding: 20px; }
-  .fx-shot { position: static; }
+  html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { padding: 20px; }
+  .fx-shot { float: none; width: 100%; margin: 0 0 20px; }
   .getit { grid-template-columns: minmax(0,1fr); gap: 14px; }
   .engine-intro { padding: 22px 20px; }
   .engine-intro-grid { grid-template-columns: 1fr; gap: 20px; }

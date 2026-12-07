@@ -137,10 +137,10 @@
         if (lead.children.length) sec.appendChild(lead);
         if (cards.children.length) sec.appendChild(cards);
         sec.insertBefore(h2, sec.firstChild);
+        sideNav(sec, h2, lead, [].slice.call(cards.children));
       });
       var wrap = build(outlineItems(true), secs, gridEl);
       gridEl.parentNode.removeChild(gridEl);
-      cardClicks('.t-card', openCard);
       return wrap;
     },
 
@@ -177,9 +177,42 @@
     }
   };
 
-  function openCard(card) {
-    [].forEach.call(document.querySelectorAll('.t-card.open'), function (c) { if (c !== card) c.classList.remove('open'); });
-    if (card) card.classList.add('open');
+  /* A Technical chapter with more than one part lists its parts down the left, and the picked part
+     shows beside the list, one at a time. The intro is listed under the chapter's own name. The
+     buttons copy their headings' data-i18n keys, so a language change relabels them too. */
+  function sideNav(sec, h2, lead, cards) {
+    var items = (lead.parentNode ? [lead] : []).concat(cards);
+    if (items.length < 2) return;
+    var split = el('div', 't-split'), nav = el('nav', 't-nav'), view = el('div', 't-view');
+    var buttons = items.map(function (it) {
+      var src = it === lead ? h2 : it.querySelector('h3'), b = el('button'), key = src.getAttribute('data-i18n');
+      b.type = 'button';
+      if (key) b.setAttribute('data-i18n', key);
+      b.innerHTML = src.innerHTML;
+      b.addEventListener('click', function () {
+        select(it);
+        if (history.replaceState) history.replaceState(null, '', '#' + (it === lead ? sec.id : src.id));
+      });
+      nav.appendChild(b);
+      return b;
+    });
+    while (sec.children.length > 1) view.appendChild(sec.children[1]);
+    split.appendChild(nav); split.appendChild(view); sec.appendChild(split);
+    function select(it) {
+      items.forEach(function (x, n) {
+        var on = x === it;
+        x.classList.toggle('on', on); buttons[n].classList.toggle('on', on);
+        if (on) buttons[n].setAttribute('aria-current', 'true'); else buttons[n].removeAttribute('aria-current');
+      });
+    }
+    sec.tSelect = select;
+    select(items[0]);
+  }
+
+  /* Shows the Technical part (intro or subsection) that holds a linked element. */
+  function openCard(part) {
+    var sec = part && part.closest('.tech-sec');
+    if (sec && sec.tSelect) sec.tSelect(part);
   }
 
   try {
@@ -215,8 +248,8 @@
       var panel = target && target.closest('.feature-stage > [data-panel]');
       if (!panel) return false;
       pick(panel.getAttribute('data-panel'));
-      var card = target.closest('.t-card') || (target.matches('h3') && target.parentNode.classList.contains('t-card') && target.parentNode);
-      if (card) openCard(card);
+      var part = target.closest('.t-lead, .t-card');
+      if (part) openCard(part);
       var acc = target.closest('.acc-item');
       if (acc && !acc.classList.contains('open')) acc.querySelector('.acc-head').click();
       if (scroll) target.scrollIntoView({ block: 'start' });
