@@ -1190,6 +1190,22 @@ html[data-theme] body.kp-tabbed .content #maker.on { display: flow-root; }
 .kp-tabbed .about-portrait { grid-column: 1; grid-row: 1 / span 6; margin: 0; border-color: var(--card-line); box-shadow: 0 10px 22px rgba(0,0,0,.22); }
 .kp-tabbed #maker .about-portrait { float: right; margin: 4px 0 14px 28px; }
 
+/* KillerMCP: one card per tab under the page's own hero. Install puts the download beside the
+   numbered steps, and the example and tool grids run three across. */
+body.kp-tabbed[data-tabs="mcp"] .content-inner { max-width: 1180px; }
+html[data-theme] body.kp-tabbed .content .feature-stage > #install.on { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); column-gap: 44px; align-items: start; }
+.kp-tabbed #install > * { grid-column: 1; }
+.kp-tabbed #install > :is(.mcp-title-row, p) { grid-column: 1 / -1; }
+.kp-tabbed #install > .install-steps { grid-column: 2; grid-row: 3 / span 8; }
+.kp-tabbed[data-tabs="mcp"] :is(.example-grid, .mcp-facts) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  html[data-theme] body.kp-tabbed .content .feature-stage > #install.on { display: block; }
+  .kp-tabbed[data-tabs="mcp"] :is(.example-grid, .mcp-facts) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .kp-tabbed[data-tabs="mcp"] :is(.example-grid, .mcp-facts) { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Corpus: the six sections as tabs; steps, adapters and result meanings as cards. */
 body.kp-tabbed[data-tabs="corpus"] .content-inner { max-width: 1180px; }
 .kp-tabbed .corpus-sec { font-size: var(--kt-body-size); line-height: var(--kt-body-leading); color: var(--text2); }

@@ -1,4 +1,4 @@
-/* App-style tabs for the long subpages (Help, Technical, About, Corpus).
+/* App-style tabs for the long subpages (Help, Technical, About, Corpus, MCP).
    The page markup stays as it is: one long column with an outline sidebar. This script turns the
    outline's own links into the tab strip, moves each section into a panel, and drops the sidebar,
    so a page without JavaScript still reads top to bottom. Run it synchronously at the end of body,
@@ -170,6 +170,20 @@
       });
       var items = outlineItems(false).filter(function (it) { return ids.indexOf(it.id) >= 0; });
       var wrap = build(items, secs, gridEl);
+      gridEl.parentNode.removeChild(gridEl);
+      return wrap;
+    },
+
+    /* KillerMCP: every card of the two-column grid becomes a tab, in the outline's order, and the
+       grid goes. */
+    mcp: function () {
+      var gridEl = document.querySelector('.mcp-page-grid');
+      if (!gridEl) return null;
+      var cards = [].slice.call(gridEl.querySelectorAll('.about-card'));
+      if (!cards.length) return null;
+      var ids = cards.map(function (c) { c.setAttribute('data-panel', c.id); return c.id; });
+      var items = outlineItems(false).filter(function (it) { return ids.indexOf(it.id) >= 0; });
+      var wrap = build(items, cards, gridEl);
       gridEl.parentNode.removeChild(gridEl);
       return wrap;
     }
