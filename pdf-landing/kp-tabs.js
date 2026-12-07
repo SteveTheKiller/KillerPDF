@@ -177,8 +177,8 @@
     /* KillerMCP: every card of the two-column grid becomes a tab, in the outline's order, and the
        grid goes. The one-paragraph cards would leave tabs nearly empty, so How it works and One
        connection introduce the page above the tabs, and the two-processes note joins the Install
-       card under its steps. Install sits left of the tabs, so the download stays in view whichever
-       tab is picked. */
+       card under its steps. Install runs across the page above the tabs, the download on the left
+       and the steps on the right, so it stays in view whichever tab is picked. */
     mcp: function () {
       var gridEl = document.querySelector('.mcp-page-grid');
       if (!gridEl) return null;
@@ -192,6 +192,11 @@
         steps.parentNode.insertBefore(side, steps);
         side.appendChild(steps);
         if (twice) side.appendChild(twice);
+        var main = el('div', 'mcp-install-main');
+        [].slice.call(side.parentNode.children).forEach(function (k) {
+          if (k !== side && !k.classList.contains('mcp-title-row')) main.appendChild(k);
+        });
+        side.parentNode.insertBefore(main, side);
       }
       var cards = [].slice.call(gridEl.querySelectorAll('.about-card')).filter(function (c) { return c !== install && !c.parentNode.closest('.about-card'); });
       if (!cards.length) return null;

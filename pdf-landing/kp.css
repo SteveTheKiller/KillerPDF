@@ -1190,12 +1190,14 @@ html[data-theme] body.kp-tabbed .content #maker.on { display: flow-root; }
 .kp-tabbed .about-portrait { grid-column: 1; grid-row: 1 / span 6; margin: 0; border-color: var(--card-line); box-shadow: 0 10px 22px rgba(0,0,0,.22); }
 .kp-tabbed #maker .about-portrait { float: right; margin: 4px 0 14px 28px; }
 
-/* KillerMCP: the Install card stands left of the tabs, one card per tab under the page's own hero,
-   and the example and tool grids run two across beside it. */
+/* KillerMCP: the Install card runs across the page above the tabs, the download on the left and the
+   steps on the right, and the tabs below hold one card each, the example and tool grids three
+   across. */
 body.kp-tabbed[data-tabs="mcp"] .content-inner { max-width: 1180px; }
-.kp-tabbed .mcp-body { --card-line: color-mix(in srgb, var(--text) 18%, var(--modal)); display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); column-gap: 28px; align-items: start; margin-top: 22px; }
-.kp-tabbed .mcp-body > .features2 { margin-top: 0; min-width: 0; }
-html[data-theme] body.kp-tabbed .content .mcp-body > #install { margin: 0; }
+.kp-tabbed .mcp-body { --card-line: color-mix(in srgb, var(--text) 18%, var(--modal)); margin-top: 22px; }
+.kp-tabbed .mcp-body > .features2 { margin-top: 22px; }
+html[data-theme] body.kp-tabbed .content .mcp-body > #install { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 44px; align-items: start; }
+.kp-tabbed .mcp-body > #install > .mcp-title-row { grid-column: 1 / -1; }
 /* How it works sits above the tabs as the page's introduction, and the notes in Install read under
    thin rules instead of as cards of their own. */
 .kp-tabbed .mcp-lead { max-width: 940px; margin: 0 auto 4px; }
@@ -1205,10 +1207,11 @@ html[data-theme] body.kp-tabbed .content .mcp-lead > .about-card + .about-card {
 html[data-theme] body.kp-tabbed .content .mcp-install-side > .about-card { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--card-line); }
 html[data-theme] body.kp-tabbed .content .mcp-install-side > .about-card:first-child { margin: 0 0 18px; padding: 0 0 16px; border-top: 0; border-bottom: 1px solid var(--card-line); }
 .kp-tabbed .mcp-install-side > .about-card > h2 { display: block; margin: 0 0 6px; font-size: 16px; color: var(--accent); }
-.kp-tabbed[data-tabs="mcp"] :is(.example-grid, .mcp-facts) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kp-tabbed[data-tabs="mcp"] :is(.example-grid, .mcp-facts) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) {
-  .kp-tabbed .mcp-body { display: block; }
-  html[data-theme] body.kp-tabbed .content .mcp-body > #install { margin: 0 0 22px; }
+  html[data-theme] body.kp-tabbed .content .mcp-body > #install { display: block; }
+  .kp-tabbed .mcp-install-side { margin-top: 20px; }
+  .kp-tabbed[data-tabs="mcp"] :is(.example-grid, .mcp-facts) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
   .kp-tabbed[data-tabs="mcp"] :is(.example-grid, .mcp-facts) { grid-template-columns: minmax(0, 1fr); }
