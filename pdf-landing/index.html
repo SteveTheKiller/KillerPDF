@@ -49,7 +49,7 @@
 .hero2 .package-commands { display: grid; grid-template-columns: 56px minmax(0, 1fr); justify-content: stretch; align-items: center; gap: 4px 12px; width: 100%; max-width: var(--cta-w); margin: 16px 0 0; text-align: left; }
 .hero2 .package-commands .terminal-icon { grid-row: 1 / span 2; }
 .hero2 .package-commands pre { box-sizing: border-box; width: 100%; margin: 0; }
-.hero2 .b-facts { width: 100%; max-width: var(--cta-w); grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+.hero2 .b-facts { width: 100%; max-width: var(--cta-w); grid-template-columns: repeat(2, max-content); column-gap: 28px; }
 .b-links { display: flex; flex-wrap: wrap; margin-top: 16px; font-size: 13px; }
 .b-links a { color: var(--accent); }
 .b-links a:not(:last-child)::after { content: "\00B7"; display: inline-block; margin: 0 9px; color: var(--muted); }
@@ -66,6 +66,8 @@
 .shotfade { position: relative; display: block; width: 100%; aspect-ratio: 1250 / 940; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .shotfade img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .9s ease; }
 .shotfade img.on { opacity: 1; }
+/* The shadow follows the drawn picture, not the letterboxed box around it. */
+.shotfade img { filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .38)); }
 .hero2 .feature-rail { padding-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .shotfade img { transition: none; } }
 
