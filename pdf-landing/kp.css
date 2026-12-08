@@ -310,7 +310,7 @@ body.compact-sidebar .outline a:hover { color: var(--text); background: color-mi
 /* ---- Phones: reflow the app-chrome topbar into tidy rows + stack the statusbar ---- */
 @media (max-width: 560px) {
   .topbar { max-width: 100vw; }
-  .tb-home .tb-wm { display: none; }
+  .tb-home .tb-icon { display: none; }
   .hero .hero-lockup { flex-wrap: nowrap; gap: 8px; max-width: 100%; }
   .hero .hero-icon { width: min(30vw, 110px); height: auto; }
   .hero .hero-lockup .wm-logo { width: min(62vw, 260px); height: auto; max-width: calc(100vw - 150px); }
@@ -652,6 +652,8 @@ body .engine-lockup img.wm-logo { height: 81.7383px; }
   body .engine-lockup img.wm-logo { height: 65.3906px; }
 }
 @media (max-width: 560px) {
+  /* Phones keep the wordmark and drop the icon; it shrinks with the screen so the bar still fits. */
+  body img.tb-wm { --tb-wm-h: min(28px, 6.5vw); height: var(--tb-wm-h); margin: calc(var(--tb-wm-h) * -0.010890) 0 calc(var(--tb-wm-h) * -0.010660); }
   body .engine-lockup { font-size: min(23px, 4.42vw); gap: min(6px, 1.15vw); }
   body .engine-lockup .engine-icon { width: min(48px, 9.23vw); height: min(48px, 9.23vw); }
   body .engine-lockup img.wm-logo { height: min(65.3906px, 12.57vw); }

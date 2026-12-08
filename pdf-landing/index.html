@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Free, open-source PDF editor for Windows that also reads EPUB books and DjVu scans. Installer or portable edition. No account, subscription, or telemetry. GPLv3.">
 <meta name="twitter:image" content="https://killerpdf.net/og-image.jpg">
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="4036b11d-f6c0-4254-b448-933d3e38b0cb"></script>
-<link rel="stylesheet" href="kp.css?v=40">
+<link rel="stylesheet" href="kp.css?v=42">
 <style>
 /* ---- Page-specific (landing) ---- */
 .content-inner { max-width: 1180px; margin: 0 auto; padding: 0 28px 50px; }
@@ -137,8 +137,10 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 @media (max-width: 560px) {
   .hero2 .b-facts { grid-template-columns: minmax(0, 1fr); }
   .hero2 .hero-lockup { gap: 10px; min-width: 0; }
-  .hero2 .hero-icon { height: 76px; }
-  .hero2 .wm-logo { width: min(100%, 240px); height: auto; }
+  /* Both shrink with the screen. The wordmark's width is in vw: a percentage of its own flex item
+     resolved to zero in Firefox and the wordmark vanished. */
+  .hero2 .hero-icon { height: min(76px, 18vw); }
+  .hero2 .wm-logo { width: min(240px, 58vw); height: auto; max-width: none; }
   .hero2 .tagline { font-size: 15px; }
   .b-facts { grid-template-columns: minmax(0,1fr); }
   .hero2 .package-commands { grid-template-columns: 56px minmax(0,1fr); }
