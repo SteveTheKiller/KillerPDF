@@ -14,5 +14,14 @@ namespace KillerPDF.Services
     {
         internal static FlowDirection For(CultureInfo culture) =>
             culture.TextInfo.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+
+        /// <summary>The window corner the resize grip drags, as a hit-test code for WM_NCLBUTTONDOWN. The grip mirrors
+        /// with the window into the bottom-left corner of a right-to-left window, and Windows' own right-to-left
+        /// windows size from that corner too: HTBOTTOMLEFT (16) there, HTBOTTOMRIGHT (17) otherwise.</summary>
+        internal static int GripHitTest(FlowDirection direction) => direction == FlowDirection.RightToLeft ? 16 : 17;
+
+        /// <summary>The diagonal cursor over the resize grip. WPF mirrors the grip but not its cursor.</summary>
+        internal static System.Windows.Input.Cursor GripCursor(FlowDirection direction) =>
+            direction == FlowDirection.RightToLeft ? System.Windows.Input.Cursors.SizeNESW : System.Windows.Input.Cursors.SizeNWSE;
     }
 }

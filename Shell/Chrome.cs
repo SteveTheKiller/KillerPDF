@@ -20,7 +20,7 @@ using KillerPDF.Controls;
 //   Controls/WorkAreaFit      - keeps the opening window inside its monitor's work area
 //
 // MainWindow.xaml is expected to name: RootGrid (Opacity="0" so FadeInContent can reveal it),
-// MinimizeBtn / MaximizeBtn / CloseBtn, ResizeGrip, and any *GrainBrush layers.
+// MinimizeBtn / MaximizeBtn / CloseBtn, ResizeGripDots, and any *GrainBrush layers.
 namespace KillerPDF.Shell
 {
     public partial class MainWindow
@@ -42,6 +42,7 @@ namespace KillerPDF.Shell
             WorkAreaFit.Fit(this);
             DwmChrome.SetRoundedCorners(this, rounded: RoundedCornersWanted());
             DwmChrome.SetThemeBorder(this);
+            if (FindName("ResizeGripDots") is FrameworkElement grip) grip.QueryCursor += ResizeGrip_QueryCursor;
         }
 
         private void ApplyGrainTexture() => GrainTexture.Apply(this, GrainBrushNames);
@@ -234,13 +235,24 @@ namespace KillerPDF.Shell
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
         /// <summary>Our own grip: WPF's CanResizeWithGrip dots land out in the transparent shadow
-        /// margin, so we draw one at the content corner and forward the resize to Windows.</summary>
+        /// margin, so we draw one at the content corner and forward the resize to Windows. In a
+        /// right-to-left window the grip mirrors into the bottom-left corner and drags that one.</summary>
         private void ResizeGrip_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (WindowState != WindowState.Normal) return;
             e.Handled = true;
+            var grip = sender as FrameworkElement ?? this;
             SendMessage(new WindowInteropHelper(this).Handle,
-                        WM_NCLBUTTONDOWN, new IntPtr(HTBOTTOMRIGHT), IntPtr.Zero);
+                        WM_NCLBUTTONDOWN, new IntPtr(Services.LayoutDirection.GripHitTest(grip.FlowDirection)), IntPtr.Zero);
+        }
+
+        /// <summary>The grip's diagonal cursor follows its corner. Read on every hover, so it follows a
+        /// language switch without the window reopening.</summary>
+        private void ResizeGrip_QueryCursor(object sender, QueryCursorEventArgs e)
+        {
+            if (sender is not FrameworkElement grip) return;
+            e.Cursor = Services.LayoutDirection.GripCursor(grip.FlowDirection);
+            e.Handled = true;
         }
 
         /// <summary>Lets the toolbar drag the window like the title bar. Interactive controls handle

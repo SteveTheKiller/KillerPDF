@@ -423,23 +423,30 @@ namespace KillerFamily.Shell
             {
                 double scale = PresentationSource.FromVisual(menu)?.CompositionTarget?.TransformToDevice.M11 ?? 1;
                 Thickness halo = menu.Template?.FindName("MenuRoot", menu) is FrameworkElement root ? root.Margin : new Thickness(22, 18, 22, 26);
-                return Candidates(new Point(cursor.X, cursor.Y), popupSize, halo, scale);
+                // A right-to-left menu mirrors its template, so its halo's left margin shows on the right.
+                // With no PlacementTarget the offsets are plain screen pixels and WPF does not mirror them
+                // (measured on SN02, 2026-12-07); the direction only changes which side comes first.
+                bool rightToLeft = menu.FlowDirection == FlowDirection.RightToLeft;
+                if (rightToLeft) halo = new Thickness(halo.Right, halo.Top, halo.Left, halo.Bottom);
+                return Candidates(new Point(cursor.X, cursor.Y), popupSize, halo, scale, rightToLeft);
             };
         }
 
         /// <summary>Where the menu may go, best first, in device pixels: its visible card two pixels
-        /// from the pointer, above right, above left, below right, below left.</summary>
-        internal static CustomPopupPlacement[] Candidates(Point pointer, Size popupSize, Thickness halo, double scale)
+        /// from the pointer, above right, above left, below right, below left. Right to left, the
+        /// left-hand place comes first on each side, as Windows opens its own menus there.</summary>
+        internal static CustomPopupPlacement[] Candidates(Point pointer, Size popupSize, Thickness halo, double scale, bool rightToLeft = false)
         {
             const double gap = 2;
             double rightX = pointer.X - (halo.Left - gap) * scale, leftX = pointer.X - popupSize.Width + (halo.Right - gap) * scale;
             double upY = pointer.Y - popupSize.Height + (halo.Bottom - gap) * scale, downY = pointer.Y - (halo.Top - gap) * scale;
+            double nearX = rightToLeft ? leftX : rightX, farX = rightToLeft ? rightX : leftX;
             return
             [
-                new CustomPopupPlacement(new Point(rightX, upY), PopupPrimaryAxis.None),
-                new CustomPopupPlacement(new Point(leftX, upY), PopupPrimaryAxis.None),
-                new CustomPopupPlacement(new Point(rightX, downY), PopupPrimaryAxis.None),
-                new CustomPopupPlacement(new Point(leftX, downY), PopupPrimaryAxis.None),
+                new CustomPopupPlacement(new Point(nearX, upY), PopupPrimaryAxis.None),
+                new CustomPopupPlacement(new Point(farX, upY), PopupPrimaryAxis.None),
+                new CustomPopupPlacement(new Point(nearX, downY), PopupPrimaryAxis.None),
+                new CustomPopupPlacement(new Point(farX, downY), PopupPrimaryAxis.None),
             ];
         }
 

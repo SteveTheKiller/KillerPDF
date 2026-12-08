@@ -3038,8 +3038,9 @@
         </Border>
 
         <!-- Bottom-right resize grip. The WPF CanResizeWithGrip dots land out in the transparent shadow
-             margin, so this custom one sits at the visible content corner and forwards a HTBOTTOMRIGHT
-             resize to Windows on drag. -->
+             margin, so this custom one sits at the visible content corner and forwards a corner resize
+             to Windows on drag. In a right-to-left window it mirrors to the bottom-left corner, and Chrome
+             drags that corner and swaps the cursor to match. -->
         <Canvas x:Name="ResizeGripDots" Grid.Row="4" Panel.ZIndex="50" Width="13" Height="13"
                 HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4"
                 Background="Transparent" Cursor="SizeNWSE"
