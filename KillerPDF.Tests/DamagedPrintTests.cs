@@ -110,6 +110,37 @@ public sealed class DamagedPrintTests : IDisposable
         Assert.Contains("Order confirmation", after);
     }
 
+    // #559: a catalog that names /PageMode twice. The strict parser only meets the catalog once
+    // something reads it, so the file opens strictly and the damage waits for the crop's own edit.
+    internal static byte[] DuplicateCatalogKey() => Pdf(
+    [
+        "<< /Type /Catalog /Pages 2 0 R /PageMode /UseNone /PageMode /UseOutlines >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] {Font} /Contents 4 0 R >>",
+        Stream("BT /F1 12 Tf 20 150 Td (Order confirmation) Tj ET")
+    ]);
+
+    [Fact]
+    public void AFileWithADuplicateCatalogKeyStillCrops()
+    {
+        string original = Path.Combine(_folder, "catalog.pdf");
+        File.WriteAllBytes(original, DuplicateCatalogKey());
+        // The steps SaveTempAndReload takes before the crop finalizes its working file.
+        string serialized = Path.Combine(_folder, "serialized.pdf"), path = Path.Combine(_folder, "temp.pdf");
+        File.Copy(original, serialized);
+        PdfEngineIntegration.RepairHarmlessSaveArtifacts(serialized);
+        PdfEngineIntegration.CreateZeroRotationCopy(serialized, path);
+
+        PdfEngineIntegration.ApplyCropBoxes(path, new Dictionary<int, PdfEngineIntegration.PageRectangle?>
+        {
+            [0] = new PdfEngineIntegration.PageRectangle(10, 10, 200, 150)
+        });
+
+        PdfPageContent page = new PdfPageContentReader(PdfDocument.Open(File.ReadAllBytes(path))).Read(0);
+        Assert.Contains("Order confirmation", page.Text);
+        Assert.Equal(200, page.Width, 3);
+    }
+
     [Fact]
     public void ThePrintFlowWritesMarksOnlyAfterTheCopyIsRepaired()
     {

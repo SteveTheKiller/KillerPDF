@@ -128,15 +128,16 @@ internal static partial class PdfEngineIntegration
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         byte[] original = File.ReadAllBytes(path);
-        PdfDocument document;
-        try { document = PdfDocument.Open(original); }
-        catch (Exception error) when (error is not OutOfMemoryException)
+        byte[] result;
+        // The strict open reads only the trailer, so damage in the catalog or page tree, such as a
+        // key named twice (#559), first surfaces when the repair walks them. Both count as damage.
+        try { result = PdfSaveSanitizer.RepairHarmlessArtifacts(PdfDocument.Open(original)); }
+        catch (Exception error) when (error is not (OutOfMemoryException or DamagedSaveRefusedException))
         {
             if (!TryNormalizeDamagedCopy(path, original, throwaway)) throw;
             original = File.ReadAllBytes(path);
-            document = PdfDocument.Open(original);
+            result = PdfSaveSanitizer.RepairHarmlessArtifacts(PdfDocument.Open(original));
         }
-        byte[] result = PdfSaveSanitizer.RepairHarmlessArtifacts(document);
         if (result.AsSpan().SequenceEqual(original)) return;
         ReplaceWithBuiltResult(path, result);
     }

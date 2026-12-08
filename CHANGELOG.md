@@ -6,12 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.10] - 2026-12-08
 
-1.9.10 adds six languages, Arabic, Hebrew, Persian and Urdu with a right-to-left interface, plus Hindi and Indonesian, for 28 in all. It also fixes printers that dropped jobs Windows called printed, pages with a fine repeating frame that wouldn't open, Remove Content in Area on colored pages, dragging a text box over page text, OCR of codes in shaded tables, and the era in a text stamp's date.
+1.9.10 adds six languages, Arabic, Hebrew, Persian and Urdu with a right-to-left interface, plus Hindi and Indonesian, for 28 in all. It also fixes printers that dropped jobs Windows called printed, pages with a fine repeating frame that wouldn't open, Crop and other edits on files that name a setting twice, Remove Content in Area on colored pages, dragging a text box over page text, OCR of codes in shaded tables, and the era in a text stamp's date.
 
 ### Fixed
 
 - Print jobs send each page as an opaque image instead of one with a transparency channel, which some printer apps, such as Canon's print helper on the Windows IPP Class Driver, crashed on while Windows showed the job as printed. Jobs come out smaller as well.
 - A page that draws a thin frame or outline with a fine repeating pattern, such as order confirmations from Amyuni PDF Converter, opens instead of failing with "A tiling pattern requires too many cells". Only the pattern cells along the frame are drawn now, and a page truly filled with too many cells is still refused (#558).
+- Crop, Rotate, page edits and the other changes made in place work on a file whose catalog names the same setting twice, such as /PageMode. 1.9.9 repaired a duplicate key in the trailer but not one deeper in the file, so those edits failed with "duplicate key" (#559).
 - Remove Content in Area fills the cleared area with the color around it, in the preview and on the page, so a page with a colored background no longer gets a white box. An edge with no single color still clears to white. When a page would have to become an image, its button now reads "Skip removal on this page", since the new page number still goes on.
 - Dragging a text box that sits over the page's own text moves the box. It used to select the text underneath and leave the box where it was unless the box was clicked first. Editing a line of the page's own text no longer shows resize handles, since that line is rewritten where it was and a resize only snapped back (#556).
 - OCR keeps short codes in the first column of a shaded table. A struck-through row used to make it drop every code below that row. A struck-through code itself still isn't read.
