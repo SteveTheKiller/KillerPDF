@@ -13,19 +13,31 @@
   function kids(parent) { return [].slice.call(parent.children); }
 
   /* A strip wider than the page gets more-left / more-right while tabs sit past that edge, so the
-     CSS can fade it and a phone shows there is more to scroll to. */
+     CSS can fade it and a phone shows there is more to scroll to.
+     The stage also gets last-on while the last tab is open and reaches the stage's right edge (a full
+     strip, or a phone strip scrolled to its end), so the corner under it goes square like the first tab's. */
   function fadeEdges() {
     [].forEach.call(document.querySelectorAll('.features2 .tabs'), function (s) {
+      var stage = s.parentNode.querySelector('.feature-stage');
       function update() {
         var rest = s.scrollWidth - s.clientWidth - s.scrollLeft;
         s.classList.toggle('more-left', s.scrollLeft > 2);
         s.classList.toggle('more-right', rest > 2);
+        if (!stage) return;
+        var all = s.querySelectorAll('.tab'), last = all[all.length - 1], edge = false;
+        if (last && last.classList.contains('on')) {
+          var t = last.getBoundingClientRect(), b = stage.getBoundingClientRect();
+          edge = t.width > 0 && t.right >= b.right - 1;
+        }
+        stage.classList.toggle('last-on', edge);
       }
       s.addEventListener('scroll', update, { passive: true });
       window.addEventListener('resize', update);
       window.addEventListener('load', update);
-      /* A language change rewrites the labels and so the strip's width. */
-      if (window.MutationObserver) new MutationObserver(update).observe(s, { childList: true, subtree: true, characterData: true });
+      /* A language change rewrites the labels and so the strip's width; picking a tab moves the on class. */
+      if (window.MutationObserver) new MutationObserver(update).observe(s, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+      /* Web fonts that land late resize the tabs without a scroll or resize event. */
+      if (window.ResizeObserver) { var ro = new ResizeObserver(update); ro.observe(s); [].forEach.call(s.querySelectorAll('.tab'), function (t) { ro.observe(t); }); }
       update();
     });
   }

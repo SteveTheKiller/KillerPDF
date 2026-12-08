@@ -1109,6 +1109,8 @@ html.kp-tabs-pending .content-inner { visibility: hidden; }
 .features2 .feature-stage { background-attachment: fixed; min-height: 0; }
 /* The first tab stands on a square corner; the tabbed pages' 7px stage radius must not win over it. */
 .features2 .feature-stage.first-on, .kp-tabbed .features2 .feature-stage.first-on { border-top-left-radius: 0; }
+/* So does the last tab when it reaches the stage's right edge (kp-tabs.js, engine-docs.js and the home page script set last-on). */
+.features2 .feature-stage.last-on, .kp-tabbed .features2 .feature-stage.last-on { border-top-right-radius: 0; }
 html[data-theme] body .content .features2 .feature-stage,
 html[data-theme] body .content .features2 .feature-stage:hover { box-shadow: 0 12px 26px rgba(0,0,0,.26); transform: none; border-color: var(--tab-line); }
 

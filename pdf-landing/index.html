@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Free, open-source PDF editor for Windows that also reads EPUB books and DjVu scans. Installer or portable edition. No account, subscription, or telemetry. GPLv3.">
 <meta name="twitter:image" content="https://killerpdf.net/og-image.jpg">
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="4036b11d-f6c0-4254-b448-933d3e38b0cb"></script>
-<link rel="stylesheet" href="kp.css?v=42">
+<link rel="stylesheet" href="kp.css?v=43">
 <style>
 /* ---- Page-specific (landing) ---- */
 .content-inner { max-width: 1180px; margin: 0 auto; padding: 0 28px 50px; }
@@ -480,8 +480,26 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
       groupPanes[i].classList.toggle('on', on);
     });
     if (groupStage) groupStage.classList.toggle('first-on', n === 0);
+    groupEdges();
     if (focus) groupTabs[n].focus({ preventScroll: true });
   }
+  // The last tab, open and reaching the stage's right edge, squares that corner like the first tab does.
+  var groupStrip = document.querySelector('.features2 .tabs');
+  function groupEdges() {
+    var last = groupTabs[groupTabs.length - 1], edge = false;
+    if (!groupStage) return;
+    if (last && last.classList.contains('on')) {
+      var t = last.getBoundingClientRect(), b = groupStage.getBoundingClientRect();
+      edge = t.width > 0 && t.right >= b.right - 1;
+    }
+    groupStage.classList.toggle('last-on', edge);
+  }
+  window.addEventListener('resize', groupEdges);
+  window.addEventListener('load', groupEdges);
+  if (groupStrip) groupStrip.addEventListener('scroll', groupEdges, { passive: true });
+  if (window.MutationObserver && groupStrip) new MutationObserver(groupEdges).observe(groupStrip, { childList: true, subtree: true, characterData: true });
+  // Web fonts that land late resize the tabs without a scroll or resize event.
+  if (window.ResizeObserver && groupStrip) { var groupRo = new ResizeObserver(groupEdges); groupRo.observe(groupStrip); groupTabs.forEach(function (t) { groupRo.observe(t); }); }
   groupTabs.forEach(function (t, i) {
     t.addEventListener('click', function () { pickGroup(i, false); });
     t.addEventListener('keydown', function (e) {

@@ -177,17 +177,28 @@
     if (hit) strip.scrollLeft = Math.max(0, hit.offsetLeft - 40);
   }
 
+  /* Also as in kp-tabs.js: the stage gets last-on while the last tab is open and reaches the stage's
+     right edge, so that corner goes square like the first tab's. */
   function fadeEdges() {
-    var strip = document.getElementById('docTabs');
+    var strip = document.getElementById('docTabs'), stage = document.getElementById('docStage');
     function update() {
       var rest = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
       strip.classList.toggle('more-left', strip.scrollLeft > 2);
       strip.classList.toggle('more-right', rest > 2);
+      if (!stage) return;
+      var all = strip.querySelectorAll('.tab'), last = all[all.length - 1], edge = false;
+      if (last && last.classList.contains('on')) {
+        var t = last.getBoundingClientRect(), b = stage.getBoundingClientRect();
+        edge = t.width > 0 && t.right >= b.right - 1;
+      }
+      stage.classList.toggle('last-on', edge);
     }
     strip.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     window.addEventListener('load', update);
-    if (window.MutationObserver) new MutationObserver(update).observe(strip, { childList: true, subtree: true, characterData: true });
+    if (window.MutationObserver) new MutationObserver(update).observe(strip, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+    /* Web fonts that land late resize the tabs without a scroll or resize event. */
+    if (window.ResizeObserver) { var ro = new ResizeObserver(update); ro.observe(strip); [].forEach.call(strip.querySelectorAll('.tab'), function (t) { ro.observe(t); }); }
     update();
   }
 
