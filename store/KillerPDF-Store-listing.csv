@@ -1,5 +1,5 @@
-﻿Field,Type,English,Bangla,Czech,German,Spanish,Hungarian,Italian,Japanese,Kazakh,Turkish,Ukrainian,Vietnamese (Vietnam),Portuguese (Brazil),Polish,Norwegian (Bokmål),Chinese (Simplified),Chinese (Traditional),French,Russian,Slovenian,Swedish,Korean
-ProductName,Text,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF
+﻿Field,Type,English,Bangla,Czech,German,Spanish,Hungarian,Italian,Japanese,Kazakh,Turkish,Ukrainian,Vietnamese (Vietnam),Portuguese (Brazil),Polish,Norwegian (Bokmål),Chinese (Simplified),Chinese (Traditional),French,Russian,Slovenian,Swedish,Korean,Arabic,Hebrew,Persian,Urdu,Hindi,Indonesian
+ProductName,Text,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF,KillerPDF
 Description,Text,"KillerPDF is a free, open-source PDF editor for Windows that also reads EPUB books and DjVu scans. Install it or use the portable package. Version 1.9 uses KillerPDF's own engine for rendering, text extraction and document processing.
 
 Read and organize
@@ -24,7 +24,7 @@ Color
 View pages color-managed on monitors that have a color profile, and proof a document against a printer profile with paper and ink simulation and gamut warnings. HDR output is still in progress.
 
 Make it yours
-Choose from 14 themes and 22 app languages, adjust interface scale and customize keyboard shortcuts.
+Choose from 14 themes and 28 app languages, adjust interface scale and customize keyboard shortcuts.
 
 GPLv3. Source code and released packages: https://killerpdf.net
 ","KillerPDF হলো Windows-এর জন্য একটি বিনামূল্যের, ওপেন-সোর্স PDF সম্পাদক, যা EPUB বই ও DjVu স্ক্যানও পড়তে পারে। ইনস্টল করুন অথবা পোর্টেবল প্যাকেজ ব্যবহার করুন। সংস্করণ 1.9 রেন্ডারিং, টেক্সট নিষ্কাশন এবং নথি প্রক্রিয়াকরণের জন্য KillerPDF-এর নিজস্ব ইঞ্জিন ব্যবহার করে।
@@ -51,7 +51,7 @@ OCR ও রপ্তানি
 রঙের প্রোফাইল আছে এমন মনিটরে পৃষ্ঠা রং-ব্যবস্থাপিত অবস্থায় দেখুন, এবং কাগজ ও কালির সিমুলেশন ও গ্যামাট সতর্কতাসহ প্রিন্টার প্রোফাইলের বিপরীতে নথির প্রুফ দেখুন। HDR আউটপুট এখনো বিকাশাধীন।
 
 নিজের মতো সাজান
-14টি থিম ও অ্যাপের 22টি ভাষা থেকে বেছে নিন, ইন্টারফেসের স্কেল বদলান এবং কিবোর্ড শর্টকাট কাস্টমাইজ করুন।
+14টি থিম ও অ্যাপের 28টি ভাষা থেকে বেছে নিন, ইন্টারফেসের স্কেল বদলান এবং কিবোর্ড শর্টকাট কাস্টমাইজ করুন।
 
 GPLv3। সোর্স কোড ও প্রকাশিত প্যাকেজ: https://killerpdf.net
 ","KillerPDF je bezplatný editor PDF s otevřeným zdrojovým kódem pro Windows, který čte také knihy EPUB a skeny DjVu. Nainstalujte jej nebo použijte přenosný balíček. Verze 1.9 používá vlastní jádro KillerPDF pro vykreslování, extrakci textu a zpracování dokumentů.
@@ -78,7 +78,7 @@ Barvy
 Zobrazujte stránky s řízením barev na monitorech s barevným profilem a prověřte dokument proti profilu tiskárny se simulací papíru a inkoustu a upozorněními na gamut. Výstup HDR je stále ve vývoji.
 
 Přizpůsobení
-Vyberte si ze 14 motivů a 22 jazyků aplikace, upravte měřítko rozhraní a přizpůsobte klávesové zkratky.
+Vyberte si ze 14 motivů a 28 jazyků aplikace, upravte měřítko rozhraní a přizpůsobte klávesové zkratky.
 
 GPLv3. Zdrojový kód a vydané balíčky: https://killerpdf.net
 ","KillerPDF ist ein kostenloser Open-Source-PDF-Editor für Windows, der auch EPUB-Bücher und DjVu-Scans liest. Installieren Sie ihn oder nutzen Sie das portable Paket. Version 1.9 verwendet die eigene Engine von KillerPDF für die Darstellung, Textextraktion und Dokumentverarbeitung.
@@ -105,7 +105,7 @@ Farbe
 Zeigen Sie Seiten auf Monitoren mit Farbprofil farbverwaltet an und erstellen Sie für ein Dokument einen Proof anhand eines Druckerprofils, mit Papier- und Tintensimulation sowie Gamut-Warnungen. Die HDR-Ausgabe ist noch in Arbeit.
 
 Individuell anpassen
-Wählen Sie aus 14 Designs und 22 App-Sprachen, passen Sie die Oberflächenskalierung an und legen Sie Tastenkombinationen fest.
+Wählen Sie aus 14 Designs und 28 App-Sprachen, passen Sie die Oberflächenskalierung an und legen Sie Tastenkombinationen fest.
 
 GPLv3. Quellcode und veröffentlichte Pakete: https://killerpdf.net
 ","KillerPDF es un editor de PDF gratuito y de código abierto para Windows que también lee libros EPUB y escaneos DjVu. Instálalo o utiliza el paquete portátil. La versión 1.9 utiliza el motor propio de KillerPDF para la renderización, la extracción de texto y el procesamiento de documentos.
@@ -132,7 +132,7 @@ Color
 Visualiza las páginas con gestión de color en monitores que tengan un perfil de color, y haz una prueba de un documento con un perfil de impresora, con simulación de papel y tinta y avisos de gamut. La salida HDR sigue en desarrollo.
 
 Personalízalo
-Elige entre 14 temas y 22 idiomas de la aplicación, ajusta la escala de la interfaz y personaliza los atajos de teclado.
+Elige entre 14 temas y 28 idiomas de la aplicación, ajusta la escala de la interfaz y personaliza los atajos de teclado.
 
 GPLv3. Código fuente y paquetes publicados: https://killerpdf.net
 ","A KillerPDF ingyenes, nyílt forráskódú PDF-szerkesztő Windowshoz, amely EPUB-könyveket és DjVu-beolvasásokat is olvas. Telepítse, vagy használja a hordozható csomagot. Az 1.9-es verzió a KillerPDF saját motorját használja a megjelenítéshez, a szövegkinyeréshez és a dokumentumfeldolgozáshoz.
@@ -159,7 +159,7 @@ Szín
 Jelenítse meg az oldalakat színkezelten a színprofillal rendelkező monitorokon, és készítsen nyomtatási próbát a dokumentumról nyomtatóprofillal, papír- és tintaszimulációval és színtartomány-figyelmeztetésekkel. A HDR-kimenet még fejlesztés alatt áll.
 
 Személyre szabás
-Válasszon 14 téma és 22 alkalmazásnyelv közül, állítsa be a felület méretezését, és szabja testre a billentyűparancsokat.
+Válasszon 14 téma és 28 alkalmazásnyelv közül, állítsa be a felület méretezését, és szabja testre a billentyűparancsokat.
 
 GPLv3. Forráskód és kiadott csomagok: https://killerpdf.net
 ","KillerPDF è un editor PDF gratuito e open source per Windows che legge anche libri EPUB e scansioni DjVu. Installalo oppure usa il pacchetto portatile. La versione 1.9 usa il proprio motore per il rendering, l'estrazione del testo e l'elaborazione dei documenti.
@@ -186,7 +186,7 @@ Colore
 Visualizza le pagine con gestione del colore sui monitor che hanno un profilo colore e fai la prova di stampa di un documento con un profilo stampante, con simulazione di carta e inchiostro e avvisi sul gamut. L'output HDR è ancora in fase di sviluppo.
 
 Personalizzazione
-Scegli tra 14 temi e 22 lingue dell'app, regola la scala dell'interfaccia e personalizza le scorciatoie da tastiera.
+Scegli tra 14 temi e 28 lingue dell'app, regola la scala dell'interfaccia e personalizza le scorciatoie da tastiera.
 
 GPLv3. Codice sorgente e pacchetti pubblicati: https://killerpdf.net
 ","KillerPDF は、Windows 用の無料でオープンソースの PDF エディターで、EPUB の書籍や DjVu のスキャンも読めます。インストールするか、ポータブルパッケージを使用できます。バージョン 1.9 は、描画、テキスト抽出、文書処理に KillerPDF 独自のエンジンを使用しています。
@@ -213,7 +213,7 @@ OCR とエクスポート
 カラープロファイルのあるモニターでは、ページをカラーマネジメントして表示できます。プリンタープロファイルに対して文書をプルーフし、用紙とインクのシミュレーションと色域の警告も利用できます。HDR 出力は開発中です。
 
 使いやすくカスタマイズ
-14 種類のテーマと 22 のアプリ言語から選び、インターフェイスの表示倍率やキーボードショートカットを変更できます。
+14 種類のテーマと 28 のアプリ言語から選び、インターフェイスの表示倍率やキーボードショートカットを変更できます。
 
 GPLv3。ソースコードとリリース済みパッケージ: https://killerpdf.net
 ","KillerPDF Windows жүйесіне арналған тегін, бастапқы коды ашық PDF редакторы, ол EPUB кітаптарын және DjVu сканерленген құжаттарын да оқиды. Оны орнатыңыз немесе тасымалды пакетті пайдаланыңыз. 1.9 нұсқасы көрсету, мәтінді шығарып алу және құжаттарды өңдеу үшін KillerPDF-тің өз қозғалтқышын қолданады.
@@ -240,7 +240,7 @@ OCR және экспорттау
 Түс профилі бар мониторларда беттерді түсті басқарумен көріңіз және құжатты принтер профилі бойынша қағаз бен бояуды модельдеумен және түс гаммасы туралы ескертулермен тексеріп көріңіз. HDR шығысы әлі әзірленуде.
 
 Өзіңізге бейімдеу
-14 тақырып пен қолданбаның 22 тілінен таңдаңыз, интерфейс масштабын реттеңіз және пернетақта тіркесімдерін бейімдеңіз.
+14 тақырып пен қолданбаның 28 тілінен таңдаңыз, интерфейс масштабын реттеңіз және пернетақта тіркесімдерін бейімдеңіз.
 
 GPLv3. Бастапқы код пен шығарылған пакеттер: https://killerpdf.net
 ","KillerPDF, EPUB kitaplarını ve DjVu taramalarını da okuyan, Windows için ücretsiz ve açık kaynaklı bir PDF düzenleyicisidir. Yükleyin veya taşınabilir paketi kullanın. Sürüm 1.9; görüntüleme, metin çıkarma ve belge işleme için KillerPDF'nin kendi motorunu kullanır.
@@ -267,7 +267,7 @@ Renk
 Renk profili olan monitörlerde sayfaları renk yönetimli görüntüleyin ve bir belgenin provasını yazıcı profiline göre kâğıt ve mürekkep benzetimi ile gamut uyarılarıyla yapın. HDR çıktısı hâlâ geliştirme aşamasındadır.
 
 Kişiselleştirme
-14 tema ve 22 uygulama dili arasından seçim yapın, arayüz ölçeğini ayarlayın ve klavye kısayollarını özelleştirin.
+14 tema ve 28 uygulama dili arasından seçim yapın, arayüz ölçeğini ayarlayın ve klavye kısayollarını özelleştirin.
 
 GPLv3. Kaynak kod ve yayımlanan paketler: https://killerpdf.net
 ","KillerPDF є безкоштовним редактором PDF з відкритим кодом для Windows, який також читає книги EPUB і скани DjVu. Установіть його або скористайтеся портативним пакетом. Версія 1.9 використовує власний рушій KillerPDF для відтворення, видобування тексту й обробки документів.
@@ -294,7 +294,7 @@ OCR та експорт
 Переглядайте сторінки з керуванням кольором на моніторах, що мають колірний профіль, і робіть пробний відбиток документа за профілем принтера із симуляцією паперу й фарб та попередженнями про гаму. Вивід HDR ще в розробці.
 
 Персоналізація
-Вибирайте серед 14 тем і 22 мов програми, змінюйте масштаб інтерфейсу та налаштовуйте сполучення клавіш.
+Вибирайте серед 14 тем і 28 мов програми, змінюйте масштаб інтерфейсу та налаштовуйте сполучення клавіш.
 
 GPLv3. Вихідний код і випущені пакети: https://killerpdf.net
 ","KillerPDF là trình chỉnh sửa PDF miễn phí, mã nguồn mở dành cho Windows, đồng thời đọc được sách EPUB và bản quét DjVu. Hãy cài đặt hoặc dùng gói di động. Phiên bản 1.9 sử dụng bộ máy riêng của KillerPDF để kết xuất, trích xuất văn bản và xử lý tài liệu.
@@ -321,7 +321,7 @@ Màu sắc
 Xem trang với quản lý màu trên các màn hình có hồ sơ màu, và thử in một tài liệu theo hồ sơ máy in với mô phỏng giấy và mực cùng cảnh báo vượt gam màu. Đầu ra HDR vẫn đang được phát triển.
 
 Tùy chỉnh
-Chọn trong 14 chủ đề và 22 ngôn ngữ ứng dụng, điều chỉnh tỷ lệ giao diện và tùy chỉnh phím tắt.
+Chọn trong 14 chủ đề và 28 ngôn ngữ ứng dụng, điều chỉnh tỷ lệ giao diện và tùy chỉnh phím tắt.
 
 GPLv3. Mã nguồn và các gói đã phát hành: https://killerpdf.net
 ","KillerPDF é um editor de PDF gratuito e de código aberto para Windows que também lê livros EPUB e digitalizações DjVu. Instale ou use o pacote portátil. A versão 1.9 usa o mecanismo próprio do KillerPDF para renderização, extração de texto e processamento de documentos.
@@ -348,7 +348,7 @@ Cor
 Veja as páginas com gerenciamento de cor em monitores que têm perfil de cor e faça a prova de um documento com base em um perfil de impressora, com simulação de papel e tinta e avisos de cores fora da gama. A saída HDR ainda está em desenvolvimento.
 
 Personalização
-Escolha entre 14 temas e 22 idiomas do aplicativo, ajuste a escala da interface e personalize os atalhos de teclado.
+Escolha entre 14 temas e 28 idiomas do aplicativo, ajuste a escala da interface e personalize os atalhos de teclado.
 
 GPLv3. Código-fonte e pacotes lançados: https://killerpdf.net
 ","KillerPDF to bezpłatny edytor PDF o otwartym kodzie źródłowym dla systemu Windows, który odczytuje także książki EPUB i skany DjVu. Zainstaluj go lub użyj pakietu przenośnego. Wersja 1.9 używa własnego silnika KillerPDF do renderowania, wyodrębniania tekstu i przetwarzania dokumentów.
@@ -375,7 +375,7 @@ Kolor
 Wyświetlaj strony z zarządzaniem kolorami na monitorach z profilem kolorów i sprawdzaj dokument względem profilu drukarki, z symulacją papieru i farby oraz ostrzeżeniami o przekroczeniu gamy. Obsługa wyjścia HDR jest jeszcze w trakcie prac.
 
 Dostosowanie
-Wybierz spośród 14 motywów i 22 języków aplikacji, zmień skalę interfejsu i dostosuj skróty klawiaturowe.
+Wybierz spośród 14 motywów i 28 języków aplikacji, zmień skalę interfejsu i dostosuj skróty klawiaturowe.
 
 GPLv3. Kod źródłowy i wydane pakiety: https://killerpdf.net
 ","KillerPDF er et gratis PDF-redigeringsprogram med åpen kildekode for Windows som også leser EPUB-bøker og DjVu-skanninger. Installer det eller bruk den portable pakken. Versjon 1.9 bruker KillerPDFs egen motor til gjengivelse, tekstuttrekking og dokumentbehandling.
@@ -402,7 +402,7 @@ Farger
 Vis sider med fargestyring på skjermer som har en fargeprofil, og prøv ut et dokument mot en skriverprofil med papir- og blekksimulering og advarsler om fargeområde. HDR-utdata er fortsatt under arbeid.
 
 Tilpass etter behov
-Velg blant 14 temaer og 22 appspråk, juster grensesnittets skalering og tilpass hurtigtaster.
+Velg blant 14 temaer og 28 appspråk, juster grensesnittets skalering og tilpass hurtigtaster.
 
 GPLv3. Kildekode og utgitte pakker: https://killerpdf.net
 ","KillerPDF 是一款适用于 Windows 的免费开源 PDF 编辑器，同时可阅读 EPUB 图书和 DjVu 扫描件。您可以安装使用，也可以使用便携包。1.9 版本使用 KillerPDF 自有引擎进行渲染、文本提取和文档处理。
@@ -429,7 +429,7 @@ OCR 与导出
 在带有色彩配置文件的显示器上以色彩管理方式查看页面，并对照打印机配置文件校样文档，提供纸张与油墨模拟及色域警告。HDR 输出仍在开发中。
 
 个性化设置
-从 14 种主题和 22 种应用语言中选择，调整界面缩放并自定义键盘快捷键。
+从 14 种主题和 28 种应用语言中选择，调整界面缩放并自定义键盘快捷键。
 
 GPLv3。源代码及已发布的软件包：https://killerpdf.net
 ","KillerPDF 是一款適用於 Windows 的免費開源 PDF 編輯器，同時可閱讀 EPUB 書籍與 DjVu 掃描檔。您可以安裝使用，也可以使用可攜式套件。1.9 版使用 KillerPDF 自有引擎進行算繪、文字擷取與文件處理。
@@ -456,7 +456,7 @@ OCR 與匯出
 在具有色彩設定檔的顯示器上以色彩管理方式檢視頁面，並對照印表機設定檔校樣文件，提供紙張與油墨模擬及色域警告。HDR 輸出仍在開發中。
 
 個人化設定
-從 14 種佈景主題與 22 種應用程式語言中選擇，調整介面縮放並自訂鍵盤快速鍵。
+從 14 種佈景主題與 28 種應用程式語言中選擇，調整介面縮放並自訂鍵盤快速鍵。
 
 GPLv3。原始碼與已發行套件：https://killerpdf.net
 ","KillerPDF est un éditeur PDF gratuit et open source pour Windows qui lit aussi les livres EPUB et les numérisations DjVu. Installez-le ou utilisez le paquet portable. La version 1.9 utilise le moteur propre à KillerPDF pour le rendu, l'extraction de texte et le traitement des documents.
@@ -483,7 +483,7 @@ Couleur
 Affichez les pages avec gestion des couleurs sur les moniteurs dotés d'un profil colorimétrique, et réalisez l'épreuve d'un document selon un profil d'imprimante, avec simulation du papier et de l'encre et avertissements de gamut. La sortie HDR est encore en cours de développement.
 
 Personnalisation
-Choisissez parmi 14 thèmes et 22 langues de l'application, ajustez l'échelle de l'interface et personnalisez les raccourcis clavier.
+Choisissez parmi 14 thèmes et 28 langues de l'application, ajustez l'échelle de l'interface et personnalisez les raccourcis clavier.
 
 GPLv3. Code source et paquets publiés : https://killerpdf.net
 ","KillerPDF представляет собой бесплатный редактор PDF с открытым исходным кодом для Windows, который также читает книги EPUB и сканы DjVu. Установите его или используйте портативный пакет. Версия 1.9 использует собственный движок KillerPDF для отрисовки, извлечения текста и обработки документов.
@@ -510,7 +510,7 @@ OCR и экспорт
 Просматривайте страницы с управлением цветом на мониторах с цветовым профилем и выполняйте цветопробу документа по профилю принтера с имитацией бумаги и красок и предупреждениями о выходе за гамму. Вывод HDR пока находится в разработке.
 
 Настройка
-Выбирайте из 14 тем и 22 языков приложения, меняйте масштаб интерфейса и настраивайте сочетания клавиш.
+Выбирайте из 14 тем и 28 языков приложения, меняйте масштаб интерфейса и настраивайте сочетания клавиш.
 
 GPLv3. Исходный код и выпущенные пакеты: https://killerpdf.net
 ","KillerPDF je brezplačen odprtokodni urejevalnik PDF za Windows, ki bere tudi knjige EPUB in skene DjVu. Namestite ga ali uporabite prenosni paket. Različica 1.9 uporablja lastni pogon KillerPDF za izrisovanje, izluščanje besedila in obdelavo dokumentov.
@@ -537,7 +537,7 @@ Barve
 Ogledujte strani z upravljanjem barv na zaslonih z barvnim profilom in preizkusite dokument glede na profil tiskalnika s simulacijo papirja in črnila ter opozorili o barvah zunaj barvnega obsega. Izhod HDR je še v pripravi.
 
 Prilagoditev
-Izbirajte med 14 temami in 22 jeziki aplikacije, prilagodite merilo vmesnika in bližnjice na tipkovnici.
+Izbirajte med 14 temami in 28 jeziki aplikacije, prilagodite merilo vmesnika in bližnjice na tipkovnici.
 
 GPLv3. Izvorna koda in izdani paketi: https://killerpdf.net
 ","KillerPDF är en gratis PDF-redigerare med öppen källkod för Windows som även läser EPUB-böcker och DjVu-skanningar. Installera den eller använd det portabla paketet. Version 1.9 använder KillerPDF:s egen motor för återgivning, textextrahering och dokumentbearbetning.
@@ -564,7 +564,7 @@ Färg
 Visa sidor färghanterat på skärmar som har en färgprofil, och provtrycka ett dokument mot en skrivarprofil med simulering av papper och bläck samt varningar för färgomfång. HDR-utdata är fortfarande under arbete.
 
 Gör den till din egen
-Välj bland 14 teman och 22 appspråk, justera gränssnittets skala och anpassa kortkommandon.
+Välj bland 14 teman och 28 appspråk, justera gränssnittets skala och anpassa kortkommandon.
 
 GPLv3. Källkod och släppta paket: https://killerpdf.net
 ","KillerPDF는 Windows용 무료 오픈 소스 PDF 편집기이며 EPUB 도서와 DjVu 스캔도 읽을 수 있습니다. 설치해서 사용하거나 포터블 패키지를 사용할 수 있습니다. 버전 1.9는 렌더링, 텍스트 추출, 문서 처리에 KillerPDF 자체 엔진을 사용합니다.
@@ -591,75 +591,237 @@ OCR과 내보내기
 색상 프로필이 있는 모니터에서는 페이지를 색상 관리하여 보고, 프린터 프로필에 맞춰 문서를 프루핑하고, 용지와 잉크 시뮬레이션 및 색역 경고를 사용할 수 있습니다. HDR 출력은 아직 개발 중입니다.
 
 나에게 맞게 설정
-14가지 테마와 22개 앱 언어 중에서 선택하고, 인터페이스 배율을 조정하고, 키보드 단축키를 사용자 지정합니다.
+14가지 테마와 28개 앱 언어 중에서 선택하고, 인터페이스 배율을 조정하고, 키보드 단축키를 사용자 지정합니다.
 
 GPLv3. 소스 코드와 릴리스된 패키지: https://killerpdf.net
+","KillerPDF هو محرر PDF مجاني ومفتوح المصدر لنظام Windows، ويقرأ أيضًا كتب EPUB وعمليات مسح DjVu. ثبّته أو استخدم الحزمة المحمولة. يستخدم الإصدار 1.9 محرك KillerPDF الخاص للعرض واستخراج النص ومعالجة المستندات.
+
+اقرأ ونظّم
+افتح ملفات PDF في علامات تبويب أو في أجزاء منقسمة، بخمسة أوضاع عرض. ابحث في النص، وتتبّع الإشارات المرجعية، وقارن المستندات، وادمج الصفحات وقسّمها وأعد ترتيبها وأدرها واقتصّها واستخرجها.
+
+الكتب والمسوحات الضوئية
+افتح كتب EPUB والمسوحات الضوئية بصيغة DjVu في علامات تبويب دون تحويلها أولًا، مع الصور المصغرة والمخططات التفصيلية والبحث والنسخ، إضافة إلى الروابط داخل كتب EPUB، وحوّل أيًّا منها إلى PDF متى شئت. لا يتغير الملف الأصلي أبدًا.
+
+حرّر وعلّق
+أضف نصوصًا ورسومات وتمييزات وأختامًا وعلامات مائية وصورًا. حرّر النص المصدر المدعوم والفقرات البسيطة، أو استخدم البحث والاستبدال. قد تحتاج المسوحات الضوئية والتخطيطات المعقدة إلى OCR أو طبقات تراكب. حدّد الصور داخل ملف PDF وانقلها وغيّر حجمها، أو اقتطع جزءًا من مسح ضوئي كصورة جديدة باستخدام استخراج الصورة.
+
+OCR والتصدير
+نزّل لغات OCR التي تحتاج إليها، وتعرّف على النص الممسوح وراجع النتيجة. صدّر إلى Word وExcel وPowerPoint وHTML وMarkdown ونص عادي وJSON أو صور الصفحات. راجع الجداول المكتشفة قبل التصدير إلى XLSX أو CSV. قد يغيّر التحويل التخطيط.
+
+النماذج والحماية والتوقيعات
+أنشئ النماذج واملأها، وبادل بيانات FDF/XFDF المدعومة، وسطّح النسخ. احمِ ملفات PDF بكلمات مرور أو بمستلمي شهادات. وقّع المستندات وافحص سلاسل الشهادات وأدلة الطابع الزمني والتغييرات اللاحقة. تميّز التقارير بين الفحوص الفاشلة والأدلة غير المتاحة.
+
+التنقيح والأتمتة
+حدّد المحتوى الحساس للتنقيح، وراجع أي بديل نقطي مطلوب، واحفظ نسخة منفصلة مع التحقق وتعقيم اختياري. استخدم المهام الموجَّهة والماكرو والمجلدات المراقَبة ودمج البيانات وسير عمل سطر الأوامر للأعمال المتكررة.
+
+اللون
+اعرض الصفحات بإدارة الألوان على الشاشات التي لها ملف تعريف لوني، واختبر مستندًا مقابل ملف تعريف الطابعة مع محاكاة الورق والحبر وتحذيرات النطاق اللوني. لا يزال إخراج HDR قيد التطوير.
+
+اجعله لك
+اختر من 14 سمة و28 لغة للتطبيق، واضبط مقياس الواجهة وخصّص اختصارات لوحة المفاتيح.
+
+GPLv3. الشيفرة المصدرية والحزم المنشورة: https://killerpdf.net
+","KillerPDF הוא עורך PDF חינמי ובקוד פתוח עבור Windows, שקורא גם ספרי EPUB וסריקות DjVu. אפשר להתקין אותו או להשתמש בחבילה הניידת. גרסה 1.9 משתמשת במנוע של KillerPDF עצמו לעיבוד תצוגה, חילוץ טקסט ועיבוד מסמכים.
+
+קריאה וארגון
+פותחים קובצי PDF בלשוניות או בחלונות מפוצלים, בחמישה מצבי תצוגה. אפשר לחפש טקסט, לעקוב אחר סימניות, להשוות מסמכים, ולמזג, לפצל, לסדר מחדש, לסובב, לחתוך או לחלץ עמודים.
+
+ספרים וסריקות
+פותחים ספרי EPUB וסריקות DjVu בלשוניות בלי להמיר אותם קודם, עם תמונות ממוזערות, מבנה, חיפוש והעתקה, וגם קישורים בספרי EPUB, ואפשר להפוך כל אחד מהם ל-PDF כשרוצים. הקובץ המקורי אינו משתנה לעולם.
+
+עריכה והערות
+מוסיפים טקסט, ציורים, הדגשות, חותמות, סימני מים ותמונות. אפשר לערוך טקסט מקור נתמך ופסקאות פשוטות, או להשתמש בחיפוש והחלפה. סריקות ופריסות מורכבות עשויות לדרוש OCR או שכבות כיסוי. אפשר לבחור, להזיז ולשנות גודל של תמונות בתוך PDF, או להוציא חלק מסריקה כתמונה חדשה באמצעות חילוץ תמונה.
+
+OCR וייצוא
+מורידים את שפות ה-OCR הדרושות, מזהים טקסט סרוק וסוקרים את התוצאה. מייצאים ל-Word, ל-Excel, ל-PowerPoint, ל-HTML, ל-Markdown, לטקסט, ל-JSON או לתמונות עמודים. סוקרים טבלאות שזוהו לפני הייצוא ל-XLSX או ל-CSV. ההמרה עלולה לשנות את הפריסה.
+
+טפסים, הגנה וחתימות
+יוצרים וממלאים טפסים, מחליפים נתוני FDF/XFDF נתמכים ומשטחים עותקים. מגנים על קובצי PDF בסיסמאות או בנמעני תעודה. חותמים על מסמכים ובודקים שרשראות תעודות, ראיות חותמת זמן ושינויים מאוחרים יותר. הדוחות מבחינים בין בדיקות שנכשלו לראיות שאינן זמינות.
+
+השחרה ואוטומציה
+מסמנים תוכן רגיש להשחרה, סוקרים כל גיבוי רסטר נדרש ושומרים עותק נפרד עם אימות וחיטוי אופציונלי. משתמשים במשימות מודרכות, במאקרו, בתיקיות במעקב, במיזוג נתונים ובתהליכי שורת פקודה לעבודה חוזרת.
+
+צבע
+צופים בעמודים בניהול צבע במסכים שיש להם פרופיל צבע, ובודקים מסמך מול פרופיל מדפסת עם הדמיית נייר ודיו ואזהרות גאמוט. פלט HDR עדיין בפיתוח.
+
+התאמה אישית
+בוחרים מתוך 14 ערכות נושא ו-28 שפות אפליקציה, מתאימים את קנה המידה של הממשק ומתאימים אישית קיצורי מקלדת.
+
+GPLv3. קוד המקור והחבילות שפורסמו: https://killerpdf.net
+","KillerPDF یک ویرایشگر PDF رایگان و متن‌باز برای Windows است که کتاب‌های EPUB و اسکن‌های DjVu را هم می‌خواند. آن را نصب کنید یا از بستهٔ قابل‌حمل استفاده کنید. نسخهٔ 1.9 برای نمایش، استخراج متن و پردازش سند از موتور اختصاصی KillerPDF استفاده می‌کند.
+
+خواندن و سازمان‌دهی
+فایل‌های PDF را در زبانه‌ها یا پنجره‌های تقسیم‌شده و در پنج حالت نمایش باز کنید. در متن جست‌وجو کنید، نشانک‌ها را دنبال کنید، سندها را مقایسه کنید، و صفحه‌ها را ادغام کنید، تقسیم کنید، جابه‌جا کنید، بچرخانید، برش بزنید یا استخراج کنید.
+
+کتاب‌ها و اسکن‌ها
+کتاب‌های EPUB و اسکن‌های DjVu را بدون تبدیل قبلی در زبانه‌ها باز کنید، با تصویر بندانگشتی، فهرست ساختار، جست‌وجو و کپی، به‌علاوهٔ پیوندها در کتاب‌های EPUB، و هر کدام را هر وقت خواستید به PDF تبدیل کنید. فایل اصلی هرگز تغییر نمی‌کند.
+
+ویرایش و حاشیه‌نویسی
+متن، طراحی، هایلایت، مهر، واترمارک و تصویر اضافه کنید. متن منبع پشتیبانی‌شده و پاراگراف‌های ساده را ویرایش کنید یا از جست‌وجو و جایگزینی استفاده کنید. اسکن‌ها و چیدمان‌های پیچیده ممکن است به OCR یا لایه‌های روکش نیاز داشته باشند. تصویرهای داخل PDF را انتخاب، جابه‌جا و تغییر اندازه دهید، یا بخشی از یک اسکن را با «استخراج تصویر» به‌عنوان تصویر جدید جدا کنید.
+
+OCR و صادرات
+زبان‌های OCR موردنیازتان را دانلود کنید، متن اسکن‌شده را شناسایی کنید و نتیجه را مرور کنید. به Word، Excel، PowerPoint، HTML، Markdown، متن، JSON یا تصویر صفحه‌ها صادر کنید. جدول‌های شناسایی‌شده را پیش از صادرات به XLSX یا CSV مرور کنید. تبدیل ممکن است چیدمان را تغییر دهد.
+
+فرم‌ها، حفاظت و امضا
+فرم بسازید و پر کنید، داده‌های پشتیبانی‌شدهٔ FDF/XFDF را مبادله کنید و از نسخه‌ها فلت‌شده بگیرید. PDFها را با گذرواژه یا گیرندگان گواهی محافظت کنید. سندها را امضا کنید و زنجیرهٔ گواهی‌ها، شواهد مهر زمانی و تغییرات بعدی را بررسی کنید. گزارش‌ها میان بررسی‌های ناموفق و شواهد در دسترس‌نبودنی تفاوت می‌گذارند.
+
+محو اطلاعات و خودکارسازی
+محتوای حساس را برای حذف علامت بزنید، هر راه‌حل شطرنجی لازم را مرور کنید و یک نسخهٔ جدا را با راستی‌آزمایی و پاک‌سازی اختیاری ذخیره کنید. برای کارهای تکراری از وظایف راهنمایی‌شده، ماکروها، پوشه‌های تحت نظر، ادغام داده و روال‌های خط فرمان استفاده کنید.
+
+رنگ
+صفحه‌ها را روی مانیتورهایی که پروفایل رنگ دارند با مدیریت رنگ ببینید و سند را با پروفایل چاپگر همراه با شبیه‌سازی کاغذ و جوهر و هشدارهای گاموت پروف کنید. خروجی HDR هنوز در دست توسعه است.
+
+آن را شخصی‌سازی کنید
+از میان 14 پوسته و 28 زبان برنامه انتخاب کنید، مقیاس رابط را تنظیم کنید و میان‌برهای صفحه‌کلید را سفارشی کنید.
+
+GPLv3. کد منبع و بسته‌های منتشرشده: https://killerpdf.net
+","KillerPDF Windows کے لیے ایک مفت، اوپن سورس PDF ایڈیٹر ہے جو EPUB کتابیں اور DjVu اسکین بھی پڑھتا ہے۔ اسے انسٹال کریں یا پورٹیبل پیکیج استعمال کریں۔ ورژن 1.9 رینڈرنگ، ٹیکسٹ نکالنے اور دستاویز کی پروسیسنگ کے لیے KillerPDF کا اپنا انجن استعمال کرتا ہے۔
+
+پڑھیں اور ترتیب دیں
+PDF کو ٹیبز یا تقسیم شدہ پینز میں، پانچ ویو موڈز کے ساتھ کھولیں۔ متن تلاش کریں، بک مارکس کی پیروی کریں، دستاویزات کا موازنہ کریں، اور صفحات کو ضم کریں، تقسیم کریں، دوبارہ ترتیب دیں، گھمائیں، کراپ کریں یا الگ نکالیں۔
+
+کتابیں اور اسکین
+EPUB کتابیں اور DjVu اسکین پہلے تبدیل کیے بغیر ٹیبز میں کھولیں، تھمب نیلز، آؤٹ لائنز، تلاش اور کاپی کے ساتھ، نیز EPUB کتابوں میں لنکس، اور جب چاہیں کسی بھی کو PDF بنا لیں۔ اصل فائل کبھی تبدیل نہیں ہوتی۔
+
+ترمیم اور تشریح
+متن، ڈرائنگز، ہائی لائٹس، اسٹیمپس، واٹر مارکس اور تصاویر شامل کریں۔ معاون سورس ٹیکسٹ اور سادہ پیراگرافس میں ترمیم کریں، یا تلاش اور تبدیل کریں استعمال کریں۔ اسکینز اور پیچیدہ لے آؤٹس کو OCR یا اوورلیز کی ضرورت پڑ سکتی ہے۔ PDF میں تصاویر منتخب کریں، منتقل کریں اور ان کا سائز بدلیں، یا تصویر نکالیں کے ذریعے اسکین کا ایک حصہ نئی تصویر کے طور پر الگ کریں۔
+
+OCR اور برآمد
+اپنی ضرورت کی OCR زبانیں ڈاؤن لوڈ کریں، اسکین شدہ متن پہچانیں اور نتیجے کا جائزہ لیں۔ Word، Excel، PowerPoint، HTML، Markdown، ٹیکسٹ، JSON یا صفحات کی تصاویر میں برآمد کریں۔ XLSX یا CSV میں برآمد کرنے سے پہلے شناخت شدہ جدولوں کا جائزہ لیں۔ تبدیلی سے لے آؤٹ بدل سکتا ہے۔
+
+فارمز، تحفظ اور دستخط
+فارمز بنائیں اور بھریں، معاون FDF/XFDF ڈیٹا کا تبادلہ کریں، اور کاپیوں کو فلیٹن کریں۔ PDF کو پاس ورڈز یا سرٹیفکیٹ وصول کنندگان کے ساتھ محفوظ کریں۔ دستاویزات پر دستخط کریں اور سرٹیفکیٹ چینز، ٹائم اسٹیمپ شواہد اور بعد کی تبدیلیوں کا معائنہ کریں۔ رپورٹس ناکام جانچ اور غیر دستیاب شواہد میں فرق کرتی ہیں۔
+
+ریڈیکشن اور آٹومیشن
+حساس مواد کو ریڈیکشن کے لیے نشان زد کریں، درکار کسی بھی ریسٹر متبادل کا جائزہ لیں، اور تصدیق اور اختیاری سینیٹائزیشن کے ساتھ الگ کاپی محفوظ کریں۔ بار بار کے کام کے لیے رہنمائی والے ٹاسکس، میکروز، واچ کیے گئے فولڈرز، ڈیٹا مرج اور کمانڈ لائن ورک فلوز استعمال کریں۔
+
+رنگ
+رنگی پروفائل والے مانیٹرز پر صفحات کو کلر مینیجڈ انداز میں دیکھیں، اور کاغذ اور سیاہی کی نقالی اور گیمٹ انتباہات کے ساتھ دستاویز کو پرنٹر پروفائل کے مقابل پروف کریں۔ HDR آؤٹ پٹ ابھی زیر تکمیل ہے۔
+
+اپنا بنائیں
+14 تھیمز اور 28 ایپ زبانوں میں سے انتخاب کریں، انٹرفیس اسکیل ایڈجسٹ کریں اور کی بورڈ شارٹ کٹس اپنی مرضی سے ترتیب دیں۔
+
+GPLv3۔ سورس کوڈ اور جاری شدہ پیکیجز: https://killerpdf.net
+","KillerPDF Windows के लिए एक मुफ़्त, ओपन-सोर्स PDF संपादक है, जो EPUB पुस्तकें और DjVu स्कैन भी पढ़ता है। इसे इंस्टॉल करें या पोर्टेबल पैकेज का उपयोग करें। संस्करण 1.9 रेंडरिंग, टेक्स्ट निष्कर्षण और दस्तावेज़ प्रोसेसिंग के लिए KillerPDF के अपने इंजन का उपयोग करता है।
+
+पढ़ें और व्यवस्थित करें
+PDF को टैब या विभाजित पैन में, पाँच व्यू मोड में खोलें। टेक्स्ट खोजें, बुकमार्क का अनुसरण करें, दस्तावेज़ों की तुलना करें, और पृष्ठों को मर्ज करें, विभाजित करें, पुनः क्रमित करें, घुमाएँ, क्रॉप करें या निकालें।
+
+पुस्तकें और स्कैन
+EPUB पुस्तकें और DjVu स्कैन बिना पहले बदले टैब में खोलें, थंबनेल, आउटलाइन, खोज और कॉपी के साथ, साथ ही EPUB पुस्तकों में लिंक, और जब चाहें किसी को भी PDF में बदलें। मूल फ़ाइल कभी नहीं बदलती।
+
+संपादित करें और टिप्पणी जोड़ें
+टेक्स्ट, ड्रॉइंग, हाइलाइट, स्टैम्प, वॉटरमार्क और चित्र जोड़ें। समर्थित स्रोत टेक्स्ट और सरल अनुच्छेदों को संपादित करें, या खोजें और बदलें का उपयोग करें। स्कैन और जटिल लेआउट के लिए OCR या ओवरले की ज़रूरत पड़ सकती है। PDF में चित्रों को चुनें, खिसकाएँ और उनका आकार बदलें, या चित्र निकालें से स्कैन का कोई हिस्सा नए चित्र के रूप में अलग करें।
+
+OCR और निर्यात
+आवश्यक OCR भाषाएँ डाउनलोड करें, स्कैन किए गए टेक्स्ट को पहचानें और परिणाम की समीक्षा करें। Word, Excel, PowerPoint, HTML, Markdown, टेक्स्ट, JSON या पृष्ठ चित्रों में निर्यात करें। XLSX या CSV में निर्यात करने से पहले पहचानी गई तालिकाओं की समीक्षा करें। रूपांतरण से लेआउट बदल सकता है।
+
+फ़ॉर्म, सुरक्षा और हस्ताक्षर
+फ़ॉर्म बनाएँ और भरें, समर्थित FDF/XFDF डेटा का आदान-प्रदान करें, और प्रतियों को फ़्लैटन करें। PDF को पासवर्ड या प्रमाणपत्र प्राप्तकर्ताओं के साथ सुरक्षित करें। दस्तावेज़ों पर हस्ताक्षर करें और प्रमाणपत्र शृंखला, टाइमस्टैम्प साक्ष्य और बाद के बदलावों की जाँच करें। रिपोर्ट विफल जाँचों और अनुपलब्ध साक्ष्य में अंतर करती हैं।
+
+रिडैक्शन और स्वचालन
+संवेदनशील सामग्री को रिडैक्शन के लिए चिह्नित करें, आवश्यक किसी भी रास्टर विकल्प की समीक्षा करें, और सत्यापन और वैकल्पिक सैनिटाइज़ेशन के साथ अलग प्रति सहेजें। बार-बार के काम के लिए निर्देशित कार्य, मैक्रो, निगरानी वाले फ़ोल्डर, डेटा मर्ज और कमांड-लाइन वर्कफ़्लो का उपयोग करें।
+
+रंग
+रंग प्रोफ़ाइल वाले मॉनिटर पर पृष्ठों को रंग-प्रबंधित रूप में देखें, और कागज़ व स्याही सिमुलेशन तथा गैमट चेतावनियों के साथ दस्तावेज़ को प्रिंटर प्रोफ़ाइल के विरुद्ध प्रूफ़ करें। HDR आउटपुट अभी विकास में है।
+
+इसे अपना बनाएँ
+14 थीम और 28 ऐप भाषाओं में से चुनें, इंटरफ़ेस स्केल समायोजित करें और कीबोर्ड शॉर्टकट अनुकूलित करें।
+
+GPLv3। स्रोत कोड और जारी किए गए पैकेज: https://killerpdf.net
+","KillerPDF adalah editor PDF gratis dan open source untuk Windows yang juga membaca buku EPUB dan pindaian DjVu. Pasang atau gunakan paket portabel. Versi 1.9 memakai mesin milik KillerPDF sendiri untuk rendering, ekstraksi teks, dan pemrosesan dokumen.
+
+Baca dan atur
+Buka PDF di tab atau panel terpisah, dalam lima mode tampilan. Cari teks, ikuti bookmark, bandingkan dokumen, serta gabungkan, pisahkan, urutkan ulang, putar, pangkas, atau ekstrak halaman.
+
+Buku dan pindaian
+Buka buku EPUB dan pindaian DjVu di tab tanpa mengonversinya terlebih dahulu, lengkap dengan thumbnail, kerangka, pencarian, dan salin, plus tautan di buku EPUB, lalu ubah keduanya menjadi PDF kapan pun Anda mau. Berkas asli tidak pernah diubah.
+
+Edit dan anotasi
+Tambahkan teks, gambar, sorotan, stempel, watermark, dan gambar. Edit teks sumber yang didukung dan paragraf sederhana, atau gunakan Cari dan Ganti. Pindaian dan tata letak yang rumit mungkin memerlukan OCR atau overlay. Pilih, pindahkan, dan ubah ukuran gambar di dalam PDF, atau ambil sebagian pindaian sebagai gambar baru dengan Ekstrak Gambar.
+
+OCR dan ekspor
+Unduh bahasa OCR yang Anda perlukan, kenali teks hasil pindaian, dan tinjau hasilnya. Ekspor ke Word, Excel, PowerPoint, HTML, Markdown, teks, JSON, atau gambar halaman. Tinjau tabel yang terdeteksi sebelum mengekspor ke XLSX atau CSV. Konversi dapat mengubah tata letak.
+
+Formulir, perlindungan, dan tanda tangan
+Buat dan isi formulir, tukar data FDF/XFDF yang didukung, dan ratakan salinan. Lindungi PDF dengan kata sandi atau penerima sertifikat. Tandatangani dokumen dan periksa rantai sertifikat, bukti stempel waktu, dan perubahan berikutnya. Laporan membedakan pemeriksaan yang gagal dari bukti yang tidak tersedia.
+
+Redaksi dan otomatisasi
+Tandai konten sensitif untuk disamarkan, tinjau cadangan raster yang diperlukan, dan simpan salinan terpisah dengan verifikasi serta sanitasi opsional. Gunakan tugas terpandu, makro, folder yang dipantau, penggabungan data, dan alur kerja baris perintah untuk pekerjaan berulang.
+
+Warna
+Lihat halaman dengan manajemen warna pada monitor yang memiliki profil warna, dan uji cetak dokumen terhadap profil printer dengan simulasi kertas dan tinta serta peringatan gamut. Keluaran HDR masih dalam pengembangan.
+
+Sesuaikan sesuka Anda
+Pilih dari 14 tema dan 28 bahasa aplikasi, atur skala antarmuka, dan sesuaikan pintasan keyboard.
+
+GPLv3. Kode sumber dan paket rilis: https://killerpdf.net
 "
-WhatsNew,Text,,,,,,,,,,,,,,,,,,,,"","",""
-ProductFeatures1,Text,Five view modes across unlimited tabs,সীমাহীন ট্যাব জুড়ে পাঁচটি ভিউ মোড,Pět režimů zobrazení v neomezeném počtu karet,Fünf Ansichtsmodi über unbegrenzte Tabs,Cinco modos de vista en pestañas ilimitadas,Öt nézetmód korlátlan számú lapon,Cinque modalità di visualizzazione su schede illimitate,5 つの表示モードと無制限のタブ,Шексіз қойындыда бес көру режимі,Sınırsız sekmede beş görünüm modu,П'ять режимів перегляду та необмежена кількість вкладок,Năm chế độ xem trên số lượng tab không giới hạn,Cinco modos de exibição em guias ilimitadas,Pięć trybów widoku i dowolna liczba kart,Fem visningsmoduser med ubegrenset antall faner,五种视图模式，可跨无限标签页,五種檢視模式，可跨無限分頁,Cinq modes d'affichage sur un nombre illimité d'onglets,Пять режимов просмотра и неограниченное число вкладок,Pet načinov pogleda in neomejeno zavihkov,Fem visningslägen över obegränsat många flikar,무제한 탭에서 5가지 보기 모드
-ProductFeatures2,Text,Split panes show two documents side by side,বিভক্ত ভিউ - পাশাপাশি দুটি নথি,Rozdělené zobrazení - dva dokumenty vedle sebe,Geteilte Ansicht - zwei Dokumente nebeneinander,Vista dividida - dos documentos lado a lado,Az osztott ablaktáblákon két dokumentum látható egymás mellett,I riquadri divisi mostrano due documenti affiancati,分割ビュー - 2つの文書を左右に並べて表示,Бөлінген панельде екі құжат қатар көрсетіледі,Bölünmüş görünüm - iki belge yan yana,Розділені панелі показують два документи поруч,Chia đôi khung để xem hai tài liệu song song nhau,Painéis divididos mostram dois documentos lado a lado,Dwa dokumenty obok siebie w widoku dzielonym,Delte ruter viser to dokumenter side ved side,拆分视图 - 两份文档并排显示,分割視窗 - 兩份文件並排顯示,Vue partagée - deux documents côte à côte,Разделенные панели показывают два документа рядом,Razdeljena podokna za dva dokumenta drug ob drugem,Delad vy visar två dokument sida vid sida,분할 창으로 두 문서를 나란히 표시
-ProductFeatures3,Text,"Text, highlights, drawing and shapes","টেক্সট, হাইলাইট, অঙ্কন এবং আকৃতি","Text, zvýraznění, kreslení a tvary","Text, Hervorhebungen, Zeichnen und Formen","Texto, resaltados, dibujo y formas","Szöveg, kiemelések, rajzok és formák","Testo, evidenziazioni, disegno e forme",テキスト、ハイライト、描画、図形,"Мәтін, ерекшелеу, сурет салу және пішіндер","Metin, vurgular, çizim ve şekiller","Текст, виділення, малювання та фігури","Văn bản, đánh dấu, vẽ tay và hình vẽ","Texto, realces, desenho e formas","Tekst, podświetlenia, rysunki i kształty","Tekst, utheving, tegning og former",文本、高亮、绘图与形状,文字、螢光標示、繪圖與形狀,"Texte, surlignages, dessin et formes","Текст, выделения, рисование и фигуры","Besedilo, označevanje, risanje in oblike","Text, färgmarkeringar, ritning och former","텍스트, 형광펜, 그리기, 도형"
-ProductFeatures4,Text,Edit text inline and OCR scans,ইনলাইনে টেক্সট সম্পাদনা করুন এবং স্ক্যান OCR করুন,Úprava textu přímo v dokumentu a OCR skenů,Text direkt bearbeiten und Scans per OCR erfassen,Edita texto en línea y aplica OCR a escaneos,Szöveg soron belüli szerkesztése és OCR-beolvasások,Modifica del testo in linea e OCR delle scansioni,テキストのインライン編集とスキャンの OCR,Мәтінді орнында өңдеу және скандарды OCR арқылы тану,Metni satır içinde düzenle ve taramalara OCR uygula,Редагування тексту прямо на сторінці та OCR сканів,Chỉnh sửa văn bản trực tiếp và OCR bản quét,Edite texto direto no PDF e faça OCR de digitalizações,Edycja tekstu w miejscu i OCR skanów,Rediger tekst direkte og OCR-behandle skanninger,就地编辑文本并对扫描件进行 OCR,就地編輯文字並對掃描件進行 OCR,Modifier le texte en ligne et appliquer l'OCR aux numérisations,Правка текста прямо на странице и OCR сканов,Neposredno urejanje besedila in OCR skenov,Redigera text direkt och OCR-läs skanningar,텍스트 인라인 편집과 스캔 OCR
-ProductFeatures5,Text,Fill and sign PDF forms,PDF ফর্ম পূরণ করুন এবং স্বাক্ষর করুন,Vyplňování a podepisování PDF formulářů,PDF-Formulare ausfüllen und signieren,Rellena y firma formularios PDF,PDF-űrlapok kitöltése és aláírása,Compilazione e firma dei moduli PDF,PDF フォームの入力と署名,PDF пішіндерін толтыру және қол қою,PDF formlarını doldur ve imzala,Заповнення та підписання PDF-форм,Điền và ký biểu mẫu PDF,Preencha e assine formulários PDF,Wypełnianie i podpisywanie formularzy PDF,Fyll ut og signer PDF-skjemaer,填写并签署 PDF 表单,填寫並簽署 PDF 表單,Remplir et signer des formulaires PDF,Заполнение и подписание PDF-форм,Izpolnjevanje in podpisovanje obrazcev PDF,Fyll i och signera PDF-formulär,PDF 양식 작성과 서명
-ProductFeatures6,Text,Stamp page numbers and watermarks,পৃষ্ঠা নম্বর এবং জলছাপ স্ট্যাম্প করুন,Razítka s čísly stránek a vodoznaky,Seitenzahlen und Wasserzeichen stempeln,Estampa números de página y marcas de agua,Oldalszámok és vízjelek bélyegzése,Numeri di pagina e filigrane,ページ番号と透かしのスタンプ,Бет нөмірлері мен сутаңбаларды мөрлеу,Sayfa numaraları ve filigran damgala,Штамп номерів сторінок і водяні знаки,Đóng dấu số trang và hình mờ,Carimbe números de página e marcas d’água,Numery stron i znaki wodne,Legg til sidetall og vannmerker,加盖页码与水印,加蓋頁碼與浮水印,Apposer des numéros de page et des filigranes,Штамп номеров страниц и водяные знаки,Odtiskovanje številk strani in vodnih žigov,Stämpla sidnummer och vattenstämplar,페이지 번호와 워터마크 스탬프
-ProductFeatures7,Text,"Crop, transform, merge and split","ক্রপ, রূপান্তর, একত্র এবং বিভক্ত করুন","Oříznutí, transformace, sloučení a rozdělení","Zuschneiden, transformieren, zusammenführen und teilen","Recorta, transforma, combina y divide","Vágás, átalakítás, egyesítés és felosztás","Ritaglio, trasformazione, unione e divisione",トリミング、変換、結合、分割,"Қию, түрлендіру, біріктіру және бөлу","Kırp, dönüştür, birleştir ve böl","Обрізання, трансформація, об'єднання та розділення","Cắt, chuyển đổi, gộp và tách","Corte, transforme, mescle e divida","Przycinanie, przekształcanie, scalanie i dzielenie","Beskjær, transformer, slå sammen og del",裁剪、变换、合并与拆分,裁切、變形、合併與分割,"Recadrer, transformer, fusionner et diviser","Обрезка, трансформация, объединение и разделение","Obrezovanje, preoblikovanje, združevanje in delitev","Beskär, transformera, sammanfoga och dela","자르기, 변형, 병합, 분할"
-ProductFeatures8,Text,Compare PDFs page by page,পৃষ্ঠা ধরে PDF তুলনা করুন,Porovnávání PDF stránku po stránce,PDFs Seite für Seite vergleichen,Compara archivos PDF página por página,PDF-ek összehasonlítása oldalanként,Confronto dei PDF pagina per pagina,PDF をページごとに比較,PDF файлдарын бет бойынша салыстыру,PDF dosyalarını sayfa sayfa karşılaştır,Порівняння PDF посторінково,So sánh PDF từng trang một,Compare PDFs página a página,Porównywanie plików PDF strona po stronie,Sammenlign PDF-er side for side,逐页比较 PDF,逐頁比較 PDF,Comparer les PDF page par page,Сравнение PDF постранично,Primerjava PDF-jev po straneh,Jämför PDF-filer sida för sida,PDF를 페이지별로 비교
-ProductFeatures9,Text,"Print with full control, or flatten","সম্পূর্ণ নিয়ন্ত্রণসহ মুদ্রণ করুন, বা সমতল করুন","Tisk s plnou kontrolou, nebo sloučení do jedné vrstvy",Mit voller Kontrolle drucken oder verflachen,"Imprime con control total, o aplana",Nyomtatás teljes vezérléssel vagy lapítás,"Stampa con pieno controllo, oppure appiattimento",細かく制御できる印刷、またはフラット化,Толық басқарумен басып шығару немесе тегістеу,Tam denetimle yazdır veya düzleştir,Друк з повним контролем або зведення,"In với toàn quyền kiểm soát, hoặc làm phẳng",Imprima com controle total ou nivele,Pełna kontrola druku lub spłaszczanie,"Skriv ut med full kontroll, eller flat ut",完全掌控地打印，或进行平面化,完全掌控地列印，或進行平面化,"Imprimer avec un contrôle total, ou aplatir",Печать с полным контролем или сведение,Tiskanje s popolnim nadzorom ali združevanje v sliko,"Skriv ut med full kontroll, eller platta till",세밀하게 제어하는 인쇄 또는 평면화
-ProductFeatures10,Text,Read EPUB books and DjVu scans,EPUB বই ও DjVu স্ক্যান পড়ুন,Čtěte knihy EPUB a skeny DjVu,EPUB-Bücher und DjVu-Scans lesen,Lee libros EPUB y escaneos DjVu,EPUB-könyvek és DjVu-beolvasások olvasása,Leggi libri EPUB e scansioni DjVu,EPUB の書籍と DjVu のスキャンを閲覧,EPUB кітаптарын және DjVu сканерленген құжаттарын оқу,EPUB kitaplarını ve DjVu taramalarını oku,Читання книг EPUB і сканів DjVu,Đọc sách EPUB và bản quét DjVu,Leia livros EPUB e digitalizações DjVu,Czytaj książki EPUB i skany DjVu,Les EPUB-bøker og DjVu-skanninger,阅读 EPUB 图书和 DjVu 扫描件,閱讀 EPUB 書籍與 DjVu 掃描檔,Lisez des livres EPUB et des numérisations DjVu,Чтение книг EPUB и сканов DjVu,Branje knjig EPUB in skenov DjVu,Läs EPUB-böcker och DjVu-skanningar,EPUB 도서와 DjVu 스캔 읽기
-ProductFeatures11,Text,Convert EPUB and DjVu files to PDF,EPUB ও DjVu ফাইল PDF-এ রূপান্তর করুন,Převádějte soubory EPUB a DjVu do PDF,EPUB- und DjVu-Dateien in PDF umwandeln,Convierte archivos EPUB y DjVu a PDF,EPUB- és DjVu-fájlok átalakítása PDF-fé,Converti file EPUB e DjVu in PDF,EPUB と DjVu のファイルを PDF に変換,EPUB және DjVu файлдарын PDF форматына түрлендіру,EPUB ve DjVu dosyalarını PDF'ye dönüştür,Перетворення файлів EPUB і DjVu на PDF,Chuyển tệp EPUB và DjVu sang PDF,Converta arquivos EPUB e DjVu em PDF,Konwertuj pliki EPUB i DjVu na PDF,Konverter EPUB- og DjVu-filer til PDF,将 EPUB 和 DjVu 文件转换为 PDF,將 EPUB 與 DjVu 檔案轉換為 PDF,Convertissez des fichiers EPUB et DjVu en PDF,Преобразование файлов EPUB и DjVu в PDF,Pretvorba datotek EPUB in DjVu v PDF,Konvertera EPUB- och DjVu-filer till PDF,EPUB 및 DjVu 파일을 PDF로 변환
-ProductFeatures12,Text,Extract pictures from scans and pages,স্ক্যান ও পৃষ্ঠা থেকে ছবি বের করুন,Extrahujte obrázky ze skenů a stránek,Bilder aus Scans und Seiten extrahieren,Extrae imágenes de escaneos y páginas,Képek kinyerése beolvasásokból és oldalakról,Estrai immagini da scansioni e pagine,スキャンやページから画像を抽出,Сканерлер мен беттерден суреттерді шығарып алу,Taramalardan ve sayfalardan resim ayıkla,Витягання зображень зі сканів і сторінок,Trích xuất hình ảnh từ bản quét và trang,Extraia imagens de digitalizações e páginas,Wyodrębniaj obrazy ze skanów i stron,Trekk ut bilder fra skanninger og sider,从扫描件和页面中提取图片,從掃描檔和頁面中擷取圖片,Extrayez des images de numérisations et de pages,Извлечение изображений из сканов и страниц,Izluščanje slik iz skenov in strani,Extrahera bilder från skanningar och sidor,스캔과 페이지에서 그림 추출
-ProductFeatures13,Text,Color-managed viewing and printer proofing,রং-ব্যবস্থাপিত দেখা ও প্রিন্টার প্রুফিং,Zobrazení s řízením barev a nátisk pro tiskárnu,Farbverwaltete Ansicht und Druckerproof,Visualización con gestión de color y pruebas de impresora,Színkezelt megjelenítés és nyomtatási próba,Visualizzazione con gestione del colore e prova di stampa,カラーマネジメント表示とプリンターのプルーフ,Түсті басқарумен көру және принтер үшін алдын ала тексеру,Renk yönetimli görüntüleme ve yazıcı provası,Перегляд з керуванням кольором і пробний друк,Xem có quản lý màu và thử in theo máy in,Visualização com gerenciamento de cor e prova de impressão,Podgląd z zarządzaniem kolorami i próby drukarskie,Fargestyrt visning og skriverprøving,色彩管理查看与打印机校样,色彩管理檢視與印表機校樣,Affichage avec gestion des couleurs et épreuvage d'imprimante,Просмотр с управлением цветом и цветопроба для принтера,Ogled z upravljanjem barv in preizkus tiskanja,Färghanterad visning och provtryck för skrivare,색상 관리 보기와 프린터 교정 인쇄
-ProductFeatures14,Text,,,,,,,,,,,,,,,,,,,,"","",""
-ProductFeatures15,Text,,,,,,,,,,,,,,,,,,,,"","",""
-ProductFeatures16,Text,,,,,,,,,,,,,,,,,,,,"","",""
-ProductFeatures17,Text,,,,,,,,,,,,,,,,,,,,"","",""
-ProductFeatures18,Text,,,,,,,,,,,,,,,,,,,,"","",""
-ProductFeatures19,Text,,,,,,,,,,,,,,,,,,,,"","",""
-ProductFeatures20,Text,,,,,,,,,,,,,,,,,,,,"","",""
-ShortDescription,Text,"View, edit, OCR, organize, compare, fill, sign, and batch process PDFs, and read EPUB books and DjVu scans, locally, privately, and without an account.","PDF দেখুন, সম্পাদনা করুন, OCR করুন, সাজান, তুলনা করুন, পূরণ করুন, স্বাক্ষর করুন ও ব্যাচে প্রক্রিয়া করুন, এবং EPUB বই ও DjVu স্ক্যান পড়ুন, স্থানীয়ভাবে, ব্যক্তিগতভাবে এবং কোনো অ্যাকাউন্ট ছাড়াই।","Prohlížejte, upravujte, rozpoznávejte text, organizujte, porovnávejte, vyplňujte, podepisujte a dávkově zpracovávejte PDF a čtěte knihy EPUB a skeny DjVu lokálně, soukromě a bez účtu.","PDFs anzeigen, bearbeiten, per OCR erkennen, organisieren, vergleichen, ausfüllen, signieren und stapelweise verarbeiten sowie EPUB-Bücher und DjVu-Scans lesen, lokal, privat und ohne Konto.","Visualiza, edita, aplica OCR, organiza, compara, rellena, firma y procesa PDF por lotes, y lee libros EPUB y escaneos DjVu, de forma local, privada y sin una cuenta.","PDF-ek megtekintése, szerkesztése, OCR-ezése, rendezése, összehasonlítása, kitöltése, aláírása és kötegelt feldolgozása, valamint EPUB-könyvek és DjVu-beolvasások olvasása helyben, privát módon és fiók nélkül.","Visualizza, modifica, esegui OCR, organizza, confronta, compila, firma ed elabora in batch i PDF e leggi libri EPUB e scansioni DjVu, in locale, in privato e senza account.",PDF の閲覧、編集、OCR、整理、比較、フォーム入力、署名、一括処理に加え、EPUB の書籍や DjVu のスキャンの閲覧も、ローカルかつプライベートに、アカウントなしで。,"PDF файлдарын қараңыз, өңдеңіз, OCR жасаңыз, реттеңіз, салыстырыңыз, толтырыңыз, қол қойыңыз және топтамамен өңдеңіз, сондай-ақ EPUB кітаптары мен DjVu сканерленген құжаттарын оқыңыз. Барлығы жергілікті, құпия және тіркелгісіз орындалады.","PDF'leri görüntüleyin, düzenleyin, OCR uygulayın, organize edin, karşılaştırın, doldurun, imzalayın ve toplu olarak işleyin, EPUB kitaplarını ve DjVu taramalarını okuyun, yerel, gizli ve hesap gerektirmeden.","Переглядайте, редагуйте, розпізнавайте (OCR), упорядковуйте, порівнюйте, заповнюйте, підписуйте та пакетно обробляйте PDF, а також читайте книги EPUB і скани DjVu локально, приватно й без облікового запису.","Xem, chỉnh sửa, OCR, sắp xếp, so sánh, điền, ký và xử lý hàng loạt tệp PDF, đồng thời đọc sách EPUB và bản quét DjVu, ngay trên máy, riêng tư và không cần tài khoản.","Visualize, edite, faça OCR, organize, compare, preencha, assine e processe PDFs em lote, e leia livros EPUB e digitalizações DjVu, localmente, com privacidade e sem conta.","Przeglądaj, edytuj, rozpoznawaj tekst, organizuj, porównuj, wypełniaj, podpisuj i przetwarzaj wsadowo pliki PDF oraz czytaj książki EPUB i skany DjVu, lokalnie, prywatnie i bez konta.","Vis, rediger, OCR-behandle, organiser, sammenlign, fyll ut, signer og batchbehandle PDF-er, og les EPUB-bøker og DjVu-skanninger, lokalt, privat og uten konto.",查看、编辑、OCR、整理、比较、填写、签署及批量处理 PDF，并阅读 EPUB 图书和 DjVu 扫描件，全程在本机私密完成，无需账户。,檢視、編輯、OCR、整理、比較、填寫、簽署及批次處理 PDF，並閱讀 EPUB 書籍與 DjVu 掃描檔，全程在本機私密完成，無需帳號。,"Affichez, modifiez, OCRisez, organisez, comparez, remplissez, signez et traitez vos PDF par lots, et lisez des livres EPUB et des numérisations DjVu, en local, en privé et sans compte.","Просматривайте, редактируйте, распознавайте, упорядочивайте, сравнивайте, заполняйте, подписывайте и пакетно обрабатывайте PDF, а также читайте книги EPUB и сканы DjVu, локально, приватно и без учетной записи.","Ogledujte, urejajte, prepoznavajte besedilo, razvrščajte, primerjajte, izpolnjujte, podpisujte in paketno obdelujte PDF-je ter berite knjige EPUB in skene DjVu, lokalno, zasebno in brez računa.","Visa, redigera, OCR-läs, organisera, jämför, fyll i, signera och batchbearbeta PDF-filer, och läs EPUB-böcker och DjVu-skanningar, lokalt, privat och utan konto.","PDF를 보고, 편집하고, OCR 처리하고, 정리하고, 비교하고, 작성하고, 서명하고, 일괄 처리하며 EPUB 도서와 DjVu 스캔도 읽을 수 있습니다. 로컬에서, 비공개로, 계정 없이 사용합니다."
-SearchTerms1,Text,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,urejevalnik PDF,PDF-redigerare,PDF 편집기
-SearchTerms2,Text,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,pregledovalnik PDF,PDF-läsare,PDF 뷰어
-SearchTerms3,Text,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR
-SearchTerms4,Text,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,obrazci PDF,PDF-formulär,PDF 양식
-SearchTerms5,Text,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,podpisovanje PDF,signera PDF,PDF 서명
-SearchTerms6,Text,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,združevanje PDF,sammanfoga PDF,PDF 병합
-SearchTerms7,Text,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu pregledovalnik,EPUB DjVu-läsare,EPUB DjVu 뷰어
-Applicable license terms,Text,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Izvorna koda: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Källkod: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). 소스 코드: https://github.com/SteveTheKiller/KillerPDF
-Copyright,Text,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer
-DevelopedBy,Text,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer
-RequirementsMinimum1,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsMinimum2,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsMinimum3,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsMinimum4,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsMinimum5,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsMinimum6,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsMinimum7,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsMinimum8,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsMinimum9,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsMinimum10,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsMinimum11,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsRecommended1,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsRecommended2,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsRecommended3,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsRecommended4,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsRecommended5,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsRecommended6,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsRecommended7,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsRecommended8,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsRecommended9,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsRecommended10,Text,,,,,,,,,,,,,,,,,,,,"","",""
-RequirementsRecommended11,Text,,,,,,,,,,,,,,,,,,,,"","",""
-StoreLogos1,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png
-StoreLogos2,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,,,,,,,,,,,,,,,,,,,,"","",""
-Screenshots1,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png
-Screenshots2,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png
-Screenshots3,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png
-Screenshots4,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png
-Screenshots5,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png
-Screenshots6,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png
-Screenshots7,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png
-Screenshots8,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png
-Screenshots9,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png
-Screenshots10,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png
-HeroArts,Text,,,,,,,,,,,,,,,,,,,,"","",""
-Trailers,Text,,,,,,,,,,,,,,,,,,,,"","",""
+WhatsNew,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+ProductFeatures1,Text,Five view modes across unlimited tabs,সীমাহীন ট্যাব জুড়ে পাঁচটি ভিউ মোড,Pět režimů zobrazení v neomezeném počtu karet,Fünf Ansichtsmodi über unbegrenzte Tabs,Cinco modos de vista en pestañas ilimitadas,Öt nézetmód korlátlan számú lapon,Cinque modalità di visualizzazione su schede illimitate,5 つの表示モードと無制限のタブ,Шексіз қойындыда бес көру режимі,Sınırsız sekmede beş görünüm modu,П'ять режимів перегляду та необмежена кількість вкладок,Năm chế độ xem trên số lượng tab không giới hạn,Cinco modos de exibição em guias ilimitadas,Pięć trybów widoku i dowolna liczba kart,Fem visningsmoduser med ubegrenset antall faner,五种视图模式，可跨无限标签页,五種檢視模式，可跨無限分頁,Cinq modes d'affichage sur un nombre illimité d'onglets,Пять режимов просмотра и неограниченное число вкладок,Pet načinov pogleda in neomejeno zavihkov,Fem visningslägen över obegränsat många flikar,무제한 탭에서 5가지 보기 모드,خمسة أوضاع عرض عبر علامات تبويب غير محدودة,חמישה מצבי תצוגה בלשוניות ללא הגבלה,پنج حالت نمایش در زبانه‌های نامحدود,لامحدود ٹیبز میں پانچ ویو موڈز,असीमित टैब में पाँच व्यू मोड,Lima mode tampilan di tab tanpa batas
+ProductFeatures2,Text,Split panes show two documents side by side,বিভক্ত ভিউ - পাশাপাশি দুটি নথি,Rozdělené zobrazení - dva dokumenty vedle sebe,Geteilte Ansicht - zwei Dokumente nebeneinander,Vista dividida - dos documentos lado a lado,Az osztott ablaktáblákon két dokumentum látható egymás mellett,I riquadri divisi mostrano due documenti affiancati,分割ビュー - 2つの文書を左右に並べて表示,Бөлінген панельде екі құжат қатар көрсетіледі,Bölünmüş görünüm - iki belge yan yana,Розділені панелі показують два документи поруч,Chia đôi khung để xem hai tài liệu song song nhau,Painéis divididos mostram dois documentos lado a lado,Dwa dokumenty obok siebie w widoku dzielonym,Delte ruter viser to dokumenter side ved side,拆分视图 - 两份文档并排显示,分割視窗 - 兩份文件並排顯示,Vue partagée - deux documents côte à côte,Разделенные панели показывают два документа рядом,Razdeljena podokna za dva dokumenta drug ob drugem,Delad vy visar två dokument sida vid sida,분할 창으로 두 문서를 나란히 표시,تعرض الأجزاء المنقسمة مستندين جنبًا إلى جنب,חלונות מפוצלים מציגים שני מסמכים זה לצד זה,پنجره‌های تقسیم‌شده دو سند را کنار هم نشان می‌دهند,تقسیم شدہ پینز میں دو دستاویزات پہلو بہ پہلو,विभाजित पैन में दो दस्तावेज़ साथ-साथ,Panel terpisah menampilkan dua dokumen berdampingan
+ProductFeatures3,Text,"Text, highlights, drawing and shapes","টেক্সট, হাইলাইট, অঙ্কন এবং আকৃতি","Text, zvýraznění, kreslení a tvary","Text, Hervorhebungen, Zeichnen und Formen","Texto, resaltados, dibujo y formas","Szöveg, kiemelések, rajzok és formák","Testo, evidenziazioni, disegno e forme",テキスト、ハイライト、描画、図形,"Мәтін, ерекшелеу, сурет салу және пішіндер","Metin, vurgular, çizim ve şekiller","Текст, виділення, малювання та фігури","Văn bản, đánh dấu, vẽ tay và hình vẽ","Texto, realces, desenho e formas","Tekst, podświetlenia, rysunki i kształty","Tekst, utheving, tegning og former",文本、高亮、绘图与形状,文字、螢光標示、繪圖與形狀,"Texte, surlignages, dessin et formes","Текст, выделения, рисование и фигуры","Besedilo, označevanje, risanje in oblike","Text, färgmarkeringar, ritning och former","텍스트, 형광펜, 그리기, 도형",نصوص وتمييزات ورسم وأشكال,"טקסט, הדגשות, ציור וצורות",متن، هایلایت، طراحی و شکل,متن، ہائی لائٹس، ڈرائنگ اور شیپس,"टेक्स्ट, हाइलाइट, ड्रॉइंग और आकृतियाँ","Teks, sorotan, gambar, dan bentuk"
+ProductFeatures4,Text,Edit text inline and OCR scans,ইনলাইনে টেক্সট সম্পাদনা করুন এবং স্ক্যান OCR করুন,Úprava textu přímo v dokumentu a OCR skenů,Text direkt bearbeiten und Scans per OCR erfassen,Edita texto en línea y aplica OCR a escaneos,Szöveg soron belüli szerkesztése és OCR-beolvasások,Modifica del testo in linea e OCR delle scansioni,テキストのインライン編集とスキャンの OCR,Мәтінді орнында өңдеу және скандарды OCR арқылы тану,Metni satır içinde düzenle ve taramalara OCR uygula,Редагування тексту прямо на сторінці та OCR сканів,Chỉnh sửa văn bản trực tiếp và OCR bản quét,Edite texto direto no PDF e faça OCR de digitalizações,Edycja tekstu w miejscu i OCR skanów,Rediger tekst direkte og OCR-behandle skanninger,就地编辑文本并对扫描件进行 OCR,就地編輯文字並對掃描件進行 OCR,Modifier le texte en ligne et appliquer l'OCR aux numérisations,Правка текста прямо на странице и OCR сканов,Neposredno urejanje besedila in OCR skenov,Redigera text direkt och OCR-läs skanningar,텍스트 인라인 편집과 스캔 OCR,حرّر النص مباشرة وطبّق OCR على المسوحات,עריכת טקסט במקום ו-OCR לסריקות,ویرایش درجای متن و OCR اسکن‌ها,متن میں براہ راست ترمیم اور اسکینز پر OCR,टेक्स्ट इनलाइन संपादित करें और स्कैन पर OCR करें,Edit teks langsung dan OCR pindaian
+ProductFeatures5,Text,Fill and sign PDF forms,PDF ফর্ম পূরণ করুন এবং স্বাক্ষর করুন,Vyplňování a podepisování PDF formulářů,PDF-Formulare ausfüllen und signieren,Rellena y firma formularios PDF,PDF-űrlapok kitöltése és aláírása,Compilazione e firma dei moduli PDF,PDF フォームの入力と署名,PDF пішіндерін толтыру және қол қою,PDF formlarını doldur ve imzala,Заповнення та підписання PDF-форм,Điền và ký biểu mẫu PDF,Preencha e assine formulários PDF,Wypełnianie i podpisywanie formularzy PDF,Fyll ut og signer PDF-skjemaer,填写并签署 PDF 表单,填寫並簽署 PDF 表單,Remplir et signer des formulaires PDF,Заполнение и подписание PDF-форм,Izpolnjevanje in podpisovanje obrazcev PDF,Fyll i och signera PDF-formulär,PDF 양식 작성과 서명,املأ نماذج PDF ووقّعها,מילוי וחתימה על טפסי PDF,پر کردن و امضای فرم‌های PDF,PDF فارمز بھریں اور ان پر دستخط کریں,PDF फ़ॉर्म भरें और उन पर हस्ताक्षर करें,Isi dan tandatangani formulir PDF
+ProductFeatures6,Text,Stamp page numbers and watermarks,পৃষ্ঠা নম্বর এবং জলছাপ স্ট্যাম্প করুন,Razítka s čísly stránek a vodoznaky,Seitenzahlen und Wasserzeichen stempeln,Estampa números de página y marcas de agua,Oldalszámok és vízjelek bélyegzése,Numeri di pagina e filigrane,ページ番号と透かしのスタンプ,Бет нөмірлері мен сутаңбаларды мөрлеу,Sayfa numaraları ve filigran damgala,Штамп номерів сторінок і водяні знаки,Đóng dấu số trang và hình mờ,Carimbe números de página e marcas d’água,Numery stron i znaki wodne,Legg til sidetall og vannmerker,加盖页码与水印,加蓋頁碼與浮水印,Apposer des numéros de page et des filigranes,Штамп номеров страниц и водяные знаки,Odtiskovanje številk strani in vodnih žigov,Stämpla sidnummer och vattenstämplar,페이지 번호와 워터마크 스탬프,أضف أرقام الصفحات والعلامات المائية,הוספת מספרי עמודים וסימני מים,درج شماره صفحه و واترمارک,صفحہ نمبر اور واٹر مارکس لگائیں,पृष्ठ क्रमांक और वॉटरमार्क लगाएँ,Beri nomor halaman dan watermark
+ProductFeatures7,Text,"Crop, transform, merge and split","ক্রপ, রূপান্তর, একত্র এবং বিভক্ত করুন","Oříznutí, transformace, sloučení a rozdělení","Zuschneiden, transformieren, zusammenführen und teilen","Recorta, transforma, combina y divide","Vágás, átalakítás, egyesítés és felosztás","Ritaglio, trasformazione, unione e divisione",トリミング、変換、結合、分割,"Қию, түрлендіру, біріктіру және бөлу","Kırp, dönüştür, birleştir ve böl","Обрізання, трансформація, об'єднання та розділення","Cắt, chuyển đổi, gộp và tách","Corte, transforme, mescle e divida","Przycinanie, przekształcanie, scalanie i dzielenie","Beskjær, transformer, slå sammen og del",裁剪、变换、合并与拆分,裁切、變形、合併與分割,"Recadrer, transformer, fusionner et diviser","Обрезка, трансформация, объединение и разделение","Obrezovanje, preoblikovanje, združevanje in delitev","Beskär, transformera, sammanfoga och dela","자르기, 변형, 병합, 분할",اقتصّ وحوّل وادمج وقسّم,"חיתוך, שינוי, מיזוג ופיצול",برش، تبدیل، ادغام و تقسیم,کراپ، ٹرانسفارم، ضم اور تقسیم,"क्रॉप, रूपांतरित, मर्ज और विभाजित करें","Pangkas, ubah, gabungkan, dan pisahkan"
+ProductFeatures8,Text,Compare PDFs page by page,পৃষ্ঠা ধরে PDF তুলনা করুন,Porovnávání PDF stránku po stránce,PDFs Seite für Seite vergleichen,Compara archivos PDF página por página,PDF-ek összehasonlítása oldalanként,Confronto dei PDF pagina per pagina,PDF をページごとに比較,PDF файлдарын бет бойынша салыстыру,PDF dosyalarını sayfa sayfa karşılaştır,Порівняння PDF посторінково,So sánh PDF từng trang một,Compare PDFs página a página,Porównywanie plików PDF strona po stronie,Sammenlign PDF-er side for side,逐页比较 PDF,逐頁比較 PDF,Comparer les PDF page par page,Сравнение PDF постранично,Primerjava PDF-jev po straneh,Jämför PDF-filer sida för sida,PDF를 페이지별로 비교,قارن ملفات PDF صفحة بصفحة,השוואת קובצי PDF עמוד אחר עמוד,مقایسهٔ PDFها صفحه‌به‌صفحه,PDFs کا صفحہ بہ صفحہ موازنہ,PDF की पृष्ठ-दर-पृष्ठ तुलना करें,Bandingkan PDF halaman demi halaman
+ProductFeatures9,Text,"Print with full control, or flatten","সম্পূর্ণ নিয়ন্ত্রণসহ মুদ্রণ করুন, বা সমতল করুন","Tisk s plnou kontrolou, nebo sloučení do jedné vrstvy",Mit voller Kontrolle drucken oder verflachen,"Imprime con control total, o aplana",Nyomtatás teljes vezérléssel vagy lapítás,"Stampa con pieno controllo, oppure appiattimento",細かく制御できる印刷、またはフラット化,Толық басқарумен басып шығару немесе тегістеу,Tam denetimle yazdır veya düzleştir,Друк з повним контролем або зведення,"In với toàn quyền kiểm soát, hoặc làm phẳng",Imprima com controle total ou nivele,Pełna kontrola druku lub spłaszczanie,"Skriv ut med full kontroll, eller flat ut",完全掌控地打印，或进行平面化,完全掌控地列印，或進行平面化,"Imprimer avec un contrôle total, ou aplatir",Печать с полным контролем или сведение,Tiskanje s popolnim nadzorom ali združevanje v sliko,"Skriv ut med full kontroll, eller platta till",세밀하게 제어하는 인쇄 또는 평면화,اطبع بتحكم كامل أو سطّح,"הדפסה בשליטה מלאה, או שיטוח",چاپ با کنترل کامل، یا فلت کردن,مکمل کنٹرول کے ساتھ پرنٹ کریں، یا فلیٹن کریں,"पूरे नियंत्रण से प्रिंट करें, या फ़्लैटन करें","Cetak dengan kontrol penuh, atau ratakan"
+ProductFeatures10,Text,Read EPUB books and DjVu scans,EPUB বই ও DjVu স্ক্যান পড়ুন,Čtěte knihy EPUB a skeny DjVu,EPUB-Bücher und DjVu-Scans lesen,Lee libros EPUB y escaneos DjVu,EPUB-könyvek és DjVu-beolvasások olvasása,Leggi libri EPUB e scansioni DjVu,EPUB の書籍と DjVu のスキャンを閲覧,EPUB кітаптарын және DjVu сканерленген құжаттарын оқу,EPUB kitaplarını ve DjVu taramalarını oku,Читання книг EPUB і сканів DjVu,Đọc sách EPUB và bản quét DjVu,Leia livros EPUB e digitalizações DjVu,Czytaj książki EPUB i skany DjVu,Les EPUB-bøker og DjVu-skanninger,阅读 EPUB 图书和 DjVu 扫描件,閱讀 EPUB 書籍與 DjVu 掃描檔,Lisez des livres EPUB et des numérisations DjVu,Чтение книг EPUB и сканов DjVu,Branje knjig EPUB in skenov DjVu,Läs EPUB-böcker och DjVu-skanningar,EPUB 도서와 DjVu 스캔 읽기,اقرأ كتب EPUB ومسوحات DjVu,קריאת ספרי EPUB וסריקות DjVu,خواندن کتاب‌های EPUB و اسکن‌های DjVu,EPUB کتابیں اور DjVu اسکین پڑھیں,EPUB पुस्तकें और DjVu स्कैन पढ़ें,Baca buku EPUB dan pindaian DjVu
+ProductFeatures11,Text,Convert EPUB and DjVu files to PDF,EPUB ও DjVu ফাইল PDF-এ রূপান্তর করুন,Převádějte soubory EPUB a DjVu do PDF,EPUB- und DjVu-Dateien in PDF umwandeln,Convierte archivos EPUB y DjVu a PDF,EPUB- és DjVu-fájlok átalakítása PDF-fé,Converti file EPUB e DjVu in PDF,EPUB と DjVu のファイルを PDF に変換,EPUB және DjVu файлдарын PDF форматына түрлендіру,EPUB ve DjVu dosyalarını PDF'ye dönüştür,Перетворення файлів EPUB і DjVu на PDF,Chuyển tệp EPUB và DjVu sang PDF,Converta arquivos EPUB e DjVu em PDF,Konwertuj pliki EPUB i DjVu na PDF,Konverter EPUB- og DjVu-filer til PDF,将 EPUB 和 DjVu 文件转换为 PDF,將 EPUB 與 DjVu 檔案轉換為 PDF,Convertissez des fichiers EPUB et DjVu en PDF,Преобразование файлов EPUB и DjVu в PDF,Pretvorba datotek EPUB in DjVu v PDF,Konvertera EPUB- och DjVu-filer till PDF,EPUB 및 DjVu 파일을 PDF로 변환,حوّل ملفات EPUB وDjVu إلى PDF,המרת קובצי EPUB ו-DjVu ל-PDF,تبدیل فایل‌های EPUB و DjVu به PDF,EPUB اور DjVu فائلوں کو PDF میں بدلیں,EPUB और DjVu फ़ाइलों को PDF में बदलें,Ubah berkas EPUB dan DjVu menjadi PDF
+ProductFeatures12,Text,Extract pictures from scans and pages,স্ক্যান ও পৃষ্ঠা থেকে ছবি বের করুন,Extrahujte obrázky ze skenů a stránek,Bilder aus Scans und Seiten extrahieren,Extrae imágenes de escaneos y páginas,Képek kinyerése beolvasásokból és oldalakról,Estrai immagini da scansioni e pagine,スキャンやページから画像を抽出,Сканерлер мен беттерден суреттерді шығарып алу,Taramalardan ve sayfalardan resim ayıkla,Витягання зображень зі сканів і сторінок,Trích xuất hình ảnh từ bản quét và trang,Extraia imagens de digitalizações e páginas,Wyodrębniaj obrazy ze skanów i stron,Trekk ut bilder fra skanninger og sider,从扫描件和页面中提取图片,從掃描檔和頁面中擷取圖片,Extrayez des images de numérisations et de pages,Извлечение изображений из сканов и страниц,Izluščanje slik iz skenov in strani,Extrahera bilder från skanningar och sidor,스캔과 페이지에서 그림 추출,استخرج الصور من المسوحات والصفحات,חילוץ תמונות מסריקות ומעמודים,استخراج تصویر از اسکن‌ها و صفحه‌ها,اسکینز اور صفحات سے تصاویر نکالیں,स्कैन और पृष्ठों से चित्र निकालें,Ekstrak gambar dari pindaian dan halaman
+ProductFeatures13,Text,Color-managed viewing and printer proofing,রং-ব্যবস্থাপিত দেখা ও প্রিন্টার প্রুফিং,Zobrazení s řízením barev a nátisk pro tiskárnu,Farbverwaltete Ansicht und Druckerproof,Visualización con gestión de color y pruebas de impresora,Színkezelt megjelenítés és nyomtatási próba,Visualizzazione con gestione del colore e prova di stampa,カラーマネジメント表示とプリンターのプルーフ,Түсті басқарумен көру және принтер үшін алдын ала тексеру,Renk yönetimli görüntüleme ve yazıcı provası,Перегляд з керуванням кольором і пробний друк,Xem có quản lý màu và thử in theo máy in,Visualização com gerenciamento de cor e prova de impressão,Podgląd z zarządzaniem kolorami i próby drukarskie,Fargestyrt visning og skriverprøving,色彩管理查看与打印机校样,色彩管理檢視與印表機校樣,Affichage avec gestion des couleurs et épreuvage d'imprimante,Просмотр с управлением цветом и цветопроба для принтера,Ogled z upravljanjem barv in preizkus tiskanja,Färghanterad visning och provtryck för skrivare,색상 관리 보기와 프린터 교정 인쇄,عرض بإدارة الألوان وتجارب طباعة,תצוגה בניהול צבע והדמיית הדפסה,نمایش با مدیریت رنگ و پروف چاپگر,کلر مینیجڈ ویونگ اور پرنٹر پروفنگ,रंग-प्रबंधित दृश्य और प्रिंटर प्रूफ़िंग,Tampilan dengan manajemen warna dan proofing printer
+ProductFeatures14,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+ProductFeatures15,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+ProductFeatures16,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+ProductFeatures17,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+ProductFeatures18,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+ProductFeatures19,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+ProductFeatures20,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+ShortDescription,Text,"View, edit, OCR, organize, compare, fill, sign, and batch process PDFs, and read EPUB books and DjVu scans, locally, privately, and without an account.","PDF দেখুন, সম্পাদনা করুন, OCR করুন, সাজান, তুলনা করুন, পূরণ করুন, স্বাক্ষর করুন ও ব্যাচে প্রক্রিয়া করুন, এবং EPUB বই ও DjVu স্ক্যান পড়ুন, স্থানীয়ভাবে, ব্যক্তিগতভাবে এবং কোনো অ্যাকাউন্ট ছাড়াই।","Prohlížejte, upravujte, rozpoznávejte text, organizujte, porovnávejte, vyplňujte, podepisujte a dávkově zpracovávejte PDF a čtěte knihy EPUB a skeny DjVu lokálně, soukromě a bez účtu.","PDFs anzeigen, bearbeiten, per OCR erkennen, organisieren, vergleichen, ausfüllen, signieren und stapelweise verarbeiten sowie EPUB-Bücher und DjVu-Scans lesen, lokal, privat und ohne Konto.","Visualiza, edita, aplica OCR, organiza, compara, rellena, firma y procesa PDF por lotes, y lee libros EPUB y escaneos DjVu, de forma local, privada y sin una cuenta.","PDF-ek megtekintése, szerkesztése, OCR-ezése, rendezése, összehasonlítása, kitöltése, aláírása és kötegelt feldolgozása, valamint EPUB-könyvek és DjVu-beolvasások olvasása helyben, privát módon és fiók nélkül.","Visualizza, modifica, esegui OCR, organizza, confronta, compila, firma ed elabora in batch i PDF e leggi libri EPUB e scansioni DjVu, in locale, in privato e senza account.",PDF の閲覧、編集、OCR、整理、比較、フォーム入力、署名、一括処理に加え、EPUB の書籍や DjVu のスキャンの閲覧も、ローカルかつプライベートに、アカウントなしで。,"PDF файлдарын қараңыз, өңдеңіз, OCR жасаңыз, реттеңіз, салыстырыңыз, толтырыңыз, қол қойыңыз және топтамамен өңдеңіз, сондай-ақ EPUB кітаптары мен DjVu сканерленген құжаттарын оқыңыз. Барлығы жергілікті, құпия және тіркелгісіз орындалады.","PDF'leri görüntüleyin, düzenleyin, OCR uygulayın, organize edin, karşılaştırın, doldurun, imzalayın ve toplu olarak işleyin, EPUB kitaplarını ve DjVu taramalarını okuyun, yerel, gizli ve hesap gerektirmeden.","Переглядайте, редагуйте, розпізнавайте (OCR), упорядковуйте, порівнюйте, заповнюйте, підписуйте та пакетно обробляйте PDF, а також читайте книги EPUB і скани DjVu локально, приватно й без облікового запису.","Xem, chỉnh sửa, OCR, sắp xếp, so sánh, điền, ký và xử lý hàng loạt tệp PDF, đồng thời đọc sách EPUB và bản quét DjVu, ngay trên máy, riêng tư và không cần tài khoản.","Visualize, edite, faça OCR, organize, compare, preencha, assine e processe PDFs em lote, e leia livros EPUB e digitalizações DjVu, localmente, com privacidade e sem conta.","Przeglądaj, edytuj, rozpoznawaj tekst, organizuj, porównuj, wypełniaj, podpisuj i przetwarzaj wsadowo pliki PDF oraz czytaj książki EPUB i skany DjVu, lokalnie, prywatnie i bez konta.","Vis, rediger, OCR-behandle, organiser, sammenlign, fyll ut, signer og batchbehandle PDF-er, og les EPUB-bøker og DjVu-skanninger, lokalt, privat og uten konto.",查看、编辑、OCR、整理、比较、填写、签署及批量处理 PDF，并阅读 EPUB 图书和 DjVu 扫描件，全程在本机私密完成，无需账户。,檢視、編輯、OCR、整理、比較、填寫、簽署及批次處理 PDF，並閱讀 EPUB 書籍與 DjVu 掃描檔，全程在本機私密完成，無需帳號。,"Affichez, modifiez, OCRisez, organisez, comparez, remplissez, signez et traitez vos PDF par lots, et lisez des livres EPUB et des numérisations DjVu, en local, en privé et sans compte.","Просматривайте, редактируйте, распознавайте, упорядочивайте, сравнивайте, заполняйте, подписывайте и пакетно обрабатывайте PDF, а также читайте книги EPUB и сканы DjVu, локально, приватно и без учетной записи.","Ogledujte, urejajte, prepoznavajte besedilo, razvrščajte, primerjajte, izpolnjujte, podpisujte in paketno obdelujte PDF-je ter berite knjige EPUB in skene DjVu, lokalno, zasebno in brez računa.","Visa, redigera, OCR-läs, organisera, jämför, fyll i, signera och batchbearbeta PDF-filer, och läs EPUB-böcker och DjVu-skanningar, lokalt, privat och utan konto.","PDF를 보고, 편집하고, OCR 처리하고, 정리하고, 비교하고, 작성하고, 서명하고, 일괄 처리하며 EPUB 도서와 DjVu 스캔도 읽을 수 있습니다. 로컬에서, 비공개로, 계정 없이 사용합니다.",اعرض ملفات PDF وحرّرها وطبّق عليها OCR ونظّمها وقارنها واملأها ووقّعها وعالجها دفعةً واحدة، واقرأ كتب EPUB ومسوحات DjVu، محليًا وبخصوصية ودون حساب.,"הצגה, עריכה, OCR, ארגון, השוואה, מילוי, חתימה ועיבוד אצווה של קובצי PDF, וקריאת ספרי EPUB וסריקות DjVu, באופן מקומי, פרטי ובלי חשבון.",PDFها را مشاهده، ویرایش، OCR، سازمان‌دهی، مقایسه، پر، امضا و دسته‌ای پردازش کنید و کتاب‌های EPUB و اسکن‌های DjVu را بخوانید، به‌صورت محلی، خصوصی و بدون حساب کاربری.,PDFs دیکھیں، ان میں ترمیم کریں، OCR کریں، انہیں ترتیب دیں، ان کا موازنہ کریں، انہیں بھریں، ان پر دستخط کریں اور بیچ پروسیس کریں، اور EPUB کتابیں اور DjVu اسکین پڑھیں، مقامی طور پر، نجی طور پر اور بغیر اکاؤنٹ کے۔,"PDF देखें, संपादित करें, OCR करें, व्यवस्थित करें, तुलना करें, भरें, हस्ताक्षर करें और बैच में प्रोसेस करें, और EPUB पुस्तकें व DjVu स्कैन पढ़ें, स्थानीय रूप से, निजी तौर पर और बिना खाते के।","Lihat, edit, OCR, atur, bandingkan, isi, tandatangani, dan proses massal PDF, serta baca buku EPUB dan pindaian DjVu, secara lokal, privat, dan tanpa akun."
+SearchTerms1,Text,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,PDF editor,urejevalnik PDF,PDF-redigerare,PDF 편집기,محرر PDF,עורך PDF,ویرایشگر PDF,PDF ایڈیٹر,PDF संपादक,editor PDF
+SearchTerms2,Text,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,PDF viewer,pregledovalnik PDF,PDF-läsare,PDF 뷰어,عارض PDF,מציג PDF,نمایشگر PDF,PDF ویور,PDF व्यूअर,penampil PDF
+SearchTerms3,Text,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR,OCR
+SearchTerms4,Text,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,PDF forms,obrazci PDF,PDF-formulär,PDF 양식,نماذج PDF,טפסי PDF,فرم‌های PDF,PDF فارمز,PDF फ़ॉर्म,formulir PDF
+SearchTerms5,Text,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,sign PDF,podpisovanje PDF,signera PDF,PDF 서명,توقيع PDF,חתימה על PDF,امضای PDF,PDF پر دستخط,PDF पर हस्ताक्षर,tanda tangan PDF
+SearchTerms6,Text,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,merge PDF,združevanje PDF,sammanfoga PDF,PDF 병합,دمج PDF,מיזוג PDF,ادغام PDF,PDF ضم کریں,PDF मर्ज,gabung PDF
+SearchTerms7,Text,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu viewer,EPUB DjVu pregledovalnik,EPUB DjVu-läsare,EPUB DjVu 뷰어,عارض EPUB وDjVu,מציג EPUB ו-DjVu,نمایشگر EPUB و DjVu,EPUB DjVu ویور,EPUB DjVu व्यूअर,penampil EPUB DjVu
+Applicable license terms,Text,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Source code: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Izvorna koda: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Källkod: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). 소스 코드: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). الشيفرة المصدرية: https://github.com/SteveTheKiller/KillerPDF,רישיון GNU General Public License v3.0 (GPLv3). קוד המקור: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). کد منبع: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3)۔ سورس کوڈ: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3)। स्रोत कोड: https://github.com/SteveTheKiller/KillerPDF,GNU General Public License v3.0 (GPLv3). Kode sumber: https://github.com/SteveTheKiller/KillerPDF
+Copyright,Text,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer,© 2026 Steve the Killer
+DevelopedBy,Text,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer,Steve the Killer
+RequirementsMinimum1,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsMinimum2,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsMinimum3,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsMinimum4,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsMinimum5,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsMinimum6,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsMinimum7,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsMinimum8,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsMinimum9,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsMinimum10,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsMinimum11,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsRecommended1,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsRecommended2,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsRecommended3,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsRecommended4,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsRecommended5,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsRecommended6,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsRecommended7,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsRecommended8,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsRecommended9,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsRecommended10,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+RequirementsRecommended11,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+StoreLogos1,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png,StoreLogo-1080.png
+StoreLogos2,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+Screenshots1,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png,screenshots/01.png
+Screenshots2,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png,screenshots/02.png
+Screenshots3,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png,screenshots/03.png
+Screenshots4,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png,screenshots/04.png
+Screenshots5,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png,screenshots/06.png
+Screenshots6,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png,screenshots/07.png
+Screenshots7,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png,screenshots/08.png
+Screenshots8,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png,screenshots/09.png
+Screenshots9,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png,screenshots/10.png
+Screenshots10,Provide the file name only if it is in the same folder. Provide relative path to image starting with the subfolder name otherwise,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png,screenshots/epub.png
+HeroArts,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
+Trailers,Text,,,,,,,,,,,,,,,,,,,,"","","","","","","","",""
