@@ -4,6 +4,19 @@ All notable changes to The KillerPDF.Engine are documented here. Application cha
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.10] - 2026-12-08
+
+1.9.10 renders pages that paint a thin frame with a fine repeating pattern, and clearing an area fills it with the color around it.
+
+### Fixed
+
+- A page that draws a thin frame or outline with a fine tiling pattern renders instead of failing with "A tiling pattern requires too many cells". Only the pattern cells under the painted area are drawn, and a page truly filled with too many cells is still refused (#558).
+- `PdfContentRedactionOptions.RemoveOnly` fills what it has to paint, a partly covered picture or a page turned into an image, with the color around the area instead of white. An edge with no single color still clears to white.
+
+### Added
+
+- `PdfContentRedaction.SurroundingColor` gives the color a clearing would fill an area with, read from a page bitmap, so a preview can show it.
+
 ## [1.9.9] - 2026-12-05
 
 1.9.9 reads Hebrew and Arabic in reading order, draws the Taiwanese stroke fonts correctly and can clear part of a page without a redaction box.

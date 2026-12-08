@@ -4,7 +4,7 @@ All notable changes to KillerPDF are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.9.10] - Unreleased
+## [1.9.10] - 2026-12-08
 
 1.9.10 adds six languages, Arabic, Hebrew, Persian and Urdu with a right-to-left interface, plus Hindi and Indonesian, for 28 in all. It also fixes printers that dropped jobs Windows called printed, pages with a fine repeating frame that wouldn't open, Remove Content in Area on colored pages, dragging a text box over page text, OCR of codes in shaded tables, and the era in a text stamp's date.
 
