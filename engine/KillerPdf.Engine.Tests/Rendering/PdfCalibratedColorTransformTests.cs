@@ -60,13 +60,21 @@ public sealed class PdfCalibratedColorTransformTests
             transform.ToXyz(input, xyz);
             transform.FromXyz(xyz, samples);
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int index = 0; index < 1000; index++)
+        // Under the full suite the runtime's tiered compilation can finish on this thread mid-loop and allocate a
+        // few kilobytes once. A conversion that allocates does so on every round, so one clean round proves it.
+        long allocated = 0;
+        for (int round = 0; round < 5; round++)
         {
-            transform.ToXyz(input, xyz);
-            transform.FromXyz(xyz, samples);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int index = 0; index < 1000; index++)
+            {
+                transform.ToXyz(input, xyz);
+                transform.FromXyz(xyz, samples);
+            }
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            if (allocated == 0) break;
         }
-        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+        Assert.Equal(0, allocated);
     }
 
     private static PdfCalibratedColorTransform Create(bool gray) => gray
