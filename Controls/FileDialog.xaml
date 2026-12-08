@@ -359,8 +359,20 @@
 
             <!-- Path row: up one level + current path + view modes -->
             <!-- 16 at the sides like every other dialog body; only the two panes below keep the 4 px
-                 window gutter. -4 above takes the 12 spare under the title bar. -->
-            <Grid Grid.Row="2" Margin="16,-4,16,4">
+                 window gutter. -4 above takes the 12 spare under the title bar, which leaves 8. A Win98
+                 caption band (98SE) has no spare under its text, so the row takes those 8 itself instead
+                 of climbing into the caption. -->
+            <Grid Grid.Row="2">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Margin" Value="16,-4,16,4"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Tag, ElementName=RootBorder}" Value="True">
+                                <Setter Property="Margin" Value="16,8,16,4"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -393,8 +405,10 @@
                 </StackPanel>
                 <!-- Explicit style: an unstyled TextBox falls back to WPF's white fill and blue
                      focus border. The chevron overlays the box's right edge (the box pads 28 to
-                     clear it) and drops the recent-locations list, like Explorer's address bar. -->
-                <Grid Grid.Column="1">
+                     clear it) and drops the recent-locations list, like Explorer's address bar.
+                     A folder path reads left to right in every language, so the box and its
+                     chevron stay left to right in a right-to-left window. -->
+                <Grid Grid.Column="1" FlowDirection="LeftToRight">
                     <!-- Named for what it is; the path is the box's value, which a screen reader reads after it. -->
                     <TextBox x:Name="PathBox" Style="{StaticResource DialogPickerTextBox}"
                              AutomationProperties.Name="{DynamicResource Str_FD_Location}"
