@@ -13,6 +13,7 @@ namespace KillerPdf.Engine.Rendering;
 /// <summary>Renders PDF page content through the engine-owned CPU raster pipeline.</summary>
 public sealed partial class PdfPageRenderer
 {
+    private const int MaximumTilingCells = 100_000;
     private const long MaximumDecodedImageCacheBytes = 64L * 1024 * 1024;
     private const long MaximumInRenderImageCacheBytes = 96L * 1024 * 1024;
     private const long MaximumFlattenedGlyphCacheBytes = 16L * 1024 * 1024;
@@ -1511,12 +1512,28 @@ public sealed partial class PdfPageRenderer
                 double lastCellY = Math.Ceiling((patternBounds.Max(point => point.Y) - bottom) / stepY);
                 double cellsX = lastCellX - firstCellX + 1, cellsY = lastCellY - firstCellY + 1;
                 if (cellsX <= 0 || cellsY <= 0) return;
-                if (!(cellsX * cellsY <= 100_000) || Math.Abs(firstCellX) > int.MaxValue / 2
-                    || Math.Abs(firstCellY) > int.MaxValue / 2 || Math.Abs(lastCellX) > int.MaxValue / 2
-                    || Math.Abs(lastCellY) > int.MaxValue / 2)
-                    throw new FormatException("A tiling pattern requires too many cells.");
-                int firstX = (int)firstCellX, lastX = (int)lastCellX;
-                int firstY = (int)firstCellY, lastY = (int)lastCellY;
+                IReadOnlyList<ClipRegion> paintClips = AddClip(parentState.Clips, paintClip.Mask);
+                if (paintClips[0].Mask.IsEmpty) return;
+                List<(int X, int Y)> cells;
+                if (cellsX * cellsY <= MaximumTilingCells && Math.Abs(firstCellX) <= int.MaxValue / 2
+                    && Math.Abs(firstCellY) <= int.MaxValue / 2 && Math.Abs(lastCellX) <= int.MaxValue / 2
+                    && Math.Abs(lastCellY) <= int.MaxValue / 2)
+                {
+                    cells = new List<(int X, int Y)>((int)(cellsX * cellsY));
+                    for (int cellY = (int)firstCellY; cellY <= (int)lastCellY; cellY++)
+                        for (int cellX = (int)firstCellX; cellX <= (int)lastCellX; cellX++)
+                            cells.Add((cellX, cellY));
+                }
+                else
+                {
+                    // The painted area's bounding box spans too many cells, but a thin frame or
+                    // outline only touches the cells along it (issue 558). Count the cells under
+                    // painted pixels instead, so only an area truly filled with too many cells fails.
+                    cells = CoveredTilingCells(paintClips[0].Mask, pageToPattern,
+                        Math.Min(left, right), Math.Min(bottom, top), Math.Max(left, right), Math.Max(bottom, top),
+                        stepX, stepY, cancellationToken)
+                        ?? throw new FormatException("A tiling pattern requires too many cells.");
+                }
                 PdfDictionary patternResources = pattern.Dictionary.TryGetValue(Name("Resources"),
                     out PdfObject? resourcesValue)
                     ? Resolve(resourcesValue) as PdfDictionary
@@ -1524,10 +1541,7 @@ public sealed partial class PdfPageRenderer
                     : parentResources;
                 IReadOnlyList<PdfContentInstruction> patternInstructions =
                     ReadStreamInstructions(pattern, cancellationToken);
-                IReadOnlyList<ClipRegion> paintClips = AddClip(parentState.Clips, paintClip.Mask);
-                if (paintClips[0].Mask.IsEmpty) return;
-                for (int cellY = firstY; cellY <= lastY; cellY++)
-                    for (int cellX = firstX; cellX <= lastX; cellX++)
+                foreach ((int cellX, int cellY) in cells)
                     {
                         Matrix cell = new Matrix(1, 0, 0, 1,
                             cellX * stepX, cellY * stepY).Then(patternToPage);
@@ -1561,6 +1575,48 @@ public sealed partial class PdfPageRenderer
                             patternDepth + 1, beginKnockoutObjects: false);
                     }
                 }
+            }
+
+            // Lists the cells whose box can reach a painted pixel, in row order, or null when
+            // they pass the cell limit. Each pixel's square is mapped back to pattern space.
+            List<(int X, int Y)>? CoveredTilingCells(CoverageMask mask, Matrix pageToPattern,
+                double boxLeft, double boxBottom, double boxRight, double boxTop,
+                double stepX, double stepY, CancellationToken token)
+            {
+                var found = new HashSet<(int X, int Y)>();
+                for (int y = mask.Top; y < mask.Bottom; y++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    double pageTop = (frame.Height - y) / frame.ScaleY;
+                    double pageBottom = (frame.Height - y - 1) / frame.ScaleY;
+                    for (int x = mask.Left; x < mask.Right; x++)
+                    {
+                        if (mask.At(x, y) == 0) continue;
+                        double pageLeft = x / frame.ScaleX, pageRight = (x + 1) / frame.ScaleX;
+                        Point a = pageToPattern.Apply(pageLeft, pageBottom);
+                        Point b = pageToPattern.Apply(pageRight, pageBottom);
+                        Point c = pageToPattern.Apply(pageRight, pageTop);
+                        Point d = pageToPattern.Apply(pageLeft, pageTop);
+                        double minX = Math.Min(Math.Min(a.X, b.X), Math.Min(c.X, d.X));
+                        double maxX = Math.Max(Math.Max(a.X, b.X), Math.Max(c.X, d.X));
+                        double minY = Math.Min(Math.Min(a.Y, b.Y), Math.Min(c.Y, d.Y));
+                        double maxY = Math.Max(Math.Max(a.Y, b.Y), Math.Max(c.Y, d.Y));
+                        double fromX = Math.Floor((minX - boxRight) / stepX), toX = Math.Ceiling((maxX - boxLeft) / stepX);
+                        double fromY = Math.Floor((minY - boxTop) / stepY), toY = Math.Ceiling((maxY - boxBottom) / stepY);
+                        if (!((toX - fromX + 1) * (toY - fromY + 1) <= MaximumTilingCells)
+                            || Math.Abs(fromX) > int.MaxValue / 2 || Math.Abs(toX) > int.MaxValue / 2
+                            || Math.Abs(fromY) > int.MaxValue / 2 || Math.Abs(toY) > int.MaxValue / 2)
+                            return null;
+                        for (int cellY = (int)fromY; cellY <= (int)toY; cellY++)
+                            for (int cellX = (int)fromX; cellX <= (int)toX; cellX++)
+                                if (found.Add((cellX, cellY)) && found.Count > MaximumTilingCells)
+                                    return null;
+                    }
+                }
+                var ordered = found.ToList();
+                ordered.Sort((first, second) => first.Y != second.Y
+                    ? first.Y.CompareTo(second.Y) : first.X.CompareTo(second.X));
+                return ordered;
             }
 
             double PatternStep(PdfDictionary dictionary, string key)
