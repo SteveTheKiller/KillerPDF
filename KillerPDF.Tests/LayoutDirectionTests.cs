@@ -53,6 +53,19 @@ public sealed class LayoutDirectionTests
     }
 
     [Fact]
+    public void StampAndPrintPreviewsStayLeftToRight()
+    {
+        // Their stamps and N-up pages sit at Canvas.Left offsets; under an inherited right-to-left
+        // direction those measure from the right, so the preview showed a left stamp on the right and
+        // N-up columns in reverse, unlike the saved or printed page.
+        string stamp = ShellSource.Read("Controls", "StampWindow.cs");
+        Assert.Contains("var imageHost = new Grid { FlowDirection = FlowDirection.LeftToRight };", stamp);
+        string print = ShellSource.Read("Controls", "PrintPreviewWindow.cs");
+        string sheet = ShellSource.Between(print, "var sheet = new Grid", "};");
+        Assert.Contains("FlowDirection = FlowDirection.LeftToRight", sheet);
+    }
+
+    [Fact]
     public void TextInOneLanguageKeepsItsOwnReadingOrder()
     {
         // In a right-to-left window, "Português (Brasil)" read "(Português (Brasil" and the © of the

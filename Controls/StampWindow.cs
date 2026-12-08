@@ -179,7 +179,9 @@ namespace KillerPDF
             previewWrap.SetResourceReference(Border.BackgroundProperty, "BgCanvas");
             previewWrap.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
 
-            var imageHost = new Grid();
+            // The page and its stamp overlay keep the page's own direction, so Canvas.Left places a
+            // stamp where it is saved even when the dialog reads right to left.
+            var imageHost = new Grid { FlowDirection = FlowDirection.LeftToRight };
             AddGrain(imageHost, owner, 0.05, cornerRadius: 0);
             RenderOptions.SetBitmapScalingMode(_preview, BitmapScalingMode.HighQuality);
             _preview.Source = _pageSrc;

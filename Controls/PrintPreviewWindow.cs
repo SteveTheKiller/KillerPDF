@@ -482,10 +482,13 @@ namespace KillerPDF
         private Grid ComposeSheet(System.Collections.Generic.List<int> idxs, double aw, double ah,
                                   BitmapSource?[] pages, int[] rw, int[] rh, PrintLayout layout)
         {
+            // A sheet lays out like paper whatever the dialog's language: under an inherited right-to-left
+            // direction Canvas.Left measures from the right and N-up columns would run backward.
             var sheet = new Grid
             {
                 Width = aw, Height = ah, Background = Brushes.White, ClipToBounds = true,
-                UseLayoutRounding = true, SnapsToDevicePixels = true
+                UseLayoutRounding = true, SnapsToDevicePixels = true,
+                FlowDirection = FlowDirection.LeftToRight
             };
             var canvas = new Canvas();
             double m = layout.MarginPx;
