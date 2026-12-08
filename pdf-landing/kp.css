@@ -1108,9 +1108,9 @@ html.kp-tabs-pending .content-inner { visibility: hidden; }
 .features2 .tab.on:first-child::before, .features2 .tab.on:last-child::after { content: none; }
 .features2 .feature-stage { background-attachment: fixed; min-height: 0; }
 /* The first tab stands on a square corner; the tabbed pages' 7px stage radius must not win over it. */
-.features2 .feature-stage.first-on, .kp-tabbed .features2 .feature-stage.first-on { border-top-left-radius: 0; }
+.features2 .feature-stage.first-on, .kp-tabbed .features2 .feature-stage.first-on { border-start-start-radius: 0; }
 /* So does the last tab when it reaches the stage's right edge (kp-tabs.js, engine-docs.js and the home page script set last-on). */
-.features2 .feature-stage.last-on, .kp-tabbed .features2 .feature-stage.last-on { border-top-right-radius: 0; }
+.features2 .feature-stage.last-on, .kp-tabbed .features2 .feature-stage.last-on { border-start-end-radius: 0; }
 html[data-theme] body .content .features2 .feature-stage,
 html[data-theme] body .content .features2 .feature-stage:hover { box-shadow: 0 12px 26px rgba(0,0,0,.26); transform: none; border-color: var(--tab-line); }
 
@@ -1258,3 +1258,27 @@ body.kp-tabbed[data-tabs="corpus"] .content-inner { max-width: 1180px; }
   .kp-tabbed .tech-sec table:has(tr > :nth-child(3)) { display: block; overflow-x: auto; }
   .kp-tabbed .tech-sec table:has(tr > :nth-child(3)) :is(th, td) { min-width: 130px; }
 }
+
+/* Arabic, Persian, Urdu, Hebrew and Hindi. The display faces have no glyphs for these scripts, so headings,
+   navigation and body text fall back to a system face that does: Segoe UI and Tahoma on Windows, Noto elsewhere. */
+html:lang(ar), html:lang(fa) { --kt-script: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans Arabic', sans-serif; }
+html:lang(ur) { --kt-script: 'Segoe UI', Tahoma, 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', sans-serif; }
+html:lang(he) { --kt-script: 'Segoe UI', Tahoma, Arial, 'Noto Sans Hebrew', sans-serif; }
+html:lang(hi) { --kt-script: 'Nirmala UI', 'Noto Sans Devanagari', Mangal, sans-serif; }
+html:is(:lang(ar), :lang(fa), :lang(ur), :lang(he), :lang(hi)) {
+  --kt-font-killer: 'KtKiller', var(--kt-script);
+  --kt-font-wordmark: 'KtPunk', 'KtKiller', var(--kt-script);
+  --kt-font-accent: 'KtAccent', 'KtKiller', var(--kt-script);
+}
+html:is(:lang(ar), :lang(fa), :lang(ur), :lang(he), :lang(hi)) body { font-family: -apple-system, BlinkMacSystemFont, var(--kt-script); }
+/* Consolas has no Arabic or Hebrew, and the fallback Windows picks for it spaces those letters like a typewriter.
+   Labels set in Consolas keep it for Latin text and take the script face for the rest. */
+html:is(:lang(ar), :lang(fa), :lang(ur), :lang(he)) :is(.tb-sub, .tlabel, .sb-tabs, .statusbar, .acc-pop .acc-pop-label, .hero-info, .b-facts, .contact-grid .sub, .accent-bar .pill .lbl) { font-family: Consolas, var(--kt-script); }
+/* Letter spacing pulls joined Arabic-script letters apart. Code keeps its own spacing. */
+html:is(:lang(ar), :lang(fa), :lang(ur)) body :not(pre, code, kbd, .code-block) { letter-spacing: 0 !important; }
+/* Commands, paths, keys, figures and code read left to right in every language. */
+html[dir="rtl"] :is(pre, code, kbd, .kbd, .kbd-row .k, .codeblock, .code-block, .tb-sub, .tlabel, .lang-code, .hero-info .hash, .b-facts .v) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[dir="rtl"] :is(pre, .codeblock, .code-block) { text-align: left; }

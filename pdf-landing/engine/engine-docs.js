@@ -174,7 +174,11 @@
     var all = [].slice.call(strip.children), hit = strip.querySelector('.on');
     all.forEach(function (tab, n) { tab.classList.toggle('before-on', !!all[n + 1] && all[n + 1].classList.contains('on')); });
     document.getElementById('docStage').classList.toggle('first-on', !!all[0] && all[0].classList.contains('on'));
-    if (hit) strip.scrollLeft = Math.max(0, hit.offsetLeft - 40);
+    if (!hit) return;
+    if (getComputedStyle(strip).direction === 'rtl') {
+      var sr = strip.getBoundingClientRect(), hr = hit.getBoundingClientRect();
+      strip.scrollLeft = Math.min(0, strip.scrollLeft + hr.right - (sr.right - 40));
+    } else strip.scrollLeft = Math.max(0, hit.offsetLeft - 40);
   }
 
   /* Also as in kp-tabs.js: the stage gets last-on while the last tab is open and reaches the stage's
@@ -182,14 +186,16 @@
   function fadeEdges() {
     var strip = document.getElementById('docTabs'), stage = document.getElementById('docStage');
     function update() {
-      var rest = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
-      strip.classList.toggle('more-left', strip.scrollLeft > 2);
-      strip.classList.toggle('more-right', rest > 2);
+      /* Right-to-left strips start at the right and scroll toward negative scrollLeft. */
+      var rtl = getComputedStyle(strip).direction === 'rtl';
+      var max = strip.scrollWidth - strip.clientWidth, hiddenLeft = rtl ? max + strip.scrollLeft : strip.scrollLeft;
+      strip.classList.toggle('more-left', hiddenLeft > 2);
+      strip.classList.toggle('more-right', max - hiddenLeft > 2);
       if (!stage) return;
       var all = strip.querySelectorAll('.tab'), last = all[all.length - 1], edge = false;
       if (last && last.classList.contains('on')) {
         var t = last.getBoundingClientRect(), b = stage.getBoundingClientRect();
-        edge = t.width > 0 && t.right >= b.right - 1;
+        edge = t.width > 0 && (rtl ? t.left <= b.left + 1 : t.right >= b.right - 1);
       }
       stage.classList.toggle('last-on', edge);
     }
@@ -411,6 +417,9 @@
     var l10n = window.KPDF_ENGINE_DOCS_L10N;
     if (!l10n || l10n.lang !== lang) return;
     L10N = l10n;
+    // The guide has its own translation here, so the page takes that language's script fonts and reading direction.
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-Hant' : (lang === 'zh-cn' ? 'zh-Hans' : lang));
+    document.documentElement.setAttribute('dir', /^(ar|he|fa|ur)$/.test(lang) ? 'rtl' : 'ltr');
     var ui = l10n.ui || {};
     pages.forEach(function (page) {
       if (ui.titles && ui.titles[page.id]) page.title = ui.titles[page.id];
@@ -437,7 +446,7 @@
     if (lang === 'en' || !/^[a-z]{2}(-[a-z]{2})?$/.test(lang)) return;
     var script = document.createElement('script');
     script.async = false;
-    script.src = './docs-i18n/' + lang + '.js?v=6';
+    script.src = './docs-i18n/' + lang + '.js?v=7';
     script.onload = applyDocsL10n;
     document.body.appendChild(script);
   }
@@ -559,7 +568,8 @@
   routeClicks();
   loadDoc();
   loadDocsL10n();
-  loadSharedScript('../kp-i18n.js?v=30');
+  loadSharedScript('../kp-i18n.js?v=33');
+  loadSharedScript('../kp-i18n-load.js?v=2');
   loadSharedScript('../trash-polka.js?v=1');
-  loadSharedScript('../kp.js?v=23');
+  loadSharedScript('../kp.js?v=25');
 })(window);

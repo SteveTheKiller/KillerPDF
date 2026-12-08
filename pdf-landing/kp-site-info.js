@@ -242,6 +242,72 @@
     "정확한 소스 및 테스트 수는 개요를 참조하세요. 코퍼스 결과는 테스트한 빌드와 입력을 표시합니다. qpdf, veraPDF, OpenSSL이 구조, 표준, 서명을 각각 따로 검사합니다.",
     "텍스트 저장",
     "PDF 열기 및 복구"
+  ],
+  "ar": [
+    "تحفظ النسخ المحمولة الإعدادات والتواقيع المحفوظة ونماذج OCR في <code>KillerPDF-Data</code> بجانب ملف التشغيل. أما مكتبات OCR الأصلية وملفات العمل المؤقتة فما زالت تستخدم <code>%LOCALAPPDATA%\\KillerPDF</code>.",
+    "تُنزَّل جميع نماذج لغات OCR، ومنها الإنجليزية، عند أول استخدام وتبقى في ذاكرة التخزين المؤقت. تُستخرج مكتبات Tesseract الأصلية إلى ذاكرة OCR المؤقتة الخاصة بكل إصدار.",
+    "يزيل «مسح جميع البيانات» الإعدادات المحفوظة ونماذج OCR والملفات المؤقتة حيثما أمكن. قد تبقى الملفات المقفلة. تحتفظ النسخ المثبتة بالتواقيع المحفوظة والسجلات، بينما تزيل النسخ المحمولة أيضًا المجلد <code>KillerPDF-Data</code>. لا تُحذف ملفات PDF الأصلية.",
+    "تكتب التعديلات البنيوية ملف PDF مؤقتًا وتعيد فتحه عبر The KillerPDF.Engine، مع استعادة تدوير الصفحات والتعليقات المعلقة عند الحاجة. لا يتغير ملفك الأصلي إلا عند الحفظ.",
+    "تستخدم مواضع التعليقات وحدات render-dim الثابتة مع التكبير، وتُقاس من الزاوية العلوية اليسرى. تُحوَّل إحداثيات PDF عند قراءة المحتوى أو كتابته، وتعتمد جميع أوضاع العرض على المواضع نفسها.",
+    "التحقق السابق من المعايير",
+    "للاطلاع على الأعداد الدقيقة لملفات المصدر والاختبارات، راجع النظرة العامة. تحدد نتائج المجموعة الإصدار المختبَر ومدخلاته. يجري كل من qpdf وveraPDF وOpenSSL فحوصًا منفصلة للبنية والمعايير والتواقيع.",
+    "اعتماد النص",
+    "فتح ملفات PDF وإصلاحها"
+  ],
+  "he": [
+    "עותקים ניידים שומרים את ההגדרות, החתימות השמורות ומודלי ה-OCR בתיקייה <code>KillerPDF-Data</code> לצד קובץ ההפעלה. ספריות ה-OCR המקוריות וקובצי העבודה הזמניים עדיין משתמשים ב-<code>%LOCALAPPDATA%\\KillerPDF</code>.",
+    "כל מודלי השפה של OCR, כולל אנגלית, יורדים בשימוש הראשון ונשמרים במטמון. ספריות Tesseract המקוריות מחולצות למטמון ה-OCR של כל גרסה.",
+    "ניקוי כל הנתונים מסיר הגדרות שמורות, מודלי OCR וקבצים זמניים ככל האפשר. קבצים נעולים עשויים להישאר. עותקים מותקנים שומרים חתימות ויומנים; עותקים ניידים מסירים גם את התיקייה <code>KillerPDF-Data</code>. קובצי ה-PDF המקוריים לא נמחקים.",
+    "עריכות מבניות כותבות קובץ PDF זמני ופותחות אותו מחדש באמצעות The KillerPDF.Engine. סיבובי עמודים והערות ממתינות משוחזרים לפי הצורך. הקובץ המקורי משתנה רק בעת השמירה.",
+    "מיקומי ההערות נמדדים מהפינה השמאלית העליונה ביחידות render-dim שאינן מושפעות מהתקריב. קואורדינטות PDF מומרות בעת קריאת התוכן או כתיבתו, ואותם מיקומים משמשים את כל מצבי התצוגה.",
+    "אימות תקנים קודם",
+    "למספרים המדויקים של קובצי המקור והבדיקות, ראו את הסקירה. תוצאות הקורפוס מציינות את הגרסה והקלטים שנבדקו. qpdf, veraPDF ו-OpenSSL מבצעים בדיקות נפרדות של מבנה, תקנים וחתימות.",
+    "אישור הטקסט",
+    "פתיחה ותיקון של קובצי PDF"
+  ],
+  "fa": [
+    "نسخه‌های قابل‌حمل تنظیمات، امضاهای ذخیره‌شده و مدل‌های OCR را در <code>KillerPDF-Data</code> کنار فایل اجرایی نگه می‌دارند. کتابخانه‌های بومی OCR و فایل‌های کاری موقت همچنان از <code>%LOCALAPPDATA%\\KillerPDF</code> استفاده می‌کنند.",
+    "همه مدل‌های زبان OCR، از جمله انگلیسی، در اولین استفاده دانلود می‌شوند و در حافظه پنهان می‌مانند. کتابخانه‌های بومی Tesseract در حافظه پنهان OCR مخصوص هر نسخه باز می‌شوند.",
+    "پاک کردن همه داده‌ها تنظیمات ذخیره‌شده، مدل‌های OCR و فایل‌های موقت را تا حد امکان حذف می‌کند. فایل‌های قفل‌شده ممکن است باقی بمانند. نسخه‌های نصب‌شده امضاها و گزارش‌ها را نگه می‌دارند؛ نسخه‌های قابل‌حمل پوشه <code>KillerPDF-Data</code> را هم حذف می‌کنند. فایل‌های PDF اصلی شما حذف نمی‌شوند.",
+    "ویرایش‌های ساختاری یک PDF موقت را از طریق The KillerPDF.Engine می‌نویسند و دوباره باز می‌کنند. چرخش صفحه‌ها و حاشیه‌نویسی‌های در انتظار در صورت نیاز بازگردانده می‌شوند. فایل اصلی شما فقط هنگام ذخیره تغییر می‌کند.",
+    "موقعیت حاشیه‌نویسی‌ها با واحدهای render-dim مستقل از بزرگ‌نمایی و از گوشه بالا و چپ سنجیده می‌شود. مختصات PDF هنگام خواندن یا نوشتن محتوا تبدیل می‌شوند و همه حالت‌های نمایش از همین موقعیت‌ها استفاده می‌کنند.",
+    "اعتبارسنجی پیشین استانداردها",
+    "برای شمار دقیق فایل‌های منبع و آزمون‌ها، نمای کلی را ببینید. نتایج پیکره نسخه و ورودی‌های آزموده‌شده را مشخص می‌کنند. qpdf، veraPDF و OpenSSL بررسی‌های جداگانه ساختار، استانداردها و امضا را انجام می‌دهند.",
+    "ثبت متن",
+    "باز کردن و تعمیر PDF"
+  ],
+  "ur": [
+    "پورٹیبل نسخے سیٹنگز، محفوظ دستخط اور OCR ماڈلز لانچر کے ساتھ <code>KillerPDF-Data</code> میں رکھتے ہیں۔ نیٹو OCR لائبریریاں اور عارضی ورکنگ فائلیں اب بھی <code>%LOCALAPPDATA%\\KillerPDF</code> استعمال کرتی ہیں۔",
+    "انگریزی سمیت OCR کے تمام زبانوں کے ماڈلز پہلی بار استعمال پر ڈاؤن لوڈ ہوتے ہیں اور کیشے میں رہتے ہیں۔ نیٹو Tesseract لائبریریاں ہر ورژن کے OCR کیشے میں نکالی جاتی ہیں۔",
+    "تمام ڈیٹا صاف کریں جہاں ممکن ہو محفوظ سیٹنگز، OCR ماڈلز اور عارضی فائلیں ہٹا دیتا ہے۔ لاک شدہ فائلیں باقی رہ سکتی ہیں۔ انسٹال شدہ نسخے محفوظ دستخط اور لاگز رکھتے ہیں؛ پورٹیبل نسخے <code>KillerPDF-Data</code> فولڈر بھی ہٹا دیتے ہیں۔ آپ کی اصل PDF فائلیں حذف نہیں ہوتیں۔",
+    "ساختی ترامیم The KillerPDF.Engine کے ذریعے ایک عارضی PDF لکھ کر دوبارہ کھولتی ہیں۔ ضرورت ہو تو صفحات کی گردش اور زیر التوا تشریحات بحال کی جاتی ہیں۔ آپ کی اصل فائل صرف محفوظ کرنے پر بدلتی ہے۔",
+    "تشریحات کی جگہیں زوم سے غیر متاثر render-dim اکائیوں میں اوپر بائیں کونے سے ناپی جاتی ہیں۔ مواد پڑھتے یا لکھتے وقت PDF کوآرڈینیٹس تبدیل کیے جاتے ہیں، اور تمام ویو موڈز یہی جگہیں استعمال کرتے ہیں۔",
+    "معیارات کی سابقہ توثیق",
+    "سورس فائلوں اور ٹیسٹوں کی درست تعداد کے لیے جائزہ دیکھیں۔ کارپس کے نتائج آزمائے گئے بلڈ اور ان پٹ کی نشاندہی کرتے ہیں۔ qpdf، veraPDF اور OpenSSL ساخت، معیارات اور دستخط کی الگ الگ جانچ کرتے ہیں۔",
+    "متن لاگو کریں",
+    "PDF کھولیں اور مرمت کریں"
+  ],
+  "hi": [
+    "पोर्टेबल कॉपी सेटिंग्स, सहेजे गए हस्ताक्षर और OCR मॉडल लॉन्चर के पास <code>KillerPDF-Data</code> में रखती हैं। नेटिव OCR लाइब्रेरी और अस्थायी कार्य फ़ाइलें अब भी <code>%LOCALAPPDATA%\\KillerPDF</code> का उपयोग करती हैं।",
+    "अंग्रेज़ी सहित सभी OCR भाषा मॉडल पहली बार उपयोग पर डाउनलोड होते हैं और कैश में बने रहते हैं। नेटिव Tesseract लाइब्रेरी हर संस्करण के OCR कैश में निकाली जाती हैं।",
+    "सारा डेटा साफ़ करें, जहाँ संभव हो, सहेजी गई सेटिंग्स, OCR मॉडल और अस्थायी फ़ाइलें हटा देता है। लॉक की गई फ़ाइलें रह सकती हैं। इंस्टॉल की गई कॉपी सहेजे गए हस्ताक्षर और लॉग रखती हैं; पोर्टेबल कॉपी <code>KillerPDF-Data</code> फ़ोल्डर भी हटा देती हैं। आपकी मूल PDF फ़ाइलें नहीं हटाई जातीं।",
+    "संरचनात्मक बदलाव The KillerPDF.Engine के ज़रिए एक अस्थायी PDF लिखकर उसे फिर से खोलते हैं। ज़रूरत होने पर पेज का घुमाव और लंबित टिप्पणियाँ बहाल की जाती हैं। आपकी मूल फ़ाइल केवल सहेजने पर बदलती है।",
+    "टिप्पणियों की स्थितियाँ ज़ूम से अप्रभावित render-dim इकाइयों में ऊपर बाएँ कोने से मापी जाती हैं। सामग्री पढ़ते या लिखते समय PDF निर्देशांक बदले जाते हैं, और सभी व्यू मोड इन्हीं स्थितियों का उपयोग करते हैं।",
+    "पिछला मानक सत्यापन",
+    "स्रोत फ़ाइलों और परीक्षणों की सटीक संख्या के लिए अवलोकन देखें। कॉर्पस परिणाम जाँचे गए बिल्ड और इनपुट बताते हैं। qpdf, veraPDF और OpenSSL संरचना, मानकों और हस्ताक्षरों की अलग-अलग जाँच करते हैं।",
+    "टेक्स्ट लागू करें",
+    "PDF खोलें और सुधारें"
+  ],
+  "id": [
+    "Salinan portabel menyimpan pengaturan, tanda tangan tersimpan, dan model OCR di <code>KillerPDF-Data</code> di samping peluncur. Pustaka OCR native dan file kerja sementara tetap menggunakan <code>%LOCALAPPDATA%\\KillerPDF</code>.",
+    "Semua model bahasa OCR, termasuk bahasa Inggris, diunduh saat pertama kali digunakan dan tetap tersimpan di cache. Pustaka Tesseract native diekstrak ke cache OCR per versi.",
+    "Hapus semua Data menghapus pengaturan tersimpan, model OCR, dan file sementara jika memungkinkan. File yang terkunci mungkin tetap ada. Salinan terinstal menyimpan tanda tangan dan log; salinan portabel juga menghapus folder <code>KillerPDF-Data</code>. PDF sumber Anda tidak dihapus.",
+    "Pengeditan struktural menulis lalu membuka ulang PDF sementara melalui The KillerPDF.Engine. Rotasi halaman dan anotasi yang tertunda dipulihkan bila perlu. File asli Anda hanya berubah saat Anda menyimpan.",
+    "Posisi anotasi memakai satuan render-dim yang tidak terpengaruh zoom, diukur dari kiri atas. Koordinat PDF dikonversi saat konten dibaca atau ditulis; posisi yang sama dipakai di semua mode tampilan.",
+    "Validasi standar terdahulu",
+    "Untuk jumlah pasti file sumber dan pengujian, lihat Ikhtisar. Hasil korpus menyebutkan build dan input yang diuji. qpdf, veraPDF, dan OpenSSL melakukan pemeriksaan struktur, standar, dan tanda tangan secara terpisah.",
+    "Terapkan teks",
+    "Buka &amp; perbaiki PDF"
   ]
 };
   var keys = ['pt_47', 'pt_49', 'ph_238', 'pt_107', 'pt_74', 'pt_223', 'engine_evidence', 'kb_commit_text', 'f_open_t'];
@@ -274,6 +340,12 @@
   "pt": "O ramo de desenvolvimento 1.9 usa The KillerPDF.Engine para renderização e extração de texto. O Tesseract continua disponível como mecanismo de OCR alternativo. O guia para desenvolvedores descreve as APIs atuais do mecanismo.",
   "sv": "Utvecklingsgrenen 1.9 använder The KillerPDF.Engine för rendering och textextrahering. Tesseract finns kvar som reserv för OCR. Utvecklarguiden beskriver motorns aktuella API:er.",
   "ko": "1.9 개발 브랜치는 렌더링과 텍스트 추출에 The KillerPDF.Engine을 사용합니다. Tesseract는 OCR 대체 엔진으로 계속 사용할 수 있습니다. 현재 엔진 API는 개발자 가이드를 참조하세요.",
+  "ar": "يستخدم فرع التطوير 1.9 The KillerPDF.Engine للعرض واستخراج النص. يبقى Tesseract متاحًا محركًا احتياطيًا لـ OCR. راجع دليل المطورين لواجهات برمجة المحرك الحالية.",
+  "he": "ענף הפיתוח 1.9 משתמש ב-The KillerPDF.Engine לעיבוד ולחילוץ טקסט. Tesseract נשאר זמין כגיבוי ל-OCR. ממשקי ה-API הנוכחיים של המנוע מתוארים במדריך למפתחים.",
+  "fa": "شاخه توسعه 1.9 برای رندر و استخراج متن از The KillerPDF.Engine استفاده می‌کند. Tesseract همچنان به‌عنوان جایگزین OCR در دسترس است. APIهای فعلی موتور در راهنمای توسعه‌دهندگان آمده است.",
+  "ur": "1.9 ڈویلپمنٹ برانچ رینڈرنگ اور متن نکالنے کے لیے The KillerPDF.Engine استعمال کرتی ہے۔ Tesseract بطور متبادل OCR انجن دستیاب رہتا ہے۔ انجن کے موجودہ API کے لیے ڈویلپر گائیڈ دیکھیں۔",
+  "hi": "1.9 डेवलपमेंट ब्रांच रेंडरिंग और टेक्स्ट निकालने के लिए The KillerPDF.Engine का उपयोग करती है। Tesseract OCR के बैकअप के रूप में उपलब्ध रहता है। इंजन के मौजूदा API के लिए डेवलपर गाइड देखें।",
+  "id": "Cabang pengembangan 1.9 menggunakan The KillerPDF.Engine untuk rendering dan ekstraksi teks. Tesseract tetap tersedia sebagai cadangan OCR. Lihat panduan pengembang untuk API mesin saat ini.",
   "en": "The 1.9 development branch uses The KillerPDF.Engine for rendering and text extraction. Tesseract remains available as an OCR fallback. See the developer guide for current engine APIs."
 };
   var publicLabels = {
@@ -298,7 +370,13 @@
   "zh-cn": "可下载的 PDF",
   "bn": "ডাউনলোডযোগ্য PDF",
   "sv": "nedladdningsbara PDF:er",
-  "ko": "다운로드 가능한 PDF"
+  "ko": "다운로드 가능한 PDF",
+  "ar": "ملفات PDF قابلة للتنزيل",
+  "he": "קובצי PDF להורדה",
+  "fa": "PDFهای قابل دانلود",
+  "ur": "ڈاؤن لوڈ کے قابل PDF",
+  "hi": "डाउनलोड करने योग्य PDF",
+  "id": "PDF yang dapat diunduh"
 };
   var coverCopy = {
   "sl": "Prekrivni pravokotnik vizualno skrije izvirne besede. Ne odstrani spodnjega besedila ali slike. Prilagodite njegovo velikost, da povsem prekrije stare besede.",
@@ -322,13 +400,24 @@
   "zh-cn": "遮盖框只会在视觉上隐藏原有文字，不会移除底下的文字或图像。请调整大小，直到完全遮住原有文字。",
   "bn": "আবরণটি মূল শব্দগুলো শুধু দৃশ্যত ঢেকে রাখে। এটি নিচের লেখা বা ছবি মুছে ফেলে না। সব শব্দ ঢাকা না পড়া পর্যন্ত এর আকার পরিবর্তন করুন।",
   "sv": "Täckrutan döljer de ursprungliga orden visuellt. Den tar inte bort texten eller bilden under. Ändra storleken tills de gamla orden är helt täckta.",
-  "ko": "덮개는 원래 단어를 화면에서만 가립니다. 아래에 있는 텍스트나 이미지는 제거하지 않습니다. 이전 단어가 완전히 가려질 때까지 크기를 조절하세요."
+  "ko": "덮개는 원래 단어를 화면에서만 가립니다. 아래에 있는 텍스트나 이미지는 제거하지 않습니다. 이전 단어가 완전히 가려질 때까지 크기를 조절하세요.",
+  "ar": "يخفي الغطاء الكلمات الأصلية بصريًا فقط، ولا يزيل النص أو الصورة الموجودة تحته. غيّر حجمه حتى تُغطّى الكلمات القديمة بالكامل.",
+  "he": "הכיסוי מסתיר את המילים המקוריות באופן חזותי בלבד. הוא לא מסיר את הטקסט או התמונה שמתחתיו. שנו את גודלו עד שהמילים הישנות מכוסות לגמרי.",
+  "fa": "پوشش فقط واژه‌های اصلی را از دید پنهان می‌کند و متن یا تصویر زیر آن را حذف نمی‌کند. اندازه‌اش را تغییر دهید تا واژه‌های قبلی کاملاً پوشیده شوند.",
+  "ur": "کور اصل الفاظ کو صرف نظر سے چھپاتا ہے۔ یہ نیچے موجود متن یا تصویر کو نہیں ہٹاتا۔ اس کا سائز تب تک بدلیں جب تک پرانے الفاظ پوری طرح ڈھک نہ جائیں۔",
+  "hi": "कवर मूल शब्दों को केवल दृश्य रूप से छिपाता है। यह नीचे का टेक्स्ट या चित्र नहीं हटाता। इसका आकार तब तक बदलें जब तक पुराने शब्द पूरी तरह ढक न जाएँ।",
+  "id": "Penutup hanya menyembunyikan kata-kata asli secara visual. Penutup tidak menghapus teks atau gambar di bawahnya. Ubah ukurannya hingga kata-kata lama tertutup sepenuhnya."
 };
   var development = window.KPDF_ENGINE_FACTS && /^1\.9\./.test(window.KPDF_ENGINE_FACTS.version);
   window.KPDF_SITE_INFO.development = !!development;
   window.KPDF_SITE_INFO.backend = function (language) { return backend[language] || backend.en; };
-  Object.keys(window.I18N || {}).forEach(function (language) {
-    var strings = window.I18N[language];
+  /* Runs once per language: at load for every language already in I18N, and from kp-i18n-load.js when a
+     language that lives in its own file arrives later. */
+  var prepared = {};
+  function prepare(language) {
+    var strings = window.I18N && window.I18N[language];
+    if (!strings || prepared[language]) return;
+    prepared[language] = true;
     keys.forEach(function (key) { strings[key] = window.KPDF_SITE_INFO.text(language, key); });
     strings.ph_36 = '<code>Ctrl+</code> / <code>Ctrl-</code>: ' + strings.ph_36;
     strings.pt_144 = '<code>Ctrl+</code> / <code>Ctrl-</code>: ' + strings.pt_144;
@@ -346,8 +435,8 @@
     strings.tech_runtime_desc = strings.ph_309 + ' ' + strings.ph_310;
     strings.pt_150 = strings.pt_150.replace(/16([\s.,\u00A0]?)384/g, function (_, separator) { return '32' + separator + '768'; }).replace(/১৬,৩৮৪/g, '৩২,৭৬৮');
     strings.corpus_stat_public = publicLabels[language];
-    strings.f_ocr_d = strings.f_ocr_d.replace(/[^.!?。！？।]*Tesseract[^.!?。！？।]*[.!?。！？।]?\s*$/, '').trim();
-    strings.f_ocr_d += ' ' + strings.pt_49.split(/[.!。।]\s*/)[0] + '.';
+    strings.f_ocr_d = strings.f_ocr_d.replace(/[^.!?。！？।۔؟]*Tesseract[^.!?。！？।۔؟]*[.!?。！？।۔؟]?\s*$/, '').trim();
+    strings.f_ocr_d += ' ' + strings.pt_49.split(/[.!。।۔]\s*/)[0] + ({ ur: '۔', hi: '।' }[language] || '.');
     if (development) {
       ['b2_d', 'f_view_d_172', 'pa_10'].forEach(function (key) {
         strings[key] = strings[key].replace(/PDFium/g, 'The KillerPDF.Engine');
@@ -356,5 +445,7 @@
       strings.pt_25 = 'The KillerPDF.Engine';
       strings.pt_31 = 'The KillerPDF.Engine; Tesseract 5.2';
     }
-  });
+  }
+  window.KPDF_SITE_INFO.prepare = prepare;
+  Object.keys(window.I18N || {}).forEach(prepare);
 })();

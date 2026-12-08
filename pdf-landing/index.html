@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Free, open-source PDF editor for Windows that also reads EPUB books and DjVu scans. Installer or portable edition. No account, subscription, or telemetry. GPLv3.">
 <meta name="twitter:image" content="https://killerpdf.net/og-image.jpg">
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="4036b11d-f6c0-4254-b448-933d3e38b0cb"></script>
-<link rel="stylesheet" href="kp.css?v=43">
+<link rel="stylesheet" href="kp.css?v=44">
 <style>
 /* ---- Page-specific (landing) ---- */
 .content-inner { max-width: 1180px; margin: 0 auto; padding: 0 28px 50px; }
@@ -223,6 +223,12 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <button class="lang-item" data-lang="it">Italiano</button>
 <button class="lang-item" data-lang="ja">&#26085;&#26412;&#35486;</button>
 <button class="lang-item" data-lang="ko">&#54620;&#44397;&#50612;</button>
+<button class="lang-item" data-lang="ar">العربية</button>
+<button class="lang-item" data-lang="he">עברית</button>
+<button class="lang-item" data-lang="fa">فارسی</button>
+<button class="lang-item" data-lang="ur">اردو</button>
+<button class="lang-item" data-lang="hi">हिन्दी</button>
+<button class="lang-item" data-lang="id">Bahasa Indonesia</button>
 <button class="lang-item" data-lang="kk">Қазақша</button>
 <button class="lang-item" data-lang="hu">Magyar</button>
 <button class="lang-item" data-lang="pl">Polski</button>
@@ -314,7 +320,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="fx"><h3 data-i18n="f_split_t">Split pane</h3><p data-i18n="f_split_d_172">F10 shows two documents side by side in one window, sharing the same toolbar and sidebar while keeping independent view and invert settings. Drag a tab from one pane to the other, and F10 again closes the split.</p></div>
 <div class="fx"><h3 data-i18n="pi19_f_toolsearch_t">Search Tools</h3><p data-i18n="pi19_f_toolsearch_d">Press Ctrl+K and type what you want to do. Every tool and command is listed by name with its shortcut, in English and in the interface language, and Enter runs it. Shortcuts are customizable and every tool is one letter.</p></div>
 <div class="fx"><h3 data-i18n="pi193_f_color_t">Color management</h3><p data-i18n="pi193_f_color_d">Pages are color-managed on standard monitors that have a color profile, and CMYK colors follow one working profile everywhere a page is shown, printed or exported. A printer proof previews a document on a given printer and paper, with paper and black ink simulation, overprint and gamut warnings. HDR output is still in progress.</p></div>
-<div class="fx"><h3 data-i18n="f_themes_t">Themes &amp; languages</h3><p data-i18n="f_themes_d_172">Fourteen themes - Dark, Light, Black, 98SE, Trash Polka, Blood, Greed, Cyanotic, Ectoplasm, Decay, Malaise, Sepulchre, Delirium and Mourning - all switchable live. Five of them - Dark, Light, Black, 98SE and Trash Polka - each take one of eight accent colors, so 49 looks in all. UI localized in twenty-two languages, including Vietnamese, Kazakh, Polish, Hungarian and Russian.</p></div>
+<div class="fx"><h3 data-i18n="f_themes_t">Themes &amp; languages</h3><p data-i18n="f_themes_d_172">Fourteen themes - Dark, Light, Black, 98SE, Trash Polka, Blood, Greed, Cyanotic, Ectoplasm, Decay, Malaise, Sepulchre, Delirium and Mourning - all switchable live. Five of them - Dark, Light, Black, 98SE and Trash Polka - each take one of eight accent colors, so 49 looks in all. UI localized in twenty-eight languages, including Arabic, Hindi, Vietnamese, Kazakh, Polish, Hungarian and Russian.</p></div>
 </div>
 </div>
 <div class="tabpanel" data-panel="1" id="grp-1" role="tabpanel" aria-labelledby="grp-tab-1">
@@ -348,7 +354,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="fx-list">
 <div class="fx"><h3 data-i18n="pi19_f_export_t">Export to Office &amp; more</h3><p data-i18n="pi19_f_export_d">Export to Word, Excel, PowerPoint, HTML, Markdown, text or JSON with a page range and a review of what the format cannot carry. Pull a ruled table into XLSX or CSV after correcting its cells, or export pages as images.</p><p data-i18n="pi195_f_export_epub">Save a PDF as an EPUB 3 book that reflows like a real ebook, with chapters and a table of contents.</p></div>
 <div class="fx"><h3 data-i18n="pi19_f_convert_t">Convert &amp; scan in</h3><p data-i18n="pi193_f_convert_d">Turn an EPUB book into a PDF with its text, links and bookmarks, or a DjVu scan into a PDF with its text layer and bookmarks, turn a .docx or .xlsx into a PDF without Office, convert legacy .doc and .xls through an installed Word or Excel with macros disabled, or scan straight into a new PDF through TWAIN.</p></div>
-<div class="fx"><h3 data-i18n="f_ocr_t">OCR built in</h3><p data-i18n="pi19_f_ocr_d">OCR a page or a dragged region to the clipboard, make a scanned PDF searchable, or convert a scan's words into real, editable text with a review of the uncertain ones. Twenty-two languages, all on device; every model, English included, downloads on first use and stays cached.</p></div>
+<div class="fx"><h3 data-i18n="f_ocr_t">OCR built in</h3><p data-i18n="pi19_f_ocr_d">OCR a page or a dragged region to the clipboard, make a scanned PDF searchable, or convert a scan's words into real, editable text with a review of the uncertain ones. Twenty-eight languages, all on device; every model, English included, downloads on first use and stays cached.</p></div>
 </div>
 </div>
 <div class="tabpanel" data-panel="5" id="grp-5" role="tabpanel" aria-labelledby="grp-tab-5">
@@ -422,12 +428,13 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 </div>
 <div class="egg-toast" id="eggToast"></div>
 
-<script src="kp-i18n.js?v=32"></script>
+<script src="kp-i18n.js?v=33"></script>
+<script src="kp-i18n-load.js?v=2"></script>
 <script src="brand-layout.js?v=1"></script>
 <script src="engine/engine-site-facts.js?v=1.9.5"></script>
-<script src="kp-site-info.js?v=2"></script>
+<script src="kp-site-info.js?v=3"></script>
 <script src="trash-polka.js?v=1"></script>
-<script src="kp.js?v=24"></script>
+<script src="kp.js?v=25"></script>
 <script>
 (function () {
   // The tagline's translations carry a line break for the old centered hero; the left-aligned
@@ -490,7 +497,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
     if (!groupStage) return;
     if (last && last.classList.contains('on')) {
       var t = last.getBoundingClientRect(), b = groupStage.getBoundingClientRect();
-      edge = t.width > 0 && t.right >= b.right - 1;
+      edge = t.width > 0 && (getComputedStyle(groupStage).direction === 'rtl' ? t.left <= b.left + 1 : t.right >= b.right - 1);
     }
     groupStage.classList.toggle('last-on', edge);
   }

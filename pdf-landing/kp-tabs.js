@@ -20,14 +20,16 @@
     [].forEach.call(document.querySelectorAll('.features2 .tabs'), function (s) {
       var stage = s.parentNode.querySelector('.feature-stage');
       function update() {
-        var rest = s.scrollWidth - s.clientWidth - s.scrollLeft;
-        s.classList.toggle('more-left', s.scrollLeft > 2);
-        s.classList.toggle('more-right', rest > 2);
+        /* Right-to-left strips start at the right and scroll toward negative scrollLeft. */
+        var rtl = getComputedStyle(s).direction === 'rtl';
+        var max = s.scrollWidth - s.clientWidth, hiddenLeft = rtl ? max + s.scrollLeft : s.scrollLeft;
+        s.classList.toggle('more-left', hiddenLeft > 2);
+        s.classList.toggle('more-right', max - hiddenLeft > 2);
         if (!stage) return;
         var all = s.querySelectorAll('.tab'), last = all[all.length - 1], edge = false;
         if (last && last.classList.contains('on')) {
           var t = last.getBoundingClientRect(), b = stage.getBoundingClientRect();
-          edge = t.width > 0 && t.right >= b.right - 1;
+          edge = t.width > 0 && (rtl ? t.left <= b.left + 1 : t.right >= b.right - 1);
         }
         stage.classList.toggle('last-on', edge);
       }
@@ -285,7 +287,10 @@
       if (!hit) return false;
       panels.forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-panel') === id); });
       mark();
-      strip.scrollLeft = Math.max(0, hit.offsetLeft - 40);
+      if (getComputedStyle(strip).direction === 'rtl') {
+        var sr = strip.getBoundingClientRect(), hr = hit.getBoundingClientRect();
+        strip.scrollLeft = Math.min(0, strip.scrollLeft + hr.right - (sr.right - 40));
+      } else strip.scrollLeft = Math.max(0, hit.offsetLeft - 40);
       return true;
     }
     /* A hash names a tab, or anything inside a panel: pick that panel, open its card, show it. */
