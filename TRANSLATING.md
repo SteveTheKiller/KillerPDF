@@ -13,7 +13,9 @@ Each language is a single XAML `ResourceDictionary` file in the `Strings/` folde
 - `fa-IR.xaml` - Persian (machine translation, review welcome)
 - `fr-FR.xaml` - French
 - `he-IL.xaml` - Hebrew (machine translation, review welcome)
+- `hi-IN.xaml` - Hindi (machine translation, review welcome)
 - `hu-HU.xaml` - Hungarian
+- `id-ID.xaml` - Indonesian (machine translation, review welcome)
 - `it-IT.xaml` - Italian
 - `ja-JP.xaml` - Japanese
 - `kk-KZ.xaml` - Kazakh

@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.10] - Unreleased
 
-1.9.10 adds Arabic, Hebrew, Persian and Urdu with a right-to-left interface, makes the era in a text stamp's date follow the app's language, Remove Content in Area matches the page's own color, print jobs send opaque pages, OCR keeps the codes in shaded tables, a text box over page text moves on the first drag, and the Sign card's text stamp list uses the window's height.
+1.9.10 adds Arabic, Hebrew, Persian and Urdu with a right-to-left interface, adds Hindi and Indonesian, makes the era in a text stamp's date follow the app's language, Remove Content in Area matches the page's own color, print jobs send opaque pages, OCR keeps the codes in shaded tables, a text box over page text moves on the first drag, and the Sign card's text stamp list uses the window's height.
 
 ### Fixed
 
@@ -23,6 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Added
 
 - Arabic, Hebrew, Persian and Urdu, in the app, the installer and the Explorer preview pane, with OCR for all four. The interface reads right to left in each of them: windows, menus and tooltips turn around, while pages and the marks on them stay as they are.
+- Hindi and Indonesian, in the app, the installer and the Explorer preview pane, with OCR for both.
 
 ## [1.9.9] - 2026-12-05
 

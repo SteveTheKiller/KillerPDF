@@ -74,6 +74,12 @@ namespace KillerPDF.Controls
                     R(d, "#c60b1e", 0, 0, 24, 24); R(d, "#ffc400", 0, 6, 24, 12); break;
                 case Locale.Fr:
                     R(d, "#0055a4", 0, 0, 8, 24); R(d, "#ffffff", 8, 0, 8, 24); R(d, "#ef4135", 16, 0, 8, 24); break;
+                case Locale.HiIN:
+                    R(d, "#ff9933", 0, 0, 24, 8); R(d, "#ffffff", 0, 8, 24, 8); R(d, "#138808", 0, 16, 24, 8);
+                    S(d, "#000080", 0.7, "M9.2 12 a2.8 2.8 0 1 0 5.6 0 a2.8 2.8 0 1 0 -5.6 0");
+                    S(d, "#000080", 0.4, "M12 9.2 v5.6 M9.2 12 h5.6 M10 10 l4 4 M14 10 l-4 4"); break;
+                case Locale.IdID:
+                    R(d, "#ce1126", 0, 0, 24, 12); R(d, "#ffffff", 0, 12, 24, 12); break;
                 case Locale.HuHU:
                     R(d, "#ce2939", 0, 0, 24, 8); R(d, "#ffffff", 0, 8, 24, 8); R(d, "#477050", 0, 16, 24, 8); break;
                 case Locale.ItIT:

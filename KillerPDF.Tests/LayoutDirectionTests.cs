@@ -19,6 +19,8 @@ public sealed class LayoutDirectionTests
     [InlineData("de-DE", false)]
     [InlineData("ja-JP", false)]
     [InlineData("bn-BD", false)]
+    [InlineData("hi-IN", false)]
+    [InlineData("id-ID", false)]
     public void DirectionFollowsTheLanguage(string culture, bool rightToLeft)
     {
         Assert.Equal(rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
