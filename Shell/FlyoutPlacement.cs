@@ -64,6 +64,15 @@ namespace KillerPDF.Controls
     ///     AttachInsidePane(menu or popup, button, alignRight)
     ///                                           8px inside the pane's top corner, for a flyout
     ///                                           anchored to a button inside the pane
+    ///
+    /// Right-to-left windows (Arabic, Hebrew, Persian, Urdu) mirror every rule above: left and
+    /// right here mean the start and end of the reading direction. A left sidebar's rail sits on
+    /// the window's right, so its menus open in the pane beside it, eight pixels in from the
+    /// rail; a top strip's buttons sit at its left end, so its menus take the pane's left corner.
+    /// WPF anchors a custom placement at a right-to-left target's visual top-right but still adds
+    /// the offset to the right, which hung every menu off the window's right edge (2026-12-07).
+    /// Each placement is worked out in the target's own mirrored frame and goes through
+    /// ScreenX, which turns it into the offset WPF wants.
     /// </summary>
     internal static class FlyoutPlacement
     {
@@ -107,6 +116,14 @@ namespace KillerPDF.Controls
 
         private static FrameworkElement? Root =>
             _root ?? (_pane == null ? null : Window.GetWindow(_pane)?.Content as FrameworkElement) ?? _pane;
+
+        /// <summary>A placement's x worked out in the target's own frame (the popup's start edge,
+        /// measured from the target's start edge along the reading direction), as the offset WPF
+        /// adds. A right-to-left target's origin is its visual top-right, and WPF adds the offset
+        /// to the right of it without mirroring, so the popup's own width goes back in. An app's
+        /// own custom placements use it too.</summary>
+        internal static double ScreenX(double x, double popupWidth, DependencyObject? target)
+            => target is FrameworkElement { FlowDirection: FlowDirection.RightToLeft } ? -x - popupWidth : x;
 
         /// <summary>The pane's visible foot: given the root placement measures in, the Y of the
         /// strip's top in that root's DIPs, or NaN while no strip covers the foot. Stored on the
@@ -244,7 +261,7 @@ namespace KillerPDF.Controls
                 double windowFoot = rootSize.Y - inY - popupSize.Height + halo.Bottom * fy;
                 y = System.Math.Max(windowTop, System.Math.Min(y, System.Math.Min(cornerY, windowFoot)));
             }
-            return [new CustomPopupPlacement(new Point(x, y), PopupPrimaryAxis.None)];
+            return [new CustomPopupPlacement(new Point(ScreenX(x, popupSize.Width, root), y), PopupPrimaryAxis.None)];
         }
 
         // The FlyoutCard halo for the fixed placements below, which measure against the pane.
@@ -259,7 +276,7 @@ namespace KillerPDF.Controls
             popup.PlacementTarget = _pane;
             popup.Placement = PlacementMode.Custom;
             popup.CustomPopupPlacementCallback =
-                (_, _, _) => [new CustomPopupPlacement(new Point(0, 0), PopupPrimaryAxis.None)];
+                (popupSize, _, _) => [new CustomPopupPlacement(new Point(ScreenX(0, popupSize.Width, popup.PlacementTarget), 0), PopupPrimaryAxis.None)];
         }
 
         /// <summary>The title bar's menus (a lock button) open in the pane's top-right corner, 8px
@@ -274,7 +291,7 @@ namespace KillerPDF.Controls
             {
                 var halo = FlyoutCardHalo();
                 return [new CustomPopupPlacement(new Point(
-                    targetSize.Width - popupSize.Width + halo.Right - Inset,
+                    ScreenX(targetSize.Width - popupSize.Width + halo.Right - Inset, popupSize.Width, menu.PlacementTarget),
                     Inset - halo.Top), PopupPrimaryAxis.None)];
             };
         }
@@ -292,7 +309,7 @@ namespace KillerPDF.Controls
                 var halo = FlyoutCardHalo();
                 double x = targetSize.Width - popupSize.Width + halo.Right;
                 double y = targetSize.Height - halo.Top + 4;
-                return [new CustomPopupPlacement(new Point(x, y), PopupPrimaryAxis.None)];
+                return [new CustomPopupPlacement(new Point(ScreenX(x, popupSize.Width, button), y), PopupPrimaryAxis.None)];
             };
         }
 
@@ -320,7 +337,7 @@ namespace KillerPDF.Controls
                 double y = center - visibleHeight / 2 - halo.Top;
                 double top = Inset - halo.Top;
                 double bottom = targetSize.Height - popupSize.Height + halo.Bottom - Inset;
-                return [new CustomPopupPlacement(new Point(x, Math.Max(top, Math.Min(bottom, y))), PopupPrimaryAxis.None)];
+                return [new CustomPopupPlacement(new Point(ScreenX(x, popupSize.Width, pane), Math.Max(top, Math.Min(bottom, y))), PopupPrimaryAxis.None)];
             };
         }
 
@@ -351,19 +368,25 @@ namespace KillerPDF.Controls
                 if (_pane == null || button is not FrameworkElement element)
                     return [new CustomPopupPlacement(new Point(0, targetSize.Height + 8), PopupPrimaryAxis.None)];
                 FrameworkElement? face = card();
+                // The card's visible left edge and top, measured from the popup's own visual
+                // top-left, in device pixels. Screen points are visual, so a mirrored card or popup
+                // reads the same as an unmirrored one.
                 Vector faceOffset = new();
                 double faceWidth = popupSize.Width;
-                if (face != null && PresentationSource.FromVisual(face) is { RootVisual: Visual root, CompositionTarget: { } target })
+                if (face != null && PresentationSource.FromVisual(face)?.RootVisual is FrameworkElement popupRoot)
                 {
-                    var transform = face.TransformToAncestor(root);
-                    Point left = target.TransformToDevice.Transform(transform.Transform(new Point()));
-                    Point right = target.TransformToDevice.Transform(transform.Transform(new Point(face.ActualWidth, 0)));
-                    faceOffset = (Vector)left;
-                    faceWidth = right.X - left.X;
+                    Point a = face.PointToScreen(new Point()), b = face.PointToScreen(new Point(face.ActualWidth, 0));
+                    Point c = popupRoot.PointToScreen(new Point()), d = popupRoot.PointToScreen(new Point(popupRoot.ActualWidth, 0));
+                    faceOffset = new Vector(Math.Min(a.X, b.X) - Math.Min(c.X, d.X), a.Y - c.Y);
+                    faceWidth = Math.Abs(b.X - a.X);
                 }
+                // The pane's start corner is its visual right in a right-to-left window, so the card
+                // hangs leftward from that point; its end corner is then the visual left.
+                bool cardEndsAtPoint = alignRight != (_pane.FlowDirection == FlowDirection.RightToLeft);
                 Point desired = _pane.PointToScreen(new Point(alignRight ? _pane.ActualWidth - Inset : Inset, Inset));
-                Vector position = desired - element.PointToScreen(new Point()) - faceOffset;
-                if (alignRight) position.X -= faceWidth;
+                Point origin = element.PointToScreen(new Point());
+                Vector position = desired - origin - faceOffset;
+                if (cardEndsAtPoint) position.X -= faceWidth;
                 return [new CustomPopupPlacement((Point)position, PopupPrimaryAxis.None)];
             };
     }

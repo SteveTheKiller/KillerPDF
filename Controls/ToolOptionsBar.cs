@@ -371,14 +371,16 @@ namespace KillerPDF.Controls
             KeyboardNavigation.SetControlTabNavigation(frame, KeyboardNavigationMode.Cycle);
             // Below its own button, 4 down. The "..." button sits at the row's right end, so the menu
             // lines up with the button's right edge and opens leftward into the pane, never past it.
+            // A right-to-left window mirrors both: the same edges, read from the reading direction.
             var popup = new Popup
             {
                 PlacementTarget = target, Placement = PlacementMode.Custom, VerticalOffset = 0,
                 StaysOpen = false, AllowsTransparency = true, Child = frame,
                 CustomPopupPlacementCallback = (popupSize, targetSize, _) =>
                 [
-                    new CustomPopupPlacement(new Point(rightAligned ? targetSize.Width - popupSize.Width : 0, targetSize.Height + 4),
-                        PopupPrimaryAxis.Horizontal),
+                    new CustomPopupPlacement(new Point(
+                        FlyoutPlacement.ScreenX(rightAligned ? targetSize.Width - popupSize.Width : 0, popupSize.Width, target),
+                        targetSize.Height + 4), PopupPrimaryAxis.Horizontal),
                 ]
             };
             bool returnFocus = false;
