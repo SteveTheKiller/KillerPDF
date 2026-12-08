@@ -280,6 +280,20 @@ public sealed class DamagedSourcePageOperationsTests : IDisposable
         Assert.Equal(2, PdfPageInformation.Read(PdfDocument.Open(File.ReadAllBytes(path))).Count);
     }
 
+    [Fact]
+    public void ARebuildTheRepairCannotWalkCountsAsAFailedRepair()
+    {
+        byte[] damaged = DamagedTwoPagePdf();
+        string path = Write("damaged.pdf", damaged);
+
+        // The rebuilt copy opens strictly, but its catalog names a key twice, which only the repair's walk meets.
+        bool normalized = PdfEngineIntegration.TryNormalizeDamagedCopy(path, damaged,
+            _ => throw new NotSupportedException("The PDF object-number range is too large to rewrite."),
+            copy => File.WriteAllBytes(copy, DamagedPrintTests.DuplicateCatalogKey()));
+
+        Assert.False(normalized);
+    }
+
     // A valid two-page file whose startxref points past the end, which the strict parser refuses
     // and compatibility recovery rebuilds. The asserts keep the fixture honest.
     private static byte[] DamagedTwoPagePdf()

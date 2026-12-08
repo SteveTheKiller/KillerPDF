@@ -83,7 +83,8 @@ namespace KillerPDF.Services
             return lastOnLine >= 0 ? lastOnLine + 1 : words.Count;
         }
 
-        // A line reads right to left when most of its neighboring words step leftward.
+        // A line reads right to left when most of its neighboring words step leftward. A line with one word or a tied
+        // vote says nothing, so the steps between neighbors on every line of the page decide.
         private static bool ReadsRightToLeft(List<PdfOcrPixelWord> words, PdfOcrPixelWord extra)
         {
             int leftward = 0, rightward = 0;
@@ -91,14 +92,19 @@ namespace KillerPDF.Services
             foreach (PdfOcrPixelWord word in words)
             {
                 if (!SameLine(word, extra)) continue;
-                if (previous is not null)
-                {
-                    if (word.Left < previous.Left) leftward++;
-                    else if (word.Left > previous.Left) rightward++;
-                }
+                if (previous is not null) Step(previous, word);
                 previous = word;
             }
+            if (leftward != rightward) return leftward > rightward;
+            for (int i = 1; i < words.Count; i++)
+                if (SameLine(words[i - 1], words[i])) Step(words[i - 1], words[i]);
             return leftward > rightward;
+
+            void Step(PdfOcrPixelWord from, PdfOcrPixelWord to)
+            {
+                if (to.Left < from.Left) leftward++;
+                else if (to.Left > from.Left) rightward++;
+            }
         }
 
         // A gap of more than a line's height between two lines is a paragraph break, which the automatic pass's own

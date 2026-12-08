@@ -181,7 +181,9 @@ internal static partial class PdfEngineIntegration
                 if (WriterProtectedContentRefusal(error) is DamagedSaveRefusal writerRefusal)
                     throw new DamagedSaveRefusedException(writerRefusal);
                 rebuild(path);
-                _ = PdfDocument.Open(File.ReadAllBytes(path));
+                // The same walk the rewrite had to pass, so a rebuild the repair cannot read fails here and
+                // the caller reports the original error.
+                _ = PdfSaveSanitizer.RepairHarmlessArtifacts(PdfDocument.Open(File.ReadAllBytes(path)));
                 return true;
             }
         }

@@ -64,6 +64,16 @@ public sealed class OcrSparseWordMergeTests
     }
 
     [Fact]
+    public void AOneWordLineTakesItsDirectionFromThePage()
+    {
+        // The second line has a single word, so only the page's other lines say it reads right to left.
+        PdfOcrPixelWord[] page = [Word("ثلاثة", 500, 100), Word("اثنان", 400, 100), Word("واحد", 300, 100),
+            Word("أربعة", 500, 200)];
+        PdfOcrResult result = OcrSparseWordMerge.Merge("x", 0.9f, page, [Word("4814", 400, 200, 60)]);
+        Assert.Equal(["ثلاثة", "اثنان", "واحد", "أربعة", "4814"], result.Words.Select(word => word.Text));
+    }
+
+    [Fact]
     public void AddingAWordKeepsTheBreakBetweenParagraphs()
     {
         PdfOcrPixelWord[] words = [Word("First", 300, 100), Word("Second", 300, 200)];
