@@ -53,7 +53,7 @@ public sealed class LegacyWindowsNoticeTests
         Assert.Contains("Windows 10", english);
 
         string[] files = Directory.GetFiles(strings, "*.xaml");
-        Assert.Equal(22, files.Length);
+        Assert.Equal(26, files.Length);
         foreach (string file in files)
         {
             string text = Read(file);

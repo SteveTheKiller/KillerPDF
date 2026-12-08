@@ -30,10 +30,13 @@ namespace KillerLauncher
 
         // The window's text face and the UiFont and HeadingFont resources follow the language the
         // launcher's strings load for. This runs before InitializeComponent so the XAML's
-        // StaticResource lookups find the application-level resources.
+        // StaticResource lookups find the application-level resources. A right-to-left language
+        // (Arabic, Hebrew) also turns the window around, the same way the application does.
         internal static void ApplyLanguageFonts(Window window)
         {
             string locale = LauncherStrings.CurrentLocale();
+            window.FlowDirection = new System.Globalization.CultureInfo(locale).TextInfo.IsRightToLeft
+                ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             var baseUri = new Uri("pack://application:,,,/" + typeof(InstallerWizard).Assembly.GetName().Name + ";component/");
             window.FontFamily = new FontFamily(baseUri, LauncherFonts.Ui(locale));
             if (Application.Current == null) return;

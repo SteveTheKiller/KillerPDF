@@ -19,11 +19,14 @@ namespace KillerPDF.Controls
         private static readonly (Locale Loc, string Name, string Code)[] Languages =
         [
             (Locale.EnUS, "English", "en-US"),
+            (Locale.Ar,   "\x0627\x0644\x0639\x0631\x0628\x064A\x0629", "ar"),
             (Locale.Bn,   "\u09AC\u09BE\u0982\u09B2\u09BE", "bn"),
             (Locale.CsCZ, "\u010Ce\u0161tina", "cs-CZ"),
             (Locale.De,   "Deutsch", "de-DE"),
             (Locale.Es,   "Espa\u00F1ol", "es"),
+            (Locale.FaIR, "\u0641\u0627\u0631\u0633\u06CC", "fa-IR"),
             (Locale.Fr,   "Fran\u00E7ais", "fr-FR"),
+            (Locale.HeIL, "\u05E2\u05D1\u05E8\u05D9\u05EA", "he-IL"),
             (Locale.HuHU, "Magyar", "hu-HU"),
             (Locale.ItIT, "Italiano", "it-IT"),
             (Locale.JaJP, "\u65E5\u672C\u8A9E", "ja-JP"),
@@ -37,6 +40,7 @@ namespace KillerPDF.Controls
             (Locale.SvSE, "Svenska", "sv-SE"),
             (Locale.TrTR, "T\u00FCrk\u00E7e", "tr-TR"),
             (Locale.UkUA, "\u0423\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u0430", "uk-UA"),
+            (Locale.UrPK, "\u0627\u0631\u062F\u0648", "ur-PK"),
             (Locale.ViVN, "Ti\u1EBFng Vi\u1EC7t", "vi-VN"),
             (Locale.ZhCN, "\u4E2D\u6587 (\u7B80\u4F53)", "zh-CN"),
             (Locale.ZhTW, "\u4E2D\u6587 (\u7E41\u9AD4)", "zh-TW"),
@@ -113,9 +117,11 @@ namespace KillerPDF.Controls
             columns.Resources["ThemeRadioMargin"] = RowMargin;
             columns.Resources["ThemeRadioPadding"] = RowPadding(radioPad.Left, radioPad.Right);
 
-            int half = (Languages.Length + 1) / 2;
+            // Only the languages this app builds in, so no row leaves it on English (ShippedLanguages.cs).
+            var shipped = Array.FindAll(Languages, l => ShippedLanguages.Ships(LocaleManager.FileFor(l.Loc)));
+            int half = (shipped.Length + 1) / 2;
             int index = 0;
-            foreach (var (loc, name, code) in Languages)
+            foreach (var (loc, name, code) in shipped)
             {
                 var grid = new Grid();
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -124,6 +130,9 @@ namespace KillerPDF.Controls
                 var flag = LanguageFlags.Badge(loc);
                 flag.Margin = new Thickness(0, 0, 8, 0);
                 var nameBlock = new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center };
+                // Each name reads in its own language's direction, so the Brazilian Portuguese name keeps
+                // its parentheses in a right-to-left menu and the Arabic name keeps its order in a left-to-right one.
+                nameBlock.FlowDirection = LayoutDirection.For(new System.Globalization.CultureInfo(code));
                 Grid.SetColumn(nameBlock, 1);
                 var codeBlock = new TextBlock
                 {

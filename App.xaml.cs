@@ -107,6 +107,8 @@ namespace KillerPDF
             TaskScheduler.UnobservedTaskException           += OnUnobservedTaskException;
 
             base.OnStartup(e);
+            // Right-to-left languages turn every window, menu and tooltip around (LayoutDirection.cs).
+            Services.LayoutDirection.Install();
             if (Controls.ThemeMotif.TryRunCacheBuilder(e.Args, Services.AppInfo.DisplayName) is int builderExit)
             {
                 Shutdown(builderExit);

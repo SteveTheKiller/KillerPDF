@@ -5,12 +5,14 @@ using System.Windows;
 
 namespace KillerPDF.Services
 {
-    // The family's 22 UI languages, KillerPDF's set and names. en-US is always the base layer, so a
-    // locale that omits a key falls back to English; the chosen locale's file layers on top.
+    // The family's 26 UI languages, KillerPDF's set and names. Arabic, Hebrew, Persian and Urdu read
+    // right to left (LayoutDirection.cs). An app lists only the ones it ships (ShippedLanguages.cs).
+    // en-US is always the base layer, so a locale that omits a key falls back to English; the chosen
+    // locale's file layers on top.
     //
     // The choice is saved by NAME, not ordinal, so members can be reordered freely - but keep these
     // names, because they are the "Locale" setting every app already has stored.
-    internal enum Locale { EnUS, Bn, CsCZ, De, Es, Fr, HuHU, ItIT, JaJP, KkKZ, PlPL, RuRU, NbNO, PtBR, TrTR, UkUA, ViVN, ZhCN, ZhTW, SlSI, SvSE, KoKR }
+    internal enum Locale { EnUS, Bn, CsCZ, De, Es, Fr, HuHU, ItIT, JaJP, KkKZ, PlPL, RuRU, NbNO, PtBR, TrTR, UkUA, ViVN, ZhCN, ZhTW, SlSI, SvSE, KoKR, Ar, HeIL, FaIR, UrPK }
 
     /// <summary>
     /// Hot-swaps the string dictionaries at runtime. Persistence goes through the same
@@ -131,11 +133,14 @@ namespace KillerPDF.Services
 
             return language switch
             {
+                "ar" => Locale.Ar,
                 "bn" => Locale.Bn,
                 "cs" => Locale.CsCZ,
                 "de" => Locale.De,
                 "es" => Locale.Es,
+                "fa" => Locale.FaIR,
                 "fr" => Locale.Fr,
+                "he" or "iw" => Locale.HeIL,
                 "hu" => Locale.HuHU,
                 "it" => Locale.ItIT,
                 "ja" => Locale.JaJP,
@@ -148,6 +153,7 @@ namespace KillerPDF.Services
                 "tr" => Locale.TrTR,
                 "vi" => Locale.ViVN,
                 "uk" => Locale.UkUA,
+                "ur" => Locale.UrPK,
                 "nb" or "no" or "nn" => Locale.NbNO,
                 "pt" => Locale.PtBR,
                 _ => Locale.EnUS,
@@ -166,11 +172,14 @@ namespace KillerPDF.Services
         /// <summary>The Strings/ file for a locale, or null for English (base only).</summary>
         internal static string? FileFor(Locale locale) => locale switch
         {
+            Locale.Ar   => "ar",
             Locale.Bn   => "bn",
             Locale.CsCZ => "cs-CZ",
             Locale.De   => "de-DE",
             Locale.Es   => "es",
+            Locale.FaIR => "fa-IR",
             Locale.Fr   => "fr-FR",
+            Locale.HeIL => "he-IL",
             Locale.HuHU => "hu-HU",
             Locale.ItIT => "it-IT",
             Locale.JaJP => "ja-JP",
@@ -184,6 +193,7 @@ namespace KillerPDF.Services
             Locale.PtBR => "pt-BR",
             Locale.TrTR => "tr-TR",
             Locale.UkUA => "uk-UA",
+            Locale.UrPK => "ur-PK",
             Locale.ViVN => "vi-VN",
             Locale.ZhCN => "zh-CN",
             Locale.ZhTW => "zh-TW",
@@ -196,7 +206,13 @@ namespace KillerPDF.Services
         /// dates and numbers follow the Windows region instead.</summary>
         internal static CultureInfo CultureFor(Locale locale) => new(locale switch
         {
+            // The neutral Arabic culture dates in the Gregorian calendar; ar-SA would switch to Hijri.
+            Locale.Ar   => "ar",
             Locale.Bn   => "bn-BD",
+            Locale.HeIL => "he-IL",
+            // fa-IR dates in the Persian solar calendar, which is what Iran uses day to day.
+            Locale.FaIR => "fa-IR",
+            Locale.UrPK => "ur-PK",
             Locale.Es   => "es-ES",
             Locale.CsCZ => "cs-CZ",
             Locale.De   => "de-DE",

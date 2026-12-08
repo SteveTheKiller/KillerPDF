@@ -5,11 +5,14 @@
 Each language is a single XAML `ResourceDictionary` file in the `Strings/` folder. The filename must be the BCP 47 language tag for the locale:
 
 - `en-US.xaml` - English (US)
+- `ar.xaml` - Arabic (machine translation, review welcome)
 - `bn.xaml` - Bengali
 - `cs-CZ.xaml` - Czech
 - `de-DE.xaml` - German
 - `es.xaml` - Spanish
+- `fa-IR.xaml` - Persian (machine translation, review welcome)
 - `fr-FR.xaml` - French
+- `he-IL.xaml` - Hebrew (machine translation, review welcome)
 - `hu-HU.xaml` - Hungarian
 - `it-IT.xaml` - Italian
 - `ja-JP.xaml` - Japanese
@@ -23,6 +26,7 @@ Each language is a single XAML `ResourceDictionary` file in the `Strings/` folde
 - `sv-SE.xaml` - Swedish (machine translation, review welcome)
 - `tr-TR.xaml` - Turkish
 - `uk-UA.xaml` - Ukrainian
+- `ur-PK.xaml` - Urdu (machine translation, review welcome)
 - `vi-VN.xaml` - Vietnamese
 - `zh-CN.xaml` - Simplified Chinese
 - `zh-TW.xaml` - Traditional Chinese
@@ -49,6 +53,7 @@ Each language is a single XAML `ResourceDictionary` file in the `Strings/` folde
 - **Keep XML entities.** `&amp;` means `&`, `&#xE711;` is a glyph code - leave them as-is.
 - **Missing keys fall back to English.** Every language file is layered over `en-US.xaml`, so any key you don't include just shows the English text. You never have to keep a file fully in sync with new keys - translate what you can, and untranslated bits stay readable in English.
 - **Use plain hyphens (`-`), never em or en dashes (`—`, `–`),** to match the existing files, and even where your language's typography would normally call for one. This is a house style rule applied across every app and every language, so it deliberately overrides local convention. If you think it is wrong for your language, say so in the pull request rather than working around it.
+- **Right-to-left languages need nothing extra.** A language Windows reads right to left, such as Arabic, Hebrew, Persian or Urdu, turns the whole interface around on its own, while the pages themselves stay as they are. Translate "left" and "right" as the reader will see them in that layout, which is the mirror image of English.
 - The file must be valid XML. You can check by pasting it into [xmllint.com](https://www.xmllint.com) or any XML validator.
 
 ## Format string example

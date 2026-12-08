@@ -14,6 +14,8 @@ internal static class PreviewStrings
     {
         ["en-US"] = ["Fit width", "Fit page", "Zoom out", "Zoom in", "Open in KillerPDF",
             "This PDF is password protected. Open it in KillerPDF to enter the password.", "This PDF could not be previewed."],
+        ["ar"] = ["ملاءمة العرض", "ملاءمة الصفحة", "تصغير", "تكبير", "فتح في KillerPDF",
+            "ملف PDF هذا محمي بكلمة مرور. افتحه في KillerPDF لإدخال كلمة المرور.", "تعذّرت معاينة ملف PDF هذا."],
         ["bn"] = ["প্রস্থে মানান", "পৃষ্ঠায় মানান", "ছোট করুন", "বড় করুন", "KillerPDF-এ খুলুন",
             "এই PDF পাসওয়ার্ড দিয়ে সুরক্ষিত। পাসওয়ার্ড দিতে এটি KillerPDF-এ খুলুন।", "এই PDF-এর প্রিভিউ দেখানো যায়নি।"],
         ["cs-CZ"] = ["Přizpůsobit šířce", "Přizpůsobit stránce", "Oddálit", "Přiblížit", "Otevřít v KillerPDF",
@@ -24,9 +26,14 @@ internal static class PreviewStrings
         ["es"] = ["Ajustar al ancho", "Ajustar a la página", "Alejar", "Acercar", "Abrir en KillerPDF",
             "Este PDF está protegido con contraseña. Ábralo en KillerPDF para escribir la contraseña.",
             "No se puede mostrar la vista previa de este PDF."],
+        ["fa-IR"] = ["متناسب با عرض", "متناسب با صفحه", "کوچک‌نمایی", "بزرگ‌نمایی", "باز کردن در KillerPDF",
+            "این PDF با گذرواژه محافظت می‌شود. برای وارد کردن گذرواژه، آن را در KillerPDF باز کنید.",
+            "پیش‌نمایش این PDF ممکن نشد."],
         ["fr-FR"] = ["Ajuster à la largeur", "Ajuster à la page", "Zoom arrière", "Zoom avant", "Ouvrir dans KillerPDF",
             "Ce PDF est protégé par un mot de passe. Ouvrez-le dans KillerPDF pour saisir le mot de passe.",
             "Impossible d'afficher l'aperçu de ce PDF."],
+        ["he-IL"] = ["התאמה לרוחב", "התאמה לעמוד", "הקטנה", "הגדלה", "פתיחה ב-KillerPDF",
+            "קובץ PDF זה מוגן בסיסמה. פתחו אותו ב-KillerPDF כדי להזין את הסיסמה.", "לא ניתן להציג תצוגה מקדימה של קובץ PDF זה."],
         ["hu-HU"] = ["Szélességhez igazítás", "Oldalhoz igazítás", "Kicsinyítés", "Nagyítás", "Megnyitás a KillerPDF-ben",
             "Ez a PDF jelszóval védett. Nyissa meg a KillerPDF-ben a jelszó megadásához.",
             "Ennek a PDF-nek nem jeleníthető meg az előnézete."],
@@ -64,6 +71,9 @@ internal static class PreviewStrings
         ["uk-UA"] = ["За шириною", "За сторінкою", "Зменшити", "Збільшити", "Відкрити в KillerPDF",
             "Цей PDF захищено паролем. Відкрийте його в KillerPDF, щоб ввести пароль.",
             "Не вдалося показати попередній перегляд цього PDF."],
+        ["ur-PK"] = ["چوڑائی کے مطابق", "صفحے کے مطابق", "زوم آؤٹ", "زوم اِن", "KillerPDF میں کھولیں",
+            "یہ PDF پاس ورڈ سے محفوظ ہے۔ پاس ورڈ درج کرنے کے لیے اسے KillerPDF میں کھولیں۔",
+            "اس PDF کا پیش منظر نہیں دکھایا جا سکا۔"],
         ["vi-VN"] = ["Vừa chiều rộng", "Vừa trang", "Thu nhỏ", "Phóng to", "Mở trong KillerPDF",
             "PDF này được bảo vệ bằng mật khẩu. Hãy mở trong KillerPDF để nhập mật khẩu.", "Không thể xem trước PDF này."],
         ["zh-CN"] = ["适合宽度", "适合页面", "缩小", "放大", "在 KillerPDF 中打开",
@@ -75,11 +85,14 @@ internal static class PreviewStrings
     private static readonly Dictionary<string, string[]> PageProblems = new(StringComparer.OrdinalIgnoreCase)
     {
         ["en-US"] = ["This page could not be displayed completely.", "Retry"],
+        ["ar"] = ["تعذّر عرض هذه الصفحة بالكامل.", "إعادة المحاولة"],
         ["bn"] = ["এই পৃষ্ঠাটি সম্পূর্ণভাবে দেখানো যায়নি।", "আবার চেষ্টা করুন"],
         ["cs-CZ"] = ["Tuto stránku nelze zobrazit úplně.", "Zkusit znovu"],
         ["de-DE"] = ["Diese Seite konnte nicht vollständig angezeigt werden.", "Erneut versuchen"],
         ["es"] = ["No se pudo mostrar esta página por completo.", "Reintentar"],
+        ["fa-IR"] = ["این صفحه به‌طور کامل نمایش داده نشد.", "تلاش دوباره"],
         ["fr-FR"] = ["Cette page n’a pas pu être affichée entièrement.", "Réessayer"],
+        ["he-IL"] = ["לא ניתן היה להציג את העמוד הזה במלואו.", "ניסיון חוזר"],
         ["hu-HU"] = ["Ez az oldal nem jeleníthető meg teljes egészében.", "Újra"],
         ["it-IT"] = ["Non è stato possibile visualizzare completamente questa pagina.", "Riprova"],
         ["ja-JP"] = ["このページを完全に表示できませんでした。", "再試行"],
@@ -93,6 +106,7 @@ internal static class PreviewStrings
         ["sv-SE"] = ["Den här sidan kunde inte visas helt.", "Försök igen"],
         ["tr-TR"] = ["Bu sayfa tam olarak görüntülenemedi.", "Yeniden dene"],
         ["uk-UA"] = ["Не вдалося повністю відобразити цю сторінку.", "Повторити"],
+        ["ur-PK"] = ["یہ صفحہ پوری طرح نہیں دکھایا جا سکا۔", "دوبارہ کوشش کریں"],
         ["vi-VN"] = ["Không thể hiển thị đầy đủ trang này.", "Thử lại"],
         ["zh-CN"] = ["无法完整显示此页面。", "重试"],
         ["zh-TW"] = ["無法完整顯示此頁面。", "重試"]
@@ -100,6 +114,11 @@ internal static class PreviewStrings
 
     private static readonly string Language = Resolve(CultureInfo.CurrentUICulture);
     private static readonly string[] Current = Tables[Language];
+
+    // Arabic, Hebrew, Persian and Urdu read right to left, so the pane's toolbar and notices turn around with them.
+    internal static System.Windows.FlowDirection Direction =>
+        new CultureInfo(Language).TextInfo.IsRightToLeft
+            ? System.Windows.FlowDirection.RightToLeft : System.Windows.FlowDirection.LeftToRight;
 
     internal static string Get(Key key) => key >= Key.Incomplete
         ? PageProblems[Language][(int)key - (int)Key.Incomplete] : Current[(int)key];

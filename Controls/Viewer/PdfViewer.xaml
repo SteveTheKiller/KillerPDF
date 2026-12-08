@@ -669,8 +669,9 @@
                     </Grid>
                 </Border>
 
-                <!-- PDF page with annotation overlay -->
-                <ScrollViewer x:Name="PagePreviewPanel" Visibility="Collapsed" AutomationProperties.Name="{DynamicResource Str_Print_Pages}"
+                <!-- PDF page with annotation overlay. Always left to right: a right-to-left interface
+                     language must not mirror the pages or their overlays (LayoutDirection.cs). -->
+                <ScrollViewer x:Name="PagePreviewPanel" FlowDirection="LeftToRight" Visibility="Collapsed" AutomationProperties.Name="{DynamicResource Str_Print_Pages}"
                               HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Auto"
                               PanningMode="Both"

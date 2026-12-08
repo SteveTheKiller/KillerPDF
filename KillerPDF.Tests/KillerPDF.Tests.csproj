@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <Compile Include="..\Controls\MotifPlacement.cs" Link="Controls\MotifPlacement.cs" />
+    <Compile Include="..\Services\LayoutDirection.cs" Link="Services\LayoutDirection.cs" />
     <Compile Include="..\Services\PageCardLayout.cs" Link="Services\PageCardLayout.cs" />
     <Compile Include="..\Services\OcrWordBoxRepair.cs" Link="Services\OcrWordBoxRepair.cs" />
     <Compile Include="..\Services\OcrRuleLines.cs" Link="Services\OcrRuleLines.cs" />

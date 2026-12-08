@@ -49,6 +49,20 @@ namespace KillerPDF.Controls
         {
             switch (locale)
             {
+                // Arabic is the language of more than twenty countries, so it gets no one country's flag:
+                // its letter ain on green.
+                case Locale.Ar:
+                    R(d, "#007a3d", 0, 0, 24, 24); Letter(d, "#ffffff", "\x0639", "ar"); break;
+                case Locale.HeIL:
+                    R(d, "#ffffff", 0, 0, 24, 24); R(d, "#0038b8", 0, 3.5, 24, 3); R(d, "#0038b8", 0, 17.5, 24, 3);
+                    S(d, "#0038b8", 1, "M12 8.2 L15.3 13.9 L8.7 13.9 Z M12 15.8 L8.7 10.1 L15.3 10.1 Z"); break;
+                case Locale.FaIR:
+                    R(d, "#239f40", 0, 0, 24, 8); R(d, "#ffffff", 0, 8, 24, 8); R(d, "#da0000", 0, 16, 24, 8);
+                    S(d, "#da0000", 0.9, "M12 9.2 v5.6 M10.4 9.8 a2.4 2.4 0 0 0 0 4.4 M13.6 9.8 a2.4 2.4 0 0 1 0 4.4"); break;
+                case Locale.UrPK:
+                    R(d, "#ffffff", 0, 0, 6, 24); R(d, "#01411c", 6, 0, 18, 24);
+                    C(d, "#ffffff", 14.6, 12.4, 5); C(d, "#01411c", 16, 11.2, 4.3);
+                    P(d, "#ffffff", "M18 7.9 L18.38 8.97 L19.52 9.01 L18.62 9.7 L18.94 10.79 L18 10.15 L17.06 10.79 L17.38 9.7 L16.48 9.01 L17.62 8.97 Z"); break;
                 case Locale.Bn:
                     R(d, "#006a4e", 0, 0, 24, 24); C(d, "#f42a41", 10.5, 12, 6); break;
                 case Locale.CsCZ:
@@ -133,5 +147,17 @@ namespace KillerPDF.Controls
 
         private static void S(DrawingCollection d, string stroke, double width, string path) =>
             d.Add(new GeometryDrawing(null, new Pen(B(stroke), width), Geometry.Parse(path)));
+
+        /// <summary>One letter, drawn as an outline from Segoe UI and centered on the 24x24 grid.</summary>
+        private static void Letter(DrawingCollection d, string fill, string letter, string culture)
+        {
+            var text = new FormattedText(letter, new System.Globalization.CultureInfo(culture),
+                FlowDirection.RightToLeft, new Typeface("Segoe UI"), 16, Brushes.White, 1.0);
+            Geometry glyph = text.BuildGeometry(new Point(0, 0));
+            Rect bounds = glyph.Bounds;
+            if (bounds.IsEmpty) return;
+            glyph.Transform = new TranslateTransform(12 - (bounds.Left + bounds.Width / 2), 12 - (bounds.Top + bounds.Height / 2));
+            d.Add(new GeometryDrawing(B(fill), null, glyph));
+        }
     }
 }

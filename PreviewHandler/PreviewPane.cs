@@ -98,7 +98,7 @@ internal sealed partial class PreviewPane : IDisposable
         _foreground = foreground;
         var subtle = new SolidColorBrush(Color.FromArgb(0x26, textColor.R, textColor.G, textColor.B));
 
-        var root = new Grid { Background = new SolidColorBrush(backColor) };
+        var root = new Grid { Background = new SolidColorBrush(backColor), FlowDirection = PreviewStrings.Direction };
         // Thin scroll bars in the pane's own colors, so a dark Explorer does not get light system ones.
         root.Resources.Add(typeof(System.Windows.Controls.Primitives.ScrollBar), ScrollBarStyle(textColor));
         TextElement.SetForeground(root, foreground);
@@ -124,6 +124,8 @@ internal sealed partial class PreviewPane : IDisposable
         root.Children.Add(bar);
 
         _scroller.Content = _column;
+        // The pages never mirror, even when the toolbar reads right to left.
+        _scroller.FlowDirection = FlowDirection.LeftToRight;
         Grid.SetRow(_scroller, 1);
         root.Children.Add(_scroller);
 
@@ -335,6 +337,7 @@ internal sealed partial class PreviewPane : IDisposable
         actions.Children.Add(open);
         content.Children.Add(actions);
         slot.Notice.Child = content;
+        slot.Notice.FlowDirection = PreviewStrings.Direction;
         layer.Children.Add(slot.Notice);
         slot.Frame.Child = layer;
     }

@@ -356,6 +356,9 @@ namespace KillerPDF.Shell
             Controls.ThemeMotif.SetSecondPane(ViewerB, true);
             // The footer version is the kit FooterCorner's; the name keeps FindName("VersionLabel") working.
             RegisterName("VersionLabel", VersionLabel);
+            // The copyright line is English, so it keeps its own reading order when the interface reads right to
+            // left. Mirrored with the rest, its © would land at the far end (LayoutDirection.cs).
+            FooterVersionCell.Copyright.FlowDirection = FlowDirection.LeftToRight;
             // A click, Enter or Space on the version opens About. The link's Click covers all three; the kit's
             // VersionClick is a mouse event and cannot carry this RoutedEventArgs handler.
             KillerFamily.Controls.FooterLink.AddClickHandler(VersionLabel, VersionLabel_Click);
