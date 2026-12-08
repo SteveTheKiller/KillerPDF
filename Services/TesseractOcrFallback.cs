@@ -52,6 +52,8 @@ namespace KillerPDF.Services
                 // pass, which skips layout analysis, reads what is left.
                 cancellationToken.ThrowIfCancellationRequested();
                 var leftover = new Gray(PaintOut(gray, words), gray.Width, gray.Height);
+                if (!OcrSparseWordMerge.WorthASparsePass(leftover.Pixels.Span, words))
+                    return new PdfOcrResult(text, confidence, words);
                 List<PdfOcrPixelWord> sparse;
                 using (Pix pix = CreateGrayscalePix(leftover, cancellationToken))
                 using (Page page = engine.Process(pix, PageSegMode.SparseText))

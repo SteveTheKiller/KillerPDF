@@ -30,6 +30,23 @@ namespace KillerPDF.Services
             return new PdfOcrResult(JoinLines(merged), confidence, merged);
         }
 
+        // The sparse pass only pays off when ink is left after the automatic words are painted out. Less than two
+        // letters' worth at the page's text height (two letters half a line wide, a quarter inked) cannot make a word
+        // LooksLikeText keeps, so a clean prose page skips the pass.
+        private const byte Ink = 128;
+
+        internal static bool WorthASparsePass(ReadOnlySpan<byte> leftover, IReadOnlyList<PdfOcrPixelWord> words)
+        {
+            if (words.Count == 0) return true;
+            int[] heights = [.. words.Select(word => word.Bottom - word.Top).Order()];
+            int height = heights[heights.Length / 2];
+            long needed = Math.Max(1L, (long)height * height / 4);
+            long dark = 0;
+            foreach (byte pixel in leftover)
+                if (pixel < Ink && ++dark >= needed) return true;
+            return false;
+        }
+
         // On a table with colored cells the sparse pass also reads junk: a whole cell as one word far taller than the
         // page's text, cell borders as bars and unmatched brackets, and stray single letters. None of that is kept.
         private const double TallestTextRatio = 1.5;
@@ -50,25 +67,58 @@ namespace KillerPDF.Services
             return (int)Math.Round(heights[heights.Length / 2] * TallestTextRatio);
         }
 
-        // Before the first word on the same line that starts to its right, else after the line's last word, else at the end.
+        // Before the first word on the same line that comes after it in reading order, else after the line's last word,
+        // else at the end. Tesseract gives a right-to-left line (Arabic, Hebrew, Persian, Urdu) in reading order, so
+        // there "after" means further left.
         private static int InsertionIndex(List<PdfOcrPixelWord> words, PdfOcrPixelWord extra)
         {
+            bool rightToLeft = ReadsRightToLeft(words, extra);
             int lastOnLine = -1;
             for (int i = 0; i < words.Count; i++)
             {
                 if (!SameLine(words[i], extra)) continue;
-                if (words[i].Left >= extra.Right) return i;
+                if (rightToLeft ? words[i].Right <= extra.Left : words[i].Left >= extra.Right) return i;
                 lastOnLine = i;
             }
             return lastOnLine >= 0 ? lastOnLine + 1 : words.Count;
         }
 
+        // A line reads right to left when most of its neighboring words step leftward.
+        private static bool ReadsRightToLeft(List<PdfOcrPixelWord> words, PdfOcrPixelWord extra)
+        {
+            int leftward = 0, rightward = 0;
+            PdfOcrPixelWord? previous = null;
+            foreach (PdfOcrPixelWord word in words)
+            {
+                if (!SameLine(word, extra)) continue;
+                if (previous is not null)
+                {
+                    if (word.Left < previous.Left) leftward++;
+                    else if (word.Left > previous.Left) rightward++;
+                }
+                previous = word;
+            }
+            return leftward > rightward;
+        }
+
+        // A gap of more than a line's height between two lines is a paragraph break, which the automatic pass's own
+        // text marks with a blank line; rebuilding the text keeps it.
         private static string JoinLines(IReadOnlyList<PdfOcrPixelWord> words)
         {
             var text = new System.Text.StringBuilder();
             for (int i = 0; i < words.Count; i++)
             {
-                if (i > 0) text.Append(SameLine(words[i - 1], words[i]) ? " " : Environment.NewLine);
+                if (i > 0)
+                {
+                    PdfOcrPixelWord before = words[i - 1], word = words[i];
+                    if (SameLine(before, word)) text.Append(' ');
+                    else
+                    {
+                        text.Append(Environment.NewLine);
+                        int lineHeight = Math.Min(before.Bottom - before.Top, word.Bottom - word.Top);
+                        if (word.Top - before.Bottom > lineHeight) text.Append(Environment.NewLine);
+                    }
+                }
                 text.Append(words[i].Text);
             }
             return text.ToString();

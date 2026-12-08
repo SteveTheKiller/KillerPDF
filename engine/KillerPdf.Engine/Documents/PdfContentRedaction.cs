@@ -914,8 +914,9 @@ public static partial class PdfContentRedaction
     /// <summary>
     /// Gets the color a clearing fills an area with: the color that holds most of the band just outside the
     /// area in a page bitmap, as it appears there exactly, or null (paper white) when no one color holds most
-    /// of it. Colors within a step of 16 per channel count together, so scan noise and antialiased text along
-    /// the edge neither split a background nor tint the result. The Stamp window's preview uses it on its
+    /// of it. Colors that share the top four bits of every channel (fixed bins 16 levels wide) count together,
+    /// so most scan noise and antialiased text along the edge neither split a background nor tint the result;
+    /// a background straddling a bin edge can split, and then the area falls back to paper white. The Stamp window's preview uses it on its
     /// page image to show the area the way it will be cleared.
     /// </summary>
     /// <param name="bgra">Display-oriented 32-bit BGRA pixels, as a page preview holds them.</param>
