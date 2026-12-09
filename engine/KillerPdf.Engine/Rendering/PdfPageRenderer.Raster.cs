@@ -1305,6 +1305,35 @@ public sealed partial class PdfPageRenderer
                 coverage, rgbShadowInk, rowStart, rowEnd, cancellationToken),
             null, cancellationToken);
 
+    // Masks shorter than this are painted without touching their rows first.
+    private const int MinimumTouchRows = 8;
+
+    // Keeps the touch loads below from being removed as unused.
+    [ThreadStatic]
+    private static int _touchSink;
+
+    // Consecutive rows of a page sit a whole raster row apart, so a thin stroke on a large page
+    // misses the cache on nearly every row, and the paint loop waits for each miss in turn.
+    // Reading every row's first covered pixel in one tight loop issues those loads together,
+    // so their waits overlap. A volatile read or a read spread through the paint loop did not
+    // overlap them.
+    private static void TouchCoveredRows(RasterSurface pixels, byte[] data, CoverageMask mask,
+        int left, int right, int rowStart, int rowEnd)
+    {
+        int sink = 0;
+        for (int y = rowStart; y < rowEnd; y++)
+        {
+            int from = left, to = right;
+            if (mask.TryGetRowRun(y, out int runStart, out int runEnd))
+            {
+                from = Math.Max(left, runStart);
+                to = Math.Min(right, runEnd);
+            }
+            if (to > from) sink |= data[pixels.Offset(from, y)];
+        }
+        _touchSink = sink;
+    }
+
     private static void PaintDirectCoverageRowRange(RasterSurface pixels, int width,
         CoverageMask mask, in Color fillColor, double alpha, RendererBlendMode blendMode,
         GraphicsSoftMask? graphicsSoftMask, KnockoutState? knockout, int left, int right,
@@ -1320,6 +1349,8 @@ public sealed partial class PdfPageRenderer
             // Without group alpha or spot shadows, each pixel is a write or an in-place
             // blend with the same arithmetic as the general loop below.
             int blue = fillColor.Blue, green = fillColor.Green, red = fillColor.Red;
+            if (rowEnd - rowStart >= MinimumTouchRows)
+                TouchCoveredRows(pixels, data, mask, left, right, rowStart, rowEnd);
             for (int y = rowStart; y < rowEnd; y++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
