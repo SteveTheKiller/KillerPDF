@@ -512,6 +512,7 @@ public sealed partial class PdfPageRenderer
             // its clips are alive.
             using var strokeBatch = new StrokeBatch(pixels, frame, _rowParallelism, strokePools, cancellationToken);
             clipScratch.PendingFills = opaqueFills;
+            clipScratch.PendingStrokes = strokeBatch;
             GraphicsState state = RebindNamedColors(initial, pixels);
             ImageColorSpace? deviceGray = null, deviceRgb = null, deviceCmyk = null;
             ImageColorSpace DeviceSpace(int components)

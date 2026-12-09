@@ -13,6 +13,7 @@ public sealed partial class PdfPageRenderer
         internal ClipScratchScope() => _current = this;
         internal static ClipScratchScope? Current => _current;
         internal OpaqueFillSequence? PendingFills { get; set; }
+        internal StrokeBatch? PendingStrokes { get; set; }
         internal int Save()
         {
             _saved.Push(_masks.Count);
@@ -41,6 +42,7 @@ public sealed partial class PdfPageRenderer
             int index = _masks.IndexOf(mask, start);
             if (index < 0) return;
             PendingFills?.FlushBeforeClipRelease(mask);
+            PendingStrokes?.FlushBeforeClipRelease(mask);
             _masks[index] = null;
             mask.Return();
         }
@@ -50,6 +52,7 @@ public sealed partial class PdfPageRenderer
             for (int i = _masks.Count - 1; i >= index; i--)
             {
                 PendingFills?.FlushBeforeClipRelease(_masks[i]);
+                PendingStrokes?.FlushBeforeClipRelease(_masks[i]);
                 _masks[i]?.Return();
             }
             _masks.RemoveRange(index, _masks.Count - index);

@@ -13,7 +13,7 @@ public sealed class PdfStrokeBatchTests
 {
     // Overlapping antialiased strokes in changing colors make paint order visible in every pixel
     // they share. Between runs of strokes the page changes everything a stroke run can meet:
-    // fills, fill-and-stroke, fractional and whole-pixel clips, stroke opacity, stroke adjustment,
+    // fills, fill-and-stroke, fractional and whole-pixel clips, a clip narrowed in place, stroke opacity, stroke adjustment,
     // dashes, caps and joins, an unequal transform, a pattern stroke and a form.
     private static string StrokeHeavyContent()
     {
@@ -24,6 +24,9 @@ public sealed class PdfStrokeBatchTests
         [
             "0.95 0.8 0.2 rg 30.3 30.3 40.4 20.2 re f",
             "q 10.3 10.3 60.25 60.25 re W n",
+            "15.2 15.2 m 70.4 20.1 l 35.3 75.8 l h W n",
+            // The same clip moved reuses the buffers the last one returned.
+            "Q q 35.2 25.2 m 90.4 30.1 l 55.3 85.8 l h W n",
             "Q",
             "q 0 0 50 50 re W n",
             "Q",

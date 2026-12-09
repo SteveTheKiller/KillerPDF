@@ -21,6 +21,7 @@ public sealed partial class PdfPageRenderer
         private const long MaximumStrokePixels = 1024L * 1024;
         private const int MinimumParallelStrokes = 32;
         private readonly List<PendingStroke> _pending = [];
+        private readonly List<byte[]> _clipCoverage = [];
         private long _pendingPixels;
 
         /// <summary>
@@ -51,8 +52,24 @@ public sealed partial class PdfPageRenderer
             or "cs" or "CS" or "sc" or "scn" or "SC" or "SCN";
 
         /// <summary>
-        /// Queues an opaque, normally blended stroke on a plain RGB page whose clips are all
-        /// rectangles. Returns false when the stroke must be painted now, after a flush.
+        /// Paints the pending run before a clip mask that one of its strokes is clipped by goes
+        /// back to its pool. Clip masks never change while they are alive.
+        /// </summary>
+        internal void FlushBeforeClipRelease(CoverageMask? released)
+        {
+            if (_pending.Count == 0 || released?.Coverage is not { } coverage) return;
+            // Shared-array views have the same lifetime as their owning mask.
+            foreach (byte[] held in _clipCoverage)
+                if (ReferenceEquals(held, coverage))
+                {
+                    Flush();
+                    return;
+                }
+        }
+
+        /// <summary>
+        /// Queues an opaque, normally blended stroke on a plain RGB page. Returns false when the
+        /// stroke must be painted now, after a flush.
         /// </summary>
         internal bool TryAdd(RasterSurface surface, IReadOnlyList<List<Point>> paths, GraphicsState state,
             double lineWidth)
@@ -65,12 +82,14 @@ public sealed partial class PdfPageRenderer
                 || state.StrokePattern is not null || color.SpotName is not null
                 || state.BlendMode is not (RendererBlendMode.Normal or RendererBlendMode.Compatible))
                 return false;
-            IReadOnlyList<ClipRegion> clips = state.Clips;
-            for (int index = 0; index < clips.Count; index++)
-                if (clips[index].Mask.Coverage is not null) return false;
             if (color.DoesNotPaint) return true;
             if (EstimatedPixels(paths, lineWidth, state) is not long area || area > MaximumStrokePixels)
                 return false;
+            // Remember the clip buffers the run reads, so their release paints the run first.
+            IReadOnlyList<ClipRegion> clips = state.Clips;
+            for (int index = 0; index < clips.Count; index++)
+                if (clips[index].Mask.Coverage is { } coverage && !_clipCoverage.Contains(coverage))
+                    _clipCoverage.Add(coverage);
             // The content loop reuses its subpath lists once the stroke returns.
             var saved = new List<Point>[paths.Count];
             for (int index = 0; index < saved.Length; index++)
@@ -134,8 +153,7 @@ public sealed partial class PdfPageRenderer
                 }
                 finally
                 {
-                    _pending.Clear();
-                    _pendingPixels = 0;
+                    Clear();
                 }
                 return;
             }
@@ -169,9 +187,15 @@ public sealed partial class PdfPageRenderer
             finally
             {
                 foreach (CoverageMask? mask in masks) mask?.Return();
-                _pending.Clear();
-                _pendingPixels = 0;
+                Clear();
             }
+        }
+
+        private void Clear()
+        {
+            _pending.Clear();
+            _clipCoverage.Clear();
+            _pendingPixels = 0;
         }
 
         private CoverageMask Rasterize(PendingStroke stroke, (int, int, int, int) bounds, MaskBuffers? buffers) =>
@@ -216,8 +240,7 @@ public sealed partial class PdfPageRenderer
         public void Dispose()
         {
             if (!cancellationToken.IsCancellationRequested) Flush();
-            _pending.Clear();
-            _pendingPixels = 0;
+            Clear();
         }
     }
 }
