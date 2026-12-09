@@ -126,6 +126,7 @@ public sealed partial class PdfDocument
             _objectStreams.Clear();
             foreach (var pair in candidate._objectStreams) _objectStreams.Add(pair.Key, pair.Value);
             _recoveredPageObjects = replacements;
+            InvalidatePageReads();
             _pageRecoveryDiagnostics = Array.AsReadOnly(duplicateOccurrencesRecovered
                 ? PageRecoveryDiagnostics.Append("Repeated page references were expanded with separate owned objects. Incoming navigation targets the first occurrence; copied explicit self-destinations target their own occurrence.").ToArray()
                 : PageRecoveryDiagnostics);
@@ -136,6 +137,7 @@ public sealed partial class PdfDocument
                 candidate.CrossReferences = candidate.CrossReferences.WithRecoveredPageObjects(
                     replacements, catalog.Reference);
                 foreach (var pair in replacements) candidate._objects[pair.Key] = pair.Value;
+                candidate.InvalidatePageReads();
             }
             PdfPageTree? ReadCandidate()
             {

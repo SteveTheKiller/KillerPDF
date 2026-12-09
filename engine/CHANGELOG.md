@@ -6,11 +6,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.11] - Unreleased
 
-1.9.11 gives zero-width glyphs the direction of their turned baseline.
+1.9.11 reads a document's page tree once and gives zero-width glyphs the direction of their turned baseline.
 
 ### Fixed
 
 - A glyph with no advance width takes its `WritingDirection` from the turned baseline instead of always reading left to right, so a turned label drawn that way groups into one line (#560).
+
+### Changed
+
+- A document reads its page tree, `PdfPageInformation` and `PdfPageBoxInformation` once and shares them, so a new `PdfPageRenderer` or `PdfPageContentReader` no longer walks the whole tree again. A page-tree repair starts a fresh read. `PdfPageInformation.Read` now returns a read-only list like `PdfPageBoxInformation.Read`.
 
 ### Added
 

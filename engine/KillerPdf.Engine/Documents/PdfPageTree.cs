@@ -40,10 +40,18 @@ internal sealed class PdfPageTree
     /// <summary>Counts the tree reads of the calling thread, so tests can bound repeated reads.</summary>
     [ThreadStatic] internal static int ReadCountOnThisThread;
 
+    /// <summary>Counts the whole-tree walks of the calling thread, so tests can see a cached read.</summary>
+    [ThreadStatic] internal static int WalkCountOnThisThread;
+
     internal static PdfPageTree Read(PdfDocument document, bool allowCycleRecovery = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         ReadCountOnThisThread++;
+        return document.CachedPageTree(allowCycleRecovery, () => ReadUncached(document, allowCycleRecovery));
+    }
+
+    private static PdfPageTree ReadUncached(PdfDocument document, bool allowCycleRecovery)
+    {
         try
         {
             PdfPageTree tree = ReadCore(document, allowCycleRecovery);
@@ -63,6 +71,7 @@ internal sealed class PdfPageTree
 
     private static PdfPageTree ReadCore(PdfDocument document, bool allowCycleRecovery)
     {
+        WalkCountOnThisThread++;
         PdfIndirectReference catalogReference = document.CrossReferences.TryGetTrailerValue(
             RootName, out PdfObject rootValue)
             ? rootValue as PdfIndirectReference

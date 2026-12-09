@@ -30,6 +30,11 @@ public sealed record PdfPageInformation
     public static IReadOnlyList<PdfPageInformation> Read(PdfDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
+        return document.CachedPageInformation(() => ReadUncached(document));
+    }
+
+    private static IReadOnlyList<PdfPageInformation> ReadUncached(PdfDocument document)
+    {
         PdfPageTree tree = PdfPageTree.Read(document, allowCycleRecovery: true);
         var result = new PdfPageInformation[tree.Pages.Count];
         for (int index = 0; index < tree.Pages.Count; index++)
@@ -64,7 +69,8 @@ public sealed record PdfPageInformation
                 Rotation = rotation
             };
         }
-        return result;
+        // Shared by every reader of the document now, so callers cannot change it.
+        return Array.AsReadOnly(result);
     }
 
     internal static double ReadUserUnit(PdfDocument document, PdfDictionary page, int index)

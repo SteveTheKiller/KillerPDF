@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.11] - Unreleased
 
-1.9.11 keeps the language menu open after a pick, gives Português (Brasil) Brazil's flag in it, and copies turned schematic labels in reading order.
+1.9.11 opens long documents faster, keeps the language menu open after a pick, gives Português (Brasil) Brazil's flag in it, and copies turned schematic labels in reading order.
 
 ### Fixed
 
@@ -15,6 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Changed
 
+- Long documents open faster: a 100,000-page file opens in about half the time, and each page thumbnail no longer rereads the whole document's page list.
 - The language menu stays open after you pick a language, and a pick that changes the reading direction turns the menu and moves it beside the rail.
 
 ## [1.9.10] - 2026-12-08

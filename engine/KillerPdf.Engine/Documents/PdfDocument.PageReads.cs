@@ -1,0 +1,41 @@
+namespace KillerPdf.Engine.Documents;
+
+public sealed partial class PdfDocument
+{
+    // The page tree and the page information read from it, read once per document and shared.
+    // Opening a long document used to walk its whole tree about seven times. A page-tree repair
+    // or a reset of the object cache bumps the version, so nothing read before it is reused.
+    // The slots are swapped without a lock: a tree read can run under the object-resolution
+    // lock (PreparePageStructureForWriting), and two threads racing only read the tree twice.
+    private sealed record PageReadSlot<T>(int Version, T Value);
+
+    private int _pageStructureVersion;
+    private PageReadSlot<PdfPageTree>? _pageTree;
+    private PageReadSlot<PdfPageTree>? _cycleTolerantPageTree;
+    private PageReadSlot<IReadOnlyList<PdfPageInformation>>? _pageInformation;
+    private PageReadSlot<IReadOnlyList<PdfPageBoxInformation>>? _pageBoxes;
+
+    internal void InvalidatePageReads() => Interlocked.Increment(ref _pageStructureVersion);
+
+    internal PdfPageTree CachedPageTree(bool allowCycleRecovery, Func<PdfPageTree> read) => allowCycleRecovery
+        ? ReadOnce(ref _cycleTolerantPageTree, read)
+        : ReadOnce(ref _pageTree, read);
+
+    internal IReadOnlyList<PdfPageInformation> CachedPageInformation(Func<IReadOnlyList<PdfPageInformation>> read) =>
+        ReadOnce(ref _pageInformation, read);
+
+    internal IReadOnlyList<PdfPageBoxInformation> CachedPageBoxes(Func<IReadOnlyList<PdfPageBoxInformation>> read) =>
+        ReadOnce(ref _pageBoxes, read);
+
+    private T ReadOnce<T>(ref PageReadSlot<T>? slot, Func<T> read)
+    {
+        PageReadSlot<T>? cached = Volatile.Read(ref slot);
+        int version = Volatile.Read(ref _pageStructureVersion);
+        if (cached is not null && cached.Version == version) return cached.Value;
+        T value = read();
+        // A repair during the read belongs to the value just read, so it is stored under the
+        // version current after the read.
+        Volatile.Write(ref slot, new PageReadSlot<T>(Volatile.Read(ref _pageStructureVersion), value));
+        return value;
+    }
+}

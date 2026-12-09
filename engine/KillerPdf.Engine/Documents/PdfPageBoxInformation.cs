@@ -43,6 +43,11 @@ public sealed record PdfPageBoxInformation
     public static IReadOnlyList<PdfPageBoxInformation> Read(PdfDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
+        return document.CachedPageBoxes(() => ReadUncached(document));
+    }
+
+    private static IReadOnlyList<PdfPageBoxInformation> ReadUncached(PdfDocument document)
+    {
         PdfPageTree tree = PdfPageTree.Read(document, allowCycleRecovery: true);
         var result = new PdfPageBoxInformation[tree.Pages.Count];
         foreach (PdfPageTreeEntry page in tree.Pages)
