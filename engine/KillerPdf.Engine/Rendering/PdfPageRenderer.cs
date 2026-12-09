@@ -507,6 +507,9 @@ public sealed partial class PdfPageRenderer
             using var clipScratch = new ClipScratchScope();
             using var opaqueFills = new OpaqueFillSequence(pixels, frame, cancellationToken);
             using var preciseMasks = new PreciseMaskScope();
+            // Disposed first, so a run still pending at the end of the stream is painted while
+            // its clips are alive.
+            using var strokeBatch = new StrokeBatch(pixels, frame, _rowParallelism, cancellationToken);
             clipScratch.PendingFills = opaqueFills;
             GraphicsState state = RebindNamedColors(initial, pixels);
             ImageColorSpace? deviceGray = null, deviceRgb = null, deviceCmyk = null;
@@ -569,6 +572,7 @@ public sealed partial class PdfPageRenderer
                     continue;
                 }
                 if (!contentVisible) continue;
+                if (!StrokeBatch.Keeps(instruction.Operator)) strokeBatch.Flush();
                 if (IsPaintingOperation(instruction)
                     && (instruction.Operator is not ("f" or "F" or "f*") || state.Knockout is not null))
                     opaqueFills.Flush();
@@ -966,7 +970,7 @@ public sealed partial class PdfPageRenderer
                     break;
                 case "S" or "s" when path.Count > 0:
                     if (instruction.Operator == "s" && subpath is { Count: > 1 }) subpath.Add(subpath[0]);
-                    PaintStroke(path);
+                    PaintStroke(path, batchable: true);
                     state = ApplyPendingClip(state, path, ref pendingClipEvenOdd, frame);
                     ClearPath();
                     break;
@@ -1282,7 +1286,8 @@ public sealed partial class PdfPageRenderer
                 }
             }
 
-            void PaintStroke(IReadOnlyList<List<Point>> strokePath, bool strokeAddsWeight = false)
+            void PaintStroke(IReadOnlyList<List<Point>> strokePath, bool strokeAddsWeight = false,
+                bool batchable = false)
             {
                 ValidatePreciseProcessSource(pixels, state.StrokeColorSpace, state.RenderingIntent, state.BlackPointCompensation);
                 double lineWidth = state.LineWidth * state.Transform.StrokeScale;
@@ -1295,6 +1300,9 @@ public sealed partial class PdfPageRenderer
                     diagnostics.Add("A line-dash pattern exceeded the expansion limit and was rendered as a solid stroke.");
                     paintedPath = strokePath;
                 }
+                // Only a lone S or s joins a run; anything else paints after the run.
+                if (batchable && strokeBatch.TryAdd(pixels, paintedPath, state, lineWidth)) return;
+                strokeBatch.Flush();
                 if (state.StrokePattern is null)
                 {
                     StrokePaths(pixels, options.Width, options.Height,

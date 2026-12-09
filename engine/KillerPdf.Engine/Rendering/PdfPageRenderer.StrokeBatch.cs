@@ -1,0 +1,155 @@
+using System.Runtime.ExceptionServices;
+
+namespace KillerPdf.Engine.Rendering;
+
+public sealed partial class PdfPageRenderer
+{
+    /// <summary>
+    /// Outlines and rasterizes a run of plain strokes across the render's worker threads, then
+    /// paints their masks one by one in content order. Every stroke keeps its own mask, so each
+    /// pixel receives exactly the paints a serial render gives it, in the same order.
+    /// </summary>
+    private sealed class StrokeBatch(RasterSurface pixels, RasterFrame frame, int parallelism,
+        CancellationToken cancellationToken) : IDisposable
+    {
+        // Bound the work and the masks held at once independently of the content: a run flushes
+        // after this many strokes or this much estimated mask area, and a stroke larger than the
+        // per-stroke limit is painted on its own.
+        private const int MaximumStrokes = 4096;
+        private const long MaximumPendingPixels = 16L * 1024 * 1024;
+        private const long MaximumStrokePixels = 1024L * 1024;
+        private readonly List<PendingStroke> _pending = [];
+        private long _pendingPixels;
+
+        private sealed record PendingStroke(IReadOnlyList<List<Point>> Paths, Color Color, double Alpha,
+            double LineWidth, RendererLineCap LineCap, RendererLineJoin LineJoin, double MiterLimit,
+            RendererBlendMode BlendMode, IReadOnlyList<ClipRegion> Clips, bool AlphaIsShape,
+            bool StrokeAdjust, Matrix Transform);
+
+        /// <summary>Operators that neither paint nor read the page, so a pending run can stay pending.</summary>
+        internal static bool Keeps(string op) => op is "m" or "l" or "c" or "v" or "y" or "h" or "re"
+            or "S" or "s" or "n" or "W" or "W*" or "q" or "Q" or "cm" or "w" or "J" or "j" or "M"
+            or "d" or "i" or "ri" or "g" or "rg" or "k" or "G" or "RG" or "K"
+            or "cs" or "CS" or "sc" or "scn" or "SC" or "SCN";
+
+        /// <summary>
+        /// Queues an opaque, normally blended stroke on a plain RGB page whose clips are all
+        /// rectangles. Returns false when the stroke must be painted now, after a flush.
+        /// </summary>
+        internal bool TryAdd(RasterSurface surface, IReadOnlyList<List<Point>> paths, GraphicsState state,
+            double lineWidth)
+        {
+            if (parallelism <= 1 || !ReferenceEquals(surface, pixels)) return false;
+            Color color = state.PaintStroke;
+            if (pixels.PreciseRgb is not null || pixels.Ink is not null || pixels.RgbProfile is not null
+                || pixels.HasRgbSpotShadow || pixels.GroupAlpha is not null || pixels.GroupShape is not null
+                || !(state.StrokeAlpha >= 1) || state.GraphicsSoftMask is not null || state.Knockout is not null
+                || state.StrokePattern is not null || color.SpotName is not null
+                || state.BlendMode is not (RendererBlendMode.Normal or RendererBlendMode.Compatible))
+                return false;
+            IReadOnlyList<ClipRegion> clips = state.Clips;
+            for (int index = 0; index < clips.Count; index++)
+                if (clips[index].Mask.Coverage is not null) return false;
+            if (color.DoesNotPaint) return true;
+            if (EstimatedPixels(paths, lineWidth, state) is not long area || area > MaximumStrokePixels)
+                return false;
+            // The content loop reuses its subpath lists once the stroke returns.
+            var saved = new List<Point>[paths.Count];
+            for (int index = 0; index < saved.Length; index++)
+                saved[index] = paths[index] is ZeroLengthDash dash ? dash : new List<Point>(paths[index]);
+            _pending.Add(new PendingStroke(saved, color, state.StrokeAlpha, lineWidth, state.LineCap, state.LineJoin,
+                state.MiterLimit, state.BlendMode, clips, state.AlphaIsShape, state.StrokeAdjust,
+                state.Transform));
+            _pendingPixels += area;
+            if (_pending.Count >= MaximumStrokes || _pendingPixels >= MaximumPendingPixels) Flush();
+            return true;
+        }
+
+        // A generous bound on the stroke mask's area, used only to limit memory held at once.
+        private long? EstimatedPixels(IReadOnlyList<List<Point>> paths, double lineWidth, GraphicsState state)
+        {
+            double minX = double.PositiveInfinity, minY = double.PositiveInfinity;
+            double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity;
+            foreach (List<Point> path in paths)
+                foreach (Point point in path)
+                {
+                    if (!double.IsFinite(point.X) || !double.IsFinite(point.Y)) return null;
+                    minX = Math.Min(minX, point.X);
+                    maxX = Math.Max(maxX, point.X);
+                    minY = Math.Min(minY, point.Y);
+                    maxY = Math.Max(maxY, point.Y);
+                }
+            if (minX > maxX) return 0;
+            // An unequal transform stretches the pen up to its longest axis, and a miter join
+            // reaches out to the miter limit times the half width.
+            Matrix user = state.Transform;
+            double pen = Math.Max(lineWidth, state.LineWidth * Math.Max(
+                Math.Sqrt(user.A * user.A + user.B * user.B), Math.Sqrt(user.C * user.C + user.D * user.D)));
+            double reach = Math.Max(pen * Math.Max(frame.ScaleX, frame.ScaleY), 1)
+                * Math.Max(state.MiterLimit, 1.5) + 2;
+            double area = ((maxX - minX) * frame.ScaleX + reach * 2) * ((maxY - minY) * frame.ScaleY + reach * 2);
+            return double.IsFinite(area) && area < 1e15 ? (long)area : null;
+        }
+
+        internal void Flush()
+        {
+            int count = _pending.Count;
+            if (count == 0) return;
+            var masks = new CoverageMask?[count];
+            var failures = new Exception?[count];
+            (int, int, int, int) bounds = (pixels.Left, pixels.Top, pixels.Right, pixels.Bottom);
+            try
+            {
+                Parallel.For(0, count, new ParallelOptions
+                {
+                    MaxDegreeOfParallelism = parallelism,
+                    CancellationToken = cancellationToken
+                }, index =>
+                {
+                    PendingStroke stroke = _pending[index];
+                    try
+                    {
+                        masks[index] = RasterizeStroke(stroke.Paths, stroke.LineWidth, stroke.LineCap,
+                            stroke.LineJoin, stroke.MiterLimit, frame, rent: true, bounds: bounds,
+                            strokeAdjust: stroke.StrokeAdjust, userTransform: stroke.Transform);
+                    }
+                    catch (Exception error)
+                    {
+                        failures[index] = error;
+                    }
+                });
+                // Paint in content order. A stroke that failed to rasterize fails here, after
+                // every earlier stroke was painted, as it would in a serial render.
+                for (int index = 0; index < count; index++)
+                {
+                    if (failures[index] is { } failure) ExceptionDispatchInfo.Capture(failure).Throw();
+                    PendingStroke stroke = _pending[index];
+                    CoverageMask mask = masks[index]!;
+                    masks[index] = null;
+                    try
+                    {
+                        PaintCoverage(pixels, frame.Width, mask, stroke.Color, stroke.Alpha, stroke.BlendMode,
+                            stroke.Clips, null, null, cancellationToken, stroke.AlphaIsShape);
+                    }
+                    finally
+                    {
+                        mask.Return();
+                    }
+                }
+            }
+            finally
+            {
+                foreach (CoverageMask? mask in masks) mask?.Return();
+                _pending.Clear();
+                _pendingPixels = 0;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (!cancellationToken.IsCancellationRequested) Flush();
+            _pending.Clear();
+            _pendingPixels = 0;
+        }
+    }
+}
