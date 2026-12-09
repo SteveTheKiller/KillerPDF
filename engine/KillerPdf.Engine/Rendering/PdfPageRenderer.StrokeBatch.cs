@@ -118,24 +118,12 @@ public sealed partial class PdfPageRenderer
                         failures[index] = error;
                     }
                 });
-                // Paint in content order. A stroke that failed to rasterize fails here, after
-                // every earlier stroke was painted, as it would in a serial render.
-                for (int index = 0; index < count; index++)
-                {
-                    if (failures[index] is { } failure) ExceptionDispatchInfo.Capture(failure).Throw();
-                    PendingStroke stroke = _pending[index];
-                    CoverageMask mask = masks[index]!;
-                    masks[index] = null;
-                    try
-                    {
-                        PaintCoverage(pixels, frame.Width, mask, stroke.Color, stroke.Alpha, stroke.BlendMode,
-                            stroke.Clips, null, null, cancellationToken, stroke.AlphaIsShape);
-                    }
-                    finally
-                    {
-                        mask.Return();
-                    }
-                }
+                // A stroke that failed to rasterize fails after every earlier stroke was painted,
+                // as it would in a serial render.
+                int painted = Array.FindIndex(failures, failure => failure is not null);
+                if (painted < 0) painted = count;
+                PaintBands(masks, painted);
+                if (painted < count) ExceptionDispatchInfo.Capture(failures[painted]!).Throw();
             }
             finally
             {
@@ -143,6 +131,40 @@ public sealed partial class PdfPageRenderer
                 _pending.Clear();
                 _pendingPixels = 0;
             }
+        }
+
+        // Each band of rows replays the run in content order and paints only its own rows, so
+        // every pixel receives the same paints in the same order on exactly one thread. Bands
+        // are small enough that the rows a worker is painting stay in cache.
+        private void PaintBands(CoverageMask?[] masks, int count)
+        {
+            int rows = pixels.Bottom - pixels.Top;
+            if (count == 0 || rows <= 0) return;
+            int bands = Math.Min(parallelism * 8, rows);
+            int bandRows = (rows + bands - 1) / bands;
+            var failures = new Exception?[bands];
+            Parallel.For(0, bands, new ParallelOptions { MaxDegreeOfParallelism = parallelism }, band =>
+            {
+                int bandTop = pixels.Top + band * bandRows, bandBottom = Math.Min(pixels.Bottom, bandTop + bandRows);
+                try
+                {
+                    for (int index = 0; index < count && bandTop < bandBottom; index++)
+                    {
+                        CoverageMask mask = masks[index]!;
+                        if (mask.Bottom <= bandTop || mask.Top >= bandBottom) continue;
+                        PendingStroke stroke = _pending[index];
+                        PaintCoverage(pixels, frame.Width, mask, stroke.Color, stroke.Alpha, stroke.BlendMode,
+                            stroke.Clips, null, null, cancellationToken, stroke.AlphaIsShape, bandTop, bandBottom);
+                    }
+                }
+                catch (Exception error)
+                {
+                    failures[band] = error;
+                }
+            });
+            cancellationToken.ThrowIfCancellationRequested();
+            if (Array.Find(failures, failure => failure is not null) is { } first)
+                ExceptionDispatchInfo.Capture(first).Throw();
         }
 
         public void Dispose()

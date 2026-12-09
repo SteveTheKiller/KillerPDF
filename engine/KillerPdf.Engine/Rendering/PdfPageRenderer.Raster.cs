@@ -1027,15 +1027,17 @@ public sealed partial class PdfPageRenderer
     private static void PaintCoverage(RasterSurface pixels, int width, CoverageMask mask,
         in Color color, double alpha, RendererBlendMode blendMode, IReadOnlyList<ClipRegion> clips,
         GraphicsSoftMask? graphicsSoftMask, KnockoutState? knockout,
-        CancellationToken cancellationToken, bool alphaIsShape = false)
+        CancellationToken cancellationToken, bool alphaIsShape = false,
+        int bandTop = int.MinValue, int bandBottom = int.MaxValue)
     {
         if (mask.IsEmpty || color.DoesNotPaint) return;
         // Zero opacity on a plain RGB surface leaves every pixel and group alpha unchanged;
         // knockout groups still need the object recorded, so they keep the full path.
         if (alpha <= 0 && knockout is null && pixels.GroupShape is null
             && pixels.Ink is null && pixels.RgbProfile is null) return;
-        int left = Math.Max(mask.Left, pixels.Left), top = Math.Max(mask.Top, pixels.Top);
-        int right = Math.Min(mask.Right, pixels.Right), bottom = Math.Min(mask.Bottom, pixels.Bottom);
+        // A band limits the paint to whole rows, which every path below computes independently.
+        int left = Math.Max(mask.Left, pixels.Left), top = Math.Max(Math.Max(mask.Top, pixels.Top), bandTop);
+        int right = Math.Min(mask.Right, pixels.Right), bottom = Math.Min(Math.Min(mask.Bottom, pixels.Bottom), bandBottom);
         // Rectangular clips are fully applied by these bounds, so only antialiased clip
         // masks need the per-pixel coverage lookup.
         bool rectangularClips = true;
