@@ -115,6 +115,80 @@ public sealed class PdfObjectParserTests
     }
 
     [Theory]
+    [InlineData(1)]
+    [InlineData(8)]
+    [InlineData(9)]
+    [InlineData(40)]
+    public void ParsedDictionariesOfAnySizeKeepTheirOrderAndFindEveryKey(int count)
+    {
+        string body = string.Concat(Enumerable.Range(0, count).Select(index => $"/K{index} {index} "));
+        var dictionary = Assert.IsType<PdfDictionary>(
+            new PdfObjectParser(Encoding.ASCII.GetBytes($"<< {body}>>")).ParseObject());
+
+        Assert.Equal(count, dictionary.Count);
+        Assert.Equal(Enumerable.Range(0, count).Select(index => $"K{index}"),
+            dictionary.Keys.Select(key => key.ValueAsLatin1()));
+        Assert.Equal(Enumerable.Range(0, count).Select(index => (long)index),
+            dictionary.Values.Select(value => Assert.IsType<PdfInteger>(value).Value));
+        for (int index = 0; index < count; index++)
+        {
+            Assert.True(dictionary.TryGetValue(Name($"K{index}"), out PdfObject found));
+            Assert.Equal(index, Assert.IsType<PdfInteger>(found).Value);
+            Assert.True(dictionary.ContainsKey(Name($"K{index}")));
+        }
+        Assert.False(dictionary.TryGetValue(Name("Missing"), out _));
+        Assert.False(dictionary.ContainsKey(Name($"K{count}")));
+        Assert.Throws<KeyNotFoundException>(() => dictionary[Name("Missing")]);
+
+        var duplicated = $"<< {body}/K0 /Last >>";
+        Assert.Throws<PdfSyntaxException>(() =>
+            new PdfObjectParser(Encoding.ASCII.GetBytes(duplicated)).ParseObject());
+        var recovered = Assert.IsType<PdfDictionary>(new PdfObjectParser(
+            Encoding.ASCII.GetBytes(duplicated), allowDuplicateDictionaryKeys: true).ParseObject());
+        // A repeated key keeps its first place and takes its last value.
+        Assert.Equal(count, recovered.Count);
+        Assert.Equal("K0", recovered.First().Key.ValueAsLatin1());
+        Assert.Equal("Last", Assert.IsType<PdfName>(recovered[Name("K0")]).ValueAsLatin1());
+    }
+
+    [Theory]
+    [InlineData("Type")]
+    [InlineData("MediaBox")]
+    [InlineData("P")]
+    [InlineData("MyOwnName")]
+    [InlineData("Typ")]
+    [InlineData("TypeX")]
+    public void ParsedNamesMatchNamesBuiltFromTheSameBytes(string text)
+    {
+        byte[] bytes = Encoding.ASCII.GetBytes(text);
+        var parsed = Assert.IsType<PdfDictionary>(
+            new PdfObjectParser(Encoding.ASCII.GetBytes($"<< /{text} /{text} >>")).ParseObject());
+        var built = new PdfName(bytes);
+
+        (PdfName key, PdfObject value) = Assert.Single(parsed);
+        Assert.Equal(built, key);
+        Assert.Equal(built, value);
+        Assert.Equal(built.GetHashCode(), key.GetHashCode());
+        Assert.Equal(text, key.ValueAsLatin1());
+        Assert.True(parsed.ContainsKey(built));
+    }
+
+    [Fact]
+    public void BuiltDictionariesRejectDuplicateKeysAtAnySize()
+    {
+        foreach (int count in new[] { 2, 12 })
+        {
+            var entries = Enumerable.Range(0, count)
+                .Select(index => new KeyValuePair<PdfName, PdfObject>(Name($"K{index}"), new PdfInteger(index)))
+                .Append(new KeyValuePair<PdfName, PdfObject>(Name("K1"), new PdfInteger(99)));
+            Assert.Throws<ArgumentException>(() => new PdfDictionary(entries));
+            var built = new PdfDictionary(entries.SkipLast(1));
+            Assert.Equal(1, Assert.IsType<PdfInteger>(built[Name("K1")]).Value);
+            Assert.Equal(count, built.Count());
+        }
+    }
+
+    [Theory]
     [InlineData("1 0 obj\n<< /Length 5 >>\nhello\nendstream\nendobj", "hello")]
     [InlineData("1 0 obj\n<< /Length 999 >>\nstream\nhello\nendstream\nendobj", "hello")]
     [InlineData("1 0 obj\n<< /Length /Bad >>\nstream\nhello\nendstream\nendobj", "hello")]

@@ -17,6 +17,7 @@ internal sealed class PdfPageTree
     [
         Name("Resources"), Name("MediaBox"), Name("CropBox"), Name("Rotate")
     ];
+    private static readonly PdfDictionary EmptyInherited = new([]);
     private const int MaximumDepth = 256;
     internal const int MaximumPageCount = 1_000_000;
 
@@ -110,7 +111,7 @@ internal sealed class PdfPageTree
         var active = new HashSet<(int ObjectNumber, int Generation)>();
         var visitedNodes = new HashSet<(int ObjectNumber, int Generation)>();
         bool recoveredCycle = false;
-        Visit(rootReference, null, 0, new Dictionary<PdfName, PdfObject>());
+        Visit(rootReference, null, 0, EmptyInherited);
         return new PdfPageTree(catalogReference, catalog, rootReference, pages)
         {
             RecoveredCycle = recoveredCycle
@@ -179,9 +180,22 @@ internal sealed class PdfPageTree
                                 "A page-tree node /Parent does not identify the node that contains it.");
                     }
                 }
-                var effective = new Dictionary<PdfName, PdfObject>(inherited);
+                // At most four inheritable entries, so a small dictionary; a node that sets none of
+                // them shares its parent's instead of copying it.
+                var overrides = new PdfDictionary.Builder();
+                bool overridden = false;
                 foreach (PdfName name in InheritableNames)
-                    if (node.TryGetValue(name, out PdfObject value)) effective[name] = value;
+                {
+                    if (!node.TryGetValue(name, out PdfObject value)) continue;
+                    if (!overridden)
+                    {
+                        foreach ((PdfName inheritedName, PdfObject inheritedValue) in inherited)
+                            overrides.TryAdd(inheritedName, inheritedValue);
+                        overridden = true;
+                    }
+                    overrides.Set(name, value);
+                }
+                IReadOnlyDictionary<PdfName, PdfObject> effective = overridden ? overrides.Build() : inherited;
                 PdfObject type = document.UsesCompatibilityRecovery
                     ? node.ContainsKey(KidsName) ? PagesName : PageName
                     : node.TryGetValue(TypeName, out PdfObject? typeValue)

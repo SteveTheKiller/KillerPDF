@@ -193,7 +193,7 @@ public sealed class PdfObjectParser(
             PdfTokenKind.Boolean => new PdfBoolean(token.Value.Span.SequenceEqual("true"u8)),
             PdfTokenKind.Integer => ParseIntegerOrReference(token),
             PdfTokenKind.Real => ParseReal(token),
-            PdfTokenKind.Name => new PdfName(token.Value.Span),
+            PdfTokenKind.Name => PdfName.FromParsed(token.Value.Span),
             PdfTokenKind.LiteralString => new PdfString(token.Value.Span, PdfStringForm.Literal),
             PdfTokenKind.HexString => new PdfString(token.Value.Span, PdfStringForm.Hexadecimal),
             PdfTokenKind.ArrayStart => ParseArray(depth + 1, token.Offset),
@@ -255,9 +255,31 @@ public sealed class PdfObjectParser(
         return new PdfArray(items);
     }
 
+    // One reusable collection array per open dictionary on this thread, so a parsed dictionary
+    // allocates only its finished entries. Rented and returned in nesting order; a parser started
+    // by a stream-length lookup nests above the one that started it.
+    [ThreadStatic] private static List<KeyValuePair<PdfName, PdfObject>[]>? t_dictionaryScratch;
+    [ThreadStatic] private static int t_dictionaryScratchInUse;
+
     private PdfDictionary ParseDictionary(int depth, int start)
     {
-        var entries = new Dictionary<PdfName, PdfObject>();
+        List<KeyValuePair<PdfName, PdfObject>[]> pool = t_dictionaryScratch ??= [];
+        int slot = t_dictionaryScratchInUse++;
+        if (slot == pool.Count) pool.Add(new KeyValuePair<PdfName, PdfObject>[PdfDictionary.SmallLimit]);
+        KeyValuePair<PdfName, PdfObject>[] scratch = pool[slot];
+        try
+        {
+            return ParseDictionaryEntries(new PdfDictionary.Builder(scratch), depth, start);
+        }
+        finally
+        {
+            Array.Clear(scratch);
+            t_dictionaryScratchInUse--;
+        }
+    }
+
+    private PdfDictionary ParseDictionaryEntries(PdfDictionary.Builder entries, int depth, int start)
+    {
         while (Peek().Kind != PdfTokenKind.DictionaryEnd)
         {
             PdfToken keyToken = Take();
@@ -272,20 +294,21 @@ public sealed class PdfObjectParser(
                 throw Error("A PDF dictionary key must be a name", keyToken.Offset);
             }
 
-            var key = new PdfName(keyToken.Value.Span);
+            var key = PdfName.FromParsed(keyToken.Value.Span);
             if (_allowDuplicateDictionaryKeys && Peek().Kind == PdfTokenKind.DictionaryEnd)
             {
                 // A trailing key with no value is dropped, as mainstream viewers do.
                 continue;
             }
             PdfObject value = ParseObject(depth);
-            if (!entries.TryAdd(key, value) && !_allowDuplicateDictionaryKeys)
+            if (entries.TryAdd(key, value)) continue;
+            if (!_allowDuplicateDictionaryKeys)
                 throw Error($"The PDF dictionary contains the duplicate key {key}", keyToken.Offset);
-            entries[key] = value;
+            entries.Set(key, value);
         }
 
         Take();
-        return PdfDictionary.Adopt(entries);
+        return entries.Build();
     }
 
     private PdfStream ParseStream(PdfDictionary dictionary, int streamKeywordOffset)
