@@ -47,12 +47,43 @@ internal sealed class PdfPageRenderSession : IDisposable
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<EngineDocument, PageRead> _pageReads = [];
 
-    private static IReadOnlyList<EnginePageInformation> SizeAll(EngineDocument document,
-        IReadOnlyList<EnginePageInformation> pages)
+    // Sizes a page the first time it is asked for, so opening a long document does not read every page's
+    // boxes before the first page shows. Shared across sessions and threads: two threads racing on one page
+    // size it twice and store the same answer.
+    private sealed class LazySizedPages(EngineDocument document, IReadOnlyList<EnginePageInformation> pages)
+        : IReadOnlyList<EnginePageInformation>
     {
-        var boxes = KillerPdf.Engine.Documents.PdfPageBoxInformation.Read(document);
-        return [.. pages.Select((page, index) => PdfLegacyPageGeometry.Size(page, boxes[index]))];
+        private readonly EnginePageInformation?[] _sized = new EnginePageInformation?[pages.Count];
+
+        public int Count => _sized.Length;
+
+        public EnginePageInformation this[int index]
+        {
+            get
+            {
+                ArgumentOutOfRangeException.ThrowIfNegative(index);
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _sized.Length);
+                if (Volatile.Read(ref _sized[index]) is { } sized) return sized;
+                sized = PdfLegacyPageGeometry.Size(pages[index],
+                    KillerPdf.Engine.Documents.PdfPageBoxInformation.Read(document, index));
+                Volatile.Write(ref _sized[index], sized);
+                return sized;
+            }
+        }
+
+        public IEnumerator<EnginePageInformation> GetEnumerator()
+        {
+            for (int index = 0; index < _sized.Length; index++) yield return this[index];
+        }
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
+
+    private static IReadOnlyList<EnginePageInformation> SizeAll(EngineDocument document,
+        IReadOnlyList<EnginePageInformation> pages) =>
+        // The document's own page list is sized once and shared; any other list is sized for this session.
+        ReferenceEquals(pages, EnginePageInformation.Read(document)) ? SizedPages(document)
+            : new LazySizedPages(document, pages);
 
     /// <summary>The document's pages with their legacy sizes, read from the page tree.</summary>
     internal static IReadOnlyList<EnginePageInformation> SizedPages(EngineDocument document)
@@ -63,7 +94,7 @@ internal sealed class PdfPageRenderSession : IDisposable
             if (read.Sized is null)
             {
                 read.Reads++;
-                read.Sized = SizeAll(document, EnginePageInformation.Read(document));
+                read.Sized = new LazySizedPages(document, EnginePageInformation.Read(document));
             }
             return read.Sized;
         }

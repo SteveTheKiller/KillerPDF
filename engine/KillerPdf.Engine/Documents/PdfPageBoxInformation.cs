@@ -46,36 +46,55 @@ public sealed record PdfPageBoxInformation
         return document.CachedPageBoxes(() => ReadUncached(document));
     }
 
+    /// <summary>Reads the effective box model for one page, without reading any other page's boxes.</summary>
+    public static PdfPageBoxInformation Read(PdfDocument document, int pageIndex)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (document.PeekCachedPageBoxes() is { } whole)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(pageIndex);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, whole.Count);
+            return whole[pageIndex];
+        }
+        IReadOnlyList<PdfPageTreeEntry> pages = PdfPageTree.Read(document, allowCycleRecovery: true).Pages;
+        ArgumentOutOfRangeException.ThrowIfNegative(pageIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, pages.Count);
+        return ReadPage(document, pages[pageIndex]);
+    }
+
     private static IReadOnlyList<PdfPageBoxInformation> ReadUncached(PdfDocument document)
     {
         PdfPageTree tree = PdfPageTree.Read(document, allowCycleRecovery: true);
         var result = new PdfPageBoxInformation[tree.Pages.Count];
         foreach (PdfPageTreeEntry page in tree.Pages)
-        {
-            PdfPageBoxBounds media = ReadInherited(document, page, "MediaBox")
-                ?? (document.UsesCompatibilityRecovery
-                    ? CompatibilityDefaultMediaBox
-                    : throw new InvalidOperationException(
-                        $"Page {page.Index + 1} has no effective media box."));
-            PdfPageBoxBounds crop = ReadInherited(document, page, "CropBox") ?? media;
-            PdfPageBoxBounds bleed = ReadDirect(document, page, "BleedBox") ?? crop;
-            PdfPageBoxBounds trim = ReadDirect(document, page, "TrimBox") ?? crop;
-            PdfPageBoxBounds art = ReadDirect(document, page, "ArtBox") ?? crop;
-            result[page.Index] = new PdfPageBoxInformation
-            {
-                PageIndex = page.Index,
-                MediaBox = media,
-                CropBox = crop,
-                BleedBox = bleed,
-                TrimBox = trim,
-                ArtBox = art,
-                HasExplicitCropBox = page.Dictionary.ContainsKey(Name("CropBox")),
-                HasExplicitBleedBox = page.Dictionary.ContainsKey(Name("BleedBox")),
-                HasExplicitTrimBox = page.Dictionary.ContainsKey(Name("TrimBox")),
-                HasExplicitArtBox = page.Dictionary.ContainsKey(Name("ArtBox"))
-            };
-        }
+            result[page.Index] = ReadPage(document, page);
         return Array.AsReadOnly(result);
+    }
+
+    private static PdfPageBoxInformation ReadPage(PdfDocument document, PdfPageTreeEntry page)
+    {
+        PdfPageBoxBounds media = ReadInherited(document, page, "MediaBox")
+            ?? (document.UsesCompatibilityRecovery
+                ? CompatibilityDefaultMediaBox
+                : throw new InvalidOperationException(
+                    $"Page {page.Index + 1} has no effective media box."));
+        PdfPageBoxBounds crop = ReadInherited(document, page, "CropBox") ?? media;
+        PdfPageBoxBounds bleed = ReadDirect(document, page, "BleedBox") ?? crop;
+        PdfPageBoxBounds trim = ReadDirect(document, page, "TrimBox") ?? crop;
+        PdfPageBoxBounds art = ReadDirect(document, page, "ArtBox") ?? crop;
+        return new PdfPageBoxInformation
+        {
+            PageIndex = page.Index,
+            MediaBox = media,
+            CropBox = crop,
+            BleedBox = bleed,
+            TrimBox = trim,
+            ArtBox = art,
+            HasExplicitCropBox = page.Dictionary.ContainsKey(Name("CropBox")),
+            HasExplicitBleedBox = page.Dictionary.ContainsKey(Name("BleedBox")),
+            HasExplicitTrimBox = page.Dictionary.ContainsKey(Name("TrimBox")),
+            HasExplicitArtBox = page.Dictionary.ContainsKey(Name("ArtBox"))
+        };
     }
 
     private static PdfPageBoxBounds? ReadInherited(

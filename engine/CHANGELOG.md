@@ -19,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Added
 
 - `PdfTextPlacement.BaselineDirection` and `PdfExtractedLetter.BaselineDirection` give the unit vector along the turned baseline.
+- `PdfPageBoxInformation.Read(document, pageIndex)` reads one page's boxes without reading every other page's.
 
 ## [1.9.10] - 2026-12-08
 

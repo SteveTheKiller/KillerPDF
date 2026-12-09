@@ -27,6 +27,11 @@ public sealed partial class PdfDocument
     internal IReadOnlyList<PdfPageBoxInformation> CachedPageBoxes(Func<IReadOnlyList<PdfPageBoxInformation>> read) =>
         ReadOnce(ref _pageBoxes, read);
 
+    /// <summary>Every page's boxes when they were already read and are still current, else null.</summary>
+    internal IReadOnlyList<PdfPageBoxInformation>? PeekCachedPageBoxes() =>
+        Volatile.Read(ref _pageBoxes) is { } cached && cached.Version == Volatile.Read(ref _pageStructureVersion)
+            ? cached.Value : null;
+
     private T ReadOnce<T>(ref PageReadSlot<T>? slot, Func<T> read)
     {
         PageReadSlot<T>? cached = Volatile.Read(ref slot);

@@ -70,6 +70,51 @@ public sealed class PdfPageBoxInformationTests
         Assert.Equal(pageInfo.MediaBox, pageInfo.CropBox);
     }
 
+    [Fact]
+    public void ReadingOnePageReadsThatPageAloneAndAgreesWithTheWholeDocument()
+    {
+        PdfDocument source = PdfDocument.Open(new PdfDocumentBuilder()
+            .AddBlankPage(200, 300).AddBlankPage(400, 500).AddBlankPage(600, 700).Build());
+        (PdfIndirectReference firstReference, PdfDictionary first) = Page(source, 0);
+        (PdfIndirectReference secondReference, PdfDictionary second) = Page(source, 1);
+        byte[] edited = new PdfIncrementalUpdateBuilder(source)
+            .ReplaceObject(firstReference.ObjectNumber, new PdfDictionary(first.Append(
+                new KeyValuePair<PdfName, PdfObject>(Name("ArtBox"), Box(20, 20, 10, 30)))))
+            .ReplaceObject(secondReference.ObjectNumber, new PdfDictionary(second.Append(
+                new KeyValuePair<PdfName, PdfObject>(Name("CropBox"), Box(10, 20, 390, 480)))))
+            .Build();
+        PdfDocument document = PdfDocument.Open(edited);
+
+        PdfPageBoxInformation middle = PdfPageBoxInformation.Read(document, 1);
+
+        Assert.Equal(1, middle.PageIndex);
+        Assert.Equal(new PdfPageBoxBounds(0, 0, 400, 500), middle.MediaBox);
+        Assert.Equal(new PdfPageBoxBounds(10, 20, 390, 480), middle.CropBox);
+        Assert.True(middle.HasExplicitCropBox);
+        Assert.Equal(new PdfPageBoxBounds(0, 0, 600, 700), PdfPageBoxInformation.Read(document, 2).CropBox);
+        // The first page's broken box belongs to that page alone.
+        Assert.Throws<InvalidOperationException>(() => PdfPageBoxInformation.Read(document, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => PdfPageBoxInformation.Read(document, 3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => PdfPageBoxInformation.Read(document, -1));
+
+        PdfDocument recovered = PdfDocument.OpenWithCompatibilityRecovery(edited);
+        var whole = PdfPageBoxInformation.Read(recovered);
+        for (int index = 0; index < whole.Count; index++)
+            Assert.Equal(whole[index], PdfPageBoxInformation.Read(recovered, index));
+    }
+
+    private static (PdfIndirectReference Reference, PdfDictionary Dictionary) Page(
+        PdfDocument document, int index)
+    {
+        PdfDictionary catalog = Assert.IsType<PdfDictionary>(document.Resolve(
+            Assert.IsType<PdfIndirectReference>(document.Trailer[Name("Root")])));
+        PdfDictionary pages = Assert.IsType<PdfDictionary>(document.Resolve(
+            Assert.IsType<PdfIndirectReference>(catalog[Name("Pages")])));
+        PdfIndirectReference pageReference = Assert.IsType<PdfIndirectReference>(
+            Assert.IsType<PdfArray>(pages[Name("Kids")])[index]);
+        return (pageReference, Assert.IsType<PdfDictionary>(document.Resolve(pageReference)));
+    }
+
     private static PdfArray Box(long left, long bottom, long right, long top) =>
         new([new PdfInteger(left), new PdfInteger(bottom),
             new PdfInteger(right), new PdfInteger(top)]);
