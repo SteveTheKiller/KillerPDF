@@ -56,7 +56,7 @@ public sealed class PdfFillGeometryTests
             }
             object pixelPolygons = convert.Invoke(frame, [paths, 3])!;
             var expected = (PdfPageRenderer.CoverageMask)reference.Invoke(null,
-                [pixelPolygons, evenOdd, 96, 80, false, null])!;
+                [pixelPolygons, evenOdd, 96, 80, false, null, null])!;
             var actual = (PdfPageRenderer.CoverageMask)fill.Invoke(null,
                 [paths, evenOdd, frame, false, null])!;
             byte[] expectedPixels = new byte[96 * 80], actualPixels = new byte[96 * 80];

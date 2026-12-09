@@ -79,6 +79,34 @@ public sealed class PdfStrokeBatchTests
         Assert.Equal(expected.Pixels.ToArray(), actual.Pixels.ToArray());
     }
 
+    // A zoomed viewer tile renders a region, whose surface starts away from the page origin.
+    [Fact]
+    public void StrokeRunsPaintTheSerialPixelsInARegion()
+    {
+        PdfDocument document = Document(StrokeHeavyContent());
+        var options = new PdfRenderOptions(1200, 1200, includeAnnotations: false, includeFormFields: false)
+            { CacheResult = false, MaximumParallelism = 1 };
+
+        PdfRenderedPage expected = new PdfPageRenderer(document).RenderRegion(0, options, 230, 170, 610, 700);
+        PdfRenderedPage actual = new PdfPageRenderer(document)
+            .RenderRegion(0, options with { MaximumParallelism = 4 }, 230, 170, 610, 700);
+
+        Assert.Equal(expected.Pixels.ToArray(), actual.Pixels.ToArray());
+    }
+
+    [Fact]
+    public void StrokeRunsPaintTheSerialPixelsOnATransparentPage()
+    {
+        PdfDocument document = Document(StrokeHeavyContent());
+        var options = new PdfRenderOptions(1200, 1200, transparentBackground: true, includeAnnotations: false,
+            includeFormFields: false) { CacheResult = false, MaximumParallelism = 1 };
+
+        PdfRenderedPage expected = new PdfPageRenderer(document).Render(0, options);
+        PdfRenderedPage actual = new PdfPageRenderer(document).Render(0, options with { MaximumParallelism = 4 });
+
+        Assert.Equal(expected.Pixels.ToArray(), actual.Pixels.ToArray());
+    }
+
     private static PdfDocument Document(string content)
     {
         var source = PdfDocument.Open(new PdfDocumentBuilder().AddPage(100, 100,
