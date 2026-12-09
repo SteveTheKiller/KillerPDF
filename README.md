@@ -7,10 +7,10 @@
 KillerPDF is a free, open-source PDF editor for Windows. Read, annotate, edit, organize, sign, redact and convert documents in one app, locally and without an account. Version 1.9 runs on KillerPDF's own PDF engine for rendering, text extraction, editing and document processing.
 
 <p>
-  <a href="docs/readme-sidebar-top.png"><img src="docs/readme-sidebar-top.png" width="57%" align="right" alt="The page strip docked across the top of a portrait window with the Greed theme and a text-only toolbar"></a>
-  <a href="docs/readme-two-page.png"><img src="docs/readme-two-page.png" width="42%" alt="A six-page guide in Two-Page Continuous view with the Light theme, large toolbar icons and the page strip two columns wide on the right"></a>
-  <a href="docs/readme-markup.png"><img src="docs/readme-markup.png" width="42%" alt="A handwritten-style text box added to a page with the Document Tools panel open on the left and toolbar labels beside the icons"></a>
-  <a href="docs/readme-compare.png"><img src="docs/readme-compare.png" width="42%" alt="Two versions of a guide compared side by side in the Black theme, with the changed photo outlined in both panes and labels under the toolbar icons"></a>
+  <a href="docs/readme-sidebar-top.png"><img src="docs/readme-sidebar-top.png" width="53.7%" align="right" alt="The page strip docked across the top of a portrait window with the Greed theme and a text-only toolbar"></a>
+  <a href="docs/readme-two-page.png"><img src="docs/readme-two-page.png" width="40%" alt="A six-page guide in Two-Page Continuous view with the Light theme, large toolbar icons and the page strip two columns wide on the right"></a>
+  <a href="docs/readme-markup.png"><img src="docs/readme-markup.png" width="40%" alt="A handwritten-style text box added to a page with the Document Tools panel open on the left and toolbar labels beside the icons"></a>
+  <a href="docs/readme-compare.png"><img src="docs/readme-compare.png" width="40%" alt="Two versions of a guide compared side by side in the Black theme, with the changed photo outlined in both panes and labels under the toolbar icons"></a>
 </p>
 <br clear="right">
 
