@@ -42,6 +42,8 @@ public sealed partial class PdfPageRenderer
             RendererBlendMode BlendMode, IReadOnlyList<ClipRegion> Clips, bool AlphaIsShape,
             bool StrokeAdjust, Matrix Transform);
 
+        internal bool HasPending => _pending.Count > 0;
+
         /// <summary>Operators that neither paint nor read the page, so a pending run can stay pending.</summary>
         internal static bool Keeps(string op) => op is "m" or "l" or "c" or "v" or "y" or "h" or "re"
             or "S" or "s" or "n" or "W" or "W*" or "q" or "Q" or "cm" or "w" or "J" or "j" or "M"

@@ -573,7 +573,7 @@ public sealed partial class PdfPageRenderer
                     continue;
                 }
                 if (!contentVisible) continue;
-                if (!StrokeBatch.Keeps(instruction.Operator)) strokeBatch.Flush();
+                if (strokeBatch.HasPending && !StrokeBatch.Keeps(instruction.Operator)) strokeBatch.Flush();
                 if (IsPaintingOperation(instruction)
                     && (instruction.Operator is not ("f" or "F" or "f*") || state.Knockout is not null))
                     opaqueFills.Flush();
