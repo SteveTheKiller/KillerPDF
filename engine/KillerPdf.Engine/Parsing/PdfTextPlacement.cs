@@ -21,4 +21,7 @@ public sealed record PdfTextPlacement(
     public PdfContentBounds Bounds { get; init; }
     /// <summary>Gets the marked-content identifier of the innermost sequence that has one.</summary>
     public int? MarkedContentId { get; init; }
+    /// <summary>Gets the unit vector along the turned baseline, toward where a positive advance
+    /// would carry the next glyph. Zero-width glyphs still have one; a degenerate transform gives (0, 0).</summary>
+    public PdfPoint BaselineDirection { get; init; }
 }

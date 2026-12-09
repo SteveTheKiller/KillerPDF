@@ -287,6 +287,24 @@ public sealed class PdfPageContentReaderTests
         Assert.Single(page.Lines);
     }
 
+    // Issue 560: a schematic label whose glyphs have no advance width still runs along its
+    // turned baseline, so a 90 degree label reads bottom to top instead of letter by letter.
+    [Theory]
+    [InlineData("0 1 -1 0", 100, 1, PdfWritingDirection.BottomToTop)]
+    [InlineData("0 -1 1 0", 300, -1, PdfWritingDirection.TopToBottom)]
+    [InlineData("1 0 0 1", 100, 0, PdfWritingDirection.LeftToRight)]
+    public void ZeroWidthGlyphsTakeTheirDirectionFromTheTurnedBaseline(string turn, int start, int step,
+        PdfWritingDirection expected)
+    {
+        string glyphs = string.Concat("ABC".Select((c, i) =>
+            $"BT /F2 10 Tf {turn} {(step == 0 ? 100 + i * 7 : 200)} {(step == 0 ? 200 : start + step * i * 7)} Tm ({c}) Tj ET "));
+        var page = Read(glyphs, extraResources: "/Font << /F1 4 0 R /F2 6 0 R >>",
+            extras: ["<< /Type /Font /Subtype /Type1 /BaseFont /Courier /FirstChar 65 /LastChar 67 /Widths [0 0 0] >>"]);
+        Assert.Equal(3, page.Letters.Count);
+        Assert.All(page.Letters, letter => Assert.Equal(expected, letter.WritingDirection));
+        Assert.Equal(expected, Assert.Single(page.Lines).WritingDirection);
+    }
+
     [Theory]
     [InlineData("/Loop Do", 16)]
     [InlineData("/Loop Do /Loop Do", 65)]

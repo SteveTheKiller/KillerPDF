@@ -289,7 +289,7 @@ public sealed class PdfPageContentReader
         }
         return new PdfPageContent(box.Width, box.Height,
             text.Select(t => new PdfExtractedLetter(t.Text, t.Bounds, t.FontName, t.FontSize,
-                t.PointSize, t.Origin, t.AdvanceEnd) { MarkedContentId = t.MarkedContentId }),
+                t.PointSize, t.Origin, t.AdvanceEnd) { MarkedContentId = t.MarkedContentId, BaselineDirection = t.BaselineDirection }),
             images, interpretedInstructions,
             paths, shadings, diagnostics)
         { UserUnit = PdfPageInformation.ReadUserUnit(_document, page.Dictionary, page.Index) };

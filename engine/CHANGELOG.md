@@ -4,6 +4,18 @@ All notable changes to The KillerPDF.Engine are documented here. Application cha
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.11] - Unreleased
+
+1.9.11 gives zero-width glyphs the direction of their turned baseline.
+
+### Fixed
+
+- A glyph with no advance width takes its `WritingDirection` from the turned baseline instead of always reading left to right, so a turned label drawn that way groups into one line (#560).
+
+### Added
+
+- `PdfTextPlacement.BaselineDirection` and `PdfExtractedLetter.BaselineDirection` give the unit vector along the turned baseline.
+
 ## [1.9.10] - 2026-12-08
 
 1.9.10 renders pages that paint a thin frame with a fine repeating pattern, and clearing an area fills it with the color around it.

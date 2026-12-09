@@ -523,7 +523,12 @@ namespace KillerPDF.Services
                     // A long gap along the baseline means a separate run in the same column.
                     double gap = Math.Max(bounds.Bottom - line.Max(w => w.BoundingBox.Top),
                         line.Min(w => w.BoundingBox.Bottom) - bounds.Top);
-                    return overlap >= thickness * 0.5 && gap <= thickness * 6;
+                    if (overlap >= thickness * 0.5 && gap <= thickness * 6) return true;
+                    // An underscore's ink sits beside the baseline, outside the letters' band.
+                    // A glyph on the same turned baseline still belongs to the line (#560).
+                    double em = Math.Max(1, word.Letters[0].PointSize);
+                    return gap <= em * 3 && line.Any(w =>
+                        Math.Abs(w.Letters[0].StartBaseLine.X - word.Letters[0].StartBaseLine.X) <= em * 0.35);
                 });
                 if (group is null) verticalLines.Add([word]);
                 else group.Add(word);
@@ -591,8 +596,11 @@ namespace KillerPDF.Services
                     RightToLeft = rtl,
                     WritingDirection = lineDirection,
                 };
+                KillerPdf.Engine.Documents.PdfExtractedWord? previousWord = null;
                 foreach (var w in ws)
                 {
+                    if (previousWord is not null && !ContinuesTurnedWord(previousWord, w, lineDirection)) wordOrdinal++;
+                    previousWord = w;
                     var letters = w.Letters.ToList();
                     // Rotated and vertical text advances along Y. Sorting its ink bounds by X
                     // permutes characters according to glyph shape instead of reading order.
@@ -611,8 +619,8 @@ namespace KillerPDF.Services
                         result.Chars.Add(new RunChar(letter.Value, g.Left, g.Right, wordOrdinal, li,
                             letter.MarkedContentId, g.Bottom, g.Top));
                     }
-                    wordOrdinal++;
                 }
+                if (previousWord is not null) wordOrdinal++;
                 line.Count = result.Chars.Count - line.Start;
                 if (line.Count == 0) continue;
                 line.Left = result.Chars.Skip(line.Start).Take(line.Count).Min(c => c.Left);
@@ -620,6 +628,25 @@ namespace KillerPDF.Services
                 result.Lines.Add(line);
             }
             return result;
+        }
+
+        // Schematic labels place each turned glyph on its own, often drawn out of order, so
+        // the engine hands back one word per glyph. Glyphs whose cells touch along the
+        // baseline read as one word, with no space between them (#560).
+        private static bool ContinuesTurnedWord(KillerPdf.Engine.Documents.PdfExtractedWord previous,
+            KillerPdf.Engine.Documents.PdfExtractedWord next, KillerPdf.Engine.Documents.PdfWritingDirection direction)
+        {
+            if (!IsVertical(direction)) return false;
+            bool up = direction == KillerPdf.Engine.Documents.PdfWritingDirection.BottomToTop;
+            double previousEnd = up
+                ? previous.Letters.Max(l => Math.Max(l.BoundingBox.Top, l.EndBaseLine.Y))
+                : previous.Letters.Min(l => Math.Min(l.BoundingBox.Bottom, l.EndBaseLine.Y));
+            double nextStart = up
+                ? next.Letters.Min(l => Math.Min(l.BoundingBox.Bottom, l.StartBaseLine.Y))
+                : next.Letters.Max(l => Math.Max(l.BoundingBox.Top, l.StartBaseLine.Y));
+            double gap = up ? nextStart - previousEnd : previousEnd - nextStart;
+            double em = Math.Max(1, Math.Min(previous.Letters[^1].PointSize, next.Letters[0].PointSize));
+            return gap <= em * 0.22 && gap > -em;
         }
 
         private static bool IsVertical(KillerPdf.Engine.Documents.PdfWritingDirection direction)

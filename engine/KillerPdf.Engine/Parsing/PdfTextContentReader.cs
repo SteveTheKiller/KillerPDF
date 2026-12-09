@@ -104,9 +104,14 @@ public static class PdfTextContentReader
                 var sizeEnd = transform.Point(0, state.Size);
                 double pointSize = Math.Sqrt(Math.Pow(sizeEnd.X - sizeOrigin.X, 2) + Math.Pow(sizeEnd.Y - sizeOrigin.Y, 2));
                 if (!double.IsFinite(pointSize)) throw new FormatException("Nonfinite extracted font size.");
+                var baselineOrigin = transform.Point(0, state.Rise);
+                // The way a positive advance would run, so a zero-width glyph still has a direction (#560).
+                var baselineProbe = font.IsVertical ? transform.Point(0, state.Rise - state.Size)
+                    : transform.Point(state.Size * state.Scale, state.Rise);
                 result.Add(new PdfTextPlacement(character.Text, character.Code, state.Font, state.Size,
-                    transform.Point(0, state.Rise), transform.Point(font.IsVertical ? 0 : width, state.Rise + advanceY))
+                    baselineOrigin, transform.Point(font.IsVertical ? 0 : width, state.Rise + advanceY))
                 {
+                    BaselineDirection = UnitDirection(baselineOrigin, baselineProbe),
                     FontName = font.FontName,
                     PointSize = pointSize,
                     MarkedContentId = markedContentId,
@@ -247,5 +252,12 @@ public static class PdfTextContentReader
         }
         if (insideText || stack.Count != 0 || compatibility != 0 || marked.Count != 0) throw new FormatException("Unterminated content state.");
         return result.AsReadOnly();
+    }
+
+    private static PdfPoint UnitDirection(PdfPoint from, PdfPoint to)
+    {
+        double dx = to.X - from.X, dy = to.Y - from.Y;
+        double length = Math.Sqrt(dx * dx + dy * dy);
+        return length > 1e-9 && double.IsFinite(length) ? new PdfPoint(dx / length, dy / length) : default;
     }
 }

@@ -31,6 +31,51 @@ public sealed class JapaneseSelectionOrderTests
         finally { File.Delete(path); }
     }
 
+    // Issue 560: schematic net labels turned 90 degrees, each glyph placed on its own.
+    [Theory]
+    [InlineData("0", false, "HOST_WAKE_BT_H")]    // zero-width glyphs
+    [InlineData("50", false, "HOST_WAKE_BT_H")]   // narrow advances, so every glyph is its own word
+    [InlineData("600", true, "HOST_WAKE_BT_H")]   // Courier widths, glyphs drawn last letter first
+    [InlineData("0", true, "BT WAKE HOST H")]     // a drawn space still separates words
+    public void ATurnedLabelPlacedGlyphByGlyphCopiesInReadingOrder(string width, bool drawnBackwards, string label)
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"kp-turned-label-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            var glyphs = label.Select((c, i) => $"BT /F1 10 Tf 0 1 -1 0 200 {100 + i * 6} Tm ({c}) Tj ET").ToList();
+            if (drawnBackwards) glyphs.Reverse();
+            File.WriteAllBytes(path, CourierPdf(string.Join(" ", glyphs), width));
+            var runs = Assert.IsType<PageTextRuns>(new TextRunService().GetPage(path, null, 0));
+            Assert.Equal(label, TextRunService.TextForRange(runs, 0, runs.Chars.Count, out _));
+        }
+        finally { File.Delete(path); }
+    }
+
+    private static byte[] CourierPdf(string content, string width)
+    {
+        string[] objects =
+        [
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 400] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 126 /Widths ["
+                + string.Join(" ", Enumerable.Repeat(width, 95)) + "] >>",
+            $"<< /Length {content.Length} >>\nstream\n{content}\nendstream",
+        ];
+        var text = new StringBuilder("%PDF-1.7\n");
+        var offsets = new List<int>();
+        for (int i = 0; i < objects.Length; i++)
+        {
+            offsets.Add(text.Length);
+            text.Append($"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+        int xref = text.Length;
+        text.Append($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (int offset in offsets) text.Append($"{offset:0000000000} 00000 n \n");
+        text.Append($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        return Encoding.ASCII.GetBytes(text.ToString());
+    }
+
     [Fact]
     public void AHorizontalFooterFollowsVerticalBodyText()
     {

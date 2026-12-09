@@ -6,11 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.11] - Unreleased
 
-1.9.11 keeps the language menu open after a pick and gives Português (Brasil) Brazil's flag in it.
+1.9.11 keeps the language menu open after a pick, gives Português (Brasil) Brazil's flag in it, and copies turned schematic labels in reading order.
 
 ### Fixed
 
 - The language menu shows Brazil's flag for Português (Brasil) instead of Portugal's.
+- Copying a label turned 90 degrees, such as a schematic net name whose letters are placed one by one, gives the text in reading order with its underscores instead of backwards (#560).
 
 ### Changed
 

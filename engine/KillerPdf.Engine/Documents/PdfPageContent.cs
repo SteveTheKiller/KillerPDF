@@ -27,16 +27,30 @@ public sealed record PdfExtractedLetter(string Value, PdfContentBounds BoundingB
     public PdfContentBounds GlyphRectangle => BoundingBox;
     /// <summary>Gets the marked-content identifier that tags this character, when it has one.</summary>
     public int? MarkedContentId { get; init; }
-    /// <summary>Gets the dominant direction of the transformed text advance.</summary>
+    /// <summary>Gets the unit vector along the turned baseline, used when the glyph has no advance.</summary>
+    public PdfPoint BaselineDirection { get; init; }
+    /// <summary>Gets the dominant direction of the transformed text advance, or of the turned
+    /// baseline when the glyph has no advance width.</summary>
     public PdfWritingDirection WritingDirection
+    {
+        get
+        {
+            var (dx, dy) = AdvanceVector;
+            return Math.Abs(dx) >= Math.Abs(dy)
+                ? dx >= 0 ? PdfWritingDirection.LeftToRight : PdfWritingDirection.RightToLeft
+                : dy >= 0 ? PdfWritingDirection.BottomToTop : PdfWritingDirection.TopToBottom;
+        }
+    }
+
+    /// <summary>The advance, or the baseline direction for a zero-width glyph (#560).</summary>
+    internal (double X, double Y) AdvanceVector
     {
         get
         {
             double dx = EndBaseLine.X - StartBaseLine.X;
             double dy = EndBaseLine.Y - StartBaseLine.Y;
-            return Math.Abs(dx) >= Math.Abs(dy)
-                ? dx >= 0 ? PdfWritingDirection.LeftToRight : PdfWritingDirection.RightToLeft
-                : dy >= 0 ? PdfWritingDirection.BottomToTop : PdfWritingDirection.TopToBottom;
+            return Math.Sqrt(dx * dx + dy * dy) > 0.001 || BaselineDirection == default
+                ? (dx, dy) : (BaselineDirection.X, BaselineDirection.Y);
         }
     }
 }
@@ -380,8 +394,7 @@ public sealed class PdfPageContent
 
     private static bool SharesBaseline(PdfExtractedLetter first, PdfExtractedLetter second)
     {
-        double dx = first.EndBaseLine.X - first.StartBaseLine.X;
-        double dy = first.EndBaseLine.Y - first.StartBaseLine.Y;
+        var (dx, dy) = first.AdvanceVector;
         double length = Math.Sqrt(dx * dx + dy * dy);
         double ux = length > 0.001 ? dx / length : 1;
         double uy = length > 0.001 ? dy / length : 0;
@@ -405,10 +418,11 @@ public sealed class PdfPageContent
             if (current.Count > 0)
             {
                 var previous = current[^1];
-                double dx = previous.EndBaseLine.X - previous.StartBaseLine.X;
-                double dy = previous.EndBaseLine.Y - previous.StartBaseLine.Y;
-                double length = Math.Sqrt(dx * dx + dy * dy);
-                double ux = length > 0.001 ? dx / length : 1, uy = length > 0.001 ? dy / length : 0;
+                double length = Math.Sqrt(Math.Pow(previous.EndBaseLine.X - previous.StartBaseLine.X, 2)
+                    + Math.Pow(previous.EndBaseLine.Y - previous.StartBaseLine.Y, 2));
+                var (dx, dy) = previous.AdvanceVector;
+                double unit = Math.Sqrt(dx * dx + dy * dy);
+                double ux = unit > 0.001 ? dx / unit : 1, uy = unit > 0.001 ? dy / unit : 0;
                 double gapX = letter.StartBaseLine.X - previous.EndBaseLine.X;
                 double gapY = letter.StartBaseLine.Y - previous.EndBaseLine.Y;
                 double gap = gapX * ux + gapY * uy;
