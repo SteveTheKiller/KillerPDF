@@ -195,31 +195,20 @@ namespace KillerPDF.Controls
             _localeChanged();
             // The family rule: the menu stays open after a pick, so languages can be compared without reopening
             // it. The window turns with the language, but the open menu is a popup of its own that keeps its old
-            // direction and corner, so a pick across reading directions reopens it on the rail's new side.
+            // direction and corner, so a pick across reading directions turns it and places it again on the rail's
+            // new side, still open. It is never closed and reopened for this: reopened under the click that picked,
+            // it came back on screen with IsOpen already false, so nothing could close it.
             if (LayoutDirection.Current != before && _menu.IsOpen)
-                _menu.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+                _menu.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
                 {
                     if (!_menu.IsOpen) return;   // closed meanwhile (Esc, a click away): leave it closed
-                    _menu.IsOpen = false;
-                    Build();
+                    _menu.FlowDirection = LayoutDirection.Current;
                     FlyoutPlacement.UsePane(_pane);
                     FlyoutPlacement.Attach(_menu, null);
-                    _menu.IsOpen = true;
-                    // Keyboard users keep their place on the language they just picked.
-                    _menu.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
-                        CheckedRow(_menu)?.Focus());
+                    // A popup works out its place again whenever an offset changes.
+                    _menu.HorizontalOffset = 1;
+                    _menu.HorizontalOffset = 0;
                 });
-        }
-
-        private static RadioButton? CheckedRow(DependencyObject root)
-        {
-            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
-            {
-                var child = VisualTreeHelper.GetChild(root, i);
-                if (child is RadioButton { IsChecked: true } hit) return hit;
-                if (CheckedRow(child) is { } deeper) return deeper;
-            }
-            return null;
         }
     }
 }
