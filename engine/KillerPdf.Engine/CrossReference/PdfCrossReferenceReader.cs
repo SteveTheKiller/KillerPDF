@@ -573,7 +573,7 @@ public static class PdfCrossReferenceReader
 
     private static bool IsKeyword(PdfToken token, string keyword) =>
         token.Kind == PdfTokenKind.Keyword
-        && token.Value.Span.SequenceEqual(System.Text.Encoding.ASCII.GetBytes(keyword));
+        && System.Text.Ascii.Equals(token.Value.Span, keyword);
 
     private static int ClampOffset(long offset) => offset switch
     {

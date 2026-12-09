@@ -517,7 +517,7 @@ public sealed class PdfObjectParser(
 
     private static bool IsKeyword(PdfToken token, string keyword) =>
         token.Kind == PdfTokenKind.Keyword
-        && token.Value.Span.SequenceEqual(System.Text.Encoding.ASCII.GetBytes(keyword));
+        && System.Text.Ascii.Equals(token.Value.Span, keyword);
 
     private PdfToken Peek(int distance = 0)
     {

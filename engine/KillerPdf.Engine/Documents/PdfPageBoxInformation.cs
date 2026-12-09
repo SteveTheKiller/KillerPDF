@@ -133,10 +133,14 @@ public sealed record PdfPageBoxInformation
     private static PdfObject Resolve(PdfDocument document, PdfObject value,
         int pageIndex, string key)
     {
-        var visited = new HashSet<(int, int)>();
+        // Almost every value is direct or one reference away, so the cycle set starts at the second hop.
+        PdfIndirectReference? first = null;
+        HashSet<(int, int)>? visited = null;
         for (int depth = 0; value is PdfIndirectReference reference; depth++)
         {
-            if (depth >= 32 || !visited.Add((reference.ObjectNumber, reference.Generation)))
+            if (first is null) first = reference;
+            else if (depth >= 32
+                || !(visited ??= [(first.ObjectNumber, first.Generation)]).Add((reference.ObjectNumber, reference.Generation)))
                 throw new InvalidOperationException(
                     $"Page {pageIndex + 1} /{key} has an invalid reference chain.");
             value = document.Resolve(reference);
@@ -144,5 +148,7 @@ public sealed record PdfPageBoxInformation
         return value;
     }
 
-    private static PdfName Name(string value) => new(Encoding.ASCII.GetBytes(value));
+    // Read for every page, so each name is built once instead of once per lookup.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, PdfName> Names = new();
+    private static PdfName Name(string value) => Names.GetOrAdd(value, static key => new(Encoding.ASCII.GetBytes(key)));
 }

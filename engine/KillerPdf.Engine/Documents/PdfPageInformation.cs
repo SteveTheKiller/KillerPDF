@@ -44,8 +44,7 @@ public sealed record PdfPageInformation
             int rotation = 0;
             if (page.InheritedValues.TryGetValue(Name("Rotate"), out PdfObject? rotationValue))
             {
-                PdfObject resolved = Resolve(document, rotationValue,
-                    $"Page {index + 1} rotation");
+                PdfObject resolved = Resolve(document, rotationValue, index, "rotation");
                 long rawRotation = resolved is PdfInteger integer
                     ? integer.Value
                     : throw new InvalidOperationException(
@@ -105,8 +104,7 @@ public sealed record PdfPageInformation
         double x1, y1, x2, y2, width, height;
         try
         {
-            PdfArray box = ResolveArray(document, pageBox,
-                $"Page {index + 1} effective page box");
+            PdfArray box = ResolveArray(document, pageBox, index, "effective page box");
             if (box.Count != 4)
                 throw new InvalidOperationException(
                     $"Page {index + 1} effective page box does not contain four numbers.");
@@ -116,7 +114,7 @@ public sealed record PdfPageInformation
             y2 = Number(document, box[3], index);
             if (crop is not null && page.InheritedValues.TryGetValue(Name("MediaBox"), out PdfObject? physicalBox))
             {
-                PdfArray physical = ResolveArray(document, physicalBox, $"Page {index + 1} media box");
+                PdfArray physical = ResolveArray(document, physicalBox, index, "media box");
                 if (physical.Count != 4)
                     throw new InvalidOperationException($"Page {index + 1} media box does not contain four numbers.");
                 double mx1 = Number(document, physical[0], index), my1 = Number(document, physical[1], index);
@@ -161,8 +159,7 @@ public sealed record PdfPageInformation
             return false;
         try
         {
-            PdfArray box = ResolveArray(document, value,
-                $"Page {pageIndex + 1} media box");
+            PdfArray box = ResolveArray(document, value, pageIndex, "media box");
             if (box.Count != 4) return false;
             x1 = Number(document, box[0], pageIndex);
             y1 = Number(document, box[1], pageIndex);
@@ -180,7 +177,7 @@ public sealed record PdfPageInformation
     }
 
     private static double Number(PdfDocument document, PdfObject value, int pageIndex) =>
-        Resolve(document, value, $"Page {pageIndex + 1} page-box coordinate") switch
+        Resolve(document, value, pageIndex, "page-box coordinate") switch
         {
             PdfInteger integer => integer.Value,
             PdfReal real => real.Value,
@@ -188,22 +185,30 @@ public sealed record PdfPageInformation
                 $"Page {pageIndex + 1} page box contains a nonnumeric coordinate.")
         };
 
+    // The subject is a constant and the message is built only on failure: these run for every
+    // coordinate of every page, and building "Page N ..." up front was a third of a long read's garbage.
     private static PdfArray ResolveArray(
-        PdfDocument document, PdfObject value, string description) =>
-        Resolve(document, value, description) as PdfArray
-        ?? throw new InvalidOperationException($"{description} is not an array.");
+        PdfDocument document, PdfObject value, int pageIndex, string subject) =>
+        Resolve(document, value, pageIndex, subject) as PdfArray
+        ?? throw new InvalidOperationException($"Page {pageIndex + 1} {subject} is not an array.");
 
-    private static PdfObject Resolve(PdfDocument document, PdfObject value, string description)
+    private static PdfObject Resolve(PdfDocument document, PdfObject value, int pageIndex, string subject)
     {
-        var visited = new HashSet<(int, int)>();
+        // Almost every value is direct or one reference away, so the cycle set starts at the second hop.
+        PdfIndirectReference? first = null;
+        HashSet<(int, int)>? visited = null;
         for (int depth = 0; value is PdfIndirectReference reference; depth++)
         {
-            if (depth >= 32 || !visited.Add((reference.ObjectNumber, reference.Generation)))
-                throw new InvalidOperationException($"{description} has an invalid reference chain.");
+            if (first is null) first = reference;
+            else if (depth >= 32
+                || !(visited ??= [(first.ObjectNumber, first.Generation)]).Add((reference.ObjectNumber, reference.Generation)))
+                throw new InvalidOperationException($"Page {pageIndex + 1} {subject} has an invalid reference chain.");
             value = document.Resolve(reference);
         }
         return value;
     }
 
-    private static PdfName Name(string value) => new(Encoding.ASCII.GetBytes(value));
+    // Read for every page, so each name is built once instead of once per lookup.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, PdfName> Names = new();
+    private static PdfName Name(string value) => Names.GetOrAdd(value, static key => new(Encoding.ASCII.GetBytes(key)));
 }

@@ -240,13 +240,17 @@ internal sealed class PdfPageTree
 
         PdfObject Resolve(PdfObject value)
         {
-            var visitedReferences = new HashSet<(int ObjectNumber, int Generation)>();
+            // Almost every value is direct or one reference away, so the cycle set starts at the second hop.
+            PdfIndirectReference? first = null;
+            HashSet<(int ObjectNumber, int Generation)>? visitedReferences = null;
             for (int depth = 0; value is PdfIndirectReference reference; depth++)
             {
                 if (depth >= 32)
                     throw new InvalidOperationException(
                         "A page-tree structural value is too deeply indirect.");
-                if (!visitedReferences.Add((reference.ObjectNumber, reference.Generation)))
+                if (first is null) first = reference;
+                else if (!(visitedReferences ??= [(first.ObjectNumber, first.Generation)])
+                    .Add((reference.ObjectNumber, reference.Generation)))
                     throw new InvalidOperationException(
                         "A page-tree structural value contains an indirect-reference cycle.");
                 value = document.Resolve(reference);
@@ -259,13 +263,14 @@ internal sealed class PdfPageTree
         {
             PdfObject value = reference;
             PdfIndirectReference finalReference = reference;
-            var visitedReferences = new HashSet<(int ObjectNumber, int Generation)>();
+            HashSet<(int ObjectNumber, int Generation)>? visitedReferences = null;
             for (int depth = 0; value is PdfIndirectReference current; depth++)
             {
                 if (depth >= 32)
                     throw new InvalidOperationException(
                         $"{description} is too deeply indirect.");
-                if (!visitedReferences.Add((current.ObjectNumber, current.Generation)))
+                if (depth > 0 && !(visitedReferences ??= [(reference.ObjectNumber, reference.Generation)])
+                    .Add((current.ObjectNumber, current.Generation)))
                     throw new InvalidOperationException(
                         $"{description} contains an indirect-reference cycle.");
                 finalReference = current;
