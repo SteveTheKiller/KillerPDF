@@ -951,6 +951,8 @@ public sealed partial class PdfPageRenderer
             }
             // starts[row] now holds the end of that row's run, which is the next row's start.
 
+            // A rented mask goes straight to painting, which reads only each row's covered run.
+            int[]? runs = rent ? RowRunBuffers.Rent(checked(rows * 2)) : null;
             int activeCount = 0, next = 0;
             CellEntry[] chunkData = _chunkData;
             int[] chunkNext = _chunkNext;
@@ -995,6 +997,12 @@ public sealed partial class PdfPageRenderer
                 }
                 Span<byte> line = buffer.AsSpan((row - top) * maskWidth, maskWidth);
                 (int first, int last) = ResolveRow(line, left, right, evenOdd, cleared);
+                if (runs is not null)
+                {
+                    int at = (row - top) * 2;
+                    runs[at] = first >= 0 ? first : left;
+                    runs[at + 1] = first >= 0 ? last + 1 : left;
+                }
                 if (first >= 0)
                 {
                     if (tightTop < 0) tightTop = row;
@@ -1006,16 +1014,18 @@ public sealed partial class PdfPageRenderer
             Reset();
             TrimRetained(storedEdges, chunkCount);
             return Produce(buffer, pooled, rent, top, left, maskWidth,
-                tightLeft, tightTop, tightRight, tightBottom);
+                tightLeft, tightTop, tightRight, tightBottom, runs);
         }
 
-        // Moves the nonzero part of the working rows into the returned mask.
+        // Moves the nonzero part of the working rows into the returned mask. Row runs hold
+        // absolute columns indexed from the swept top row, so trimming leaves them valid.
         private static CoverageMask Produce(byte[] buffer, bool pooled, bool rent, int top, int left,
-            int maskWidth, int tightLeft, int tightTop, int tightRight, int tightBottom)
+            int maskWidth, int tightLeft, int tightTop, int tightRight, int tightBottom, int[]? runs = null)
         {
             if (tightTop < 0)
             {
                 if (pooled) RasterBuffers.Return(buffer);
+                if (runs is not null) RowRunBuffers.Return(runs);
                 return CoverageMask.Empty;
             }
             int tightWidth = tightRight - tightLeft, tightHeight = tightBottom - tightTop;
@@ -1023,12 +1033,15 @@ public sealed partial class PdfPageRenderer
             {
                 // Rows already sit at their final place when only bottom rows were trimmed.
                 if (tightLeft == left && tightWidth == maskWidth && tightTop == top)
-                    return new CoverageMask(tightLeft, tightTop, tightRight, tightBottom, buffer, rented: true);
+                    return new CoverageMask(tightLeft, tightTop, tightRight, tightBottom, buffer, rented: true,
+                        rentedRuns: runs, runTop: top);
                 for (int row = 0; row < tightHeight; row++)
                     buffer.AsSpan((tightTop - top + row) * maskWidth + tightLeft - left, tightWidth)
                         .CopyTo(buffer.AsSpan(row * tightWidth, tightWidth));
-                return new CoverageMask(tightLeft, tightTop, tightRight, tightBottom, buffer, rented: true);
+                return new CoverageMask(tightLeft, tightTop, tightRight, tightBottom, buffer, rented: true,
+                    rentedRuns: runs, runTop: top);
             }
+            if (runs is not null) RowRunBuffers.Return(runs);
             // Every byte is copied in below, so the owned array skips the runtime's zeroing.
             byte[] coverage = GC.AllocateUninitializedArray<byte>(checked(tightWidth * tightHeight));
             for (int row = 0; row < tightHeight; row++)

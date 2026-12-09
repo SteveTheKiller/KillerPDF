@@ -29,6 +29,7 @@ public sealed partial class PdfPageRenderer
     private const int MaximumIsolatedGroupTilePixels = 2 * 1024 * 1024;
     private const int MaximumTransparencyTileWidth = 4096;
     private static readonly ArrayPool<byte> RasterBuffers = PdfScratchBuffers.Bytes;
+    private static readonly ArrayPool<int> RowRunBuffers = ArrayPool<int>.Shared;
     private readonly PdfDocument _document;
     private readonly IPdfJpegDecoder? _jpegDecoder;
     private readonly bool _pdf20BlendEndpoints;

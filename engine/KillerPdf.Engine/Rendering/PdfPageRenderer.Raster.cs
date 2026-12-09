@@ -34,9 +34,13 @@ public sealed partial class PdfPageRenderer
     {
         private bool _rented;
         private readonly bool _repeatedMiddleRows;
+        // Pooled row runs from the row sweep: for row y, [Runs[2(y - RunTop)], Runs[2(y - RunTop) + 1])
+        // holds every nonzero pixel of the row, so painting can skip the zeros around a thin stroke.
+        private int[]? _runs;
+        private readonly int _runTop;
 
         internal CoverageMask(int left, int top, int right, int bottom, byte[]? coverage,
-            bool rented = false, bool repeatedMiddleRows = false)
+            bool rented = false, bool repeatedMiddleRows = false, int[]? rentedRuns = null, int runTop = 0)
         {
             Left = left;
             Top = top;
@@ -45,6 +49,9 @@ public sealed partial class PdfPageRenderer
             Coverage = coverage;
             _rented = rented && coverage is not null;
             _repeatedMiddleRows = repeatedMiddleRows;
+            if (rentedRuns is not null && _rented) _runs = rentedRuns;
+            else if (rentedRuns is not null) RowRunBuffers.Return(rentedRuns);
+            _runTop = runTop;
         }
 
         internal static CoverageMask Empty { get; } = new(0, 0, 0, 0, null);
@@ -59,6 +66,26 @@ public sealed partial class PdfPageRenderer
             if (!_rented) return;
             _rented = false;
             RasterBuffers.Return(Coverage!);
+            if (_runs is null) return;
+            RowRunBuffers.Return(_runs);
+            _runs = null;
+        }
+
+        /// <summary>
+        /// Gets the run [start, end) of the row holding all of its nonzero coverage, when the
+        /// mask carries runs. An empty row reports start equal to end.
+        /// </summary>
+        internal bool TryGetRowRun(int y, out int start, out int end)
+        {
+            if (_runs is null || y < Top || y >= Bottom)
+            {
+                start = end = 0;
+                return false;
+            }
+            int at = (y - _runTop) * 2;
+            start = _runs[at];
+            end = _runs[at + 1];
+            return true;
         }
 
         internal int Left { get; }
@@ -1265,12 +1292,20 @@ public sealed partial class PdfPageRenderer
             // Without group alpha or spot shadows, each pixel is a write or an in-place
             // blend with the same arithmetic as the general loop below.
             int blue = fillColor.Blue, green = fillColor.Green, red = fillColor.Red;
-            int count = right - left;
             for (int y = rowStart; y < rowEnd; y++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                ReadOnlySpan<byte> cover = coverage.AsSpan(mask.RowOffset(y) + left - mask.Left, count);
-                Span<byte> row = data.AsSpan(pixels.Offset(left, y), count * 4);
+                // Only the row's covered run can change a pixel; zero coverage is skipped anyway.
+                int from = left, to = right;
+                if (mask.TryGetRowRun(y, out int runStart, out int runEnd))
+                {
+                    from = Math.Max(left, runStart);
+                    to = Math.Min(right, runEnd);
+                    if (to <= from) continue;
+                }
+                int count = to - from;
+                ReadOnlySpan<byte> cover = coverage.AsSpan(mask.RowOffset(y) + from - mask.Left, count);
+                Span<byte> row = data.AsSpan(pixels.Offset(from, y), count * 4);
                 for (int index = 0; index < cover.Length; index++)
                 {
                     int amount = cover[index];
@@ -1289,7 +1324,7 @@ public sealed partial class PdfPageRenderer
                         row[offset + 2] = (byte)((red * amount + row[offset + 2] * inverse + 127) / 255);
                         continue;
                     }
-                    SetPixel(pixels, width, left + index, y, fillColor, alpha * amount / 255d,
+                    SetPixel(pixels, width, from + index, y, fillColor, alpha * amount / 255d,
                         blendMode, graphicsSoftMask, knockout);
                 }
             }

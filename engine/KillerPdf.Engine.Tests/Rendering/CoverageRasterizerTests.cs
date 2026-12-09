@@ -98,6 +98,48 @@ public sealed class CoverageRasterizerTests(ITestOutputHelper output)
         Assert.True(Sweep(reused, false).IsEmpty);
     }
 
+    // A rented mask from the row sweep carries each row's covered run, so painting can skip
+    // the zero bytes around a thin diagonal stroke. Every nonzero pixel must lie inside its
+    // row's run, with and without bounds, or a paint that trusts the run would drop coverage.
+    [Fact]
+    public void RentedRowSweepMasksReportARunHoldingEveryCoveredPixel()
+    {
+        var random = new Random(2209);
+        int rows = 0, covered = 0, skipped = 0;
+        foreach ((string name, int width, int height, Point[][] polygons) in AnalyticCases())
+        foreach (bool evenOdd in new[] { false, true })
+        foreach (bool bounded in new[] { false, true })
+        {
+            // A raster past the full-grid limit takes the row sweep.
+            int tall = height + 5000;
+            int left = random.Next(-3, width), top = random.Next(-3, height);
+            (int, int, int, int)? bounds = bounded
+                ? (left, top, left + random.Next(1, width), top + random.Next(1, height)) : null;
+            Mask mask = Rasterize(width, tall, polygons, evenOdd, rent: true, bounds);
+            if (mask.IsEmpty || mask.Coverage is null) continue;
+            for (int y = mask.Top; y < mask.Bottom; y++)
+            {
+                Assert.True(mask.TryGetRowRun(y, out int start, out int end), $"{name}: row {y} has no run.");
+                Assert.True(start <= end, $"{name}: row {y} run {start}..{end} is reversed.");
+                rows++;
+                for (int x = mask.Left; x < mask.Right; x++)
+                {
+                    if (mask.At(x, y) == 0)
+                    {
+                        if (x < start || x >= end) skipped++;
+                        continue;
+                    }
+                    covered++;
+                    Assert.True(x >= start && x < end,
+                        $"{name} evenOdd={evenOdd} bounds={bounds} pixel ({x}, {y}) = {mask.At(x, y)} lies outside its run {start}..{end}.");
+                }
+            }
+            mask.Return();
+        }
+        output.WriteLine($"rows={rows} covered={covered} zero pixels outside runs={skipped}");
+        Assert.True(rows > 1000 && covered > 10000 && skipped > 1000);
+    }
+
     // Bounds limit only the output: every pixel inside them keeps its unbounded value.
     [Fact]
     public void BoundedSweepsKeepTheFullRasterCoverageInsideTheBounds()
