@@ -564,12 +564,14 @@ internal sealed class PdfPageRenderSession : IDisposable
 
     // Large pages split their big row-independent paints across a few threads; output pixels
     // are identical at any thread count. Small pages stay on the calling thread except for
-    // large reduced JPEG 2000 paints. The cap leaves cores free for concurrent viewer pages.
+    // large reduced JPEG 2000 paints. Three quarters of the logical cores, at most 12, leaves a
+    // quarter free for concurrent viewer pages; past 12 a CAD sheet stopped getting faster.
     private const long ParallelRenderPixels = 1_048_576;
+    private const int MaximumRenderWorkers = 12;
 
     internal static int RenderParallelism(int width, int height) =>
         (long)width * height < ParallelRenderPixels ? 1
-            : Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+            : Math.Clamp(Environment.ProcessorCount * 3 / 4, 1, MaximumRenderWorkers);
 
     private static EngineRenderOptions CreateExactOptions(int width, int height,
         bool transparentBackground, bool includeFormFields) =>
