@@ -416,7 +416,7 @@ public sealed class CoverageRasterizerTests(ITestOutputHelper output)
             foreach (bool evenOdd in new[] { false, true })
             {
                 Mask direct = Rasterize(width, height, polygons, evenOdd);
-                var viaPolygons = (Mask)polygonsMethod.Invoke(null, [polygons.ToList(), evenOdd, width, height, false, null])!;
+                var viaPolygons = (Mask)polygonsMethod.Invoke(null, [polygons.ToList(), evenOdd, width, height, false, null, null])!;
                 AssertSameMask(direct, viaPolygons, 0, 0, $"{name} RasterizePolygons");
                 List<List<Point>> page = [.. polygons.Select(polygon => polygon.Select(p => new Point(p.X, 48 - p.Y)).ToList())];
                 var viaFill = (Mask)fillMethod.Invoke(null, [page, evenOdd, frame, false, null])!;
@@ -528,7 +528,7 @@ public sealed class CoverageRasterizerTests(ITestOutputHelper output)
 
     internal static Mask Sweep(object rasterizer, bool evenOdd, bool rent = false,
         (int, int, int, int)? bounds = null) =>
-        (Mask)Invoke(rasterizer, "Sweep", [evenOdd, rent, bounds])!;
+        (Mask)Invoke(rasterizer, "Sweep", [evenOdd, rent, bounds, null])!;
 
     internal static object? Invoke(object rasterizer, string name, object?[] arguments)
     {

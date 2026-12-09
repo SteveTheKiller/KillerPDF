@@ -19,9 +19,9 @@ public sealed class CoverageRasterizerAllocationTests
         object instance = Activator.CreateInstance(type, f, null, [width, height], null)!;
         var reset = (Action)type.GetMethod("Reset", f, Type.EmptyTypes)!.CreateDelegate(typeof(Action), instance);
         var add = (Action<IEnumerable<P[]>>)type.GetMethod("AddPolygons", f)!.CreateDelegate(typeof(Action<IEnumerable<P[]>>), instance);
-        var sweep = (Func<bool, bool, (int, int, int, int)?, Mask>)type.GetMethod("Sweep", f)!
-            .CreateDelegate(typeof(Func<bool, bool, (int, int, int, int)?, Mask>), instance);
-        return () => { reset(); add(polygons); return sweep(false, false, null); };
+        var sweep = (Func<bool, bool, (int, int, int, int)?, PdfPageRenderer.MaskBuffers?, Mask>)type.GetMethod("Sweep", f)!
+            .CreateDelegate(typeof(Func<bool, bool, (int, int, int, int)?, PdfPageRenderer.MaskBuffers?, Mask>), instance);
+        return () => { reset(); add(polygons); return sweep(false, false, null, null); };
     }
 
     // The bytes this thread allocates during one call. The runtime's per-thread counter reads about 8 KB high when a

@@ -361,6 +361,7 @@ public sealed partial class PdfPageRenderer
         double scaleX = options.Width / displayWidth;
         double scaleY = options.Height / displayHeight;
         var frame = new RasterFrame(options.Width, options.Height, scaleX, scaleY);
+        var strokePools = new StrokeBatch.Pools();
         Matrix normalize = new(1, 0, 0, 1,
             -Math.Max(crop.Left, page.Left), -Math.Max(crop.Bottom, page.Bottom));
         Matrix rotate = page.Rotation switch
@@ -509,7 +510,7 @@ public sealed partial class PdfPageRenderer
             using var preciseMasks = new PreciseMaskScope();
             // Disposed first, so a run still pending at the end of the stream is painted while
             // its clips are alive.
-            using var strokeBatch = new StrokeBatch(pixels, frame, _rowParallelism, cancellationToken);
+            using var strokeBatch = new StrokeBatch(pixels, frame, _rowParallelism, strokePools, cancellationToken);
             clipScratch.PendingFills = opaqueFills;
             GraphicsState state = RebindNamedColors(initial, pixels);
             ImageColorSpace? deviceGray = null, deviceRgb = null, deviceCmyk = null;

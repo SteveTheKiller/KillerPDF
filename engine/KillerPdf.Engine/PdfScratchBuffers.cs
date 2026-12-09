@@ -17,9 +17,11 @@ internal static class PdfScratchBuffers
 
 // A byte budget allows several simultaneously used buffers of the same size to be
 // reused without retaining a fixed number in every possible size bucket.
-internal sealed class PdfScratchBufferPool<T>(int maximumBytes, int largerBucketSearch = 0) : ArrayPool<T> where T : unmanaged
+internal sealed class PdfScratchBufferPool<T>(int maximumBytes, int largerBucketSearch = 0,
+    int maximumIdleCount = 64) : ArrayPool<T> where T : unmanaged
 {
-    private const int MaximumIdleCount = 64;
+    private readonly int _maximumIdleCount = maximumIdleCount > 0 ? maximumIdleCount
+        : throw new ArgumentOutOfRangeException(nameof(maximumIdleCount));
     private readonly int _largerBucketSearch = largerBucketSearch >= 0 ? largerBucketSearch
         : throw new ArgumentOutOfRangeException(nameof(largerBucketSearch));
     // Idle buffers are bucketed by their power-of-two length so renting is a constant-time
@@ -75,7 +77,7 @@ internal sealed class PdfScratchBufferPool<T>(int maximumBytes, int largerBucket
         lock (_sync)
         {
             int index = BitOperations.Log2((uint)array.Length);
-            while (_retainedBytes + bytes > _maximumBytes || _idleCount >= MaximumIdleCount)
+            while (_retainedBytes + bytes > _maximumBytes || _idleCount >= _maximumIdleCount)
             {
                 bool overBudget = _retainedBytes + bytes > _maximumBytes;
                 // At the count limit, retire cheap small buffers so an old population

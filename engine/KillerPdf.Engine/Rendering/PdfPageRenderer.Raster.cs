@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using KillerPdf.Engine.Fonts;
@@ -29,11 +30,23 @@ public sealed partial class PdfPageRenderer
             destination[x] = (byte)((first[x] * second[x] + 127) / 255);
     }
 
+    /// <summary>
+    /// The pools a rented coverage mask and its row runs come from and go back to. A stroke batch
+    /// holds thousands of masks at once, more than the shared pools keep idle, so it brings its own.
+    /// </summary>
+    internal sealed class MaskBuffers(ArrayPool<byte> coverage, ArrayPool<int> runs)
+    {
+        internal static MaskBuffers Shared { get; } = new(RasterBuffers, RowRunBuffers);
+        internal ArrayPool<byte> Coverage => coverage;
+        internal ArrayPool<int> Runs => runs;
+    }
+
     /// <summary>A rectangular coverage mask in device pixels. Null coverage means fully covered.</summary>
     internal sealed class CoverageMask
     {
         private bool _rented;
         private readonly bool _repeatedMiddleRows;
+        private readonly MaskBuffers _buffers;
         // Pooled row runs from the row sweep: for row y, [Runs[2(y - RunTop)], Runs[2(y - RunTop) + 1])
         // holds every nonzero pixel of the row, so painting can skip the zeros around a thin stroke.
         private int[]? _runs;
@@ -41,18 +54,31 @@ public sealed partial class PdfPageRenderer
 
         internal CoverageMask(int left, int top, int right, int bottom, byte[]? coverage,
             bool rented = false, bool repeatedMiddleRows = false, int[]? rentedRuns = null, int runTop = 0)
+            : this(left, top, right, bottom, coverage, MaskBuffers.Shared, rented, repeatedMiddleRows,
+                rentedRuns, runTop)
+        {
+        }
+
+        private CoverageMask(int left, int top, int right, int bottom, byte[]? coverage, MaskBuffers buffers,
+            bool rented, bool repeatedMiddleRows, int[]? rentedRuns, int runTop)
         {
             Left = left;
             Top = top;
             Right = right;
             Bottom = bottom;
             Coverage = coverage;
+            _buffers = buffers;
             _rented = rented && coverage is not null;
             _repeatedMiddleRows = repeatedMiddleRows;
             if (rentedRuns is not null && _rented) _runs = rentedRuns;
-            else if (rentedRuns is not null) RowRunBuffers.Return(rentedRuns);
+            else if (rentedRuns is not null) buffers.Runs.Return(rentedRuns);
             _runTop = runTop;
         }
+
+        /// <summary>A mask swept into buffers rented from <paramref name="buffers"/>.</summary>
+        internal static CoverageMask Rented(int left, int top, int right, int bottom, byte[] coverage,
+            MaskBuffers buffers, int[]? runs, int runTop) =>
+            new(left, top, right, bottom, coverage, buffers, true, false, runs, runTop);
 
         internal static CoverageMask Empty { get; } = new(0, 0, 0, 0, null);
 
@@ -65,9 +91,9 @@ public sealed partial class PdfPageRenderer
         {
             if (!_rented) return;
             _rented = false;
-            RasterBuffers.Return(Coverage!);
+            _buffers.Coverage.Return(Coverage!);
             if (_runs is null) return;
-            RowRunBuffers.Return(_runs);
+            _buffers.Runs.Return(_runs);
             _runs = null;
         }
 
@@ -249,7 +275,7 @@ public sealed partial class PdfPageRenderer
 
     private static CoverageMask RasterizePolygons(IEnumerable<Point[]> pixelPolygons, bool evenOdd,
         int width, int height, bool rent = false,
-        (int Left, int Top, int Right, int Bottom)? bounds = null)
+        (int Left, int Top, int Right, int Bottom)? bounds = null, MaskBuffers? buffers = null)
     {
         if (pixelPolygons is IReadOnlyList<Point[]> { Count: 1 } polygons
             && CoverageRasterizer.TryRectangle(polygons[0], width, height) is { } rectangle)
@@ -259,7 +285,7 @@ public sealed partial class PdfPageRenderer
             _sharedRasterizer = rasterizer = new CoverageRasterizer(width, height);
         rasterizer.Reset();
         rasterizer.AddPolygons(pixelPolygons);
-        return rasterizer.Sweep(evenOdd, rent, bounds);
+        return rasterizer.Sweep(evenOdd, rent, bounds, buffers);
     }
 
     // Filled text glyphs repeat constantly at the same size, so their coverage masks are
@@ -679,7 +705,7 @@ public sealed partial class PdfPageRenderer
         double pageLineWidth, RendererLineCap lineCap, RendererLineJoin lineJoin,
         double miterLimit, RasterFrame frame, bool rent = false,
         (int Left, int Top, int Right, int Bottom)? bounds = null, bool strokeAdjust = false,
-        Matrix? userTransform = null, bool strokeAddsWeight = false)
+        Matrix? userTransform = null, bool strokeAddsWeight = false, MaskBuffers? buffers = null)
     {
         // A lone stroke keeps a one-pixel minimum so thin lines stay visible. A stroke over its
         // own fill (text mode 2, synthetic bold) only adds weight, and a floor or a snap to
@@ -721,7 +747,7 @@ public sealed partial class PdfPageRenderer
             if (strokeAdjust) TryAdjustOrthogonalStroke(pixels, pageLineWidth * frame.StrokeScale, ref pathRadius);
             StrokeOutline(pixels, pathRadius, lineCap, lineJoin, miterLimit, polygons);
         }
-        return RasterizePolygons(polygons, false, frame.Width, frame.Height, rent, bounds);
+        return RasterizePolygons(polygons, false, frame.Width, frame.Height, rent, bounds, buffers);
     }
 
     // Line width is a user-space length. Under a transform that scales x and y differently the

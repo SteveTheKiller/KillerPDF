@@ -10,18 +10,34 @@ public sealed partial class PdfPageRenderer
     /// pixel receives exactly the paints a serial render gives it, in the same order.
     /// </summary>
     private sealed class StrokeBatch(RasterSurface pixels, RasterFrame frame, int parallelism,
-        CancellationToken cancellationToken) : IDisposable
+        StrokeBatch.Pools pools, CancellationToken cancellationToken) : IDisposable
     {
         // Bound the work and the masks held at once independently of the content: a run flushes
         // after this many strokes or this much estimated mask area, and a stroke larger than the
-        // per-stroke limit is painted on its own.
+        // per-stroke limit is painted on its own. A run too short to repay starting the workers
+        // is painted on the calling thread, stroke by stroke.
         private const int MaximumStrokes = 4096;
         private const long MaximumPendingPixels = 16L * 1024 * 1024;
         private const long MaximumStrokePixels = 1024L * 1024;
+        private const int MinimumParallelStrokes = 32;
         private readonly List<PendingStroke> _pending = [];
         private long _pendingPixels;
 
-        private sealed record PendingStroke(IReadOnlyList<List<Point>> Paths, Color Color, double Alpha,
+        /// <summary>
+        /// Mask buffers shared by every stroke run of one render. A full run returns thousands of
+        /// masks at once, more than the shared pools keep idle, so the render keeps its own until
+        /// it ends.
+        /// </summary>
+        internal sealed class Pools
+        {
+            private MaskBuffers? _buffers;
+
+            internal MaskBuffers Buffers => _buffers ??= new MaskBuffers(
+                new PdfScratchBufferPool<byte>(32 * 1024 * 1024, largerBucketSearch: 2, maximumIdleCount: MaximumStrokes),
+                new PdfScratchBufferPool<int>(4 * 1024 * 1024, maximumIdleCount: MaximumStrokes));
+        }
+
+        private readonly record struct PendingStroke(IReadOnlyList<List<Point>> Paths, Color Color, double Alpha,
             double LineWidth, RendererLineCap LineCap, RendererLineJoin LineJoin, double MiterLimit,
             RendererBlendMode BlendMode, IReadOnlyList<ClipRegion> Clips, bool AlphaIsShape,
             bool StrokeAdjust, Matrix Transform);
@@ -95,9 +111,35 @@ public sealed partial class PdfPageRenderer
         {
             int count = _pending.Count;
             if (count == 0) return;
+            (int, int, int, int) bounds = (pixels.Left, pixels.Top, pixels.Right, pixels.Bottom);
+            if (count < MinimumParallelStrokes)
+            {
+                try
+                {
+                    foreach (PendingStroke stroke in _pending)
+                    {
+                        CoverageMask mask = Rasterize(stroke, bounds, null);
+                        try
+                        {
+                            PaintCoverage(pixels, frame.Width, mask, stroke.Color, stroke.Alpha, stroke.BlendMode,
+                                stroke.Clips, null, null, cancellationToken, stroke.AlphaIsShape);
+                        }
+                        finally
+                        {
+                            mask.Return();
+                        }
+                    }
+                }
+                finally
+                {
+                    _pending.Clear();
+                    _pendingPixels = 0;
+                }
+                return;
+            }
             var masks = new CoverageMask?[count];
             var failures = new Exception?[count];
-            (int, int, int, int) bounds = (pixels.Left, pixels.Top, pixels.Right, pixels.Bottom);
+            MaskBuffers buffers = pools.Buffers;
             try
             {
                 Parallel.For(0, count, new ParallelOptions
@@ -106,12 +148,9 @@ public sealed partial class PdfPageRenderer
                     CancellationToken = cancellationToken
                 }, index =>
                 {
-                    PendingStroke stroke = _pending[index];
                     try
                     {
-                        masks[index] = RasterizeStroke(stroke.Paths, stroke.LineWidth, stroke.LineCap,
-                            stroke.LineJoin, stroke.MiterLimit, frame, rent: true, bounds: bounds,
-                            strokeAdjust: stroke.StrokeAdjust, userTransform: stroke.Transform);
+                        masks[index] = Rasterize(_pending[index], bounds, buffers);
                     }
                     catch (Exception error)
                     {
@@ -132,6 +171,11 @@ public sealed partial class PdfPageRenderer
                 _pendingPixels = 0;
             }
         }
+
+        private CoverageMask Rasterize(PendingStroke stroke, (int, int, int, int) bounds, MaskBuffers? buffers) =>
+            RasterizeStroke(stroke.Paths, stroke.LineWidth, stroke.LineCap, stroke.LineJoin, stroke.MiterLimit,
+                frame, rent: true, bounds: bounds, strokeAdjust: stroke.StrokeAdjust,
+                userTransform: stroke.Transform, buffers: buffers);
 
         // Each band of rows replays the run in content order and paints only its own rows, so
         // every pixel receives the same paints in the same order on exactly one thread. Bands
