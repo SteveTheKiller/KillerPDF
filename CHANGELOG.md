@@ -16,6 +16,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Remove Content in Area fills the cleared area with the color around it, in the preview and on the page, so a page with a colored background no longer gets a white box. An edge with no single color still clears to white. When a page would have to become an image, its button now reads "Skip removal on this page", since the new page number still goes on.
 - Dragging a text box that sits over the page's own text moves the box. It used to select the text underneath and leave the box where it was unless the box was clicked first. Editing a line of the page's own text no longer shows resize handles, since that line is rewritten where it was and a resize only snapped back (#556).
 - OCR keeps short codes in the first column of a shaded table. A struck-through row used to make it drop every code below that row. A struck-through code itself still isn't read.
+- The Hand tool's tile on the title bar's Toolbar card shows a hand instead of a row of boxes.
 - A `g` in a text stamp's date gives the era in the app's language, such as AD in English or n. Chr. in German, and 令和 only in Japanese. It used to give the Japanese era in every language.
 
 ### Changed

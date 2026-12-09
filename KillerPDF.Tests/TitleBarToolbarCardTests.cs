@@ -44,6 +44,21 @@ public sealed class TitleBarToolbarCardTests
         Assert.Single(glyph);
     }
 
+    // Every toolbar entry whose icon the bar draws instead of typesetting, read from the layout itself, so a tile
+    // never shows the drawn icon's name ("PanHand") in the icon font as a row of boxes.
+    [Fact]
+    public void EveryDrawnIconGetsAFontGlyphOnItsTile()
+    {
+        string layout = Read("Shell", "ToolbarLayout.cs");
+        var drawn = System.Text.RegularExpressions.Regex.Matches(layout,
+                "Add\\(\"(?<id>[a-z]+)\",[^\\n]*?, (?<glyph>[A-Za-z]+Glyph),")
+            .Select(match => match.Groups["id"].Value).ToList();
+
+        Assert.Contains("pan", drawn);
+        Assert.Equal(4, drawn.Count);
+        Assert.All(drawn, id => Assert.Single(ToolbarCard.TileGlyph(id, "DrawnByTheBar")));
+    }
+
     [Fact]
     public void AFontGlyphIsKept()
     {
