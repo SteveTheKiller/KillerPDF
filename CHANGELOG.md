@@ -4,6 +4,14 @@ All notable changes to KillerPDF are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.11] - Unreleased
+
+1.9.11 gives Português (Brasil) Brazil's flag in the language menu.
+
+### Fixed
+
+- The language menu shows Brazil's flag for Português (Brasil) instead of Portugal's.
+
 ## [1.9.10] - 2026-12-08
 
 1.9.10 adds six languages, Arabic, Hebrew, Persian and Urdu with a right-to-left interface, plus Hindi and Indonesian, for 28 in all. It also fixes printers that dropped jobs, along with some files that wouldn't open or edit.

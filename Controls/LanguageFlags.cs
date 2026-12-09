@@ -102,8 +102,9 @@ namespace KillerPDF.Controls
                 case Locale.PlPL:
                     R(d, "#ffffff", 0, 0, 24, 12); R(d, "#dc143c", 0, 12, 24, 12); break;
                 case Locale.PtBR:
-                    R(d, "#006600", 0, 0, 10, 24); R(d, "#ff0000", 10, 0, 14, 24);
-                    C(d, "#ffcc00", 10, 12, 5); C(d, "#ffffff", 10, 12, 3); break;
+                    // Brazil: green field, yellow diamond, blue globe with its white band.
+                    R(d, "#009c3b", 0, 0, 24, 24); P(d, "#ffdf00", "M2 12 L12 4.5 L22 12 L12 19.5 Z");
+                    C(d, "#002776", 12, 12, 4.4); S(d, "#ffffff", 0.9, "M7.7 11.4 Q12 10.1 16.3 13.1"); break;
                 case Locale.RuRU:
                     R(d, "#ffffff", 0, 0, 24, 8); R(d, "#0039a6", 0, 8, 24, 8); R(d, "#d52b1e", 0, 16, 24, 8); break;
                 case Locale.SlSI:
