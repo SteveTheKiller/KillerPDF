@@ -10,7 +10,8 @@ namespace KillerPDF.Controls
     /// <summary>
     /// The family language picker (Killendar's): every language in two columns, native name on the
     /// left and locale code on the right, as radio rows in the button's own ContextMenu. Rebuilt on
-    /// each open so the current locale is the checked row.
+    /// each open so the current locale is the checked row. A pick leaves it open; a pick across reading
+    /// directions turns it and moves it to the rail's new side (2026-12-08).
     /// </summary>
     internal sealed class LanguageMenu
     {
@@ -189,9 +190,36 @@ namespace KillerPDF.Controls
         private void LocaleItem_Checked(object sender, RoutedEventArgs e)
         {
             if (sender is not RadioButton { Tag: Locale loc } || loc == LocaleManager.Current) return;
+            var before = LayoutDirection.Current;
             LocaleManager.Apply(loc);
             _localeChanged();
-            _menu.IsOpen = false;
+            // The family rule: the menu stays open after a pick, so languages can be compared without reopening
+            // it. The window turns with the language, but the open menu is a popup of its own that keeps its old
+            // direction and corner, so a pick across reading directions reopens it on the rail's new side.
+            if (LayoutDirection.Current != before && _menu.IsOpen)
+                _menu.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+                {
+                    if (!_menu.IsOpen) return;   // closed meanwhile (Esc, a click away): leave it closed
+                    _menu.IsOpen = false;
+                    Build();
+                    FlyoutPlacement.UsePane(_pane);
+                    FlyoutPlacement.Attach(_menu, null);
+                    _menu.IsOpen = true;
+                    // Keyboard users keep their place on the language they just picked.
+                    _menu.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () =>
+                        CheckedRow(_menu)?.Focus());
+                });
+        }
+
+        private static RadioButton? CheckedRow(DependencyObject root)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            {
+                var child = VisualTreeHelper.GetChild(root, i);
+                if (child is RadioButton { IsChecked: true } hit) return hit;
+                if (CheckedRow(child) is { } deeper) return deeper;
+            }
+            return null;
         }
     }
 }

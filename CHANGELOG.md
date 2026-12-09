@@ -6,11 +6,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.11] - Unreleased
 
-1.9.11 gives Português (Brasil) Brazil's flag in the language menu.
+1.9.11 keeps the language menu open after a pick and gives Português (Brasil) Brazil's flag in it.
 
 ### Fixed
 
 - The language menu shows Brazil's flag for Português (Brasil) instead of Portugal's.
+
+### Changed
+
+- The language menu stays open after you pick a language, and a pick that changes the reading direction turns the menu and moves it beside the rail.
 
 ## [1.9.10] - 2026-12-08
 

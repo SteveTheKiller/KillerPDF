@@ -46,6 +46,19 @@ public sealed class LocaleWiringTests
             Assert.Contains(", \"" + code + "\"),", menu);
     }
 
+    // The family rule (2026-12-08): a pick leaves the menu open, and a pick across reading directions
+    // reopens it turned, beside the rail's new side.
+    [Fact]
+    public void PickingALanguageLeavesTheMenuOpenAndTurnsIt()
+    {
+        string menu = ShellSource.Read("Controls", "LanguageMenu.cs").Replace("\r\n", "\n");
+        int start = menu.IndexOf("private void LocaleItem_Checked", StringComparison.Ordinal);
+        string handler = menu.Substring(start, menu.IndexOf("\n        }", start, StringComparison.Ordinal) - start);
+        Assert.DoesNotContain("_localeChanged();\n            _menu.IsOpen = false;", handler);
+        Assert.Contains("LayoutDirection.Current != before", handler);
+        Assert.Contains("FlyoutPlacement.Attach(_menu, null);", handler);
+    }
+
     [Fact]
     public void EveryLanguageIsInBothPreviewPaneTables()
     {
