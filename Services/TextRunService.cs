@@ -469,6 +469,9 @@ namespace KillerPDF.Services
             // band by at least half the smaller height. Bands grow as members join.
             var lineWords = new List<(List<KillerPdf.Engine.Documents.PdfExtractedWord> Words, double Top, double Bottom)>();
             var verticalWords = words.Where(w => IsVertical(w.Letters[0].WritingDirection)).ToList();
+            // Drawn spaces on turned lines, which keep apart words that a narrow space puts close.
+            var turnedSpaces = verticalWords.Count == 0 ? []
+                : page.Letters.Where(l => string.IsNullOrWhiteSpace(l.Value) && IsVertical(l.WritingDirection)).ToList();
             foreach (var w in words.Except(verticalWords))
             {
                 var bb = w.BoundingBox;
@@ -599,7 +602,8 @@ namespace KillerPDF.Services
                 KillerPdf.Engine.Documents.PdfExtractedWord? previousWord = null;
                 foreach (var w in ws)
                 {
-                    if (previousWord is not null && !ContinuesTurnedWord(previousWord, w, lineDirection)) wordOrdinal++;
+                    if (previousWord is not null && !ContinuesTurnedWord(previousWord, w, lineDirection, turnedSpaces))
+                        wordOrdinal++;
                     previousWord = w;
                     var letters = w.Letters.ToList();
                     // Rotated and vertical text advances along Y. Sorting its ink bounds by X
@@ -632,11 +636,32 @@ namespace KillerPDF.Services
 
         // Schematic labels place each turned glyph on its own, often drawn out of order, so
         // the engine hands back one word per glyph. Glyphs whose cells touch along the
-        // baseline read as one word, with no space between them (#560).
+        // baseline read as one word, with no space between them (#560). A drawn space between
+        // them keeps them apart, however narrow it is.
         private static bool ContinuesTurnedWord(KillerPdf.Engine.Documents.PdfExtractedWord previous,
-            KillerPdf.Engine.Documents.PdfExtractedWord next, KillerPdf.Engine.Documents.PdfWritingDirection direction)
+            KillerPdf.Engine.Documents.PdfExtractedWord next, KillerPdf.Engine.Documents.PdfWritingDirection direction,
+            IReadOnlyList<KillerPdf.Engine.Documents.PdfExtractedLetter> spaces)
         {
             if (!IsVertical(direction)) return false;
+            if (spaces.Count > 0)
+            {
+                // Along the line, between the two words' baselines, and on the same baseline.
+                double from = previous.Letters.Min(l => Math.Min(l.StartBaseLine.Y, l.EndBaseLine.Y));
+                double to = previous.Letters.Max(l => Math.Max(l.StartBaseLine.Y, l.EndBaseLine.Y));
+                double nextFrom = next.Letters.Min(l => Math.Min(l.StartBaseLine.Y, l.EndBaseLine.Y));
+                double nextTo = next.Letters.Max(l => Math.Max(l.StartBaseLine.Y, l.EndBaseLine.Y));
+                (double low, double high) = to <= nextFrom ? (to, nextFrom)
+                    : nextTo <= from ? (nextTo, from) : (double.NaN, double.NaN);
+                double baseline = previous.Letters[^1].EndBaseLine.X;
+                double across = Math.Max(1, previous.Letters[^1].PointSize) * 0.35;
+                foreach (var space in spaces)
+                {
+                    double middle = (space.StartBaseLine.Y + space.EndBaseLine.Y) / 2;
+                    if (middle >= low - 0.01 && middle <= high + 0.01
+                        && Math.Abs(space.StartBaseLine.X - baseline) <= across)
+                        return false;
+                }
+            }
             bool up = direction == KillerPdf.Engine.Documents.PdfWritingDirection.BottomToTop;
             double previousEnd = up
                 ? previous.Letters.Max(l => Math.Max(l.BoundingBox.Top, l.EndBaseLine.Y))

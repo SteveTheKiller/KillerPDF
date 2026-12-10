@@ -51,7 +51,22 @@ public sealed class JapaneseSelectionOrderTests
         finally { File.Delete(path); }
     }
 
-    private static byte[] CourierPdf(string content, string width)
+    // A narrow face's space can be under a quarter of an em, as close as the glyphs a schematic places
+    // one by one. A drawn space still ends the word before it.
+    [Fact]
+    public void ATurnedLabelWithANarrowSpaceKeepsTheSpace()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"kp-turned-space-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            File.WriteAllBytes(path, CourierPdf("BT /F1 10 Tf 0 1 -1 0 200 100 Tm (NET A) Tj ET", "600", spaceWidth: "150"));
+            var runs = Assert.IsType<PageTextRuns>(new TextRunService().GetPage(path, null, 0));
+            Assert.Equal("NET A", TextRunService.TextForRange(runs, 0, runs.Chars.Count, out _));
+        }
+        finally { File.Delete(path); }
+    }
+
+    private static byte[] CourierPdf(string content, string width, string? spaceWidth = null)
     {
         string[] objects =
         [
@@ -59,7 +74,7 @@ public sealed class JapaneseSelectionOrderTests
             "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
             "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 400] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
             "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 126 /Widths ["
-                + string.Join(" ", Enumerable.Repeat(width, 95)) + "] >>",
+                + (spaceWidth ?? width) + " " + string.Join(" ", Enumerable.Repeat(width, 94)) + "] >>",
             $"<< /Length {content.Length} >>\nstream\n{content}\nendstream",
         ];
         var text = new StringBuilder("%PDF-1.7\n");
