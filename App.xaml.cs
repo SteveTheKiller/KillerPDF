@@ -109,6 +109,7 @@ namespace KillerPDF
             base.OnStartup(e);
             // Right-to-left languages turn every window, menu and tooltip around (LayoutDirection.cs).
             Services.LayoutDirection.Install();
+            Controls.ContextMenuFlip.Register();   // a card that flips at a screen edge keeps the 5px gap
             if (Controls.ThemeMotif.TryRunCacheBuilder(e.Args, Services.AppInfo.DisplayName) is int builderExit)
             {
                 Shutdown(builderExit);

@@ -1165,6 +1165,18 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <!-- WPF anchors a right-to-left mouse menu by its right edge and adds the offset
+                 unmirrored, so -17 left the card 39px left of the pointer. +17 mirrors the
+                 left-to-right landing: the card's near corner 5px from the pointer. -->
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="FlowDirection" Value="RightToLeft"/>
+                    <Condition Property="Placement" Value="MousePoint"/>
+                </MultiTrigger.Conditions>
+                <Setter Property="HorizontalOffset" Value="17"/>
+            </MultiTrigger>
+        </Style.Triggers>
     </Style>
 
 
@@ -1371,10 +1383,10 @@
 
     <!-- Glyph for a MenuItem.Icon, so an icon in the new gutter is one line at the call site
          and the size lives in one place (family standard, from KillerScan).
-         No Foreground here on purpose. The colour is inherited from the menu item, which is what
+         No Foreground here on purpose. The color is inherited from the menu item, which is what
          lets the highlighted state change it with the row's text in every menu style: a style
          setter here would outrank that, and an ancestor-bound IsHighlighted trigger does not
-         reliably resolve through MenuItem.Icon, so the glyph kept its resting colour and went
+         reliably resolve through MenuItem.Icon, so the glyph kept its resting color and went
          black-on-navy under the 98SE highlight. -->
     <Style x:Key="MenuIcon" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
@@ -1541,6 +1553,9 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <!-- Where the box sits against its label. Center suits the one-line rows; a label that may wrap
+             sets Top so the box stays on its first line. -->
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <!-- The keyboard focus ring outlines the same lit row as the hover fill (-8,0,2,0). The row is
              16px tall, so the automatic ring would be the compact one around the layout bounds instead. -->
         <Setter Property="FocusVisualStyle">
@@ -1566,7 +1581,7 @@
                     <Border Margin="-8,0,2,0" Padding="{DynamicResource ThemeRadioPadding}">
                         <DockPanel LastChildFill="True" Background="Transparent">
                             <!-- Centered on the label's capitals for whatever font the theme uses (Controls/CapCenterMargin.cs). A fixed nudge only fits one face. -->
-                            <Grid Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" DockPanel.Dock="Left">
+                            <Grid Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" DockPanel.Dock="Left">
                                 <Border CornerRadius="{DynamicResource ControlCornerRadius}" Width="14" Height="14" Background="{DynamicResource RadioWellBrush}"/>
                                 <Border CornerRadius="{DynamicResource ControlCornerRadius}" x:Name="ring" Width="14" Height="14"
                                          BorderBrush="{DynamicResource DimTextBrush}" BorderThickness="1"
