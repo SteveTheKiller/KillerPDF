@@ -953,16 +953,18 @@ public sealed class PdfStreamDecoderTests
     [Theory]
     [InlineData(0, "00189C", 0b1110_0011)]
     [InlineData(1, "001C4E", 0b1110_0011)]
-    public void Decode_CompatibilityRecoveryFindsUndeclaredCcittEndOfLine(
+    public void Decode_AcceptsUndeclaredCcittEndOfLine(
         int k, string encoded, byte expected)
     {
+        // EndOfLine only says whether the codes are required. The filter accepts them either way, and
+        // scanners write them into Group 3 images that do not declare them (#499).
         PdfStream stream = Stream(Convert.FromHexString(encoded),
             Pair("Filter", Name("CCITTFaxDecode")),
             Pair("DecodeParms", Dictionary(
                 Pair("K", new PdfInteger(k)),
                 Pair("Columns", new PdfInteger(8)))));
 
-        Assert.Throws<PdfFilterException>(() => PdfStreamDecoder.Decode(stream));
+        Assert.Equal([expected], PdfStreamDecoder.Decode(stream));
         Assert.Equal([expected],
             PdfStreamDecoder.DecodeWithCompatibilityRecovery(stream));
     }

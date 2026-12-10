@@ -94,6 +94,9 @@ internal static class PdfCcittFaxDecoder
                     && bits.IsEndOfBlock(options.K < 0 ? 2 : 6))
                     return output;
                 if (options.EndOfLine) bits.ReadEndOfLine();
+                // EndOfLine only says whether the codes are required: the filter accepts them anyway, and
+                // scanners write them into Group 3 images that leave the flag off (#499).
+                else if (options.K >= 0) bits.TrySkipEndOfLine();
                 bool oneDimensional = options.K == 0 || options.K > 0 && bits.Read() != 0;
                 reference = oneDimensional
                     ? DecodeOneDimensional(ref bits, output, row * stride, options)
@@ -347,6 +350,22 @@ internal static class PdfCcittFaxDecoder
         }
 
         internal void Align() => _position = checked((_position + 7) / 8 * 8);
+
+        // An end-of-line code is eleven zeros or more, counting fill, and a one. No run code starts with
+        // more than seven zeros, so a row that begins with fewer is left as it is.
+        internal void TrySkipEndOfLine()
+        {
+            BitReader probe = this;
+            int zeros = 0;
+            while (probe.TryPeek(1, out int bit) && bit == 0)
+            {
+                probe.Skip(1);
+                zeros++;
+            }
+            if (zeros < 11 || !probe.TryPeek(1, out _)) return;
+            probe.Skip(1);
+            this = probe;
+        }
 
         internal void ReadEndOfLine()
         {

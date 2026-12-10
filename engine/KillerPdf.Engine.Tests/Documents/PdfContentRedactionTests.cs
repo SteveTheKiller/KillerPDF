@@ -1231,6 +1231,34 @@ public sealed class PdfContentRedactionTests
     }
 
     [Fact]
+    public void KeepsAScanWhoseFaxRowsStartWithUndeclaredLineEnds()
+    {
+        // #499: a scanner wrote end-of-line codes into a Group 3 page image without declaring them. The
+        // redaction could not read the image, asked to replace the page with a picture, and drew it blank.
+        PdfDocument document = PdfDocument.Open(CreatePdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 400] /Resources << /Font << /F1 4 0 R >> /XObject << /Im1 6 0 R >> >> /Contents 5 0 R >>",
+            Helvetica,
+            Stream("BT 3 Tr /F1 12 Tf 10 380 Td (SECRET) Tj ET q 400 0 0 400 0 0 cm /Im1 Do Q"),
+            "<< /Type /XObject /Subtype /Image /Width 8 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 1 /Filter /CCITTFaxDecode /DecodeParms << /K 0 /Columns 8 /Rows 1 >> /Length 3 >>\nstream\n"
+                + Encoding.Latin1.GetString([0x00, 0x18, 0x9C]) + "\nendstream"
+        ]));
+        var region = new PdfRedactionRegion(0, new PdfContentBounds(5, 370, 100, 395));
+
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(document, [region]);
+
+        Assert.True(result.Verification.Succeeded);
+        Assert.Equal(PdfRedactionPageMethod.Content, Assert.Single(result.Plan.Pages).Method);
+        PdfDocument output = PdfDocument.Open(result.Document);
+        Assert.DoesNotContain("SECRET", new PdfPageContentReader(output).Read(0).Text);
+        // The image's dark band covers columns 3 through 5, x 150 to 250.
+        PdfRenderedPage rendered = new PdfPageRenderer(output).Render(0, new PdfRenderOptions(400, 400));
+        Assert.True(IsBlack(rendered, 200, 200));
+        Assert.False(IsBlack(rendered, 300, 200));
+    }
+
+    [Fact]
     public void RemovesIntersectingAnnotationsMarkedReplacementTextAndMetadata()
     {
         var objects = new List<string>
