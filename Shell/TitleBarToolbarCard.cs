@@ -23,11 +23,10 @@ namespace KillerPDF.Shell
         {
             var menu = MakeThemedMenu();
             if (TryFindResource("CardMenu") is Style card) menu.Style = card;
-            // Every toolbar command is a long list, so this card is five tiles across instead of the family's three, each
-            // tile as wide as on a three-across card (Steve 2026-12-10).
-            if (menu.MaxWidth is > Halo and < double.PositiveInfinity)
-                menu.MinWidth = menu.MaxWidth = (menu.MaxWidth - Halo) / KillerFamily.Controls.CardBuilder.CardColumns
-                    * ToolsColumns + Halo;
+            // Every toolbar command is a long list, so this card is five tiles across instead of the family's three, and
+            // its tiles are only a little wider than their captions, so the icons sit closer together (Steve 2026-12-10).
+            // A word wider than a caption still widens every column (CardBuilder.FitLongestWord).
+            menu.MinWidth = menu.MaxWidth = ToolsTileWidth * ToolsColumns + Frame + Halo;
             menu.Items.Add(KillerFamily.Controls.CardBuilder.Header(Loc("Str_Toolbar_ToolsHeader")));
 
             var byId = _toolbarUnits.ToDictionary(unit => unit.Id);
@@ -55,6 +54,10 @@ namespace KillerPDF.Shell
         }
 
         private const int ToolsColumns = 5;
+        // The 80px caption plus 6px each side.
+        private const double ToolsTileWidth = 92;
+        // The card's 7px padding and 1px border on each side.
+        private const double Frame = 16;
         // The card template's 22px shadow halo on each side, outside its tiles.
         private const double Halo = 44;
     }
