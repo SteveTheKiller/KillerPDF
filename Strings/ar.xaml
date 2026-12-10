@@ -153,6 +153,7 @@
     <sys:String x:Key="Str_Language">اللغة</sys:String>
     <sys:String x:Key="Str_Toolbar">شريط الأدوات</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">شريط الأدوات</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">الأدوات</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">بلا نص</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">أيقونات صغيرة</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">أيقونات كبيرة</sys:String>

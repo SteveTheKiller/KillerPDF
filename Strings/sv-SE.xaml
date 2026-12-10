@@ -153,6 +153,7 @@ Den saknas när sidorna görs om till bilder.</sys:String>
     <sys:String x:Key="Str_Language">Språk</sys:String>
     <sys:String x:Key="Str_Toolbar">VERKTYGSFÄLT</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Verktygsfält</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">Verktyg</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Ingen text</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Små ikoner</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Stora ikoner</sys:String>

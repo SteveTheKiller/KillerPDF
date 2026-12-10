@@ -152,6 +152,7 @@ Ela vai faltar quando essas páginas forem convertidas em imagens.</sys:String>
     <sys:String x:Key="Str_Language">Idioma</sys:String>
     <sys:String x:Key="Str_Toolbar">BARRA DE FERRAMENTAS</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Barra de ferramentas</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">Ferramentas</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Sem texto</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Ícones pequenos</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Ícones grandes</sys:String>

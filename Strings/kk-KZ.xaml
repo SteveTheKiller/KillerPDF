@@ -71,6 +71,7 @@
     <sys:String x:Key="Str_Language">Тіл</sys:String>
     <sys:String x:Key="Str_Toolbar">ҚҰРАЛДАР ТАҚТАСЫ</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Құралдар тақтасы</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">Құралдар</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Мәтін жоқ</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Кішкентай белгішелер</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Үлкен белгішелер</sys:String>

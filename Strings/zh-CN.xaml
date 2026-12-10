@@ -148,6 +148,7 @@
     <sys:String x:Key="Str_Language">语言</sys:String>
     <sys:String x:Key="Str_Toolbar">工具栏</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">工具栏</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">工具</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">无文字</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">小图标</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">大图标</sys:String>

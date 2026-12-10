@@ -152,6 +152,7 @@ Hình đó sẽ bị thiếu sau khi các trang được chuyển thành ảnh.<
     <sys:String x:Key="Str_Language">Ngôn ngữ</sys:String>
     <sys:String x:Key="Str_Toolbar">THANH CÔNG CỤ</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Thanh công cụ</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">Công cụ</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Không có văn bản</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Biểu tượng nhỏ</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Biểu tượng lớn</sys:String>

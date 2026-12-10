@@ -92,7 +92,9 @@ public sealed class TitleBarToolbarCardTests
         string card = Read("Shell", "TitleBarToolbarCard.cs");
 
         Assert.Contains("ToolbarCard.Ids(_toolbarLayout.Left, _toolbarLayout.Right, _toolbarLayout.More)", card);
-        Assert.Contains("Loc(\"Str_Toolbar_Header\")", card);
+        Assert.Contains("Loc(\"Str_Toolbar_ToolsHeader\")", card);
+        Assert.Contains("private const int ToolsColumns = 5;", card);
+        Assert.Contains("new[] { commands.Concat(bar).Select(KitTile) }, ToolsColumns)", card);
         Assert.Contains("new(\"\\uE73F\", Loc(\"Str_Toolbar_Hide\"), \"Alt:M\", ToggleToolbarHidden, false, true) { Checked = true }", card);
         Assert.Contains("FlyoutPlacement.AttachBelowRight(menu, TitleToolbarBtn)", card);
     }

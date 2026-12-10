@@ -7,7 +7,7 @@ using KillerPDF.Services;
 
 namespace KillerPDF.Shell
 {
-    // With the toolbar hidden (Alt+M), the "..." button in the title bar opens the Toolbar card: every toolbar
+    // With the toolbar hidden (Alt+M), the "..." button in the title bar opens the Tools card: every toolbar
     // command as a tile, in the layout's order, then Customize toolbar and Hide toolbar, filled, which brings
     // the toolbar back. KillerShot's title bar card, brought over (Steve 2026-11-28).
     public partial class MainWindow
@@ -23,7 +23,12 @@ namespace KillerPDF.Shell
         {
             var menu = MakeThemedMenu();
             if (TryFindResource("CardMenu") is Style card) menu.Style = card;
-            menu.Items.Add(KillerFamily.Controls.CardBuilder.Header(Loc("Str_Toolbar_Header")));
+            // Every toolbar command is a long list, so this card is five tiles across instead of the family's three, each
+            // tile as wide as on a three-across card (Steve 2026-12-10).
+            if (menu.MaxWidth is > Halo and < double.PositiveInfinity)
+                menu.MinWidth = menu.MaxWidth = (menu.MaxWidth - Halo) / KillerFamily.Controls.CardBuilder.CardColumns
+                    * ToolsColumns + Halo;
+            menu.Items.Add(KillerFamily.Controls.CardBuilder.Header(Loc("Str_Toolbar_ToolsHeader")));
 
             var byId = _toolbarUnits.ToDictionary(unit => unit.Id);
             var commands = new List<CardTile>();
@@ -43,8 +48,14 @@ namespace KillerPDF.Shell
                 new("\uE771", Loc("Str_Toolbar_Customize"), null, OpenCustomizeToolbar, false, true),
                 new("\uE73F", Loc("Str_Toolbar_Hide"), "Alt:M", ToggleToolbarHidden, false, true) { Checked = true },
             ];
-            menu.Items.Add(CardSlot(TileGroups(menu, commands, bar), new Thickness(0)));
+            // One group, so Customize and Hide fill out the last row instead of starting a short row of their own.
+            menu.Items.Add(CardSlot(KillerFamily.Controls.CardBuilder.TileGroups(menu, Loc("Str_Card_Actions"),
+                new[] { commands.Concat(bar).Select(KitTile) }, ToolsColumns), new Thickness(0)));
             return menu;
         }
+
+        private const int ToolsColumns = 5;
+        // The card template's 22px shadow halo on each side, outside its tiles.
+        private const double Halo = 44;
     }
 }

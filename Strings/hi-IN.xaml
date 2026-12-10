@@ -153,6 +153,7 @@
     <sys:String x:Key="Str_Language">भाषा</sys:String>
     <sys:String x:Key="Str_Toolbar">टूलबार</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">टूलबार</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">टूल</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">कोई टेक्स्ट नहीं</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">छोटे आइकन</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">बड़े आइकन</sys:String>

@@ -152,6 +152,7 @@
     <sys:String x:Key="Str_Language">Мова</sys:String>
     <sys:String x:Key="Str_Toolbar">ПАНЕЛЬ ІНСТРУМЕНТІВ</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Панель інструментів</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">Інструменти</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Без тексту</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Малі піктограми</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Великі піктограми</sys:String>

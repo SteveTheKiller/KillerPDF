@@ -152,6 +152,7 @@ Hiányozni fog, miután az oldalak képpé alakulnak.</sys:String>
     <sys:String x:Key="Str_Language">Nyelv</sys:String>
     <sys:String x:Key="Str_Toolbar">ESZKÖZTÁR</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Eszköztár</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">Eszközök</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Nincs szöveg</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Kis ikonok</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Nagy ikonok</sys:String>

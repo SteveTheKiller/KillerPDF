@@ -153,6 +153,7 @@
     <sys:String x:Key="Str_Language">שפה</sys:String>
     <sys:String x:Key="Str_Toolbar">סרגל כלים</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">סרגל כלים</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">כלים</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">ללא טקסט</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">סמלים קטנים</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">סמלים גדולים</sys:String>

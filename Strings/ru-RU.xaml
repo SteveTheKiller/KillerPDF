@@ -151,7 +151,8 @@
     <sys:String x:Key="Str_Theme">Тема</sys:String>
     <sys:String x:Key="Str_Language">Язык</sys:String>
     <sys:String x:Key="Str_Toolbar">ПАНЕЛЬ ИНСТРУМЕНТОВ</sys:String>
-    <sys:String x:Key="Str_Toolbar_Header">панель инструментов</sys:String>
+    <sys:String x:Key="Str_Toolbar_Header">Панель инструментов</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">Инструменты</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Нет текста</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Маленькие иконки</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Большие иконки</sys:String>

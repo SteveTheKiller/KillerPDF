@@ -152,6 +152,7 @@
     <sys:String x:Key="Str_Language">言語</sys:String>
     <sys:String x:Key="Str_Toolbar">ツールバー</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">ツールバー</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsHeader">ツール</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">文字なし</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">小さいアイコン</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">大きいアイコン</sys:String>
