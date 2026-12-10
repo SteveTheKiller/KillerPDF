@@ -6,11 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.11] - Unreleased
 
-1.9.11 reads a document's page tree once, rasterizes runs of strokes on the render's workers, and gives zero-width glyphs the direction of their turned baseline.
+1.9.11 reads a document's page tree once, rasterizes runs of strokes on the render's workers, gives zero-width glyphs the direction of their turned baseline, and reads fax line ends that a scan doesn't declare.
 
 ### Fixed
 
 - A glyph with no advance width takes its `WritingDirection` from the turned baseline instead of always reading left to right, so a turned label drawn that way groups into one line (#560).
+- `CCITTFaxDecode` accepts end-of-line codes in one- and two-dimensional Group 3 data whose `EndOfLine` is false, as the filter always should, instead of only under compatibility recovery. Redaction can then paint over such a scan instead of needing to replace the page with an image (#499).
 
 ### Changed
 

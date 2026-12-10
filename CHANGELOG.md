@@ -6,13 +6,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.11] - Unreleased
 
-1.9.11 opens long documents faster, draws line-heavy pages such as CAD sheets nearly three times faster, keeps the language menu open after a pick, gives Português (Brasil) Brazil's flag in it, and copies turned schematic labels in reading order.
+1.9.11 opens long documents faster, draws line-heavy pages such as CAD sheets nearly three times faster, keeps the language menu open after a pick, gives Português (Brasil) Brazil's flag in it, and copies turned schematic labels in reading order. It also fixes a print window crash and scanned pages that came out blank after redaction.
 
 ### Fixed
 
 - The language menu shows Brazil's flag for Português (Brasil) instead of Portugal's.
 - Copying a label turned 90 degrees, such as a schematic net name whose letters are placed one by one, gives the text in reading order with its underscores instead of backwards (#560).
 - Right-click menus in Arabic, Hebrew, Persian and Urdu open 5px from the pointer instead of about 40px to its left, and a menu that flips at a screen edge keeps the same gap.
+- The print window no longer crashes when Fit to page turns a landscape page to fill portrait paper, or the reverse (#563).
+- Redacting a scan from a scanner that marks the end of every line in its fax-compressed image keeps the scan around the black boxes. Redaction couldn't read those lines, turned the page into an image and left it blank (#499).
 
 ### Changed
 
