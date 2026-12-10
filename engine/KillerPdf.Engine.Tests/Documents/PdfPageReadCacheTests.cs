@@ -52,6 +52,24 @@ public sealed partial class PdfPageReadCacheTests
         _ = tolerated;
     }
 
+    // Another thread can repair the tree or reset the object cache while a read is running. What
+    // that read saw came from before the change, so the next read must not reuse it.
+    [Fact]
+    public void AReadOverlappedByAnInvalidationIsNotReused()
+    {
+        PdfDocument document = PdfDocument.Open(ThreePages());
+        IReadOnlyList<PdfPageInformation> stale = new List<PdfPageInformation>(), fresh = new List<PdfPageInformation>();
+
+        document.CachedPageInformation(() =>
+        {
+            document.InvalidatePageReads();
+            return stale;
+        });
+
+        Assert.Same(fresh, document.CachedPageInformation(() => fresh));
+        Assert.Same(fresh, document.CachedPageInformation(() => stale));
+    }
+
     [GeneratedRegex(@"/Kids\s*\[[^\]]*\]")]
     private static partial Regex KidsRegex();
 

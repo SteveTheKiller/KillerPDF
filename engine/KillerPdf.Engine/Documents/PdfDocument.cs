@@ -183,9 +183,9 @@ public sealed partial class PdfDocument
         document._security = encryption.Handler;
         document._securityDictionary = encryption.Dictionary;
         document._objects.Clear();
-        document.InvalidatePageReads();
         document._objectStreams.Clear();
         document._brokenObjectStreams.Clear();
+        document.InvalidatePageReads();
         return document;
     }
 
@@ -364,9 +364,9 @@ public sealed partial class PdfDocument
             resolved, password, permanentIdentifier, document._compatibilityRecovery);
         document._securityDictionary = resolved;
         document._objects.Clear();
-        document.InvalidatePageReads();
         document._objectStreams.Clear();
         document._brokenObjectStreams.Clear();
+        document.InvalidatePageReads();
         return document;
     }
 
@@ -403,9 +403,9 @@ public sealed partial class PdfDocument
         document._security = PdfStandardSecurityHandler.CreateCertificate(resolved, recipient);
         document._securityDictionary = resolved;
         document._objects.Clear();
-        document.InvalidatePageReads();
         document._objectStreams.Clear();
         document._brokenObjectStreams.Clear();
+        document.InvalidatePageReads();
         return document;
     }
 

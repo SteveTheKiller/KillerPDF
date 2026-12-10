@@ -38,9 +38,10 @@ public sealed partial class PdfDocument
         int version = Volatile.Read(ref _pageStructureVersion);
         if (cached is not null && cached.Version == version) return cached.Value;
         T value = read();
-        // A repair during the read belongs to the value just read, so it is stored under the
-        // version current after the read.
-        Volatile.Write(ref slot, new PageReadSlot<T>(Volatile.Read(ref _pageStructureVersion), value));
+        // Stored under the version the read began from: if another thread repaired the tree or reset
+        // the objects meanwhile, the next call reads again. A repair the read made itself runs once,
+        // so it costs one more read.
+        Volatile.Write(ref slot, new PageReadSlot<T>(version, value));
         return value;
     }
 }
