@@ -36,7 +36,9 @@ public sealed partial class PdfPageRenderer
     /// </summary>
     internal sealed class MaskBuffers(ArrayPool<byte> coverage, ArrayPool<int> runs)
     {
-        internal static MaskBuffers Shared { get; } = new(RasterBuffers, RowRunBuffers);
+        // The same pools as RasterBuffers and RowRunBuffers, named here so a mask set up before the
+        // renderer never starts the renderer's own setup midway.
+        internal static MaskBuffers Shared { get; } = new(PdfScratchBuffers.Bytes, ArrayPool<int>.Shared);
         internal ArrayPool<byte> Coverage => coverage;
         internal ArrayPool<int> Runs => runs;
     }

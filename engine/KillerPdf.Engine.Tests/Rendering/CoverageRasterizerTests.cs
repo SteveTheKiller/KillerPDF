@@ -19,6 +19,30 @@ public sealed class CoverageRasterizerTests(ITestOutputHelper output)
         typeof(PdfPageRenderer).GetNestedType("CoverageRasterizer", BindingFlags.NonPublic)!;
 
     [Fact]
+    public void AMaskTouchedBeforeTheRendererStillLeavesTheEmptyGlyphMaskSet()
+    {
+        // The mask pools once came from renderer statics, so a coverage mask set up first started the
+        // renderer's own setup midway and left its empty glyph mask null, and a space then crashed a
+        // render. A fresh copy of the engine gives each type its first setup in this order.
+        var context = new System.Runtime.Loader.AssemblyLoadContext("mask-first", isCollectible: true);
+        try
+        {
+            Assembly engine = context.LoadFromAssemblyPath(typeof(PdfPageRenderer).Assembly.Location);
+            Type renderer = engine.GetType(typeof(PdfPageRenderer).FullName!)!;
+            Type mask = renderer.GetNestedType("CoverageMask", BindingFlags.NonPublic)!;
+            System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(mask.TypeHandle);
+
+            object? glyph = renderer.GetField("EmptyGlyphMask", Members)!.GetValue(null);
+            Assert.NotNull(glyph);
+            Assert.NotNull(glyph!.GetType().GetProperty("Mask", Members)!.GetValue(glyph));
+        }
+        finally
+        {
+            context.Unload();
+        }
+    }
+
+    [Fact]
     public void CoverageMatchesTheExactWindingIntegralWithinOneLevel()
     {
         int maximum = 0, edgePixels = 0, interiorMisses = 0, cases = 0;
