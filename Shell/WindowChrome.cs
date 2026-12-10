@@ -370,6 +370,7 @@ namespace KillerPDF.Shell
         // below). So the app content fills a SQUARE client rect - the old transparent shadow margin,
         // the fake WindowShadowBorder silhouette, and the internal rounded clip are all retired.
         private bool? _appliedSquared;   // last state pushed to the chrome; guards per-frame churn
+        private bool? _appliedEdge;
         private void UpdateWindowChrome()
         {
             // Keep the last visible frame while minimized. Recalculate it when Windows restores
@@ -379,34 +380,38 @@ namespace KillerPDF.Shell
             bool max     = WindowState == WindowState.Maximized || _fullScreen;
             // Only Windows 11 rounds the HWND; on Windows 10 rounded content would show a notch.
             bool nativeCorners = OsRoundsCorners();
-            bool squared = max || IsSnapped() || ThemeManager.Current == Theme.SE98 || !nativeCorners;
+            bool snapped = Controls.DwmChrome.IsSnapped(this, out bool fillsScreen);
+            bool squared = max || snapped || ThemeManager.Current == Theme.SE98 || !nativeCorners;
             _chromeSquared = squared;
+            // Family rule (kit DwmChrome.ShowsClientEdge): no 1px edge when the window fills the
+            // screen, one on a half or quarter snap, where Windows 11 draws no outline of its own.
+            // Floating, Windows 11 draws the outline, so the WPF edge is only for Windows 10.
+            bool edge = ThemeManager.Current != Theme.SE98
+                && Controls.DwmChrome.ShowsClientEdge(max, snapped, fillsScreen, floatingEdge: !nativeCorners);
 
             // The chrome treatment depends ONLY on the maximized/snapped state, not on the live size
             // (the size-dependent rounded clip was retired with the WindowChrome migration). So skip the
             // whole body - including the DwmSetWindowAttribute call and the property writes - while the
             // state is unchanged. This is what was firing a native DWM corner call on every resize frame
             // and making the toolbar/sidebar jump as content fell behind the window edge.
-            if (_appliedSquared == squared) return;
+            if (_appliedSquared == squared && _appliedEdge == edge) return;
             _appliedSquared = squared;
+            _appliedEdge = edge;
 
             // Content fills the window rectangle. Rounding is done by the OS on the HWND, not here,
             // so internal corners stay square to avoid dark nubs peeking past the rounded window edge.
             if (RootBorder != null)
             {
                 RootBorder.CornerRadius = new CornerRadius(0);
-                // DWM owns the curved outer line. A second WPF line has a different pixel
-                // radius and makes the window corner look kinked.
-                if (nativeCorners)
-                    RootBorder.BorderBrush = Brushes.Transparent;
-                else
+                // Floating on Windows 11, DWM owns the curved outer line. A second WPF line has a
+                // different pixel radius and makes the window corner look kinked, and a transparent
+                // 1px frame left a strip of the window background showing, so the frame is zero.
+                if (edge)
                     RootBorder.SetResourceReference(Border.BorderBrushProperty, "AppBorderBrush");
+                else
+                    RootBorder.BorderBrush = Brushes.Transparent;
                 RootBorder.Margin         = new Thickness(0);
-                // Windows 11 draws the 1px outline itself, so the frame is zero there; a transparent 1px
-                // frame left a strip of the window background showing on three sides. Otherwise only a
-                // maximized window drops the 1px frame (it's flush to every screen edge); a
-                // snapped window keeps it so it still reads against the window beside it.
-                RootBorder.BorderThickness = new Thickness(max || nativeCorners || ThemeManager.Current == Theme.SE98 ? 0 : 1);
+                RootBorder.BorderThickness = new Thickness(edge ? 1 : 0);
             }
             TitleBarBorder?.CornerRadius = new CornerRadius(0);
             FooterBorder?.CornerRadius = new CornerRadius(0);
@@ -481,42 +486,9 @@ namespace KillerPDF.Shell
             RootGrid.Clip = null;
         }
 
-        // True when the window is Aero-Snapped (half/quarter screen). Snapping leaves WindowState
-        // == Normal, so it's detected by comparing the window rect to the monitor work area: a
-        // snapped window is flush to a work-area edge and smaller than the full work area.
-        private bool IsSnapped()
-        {
-            if (WindowState != WindowState.Normal) return false;
-            var hwnd = new WindowInteropHelper(this).Handle;
-            if (hwnd == IntPtr.Zero) return false;
-            // The visible frame, not GetWindowRect: the window rect includes Windows' invisible
-            // resize borders, which put a snapped window several pixels past the work area and
-            // outside the tolerance below.
-            if (DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out RECT w, Marshal.SizeOf<RECT>()) != 0
-                && !GetWindowRect(hwnd, out w)) return false;
-            IntPtr mon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
-            if (mon == IntPtr.Zero) return false;
-            var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
-            if (!GetMonitorInfo(mon, ref info)) return false;
-            RECT a = info.rcWork;
-
-            const int tol = 2; // device-pixel tolerance for "flush to edge"
-            bool flushLeft   = Math.Abs(w.left   - a.left)   <= tol;
-            bool flushRight  = Math.Abs(w.right  - a.right)  <= tol;
-            bool flushTop    = Math.Abs(w.top    - a.top)    <= tol;
-            bool flushBottom = Math.Abs(w.bottom - a.bottom) <= tol;
-            bool fillsWidth  = Math.Abs((w.right - w.left) - (a.right - a.left)) <= tol;
-            bool fillsHeight = Math.Abs((w.bottom - w.top) - (a.bottom - a.top)) <= tol;
-
-            // Exactly the work area (sized full but not maximized) is not a snap.
-            if (fillsWidth && fillsHeight) return false;
-            // Left/right half: full height, flush to one vertical edge, narrower than the work area.
-            if (flushTop && flushBottom && (flushLeft || flushRight) && !fillsWidth) return true;
-            // Quarter snap: flush into a corner and smaller than the work area in at least one axis.
-            if ((flushLeft || flushRight) && (flushTop || flushBottom) && (!fillsWidth || !fillsHeight))
-                return true;
-            return false;
-        }
+        // True when the window is Aero-Snapped (half, quarter, or the whole work area). Snapping
+        // leaves WindowState == Normal; the kit judges it by the visible frame against the work area.
+        private bool IsSnapped() => Controls.DwmChrome.IsSnapped(this, out _);
 
         private bool _fadingOut;
 

@@ -90,6 +90,72 @@ namespace KillerPDF.Controls
             catch { /* pre-Win11: attribute unsupported */ }
         }
 
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(IntPtr hwnd, out SnapRect rect);
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, out SnapRect value, int size);
+        private const int DWMWA_EXTENDED_FRAME_BOUNDS = 9;
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref SnapMonitorInfo info);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct SnapRect { public int Left, Top, Right, Bottom; }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+        private struct SnapMonitorInfo
+        {
+            public int Size;
+            public SnapRect Monitor, Work;
+            public uint Flags;
+        }
+
+        /// <summary>
+        /// True when a Normal-state window sits flush against a side of its monitor's work area and
+        /// against its top or bottom, which is where every half and quarter snap puts it. Snapping
+        /// leaves WindowState at Normal, so position is the only tell. <paramref name="fillsScreen"/>
+        /// is true when it is flush on all four sides: snapped to the whole work area, which looks
+        /// and behaves like maximized. Compared in device pixels, with 2px of slack, against the
+        /// visible frame: the plain window rect can include invisible resize borders that put a
+        /// snapped window several pixels past the work area.
+        /// </summary>
+        internal static bool IsSnapped(Window w, out bool fillsScreen)
+        {
+            fillsScreen = false;
+            if (w.WindowState != WindowState.Normal) return false;
+            try
+            {
+                var hwnd = new WindowInteropHelper(w).Handle;
+                if (hwnd == IntPtr.Zero) return false;
+                if (DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out SnapRect win, Marshal.SizeOf(typeof(SnapRect))) != 0
+                    && !GetWindowRect(hwnd, out win)) return false;
+                IntPtr monitor = MonitorFromWindow(hwnd, 2 /* MONITOR_DEFAULTTONEAREST */);
+                var info = new SnapMonitorInfo { Size = Marshal.SizeOf(typeof(SnapMonitorInfo)) };
+                if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return false;
+                bool left = Math.Abs(win.Left - info.Work.Left) <= 2;
+                bool right = Math.Abs(win.Right - info.Work.Right) <= 2;
+                bool top = Math.Abs(win.Top - info.Work.Top) <= 2;
+                bool bottom = Math.Abs(win.Bottom - info.Work.Bottom) <= 2;
+                fillsScreen = left && right && top && bottom;
+                return (left || right) && (top || bottom);
+            }
+            catch { return false; }
+        }
+
+        /// <summary>
+        /// Family rule for the window's own 1px edge when it is not floating. A window that fills
+        /// the screen, maximized or snapped to the whole work area, is flush to every screen edge
+        /// and has no edge. A window snapped smaller keeps one so it still reads against the window
+        /// beside it: Windows 11 draws no outline of its own on a snapped window. A floating window
+        /// keeps whatever the app draws there, so this returns <paramref name="floatingEdge"/>.
+        /// </summary>
+        internal static bool ShowsClientEdge(bool maximized, bool snapped, bool fillsScreen, bool floatingEdge)
+        {
+            if (maximized || fillsScreen) return false;
+            return snapped || floatingEdge;
+        }
+
         /// <summary>DWMWA_COLOR_NONE: no system border at all.</summary>
         internal const int BorderColorNone = unchecked((int)0xFFFFFFFE);
 

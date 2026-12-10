@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - The language menu shows Brazil's flag for Português (Brasil) instead of Portugal's.
+- A window snapped to half or a quarter of the screen keeps its 1px edge on Windows 11, and one snapped to the whole screen drops it like a maximized one.
 - Copying a label turned 90 degrees, such as a schematic net name whose letters are placed one by one, gives the text in reading order with its underscores instead of backwards (#560).
 - Right-click menus in Arabic, Hebrew, Persian and Urdu open 5px from the pointer instead of about 40px to its left, and a menu that flips at a screen edge keeps the same gap.
 - The print window no longer crashes when Fit to page turns a landscape page to fill portrait paper, or the reverse (#563).
