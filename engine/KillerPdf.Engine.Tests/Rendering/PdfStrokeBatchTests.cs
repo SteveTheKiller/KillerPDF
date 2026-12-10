@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using KillerPdf.Engine.Authoring;
 using KillerPdf.Engine.Documents;
@@ -110,6 +111,31 @@ public sealed class PdfStrokeBatchTests
         Assert.Equal(expected.Pixels.ToArray(), actual.Pixels.ToArray());
     }
 
+    // Serial strokes take the single-stroke route, whose rasterizing and painting change for speed
+    // only. These hashes were taken from the renderer before that work, so any pixel that moves
+    // fails here. The tail adds round dots from zero-length dashes, an antialiased clip across
+    // most of the page, and strokes inside a transparency group, which keeps group alpha.
+    [Theory]
+    [InlineData(false, false, "959A8E3CD9038D7B9492FF3E00D44C7FB024EC3137381515C98D86085E29E149")]
+    [InlineData(true, false, "FCB3794EB4BADCF3A0494F4F379FD510A6578B3B4014F271C12D33D85DFB1108")]
+    [InlineData(false, true, "C3B90B30E773D7C72457484420733588D075C0A4C6FF6CD91C0D63A0722AE478")]
+    public void SerialStrokesKeepTheirPixels(bool transparent, bool region, string expected)
+    {
+        string tail = " Q Q Q 1 J 1 j 0 0 0 RG 0.4 w [0 1.7] 0 d 3 3 m 97 40 l S 5 97 m 60 3 l S [] 0 d"
+            + " q 2.3 4.1 m 97.6 9.2 l 51.7 98.3 l h W n 0.2 0.5 0.7 RG 0.6 w"
+            + " 0 50 m 100 51 l S 50 0 m 49 100 l S 10 10 m 90 85 l S Q /Grp Do";
+        PdfDocument document = Document(StrokeHeavyContent() + tail);
+        var options = new PdfRenderOptions(1200, 1200, transparentBackground: transparent,
+            includeAnnotations: false, includeFormFields: false) { CacheResult = false, MaximumParallelism = 1 };
+        var renderer = new PdfPageRenderer(document);
+
+        PdfRenderedPage page = region ? renderer.RenderRegion(0, options, 230, 170, 610, 700)
+            : renderer.Render(0, options);
+
+        string actual = Convert.ToHexString(SHA256.HashData(page.Pixels.ToArray()));
+        Assert.True(actual == expected, $"The serial stroke pixels changed; their hash is now {actual}.");
+    }
+
     private static PdfDocument Document(string content)
     {
         var source = PdfDocument.Open(new PdfDocumentBuilder().AddPage(100, 100,
@@ -133,9 +159,13 @@ public sealed class PdfStrokeBatchTests
                 Entry("XStep", new PdfInteger(2)), Entry("YStep", new PdfInteger(2)),
                 Entry("Resources", new PdfDictionary([]))]),
             "1 0 0 rg 0 0 1 2 re f"u8.ToArray());
+        var group = new PdfStream(new PdfDictionary([Entry("Type", Name("XObject")), Entry("Subtype", Name("Form")),
+                Entry("BBox", Box(0, 0, 100, 100)), Entry("Resources", new PdfDictionary([])),
+                Entry("Group", new PdfDictionary([Entry("S", Name("Transparency")), Entry("K", new PdfBoolean(false))]))]),
+            "0.7 0.2 0.1 RG 1.2 w 1 J 8 8 m 92 60 l S 0 0.4 0.4 RG 0.3 w 8 92 m 92 30 l S"u8.ToArray());
         var resources = new PdfDictionary([
             Entry("ExtGState", states),
-            Entry("XObject", new PdfDictionary([Entry("Fm", update.AddObject(form))])),
+            Entry("XObject", new PdfDictionary([Entry("Fm", update.AddObject(form)), Entry("Grp", update.AddObject(group))])),
             Entry("Pattern", new PdfDictionary([Entry("P", update.AddObject(pattern))]))]);
         var pageEntries = page.Where(pair => !pair.Key.Equals(Name("Resources")))
             .Append(Entry("Resources", resources));

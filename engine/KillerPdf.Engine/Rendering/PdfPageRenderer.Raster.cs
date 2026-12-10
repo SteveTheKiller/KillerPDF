@@ -1481,14 +1481,23 @@ public sealed partial class PdfPageRenderer
         {
             cancellationToken.ThrowIfCancellationRequested();
             int maskRow = mask.RowOffset(y) - mask.Left;
-            if (clipRow is not null) FillClipRow(clips, y, left, right, clipRow);
-            for (int x = left; x < right; x++)
+            // Pixels outside the row's covered run have zero coverage and are skipped below, so
+            // a thin stroke visits, and clips, only that run instead of its whole bounding box.
+            int from = left, to = right;
+            if (mask.TryGetRowRun(y, out int runStart, out int runEnd))
+            {
+                from = Math.Max(left, runStart);
+                to = Math.Min(right, runEnd);
+                if (to <= from) continue;
+            }
+            if (clipRow is not null) FillClipRow(clips, y, from, to, clipRow);
+            for (int x = from; x < to; x++)
             {
                 int cover = coverage is null ? 255 : coverage[maskRow + x];
                 if (cover == 0) continue;
                 if (perPixelClip)
                 {
-                    int clipCover = clipRow![x - left];
+                    int clipCover = clipRow![x - from];
                     if (clipCover == 0) continue;
                     cover = clipCover == 255 ? cover : (cover * clipCover + 127) / 255;
                 }
