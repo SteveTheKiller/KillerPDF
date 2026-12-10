@@ -154,6 +154,7 @@ Gambar itu akan hilang setelah halaman diubah menjadi gambar.</sys:String>
     <sys:String x:Key="Str_Toolbar">BILAH ALAT</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Bilah alat</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Alat</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">Banding|kan Gabung|kan Sembunyi|kan Trans|formasi</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Tanpa teks</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Ikon kecil</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Ikon besar</sys:String>

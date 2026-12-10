@@ -94,8 +94,12 @@ public sealed class TitleBarToolbarCardTests
         Assert.Contains("ToolbarCard.Ids(_toolbarLayout.Left, _toolbarLayout.Right, _toolbarLayout.More)", card);
         Assert.Contains("Loc(\"Str_Toolbar_ToolsHeader\")", card);
         Assert.Contains("private const int ToolsColumns = 5;", card);
-        Assert.Contains("new[] { commands.Concat(bar).Select(KitTile) }, ToolsColumns)", card);
-        Assert.Contains("tileButton.Loaded += (_, _) => SplitToolsKeys(tileButton);", card);
+        Assert.Contains("var breaks = ToolsBreaks(Loc(\"Str_Toolbar_ToolsBreaks\"));", card);
+        Assert.Contains(".Select(t => t with { Shown = WithBreaks(t.Shown ?? t.Caption, breaks) }).ToList();", card);
+        Assert.Contains("new[] { kitTiles }, ToolsColumns)", card);
+        Assert.Contains("SplitToolsKeys(tileButton);", card);
+        Assert.Contains("caption.IsHyphenationEnabled = true;", card);
+        Assert.Contains("FitHyphenatedCaptions(menu,", card);
         Assert.Contains("new(\"\\uE73F\", Loc(\"Str_Toolbar_Hide\"), \"Alt:M\", ToggleToolbarHidden, false, true) { Checked = true }", card);
         Assert.Contains("FlyoutPlacement.AttachBelowRight(menu, TitleToolbarBtn)", card);
     }

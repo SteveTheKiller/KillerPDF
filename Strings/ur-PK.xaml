@@ -154,6 +154,7 @@
     <sys:String x:Key="Str_Toolbar">ٹول بار</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">ٹول بار</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">ٹولز</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">-</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">کوئی متن نہیں</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">چھوٹے آئیکن</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">بڑے آئیکن</sys:String>

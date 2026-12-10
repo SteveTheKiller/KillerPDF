@@ -1,7 +1,10 @@
+using System.Globalization;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Automation;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
+using System.Windows.Markup;
 using System.Windows.Threading;
 using KillerPDF.Controls;
 using KillerPDF.Services;
@@ -58,13 +61,69 @@ namespace KillerPDF.Shell
                 new("\uE73F", Loc("Str_Toolbar_Hide"), "Alt:M", ToggleToolbarHidden, false, true) { Checked = true },
             ];
             // One group, so Customize and Hide fill out the last row instead of starting a short row of their own.
+            var breaks = ToolsBreaks(Loc("Str_Toolbar_ToolsBreaks"));
+            var kitTiles = commands.Concat(bar).Select(KitTile)
+                .Select(t => t with { Shown = WithBreaks(t.Shown ?? t.Caption, breaks) }).ToList();
             var tiles = KillerFamily.Controls.CardBuilder.TileGroups(menu, Loc("Str_Card_Actions"),
-                new[] { commands.Concat(bar).Select(KitTile) }, ToolsColumns);
+                new[] { kitTiles }, ToolsColumns);
+            var language = XmlLanguage.GetLanguage(CultureInfo.CurrentUICulture.IetfLanguageTag);
+            FitHyphenatedCaptions(menu, kitTiles.Select(t => (t.Shown ?? t.Caption).TrimEnd('.', '…').TrimEnd()), language);
             if (tiles.Child is Panel grid)
                 foreach (Button tileButton in grid.Children.OfType<Button>())
-                    tileButton.Loaded += (_, _) => SplitToolsKeys(tileButton);
+                    tileButton.Loaded += (_, _) =>
+                    {
+                        SplitToolsKeys(tileButton);
+                        if (tileButton.Template?.FindName("Caption", tileButton) is TextBlock caption)
+                        {
+                            caption.Language = language;
+                            caption.IsHyphenationEnabled = true;
+                        }
+                    };
             menu.Items.Add(CardSlot(tiles, new Thickness(0)));
             return menu;
+        }
+
+        // WPF's own hyphenation knows English only, so each language lists its caption words too long for these
+        // tiles in Str_Toolbar_ToolsBreaks, with "|" where the word may break ("zusammen|führen"). The drawn caption
+        // gets a soft hyphen there, which shows as a hyphen only when the line breaks at it; the tile's accessible
+        // name and tooltip keep the plain word.
+        private static Dictionary<string, string> ToolsBreaks(string list)
+        {
+            var breaks = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (string word in list.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                breaks.TryAdd(word.Replace("|", ""), word.Replace('|', '­'));
+            return breaks;
+        }
+
+        private static string WithBreaks(string caption, Dictionary<string, string> breaks)
+            => breaks.Count == 0 ? caption
+                : string.Join(" ", caption.Split(' ').Select(word => breaks.TryGetValue(word, out string? marked) ? marked : word));
+
+        // The kit widens every column to the longest whole word (CardBuilder.FitLongestWord), so one long German
+        // compound made the whole card wide. This card lays each caption out the way its tile will, with its breaks,
+        // at the narrow width, and widens the columns only as far as the text still reaches: a word with no break
+        // listed, or a language that doesn't hyphenate.
+        private static void FitHyphenatedCaptions(ContextMenu menu, IEnumerable<string> captions, XmlLanguage language)
+        {
+            double need = ToolsCaptionWidth;
+            foreach (string text in captions)
+            {
+                var probe = new TextBlock
+                {
+                    Text = text, FontFamily = menu.FontFamily, FontSize = 11, Language = language,
+                    IsHyphenationEnabled = true, TextWrapping = TextWrapping.WrapWithOverflow, TextAlignment = TextAlignment.Left,
+                };
+                probe.Measure(new Size(ToolsCaptionWidth, double.PositiveInfinity));
+                probe.Arrange(new Rect(0, 0, ToolsCaptionWidth, probe.DesiredSize.Height));
+                for (TextPointer? at = probe.ContentStart; at is not null; at = at.GetNextInsertionPosition(LogicalDirection.Forward))
+                {
+                    Rect edge = at.GetCharacterRect(LogicalDirection.Backward);
+                    if (!edge.IsEmpty) need = Math.Max(need, Math.Ceiling(edge.Right));
+                }
+            }
+            menu.MinWidth = menu.MaxWidth = (need + ToolsTileWidth - ToolsCaptionWidth) * ToolsColumns + Frame + Halo;
+            menu.Resources["CardCaptionWidth"] = need;
+            menu.Resources["CardCaptionWidthFor"] = menu.MaxWidth;
         }
 
         // A tile this narrow can't fit a chord like "(Ctrl+Shift+O)" on one line, so a chord longer than

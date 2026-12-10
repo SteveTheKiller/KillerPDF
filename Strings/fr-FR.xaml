@@ -153,6 +153,7 @@ Elle manquera une fois ces pages converties en images.</sys:String>
     <sys:String x:Key="Str_Toolbar">BARRE D'OUTILS</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Barre d'outils</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Outils</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">Formu|laires Person|naliser Recher|cher Sélec|tionner Trans|former</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Sans texte</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Petites icônes</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Grandes icônes</sys:String>

@@ -149,6 +149,7 @@ Faltará cuando esas páginas se conviertan en imágenes.</sys:String>
     <sys:String x:Key="Str_Toolbar">BARRA DE HERRAMIENTAS</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Barra de herramientas</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Herramientas</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">anota|ciones Formu|larios herra|mientas Perso|nalizar Selec|cionar Trans|formar</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Sin texto</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Iconos pequeños</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Iconos grandes</sys:String>

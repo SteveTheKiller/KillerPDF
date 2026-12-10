@@ -149,6 +149,7 @@ Es fehlt, sobald diese Seiten in Bilder umgewandelt sind.</sys:String>
     <sys:String x:Key="Str_Toolbar">SYMBOLLEISTE</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Symbolleiste</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Werkzeuge</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">Anmer|kungen aus|blenden extra|hieren Farb|korrektur Hervor|heben hinzu|fügen Redu|zieren Rück|gängig Symbol|leiste Transfor|mieren verglei|chen Wieder|holen zusam|men|führen Zu|schneiden</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Kein Text</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Kleine Symbole</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Große Symbole</sys:String>

@@ -153,6 +153,7 @@ Po převodu těchto stránek na obrázky bude chybět.</sys:String>
     <sys:String x:Key="Str_Toolbar">PANEL NÁSTROJŮ</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Panel nástrojů</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Nástroje</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">Při|způsobit Trans|formace</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Bez textu</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Malé ikony</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Velké ikony</sys:String>

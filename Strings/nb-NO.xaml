@@ -153,6 +153,7 @@ Det mangler når disse sidene gjøres om til bilder.</sys:String>
     <sys:String x:Key="Str_Toolbar">VERKTØYLINJE</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Verktøylinje</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Verktøy</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">Farge|korri|gering Sammen|lign Trans|former verktøy|linjen</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Ingen tekst</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Små ikoner</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Store ikoner</sys:String>

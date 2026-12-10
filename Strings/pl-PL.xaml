@@ -153,6 +153,7 @@ Zabraknie go po zamianie tych stron na obrazy.</sys:String>
     <sys:String x:Key="Str_Toolbar">PASEK NARZĘDZI</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Pasek narzędzi</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Narzędzia</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">Formu|larze Prze|kształć Wyod|rębnij</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Brak tekstu</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Małe ikony</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Duże ikony</sys:String>

@@ -139,6 +139,7 @@ Manjkala bo, ko bodo te strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Toolbar">ORODNA VRSTICA</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Orodna vrstica</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Orodja</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">-</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Brez besedila</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Majhne ikone</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Velike ikone</sys:String>

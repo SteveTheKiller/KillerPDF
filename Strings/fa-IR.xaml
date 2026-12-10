@@ -154,6 +154,7 @@
     <sys:String x:Key="Str_Toolbar">نوار ابزار</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">نوار ابزار</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">ابزارها</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">-</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">بدون متن</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">نمادهای کوچک</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">نمادهای بزرگ</sys:String>

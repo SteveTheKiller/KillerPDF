@@ -153,6 +153,7 @@
     <sys:String x:Key="Str_Toolbar">ПАНЕЛЬ ИНСТРУМЕНТОВ</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Панель инструментов</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Инструменты</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">ин|стру|ментов Объеди|нить Повто|рить Сравне|ние Транс|форм Цвето|кор|рекция стра|ниц</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Нет текста</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Маленькие иконки</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Большие иконки</sys:String>
@@ -442,7 +443,7 @@ KillerPDF не будет создавать две установленные �
 
     <!-- ── Overflow menu + menu item labels ───────────────────────────── -->
     <sys:String x:Key="Str_Lbl_Merge">Объединить PDF</sys:String>
-    <sys:String x:Key="Str_Lbl_Extract">Извл.страниц</sys:String>
+    <sys:String x:Key="Str_Lbl_Extract">Извл. страниц</sys:String>
     <sys:String x:Key="Str_Lbl_Delete">Удалить</sys:String>
     <sys:String x:Key="Str_Lbl_MoveUp">Вверх</sys:String>
     <sys:String x:Key="Str_Lbl_MoveDown">Вниз</sys:String>

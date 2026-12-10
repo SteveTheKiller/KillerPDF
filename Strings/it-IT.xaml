@@ -153,6 +153,7 @@ Mancherà una volta convertite queste pagine in immagini.</sys:String>
     <sys:String x:Key="Str_Toolbar">BARRA STRUMENTI</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Barra strumenti</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Strumenti</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">Perso|nalizza</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Nessun testo</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Icone piccole</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Icone grandi</sys:String>

@@ -154,6 +154,8 @@ It will be missing once those pages are turned into images.</sys:String>
     <sys:String x:Key="Str_Toolbar">TOOLBAR</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Toolbar</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Tools</sys:String>
+    <!-- Caption words too long for the Tools card's narrow tiles, with "|" where each may break. A single - when none are. -->
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">-</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">No text</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Small icons</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Large icons</sys:String>

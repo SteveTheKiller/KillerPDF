@@ -149,6 +149,7 @@ Bu sayfalar görüntüye dönüştürüldüğünde resim eksik olacak.</sys:Stri
     <sys:String x:Key="Str_Toolbar">ARAÇ ÇUBUĞU</sys:String>
     <sys:String x:Key="Str_Toolbar_Header">Araç çubuğu</sys:String>
     <sys:String x:Key="Str_Toolbar_ToolsHeader">Araçlar</sys:String>
+    <sys:String x:Key="Str_Toolbar_ToolsBreaks">Açıkla|maları</sys:String>
     <sys:String x:Key="Str_Toolbar_TextNone">Metin yok</sys:String>
     <sys:String x:Key="Str_Toolbar_SmallIcons">Küçük simgeler</sys:String>
     <sys:String x:Key="Str_Toolbar_LargeIcons">Büyük simgeler</sys:String>
