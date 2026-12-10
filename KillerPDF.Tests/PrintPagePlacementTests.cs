@@ -199,4 +199,46 @@ public sealed class PrintPagePlacementTests
         }
         finally { owner!.InvokeShutdown(); }
     }
+
+    // #563: the preview decodes each page from PNG on a pool thread and freezes it. Freezing a turn of
+    // that page checked the frame's decoder, which belongs to the pool thread, and the print crashed.
+    [Fact]
+    public void TurnAcceptsADecodedPageFrozenOnAnotherThread()
+    {
+        BitmapSource source = Task.Run(() =>
+        {
+            byte[] pixels = [0, 0, 255, 255, 255, 0, 0, 255];
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(
+                BitmapSource.Create(2, 1, 96, 96, PixelFormats.Bgra32, null, pixels, 8)));
+            using var png = new MemoryStream();
+            encoder.Save(png);
+            png.Position = 0;
+            BitmapSource frame = BitmapFrame.Create(png, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            frame.Freeze();
+            return frame;
+        }).GetAwaiter().GetResult();
+
+        Exception? error = null;
+        byte[] result = new byte[8];
+        BitmapSource? turned = null;
+        var printer = new Thread(() =>
+        {
+            try
+            {
+                turned = PrintPagePlacement.Turn(source);
+                new FormatConvertedBitmap(turned, PixelFormats.Bgra32, null, 0).CopyPixels(result, 4, 0);
+            }
+            catch (Exception e) { error = e; }
+        });
+        printer.SetApartmentState(ApartmentState.STA);
+        printer.Start();
+        Assert.True(printer.Join(TimeSpan.FromSeconds(60)));
+
+        Assert.Null(error);
+        Assert.True(turned!.IsFrozen);
+        Assert.Equal(1, turned.PixelWidth);
+        Assert.Equal(2, turned.PixelHeight);
+        Assert.Equal(new byte[] { 255, 0, 0, 255, 0, 0, 255, 255 }, result);
+    }
 }

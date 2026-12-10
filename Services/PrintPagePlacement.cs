@@ -90,25 +90,34 @@ internal static class PrintPagePlacement
     internal static BitmapSource Turn(BitmapSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        // Freezing the turned bitmap freezes its source too, which only the source's own thread may do.
-        // A page raster made on another thread is copied there, frozen, before it is turned. (#492)
-        // A frozen bitmap belongs to no thread and always passes CheckAccess; IsFrozen itself may only be
-        // read on the owning thread, so CheckAccess comes first.
-        BitmapSource page = source;
-        if (!page.CheckAccess()) source = page.Dispatcher.Invoke(() => Frozen(page));
-        else if (!page.IsFrozen) source = Frozen(page);
-        var turned = new TransformedBitmap(source, new RotateTransform(270));
-        turned.Freeze();
-        return turned;
+        // An unfrozen page raster made on another thread is read on that thread (#492). A frozen bitmap
+        // belongs to no thread and always passes CheckAccess.
+        return source.CheckAccess() ? Turned(source) : source.Dispatcher.Invoke(() => Turned(source));
     }
 
-    private static BitmapSource Frozen(BitmapSource page)
+    // The turn is a new frozen bitmap holding the turned pixels. A TransformedBitmap over the page would
+    // check its source when frozen, and a page decoded and frozen on another thread fails that check on
+    // its decoder, which still belongs to that thread (#563).
+    private static BitmapSource Turned(BitmapSource source)
     {
-        if (page.CanFreeze) { BitmapSource copy = page.Clone(); copy.Freeze(); return copy; }
-        // A source that cannot freeze (still downloading, say) is copied pixel for pixel instead.
-        var pixels = new WriteableBitmap(page);
-        pixels.Freeze();
-        return pixels;
+        // A 32-bit page keeps its format, so an opaque Bgr32 page stays opaque (#557).
+        BitmapSource page = source.Format == PixelFormats.Bgr32 || source.Format == PixelFormats.Bgra32
+            || source.Format == PixelFormats.Pbgra32
+            ? source : new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
+        int width = page.PixelWidth, height = page.PixelHeight;
+        int[] pixels = new int[checked(width * height)];
+        page.CopyPixels(pixels, width * 4, 0);
+        // Counterclockwise: pixel (x, y) lands at (y, width - 1 - x) in a bitmap height wide.
+        int[] turned = new int[pixels.Length];
+        for (int y = 0; y < height; y++)
+        {
+            int row = y * width;
+            for (int x = 0; x < width; x++) turned[(width - 1 - x) * height + y] = pixels[row + x];
+        }
+        BitmapSource result = BitmapSource.Create(height, width, page.DpiY, page.DpiX, page.Format, null,
+            turned, height * 4);
+        result.Freeze();
+        return result;
     }
 
     private static bool Valid(double width, double height) =>
