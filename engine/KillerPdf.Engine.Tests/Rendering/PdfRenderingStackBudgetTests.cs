@@ -37,8 +37,39 @@ public sealed class PdfRenderingStackBudgetTests(ITestOutputHelper output)
     [InlineData("Annotation")]
     public async Task SmallStackRefusesExcessiveRecursionAndKeepsTheSessionUsable(string kind)
     {
+        var result = await RenderNested(kind, 512 * 1024);
+        output.WriteLine($"kind={kind}; stackBytes=524288; refusalType={result.Error?.GetType().FullName ?? "none"}");
+        // Forty levels pass both the stack check and the 32-level nesting limit, and the JIT's frame sizes decide which
+        // comes first. Either is a managed refusal, except that recovery skips an annotation over the nesting limit and
+        // draws the rest of the page, so a skipped annotation is the other managed outcome there.
+        if (kind == "Annotation" && result.Error is null) AssertAnnotationSkipped(result.Page!);
+        else Assert.True(result.Error is InsufficientExecutionStackException or FormatException,
+            $"Expected managed refusal, got {result.Error?.GetType().Name ?? "a rendered result"}.");
+        Assert.Equal(new byte[] { 255, 0, 0, 255 }, result.Blue);
+        Assert.Equal(new byte[] { 0, 255, 0, 255 }, result.Green);
+    }
+
+    // With room to spare on the stack the nesting limit always comes first, so the annotation is skipped every time.
+    [Fact]
+    public async Task AnAnnotationNestedPastTheLimitIsSkippedAndThePageStillDraws()
+    {
+        var result = await RenderNested("Annotation", 64 * 1024 * 1024);
+        Assert.Null(result.Error);
+        AssertAnnotationSkipped(result.Page!);
+    }
+
+    private static void AssertAnnotationSkipped(PdfRenderedPage page)
+    {
+        Assert.Contains("An invalid annotation was skipped.", page.Diagnostics);
+        Assert.Equal(new byte[] { 255, 255, 255, 255 }, Pixel(page, 12, 39));
+        Assert.Equal(new byte[] { 0, 255, 0, 255 }, Pixel(page, 44, 19));
+    }
+
+    private static async Task<(Exception? Error, PdfRenderedPage? Page, byte[] Blue, byte[] Green)> RenderNested(
+        string kind, int stackBytes)
+    {
         byte[] bytes = Pdf(kind, 40, true);
-        var completion = new TaskCompletionSource<(Exception? Error, byte[] Blue, byte[] Green)>(
+        var completion = new TaskCompletionSource<(Exception?, PdfRenderedPage?, byte[], byte[])>(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
@@ -46,21 +77,17 @@ public sealed class PdfRenderingStackBudgetTests(ITestOutputHelper output)
             {
                 PdfDocument document = PdfDocument.OpenWithCompatibilityRecovery(bytes);
                 var renderer = new PdfPageRenderer(document);
-                Exception? error = Record.Exception(() => renderer.Render(0, Options()));
+                PdfRenderedPage? page = null;
+                Exception? error = Record.Exception(() => page = renderer.Render(0, Options()));
                 PdfRenderedPage sibling = renderer.Render(1, Options());
-                completion.SetResult((error, Pixel(sibling, 12, 39), Pixel(sibling, 44, 19)));
+                completion.SetResult((error, page, Pixel(sibling, 12, 39), Pixel(sibling, 44, 19)));
             }
             catch (Exception error) { completion.SetException(error); }
-        }, 512 * 1024) { IsBackground = true };
+        }, stackBytes) { IsBackground = true };
         thread.Start();
         // The render thread signals when it is done; the limit is only a hang guard, since a render that starts cold on a
         // starved machine (first use of the Type 3, pattern and mask code) takes longer than any short limit.
-        var result = await completion.Task.WaitAsync(TimeSpan.FromMinutes(2));
-        output.WriteLine($"kind={kind}; stackBytes=524288; refusalType={result.Error?.GetType().FullName ?? "none"}");
-        Assert.True(result.Error is InsufficientExecutionStackException or FormatException,
-            $"Expected managed refusal, got {result.Error?.GetType().Name ?? "a rendered result"}.");
-        Assert.Equal(new byte[] { 255, 0, 0, 255 }, result.Blue);
-        Assert.Equal(new byte[] { 0, 255, 0, 255 }, result.Green);
+        return await completion.Task.WaitAsync(TimeSpan.FromMinutes(2));
     }
 
     private static PdfRenderOptions Options() => new(64, 64) { CacheResult = false };
