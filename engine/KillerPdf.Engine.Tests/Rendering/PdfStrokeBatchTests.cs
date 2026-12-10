@@ -136,6 +136,49 @@ public sealed class PdfStrokeBatchTests
         Assert.True(actual == expected, $"The serial stroke pixels changed; their hash is now {actual}.");
     }
 
+    // Shapes that reach every route of the row sweep on a raster wider than a glyph's: a wide, tall
+    // stroke whose mask is too large to clear in one call, filled circles whose rows open up
+    // between their edges, an even-odd ring, a long shallow stroke, strokes that cross the
+    // page's left and right sides, a tall clip and a round clip, and a tall, thin, slanted pattern
+    // fill, whose outline mask is kept whole instead of painted run by run. These hashes were taken from the renderer before the sweep
+    // changed for speed, so any pixel that moves fails here.
+    [Theory]
+    [InlineData(false, 1, "F2CDFD210185F2BDC20CF64FD4F2686AA6AC5DCC38AC39E3AD8281E77F9C4F78")]
+    [InlineData(true, 1, "12D54016CCB6A215C1613B727559F38BFC167872211FCA851CB24F4CC72C7EB1")]
+    [InlineData(false, 4, "F2CDFD210185F2BDC20CF64FD4F2686AA6AC5DCC38AC39E3AD8281E77F9C4F78")]
+    public void SweptShapesKeepTheirPixels(bool region, int workers, string expected)
+    {
+        string content = "0.1 0.3 0.6 RG 5 w 40 2 m 42 98 l S"
+            + " 0.8 0.2 0.2 rg " + Circle(60, 40, 3) + " f"
+            + " 0.6 0.5 0.1 rg " + Circle(20, 80, 2.2) + " f"
+            + " 0.2 0.6 0.3 rg " + Circle(75, 70, 3.5) + " " + Circle(75, 70, 1.5) + " f*"
+            + " 0 0 0 RG 0.3 w 10 20 m 17 20.6 l S 0.4 w -1 30 m 3 70 l S 99 30 m 101.5 70 l S"
+            + " 0.5 0 0.5 RG 0.7 w 55 10 m 70 12 l S 52 90 m 58 60 l S"
+            + " q 30 3 m 35 3 l 36.5 97 l 31.5 97 l h W n 0.9 0.6 0.1 rg 0 0 100 100 re f Q"
+            + " q " + Circle(85, 25, 3.2) + " W n 0.1 0.7 0.8 rg 0 0 100 100 re f Q"
+            + " q /Pattern cs /P scn 62 3 m 62.5 3 l 68.5 97 l 68 97 l h f Q";
+        PdfDocument document = Document(content);
+        var options = new PdfRenderOptions(2400, 2400, includeAnnotations: false, includeFormFields: false)
+            { CacheResult = false, MaximumParallelism = workers };
+        var renderer = new PdfPageRenderer(document);
+
+        PdfRenderedPage page = region ? renderer.RenderRegion(0, options, 900, 300, 1500, 1700)
+            : renderer.Render(0, options);
+
+        string actual = Convert.ToHexString(SHA256.HashData(page.Pixels.ToArray()));
+        Assert.True(actual == expected, $"The swept shape pixels changed; their hash is now {actual}.");
+    }
+
+    // A circle from four Bezier quarters.
+    private static string Circle(double x, double y, double r)
+    {
+        double k = r * 0.5523;
+        return $"{N(x + r)} {N(y)} m {N(x + r)} {N(y + k)} {N(x + k)} {N(y + r)} {N(x)} {N(y + r)} c"
+            + $" {N(x - k)} {N(y + r)} {N(x - r)} {N(y + k)} {N(x - r)} {N(y)} c"
+            + $" {N(x - r)} {N(y - k)} {N(x - k)} {N(y - r)} {N(x)} {N(y - r)} c"
+            + $" {N(x + k)} {N(y - r)} {N(x + r)} {N(y - k)} {N(x + r)} {N(y)} c h";
+    }
+
     private static PdfDocument Document(string content)
     {
         var source = PdfDocument.Open(new PdfDocumentBuilder().AddPage(100, 100,

@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace KillerPdf.Engine.Rendering;
 
@@ -81,7 +82,15 @@ public sealed partial class PdfPageRenderer
         private const long MaximumRetainedBytes = 16L * 1024 * 1024;
         // Interior edges spanning fewer rows than this are turned into cell entries when added.
         private const int EagerRows = 4;
+        // A sweep whose cells span fewer columns than this tracks each row's touched cells as one
+        // span instead of a bitmap; a thin stroke touches a few neighbouring cells per row.
+        private const int NarrowCells = 192;
+        // A run of this many untouched cells in a row's span is skipped in one search, and marks
+        // an outline that opens up, which the bitmap resolves faster from the next row on.
+        private const int SkipCells = 16;
         private int _smallSweeps;
+        private bool _spanSparse;
+        private int _spanLow, _spanHigh;
 
         private struct Edge
         {
@@ -287,15 +296,18 @@ public sealed partial class PdfPageRenderer
 
         private readonly struct EmitCells { }
 
+        private readonly struct SpanCells { }
+
         // One row of an edge whose cells all lie inside the raster, written at
         // cells[origin + column] for local columns. The integers equal Accumulate's: rows inside
         // one column use its single-column formula and the others its column walk, without
-        // the clipping an interior edge never needs. With TMark as MarkCells, touched cells are
-        // recorded for the row sweep; the type argument lets the JIT drop the other branch.
+        // the clipping an interior edge never needs. With TMark as MarkCells or SpanCells, touched
+        // cells are recorded for the row sweep; the type argument lets the JIT drop the other branches.
         private void InteriorRow<TMark>(ref Edge edge, int row, long[] cells, int origin)
             where TMark : struct
         {
             bool mark = typeof(TMark) == typeof(MarkCells), emit = typeof(TMark) == typeof(EmitCells);
+            bool span = typeof(TMark) == typeof(SpanCells);
             int rowTop = (row << ScaleShift) - edge.Y0;
             int ya = Math.Max(0, rowTop), yb = Math.Min(edge.Dy, rowTop + Scale);
             if (yb <= ya) return;
@@ -334,6 +346,7 @@ public sealed partial class PdfPageRenderer
             long previousShare = 0;
             int rowCell = origin;
             if (mark) Mark(origin + first, origin + last + 1);
+            if (span) Span(origin + first, origin + last + 1);
             {
                 for (int column = first; column <= last; column++)
                 {
@@ -379,6 +392,11 @@ public sealed partial class PdfPageRenderer
             }
             cells[at] += left;
             cells[at + 1] += right;
+            if (typeof(TMark) == typeof(SpanCells))
+            {
+                Span(at, at + 1);
+                return;
+            }
             if (typeof(TMark) != typeof(MarkCells)) return;
             int lowWord = at >> 6, highWord = (at + 1) >> 6;
             _touched[lowWord] |= 1UL << at;
@@ -401,6 +419,13 @@ public sealed partial class PdfPageRenderer
             }
             if (firstWord < _wordMin) _wordMin = firstWord;
             if (lastWord > _wordMax) _wordMax = lastWord;
+        }
+
+        // Widens a narrow sweep's touched span in the current row to cover cells [from, to].
+        private void Span(int from, int to)
+        {
+            if (from < _spanLow) _spanLow = from;
+            if (to > _spanHigh) _spanHigh = to;
         }
 
         // Vertex sources yield quantized fixed-point coordinates as integral doubles.
@@ -761,7 +786,7 @@ public sealed partial class PdfPageRenderer
                 for (int row = Math.Max(edge.FirstRow, 0); row <= last; row++)
                 {
                     _rowBase = row * Width;
-                    Accumulate(ref edge, row);
+                    Accumulate<MarkCells>(ref edge, row);
                 }
                 return;
             }
@@ -954,13 +979,45 @@ public sealed partial class PdfPageRenderer
 
             // A rented mask goes straight to painting, which reads only each row's covered run.
             int[]? runs = rent ? pools.Runs.Rent(checked(rows * 2)) : null;
-            int activeCount = 0, next = 0;
+            var state = new SweepState
+            {
+                Top = top, Bottom = bottom, Left = left, Right = right, MaskWidth = maskWidth,
+                ChunkCount = chunkCount, EvenOdd = evenOdd, Cleared = cleared, Buffer = buffer,
+                Runs = runs, Edges = edges, TightLeft = tightLeft, TightTop = tightTop,
+                TightRight = tightRight, TightBottom = tightBottom,
+            };
+            int bitmapRow = top;
+            // Every cell this geometry can touch lies in [_minColumn, _maxColumn + 1] of the row.
+            if ((long)Math.Min(_maxColumn + 1, Width) - Math.Max(_minColumn, 0) < NarrowCells)
+                bitmapRow = SweepNarrowRows(ref state);
+            if (bitmapRow < bottom) SweepBitmapRows(bitmapRow, ref state);
+            Reset();
+            TrimRetained(storedEdges, chunkCount);
+            return Produce(pools, buffer, pooled, rent, top, left, maskWidth,
+                state.TightLeft, state.TightTop, state.TightRight, state.TightBottom, runs);
+        }
+
+        // The row sweep from the given row on, with touched cells recorded in the bitmap. It is
+        // its own method, as SweepNarrowRows is, so each loop is compiled from its own run
+        // counts: a page of thin strokes would otherwise leave this loop compiled as cold code
+        // for the filled shapes that follow.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void SweepBitmapRows(int row, ref SweepState state)
+        {
+            int top = state.Top, bottom = state.Bottom, left = state.Left, right = state.Right;
+            int maskWidth = state.MaskWidth, chunkCount = state.ChunkCount;
+            int activeCount = state.ActiveCount, next = state.Next;
+            int tightLeft = state.TightLeft, tightTop = state.TightTop;
+            int tightRight = state.TightRight, tightBottom = state.TightBottom;
+            bool evenOdd = state.EvenOdd, cleared = state.Cleared;
+            byte[] buffer = state.Buffer;
+            int[]? runs = state.Runs;
+            Edge[] edges = state.Edges;
             CellEntry[] chunkData = _chunkData;
-            int[] chunkNext = _chunkNext;
-            int[] active = _active;
+            int[] chunkNext = _chunkNext, starts = _rowStarts, active = _active;
             long[] rowCells = _cells;
             ulong[] touched = _touched;
-            for (int row = top; row < bottom; row++)
+            for (; row < bottom; row++)
             {
                 int end = starts[row - top];
                 while (next < end) active[activeCount++] = next++;
@@ -993,7 +1050,7 @@ public sealed partial class PdfPageRenderer
                 {
                     ref Edge edge = ref edges[active[index]];
                     if (edge.Interior) InteriorRow<MarkCells>(ref edge, row, rowCells, edge.X0 >> ScaleShift);
-                    else Accumulate(ref edge, row);
+                    else Accumulate<MarkCells>(ref edge, row);
                     if (edge.LastRow <= row) active[index] = active[--activeCount];
                 }
                 Span<byte> line = buffer.AsSpan((row - top) * maskWidth, maskWidth);
@@ -1012,10 +1069,101 @@ public sealed partial class PdfPageRenderer
                     if (last + 1 > tightRight) tightRight = last + 1;
                 }
             }
-            Reset();
-            TrimRetained(storedEdges, chunkCount);
-            return Produce(pools, buffer, pooled, rent, top, left, maskWidth,
-                tightLeft, tightTop, tightRight, tightBottom, runs);
+            state.TightLeft = tightLeft;
+            state.TightTop = tightTop;
+            state.TightRight = tightRight;
+            state.TightBottom = tightBottom;
+        }
+
+        // What the row sweep carries from row to row, and from the narrow rows to the bitmap rows.
+        private struct SweepState
+        {
+            internal int Top, Bottom, Left, Right, MaskWidth, ChunkCount, ActiveCount, Next;
+            internal int TightLeft, TightTop, TightRight, TightBottom;
+            internal bool EvenOdd, Cleared;
+            internal byte[] Buffer;
+            internal int[]? Runs;
+            internal Edge[] Edges;
+        }
+
+        // The row sweep for a narrow geometry: each row records its touched cells as one span and
+        // resolves it with ResolveSpan. Returns the row to go on from with the bitmap, which is the
+        // bottom unless a row's span opened up.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private int SweepNarrowRows(ref SweepState state)
+        {
+            _spanSparse = false;
+            int top = state.Top, bottom = state.Bottom, left = state.Left, right = state.Right;
+            int maskWidth = state.MaskWidth, chunkCount = state.ChunkCount;
+            int activeCount = 0, next = 0;
+            int tightLeft = state.TightLeft, tightTop = state.TightTop;
+            int tightRight = state.TightRight, tightBottom = state.TightBottom;
+            bool evenOdd = state.EvenOdd, cleared = state.Cleared;
+            byte[] buffer = state.Buffer;
+            int[]? runs = state.Runs;
+            Edge[] edges = state.Edges;
+            CellEntry[] chunkData = _chunkData;
+            int[] chunkNext = _chunkNext, starts = _rowStarts, active = _active;
+            long[] rowCells = _cells;
+            int row = top;
+            while (row < bottom)
+            {
+                int end = starts[row - top];
+                while (next < end) active[activeCount++] = next++;
+                _spanLow = int.MaxValue;
+                _spanHigh = -1;
+                if (chunkCount > 0 && _rowStamp.Length > row && _rowStamp[row] == _stamp)
+                {
+                    int low = _spanLow, high = _spanHigh, tail = _rowTail[row];
+                    for (int chunk = _rowHead[row]; chunk >= 0; chunk = chunkNext[chunk])
+                    {
+                        int start = chunk * ChunkEntries;
+                        int stop = start + (chunk == tail ? _tailFill[row] : ChunkEntries);
+                        for (int index = start; index < stop; index++)
+                        {
+                            ref CellEntry entry = ref chunkData[index];
+                            int at = entry.Key & 0xFFFF;
+                            rowCells[at] += entry.Left;
+                            rowCells[at + 1] += entry.Right;
+                            if (at < low) low = at;
+                            if (at + 1 > high) high = at + 1;
+                        }
+                    }
+                    _spanLow = low;
+                    _spanHigh = high;
+                }
+                for (int index = activeCount - 1; index >= 0; index--)
+                {
+                    ref Edge edge = ref edges[active[index]];
+                    if (edge.Interior) InteriorRow<SpanCells>(ref edge, row, rowCells, edge.X0 >> ScaleShift);
+                    else Accumulate<SpanCells>(ref edge, row);
+                    if (edge.LastRow <= row) active[index] = active[--activeCount];
+                }
+                Span<byte> line = buffer.AsSpan((row - top) * maskWidth, maskWidth);
+                (int first, int last) = ResolveSpan(line, left, right, evenOdd, cleared);
+                if (runs is not null)
+                {
+                    int at = (row - top) * 2;
+                    runs[at] = first >= 0 ? first : left;
+                    runs[at + 1] = first >= 0 ? last + 1 : left;
+                }
+                if (first >= 0)
+                {
+                    if (tightTop < 0) tightTop = row;
+                    tightBottom = row + 1;
+                    if (first < tightLeft) tightLeft = first;
+                    if (last + 1 > tightRight) tightRight = last + 1;
+                }
+                row++;
+                if (_spanSparse) break;
+            }
+            state.ActiveCount = activeCount;
+            state.Next = next;
+            state.TightLeft = tightLeft;
+            state.TightTop = tightTop;
+            state.TightRight = tightRight;
+            state.TightBottom = tightBottom;
+            return row;
         }
 
         // Moves the nonzero part of the working rows into the returned mask. Row runs hold
@@ -1097,12 +1245,13 @@ public sealed partial class PdfPageRenderer
         }
 
         // Adds a piece's values to a cell and its right neighbour, the same as two AddCell calls.
-        private void AddPair(int column, long left, long right)
+        // TMark is SpanCells in a narrow sweep and MarkCells otherwise; each compiles on its own.
+        private void AddPair<TMark>(int column, long left, long right) where TMark : struct
         {
             if (column < 0 || column + 1 >= Width)
             {
-                AddCell(column, left);
-                AddCell(column + 1, right);
+                AddCell<TMark>(column, left);
+                AddCell<TMark>(column + 1, right);
                 return;
             }
             if (_dense)
@@ -1113,6 +1262,11 @@ public sealed partial class PdfPageRenderer
             }
             _cells[column] += left;
             _cells[column + 1] += right;
+            if (typeof(TMark) == typeof(SpanCells))
+            {
+                Span(column, column + 1);
+                return;
+            }
             int lowWord = column >> 6, highWord = (column + 1) >> 6;
             _touched[lowWord] |= 1UL << column;
             _touched[highWord] |= 1UL << (column + 1);
@@ -1120,7 +1274,7 @@ public sealed partial class PdfPageRenderer
             if (highWord > _wordMax) _wordMax = highWord;
         }
 
-        private void AddCell(int column, long value)
+        private void AddCell<TMark>(int column, long value) where TMark : struct
         {
             if (column >= Width || value == 0) return;
             if (_dense)
@@ -1129,6 +1283,11 @@ public sealed partial class PdfPageRenderer
                 return;
             }
             _cells[column] += value;
+            if (typeof(TMark) == typeof(SpanCells))
+            {
+                Span(column, column);
+                return;
+            }
             int word = column >> 6;
             _touched[word] |= 1UL << column;
             if (word < _wordMin) _wordMin = word;
@@ -1137,7 +1296,7 @@ public sealed partial class PdfPageRenderer
 
         // Adds one edge's part inside a row. Every quantity is an offset from the edge's first
         // vertex or from the pixel grid, so whole-pixel translation reproduces it exactly.
-        private void Accumulate(ref Edge edge, int row)
+        private void Accumulate<TMark>(ref Edge edge, int row) where TMark : struct
         {
             int rowTop = (row << ScaleShift) - edge.Y0;
             int ya = Math.Max(0, rowTop), yb = Math.Min(edge.Dy, rowTop + Scale);
@@ -1148,11 +1307,11 @@ public sealed partial class PdfPageRenderer
             if (edge.Dx == 0)
             {
                 long full = sign * height * (2 * Scale);
-                if (column0 < 0) AddCell(0, full);
+                if (column0 < 0) AddCell<TMark>(0, full);
                 else
                 {
                     long share = sign * height * (2 * offset);
-                    AddPair(column0, full - share, share);
+                    AddPair<TMark>(column0, full - share, share);
                 }
                 return;
             }
@@ -1166,11 +1325,11 @@ public sealed partial class PdfPageRenderer
                 {
                     long total = height * (2 * Scale);
                     int column = column0 + first;
-                    if (column < 0) AddCell(0, sign * total);
+                    if (column < 0) AddCell<TMark>(0, sign * total);
                     else if (column < Width)
                     {
                         long share = Math.Clamp(height * (low + high - 2L * first * Scale), 0, total);
-                        AddPair(column, sign * (total - share), sign * share);
+                        AddPair<TMark>(column, sign * (total - share), sign * share);
                     }
                     return;
                 }
@@ -1189,12 +1348,12 @@ public sealed partial class PdfPageRenderer
                 // One column: the whole piece, split by its mean abscissa. The general walk
                 // below gives the same integers for this case.
                 int column = column0 + firstColumn;
-                if (column < 0) AddCell(0, sign * totalShare);
+                if (column < 0) AddCell<TMark>(0, sign * totalShare);
                 else if (column < Width)
                 {
                     double mean = leftX + rightX - 2.0 * firstColumn * Scale;
                     long share = Math.Clamp((long)Math.Round(height * mean), 0, totalShare);
-                    AddPair(column, sign * (totalShare - share), sign * share);
+                    AddPair<TMark>(column, sign * (totalShare - share), sign * share);
                 }
                 return;
             }
@@ -1211,13 +1370,13 @@ public sealed partial class PdfPageRenderer
                 double border = -(double)column0 * Scale;
                 if (rightX <= border)
                 {
-                    AddCell(0, sign * totalShare);
+                    AddCell<TMark>(0, sign * totalShare);
                     return;
                 }
                 double y = Math.Clamp((border - offset) * dyPerDx, ya, yb);
                 previousProgress = Math.Abs(y - leftY);
                 previousShare = (long)Math.Round(previousProgress * (2 * Scale));
-                AddCell(0, sign * previousShare);
+                AddCell<TMark>(0, sign * previousShare);
                 previousX = border;
                 startColumn = -column0;
             }
@@ -1242,7 +1401,7 @@ public sealed partial class PdfPageRenderer
                 long piece = nextShare - previousShare;
                 double sum = previousX + nextX - 2.0 * column * Scale;
                 long right = Math.Clamp((long)Math.Round((nextProgress - previousProgress) * sum), 0, Math.Max(piece, 0));
-                AddPair(column0 + column, sign * (piece - right), sign * right);
+                AddPair<TMark>(column0 + column, sign * (piece - right), sign * right);
                 previousX = nextX;
                 previousProgress = nextProgress;
                 previousShare = nextShare;
@@ -1297,6 +1456,64 @@ public sealed partial class PdfPageRenderer
                     next = column + 1;
                 }
                 while (bits != 0);
+            }
+            if (next < right && current != 0)
+            {
+                FillRun(line, next - left, right - next, current);
+                if (first < 0) first = next;
+                last = right - 1;
+            }
+            else if (next < right && !cleared) FillRun(line, next - left, right - next, 0);
+            return (first, last);
+        }
+
+        // ResolveRow for a narrow sweep, whose row touched only cells in [_spanLow, _spanHigh]: they
+        // are read in order without the bitmap. An untouched cell holds zero and leaves the running
+        // sum, and so every byte and run, as ResolveRow has them.
+        private (int First, int Last) ResolveSpan(Span<byte> line, int left, int right, bool evenOdd,
+            bool cleared)
+        {
+            long[] cells = _cells;
+            int high = _spanHigh;
+            long sum = 0;
+            byte current = 0;
+            // next is the first pixel not yet written; pixels before it hold their bytes.
+            int next = left, first = -1, last = -1;
+            for (int column = _spanLow; column <= high; column++)
+            {
+                long value = cells[column];
+                if (value == 0 && high - column >= SkipCells)
+                {
+                    int skip = cells.AsSpan(column, high - column + 1).IndexOfAnyExcept(0L);
+                    if (skip < 0 || skip >= SkipCells) _spanSparse = true;
+                    if (skip < 0) break;
+                    column += skip;
+                    value = cells[column];
+                }
+                cells[column] = 0;
+                // Cells right of the output only need clearing.
+                if (column >= right) continue;
+                if (column > next)
+                {
+                    // The pixels since the last nonzero cell share the running coverage.
+                    if (current != 0)
+                    {
+                        FillRun(line, next - left, column - next, current);
+                        if (first < 0) first = next;
+                        last = column - 1;
+                    }
+                    else if (!cleared) FillRun(line, next - left, column - next, 0);
+                }
+                sum += value;
+                current = evenOdd ? ToByte(sum, true) : NonzeroByte(sum);
+                if (column < left) continue;
+                line[column - left] = current;
+                if (current != 0)
+                {
+                    if (first < 0) first = column;
+                    last = column;
+                }
+                next = column + 1;
             }
             if (next < right && current != 0)
             {
