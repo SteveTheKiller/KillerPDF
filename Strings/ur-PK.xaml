@@ -93,7 +93,8 @@
     <sys:String x:Key="Str_RedactFinish_Skip">ابھی نہیں</sys:String>
     <sys:String x:Key="Str_RedactFinish_Continue">جاری رکھیں</sys:String>
     <sys:String x:Key="Str_RedactFinish_Done">چھپی ہوئی معلومات ہٹا دی گئیں۔</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImages">KillerPDF ان صفحات پر ایک تصویر نہیں پڑھ سکا، اس لیے صفحات کو تصاویر میں بدلنے کے بعد وہ ان میں نہیں ہوگی: {0}۔</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF صفحات {0} پر ایک تصویر نہیں پڑھ سکا۔
+ان صفحات کو تصاویر میں بدلنے کے بعد وہ ان میں نہیں ہوگی۔</sys:String>
     <sys:String x:Key="Str_Redact_TextSurvives">کچھ سیاہ کیے گئے الفاظ اب بھی اس دستاویز میں نظر آتے ہیں، صفحے کے متن میں یا چھپی ہوئی معلومات میں جیسے بُک مارکس، منزل کے نام، فارم فیلڈز یا اسکرپٹس: {0}۔ فائل شیئر کرنے سے پہلے انہیں جانچ لیں۔</sys:String>
     <sys:String x:Key="Str_RedactFinish_Failed">چھپی ہوئی معلومات ہٹائی نہیں جا سکیں: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_Title">سیاہ کاری کے لیے متن تلاش کریں</sys:String>

@@ -93,7 +93,8 @@
     <sys:String x:Key="Str_RedactFinish_Skip">暂不</sys:String>
     <sys:String x:Key="Str_RedactFinish_Continue">继续</sys:String>
     <sys:String x:Key="Str_RedactFinish_Done">已删除隐藏信息。</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImages">KillerPDF 无法读取这些页面上的一张图片，页面转换为图像后将缺少该图片：{0}。</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF 无法读取第 {0} 页上的一张图片。
+页面转换为图像后将缺少该图片。</sys:String>
     <sys:String x:Key="Str_Redact_TextSurvives">部分已涂黑的词仍出现在此文档中，位于页面文本或书签、目标名称、表单域、脚本等隐藏信息中：{0}。共享文件前请检查。</sys:String>
     <sys:String x:Key="Str_RedactFinish_Failed">无法删除隐藏信息：{0}</sys:String>
     <sys:String x:Key="Str_RedactFind_Title">查找要涂黑的文本</sys:String>
