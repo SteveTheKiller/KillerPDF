@@ -1303,7 +1303,8 @@ public sealed partial class PdfPageRenderer
                     paintedPath = strokePath;
                 }
                 // Only a lone S or s joins a run; anything else paints after the run.
-                if (batchable && strokeBatch.TryAdd(pixels, paintedPath, state, lineWidth)) return;
+                if (batchable && strokeBatch.TryAdd(pixels, paintedPath, state, lineWidth,
+                        ownsPaths: !ReferenceEquals(paintedPath, strokePath))) return;
                 strokeBatch.Flush();
                 if (state.StrokePattern is null)
                 {

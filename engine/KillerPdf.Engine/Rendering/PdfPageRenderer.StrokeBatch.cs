@@ -69,10 +69,11 @@ public sealed partial class PdfPageRenderer
 
         /// <summary>
         /// Queues an opaque, normally blended stroke on a plain RGB page. Returns false when the
-        /// stroke must be painted now, after a flush.
+        /// stroke must be painted now, after a flush. A stroke whose subpaths nothing else holds, such
+        /// as a dash pattern's freshly made ones, passes ownsPaths so the batch keeps them uncopied.
         /// </summary>
         internal bool TryAdd(RasterSurface surface, IReadOnlyList<List<Point>> paths, GraphicsState state,
-            double lineWidth)
+            double lineWidth, bool ownsPaths = false)
         {
             if (parallelism <= 1 || !ReferenceEquals(surface, pixels)) return false;
             Color color = state.PaintStroke;
@@ -93,7 +94,7 @@ public sealed partial class PdfPageRenderer
             // The content loop reuses its subpath lists once the stroke returns.
             var saved = new List<Point>[paths.Count];
             for (int index = 0; index < saved.Length; index++)
-                saved[index] = paths[index] is ZeroLengthDash dash ? dash : new List<Point>(paths[index]);
+                saved[index] = ownsPaths || paths[index] is ZeroLengthDash ? paths[index] : new List<Point>(paths[index]);
             _pending.Add(new PendingStroke(saved, color, state.StrokeAlpha, lineWidth, state.LineCap, state.LineJoin,
                 state.MiterLimit, state.BlendMode, clips, state.AlphaIsShape, state.StrokeAdjust,
                 state.Transform));
