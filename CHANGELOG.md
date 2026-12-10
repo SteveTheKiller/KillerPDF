@@ -14,7 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Copying a label turned 90 degrees, such as a schematic net name whose letters are placed one by one, gives the text in reading order with its underscores instead of backwards (#560).
 - Right-click menus in Arabic, Hebrew, Persian and Urdu open 5px from the pointer instead of about 40px to its left, and a menu that flips at a screen edge keeps the same gap.
 - The print window no longer crashes when Fit to page turns a landscape page to fill portrait paper, or the reverse (#563).
-- Redacting a scan from a scanner that marks the end of every line in its fax-compressed image keeps the scan around the black boxes. Redaction couldn't read those lines, turned the page into an image and left it blank (#499).
+- Redacting a scan from a scanner that marks the end of every line in its fax-compressed image keeps the scan around the black boxes. Redaction couldn't read those lines, turned the page into an image and left it blank (#499). A picture that still can't be read now brings up a warning naming its pages before the file changes, and you can continue or cancel.
 
 ### Changed
 

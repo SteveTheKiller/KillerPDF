@@ -1258,6 +1258,34 @@ public sealed class PdfContentRedactionTests
         Assert.False(IsBlack(rendered, 300, 200));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ReportsAPageImageThatCouldNotBeReadForItsReplacement(bool unreadable)
+    {
+        // A page turned into a picture shows only what the renderer could draw, so an image it cannot
+        // read is missing from the redacted page and the caller is told which page lost it.
+        string image = unreadable
+            ? "<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /DCTDecode /Length 4 >>\nstream\nJUNK\nendstream"
+            : "<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 1 >>\nstream\n"
+                + Encoding.Latin1.GetString([0x00]) + "\nendstream";
+        PdfDocument document = PdfDocument.Open(CreatePdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 400] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>",
+            image,
+            Stream("q 200 0 0 200 100 100 cm /Im1 Do Q")
+        ]));
+        var region = new PdfRedactionRegion(0, new PdfContentBounds(50, 50, 150, 150));
+
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(document, [region],
+            new PdfContentRedactionOptions { ApprovedRasterPages = [0] });
+
+        Assert.True(result.Verification.Succeeded);
+        if (unreadable) Assert.Equal([0], result.PagesWithUnreadImages);
+        else Assert.Empty(result.PagesWithUnreadImages);
+    }
+
     [Fact]
     public void RemovesIntersectingAnnotationsMarkedReplacementTextAndMetadata()
     {

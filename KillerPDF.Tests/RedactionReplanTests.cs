@@ -58,6 +58,51 @@ public sealed class RedactionReplanTests
         finally { File.Delete(path); }
     }
 
+    // A page turned into an image loses a picture KillerPDF can't read, so the caller is warned first and
+    // can still go ahead; declining leaves the file as it was.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void APictureThatCannotBeReadIsWarnedAboutBeforeTheFileChanges(bool accept)
+    {
+        byte[] original = Page("q 100 0 0 100 50 0 cm /Im1 Do Q", "/XObject << /Im1 5 0 R >>",
+            "<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /DCTDecode /Length 4 >>\nstream\nJUNK\nendstream");
+        string path = Write(original);
+        try
+        {
+            IReadOnlyList<int>? warned = null;
+            Func<PdfContentRedactionResult> apply = () => PdfEngineIntegration.ApplyRedaction(path,
+                [new PdfRedactionRegion(0, Middle)], [0], acceptUnreadImages: pages => { warned = pages; return accept; });
+
+            if (accept)
+            {
+                Assert.True(apply().Verification.Succeeded);
+                Assert.NotEqual(original, File.ReadAllBytes(path));
+            }
+            else
+            {
+                Assert.Throws<OperationCanceledException>(() => apply());
+                Assert.Equal(original, File.ReadAllBytes(path));
+            }
+            Assert.Equal([0], warned);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void APageWhosePicturesAllReadIsNotWarnedAbout()
+    {
+        string path = Write(Page());
+        try
+        {
+            bool warned = false;
+            PdfEngineIntegration.ApplyRedaction(path, [new PdfRedactionRegion(0, Middle)], [0],
+                acceptUnreadImages: _ => warned = true);
+            Assert.False(warned);
+        }
+        finally { File.Delete(path); }
+    }
+
     private static string Write(byte[] bytes)
     {
         string path = Path.Combine(Path.GetTempPath(), "kp-replan-" + Guid.NewGuid().ToString("N") + ".pdf");
@@ -66,15 +111,15 @@ public sealed class RedactionReplanTests
     }
 
     // One page whose stroke the region cuts: redacting it in place is impossible, so it needs an image.
-    private static byte[] Page()
+    private static byte[] Page(string content = "1 w 0 0 m 100 100 l S", string resources = "", string? extra = null)
     {
-        const string content = "1 w 0 0 m 100 100 l S";
         string[] objects =
         [
             "<< /Type /Catalog /Pages 2 0 R >>",
             "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 100] /Contents 4 0 R >>",
-            $"<< /Length {content.Length} >>\nstream\n{content}\nendstream"
+            $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 100] /Resources << {resources} >> /Contents 4 0 R >>",
+            $"<< /Length {content.Length} >>\nstream\n{content}\nendstream",
+            .. extra is null ? Array.Empty<string>() : [extra]
         ];
         var text = new StringBuilder("%PDF-1.4\n");
         var offsets = new List<int>();

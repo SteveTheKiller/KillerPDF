@@ -93,6 +93,7 @@
     <sys:String x:Key="Str_RedactFinish_Skip">ليس الآن</sys:String>
     <sys:String x:Key="Str_RedactFinish_Continue">متابعة</sys:String>
     <sys:String x:Key="Str_RedactFinish_Done">تمت إزالة المعلومات المخفية.</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImages">تعذّر على KillerPDF قراءة صورة في هذه الصفحات، لذا ستختفي منها بعد تحويلها إلى صور: {0}.</sys:String>
     <sys:String x:Key="Str_Redact_TextSurvives">ما زالت بعض الكلمات المحجوبة تظهر في هذا المستند، في نص الصفحة أو في معلومات مخفية مثل الإشارات المرجعية وأسماء الوجهات وحقول النموذج والبرامج النصية: {0}. تحقق منها قبل مشاركة الملف.</sys:String>
     <sys:String x:Key="Str_RedactFinish_Failed">تعذرت إزالة المعلومات المخفية: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_Title">بحث عن نص لحجبه</sys:String>

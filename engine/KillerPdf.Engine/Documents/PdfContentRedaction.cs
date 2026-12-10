@@ -88,7 +88,12 @@ public sealed record PdfContentRedactionOptions
 public sealed record PdfContentRedactionResult(
     ReadOnlyMemory<byte> Document,
     PdfContentRedactionPlan Plan,
-    PdfRedactionVerificationReport Verification);
+    PdfRedactionVerificationReport Verification)
+{
+    /// <summary>Gets the zero-based pages replaced by an image that is missing a picture the page drew,
+    /// because that picture could not be read.</summary>
+    public IReadOnlyList<int> PagesWithUnreadImages { get; init; } = [];
+}
 
 /// <summary>Raised when a rewritten document still exposes redacted content.</summary>
 /// <param name="report">The failed verification report the exception is created from.</param>
@@ -253,7 +258,8 @@ public static partial class PdfContentRedaction
         PdfDocumentWriteResult written;
         IReadOnlyList<PdfReferenceRepair> preflightRepairs = [];
         var rasterHidden = new Dictionary<int, HiddenArea[]>();
-        try { written = Rewrite(document, tree, byPage, covers, rasterPages, retired, options, rasterHidden, cancellationToken); }
+        var unreadImagePages = new HashSet<int>();
+        try { written = Rewrite(document, tree, byPage, covers, rasterPages, retired, options, rasterHidden, unreadImagePages, cancellationToken); }
         catch (Exception error) when (error is InvalidOperationException or FormatException
             or NotSupportedException)
         {
@@ -271,7 +277,7 @@ public static partial class PdfContentRedaction
             preflightRepairs = normalizedWrite.ReferenceRepairs;
             PdfDocument normalized = PdfDocument.Open(normalizedWrite.Data);
             written = Rewrite(normalized, PdfPageTree.Read(normalized), byPage, covers, rasterPages,
-                retired.For(normalized), options, rasterHidden, cancellationToken);
+                retired.For(normalized), options, rasterHidden, unreadImagePages, cancellationToken);
         }
         byte[] output = written.Bytes;
         PdfRedactionVerificationReport verification = Verify(output, regionList, rasterPages,
@@ -280,7 +286,10 @@ public static partial class PdfContentRedaction
             ReferenceRepairs = Array.AsReadOnly(preflightRepairs.Concat(written.ReferenceRepairs).ToArray())
         };
         if (!verification.Succeeded) throw new PdfRedactionVerificationException(verification);
-        return new PdfContentRedactionResult(output, plan, verification);
+        return new PdfContentRedactionResult(output, plan, verification)
+        {
+            PagesWithUnreadImages = Array.AsReadOnly(unreadImagePages.Order().ToArray())
+        };
     }
 
     /// <summary>
@@ -349,10 +358,11 @@ public static partial class PdfContentRedaction
     private static PdfDocumentWriteResult Rewrite(PdfDocument document, PdfPageTree tree,
         Dictionary<int, PdfContentBounds[]> byPage, Dictionary<int, PdfRedactionRegion[]> covers,
         HashSet<int> rasterPages, RetiredContent retired, PdfContentRedactionOptions options,
-        Dictionary<int, HiddenArea[]> rasterHidden, CancellationToken cancellationToken)
+        Dictionary<int, HiddenArea[]> rasterHidden, HashSet<int> unreadImagePages, CancellationToken cancellationToken)
     {
+        unreadImagePages.Clear();
         Dictionary<int, PdfImage> images = rasterPages.Count == 0 ? []
-            : RenderRasterPages(document, tree, byPage, covers, rasterPages, options, cancellationToken);
+            : RenderRasterPages(document, tree, byPage, covers, rasterPages, options, unreadImagePages, cancellationToken);
         PdfIndirectReference? overlayFont = null;
 
         var update = new PdfIncrementalUpdateBuilder(document);
@@ -763,7 +773,7 @@ public static partial class PdfContentRedaction
 
     private static Dictionary<int, PdfImage> RenderRasterPages(PdfDocument document, PdfPageTree tree,
         Dictionary<int, PdfContentBounds[]> byPage, Dictionary<int, PdfRedactionRegion[]> covers, HashSet<int> rasterPages,
-        PdfContentRedactionOptions options, CancellationToken cancellationToken)
+        PdfContentRedactionOptions options, HashSet<int> unreadImagePages, CancellationToken cancellationToken)
     {
         // Render from a copy whose replaced pages carry the filled regions, so the boxes are in the pixels.
         // The annotations the redaction removes from such a page are drawn into its image, so a scan held in
@@ -821,6 +831,7 @@ public static partial class PdfContentRedaction
             var render = new PdfRenderOptions(quarter ? height : width, quarter ? width : height,
                 includeAnnotations: true, includeFormFields: false) { CacheResult = false };
             PdfRenderedPage rendered = renderer.Render(pageIndex, render, cancellationToken);
+            if (rendered.UndrawnImages > 0) unreadImagePages.Add(pageIndex);
             byte[] rgb = Unrotate(rendered, geometry.Rotation, width, height);
             // The covers drawn in the content run after the file's own state, which an unmatched q can
             // leave clipped, moved or transparent, so the pixels are covered here as well.

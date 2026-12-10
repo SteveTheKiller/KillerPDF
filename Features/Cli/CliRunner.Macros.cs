@@ -177,6 +177,8 @@ namespace KillerPDF.Features
             if (redacts && result?.Succeeded == true && redaction.Areas > 0)
                 con.WriteLine($"Redacted {redaction.Areas} areas on {redaction.Pages} pages"
                     + (redaction.Rasterized > 0 ? $", turning {redaction.Rasterized} pages into images." : "."));
+            if (redacts && result?.Succeeded == true && redaction.UnreadImagePages.Count > 0)
+                con.WriteLine(UnreadImagesWarning(redaction.UnreadImagePages));
             else if (redacts && result?.Succeeded == true && redaction.Blocked.Count == 0)
                 con.WriteLine("The Redact step found nothing to remove.");
             if (redaction.Blocked.Count > 0)
@@ -304,6 +306,7 @@ namespace KillerPDF.Features
             internal int Pages;
             internal int Rasterized;
             internal HashSet<int> Blocked = [];
+            internal HashSet<int> UnreadImagePages = [];
         }
 
         // The Redact tool's verified engine pass over the terms and saved marks.
@@ -328,6 +331,7 @@ namespace KillerPDF.Features
                 redaction.Areas += outcome.Areas;
                 redaction.Pages += outcome.Pages;
                 redaction.Rasterized += outcome.Rasterized;
+                redaction.UnreadImagePages.UnionWith(outcome.UnreadImagePages);
                 return new PdfMacroOperationResult(outcome.Bytes);
             }
             finally

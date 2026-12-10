@@ -84,7 +84,8 @@ public partial class MainWindow
                             MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) throw new OperationCanceledException();
                         Current(token);
                         await Task.Run(() => PdfEngineIntegration.ApplyRedaction(snapshot, regions, approved,
-                            pages => owner.Dispatcher.Invoke(() => sourceViewer.ApproveEveryRasterPage(pages, owner))), token);
+                            pages => owner.Dispatcher.Invoke(() => sourceViewer.ApproveEveryRasterPage(pages, owner)),
+                            acceptUnreadImages: pages => owner.Dispatcher.Invoke(() => sourceViewer.AcceptUnreadImages(pages, owner))), token);
                         result = await File.ReadAllBytesAsync(snapshot, token);
                         if (foundText.Count > 0)
                         {

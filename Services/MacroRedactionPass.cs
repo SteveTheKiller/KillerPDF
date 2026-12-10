@@ -10,7 +10,11 @@ namespace KillerPDF.Services;
 /// </summary>
 internal static class MacroRedactionPass
 {
-    internal sealed record Outcome(byte[] Bytes, int Areas, int Pages, int Rasterized);
+    internal sealed record Outcome(byte[] Bytes, int Areas, int Pages, int Rasterized)
+    {
+        /// <summary>The pages turned into images that leave out a picture that could not be read.</summary>
+        internal IReadOnlyList<int> UnreadImagePages { get; init; } = [];
+    }
 
     /// <summary>Fills <paramref name="approved"/> and <paramref name="skipped"/> for the pages that
     /// would have to become images, or returns false to stop the step.</summary>
@@ -19,7 +23,8 @@ internal static class MacroRedactionPass
     /// <summary>Null when nothing matched, so the step passes the document on unchanged.</summary>
     internal static Outcome? Run(ReadOnlyMemory<byte> source, IReadOnlyCollection<string> terms,
         IEnumerable<PdfRedactionRegion> marked, string workingPath, RasterDecision decide,
-        Func<IReadOnlyList<int>, bool>? approveMore, CancellationToken token)
+        Func<IReadOnlyList<int>, bool>? approveMore, CancellationToken token,
+        Func<IReadOnlyList<int>, bool>? acceptUnreadImages = null)
     {
         File.WriteAllBytes(workingPath, source.ToArray());
         List<PdfRedactionRegion> regions = [.. marked];
@@ -41,8 +46,12 @@ internal static class MacroRedactionPass
         if (regions.Count == 0) return null;
 
         token.ThrowIfCancellationRequested();
-        PdfEngineIntegration.ApplyRedaction(workingPath, regions, approved, approveMore);
+        PdfContentRedactionResult result = PdfEngineIntegration.ApplyRedaction(workingPath, regions, approved, approveMore,
+            acceptUnreadImages: acceptUnreadImages);
         return new Outcome(File.ReadAllBytes(workingPath), regions.Count,
-            regions.Select(region => region.PageIndex).Distinct().Count(), approved.Count);
+            regions.Select(region => region.PageIndex).Distinct().Count(), approved.Count)
+        {
+            UnreadImagePages = result.PagesWithUnreadImages
+        };
     }
 }

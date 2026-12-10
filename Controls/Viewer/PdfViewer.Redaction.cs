@@ -662,7 +662,8 @@ namespace KillerPDF.Controls
                 {
                     // The save can leave a page needing an image this plan did not ask about (#499): ask now.
                     result = PdfEngineIntegration.ApplyRedaction(path, regions, approved,
-                        pages => Dispatcher.Invoke(() => ApproveEveryRasterPage(pages)));
+                        pages => Dispatcher.Invoke(() => ApproveEveryRasterPage(pages)),
+                        acceptUnreadImages: pages => Dispatcher.Invoke(() => AcceptUnreadImages(pages)));
                 }, onPublished: () =>
                 {
                     foreach (var (page, annotation) in covered)
@@ -812,6 +813,16 @@ namespace KillerPDF.Controls
             return ApproveRasterPages(rasterPages, approved, skipped, reviewOwner, clearing) && skipped.Count == 0;
         }
 
+        /// <summary>
+        /// Warns that the pages turned into images leave out a picture KillerPDF could not read, and lets the
+        /// user go on. False means the user canceled, and the file stays as it was.
+        /// </summary>
+        internal bool AcceptUnreadImages(IReadOnlyList<int> pages, Window? owner = null, bool clearing = false) =>
+            KillerDialog.ShowChoices(owner ?? Window.GetWindow(this),
+                string.Format(Loc("Str_Redact_UnreadImages"), string.Join(", ", pages.Select(page => page + 1))),
+                [Loc("Str_RedactFinish_Continue"), Loc("Str_Btn_Cancel")], 0,
+                Loc(clearing ? "Str_Stamp_Suffix" : "Str_Lbl_Redact")) == 0;
+
         // clearing: the Stamp window's Remove content in area asks, so the area takes the page's color, not black.
         internal bool ApproveRasterPages(IReadOnlyList<int> rasterPages, List<int> approved, HashSet<int> skipped,
             Window? reviewOwner = null, bool clearing = false)
@@ -896,7 +907,8 @@ namespace KillerPDF.Controls
                 SaveTempAndReload(keepAnnotations: true, preserveZoom: true, finalizeSavedFile: path =>
                 {
                     PdfEngineIntegration.ApplyRedaction(path, regions, approved,
-                        pages => Dispatcher.Invoke(() => ApproveEveryRasterPage(pages, clearing: true)), removeOnly: true);
+                        pages => Dispatcher.Invoke(() => ApproveEveryRasterPage(pages, clearing: true)), removeOnly: true,
+                        acceptUnreadImages: pages => Dispatcher.Invoke(() => AcceptUnreadImages(pages, clearing: true)));
                     done = true;
                 });
             }

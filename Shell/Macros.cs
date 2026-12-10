@@ -294,7 +294,14 @@ public partial class MainWindow
                     },
                     pages => Dispatcher.Invoke(() =>
                         _macroRedaction.SourceViewer is { } viewer && viewer.ApproveEveryRasterPage(pages)),
-                    cancellationToken);
+                    cancellationToken,
+                    pages =>
+                    {
+                        bool accepted = Dispatcher.Invoke(() =>
+                            _macroRedaction.SourceViewer is { } viewer && viewer.AcceptUnreadImages(pages));
+                        if (!accepted) _macroRedaction.Canceled = true;
+                        return accepted;
+                    });
             }
             catch (RedactionPagesSkippedException unsearched)
             {

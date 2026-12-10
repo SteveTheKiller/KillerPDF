@@ -378,6 +378,8 @@ public sealed partial class PdfPageRenderer
             false, null, null, false, null, null,
             new ImageColorSpace(1, null), new ImageColorSpace(1, null), null, null);
         var diagnostics = DocumentRecoveryDiagnostics(pageIndex);
+        // Diagnostics repeat once, so the images left out are counted on their own.
+        int undrawnImages = 0;
         var activeForms = new HashSet<PdfStream>();
         long preciseGroupStorage = 0;
         // Float renders count group pixel arrays and graphics-state soft-mask storage beside the
@@ -477,7 +479,7 @@ public sealed partial class PdfPageRenderer
                     pixels.Data[offset + 3] = 255;
                 }
             }
-            return new PdfRenderedPage(rasterWidth, rasterHeight, pixels.Data, diagnostics);
+            return new PdfRenderedPage(rasterWidth, rasterHeight, pixels.Data, diagnostics) { UndrawnImages = undrawnImages };
         }
         finally
         {
@@ -1145,8 +1147,11 @@ public sealed partial class PdfPageRenderer
                             out string? imageDiagnostic, state.FillOverprint, diagnostics, state.RenderingIntent, state.AlphaIsShape,
                             cancellationToken: cancellationToken, blackPointCompensation: state.BlackPointCompensation,
                             transfer: state.Transfer))
+                        {
+                            undrawnImages++;
                             diagnostics.Add(imageDiagnostic
                                 ?? "Image rendering is not implemented.");
+                        }
                     }
                     else if (IsName(xObject.Dictionary, "Subtype", "Form"))
                     {
@@ -1168,8 +1173,11 @@ public sealed partial class PdfPageRenderer
                         out string? inlineDiagnostic, state.FillOverprint, diagnostics, state.RenderingIntent,
                         state.AlphaIsShape, ownedInlineImage: true, cancellationToken: cancellationToken,
                         blackPointCompensation: state.BlackPointCompensation, transfer: state.Transfer))
+                    {
+                        undrawnImages++;
                         diagnostics.Add(inlineDiagnostic
                             ?? "Inline-image rendering is not implemented.");
+                    }
                     break;
                 case "sh" when values.Count == 1 && values[0] is PdfName shadingName:
                     if (!TryRenderShading(resources, shadingName, state, pixels,
@@ -1270,6 +1278,7 @@ public sealed partial class PdfPageRenderer
                         scaleX, scaleY, out string? stencilDiagnostic, diagnostics: diagnostics,
                         ownedInlineImage: ownedInlineImage, cancellationToken: cancellationToken))
                     {
+                        undrawnImages++;
                         diagnostics.Add(stencilDiagnostic ?? "Image rendering is not implemented.");
                         return;
                     }

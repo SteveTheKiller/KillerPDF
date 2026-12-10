@@ -2657,10 +2657,13 @@ internal static partial class PdfEngineIntegration
     /// untouched. Without the callback such a page still fails as the engine refuses it.
     /// With <paramref name="removeOnly"/> the regions only clear the page for the Stamp window's Remove content
     /// in area (#541): no box is drawn, and the annotations, fields and document information stay.
+    /// A page turned into an image is missing any picture that could not be read, so those pages go to
+    /// <paramref name="acceptUnreadImages"/> before the file changes; false cancels with the file untouched.
     /// </remarks>
     internal static PdfContentRedactionResult ApplyRedaction(string path,
         IReadOnlyList<PdfRedactionRegion> regions, IReadOnlyCollection<int> approvedRasterPages,
-        Func<IReadOnlyList<int>, bool>? approveMore = null, bool removeOnly = false)
+        Func<IReadOnlyList<int>, bool>? approveMore = null, bool removeOnly = false,
+        Func<IReadOnlyList<int>, bool>? acceptUnreadImages = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(regions);
@@ -2684,6 +2687,9 @@ internal static partial class PdfEngineIntegration
                 RemoveOnly = removeOnly,
                 ClearDocumentMetadata = !removeOnly
             });
+        if (result.PagesWithUnreadImages.Count > 0 && acceptUnreadImages is not null
+            && !acceptUnreadImages(result.PagesWithUnreadImages))
+            throw new OperationCanceledException();
         ReplaceWithBuiltResult(path, result.Document.ToArray());
         return result;
     }
