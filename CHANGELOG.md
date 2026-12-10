@@ -16,7 +16,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - Long documents open faster: a 100,000-page file opens in less than half the time, each page thumbnail no longer rereads the whole document's page list, and a page's render size is worked out when the page is drawn instead of for every page at open.
-- Pages made of many separate lines, such as CAD drawings, draw across several cores: a 300,000-line A0 sheet at 150 DPI takes about 0.9 seconds instead of 2.4, with identical pixels. Large pages also use up to three quarters of the processor's threads, at most 12, instead of at most 4.
+- Pages made of many separate lines, such as CAD drawings, draw across several cores: a 300,000-line A0 sheet at 150 DPI takes about 0.9 seconds instead of 2.4, with identical pixels. Large pages also use up to three quarters of the processor's threads, at most 12, instead of at most 4. On one core, the same sheet under a soft-edged clip takes about 5.6 seconds instead of 8.8, because the clip is applied only to the pixels each line covers.
 - The language menu stays open after you pick a language, and a pick that changes the reading direction turns the menu and moves it beside the rail.
 
 ## [1.9.10] - 2026-12-08
