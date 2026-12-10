@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using EngineRenderOptions = KillerPdf.Engine.Rendering.PdfRenderOptions;
@@ -105,17 +107,37 @@ internal static class PrintPagePlacement
             || source.Format == PixelFormats.Pbgra32
             ? source : new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
         int width = page.PixelWidth, height = page.PixelHeight;
-        int[] pixels = new int[checked(width * height)];
-        page.CopyPixels(pixels, width * 4, 0);
-        // Counterclockwise: pixel (x, y) lands at (y, width - 1 - x) in a bitmap height wide.
-        int[] turned = new int[pixels.Length];
-        for (int y = 0; y < height; y++)
+        var result = new WriteableBitmap(height, width, page.DpiY, page.DpiX, page.Format, null);
+        // A print page runs past 100 MB, so its rows are read a band at a time and written straight into
+        // the turned bitmap instead of through whole-page copies.
+        int bandRows = Math.Clamp(256 * 1024 / width, 1, height);
+        int[] band = ArrayPool<int>.Shared.Rent(bandRows * width);
+        result.Lock();
+        try
         {
-            int row = y * width;
-            for (int x = 0; x < width; x++) turned[(width - 1 - x) * height + y] = pixels[row + x];
+            unsafe
+            {
+                int* turned = (int*)result.BackBuffer;
+                int stride = result.BackBufferStride / 4;
+                for (int top = 0; top < height; top += bandRows)
+                {
+                    int rows = Math.Min(bandRows, height - top);
+                    page.CopyPixels(new Int32Rect(0, top, width, rows), band, width * 4, 0);
+                    // Counterclockwise: pixel (x, y) lands at (y, width - 1 - x) in a bitmap height wide.
+                    for (int row = 0; row < rows; row++)
+                    {
+                        int y = top + row, from = row * width;
+                        for (int x = 0; x < width; x++) turned[(width - 1 - x) * stride + y] = band[from + x];
+                    }
+                }
+            }
+            result.AddDirtyRect(new Int32Rect(0, 0, height, width));
         }
-        BitmapSource result = BitmapSource.Create(height, width, page.DpiY, page.DpiX, page.Format, null,
-            turned, height * 4);
+        finally
+        {
+            result.Unlock();
+            ArrayPool<int>.Shared.Return(band);
+        }
         result.Freeze();
         return result;
     }

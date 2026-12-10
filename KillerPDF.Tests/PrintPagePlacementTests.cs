@@ -161,6 +161,33 @@ public sealed class PrintPagePlacementTests
         Assert.True(turned.IsFrozen);
     }
 
+    // A print-resolution page is over 100 MB, so the turn writes straight into the turned bitmap instead of
+    // holding a second and third copy of the page while it works.
+    [Fact]
+    public void TurnHoldsNoExtraCopyOfALargePage()
+    {
+        const int width = 2000, height = 1500;
+        int[] pixels = new int[width * height];
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++) pixels[y * width + x] = (x * 7 + y * 13) & 0xFFFFFF;
+        var source = BitmapSource.Create(width, height, 300, 150, PixelFormats.Bgr32, null, pixels, width * 4);
+        source.Freeze();
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        BitmapSource turned = PrintPagePlacement.Turn(source);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.True(allocated < width * height * 4 / 4, $"The turn allocated {allocated} bytes.");
+        Assert.Equal(PixelFormats.Bgr32, turned.Format);
+        Assert.Equal((height, width), (turned.PixelWidth, turned.PixelHeight));
+        Assert.Equal((150.0, 300.0), (turned.DpiX, turned.DpiY));
+        int[] result = new int[pixels.Length];
+        turned.CopyPixels(result, height * 4, 0);
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                Assert.Equal(pixels[y * width + x], result[(width - 1 - x) * height + y] & 0xFFFFFF);
+    }
+
     // #492: printing crashed when the page raster was an unfrozen bitmap owned by another thread, because
     // freezing the turned bitmap reaches into its source.
     [Fact]
