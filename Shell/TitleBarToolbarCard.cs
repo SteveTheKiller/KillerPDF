@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Automation;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using KillerPDF.Controls;
@@ -23,10 +24,19 @@ namespace KillerPDF.Shell
         {
             var menu = MakeThemedMenu();
             if (TryFindResource("CardMenu") is Style card) menu.Style = card;
-            // Every toolbar command is a long list, so this card is five tiles across instead of the family's three, and
-            // its tiles are only a little wider than their captions, so the icons sit closer together (Steve 2026-12-10).
-            // A word wider than a caption still widens every column (CardBuilder.FitLongestWord).
+            // Every toolbar command is a long list, so this card is five tiles across instead of the family's three, with
+            // narrow tiles whose captions wrap and less padding inside each tile, so the icons sit close together
+            // (Steve 2026-12-10). The tiles find their style and caption width by resource key, so this card's own
+            // entries apply to it alone. A word wider than a caption still widens every column (CardBuilder.FitLongestWord
+            // keeps a caption width the card set for its current width, and grows it when a word needs more).
             menu.MinWidth = menu.MaxWidth = ToolsTileWidth * ToolsColumns + Frame + Halo;
+            menu.Resources["CardCaptionWidth"] = ToolsCaptionWidth;
+            menu.Resources["CardCaptionWidthFor"] = menu.MaxWidth;
+            if (TryFindResource("CardQuickButton") is Style tile)
+                menu.Resources["CardQuickButton"] = new Style(typeof(Button), tile)
+                {
+                    Setters = { new Setter(Control.PaddingProperty, new Thickness(1, 4, 1, 3)) }
+                };
             menu.Items.Add(KillerFamily.Controls.CardBuilder.Header(Loc("Str_Toolbar_ToolsHeader")));
 
             var byId = _toolbarUnits.ToDictionary(unit => unit.Id);
@@ -48,14 +58,35 @@ namespace KillerPDF.Shell
                 new("\uE73F", Loc("Str_Toolbar_Hide"), "Alt:M", ToggleToolbarHidden, false, true) { Checked = true },
             ];
             // One group, so Customize and Hide fill out the last row instead of starting a short row of their own.
-            menu.Items.Add(CardSlot(KillerFamily.Controls.CardBuilder.TileGroups(menu, Loc("Str_Card_Actions"),
-                new[] { commands.Concat(bar).Select(KitTile) }, ToolsColumns), new Thickness(0)));
+            var tiles = KillerFamily.Controls.CardBuilder.TileGroups(menu, Loc("Str_Card_Actions"),
+                new[] { commands.Concat(bar).Select(KitTile) }, ToolsColumns);
+            if (tiles.Child is Panel grid)
+                foreach (Button tileButton in grid.Children.OfType<Button>())
+                    tileButton.Loaded += (_, _) => SplitToolsKeys(tileButton);
+            menu.Items.Add(CardSlot(tiles, new Thickness(0)));
             return menu;
         }
 
+        // A tile this narrow can't fit a chord like "(Ctrl+Shift+O)" on one line, so a chord longer than
+        // ToolsKeysOneLine shows on two, broken at the "+" nearest its middle. Only the drawn line changes; the
+        // tile's AcceleratorKey, which a screen reader announces, keeps the chord as it is.
+        private static void SplitToolsKeys(Button tile)
+        {
+            string keys = AutomationProperties.GetAcceleratorKey(tile);
+            if (keys.Length <= ToolsKeysOneLine || tile.Template?.FindName("Shortcut", tile) is not TextBlock shortcut) return;
+            int best = -1;
+            for (int i = 0; i < keys.Length - 1; i++)
+                if (keys[i] == '+' && (best < 0 || Math.Abs(i + 1 - keys.Length / 2.0) < Math.Abs(best + 1 - keys.Length / 2.0)))
+                    best = i;
+            if (best >= 0) shortcut.Text = "(" + keys[..(best + 1)] + "\n" + keys[(best + 1)..] + ")";
+        }
+
+        private const int ToolsKeysOneLine = 9;
+
         private const int ToolsColumns = 5;
-        // The 80px caption plus 6px each side.
-        private const double ToolsTileWidth = 92;
+        // Captions wrap at 58px; the tile adds 3px each side.
+        private const double ToolsCaptionWidth = 58;
+        private const double ToolsTileWidth = 64;
         // The card's 7px padding and 1px border on each side.
         private const double Frame = 16;
         // The card template's 22px shadow halo on each side, outside its tiles.
