@@ -230,9 +230,9 @@ public sealed class PrintPagePlacementTests
     // #563: the preview decodes each page from PNG on a pool thread and freezes it. Freezing a turn of
     // that page checked the frame's decoder, which belongs to the pool thread, and the print crashed.
     [Fact]
-    public void TurnAcceptsADecodedPageFrozenOnAnotherThread()
+    public async Task TurnAcceptsADecodedPageFrozenOnAnotherThread()
     {
-        BitmapSource source = Task.Run(() =>
+        BitmapSource source = await Task.Run(() =>
         {
             byte[] pixels = [0, 0, 255, 255, 255, 0, 0, 255];
             var encoder = new PngBitmapEncoder();
@@ -244,7 +244,7 @@ public sealed class PrintPagePlacementTests
             BitmapSource frame = BitmapFrame.Create(png, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             frame.Freeze();
             return frame;
-        }).GetAwaiter().GetResult();
+        });
 
         Exception? error = null;
         byte[] result = new byte[8];
