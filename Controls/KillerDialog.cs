@@ -64,7 +64,7 @@ namespace KillerPDF
             grid.ColumnDefinitions.Add(new ColumnDefinition());
 
             var (glyph, brush) = Notice(image, confirmation);
-            grid.Children.Add(new Border
+            var icon = new Border
             {
                 Width = 28,
                 Height = 28,
@@ -82,7 +82,8 @@ namespace KillerPDF
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 }
-            });
+            };
+            grid.Children.Add(icon);
 
             textStack = new StackPanel();
             Grid.SetColumn(textStack, 1);
@@ -97,6 +98,10 @@ namespace KillerPDF
             };
             textStack.Children.Add(head);
             grid.Children.Add(textStack);
+            // The icon sits level with the message itself, not with any checkboxes below it: one line
+            // keeps it at the top, and a message of several lines centers it on them.
+            head.SizeChanged += (_, _) =>
+                icon.Margin = new Thickness(0, Math.Max(0, head.Margin.Top + head.ActualHeight / 2 - icon.Height / 2), 0, 0);
             return grid;
         }
 
