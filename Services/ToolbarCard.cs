@@ -6,6 +6,9 @@ internal static class ToolbarCard
 {
     private const string Separator = "-";
 
+    // Spelled as a code point, since the bare character is invisible in an editor or a diff.
+    private const char SoftHyphen = (char)0xAD;
+
     /// <summary>The ids the card lists: the bar's left side, then its right side, then the More menu, in the saved
     /// layout's order, each once and without separators.</summary>
     internal static IReadOnlyList<string> Ids(IEnumerable<string> left, IEnumerable<string> right, IEnumerable<string> more)
@@ -22,4 +25,28 @@ internal static class ToolbarCard
         "formfield" => "\uE70F",
         _ => glyph,
     };
+
+    /// <summary>WPF's own hyphenation knows English only, so each language lists its caption words too long for
+    /// the card's tiles in Str_Toolbar_ToolsBreaks, with "|" where the word may break ("zusammen|führen"). Maps each
+    /// plain word to the word with a soft hyphen there. A list of "-" means the language needs none.</summary>
+    internal static Dictionary<string, string> Breaks(string list)
+    {
+        var breaks = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (list.Trim() == "-") return breaks;
+        foreach (string word in list.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            breaks.TryAdd(word.Replace("|", ""), word.Replace('|', SoftHyphen));
+        return breaks;
+    }
+
+    /// <summary>The caption with each listed word given its soft hyphen, which shows only when the line breaks
+    /// there.</summary>
+    internal static string WithBreaks(string caption, Dictionary<string, string> breaks)
+        => breaks.Count == 0 ? caption : string.Join(" ", caption.Split(' ').Select(word => WithBreak(word, breaks)));
+
+    // A caption word can end in a period or an ellipsis ("Трансформ."), which stays after the marked word.
+    private static string WithBreak(string word, Dictionary<string, string> breaks)
+    {
+        string plain = word.TrimEnd('.', '…', ',', ':');
+        return breaks.TryGetValue(plain, out string? marked) ? marked + word[plain.Length..] : word;
+    }
 }

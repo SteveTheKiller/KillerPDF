@@ -44,6 +44,37 @@ public sealed class TitleBarToolbarCardTests
         Assert.Single(glyph);
     }
 
+    // A caption word ending in a period, like Russian "Трансформ.", still takes the break its language lists.
+    // "^" in the expected caption stands for the soft hyphen.
+    [Theory]
+    [InlineData("Трансформ.", "Транс|форм", "Транс^форм.")]
+    [InlineData("Seiten zusammenführen", "zusammen|führen", "Seiten zusammen^führen")]
+    [InlineData("Weiter…", "Wei|ter", "Wei^ter…")]
+    public void ACaptionWordTakesItsListedBreakEvenBeforePunctuation(string caption, string list, string expected)
+    {
+        Assert.Equal(expected.Replace('^', SoftHyphen), ToolbarCard.WithBreaks(caption, ToolbarCard.Breaks(list)));
+    }
+
+    // "-" is how a language says it lists no breaks.
+    [Fact]
+    public void ADashListsNoBreaks()
+    {
+        Assert.Empty(ToolbarCard.Breaks("-"));
+        Assert.Equal("Merge - pages", ToolbarCard.WithBreaks("Merge - pages", ToolbarCard.Breaks("-")));
+    }
+
+    // The soft hyphen is spelled as a code point, because the bare character is invisible in an editor or a diff.
+    [Fact]
+    public void TheSoftHyphenIsNeverABareCharacterInTheSource()
+    {
+        string source = Read("Services", "ToolbarCard.cs") + Read("Shell", "TitleBarToolbarCard.cs");
+
+        Assert.DoesNotContain(SoftHyphen, source);
+        Assert.Contains("SoftHyphen = (char)0xAD;", source);
+    }
+
+    private const char SoftHyphen = (char)0xAD;
+
     // Every toolbar entry whose icon the bar draws instead of typesetting, read from the layout itself, so a tile
     // never shows the drawn icon's name ("PanHand") in the icon font as a row of boxes.
     [Fact]
@@ -94,8 +125,8 @@ public sealed class TitleBarToolbarCardTests
         Assert.Contains("ToolbarCard.Ids(_toolbarLayout.Left, _toolbarLayout.Right, _toolbarLayout.More)", card);
         Assert.Contains("Loc(\"Str_Toolbar_ToolsHeader\")", card);
         Assert.Contains("private const int ToolsColumns = 5;", card);
-        Assert.Contains("var breaks = ToolsBreaks(Loc(\"Str_Toolbar_ToolsBreaks\"));", card);
-        Assert.Contains(".Select(t => t with { Shown = WithBreaks(t.Shown ?? t.Caption, breaks) }).ToList();", card);
+        Assert.Contains("var breaks = ToolbarCard.Breaks(Loc(\"Str_Toolbar_ToolsBreaks\"));", card);
+        Assert.Contains(".Select(t => t with { Shown = ToolbarCard.WithBreaks(t.Shown ?? t.Caption, breaks) }).ToList();", card);
         Assert.Contains("new[] { kitTiles }, ToolsColumns)", card);
         Assert.Contains("SplitToolsKeys(tileButton);", card);
         Assert.Contains("caption.IsHyphenationEnabled = true;", card);

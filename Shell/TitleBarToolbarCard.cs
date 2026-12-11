@@ -61,9 +61,11 @@ namespace KillerPDF.Shell
                 new("\uE73F", Loc("Str_Toolbar_Hide"), "Alt:M", ToggleToolbarHidden, false, true) { Checked = true },
             ];
             // One group, so Customize and Hide fill out the last row instead of starting a short row of their own.
-            var breaks = ToolsBreaks(Loc("Str_Toolbar_ToolsBreaks"));
+            // The drawn caption takes the language's listed breaks; the tile's accessible name and tooltip keep the
+            // plain word.
+            var breaks = ToolbarCard.Breaks(Loc("Str_Toolbar_ToolsBreaks"));
             var kitTiles = commands.Concat(bar).Select(KitTile)
-                .Select(t => t with { Shown = WithBreaks(t.Shown ?? t.Caption, breaks) }).ToList();
+                .Select(t => t with { Shown = ToolbarCard.WithBreaks(t.Shown ?? t.Caption, breaks) }).ToList();
             var tiles = KillerFamily.Controls.CardBuilder.TileGroups(menu, Loc("Str_Card_Actions"),
                 new[] { kitTiles }, ToolsColumns);
             var language = XmlLanguage.GetLanguage(CultureInfo.CurrentUICulture.IetfLanguageTag);
@@ -82,22 +84,6 @@ namespace KillerPDF.Shell
             menu.Items.Add(CardSlot(tiles, new Thickness(0)));
             return menu;
         }
-
-        // WPF's own hyphenation knows English only, so each language lists its caption words too long for these
-        // tiles in Str_Toolbar_ToolsBreaks, with "|" where the word may break ("zusammen|führen"). The drawn caption
-        // gets a soft hyphen there, which shows as a hyphen only when the line breaks at it; the tile's accessible
-        // name and tooltip keep the plain word.
-        private static Dictionary<string, string> ToolsBreaks(string list)
-        {
-            var breaks = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (string word in list.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-                breaks.TryAdd(word.Replace("|", ""), word.Replace('|', '­'));
-            return breaks;
-        }
-
-        private static string WithBreaks(string caption, Dictionary<string, string> breaks)
-            => breaks.Count == 0 ? caption
-                : string.Join(" ", caption.Split(' ').Select(word => breaks.TryGetValue(word, out string? marked) ? marked : word));
 
         // The kit widens every column to the longest whole word (CardBuilder.FitLongestWord), so one long German
         // compound made the whole card wide. This card lays each caption out the way its tile will, with its breaks,
