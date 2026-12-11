@@ -1506,6 +1506,23 @@ namespace KillerPDF.Services
                 else combined["TabAccentDimBrush"] = combined["TabActiveRingBrush"];
             }
 
+            // The hover line on a tab that isn't open: the accent line's place and fade, with the accent drained
+            // to gray and dimmed, so a hover shows the mark a click will give without looking like a second open
+            // tab. HSL lightness, not luminance: luminance turns a strong red into near black, which vanishes on
+            // the dark themes. 98SE's ring is transparent, so its tabs get no line.
+            if (!combined.Contains("TabHoverLineBrush"))
+            {
+                if (combined["TabActiveRingBrush"] is SolidColorBrush ring)
+                {
+                    var c = ring.Color;
+                    byte gray = (byte)Math.Round((Math.Max(c.R, Math.Max(c.G, c.B)) + Math.Min(c.R, Math.Min(c.G, c.B))) / 2.0);
+                    var hover = new SolidColorBrush(Color.FromArgb(c.A, gray, gray, gray)) { Opacity = 0.75 };
+                    hover.Freeze();
+                    combined["TabHoverLineBrush"] = hover;
+                }
+                else combined["TabHoverLineBrush"] = Brushes.Transparent;
+            }
+
             // The divider between inactive tabs fades out toward the top, so the tabs read as one
             // strip that only splits near the card (#528). 98SE keeps its solid frame.
             if (!combined.Contains("TabDividerFadeBrush"))

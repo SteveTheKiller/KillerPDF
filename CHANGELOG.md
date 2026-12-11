@@ -6,11 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.12] - Unreleased
 
-1.9.12 turns a link's right-click menu into a row of tiles.
+1.9.12 turns a link's right-click menu into a row of tiles and marks the document tab under the pointer.
 
 ### Changed
 
 - Right-clicking a link shows Open Link, Copy Link Address and Remove Link from PDF as one row of tiles instead of a list.
+- Pointing at a document tab that isn't open draws a faded gray line where the open tab's accent line goes.
 
 ## [1.9.11] - 2026-12-10
 

@@ -240,6 +240,31 @@ public sealed class DocumentTabLayoutTests
     }
 
     [Fact]
+    public void ATabThatIsNotOpenShowsTheKitHoverLineInTheAccentLinesPlace()
+    {
+        string root = FindRepositoryRoot();
+        var document = XDocument.Load(Path.Combine(root, "Controls", "Viewer", "PdfViewer.xaml"));
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        XElement Named(string name) => document.Descendants().Single(element => (string?)element.Attribute(x + "Name") == name);
+
+        XElement accent = Named("tabAccentLine"), hover = Named("tabHoverLine");
+        Assert.Equal("{DynamicResource TabHoverLineBrush}", (string?)hover.Attribute("Background"));
+        Assert.Equal("Collapsed", (string?)hover.Attribute("Visibility"));
+        foreach (string attribute in new[] { "Height", "VerticalAlignment", "Margin" })
+            Assert.Equal((string?)accent.Attribute(attribute), (string?)hover.Attribute(attribute));
+
+        // Shown only while the pointer is on a tab that isn't the open one.
+        XElement trigger = document.Descendants().Single(element => element.Name.LocalName == "MultiDataTrigger"
+            && element.Descendants().Any(setter => (string?)setter.Attribute("TargetName") == "tabHoverLine"));
+        var conditions = trigger.Descendants().Where(element => element.Name.LocalName == "Condition")
+            .Select(condition => $"{(string?)condition.Attribute("Binding")}={(string?)condition.Attribute("Value")}").ToArray();
+        Assert.Equal(new[] { "{Binding IsMouseOver, ElementName=tabBd}=True", "{Binding IsActive}=False" }, conditions);
+
+        string theme = File.ReadAllText(Path.Combine(root, "Services", "ThemeManager.cs"));
+        Assert.Contains("combined[\"TabHoverLineBrush\"] = hover;", theme, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void InactiveTabCloseDoesNotSwitchTheActiveDocument()
     {
         string source = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "Controls", "Viewer", "PdfViewer.Tabs.cs"))

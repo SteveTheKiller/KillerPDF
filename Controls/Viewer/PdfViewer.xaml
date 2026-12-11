@@ -270,6 +270,21 @@
                                                     </LinearGradientBrush>
                                                 </Border.OpacityMask>
                                             </Border>
+                                            <!-- The hover line on a tab that isn't open: the accent line's place and fade
+                                                 in the kit's TabHoverLineBrush, the accent drained to gray and dimmed. -->
+                                            <Border x:Name="tabHoverLine" IsHitTestVisible="False" Panel.ZIndex="7"
+                                                    Height="2" VerticalAlignment="Bottom" Margin="9,0,6,-2"
+                                                    Background="{DynamicResource TabHoverLineBrush}"
+                                                    SnapsToDevicePixels="True" Visibility="Collapsed">
+                                                <Border.OpacityMask>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                        <GradientStop Color="#00000000" Offset="0"/>
+                                                        <GradientStop Color="#FF000000" Offset="0.3"/>
+                                                        <GradientStop Color="#FF000000" Offset="0.7"/>
+                                                        <GradientStop Color="#00000000" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.OpacityMask>
+                                            </Border>
                                         </Grid>
                                     </local:RetroTabBorder>
                                     <DataTemplate.Triggers>
@@ -312,6 +327,13 @@
                                         <DataTrigger Binding="{Binding BeforeActive}" Value="True">
                                             <Setter TargetName="tabBd" Property="BorderThickness" Value="0"/>
                                         </DataTrigger>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsMouseOver, ElementName=tabBd}" Value="True"/>
+                                                <Condition Binding="{Binding IsActive}" Value="False"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter TargetName="tabHoverLine" Property="Visibility" Value="Visible"/>
+                                        </MultiDataTrigger>
                                         <DataTrigger Binding="{Binding IsActive}" Value="True">
                                             <!-- 3px, matched by the card's corners at each end of the band
                                                  (CardCorners.AtTabBand); 98SE keeps its 2px. -->
