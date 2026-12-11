@@ -93,8 +93,10 @@ Halaman dapat diganti dengan gambar dari halaman itu sendiri dengan area yang di
     <sys:String x:Key="Str_RedactFinish_Skip">Nanti saja</sys:String>
     <sys:String x:Key="Str_RedactFinish_Continue">Lanjutkan</sys:String>
     <sys:String x:Key="Str_RedactFinish_Done">Informasi tersembunyi telah dihapus.</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF tidak dapat membaca sebuah gambar di halaman {0}.
-Gambar itu akan hilang setelah halaman diubah menjadi gambar.</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImage" xml:space="preserve">KillerPDF tidak dapat membaca sebuah gambar di halaman {0}.
+Gambar itu akan hilang setelah halaman ini diubah menjadi gambar.</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF tidak dapat membaca beberapa gambar di halaman {0}.
+Gambar-gambar itu akan hilang setelah halaman-halaman tersebut diubah menjadi gambar.</sys:String>
     <sys:String x:Key="Str_Redact_TextSurvives">Beberapa kata yang diredaksi masih muncul di dokumen ini, di teks halaman atau di informasi tersembunyi seperti penanda, nama tujuan, bidang formulir, atau skrip: {0}. Periksa kata-kata ini sebelum Anda membagikan file.</sys:String>
     <sys:String x:Key="Str_RedactFinish_Failed">Tidak dapat menghapus informasi tersembunyi: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_Title">Cari Teks untuk Diredaksi</sys:String>

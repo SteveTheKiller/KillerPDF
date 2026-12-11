@@ -34,6 +34,20 @@ public sealed class LocalizationParityTests
         Assert.Contains("Redact", english);
     }
 
+    // One page that loses a picture reads "page 3", not "pages 3", in the warning before a redaction saves.
+    [Fact]
+    public void TheUnreadPictureWarningHasAOnePageWording()
+    {
+        var english = ReadStrings(Path.Combine(StringsDirectory, "en-US.xaml"));
+        string root = Directory.GetParent(StringsDirectory)!.FullName;
+        string viewer = File.ReadAllText(Path.Combine(root, "Controls", "Viewer", "PdfViewer.Redaction.cs"));
+
+        Assert.Contains("a picture on page {0}.", english["Str_Redact_UnreadImage"]);
+        Assert.DoesNotContain("pages", english["Str_Redact_UnreadImage"]);
+        Assert.Contains("pictures on pages {0}.", english["Str_Redact_UnreadImages"]);
+        Assert.Contains("Loc(pages.Count == 1 ? \"Str_Redact_UnreadImage\" : \"Str_Redact_UnreadImages\")", viewer);
+    }
+
     [Fact]
     public void EveryLocaleHasTheEnglishKeysAndPlaceholders()
     {

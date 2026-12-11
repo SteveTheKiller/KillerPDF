@@ -819,7 +819,8 @@ namespace KillerPDF.Controls
         /// </summary>
         internal bool AcceptUnreadImages(IReadOnlyList<int> pages, Window? owner = null, bool clearing = false) =>
             KillerDialog.ShowChoices(owner ?? Window.GetWindow(this),
-                string.Format(Loc("Str_Redact_UnreadImages"), string.Join(", ", pages.Select(page => page + 1))),
+                string.Format(Loc(pages.Count == 1 ? "Str_Redact_UnreadImage" : "Str_Redact_UnreadImages"),
+                    string.Join(", ", pages.Select(page => page + 1))),
                 [Loc("Str_RedactFinish_Continue"), Loc("Str_Btn_Cancel")], 0,
                 Loc(clearing ? "Str_Stamp_Suffix" : "Str_Lbl_Redact")) == 0;
 
