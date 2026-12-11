@@ -22,7 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - `PdfTextPlacement.BaselineDirection` and `PdfExtractedLetter.BaselineDirection` give the unit vector along the turned baseline.
 - `PdfPageBoxInformation.Read(document, pageIndex)` reads one page's boxes without reading every other page's.
-- `PdfContentRedactionResult.PagesWithUnreadImages` lists the pages replaced by an image that leave out a picture the renderer could not read.
+- `PdfContentRedactionResult.PagesWithUnreadImages` lists the pages replaced by an image that leave out a picture the renderer could not read or a gradient it could not draw, outside the redaction boxes.
 
 ## [1.9.10] - 2026-12-08
 

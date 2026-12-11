@@ -1183,8 +1183,12 @@ public sealed partial class PdfPageRenderer
                     if (!TryRenderShading(resources, shadingName, state, pixels,
                         options.Width, options.Height, scaleX, scaleY, cancellationToken,
                         out string? shadingDiagnostic, diagnostics))
+                    {
+                        // The gradient fills its clip, so that is the area missing from the page.
+                        undrawnImages.Add(GetRasterBounds(state.Clips, null, options.Width, options.Height, scaleX, scaleY));
                         diagnostics.Add(shadingDiagnostic
                             ?? "Shading rendering is not implemented.");
+                    }
                     break;
                 case "ri" when pixels.PreciseRgb is not null
                     && (values.Count != 1 || values[0] is not PdfName preciseIntent
@@ -1494,9 +1498,13 @@ public sealed partial class PdfPageRenderer
                     }
                     if (!TryRenderResolvedShading(paint.Shading, parentResources,
                         shadingState, pixels, options.Width, options.Height, scaleX, scaleY,
-                        cancellationToken, out string? shadingDiagnostic, diagnostics)
-                        && shadingDiagnostic is not null)
-                        diagnostics.Add(shadingDiagnostic);
+                        cancellationToken, out string? shadingDiagnostic, diagnostics))
+                    {
+                        // A gradient pattern that can't be drawn leaves the shape it fills empty.
+                        undrawnImages.Add(GetRasterBounds([.. parentState.Clips, paintClip], null,
+                            options.Width, options.Height, scaleX, scaleY));
+                        if (shadingDiagnostic is not null) diagnostics.Add(shadingDiagnostic);
+                    }
                     return;
                 }
 

@@ -90,8 +90,8 @@ public sealed record PdfContentRedactionResult(
     PdfContentRedactionPlan Plan,
     PdfRedactionVerificationReport Verification)
 {
-    /// <summary>Gets the zero-based pages replaced by an image that is missing a picture the page drew,
-    /// because that picture could not be read.</summary>
+    /// <summary>Gets the zero-based pages replaced by an image that is missing part of what the page drew,
+    /// outside the redaction boxes: a picture that could not be read or a gradient that could not be drawn.</summary>
     public IReadOnlyList<int> PagesWithUnreadImages { get; init; } = [];
 }
 

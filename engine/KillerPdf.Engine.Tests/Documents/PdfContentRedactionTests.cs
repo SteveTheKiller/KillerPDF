@@ -1286,6 +1286,30 @@ public sealed class PdfContentRedactionTests
         else Assert.Empty(result.PagesWithUnreadImages);
     }
 
+    // A gradient the renderer can't draw is missing from the page's image the same way a picture is, so the
+    // page is reported too, unless the gradient's clip keeps it inside the box.
+    [Theory]
+    [InlineData("0 0 400 400 re W n", true)]
+    [InlineData("120 120 100 100 re W n", false)]
+    public void AGradientThatCannotBeDrawnIsReportedMissing(string clip, bool reported)
+    {
+        PdfDocument document = PdfDocument.Open(CreatePdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 400] /Resources << /Shading << /Sh1 4 0 R >> >> /Contents 5 0 R >>",
+            "<< /ShadingType 99 /ColorSpace /DeviceRGB >>",
+            Stream($"1 w 0 200 m 400 200 l S q {clip} /Sh1 sh Q")
+        ]));
+        var region = new PdfRedactionRegion(0, new PdfContentBounds(100, 100, 300, 300));
+
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(document, [region],
+            new PdfContentRedactionOptions { ApprovedRasterPages = [0] });
+
+        Assert.True(result.Verification.Succeeded);
+        if (reported) Assert.Equal([0], result.PagesWithUnreadImages);
+        else Assert.Empty(result.PagesWithUnreadImages);
+    }
+
     // A picture that can't be read but sits entirely under a redaction box loses nothing the page would show,
     // so the page isn't reported; one that reaches past the box still is. Rotated pages measure the same way.
     [Theory]
