@@ -93,10 +93,10 @@
     <sys:String x:Key="Str_RedactFinish_Skip">अभी नहीं</sys:String>
     <sys:String x:Key="Str_RedactFinish_Continue">जारी रखें</sys:String>
     <sys:String x:Key="Str_RedactFinish_Done">छिपी हुई जानकारी हटा दी गई।</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImage" xml:space="preserve">KillerPDF पृष्ठ {0} पर एक चित्र नहीं पढ़ सका।
-इस पृष्ठ को छवि में बदलने के बाद वह उसमें नहीं रहेगा।</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF पृष्ठ {0} पर कुछ चित्र नहीं पढ़ सका।
-इन पृष्ठों को छवियों में बदलने के बाद वे उनमें नहीं रहेंगे।</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImage" xml:space="preserve">KillerPDF पृष्ठ {0} का एक हिस्सा नहीं पढ़ सका।
+पृष्ठ को छवि में बदलने के बाद वह हिस्सा उसमें नहीं रहेगा।</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF पृष्ठ {0} के कुछ हिस्से नहीं पढ़ सका।
+पृष्ठों को छवियों में बदलने के बाद वे हिस्से उनमें नहीं रहेंगे।</sys:String>
     <sys:String x:Key="Str_Redact_TextSurvives">रिडैक्ट किए गए कुछ शब्द अब भी इस दस्तावेज़ में दिख रहे हैं, इसके पृष्ठ टेक्स्ट में या बुकमार्क, गंतव्य नाम, फ़ॉर्म फ़ील्ड या स्क्रिप्ट जैसी छिपी जानकारी में: {0}। फ़ाइल साझा करने से पहले इन्हें जाँच लें।</sys:String>
     <sys:String x:Key="Str_RedactFinish_Failed">छिपी हुई जानकारी नहीं हटाई जा सकी: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_Title">रिडैक्ट करने के लिए टेक्स्ट ढूँढें</sys:String>

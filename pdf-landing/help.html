@@ -376,7 +376,7 @@ Existing --command forms stay compatible.
                                            [--center-window on|off] [--show-title on|off]
   killerpdf redact &lt;in.pdf&gt; &lt;out.pdf&gt; [--text &lt;phrase&gt;] [--terms &lt;file&gt;] [--regex &lt;pattern&gt;]
                                            [--find email,phone,ssn,card,iban] [--whole-pages &lt;range&gt;] [--marked]
-                                           [--match-case] [--fill &lt;color&gt;] [--overlay &lt;text&gt;] [--rasterize]
+                                           [--match-case] [--fill &lt;color&gt;] [--overlay &lt;text&gt;] [--rasterize] [--allow-missing]
                                            [--sanitize all|&lt;list&gt; | --no-sanitize] [--dry-run]   permanently remove content;
                                            exit 3 and no output when pages could not be read
   killerpdf protect &lt;in.pdf&gt; &lt;out.pdf&gt; [--user-password &lt;p&gt;] [--owner-password &lt;p&gt;] [--allow print,copy,edit]
@@ -413,7 +413,7 @@ Existing --command forms stay compatible.
   killerpdf crop &lt;in.pdf&gt; &lt;out.pdf&gt; --box &lt;x,y,w,h&gt; [--pages &lt;range&gt;] [--media]   or --clear
                                            crop pages in PDF points; --media resizes the page itself
   killerpdf macro &lt;in.pdf&gt; &lt;saved name | macro.json | starter:&lt;name&gt;&gt; &lt;out.pdf&gt; [--lang &lt;code&gt;]
-                                           [--text &lt;phrase&gt;] [--terms &lt;file&gt;] [--rasterize] [--json] [--password &lt;p&gt;]
+                                           [--text &lt;phrase&gt;] [--terms &lt;file&gt;] [--rasterize] [--allow-missing] [--json] [--password &lt;p&gt;]
                                            [--data &lt;records.csv|.json|.xlsx&gt;] records for Data Merge steps
                                            run a macro; --macro --list shows the saved ones
   killerpdf document-info &lt;in.pdf&gt;                 print document details as JSON

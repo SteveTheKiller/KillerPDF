@@ -1600,10 +1600,10 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_RedactFinish_Skip">Қазір емес</sys:String>
     <sys:String x:Key="Str_RedactFinish_Continue">Жалғастыру</sys:String>
     <sys:String x:Key="Str_RedactFinish_Done">Жасырын ақпарат жойылды.</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImage" xml:space="preserve">KillerPDF мына беттегі суретті оқи алмады: {0}.
-Бұл бет суретке айналғанда ол болмайды.</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF мына беттердегі суреттерді оқи алмады: {0}.
-Бұл беттер суретке айналғанда олар болмайды.</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImage" xml:space="preserve">KillerPDF мына беттің бір бөлігін оқи алмады: {0}.
+Бет суретке айналғанда ол бөлік болмайды.</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF мына беттердің кейбір бөліктерін оқи алмады: {0}.
+Беттер суретке айналғанда ол бөліктер болмайды.</sys:String>
     <sys:String x:Key="Str_Redact_TextSurvives">Жасырылған кейбір сөздер құжатта әлі де бар: бет мәтінінде немесе бетбелгілер, мақсат атаулары, пішін өрістері не сценарийлер сияқты жасырын ақпаратта: {0}. Файлды бөліспес бұрын оларды тексеріңіз.</sys:String>
     <sys:String x:Key="Str_RedactFinish_Failed">Жасырын ақпаратты жою мүмкін болмады: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_Title">Жасыратын мәтінді табу</sys:String>

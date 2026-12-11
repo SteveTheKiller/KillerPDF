@@ -93,10 +93,10 @@ Stránku lze nahradit jejím obrázkem se začerněnými označenými oblastmi. 
     <sys:String x:Key="Str_RedactFinish_Skip">Teď ne</sys:String>
     <sys:String x:Key="Str_RedactFinish_Continue">Pokračovat</sys:String>
     <sys:String x:Key="Str_RedactFinish_Done">Skryté informace byly odstraněny.</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImage" xml:space="preserve">KillerPDF nedokázal přečíst obrázek na stránce {0}.
-Po převodu této stránky na obrázek bude chybět.</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF nedokázal přečíst obrázky na stránkách {0}.
-Po převodu těchto stránek na obrázky budou chybět.</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImage" xml:space="preserve">KillerPDF nedokázal přečíst část stránky {0}.
+Po převodu stránky na obrázek bude tato část chybět.</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF nedokázal přečíst části stránek {0}.
+Po převodu stránek na obrázky budou tyto části chybět.</sys:String>
     <sys:String x:Key="Str_Redact_TextSurvives">Některá začerněná slova se v dokumentu stále vyskytují, v textu stránek nebo ve skrytých informacích, jako jsou záložky, názvy cílů, pole formulářů nebo skripty: {0}. Před sdílením souboru je zkontrolujte.</sys:String>
     <sys:String x:Key="Str_RedactFinish_Failed">Skryté informace nelze odstranit: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_Title">Najít text k začernění</sys:String>

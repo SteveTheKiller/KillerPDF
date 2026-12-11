@@ -93,10 +93,10 @@
     <sys:String x:Key="Str_RedactFinish_Skip">後で</sys:String>
     <sys:String x:Key="Str_RedactFinish_Continue">続行</sys:String>
     <sys:String x:Key="Str_RedactFinish_Done">非表示の情報を削除しました。</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImage" xml:space="preserve">KillerPDF はページ {0} の画像を読み取れませんでした。
-ページを画像に変換すると、その画像は表示されなくなります。</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF はページ {0} の一部の画像を読み取れませんでした。
-ページを画像に変換すると、それらの画像は表示されなくなります。</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImage" xml:space="preserve">KillerPDF はページ {0} の一部を読み取れませんでした。
+ページを画像に変換すると、その部分は表示されなくなります。</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF はページ {0} のいくつかの部分を読み取れませんでした。
+ページを画像に変換すると、それらの部分は表示されなくなります。</sys:String>
     <sys:String x:Key="Str_Redact_TextSurvives">墨消しした語の一部が、ページのテキストや、しおり、移動先の名前、フォームフィールド、スクリプトなどの非表示の情報にまだ残っています: {0}。ファイルを共有する前に確認してください。</sys:String>
     <sys:String x:Key="Str_RedactFinish_Failed">非表示の情報を削除できませんでした: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_Title">墨消しするテキストを検索</sys:String>

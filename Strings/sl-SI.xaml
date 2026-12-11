@@ -85,10 +85,10 @@
     <sys:String x:Key="Str_RedactFinish_Skip">Ne zdaj</sys:String>
     <sys:String x:Key="Str_RedactFinish_Continue">Nadaljuj</sys:String>
     <sys:String x:Key="Str_RedactFinish_Done">Skrite informacije so odstranjene.</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImage" xml:space="preserve">KillerPDF ni mogel prebrati slike na strani {0}.
-Manjkala bo, ko bo ta stran pretvorjena v sliko.</sys:String>
-    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF ni mogel prebrati slik na straneh {0}.
-Manjkale bodo, ko bodo te strani pretvorjene v slike.</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImage" xml:space="preserve">KillerPDF ni mogel prebrati dela strani {0}.
+Ta del bo manjkal, ko bo stran pretvorjena v sliko.</sys:String>
+    <sys:String x:Key="Str_Redact_UnreadImages" xml:space="preserve">KillerPDF ni mogel prebrati delov strani {0}.
+Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Redact_TextSurvives">Nekatere prekrite besede so še vedno v dokumentu, v besedilu strani ali v skritih informacijah, kot so zaznamki, imena ciljev, polja obrazcev ali skripti: {0}. Preverite jih, preden datoteko delite.</sys:String>
     <sys:String x:Key="Str_RedactFinish_Failed">Skritih informacij ni bilo mogoče odstraniti: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_Title">Poišči besedilo za prekrivanje</sys:String>

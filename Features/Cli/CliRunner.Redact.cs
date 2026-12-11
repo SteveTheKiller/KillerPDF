@@ -20,13 +20,15 @@ namespace KillerPDF.Features
             + "  what (any mix): --text <phrase>  --terms <file with one phrase per line>  --regex <pattern>\n"
             + "                  --find email,phone,ssn,card,iban  --whole-pages <range>  --marked (marks saved in the file)\n"
             + "                  [--match-case]\n"
-            + "  how:  [--fill <#RRGGBB or color name>] [--overlay <text>] [--rasterize]\n"
+            + "  how:  [--fill <#RRGGBB or color name>] [--overlay <text>] [--rasterize] [--allow-missing]\n"
             + "        [--sanitize all|comments,attachments,forms,layers,scripts,links,bookmarks | --no-sanitize]\n"
             + "  Hidden information is removed by default, as --sanitize all; --sanitize picks what goes and\n"
             + "  --no-sanitize keeps it all. Either way, the finished file is checked for every word found, in its\n"
             + "  page text, bookmarks, destination names, form values and scripts, and nothing is saved if one remains.\n"
             + "  --rasterize lets pages whose marked content cannot be removed on its own become images;\n"
             + "  without it the command fails without saving output and lists the affected pages.\n"
+            + "  A page turned into an image is missing any picture that could not be read and any gradient that\n"
+            + "  could not be drawn; the command then fails without saving output unless --allow-missing is given.\n"
             + "  A search that could not read a page's text, form fields or comments exits 3 without saving\n"
             + "  output and lists those pages, because a term there might be missed.\n"
             + "  --dry-run lists what would be redacted.";
@@ -225,11 +227,18 @@ namespace KillerPDF.Features
             }
 
             PdfContentRedactionResult? result = null;
+            bool allowMissing = options.ContainsKey("--allow-missing");
+            IReadOnlyList<int>? missing = null;
             try
             {
                 CliWriteEditedCopy(source, output, path =>
                 {
-                    result = PdfEngineIntegration.ApplyRedaction(path, regions, approved);
+                    result = PdfEngineIntegration.ApplyRedaction(path, regions, approved, acceptUnreadImages: pages =>
+                    {
+                        if (allowMissing) return true;
+                        missing = pages;
+                        return false;
+                    });
                     if (sanitize is not null) PdfEngineIntegration.SanitizeFile(path, sanitize);
                     // The words found are checked for on the finished file, after the cleanup, so one
                     // left in a bookmark, a destination name or a script fails the run instead of shipping.
@@ -245,6 +254,11 @@ namespace KillerPDF.Features
                     con.WriteLine("Hidden information was kept because of --no-sanitize; drop it to remove that information too.");
                 return 1;
             }
+            catch (OperationCanceledException) when (missing is not null)
+            {
+                con.WriteLine("Redaction was not saved. " + MissingContentRefusal(missing));
+                return 1;
+            }
             int pagesTouched = regions.Select(region => region.PageIndex).Distinct().Count();
             con.WriteLine($"Redacted {regions.Count} areas on {pagesTouched} pages"
                 + (approved.Count > 0 ? $", turning {approved.Count} pages into images" : string.Empty)
@@ -255,17 +269,28 @@ namespace KillerPDF.Features
             return 0;
         }
 
-        // A page turned into an image leaves out a picture that could not be read. The command line has no
-        // one to ask, so it saves and says so, as the app's warning lets the user go on. A macro names its Redact
-        // step, because the page numbers belong to that step's input.
+        // A page turned into an image leaves out a picture that could not be read or a gradient that could not be
+        // drawn. The command line has no one to answer the app's warning, so it saves only with --allow-missing and
+        // then says what is missing. A macro names its Redact step, because the page numbers belong to that step's input.
         private static string UnreadImagesWarning(IEnumerable<int> pages, int macroStep = 0)
         {
             int[] numbers = [.. pages.Order().Select(page => page + 1)];
             return "Warning: " + (macroStep > 0 ? $"in step {macroStep} (Redact), " : string.Empty)
                 + (numbers.Length == 1
-                    ? $"a picture on page {numbers[0]} could not be read and is missing from that page now that it is an image."
-                    : $"pictures on pages {string.Join(", ", numbers)} could not be read and are missing from those pages "
+                    ? $"part of page {numbers[0]} could not be read and is missing from that page now that it is an image."
+                    : $"parts of pages {string.Join(", ", numbers)} could not be read and are missing from those pages "
                         + "now that they are images.");
+        }
+
+        // Why nothing was saved when a page would lose content, and how to save anyway.
+        private static string MissingContentRefusal(IEnumerable<int> pages, int macroStep = 0)
+        {
+            int[] numbers = [.. pages.Order().Select(page => page + 1)];
+            string what = numbers.Length == 1
+                ? $"part of page {numbers[0]} could not be read and would be missing once that page is an image"
+                : $"parts of pages {string.Join(", ", numbers)} could not be read and would be missing once those pages are images";
+            return (macroStep > 0 ? $"In step {macroStep} (Redact), {what}" : char.ToUpperInvariant(what[0]) + what[1..])
+                + "; add --allow-missing to save anyway.";
         }
 
         // The hidden information Finish Redaction offers to remove, by name; null when a name is unknown.

@@ -16,7 +16,7 @@ namespace KillerPDF.Features
     {
         private const string MacroUsage =
             "Usage: KillerPDF.exe --macro <in.pdf> <macro> <out.pdf> [--lang <code>] [--text <phrase>] [--terms <file>]\n"
-            + "                     [--data <records.csv|json|xlsx>] [--rasterize] [--json] [--password <p>]\n"
+            + "                     [--data <records.csv|json|xlsx>] [--rasterize] [--allow-missing] [--json] [--password <p>]\n"
             + "       KillerPDF.exe --macro --list\n"
             + "  <macro> is a saved macro's name, an exported macro .json file, or starter:archival, starter:sharing,\n"
             + "  starter:scanning or starter:privacy. --list shows the saved macros and the starters.\n"
@@ -24,7 +24,9 @@ namespace KillerPDF.Features
             + "  printing, copying or editing needs the owner password.\n"
             + "  OCR steps read in --lang (default eng). Redact steps remove --text, each line of --terms and the\n"
             + "  marks saved in the file. If any page requires rasterization, the macro fails without saving\n"
-            + "  output unless --rasterize is given. If a page's text, form fields or comments could not be read,\n"
+            + "  output unless --rasterize is given. A page turned into an image is missing any picture that could\n"
+            + "  not be read and any gradient that could not be drawn; the macro then fails without saving output\n"
+            + "  unless --allow-missing is given. If a page's text, form fields or comments could not be read,\n"
             + "  the Redact step fails naming those pages and no output is saved.\n"
             + "  Rename steps use the out.pdf folder and the macro's file name template.\n"
             + "  Data Merge steps require --data and write one editable PDF per included record into that folder.\n"
@@ -78,7 +80,11 @@ namespace KillerPDF.Features
             if (refusal is not null) { con.WriteLine(refusal); return 1; }
             options.TryGetValue("--lang", out string? langRaw);
             string language = string.IsNullOrWhiteSpace(langRaw) ? "eng" : langRaw.Trim().ToLowerInvariant();
-            var redaction = new CliMacroRedaction { Rasterize = options.ContainsKey("--rasterize") };
+            var redaction = new CliMacroRedaction
+            {
+                Rasterize = options.ContainsKey("--rasterize"),
+                AllowMissing = options.ContainsKey("--allow-missing")
+            };
             if (options.TryGetValue("--text", out string? text) && text.Trim().Length > 0)
                 redaction.Terms.Add(text.Trim());
             if (options.TryGetValue("--terms", out string? termsPath))
@@ -185,6 +191,8 @@ namespace KillerPDF.Features
             if (redaction.Blocked.Count > 0)
                 con.WriteLine($"No macro output was saved. Pages {string.Join(", ", redaction.Blocked.Order().Select(page => page + 1))} "
                     + "require rasterization; add --rasterize to allow that.");
+            foreach ((int step, HashSet<int> pages) in redaction.Missing)
+                con.WriteLine("No macro output was saved. " + MissingContentRefusal(pages, step));
             if (result?.Succeeded != true || !outputsWritten) return 1;
             return 0;
         }
@@ -309,6 +317,9 @@ namespace KillerPDF.Features
             internal HashSet<int> Blocked = [];
             // Each Redact step's own input pages, by macro step number, since later steps can move pages.
             internal List<(int Step, HashSet<int> Pages)> UnreadImages = [];
+            // Without --allow-missing, the steps that stopped because a page would lose content.
+            internal bool AllowMissing;
+            internal List<(int Step, HashSet<int> Pages)> Missing = [];
         }
 
         // The step's one-based place in the macro, or 0 when the run handed over a copy.
@@ -336,7 +347,12 @@ namespace KillerPDF.Features
                             throw new InvalidOperationException($"Redaction requires rasterization on pages "
                                 + $"{string.Join(", ", skipped.Order().Select(page => page + 1))}; add --rasterize to allow that.");
                         return true;
-                    }, approveMore: null, token);
+                    }, approveMore: null, token, acceptUnreadImages: pages =>
+                    {
+                        if (redaction.AllowMissing) return true;
+                        redaction.Missing.Add((stepNumber, [.. pages]));
+                        throw new InvalidOperationException(MissingContentRefusal(pages));
+                    });
                 if (outcome is null) return new PdfMacroOperationResult(data);
                 redaction.Areas += outcome.Areas;
                 redaction.Pages += outcome.Pages;

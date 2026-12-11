@@ -102,9 +102,9 @@ public sealed class CliRedactProofTests : IDisposable
         string source = Write("picture.pdf", UnreadablePicturePage("SECRET plan"));
 
         Assert.True(Run("--macro", source, RedactMacro(PdfMacroOperation.Optimize), Path.Combine(folder, "out.pdf"),
-            "--text", "SECRET", "--rasterize") == 0, lastConsole);
+            "--text", "SECRET", "--rasterize", "--allow-missing") == 0, lastConsole);
 
-        Assert.Contains("Warning: in step 2 (Redact), a picture on page 1 could not be read and is missing from that "
+        Assert.Contains("Warning: in step 2 (Redact), part of page 1 could not be read and is missing from that "
             + "page now that it is an image.", lastConsole, StringComparison.Ordinal);
     }
 
@@ -113,11 +113,40 @@ public sealed class CliRedactProofTests : IDisposable
     {
         string source = Write("picture.pdf", UnreadablePicturePage("SECRET plan"));
 
-        Assert.True(Run("--redact", source, Path.Combine(folder, "out.pdf"), "--text", "SECRET", "--rasterize") == 0,
-            lastConsole);
+        Assert.True(Run("--redact", source, Path.Combine(folder, "out.pdf"), "--text", "SECRET", "--rasterize",
+            "--allow-missing") == 0, lastConsole);
 
-        Assert.Contains("Warning: a picture on page 1 could not be read and is missing from that page now that it is "
+        Assert.Contains("Warning: part of page 1 could not be read and is missing from that page now that it is "
             + "an image.", lastConsole, StringComparison.Ordinal);
+    }
+
+    // Nobody is there to answer the app's warning, so without --allow-missing nothing is saved.
+    [Fact]
+    public void RedactSavesNothingWhenAPageWouldLoseContentUnlessAllowed()
+    {
+        string source = Write("picture.pdf", UnreadablePicturePage("SECRET plan"));
+        string output = Path.Combine(folder, "out.pdf");
+
+        Assert.True(Run("--redact", source, output, "--text", "SECRET", "--rasterize") == 1, lastConsole);
+
+        Assert.False(File.Exists(output));
+        Assert.Empty(Directory.GetFiles(folder, "*.tmp"));
+        Assert.Contains("Redaction was not saved. Part of page 1 could not be read and would be missing once that page "
+            + "is an image; add --allow-missing to save anyway.", lastConsole, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AMacroSavesNothingWhenARedactStepWouldLoseContentUnlessAllowed()
+    {
+        string source = Write("picture.pdf", UnreadablePicturePage("SECRET plan"));
+        string output = Path.Combine(folder, "out.pdf");
+
+        Assert.True(Run("--macro", source, RedactMacro(PdfMacroOperation.Optimize), output,
+            "--text", "SECRET", "--rasterize") == 1, lastConsole);
+
+        Assert.False(File.Exists(output));
+        Assert.Contains("No macro output was saved. In step 2 (Redact), part of page 1 could not be read and would be "
+            + "missing once that page is an image; add --allow-missing to save anyway.", lastConsole, StringComparison.Ordinal);
     }
 
     // A macro whose last step is Redact, after any steps given first.

@@ -34,7 +34,8 @@ public sealed class LocalizationParityTests
         Assert.Contains("Redact", english);
     }
 
-    // One page that loses a picture reads "page 3", not "pages 3", in the warning before a redaction saves.
+    // One page that loses content reads "page 3", not "pages 3", in the warning before a redaction saves. It says
+    // "part of the page" because a gradient that could not be drawn is missing too, not only a picture.
     [Fact]
     public void TheUnreadPictureWarningHasAOnePageWording()
     {
@@ -42,9 +43,10 @@ public sealed class LocalizationParityTests
         string root = Directory.GetParent(StringsDirectory)!.FullName;
         string viewer = File.ReadAllText(Path.Combine(root, "Controls", "Viewer", "PdfViewer.Redaction.cs"));
 
-        Assert.Contains("a picture on page {0}.", english["Str_Redact_UnreadImage"]);
+        Assert.Contains("part of page {0}.", english["Str_Redact_UnreadImage"]);
         Assert.DoesNotContain("pages", english["Str_Redact_UnreadImage"]);
-        Assert.Contains("pictures on pages {0}.", english["Str_Redact_UnreadImages"]);
+        Assert.Contains("parts of pages {0}.", english["Str_Redact_UnreadImages"]);
+        Assert.DoesNotContain("picture", english["Str_Redact_UnreadImages"]);
         Assert.Contains("Loc(pages.Count == 1 ? \"Str_Redact_UnreadImage\" : \"Str_Redact_UnreadImages\")", viewer);
     }
 
