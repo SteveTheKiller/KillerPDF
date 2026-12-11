@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.11] - Unreleased
 
-1.9.11 opens long documents faster, draws line-heavy pages such as CAD sheets nearly three times faster, keeps the language menu open after a pick, gives Português (Brasil) Brazil's flag in it, and copies turned schematic labels in reading order. It also fixes a print window crash and scanned pages that came out blank after redaction.
+1.9.11 opens long documents faster, draws line-heavy pages such as CAD sheets nearly three times faster, keeps the language menu open after a pick, and copies turned schematic labels in reading order. It also fixes a print window crash and scanned pages that came out blank after redaction.
 
 ### Fixed
 
