@@ -1516,6 +1516,11 @@ namespace KillerPDF.Services
                 {
                     var c = ring.Color;
                     byte gray = (byte)Math.Round((Math.Max(c.R, Math.Max(c.G, c.B)) + Math.Min(c.R, Math.Min(c.G, c.B))) / 2.0);
+                    // A dark accent (Trash Polka's red) drains to a gray that barely shows on a dark theme, so a dark
+                    // surface lifts it to at least 150, as bright as Dark's own line. A light surface keeps the darker gray.
+                    var face = (combined.Contains("SurfaceBrush") ? combined["SurfaceBrush"] : null) as SolidColorBrush;
+                    bool lightFace = face != null && 0.299 * face.Color.R + 0.587 * face.Color.G + 0.114 * face.Color.B > 140;
+                    if (!lightFace && gray < 150) gray = 150;
                     var hover = new SolidColorBrush(Color.FromArgb(c.A, gray, gray, gray)) { Opacity = 0.75 };
                     hover.Freeze();
                     combined["TabHoverLineBrush"] = hover;
