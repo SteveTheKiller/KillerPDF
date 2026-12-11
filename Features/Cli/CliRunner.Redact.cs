@@ -256,10 +256,17 @@ namespace KillerPDF.Features
         }
 
         // A page turned into an image leaves out a picture that could not be read. The command line has no
-        // one to ask, so it saves and says so, as the app's warning lets the user go on.
-        private static string UnreadImagesWarning(IEnumerable<int> pages) =>
-            $"Warning: a picture on pages {string.Join(", ", pages.Order().Select(page => page + 1))} could not be read "
-            + "and is missing from those pages now that they are images.";
+        // one to ask, so it saves and says so, as the app's warning lets the user go on. A macro names its Redact
+        // step, because the page numbers belong to that step's input.
+        private static string UnreadImagesWarning(IEnumerable<int> pages, int macroStep = 0)
+        {
+            int[] numbers = [.. pages.Order().Select(page => page + 1)];
+            return "Warning: " + (macroStep > 0 ? $"in step {macroStep} (Redact), " : string.Empty)
+                + (numbers.Length == 1
+                    ? $"a picture on page {numbers[0]} could not be read and is missing from that page now that it is an image."
+                    : $"pictures on pages {string.Join(", ", numbers)} could not be read and are missing from those pages "
+                        + "now that they are images.");
+        }
 
         // The hidden information Finish Redaction offers to remove, by name; null when a name is unknown.
         private static PdfEngineIntegration.SanitizeChoices? CliSanitizeChoices(string value)

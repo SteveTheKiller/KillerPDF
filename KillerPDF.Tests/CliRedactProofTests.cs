@@ -73,6 +73,72 @@ public sealed class CliRedactProofTests : IDisposable
         Assert.True(Run("--redact", source, output, "--text", "Secret", "--match-case") == 0, lastConsole);
     }
 
+    [Fact]
+    public void AMacroRedactionThatRemovedSomethingNeverAlsoSaysItFoundNothing()
+    {
+        string source = Write("plain.pdf", PlainPage("SECRET plan"));
+
+        Assert.True(Run("--macro", source, RedactMacro(), Path.Combine(folder, "out.pdf"), "--text", "SECRET") == 0, lastConsole);
+
+        Assert.Contains("Redacted 1 areas on 1 pages", lastConsole, StringComparison.Ordinal);
+        Assert.DoesNotContain("found nothing to remove", lastConsole, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AMacroRedactionThatMatchedNothingSaysSo()
+    {
+        string source = Write("plain.pdf", PlainPage("public plan"));
+
+        Assert.True(Run("--macro", source, RedactMacro(), Path.Combine(folder, "out.pdf"), "--text", "SECRET") == 0, lastConsole);
+
+        Assert.Contains("The Redact step found nothing to remove.", lastConsole, StringComparison.Ordinal);
+    }
+
+    // The warning names the Redact step, because its page numbers belong to that step's input, and one page
+    // reads as one page.
+    [Fact]
+    public void AMacroNamesTheRedactStepWhoseImagePageLostAPicture()
+    {
+        string source = Write("picture.pdf", UnreadablePicturePage("SECRET plan"));
+
+        Assert.True(Run("--macro", source, RedactMacro(PdfMacroOperation.Optimize), Path.Combine(folder, "out.pdf"),
+            "--text", "SECRET", "--rasterize") == 0, lastConsole);
+
+        Assert.Contains("Warning: in step 2 (Redact), a picture on page 1 could not be read and is missing from that "
+            + "page now that it is an image.", lastConsole, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RedactWarnsAboutOnePageLosingAPictureInTheSingular()
+    {
+        string source = Write("picture.pdf", UnreadablePicturePage("SECRET plan"));
+
+        Assert.True(Run("--redact", source, Path.Combine(folder, "out.pdf"), "--text", "SECRET", "--rasterize") == 0,
+            lastConsole);
+
+        Assert.Contains("Warning: a picture on page 1 could not be read and is missing from that page now that it is "
+            + "an image.", lastConsole, StringComparison.Ordinal);
+    }
+
+    // A macro whose last step is Redact, after any steps given first.
+    private string RedactMacro(params PdfMacroOperation[] before)
+    {
+        string path = Path.Combine(folder, "redact-macro.json");
+        File.WriteAllText(path, new PdfMacro("Redact",
+            [.. before.Select(operation => new PdfMacroStep(operation)), new PdfMacroStep(PdfMacroOperation.Redact)]).ToJson());
+        return path;
+    }
+
+    // The word sits on a line the redaction cuts, so the page must become an image, and the page also draws a
+    // picture whose data can't be decoded.
+    private static byte[] UnreadablePicturePage(string text) => Pdf(
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 5 0 R >> /XObject << /Im1 6 0 R >> >> /Contents 4 0 R >>",
+        Stream($"BT /F1 12 Tf 10 100 Td ({text}) Tj ET 1 w 0 104 m 300 104 l S q 50 0 0 50 200 10 cm /Im1 Do Q"),
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        "<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /DCTDecode /Length 4 >>\nstream\nJUNK\nendstream");
+
     private string Write(string name, byte[] data)
     {
         string path = Path.Combine(folder, name);

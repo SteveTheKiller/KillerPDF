@@ -100,7 +100,7 @@ namespace KillerPDF.Features
                 new PdfMacroOperationRegistration(PdfMacroOperation.Ocr,
                     (_, data, _, token) => CliMacroOcr(data, language, con, token)),
                 new PdfMacroOperationRegistration(PdfMacroOperation.Redact,
-                    (_, data, _, token) => CliMacroRedact(data, redaction, token)),
+                    (step, data, _, token) => CliMacroRedact(data, redaction, MacroStepNumber(macro, step), token)),
                 new PdfMacroOperationRegistration(PdfMacroOperation.Watermark,
                     PdfEngineBurn.ExecuteWatermarkMacro),
                 new PdfMacroOperationRegistration(PdfMacroOperation.Resize, PdfResizeMacro.Execute),
@@ -177,10 +177,11 @@ namespace KillerPDF.Features
             if (redacts && result?.Succeeded == true && redaction.Areas > 0)
                 con.WriteLine($"Redacted {redaction.Areas} areas on {redaction.Pages} pages"
                     + (redaction.Rasterized > 0 ? $", turning {redaction.Rasterized} pages into images." : "."));
-            if (redacts && result?.Succeeded == true && redaction.UnreadImagePages.Count > 0)
-                con.WriteLine(UnreadImagesWarning(redaction.UnreadImagePages));
             else if (redacts && result?.Succeeded == true && redaction.Blocked.Count == 0)
                 con.WriteLine("The Redact step found nothing to remove.");
+            if (redacts && result?.Succeeded == true)
+                foreach ((int step, HashSet<int> pages) in redaction.UnreadImages)
+                    con.WriteLine(UnreadImagesWarning(pages, step));
             if (redaction.Blocked.Count > 0)
                 con.WriteLine($"No macro output was saved. Pages {string.Join(", ", redaction.Blocked.Order().Select(page => page + 1))} "
                     + "require rasterization; add --rasterize to allow that.");
@@ -306,12 +307,21 @@ namespace KillerPDF.Features
             internal int Pages;
             internal int Rasterized;
             internal HashSet<int> Blocked = [];
-            internal HashSet<int> UnreadImagePages = [];
+            // Each Redact step's own input pages, by macro step number, since later steps can move pages.
+            internal List<(int Step, HashSet<int> Pages)> UnreadImages = [];
+        }
+
+        // The step's one-based place in the macro, or 0 when the run handed over a copy.
+        private static int MacroStepNumber(PdfMacro macro, PdfMacroStep step)
+        {
+            for (int index = 0; index < macro.Steps.Count; index++)
+                if (ReferenceEquals(macro.Steps[index], step)) return index + 1;
+            return 0;
         }
 
         // The Redact tool's verified engine pass over the terms and saved marks.
         private static PdfMacroOperationResult CliMacroRedact(ReadOnlyMemory<byte> data,
-            CliMacroRedaction redaction, CancellationToken token)
+            CliMacroRedaction redaction, int stepNumber, CancellationToken token)
         {
             string path = App.MakeTempFile("climacroredact");
             try
@@ -331,7 +341,8 @@ namespace KillerPDF.Features
                 redaction.Areas += outcome.Areas;
                 redaction.Pages += outcome.Pages;
                 redaction.Rasterized += outcome.Rasterized;
-                redaction.UnreadImagePages.UnionWith(outcome.UnreadImagePages);
+                if (outcome.UnreadImagePages.Count > 0)
+                    redaction.UnreadImages.Add((stepNumber, [.. outcome.UnreadImagePages]));
                 return new PdfMacroOperationResult(outcome.Bytes);
             }
             finally
