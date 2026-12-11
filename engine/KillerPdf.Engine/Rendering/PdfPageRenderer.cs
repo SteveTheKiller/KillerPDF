@@ -378,8 +378,8 @@ public sealed partial class PdfPageRenderer
             false, null, null, false, null, null,
             new ImageColorSpace(1, null), new ImageColorSpace(1, null), null, null);
         var diagnostics = DocumentRecoveryDiagnostics(pageIndex);
-        // Diagnostics repeat once, so the images left out are counted on their own.
-        int undrawnImages = 0;
+        // Diagnostics repeat once, so the images left out are listed on their own, with where they would have gone.
+        var undrawnImages = new List<(int Left, int Top, int Right, int Bottom)>();
         var activeForms = new HashSet<PdfStream>();
         long preciseGroupStorage = 0;
         // Float renders count group pixel arrays and graphics-state soft-mask storage beside the
@@ -1148,7 +1148,7 @@ public sealed partial class PdfPageRenderer
                             cancellationToken: cancellationToken, blackPointCompensation: state.BlackPointCompensation,
                             transfer: state.Transfer))
                         {
-                            undrawnImages++;
+                            undrawnImages.Add(UndrawnImageArea(state.Transform, options.Width, options.Height, scaleX, scaleY));
                             diagnostics.Add(imageDiagnostic
                                 ?? "Image rendering is not implemented.");
                         }
@@ -1174,7 +1174,7 @@ public sealed partial class PdfPageRenderer
                         state.AlphaIsShape, ownedInlineImage: true, cancellationToken: cancellationToken,
                         blackPointCompensation: state.BlackPointCompensation, transfer: state.Transfer))
                     {
-                        undrawnImages++;
+                        undrawnImages.Add(UndrawnImageArea(state.Transform, options.Width, options.Height, scaleX, scaleY));
                         diagnostics.Add(inlineDiagnostic
                             ?? "Inline-image rendering is not implemented.");
                     }
@@ -1278,7 +1278,7 @@ public sealed partial class PdfPageRenderer
                         scaleX, scaleY, out string? stencilDiagnostic, diagnostics: diagnostics,
                         ownedInlineImage: ownedInlineImage, cancellationToken: cancellationToken))
                     {
-                        undrawnImages++;
+                        undrawnImages.Add(UndrawnImageArea(state.Transform, options.Width, options.Height, scaleX, scaleY));
                         diagnostics.Add(stencilDiagnostic ?? "Image rendering is not implemented.");
                         return;
                     }
@@ -8211,6 +8211,25 @@ public sealed partial class PdfPageRenderer
         int top = Math.Clamp(bounds.Top, surface.Top, surface.Bottom);
         return (left, top, Math.Clamp(bounds.Right, left, surface.Right),
             Math.Clamp(bounds.Bottom, top, surface.Bottom));
+    }
+
+    // Where an image that could not be drawn would have gone: the whole pixels inside its corners' box, so an
+    // image exactly the size of a redaction box counts as under it. One thinner than a pixel keeps the pixels
+    // it touches, so it is never lost from the count.
+    private static (int Left, int Top, int Right, int Bottom) UndrawnImageArea(Matrix transform,
+        int width, int height, double scaleX, double scaleY)
+    {
+        Point[] corners = [transform.Apply(0, 0), transform.Apply(1, 0), transform.Apply(1, 1), transform.Apply(0, 1)];
+        double minimumX = corners.Min(point => point.X) * scaleX, maximumX = corners.Max(point => point.X) * scaleX;
+        double minimumY = height - corners.Max(point => point.Y) * scaleY;
+        double maximumY = height - corners.Min(point => point.Y) * scaleY;
+        int left = (int)Math.Clamp(Math.Ceiling(minimumX), 0, width), right = (int)Math.Clamp(Math.Floor(maximumX), 0, width);
+        int top = (int)Math.Clamp(Math.Ceiling(minimumY), 0, height), bottom = (int)Math.Clamp(Math.Floor(maximumY), 0, height);
+        if (right <= left)
+            (left, right) = ((int)Math.Clamp(Math.Floor(minimumX), 0, width), (int)Math.Clamp(Math.Ceiling(maximumX), 0, width));
+        if (bottom <= top)
+            (top, bottom) = ((int)Math.Clamp(Math.Floor(minimumY), 0, height), (int)Math.Clamp(Math.Ceiling(maximumY), 0, height));
+        return (left, top, right, bottom);
     }
 
     private static (int Left, int Top, int Right, int Bottom) GetRasterBounds(

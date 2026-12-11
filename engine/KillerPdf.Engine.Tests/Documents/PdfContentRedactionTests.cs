@@ -1286,6 +1286,34 @@ public sealed class PdfContentRedactionTests
         else Assert.Empty(result.PagesWithUnreadImages);
     }
 
+    // A picture that can't be read but sits entirely under a redaction box loses nothing the page would show,
+    // so the page isn't reported; one that reaches past the box still is. Rotated pages measure the same way.
+    [Theory]
+    [InlineData(0, 40, 40, 360, 360, false)]
+    [InlineData(90, 40, 40, 360, 360, false)]
+    [InlineData(270, 40, 40, 360, 360, false)]
+    [InlineData(0, 40, 40, 360, 250, true)]
+    [InlineData(90, 40, 40, 250, 360, true)]
+    public void AnUnreadablePictureUnderTheBoxIsNotReportedMissing(int rotate, double left, double bottom,
+        double right, double top, bool reported)
+    {
+        PdfDocument document = PdfDocument.Open(CreatePdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 400] /Rotate {rotate} /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>",
+            "<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /DCTDecode /Length 4 >>\nstream\nJUNK\nendstream",
+            Stream("1 w 0 200 m 400 200 l S q 200 0 0 200 100 100 cm /Im1 Do Q")
+        ]));
+        var region = new PdfRedactionRegion(0, new PdfContentBounds(left, bottom, right, top));
+
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(document, [region],
+            new PdfContentRedactionOptions { ApprovedRasterPages = [0] });
+
+        Assert.True(result.Verification.Succeeded);
+        if (reported) Assert.Equal([0], result.PagesWithUnreadImages);
+        else Assert.Empty(result.PagesWithUnreadImages);
+    }
+
     [Fact]
     public void RemovesIntersectingAnnotationsMarkedReplacementTextAndMetadata()
     {

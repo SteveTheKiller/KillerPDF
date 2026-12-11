@@ -831,7 +831,7 @@ public static partial class PdfContentRedaction
             var render = new PdfRenderOptions(quarter ? height : width, quarter ? width : height,
                 includeAnnotations: true, includeFormFields: false) { CacheResult = false };
             PdfRenderedPage rendered = renderer.Render(pageIndex, render, cancellationToken);
-            if (rendered.UndrawnImages > 0) unreadImagePages.Add(pageIndex);
+            if (LeavesOutAVisiblePicture(rendered, covers[pageIndex], geometry, width, height)) unreadImagePages.Add(pageIndex);
             byte[] rgb = Unrotate(rendered, geometry.Rotation, width, height);
             // The covers drawn in the content run after the file's own state, which an unmatched q can
             // leave clipped, moved or transparent, so the pixels are covered here as well.
@@ -840,6 +840,24 @@ public static partial class PdfContentRedaction
             images[pageIndex] = PdfImage.FromRgb(width, height, rgb);
         }
         return images;
+    }
+
+    // Whether a picture the renderer couldn't read reaches past the boxes on its page. One wholly under a box
+    // loses nothing the page would show. The pictures' areas are marked on a bitmap shaped like the render, turned
+    // the way the page is, and the boxes are filled over them exactly as they are over the page's image.
+    private static bool LeavesOutAVisiblePicture(PdfRenderedPage rendered, PdfRedactionRegion[] covers,
+        PageGeometry geometry, int width, int height)
+    {
+        if (rendered.UndrawnImages.Count == 0) return false;
+        var marks = new byte[checked(rendered.Width * rendered.Height * 4)];
+        foreach ((int left, int top, int right, int bottom) in rendered.UndrawnImages)
+            for (int y = top; y < Math.Min(bottom, rendered.Height); y++)
+                for (int x = left; x < Math.Min(right, rendered.Width); x++)
+                    marks[(y * rendered.Width + x) * 4] = 255;
+        byte[] rgb = Unrotate(new PdfRenderedPage(rendered.Width, rendered.Height, marks), geometry.Rotation, width, height);
+        foreach (PdfRedactionRegion cover in covers)
+            FillPixels(rgb, width, height, cover.Bounds, DefaultFill, geometry);
+        return rgb.AsSpan().ContainsAnyExcept((byte)0);
     }
 
     private static void FillPixels(byte[] rgb, int width, int height, PdfContentBounds area, PdfRgbColor fill, PageGeometry geometry)

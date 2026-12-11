@@ -20,6 +20,7 @@ public sealed class PdfRenderedPage
     public ReadOnlyMemory<byte> Pixels { get; }
     /// <summary>Gets compatibility or incomplete-render diagnostics.</summary>
     public IReadOnlyList<string> Diagnostics { get; }
-    /// <summary>Gets how many images the page drew that could not be read and are missing from the bitmap.</summary>
-    internal int UndrawnImages { get; init; }
+    /// <summary>Gets where each image the page drew but could not read would have gone, in whole bitmap pixels
+    /// inside its corners. Those images are missing from the bitmap.</summary>
+    internal IReadOnlyList<(int Left, int Top, int Right, int Bottom)> UndrawnImages { get; init; } = [];
 }
