@@ -365,4 +365,26 @@ public sealed class CardMenuTests
         Assert.Contains("ShowFormFieldCard(field, pageIndex, element);", Read("Controls", "Viewer", "PdfViewer.Forms.cs"));
         Assert.Contains("void ShowObjectCard(PdfViewer viewer, ViewerObjectCard card, UIElement target);", Read("Features", "Viewer", "IViewerHost.cs"));
     }
+
+    // 1.9.12: a link's right-click is one row of three tiles, Open Link, Copy Link Address and Remove Link from PDF,
+    // the same in every view, with no nav row or header. None names a shortcut: Ctrl+C and Delete act on the
+    // selection, never on a link.
+    [Fact]
+    public void ALinkOpensOneRowOfThreeTilesInEveryView()
+    {
+        string links = Read("Controls", "Viewer", "PdfViewer.Links.cs");
+        Assert.DoesNotContain("AddLinkMenuItems", links);
+        Assert.DoesNotContain("overlay.ContextMenu = ", links);
+        Assert.Contains("host.ShowObjectCard(this, LinkCard(", links);
+        string card = Between(links, "internal ViewerObjectCard LinkCard(", "private static void TrySetClipboard(");
+        Assert.Contains("[[open, copy, remove]]) { TilesOnly = true }", card);
+        Assert.Contains("Loc(\"Str_Ctx_RemoveLink\")", card);
+        Assert.DoesNotContain(card, c => c >= (char)0xE000 && c <= (char)0xF8FF);
+        // The tiled views fill the shared menu with the same row.
+        Assert.Contains("AddObjectCard(_ctxMenu, ActiveViewer.LinkCardExt(", Read("Shell", "ContextMenu.cs"));
+        string objectCard = Read("Shell", "ObjectCard.cs");
+        Assert.Contains("if (!card.TilesOnly)", objectCard);
+        Assert.True(objectCard.IndexOf("if (!card.TilesOnly)", StringComparison.Ordinal)
+            < objectCard.IndexOf("AddNavRow(menu, card.PageIndex)", StringComparison.Ordinal));
+    }
 }

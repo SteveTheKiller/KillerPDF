@@ -11,6 +11,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using Microsoft.Win32;
+using KillerPDF.Features;
 using KillerPDF.Services;
 
 namespace KillerPDF.Controls
@@ -177,23 +178,19 @@ namespace KillerPDF.Controls
             }
         }
 
-        // Builds the right-click actions for a link onto `menu`: Open Link (via the safe FollowLinkTarget
-        // path), Copy Link Address / Copy Email Address, and Remove Link from PDF when the native
-        // annotation index is available. Shared by the single-page overlay menu and the tiled-
-        // view canvas menu so both views offer the same actions. None of them shows a shortcut:
-        // Ctrl+C and Delete act on the text or annotation selection, never on a link.
-        private void AddLinkMenuItems(ContextMenu menu, object target, int annotIndex, int pageIndex)
+        // A link's right-click card, the same in the single-page overlay and the tiled views: one row of three tiles,
+        // Open Link (through the safe FollowLinkTarget path), Copy Link Address or Copy Email Address, and Remove Link
+        // from PDF. A tile that can't apply (no address on a page link, no annotation index) stays in place, dimmed.
+        // None of them shows a shortcut: Ctrl+C and Delete act on the text or annotation selection, never on a link.
+        internal ViewerObjectCard LinkCard(object target, int annotIndex, int pageIndex)
         {
-            menu.Items.Add(MakeMenuItem(Loc("Str_Ctx_OpenLink"), (_, _) => FollowLinkTarget(target), glyph: ""));
-            if (target is string uri)
-            {
-                if (uri.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
-                    menu.Items.Add(MakeMenuItem(Loc("Str_Ctx_CopyEmail"), (_, _) => TrySetClipboard(uri["mailto:".Length..]), null, ""));
-                else
-                    menu.Items.Add(MakeMenuItem(Loc("Str_Ctx_CopyLink"), (_, _) => TrySetClipboard(uri), null, ""));
-            }
-            if (annotIndex >= 0)
-                menu.Items.Add(MakeMenuItem(Loc("Str_Ctx_RemoveLink"), (_, _) => RemoveLinkAnnotation(pageIndex, annotIndex), null, ""));
+            var open = new ViewerCardTile(GlyphText(0xE8A7), Loc("Str_Ctx_OpenLink"), null, () => FollowLinkTarget(target), true);
+            ViewerCardTile copy = target is string uri && uri.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)
+                ? new(GlyphText(0xE8C8), Loc("Str_Ctx_CopyEmail"), null, () => TrySetClipboard(uri["mailto:".Length..]), true)
+                : new(GlyphText(0xE8C8), Loc("Str_Ctx_CopyLink"), null, () => { if (target is string address) TrySetClipboard(address); }, target is string);
+            var remove = new ViewerCardTile(GlyphText(0xE74D), Loc("Str_Ctx_RemoveLink"), null,
+                () => RemoveLinkAnnotation(pageIndex, annotIndex), annotIndex >= 0);
+            return new ViewerObjectCard(pageIndex, "", "", [[open, copy, remove]]) { TilesOnly = true };
         }
 
         // Clipboard COM calls throw when another app is holding the clipboard open; swallow so a copy
@@ -356,13 +353,14 @@ namespace KillerPDF.Controls
                 Canvas.SetLeft(overlay, lnk.Cx - LinkHitPad);
                 Canvas.SetTop(overlay, lnk.Cy - LinkHitPad);
 
-                // Right-click menu: same actions as the tiled-view canvas menu, from the shared builder.
-                var cm = new ContextMenu();
-                if (TryFindResource(typeof(ContextMenu)) is Style menuStyle) cm.Style = menuStyle;
-                TextOptions.SetTextFormattingMode(cm, TextFormattingMode.Display);
-                TextOptions.SetTextRenderingMode(cm, TextRenderingMode.Grayscale);
-                AddLinkMenuItems(cm, lnk.Tag, lnk.AnnotIndex, pageIndex);
-                if (cm.Items.Count > 0) overlay.ContextMenu = cm;
+                // Right-click: the link card the tiled views show too. Handling the opening here keeps the page
+                // menu on the canvas below from opening as well.
+                int annotIndex = lnk.AnnotIndex;
+                overlay.ContextMenuOpening += (_, e) =>
+                {
+                    e.Handled = true;
+                    if (Host is { } host) host.ShowObjectCard(this, LinkCard(target!, annotIndex, pageIndex), overlay);
+                };
 
                 _annotationCanvas.Children.Add(overlay);
                 _linkOverlays.Add(overlay);
@@ -374,7 +372,7 @@ namespace KillerPDF.Controls
 
         /// <summary>
         /// Removes a native PDF link annotation from the page /Annots array and persists the change.
-        /// Called from the "Remove Link from PDF" context-menu item on link overlays.
+        /// Called from the Remove Link from PDF tile on a link's right-click card.
         /// </summary>
         private void RemoveLinkAnnotation(int pageIndex, int annotIndex)
         {

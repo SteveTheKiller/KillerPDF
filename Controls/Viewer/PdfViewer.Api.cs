@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using KillerPDF.Features;
 using KillerPDF.Services;
 
 namespace KillerPDF.Controls
@@ -231,8 +232,8 @@ namespace KillerPDF.Controls
         // ── Links ────────────────────────────────────────────────────────────────────────────
         internal void CloseEngineDocumentSessionExt() => CloseEngineDocumentSession();
         internal PdfEngineDocumentSession EnsureEngineDocumentSessionExt() => EnsureEngineDocumentSession();
-        internal void AddLinkMenuItemsExt(ContextMenu menu, object target, int annotIndex, int pageIndex)
-            => AddLinkMenuItems(menu, target, annotIndex, pageIndex);
+        internal ViewerObjectCard LinkCardExt(object target, int annotIndex, int pageIndex)
+            => LinkCard(target, annotIndex, pageIndex);
         internal bool IsPanning => _isPanning;
         internal EditTool CurrentToolRef { get => _currentTool; set => _currentTool = value; }
         internal PdfWorkingDocument? DocumentRef { get => _doc; set => _doc = value; }

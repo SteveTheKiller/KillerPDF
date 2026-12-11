@@ -103,9 +103,9 @@ namespace KillerPDF.Shell
                 else AddAnnotationCard(hit);
             }
             // Tiled views (continuous/grid/two-page) have no clickable link overlay, so resolve a link
-            // under the cursor by bounds-check and offer the same menu the single-page overlay carries.
+            // under the cursor by bounds-check and offer the same card the single-page overlay opens.
             else if (LinkAt(pt, pageIdx) is { } lk)
-                AddLinkMenuItems(_ctxMenu, lk.target, lk.annotIndex, pageIdx);
+                AddObjectCard(_ctxMenu, ActiveViewer.LinkCardExt(lk.target, lk.annotIndex, pageIdx));
             // A review comment from the file gets its own card, unless text is selected: then the page card's
             // selected-text actions come first.
             else if (string.IsNullOrEmpty(_selectedText) && ActiveViewer.CommentAtExt(pageIdx, pt) is { } comment)

@@ -13,19 +13,29 @@ namespace KillerPDF.Shell
         private void ShowObjectCard(ViewerObjectCard card, UIElement target)
         {
             var menu = MakeThemedMenu();
+            AddObjectCard(menu, card);
+            menu.PlacementTarget = target;
+            menu.Placement = PlacementMode.MousePoint;
+            menu.IsOpen = true;
+        }
+
+        // Fills a menu with the card: its own menu for a right-click on an object, or the shared page menu when the
+        // right-click lands on a link in a tiled view.
+        private void AddObjectCard(ContextMenu menu, ViewerObjectCard card)
+        {
             if (TryFindResource("CardMenu") is Style style) menu.Style = style;
-            AddNavRow(menu, card.PageIndex);
-            FrameworkElement? deleteButton = card.Delete is { } delete
-                ? NavRowButton(menu, "\uE74D", "Str_Ctx_DeleteSel", "Del", delete, true) : null;
-            menu.Items.Add(ObjectCardHeader(card.Title, card.Meta, button: deleteButton));
+            if (!card.TilesOnly)
+            {
+                AddNavRow(menu, card.PageIndex);
+                FrameworkElement? deleteButton = card.Delete is { } delete
+                    ? NavRowButton(menu, "\uE74D", "Str_Ctx_DeleteSel", "Del", delete, true) : null;
+                menu.Items.Add(ObjectCardHeader(card.Title, card.Meta, button: deleteButton));
+            }
             IEnumerable<CardTile>[] groups = [.. card.Rows.Select(row => row.Select(ToCardTile))];
             // A customizable card locks nothing, so every tile can be hidden; its spare tiles start in the Hidden drawer.
             var strip = card.CardKey is { } key ? EditableTileGroups(menu, key, card.LockedGlyphs, [], groups) : TileGroups(menu, groups);
             menu.Items.Add(CardSlot(strip, new Thickness(0)));
             FocusFirstActionFromKeyboard(menu, strip);
-            menu.PlacementTarget = target;
-            menu.Placement = PlacementMode.MousePoint;
-            menu.IsOpen = true;
         }
 
         private CardTile ToCardTile(ViewerCardTile t)

@@ -92,8 +92,6 @@ namespace KillerPDF.Shell
         private void CloseEngineDocumentSession() => ActiveViewer.CloseEngineDocumentSessionExt();
         private PdfEngineDocumentSession EnsureEngineDocumentSession() =>
             ActiveViewer.EnsureEngineDocumentSessionExt();
-        private void AddLinkMenuItems(ContextMenu menu, object target, int annotIndex, int pageIndex)
-            => ActiveViewer.AddLinkMenuItemsExt(menu, target, annotIndex, pageIndex);
         private const double LinkHitPad = Controls.PdfViewer.LinkHitPadShared;
         internal const string ConfirmLinksSetting = Controls.PdfViewer.ConfirmLinksSetting;
 
