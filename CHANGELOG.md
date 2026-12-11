@@ -4,7 +4,7 @@ All notable changes to KillerPDF are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.9.11] - Unreleased
+## [1.9.11] - 2026-12-10
 
 1.9.11 opens long documents faster, draws line-heavy pages such as CAD sheets nearly three times faster, keeps the language menu open after a pick, and copies turned schematic labels in reading order. It also fixes a print window crash and scanned pages that came out blank after redaction.
 
