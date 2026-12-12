@@ -183,14 +183,13 @@ internal static partial class PdfEngineIntegration
         byte[] first, bool includeBookmarks = true)
     {
         try { return (new PdfIncrementalPageEditor(PdfDocument.Open(first)), null); }
-        catch (Exception strict) when (IsImportFailure(strict))
-        {
-            PdfDocument copied = OpenPageSource(first);
-            var editor = new PdfIncrementalPageEditor(PdfDocument.Open(new PdfDocumentBuilder().Build()))
-                .AddImportedDocument(copied, includeBookmarks);
-            return (editor, copied);
-        }
+        catch (Exception strict) when (IsImportFailure(strict)) { return CopyMergeTarget(OpenPageSource(first), includeBookmarks); }
     }
+
+    private static (PdfIncrementalPageEditor Editor, PdfDocument? CopiedFirst) CopyMergeTarget(
+        PdfDocument first, bool includeBookmarks) =>
+        (new PdfIncrementalPageEditor(PdfDocument.Open(new PdfDocumentBuilder().Build()))
+            .AddImportedDocument(first, includeBookmarks), first);
 
     /// <summary>True when the engine can read the file without asking for a password.</summary>
     internal static bool CanReadWithoutPassword(string path)
@@ -1933,13 +1932,23 @@ internal static partial class PdfEngineIntegration
         warnings = [];
 
         var fallback = new MergeBookmarkFallback(index => $"\"{paths[index]}\"");
+        // PDFs whose damage the strict open missed, each with the failure that showed it. The next attempt reads
+        // them through the recovery the viewer opens them with, and each PDF gets that once.
+        var damaged = new Dictionary<string, Exception>(StringComparer.OrdinalIgnoreCase);
         while (true)
         {
             try
             {
-                byte[] merged = MergeFiles(paths, fallback);
+                byte[] merged = MergeFiles(paths, fallback, damaged);
                 warnings = fallback.Warnings;
                 return merged;
+            }
+            // A failure that names no file came from the first one, which the rest are appended to.
+            catch (Exception ex) when (IsParserDamage(ex)
+                && (ex.Data[ImportSourceMarker] as string ?? paths[0]) is string path
+                && string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase)
+                && damaged.TryAdd(path, ex))
+            {
             }
             catch (Exception ex) when (IsBookmarkGraphFailure(ex) && fallback.Advance())
             {
@@ -1948,7 +1957,8 @@ internal static partial class PdfEngineIntegration
         }
     }
 
-    private static byte[] MergeFiles(IReadOnlyList<string> paths, MergeBookmarkFallback fallback)
+    private static byte[] MergeFiles(IReadOnlyList<string> paths, MergeBookmarkFallback fallback,
+        IReadOnlyDictionary<string, Exception> damaged)
     {
         bool firstIsPdf = string.Equals(Path.GetExtension(paths[0]), ".pdf",
             StringComparison.OrdinalIgnoreCase);
@@ -1959,8 +1969,11 @@ internal static partial class PdfEngineIntegration
         {
             if (firstIsPdf)
             {
-                (editor, PdfDocument? copiedFirst) = OpenMergeTarget(
-                    File.ReadAllBytes(paths[0]), !fallback.Omitted.Contains(0));
+                byte[] first = File.ReadAllBytes(paths[0]);
+                bool withBookmarks = !fallback.Omitted.Contains(0);
+                (editor, PdfDocument? copiedFirst) = damaged.TryGetValue(paths[0], out Exception? strict)
+                    ? CopyMergeTarget(RecoverPageSource(first, strict.InnerException ?? strict), withBookmarks)
+                    : OpenMergeTarget(first, withBookmarks);
                 if (copiedFirst is not null)
                 {
                     sourcePaths.Add(copiedFirst, paths[0]);
@@ -1983,7 +1996,9 @@ internal static partial class PdfEngineIntegration
                 if (string.Equals(Path.GetExtension(path), ".pdf",
                         StringComparison.OrdinalIgnoreCase))
                 {
-                    PdfDocument source = OpenPageSource(File.ReadAllBytes(path));
+                    byte[] bytes = File.ReadAllBytes(path);
+                    PdfDocument source = damaged.TryGetValue(path, out Exception? strict)
+                        ? RecoverPageSource(bytes, strict.InnerException ?? strict) : OpenPageSource(bytes);
                     sourcePaths.Add(source, path);
                     indexes.Add(source, index);
                     editor.AddImportedDocument(source, !fallback.Omitted.Contains(index));

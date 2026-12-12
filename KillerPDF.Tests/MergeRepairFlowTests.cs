@@ -95,8 +95,10 @@ public sealed class MergeRepairFlowTests : IDisposable
         Exception failure = Assert.ThrowsAny<Exception>(() => PdfEngineIntegration.ValidateImportable(path));
 
         Assert.True(PdfEngineIntegration.IsParserDamage(failure), failure.GetType().Name + ": " + failure.Message);
-        // The real merge fails on the same file, which is why the check has to.
-        Assert.ThrowsAny<Exception>(() => PdfEngineIntegration.MergeFiles([Write("plain.pdf", Plain()), path]));
+        // Inserting the same file fails, which is why the check has to.
+        string target = Write("plain.pdf", Plain());
+        Assert.ThrowsAny<Exception>(() => PdfEngineIntegration.InsertDocuments(
+            target, [new PdfEngineIntegration.ImportedDocument(path, [0])], 1));
     }
 
     [Theory]
@@ -292,7 +294,7 @@ public sealed class MergeRepairFlowTests : IDisposable
         string folder = Path.Combine(_directory, "bookmarks");
         Directory.CreateDirectory(folder);
         string path = Path.Combine(folder, "bad.pdf");
-        File.WriteAllBytes(path, LazilyDamaged());
+        File.WriteAllText(path, "This is not a PDF.");
 
         var failure = Assert.ThrowsAny<Exception>(() =>
             PdfEngineIntegration.MergeFiles([Write("plain.pdf", Plain()), path]));
@@ -443,6 +445,32 @@ public sealed class MergeRepairFlowTests : IDisposable
         int end = source.IndexOf("\n" + indent + "}", signature.Index, StringComparison.Ordinal);
         Assert.True(end > 0, name + " has no closing brace.");
         return source[signature.Index..end];
+    }
+
+    // The command line and the scan and picture imports merge here. The first PDF is appended to rather than copied, so
+    // damage in it is met in a different place than damage in a later one.
+    [Theory]
+    [InlineData("role map", true)]
+    [InlineData("role map", false)]
+    [InlineData("font", true)]
+    [InlineData("font", false)]
+    [InlineData("catalog", true)]
+    [InlineData("catalog", false)]
+    public void MergeFilesTakesAFileThatNamesADictionaryKeyTwice(string where, bool first)
+    {
+        string repeated = Write("repeated.pdf", RepeatedKey(where));
+        string tagged = Write("tagged.pdf", RepeatedKey("nowhere"));
+
+        byte[] merged = PdfEngineIntegration.MergeFiles(
+            first ? [repeated, tagged] : [tagged, repeated], out IReadOnlyList<string> warnings);
+
+        Assert.Empty(warnings);
+        // Read as the viewer reads it: a first file that could be appended to keeps its own bytes, damage included.
+        PdfDocument combined = PdfEngineIntegration.OpenForReading(merged);
+        Assert.Equal(2, PdfPageInformation.Read(combined).Count);
+        var pages = new PdfPageContentReader(combined);
+        Assert.Contains("Kept", pages.Read(0).Text);
+        Assert.Contains("Kept", pages.Read(1).Text);
     }
 
     // One tagged page reading "Kept", with a key named twice in the role map, the page's font or the catalog.
