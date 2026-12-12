@@ -404,11 +404,24 @@ namespace KillerPDF.Shell
             SyncRailPanelButtons();   // the open panel's rail button is lit only while the sidebar is open
         }
 
-        /// <summary>A language switch turned the window, so the collapse arrow turns with it.</summary>
+        // The footer's and the strip's scroll buttons trade sides in a right-to-left window, so the one that
+        // scrolls back sits on the right and is named for it. The arrows turn by themselves (SideArrow).
+        private void NameScrollButtons()
+        {
+            bool mirrored = FlowDirection == FlowDirection.RightToLeft;
+            foreach (Button? back in new[] { FooterToolsPrevious, _stripRailPrevious })
+                back?.SetResourceReference(ToolTipProperty, mirrored ? "Str_Scroll_Right" : "Str_Scroll_Left");
+            foreach (Button? on in new[] { FooterToolsNext, _stripRailNext })
+                on?.SetResourceReference(ToolTipProperty, mirrored ? "Str_Scroll_Left" : "Str_Scroll_Right");
+        }
+
+        /// <summary>A language switch turned the window, so the collapse arrow and the scroll buttons' names turn with it.</summary>
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);
-            if (e.Property == FlowDirectionProperty) UpdateSidebarToggleGlyph();
+            if (e.Property != FlowDirectionProperty) return;
+            UpdateSidebarToggleGlyph();
+            NameScrollButtons();
         }
 
         private void SelectSidebarSide(SidebarSide side)
@@ -762,8 +775,9 @@ namespace KillerPDF.Shell
             };
             Grid.SetColumn(_stripRailScroll, 1);
             host.Children.Add(_stripRailScroll);
-            _stripRailPrevious = OverflowButton("RailOverflowPrevious", "\uE76B", "Str_Scroll_Left", -1);
-            _stripRailNext = OverflowButton("RailOverflowNext", "\uE76C", "Str_Scroll_Right", 1);
+            _stripRailPrevious = OverflowButton("RailOverflowPrevious", "\uE76B", -1);
+            _stripRailNext = OverflowButton("RailOverflowNext", "\uE76C", 1);
+            NameScrollButtons();
             Grid.SetColumn(_stripRailNext, 2);
             host.Children.Add(_stripRailPrevious);
             host.Children.Add(_stripRailNext);
@@ -774,16 +788,16 @@ namespace KillerPDF.Shell
             return host;
         }
 
-        private Button OverflowButton(string name, string glyph, string label, int direction)
+        private Button OverflowButton(string name, string glyph, int direction)
         {
             var button = new Button
             {
-                Name = name, Content = glyph,
+                Name = name,
                 Style = (Style)FindResource("RailChevronBtn"),
                 VerticalAlignment = VerticalAlignment.Center,
                 Visibility = Visibility.Collapsed,
             };
-            button.SetResourceReference(ToolTipProperty, label);
+            SideArrow.SetGlyph(button, glyph);
             button.Click += (_, _) =>
             {
                 if (_stripRailScroll is not { } scroll) return;

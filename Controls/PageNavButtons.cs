@@ -26,9 +26,8 @@ internal static class PageNavButtons
     private static Button Make(string labelKey, int glyph, Action onClick)
     {
         string name = Application.Current?.TryFindResource(labelKey) as string ?? labelKey;
-        var button = new PageNavButton
+        var button = new PageNavButton(glyph)
         {
-            Content = Chevron(glyph),
             ToolTip = name,
             Width = 32,
             Height = KillerPDF.Controls.PageWindowLayout.ControlHeight,
@@ -47,10 +46,11 @@ internal static class PageNavButtons
 
     // An MDL2 glyph fills its em square top to bottom but its ink sits a third of a pixel off the square's middle
     // across, toward the point. A square text box the size of the font centers it up and down; the shift measured
-    // from the glyph's own outline centers it across, whatever the font size.
-    private static TextBlock Chevron(int codePoint)
+    // from the glyph's own outline centers it across, whatever the font size. In a right-to-left window the two
+    // buttons trade sides, so the chevron turns to keep pointing outward, and a shift across runs the other way.
+    private static TextBlock Chevron(int codePoint, FlowDirection flow)
     {
-        string text = char.ConvertFromUtf32(codePoint);
+        string text = KillerPDF.Controls.SideArrow.For(char.ConvertFromUtf32(codePoint), flow);
         var glyph = new TextBlock
         {
             Text = text,
@@ -72,9 +72,12 @@ internal static class PageNavButtons
                 GlyphSize, Brushes.Black, 1.0);
             Rect ink = formatted.BuildGeometry(new Point(0, 0)).Bounds;
             if (!ink.IsEmpty)
+            {
+                double across = formatted.WidthIncludingTrailingWhitespace / 2 - (ink.Left + ink.Right) / 2;
                 glyph.RenderTransform = new TranslateTransform(
-                    formatted.WidthIncludingTrailingWhitespace / 2 - (ink.Left + ink.Right) / 2,
+                    flow == FlowDirection.RightToLeft ? -across : across,
                     formatted.Height / 2 - (ink.Top + ink.Bottom) / 2);
+            }
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
@@ -89,8 +92,12 @@ internal static class PageNavButtons
     /// </summary>
     private sealed class PageNavButton : Button
     {
-        internal PageNavButton()
+        private readonly int _glyph;
+
+        internal PageNavButton(int glyph)
         {
+            _glyph = glyph;
+            Content = Chevron(glyph, FlowDirection);
             SetResourceReference(StyleProperty, "OutlineButton");
             SetResourceReference(BackgroundProperty, "ChipFaceBrush");
             SetResourceReference(BorderBrushProperty, "ChipEdgeBrush");
@@ -102,6 +109,8 @@ internal static class PageNavButtons
             base.OnPropertyChanged(e);
             if (e.Property == IsMouseOverProperty || e.Property == IsPressedProperty || e.Property == IsEnabledProperty)
                 ApplyForeground();
+            else if (e.Property == FlowDirectionProperty)
+                Content = Chevron(_glyph, FlowDirection);
         }
 
         // The template's hover trigger sets the accent fill on its inner border; the text follows here, because a

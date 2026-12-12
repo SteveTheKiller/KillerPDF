@@ -371,10 +371,10 @@ namespace KillerPDF.Shell
         {
             var button = new Button
             {
-                Content = glyph,
                 IsEnabled = enabled,
                 ToolTip = cap is null ? Loc(labelKey) : WithGesture(Loc(labelKey), cap),
             };
+            SideArrow.SetGlyph(button, glyph);   // Back and Forward trade sides right to left, so their arrows turn
             if (TryFindResource("ToolbarButton") is Style style) button.Style = style;
             // Slimmer than a 36x32 toolbar button, so the nav row never runs wider than the card's three tiles
             // (Steve 2026-11-23).

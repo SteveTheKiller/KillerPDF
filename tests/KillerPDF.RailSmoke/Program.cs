@@ -74,6 +74,7 @@ internal static class Program
             var buttons = stack.Children.OfType<Button>().ToArray();
             var before = buttons.Select(button => Describe(button, rail)).ToArray();
             Save(window, "initial.png");
+            CheckArrows(window, rail);
             var scroll = Descendants<ScrollViewer>(rail).FirstOrDefault(view => IsAncestor(view, stack));
             bool needsOverflow = before.Any(item => item.Outside);
             var next = Descendants<Button>(rail).FirstOrDefault(button => button.Name == "RailOverflowNext");
@@ -494,6 +495,96 @@ internal static class Program
             throw new InvalidOperationException("Smoke data escaped the owned scratch folder.");
         Console.WriteLine("SmokeDataRoot=" + smokeRoot);
         return app;
+    }
+
+    private const string PointsLeft = "", PointsRight = "", ArrowLeft = "", ArrowRight = "";
+
+    // Every side arrow points the way its button goes on screen. Of two buttons that step back and on, the one
+    // further right points right; an arrow that opens something points the way the language reads.
+    private static void CheckArrows(Window window, FrameworkElement rail)
+    {
+        bool mirrored = window.FlowDirection == FlowDirection.RightToLeft;
+        string onward = mirrored ? PointsLeft : PointsRight;
+        var wrong = new List<string>();
+        void Same(string what, string expected, string? actual)
+        {
+            if (actual != expected) wrong.Add($"{what} (U+{(actual is { Length: 1 } ? ((int)actual[0]).ToString("X4", CultureInfo.InvariantCulture) : "none")})");
+        }
+        static double Middle(FrameworkElement element) => element.PointToScreen(new Point(element.ActualWidth / 2, 0)).X;
+        static string? Drawn(Button button) => (button.Content as string) ?? (button.Content as TextBlock)?.Text;
+        void Pair(string what, Button back, Button on)
+        {
+            bool onIsRight = Middle(on) > Middle(back);
+            if (onIsRight == mirrored) wrong.Add(what + " (the two buttons did not trade sides)");
+            Same(what + " back", onIsRight ? PointsLeft : PointsRight, Drawn(back));
+            Same(what + " on", onIsRight ? PointsRight : PointsLeft, Drawn(on));
+        }
+        object? Call(string method, params object?[] values) => window.GetType().GetMethod(method, Members)!.Invoke(window, values);
+
+        var shown = new List<(UIElement Element, Visibility Was)>();
+        Button Show(string name)
+        {
+            var button = (Button)window.FindName(name);
+            for (UIElement? part = button; part is not null && !ReferenceEquals(part, window); part = VisualTreeHelper.GetParent(part) as UIElement)
+                if (part.Visibility != Visibility.Visible) { shown.Add((part, part.Visibility)); part.Visibility = Visibility.Visible; }
+            return button;
+        }
+        Button previousPage = Show("PreviousPageBtn"), nextPage = Show("NextPageBtn");
+        Button footerBack = Show("FooterToolsPrevious"), footerOn = Show("FooterToolsNext");
+        var result = Show("ComparisonResultButton");
+        var regions = (StackPanel)window.FindName("ComparisonRegionNavigation");
+        shown.Add((regions, regions.Visibility)); regions.Visibility = Visibility.Visible;
+        window.UpdateLayout();
+        Save(window, "arrows.png");
+        Pair("page buttons", previousPage, nextPage);
+        Pair("footer tools", footerBack, footerOn);
+        Same("comparison details", onward, ((StackPanel)result.Content).Children.OfType<TextBlock>().Last().Text);
+        Button[] steps = regions.Children.OfType<Button>().ToArray();
+        Pair("comparison differences", steps[0], steps[1]);
+        foreach (var (element, was) in shown) element.Visibility = was;
+
+        var ends = Descendants<Button>(rail).Where(button => button.Name is "RailOverflowPrevious" or "RailOverflowNext")
+            .OrderBy(button => button.Name == "RailOverflowNext").Append(footerBack).Append(footerOn).ToArray();
+        string scrollLeft = (string)window.FindResource("Str_Scroll_Left"), scrollRight = (string)window.FindResource("Str_Scroll_Right");
+        foreach (Button end in ends)
+            if ((string)end.ToolTip != (Drawn(end) == PointsLeft ? scrollLeft : scrollRight)) wrong.Add(end.Name + " (its name and its arrow disagree)");
+        for (int at = 0; at + 1 < ends.Length; at += 2)
+        {
+            Same(ends[at].Name, mirrored ? PointsRight : PointsLeft, Drawn(ends[at]));
+            Same(ends[at + 1].Name, onward, Drawn(ends[at + 1]));
+        }
+
+        var builders = Application.ResourceAssembly.GetType("KillerPDF.PageNavButtons", true)!;
+        Button Built(string name) => (Button)builders.GetMethod(name, Members)!.Invoke(null, [(Action)(() => { })])!;
+        Button back = Built("Previous"), on = Built("Next");
+        _ = new StackPanel { FlowDirection = window.FlowDirection, Children = { back, on } };
+        Same("preview previous page", mirrored ? PointsRight : PointsLeft, Drawn(back));
+        Same("preview next page", onward, Drawn(on));
+
+        var menu = new ContextMenu { PlacementTarget = window, Placement = System.Windows.Controls.Primitives.PlacementMode.Relative };
+        var submenu = new MenuItem { Header = "Submenu" };
+        submenu.Items.Add(new MenuItem { Header = "Item" });
+        menu.Items.Add(submenu);
+        var row = new StackPanel { FlowDirection = window.FlowDirection };
+        row.Children.Add((Button)Call("NavRowButton", menu, ArrowLeft, "Str_Kb_Back", null, (Action)(() => { }), true)!);
+        row.Children.Add((Button)Call("NavRowButton", menu, ArrowRight, "Str_Kb_Forward", null, (Action)(() => { }), true)!);
+        Same("menu Back", mirrored ? ArrowRight : ArrowLeft, Drawn((Button)row.Children[0]));
+        Same("menu Forward", mirrored ? ArrowLeft : ArrowRight, Drawn((Button)row.Children[1]));
+        menu.IsOpen = true; Pump(150);
+        Same("submenu", onward, ((TextBlock)submenu.Template.FindName("SubArrow", submenu)).Text);
+        menu.IsOpen = false; Pump(50);
+
+        Call("ShowSearchBar"); Pump(50);
+        var replace = (Button)window.GetType().GetField("_replaceToggleBtn", Members)!.GetValue(window)!;
+        Same("replace row shut", onward, Drawn(replace));
+        Call("SetReplaceRowVisible", true);
+        Same("replace row open", "", Drawn(replace));
+        Call("SetReplaceRowVisible", false);
+        Same("replace row shut again", onward, Drawn(replace));
+        Call("CloseSearchBar"); Pump(250);
+
+        if (wrong.Count > 0) throw new InvalidOperationException("Arrows point the wrong way: " + string.Join(", ", wrong));
+        Console.WriteLine("PASS side arrows point the way they go");
     }
 
     private static bool IsAncestor(DependencyObject ancestor, DependencyObject element)

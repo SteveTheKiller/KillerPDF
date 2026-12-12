@@ -800,6 +800,10 @@
                             <Trigger Property="Role" Value="TopLevelHeader">
                                 <Setter TargetName="SubArrow" Property="Visibility" Value="Visible"/>
                             </Trigger>
+                            <!-- Right to left, the submenu opens on the left and the arrow points there. -->
+                            <Trigger Property="FlowDirection" Value="RightToLeft">
+                                <Setter TargetName="SubArrow" Property="Text" Value="&#xE76B;"/>
+                            </Trigger>
                             <!-- The whole row dims, words and icon included. MenuBd is only the background beside
                                  them, so dimming it alone left disabled rows looking available (#504). -->
                             <Trigger Property="IsEnabled" Value="False">
@@ -1727,10 +1731,10 @@
                 <StackPanel x:Name="PageNavigationHost" Grid.Column="1" Orientation="Horizontal"
                             VerticalAlignment="Center" Margin="8,0,0,0" Visibility="Collapsed">
                     <Button x:Name="PreviousPageBtn" Style="{StaticResource PageNavigationButton}"
-                            Content="&#xE76B;" Visibility="Collapsed" Click="PreviousPage_Click"
+                            ctrl:SideArrow.Glyph="&#xE76B;" Visibility="Collapsed" Click="PreviousPage_Click"
                             AutomationProperties.Name="{DynamicResource Str_Kb_PrevPage}"/>
                     <Button x:Name="NextPageBtn" Style="{StaticResource PageNavigationButton}"
-                            Content="&#xE76C;" Visibility="Collapsed" Click="NextPage_Click"
+                            ctrl:SideArrow.Glyph="&#xE76C;" Visibility="Collapsed" Click="NextPage_Click"
                             AutomationProperties.Name="{DynamicResource Str_Kb_NextPage}"/>
                 </StackPanel>
                 <!-- File name: takes the middle space and truncates before the window buttons -->
@@ -2791,7 +2795,7 @@
                                             <TextBlock x:Name="ComparisonResultText" FontFamily="{DynamicResource MenuFontFamily}"
                                                        FontSize="{DynamicResource MenuFontSize}" Foreground="{DynamicResource ComparisonBarForegroundBrush}"
                                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="280"/>
-                                            <a11y:Glyph Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                            <a11y:Glyph ctrl:SideArrow.Glyph="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                                        Foreground="{DynamicResource ComparisonBarForegroundBrush}" Margin="8,0,1,0" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -2799,7 +2803,7 @@
                                         <Button Width="24" Height="24" Padding="0" Style="{StaticResource ComparisonBarButton}"
                                                 Foreground="{DynamicResource ComparisonBarForegroundBrush}"
                                                 Click="ComparisonPreviousDifference_Click" ToolTip="{DynamicResource Str_Compare_PreviousRegion}">
-                                            <a11y:Glyph Text="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
+                                            <a11y:Glyph ctrl:SideArrow.Glyph="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
                                         </Button>
                                         <TextBlock x:Name="ComparisonRegionText" Effect="{DynamicResource ComparisonBarTextEffect}" MinWidth="38" TextAlignment="Center"
                                                    FontFamily="{DynamicResource MenuFontFamily}" FontSize="{DynamicResource MenuFontSize}"
@@ -2807,7 +2811,7 @@
                                         <Button Width="24" Height="24" Padding="0" Style="{StaticResource ComparisonBarButton}"
                                                 Foreground="{DynamicResource ComparisonBarForegroundBrush}"
                                                 Click="ComparisonNextDifference_Click" ToolTip="{DynamicResource Str_Compare_NextRegion}">
-                                            <a11y:Glyph Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
+                                            <a11y:Glyph ctrl:SideArrow.Glyph="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
                                         </Button>
                                     </StackPanel>
                                     <Button x:Name="ComparisonCloseButtonControl" Grid.Column="4" Width="25" Height="24" Margin="10,0,0,0"
@@ -2910,7 +2914,7 @@
                             BorderThickness="{DynamicResource FooterCellDarkThickness}" Panel.ZIndex="2"/>
                     <Grid x:Name="FooterToolsViewport">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <Button x:Name="FooterToolsPrevious" Content="&#xE76B;" Style="{StaticResource FooterOverflowButton}"
+                        <Button x:Name="FooterToolsPrevious" ctrl:SideArrow.Glyph="&#xE76B;" Style="{StaticResource FooterOverflowButton}"
                                 Visibility="Collapsed" Click="FooterToolsPrevious_Click" ToolTip="{DynamicResource Str_Scroll_Left}"/>
                         <ScrollViewer x:Name="FooterToolsScroll" Grid.Column="1" HorizontalScrollBarVisibility="Hidden"
                                       VerticalScrollBarVisibility="Disabled" CanContentScroll="False" Focusable="False"
@@ -3025,7 +3029,7 @@
                             Click="ZoomIn_Click" ToolTip="{DynamicResource Str_TT_ZoomIn}"/>
                     </StackPanel>
                         </ScrollViewer>
-                        <Button x:Name="FooterToolsNext" Grid.Column="2" Content="&#xE76C;" Style="{StaticResource FooterOverflowButton}"
+                        <Button x:Name="FooterToolsNext" Grid.Column="2" ctrl:SideArrow.Glyph="&#xE76C;" Style="{StaticResource FooterOverflowButton}"
                                 Visibility="Collapsed" Click="FooterToolsNext_Click" ToolTip="{DynamicResource Str_Scroll_Right}"/>
                     </Grid>
                 </Grid>

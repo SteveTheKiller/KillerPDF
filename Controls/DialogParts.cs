@@ -55,15 +55,19 @@ internal static class DialogParts
         return button;
     }
 
-    /// <summary>A Segoe MDL2 glyph sized for an icon action.</summary>
-    internal static TextBlock Glyph(int codePoint, double size = 14) => new()
+    /// <summary>A Segoe MDL2 glyph sized for an icon action. A left or right arrow turns in a right-to-left window.</summary>
+    internal static TextBlock Glyph(int codePoint, double size = 14)
     {
-        Text = char.ConvertFromUtf32(codePoint),
-        FontFamily = new FontFamily("Segoe MDL2 Assets"),
-        FontSize = size,
-        HorizontalAlignment = HorizontalAlignment.Center,
-        VerticalAlignment = VerticalAlignment.Center
-    };
+        var glyph = new TextBlock
+        {
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = size,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        KillerPDF.Controls.SideArrow.SetGlyph(glyph, char.ConvertFromUtf32(codePoint));
+        return glyph;
+    }
 
     /// <summary>
     /// A heading on the left and action icons on the right, on one line above a list or text. An empty title leaves

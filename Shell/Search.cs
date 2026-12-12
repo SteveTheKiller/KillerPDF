@@ -190,7 +190,8 @@ namespace KillerPDF.Shell
 
                 // The chevron at the left opens the replace row, as Ctrl+H does.
                 _replaceToggleBtn = SearchNavBtn("", ShortcutTip("Str_Replace_ToggleTT", "Ctrl:H"),
-                    () => SetReplaceRowVisible(_replaceBox?.Visibility != Visibility.Visible)); // ChevronRight
+                    () => SetReplaceRowVisible(_replaceBox?.Visibility != Visibility.Visible));
+                Controls.SideArrow.SetGlyph(_replaceToggleBtn, ""); // ChevronRight
 
                 Button ReplaceBtn(string label, string tip, Action onClick)
                 {
@@ -446,7 +447,8 @@ namespace KillerPDF.Shell
             var state = visible ? Visibility.Visible : Visibility.Collapsed;
             _replaceBox?.Visibility = state;
             _replaceActions?.Visibility = state;
-            _replaceToggleBtn?.Content = visible ? "\ue70d" : "\ue76c";   // ChevronDown / ChevronRight
+            if (_replaceToggleBtn is not null)
+                Controls.SideArrow.SetGlyph(_replaceToggleBtn, visible ? "\ue70d" : "\ue76c");   // ChevronDown / ChevronRight
         }
 
         // Alt+C and Alt+W flip Match case and Whole word from either box.

@@ -38,10 +38,10 @@ namespace KillerPDF.Shell
             => new(char.ConvertFromUtf32(0xE700), caption, keys, toggle) { Checked = shown };
 
         /// <summary>The page navigation buttons toggle, filled while the buttons are on. E76C is the next page
-        /// button's own chevron (MainWindow.xaml NextPageBtn). The full sentence is the tooltip and accessible
+        /// button's own chevron (MainWindow.xaml NextPageBtn), turned as that one is right to left. The full sentence is the tooltip and accessible
         /// name; the tile shows the short caption, which fits without trimming.</summary>
         internal static KillerFamily.Controls.CardTile PageNavigationTile(string caption, string shown, string? keys, bool on, System.Action toggle)
-            => new(char.ConvertFromUtf32(0xE76C), caption, keys, toggle) { Checked = on, Shown = shown };
+            => new(Controls.SideArrow.For(char.ConvertFromUtf32(0xE76C), Services.LayoutDirection.Current), caption, keys, toggle) { Checked = on, Shown = shown };
 
         partial void SystemMenuOpening() => SyncPageNavigationButtons();
     }

@@ -10,7 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
-- In Arabic, Hebrew, Persian and Urdu, the sidebar's arrow points the way the panel opens and closes.
+- In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
 
 ### Changed
 
