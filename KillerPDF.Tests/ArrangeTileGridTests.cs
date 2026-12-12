@@ -39,7 +39,7 @@ public sealed class ArrangeTileGridTests
     {
         string kit = File.ReadAllText(Path.Combine(RepoRoot(), "Controls", "CardBuilder.cs"));
         Assert.Contains("public IReadOnlyList<IReadOnlyList<CardTile>>? FlyoutTiles", kit);
-        Assert.Contains("TileGridFlyout(card, button, caption, groups)", kit);
+        Assert.Contains("TileGridFlyout(card, button, caption, groups, rows)", kit);
     }
 
     private static string RepoRoot()

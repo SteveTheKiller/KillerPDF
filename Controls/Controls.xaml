@@ -801,6 +801,11 @@
                             <Setter TargetName="PART_MonthView" Property="Visibility" Value="Hidden"/>
                             <Setter TargetName="PART_YearView" Property="Visibility" Value="Visible"/>
                         </DataTrigger>
+                        <!-- Right to left, the two buttons trade sides and their arrows still point outward. -->
+                        <Trigger Property="FlowDirection" Value="RightToLeft">
+                            <Setter TargetName="PART_PreviousButton" Property="Content" Value="&#xE76C;"/>
+                            <Setter TargetName="PART_NextButton" Property="Content" Value="&#xE76B;"/>
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -1344,6 +1349,10 @@
                         </Trigger>
                         <Trigger Property="Role" Value="TopLevelHeader">
                             <Setter TargetName="SubArrow" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <!-- Right to left, the submenu opens on the left and the arrow points there. -->
+                        <Trigger Property="FlowDirection" Value="RightToLeft">
+                            <Setter TargetName="SubArrow" Property="Text" Value="&#xE76B;"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="MenuBd" Property="Opacity" Value="0.4"/>
@@ -2077,6 +2086,54 @@
                             <Setter TargetName="capOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
                         </Trigger>
                         <Trigger Property="snap:SnapLayouts.IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBg}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
+                            <Setter TargetName="capLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
+                            <Setter TargetName="capDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
+                            <Setter TargetName="capInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
+                            <Setter TargetName="capOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The open database in the title bar: its icon and its name in one button with one outline, one hover and
+         one press, so the two read as one thing and apart from the tabs beside them. The outline stands clear
+         of the bar's top and foot. A flat theme draws it as one raised caption button. -->
+    <Style x:Key="TitleNameButton" TargetType="Button">
+        <Setter Property="AutomationProperties.Name" Value="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}"/>
+        <Setter Property="Background" Value="{DynamicResource CaptionButtonBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource CaptionGlyphBrush}"/>
+        <Setter Property="Height" Value="{DynamicResource CaptionButtonHeight}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Grid Margin="{DynamicResource TitleNameInset}">
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ControlCornerRadius}"/>
+                            <!-- The footer dividers' color and strength: the pane edge color vanishes on some theme's bar. -->
+                            <Border IsHitTestVisible="False" Opacity="0.4" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                    BorderBrush="{DynamicResource TextFooter}" BorderThickness="{DynamicResource TitleNameEdge}"/>
+                            <ContentPresenter Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border x:Name="capLight" IsHitTestVisible="False"
+                                    BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
+                            <Border x:Name="capDark" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
+                                    BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/>
+                            <Border x:Name="capInnerLight" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
+                                    BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
+                            <Border x:Name="capOuterDark" IsHitTestVisible="False"
+                                    BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CaptionHoverBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource OutlineHoverTextBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBg}"/>
                             <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
                             <Setter TargetName="capLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>

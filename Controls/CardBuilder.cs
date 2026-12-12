@@ -52,8 +52,10 @@ namespace KillerFamily.Controls
     /// Keys is the shortcut as it reads ("Ctrl+C"), drawn on the tile's second line while shortcuts show in menus.
     /// Mirror flips the glyph left to right. Flyout: the tile opens these rows beside itself instead of acting.
     /// FlyoutTiles: the tile opens these groups of tiles beside itself instead, as a small card on the family grid
-    /// (three across, one group per row), for a set of related actions too long for rows.
+    /// (three across, one group per row), for a set of related actions too long for rows. A tile with both opens
+    /// one flyout: the rows as a list above the tiles.
     /// Checked: an on/off command, filled while on. KeepsOpen: the tile flips in place and the card stays open.
+    /// GlyphColor: the glyph drawn in this color instead of the theme's, for a tile whose icon is a status light.
     /// </summary>
     public sealed record CardTile(string Glyph, string Caption, string? Keys, Action? Run, bool Mirror = false, bool Enabled = true)
     {
@@ -64,6 +66,7 @@ namespace KillerFamily.Controls
         public IReadOnlyList<IReadOnlyList<CardTile>>? FlyoutTiles { get; init; }
         public bool? Checked { get; init; }
         public bool KeepsOpen { get; init; }
+        public Brush? GlyphColor { get; init; }
         /// <summary>The tile's stable name for a customized card (CardEdit). Defaults to the glyph, plus "~" when
         /// mirrored, which is unique on a card because two tiles never share a glyph unless one is mirrored.</summary>
         public string? Id { get; init; }
@@ -211,7 +214,7 @@ namespace KillerFamily.Controls
             return clip;
         }
 
-        /// <summary>A header icon: an MDL2 glyph in a 32px box, in the colour behind <paramref name="brushKey"/>.</summary>
+        /// <summary>A header icon: an MDL2 glyph in a 32px box, in the color behind <paramref name="brushKey"/>.</summary>
         public static FrameworkElement HeaderGlyph(string glyph, string brushKey)
         {
             var mark = new TextBlock
@@ -242,7 +245,7 @@ namespace KillerFamily.Controls
             return fade;
         }
 
-        /// <summary>A 1px card divider in the colour behind <paramref name="brushKey"/>, faded at both ends.</summary>
+        /// <summary>A 1px card divider in the color behind <paramref name="brushKey"/>, faded at both ends.</summary>
         public static Border Rule(string brushKey, Thickness margin)
         {
             var rule = new Border { Height = 1, Margin = margin, SnapsToDevicePixels = true, OpacityMask = DividerFade };
@@ -324,10 +327,12 @@ namespace KillerFamily.Controls
         ///    inside its tile; it never widens the card, unless one word is wider than a caption (FitLongestWord,
         ///    Steve 2026-11-28). The other exception (Steve 2026-11-23): a fixed card of exactly
         ///    four tiles that would leave a tile alone on a row is one row of four instead, wider by one tile, since a
-        ///    lone tile with two empty spots beside it looks wrong.
+        ///    lone tile with two empty spots beside it looks wrong. A fixed card of one or two tiles is only as wide as
+        ///    its tiles (Steve 2026-12-10), so no card has empty cells beside a short first row.
         /// 2. Related tiles are one group and share a row: Copy, Cut and Paste; the turns; Save and Replace; Raise and
         ///    Lower. A group never shares a row with another group, and a group longer than a row continues on the
-        ///    next row; an unfilled row stays blank on the right instead of borrowing a tile from the next group.
+        ///    next row. Two or more tiles on an unfilled row share its whole width, and one alone sits in the middle, so
+        ///    no row ends in a blank tile and none borrows a tile from the next group (Steve 2026-12-12).
         /// 3. Groups run most used first: the clipboard row leads, a destructive tile (Clear) goes last, and Delete on
         ///    a card for one thing sits in the header, not in the grid.
         /// 4. A tile that only sometimes applies keeps its spot dimmed (Paste with nothing to paste), so the rows
@@ -350,6 +355,14 @@ namespace KillerFamily.Controls
                     card.MinWidth = card.MaxWidth = (card.MaxWidth - 44) / CardColumns * RowOfFour + 44;
                 columns = RowOfFour;
             }
+            else if (columns == CardColumns && lists.Sum(l => l.Count) is var count and > 0 and < CardColumns)
+            {
+                // Fewer tiles than a row: the card is only as wide as its tiles, with no empty cells (Steve 2026-12-10).
+                if (card.MaxWidth is > 44 and < double.PositiveInfinity)
+                    card.MinWidth = card.MaxWidth = (card.MaxWidth - 44) / CardColumns * count + 44;
+                lists = [lists.SelectMany(l => l).ToList()];
+                columns = count;
+            }
             return GroupGrid(card, name, lists, columns);
         }
 
@@ -360,7 +373,7 @@ namespace KillerFamily.Controls
         private static bool IsRowOfFour(List<List<CardTile>> lists, int columns)
             => columns == CardColumns && lists.Sum(l => l.Count) == RowOfFour && lists.Any(l => l.Count % CardColumns == 1);
 
-        private static Border GroupGrid(ContextMenu card, string name, List<List<CardTile>> lists, int columns, TileGrid? measureFrom = null)
+        private static Border GroupGrid(ContextMenu card, string name, List<List<CardTile>> lists, int columns, TileGrid? measureFrom = null, bool fillRows = true)
         {
             var cells = new List<CardTile?>();
             foreach (var list in lists)
@@ -380,6 +393,12 @@ namespace KillerFamily.Controls
                 Grid.SetRow(grid.Children[i], i / columns);
                 Grid.SetColumn(grid.Children[i], i % columns);
             }
+            if (fillRows)
+                for (int r = 0; r < grid.RowDefinitions.Count; r++)
+                {
+                    int tiles = cells.Skip(r * columns).Take(columns).Count(t => t is not null);
+                    if (tiles < columns) grid.ShortRows.Add((r, [.. grid.Children.Cast<UIElement>().Skip(r * columns).Take(tiles)]));
+                }
             if (measureFrom is not null)
                 for (int c = 0; c < columns; c++)
                 {
@@ -414,6 +433,24 @@ namespace KillerFamily.Controls
                 ColumnWidths = new double[ColumnDefinitions.Count];
                 foreach (UIElement child in Children)
                     if (GetColumn(child) is int c && c < ColumnWidths.Length) ColumnWidths[c] = Math.Max(ColumnWidths[c], child.DesiredSize.Width);
+                return size;
+            }
+
+            // The rows with fewer tiles than columns, which would otherwise end in empty cells.
+            public List<(int Row, List<UIElement> Tiles)> ShortRows { get; } = [];
+
+            // Two or more tiles on a short row share the whole width. One alone keeps its size and sits in the middle,
+            // since stretched it would light up the whole row under the pointer.
+            protected override Size ArrangeOverride(Size arrangeSize)
+            {
+                var size = base.ArrangeOverride(arrangeSize);
+                foreach (var (row, tiles) in ShortRows)
+                {
+                    double width = arrangeSize.Width / (tiles.Count == 1 ? ColumnDefinitions.Count : tiles.Count);
+                    double left = (arrangeSize.Width - width * tiles.Count) / 2;
+                    for (int i = 0; i < tiles.Count; i++)
+                        tiles[i].Arrange(new Rect(left + i * width, RowDefinitions[row].Offset, width, RowDefinitions[row].ActualHeight));
+                }
                 return size;
             }
         }
@@ -593,7 +630,7 @@ namespace KillerFamily.Controls
                 if (drawerDrawn is null || !drawerDrawn.SequenceEqual(stashedKeys) || drawerDragged != draggedKey || draggedKey is null)
                 {
                     foreach (var el in owners.Keys.Where(drawerTiles.IsAncestorOf).ToList()) owners.Remove(el);
-                    var drawerStrip = GroupGrid(card, name, stashed.Count > 0 ? [stashed] : [], 2);
+                    var drawerStrip = GroupGrid(card, name, stashed.Count > 0 ? [stashed] : [], 2, fillRows: false);
                     foreach (UIElement el in ((Panel)drawerStrip.Child).Children)
                         if (TileOf(el) is { } tile)
                         {
@@ -1099,7 +1136,7 @@ namespace KillerFamily.Controls
                 // Alt+arrow arrives as a system key, the arrow in SystemKey.
                 var key = e.Key == Key.System ? e.SystemKey : e.Key;
                 bool alt = e.Key == Key.System || (Keyboard.Modifiers & ModifierKeys.Alt) != 0;
-                int by = !alt ? 0 : key switch { Key.Left => -1, Key.Right => 1, Key.Up => -columns, Key.Down => columns, _ => 0 };
+                int by = !alt ? 0 : TileStep(key, columns, root.FlowDirection);
                 if (by != 0) { if (Shift(t, by)) e.Handled = true; return; }
                 if (e.Key is not (Key.Enter or Key.Space)) return;
                 Move(t, !Hidden(t.Key));
@@ -1281,17 +1318,30 @@ namespace KillerFamily.Controls
 
         private static readonly DependencyProperty TileProperty = DependencyProperty.RegisterAttached("Tile", typeof(CardTile), typeof(CardBuilder));
 
-        // Whether a drawer this wide fits between the card face's right edge (in the card's own units) and the right
-        // side of the monitor the card is on. A card not yet on screen counts as fitting.
+        // How far along the order Alt and an arrow move a tile. The tiles run from the right in a right-to-left card, so
+        // Left and Right trade places there and the tile still goes the way the arrow points.
+        internal static int TileStep(Key key, int columns, FlowDirection flow)
+        {
+            int onward = flow == FlowDirection.RightToLeft ? -1 : 1;
+            return key switch { Key.Left => -onward, Key.Right => onward, Key.Up => -columns, Key.Down => columns, _ => 0 };
+        }
+
+        // The keys that go back from a tile's flyout to the card: Escape, and the arrow that points at the card, which is
+        // Right in a right-to-left card because the flyout opens on the left.
+        internal static bool LeavesFlyout(Key key, FlowDirection flow) =>
+            key == Key.Escape || key == (flow == FlowDirection.RightToLeft ? Key.Right : Key.Left);
+
+        // Whether a drawer this wide fits between the card face's right edge (in the card's own units) and the side of
+        // the card's monitor it opens toward: the right, or the left in a right-to-left card, whose units run the other
+        // way on screen. A card not yet on screen counts as fitting.
         private static bool FitsRightOfCard(FrameworkElement card, double faceRight, double width)
         {
             if (PresentationSource.FromVisual(card) is not System.Windows.Interop.HwndSource source) return true;
             IntPtr monitor = MonitorFromWindow(source.Handle, MonitorDefaultToNearest);
             var info = new MonitorInfo { Size = System.Runtime.InteropServices.Marshal.SizeOf<MonitorInfo>() };
             if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return true;
-            Point edge = card.PointToScreen(new Point(faceRight, 0));
             Point far = card.PointToScreen(new Point(faceRight + width, 0));
-            return Math.Max(edge.X, far.X) <= info.Monitor.Right;
+            return far.X >= info.Monitor.Left && far.X <= info.Monitor.Right;
         }
 
         private const uint MonitorDefaultToNearest = 2;
@@ -1458,6 +1508,12 @@ namespace KillerFamily.Controls
                 button.SetResourceReference(FrameworkElement.StyleProperty, "CardQuickButton");
                 bool on = tile.Checked == true;
                 if (tile.Checked is not null) ShowTileState(button, on);
+                if (tile.GlyphColor is { } glyphColor)
+                    // After ShowTileState's own Loaded paint, which would otherwise put the theme's color back.
+                    button.Loaded += (_, _) =>
+                    {
+                        if (button.Template?.FindName("Glyph", button) is TextBlock g) g.Foreground = glyphColor;
+                    };
                 if (tile.Flyout is not null || tile.FlyoutTiles is not null)
                 {
                     ContextMenu? flyout = null;
@@ -1465,7 +1521,7 @@ namespace KillerFamily.Controls
                     var groups = tile.FlyoutTiles;
                     button.Click += (_, _) =>
                     {
-                        flyout ??= groups is not null ? TileGridFlyout(card, button, caption, groups) : TileFlyout(card, button, rows!);
+                        flyout ??= groups is not null ? TileGridFlyout(card, button, caption, groups, rows) : TileFlyout(card, button, rows!);
                         flyout.IsOpen = true;
                     };
                     var cell = WithFlyoutChevron(button);
@@ -1496,7 +1552,12 @@ namespace KillerFamily.Controls
                 UniformGrid u when u.Columns > 0 => u.Columns,
                 _ => list.Count(t => t is not null),
             };
-            FitLongestWord(card, list.Where(t => t is not null).Select(t => (t!.Shown ?? t.Caption).TrimEnd('.', '…').TrimEnd()), across);
+            // A tile grid flyout's tiles take the card's caption width, so their words count too: the card is sized
+            // for them as it opens, rather than jumping wider when the flyout is first built.
+            var captions = list.Where(t => t is not null)
+                .SelectMany(t => new[] { t! }.Concat(t!.FlyoutTiles?.SelectMany(group => group) ?? []))
+                .Select(t => (t.Shown ?? t.Caption).TrimEnd('.', '…').TrimEnd());
+            FitLongestWord(card, captions, across);
             var strip = new Border { Padding = new Thickness(0), Child = grid };
             strip.SetResourceReference(Border.BorderBrushProperty, "MenuBorderBrush");
             AutomationProperties.SetName(strip, name);
@@ -1560,9 +1621,16 @@ namespace KillerFamily.Controls
         {
             var chevron = new TextBlock
             {
-                Text = char.ConvertFromUtf32(0xE76C), FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 8, IsHitTestVisible = false,
+                FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 8, IsHitTestVisible = false,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(30, 12, 0, 0)
             };
+            // It points the way the flyout opens, which is left in a right-to-left card.
+            var arrow = new Style(typeof(TextBlock));
+            arrow.Setters.Add(new Setter(TextBlock.TextProperty, char.ConvertFromUtf32(0xE76C)));
+            var mirrored = new Trigger { Property = FrameworkElement.FlowDirectionProperty, Value = FlowDirection.RightToLeft };
+            mirrored.Setters.Add(new Setter(TextBlock.TextProperty, char.ConvertFromUtf32(0xE76B)));
+            arrow.Triggers.Add(mirrored);
+            chevron.Style = arrow;
             // The chevron takes the tile's own foreground, so it is as bright as the label and dims with it.
             chevron.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(Control.Foreground)) { Source = button });
             var cell = new Grid();
@@ -1593,7 +1661,7 @@ namespace KillerFamily.Controls
                 picked = true;
                 card.IsOpen = false;
             }));
-            flyout.PreviewKeyDown += (_, e) => byKeyboard = e.Key is Key.Escape or Key.Left;
+            flyout.PreviewKeyDown += (_, e) => byKeyboard = LeavesFlyout(e.Key, flyout.FlowDirection);
             flyout.Opened += (_, _) =>
             {
                 picked = byKeyboard = false;
@@ -1617,7 +1685,8 @@ namespace KillerFamily.Controls
         // The tiles a FlyoutTiles tile opens: a small card beside the tile, on the card's own style and width, so its
         // tiles are the card's size. A tile there closes the card it came from, which closes this flyout with it, and
         // then acts. Escape, Left or a click back on the card returns to the card; a click anywhere else closes both.
-        private static ContextMenu TileGridFlyout(ContextMenu card, Button tile, string name, IReadOnlyList<IReadOnlyList<CardTile>> groups)
+        private static ContextMenu TileGridFlyout(ContextMenu card, Button tile, string name, IReadOnlyList<IReadOnlyList<CardTile>> groups,
+            IList<object>? rows = null)
         {
             var flyout = new ContextMenu();
             if (card.Style is { } style) flyout.Style = style;
@@ -1626,9 +1695,21 @@ namespace KillerFamily.Controls
             TextOptions.SetTextRenderingMode(flyout, TextRenderingMode.Grayscale);
             var lists = groups.Select(g => g.ToList()).Where(g => g.Count > 0).ToList();
             // The tiles close the card, not the flyout, so picking one ends the whole menu. Four tiles are two rows of
-            // two, never three and a lone one beside two empty spots (Steve 2026-11-29).
-            int columns = lists.Sum(l => l.Count) == RowOfFour ? 2 : CardColumns;
+            // two, never three and a lone one beside two empty spots (Steve 2026-11-29). One or two tiles narrow the flyout
+            // to their own width instead of leaving empty cells beside them.
+            int count = lists.Sum(l => l.Count);
+            int columns = count == RowOfFour ? 2 : Math.Max(1, Math.Min(count, CardColumns));
             var strip = GroupGrid(card, name, lists, columns);
+            // Rows the tile carries as well sit above the tiles as a plain list; picking one ends the menu like a tile.
+            foreach (object row in rows?.ToList() ?? [])
+            {
+                if (row is FrameworkElement { Parent: ItemsControl owner } fe) owner.Items.Remove(fe);
+                flyout.Items.Add(row);
+            }
+            flyout.AddHandler(MenuItem.ClickEvent, new RoutedEventHandler((_, e) =>
+            {
+                if (e.OriginalSource is MenuItem { HasItems: false, StaysOpenOnClick: false } and not CardSlotItem) card.IsOpen = false;
+            }));
             flyout.Items.Add(Slot(strip, new Thickness(0)));
             AutomationProperties.SetName(flyout, name);
             flyout.PlacementTarget = tile;
@@ -1637,7 +1718,7 @@ namespace KillerFamily.Controls
             bool byKeyboard = false;
             flyout.PreviewKeyDown += (_, e) =>
             {
-                byKeyboard = e.Key is Key.Escape or Key.Left;
+                byKeyboard = LeavesFlyout(e.Key, flyout.FlowDirection);
                 if (byKeyboard) { flyout.IsOpen = false; e.Handled = true; }
             };
             flyout.Opened += (_, _) =>
@@ -1645,7 +1726,14 @@ namespace KillerFamily.Controls
                 byKeyboard = false;
                 // Tiles exactly as wide as the card's: three across is the card's width, two across is two tiles of it.
                 if (card.ActualWidth > 0)
-                    flyout.Width = columns == CardColumns ? card.ActualWidth : (card.ActualWidth - 44) / CardColumns * columns + 44;
+                {
+                    double width = columns == CardColumns ? card.ActualWidth : (card.ActualWidth - 44) / CardColumns * columns + 44;
+                    // A long row (a URL) widens the flyout instead of being cut off.
+                    // The CardMenu style's 280px floor would hold a two-across flyout at the card's width, so the floor
+                    // drops to the flyout's own width too.
+                    if (rows is { Count: > 0 }) flyout.MinWidth = width;
+                    else flyout.MinWidth = flyout.Width = width;
+                }
                 if (InputManager.Current.MostRecentInputDevice is KeyboardDevice)
                     flyout.Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
                         Descendants(strip).OfType<Button>().FirstOrDefault(b => b.IsEnabled)?.Focus());
