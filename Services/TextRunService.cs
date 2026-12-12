@@ -33,7 +33,7 @@ namespace KillerPDF.Services
         public double Bottom;
         public double Left;
         public double Right;
-        public bool RightToLeft;
+        public bool RightToLeft;        // runs leftward across the page: right-to-left text, or left-to-right text upside down
         public KillerPdf.Engine.Documents.PdfWritingDirection WritingDirection;
         public bool Vertical => WritingDirection is KillerPdf.Engine.Documents.PdfWritingDirection.BottomToTop
             or KillerPdf.Engine.Documents.PdfWritingDirection.TopToBottom;
@@ -146,7 +146,10 @@ namespace KillerPDF.Services
             {
                 using var doc = PdfDocument.Open(path, protection);
                 if (pageIdx < doc.NumberOfPages)
-                    runs = Build(doc.GetPage(pageIdx + 1));   // The app facade is 1-based
+                {
+                    var page = doc.GetPage(pageIdx + 1);   // The app facade is 1-based
+                    runs = Build(page, [.. page.GetWords()]);
+                }
             }
             catch { /* encrypted/broken: selection just is not offered on this page */ }
 
@@ -157,7 +160,8 @@ namespace KillerPDF.Services
         // #185 helper: see the call site comment. Bands arrive top-to-bottom; the result is the
         // same tuple shape, reordered so the flattened char order reads one column at a time.
         private static List<(List<KillerPdf.Engine.Documents.PdfExtractedWord> Words, double Top, double Bottom)>
-            OrderColumnAware(List<(List<KillerPdf.Engine.Documents.PdfExtractedWord> Words, double Top, double Bottom)> bands)
+            OrderColumnAware(List<(List<KillerPdf.Engine.Documents.PdfExtractedWord> Words, double Top, double Bottom)> bands,
+                bool upsideDown)
         {
             if (bands.Count < 2) return bands;
 
@@ -165,8 +169,9 @@ namespace KillerPDF.Services
             foreach (var (ws, _, _) in bands)
                 foreach (var w in ws)
                 {
-                    if (w.BoundingBox.Left < textL) textL = w.BoundingBox.Left;
-                    if (w.BoundingBox.Right > textR) textR = w.BoundingBox.Right;
+                    var box = ReadingBox(w, upsideDown);
+                    if (box.Left < textL) textL = box.Left;
+                    if (box.Right > textR) textR = box.Right;
                 }
             double wideW = (textR - textL) * 0.62;   // spans most of the text width = not a column line
 
@@ -205,7 +210,7 @@ namespace KillerPDF.Services
 
             foreach (var (ws, _, _) in bands)
             {
-                var sorted = ws.OrderBy(w => w.BoundingBox.Left).ToList();
+                var sorted = ws.OrderBy(w => ReadingBox(w, upsideDown).Left).ToList();
                 // Split threshold: well past a word space (~0.25em) but below a column gutter.
                 double tw = 0; int tn = 0;
                 foreach (var w in sorted) { tw += w.BoundingBox.Width; tn += Math.Max(1, w.Text.Length); }
@@ -214,7 +219,7 @@ namespace KillerPDF.Services
                 var segs = new List<List<KillerPdf.Engine.Documents.PdfExtractedWord>> { new() { sorted[0] } };
                 for (int i = 1; i < sorted.Count; i++)
                 {
-                    if (sorted[i].BoundingBox.Left - sorted[i - 1].BoundingBox.Right > gapT)
+                    if (ReadingBox(sorted[i], upsideDown).Left - ReadingBox(sorted[i - 1], upsideDown).Right > gapT)
                         segs.Add([]);
                     segs[^1].Add(sorted[i]);
                 }
@@ -223,10 +228,11 @@ namespace KillerPDF.Services
                     double sT = double.MinValue, sB = double.MaxValue, sL = double.MaxValue, sR = double.MinValue;
                     foreach (var w in sws)
                     {
-                        if (w.BoundingBox.Top > sT) sT = w.BoundingBox.Top;
-                        if (w.BoundingBox.Bottom < sB) sB = w.BoundingBox.Bottom;
-                        if (w.BoundingBox.Left < sL) sL = w.BoundingBox.Left;
-                        if (w.BoundingBox.Right > sR) sR = w.BoundingBox.Right;
+                        var box = ReadingBox(w, upsideDown);
+                        if (box.Top > sT) sT = box.Top;
+                        if (box.Bottom < sB) sB = box.Bottom;
+                        if (box.Left < sL) sL = box.Left;
+                        if (box.Right > sR) sR = box.Right;
                     }
                     if (sR - sL >= wideW) { Flush(); reordered.Add((sws, sT, sB)); }
                     else pending.Add((sws, sT, sB, sL, sR));
@@ -458,23 +464,29 @@ namespace KillerPDF.Services
                         if (membership[index] < 0) membership[index] = frame;
             }
         }
-        private static PageTextRuns Build(KillerPdf.Engine.Documents.PdfPageContent page)
-        {
-            var result = new PageTextRuns { PdfWidth = page.Width, PdfHeight = page.Height };
-            var words = page.GetWords().ToList();
-            if (words.Count == 0) return result;
-            var panels = PanelMembership(page, words);
 
+        // Upside-down text runs right to left across the page and its lines climb it. A page with a quarter turn of
+        // its own stores labels that stand on end on screen this way (#560).
+        private static bool IsUpsideDown(KillerPdf.Engine.Documents.PdfExtractedWord word)
+            => word.Letters[0].BaselineDirection.X < -0.5 && !IsVertical(word.Letters[0].WritingDirection);
+
+        // A word's box as its reader sees it: an upside-down word is turned half way round the origin.
+        private static KillerPdf.Engine.Documents.PdfContentBounds ReadingBox(
+            KillerPdf.Engine.Documents.PdfExtractedWord word, bool upsideDown)
+            => upsideDown ? new(-word.BoundingBox.Right, -word.BoundingBox.Top, -word.BoundingBox.Left, -word.BoundingBox.Bottom)
+                : word.BoundingBox;
+
+        // Groups words that run across the page into lines, in reading order.
+        private static List<(List<KillerPdf.Engine.Documents.PdfExtractedWord> Words, double Top, double Bottom)> LevelLines(
+            IEnumerable<KillerPdf.Engine.Documents.PdfExtractedWord> words,
+            Dictionary<KillerPdf.Engine.Documents.PdfExtractedWord, int> panels, bool upsideDown)
+        {
             // Group words into lines: a word joins a line when its vertical band overlaps the line's
             // band by at least half the smaller height. Bands grow as members join.
             var lineWords = new List<(List<KillerPdf.Engine.Documents.PdfExtractedWord> Words, double Top, double Bottom)>();
-            var verticalWords = words.Where(w => IsVertical(w.Letters[0].WritingDirection)).ToList();
-            // Drawn spaces on turned lines, which keep apart words that a narrow space puts close.
-            var turnedSpaces = verticalWords.Count == 0 ? []
-                : page.Letters.Where(l => string.IsNullOrWhiteSpace(l.Value) && IsVertical(l.WritingDirection)).ToList();
-            foreach (var w in words.Except(verticalWords))
+            foreach (var w in words)
             {
-                var bb = w.BoundingBox;
+                var bb = ReadingBox(w, upsideDown);
                 double wTop = bb.Top, wBottom = bb.Bottom;
                 int found = -1;
                 for (int i = 0; i < lineWords.Count; i++)
@@ -507,7 +519,23 @@ namespace KillerPDF.Services
             // and footers spanning the text width - close the open column section, so a
             // title / two columns / footer page keeps a sane order. A single-column page yields
             // one cluster and comes out in exactly the old order.
-            lineWords = OrderColumnAware(lineWords);
+            lineWords = OrderColumnAware(lineWords, upsideDown);
+            return upsideDown ? [.. lineWords.Select(line => (line.Words, -line.Bottom, -line.Top))] : lineWords;
+        }
+
+        private static PageTextRuns Build(KillerPdf.Engine.Documents.PdfPageContent page,
+            List<KillerPdf.Engine.Documents.PdfExtractedWord> words)
+        {
+            var result = new PageTextRuns { PdfWidth = page.Width, PdfHeight = page.Height };
+            if (words.Count == 0) return result;
+            var panels = PanelMembership(page, words);
+
+            var verticalWords = words.Where(w => IsVertical(w.Letters[0].WritingDirection)).ToList();
+            // Drawn spaces on turned lines, which keep apart words that a narrow space puts close.
+            var turnedSpaces = verticalWords.Count == 0 ? []
+                : page.Letters.Where(l => string.IsNullOrWhiteSpace(l.Value) && IsVertical(l.WritingDirection)).ToList();
+            var upsideDownWords = words.Where(IsUpsideDown).ToList();
+            var lineWords = LevelLines(words.Except(verticalWords).Except(upsideDownWords), panels, upsideDown: false);
 
             // Vertical baselines share an X band, not a Y band. Keep their directions separate
             // so crossing or oppositely rotated text cannot become one selectable line.
@@ -552,14 +580,18 @@ namespace KillerPDF.Services
             }
             // Each vertical section reads after every line not wholly below it, so a footer keeps
             // its place. A section stays whole, so its columns never interleave with other lines.
-            foreach (var section in VerticalSections(orderedVertical))
+            // The upside-down lines are one such section, since their own order climbs the page.
+            var sections = VerticalSections(orderedVertical);
+            if (upsideDownWords.Count > 0)
+                sections.Insert(0, [.. LevelLines(upsideDownWords, panels, upsideDown: true).Select(line => line.Words)]);
+            foreach (var section in sections)
             {
                 double sectionBottom = section.Min(group => group.Min(w => w.BoundingBox.Bottom));
                 int insertAt = lineWords.FindLastIndex(line => line.Top > sectionBottom) + 1;
                 // Top only rises again at a column break, so a rise means the slot is inside a
                 // later column. Finish that column first rather than splitting it.
                 double[] tops = [.. lineWords.Take(insertAt)
-                    .Where(line => !IsVertical(line.Words[0].Letters[0].WritingDirection))
+                    .Where(line => !IsVertical(line.Words[0].Letters[0].WritingDirection) && !IsUpsideDown(line.Words[0]))
                     .Select(line => line.Top)];
                 bool inLaterColumn = Enumerable.Range(1, Math.Max(0, tops.Length - 1))
                     .Any(i => tops[i] > tops[i - 1]);
@@ -582,12 +614,14 @@ namespace KillerPDF.Services
             {
                 var (ws, top, bottom) = lineWords[li];
                 bool rtl = IsRightToLeftText(ws.Select(w => w.Text));
+                // Upside down, left-to-right text runs leftward across the page and right-to-left text runs rightward.
+                bool leftward = rtl != IsUpsideDown(ws[0]);
                 var lineDirection = ws[0].Letters[0].WritingDirection;
                 ws.Sort(IsVertical(lineDirection)
                     ? lineDirection == KillerPdf.Engine.Documents.PdfWritingDirection.BottomToTop
                         ? (a, b) => a.BoundingBox.Bottom.CompareTo(b.BoundingBox.Bottom)
                         : (a, b) => b.BoundingBox.Top.CompareTo(a.BoundingBox.Top)
-                    : rtl
+                    : leftward
                     ? (a, b) => b.BoundingBox.Right.CompareTo(a.BoundingBox.Right)
                     : (a, b) => a.BoundingBox.Left.CompareTo(b.BoundingBox.Left));
 
@@ -596,7 +630,7 @@ namespace KillerPDF.Services
                     Start = result.Chars.Count,
                     Top = top,
                     Bottom = bottom,
-                    RightToLeft = rtl,
+                    RightToLeft = leftward,
                     WritingDirection = lineDirection,
                 };
                 KillerPdf.Engine.Documents.PdfExtractedWord? previousWord = null;
@@ -614,7 +648,7 @@ namespace KillerPDF.Services
                     else if (direction == KillerPdf.Engine.Documents.PdfWritingDirection.TopToBottom)
                         letters.Sort((a, b) => b.StartBaseLine.Y.CompareTo(a.StartBaseLine.Y));
                     else
-                        letters.Sort(rtl
+                        letters.Sort(leftward
                             ? (a, b) => b.BoundingBox.Right.CompareTo(a.BoundingBox.Right)
                             : (a, b) => a.BoundingBox.Left.CompareTo(b.BoundingBox.Left));
                     foreach (var letter in letters)
@@ -632,6 +666,16 @@ namespace KillerPDF.Services
                 result.Lines.Add(line);
             }
             return result;
+        }
+
+        /// <summary>The text of some of a page's words in reading order when any of them is turned or upside down,
+        /// or null when they are all level.</summary>
+        internal static string? TurnedRegionText(KillerPdf.Engine.Documents.PdfPageContent page,
+            List<KillerPdf.Engine.Documents.PdfExtractedWord> words)
+        {
+            if (!words.Any(word => IsVertical(word.Letters[0].WritingDirection) || IsUpsideDown(word))) return null;
+            var runs = Build(page, words);
+            return TextForRange(runs, 0, runs.Chars.Count, out _);
         }
 
         // Schematic labels place each turned glyph on its own, often drawn out of order, so

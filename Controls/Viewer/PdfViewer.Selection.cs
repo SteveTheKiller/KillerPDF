@@ -512,7 +512,7 @@ namespace KillerPDF.Controls
                     return;
                 }
 
-                _selectedText = WordsToText(words);
+                _selectedText = TextRunService.TurnedRegionText(page, words) ?? WordsToText(words);
 
                 Clipboard.SetText(_selectedText);
                 int wordCount = words.Count;

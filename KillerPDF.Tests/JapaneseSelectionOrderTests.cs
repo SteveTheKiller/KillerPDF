@@ -66,6 +66,72 @@ public sealed class JapaneseSelectionOrderTests
         finally { File.Delete(path); }
     }
 
+    // Issue 560, the reporter's file: its page has a quarter turn of its own, so labels that stand on end on screen
+    // are drawn upside down in the page, beside level text in the same band.
+    [Theory]
+    [InlineData("HOST_WAKE_BT_H", false)]
+    [InlineData("HOST_WAKE_BT_H", true)]   // each glyph placed on its own
+    [InlineData("BT WAKE HOST", false)]
+    public void AnUpsideDownLabelCopiesInReadingOrder(string label, bool glyphByGlyph)
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"kp-flipped-label-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            string flipped = glyphByGlyph
+                ? string.Join(" ", label.Select((c, i) => $"BT /F1 10 Tf -1 0 0 -1 {300 - i * 6} 200 Tm ({c}) Tj ET"))
+                : $"BT /F1 10 Tf -1 0 0 -1 300 200 Tm ({label}) Tj ET";
+            File.WriteAllBytes(path, CourierPdf(flipped + " BT /F1 10 Tf 1 0 0 1 40 193 Tm (LEVEL) Tj ET", "600"));
+            var runs = Assert.IsType<PageTextRuns>(new TextRunService().GetPage(path, null, 0));
+            var lines = TextRunService.TextForRange(runs, 0, runs.Chars.Count, out _).Split('\n');
+            Assert.Equal(new[] { "LEVEL", label }, lines.Order(StringComparer.Ordinal).OrderBy(l => l != "LEVEL"));
+
+            // A drag starts at the label's first letter, on the right, and ends at its last, on the left.
+            var line = runs.Lines.Single(l => l.Count > 5);
+            double middle = (line.Top + line.Bottom) / 2;
+            Assert.Equal(line.Start, TextRunService.CaretFromPoint(runs, 299.5, middle));
+            Assert.Equal(line.End, TextRunService.CaretFromPoint(runs, 300 - label.Length * 6 + 0.5, middle));
+        }
+        finally { File.Delete(path); }
+    }
+
+    // Upside-down text is read with the page turned round, so its first line is the lowest and its first column is
+    // the one on the right.
+    [Fact]
+    public void AnUpsideDownPageKeepsItsLineAndColumnOrder()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"kp-flipped-page-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            File.WriteAllBytes(path, CourierPdf(string.Join(" ",
+                new[] { (350, 100, "ONE TWO"), (350, 114, "THREE"), (150, 100, "FOUR"), (150, 114, "FIVE") }
+                    .Select(t => $"BT /F1 10 Tf -1 0 0 -1 {t.Item1} {t.Item2} Tm ({t.Item3}) Tj ET")), "600"));
+            var runs = Assert.IsType<PageTextRuns>(new TextRunService().GetPage(path, null, 0));
+            Assert.Equal("ONE TWO\nTHREE\nFOUR\nFIVE", TextRunService.TextForRange(runs, 0, runs.Chars.Count, out _));
+        }
+        finally { File.Delete(path); }
+    }
+
+    // Dragging a box around a label copies the words inside it, and goes through its own ordering.
+    [Theory]
+    [InlineData("0 1 -1 0 200 100", "NET HOST_WAKE")]
+    [InlineData("0 -1 1 0 200 300", "NET HOST_WAKE")]
+    [InlineData("-1 0 0 -1 300 200", "NET HOST_WAKE")]
+    [InlineData("1 0 0 1 100 200", null)]   // level text keeps the ordering it has
+    public void ABoxAroundATurnedLabelCopiesInReadingOrder(string matrix, string? expected)
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"kp-box-label-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            File.WriteAllBytes(path, CourierPdf($"BT /F1 10 Tf {matrix} Tm (NET HOST_WAKE) Tj ET "
+                + "BT /F1 10 Tf 1 0 0 1 20 20 Tm (OUTSIDE) Tj ET", "600"));
+            using var document = PdfContentDocument.Open(path, null);
+            var page = document.GetPage(1);
+            Assert.Equal(expected, TextRunService.TurnedRegionText(page,
+                [.. page.GetWords().Where(word => word.Text != "OUTSIDE")]));
+        }
+        finally { File.Delete(path); }
+    }
+
     private static byte[] CourierPdf(string content, string width, string? spaceWidth = null)
     {
         string[] objects =

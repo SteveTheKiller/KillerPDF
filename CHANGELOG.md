@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Merge files takes a PDF with a dictionary that names the same key twice, like a tagged file listing `/body` twice. It used to stop with "Import failed" or leave the file out. The `--merge` command takes them too.
 - A PDF with a damaged object that still opens fine no longer stops other work on it. Extracting, splitting, rotating, moving, deleting and numbering pages, booklets, attachments, page labels, sanitizing, signing and the matching commands now mend their own copy and carry on. Signed, certified and password-protected files are never mended this way.
 - A PDF that lists its comments, form, tags or layers as empty with `null`, which the format allows, works like any other instead of failing to extract, merge, optimize, export or take a comment.
+- Copying a label on a page that is itself turned, such as a schematic sheet stored sideways, gives the text in reading order instead of backwards, and no longer runs it into the text beside it. Dragging a box around a turned label does too (#560).
 - In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
 
 ### Changed
