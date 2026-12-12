@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
+- Merge files takes a PDF with a dictionary that names the same key twice, like a tagged file listing `/body` twice. It used to stop with "Import failed" or leave the file out.
 - In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
 
 ### Changed

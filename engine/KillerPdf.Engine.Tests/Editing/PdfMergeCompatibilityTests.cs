@@ -12,6 +12,39 @@ namespace KillerPdf.Engine.Tests.Editing;
 
 public sealed class PdfMergeCompatibilityTests
 {
+    // The role map belongs to no page, so a failure there used to name no document.
+    [Fact]
+    public void AnUnreadableRoleMapNamesTheDocumentItBelongsTo()
+    {
+        string[] objects =
+        [
+            "<< /Type /Catalog /Pages 2 0 R /StructTreeRoot 4 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>",
+            "<< /Type /StructTreeRoot /RoleMap 5 0 R >>",
+            "<< /body /Sect /body /Sect >>"
+        ];
+        var text = new StringBuilder("%PDF-1.7\n");
+        var offsets = new List<int>();
+        for (int index = 0; index < objects.Length; index++)
+        {
+            offsets.Add(text.Length);
+            text.Append($"{index + 1} 0 obj\n{objects[index]}\nendobj\n");
+        }
+        int xref = text.Length;
+        text.Append($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (int offset in offsets) text.Append($"{offset:D10} 00000 n \n");
+        text.Append($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        PdfDocument damaged = PdfDocument.Open(Encoding.ASCII.GetBytes(text.ToString()));
+        PdfDocument plain = PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage().Build());
+        var editor = new PdfIncrementalPageEditor(PdfDocument.Open(new PdfDocumentBuilder().Build()))
+            .AddImportedDocument(plain).AddImportedDocument(damaged);
+
+        Assert.Throws<PdfSyntaxException>(() => editor.Build());
+
+        Assert.Same(damaged, editor.FailedImportSource);
+    }
+
     [Fact]
     public void ImportPreservesType3DescriptorWithoutOptionalMetrics()
     {

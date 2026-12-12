@@ -159,18 +159,22 @@ internal static partial class PdfEngineIntegration
     internal static PdfDocument OpenPageSource(ReadOnlyMemory<byte> source)
     {
         try { return PdfDocument.Open(source); }
-        catch (Exception strict) when (IsImportFailure(strict))
+        catch (Exception strict) when (IsImportFailure(strict)) { return RecoverPageSource(source, strict); }
+    }
+
+    // The same source through compatibility recovery. When recovery cannot open it either, the strict
+    // failure is the one reported.
+    private static PdfDocument RecoverPageSource(ReadOnlyMemory<byte> source, Exception strict)
+    {
+        PdfDocument recovered;
+        try { recovered = PdfDocument.OpenWithCompatibilityRecovery(source); }
+        catch (Exception recovery) when (IsImportFailure(recovery))
         {
-            PdfDocument recovered;
-            try { recovered = PdfDocument.OpenWithCompatibilityRecovery(source); }
-            catch (Exception recovery) when (IsImportFailure(recovery))
-            {
-                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(strict).Throw();
-                throw;
-            }
-            if (HidesEncryption(source)) throw new DamagedSaveRefusedException(DamagedSaveRefusal.Encrypted);
-            return recovered;
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(strict).Throw();
+            throw;
         }
+        if (HidesEncryption(source)) throw new DamagedSaveRefusedException(DamagedSaveRefusal.Encrypted);
+        return recovered;
     }
 
     // An incremental merge appends to its first document's bytes, so that document must open
@@ -2082,6 +2086,14 @@ internal static partial class PdfEngineIntegration
         var opened = new Dictionary<string, PdfDocument>(StringComparer.OrdinalIgnoreCase);
         var unreadable = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var withoutBookmarks = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // The strict open reads little more than the trailer, so damage such as a key named twice can surface only
+        // here. Each PDF then gets one more try through the recovery the viewer opens it with.
+        var recovered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Recover(string path, Exception strict)
+        {
+            try { opened[path] = RecoverPageSource(File.ReadAllBytes(path), strict); }
+            catch (Exception ex) when (IsImportFailure(ex)) { unreadable.Add(path); }
+        }
         while (true)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -2089,6 +2101,7 @@ internal static partial class PdfEngineIntegration
             var editor = new PdfIncrementalPageEditor(empty);
             var sourcePaths = new Dictionary<PdfDocument, string>();
             var taken = new List<(string Path, int PageCount)>();
+            bool startAgain = false;
             foreach (string path in paths)
             {
                 cancellation.ThrowIfCancellationRequested();
@@ -2111,6 +2124,12 @@ internal static partial class PdfEngineIntegration
                     if (editor.PageCount > pagesBefore) taken.Add((path, editor.PageCount - pagesBefore));
                 }
                 catch (OperationCanceledException) { throw; }
+                catch (Exception ex) when (IsParserDamage(ex) && opened.ContainsKey(path) && recovered.Add(path))
+                {
+                    Recover(path, ex);
+                    startAgain = true;
+                    break;
+                }
                 catch
                 {
                     // Folder and archive imports deliberately retain every readable entry.
@@ -2120,6 +2139,7 @@ internal static partial class PdfEngineIntegration
                 }
             }
             cancellation.ThrowIfCancellationRequested();
+            if (startAgain) continue;
             if (editor.PageCount == 0)
                 throw new InvalidOperationException("No readable PDF or image pages were found.");
             try
@@ -2129,6 +2149,11 @@ internal static partial class PdfEngineIntegration
                 leftOut = [.. paths.Where(path => rejected.Contains(path) || unreadable.Contains(path))];
                 merged = taken;
                 return combined;
+            }
+            catch (Exception ex) when (IsParserDamage(ex) && editor.FailedImportSource is PdfDocument strict
+                && sourcePaths.TryGetValue(strict, out string? strictPath) && recovered.Add(strictPath))
+            {
+                Recover(strictPath, ex);
             }
             // A damaged outline leaves the pages readable, so that file loses only its bookmarks.
             catch (Exception ex) when (IsBookmarkGraphFailure(ex) && editor.FailedImportSource is PdfDocument damaged

@@ -206,6 +206,29 @@ public sealed class MergeRepairFlowTests : IDisposable
         Assert.Empty(leftOut);
     }
 
+    // A strict open reads only the trailer, so a key named twice surfaces while the files are combined. The role map
+    // belongs to no page, and a failure there used to stop the whole merge without naming the file.
+    [Theory]
+    [InlineData("role map", true)]
+    [InlineData("role map", false)]
+    [InlineData("font", true)]
+    [InlineData("font", false)]
+    [InlineData("catalog", true)]
+    [InlineData("catalog", false)]
+    public void MergeReadableFilesTakesAFileThatNamesADictionaryKeyTwice(string where, bool first)
+    {
+        string repeated = Write("repeated.pdf", RepeatedKey(where));
+        string plain = Write("plain.pdf", Plain());
+
+        byte[] merged = PdfEngineIntegration.MergeReadableFiles(
+            first ? [repeated, plain] : [plain, repeated], out IReadOnlyList<string> leftOut);
+
+        Assert.Empty(leftOut);
+        PdfDocument combined = PdfDocument.Open(merged);
+        Assert.Equal(2, PdfPageInformation.Read(combined).Count);
+        Assert.Contains("Kept", new PdfPageContentReader(combined).Read(first ? 0 : 1).Text);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -420,6 +443,21 @@ public sealed class MergeRepairFlowTests : IDisposable
         int end = source.IndexOf("\n" + indent + "}", signature.Index, StringComparison.Ordinal);
         Assert.True(end > 0, name + " has no closing brace.");
         return source[signature.Index..end];
+    }
+
+    // One tagged page reading "Kept", with a key named twice in the role map, the page's font or the catalog.
+    private static byte[] RepeatedKey(string where)
+    {
+        const string content = "BT /F1 12 Tf 10 50 Td (Kept) Tj ET";
+        string Twice(string place, string entry) => where == place ? entry + " " + entry : entry;
+        return Pdf(
+            $"<< /Type /Catalog /Pages 2 0 R /StructTreeRoot 5 0 R {Twice("catalog", "/PageMode /UseNone")} >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents 4 0 R /Resources << /Font << /F1 7 0 R >> >> >>",
+            $"<< /Length {content.Length} >>\nstream\n{content}\nendstream",
+            "<< /Type /StructTreeRoot /RoleMap 6 0 R >>",
+            $"<< {Twice("role map", "/body /Sect")} >>",
+            $"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica {Twice("font", "/Encoding /WinAnsiEncoding")} >>");
     }
 
     // One page whose content stream claims more bytes than the file holds. The strict parser opens the

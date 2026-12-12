@@ -45,6 +45,7 @@ public sealed partial class PdfDocument
     private PdfStandardSecurityHandler? _unencryptedPageGuard;
     private bool _checkedPageEncryption;
     private int? _encryptionObjectNumber;
+    private Exception? _lastReadFailure;
     private HashSet<int> _encryptionBootstrapObjectNumbers = [];
 
     private PdfDocument(ReadOnlyMemory<byte> source, PdfCrossReferenceTable crossReferences,
@@ -63,6 +64,16 @@ public sealed partial class PdfDocument
     public PdfDictionary Trailer => CrossReferences.LatestTrailer;
     internal ReadOnlyMemory<byte> Source => _source;
     internal bool UsesCompatibilityRecovery => _compatibilityRecovery;
+
+    // Objects are read when something first asks for them, so in an operation over several documents
+    // this tells which one a failure came from.
+    internal bool RaisedWhileReading(Exception failure)
+    {
+        for (Exception? current = failure; current is not null; current = current.InnerException)
+            if (ReferenceEquals(current, _lastReadFailure)) return true;
+        return false;
+    }
+
     internal byte[] DecodeStream(PdfStream stream,
         int maximumDecodedBytes = PdfStreamDecoder.DefaultMaximumDecodedBytes)
     {
@@ -594,6 +605,11 @@ public sealed partial class PdfDocument
                 _unencryptedPageGuard?.EnsureUnencryptedStream(stream, Resolve);
             _objects.Add(entry.ObjectNumber, value);
             return value;
+        }
+        catch (Exception failure)
+        {
+            _lastReadFailure = failure;
+            throw;
         }
         finally
         {

@@ -242,8 +242,8 @@ public sealed class PdfIncrementalPageEditor
     public int PageCount => _pages.Count;
 
     /// <summary>
-    /// The source of a failed imported-page build, or null when the latest build
-    /// did not fail while processing an individual imported page.
+    /// The imported document the latest build failed on, or null when it did not fail or the
+    /// failure could not be traced to one imported document.
     /// </summary>
     public PdfDocument? FailedImportSource { get; private set; }
 
@@ -2594,7 +2594,17 @@ public sealed class PdfIncrementalPageEditor
         ApplyFormWidgetRectangleChanges(update);
         if (!deferFormFieldRemovals) ApplyFormFieldRemovals(update);
         if (_orderChanged)
-            BuildReorderedTree(update);
+        {
+            try { BuildReorderedTree(update); }
+            catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+            {
+                // Tags, forms, layers and names are merged outside any one page, so an object that cannot
+                // be read there is traced back to the document it belongs to.
+                FailedImportSource ??= _pages.Select(page => page.ImportedDocument)
+                    .FirstOrDefault(source => source?.RaisedWhileReading(ex) == true);
+                throw;
+            }
+        }
         else
         {
             PreparePendingAuthoredForms(update,
