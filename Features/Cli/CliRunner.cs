@@ -712,7 +712,7 @@ namespace KillerPDF.Features
             CliEnsureParentDir(outPath);
             AtomicFileOutput.Write(outPath, merged);
             int pageCount = KillerPdf.Engine.Documents.PdfDocumentInformation
-                .Read(KillerPdf.Engine.Documents.PdfDocument.Open(merged)).PageCount;
+                .Read(PdfEngineIntegration.OpenForReading(merged)).PageCount;
             foreach (string warning in warnings) con.WriteLine("Warning: " + warning);
             con.WriteLine($"Merged {inputs.Count} files ({pageCount} pages) -> {outPath}");
             return 0;
@@ -1160,8 +1160,8 @@ namespace KillerPDF.Features
 
             try
             {
-                ReadOnlyMemory<byte> output = PdfImpositionMacro.Execute(
-                    step, File.ReadAllBytes(inPath));
+                ReadOnlyMemory<byte> output = PdfEngineIntegration.ReadMendingDamage(
+                    File.ReadAllBytes(inPath), bytes => PdfImpositionMacro.Execute(step, bytes));
                 if (!CliPublishOutput(inPath, outPath, output.ToArray(), con)) return 2;
             }
             catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException
@@ -1519,8 +1519,8 @@ namespace KillerPDF.Features
 
             try
             {
-                ReadOnlyMemory<byte> output = PdfPageFurnitureMacro.Execute(
-                    PdfPageFurnitureMacro.NumberPagesStep(settings), source);
+                ReadOnlyMemory<byte> output = PdfEngineIntegration.ReadMendingDamage(source, bytes =>
+                    PdfPageFurnitureMacro.Execute(PdfPageFurnitureMacro.NumberPagesStep(settings), bytes));
                 if (!CliPublishOutput(inPath, outPath, output.ToArray(), con)) return 2;
             }
             catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException
@@ -1592,7 +1592,7 @@ namespace KillerPDF.Features
             {
                 stamped = PdfPageFurnitureMacro.ExecuteBatesBatch(
                     PdfPageFurnitureMacro.BatesBatchStep(settings),
-                    [.. inputs.Select(input => (ReadOnlyMemory<byte>)File.ReadAllBytes(input))]);
+                    [.. inputs.Select(input => (ReadOnlyMemory<byte>)PdfEngineIntegration.MendedSource(File.ReadAllBytes(input)))]);
             }
             catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException
                 or ArgumentException or FormatException or KeyNotFoundException)
@@ -2450,6 +2450,7 @@ namespace KillerPDF.Features
             return true;
         }
 
+        // The edit runs again when damage in the file stops it, so it must not add to anything outside itself.
         private static void CliWriteEditedCopy(string source, string output, Action<string> edit)
         {
             CliEnsureParentDir(output);
@@ -2458,7 +2459,7 @@ namespace KillerPDF.Features
             try
             {
                 File.Copy(source, temporary);
-                edit(temporary);
+                PdfEngineIntegration.EditWorkingCopy(temporary, path => File.Copy(source, path, overwrite: true), edit);
                 File.Move(temporary, output, overwrite: true);
             }
             finally

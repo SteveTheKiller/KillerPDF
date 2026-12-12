@@ -75,7 +75,8 @@ public partial class MainWindow
             try
             {
                 var sources = new List<ReadOnlyMemory<byte>>();
-                foreach (string input in inputs) sources.Add(await File.ReadAllBytesAsync(input, token));
+                foreach (string input in inputs)
+                    sources.Add(await Task.Run(() => PdfEngineIntegration.MendedSource(File.ReadAllBytes(input)), token));
                 var results = await Task.Run(() => PdfPageFurnitureMacro.ExecuteBatesBatch(settings.Step, sources, token), token);
                 HideBusyOverlay(busy); EndCancellableOp(token);
                 if (results.Count == 0) return;

@@ -81,7 +81,7 @@ public partial class MainWindow
                     {
                         byte[] source = await File.ReadAllBytesAsync(inputs[index], token);
                         PdfMacroRunReport result = await Task.Run(() => dispatcher.RunReport(macro,
-                            [new ReadOnlyMemory<byte>(source)],
+                            [new ReadOnlyMemory<byte>(PdfEngineIntegration.MendedSource(source))],
                             macro.Steps.Any(step => step.Operation == PdfMacroOperation.Rename)
                                 ? PdfRenameMacro.CreateContext(Path.GetFileName(inputs[index]), index + 1) : null,
                             token), token);

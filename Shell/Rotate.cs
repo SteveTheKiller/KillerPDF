@@ -132,6 +132,7 @@ namespace KillerPDF.Shell
                         remapAnnotations: annotations => PdfEngineBurn.RemapAfterBake(annotations, annotated),
                         finalizeSavedFile: path =>
                         {
+                            skipped = 0;
                             foreach (int page in annotated)
                             {
                                 PdfEngineBurn.Burn(path, liveAnnotations, renderDims, null, page, rotations);

@@ -111,6 +111,7 @@ public partial class MainWindow
         try
         {
             _doc!.Save(path);
+            PdfEngineIntegration.MendDamagedCopy(path);
             WriteFormValuesToDocument(path);
             return path;
         }

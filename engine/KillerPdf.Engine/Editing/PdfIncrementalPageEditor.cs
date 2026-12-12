@@ -13253,12 +13253,14 @@ public sealed class PdfIncrementalPageEditor
             if (categoryName == "ProcSet")
             {
                 if (resolvedCategory is not PdfArray procedureSets
-                    || procedureSets.Any(item => Resolve(item) is not PdfName))
+                    || procedureSets.Any(item => Resolve(item) is not (PdfName or PdfNull)))
                     throw new InvalidOperationException(
                         $"{description} /ProcSet value is not an array of names.");
                 foreach (PdfObject item in procedureSets)
                 {
-                    string procedureSet = ((PdfName)Resolve(item)).ValueAsLatin1();
+                    // Readers ignore this list, so a null in it is no reason to refuse the page.
+                    if (Resolve(item) is not PdfName name) continue;
+                    string procedureSet = name.ValueAsLatin1();
                     if (procedureSet is not ("PDF" or "Text" or "ImageB" or "ImageC" or "ImageI"))
                         throw new InvalidOperationException(
                             $"{description} /ProcSet name /{procedureSet} is not defined.");

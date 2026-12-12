@@ -30,7 +30,8 @@ namespace KillerPDF.Services.Signing
                 throw new InvalidOperationException(
                     "The selected certificate has no private key, so it cannot sign.");
 
-            PdfDocument document = PdfDocument.Open(File.ReadAllBytes(inputPath));
+            // Mended up front, not retried, so the signer is asked to sign once.
+            PdfDocument document = PdfDocument.Open(PdfEngineIntegration.MendedSource(File.ReadAllBytes(inputPath)));
             var cmsSigner = new KillerCmsSigner(cert);
             // A visible signature goes where the signer placed it, so an uncertified document gets a
             // new field there. Otherwise a prepared field the document carries is signed first.

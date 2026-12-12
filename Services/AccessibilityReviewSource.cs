@@ -18,6 +18,7 @@ internal static class AccessibilityReviewSource
         try
         {
             document.Save(tempPath);
+            PdfEngineIntegration.MendDamagedCopy(tempPath);
             PdfEngineIntegration.ApplyFormValues(tempPath, formValues, protection);
             return File.ReadAllBytes(tempPath);
         }

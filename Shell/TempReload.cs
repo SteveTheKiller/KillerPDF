@@ -73,7 +73,8 @@ namespace KillerPDF.Shell
                 try
                 {
                     doc.Save(serializedPath);
-                    PdfEngineIntegration.RepairHarmlessSaveArtifacts(serializedPath);
+                    // Damage elsewhere in the file is mended below, and only if the edit meets it.
+                    PdfEngineIntegration.RepairHarmlessSaveArtifacts(serializedPath, everyObject: false);
                     PdfEngineIntegration.CreateZeroRotationCopy(serializedPath, tempPath);
                 }
                 catch (Exception saveEx) when (PdfImport.IsXRefException(saveEx))
@@ -92,11 +93,16 @@ namespace KillerPDF.Shell
                 // Structural operations can finalize the freshly serialized working file through
                 // KillerPDF.Engine before PdfSharpCore reopens it. The callback owns atomic replacement
                 // of tempPath and runs only after the base save or repair path has completed.
-                if (remapRedactionMarks && finalizeSavedFile is not null)
-                    remappedMarks = RedactionPageEdit.Apply(tempPath,
-                        ActiveViewer.CaptureRedactionMarksExt(), finalizeSavedFile);
-                else
-                    finalizeSavedFile?.Invoke(tempPath);
+                if (finalizeSavedFile is not null)
+                    PdfEngineIntegration.EditWorkingCopy(tempPath,
+                        path => PdfEngineIntegration.CreateZeroRotationCopy(serializedPath, path),
+                        path =>
+                        {
+                            if (remapRedactionMarks)
+                                remappedMarks = RedactionPageEdit.Apply(path,
+                                    ActiveViewer.CaptureRedactionMarksExt(), finalizeSavedFile);
+                            else finalizeSavedFile(path);
+                        });
 
                 // PdfSharpCore sometimes saves a file where one object's xref offset points at the
                 // xref table itself (object N offset = xref table position). When PdfSharp then tries

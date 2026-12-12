@@ -88,7 +88,7 @@ internal static class PageArrangementService
     {
         byte[] bytes = File.ReadAllBytes(file);
         IReadOnlyList<bool> scanned = PdfScanTextAnalyzer.ReadScannedPages(
-            PdfDocument.Open(bytes, string.Empty), ct);
+            PdfEngineIntegration.OpenForReading(bytes), ct);
         using var content = PdfContentDocument.Open(bytes, null);
         var scans = new List<int>();
         int withText = 0;

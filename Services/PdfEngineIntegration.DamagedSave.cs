@@ -114,17 +114,168 @@ internal static partial class PdfEngineIntegration
             throw new DamagedSaveRefusedException(refusal);
     }
 
-    /// <summary>Repairs empty outlines and invalid direct crop boxes after serialization.</summary>
-    internal static void RepairHarmlessSaveArtifacts(string path) => RepairSerializedCopy(path, false);
+    // Damage that only one object carries passes the strict open and stops whichever operation first reads that
+    // object. The viewer shows such a file without complaint, so an operation must not fail on it. Everything that
+    // works on a user's PDF goes through one of the members below. Work that can run again is retried on a mended
+    // copy, which costs a healthy file nothing. A copy handed to steps that cannot be retried is read in full first.
+
+    /// <summary>
+    /// Runs an edit on a working copy. When damage in the file stops it, <paramref name="restore"/> writes the copy
+    /// again as it was, the copy is mended, and the edit runs once more. A signed, certified, usage-rights or
+    /// encrypted file is never mended, so its edit fails as it did. The edit can run twice and must start afresh.
+    /// </summary>
+    internal static void EditWorkingCopy(string path, Action<string> restore, Action<string> edit)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentNullException.ThrowIfNull(restore);
+        ArgumentNullException.ThrowIfNull(edit);
+        try { edit(path); }
+        catch (Exception error) when (IsParserDamage(error))
+        {
+            restore(path);
+            if (!TryMendWorkingCopy(path)) throw;
+            edit(path);
+        }
+    }
+
+    /// <summary>Runs work that builds something new from a user's PDF, and runs it once more on mended bytes when
+    /// damage in the file stops it.</summary>
+    internal static T ReadMendingDamage<T>(byte[] source, Func<byte[], T> work)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(work);
+        try { return work(source); }
+        catch (Exception error) when (IsParserDamage(error))
+        {
+            byte[] mended = MendBytes(source);
+            if (ReferenceEquals(mended, source)) throw;
+            return work(mended);
+        }
+    }
+
+    /// <summary>The bytes to hand to work that reports damage record by record instead of throwing: the same array
+    /// when every object reads, else a mended copy.</summary>
+    internal static byte[] MendedSource(byte[] source) => EveryObjectReads(source) ? source : MendBytes(source);
+
+    /// <summary>Mends a temporary copy some object of which does not read. A healthy copy keeps its bytes, and so
+    /// does a protected one.</summary>
+    internal static void MendDamagedCopy(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (!EveryObjectReads(File.ReadAllBytes(path))) TryMendWorkingCopy(path);
+    }
+
+    // The same array comes back when the file is protected or recovery cannot rewrite it.
+    private static byte[] MendBytes(byte[] source)
+    {
+        string path = Path.Combine(Path.GetTempPath(), "killerpdf_mend_" + Guid.NewGuid().ToString("N") + ".pdf");
+        try
+        {
+            File.WriteAllBytes(path, source);
+            return TryMendWorkingCopy(path) ? File.ReadAllBytes(path) : source;
+        }
+        finally { File.Delete(path); }
+    }
+
+    private static bool TryMendWorkingCopy(string path, bool throwaway = false)
+    {
+        try { return TryNormalizeDamagedCopy(path, File.ReadAllBytes(path), throwaway); }
+        catch (DamagedSaveRefusedException) { return false; }
+    }
+
+    // Reads every object the document reaches, strictly. Objects nothing points at are left out, because damage in
+    // them stops no operation. An encrypted file answers true: it cannot be read here, and it is never mended.
+    private static bool EveryObjectReads(ReadOnlyMemory<byte> source)
+    {
+        try { ReadEveryObject(PdfDocument.Open(source)); return true; }
+        catch (Exception error) when (error is not OutOfMemoryException) { return false; }
+    }
+
+    private static void ReadEveryObject(PdfDocument document, Action<PdfDictionary>? visit = null)
+    {
+        if (document.IsEncrypted) return;
+        var seen = new HashSet<(int, int)>();
+        var pending = new Stack<PdfObject>();
+        pending.Push(document.Trailer);
+        while (pending.TryPop(out PdfObject? value))
+        {
+            switch (value)
+            {
+                case PdfIndirectReference reference:
+                    if (seen.Add((reference.ObjectNumber, reference.Generation))) pending.Push(document.Resolve(reference));
+                    break;
+                case PdfStream stream:
+                    pending.Push(stream.Dictionary);
+                    break;
+                case PdfDictionary dictionary:
+                    visit?.Invoke(dictionary);
+                    foreach (var entry in dictionary) pending.Push(entry.Value);
+                    break;
+                case PdfArray array:
+                    foreach (PdfObject item in array) pending.Push(item);
+                    break;
+            }
+        }
+    }
+
+    // Copies pages out of one or more PDFs. The first try opens them as it always has. When damage stops it, every
+    // source is read in full on the second try, and one with an object that does not read opens through recovery.
+    // The sources are only read, so a signed one is as usable here as any other.
+    private static T CopyFromPageSources<T>(Func<Func<ReadOnlyMemory<byte>, PdfDocument>, T> copy)
+    {
+        try { return copy(OpenPageSource); }
+        catch (Exception error) when (IsParserDamage(error)) { return copy(OpenCheckedPageSource); }
+    }
+
+    private static PdfDocument OpenCheckedPageSource(ReadOnlyMemory<byte> source)
+    {
+        PdfDocument document = OpenPageSource(source);
+        try { ReadEveryObject(document); return document; }
+        catch (Exception strict) when (IsImportFailure(strict)) { return RecoverPageSource(source, strict); }
+    }
+
+    // Recovery reads an object it cannot parse as null, and the page copy refuses an entry of the wrong type where an
+    // entry that is not there is fine. Such a source is read from a copy without those entries. It is only read, so
+    // the signatures the copy loses are lost nowhere else.
+    private static PdfDocument WithoutNullEntries(PdfDocument recovered)
+    {
+        try
+        {
+            if (recovered.IsEncrypted || !NamesNullObject(recovered)) return recovered;
+            return PdfDocument.Open(PdfDocumentWriter.Write(recovered, new PdfDocumentWriteOptions
+            {
+                ReplaceDanglingReferences = true,
+                OmitNullEntries = true,
+                AllowSignatureInvalidation = true
+            }));
+        }
+        catch (Exception error) when (error is not OutOfMemoryException) { return recovered; }
+    }
+
+    private static bool NamesNullObject(PdfDocument document)
+    {
+        bool found = false;
+        ReadEveryObject(document, dictionary => found = found || dictionary.Any(entry =>
+            entry.Value is PdfIndirectReference reference && document.Resolve(reference) is PdfNull));
+        return found;
+    }
+
+    /// <summary>
+    /// Repairs empty outlines and invalid direct crop boxes after serialization. The copy is also mended when any
+    /// object in it does not read, unless <paramref name="everyObject"/> is false because the edit that follows
+    /// goes through <see cref="EditWorkingCopy"/>.
+    /// </summary>
+    internal static void RepairHarmlessSaveArtifacts(string path, bool everyObject = true) =>
+        RepairSerializedCopy(path, false, everyObject);
 
     /// <summary>
     /// Readies a temporary copy that feeds a print job or an export and is then deleted. Its output
     /// never stands in for the document, so a damaged signed, certified or usage-rights copy is
     /// normalized instead of refused. An encrypted one is still refused, as its pages cannot be read.
     /// </summary>
-    internal static void PrepareThrowawayCopy(string path) => RepairSerializedCopy(path, true);
+    internal static void PrepareThrowawayCopy(string path) => RepairSerializedCopy(path, true, true);
 
-    private static void RepairSerializedCopy(string path, bool throwaway)
+    private static void RepairSerializedCopy(string path, bool throwaway, bool everyObject)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         byte[] original = File.ReadAllBytes(path);
@@ -135,6 +286,14 @@ internal static partial class PdfEngineIntegration
         catch (Exception error) when (error is not (OutOfMemoryException or DamagedSaveRefusedException))
         {
             if (!TryNormalizeDamagedCopy(path, original, throwaway)) throw;
+            original = File.ReadAllBytes(path);
+            result = PdfSaveSanitizer.RepairHarmlessArtifacts(PdfDocument.Open(original));
+            everyObject = false;
+        }
+        // The repair walks the catalog and page tree only. A protected copy with damage elsewhere saved before this
+        // check existed, so it is left as it is instead of refused.
+        if (everyObject && !EveryObjectReads(original) && TryMendWorkingCopy(path, throwaway))
+        {
             original = File.ReadAllBytes(path);
             result = PdfSaveSanitizer.RepairHarmlessArtifacts(PdfDocument.Open(original));
         }
@@ -151,6 +310,7 @@ internal static partial class PdfEngineIntegration
             recovered => PdfDocumentWriter.Write(recovered, new PdfDocumentWriteOptions
             {
                 ReplaceDanglingReferences = true,
+                OmitNullEntries = true,
                 AllowSignatureInvalidation = throwaway
             }),
             copy => RebuildDocument(copy, copy), throwaway);

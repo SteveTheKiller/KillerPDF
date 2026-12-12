@@ -174,7 +174,7 @@ internal static partial class PdfEngineIntegration
             throw;
         }
         if (HidesEncryption(source)) throw new DamagedSaveRefusedException(DamagedSaveRefusal.Encrypted);
-        return recovered;
+        return WithoutNullEntries(recovered);
     }
 
     // An incremental merge appends to its first document's bytes, so that document must open
@@ -1614,15 +1614,18 @@ internal static partial class PdfEngineIntegration
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
-        PdfDocument source = OpenPageSource(File.ReadAllBytes(sourcePath));
-        PdfDocument empty = PdfDocument.Open(new PdfDocumentBuilder().Build());
-        var editor = new PdfIncrementalPageEditor(empty).AddImportedDocument(source);
-        if (!preserveBookmarks)
-            editor.ClearBookmarks();
-        if (stripRotations)
-            for (int pageIndex = 0; pageIndex < editor.PageCount; pageIndex++)
-                editor.SetRotation(pageIndex, 0);
-        ReplaceWithBuiltResult(destinationPath, editor.Build());
+        byte[] bytes = File.ReadAllBytes(sourcePath);
+        ReplaceWithBuiltResult(destinationPath, CopyFromPageSources(open =>
+        {
+            PdfDocument empty = PdfDocument.Open(new PdfDocumentBuilder().Build());
+            var editor = new PdfIncrementalPageEditor(empty).AddImportedDocument(open(bytes));
+            if (!preserveBookmarks)
+                editor.ClearBookmarks();
+            if (stripRotations)
+                for (int pageIndex = 0; pageIndex < editor.PageCount; pageIndex++)
+                    editor.SetRotation(pageIndex, 0);
+            return editor.Build();
+        }));
     }
 
     /// <summary>Performs a deterministic full-document resave through the engine writer.</summary>
@@ -2281,9 +2284,8 @@ internal static partial class PdfEngineIntegration
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
         ArgumentNullException.ThrowIfNull(pages);
-        PdfDocument document = PdfDocument.Open(File.ReadAllBytes(sourcePath));
-        PdfOcrSearchableTextResult result = PdfOcrSearchableTextWriter.Write(
-            document, pages, SearchableFontResolver());
+        PdfOcrSearchableTextResult result = ReadMendingDamage(File.ReadAllBytes(sourcePath), source =>
+            PdfOcrSearchableTextWriter.Write(PdfDocument.Open(source), pages, SearchableFontResolver()));
         ReplaceWithBuiltResult(destinationPath, result.Document);
         return result.WrittenWords;
     }
@@ -2311,21 +2313,21 @@ internal static partial class PdfEngineIntegration
     internal static IReadOnlyList<bool> ReadScannedPages(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        return PdfScanTextAnalyzer.ReadScannedPages(PdfDocument.Open(File.ReadAllBytes(path)));
+        return PdfScanTextAnalyzer.ReadScannedPages(OpenForReading(File.ReadAllBytes(path)));
     }
 
     /// <summary>Each page's size in pixels at the resolution it was scanned at, where it has an image.</summary>
     internal static IReadOnlyList<(int Width, int Height)?> ReadScanSizes(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        return PdfPageRasterInformation.ReadScanSizes(PdfDocument.Open(File.ReadAllBytes(path)));
+        return PdfPageRasterInformation.ReadScanSizes(OpenForReading(File.ReadAllBytes(path)));
     }
 
     /// <summary>Which pages are drawn only from one-bit black-and-white images.</summary>
     internal static IReadOnlyList<bool> ReadBitonalPages(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        return PdfPageRasterInformation.ReadBitonalImagePageHints(PdfDocument.Open(File.ReadAllBytes(path)));
+        return PdfPageRasterInformation.ReadBitonalImagePageHints(OpenForReading(File.ReadAllBytes(path)));
     }
 
     // Families tried when matching a scan's printed typeface, serif, sans serif and typewriter.
@@ -2374,8 +2376,8 @@ internal static partial class PdfEngineIntegration
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
         ArgumentNullException.ThrowIfNull(pages);
-        PdfDocument document = PdfDocument.Open(File.ReadAllBytes(sourcePath));
-        PdfScanTextResult result = PdfScanTextWriter.Write(document, pages, SearchableFontResolver());
+        PdfScanTextResult result = ReadMendingDamage(File.ReadAllBytes(sourcePath), source =>
+            PdfScanTextWriter.Write(PdfDocument.Open(source), pages, SearchableFontResolver()));
         ReplaceWithBuiltResult(destinationPath, result.Document);
         return result;
     }
@@ -2454,22 +2456,29 @@ internal static partial class PdfEngineIntegration
         if (pageIndices.Count == 0)
             throw new ArgumentException("At least one page is required.", nameof(pageIndices));
 
-        PdfDocument sourceDocument = OpenPageSource(source);
-        PdfDocument empty = PdfDocument.Open(new PdfDocumentBuilder().Build());
-        var editor = new PdfIncrementalPageEditor(empty);
-        foreach (int pageIndex in pageIndices)
+        return CopyFromPageSources(open =>
         {
-            editor.AddImportedPage(sourceDocument, pageIndex);
-            editor.ClearPageThumbnail(editor.PageCount - 1);
-        }
-        return editor.Build();
+            PdfDocument sourceDocument = open(source);
+            PdfDocument empty = PdfDocument.Open(new PdfDocumentBuilder().Build());
+            var editor = new PdfIncrementalPageEditor(empty);
+            foreach (int pageIndex in pageIndices)
+            {
+                editor.AddImportedPage(sourceDocument, pageIndex);
+                editor.ClearPageThumbnail(editor.PageCount - 1);
+            }
+            return editor.Build();
+        });
     }
 
     /// <summary>Splits a PDF into one independently valid PDF per source page.</summary>
     internal static IReadOnlyList<byte[]> SplitPages(byte[] source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        PdfDocument sourceDocument = OpenPageSource(source);
+        return CopyFromPageSources(open => SplitPages(open(source)));
+    }
+
+    private static byte[][] SplitPages(PdfDocument sourceDocument)
+    {
         int pageCount = new PdfIncrementalPageEditor(sourceDocument).PageCount;
         var results = new byte[pageCount][];
         for (int pageIndex = 0; pageIndex < pageCount; pageIndex++)
@@ -2490,9 +2499,9 @@ internal static partial class PdfEngineIntegration
         string Path, IReadOnlyList<int> PageRotations, string? OriginalPath = null);
 
     /// <summary>
-    /// Validates that a document can be merged, not only opened. Strict open is lazy, so damage in an
-    /// object only a page copy reads passes it, and the page copy applies its own strict checks to what
-    /// recovery rebuilt. Every file therefore goes through a trial copy of all its pages, made the way
+    /// Validates that a document can be merged, not only opened. The merge reads a file with a damaged object
+    /// through recovery, and the page copy applies its own strict checks to what recovery rebuilt. Every
+    /// file therefore goes through a trial copy of all its pages, made the way
     /// <see cref="InsertDocuments"/> makes it, so the check and the merge fail on the same things. A file
     /// with no pages fails with <see cref="ImportNoPagesException"/>. <see cref="IsParserDamage"/> tells
     /// a failure a repair can mend from one it cannot.
@@ -2500,14 +2509,19 @@ internal static partial class PdfEngineIntegration
     internal static void ValidateImportable(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        PdfDocument source = OpenPageSource(File.ReadAllBytes(path));
+        byte[] bytes = File.ReadAllBytes(path);
+        _ = CopyFromPageSources(open => TrialCopy(path, open(bytes)));
+    }
+
+    private static byte[] TrialCopy(string path, PdfDocument source)
+    {
         int count = new PdfIncrementalPageEditor(source).PageCount;
         if (count == 0) throw new ImportNoPagesException(path);
         // Page by page, as the merge copies them into an open document. A whole-document import reads the
         // trailer /Info first, and a validator failing there would hide the parser damage the merge meets
         // in the pages. An empty destination also adopts the source catalog, which an open document does
         // not, so the trial copy goes behind a page.
-        new PdfIncrementalPageEditor(PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage().Build()))
+        return new PdfIncrementalPageEditor(PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage().Build()))
             .InsertImportedPages(1, source, [.. Enumerable.Range(0, count)])
             .Build();
     }
@@ -2749,7 +2763,11 @@ internal static partial class PdfEngineIntegration
     internal static PdfTextLineInspection? InspectTextLine(string path, int pageIndex, PdfContentBounds region)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        try { return PdfTextLineEditor.Inspect(PdfDocument.Open(File.ReadAllBytes(path)), pageIndex, region); }
+        try
+        {
+            return ReadMendingDamage(File.ReadAllBytes(path),
+                source => PdfTextLineEditor.Inspect(PdfDocument.Open(source), pageIndex, region));
+        }
         catch (Exception ex) when (ex is FormatException or InvalidOperationException or NotSupportedException
             or ArgumentException or IOException)
         {
@@ -2762,7 +2780,8 @@ internal static partial class PdfEngineIntegration
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(edit);
-        PdfTextLineEditResult result = PdfTextLineEditor.Replace(PdfDocument.Open(File.ReadAllBytes(path)), edit);
+        PdfTextLineEditResult result = ReadMendingDamage(File.ReadAllBytes(path),
+            source => PdfTextLineEditor.Replace(PdfDocument.Open(source), edit));
         ReplaceWithBuiltResult(path, result.Document);
         return result;
     }
@@ -2777,7 +2796,8 @@ internal static partial class PdfEngineIntegration
         var failed = new List<int>();
         for (int index = 0; index < edits.Count; index++)
         {
-            try { current = PdfTextLineEditor.Replace(PdfDocument.Open(current), edits[index]).Document; }
+            PdfTextLineEdit edit = edits[index];
+            try { current = ReadMendingDamage(current, source => PdfTextLineEditor.Replace(PdfDocument.Open(source), edit)).Document; }
             catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException
                 or FormatException or ArgumentException)
             {
@@ -2836,7 +2856,13 @@ internal static partial class PdfEngineIntegration
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(choices);
-        byte[] original = File.ReadAllBytes(path);
+        PdfOptimizationResult result = ReadMendingDamage(File.ReadAllBytes(path), source => Sanitize(source, choices));
+        ReplaceWithBuiltResult(path, result.Data.ToArray());
+        return result;
+    }
+
+    private static PdfOptimizationResult Sanitize(byte[] original, SanitizeChoices choices)
+    {
         PdfDocument document = PdfDocument.Open(original);
         if (choices.Links)
         {
@@ -2874,10 +2900,7 @@ internal static partial class PdfEngineIntegration
             PruneUnreachableObjects = true,
             AllowSignatureInvalidation = true
         };
-        PdfOptimizationResult result = PdfOptimizer.CreatePlan(document, settings).Apply()
-            with { OriginalSize = original.Length };
-        ReplaceWithBuiltResult(path, result.Data.ToArray());
-        return result;
+        return PdfOptimizer.CreatePlan(document, settings).Apply() with { OriginalSize = original.Length };
     }
 
     /// <summary>
@@ -3123,14 +3146,14 @@ internal static partial class PdfEngineIntegration
         if (replacements.Count == 0) return;
         try
         {
-            ReplaceWithBuiltResult(path, Build(clearBookmarks: false));
+            ReplaceWithBuiltResult(path, CopyFromPageSources(open => Build(open, clearBookmarks: false)));
         }
         catch (Exception ex) when (IsBookmarkGraphFailure(ex))
         {
-            ReplaceWithBuiltResult(path, Build(clearBookmarks: true));
+            ReplaceWithBuiltResult(path, CopyFromPageSources(open => Build(open, clearBookmarks: true)));
         }
 
-        byte[] Build(bool clearBookmarks)
+        byte[] Build(Func<ReadOnlyMemory<byte>, PdfDocument> open, bool clearBookmarks)
         {
             PdfDocument target = PdfDocument.Open(File.ReadAllBytes(path));
             var editor = new PdfIncrementalPageEditor(target);
@@ -3143,7 +3166,7 @@ internal static partial class PdfEngineIntegration
                 ArgumentException.ThrowIfNullOrWhiteSpace(pair.Value);
                 if (pair.Key < 0 || pair.Key >= editor.PageCount)
                     throw new ArgumentOutOfRangeException(nameof(replacements));
-                PdfDocument replacement = OpenPageSource(File.ReadAllBytes(pair.Value));
+                PdfDocument replacement = open(File.ReadAllBytes(pair.Value));
                 if (new PdfIncrementalPageEditor(replacement).PageCount < 1)
                     throw new ArgumentException("A replacement document must contain a page.",
                         nameof(replacements));
@@ -3312,17 +3335,20 @@ internal static partial class PdfEngineIntegration
         if (pageIndices.Count == 0)
             throw new ArgumentException("At least one page must be extracted.", nameof(pageIndices));
 
-        PdfDocument source = PdfDocument.Open(File.ReadAllBytes(sourcePath));
-        PdfDocument empty = PdfDocument.Open(new KillerPdf.Engine.Authoring.PdfDocumentBuilder().Build());
-        var editor = new PdfIncrementalPageEditor(empty)
-            .InsertImportedPages(0, source, pageIndices);
-        for (int outputIndex = 0; outputIndex < pageIndices.Count; outputIndex++)
+        byte[] bytes = File.ReadAllBytes(sourcePath);
+        ReplaceWithBuiltResult(destinationPath, CopyFromPageSources(open =>
         {
-            editor.ClearPageThumbnail(outputIndex);
-            editor.SetRotation(outputIndex,
-                rotations.TryGetValue(pageIndices[outputIndex], out int rotation) ? rotation : 0);
-        }
-        ReplaceWithBuiltResult(destinationPath, editor.Build());
+            PdfDocument empty = PdfDocument.Open(new KillerPdf.Engine.Authoring.PdfDocumentBuilder().Build());
+            var editor = new PdfIncrementalPageEditor(empty)
+                .InsertImportedPages(0, open(bytes), pageIndices);
+            for (int outputIndex = 0; outputIndex < pageIndices.Count; outputIndex++)
+            {
+                editor.ClearPageThumbnail(outputIndex);
+                editor.SetRotation(outputIndex,
+                    rotations.TryGetValue(pageIndices[outputIndex], out int rotation) ? rotation : 0);
+            }
+            return editor.Build();
+        }));
     }
 
     /// <summary>Appends complete PDF documents and normalizes their rotations for the viewer.</summary>
@@ -3337,7 +3363,12 @@ internal static partial class PdfEngineIntegration
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(sources);
         if (sources.Count == 0) return;
+        ReplaceWithBuiltResult(path, CopyFromPageSources(open => InsertDocuments(path, sources, insertionIndex, open)));
+    }
 
+    private static byte[] InsertDocuments(string path, IReadOnlyList<ImportedDocument> sources, int insertionIndex,
+        Func<ReadOnlyMemory<byte>, PdfDocument> open)
+    {
         PdfDocument target = PdfDocument.Open(File.ReadAllBytes(path));
         // #495: a tagged document keeps its structure, and merged pages without tags come in
         // untagged instead of refusing the whole merge.
@@ -3351,7 +3382,7 @@ internal static partial class PdfEngineIntegration
             string sourcePath = import.OriginalPath ?? import.Path;
             try
             {
-                PdfDocument source = OpenPageSource(File.ReadAllBytes(import.Path));
+                PdfDocument source = open(File.ReadAllBytes(import.Path));
                 sourcePaths.Add(source, sourcePath);
                 int count = new PdfIncrementalPageEditor(source).PageCount;
                 if (import.PageRotations.Count != count)
@@ -3367,7 +3398,7 @@ internal static partial class PdfEngineIntegration
                 throw WithImportSource(sourcePath, ex);
             }
         }
-        ReplaceWithBuiltResult(path, BuildImportedDocuments(editor, sourcePaths));
+        return BuildImportedDocuments(editor, sourcePaths);
     }
 
     /// <summary>Appends imported page rotations to the application rotation map.</summary>

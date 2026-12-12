@@ -4,6 +4,19 @@ All notable changes to The KillerPDF.Engine are documented here. Application cha
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.12] - Unreleased
+
+1.9.12 reads a null catalog, page or resource entry as no entry, which ISO 32000-2 says it is.
+
+### Fixed
+
+- Parsing leaves out an optional catalog, page or resource entry whose value is `null`, such as `/Annots null`, instead of failing in whatever reads it next. Other dictionaries keep their nulls.
+- Importing a page accepts a `null` inside its `/ProcSet` list, which readers ignore.
+
+### Added
+
+- `PdfDocumentWriteOptions.OmitNullEntries` leaves out a dictionary entry that refers to a null object. It is off by default.
+
 ## [1.9.11] - 2026-12-10
 
 1.9.11 reads a document's page tree once, rasterizes runs of strokes on the render's workers, gives zero-width glyphs the direction of their turned baseline, and reads fax line ends that a scan doesn't declare.

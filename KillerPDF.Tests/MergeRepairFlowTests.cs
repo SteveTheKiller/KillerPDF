@@ -87,18 +87,17 @@ public sealed class MergeRepairFlowTests : IDisposable
     // ---- R3C-007 and R3C-030: the check is the merge's own page copy ----
 
     [Fact]
-    public void AFileWhoseDamageSitsInAnObjectOnlyThePageCopyReadsFailsTheCheck()
+    public void AFileWhoseDamageSitsInAnObjectOnlyThePageCopyReadsPassesTheCheckAndInserts()
     {
         string path = Write("lazy.pdf", LazilyDamaged());
         Assert.Single(PdfPageInformation.Read(PdfDocument.Open(File.ReadAllBytes(path))));
 
-        Exception failure = Assert.ThrowsAny<Exception>(() => PdfEngineIntegration.ValidateImportable(path));
+        // The check says whether inserting works, and both read this file through recovery.
+        PdfEngineIntegration.ValidateImportable(path);
 
-        Assert.True(PdfEngineIntegration.IsParserDamage(failure), failure.GetType().Name + ": " + failure.Message);
-        // Inserting the same file fails, which is why the check has to.
         string target = Write("plain.pdf", Plain());
-        Assert.ThrowsAny<Exception>(() => PdfEngineIntegration.InsertDocuments(
-            target, [new PdfEngineIntegration.ImportedDocument(path, [0])], 1));
+        PdfEngineIntegration.InsertDocuments(target, [new PdfEngineIntegration.ImportedDocument(path, [0])], 1);
+        Assert.Equal(2, PdfPageInformation.Read(PdfDocument.Open(File.ReadAllBytes(target))).Count);
     }
 
     [Theory]
@@ -106,14 +105,18 @@ public sealed class MergeRepairFlowTests : IDisposable
     [InlineData("PDFBOX", "PDFBOX-3668-0.zip-8.pdf")]
     [InlineData("poppler-gitlab", "poppler-786-0.pdf")]
     [InlineData("GHOSTSCRIPT", "GHOSTSCRIPT-695207-0.pdf")]
-    public void TheFourFilesTheReviewNamedFailTheCheckAndOfferTheRepair(string folder, string name)
+    public void TheFourFilesTheReviewNamedPassTheCheckAndInsertEveryPage(string folder, string name)
     {
         string path = CorpusFile("stress", "pdf-association", folder, name);
         if (!File.Exists(path)) return;
+        int pages = PdfPageInformation.Read(PdfDocument.OpenWithCompatibilityRecovery(File.ReadAllBytes(path))).Count;
+        string target = Write("target.pdf", Plain());
 
-        Exception failure = Assert.ThrowsAny<Exception>(() => PdfEngineIntegration.ValidateImportable(path));
+        PdfEngineIntegration.ValidateImportable(path);
+        PdfEngineIntegration.InsertDocuments(target,
+            [new PdfEngineIntegration.ImportedDocument(path, new int[pages])], int.MaxValue);
 
-        Assert.True(PdfEngineIntegration.IsParserDamage(failure), failure.GetType().Name + ": " + failure.Message);
+        Assert.Equal(pages + 1, PdfPageInformation.Read(PdfDocument.Open(File.ReadAllBytes(target))).Count);
     }
 
     [Fact]

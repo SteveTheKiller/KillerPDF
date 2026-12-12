@@ -171,6 +171,32 @@ public sealed class PdfDanglingReferencePolicyTests
         Assert.Equal("signature policy content", new PdfPageContentReader(reopened).Read(0).Text);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WriteWithReport_OmitsAnEntryThatNamesANullObjectOnlyWhenAsked(bool omit)
+    {
+        byte[] built = new PdfDocumentBuilder().AddPage(300, 400, Text("kept")).Build();
+        PdfDocument plain = PdfDocument.Open(built);
+        var root = Assert.IsType<PdfIndirectReference>(plain.Trailer[Name("Root")]);
+        var catalog = Assert.IsType<PdfDictionary>(plain.Resolve(root));
+        var update = new PdfIncrementalUpdateBuilder(plain);
+        PdfIndirectReference nothing = update.AddObject(PdfNull.Instance);
+        update.ReplaceObject(root.ObjectNumber, new PdfDictionary(catalog
+            .Append(new(Name("Names"), nothing)).Append(new(Name("Order"), new PdfArray([nothing, new PdfInteger(1)])))));
+        PdfDocument source = PdfDocument.Open(update.Build());
+
+        PdfDocumentWriteResult result = PdfDocumentWriter.WriteWithReport(source,
+            new PdfDocumentWriteOptions { ReplaceDanglingReferences = true, OmitNullEntries = omit });
+
+        PdfDocument written = PdfDocument.Open(result.Data);
+        var output = Assert.IsType<PdfDictionary>(written.Resolve(Assert.IsType<PdfIndirectReference>(written.Trailer[Name("Root")])));
+        Assert.Equal(!omit, output.ContainsKey(Name("Names")));
+        Assert.Equal(2, Assert.IsType<PdfArray>(output[Name("Order")]).Count);
+        Assert.Equal(omit ? 2 : 0, result.ReferenceRepairs.Count);
+        Assert.Equal("kept", new PdfPageContentReader(written).Read(0).Text);
+    }
+
     private static byte[] SignedSource(bool certified) =>
         PdfDetachedSignatureWriter.Sign(PdfDocument.Open(new PdfDocumentBuilder()
                 .AddPage(300, 400, Text("signature policy content"))

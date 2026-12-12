@@ -86,7 +86,7 @@ public partial class MainWindow
                     byte[] source = await File.ReadAllBytesAsync(snapshot ?? inputs[index], token);
                     PdfMacroDispatcher dispatcher = CreateMacroDispatcherForData(plans[index].Merge.Records);
                     PdfMacroRunReport outcome = await Task.Run(() => dispatcher.RunReport(macro,
-                        [new ReadOnlyMemory<byte>(source)], PdfRenameMacro.CreateContext(Path.GetFileName(inputs[index]), index + 1), token), token);
+                        [new ReadOnlyMemory<byte>(PdfEngineIntegration.MendedSource(source))], PdfRenameMacro.CreateContext(Path.GetFileName(inputs[index]), index + 1), token), token);
                     PdfMacroFileResult result = AssertSingleResult(outcome);
                     if (result.WasCanceled || _macroRedaction.Canceled) throw new OperationCanceledException(token);
                     report.AppendLine(Services.LocalizedReports.MacroRun(outcome, MacroOperationName));

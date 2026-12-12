@@ -278,6 +278,18 @@ public sealed class PdfObjectParser(
         }
     }
 
+    // An entry whose value is null is the same as no entry (ISO 32000-2, 7.3.7). These catalog, page and resource
+    // entries are asked for all over the engine, so a null one is left out here. Any other keeps its null: the data
+    // saved with editable page text holds one, and a hash covers it.
+    private static readonly HashSet<PdfName> OptionalEntries =
+    [
+        new("AcroForm"u8), new("Annots"u8), new("Dests"u8), new("MarkInfo"u8), new("Metadata"u8), new("Names"u8),
+        new("OCProperties"u8), new("OpenAction"u8), new("Outlines"u8), new("PageLabels"u8), new("StructTreeRoot"u8),
+        new("ViewerPreferences"u8),
+        new("ColorSpace"u8), new("ExtGState"u8), new("Font"u8), new("Pattern"u8), new("ProcSet"u8),
+        new("Properties"u8), new("Shading"u8), new("XObject"u8)
+    ];
+
     private PdfDictionary ParseDictionaryEntries(PdfDictionary.Builder entries, int depth, int start)
     {
         while (Peek().Kind != PdfTokenKind.DictionaryEnd)
@@ -301,6 +313,7 @@ public sealed class PdfObjectParser(
                 continue;
             }
             PdfObject value = ParseObject(depth);
+            if (value is PdfNull && OptionalEntries.Contains(key)) continue;
             if (entries.TryAdd(key, value)) continue;
             if (!_allowDuplicateDictionaryKeys)
                 throw Error($"The PDF dictionary contains the duplicate key {key}", keyToken.Offset);

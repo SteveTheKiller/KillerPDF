@@ -28,6 +28,25 @@ public sealed class PdfObjectParserTests
         Assert.Same(PdfNull.Instance, items[2]);
     }
 
+    // ISO 32000-2, 7.3.7: a dictionary entry whose value is null is the same as no entry at all.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ParseObject_LeavesOutAnOptionalCatalogOrPageEntryWhoseValueIsNull(bool recovery)
+    {
+        var dictionary = Assert.IsType<PdfDictionary>(new PdfObjectParser(Encoding.ASCII.GetBytes(
+            "<< /Annots null%comment\r\n /Kept 2 /Inner << /Names null /ProcSet null /Font null /XObject null >> "
+            + "/Items [null 1] /Structure null >>"),
+            allowDuplicateDictionaryKeys: recovery).ParseObject());
+
+        // The data saved with editable page text names a null /Structure, and a hash covers it.
+        Assert.Equal(["Inner", "Items", "Kept", "Structure"],
+            dictionary.Keys.Select(key => key.ValueAsLatin1()).Order(StringComparer.Ordinal));
+        Assert.Empty(Assert.IsType<PdfDictionary>(dictionary[Name("Inner")]));
+        // An array holds its place, so a null in one stays.
+        Assert.Equal(2, Assert.IsType<PdfArray>(dictionary[Name("Items")]).Count);
+    }
+
     [Fact]
     public void ParseObject_RecognizesIndirectReferenceWithoutConsumingFollowingObject()
     {

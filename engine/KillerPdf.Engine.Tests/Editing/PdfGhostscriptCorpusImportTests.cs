@@ -82,6 +82,22 @@ public sealed class PdfGhostscriptCorpusImportTests
         Assert.Equal(["PDF", "Text"], extension.Select(item => Assert.IsType<PdfName>(item).ValueAsLatin1()));
     }
 
+    // Readers ignore /ProcSet, so a null in its list (CompactedPDFSyntaxTest.pdf) is no reason to refuse the page.
+    [Fact]
+    public void ImportingAPageWhoseProcedureSetsHoldANullKeepsThePage()
+    {
+        PdfDocument source = PdfDocument.Open(BuildPdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << /ProcSet [null] /ExtGState << / << /CA .5 >> >> >> >>"
+        ]));
+
+        PdfDocument merged = PdfDocument.Open(Import(source));
+
+        PdfDictionary resources = Dictionary(merged, FirstPage(merged)[Name("Resources")]);
+        Assert.Single(Dictionary(merged, resources[Name("ExtGState")]));
+    }
+
     [Fact]
     public void ImportingMarkedContentPropertiesPreservesPaginationMetadata()
     {

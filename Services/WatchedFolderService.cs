@@ -256,6 +256,7 @@ public sealed class WatchedFolderService : IDisposable
             string? inputError;
             try
             {
+                bytes = PdfEngineIntegration.MendedSource(bytes);
                 PdfDocument document = PdfDocument.Open(bytes);
                 inputError = document.IsEncrypted ? "EncryptedPdf"
                     : PdfPageInformation.Read(document).Count == 0 ? "InvalidPdf" : null;

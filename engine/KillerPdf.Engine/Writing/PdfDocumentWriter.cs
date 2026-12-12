@@ -146,7 +146,7 @@ public static class PdfDocumentWriter
                 signatureReplacements.TryAdd(number, replacement);
             }
         RewriteContext? context = options.ReplaceDanglingReferences
-            ? new RewriteContext(document, signatureReplacements, dropUnreadable) : null;
+            ? new RewriteContext(document, signatureReplacements, dropUnreadable, options.OmitNullEntries) : null;
         if (context is not null && context.Trailer.TryGetValue(RootName, out PdfObject outputRoot))
             root = outputRoot;
         PdfDictionary sourceTrailer = context?.Trailer ?? document.CrossReferences.MergedTrailer;
@@ -1236,7 +1236,8 @@ public static class PdfDocumentWriter
         internal PdfDictionary Trailer { get; }
 
         internal RewriteContext(PdfDocument document,
-            IReadOnlyDictionary<int, PdfObject>? replacements = null, bool dropUnreadable = false)
+            IReadOnlyDictionary<int, PdfObject>? replacements = null, bool dropUnreadable = false,
+            bool omitNullEntries = false)
         {
             // An entry that points at the wrong place still reads as in use, so every entry is read
             // before any reference is normalized. One that cannot be read leaves the output as a
@@ -1387,7 +1388,8 @@ public static class PdfDocumentWriter
                     if (entry.Type is PdfCrossReferenceEntryType.InUse or PdfCrossReferenceEntryType.Compressed)
                     {
                         int current = entry.Type == PdfCrossReferenceEntryType.InUse ? entry.Field2 : 0;
-                        if (reference.Generation == current) return false;
+                        if (reference.Generation == current)
+                            return omitNullEntries && document.Resolve(reference) is PdfNull;
                         reason = PdfReferenceRepairReason.StaleGeneration;
                     }
                     else reason = PdfReferenceRepairReason.Free;

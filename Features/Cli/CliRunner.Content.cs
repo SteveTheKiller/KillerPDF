@@ -205,7 +205,7 @@ namespace KillerPDF.Features
                 if (!File.Exists(path)) { con.WriteLine($"Input not found: {path}"); return 2; }
             IReadOnlyList<IReadOnlyDictionary<string, string?>> records;
             PdfDataMergePlan plan;
-            byte[] templateBytes = File.ReadAllBytes(template);
+            byte[] templateBytes = PdfEngineIntegration.MendedSource(File.ReadAllBytes(template));
             try
             {
                 records = PdfDataMergeWorkflow.LoadRecords(data);
@@ -374,12 +374,15 @@ namespace KillerPDF.Features
                 con.WriteLine("Could not read the form data: " + ex.Message);
                 return 1;
             }
-            PdfDocument document = PdfDocument.Open(File.ReadAllBytes(source));
-            PdfFormDataImportReport report = PdfFormDataImporter.CreateReport(document, data);
+            var (report, imported) = PdfEngineIntegration.ReadMendingDamage(File.ReadAllBytes(source), bytes =>
+            {
+                PdfDocument document = PdfDocument.Open(bytes);
+                return (PdfFormDataImporter.CreateReport(document, data), PdfFormDataImporter.Apply(document, data,
+                    options.ContainsKey("--flatten") ? PdfFormDataImportOutputMode.Flattened : PdfFormDataImportOutputMode.Editable));
+            });
             con.WriteLine(report.ToText());
             CliEnsureParentDir(output);
-            AtomicFileOutput.Write(output, PdfFormDataImporter.Apply(document, data,
-                options.ContainsKey("--flatten") ? PdfFormDataImportOutputMode.Flattened : PdfFormDataImportOutputMode.Editable));
+            AtomicFileOutput.Write(output, imported);
             con.WriteLine($"-> {output}");
             return 0;
         }
@@ -413,8 +416,9 @@ namespace KillerPDF.Features
             }
             PdfFormRecognitionReview review = PdfFormRecognizer.Recognize(PdfEngineIntegration.OpenForReading(File.ReadAllBytes(inPath)));
             if (!CliInspectEditInput(pos[0], pos[1], out string source, out string output, out _, con)) return 2;
-            var used = new HashSet<string>(PdfFormDataExporter.Export(PdfDocument.Open(File.ReadAllBytes(source)), includeAnnotations: false)
-                .Fields.Select(field => field.Name), StringComparer.Ordinal);
+            string[] existing = [.. PdfFormDataExporter.Export(PdfEngineIntegration.OpenForReading(File.ReadAllBytes(source)), includeAnnotations: false)
+                .Fields.Select(field => field.Name)];
+            var used = new HashSet<string>(StringComparer.Ordinal);
             string Unique(string name)
             {
                 string candidate = string.IsNullOrWhiteSpace(name) ? "Field" : name;
@@ -425,6 +429,10 @@ namespace KillerPDF.Features
             var skipped = new Dictionary<PdfRecognizedFieldKind, int>();
             CliWriteEditedCopy(source, output, path =>
             {
+                added = 0;
+                skipped.Clear();
+                used.Clear();
+                used.UnionWith(existing);
                 var editor = new PdfIncrementalPageEditor(PdfDocument.Open(File.ReadAllBytes(path)));
                 foreach (PdfFormFieldProposal proposal in review.Proposals)
                 {
@@ -468,8 +476,9 @@ namespace KillerPDF.Features
             if (!CliInspectEditInput(pos[0], pos[1], out string source, out string output, out _, con)) return 2;
             try
             {
-                byte[] converted = PdfXfaAcroFormConverter.Convert(PdfDocument.Open(File.ReadAllBytes(source)),
-                    options.ContainsKey("--flatten") ? PdfXfaConversionMode.Flattened : PdfXfaConversionMode.Editable);
+                byte[] converted = PdfEngineIntegration.ReadMendingDamage(File.ReadAllBytes(source), bytes =>
+                    PdfXfaAcroFormConverter.Convert(PdfDocument.Open(bytes),
+                        options.ContainsKey("--flatten") ? PdfXfaConversionMode.Flattened : PdfXfaConversionMode.Editable));
                 CliEnsureParentDir(output);
                 AtomicFileOutput.Write(output, converted);
             }
@@ -491,7 +500,8 @@ namespace KillerPDF.Features
             }
             if (!CliInspectEditInput(pos[0], pos[1], out string source, out string output, out _, con)) return 2;
             CliEnsureParentDir(output);
-            AtomicFileOutput.Write(output, PdfFormFlattener.Flatten(PdfDocument.Open(File.ReadAllBytes(source))));
+            AtomicFileOutput.Write(output, PdfEngineIntegration.ReadMendingDamage(File.ReadAllBytes(source),
+                bytes => PdfFormFlattener.Flatten(PdfDocument.Open(bytes))));
             con.WriteLine($"Flattened the form fields -> {output}");
             return 0;
         }

@@ -78,6 +78,7 @@ namespace KillerPDF.Features
             // only once the file allows what a macro writes.
             byte[] input = CliProtectionGate.MacroInput(source, password, out string? refusal);
             if (refusal is not null) { con.WriteLine(refusal); return 1; }
+            input = PdfEngineIntegration.MendedSource(input);
             options.TryGetValue("--lang", out string? langRaw);
             string language = string.IsNullOrWhiteSpace(langRaw) ? "eng" : langRaw.Trim().ToLowerInvariant();
             var redaction = new CliMacroRedaction

@@ -41,6 +41,10 @@ public sealed class PdfDocumentWriteOptions
     /// <summary>Normalizes source-null indirect references and records the replacements.</summary>
     public bool ReplaceDanglingReferences { get; init; }
 
+    /// <summary>With <see cref="ReplaceDanglingReferences"/>, also leaves out a dictionary entry that names an object
+    /// whose value is null, which is how recovery reads an object it cannot parse.</summary>
+    public bool OmitNullEntries { get; init; }
+
     /// <summary>Null preserves the source header version. Rewrites may upgrade but not downgrade.</summary>
     public PdfVersion? TargetVersion { get; init; }
 
