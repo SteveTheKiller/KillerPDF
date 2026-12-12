@@ -237,6 +237,36 @@ public sealed class PdfSharedFieldNameImportTests
             [new PdfSpreadDivisionRequest(0, PdfSpreadDivisionDirection.Vertical)]).Document.ToArray()));
     }
 
+    // Two choices under one tag, so one tag ends up naming both halves.
+    [Theory]
+    [InlineData("")]
+    [InlineData("8 0 R")]
+    public void ATagFollowsItsFieldToTheOtherHalf(string reference)
+    {
+        const string Right = "<< /Type /OBJR /Obj 5 0 R /Pg 3 0 R >>";
+        byte[] form = Assemble(
+        [
+            $"<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /Lang (en) /StructTreeRoot 6 0 R /AcroForm << /Fields [4 0 R 5 0 R] {Resources} >> >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 200] /Tabs /S /Annots [4 0 R 5 0 R] >>",
+            Text("(a)", "1", more: "/StructParent 0"),
+            Text("(b)", "2", 300, "/StructParent 1"),
+            "<< /Type /StructTreeRoot /K 7 0 R /ParentTree << /Nums [0 7 0 R 1 7 0 R] >> /ParentTreeNextKey 2 >>",
+            $"<< /Type /StructElem /S /Form /P 6 0 R /Pg 3 0 R /K [<< /Type /OBJR /Obj 4 0 R /Pg 3 0 R >> {(reference.Length > 0 ? reference : Right)}] >>",
+            Right
+        ]);
+
+        PdfDocument divided = PdfDocument.Open(PdfSpreadDivider.Divide(PdfDocument.Open(form),
+            [new PdfSpreadDivisionRequest(0, PdfSpreadDivisionDirection.Vertical)]).Document);
+
+        var tag = (PdfDictionary)divided.Resolve(new PdfIndirectReference(7, 0));
+        PdfDictionary[] kids = [.. ((PdfArray)tag[new PdfName("K"u8)]).Select(kid =>
+            (PdfDictionary)(kid is PdfIndirectReference target ? divided.Resolve(target) : kid))];
+        Assert.Equal([3, ((PdfIndirectReference)((PdfDictionary)divided.Resolve(new PdfIndirectReference(5, 0)))[new PdfName("P"u8)]).ObjectNumber],
+            kids.Select(kid => ((PdfIndirectReference)kid[new PdfName("Pg"u8)]).ObjectNumber));
+        Assert.NotEqual(3, ((PdfIndirectReference)kids[1][new PdfName("Pg"u8)]).ObjectNumber);
+    }
+
     // The total on the right adds up fields on the left, so the halves have to stay one form.
     [Fact]
     public void ADividedSpreadPutsEachFieldOnTheHalfThatShowsIt()

@@ -2282,6 +2282,48 @@ public sealed class PdfIncrementalPageEditor
         }
     }
 
+    // A widget names the page it is on, and so does the tag that holds it.
+    private void MoveWidgets(
+        PdfIncrementalUpdateBuilder update, IReadOnlyDictionary<PageState, PdfIndirectReference> pages)
+    {
+        if (_movedWidgets.Count == 0) return;
+        var tags = new Dictionary<long, PdfObject>();
+        if (_tree.Catalog.TryGetValue(StructTreeRootName, out PdfObject? root)
+            && ResolveDictionary(_document, root, "The /StructTreeRoot")
+                .TryGetValue(ParentTreeName, out PdfObject? parents))
+            foreach (PdfNumberTreeEntry entry in PdfNumberTree.Read(_document, parents))
+                tags[entry.Key] = entry.Value;
+        // One tag can hold several widgets, so its changes add up before it is written.
+        var changed = new Dictionary<int, PdfDictionary>();
+        foreach ((PdfIndirectReference reference, PageState state) in _movedWidgets)
+        {
+            PdfIndirectReference page = pages[state];
+            PdfDictionary widget = ResolveDictionary(_document, reference, "A page widget");
+            update.ReplaceObject(reference.ObjectNumber, ReplaceMany(widget,
+                new Dictionary<PdfName, PdfObject> { [Name("P")] = page }));
+            if (!widget.TryGetValue(StructureParentName, out PdfObject? keyValue)
+                || ResolveCatalogValue(_document, keyValue, "A widget /StructParent value") is not PdfInteger key
+                || !tags.TryGetValue(key.Value, out PdfObject? tagValue)) continue;
+            var (Value, FinalReference) = ResolveCatalogWithIdentity(_document, tagValue, "A structure element");
+            if (FinalReference is null || Value is not PdfDictionary tag) continue;
+            tag = changed.GetValueOrDefault(FinalReference.ObjectNumber, tag);
+            if (!tag.TryGetValue(StructureKidsName, out PdfObject? kids)) continue;
+            PdfObject resolvedKids = ResolveCatalogValue(_document, kids, "A structure element /K value");
+            PdfObject moved = resolvedKids is PdfArray array ? new PdfArray(array.Select(Move)) : Move(kids);
+            changed[FinalReference.ObjectNumber] = ReplaceMany(tag,
+                new Dictionary<PdfName, PdfObject> { [StructureKidsName] = moved });
+
+            PdfObject Move(PdfObject kid) =>
+                ResolveCatalogValue(_document, kid, "A structure element child") is PdfDictionary child
+                && child.TryGetValue(Name("Obj"), out PdfObject? target)
+                && ResolveCatalogWithIdentity(_document, target, "An OBJR /Obj value").FinalReference?.ObjectNumber
+                    == reference.ObjectNumber
+                    ? ReplaceMany(child, new Dictionary<PdfName, PdfObject> { [PageName] = page })
+                    : kid;
+        }
+        foreach ((int number, PdfDictionary tag) in changed) update.ReplaceObject(number, tag);
+    }
+
     /// <summary>Copies a page from another document to the end of the current page order.</summary>
     public PdfIncrementalPageEditor AddImportedPage(PdfDocument source, int sourcePageIndex) =>
         InsertImportedPage(_pages.Count, source, sourcePageIndex);
@@ -5472,10 +5514,7 @@ public sealed class PdfIncrementalPageEditor
             RenameDuplicateAnnotations(group, importer);
         }
         PrepareImportedForms(importedGroups, importers);
-        foreach ((PdfIndirectReference widget, PageState page) in _movedWidgets)
-            update.ReplaceObject(widget.ObjectNumber, ReplaceMany(
-                ResolveDictionary(_document, widget, "A page widget"),
-                new Dictionary<PdfName, PdfObject> { [Name("P")] = references[page] }));
+        MoveWidgets(update, references);
         var kids = new PdfArray(_pages.Select(page => (PdfObject)references[page]));
         update.SetObject(newRoot, Dictionary(
             ("Type", Name("Pages")), ("Kids", kids), ("Count", new PdfInteger(_pages.Count))));
