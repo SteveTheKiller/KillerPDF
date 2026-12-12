@@ -1258,6 +1258,29 @@ public sealed class PdfEngineIntegrationTests
     }
 
     [Fact]
+    public void AFormPageDuplicatesAndMergesWithEachCopyKeepingItsOwnFields()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"killerpdf-formcopy-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            File.WriteAllBytes(path, new PdfDocumentBuilder().AddBlankPage(400, 200)
+                .AddTextField(0, "price", 10, 10, 100, 20, "one").Build());
+
+            byte[] merged = PdfEngineIntegration.MergeFiles([path, path]);
+            PdfEngineIntegration.DuplicatePage(path, 0);
+
+            foreach (PdfDocument document in new[] { PdfDocument.Open(merged), PdfDocument.Open(File.ReadAllBytes(path)) })
+                Assert.Equal(["price=one", "price_2=one"], Enumerable.Range(0, 2).Select(page =>
+                    Assert.Single(PdfFormWidgetReader.ReadPage(document, page)))
+                    .Select(widget => $"{widget.FieldName}={widget.Value}"));
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void RemapRotationsAfterPageDuplication_CopiesSourceRotation()
     {
         var rotations = new Dictionary<int, int> { [0] = 90, [1] = 270 };

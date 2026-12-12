@@ -75,7 +75,7 @@ public static class PdfSpreadDivider
             (PdfPageBoxBounds first, PdfPageBoxBounds second) = DivideBox(
                 crop, rotation, request.Direction, request.Position);
 
-            editor.InsertImportedPage(request.PageIndex + 1, document, request.PageIndex);
+            editor.InsertSecondHalf(request.PageIndex, first, second);
             SetOutputBox(editor, request.PageIndex, first);
             SetOutputBox(editor, request.PageIndex + 1, second);
         }

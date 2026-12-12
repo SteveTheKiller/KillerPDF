@@ -6,10 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.12] - Unreleased
 
-1.9.12 reads a null catalog, page or resource entry as no entry, which ISO 32000-2 says it is.
+1.9.12 imports forms whose field names are already in use, and reads a null catalog, page or resource entry as no entry, which ISO 32000-2 says it is.
 
 ### Fixed
 
+- Importing a form whose field name is already in use renames the incoming field instead of throwing `NotSupportedException`. The first part of the name takes the next free number, names are compared as text rather than bytes, and a name one form repeats itself stays shared within that form. Whole field names in `getField`, `removeField`, `resetForm`, `submitForm` and `AFSimple_Calculate`, reset, submit and hide actions, and signature locks are updated with it. Adding an authored field under a name that is taken still throws.
+- `PdfSpreadDivider.Divide` keeps one form across both halves: each widget moves to the half that shows more of it instead of being copied.
+- Importing a tagged form applies its renamed `/DR` fonts and its `/DA` and `/Q` defaults to fields the structure tree reaches first.
 - Parsing leaves out an optional catalog, page or resource entry whose value is `null`, such as `/Annots null`, instead of failing in whatever reads it next. Other dictionaries keep their nulls.
 - Importing a page accepts a `null` inside its `/ProcSet` list, which readers ignore.
 

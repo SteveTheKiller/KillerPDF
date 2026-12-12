@@ -11188,7 +11188,7 @@ public sealed class PdfIncrementalPageEditorTests
     }
 
     [Fact]
-    public void Build_MergesAcroFormsAndRejectsFieldNameCollisions()
+    public void Build_MergesAcroFormsAndRenamesFieldNameCollisions()
     {
         PdfDocument source = PdfDocument.Open(new PdfDocumentBuilder()
             .AddBlankPage().AddBlankPage()
@@ -11244,9 +11244,11 @@ public sealed class PdfIncrementalPageEditorTests
 
         PdfDocument collision = PdfDocument.Open(new PdfDocumentBuilder()
             .AddBlankPage().AddCheckBox(0, "target", 20, 20, 18, 18).Build());
-        Assert.Throws<NotSupportedException>(() =>
+        PdfDocument renamed = PdfDocument.Open(
             new PdfIncrementalPageEditor(PdfDocument.Open(targetWithForm))
                 .AddImportedDocument(collision).Build());
+        Assert.Equal(["target", "target_2"], Enumerable.Range(0, 2).Select(page =>
+            Assert.Single(PdfFormWidgetReader.ReadPage(renamed, page)).FieldName));
     }
 
     [Fact]

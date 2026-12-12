@@ -229,6 +229,8 @@ public sealed class PdfIncrementalPageEditor
     private readonly List<PendingAuthoredForm> _authoredForms = [];
     private PdfVersion? _minimumFeatureVersion;
     private int _nextImportBatchId;
+    private readonly Dictionary<PdfObjectGraphImporter, ImportedForm> _importedForms = [];
+    private readonly List<(PdfIndirectReference Widget, PageState Page)> _movedWidgets = [];
 
     /// <summary>Initializes a byte-preserving page editor for an opened document.</summary>
     public PdfIncrementalPageEditor(PdfDocument document)
@@ -2225,6 +2227,59 @@ public sealed class PdfIncrementalPageEditor
             new PageState(source, sourceTree, sourcePage, wholeDocument: false, batchId));
         _orderChanged = true;
         return this;
+    }
+
+    /// <summary>
+    /// Copies one of this document's own pages to the place after it, to show <paramref name="second"/> while the
+    /// page shows <paramref name="first"/>. Both show one form: each field stays itself and goes to the half that
+    /// shows more of it, so its name, its value and the totals that read it are unchanged.
+    /// </summary>
+    internal void InsertSecondHalf(int pageIndex, PdfPageBoxBounds first, PdfPageBoxBounds second)
+    {
+        PageState page = _pages[pageIndex];
+        PdfPageTreeEntry entry = page.Entry
+            ?? throw new InvalidOperationException("Only an existing page can be divided.");
+        InsertImportedPage(pageIndex + 1, _document, entry.Index);
+        PageState half = _pages[pageIndex + 1];
+        half.SharesForm = true;
+        if (!entry.Dictionary.TryGetValue(AnnotsName, out PdfObject? value)) return;
+        var kept = new List<PdfObject>();
+        var copied = new List<PdfObject>();
+        bool hasWidgets = false;
+        foreach (PdfObject item in ResolveArray(_document, value, "A page /Annots value"))
+        {
+            var (Value, FinalReference) = ResolveCatalogWithIdentity(_document, item, "A page annotation");
+            bool isWidget = Value is PdfDictionary annotation
+                && annotation.TryGetValue(SubtypeName, out PdfObject? subtype)
+                && ResolveCatalogValue(_document, subtype, "A page annotation /Subtype value") is PdfName name
+                && name.Equals(WidgetName);
+            hasWidgets |= isWidget;
+            bool moves = isWidget && Shown((PdfDictionary)Value, second) > Shown((PdfDictionary)Value, first);
+            if (!moves) kept.Add(item);
+            if (!isWidget || moves) copied.Add(item);
+            if (moves && FinalReference is not null) _movedWidgets.Add((FinalReference, half));
+        }
+        if (!hasWidgets) return;
+        page.ReplaceAnnotations = true;
+        page.Annotations = kept.Count == 0 ? null : new PdfArray(kept);
+        half.SourceAnnotations = new PdfArray(copied);
+
+        double Shown(PdfDictionary widget, PdfPageBoxBounds box)
+        {
+            if (!widget.TryGetValue(RectangleName, out PdfObject? rectangle)
+                || ResolveCatalogValue(_document, rectangle, "A page widget /Rect value") is not PdfArray { Count: 4 } corners)
+                return 0;
+            double[] edges = [.. corners.Select(corner =>
+                ResolveCatalogValue(_document, corner, "A page widget /Rect value") switch
+                {
+                    PdfInteger number => number.Value,
+                    PdfReal number => number.Value,
+                    _ => 0d
+                })];
+            double width = Math.Min(box.Right, Math.Max(edges[0], edges[2])) - Math.Max(box.Left, Math.Min(edges[0], edges[2]));
+            double height = Math.Min(box.Top, Math.Max(edges[1], edges[3])) - Math.Max(box.Bottom, Math.Min(edges[1], edges[3]));
+            return width <= 0 || height <= 0 ? 0 : width * height;
+        }
     }
 
     /// <summary>Copies a page from another document to the end of the current page order.</summary>
@@ -5416,6 +5471,11 @@ public sealed class PdfIncrementalPageEditor
             }
             RenameDuplicateAnnotations(group, importer);
         }
+        PrepareImportedForms(importedGroups, importers);
+        foreach ((PdfIndirectReference widget, PageState page) in _movedWidgets)
+            update.ReplaceObject(widget.ObjectNumber, ReplaceMany(
+                ResolveDictionary(_document, widget, "A page widget"),
+                new Dictionary<PdfName, PdfObject> { [Name("P")] = references[page] }));
         var kids = new PdfArray(_pages.Select(page => (PdfObject)references[page]));
         update.SetObject(newRoot, Dictionary(
             ("Type", Name("Pages")), ("Kids", kids), ("Count", new PdfInteger(_pages.Count))));
@@ -5593,28 +5653,18 @@ public sealed class PdfIncrementalPageEditor
         IReadOnlyDictionary<PageState, PdfObjectGraphImporter> importers,
         Dictionary<PdfName, PdfObject> catalogReplacements)
     {
-        PageState[][] sourceFormGroups = [.. importedGroups.Where(group =>
-            group[0].ImportedTree!.Catalog.ContainsKey(AcroFormName))];
         var formGroupList = new List<PageState[]>();
         var pruningPlans = new Dictionary<PageState[], FormPruningPlan>();
-        foreach (PageState[] group in sourceFormGroups)
+        foreach (PageState[] group in importedGroups)
         {
-            PdfPageTree tree = group[0].ImportedTree!;
-            if (IsCompleteImport(group, tree))
+            if (!_importedForms.TryGetValue(importers[group[0]], out ImportedForm? imported))
             {
+                // An authored field arrives in a document of its own, complete.
+                if (!IsAuthoredForm(group)) continue;
                 formGroupList.Add(group);
                 continue;
             }
-            PdfDocument source = group[0].ImportedDocument!;
-            HashSet<(int ObjectNumber, int Generation)> selectedWidgets =
-                SelectedWidgetReferences(source, group);
-            if (selectedWidgets.Count == 0) continue;
-            PdfDictionary form = ResolveDictionary(
-                source, tree.Catalog[AcroFormName], "The source /AcroForm");
-            FormPruningPlan plan = BuildFormPruningPlan(
-                source, form, selectedWidgets);
-            pruningPlans.Add(group, plan);
-            importers[group[0]].AddSourceObjectOverrides(plan.RewrittenObjects);
+            if (imported.Pruning is not null) pruningPlans.Add(group, imported.Pruning);
             formGroupList.Add(group);
         }
         PageState[][] formGroups = [.. formGroupList];
@@ -5650,8 +5700,7 @@ public sealed class PdfIncrementalPageEditor
         {
             ValidateAcroFormScalars(document, form, "A source /AcroForm");
             var fieldReferences = new HashSet<(int ObjectNumber, int Generation)>();
-            AddFieldNames(document, form, new HashSet<string>(StringComparer.Ordinal),
-                retainedReferences: fieldReferences);
+            ReadFieldNames(document, form, retainedReferences: fieldReferences);
             ValidateScalar(DefaultAppearanceName, item => item is PdfString, "a string");
             ValidateScalar(NeedAppearancesName, item => item is PdfBoolean, "boolean");
             ValidateScalar(SignatureFlagsName, item => item is PdfInteger, "an integer");
@@ -5790,7 +5839,6 @@ public sealed class PdfIncrementalPageEditor
         var procedureSets = new List<PdfObject>();
         var usedProcedureSets = new HashSet<PdfName>();
         var usedResourceNames = new HashSet<PdfName>();
-        int nextResource = 1;
 
         if (targetForm is not null)
         {
@@ -5798,8 +5846,9 @@ public sealed class PdfIncrementalPageEditor
                 "The destination /AcroForm");
             var targetFieldReferences =
                 new HashSet<(int ObjectNumber, int Generation)>();
-            AddFieldNames(_document, targetForm, fieldNames,
-                retainedReferences: targetFieldReferences);
+            fieldNames.UnionWith(ReadFieldNames(_document, targetForm,
+                    retainedReferences: targetFieldReferences)
+                .Where(field => field.Terminal).Select(field => field.Path));
             AddCalculationOrder(_document, targetForm, targetFieldReferences,
                 importer: null, rejectNull: true,
                 "The destination /AcroForm /CO value");
@@ -5820,31 +5869,19 @@ public sealed class PdfIncrementalPageEditor
                 "The source /AcroForm");
             var sourceFieldReferences =
                 new HashSet<(int ObjectNumber, int Generation)>();
-            AddFieldNames(source, form, fieldNames,
-                isPartial ? pruningPlan!.RewrittenObjects : null,
-                sourceFieldReferences);
-            var renames = new Dictionary<PdfName, PdfName>();
             PdfObjectGraphImporter importer = importers[group[0]];
-            PrepareResourceNames(source, form, renames);
-            PdfString? defaultAppearance = form.TryGetValue(
-                DefaultAppearanceName, out PdfObject? da)
-                    ? ResolveCatalogValue(source, da,
-                        "A source /AcroForm /DA value") as PdfString : null;
-            PdfInteger? defaultQuadding = form.TryGetValue(
-                QuaddingName, out PdfObject? q)
-                    ? ResolveCatalogValue(source, q,
-                        "A source /AcroForm /Q value") as PdfInteger : null;
-            importer.AddDictionaryTransform((reference, dictionary) =>
-            {
-                bool fieldRoot = !dictionary.ContainsKey(ParentName)
-                    && (reference is not null
-                        ? sourceFieldReferences.Contains((reference.ObjectNumber, reference.Generation))
-                        : dictionary.ContainsKey(FieldTypeName)
-                            || dictionary.ContainsKey(Name("T")) && dictionary.ContainsKey(KidsName));
-                return TransformFormDictionary(dictionary, renames,
-                    fieldRoot ? defaultAppearance : null,
-                    fieldRoot ? defaultQuadding : null, importer.ResolveImportedSourceValue);
-            });
+            _importedForms.TryGetValue(importer, out ImportedForm? imported);
+            foreach (NamedField field in ReadFieldNames(source, form,
+                         isPartial ? pruningPlan!.RewrittenObjects : null,
+                         sourceFieldReferences).Where(field => field.Terminal))
+                // The caller picked an authored field's name and will use it, so it is never changed here.
+                if (!fieldNames.Add(imported is not null
+                        && imported.Renamed.TryGetValue(field.Path, out string? renamed) ? renamed : field.Path)
+                    && IsAuthoredForm(group))
+                    throw new NotSupportedException(
+                        "Merged AcroForms must have unique field names.");
+            Dictionary<PdfName, PdfName> renames = imported?.ResourceNames
+                ?? UseFormDefaults(source, form, importer, sourceFieldReferences, usedResourceNames);
             if (!isPartial)
                 foreach (var entry in form.Where(entry =>
                              !supportedFormKeys.Contains(entry.Key)))
@@ -5950,24 +5987,6 @@ public sealed class PdfIncrementalPageEditor
                     $"The {owner} /AcroForm /{key.ValueAsLatin1()} extension") is PdfNull)
                 throw new InvalidOperationException(
                     $"The {owner} /AcroForm /{key.ValueAsLatin1()} extension resolves to null.");
-        }
-
-        void PrepareResourceNames(PdfDocument document, PdfDictionary form,
-            IDictionary<PdfName, PdfName> renames)
-        {
-            if (!form.TryGetValue(DefaultResourcesName, out PdfObject? value)) return;
-            PdfDictionary resources = ResolveDictionary(document, value, "An /AcroForm /DR value");
-            foreach (PdfName resourceName in resources.Where(category =>
-                         !category.Key.Equals(Name("ProcSet"))).SelectMany(category =>
-                         ResolveDictionary(document, category.Value, "An /AcroForm resource category").Keys)
-                .Distinct())
-            {
-                PdfName replacement;
-                do replacement = Name($"KPF{nextResource++}");
-                while (usedResourceNames.Contains(replacement));
-                renames[resourceName] = replacement;
-                usedResourceNames.Add(replacement);
-            }
         }
 
         void AddResources(PdfDocument document, PdfDictionary form,
@@ -6438,16 +6457,188 @@ public sealed class PdfIncrementalPageEditor
         }
     }
 
-    private static void AddFieldNames(
-        PdfDocument document, PdfDictionary form, HashSet<string> names,
+    private static bool IsAuthoredForm(PageState[] group) => group[0].ImportBatchId < 0;
+
+    /// <summary>
+    /// Settles what the fields of each imported form are called before anything imports one, because tags reach
+    /// fields before the form does. Two forms that use one name are separate forms, so the incoming field gets a
+    /// new name and both keep their values. A name one form repeats itself stays shared within that form.
+    /// </summary>
+    private void PrepareImportedForms(
+        IEnumerable<PageState[]> importedGroups,
+        IReadOnlyDictionary<PageState, PdfObjectGraphImporter> importers)
+    {
+        _importedForms.Clear();
+        // Each name in use, and whether it belongs to a field that holds a value.
+        Dictionary<string, bool>? used = null;
+        var taken = new HashSet<string>(StringComparer.Ordinal);
+        var usedResourceNames = new HashSet<PdfName>();
+        foreach (PageState[] group in importedGroups)
+        {
+            PdfPageTree tree = group[0].ImportedTree!;
+            if (!tree.Catalog.TryGetValue(AcroFormName, out PdfObject? formValue)) continue;
+            PdfDocument source = group[0].ImportedDocument!;
+            PdfObjectGraphImporter importer = importers[group[0]];
+            PdfDictionary form = ResolveDictionary(source, formValue, "The source /AcroForm");
+            if (group[0].SharesForm)
+            {
+                var own = new HashSet<(int ObjectNumber, int Generation)>();
+                ReadFieldNames(source, form, retainedReferences: own);
+                own.UnionWith(SelectedWidgetReferences(source, group));
+                foreach ((int number, int generation) in own)
+                {
+                    var reference = new PdfIndirectReference(number, generation);
+                    importer.SeedReference(reference, reference);
+                }
+                continue;
+            }
+            FormPruningPlan? pruning = null;
+            if (!IsCompleteImport(group, tree))
+            {
+                HashSet<(int ObjectNumber, int Generation)> selectedWidgets =
+                    SelectedWidgetReferences(source, group);
+                if (selectedWidgets.Count == 0) continue;
+                pruning = BuildFormPruningPlan(source, form, selectedWidgets);
+                importer.AddSourceObjectOverrides(pruning.RewrittenObjects);
+                form = pruning.Form;
+            }
+            if (used is null)
+            {
+                used = new Dictionary<string, bool>(StringComparer.Ordinal);
+                if (_tree.Catalog.TryGetValue(AcroFormName, out PdfObject? targetValue))
+                {
+                    PdfDictionary targetForm = ResolveDictionary(
+                        _document, targetValue, "The destination /AcroForm");
+                    foreach (NamedField field in ReadFieldNames(_document, targetForm))
+                        Use(field.Path, field.Terminal);
+                    usedResourceNames.UnionWith(FormResourceNames(_document, targetForm));
+                }
+            }
+            var fieldReferences = new HashSet<(int ObjectNumber, int Generation)>();
+            List<NamedField> fields = ReadFieldNames(source, form, pruning?.RewrittenObjects, fieldReferences);
+            foreach (NamedField field in fields) Take(field.Path);
+            var roots = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (NamedField field in fields)
+            {
+                // A parent that only groups fields can serve both forms when the fields under it differ.
+                if (roots.ContainsKey(field.Root) || !used.TryGetValue(field.Path, out bool terminal)
+                    || !terminal && !field.Terminal) continue;
+                int number = 2;
+                while (taken.Contains($"{field.Root}_{number}")) number++;
+                roots.Add(field.Root, $"{field.Root}_{number}");
+                Take($"{field.Root}_{number}");
+            }
+            var renamed = new Dictionary<string, string>(StringComparer.Ordinal);
+            var renamedRoots = new Dictionary<(int ObjectNumber, int Generation), string>();
+            foreach (NamedField field in fields)
+            {
+                string path = field.Path;
+                if (roots.TryGetValue(field.Root, out string? root))
+                {
+                    path = root + field.Path[field.Root.Length..];
+                    renamed[field.Path] = path;
+                    if (field.IsRoot && field.Reference is PdfIndirectReference reference)
+                        renamedRoots[(reference.ObjectNumber, reference.Generation)] = root;
+                }
+                Use(path, field.Terminal);
+            }
+            // An XFA form only comes into a document without a form, whole and unchanged.
+            _importedForms.Add(importer, new ImportedForm(pruning, renamed, form.ContainsKey(XfaName)
+                ? [] : UseFormDefaults(source, form, importer, fieldReferences, usedResourceNames)));
+            if (roots.Count == 0) continue;
+            var references = new PdfFieldNameReferences(source, renamed, importer);
+            importer.AddDictionaryTransform((reference, dictionary) =>
+            {
+                string? root = null;
+                if (reference is not null)
+                    renamedRoots.TryGetValue((reference.ObjectNumber, reference.Generation), out root);
+                // A field written straight into the /Fields array has no object number to go by.
+                else if (!dictionary.ContainsKey(ParentName)
+                    && (dictionary.ContainsKey(FieldTypeName) || dictionary.ContainsKey(KidsName))
+                    && dictionary.TryGetValue(FieldName, out PdfObject? name)
+                    && importer.ResolveImportedSourceValue(name) is PdfString text)
+                    roots.TryGetValue(FieldNameText(text), out root);
+                return root is not null
+                    ? ReplaceMany(dictionary, new Dictionary<PdfName, PdfObject> { [FieldName] = TextString(root) })
+                    : references.Rewrite(dictionary);
+            });
+        }
+
+        void Use(string path, bool terminal)
+        {
+            used![path] = terminal || used.TryGetValue(path, out bool already) && already;
+            Take(path);
+        }
+
+        // A name is also spoken for when a longer one starts with it.
+        void Take(string path)
+        {
+            for (int end = path.Length; end > 0; end = path.LastIndexOf('.', end - 1))
+                if (!taken.Add(path[..end])) break;
+        }
+    }
+
+    private static IEnumerable<PdfName> FormResourceNames(PdfDocument document, PdfDictionary form) =>
+        form.TryGetValue(DefaultResourcesName, out PdfObject? value)
+            ? ResolveDictionary(document, value, "An /AcroForm /DR value")
+                .Where(category => !category.Key.Equals(Name("ProcSet")))
+                .SelectMany(category => ResolveDictionary(
+                    document, category.Value, "An /AcroForm resource category").Keys).Distinct()
+            : [];
+
+    /// <summary>Gives an incoming form's fonts names of their own, and writes the form's default font and alignment
+    /// into its fields, because the form they come into has defaults of its own.</summary>
+    private static Dictionary<PdfName, PdfName> UseFormDefaults(
+        PdfDocument source, PdfDictionary form, PdfObjectGraphImporter importer,
+        IReadOnlySet<(int ObjectNumber, int Generation)> fieldReferences, HashSet<PdfName> usedResourceNames)
+    {
+        var renames = new Dictionary<PdfName, PdfName>();
+        int next = 1;
+        foreach (PdfName resourceName in FormResourceNames(source, form))
+        {
+            PdfName replacement;
+            do replacement = Name($"KPF{next++}");
+            while (!usedResourceNames.Add(replacement));
+            renames[resourceName] = replacement;
+        }
+        PdfString? defaultAppearance = form.TryGetValue(
+            DefaultAppearanceName, out PdfObject? da)
+                ? ResolveCatalogValue(source, da,
+                    "A source /AcroForm /DA value") as PdfString : null;
+        PdfInteger? defaultQuadding = form.TryGetValue(
+            QuaddingName, out PdfObject? q)
+                ? ResolveCatalogValue(source, q,
+                    "A source /AcroForm /Q value") as PdfInteger : null;
+        importer.AddDictionaryTransform((reference, dictionary) =>
+        {
+            bool fieldRoot = !dictionary.ContainsKey(ParentName)
+                && (reference is not null
+                    ? fieldReferences.Contains((reference.ObjectNumber, reference.Generation))
+                    : dictionary.ContainsKey(FieldTypeName)
+                        || dictionary.ContainsKey(FieldName) && dictionary.ContainsKey(KidsName));
+            return TransformFormDictionary(dictionary, renames,
+                fieldRoot ? defaultAppearance : null,
+                fieldRoot ? defaultQuadding : null, importer.ResolveImportedSourceValue);
+        });
+        return renames;
+    }
+
+    // The same name can be written in more than one encoding.
+    private static string FieldNameText(PdfString name) =>
+        PdfFieldNameReferences.Decode(name.Bytes.Span) ?? Encoding.Latin1.GetString(name.Bytes.Span);
+
+    private static List<NamedField> ReadFieldNames(
+        PdfDocument document, PdfDictionary form,
         IReadOnlyDictionary<(int ObjectNumber, int Generation), PdfDictionary>? overrides = null,
         HashSet<(int ObjectNumber, int Generation)>? retainedReferences = null)
     {
+        var names = new List<NamedField>();
         var active = new HashSet<(int ObjectNumber, int Generation)>();
         var visited = new HashSet<(int ObjectNumber, int Generation)>();
-        foreach (PdfObject field in FormFields(document, form)) Visit(field, 0, []);
+        foreach (PdfObject field in FormFields(document, form)) Visit(field, 0, null);
+        return names;
 
-        void Visit(PdfObject value, int depth, IReadOnlyList<string> parentPath)
+        void Visit(PdfObject value, int depth, NamedField? parent)
         {
             if (depth > 256)
                 throw new InvalidOperationException("The AcroForm field tree is too deeply nested.");
@@ -6482,29 +6673,21 @@ public sealed class PdfIncrementalPageEditor
                     "An AcroForm field");
                 if (referenceKey.HasValue)
                     retainedReferences?.Add(referenceKey.Value);
-                var path = new List<string>(parentPath);
-                bool hasPartialName = false;
+                bool hasKids = field.TryGetValue(KidsName, out PdfObject? kidsValue);
                 if (field.TryGetValue(FieldName, out PdfObject? fieldName))
                 {
-                    PdfString name = ResolveCatalogValue(document, fieldName,
+                    string name = FieldNameText(ResolveCatalogValue(document, fieldName,
                         "An AcroForm /T value") as PdfString
-                        ?? throw new InvalidOperationException("An AcroForm /T value is not a string.");
-                    path.Add(Convert.ToBase64String(name.Bytes.Span));
-                    hasPartialName = true;
-                }
-                bool hasKids = field.TryGetValue(KidsName, out PdfObject? kidsValue);
-                if (hasPartialName && (field.ContainsKey(FieldTypeName) || !hasKids))
-                {
-                    string qualifiedName = string.Concat(path.Select(segment =>
-                        $"{segment.Length}:{segment}"));
-                    if (!names.Add(qualifiedName))
-                        throw new NotSupportedException(
-                            "Merged AcroForms must have unique field names.");
+                        ?? throw new InvalidOperationException("An AcroForm /T value is not a string."));
+                    parent = new NamedField(parent is null ? name : $"{parent.Path}.{name}",
+                        parent?.Root ?? name, parent is null,
+                        field.ContainsKey(FieldTypeName) || !hasKids, FinalReference);
+                    names.Add(parent);
                 }
                 if (hasKids)
                     foreach (PdfObject kid in ResolveArray(document, kidsValue,
                                  "An AcroForm field /Kids value"))
-                        Visit(kid, depth + 1, path);
+                        Visit(kid, depth + 1, parent);
             }
             finally
             {
@@ -12560,7 +12743,7 @@ public sealed class PdfIncrementalPageEditor
                 ? new KeyValuePair<PdfName, PdfObject>(
                     entry.Key, ImportPageContents(entry.Value))
                 : entry.Key.Equals(AnnotsName)
-                ? ImportDictionaryArray(entry.Value, AnnotsName,
+                ? ImportDictionaryArray(state.SourceAnnotations ?? entry.Value, AnnotsName,
                     "An imported page /Annots value",
                     "An imported page /Annots entry is not an annotation dictionary.")
                 : entry.Key.Equals(AssociatedFilesName)
@@ -19688,6 +19871,14 @@ public sealed class PdfIncrementalPageEditor
         IReadOnlyDictionary<(int ObjectNumber, int Generation), PdfDictionary> RewrittenObjects,
         IReadOnlySet<(int ObjectNumber, int Generation)> RetainedFields);
 
+    /// <summary>A form field that has a name of its own, with the part of it that starts the whole name.</summary>
+    private sealed record NamedField(
+        string Path, string Root, bool IsRoot, bool Terminal, PdfIndirectReference? Reference);
+
+    /// <summary>What an imported form keeps, and the new names of its fields and fonts.</summary>
+    private sealed record ImportedForm(FormPruningPlan? Pruning, IReadOnlyDictionary<string, string> Renamed,
+        Dictionary<PdfName, PdfName> ResourceNames);
+
     private sealed class PageState
     {
         internal PageState(PdfPageTreeEntry entry) => Entry = entry;
@@ -19712,6 +19903,9 @@ public sealed class PdfIncrementalPageEditor
         internal PdfPageTreeEntry? ImportedEntry { get; }
         internal bool ImportedWholeDocument { get; }
         internal bool OmitOutline { get; init; }
+        // A second half of this document's own page, whose fields are the document's fields and not copies.
+        internal bool SharesForm { get; set; }
+        internal PdfArray? SourceAnnotations { get; set; }
         internal int ImportBatchId { get; }
         internal int? Rotation { get; set; }
         internal bool RemoveRotation { get; set; }

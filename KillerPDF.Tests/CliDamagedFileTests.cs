@@ -24,7 +24,7 @@ public sealed class CliDamagedFileTests : IDisposable
     // {in} is the file under test and {other} a healthy one. "plain:" uses a file with no form, tags, layer or attachment.
     private static readonly Dictionary<string, string> Commands = new(StringComparer.Ordinal)
     {
-        ["merge"] = "plain:out.pdf {in} {other}",
+        ["merge"] = "out.pdf {in} {other}",
         ["extract-pages"] = "{in} 1 out.pdf",
         ["split"] = "{in} out",
         ["optimize"] = "{in} out.pdf",
@@ -43,13 +43,13 @@ public sealed class CliDamagedFileTests : IDisposable
         ["delete-pages"] = "{in} 2 out.pdf",
         ["move-pages"] = "{in} 2 1 out.pdf",
         ["insert-blank"] = "{in} 1 out.pdf",
-        ["duplicate-page"] = "plain:{in} 1 out.pdf",
+        ["duplicate-page"] = "{in} 1 out.pdf",
         ["document-info"] = "{in}",
         ["search-text"] = "{in} Kept",
         ["reverse-pages"] = "{in} out.pdf",
         ["fix-orientation"] = "{in} out.pdf",
         ["straighten"] = "{in} out.pdf",
-        ["divide-spreads"] = "plain:{in} out.pdf",
+        ["divide-spreads"] = "{in} out.pdf",
         ["rasterize-region"] = "{in} 1 10,10,60,60 out.pdf",
         ["print-production"] = "{in}",
         ["signatures"] = "{in}",
