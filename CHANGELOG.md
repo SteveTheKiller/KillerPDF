@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 1.9.12 turns a link's right-click menu into a row of tiles and marks the document tab under the pointer.
 
+### Fixed
+
+- In Arabic, Hebrew, Persian and Urdu, the sidebar's arrow points the way the panel opens and closes.
+
 ### Changed
 
 - Right-clicking a link shows Open Link, Copy Link Address and Remove Link from PDF as one row of tiles instead of a list.

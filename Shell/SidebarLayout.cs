@@ -375,7 +375,9 @@ namespace KillerPDF.Shell
             FooterToolsScroll.HorizontalOffset + direction * Math.Max(24, FooterToolsScroll.ViewportWidth - 24));
 
         // The collapse arrow points toward where the page-list content goes when toggled: toward
-        // the sidebar's own edge while open, away from it while collapsed.
+        // the sidebar's own edge while open, away from it while collapsed. A right-to-left window
+        // shows a left or right sidebar on its other side but draws the icon font's arrows as they
+        // are, so those two swap there.
         private void UpdateSidebarToggleGlyph()
         {
             if (_sidebarToggleBtn == null) return;
@@ -391,14 +393,22 @@ namespace KillerPDF.Shell
                     _ => SidebarSide.Top,
                 }
                 : _sidebarSide;
+            bool mirrored = FlowDirection == FlowDirection.RightToLeft;
             _sidebarToggleBtn.Content = toward switch
             {
-                SidebarSide.Left => "\uE76B",    // ChevronLeft
-                SidebarSide.Right => "\uE76C",   // ChevronRight
+                SidebarSide.Left => mirrored ? "\uE76C" : "\uE76B",    // ChevronRight : ChevronLeft
+                SidebarSide.Right => mirrored ? "\uE76B" : "\uE76C",   // ChevronLeft : ChevronRight
                 SidebarSide.Top => "\uE70E",     // ChevronUp
                 _ => "\uE70D",                   // ChevronDown
             };
             SyncRailPanelButtons();   // the open panel's rail button is lit only while the sidebar is open
+        }
+
+        /// <summary>A language switch turned the window, so the collapse arrow turns with it.</summary>
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+            if (e.Property == FlowDirectionProperty) UpdateSidebarToggleGlyph();
         }
 
         private void SelectSidebarSide(SidebarSide side)

@@ -62,6 +62,14 @@ internal static class Program
             if (Math.Abs(outer.LayoutTransform.Value.M11 - double.Parse(args[4], CultureInfo.InvariantCulture)) > 0.001
                 || ((args[3] is "Top" or "Bottom") != (rail.ActualWidth > rail.ActualHeight)))
                 throw new InvalidOperationException("Requested startup orientation or app scale was not applied.");
+            // The arrow points where the page list goes on screen, whichever way the language reads.
+            if (args[3] is "Left" or "Right")
+            {
+                bool shownRight = (args[3] == "Right") != (window.FlowDirection == FlowDirection.RightToLeft);
+                string arrow = (string)((Button)window.FindName("SidebarToggleBtn")).Content;
+                if (arrow != (open == shownRight ? "" : ""))
+                    throw new InvalidOperationException($"The sidebar arrow points away from where the page list goes (open {open}, shown on the right {shownRight}).");
+            }
             var stack = (StackPanel)window.FindName("SidebarRailStack");
             var buttons = stack.Children.OfType<Button>().ToArray();
             var before = buttons.Select(button => Describe(button, rail)).ToArray();
@@ -144,7 +152,9 @@ internal static class Program
                 var menu = (ContextMenu)window.FindName(name == "LangButton" ? "LangMenu" : "ThemeMenu");
                 if (!menu.IsOpen)
                     throw new InvalidOperationException("The kit menu did not open from its rail button: " + name);
-                if (name == "ThemeButton") Console.WriteLine("PASS theme flyout inset " + CheckThemeMenuInset(menu));
+                // The inset rulers read pixels left to right, so a mirrored menu only has to open.
+                if (window.FlowDirection == FlowDirection.RightToLeft) Console.WriteLine("PASS right-to-left flyout opens: " + name);
+                else if (name == "ThemeButton") Console.WriteLine("PASS theme flyout inset " + CheckThemeMenuInset(menu));
                 else Console.WriteLine("PASS language flyout " + CheckLanguageMenu(menu));
                 menu.IsOpen = false; Pump(50);
             }
@@ -473,6 +483,7 @@ internal static class Program
             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)!.Invoke(null, null);
         foreach (string service in new[] { "ThemeManager", "LocaleManager", "FilmGrain" })
             assembly.GetType("KillerPDF.Services." + service, true)!.GetMethod("Initialize", Members)!.Invoke(null, null);
+        assembly.GetType("KillerPDF.Services.LayoutDirection", true)!.GetMethod("Install", Members)!.Invoke(null, null);
         string locale = assembly.GetType("KillerPDF.Services.LocaleManager", true)!
             .GetProperty("Current", Members)!.GetValue(null)!.ToString()!;
         if (locale != settings["Locale"])
