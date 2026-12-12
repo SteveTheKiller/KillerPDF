@@ -1544,7 +1544,7 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_Color_Pink">Rosa</sys:String>
     <sys:String x:Key="Str_Color_Black">Svart</sys:String>
     <sys:String x:Key="Str_Color_White">Hvit</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Hold linjen på nærmeste akse (vannrett eller loddrett)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Hold linjen på nærmeste akse (vannrett eller loddrett). Hold nede Shift for å bytte mens du tegner.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Dra en boks for å slette alle merknader inni den</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Børst over merknader for å slette dem</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Boks: dra et rektangel</sys:String>

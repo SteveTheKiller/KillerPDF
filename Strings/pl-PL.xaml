@@ -1533,7 +1533,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Color_Pink">Różowy</sys:String>
     <sys:String x:Key="Str_Color_Black">Czarny</sys:String>
     <sys:String x:Key="Str_Color_White">Biały</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Utrzymuje linię na najbliższej osi (poziomej lub pionowej)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Utrzymuje linię na najbliższej osi (poziomej lub pionowej). Przytrzymaj Shift, aby przełączyć to podczas rysowania.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Przeciągnij ramkę, aby usunąć wszystkie adnotacje w środku</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Przeciągnij po adnotacjach, aby je usunąć</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Prostokąt - przeciągnij, aby narysować</sys:String>

@@ -1439,7 +1439,7 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Color_Pink">Қызғылт</sys:String>
     <sys:String x:Key="Str_Color_Black">Қара</sys:String>
     <sys:String x:Key="Str_Color_White">Ақ</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Сызықты ең жақын осьте ұстау (көлденең немесе тік)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Сызықты ең жақын осьте ұстау (көлденең немесе тік). Сызу кезінде мұны ауыстыру үшін Shift пернесін басып тұрыңыз.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Ішіндегі әрбір ескертпені жою үшін төртбұрыш сүйреңіз</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Ескертпелерді жою үшін олардың үстінен сызыңыз</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Қорап - тіктөртбұрыш сүйреңіз</sys:String>

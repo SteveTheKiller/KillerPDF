@@ -1587,7 +1587,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Color_Pink">صورتی</sys:String>
     <sys:String x:Key="Str_Color_Black">سیاه</sys:String>
     <sys:String x:Key="Str_Color_White">سفید</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">خط را روی نزدیک‌ترین محور (افقی یا عمودی) نگه می‌دارد</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">خط را روی نزدیک‌ترین محور (افقی یا عمودی) نگه می‌دارد. برای تغییر این حالت هنگام رسم، Shift را نگه دارید.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">یک کادر بکشید تا همه حاشیه‌نویسی‌های داخل آن حذف شوند</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">روی حاشیه‌نویسی‌ها قلم بکشید تا حذف شوند</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">کادر: یک مستطیل بکشید</sys:String>

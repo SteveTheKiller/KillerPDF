@@ -1530,7 +1530,7 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Color_Pink">Růžová</sys:String>
     <sys:String x:Key="Str_Color_Black">Černá</sys:String>
     <sys:String x:Key="Str_Color_White">Bílá</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Udrží čáru na nejbližší ose (vodorovné nebo svislé)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Udrží čáru na nejbližší ose (vodorovné nebo svislé). Podržením klávesy Shift to při kreslení přepnete.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Tažením rámečku odstraníte všechny anotace uvnitř</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Přejetím přes anotace je odstraníte</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Obdélník - tažením nakreslíte obdélník</sys:String>

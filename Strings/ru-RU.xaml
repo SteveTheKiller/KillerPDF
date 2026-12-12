@@ -1547,7 +1547,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Color_Pink">Розовый</sys:String>
     <sys:String x:Key="Str_Color_Black">Чёрный</sys:String>
     <sys:String x:Key="Str_Color_White">Белый</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Держите линию на ближайшей оси (горизонтальной или вертикальной).</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Держите линию на ближайшей оси (горизонтальной или вертикальной). Удерживайте Shift, чтобы переключить это во время рисования.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Перетащите прямоугольник, чтобы удалить все примечания внутри него</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Проведите кистью по аннотациям, чтобы удалить их</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Прямоугольник - перетащите прямоугольник</sys:String>

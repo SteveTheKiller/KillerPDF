@@ -1529,7 +1529,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Color_Pink">粉色</sys:String>
     <sys:String x:Key="Str_Color_Black">黑色</sys:String>
     <sys:String x:Key="Str_Color_White">白色</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">使线条保持在最近的轴上（水平或垂直）</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">使线条保持在最近的轴上（水平或垂直）。绘制时按住 Shift 可临时切换。</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">拖出一个框以删除其中的所有注释</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">在注释上涂抹以将其删除</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">方框 - 拖动绘制矩形</sys:String>

@@ -1587,7 +1587,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Color_Pink">ורוד</sys:String>
     <sys:String x:Key="Str_Color_Black">שחור</sys:String>
     <sys:String x:Key="Str_Color_White">לבן</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">שמירת הקו על הציר הקרוב ביותר (אופקי או אנכי)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">שמירת הקו על הציר הקרוב ביותר (אופקי או אנכי). יש להחזיק את Shift כדי להחליף מצב זה בזמן הציור.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">גרור תיבה כדי למחוק את כל ההערות שבתוכה</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">העבר מברשת על הערות כדי למחוק אותן</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">תיבה: גרור מלבן</sys:String>

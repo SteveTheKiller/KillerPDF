@@ -1553,7 +1553,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Color_Pink">분홍</sys:String>
     <sys:String x:Key="Str_Color_Black">검정</sys:String>
     <sys:String x:Key="Str_Color_White">흰색</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">선을 가장 가까운 축(가로 또는 세로)에 맞춥니다</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">선을 가장 가까운 축(가로 또는 세로)에 맞춥니다. 그리는 동안 Shift 키를 누르고 있으면 반대로 전환됩니다.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">상자를 끌어 그 안의 모든 주석을 삭제합니다</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">브러시로 주석 위를 칠해 삭제합니다</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">상자: 끌어서 사각형 그리기</sys:String>

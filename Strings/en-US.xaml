@@ -1554,7 +1554,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Color_Pink">Pink</sys:String>
     <sys:String x:Key="Str_Color_Black">Black</sys:String>
     <sys:String x:Key="Str_Color_White">White</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Keep the line on the nearest axis (horizontal or vertical)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Keep the line on the nearest axis (horizontal or vertical). Hold Shift to switch this while you draw.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Drag a box to delete every annotation inside it</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Brush over annotations to delete them</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Box: drag a rectangle</sys:String>

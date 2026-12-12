@@ -1544,7 +1544,7 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Color_Pink">Рожевий</sys:String>
     <sys:String x:Key="Str_Color_Black">Чорний</sys:String>
     <sys:String x:Key="Str_Color_White">Білий</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Утримувати лінію на найближчій осі (горизонтальній або вертикальній)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Утримувати лінію на найближчій осі (горизонтальній або вертикальній). Утримуйте Shift, щоб перемкнути це під час малювання.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Перетягніть рамку, щоб видалити всі анотації всередині неї</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Проведіть по анотаціях, щоб їх видалити</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Прямокутник - перетягніть прямокутник</sys:String>

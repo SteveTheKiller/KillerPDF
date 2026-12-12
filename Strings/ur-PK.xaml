@@ -1587,7 +1587,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Color_Pink">گلابی</sys:String>
     <sys:String x:Key="Str_Color_Black">سیاہ</sys:String>
     <sys:String x:Key="Str_Color_White">سفید</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">لکیر کو قریب ترین محور پر رکھیں (افقی یا عمودی)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">لکیر کو قریب ترین محور پر رکھیں (افقی یا عمودی)۔ ڈرائنگ کے دوران اسے بدلنے کے لیے Shift دبائے رکھیں۔</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">ڈبہ گھسیٹیں تاکہ اس کے اندر موجود ہر حاشیہ نوٹ حذف ہو جائے</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">حاشیہ نوٹس کو حذف کرنے کے لیے ان پر برش پھیریں</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">ڈبہ: مستطیل گھسیٹیں</sys:String>

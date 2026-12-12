@@ -1544,7 +1544,7 @@ Vuoi ridimensionare le pagine a una dimensione supportata? Le pagine manterranno
     <sys:String x:Key="Str_Color_Pink">Rosa</sys:String>
     <sys:String x:Key="Str_Color_Black">Nero</sys:String>
     <sys:String x:Key="Str_Color_White">Bianco</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Mantieni la linea sull'asse più vicino (orizzontale o verticale)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Mantieni la linea sull'asse più vicino (orizzontale o verticale). Tieni premuto Maiusc per invertire questa opzione mentre disegni.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Trascina una casella per eliminare ogni annotazione al suo interno</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Passa il pennello sulle annotazioni per eliminarle</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Riquadro: trascina un rettangolo</sys:String>

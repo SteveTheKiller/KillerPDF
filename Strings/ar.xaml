@@ -1587,7 +1587,7 @@
     <sys:String x:Key="Str_Color_Pink">وردي</sys:String>
     <sys:String x:Key="Str_Color_Black">أسود</sys:String>
     <sys:String x:Key="Str_Color_White">أبيض</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">إبقاء الخط على أقرب محور (أفقي أو رأسي)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">إبقاء الخط على أقرب محور (أفقي أو رأسي). اضغط مطولًا على Shift لتبديل ذلك أثناء الرسم.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">اسحب مربعًا لحذف كل تعليق توضيحي بداخله</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">مرّر الفرشاة فوق التعليقات التوضيحية لحذفها</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">مربع: اسحب لرسم مستطيل</sys:String>

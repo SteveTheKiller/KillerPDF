@@ -22,6 +22,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Pointing at a document tab that isn't open draws a faded gray line where the open tab's accent line goes.
 - On a right-click menu with five tiles, the last two spread across the card instead of leaving a blank spot, and a menu of one or two tiles is only as wide as they are.
 
+### Added
+
+- Holding Shift while you draw with the Line tool switches Level for that line, so a level line can slant and a free one can snap (#566).
+
 ## [1.9.11] - 2026-12-10
 
 1.9.11 opens long documents faster, draws line-heavy pages such as CAD sheets nearly three times faster, keeps the language menu open after a pick, and copies turned schematic labels in reading order. It also fixes a print window crash and scanned pages that came out blank after redaction.

@@ -1553,7 +1553,7 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_Color_Pink">Rosa</sys:String>
     <sys:String x:Key="Str_Color_Black">Svart</sys:String>
     <sys:String x:Key="Str_Color_White">Vit</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Håll linjen på närmaste axel (vågrät eller lodrät)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Håll linjen på närmaste axel (vågrät eller lodrät). Håll ned Skift för att växla medan du ritar.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Dra en ruta för att ta bort alla anteckningar inuti den</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Pensla över anteckningar för att ta bort dem</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Ruta: dra en rektangel</sys:String>

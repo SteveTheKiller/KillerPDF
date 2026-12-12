@@ -1441,7 +1441,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Color_Pink">Roza</sys:String>
     <sys:String x:Key="Str_Color_Black">Črna</sys:String>
     <sys:String x:Key="Str_Color_White">Bela</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Ohrani črto na najbližji osi (vodoravni ali navpični)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Ohrani črto na najbližji osi (vodoravni ali navpični). Med risanjem držite Shift, da to preklopite.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Povlecite okvir, da izbrišete vse pripombe v njem</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Povlecite s čopičem čez pripombe, da jih izbrišete</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Okvir: povlecite pravokotnik</sys:String>

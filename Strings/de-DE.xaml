@@ -1534,7 +1534,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_Color_Pink">Rosa</sys:String>
     <sys:String x:Key="Str_Color_Black">Schwarz</sys:String>
     <sys:String x:Key="Str_Color_White">Weiß</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Hält die Linie auf der nächstgelegenen Achse (horizontal oder vertikal)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Hält die Linie auf der nächstgelegenen Achse (horizontal oder vertikal). Halten Sie beim Zeichnen die Umschalttaste gedrückt, um dies umzukehren.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Ziehen Sie einen Rahmen, um alle Anmerkungen darin zu löschen</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Über Anmerkungen streichen, um sie zu löschen</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Rechteck - ziehen Sie ein Rechteck auf</sys:String>

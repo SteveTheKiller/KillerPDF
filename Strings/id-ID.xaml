@@ -1553,7 +1553,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Color_Pink">Merah muda</sys:String>
     <sys:String x:Key="Str_Color_Black">Hitam</sys:String>
     <sys:String x:Key="Str_Color_White">Putih</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Jaga garis tetap pada sumbu terdekat (horizontal atau vertikal)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Jaga garis tetap pada sumbu terdekat (horizontal atau vertikal). Tahan Shift untuk membalik pengaturan ini saat menggambar.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Seret kotak untuk menghapus semua anotasi di dalamnya</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Sapukan kuas di atas anotasi untuk menghapusnya</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Kotak: seret persegi panjang</sys:String>

@@ -1544,7 +1544,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Color_Pink">Hồng</sys:String>
     <sys:String x:Key="Str_Color_Black">Đen</sys:String>
     <sys:String x:Key="Str_Color_White">Trắng</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Giữ đường thẳng trên trục gần nhất (ngang hoặc dọc)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Giữ đường thẳng trên trục gần nhất (ngang hoặc dọc). Nhấn giữ Shift để đảo tùy chọn này trong khi vẽ.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Kéo một khung để xóa mọi chú thích bên trong nó</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Quét cọ qua các chú thích để xóa chúng</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Hộp - kéo một hình chữ nhật</sys:String>

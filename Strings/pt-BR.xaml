@@ -1544,7 +1544,7 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_Color_Pink">Rosa</sys:String>
     <sys:String x:Key="Str_Color_Black">Preto</sys:String>
     <sys:String x:Key="Str_Color_White">Branco</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Manter a linha no eixo mais próximo (horizontal ou vertical)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Manter a linha no eixo mais próximo (horizontal ou vertical). Segure Shift para alternar isso enquanto desenha.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Arraste uma caixa para excluir todas as anotações dentro dela</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Passe o pincel sobre as anotações para excluí-las</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Caixa - arraste um retângulo</sys:String>

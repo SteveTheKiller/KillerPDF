@@ -1532,7 +1532,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Color_Pink">Rózsaszín</sys:String>
     <sys:String x:Key="Str_Color_Black">Fekete</sys:String>
     <sys:String x:Key="Str_Color_White">Fehér</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">A vonalat a legközelebbi tengelyen tartja (vízszintes vagy függőleges)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">A vonalat a legközelebbi tengelyen tartja (vízszintes vagy függőleges). Rajzolás közben a Shift nyomva tartásával átválthatja.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Húzzon egy keretet a benne lévő összes jegyzet törléséhez</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Húzza át a jegyzeteket a törlésükhöz</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Téglalap - húzással rajzolhat</sys:String>

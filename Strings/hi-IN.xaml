@@ -1553,7 +1553,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Color_Pink">गुलाबी</sys:String>
     <sys:String x:Key="Str_Color_Black">काला</sys:String>
     <sys:String x:Key="Str_Color_White">सफ़ेद</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">रेखा को सबसे पास की धुरी (क्षैतिज या ऊर्ध्वाधर) पर रखें</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">रेखा को सबसे पास की धुरी (क्षैतिज या ऊर्ध्वाधर) पर रखें। ड्रॉ करते समय इसे बदलने के लिए Shift दबाए रखें।</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">बॉक्स के भीतर के हर एनोटेशन को हटाने के लिए बॉक्स खींचें</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">एनोटेशन को हटाने के लिए उन पर ब्रश चलाएँ</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">बॉक्स: आयत खींचें</sys:String>

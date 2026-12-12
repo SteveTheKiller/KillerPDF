@@ -1525,7 +1525,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Color_Pink">গোলাপি</sys:String>
     <sys:String x:Key="Str_Color_Black">কালো</sys:String>
     <sys:String x:Key="Str_Color_White">সাদা</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">লাইনটিকে নিকটতম অক্ষে রাখে (অনুভূমিক বা উল্লম্ব)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">লাইনটিকে নিকটতম অক্ষে রাখে (অনুভূমিক বা উল্লম্ব)। আঁকার সময় এটি বদলাতে Shift চেপে ধরে রাখুন।</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">ভিতরের সব টীকা মুছতে একটি বাক্স টানুন</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">টীকার উপর ব্রাশ চালিয়ে সেগুলি মুছুন</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">বাক্স - একটি আয়তক্ষেত্র টানুন</sys:String>

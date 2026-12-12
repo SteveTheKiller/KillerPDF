@@ -2300,16 +2300,9 @@ namespace KillerPDF.Controls
                 case EditTool.Line when _activePreview is Polyline lp && _activeInk is not null && _activeInk.Points.Count >= 2:
                     // Straight line: the second point follows the cursor (endpoint), no points added.
                     // "Level" snaps to the nearest axis - horizontal when the drag is wider than tall,
-                    // vertical otherwise - so both level horizontal and vertical lines just work.
-                    Point lend;
-                    if (_lineLevel)
-                    {
-                        var sp = _activeInk.Points[0];
-                        lend = Math.Abs(pos.X - sp.X) >= Math.Abs(pos.Y - sp.Y)
-                            ? new Point(pos.X, sp.Y)    // horizontal
-                            : new Point(sp.X, pos.Y);   // vertical
-                    }
-                    else lend = pos;
+                    // vertical otherwise - and holding Shift switches it for this line (#566).
+                    Point lend = LineEnd.At(_activeInk.Points[0], pos, _lineLevel,
+                        Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
                     _activeInk.Points[1] = lend;
                     lp.Points[1] = lend;
                     break;

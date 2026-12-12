@@ -1525,7 +1525,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Color_Pink">Rosa</sys:String>
     <sys:String x:Key="Str_Color_Black">Negro</sys:String>
     <sys:String x:Key="Str_Color_White">Blanco</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Mantiene la línea en el eje más cercano (horizontal o vertical)</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Mantiene la línea en el eje más cercano (horizontal o vertical). Mantén pulsada la tecla Mayús para invertirlo mientras dibujas.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Arrastre un recuadro para eliminar todas las anotaciones dentro</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Pase el pincel sobre las anotaciones para eliminarlas</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Caja - arrastre un rectángulo</sys:String>
