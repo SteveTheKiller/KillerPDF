@@ -126,7 +126,20 @@ public sealed partial class MainWindow
         RefreshMeasureBar();
         if (page >= 0 && PageList.SelectedIndex != page) PageList.SelectedIndex = page;
     }
-    void IViewerHost.EnsureSidebarPageVisible(PdfViewer viewer, int page) { if (page >= 0 && page < PageList.Items.Count) PageList.ScrollIntoView(page); }
+    private int _pageToShow = -1;
+    /// <summary>Waits for the layout under way. This toolkit's list lays the whole window out again to scroll, which can scroll the document and ask for this again without end.</summary>
+    void IViewerHost.EnsureSidebarPageVisible(PdfViewer viewer, int page)
+    {
+        bool waiting = _pageToShow >= 0;
+        if (page >= 0) _pageToShow = page;
+        if (waiting || page < 0) return;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            int show = _pageToShow;
+            if (show < PageList.Items.Count) PageList.ScrollIntoView(show);
+            _pageToShow = -1;   // last, so a request made by that layout does not start another round
+        }, Avalonia.Threading.DispatcherPriority.Loaded);
+    }
     void IViewerHost.ScrollSidebar(PdfViewer viewer, double delta)
     {
         if (FindSidebarDescendant<ScrollViewer>(PageList) is { } list) list.ScrollToVerticalOffset(list.VerticalOffset + delta);

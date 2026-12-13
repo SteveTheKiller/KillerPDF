@@ -101,9 +101,9 @@ namespace KillerFamily.Compat
     /// <summary>A drawing being recorded: the shared calls go through the compat context, and Dispose ends the recording.</summary>
     public sealed class DrawingScope(Avalonia.Media.DrawingContext dc) : IDisposable
     {
-        private readonly DrawingContext _dc = new(dc);
+        private readonly DrawingContext _dc = new(dc, recording: true);
         public static implicit operator DrawingContext(DrawingScope scope) => scope._dc;
-        public void DrawImage(IImage picture, Rect area) => dc.DrawImage(picture, picture.PixelArea, area);
+        public void DrawImage(IImage picture, Rect area) => _dc.DrawImage(picture, area);
         public void PushTransform(Transform transform) => _dc.PushTransform(transform);
         public void Pop() => _dc.Pop();
         public void DrawDrawing(Drawing drawing) => drawing.Draw(dc);

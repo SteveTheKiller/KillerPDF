@@ -113,8 +113,35 @@ public sealed partial class MainWindow
         (KeyModifiers.Control | KeyModifiers.Shift, Key.D6) => () => SetLabelMode(LabelMode.Only),
         (KeyModifiers.None, Key.N) when !typing => () => ToggleDocInvert(!ActiveViewer.DocInvert),
         (KeyModifiers.Shift, Key.N) when !typing => () => ToggleInvertImages(!BitmapHelpers.DocInvertImages),
+        (KeyModifiers.Alt | KeyModifiers.Shift, _) when _doc is not null => DocumentKey(e.Key),
         _ => null,
     };
+    /// <summary>Alt+Shift and a key, for an open document, as Shell/ExpandedShortcuts.cs has them.</summary>
+    private Action? DocumentKey(Key key) => key switch
+    {
+        Key.P => () => EditParagraph(CurrentPageIndex),
+        Key.A => AddBlankPageAtEnd,
+        Key.R => ReversePageOrder,
+        Key.T => () => ExportTable(CurrentPageIndex),
+        Key.E => () => ExportImages_Click(this, new RoutedEventArgs()),
+        Key.Z => () => ReduceFileSize_Click(this, new RoutedEventArgs()),
+        Key.C => () => CompressToZip_Click(this, new RoutedEventArgs()),
+        Key.F => () => SaveFlattened_Click(this, new RoutedEventArgs()),
+        Key.B => () => Merge_Click(this, new RoutedEventArgs()),
+        Key.X => () => Split_Click(this, new RoutedEventArgs()),
+        Key.V => () => ComparePdf_Click(this, new RoutedEventArgs()),
+        Key.D1 => () => MeasureWith(MeasurementKind.Distance),
+        Key.D2 => () => MeasureWith(MeasurementKind.Perimeter),
+        Key.D3 => () => MeasureWith(MeasurementKind.Area),
+        Key.D4 => () => MeasureWith(MeasurementKind.Angle),
+        Key.D5 => () => OpenMeasureScale(),
+        _ => null,
+    };
+    private void MeasureWith(MeasurementKind kind)
+    {
+        ActiveViewer.MeasureMode = kind;
+        if (_currentTool == EditTool.Measure) ShowDrawSettings(EditTool.Measure); else SetTool(EditTool.Measure);
+    }
 
     // ---- Buttons whose features are not ported yet ----
     private void Ocr_Click(object sender, RoutedEventArgs e) => NotPorted("Reading scanned pages");

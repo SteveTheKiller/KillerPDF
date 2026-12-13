@@ -420,7 +420,7 @@ if __name__=='__main__':
             k.parentNode.removeChild(k)
         body=conv(e).out()
         # The vertical bar covers the corner, the same layout as the Windows template.
-        body=body.replace('<ScrollViewer x:Name="PagePreviewPanel"','<ScrollViewer Theme="{StaticResource BareScrollViewer}" x:Name="PagePreviewPanel"')
+        body=body.replace('<ScrollViewer x:Name="PagePreviewPanel"','<ScrollViewer Theme="{StaticResource BareScrollViewer}" Focusable="True" FocusAdorner="{x:Null}" x:Name="PagePreviewPanel"')
         body=body.replace('<UserControl','<c:UserControl '+HEAD,1).replace('</UserControl>','</c:UserControl>')
         write('Controls/Viewer/PdfViewer.axaml',body)
         write('Controls/Viewer/PdfViewer.Events.cs','// Generated from PdfViewer.xaml by wpf2ava.py.\nnamespace KillerPDF.Controls;\npublic partial class PdfViewer\n{\n    private void InitializeComponent()\n    {\n        InitializeComponent(true);\n        TabStrip.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<DocumentSession>((item, _) => item == null ? null : MakeTab(item));\n'+''.join(map(hook,events))+'    }\n'+made+'}\n')
@@ -429,8 +429,8 @@ if __name__=='__main__':
         the handlers, so it gets the parts under their own names and hooks them up."""
         unnamed[0]=0; events.clear(); root=load('Shell/MainWindow.xaml')
         e=next(g for g in root.getElementsByTagName('Grid') if g.getAttribute('x:Name')=='SidebarOuterGrid')
-        later={'SplitPaneRailBtn','SidebarCommentsTab','SidebarAttachmentsTab','SidebarLayersTab','SidebarSignaturesTab','SidebarDocumentToolsTab','DocInfoRailBtn','ShortcutHelpRailBtn','LangButton','SettingsButton','PageSelectionCanvas','PageDropIndicator','SidebarStripRow'}
-        wired={'ThemeButton_Click','SidebarToggle_Click','SidebarPagesTab_Click','SidebarOutlinesTab_Click','OutlineExpandCollapseAll_Click','PageJumpBox_KeyDown','PageJumpBox_GotFocus','PageList_SelectionChanged','OutlineScroll_PreviewMouseWheel','SidebarGrip_DragStarted','SidebarGrip_DragCompleted','SidebarGrip_DragDelta'}
+        later={'SplitPaneRailBtn','SidebarCommentsTab','SidebarAttachmentsTab','SidebarLayersTab','SidebarSignaturesTab','SidebarDocumentToolsTab','ShortcutHelpRailBtn','LangButton','SettingsButton','PageSelectionCanvas','PageDropIndicator','SidebarStripRow'}
+        wired={'ThemeButton_Click','DocInfo_Click','SidebarToggle_Click','SidebarPagesTab_Click','SidebarOutlinesTab_Click','OutlineExpandCollapseAll_Click','PageJumpBox_KeyDown','PageJumpBox_GotFocus','PageList_SelectionChanged','OutlineScroll_PreviewMouseWheel','SidebarGrip_DragStarted','SidebarGrip_DragCompleted','SidebarGrip_DragDelta'}
         parts=[]; hooks=[]
         for n in list(e.getElementsByTagName('*')):
             name=n.getAttribute('x:Name')
@@ -490,7 +490,12 @@ if __name__=='__main__':
         keys={'DialogPickerTextBox','PickerPlaceRow','PickerRow','PickerName','PickerMeta','PickerViewBtn','PickerColBtn','RowTemplate','IconTemplate','DetailsTemplate','PanelStack','PanelListCols','PanelIconGrid'}
         styles=[kit.conv(k) for k in kit.kids(kit.load('Controls/Controls.xaml')) if k.getAttribute('x:Key') in keys]
         kit.write('Controls/Picker.axaml',f'<ResourceDictionary {kit.HEAD}>\n'+''.join(s if isinstance(s,str) else s.out(1) for s in styles)+'</ResourceDictionary>\n')
-        for name in('FileDialog','ConfirmDialog'): kit.dialog('Controls/'+name)
+        for name in('FileDialog','ConfirmDialog'):
+            kit.dialog('Controls/'+name)
+            # This toolkit centers the caption's tall line higher than WPF does; this puts it on the line the other windows' captions have.
+            path=os.path.join(OUT,'Controls',name+'.axaml'); txt=open(path,encoding='utf-8').read()
+            if txt.count('<TranslateTransform Y="-5"/>')!=1: raise SystemExit('wpf2ava: the caption of '+name+' is not as expected')
+            open(path,'w',encoding='utf-8').write(txt.replace('<TranslateTransform Y="-5"/>','<TranslateTransform Y="-2"/>'))
         for mine,theirs in((auto,kit.auto),(dropped,kit.dropped),(hand,kit.hand)): mine.update(theirs)
     run('FileDialog.xaml',picker)
     for k,v in stats.items(): print(k,'\n  translated',v[0],'\n  dropped',v[1],'\n  by hand',v[2])

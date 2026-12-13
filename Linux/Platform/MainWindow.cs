@@ -43,6 +43,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             if (e.Key != Key.Apps || e.Source is Avalonia.Controls.TextBox || _ctxMenu.IsOpen) return;
             OpenPageMenuFromKeyboard(); e.Handled = true;
         }, RoutingStrategies.Tunnel);
+        AddHandler(KeyUpEvent, (_, e) => ReleaseKey(e.Key), RoutingStrategies.Tunnel, handledEventsToo: true);
         ThemeManager.ThemeChanged += OnThemeChanged;
         Closed += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
         Opened += (_, _) => { foreach (string file in files) _viewer.OpenInNewTabExt(Path.GetFullPath(file)); };
@@ -64,6 +65,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         if (HandleSignaturePickerKey(e)) return;
         bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control), alt = e.KeyModifiers == KeyModifiers.Alt, typing = e.Source is Avalonia.Controls.TextBox;
         bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), altShift = e.KeyModifiers == (KeyModifiers.Alt | KeyModifiers.Shift);
+        if (EditKey(e, typing)) { e.Handled = true; return; }
+        if (e.Key == Key.Space && !typing) _viewer.SyncPanCursorExt();   // held, it pans; a focused button still gets it
         int last = Math.Max(0, _viewer.PageCountExt - 1), page = CurrentPageIndex;
         Action? act = ToolbarKey(e, typing) ?? (ctrl, e.Key) switch
         {
@@ -86,6 +89,9 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (true, Key.A) when !typing => PageList.IsKeyboardFocusWithin ? PageList.SelectAll : SelectAllInView,
             (true, Key.W) when shift => () => _viewer.CloseOtherTabsExt(),
             (true, Key.Q) when shift => _viewer.CloseAllTabsExt,
+            (true, Key.Q) => () => Close(),
+            (true, Key.D) when !shift => () => DocInfo_Click(this, e),
+            (false, Key.F4) when e.KeyModifiers == KeyModifiers.None => () => DocInfo_Click(this, e),
             (true, Key.T) when shift => _viewer.ReopenClosedTab,
             (_, Key.Up) when altShift => () => SetTabPlacement(false),
             (_, Key.Down) when altShift => () => SetTabPlacement(true),
@@ -95,8 +101,9 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (true, Key.Tab) => () => _viewer.CycleTabExt(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1),
             (true, Key.OemPlus or Key.Add) => () => Zoom(1),
             (true, Key.OemMinus or Key.Subtract) => () => Zoom(-1),
-            (true, Key.D0 or Key.NumPad0) => () => _viewer.FitToPage(),
-            (true, Key.D2 or Key.NumPad2) => () => _viewer.FitToWidth(),
+            (true, Key.D0 or Key.NumPad0 or Key.D1) => () => _viewer.SetTrueZoom(1),
+            (true, Key.D2 or Key.NumPad2) => () => { App.SetSetting("DefaultFitMode", nameof(FitMode.Width)); _viewer.FitToWidth(); },
+            (true, Key.D3) => () => { App.SetSetting("DefaultFitMode", nameof(FitMode.Page)); _viewer.FitToPage(); },
             (false, Key.F3) => shift ? SearchPrevResult : SearchNextResult,
             (false, Key.F5) => () => SetViewMode(ViewMode.Continuous),
             (false, Key.F6) => () => SetViewMode(ViewMode.Single),

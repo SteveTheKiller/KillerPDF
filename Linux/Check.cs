@@ -50,8 +50,12 @@ static class Check
             if (answers.TryDequeue(out string? answer))
             {
                 ignored = 0;
-                try { Console.WriteLine($"           > {answer}  {Answer(dialog, answer)}"); }
-                catch (Exception e) { failed++; Console.WriteLine($"           > {answer}  FAILED {e}"); }
+                // Posted, so this timer keeps answering while one answer waits on a dialog of its own.
+                Dispatcher.UIThread.Post(() =>
+                {
+                    try { Console.WriteLine($"           > {answer}  {Answer(dialog, answer)}"); }
+                    catch (Exception e) { failed++; Console.WriteLine($"           > {answer}  FAILED {e}"); }
+                });
             }
             else if (++ignored == 12) { failed++; Console.WriteLine("           > FAILED, nothing answers " + Words(dialog)); dialog.Close(); }
         });
@@ -69,16 +73,17 @@ static class Check
                 if (verb == "wait") Settle(int.Parse(rest));
                 else if (verb == "shot" && live) Process.Start("grim", rest).WaitForExit();
                 else if (verb == "shot") { Settle(30); using var frame = window.CaptureRenderedFrame(); frame!.Save(rest); answer = $"{frame.PixelSize}"; }
-                else if (verb is "click" or "rclick" or "move" or "drag" or "key") answer = Hand(window, verb, rest.Split(' '));
+                else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "key") answer = Hand(window, verb, rest.Split(' '));
                 else if (verb == "type") window.KeyTextInput(rest);
                 else if (verb == "menu") { Settle(30); answer = MenuShot(rest); }
+                else if (verb == "focus") answer = Focused(window);
                 else if (verb == "drawn") answer = Drawn(window);
                 else if (verb == "glide") answer = Glide(window, rest.Split(' '));
                 else answer = window.Drive(verb, rest);
-                if (!timed && verb is not ("wait" or "shot" or "state" or "drawn" or "glide"))
+                if (!timed && verb is not ("wait" or "shot" or "state" or "focus" or "drawn" or "glide"))
                 {
                     Quiet(window);
-                    if (verb is not ("click" or "rclick" or "move" or "drag" or "key" or "menu")) answer = window.Drive("state", "");
+                    if (verb is not ("click" or "dclick" or "rclick" or "move" or "drag" or "key" or "menu")) answer = window.Drive("state", "");
                 }
             }
             catch (Exception e) { failed++; answer = "FAILED " + e; }
@@ -98,6 +103,7 @@ static class Check
         {
             case "wait": return "";
             case "say": return Words(dialog);
+            case "focus": return Focused(dialog);
             case "type": dialog.KeyTextInput(rest); return "";
             case "key": Press(dialog, rest.Split(' ')); return "";
             case "press": Click(dialog, Buttons(dialog).First(b => b.Name == rest).At); return "";
@@ -115,6 +121,8 @@ static class Check
             default: throw new ArgumentException("Unknown answer: " + verb);
         }
     }
+    private static string Focused(TopLevel on) => string.Join(" < ", (on.FocusManager!.GetFocusedElement() as Visual)?.GetSelfAndVisualAncestors().OfType<Avalonia.Controls.Control>()
+        .Take(6).Select(c => $"{c.GetType().Name}#{c.Name} {c.Bounds.Width:0}x{c.Bounds.Height:0}") ?? ["nothing"]);
     private static void Click(TopLevel on, Point at)
     {
         on.MouseMove(at); on.MouseDown(at, Avalonia.Input.MouseButton.Left); on.MouseUp(at, Avalonia.Input.MouseButton.Left);
@@ -151,6 +159,7 @@ static class Check
         var button = verb == "rclick" ? Avalonia.Input.MouseButton.Right : Avalonia.Input.MouseButton.Left;
         on.MouseMove(Spot(0)); Settle(30);
         if (verb == "move") { Settle(300); return Menus(); }
+        if (verb == "dclick") { on.MouseDown(Spot(0), button); on.MouseUp(Spot(0), button); }
         on.MouseDown(Spot(0), button);
         if (verb == "drag") for (int i = 1; i <= 10; i++) { on.MouseMove(Spot(0) + (Spot(2) - Spot(0)) * (i / 10.0), RawInputModifiers.LeftMouseButton); Settle(20); }
         on.MouseUp(verb == "drag" ? Spot(2) : Spot(0), button);

@@ -367,7 +367,7 @@ public sealed class Pen(IBrush brush, double thickness)
     public PenLineCap StartLineCap { set { if (value == PenLineCap.Round) _pen.LineCap = Avalonia.Media.PenLineCap.Round; } }
     public PenLineCap EndLineCap { set { if (value == PenLineCap.Round) _pen.LineCap = Avalonia.Media.PenLineCap.Round; } }
 }
-public sealed class DrawingContext(Avalonia.Media.DrawingContext dc) : IDisposable
+public sealed class DrawingContext(Avalonia.Media.DrawingContext dc, bool recording = false) : IDisposable
 {
     public void Dispose() => dc.Dispose();
     private readonly Stack<Avalonia.Media.DrawingContext.PushedState> _pushed = [];
@@ -383,7 +383,13 @@ public sealed class DrawingContext(Avalonia.Media.DrawingContext dc) : IDisposab
     internal static Avalonia.Media.DrawingContext.PushedState PushLayer(Avalonia.Media.DrawingContext dc, double opacity) =>
         dc.PushOpacityMask(new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Avalonia.Media.Colors.Black, opacity), new Rect(-20000, -20000, 60000, 60000));
     public void DrawGlyphRun(IBrush brush, GlyphRun run) => dc.DrawGlyphRun(brush, run.Run);
-    public void DrawImage(IImage picture, Rect area) => dc.DrawImage(picture, picture.PixelArea, area);
+    public void DrawImage(IImage picture, Rect area)
+    {
+        // A recorded drawing keeps shapes and text only, so there a picture goes in as the fill of its own area.
+        if (recording && (picture is System.Windows.Media.Imaging.BitmapImage file ? (Avalonia.Media.Imaging.Bitmap)file : picture) is Avalonia.Media.IImageBrushSource source)
+            dc.DrawRectangle(new Avalonia.Media.ImageBrush(source) { Stretch = Avalonia.Media.Stretch.Fill }, null, area);
+        else dc.DrawImage(picture, picture.PixelArea, area);
+    }
     public void DrawText(Avalonia.Media.FormattedText text, Point at) => dc.DrawText(text, at);
     public void PushClip(Geometry clip) => _pushed.Push(dc.PushGeometryClip(clip));
     public void PushTransform(Transform transform) => _pushed.Push(dc.PushTransform(transform.Value));

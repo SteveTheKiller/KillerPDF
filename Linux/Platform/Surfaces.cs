@@ -21,10 +21,10 @@ namespace KillerPDF.Controls
         event Action? SelectionChanged;
     }
 
-    /// <summary>The border around the document's pages. Reading it aloud and from the keyboard is not ported yet.</summary>
+    /// <summary>The border around the document's pages. Reading it aloud and from the keyboard is not ported yet,
+    /// so it never takes the keyboard: a click here would, where WPF leaves it with the scrolling panel around the pages.</summary>
     internal sealed class DocumentSurface : Border
     {
-        public DocumentSurface() => Focusable = true;
         internal IDocumentReadingSource? Source { get; set; }
     }
 
@@ -64,7 +64,7 @@ namespace KillerPDF.Shell
         internal const double ZoomMin = 0.05, ZoomMax = 5.0, ZoomStep = 0.15;
         /// <summary>Scaling the whole app is not ported yet.</summary>
         internal double AppScale => 1;
-        /// <summary>The film grain a dialog takes from its window. The window itself has none yet, so a dialog asks the theme.</summary>
-        internal IImage? GrainTextureSource => null;
+        /// <summary>The film grain a dialog takes from its window.</summary>
+        internal IImage? GrainTextureSource => (this.TryFindResource("GrainBrushShared") as Avalonia.Media.IImageBrush)?.Source as IImage;
     }
 }

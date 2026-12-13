@@ -222,8 +222,27 @@ public static class MenuExtensions
         }
         public string Uid { get => e.GetValue(UidProperty); set => e.SetValue(UidProperty, value); }
         public bool IsKeyboardFocused => e.IsFocused;
-        public Point PointToScreen(Point at) { var p = Avalonia.VisualExtensions.PointToScreen(e, at); return new(p.X, p.Y); }
-        public Point PointFromScreen(Point at) => Avalonia.VisualExtensions.PointToClient(e, new PixelPoint((int)Math.Round(at.X), (int)Math.Round(at.Y)));
+        // With the fraction, as in WPF. The toolkit's own answer is whole pixels, which puts a sharp page picture between two of them.
+        public Point PointToScreen(Point at)
+        {
+            if (TopLevel.GetTopLevel(e) is { } top && Avalonia.VisualExtensions.TransformToVisual(e, top) is { } m)
+            {
+                var corner = Avalonia.VisualExtensions.PointToScreen(top, default);
+                var inside = at.Transform(m) * top.RenderScaling;
+                return new(corner.X + inside.X, corner.Y + inside.Y);
+            }
+            var p = Avalonia.VisualExtensions.PointToScreen(e, at);
+            return new(p.X, p.Y);
+        }
+        public Point PointFromScreen(Point at)
+        {
+            if (TopLevel.GetTopLevel(e) is { } top && Avalonia.VisualExtensions.TransformToVisual(top, e) is { } m)
+            {
+                var corner = Avalonia.VisualExtensions.PointToScreen(top, default);
+                return new Point((at.X - corner.X) / top.RenderScaling, (at.Y - corner.Y) / top.RenderScaling).Transform(m);
+            }
+            return Avalonia.VisualExtensions.PointToClient(e, new PixelPoint((int)Math.Round(at.X), (int)Math.Round(at.Y)));
+        }
         public Style? FocusVisualStyle { get => null; set { } }
         public EventHook<DependencyPropertyChangedEventArgs> IsEnabledChanged
         {

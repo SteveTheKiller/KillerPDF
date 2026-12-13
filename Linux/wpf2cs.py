@@ -72,7 +72,7 @@ KEEP = {
         ('        private void WirePageListEdgeFades()', "        /// <summary>\n        /// The page list's edge fades for any"), ('        private static double EdgeFadeRamp(', '    }\n}')],
     'Shell/ToolSelection.cs': [('        internal static Cursor CursorForTool(', '    }\n}')],
     'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', "        private async void Split_Click("), ('        private void Delete_Click(', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
-    'Shell/KeyboardShortcuts.cs': [('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        private void SelectAllInView()', '        // Alt+Shift+G: Film Grain')],
+    'Shell/KeyboardShortcuts.cs': [('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        // One Up/Down arrow press scrolls', '        protected override void OnPreviewKeyUp('), ('        private void SelectAllInView()', '        // Alt+Shift+G: Film Grain')],
     'Shell/ToolSearch.cs': [('        private static string CapName(', '        // English names are searched')],
     'Shell/ShortcutGestures.cs': [('        internal string GestureFor(', '    }\n}')],
     'Shell/ShortcutsOverlay.cs': [('        private static string ResolveKeyLabel(', '        // #230: the key column')],
@@ -98,7 +98,7 @@ KEEP = {
     'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '        internal long SessionEndingEditRevision'), ('        private void CommitEditorsForClose(','        protected override void OnClosing(')],
     # Opening and saving. Books, scans, Office files, the recent list and the exports are their own pieces.
     'Shell/FileOperations.cs': [('        private bool _asyncOpenPending', '        // Writes an encrypted copy of the saved document.'), ('        // Remove Password is the one save', '        // ============================================================\n        // File toolbar handlers'),
-        ('        private void New_Click(', '        /// <summary>\n        /// #480'), ('        private void Open_Click(', '        private void DocInfo_Click('), ('        private void OfferRescaleOutOfRangePages()', '        private async void SaveFlattened_Click(')],
+        ('        private void New_Click(', '        /// <summary>\n        /// #480'), ('        private void Open_Click(', '        // Merge PDFs builds a new untitled document'), ('        private void OfferRescaleOutOfRangePages()', '        private async void SaveFlattened_Click(')],
     'Shell/ImportAndZip.cs': [('        private void ImportImages_Click(', '        // IsPdfPath lives in')],
     'Shell/Rotate.cs': [('        private readonly record struct PageBake(', '    }\n}')],
     'Shell/TempReload.cs': [('        private void SaveTempAndReload(', '    }\n}')],
@@ -121,7 +121,7 @@ CUT['Controls/CustomizeToolbarDialog.cs'] = [('        list.PreviewMouseMove += 
 LINES['Controls/CustomizeToolbarDialog.cs'] = [(re.compile(r'sealed class CustomizeToolbarDialog'), 'sealed partial class CustomizeToolbarDialog'), (re.compile(r'list\.AllowDrop = true;'), 'DragRows(list);'),
     (re.compile(r'!= Theme\.SE98'), '!= KillerPDF.Services.Theme.SE98')]
 # Tooltips of buttons that come in with their own panels, the title bar or a second window.
-LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:SetPageNavigationTip\(|RefreshDocumentToolsPanel\(|Tip\((?:_toolSearchBtn|SplitPaneRailBtn|Sidebar(?:Comments|Attachments|Layers|Signatures|DocumentTools)Tab|DocInfoRailBtn|ShortcutHelpRailBtn|SettingsButton)\b|LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
+LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:SetPageNavigationTip\(|RefreshDocumentToolsPanel\(|Tip\((?:_toolSearchBtn|SplitPaneRailBtn|Sidebar(?:Comments|Attachments|Layers|Signatures|DocumentTools)Tab|ShortcutHelpRailBtn|SettingsButton)\b|LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
 LINES['Shell/DirtyTracking.cs'] = [(re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At(')]
 LINES['Shell/Ocr.cs'] =[(re.compile(r'(partial class MainWindow) : IOcrHost'), r'\1')]
 LINES['Shell/FileOperations.cs'] = [
@@ -215,6 +215,7 @@ LINES['Controls/StampWindow.cs'] = [GRAIN_BRUSH, CENTERED]
 LINES['Shell/Stamps.cs'] = [CENTERED]
 LINES['Controls/ParagraphEditDialog.cs'] = [GRAIN_BRUSH, (re.compile(r'\bId\(DependencyObject element'), 'Id(StyledElement element')]
 # The second line of a row takes the row's own text color while it is selected (Platform/RowInk.cs).
+CUT['Controls/DocumentInfoDialog.cs'] = [('            var menu = (ContextMenu)owner.FindResource(', '            host.Children.Add(f);')]   # the toolkit's own cut, copy and paste menu, as in every other text box here
 CUT['Controls/TextFieldPresetsDialog.cs'] = [('            var detailStyle = new Style(typeof(TextBlock));', '            detail.Style = detailStyle;')]
 LINES['Controls/TextFieldPresetsDialog.cs'] = [(re.compile(r'detail\.Style = detailStyle;'), 'RowInk.Follow(detail);')]
 LINES['Controls/TextStampDialogs.cs'] = [(re.compile(r'combo\.AddHandler\(TextBoxBase\.TextChangedEvent, new TextChangedEventHandler\(\(_, _\) => Refresh\(\)\)\);'), 'combo.PropertyChanged += (_, e) => { if (e.Property == ComboBox.TextProperty) Refresh(); };')]
