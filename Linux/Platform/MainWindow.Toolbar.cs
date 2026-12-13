@@ -44,6 +44,8 @@ public sealed partial class MainWindow
     private void StartToolbar()
     {
         VersionLabel.Text = $"v{typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
+        // English, so it keeps its own reading order in a right-to-left window. Mirrored, the © lands at the far end.
+        FooterVersionCell.Copyright.FlowDirection = FlowDirection.LeftToRight;
         FlyoutPlacement.UsePane(ContentPane, MainContentGrid.Parent as Avalonia.Controls.Control, SidebarSide.Left);
         ToneToolbar();
         InitToolbarStyle();
