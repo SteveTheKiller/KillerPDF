@@ -76,13 +76,14 @@ public sealed partial class MainWindow
         };
     }
 
-    /// <summary>Escape drops one thing at a time: what is being placed, the crop, the find bar, page text on the move, then the tool.</summary>
+    /// <summary>Escape drops one thing at a time: what is being placed, the crop, the find bar, page text on the move, full screen, then the tool.</summary>
     private bool Leave()
     {
         if (_viewer.CancelMeasurePlacement() || Placing(1, CancelShapePolygon) || Cropping(_viewer.HideCropConfirmBarExt)) return true;
         if (_searchBar is { IsVisible: true }) { CloseSearchBar(); return true; }
         if (_viewer.CancelSourceText()) return true;
-        if (!HasReadingDocument || _currentTool == EditTool.Select) return false;
+        if (_fullScreen) { ToggleFullScreen(); return true; }
+        if (!HasReadingDocument|| _currentTool == EditTool.Select) return false;
         SetTool(EditTool.Select);
         return true;
     }

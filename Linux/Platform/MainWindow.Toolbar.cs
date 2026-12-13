@@ -111,6 +111,7 @@ public sealed partial class MainWindow
         (KeyModifiers.Control, Key.F) => ToggleSearchBar,
         (KeyModifiers.Control, Key.H) => ShowReplaceBar,
         (KeyModifiers.Control, Key.P) => () => Print_Click(this, e),
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.G) => OpenSidebarSigning,
         (KeyModifiers.Alt, Key.M) => ToggleToolbarHidden,
         (KeyModifiers.Alt, Key.B) => ToggleToolMenuFloating,
         (KeyModifiers.Alt | KeyModifiers.Shift, Key.G) => _themePicker.ToggleFilmGrain,
@@ -140,28 +141,20 @@ public sealed partial class MainWindow
         Key.B => () => Merge_Click(this, new RoutedEventArgs()),
         Key.X => () => Split_Click(this, new RoutedEventArgs()),
         Key.V => () => ComparePdf_Click(this, new RoutedEventArgs()),
-        Key.D1 => () => MeasureWith(MeasurementKind.Distance),
-        Key.D2 => () => MeasureWith(MeasurementKind.Perimeter),
-        Key.D3 => () => MeasureWith(MeasurementKind.Area),
-        Key.D4 => () => MeasureWith(MeasurementKind.Angle),
+        Key.D1 => () => SelectMeasurement(MeasurementKind.Distance),
+        Key.D2 => () => SelectMeasurement(MeasurementKind.Perimeter),
+        Key.D3 => () => SelectMeasurement(MeasurementKind.Area),
+        Key.D4 => () => SelectMeasurement(MeasurementKind.Angle),
         Key.D5 => () => OpenMeasureScale(),
         _ => null,
     };
-    private void MeasureWith(MeasurementKind kind)
-    {
-        ActiveViewer.MeasureMode = kind;
-        if (_currentTool == EditTool.Measure) ShowDrawSettings(EditTool.Measure); else SetTool(EditTool.Measure);
-    }
 
     // ---- Buttons whose features are not ported yet ----
     private void Ocr_Click(object sender, RoutedEventArgs e) => NotPorted("Reading scanned pages");
     private void OcrMenu_Click(object sender, RoutedEventArgs e) { e.Handled = true; NotPorted("Reading scanned pages"); }
-    private void Print_Click(object sender, RoutedEventArgs e) => NotPorted("Printing");
     private void ComparePdf_Click(object sender, RoutedEventArgs e) => NotPorted("Comparing documents");
     private void ToolRotate_Click(object sender, RoutedEventArgs e) => NotPorted("The Transform window");
     private void ToolColorCorrection_Click(object sender, RoutedEventArgs e) => NotPorted("Color correction");
-    private void FullScreenRailBtn_Click(object sender, RoutedEventArgs e) => ToggleFullScreen();
-    private void ToggleFullScreen() => NotPorted("Full screen");
     private void Install_Click(object sender, RoutedEventArgs e) { }   // the portable link never shows here
     private void ScanToPdf() => NotPorted("Scanning");
     private void ConvertOfficeDocument() => NotPorted("Converting Office files");

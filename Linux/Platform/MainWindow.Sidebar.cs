@@ -1,6 +1,6 @@
 // The sidebar: its layout is made from the Windows window's XAML and its behavior is the Windows window's own code (KEEP
-// in wpf2cs.py). Here is what that code asks of the rest of the window, answered for a sidebar on the left with Pages
-// and Outline. The other panels and sides are ported with the features they belong to.
+// in wpf2cs.py). Here is what that code asks of the rest of the window, answered for a sidebar on the left with every
+// panel but Document tools. That one and the other sides are ported with the features they belong to.
 using KillerPDF.Controls;
 using KillerPDF.Features;
 using KillerPDF.Services;
@@ -9,7 +9,7 @@ namespace KillerPDF.Shell;
 
 public sealed partial class MainWindow
 {
-    private PdfViewer ActiveViewer => _viewer;
+    internal PdfViewer ActiveViewer => _viewer;
 
     private const double SidebarRailSize = 24, _appScale = 1;
     private const bool _sidebarStripLayout = false;
@@ -33,7 +33,7 @@ public sealed partial class MainWindow
     private void ApplyPageThumbnailLayout() { }
     private const bool KeyboardShortcutsEnabled = true;   // turning them off and moving them come in with the shortcuts window
     private static (Key Key, KeyModifiers Modifiers, Key SystemKey, bool Swallow) TranslateShortcut(Key key, KeyModifiers modifiers, Key system) => (key, modifiers, system, false);
-    private void RefreshSidebarPanel() { }
+    private static void RefreshDocumentToolsPanel() { }   // that panel comes in with the document tools
 
     private Grid BesideSidebar(Avalonia.Controls.Control content)
     {
@@ -49,6 +49,8 @@ public sealed partial class MainWindow
         WirePageListEdgeFades();
         OutlineTree.SelectionChanged += (_, _) => OutlineTree_SelectedItemChanged(OutlineTree, new(null!, OutlineTree.SelectedItem!));
         PageList.MouseRightButtonUp += PageList_MouseRightButtonUp;
+        SidebarBorder.MouseRightButtonUp += SidebarArea_MouseRightButtonUp;
+        SidebarToggleStrip.MouseRightButtonUp += SidebarArea_MouseRightButtonUp;
         SidebarSplitter.PreviewMouseMove += SplitterMoved;   // so the shared drag code has the mouse that moved it
         static void SplitterMoved(object s, System.Windows.Input.MouseEventArgs e) { }
         AddHandler(PointerPressedEvent, (_, e) =>
@@ -93,14 +95,25 @@ public sealed partial class MainWindow
     private void OpenSidebarPanel(SidebarPanel panel)
     {
         if (!_sidebarCollapsed && _sidebarPanel == panel) return;   // the menu a second click opens is about the sides, which are not here yet
-        if (panel == SidebarPanel.Outlines) SwitchSidebarToOutlinesTab(); else SwitchSidebarToPagesTab();
+        switch (panel)
+        {
+            case SidebarPanel.Pages: SwitchSidebarToPagesTab(); break;
+            case SidebarPanel.Outlines: SwitchSidebarToOutlinesTab(); break;
+            default: SwitchSidebarToListPanel(panel); break;
+        }
         if (_sidebarCollapsed) SidebarToggle_Click(this, new RoutedEventArgs());
         SyncRailPanelButtons();
     }
-    private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons() => [(SidebarPagesTab, SidebarPanel.Pages), (SidebarOutlinesTab, SidebarPanel.Outlines)];
+    /// <summary>In the order of their Alt keys.</summary>
+    private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons() =>
+    [
+        (SidebarPagesTab, SidebarPanel.Pages), (SidebarOutlinesTab, SidebarPanel.Outlines), (SidebarCommentsTab, SidebarPanel.Comments),
+        (SidebarAttachmentsTab, SidebarPanel.Attachments), (SidebarLayersTab, SidebarPanel.Layers), (SidebarSignaturesTab, SidebarPanel.Signatures),
+    ];
     private void SyncRailPanelAvailability(bool hasDoc)
     {
-        SidebarPagesTab.IsEnabled = hasDoc;
+        foreach (var (button, panel) in RailPanelButtons())
+            if (panel != SidebarPanel.Outlines) button.IsEnabled = hasDoc;
         if (!hasDoc) SidebarOutlinesTab.IsEnabled = false;
     }
 

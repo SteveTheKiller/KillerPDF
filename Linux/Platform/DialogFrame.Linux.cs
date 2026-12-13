@@ -32,10 +32,11 @@ internal static partial class DialogFrame
         Follow(TemplatedControl.ForegroundProperty, "TextBrush");
         Follow(TemplatedControl.BorderBrushProperty, "CardBorderBrush");
         win.Styles.Add(lists);
-        // A list keeps Enter here. On Windows it goes past the list to the dialog's own button.
+        // A list keeps Enter here. On Windows it goes past the list to the dialog's own button. An open dropdown's rows are
+        // list rows too, and there Enter picks the row.
         win.AddHandler(InputElement.KeyDownEvent, (_, e) =>
         {
-            if (e.Key != Key.Enter || e.KeyModifiers != KeyModifiers.None || e.Source is not (ListBoxItem or ListBox)) return;
+            if (e.Key != Key.Enter || e.KeyModifiers != KeyModifiers.None || e.Source is not (ListBoxItem or ListBox) or ComboBoxItem) return;
             if (Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(win).OfType<Avalonia.Controls.Button>().FirstOrDefault(b => b.IsDefault && b.IsEffectivelyEnabled && b.IsEffectivelyVisible) is not { } own) return;
             e.Handled = true;
             own.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
@@ -49,7 +50,6 @@ internal static partial class DialogFrame
     {
         KeepDeclaredMinimum(win);
         EnableEdgeResize(win);
-        string key = KillerPDF.Controls.PageWindowSizing.SettingKey(windowType, "Size");
         win.Opened += (_, _) =>
         {
             if (win.Content is not Avalonia.Controls.Control content) return;
@@ -64,10 +64,8 @@ internal static partial class DialogFrame
             double leastHeight = KillerPDF.Controls.PageWindowSizing.MinimumHeight(options.Height, optionsHeight, scale);
             win.SizeToContent = SizeToContent.Manual;
             win.MinWidth = Math.Min(min.Width, room.Width); win.MinHeight = Math.Min(leastHeight, room.Height);
-            double[] kept = [.. (App.GetSetting(key) ?? "").Split(',').Select(n => double.TryParse(n, System.Globalization.CultureInfo.InvariantCulture, out double v) ? v : 0)];
-            Size size = min;
-            if (kept.Length == 2 && kept[0] > 0 && kept[1] > 0) size = new(kept[0], kept[1]);
-            else if (fittedExtraWidth != null)
+            Size size = KeptSize(windowType) ?? min;
+            if (KeptSize(windowType) == null && fittedExtraWidth != null)
             {
                 content.InvalidateMeasure(); content.Measure(min); content.Arrange(new Rect(min));
                 if (fittedExtraWidth() is var extra && double.IsFinite(extra) && extra > 0) size = min.WithWidth(Math.Ceiling(min.Width + extra));
@@ -76,10 +74,27 @@ internal static partial class DialogFrame
             if (win.Owner is not Avalonia.Controls.Window owner) return;
             win.Position = owner.Position + new PixelVector((int)((owner.Bounds.Width - win.Width) / 2 * owner.RenderScaling), (int)((owner.Bounds.Height - win.Height) / 2 * owner.RenderScaling));
         };
-        win.Closing += (_, _) =>
-        {
-            if (win.WindowState == WindowState.Normal) App.SetSetting(key, string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{win.Bounds.Width:0},{win.Bounds.Height:0}"));
-        };
+        RememberSize(win, windowType);
+    }
+
+    private static Size? KeptSize(string windowType)
+    {
+        double[] kept = [.. (App.GetSetting(KillerPDF.Controls.PageWindowSizing.SettingKey(windowType, "Size")) ?? "").Split(',').Select(n => double.TryParse(n, System.Globalization.CultureInfo.InvariantCulture, out double v) ? v : 0)];
+        return kept.Length == 2 && kept[0] > 0 && kept[1] > 0 ? new Size(kept[0], kept[1]) : null;
+    }
+
+    /// <summary>Keeps the size a window is closed at.</summary>
+    internal static void RememberSize(Window win, string windowType) => win.Closing += (_, _) =>
+    {
+        if (win.WindowState == WindowState.Normal) App.SetSetting(KillerPDF.Controls.PageWindowSizing.SettingKey(windowType, "Size"), string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{win.Bounds.Width:0},{win.Bounds.Height:0}"));
+    };
+
+    /// <summary>Gives a window the size it was last closed at, within its own minimum and the screen.</summary>
+    internal static void RestoreSize(Window win, string windowType)
+    {
+        if (KeptSize(windowType) is not { } kept) return;
+        win.Width = Math.Max(win.MinWidth, Math.Min(kept.Width, SystemParameters.WorkArea.Width));
+        win.Height = Math.Max(win.MinHeight, Math.Min(kept.Height, SystemParameters.WorkArea.Height));
     }
 
     /// <summary>A drag on the shadow halo or just inside the card's edge resizes the window. It never gets smaller than it opened.</summary>

@@ -429,8 +429,8 @@ if __name__=='__main__':
         the handlers, so it gets the parts under their own names and hooks them up."""
         unnamed[0]=0; events.clear(); root=load('Shell/MainWindow.xaml')
         e=next(g for g in root.getElementsByTagName('Grid') if g.getAttribute('x:Name')=='SidebarOuterGrid')
-        later={'SplitPaneRailBtn','SidebarCommentsTab','SidebarAttachmentsTab','SidebarLayersTab','SidebarSignaturesTab','SidebarDocumentToolsTab','ShortcutHelpRailBtn','LangButton','SettingsButton','PageSelectionCanvas','PageDropIndicator','SidebarStripRow'}
-        wired={'ThemeButton_Click','DocInfo_Click','SidebarToggle_Click','SidebarPagesTab_Click','SidebarOutlinesTab_Click','OutlineExpandCollapseAll_Click','PageJumpBox_KeyDown','PageJumpBox_GotFocus','PageList_SelectionChanged','OutlineScroll_PreviewMouseWheel','OutlineTree_PreviewMouseRightButtonDown','OutlineTree_PreviewMouseLeftButtonDown','OutlineTree_PreviewKeyDown','SidebarGrip_DragStarted','SidebarGrip_DragCompleted','SidebarGrip_DragDelta'}
+        later={'SplitPaneRailBtn','SidebarDocumentToolsTab','ShortcutHelpRailBtn','LangButton','SettingsButton','PageSelectionCanvas','PageDropIndicator','SidebarStripRow'}
+        wired={'ThemeButton_Click','DocInfo_Click','SidebarToggle_Click','SidebarPagesTab_Click','SidebarOutlinesTab_Click','SidebarCommentsTab_Click','SidebarAttachmentsTab_Click','SidebarLayersTab_Click','SidebarSignaturesTab_Click','SidebarPanelEdit_Click','OutlineExpandCollapseAll_Click','PageJumpBox_KeyDown','PageJumpBox_GotFocus','PageList_SelectionChanged','OutlineScroll_PreviewMouseWheel','OutlineTree_PreviewMouseRightButtonDown','OutlineTree_PreviewMouseLeftButtonDown','OutlineTree_PreviewKeyDown','SidebarGrip_DragStarted','SidebarGrip_DragCompleted','SidebarGrip_DragDelta'}
         parts=[]; hooks=[]
         for n in list(e.getElementsByTagName('*')):
             name=n.getAttribute('x:Name')

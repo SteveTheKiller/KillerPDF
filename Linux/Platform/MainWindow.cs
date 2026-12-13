@@ -1,5 +1,5 @@
 // The Linux window: KillerPDF's shared viewer inside the Windows window's own frame, title bar, toolbar, sidebar and footer.
-// Printing and scanning are ported after this.
+// Scanning is ported after this.
 using Avalonia.Platform;
 using Avalonia.VisualTree;
 using KillerPDF.Controls;
@@ -114,9 +114,9 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (false, Key.F7) => () => SetViewMode(ViewMode.TwoPage),
             (false, Key.F8) => () => SetViewMode(ViewMode.Grid),
             (false, Key.F11) => ToggleFullScreen,
-            (false, Key.F9) => () => SidebarToggle_Click(this, new RoutedEventArgs()),
-            (_, Key.D1 or Key.NumPad1) when alt && SidebarPagesTab.IsEnabled => () => OpenSidebarPanel(SidebarPanel.Pages),
-            (_, Key.D2 or Key.NumPad2) when alt && SidebarOutlinesTab.IsEnabled => () => OpenSidebarPanel(SidebarPanel.Outlines),
+            (false, Key.F9) when !_fullScreen => () =>SidebarToggle_Click(this, new RoutedEventArgs()),
+            (_, >= Key.D1 and <= Key.D6) when alt && RailPanelButtons().ElementAt(e.Key - Key.D1) is { Button.IsEnabled: true } rail => () => OpenSidebarPanel(rail.Panel),
+            (_, >= Key.NumPad1 and <= Key.NumPad6) when alt && RailPanelButtons().ElementAt(e.Key - Key.NumPad1) is { Button.IsEnabled: true } rail => () => OpenSidebarPanel(rail.Panel),
             (_, Key.Left) when alt => () => NavHistoryGo(back: true),
             (_, Key.Right) when alt => () => NavHistoryGo(back: false),
             (false, Key.PageDown) when !typing => () => _viewer.NavigateToPageExt(Math.Min(last, page + 1)),

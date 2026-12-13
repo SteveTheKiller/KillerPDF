@@ -9,13 +9,12 @@ public sealed partial class MainWindow
     private static readonly HashSet<string> NotHereYet =
     [
         .. ShortcutTable.DocumentToolKeys.Select(tool => tool.LabelKey),
-        "Str_DocumentTools", "Str_Rail_DocumentTools", "Str_Rail_Comments", "Str_Rail_Attachments", "Str_Rail_Layers", "Str_Rail_Signatures",
-        "Str_Lbl_DigitalSig", "Str_Watch_Title", "Str_Menu_Scan", "Str_Menu_ConvertOffice",
+        "Str_DocumentTools", "Str_Rail_DocumentTools", "Str_Watch_Title", "Str_Menu_Scan", "Str_Menu_ConvertOffice",
         "Str_Pages_FixOrientation", "Str_Pages_Straighten", "Str_Pages_DivideSpreads", "Str_Pages_RasterizeRegion",
         "Str_Ctx_OcrPage", "Str_Ocr_Region", "Str_Ocr_ScanToText", "Str_Lbl_Rotate", "Str_ColorCorrection", "Str_TT_ComparePDFs",
-        "Str_KS_Print", "Str_KS_FileSize", "Str_KS_ThisList", "Str_KS_About", "Str_KS_Toggle", "Str_Settings_Title",
+        "Str_KS_FileSize", "Str_KS_ThisList", "Str_KS_About", "Str_KS_Toggle", "Str_Settings_Title",
         "Str_Sidebar_Left", "Str_Sidebar_Right", "Str_Sidebar_Top", "Str_Sidebar_Bottom",
-        "Str_Ctx_MoveToNewWindow", "Str_KS_SplitPane", "Str_KS_FullScreen", "Str_KS_ToolMenu", "Str_KS_AppSize",
+        "Str_Ctx_MoveToNewWindow", "Str_KS_SplitPane","Str_KS_ToolMenu", "Str_KS_AppSize",
     ];
 
     private sealed record DocumentTool(char? Key, bool Enabled, Action Run);

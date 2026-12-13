@@ -80,6 +80,8 @@ public static class WpfExtensions
     {
         var all = Following.GetOrCreateValue(element);
         if (all.Remove(property, out var old)) old.Stop();
+        // A resource the markup gave the property ends here too, or it would write its own text back at the next language change.
+        else Avalonia.Data.BindingOperations.GetBindingExpressionBase(element, property)?.Dispose();
         var follower = all[property] = new Follower(element, property);
         follower.Link = resource.Subscribe(follower);
     }
@@ -199,6 +201,7 @@ public class TextBox : Avalonia.Controls.TextBox
     }
     public void Select(int start, int length) { CaretIndex = start + length; base.SelectionStart = start; SelectionEnd = start + length; }
     public ScrollBarVisibility VerticalScrollBarVisibility { get => ScrollViewer.GetVerticalScrollBarVisibility(this); set => ScrollViewer.SetVerticalScrollBarVisibility(this, value); }
+    public ScrollBarVisibility HorizontalScrollBarVisibility { get => ScrollViewer.GetHorizontalScrollBarVisibility(this); set => ScrollViewer.SetHorizontalScrollBarVisibility(this, value); }
 }
 
 public interface IValueConverter : Avalonia.Data.Converters.IValueConverter

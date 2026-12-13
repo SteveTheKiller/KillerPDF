@@ -43,7 +43,7 @@ public sealed partial class MainWindow
     void IViewerHost.ClearRecentFiles(object sender, System.Windows.Input.MouseButtonEventArgs e) => RecentClearAll_Click(sender, e);
     void IViewerHost.ViewerTabStripMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) { if (e.Pressed is { } press) PressCaption(press); }
     void IViewerHost.NewDocumentTab(PdfViewer viewer) => NewDocument();
-    bool IViewerHost.FullScreen => false;
+    bool IViewerHost.FullScreen => _fullScreen;
     bool IViewerHost.SpaceHeld => System.Windows.Input.Keyboard.Down.Contains(Key.Space);
     bool IViewerHost.IsViewerFocused(PdfViewer viewer) => true;
     bool IViewerHost.IsSplitView => false;

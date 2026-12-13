@@ -28,8 +28,6 @@ public sealed partial class MainWindow
     private void NoteDocumentOpenedForSession() { }
     private void CompleteProtectedRecovery(string path) { }
     private static void AbandonProtectedRecovery(string path) { }
-    private void ScheduleSidebarPanelRefresh() { }
-    private const bool _fullScreen = false;
     private void CopyPictureText(ImageAnnotation picture) => NotPorted("Reading the text in a picture");
     private void CorrectPictureColor(ImageAnnotation picture, bool placed) => NotPorted("Color correction");
 

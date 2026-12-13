@@ -105,6 +105,7 @@ public sealed partial class MainWindow
     {
         base.OnStateChanged(e);
         if (_resizeEdges is null || WindowState == WindowState.Minimized) return;
+        FollowDesktopOutOfFullScreen();
         SetMaximizeGlyph(MaximizeBtn, WindowState == WindowState.Maximized ? "" : "");
         DrawWindowEdge();
     }
@@ -114,7 +115,7 @@ public sealed partial class MainWindow
     /// behind them.</summary>
     private void DrawWindowEdge()
     {
-        bool floating = WindowState != WindowState.Maximized;
+        bool floating = !_fullScreen && WindowState != WindowState.Maximized;
         bool round = floating && (Check.Headless || ActualTransparencyLevel == WindowTransparencyLevel.Transparent);
         foreach (string corner in (string[])["WindowCornerRadius", "TitleBarCornerRadius"])
             if (round) _windowFrame.Resources.Remove(corner); else _windowFrame.Resources[corner] = new CornerRadius(0);

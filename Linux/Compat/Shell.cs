@@ -55,7 +55,8 @@ public static class ShellExtensions
     {
         void Pressed(object? s, PointerPressedEventArgs a) { if (Changed(a) is { } b && (button ?? b) == b && (clicks == 0 || a.ClickCount == clicks)) handler(s!, new(a, b, a.ClickCount)); }
         void Released(object? s, PointerReleasedEventArgs a) { if (Changed(a) is { } b && (button ?? b) == b) handler(s!, new(a, b, 1)); }
-        if (down) { e.AddHandler(InputElement.PointerPressedEvent, Pressed, route); return () => e.RemoveHandler(InputElement.PointerPressedEvent, Pressed); }
+        // A double click is told to a control even after the row under it has taken the press, as in WPF.
+        if (down) { e.AddHandler(InputElement.PointerPressedEvent, Pressed, route, handledEventsToo: clicks > 0); return () => e.RemoveHandler(InputElement.PointerPressedEvent, Pressed); }
         e.AddHandler(InputElement.PointerReleasedEvent, Released, route); return () => e.RemoveHandler(InputElement.PointerReleasedEvent, Released);
     });
     private static EventHook<MouseEventArgs> Move<T>(Interactive e, string name, RoutedEvent<T> routed, RoutingStrategies route) where T : PointerEventArgs => new(e, name, handler =>

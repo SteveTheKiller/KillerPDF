@@ -27,6 +27,22 @@ public partial class PdfViewer
         _resizeRefitTimer?.Stop();
     }
 
+    /// <summary>In full screen the page area has no card around it: no corners, edge or shadow, on a dark backdrop. Otherwise the tab
+    /// strip has just given the card its corners.</summary>
+    internal void FillWindow(bool fill)
+    {
+        PaneShadow.IsVisible = !fill;
+        PaneBorder.BorderThickness = new Thickness(fill ? 0 : 1);
+        if (fill)
+        {
+            CardRow.Margin = default;
+            PaneBorder.CornerRadius = default;
+            PaneBorder.Background = new SolidColorBrush(Color.FromRgb(0x26, 0x26, 0x26));
+        }
+        else PaneBorder.SetResourceReference(Border.BackgroundProperty, "ContentPaneBrush");
+        ClipToCard(DocPaneContent);
+    }
+
     /// <summary>True when every page in view has its picture. The headless check times pages with it.</summary>
     internal bool ViewIsDrawn
     {
