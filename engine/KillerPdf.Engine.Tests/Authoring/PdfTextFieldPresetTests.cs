@@ -35,6 +35,25 @@ public sealed class PdfTextFieldPresetTests
     }
 
     [Fact]
+    public void PresetColorsSurviveSavingAndLoading()
+    {
+        var collection = new PdfTextFieldPresetCollection([
+            new PdfTextFieldPreset("Colored", 120, 20, 10, new PdfFormFieldAppearanceStyle
+            {
+                BackgroundColor = new PdfRgbColor(0.9, 0.8, 0.7),
+                BorderColor = new PdfRgbColor(0.2, 0.6, 0.3),
+                TextColor = new PdfRgbColor(0.1, 0.4, 1)
+            })]);
+
+        PdfFormFieldAppearanceStyle style = PdfTextFieldPresetCollection
+            .FromJson(collection.ToJson()).Presets[0].AppearanceStyle;
+
+        Assert.Equal(new PdfRgbColor(0.9, 0.8, 0.7), style.BackgroundColor);
+        Assert.Equal(new PdfRgbColor(0.2, 0.6, 0.3), style.BorderColor);
+        Assert.Equal(new PdfRgbColor(0.1, 0.4, 1), style.TextColor);
+    }
+
+    [Fact]
     public void PresetsRejectInvalidGeometryAndDuplicateNames()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
