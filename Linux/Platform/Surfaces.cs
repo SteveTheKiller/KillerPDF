@@ -66,7 +66,5 @@ namespace KillerPDF.Shell
         internal double AppScale => 1;
         /// <summary>The film grain a dialog takes from its window. The window itself has none yet, so a dialog asks the theme.</summary>
         internal IImage? GrainTextureSource => null;
-        internal static List<string> SystemFontNames => field ??=
-            [.. Avalonia.Media.FontManager.Current.SystemFonts.Select(f => f.Name).Distinct().Order(StringComparer.CurrentCultureIgnoreCase)];
     }
 }

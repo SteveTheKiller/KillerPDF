@@ -220,6 +220,7 @@ public static class BindingOperations
     public static bool IsDataBound(AvaloniaObject target, AvaloniaProperty property) => Bound.TryGetValue(target, out var bound) && bound == property;
     public static void SetBinding(AvaloniaObject target, AvaloniaProperty property, Binding binding)
     {
+        if (binding.RelativeSource is { AncestorType: { } kind, AncestorLevel: var level }) { Inside((Avalonia.Controls.Control)target, property, binding.Path, kind, level); return; }
         var (from, source) = Source(target, binding);
         Watch(from, source, () =>
         {
@@ -228,6 +229,20 @@ public static class BindingOperations
             if (value != null || !property.PropertyType.IsValueType) target.SetValue(property, value);   // nothing yet: WPF keeps the default
         });
         Bound.AddOrUpdate(target, property);
+    }
+    /// <summary>Follows a property of the control this one sits in, for as long as it sits there.</summary>
+    private static void Inside(Avalonia.Controls.Control target, AvaloniaProperty property, string path, Type kind, int level)
+    {
+        IDisposable? held = null;
+        void Follow()
+        {
+            held?.Dispose(); held = null;
+            if (Avalonia.VisualTree.VisualExtensions.GetVisualAncestors(target).Where(kind.IsInstanceOfType).Skip(level - 1).FirstOrDefault() is { } from)
+                held = target.Bind(property, from.GetObservable(AvaloniaPropertyRegistry.Instance.FindRegistered(from, path)!));
+        }
+        target.AttachedToVisualTree += (_, _) => Follow();
+        target.DetachedFromVisualTree += (_, _) => { held?.Dispose(); held = null; };
+        Follow();
     }
     /// <summary>Follows a property of a plain object for as long as the element is on screen.</summary>
     public static void SetBinding(this Avalonia.Controls.Control target, AvaloniaProperty property, INotifyPropertyChanged item, Func<object?> value)

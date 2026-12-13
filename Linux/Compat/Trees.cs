@@ -226,7 +226,7 @@ public static class TreeExtensions
             return Avalonia.Platform.AssetLoader.Exists(at) ? new(Avalonia.Platform.AssetLoader.Open(at)) : null;
         }
     }
-    extension(TextBlock text) { public LineStackingStrategy LineStackingStrategy { get => LineStackingStrategy.BlockLineHeight; set { } } }
+    extension(TextBlock text) { public LineStackingStrategy LineStackingStrategy { get => LineStackingStrategy.BlockLineHeight; set => text.ClipToBounds = false; } }   // letters may stand taller than a set line
     extension(Point p) { public double Length => Math.Sqrt(p.X * p.X + p.Y * p.Y); }
     extension(Avalonia.Input.KeyEventArgs e) { public Avalonia.Input.Key SystemKey => e.Key; }
     extension(Avalonia.Controls.Control e)

@@ -66,7 +66,8 @@ namespace KillerPDF.Controls
     /// minimized is not ported yet, so this only docks.</summary>
     public sealed class ToolOptionsDock : DockPanel
     {
-        private Avalonia.Controls.Control? _bar, _document;
+        private Avalonia.Controls.Control? _document;
+        private Border? _bar;
         public event EventHandler? FloatingStateChanged, TopSealChanged;
         public bool Dimmed { get; set; }
         public bool SealsTop { get; set; }
@@ -74,14 +75,23 @@ namespace KillerPDF.Controls
         public (double From, double To)? TopSeal => null;
 
         [Avalonia.Metadata.Content]
-        public Avalonia.Controls.Control? Document { get => _document; set { _document = value; Lay(); } }
-        public Avalonia.Controls.Control? Bar { get => _bar; set { _bar = value; Lay(); } }
-
-        private void Lay()
+        public Avalonia.Controls.Control? Document { get => _document; set { if (_document != null) Children.Remove(_document); _document = value; if (value != null) Children.Add(value); } }
+        /// <summary>The row in front of the document. The document stays where it is when the row changes: taking it out and back would rebuild the page view.</summary>
+        public Border? Bar
         {
-            Children.Clear();
-            if (_bar != null) { SetDock(_bar, Avalonia.Controls.Dock.Top); Children.Add(_bar); }
-            if (_document != null) Children.Add(_document);
+            get => _bar;
+            set
+            {
+                if (ReferenceEquals(_bar, value)) return;
+                // A rebuilt row keeps the keyboard on the control that had it, found by its id.
+                string? held = _bar is { IsKeyboardFocusWithin: true } && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Avalonia.Controls.Control at ? Avalonia.Automation.AutomationProperties.GetAutomationId(at) : null;
+                if (_bar != null) { (_bar as ToolOptionsBar)?.Retire(); Children.Remove(_bar); }
+                _bar = value;
+                if (value == null) return;
+                SetDock(value, Avalonia.Controls.Dock.Top); Children.Insert(0, value);
+                if (!string.IsNullOrEmpty(held)) Dispatcher.UIThread.Post(() => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(value).OfType<Avalonia.Controls.Control>()
+                    .FirstOrDefault(c => Avalonia.Automation.AutomationProperties.GetAutomationId(c) == held)?.Focus(), DispatcherPriority.Input);
+            }
         }
     }
 }

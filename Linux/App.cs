@@ -73,11 +73,13 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         AppTheme.Configure();
+        FontManager.Current.AddFontCollection(new BuiltInFonts());
+        _ = Task.Run(Services.InstalledFontCatalog.Warm);
         ThemeManager.Initialize();
         if (Option("theme") is { } theme) ThemeManager.Apply(theme == "98SE" ? Theme.SE98 : Enum.Parse<Theme>(theme));
         RequestedThemeVariant = ThemeManager.Current is Theme.Light or Theme.SE98 ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
         KillerFamily.Compat.TreeExtensions.TrackInput();
-        foreach (string part in new[] { "Controls/Controls.xaml", "Controls/Picker.xaml", "AppStyles.xaml" }) Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerPDF/" + part)));
+        foreach (string part in new[] { "Controls/Controls.xaml", "Controls/Picker.xaml", "AppStyles.xaml", "AppShared.xaml" }) Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerPDF/" + part)));
         Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary { Source = new Uri("pack://application:,,,/Strings/en-US.xaml") });
         LocaleManager.Initialize();
         Controls.GrainTexture.Publish();
@@ -101,7 +103,9 @@ static class Program
             ["Segoe MDL2 Assets"] = new("avares://KillerPDF/Fonts/#Killer Icons"),
             ["Marlett"] = new("avares://KillerPDF/Fonts/#Killer Icons"),
             ["Segoe UI"] = new("avares://KillerPDF/Fonts/#Killer Sans UI"),
-            ["Microsoft Sans Serif"] = new("Liberation Sans"), ["Consolas"] = new("Liberation Mono"), ["Courier New"] = new("Liberation Mono"),
+            ["Liberation Sans"] = BuiltInFonts.Family("Liberation Sans"), ["Liberation Serif"] = BuiltInFonts.Family("Liberation Serif"), ["Liberation Mono"] = BuiltInFonts.Family("Liberation Mono"),
+            ["Microsoft Sans Serif"] = BuiltInFonts.Family("Liberation Sans"), ["Arial"] = BuiltInFonts.Family("Liberation Sans"),
+            ["Consolas"] = BuiltInFonts.Family("Liberation Mono"), ["Courier New"] = BuiltInFonts.Family("Liberation Mono"),
         },
     };
 

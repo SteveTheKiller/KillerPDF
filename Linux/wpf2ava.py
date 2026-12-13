@@ -160,7 +160,7 @@ def style(e,key=None):
         for y in x.ch:
             m=re.match(r'\{StaticResource (\w+)\}',y.a.get('Value','')) if y.a.get('Property')=='Template' else None
             if m and m.group(1) in late: st+=[El('Style',dict(z.a),z.ch) for z in late[m.group(1)]]
-    if hk and any(d.getAttribute('Binding')==COMPACT for d in e.getElementsByTagName('DataTrigger')):
+    if hk and (hk in('DarkSlider','DarkSliderThumb') or any(d.getAttribute('Binding')==COMPACT for d in e.getElementsByTagName('DataTrigger'))):
         if hk!='DialogPickerTextBox': ch.append(El('Setter',{'Property':'c:Wpf.Compact','Value':'{DynamicResource UseDialogCaption}'}))
         for x in st: x.a['Selector']=x.a['Selector'].replace('.t-on','[(c|Wpf.Compact)=True]')   # the dialog's tag is the same theme switch
     if hk=='MenuGlyph': ch.append(El('Setter',{'Property':'c:Wpf.On','Value':'{Binding IsSelected, RelativeSource={RelativeSource AncestorType=c:MenuItem}}'}))
@@ -285,6 +285,13 @@ HAND_EL={
  TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" SelectionBrush="{TemplateBinding SelectionBrush}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" CaretBrush="{TemplateBinding CaretBrush}"/>
 </ScrollViewer>
 ''',
+# A slider's moving part: the toolkit names its halves and needs its range handed over.
+'PART_Track':'''<Track Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+<Track.DecreaseButton><RepeatButton Name="PART_DecreaseButton" Theme="{DynamicResource DarkSliderRepeat}"/></Track.DecreaseButton>
+<Track.IncreaseButton><RepeatButton Name="PART_IncreaseButton" Theme="{DynamicResource DarkSliderRepeat}"/></Track.IncreaseButton>
+<Thumb Theme="{DynamicResource DarkSliderThumb}"/>
+</Track>
+''',
 'FolderTreeCtl':'''<TreeView x:Name="FolderTreeCtl" IsVisible="False"/>
 ''',
 'GridSplitter':'',
@@ -344,8 +351,8 @@ if __name__=='__main__':
     run('languages (%d files)'%len(strings),lambda:[dictionary(p) for p in strings])
     # The app's own controls, each brought in when something on screen uses it.
     run('Controls.xaml (used part)',lambda:dictionary('Controls/Controls.xaml',{'WordmarkFont','WordmarkAccentFont','BrandSansFont','PrimaryButton','OutlineButton','SurfaceButton','DarkTextBox','TextBox','ComboBox','ComboBoxItem','DarkComboItem','DarkComboBox','MenuGlyph','MenuIcon','CardMenu','CardQuickButton','CardSwatch','CardSegment','CardToggle','MenuRowButton','CardSlot','CardLabel','CardCaptionWidth','FlyoutCard','FlyoutGrain','Card','ChromeButton','OverlayCloseButton','CheckBox','ThemeCheck','DangerRed','WarningAmber','InfoBlue','ScrollCueBase','ScrollTopCue','ScrollBottomCueBrush','ScrollBottomCue','ScrollLeftCueBrush','ScrollLeftCue','ScrollRightCue'}))
-    run('MainWindow.xaml (used part)',lambda:dictionary('Shell/MainWindow.xaml',{'ToolbarButton','TabCloseButton','TabNewButton','FormFieldTextBox','FormFieldListBoxItem','PageListBox','ListBoxItem','SidebarTabBtn','RailChevronBtn','RailPanelBtn','OutlineTreeStyle','OutlineExpander','OutlineItemStyle'},'AppStyles.axaml'))
-    run('App.xaml (used part)',lambda:dictionary('App.xaml',{'PaneBevelOverlay'},'AppShared.axaml'))
+    run('MainWindow.xaml (used part)',lambda:dictionary('Shell/MainWindow.xaml',{'ToolbarButton','ToolbarToggleButton','TabCloseButton','TabNewButton','FormFieldTextBox','FormFieldListBoxItem','PageListBox','ListBoxItem','SidebarTabBtn','RailChevronBtn','RailPanelBtn','OutlineTreeStyle','OutlineExpander','OutlineItemStyle'},'AppStyles.axaml'))
+    run('App.xaml (used part)',lambda:dictionary('App.xaml',{'PaneBevelOverlay','DarkSliderRepeat','DarkSliderThumb','DarkSlider'},'AppShared.axaml'))
     def hook(e,owner=''):
         n,k,v=e
         if k in('Drop','DragOver','DragLeave'): return '        %s%s.AddHandler(Avalonia.Input.DragDrop.%sEvent, %s);\n'%(owner,n,k,v)

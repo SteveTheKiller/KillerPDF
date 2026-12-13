@@ -113,12 +113,12 @@ public sealed partial class MainWindow
     void IViewerHost.FocusViewer(PdfViewer viewer) { }
     bool IViewerHost.OtherViewerHasFile(PdfViewer viewer, string? file) => false;
     void IViewerHost.RunWithViewerContext(PdfViewer viewer, Action work) => work();
-    Cursor IViewerHost.CursorForTool(EditTool tool) => tool == EditTool.Select ? Cursors.Arrow : Cursors.IBeam;
+    Cursor IViewerHost.CursorForTool(EditTool tool) => CursorForTool(tool);
     string IViewerHost.WordsToText(IEnumerable<PdfExtractedWord> words) => string.Join(' ', words.Select(w => w.Text));
-    SolidColorBrush IViewerHost.SwatchDimBorder { get; } = new(Color.FromArgb(80, 128, 128, 128));
+    SolidColorBrush IViewerHost.SwatchDimBorder => _swatchDimBorder;
     void IViewerHost.FadeOverlayOut(Avalonia.Controls.Control element) => element.IsVisible = false;
     void IViewerHost.FadeOutAndRemoveBar(Border? bar) { if (bar?.Parent is Panel panel) panel.Children.Remove(bar); }
-    Avalonia.Controls.Control IViewerHost.BuildBarHost(Avalonia.Controls.Control content) => content;
+    Avalonia.Controls.Control IViewerHost.BuildBarHost(Avalonia.Controls.Control content) => BuildBarHost(content);
 
     // ---- Panels that come with editing, forms, signing and tab tear-off ----
     void IViewerHost.HideSignaturePopup() { }
@@ -126,25 +126,24 @@ public sealed partial class MainWindow
     void IViewerHost.RenderStamps(PdfViewer viewer, int page) { }
     void IViewerHost.OpenStampTool(PdfViewer viewer) => NotPorted("Stamping");
     bool IViewerHost.StampHitTest(PdfViewer viewer, int page, Point position) => false;
-    void IViewerHost.ShowTextSettings() { }
-    void IViewerHost.HideTextSettings() { }
-    void IViewerHost.StyleEditBox(TextBox box) { }
-    void IViewerHost.ApplyTextStyleToSelection() { }
-    void IViewerHost.ShowDrawSettings(EditTool tool) { }
-    void IViewerHost.HideDrawSettings() { }
-    void IViewerHost.PlaceImageFromDialog(Point position, int page) => NotPorted("Placing images");
+    void IViewerHost.ShowTextSettings() => ShowTextSettings();
+    void IViewerHost.HideTextSettings() => HideTextSettings();
+    void IViewerHost.StyleEditBox(TextBox box) => StyleEditBox(box);
+    void IViewerHost.ApplyTextStyleToSelection() => ApplyTextStyleToSelection();
+    void IViewerHost.ShowDrawSettings(EditTool tool) => ShowDrawSettings(tool);
+    void IViewerHost.HideDrawSettings() => HideDrawSettings();
+    void IViewerHost.PlaceImageFromDialog(Point position, int page) => PlaceImageFromDialog(position, page);
     void IViewerHost.PlaceSignature(Point position, int page) => NotPorted("Signing");
     bool IViewerHost.PlaceTextStamp(Point position, int page) => false;
     void IViewerHost.ShowSignaturePopup() => NotPorted("Signing");
     void IViewerHost.FillSignField(bool initials, int number, int page, double x, double y, double width, double height) => NotPorted("Signing");
-    void IViewerHost.ShapeToolMouseDown(int page, Point position, System.Windows.Input.MouseButtonEventArgs e) { }
-    void IViewerHost.CommitShapeDrag(int page) { }
-    void IViewerHost.UpdateShapePolyRubber(System.Windows.Input.MouseEventArgs e) { }
+    void IViewerHost.ShapeToolMouseDown(int page, Point position, System.Windows.Input.MouseButtonEventArgs e) => ShapeToolMouseDown(page, position, e);
+    void IViewerHost.CommitShapeDrag(int page) => CommitShapeDrag(page);
+    void IViewerHost.UpdateShapePolyRubber(System.Windows.Input.MouseEventArgs e) => UpdateShapePolyRubber(e);
     void IViewerHost.OcrRegion(int page, Rect bounds) => NotPorted("Reading scanned pages");
     void IViewerHost.ShowShortcutsOverlayExclusive() { }
     PageAnnotation? IViewerHost.CloneAnnotation(PageAnnotation annotation) => CloneAnnotation(annotation);
-    TextDecorationCollection? IViewerHost.BuildDecorations(bool underline, bool strike) =>
-        !underline && !strike ? null : [.. (underline ? TextDecorations.Underline : []), .. (strike ? TextDecorations.Strikethrough : [])];
+    TextDecorationCollection? IViewerHost.BuildDecorations(bool underline, bool strike) => BuildDecorations(underline, strike);
     PdfViewer? IViewerHost.TabDropTarget(PdfViewer source, System.Windows.Input.MouseEventArgs e) => null;
     void IViewerHost.UpdateTabDragFeedback(PdfViewer source, PdfViewer.DocumentSession session, System.Windows.Input.MouseEventArgs e, PdfViewer? target) { }
     void IViewerHost.HideTabDragFeedback() { }

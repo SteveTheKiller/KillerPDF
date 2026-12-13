@@ -115,8 +115,8 @@ namespace System.Windows.Data
         public KillerFamily.Compat.IValueConverter? Converter { get; set; }
         public object? ConverterParameter { get; set; }
     }
-    public enum RelativeSourceMode { Self, TemplatedParent }
-    public sealed class RelativeSource(RelativeSourceMode mode) { public RelativeSourceMode Mode => mode; public static RelativeSource Self { get; } = new(RelativeSourceMode.Self); }
+    public enum RelativeSourceMode { Self, TemplatedParent, FindAncestor }
+    public sealed class RelativeSource(RelativeSourceMode mode, Type? ancestor = null, int level = 1) { public Type? AncestorType => ancestor; public int AncestorLevel => level; public RelativeSourceMode Mode => mode; public static RelativeSource Self { get; } = new(RelativeSourceMode.Self); }
     public sealed class MultiBinding { public KillerFamily.Compat.IMultiValueConverter? Converter { get; set; } public List<Binding> Bindings { get; } = []; }
 }
 namespace System.Windows.Input

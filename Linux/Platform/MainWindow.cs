@@ -95,8 +95,9 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         } };
         var foot = new Border { Child = _status, Padding = new(10, 4), Height = 26 };
         foreach (Border edge in new[] { foot }) edge.SetResourceReference(Border.BackgroundProperty, "BackgroundBrush");
-        DockPanel.SetDock(bar, Dock.Top); DockPanel.SetDock(foot, Dock.Bottom);
-        return new DockPanel { Children = { bar, foot, BesideSidebar(_viewer) } };
+        var tools = ToolRow();
+        DockPanel.SetDock(bar, Dock.Top); DockPanel.SetDock(tools, Dock.Top); DockPanel.SetDock(foot, Dock.Bottom);
+        return new DockPanel { Children = { bar, tools, foot, BesideSidebar(_viewer) } };
     }
     private static void Paint(TemplatedControl box)
     {
@@ -166,6 +167,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (_, Key.End) when !typing => () => { RecordNavJump(); _viewer.NavigateToPageExt(last); },
             _ => null,
         };
+        // A slider, list or button in the tool's options row keeps the keys it uses itself.
+        if (act == null && !typing && e.KeyModifiers == KeyModifiers.None && !ToolOptionsBar.OwnsKey(e.Source, e.Key, e.KeyModifiers) && ToolKey(e.Key)) { e.Handled = true; return; }
         if (act == null) return;
         act(); e.Handled = true;
     }
@@ -202,6 +205,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             case "reverse": ReversePageOrder(); break;
             case "undo": Undo_Click(this, new RoutedEventArgs()); break;
             case "redo": Redo_Click(this, new RoutedEventArgs()); break;
+            case "tool": SetTool(Enum.Parse<EditTool>(rest)); break;
             case "close": Close(); break;
             case "closetab": _viewer.CloseTabExt(_viewer.ActiveSessionExt); break;
             case "state": break;

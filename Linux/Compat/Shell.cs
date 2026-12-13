@@ -37,6 +37,8 @@ public static class Cursors
     public static Cursor SizeNESW { get; } = new(StandardCursorType.BottomLeftCorner);
     public static Cursor SizeNWSE { get; } = new(StandardCursorType.BottomRightCorner);
     public static Cursor Cross { get; } = new(StandardCursorType.Cross);
+    /// <summary>A Linux desktop's cursor theme has no pen.</summary>
+    public static Cursor Pen => Cross;
     public static Cursor None { get; } = new(StandardCursorType.None);
     public static Cursor SizeNS { get; } = new(StandardCursorType.SizeNorthSouth);
 }
@@ -156,7 +158,8 @@ public static class ShellExtensions
         public Transform? LayoutTransform
         {
             get => e is Canvas c ? c.LayoutTransform : e is Grid g ? g.LayoutTransform : (e as UserControl)?.LayoutTransform ?? new MatrixTransform(Matrix.Identity);
-            set { if (e is Canvas c) c.LayoutTransform = value; else if (e is Grid g) g.LayoutTransform = value; else if (e is UserControl u) u.LayoutTransform = value; }
+            set { if (e is Canvas c) c.LayoutTransform = value; else if (e is Grid g) g.LayoutTransform = value; else if (e is UserControl u) u.LayoutTransform = value;
+                else if (e is Avalonia.Controls.Shapes.Shape) { e.RenderTransformOrigin = RelativePoint.TopLeft; e.RenderTransform = value; } }   // a shape is only ever placed by its corner
         }
         public bool IsMouseOver => e.IsPointerOver;
         public object? ToolTip { get => Avalonia.Controls.ToolTip.GetTip(e); set => Avalonia.Controls.ToolTip.SetTip(e, value); }

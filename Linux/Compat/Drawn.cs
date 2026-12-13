@@ -70,7 +70,7 @@ namespace System.Windows.Media
         internal Avalonia.Media.GlyphRun Run { get; } = new(face, size, new string(' ', glyphs.Count).AsMemory(),
             glyphs.Select((g, i) => new Avalonia.Media.TextFormatting.GlyphInfo(g, i, widths[i])).ToArray(), origin, bidi);
     }
-    public static class Fonts { public static IReadOnlyList<FontFamily> SystemFontFamilies { get; } = [.. FontManager.Current.SystemFonts]; }
+    public static class Fonts { public static IReadOnlyList<FontFamily> SystemFontFamilies { get; } = [.. FontManager.Current.SystemFonts, .. KillerPDF.Services.InstalledFontCatalog.BuiltIn.Select(name => new FontFamily(name))]; }
     public readonly struct Advances(GlyphTypeface face) { /// <summary>As a share of the font size, WPF's unit.</summary>
         public double this[ushort glyph] => face.TryGetHorizontalGlyphAdvance(glyph, out ushort advance) ? advance / (double)face.Metrics.DesignEmHeight : 0; }
 }

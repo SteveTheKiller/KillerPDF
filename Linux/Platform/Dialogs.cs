@@ -11,7 +11,15 @@ namespace KillerPDF.Controls
     }
     internal sealed class TextFieldPresetsDialog(Window? owner, PdfTextFieldPresetCollection presets, PdfTextFieldPreset? pending) : LaterDialog(owner, "Text field presets")
     { public bool Saved => false; public PdfTextFieldPresetCollection Result => presets; public string? SavedName => pending?.Name; }
-    internal sealed class ColorPickerDialog(Window? owner, Color initial) : LaterDialog(owner, "The color picker") { public bool Accepted => false; public Color SelectedColor => initial; }
+    internal sealed class ParagraphEditDialog(Window? owner, params object?[] _) : LaterDialog(owner, "Editing a paragraph");
+    internal sealed class ImageAssetPickerDialog(Window? owner, params object?[] _) : LaterDialog(owner, "The image library") { public string? SelectedPath => null; }
+    /// <summary>Alt and drag moves a window by the desktop here, not by the app.</summary>
+    internal static class AltDrag { internal static void SetIsEnabled(AvaloniaObject window, bool on) { } }
+    internal static class FlyoutPlacement
+    {
+        /// <summary>The toolkit mirrors a menu's place itself when the window reads right to left.</summary>
+        internal static double ScreenX(double x, double popupWidth, AvaloniaObject? target) => x;
+    }
     internal sealed class RedactionPropertiesDialog(Window? owner, Color fill, string? overlay, int marks) : LaterDialog(owner, "Redaction properties")
     { public Color Fill => fill; public string? OverlayText => overlay; public bool ApplyToExisting => marks < 0; }
     internal sealed class RedactionFinishDialog(Window? owner, string suggested) : LaterDialog(owner, "Finishing a redaction")

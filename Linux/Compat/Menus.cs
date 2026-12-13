@@ -159,6 +159,10 @@ public static class MouseRoutes
     {
         public static MouseRoute PreviewMouseDownEvent => new("down", true);
         public static MouseRoute PreviewMouseUpEvent => new("up", true);
+        public static MouseRoute PreviewMouseLeftButtonDownEvent => new("down", true, true);
+        public static MouseRoute PreviewMouseLeftButtonUpEvent => new("up", true, true);
+        public static AvaloniaProperty IsMouseOverProperty => InputElement.IsPointerOverProperty;
+        public static RoutedEvent LostKeyboardFocusEvent => InputElement.LostFocusEvent;
         public static MouseRoute PreviewMouseMoveEvent => new("move", true);
         public static MouseRoute PreviewMouseWheelEvent => new("wheel", true);
         public static MouseRoute MouseWheelEvent => new("wheel", false);
@@ -193,6 +197,7 @@ public static class MouseRoutes
         foreach (var x in Enumerable.Reverse(earlier)) x.Attach();
         hooked.Add((route, handler, attach, detach));
     }
+    public static void AddHandler(this Interactive e, RoutedEvent routed, Delegate handler, bool handledToo) => e.AddHandler(routed, handler, RoutingStrategies.Direct | RoutingStrategies.Bubble, handledToo);
     public static void RemoveHandler(this Interactive e, MouseRoute route, Delegate handler)
     {
         if (!Hooked.TryGetValue(e, out var list)) return;

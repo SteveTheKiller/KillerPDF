@@ -19,13 +19,18 @@ PEER = 'protected override AutomationPeer OnCreateAutomationPeer()'
 IN_PLACE = re.compile(r'(^\s*|[;){]\s*|\belse\s+)([A-Za-z_][\w.]*)\.(Inflate|Offset|Union|Intersect|Normalize)\(')
 SET_PART = re.compile(r'^(\s*)(\w+)\.([XY]) = (Math\..*);\s*$')
 GRADIENT = re.compile(r'\bnew LinearGradientBrush\s*\{[^;]*?\};?', re.S)
+TEXT_FAMILY = re.compile(r'\bnew FontFamily\((fontName|family|_textFontName|scanFit\.Family|style\?\.FontFamily \?\? Services\.FormTextStyle\.DefaultFamily|string\.IsNullOrEmpty\((\w+)\.FontName\) \? "[^"]+" : \2\.FontName)\)')
 # One-off lines, by file: the WPF spelling and what it becomes here.
 LINES = {
+    # Fonts come from Linux's folders, with the engine's own faces behind them (Platform/TextFonts.cs).
+    'Services/PdfFonts.cs': [(re.compile(r'Add\(Environment\.ExpandEnvironmentVariables\(@"%SystemRoot%\\Fonts"\)\);'), 'AddFontFolders(Add);'), (re.compile(r'^\s*Add\(Environment\.ExpandEnvironmentVariables\(@"%LOCALAPPDATA%.*'), ''),
+        (re.compile(r'(if \(!Families\.TryGetValue\(family, out var byStyle\)\) return) null;'), r'\1 StandIn(family, bold, italic);')],
+    'Services/FontCoverage.cs': [(re.compile(r'foreach \(var family in ChainFor\(text\)\)'), 'foreach (var family in ChainFor(text).Concat(InstalledFontCatalog.Everything))')],
     'Services/AnnotationArrange.cs': [(re.compile(r'\bbox with \{ (X|Y|Width|Height) = (.*?) \}'), r'box.With\1(\2)')],
     'Services/LocaleManager.cs': [(re.compile(r'Application\.Current\.Resources\.MergedDictionaries'), 'new MergedDictionaries(Application.Current!.Resources.MergedDictionaries)')],
     'Services/ThemeManager.cs': [(re.compile(r'new LinearGradientBrush\(top, bottom, 90\)'), 'GradientPoint.Down(top, bottom)')],
     'Services/BitmapHelpers.cs': [(re.compile(r'static readonly (.*\bPngEncoder) ='), r'static \1 =>')],   # GDI+ is only asked for when used
-    'Services/PdfEngineBurn.cs': [(re.compile(r'(?<![\w.])(Image\.FromStream|Bitmap\(source)'), r'System.Drawing.\1'), (re.compile(r'(?<![\w.])Rectangle\('), 'System.Drawing.Rectangle('), (re.compile(r'new FontFamily\('), 'new Avalonia.Media.FontFamily(')],
+    'Services/PdfEngineBurn.cs': [(re.compile(r'string\.IsNullOrWhiteSpace\(family\) \? "Segoe UI" : family'), 'InstalledFontCatalog.ShownAs(family)'), (re.compile(r'(?<![\w.])(Image\.FromStream|Bitmap\(source)'), r'System.Drawing.\1'), (re.compile(r'(?<![\w.])Rectangle\('), 'System.Drawing.Rectangle('), (re.compile(r'new FontFamily\('), 'new Avalonia.Media.FontFamily(')],
     'Services/PdfImageJpeg.cs': [(re.compile(r'\bPixelFormat format\b'), 'PixelFormats format')],
     'Controls/Viewer/PdfViewer.Redaction.cs': [(re.compile(r'\bRoutedEventHandler click\b'), 'EventHandler<RoutedEventArgs> click')],
     'Services/PrintPagePlacement.cs': [(re.compile(r'\bpage\.Format,'), 'page.PixelLayout,')],
@@ -65,7 +70,7 @@ KEEP = {
     'Shell/SidebarPanels.cs': [('        private SidebarPanel _sidebarPanel =', '        private CommentsFilter _commentsFilter'), ('        private double SidebarMaxFor(', '        private void SwitchSidebarToListPanel('), ('        /// <summary>Shows Pages or Outline in the shared header', '        private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons()')],
     'Shell/SidebarLayout.cs': [('        private void SidebarGrip_DragStarted(', '        // A Border with a CornerRadius does not clip'), ('        private void UpdateSidebarToggleGlyph()', "        // The footer's and the strip's scroll buttons"), ('        private void ScrollSidebarTree(', '        private void PageList_StripWheel('),
         ('        private void WirePageListEdgeFades()', "        /// <summary>\n        /// The page list's edge fades for any"), ('        private static double EdgeFadeRamp(', '    }\n}')],
-    'Shell/ToolSelection.cs': [('        private void SidebarToggle_Click(', '    }\n}')],
+    'Shell/ToolSelection.cs': [('        internal static Cursor CursorForTool(', "        // Tints the active tool's row in the overflow menu"), ('        private void SidebarToggle_Click(', '    }\n}')],
     'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', "        private async void Split_Click("), ('        private void Delete_Click(', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
     'Shell/KeyboardShortcuts.cs': [('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons')],
     'Shell/ToolSearch.cs': [('        private static string CapName(', '        // English names are searched')],
@@ -83,7 +88,7 @@ KEEP = {
     'Shell/Comments.cs': [('        private void CopyCommentText(', '        private void DeleteComment(')],
     # The window's names for what the viewer holds, so the files below read the same here.
     'Shell/MainWindow.xaml.cs': [('        private PdfWorkingDocument? _doc', '        private Point _dragStartPoint;'), ('        private double _zoomLevel', '        // internal: the viewer control aliases'),
-        ('        private FitMode _fitMode', '        // Installed font-family names'), ('        private bool _suppressSizeSync;', '        private readonly Button _toolCropBtn'), ('        private List<Rectangle> _cropHandles', '        // PDF link overlays'),
+        ('        private FitMode _fitMode', '        private readonly Button _toolCropBtn'), ('        private List<Rectangle> _cropHandles', '        // PDF link overlays'),
         ('        private Rectangle? _pairedCoverOutline', '        // Search\n'), ('        private Canvas _annotationCanvas', '        private readonly Button _toolPanBtn'),
         ('        private bool _isDirty {', '        // Whole-document search results')],
     'Features/Viewer/MainWindowTabStubs.cs': [('        private void OpenInNewTab(', '        /// <summary>Night mode changed'), ('        private System.Collections.ObjectModel.ObservableCollection<', '        /// <summary>The focused pane\'s tab strip')],
@@ -161,6 +166,19 @@ LINES['Controls/DeletePagesDialog.cs'] = [(re.compile(r'new Binding\(nameof\(Pag
 LINES['Controls/DialogParts.cs'] = [(re.compile(r'button\.Click \+= click;'), 'button.Click += (s, e) => click(s!, e);')]
 # The icon draws itself here (Kit/AppIcon.cs).
 LINES['Controls/DialogChrome.cs'] = [(re.compile(r'SetTitleIcon\(Image icon\)'), 'SetTitleIcon(AppIcon icon)'), (re.compile(r'BitmapDecoder\.Create\(.*\)\.Frames;'), 'new[] { AppIcon.Main };')]
+# The tool options rows.
+LINES['Shell/AnnotationBars.cs'] = [(re.compile(r'where T : Freezable'), 'where T : Avalonia.Media.Brush')]
+LINES['Controls/ToolOptionsBar.cs'] = [(re.compile(r'OnPropertyChanged\(DependencyPropertyChangedEventArgs e\)'), 'OnPropertyChanged(AvaloniaPropertyChangedEventArgs e)'),
+    (re.compile(r'^(\s*)(SetResourceReference|AddHandler)\('), r'\1this.\2('), (re.compile(r'\(PreviewMouseLeftButtonDownEvent'), '(UIElement.PreviewMouseLeftButtonDownEvent'), (re.compile(r'^\s*SnapsToDevicePixels = true;'), '')]
+LINES['Shell/ReplacementLayerBar.cs'] = [(re.compile(r'RoutedEventHandler changed ='), 'Action<object, RoutedEventArgs> changed =')]
+CLIPBOARD = (re.compile(r'(?<![.\w])Clipboard\.(?=[A-Z])'), 'KillerFamily.Compat.Clipboard.')   # a window has a Clipboard of its own here
+LINES['Shell/TextSettingsBar.cs'] = [CLIPBOARD, (re.compile(r'SelectionTextBrushProperty'), 'SelectionForegroundBrushProperty'), (re.compile(r'^\s*\w+\.SetResourceReference\(TextBox\.SelectionOpacityProperty.*'), '')]
+LINES['Controls/MeasurementReportDialog.cs'] = [CLIPBOARD]
+# Reading a color off the screen goes through the desktop on Linux and is not ported yet, so the preview takes the button's room.
+CUT['Controls/ColorPickerDialog.cs'] = [('        private void RunEyedropperCore()', '        private static List<Color> LoadSaved()'), ('        [StructLayout(LayoutKind.Sequential)]', '    }\n}')]
+LINES['Controls/ColorPickerDialog.cs'] = [(re.compile(r'RunEyedropperCore\(\);'), ''), (re.compile(r'topRow\.Children\.Add\(_eyedropBtn\);'), 'Grid.SetColumnSpan(_newSwatch, 3);'),
+    (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 0\)'), r'GradientPoint.Along(\1, \2)'), (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 90\)'), r'GradientPoint.Down(\1, \2)'),
+    (re.compile(r'in new\[\] \{ \(Border'), 'in new (AvaloniaProperty, string)[] { (Border')]
 SKIP = re.compile(r'\s*(?:using\s+(?:static\s+)?[\w.]+;|namespace |//)')
 
 
@@ -210,6 +228,10 @@ def translate(text, rel=''):
             line = re.sub(r'\bRect\.(Intersect|Offset|Transform)\(', r'GradientPoint.\1(', line)
             for find, put in own:
                 line = find.sub(put, line)
+            # Text starts out in the family that is always here, and any other is shown in the one it is saved in.
+            line = line.replace('"Segoe UI"', '"Liberation Sans"')
+            if rel.startswith('Controls/Viewer/') or rel == 'Shell/TextSettingsBar.cs':
+                line = TEXT_FAMILY.sub(r'new FontFamily(Services.InstalledFontCatalog.ShownAs(\1))', line)
             for alias, name in used.items():
                 line = re.sub(r'\b%s\b' % alias, name, line)
         out.append(line)

@@ -53,6 +53,24 @@ namespace KillerFamily.Compat
         /// <summary>The room the panel gave the element, margin and all.</summary>
         public static Rect GetLayoutSlot(Avalonia.Controls.Control e) => e.Bounds.Inflate(e.Margin);
     }
+    public static class ClipboardPictures
+    {
+        extension(Clipboard)
+        {
+            public static bool ContainsImage() => Wait(board => Avalonia.Input.Platform.ClipboardExtensions.GetDataFormatsAsync(board))?.Contains(Avalonia.Input.DataFormat.Bitmap) == true;
+            public static BitmapSource? GetImage() => Wait(board => Avalonia.Input.Platform.ClipboardExtensions.TryGetBitmapAsync(board));
+        }
+        /// <summary>Other programs answer in their own time, so this waits up to two seconds, with the window still running.</summary>
+        private static T? Wait<T>(Func<Avalonia.Input.Platform.IClipboard, Task<T>> ask) where T : class?
+        {
+            if (Avalonia.Application.Current?.MainWindow?.Clipboard is not { } board) return null;
+            var asked = ask(board);
+            var frame = new Avalonia.Threading.DispatcherFrame();
+            _ = Task.WhenAny(asked, Task.Delay(2000)).ContinueWith(_ => frame.Continue = false);
+            if (!asked.IsCompleted) Avalonia.Threading.Dispatcher.UIThread.PushFrame(frame);
+            return asked.IsCompletedSuccessfully ? asked.Result : null;
+        }
+    }
     /// <summary>A text field's style travelling on the clipboard is not ported yet, so neither handler is ever called.</summary>
     public sealed class DataObject
     {
@@ -82,6 +100,7 @@ namespace KillerFamily.Compat
         public static RelativePoint At(double x, double y) => new(x, y, RelativeUnit.Relative);
         public static RelativePoint Px(double x, double y) => new(x, y, RelativeUnit.Absolute);
         public static LinearGradientBrush Down(Color top, Color bottom) => new() { StartPoint = At(0, 0), EndPoint = At(0, 1), GradientStops = { new(top, 0), new(bottom, 1) } };
+        public static LinearGradientBrush Along(Color left, Color right) => new() { StartPoint = At(0, 0), EndPoint = At(1, 0), GradientStops = { new(left, 0), new(right, 1) } };
         public static MatrixTransform Matrix(double a, double b, double c, double d, double x, double y) => new(new Avalonia.Matrix(a, b, c, d, x, y));
         public static Rect Intersect(Rect a, Rect b) => a.WpfIntersect(b);
         public static Rect Transform(Rect rect, Avalonia.Matrix by) => rect.IsEmpty ? rect : rect.TransformToAABB(by);

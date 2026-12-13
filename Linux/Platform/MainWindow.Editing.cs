@@ -36,7 +36,53 @@ public sealed partial class MainWindow
     private void UpdateStampIndicator() { }
     private StampSpec? _docStampSpec { get => _viewer.StampSpecRef; set => _viewer.StampSpecRef = value; }
     private bool HasActiveStamps => _docStampSpec is { } stamps && (stamps.NumbersEnabled || stamps.WmEnabled);
-    private void SetTool(EditTool tool) { if (tool != EditTool.Select) NotPorted("This tool"); }
+    private const bool _fullScreen = false;
+    private static void UpdateOverflowActiveHighlight() { }
+    private void EditParagraph(params object?[] _) => NotPorted("Editing a paragraph");
+    private void HideSignaturePopup() { }
+    private object? _signatureDragOrigin;
+    private string? _pendingTextStampTemplate, _pendingTextStampText;
+    private SavedSignature? _pendingSignature { get => ActiveViewer.PendingSignatureRef; set => ActiveViewer.PendingSignatureRef = value; }
+
+    // ---- The tool buttons, named as the shared SetTool names them. It paints the chosen one. ----
+    private readonly Button _toolPanBtn = new(), _toolSelectBtn = new(), _toolTextBtn = new(), _toolFormFieldBtn = new(), _toolHighlightBtn = new(),
+        _toolUnderlineBtn = new(), _toolDrawBtn = new(), _toolShapeBtn = new(), _toolSignatureBtn = new(), _toolImageBtn = new(), _toolCropBtn = new(),
+        _toolRotateBtn = new(), _toolMeasureBtn = new(), ToolRedactBtn = new();
+    /// <summary>The row of tools under the main one. The icon font has no drawing of most of them, so each shows its name.</summary>
+    private WrapPanel ToolRow()
+    {
+        var row = new WrapPanel { Margin = new(6, 0, 6, 6) };
+        foreach (var (button, tool, name, tip, key) in new (Button, EditTool, string, string, string)[]
+        {
+            (_toolSelectBtn, EditTool.Select, "Str_Lbl_Select", "Str_TT_SelectTool", "V"), (_toolPanBtn, EditTool.Pan, "Str_Lbl_Hand", "Str_TT_HandTool", "P"),
+            (_toolTextBtn, EditTool.Text, "Str_Lbl_Text", "Str_TT_TextTool", "T"), (_toolHighlightBtn, EditTool.Highlight, "Str_Lbl_Highlight", "Str_TT_HighlightTool", "H"),
+            (_toolUnderlineBtn, EditTool.Line, "Str_Lbl_Line", "Str_TT_LineTool", "L"), (_toolShapeBtn, EditTool.Shape, "Str_Lbl_Shape", "Str_TT_ShapeTool", "O"),
+            (_toolDrawBtn, EditTool.Draw, "Str_Lbl_Draw", "Str_TT_DrawTool", "D"), (_toolCropBtn, EditTool.Crop, "Str_Lbl_Crop", "Str_TT_CropTool", "C"),
+            (_toolMeasureBtn, EditTool.Measure, "Str_Lbl_Measure", "Str_TT_MeasureTool", "M"),
+        })
+        {
+            button.Content = new TextBlock { Text = Loc(name), FontSize = 12 };
+            button.SetResourceReference(StyledElement.ThemeProperty, "ToolbarButton");
+            button.Width = double.NaN; button.Padding = new(9, 4);
+            button.ToolTip = ShortcutTip(tip, key);
+            Avalonia.Automation.AutomationProperties.SetName(button, Loc(name));
+            button.Click += (_, _) => SetTool(tool);
+            row.Children.Add(button);
+        }
+        return row;
+    }
+    private bool ToolKey(Key key)
+    {
+        if (!HasReadingDocument) return false;
+        EditTool? tool = key switch
+        {
+            Key.P => EditTool.Pan, Key.V => EditTool.Select, Key.T => EditTool.Text, Key.H => EditTool.Highlight, Key.L or Key.U => EditTool.Line,
+            Key.O => EditTool.Shape, Key.D => EditTool.Draw, Key.C => EditTool.Crop, Key.M => EditTool.Measure, _ => null,
+        };
+        if (tool is not { } chosen) return false;
+        SetTool(chosen);
+        return true;
+    }
     private Task ExportStructuredToAsync(params object?[] _) { NotPorted("Exporting"); return Task.CompletedTask; }
 
     /// <summary>Closing with unsaved work asks first, and stays open when a save is canceled or fails.</summary>

@@ -40,6 +40,8 @@ namespace System.Windows.Media.Imaging
         }
         public void Freeze() { }
         public Size Size => _bitmap!.Size;
+        public int PixelWidth => _bitmap!.PixelSize.Width;
+        public int PixelHeight => _bitmap!.PixelSize.Height;
         public void Draw(Avalonia.Media.DrawingContext context, Rect source, Rect target) => ((IImage)_bitmap!).Draw(context, source, target);
     }
     public sealed class BitmapFrame
