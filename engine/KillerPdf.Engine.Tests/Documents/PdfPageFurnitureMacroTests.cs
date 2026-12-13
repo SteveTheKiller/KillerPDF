@@ -67,6 +67,7 @@ public sealed class PdfPageFurnitureMacroTests
                 NumberFormat = PdfPageNumberFormat.UpperRoman,
                 FontSize = 12,
                 Font = PdfStandardFont.HelveticaBoldOblique,
+                Color = new PdfRgbColor(0.2, 0.6, 0.3),
                 HorizontalMargin = 20,
                 VerticalMargin = 16
             })]).ToJson());
@@ -79,6 +80,7 @@ public sealed class PdfPageFurnitureMacroTests
         Assert.Equal("Page II of 2", mark.Text);
         Assert.Equal(12, mark.FontSize);
         Assert.Equal(PdfStandardFont.HelveticaBoldOblique, mark.Font);
+        Assert.Equal(new PdfRgbColor(0.2, 0.6, 0.3), mark.Color);
         Assert.True(mark.X > 300);
         Assert.True(mark.Baseline > 270);
     }

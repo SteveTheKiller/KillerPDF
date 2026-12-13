@@ -1,9 +1,14 @@
+using System.Text.Json.Serialization;
+
 namespace KillerPdf.Engine.Authoring;
 
 /// <summary>A device RGB color whose components range from zero through one.</summary>
 public readonly record struct PdfRgbColor
 {
     /// <summary>Creates a color from normalized red, green, and blue components.</summary>
+    // Without the attribute a saved color reads back as black: JSON skips this constructor for the struct's
+    // parameterless one, and the components have no setters.
+    [JsonConstructor]
     public PdfRgbColor(double red, double green, double blue)
     {
         Red = Component(red, nameof(red));
