@@ -76,7 +76,21 @@ namespace System.Windows.Media.Imaging
     public sealed class JpegBitmapEncoder : BitmapEncoder
     {
         public int QualityLevel { get; set; } = 75;
-        public override void Save(Stream to) => Frames[0].Picture.Save(to, new Avalonia.Media.Imaging.JpegBitmapEncoderOptions { Quality = QualityLevel });
+        public override void Save(Stream to)
+        {
+            var picture = Frames[0].Picture;
+            using var made = new MemoryStream();
+            picture.Save(made, new Avalonia.Media.Imaging.JpegBitmapEncoderOptions { Quality = QualityLevel });
+            byte[] file = made.ToArray();
+            // The toolkit leaves the resolution out. It goes in the file's opening JFIF block: dots per inch, then across and down.
+            if (file.Length > 18 && file.AsSpan(2, 2).SequenceEqual((ReadOnlySpan<byte>)[0xFF, 0xE0]) && file.AsSpan(6, 4).SequenceEqual("JFIF"u8))
+            {
+                file[13] = 1;
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(file.AsSpan(14), (ushort)Math.Clamp(Math.Round(picture.Dpi.X), 1, ushort.MaxValue));
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(file.AsSpan(16), (ushort)Math.Clamp(Math.Round(picture.Dpi.Y), 1, ushort.MaxValue));
+            }
+            to.Write(file);
+        }
     }
     public sealed class RenderTargetBitmap(int width, int height, double dpiX, double dpiY, KillerFamily.Compat.PixelFormats format)
     {
