@@ -18,6 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A PDF that lists its comments, form, tags or layers as empty with `null`, which the format allows, works like any other instead of failing to extract, merge, optimize, export or take a comment.
 - Copying a label on a page that is itself turned, such as a schematic sheet stored sideways, gives the text in reading order instead of backwards, and no longer runs it into the text beside it. Dragging a box around a turned label does too (#560).
 - Changing something on a page, such as a line of text, a crop, a redaction or a comment, keeps your zoom and your place, and so do undo and redo. In Continuous view each one used to jump out to Fit Page at the top of the page. Adding, deleting or moving pages keeps your zoom there too.
+- Redoing an annotation on the first page in Grid, or the left page in Two-Page view, shows it right away. It came back but stayed invisible until the page was drawn again.
 - Grid keeps its pages in order after a page edit. One could end up at the end, so page 3 followed page 1.
 - The zoom box and the footer show the real zoom after a page edit. In Single Page and Two-Page view they could show about half of it until you zoomed again.
 - In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.

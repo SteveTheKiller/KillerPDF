@@ -21,6 +21,17 @@ public sealed class ViewerReviewFixPinTests
             < method.IndexOf("_isResizingSig = false;", StringComparison.Ordinal));
     }
 
+    // The first page in Grid and the left page in Two-Page are not in the tile map, so a redo put the annotation
+    // back and left the page showing nothing until it was drawn again.
+    [Fact]
+    public void ARedrawOfEveryPageOnScreenIncludesTheFirstOne()
+    {
+        string redraw = Between(Viewer("PdfViewer.Annotations.cs"), "private void RenderAnnotationsOnAllVisiblePages()", "private void ClearAnnotations_Click(");
+
+        Assert.Contains("foreach (int page in _pages.Keys.ToList())", redraw);
+        Assert.DoesNotContain("_continuousCanvases", redraw);
+    }
+
     // controls:BF-017. The placement cache holds the closed document's strict parse; it is dropped where the
     // viewer releases its document session.
     [Fact]

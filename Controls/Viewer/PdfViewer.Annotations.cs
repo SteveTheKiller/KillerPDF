@@ -3487,14 +3487,14 @@ namespace KillerPDF.Controls
             return Math.Max(1, bytes);
         }
 
-        // Re-renders annotations on every page that currently has a visible surface: each overlay
-        // tracked by a multi-page view, plus the single-page canvas. RenderAllAnnotations re-adds
-        // form fields, so forms survive the refresh.
+        // Re-renders annotations on every page that currently has a visible surface, the first page of
+        // Grid and the left page of Two-Page included. RenderAllAnnotations re-adds form fields, so
+        // forms survive the refresh.
         private void RenderAnnotationsOnAllVisiblePages()
         {
-            if (_continuousCanvases.Count > 0)
-                foreach (var p in _continuousCanvases.Keys.ToList())
-                    RenderAllAnnotations(p);
+            if (_pages.Count > 0)
+                foreach (int page in _pages.Keys.ToList())
+                    RenderAllAnnotations(page);
             else if (_currentPage >= 0)
                 RenderAllAnnotations(_currentPage);
         }
