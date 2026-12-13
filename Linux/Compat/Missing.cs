@@ -3,10 +3,15 @@ global using Image = KillerFamily.Compat.Image;
 global using Canvas = KillerFamily.Compat.Canvas;
 global using AutomationEvents = System.Windows.Automation.Peers.AutomationEvents;
 global using AutomationPeer = System.Windows.Automation.Peers.AutomationPeer;
+global using AutomationControlType = System.Windows.Automation.Peers.AutomationControlType;
+global using HwndSource = System.Windows.Interop.HwndSource;
+global using MenuItemAutomationPeer = System.Windows.Automation.Peers.MenuItemAutomationPeer;
+global using UIElementAutomationPeer = System.Windows.Automation.Peers.UIElementAutomationPeer;
 global using BitmapCacheOption = System.Windows.Media.Imaging.BitmapCacheOption;
 global using BitmapCreateOptions = System.Windows.Media.Imaging.BitmapCreateOptions;
 global using BitmapDecoder = System.Windows.Media.Imaging.BitmapDecoder;
 global using BitmapFrame = System.Windows.Media.Imaging.BitmapFrame;
+global using DragStartedEventArgs = Avalonia.Input.VectorEventArgs;
 global using DataFormats = KillerFamily.Compat.DataFormats;
 global using DataObject = KillerFamily.Compat.DataObject;
 global using LayoutInformation = KillerFamily.Compat.LayoutInformation;
@@ -114,6 +119,13 @@ namespace KillerFamily.Compat
             }
             foreach (uint pixel in pixels) if (pixel < 0xFF000000) return false;
             return true;
+        }
+        /// <summary>The pixels as a picture.</summary>
+        public static BitmapSource Picture(byte[] bgra, int width, int height)
+        {
+            var made = new WriteableBitmap(width, height, 96, 96, PixelFormats.Bgra32, null);
+            made.WritePixels(new Int32Rect(0, 0, width, height), bgra, width * 4, 0);
+            return made;
         }
         public static byte[] ToBgra(byte[] from, int width, int height, int stride, PixelFormats format)
         {
@@ -271,17 +283,5 @@ namespace KillerFamily.Compat
         extension(SelectingItemsControl items) { public string SelectedValuePath { get => ""; set => items.SelectedValueBinding = new Avalonia.Data.ReflectionBinding(value); } }
         public static void Add(this TextDecorationCollection to, TextDecorationCollection more) => to.AddRange(more);
         public static DropShadowEffect CloneCurrentValue(this DropShadowEffect from) => new() { BlurRadius = from.BlurRadius, Color = from.Color, Direction = from.Direction, Opacity = from.Opacity, ShadowDepth = from.ShadowDepth };
-    }
-}
-namespace KillerFamily.Compat
-{
-    /// <summary>A menu's divider fades out at both ends, as CardBuilder draws it.</summary>
-    public static class MenuLook
-    {
-        public static Avalonia.Media.LinearGradientBrush DividerFade { get; } = new()
-        {
-            StartPoint = new(0, 0, Avalonia.RelativeUnit.Relative), EndPoint = new(1, 0, Avalonia.RelativeUnit.Relative),
-            GradientStops = { new(Avalonia.Media.Colors.Transparent, 0), new(Avalonia.Media.Colors.Black, 0.15), new(Avalonia.Media.Colors.Black, 0.85), new(Avalonia.Media.Colors.Transparent, 1) },
-        };
     }
 }

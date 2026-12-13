@@ -15,6 +15,7 @@ public sealed class EventHook<T>(AvaloniaObject element, string name, Func<Actio
     public static EventHook<T> operator +(EventHook<T> hook, Action<object, T> handler) => hook.Add(handler);
     public static EventHook<T> operator -(EventHook<T> hook, Action<object, T> handler) => hook.Remove(handler);
     private EventHook<T> Add(Action<object, T> handler) { Attached.GetOrCreateValue(element).Add((name, handler, attach(handler))); return this; }
+    internal static bool Has(AvaloniaObject element, string name) => Attached.TryGetValue(element, out var list) && list.Exists(x => x.Name == name);
     private EventHook<T> Remove(Action<object, T> handler)
     {
         var list = Attached.GetOrCreateValue(element);
@@ -119,7 +120,14 @@ public static class ShellExtensions
         {
             get => new(e, "menu", handler =>
             {
-                void On(object? s, ContextRequestedEventArgs a) => handler(s!, new(a));
+                // WPF raises this after the button's release, and not when something inside took that for a menu of its own. Here it comes first.
+                void On(object? s, ContextRequestedEventArgs a)
+                {
+                    if (a.TryGetPosition(e, out _))
+                        for (var at = a.Source as Visual; at != null && at != e; at = Avalonia.VisualTree.VisualExtensions.GetVisualParent(at))
+                            if (EventHook<MouseButtonEventArgs>.Has(at, "rup")) return;
+                    handler(s!, new(a));
+                }
                 e.AddHandler(InputElement.ContextRequestedEvent, On, RoutingStrategies.Tunnel); return () => e.RemoveHandler(InputElement.ContextRequestedEvent, On);
             });
             set { }

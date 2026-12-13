@@ -16,6 +16,7 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         // The menu's place is worked out before its theme applies, so the halo's offset is the property's own default.
         HorizontalOffsetProperty.OverrideDefaultValue<ContextMenu>(-17);
         VerticalOffsetProperty.OverrideDefaultValue<ContextMenu>(-13);
+        FocusableProperty.OverrideDefaultValue<ContextMenu>(true);   // an open menu has the keyboard, as in WPF: Escape and the arrows are for it, not the page behind
         Avalonia.Controls.Control.ContextMenuProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((owner, change) =>
     {
         if (change.OldValue is Avalonia.Controls.ContextMenu old) Owners.Remove(old);
@@ -36,7 +37,7 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         base.Closed += (_, _) => ((IResourceHost)Avalonia.Application.Current!).ResourcesChanged -= Pass;
         base.Opened += (s, e) => Opened?.Invoke(s!, e);
         base.Closed += (s, e) => Closed?.Invoke(s!, e);
-        Closing += (_, e) => e.Cancel = StaysOpen && !_closing && !Held;
+        Closing += (_, e) => e.Cancel = StaysOpen && !_closing && (!Held || GetValue(KillerFamily.Controls.CardBuilder.IsEditingProperty) is true);
     }
     private bool _closing;
     /// <summary>In a card the arrow keys go to the nearest tile or button that way, which WPF does by itself.</summary>
@@ -234,6 +235,7 @@ public static class MenuExtensions
     extension(ScrollViewer viewer)
     {
         public double ViewportWidth => viewer.Viewport.Width;
+        public double ExtentWidth => viewer.Extent.Width;
         // WPF scrolls after the next layout, so a place that only exists at the new zoom is laid out first here.
         public void ScrollToVerticalOffset(double y)
         {

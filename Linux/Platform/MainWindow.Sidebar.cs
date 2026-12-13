@@ -1,0 +1,127 @@
+// The sidebar: its layout is made from the Windows window's XAML and its behavior is the Windows window's own code (KEEP
+// in wpf2cs.py). Here is what that code asks of the rest of the window, answered for a sidebar on the left with Pages
+// and Outline. The other panels, sides and bookmark editing are ported with the features they belong to.
+using KillerPDF.Controls;
+using KillerPDF.Features;
+using KillerPDF.Services;
+
+namespace KillerPDF.Shell;
+
+public sealed partial class MainWindow
+{
+    private PdfViewer ActiveViewer => _viewer;
+    private PdfWorkingDocument? _doc => _viewer.DocumentRef;
+    private string? _currentFile => _viewer.CurrentFileRef;
+    private string? _originalFile => _viewer.OriginalFileRef;
+    private OpenedProtection _protection => _viewer.ProtectionRef;
+    private Dictionary<int, int> _pageRotations => _viewer.PageRotationsRef;
+    private Stack<int> _navBack => _viewer.NavBackRef;
+    private Stack<int> _navForward => _viewer.NavForwardRef;
+    private PdfEngineDocumentSession EnsureEngineDocumentSession() => _viewer.EnsureEngineDocumentSessionExt();
+
+    private const double SidebarRailSize = 24, _appScale = 1;
+    private const bool _sidebarStripLayout = false;
+    private readonly SidebarSide _sidebarSide = SidebarSide.Left;
+    private bool _sidebarCollapsed, _sidebarShowingOutlines, _outlinesFitted;
+    private double _savedPagesWidth = 180, _savedOutlinesWidth = 300;
+    private SidebarTrack _sidebarCol = null!;
+    private SidebarPageBinding _sidebarPages = null!;
+    private Button _sidebarToggleBtn => SidebarToggleBtn;
+    private Border _sidebarBorder => SidebarBorder;
+    private readonly Grid MainContentGrid = new();
+    private static double SbPx(double logical) => logical;
+    private GradientStop PageListFadeTopOuter => FadeStop(0);
+    private GradientStop PageListFadeTopInner => FadeStop(1);
+    private GradientStop PageListFadeBottomInner => FadeStop(2);
+    private GradientStop PageListFadeBottomOuter => FadeStop(3);
+    private GradientStop FadeStop(int at) => _pageListEdgeMask!.GradientStops[at];
+
+    private static readonly ShortcutRemap ShortcutRemaps = ShortcutRemap.Parse(App.GetSetting("ShortcutRemap"));
+    private const bool PairedThumbnailsActive = false;
+    private void ApplyPageThumbnailLayout() { }
+    private const bool CanEditBookmarks = false;
+    private readonly HashSet<(int ObjectNumber, int Generation)> _bmExtraSel = [];
+    private const bool _suppressOutlineNav = false;
+    private void WireOutlineDrag() { }
+    private static TreeViewItem BuildAddBookmarkGhostRow() => throw new NotSupportedException();
+    private void RefreshSidebarPanel() { }
+
+    private Grid BesideSidebar(Avalonia.Controls.Control content)
+    {
+        var column = new ColumnDefinition { Width = new GridLength(_savedPagesWidth), MinWidth = SidebarRailSize, MaxWidth = SidebarMaxFor(SidebarPanel.Pages) };
+        MainContentGrid.ColumnDefinitions.Add(column);
+        MainContentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _sidebarCol = new SidebarTrack(column);
+        _sidebarPages = new SidebarPageBinding(PageList, PageTotalLabel);
+        Grid.SetColumn(content, 1);
+        MainContentGrid.Children.Add(_sidebar);
+        MainContentGrid.Children.Add(content);
+        WireSidebar();
+        WirePageListEdgeFades();
+        OutlineTree.SelectionChanged += (_, _) => OutlineTree_SelectedItemChanged(OutlineTree, new(null!, OutlineTree.SelectedItem!));
+        SidebarSplitter.PreviewMouseMove += SplitterMoved;   // so the shared drag code has the mouse that moved it
+        static void SplitterMoved(object s, System.Windows.Input.MouseEventArgs e) { }
+        AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            var held = e.GetCurrentPoint(this).Properties;
+            if (!held.IsXButton1Pressed && !held.IsXButton2Pressed) return;
+            NavHistoryGo(held.IsXButton1Pressed); e.Handled = true;
+        }, RoutingStrategies.Tunnel);
+        if (App.GetSetting("SidebarCollapsed") == "1")
+        {
+            _sidebarAutoToggling = true;
+            try { CollapseSidebarToStrip(); }
+            finally { _sidebarAutoToggling = false; }
+        }
+        SyncSidebarToDocState(hasDoc: false, startup: true);
+        return MainContentGrid;
+    }
+
+    /// <summary>The wheel on the page list, as far a notch as on Windows; the toolkit's own step is shorter.</summary>
+    private void PageList_StripWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (FindSidebarDescendant<ScrollViewer>(PageList) is not { } list) return;
+        list.ScrollToVerticalOffset(list.VerticalOffset - KillerFamily.Controls.WheelScroll.Step(e.Delta, System.Windows.SystemParameters.WheelScrollLines, list.ViewportHeight));
+        e.Handled = true;
+    }
+
+    private void OpenSidebarPanel(SidebarPanel panel)
+    {
+        if (!_sidebarCollapsed && _sidebarPanel == panel) return;   // the menu a second click opens is about the sides, which are not here yet
+        if (panel == SidebarPanel.Outlines) SwitchSidebarToOutlinesTab(); else SwitchSidebarToPagesTab();
+        if (_sidebarCollapsed) SidebarToggle_Click(this, new RoutedEventArgs());
+        SyncRailPanelButtons();
+    }
+    private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons() => [(SidebarPagesTab, SidebarPanel.Pages), (SidebarOutlinesTab, SidebarPanel.Outlines)];
+    private void SyncRailPanelAvailability(bool hasDoc)
+    {
+        SidebarPagesTab.IsEnabled = hasDoc;
+        if (!hasDoc) SidebarOutlinesTab.IsEnabled = false;
+    }
+
+    private void PageList_SelectionChanged(object? sender, SelectionChangedEventArgs e) => _viewer.PageListSelectionChangedExt(PageList, e);
+    private void PageJumpBox_KeyDown(object? sender, KeyEventArgs e) => _viewer.PageJumpBoxKeyDownExt(PageJumpBox, e);
+    private void PageJumpBox_GotFocus(object? sender, RoutedEventArgs e) => _viewer.PageJumpBoxGotFocusExt(PageJumpBox, e);
+
+    // ---- What the viewer tells the sidebar ----
+    bool IViewerHost.SidebarShowingOutlines => _sidebarShowingOutlines;
+    void IViewerHost.SwitchSidebarToPagesTab() => SwitchSidebarToPagesTab();
+    void IViewerHost.SyncSidebarToDocState(bool hasDoc, bool startup) => SyncSidebarToDocState(hasDoc, startup);
+    TreeView IViewerHost.OutlineTree => OutlineTree;
+    Button IViewerHost.SidebarOutlinesTab => SidebarOutlinesTab;
+    void IViewerHost.RefreshPageList(PdfViewer viewer) => RefreshPageList();
+    void IViewerHost.LoadOutlines(PdfViewer viewer) => LoadOutlines();
+    void IViewerHost.RecordNavJump() => RecordNavJump();
+    void IViewerHost.ViewerPageChanged(PdfViewer viewer, int page) { if (page >= 0 && PageList.SelectedIndex != page) PageList.SelectedIndex = page; }
+    void IViewerHost.EnsureSidebarPageVisible(PdfViewer viewer, int page) { if (page >= 0 && page < PageList.Items.Count) PageList.ScrollIntoView(page); }
+    void IViewerHost.ScrollSidebar(PdfViewer viewer, double delta)
+    {
+        if (FindSidebarDescendant<ScrollViewer>(PageList) is { } list) list.ScrollToVerticalOffset(list.VerticalOffset + delta);
+    }
+    void IViewerHost.ClearSidebarPages(PdfViewer viewer) => PageList.ItemsSource = null;
+    string IViewerHost.PageJumpText { get => PageJumpBox.Text ?? ""; set => PageJumpBox.Text = value; }
+    bool IViewerHost.PageJumpEnabled { set => PageJumpBox.IsEnabled = value; }
+    string IViewerHost.PageTotalText { set => PageTotalLabel.Text = value; }
+    void IViewerHost.SelectAllPageJumpText() => PageJumpBox.SelectAll();
+    string IViewerHost.GestureFor(string cap) => GestureFor(cap);
+}

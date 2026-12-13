@@ -96,7 +96,7 @@ namespace System.Windows.Controls.Primitives {
     {
         public const Avalonia.Controls.PlacementMode Bottom = Avalonia.Controls.PlacementMode.BottomEdgeAlignedLeft, Right = Avalonia.Controls.PlacementMode.RightEdgeAlignedTop,
             Left = Avalonia.Controls.PlacementMode.LeftEdgeAlignedTop, Top = Avalonia.Controls.PlacementMode.TopEdgeAlignedLeft, MousePoint = Avalonia.Controls.PlacementMode.Pointer,
-            Custom = Avalonia.Controls.PlacementMode.Custom,
+            Custom = Avalonia.Controls.PlacementMode.Custom, Center = Avalonia.Controls.PlacementMode.Center,
             Relative = Avalonia.Controls.PlacementMode.AnchorAndGravity, RelativePoint = Avalonia.Controls.PlacementMode.AnchorAndGravity;
     }
     public class UniformGrid : Avalonia.Controls.Primitives.UniformGrid { } }
@@ -111,6 +111,7 @@ namespace System.Windows.Data
         public BindingMode Mode { get; set; }
         public RelativeSource? RelativeSource { get; set; }
         public KillerFamily.Compat.IValueConverter? Converter { get; set; }
+        public object? ConverterParameter { get; set; }
     }
     public enum RelativeSourceMode { Self, TemplatedParent }
     public sealed class RelativeSource(RelativeSourceMode mode) { public RelativeSourceMode Mode => mode; public static RelativeSource Self { get; } = new(RelativeSourceMode.Self); }
@@ -159,6 +160,8 @@ namespace System.Windows.Input
     {
         public static MouseDevice PrimaryDevice => MouseDevice.Primary;
         public static MouseButtonState LeftButton => KillerFamily.Compat.PointerCapture.Last is { } last && last.GetCurrentPoint(null).Properties.IsLeftButtonPressed ? MouseButtonState.Pressed : MouseButtonState.Released;
+        /// <summary>The last mouse event a shared handler was given, for code that raises one of its own.</summary>
+        public static MouseEventArgs LastMove => new(KillerFamily.Compat.PointerCapture.Last!);
         public static object? DirectlyOver => KillerFamily.Compat.PointerCapture.Last?.Source;
         public static object? Captured => KillerFamily.Compat.PointerCapture.Last?.Pointer.Captured;
         public static bool Capture(Avalonia.Controls.Control? e, CaptureMode mode) { if (e is KillerFamily.Compat.ContextMenu card) card.Held = true; return true; }
@@ -200,7 +203,8 @@ namespace System.Windows.Media
     {
         public static int GetChildrenCount(AvaloniaObject parent) => parent is Visual v ? v.GetVisualChildren().Count() : 0;
         public static AvaloniaObject GetChild(AvaloniaObject parent, int index) => ((Visual)parent).GetVisualChildren().ElementAt(index);
-        public static AvaloniaObject? GetParent(AvaloniaObject child) => (child as Visual)?.GetVisualParent();
+        /// <summary>A window is the top, as in WPF. The toolkit keeps it in a host whose own parent is the window, and a walk up would go round the two for ever.</summary>
+        public static AvaloniaObject? GetParent(AvaloniaObject child) => child is TopLevel ? null : (child as Visual)?.GetVisualParent();
         public static Vector GetOffset(Visual visual) => new(visual.Bounds.X, visual.Bounds.Y);
         public static DpiScale GetDpi(Visual visual) => new(TopLevel.GetTopLevel(visual)?.RenderScaling ?? 1);
     }
@@ -339,7 +343,7 @@ namespace System.Windows.Media.Animation
         public double From { get; set; }
         public double To { get; set; }
         public Duration Duration { get; set; }
-        public QuadraticEase? EasingFunction { get; set; }
+        public EasingFunctionBase? EasingFunction { get; set; }
         internal override double? Start => From;
         internal override double End => To;
         internal override TimeSpan Span => Duration.TimeSpan;

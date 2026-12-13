@@ -10,7 +10,8 @@ public sealed partial class MainWindow
 {
     private void NotPorted(string what) => SetStatus(what + " is not in the Linux version yet.");
 
-    public string Loc(string key) => Avalonia.Application.Current is { } app && app.TryFindResource(key) is string text ? text : key;
+    string IShellServices.Loc(string key) => Loc(key);
+    internal static string Loc(string key) => Avalonia.Application.Current is { } app && app.TryFindResource(key) is string text ? text : key;
     public void SetStatus(string text) => _status.Text = text;
 
     // ---- Search ----
@@ -105,6 +106,7 @@ public sealed partial class MainWindow
             _search.ClearPageResults();
             _viewer.OpenedFromProtectedRef = false; _viewer.ProtectionRef = OpenedProtection.None;
             _viewer.BootstrapDocumentView(0, autoFit: true);
+            SyncSidebarToDocState(hasDoc: true, startup: false);
             SetStatus(string.Format(Loc("Str_Opened"), _fileName.Text, pages));
             _viewer.CompleteTabLoadExt();
         }
@@ -118,31 +120,18 @@ public sealed partial class MainWindow
 
     // ---- The window's own controls ----
     Window IShellServices.Window => this;
-    bool IViewerHost.SidebarShowingOutlines => false;
     void IViewerHost.PopulateRecentFilesList(PdfViewer viewer) { }
-    void IViewerHost.SwitchSidebarToPagesTab() { }
-    void IViewerHost.SyncSidebarToDocState(bool hasDoc, bool startup) { }
     void IViewerHost.UpdateFooterFade() { }
     void IViewerHost.UpdateTabStripFade() { }
     Border? IViewerHost.SearchBar => _searchBar;
     SearchController IViewerHost.Search => _search;
     TextBlock IViewerHost.FileNameLabel => _fileName;
-    TreeView IViewerHost.OutlineTree { get; } = new();
-    Button IViewerHost.SidebarOutlinesTab { get; } = new();
     TextBlock IViewerHost.StatusText => _status;
     Avalonia.Controls.Control IViewerHost.ShortcutsOverlay => _shortcuts;
     CheckBox IViewerHost.LinkConfirmCheck => _linkConfirm;
     void IViewerHost.CloseSearchBar() { _searchBox.Text = ""; _viewer.Focus(); }
-    void IViewerHost.ViewerPageChanged(PdfViewer viewer, int page) { if (!_pageBox.IsFocused) _pageBox.Text = (page + 1).ToString(); }
     void IViewerHost.ViewerNavigationChanged(PdfViewer viewer) { _syncing = true; _views.SelectedIndex = (int)viewer.State.Mode; _syncing = false; }
-    void IViewerHost.EnsureSidebarPageVisible(PdfViewer viewer, int page) { }
-    void IViewerHost.ScrollSidebar(PdfViewer viewer, double delta) { }
-    void IViewerHost.ClearSidebarPages(PdfViewer viewer) { }
-    string IViewerHost.PageJumpText { get => _pageBox.Text ?? ""; set => _pageBox.Text = value; }
-    bool IViewerHost.PageJumpEnabled { set => _pageBox.IsEnabled = value; }
     bool IViewerHost.CloseFileEnabled { set { } }
-    string IViewerHost.PageTotalText { set => _pageTotal.Text = value + "  "; }
-    void IViewerHost.SelectAllPageJumpText() => _pageBox.SelectAll();
     void IViewerHost.SyncZoomDisplay(string? fitTag, string text) { _zoomTag = fitTag; _zoomBox.Text = text; }
     string? IViewerHost.SelectedZoomTag => _zoomTag;
     void IViewerHost.CollapseZoomTextSelection() { }
@@ -156,10 +145,8 @@ public sealed partial class MainWindow
         (e.DataTransfer.TryGetFiles() ?? []).Select(f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)).OfType<string>();
     void IViewerHost.ViewerDropZoneClick(object sender, System.Windows.Input.MouseButtonEventArgs e) => _ = Ask();
     void IViewerHost.ClearRecentFiles(object sender, System.Windows.Input.MouseButtonEventArgs e) { }
-    void IViewerHost.ViewerBackgroundRightClick(object sender, System.Windows.Input.MouseButtonEventArgs e) { }
     void IViewerHost.ViewerTabStripMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) { }
     void IViewerHost.NewDocumentTab(PdfViewer viewer) => _ = Ask();
-    void IViewerHost.SetTabPlacement(bool bottom) { }
     bool IViewerHost.FullScreen => false;
     bool IViewerHost.SpaceHeld => System.Windows.Input.Keyboard.Down.Contains(Key.Space);
     bool IViewerHost.IsViewerFocused(PdfViewer viewer) => true;
@@ -174,14 +161,6 @@ public sealed partial class MainWindow
     void IViewerHost.FadeOverlayOut(Avalonia.Controls.Control element) => element.IsVisible = false;
     void IViewerHost.FadeOutAndRemoveBar(Border? bar) { if (bar?.Parent is Panel panel) panel.Children.Remove(bar); }
     Avalonia.Controls.Control IViewerHost.BuildBarHost(Avalonia.Controls.Control content) => content;
-    string IViewerHost.GestureFor(string cap) => cap;
-    MenuItem IViewerHost.MakeMenuItem(string header, RoutedEventHandler click, string? gesture, string? glyph)
-    {
-        var item = new MenuItem { Header = header };
-        item.Click += (s, e) => click(s!, e);
-        return item;
-    }
-    ContextMenu IViewerHost.MakeThemedMenu() => new();
 
     // ---- Panels that come with editing, forms, signing and tab tear-off ----
     void IViewerHost.MarkDirty(PdfViewer viewer, bool dirty) { }
@@ -190,20 +169,9 @@ public sealed partial class MainWindow
     void IViewerHost.SaveAsWithName(string fileName) => NotPorted("Saving");
     bool IViewerHost.SaveActiveDocument() { NotPorted("Saving"); return false; }
     bool IViewerHost.UnlockOwnerRestrictions() { NotPorted("Unlocking"); return false; }
-    void IViewerHost.FillCardMenu(ContextMenu menu, int columns, IReadOnlyList<ViewerCardTile> tiles)
-    {
-        foreach (var tile in tiles)
-        {
-            var item = new MenuItem { Header = tile.Caption, IsEnabled = tile.Enabled };
-            if (tile.Act is { } act) item.Click += (_, _) => act();
-            menu.Items.Add(item);
-        }
-    }
-    void IViewerHost.ShowObjectCard(PdfViewer viewer, ViewerObjectCard card, Avalonia.Controls.Control target) { }
     void IViewerHost.HideSignaturePopup() { }
     void IViewerHost.SaveTempAndReload(bool keepAnnotations, bool preserveZoom, Action<string>? finalizeSavedFile, Action<Dictionary<int, int>>? remapRotations,
         int? selectedPageAfterReload, UndoEntry? documentUndo, bool preserveRenderedPages, Action? onPublished) => NotPorted("Changing the document");
-    void IViewerHost.RecordNavJump() { }
     PageAnnotation? IViewerHost.PairPartner(PageAnnotation annotation) => null;
     void IViewerHost.RenderStamps(PdfViewer viewer, int page) { }
     void IViewerHost.OpenStampTool(PdfViewer viewer) => NotPorted("Stamping");
@@ -227,9 +195,6 @@ public sealed partial class MainWindow
     PageAnnotation? IViewerHost.CloneAnnotation(PageAnnotation annotation) => null;
     TextDecorationCollection? IViewerHost.BuildDecorations(bool underline, bool strike) =>
         !underline && !strike ? null : [.. (underline ? TextDecorations.Underline : []), .. (strike ? TextDecorations.Strikethrough : [])];
-    void IViewerHost.PopulateContextMenu(PdfViewer viewer, Point point, int page) { }
-    void IViewerHost.RefreshPageList(PdfViewer viewer) { }
-    void IViewerHost.LoadOutlines(PdfViewer viewer) { }
     PdfViewer? IViewerHost.TabDropTarget(PdfViewer source, System.Windows.Input.MouseEventArgs e) => null;
     void IViewerHost.UpdateTabDragFeedback(PdfViewer source, PdfViewer.DocumentSession session, System.Windows.Input.MouseEventArgs e, PdfViewer? target) { }
     void IViewerHost.HideTabDragFeedback() { }

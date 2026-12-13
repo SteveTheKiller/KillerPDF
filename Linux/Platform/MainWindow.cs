@@ -2,6 +2,7 @@
 // signing, printing and scanning panels are ported after this.
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using KillerPDF.Controls;
 using KillerPDF.Features;
 using KillerPDF.Services;
@@ -13,8 +14,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
     private readonly PdfViewer _viewer;
     private readonly SearchController _search;
     private readonly TextBlock _status = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-    private readonly TextBlock _fileName = new(), _matches = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new(6, 0) }, _pageTotal = new() { VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBox _pageBox = new() { Width = 48, TextAlignment = TextAlignment.Center }, _zoomBox = new() { Width = 64, TextAlignment = TextAlignment.Center },
+    private readonly TextBlock _fileName = new(), _matches = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new(6, 0) };
+    private readonly TextBox _zoomBox = new() { Width = 64, TextAlignment = TextAlignment.Center },
         _searchBox = new() { Width = 200 };
     private readonly ComboBox _themes = new() { Width = 120 }, _views = new() { Width = 150 };
     private readonly Border _searchBar = new();
@@ -38,10 +39,17 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         _viewer.EnsureInitialSessionExt();
         if (Enum.TryParse<ViewMode>(App.GetSetting("ViewMode"), out var view)) _viewer.State.Mode = view;
         _views.SelectedIndex = (int)_viewer.State.Mode;
+        BuildContextMenu();
         _viewer.WireScrollChanged();
         Controls.LongList.Watch(_viewer.ContinuousHost); Controls.LongList.Watch(_viewer.PageHost);
         Deactivated += (_, _) => { _viewer.EndPanExt(); _viewer.SyncPanCursorExt(); };   // a lost mouse-up must not leave the page stuck to the cursor
         AddHandler(KeyDownEvent, OnKeys, RoutingStrategies.Tunnel);
+        // The Menu key opens on release, as on Windows: the toolkit takes the release for closing a card that is already up.
+        AddHandler(KeyUpEvent, (_, e) =>
+        {
+            if (e.Key != Key.Apps || e.Source is Avalonia.Controls.TextBox || _ctxMenu.IsOpen) return;
+            OpenPageMenuFromKeyboard(); e.Handled = true;
+        }, RoutingStrategies.Tunnel);
         ThemeManager.ThemeChanged += OnThemeChanged;
         Closed += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
         Opened += (_, _) => { foreach (string file in files) _viewer.OpenInNewTabExt(Path.GetFullPath(file)); };
@@ -57,8 +65,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             b.Click += (_, _) => act();
             return b;
         }
-        foreach (var box in new[] { _pageBox, _zoomBox, _searchBox }) Paint(box);
-        foreach (var label in new[] { _status, _matches, _pageTotal }) label.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+        foreach (var box in new[] { _zoomBox, _searchBox }) Paint(box);
+        foreach (var label in new[] { _status, _matches }) label.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
         _views.ItemsSource = new[] { "Single page", "Continuous", "Two pages", "Grid", "Two pages continuous" };
         _views.SelectedIndex = (int)_viewer.State.Mode;
         _views.SelectionChanged += (_, _) => { if (!_syncing && _views.SelectedIndex >= 0) _viewer.SetViewMode((ViewMode)_views.SelectedIndex); };
@@ -66,7 +74,6 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         _themes.SelectedIndex = (int)ThemeManager.Current;
         _themes.SelectionChanged += (_, _) => { if (!_syncing && _themes.SelectedIndex >= 0) ThemeManager.Apply((Theme)_themes.SelectedIndex); };
         foreach (var box in new[] { _views, _themes }) Paint(box);
-        _pageBox.KeyDown += (_, e) => { if (e.Key == Key.Enter && int.TryParse(_pageBox.Text, out int page)) { _viewer.NavigateToPageExt(Math.Clamp(page - 1, 0, Math.Max(0, _viewer.PageCountExt - 1))); e.Handled = true; } };
         _zoomBox.KeyDown += (_, e) => { if (e.Key == Key.Enter && double.TryParse(_zoomBox.Text?.Trim('%', ' '), out double percent)) { _viewer.SetPickedZoom(percent / 100); e.Handled = true; } };
         _searchBox.KeyDown += (_, e) =>
         {
@@ -79,7 +86,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
 
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(6), Spacing = 2, Children =
         {
-            Tool("Open", "Open a file (Ctrl+O)", () => _ = Ask()), _views, _pageBox, _pageTotal,
+            Tool("Open", "Open a file (Ctrl+O)", () => _ = Ask()), _views,
             Tool("−", "Zoom out (Ctrl+Minus)", () => Zoom(-1)), _zoomBox, Tool("+", "Zoom in (Ctrl+Plus)", () => Zoom(1)),
             Tool("Width", "Fit the width (Ctrl+2)", () => _viewer.FitToWidth()), Tool("Page", "Fit the page (Ctrl+0)", () => _viewer.FitToPage()),
             _searchBar, Tool("‹", "Previous match (Shift+F3)", _search.Prev), Tool("›", "Next match (F3)", _search.Next), _matches, _themes,
@@ -87,7 +94,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         var foot = new Border { Child = _status, Padding = new(10, 4), Height = 26 };
         foreach (Border edge in new[] { foot }) edge.SetResourceReference(Border.BackgroundProperty, "BackgroundBrush");
         DockPanel.SetDock(bar, Dock.Top); DockPanel.SetDock(foot, Dock.Bottom);
-        return new DockPanel { Children = { bar, foot, new Border { Child = _viewer, Padding = new(8, 0) } } };
+        return new DockPanel { Children = { bar, foot, BesideSidebar(_viewer) } };
     }
     private static void Paint(TemplatedControl box)
     {
@@ -110,12 +117,22 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
     }
     private void OnKeys(object? sender, KeyEventArgs e)
     {
-        bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control), typing = e.Source is Avalonia.Controls.TextBox;
+        bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control), alt = e.KeyModifiers == KeyModifiers.Alt, typing = e.Source is Avalonia.Controls.TextBox;
+        bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), altShift = e.KeyModifiers == (KeyModifiers.Alt | KeyModifiers.Shift);
         int last = Math.Max(0, _viewer.PageCountExt - 1), page = CurrentPageIndex;
         Action? act = (ctrl, e.Key) switch
         {
             (true, Key.O) => () => _ = Ask(),
             (true, Key.F) => () => { _searchBox.Focus(); _searchBox.SelectAll(); },
+            (true, Key.C) when !typing && HasSelectedText => _viewer.CopySelectedTextExt,
+            (true, Key.A) when !typing => _viewer.SelectAllTextExt,
+            (true, Key.W) when shift => () => _viewer.CloseOtherTabsExt(),
+            (true, Key.Q) when shift => _viewer.CloseAllTabsExt,
+            (true, Key.T) when shift => _viewer.ReopenClosedTab,
+            (_, Key.Up) when altShift => () => SetTabPlacement(false),
+            (_, Key.Down) when altShift => () => SetTabPlacement(true),
+            (false, Key.B) when !typing && e.KeyModifiers == KeyModifiers.None => ToggleBookMode,
+            (false, Key.F10) when shift && !typing => OpenPageMenuFromKeyboard,
             (true, Key.W) => () => _viewer.CloseTabExt(_viewer.ActiveSessionExt),
             (true, Key.Tab) => () => _viewer.CycleTabExt(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1),
             (true, Key.OemPlus or Key.Add) => () => Zoom(1),
@@ -127,10 +144,15 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (false, Key.F6) => () => _viewer.SetViewMode(ViewMode.Single),
             (false, Key.F7) => () => _viewer.SetViewMode(ViewMode.TwoPage),
             (false, Key.F8) => () => _viewer.SetViewMode(ViewMode.Grid),
+            (false, Key.F9) => () => SidebarToggle_Click(this, new RoutedEventArgs()),
+            (_, Key.D1 or Key.NumPad1) when alt && SidebarPagesTab.IsEnabled => () => OpenSidebarPanel(SidebarPanel.Pages),
+            (_, Key.D2 or Key.NumPad2) when alt && SidebarOutlinesTab.IsEnabled => () => OpenSidebarPanel(SidebarPanel.Outlines),
+            (_, Key.Left) when alt => () => NavHistoryGo(back: true),
+            (_, Key.Right) when alt => () => NavHistoryGo(back: false),
             (false, Key.PageDown) when !typing => () => _viewer.NavigateToPageExt(Math.Min(last, page + 1)),
             (false, Key.PageUp) when !typing => () => _viewer.NavigateToPageExt(Math.Max(0, page - 1)),
-            (_, Key.Home) when !typing => () => _viewer.NavigateToPageExt(0),
-            (_, Key.End) when !typing => () => _viewer.NavigateToPageExt(last),
+            (_, Key.Home) when !typing => () => { RecordNavJump(); _viewer.NavigateToPageExt(0); },
+            (_, Key.End) when !typing => () => { RecordNavJump(); _viewer.NavigateToPageExt(last); },
             _ => null,
         };
         if (act == null) return;
@@ -152,9 +174,14 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             case "search": _searchBox.Text = rest; break;
             case "next": _search.Next(); break;
             case "scroll": _viewer.PreviewScroller.Offset += new Vector(0, double.Parse(rest, System.Globalization.CultureInfo.InvariantCulture)); break;
+            case "sidebar": SidebarToggle_Click(this, new RoutedEventArgs()); break;
+            case "panel": OpenSidebarPanel(Enum.Parse<SidebarPanel>(rest)); break;
+            case "bookmark": OutlineTree.SelectedItem = rest.Split('/').Select(int.Parse).Aggregate((Items: OutlineTree.Items, Row: (TreeViewItem?)null), (at, i) => (((TreeViewItem)at.Items[i]!).Items, (TreeViewItem)at.Items[i]!)).Row; break;
+            case "expand": OutlineExpandCollapseAll_Click(this, new RoutedEventArgs()); break;
+            case "history": NavHistoryGo(rest == "back"); break;
             case "state": break;
             default: throw new ArgumentException("Unknown check step: " + verb);
         }
-        return $"page {CurrentPageIndex + 1}/{_viewer.PageCountExt} zoom {_viewer.TrueZoomLevelExt:0.###} {_viewer.State.Mode} offset {_viewer.PreviewScroller.Offset.Y:0} of {_viewer.PreviewScroller.Extent.Height:0} tabs {_viewer.SessionsRef.Count} matches '{_matches.Text}' status '{_status.Text}'";
+        return $"page {CurrentPageIndex + 1}/{_viewer.PageCountExt} zoom {_viewer.TrueZoomLevelExt:0.###} {_viewer.State.Mode} offset {_viewer.PreviewScroller.Offset.Y:0} of {_viewer.PreviewScroller.Extent.Height:0} tabs {_viewer.SessionsRef.Count} sidebar {_sidebarCol.ActualWidth:0} {_sidebarPanel} picked {PageList.SelectedIndex + 1} rows {PageList.GetRealizedContainers().Count()} pictures {PageList.GetRealizedContainers().Count(row => row.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null))} matches '{_matches.Text}' status '{_status.Text}'";
     }
 }

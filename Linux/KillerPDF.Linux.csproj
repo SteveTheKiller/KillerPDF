@@ -29,6 +29,10 @@
     <Shared Include="..\Controls\Viewer\*.cs;..\Features\IShellServices.cs;..\Features\Viewer\*.cs;..\Features\Search\*.cs;..\Models\*.cs;..\Services\**\*.cs" />
     <Shared Include="..\Controls\SafeCanvas.cs;..\Controls\TabFaceCache.cs;..\Controls\GlyphContentConverter.cs;..\Controls\FormToggleSurface.cs" />
     <Shared Include="..\Controls\DragCursors.cs;..\Controls\ToolOptionsLayout.cs;..\Controls\NoticePlacement.cs;..\Controls\PreviewSpreads.cs;..\Controls\CardCorners.cs;..\Controls\CombTextBox.cs;..\Controls\SafeWrapPanel.cs;..\Controls\RetroTabBorder.cs;..\Controls\TrashPolkaInk.cs;..\Controls\GrainTexture.cs;..\Controls\LayoutRace.cs;..\Controls\ScaledDialogFit.cs;..\Controls\TooltipTextConverter.cs;..\Controls\TabTitleScroll.cs;..\Controls\CapCenterMargin.cs" />
+    <Shared Include="..\Controls\CardBuilder.cs;..\Controls\WheelScroll.cs;..\Controls\SidebarPageBinding.cs;..\Controls\GlyphInk.cs;..\Controls\SideArrow.cs" />
+    <!-- The window's own files, for the parts a reader uses: see KEEP in wpf2cs.py. -->
+    <Shared Include="..\Shell\SidebarSide.cs;..\Shell\SidebarOutline.cs;..\Shell\SidebarPanels.cs;..\Shell\SidebarLayout.cs;..\Shell\ToolSelection.cs;..\Shell\PageOperations.cs;..\Shell\KeyboardShortcuts.cs;..\Shell\ShortcutGestures.cs;..\Shell\ShortcutsOverlay.cs;..\Shell\ToolSearch.cs" />
+    <Shared Include="..\Shell\ContextMenu.cs;..\Shell\ObjectCard.cs;..\Shell\PageCard.cs;..\Shell\AnnotationCard.cs;..\Shell\Comments.cs" />
     <!-- Windows only: printing, TWAIN, the Tesseract natives, the GPU page window. -->
     <Shared Remove="..\Services\PrintJobTicket.cs;..\Services\PrintRasterDocument.cs;..\Services\PrinterDriverProperties.cs" />
     <Shared Remove="..\Services\TwainScan.cs;..\Services\TesseractOcrFallback.cs;..\Services\OcrNativeBootstrap.cs" />

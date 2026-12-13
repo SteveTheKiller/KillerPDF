@@ -6,18 +6,21 @@ using KillerPDF.Services;
 namespace KillerPDF;
 
 /// <summary>Drives the real window with no display: --check script.txt. One command a line; every result is printed.
-/// open file | page n | zoom x | fit width|page | view name | theme name | search text | next | scroll dy | glide frames dy | drawn | wait ms | shot file | state</summary>
+/// open file | page n | zoom x | fit width|page | view name | theme name | search text | next | scroll dy | glide frames dy | drawn | wait ms | shot file | state
+/// click|rclick|move x y | drag x y x y | key Name modifiers | menu file (a picture of the open menu)</summary>
 static class Check
 {
     private static bool _live;
     internal static int Run(string script, bool live = false)
     {
         _live = live;
+        App.Args = [];   // the script is not a document to open
+        var app = new Avalonia.Controls.ApplicationLifetimes.ClassicDesktopStyleApplicationLifetime();   // as the real app has: copying goes through its main window
         Trace.Listeners.Add(new ConsoleTraceListener());
-        if (live) AppBuilder.Configure<App>().UsePlatformDetect().With(Program.Fonts).LogToTrace(Avalonia.Logging.LogEventLevel.Warning).SetupWithoutStarting();
+        if (live) AppBuilder.Configure<App>().UsePlatformDetect().With(Program.Fonts).LogToTrace(Avalonia.Logging.LogEventLevel.Warning).SetupWithLifetime(app);
         else AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false, Fps = 1, FrameBufferFormat = Avalonia.Platform.PixelFormats.Bgra8888 }).With(Program.Fonts)
-            .LogToTrace(Avalonia.Logging.LogEventLevel.Warning).SetupWithoutStarting();
-        var window = new Shell.MainWindow([]) { Width = 1280, Height = 900 };
+            .LogToTrace(Avalonia.Logging.LogEventLevel.Warning).SetupWithLifetime(app);
+        var window = (Shell.MainWindow)app.MainWindow!; (window.Width, window.Height) = (1280, 900);
         window.Show();
         Settle(200);
         int failed = 0;
@@ -34,6 +37,8 @@ static class Check
                 if (verb == "wait") Settle(int.Parse(rest));
                 else if (verb == "shot" && live) Process.Start("grim", rest).WaitForExit();
                 else if (verb == "shot") { Settle(30); using var frame = window.CaptureRenderedFrame(); frame!.Save(rest); answer = $"{frame.PixelSize}"; }
+                else if (verb is "click" or "rclick" or "move" or "drag" or "key") answer = Hand(window, verb, rest.Split(' '));
+                else if (verb == "menu") { Settle(30); answer = MenuShot(rest); }
                 else if (verb == "drawn") answer = Drawn(window);
                 else if (verb == "glide") answer = Glide(window, rest.Split(' '));
                 else answer = window.Drive(verb, rest);
@@ -53,6 +58,37 @@ static class Check
         if (!_live) frames.Start();
         Dispatcher.UIThread.MainLoop(end.Token);
         frames.Stop();
+    }
+    /// <summary>The mouse and the keys, as the toolkit gets them: on the newest open menu when one is up, else on the window.</summary>
+    private static string Hand(Shell.MainWindow window, string verb, string[] rest)
+    {
+        var on = OpenMenu ?? window;
+        if (verb == "key")
+        {
+            var held = rest[1..].Aggregate(RawInputModifiers.None, (all, name) => all | Enum.Parse<RawInputModifiers>(name));
+            on.KeyPress(Enum.Parse<Key>(rest[0]), held, PhysicalKey.None, null); on.KeyRelease(Enum.Parse<Key>(rest[0]), held, PhysicalKey.None, null);
+            Settle(200); return Menus();
+        }
+        Point Spot(int i) => new(double.Parse(rest[i]), double.Parse(rest[i + 1]));
+        var button = verb == "rclick" ? Avalonia.Input.MouseButton.Right : Avalonia.Input.MouseButton.Left;
+        on.MouseMove(Spot(0)); Settle(30);
+        if (verb == "move") { Settle(300); return Menus(); }
+        on.MouseDown(Spot(0), button);
+        if (verb == "drag") for (int i = 1; i <= 10; i++) { on.MouseMove(Spot(0) + (Spot(2) - Spot(0)) * (i / 10.0), RawInputModifiers.LeftMouseButton); Settle(20); }
+        on.MouseUp(verb == "drag" ? Spot(2) : Spot(0), button);
+        Settle(300);
+        return Menus();
+    }
+    private static TopLevel? OpenMenu => KillerFamily.Compat.ContextMenu.OpenNow is [.., var menu] ? TopLevel.GetTopLevel(menu) : null;
+    /// <summary>What the open menu offers; a dimmed one is in brackets.</summary>
+    private static string Menus() => OpenMenu is not { } top ? "no menu" : "menu " + string.Join(" | ", Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(top).OfType<Avalonia.Controls.Button>()
+        .Select(b => (Name: Avalonia.Automation.AutomationProperties.GetName(b) ?? "?", At: Avalonia.VisualExtensions.TranslatePoint(b, new(b.Bounds.Width / 2, b.Bounds.Height / 2), top) ?? default, On: b.IsEffectivelyEnabled))
+        .Select(b => $"{(b.On ? b.Name : "[" + b.Name + "]")} @{b.At.X:0} {b.At.Y:0}"));
+    private static string MenuShot(string file)
+    {
+        if (OpenMenu is not { } top) return "no menu";
+        using var frame = top.CaptureRenderedFrame(); frame!.Save(file);
+        return $"{frame.PixelSize} at {top.PointToScreen(default)}";
     }
     /// <summary>Runs the window until every page in view has its picture, at most 60 seconds, and gives its longest freeze.</summary>
     private static string Drawn(Shell.MainWindow window)

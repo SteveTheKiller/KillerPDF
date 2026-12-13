@@ -217,7 +217,7 @@ public static class BindingOperations
         Watch(from, source, () =>
         {
             object? value = from.GetValue(source);
-            if (binding.Converter != null) value = binding.Converter.Convert(value!, property.PropertyType, null!, CultureInfo.CurrentCulture);
+            if (binding.Converter != null) value = binding.Converter.Convert(value!, property.PropertyType, binding.ConverterParameter!, CultureInfo.CurrentCulture);
             target.SetValue(property, value);
         });
         Bound.AddOrUpdate(target, property);
