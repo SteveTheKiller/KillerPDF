@@ -80,7 +80,7 @@ KEEP = {
     'Shell/ToolSelection.cs': [('        internal static Cursor CursorForTool(', '    }\n}')],
     'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', "        private async void Split_Click("), ('        private void Delete_Click(', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
     'Shell/KeyboardShortcuts.cs': [('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        // One Up/Down arrow press scrolls', '        protected override void OnPreviewKeyUp('), ('        private bool TryToolShortcut(', '        // Alt+Shift+G: Film Grain')],
-    'Shell/ToolSearch.cs': [('        private static string CapName(', '        // English names are searched')],
+    'Shell/ShortcutCustomize.cs': [('        private static ModifierKeys ModifiersFor(', "        /// <summary>The overlay row's key text")],
     'Shell/ShortcutGestures.cs': [('        internal string GestureFor(', '    }\n}')],
     'Shell/ShortcutsOverlay.cs': [('        private static string ResolveKeyLabel(', '        // #230: the key column')],
     # The toolbar's look and its More menu, the footer's view and night mode buttons.
@@ -130,8 +130,14 @@ LINES['Shell/ToolbarLayout.cs'] = [(re.compile(r'new TextChangedEventHandler\(')
 CUT['Controls/CustomizeToolbarDialog.cs'] = [('        list.PreviewMouseMove += (_, e) =>', '        // The lists sit in the family well')]
 LINES['Controls/CustomizeToolbarDialog.cs'] = [(re.compile(r'sealed class CustomizeToolbarDialog'), 'sealed partial class CustomizeToolbarDialog'), (re.compile(r'list\.AllowDrop = true;'), 'DragRows(list);'),
     (re.compile(r'!= Theme\.SE98'), '!= KillerPDF.Services.Theme.SE98')]
-# Tooltips of buttons that come in with their own panels, the tool search, app scaling or a second window.
-LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:RefreshDocumentToolsPanel\(|Tip\((?:_toolSearchBtn|SplitPaneRailBtn|Sidebar(?:Comments|Attachments|Layers|Signatures|DocumentTools)Tab|ShortcutHelpRailBtn|SettingsButton)\b|LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
+# The tool search leaves out what is not here yet, and hands a command's key to this window's own handler (Platform/MainWindow.ToolSearch.cs).
+CUT['Shell/ToolSearch.cs'] = [('        // Runs a command from the shortcut table by handing', '        private static Key? ToolSearchKeyFor(')]
+LINES['Shell/ToolSearch.cs'] = [(re.compile(r'if \(!seen\.Add\(labelKey\)\) return;'), 'if (NotHereYet.Contains(labelKey) || !seen.Add(labelKey)) return;'),
+    (re.compile(r'FindResource\("ChromeButton"\)'), '_windowFrame.FindResource("ChromeButton")'), (re.compile(r'^\s*LocationChanged \+='), '            PositionChanged +='),
+    (re.compile(r'Reference\(VisibilityProperty'), 'Reference(UIElement.VisibilityProperty'), (re.compile(r'^\s*PreviewMouseDown \+='), '            this.PreviewMouseDown +='),
+    (re.compile(r'e\.Key == Key\.System \? e\.SystemKey : e\.Key'), 'e.Key'), (re.compile(r'^\s*private \(Key Key, ModifierKeys Modifiers, Key SystemKey\)\? _syntheticShortcut;'), '')]
+# Tooltips of buttons that come in with their own panels, app scaling or a second window.
+LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:RefreshDocumentToolsPanel\(|Tip\((?:SplitPaneRailBtn|Sidebar(?:Comments|Attachments|Layers|Signatures|DocumentTools)Tab|ShortcutHelpRailBtn|SettingsButton)\b|LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
 # Text here has no hyphenation of its own, so the card breaks its words itself (Platform/MainWindow.TitleBar.cs).
 CUT['Shell/TitleBarToolbarCard.cs'] = [('        // The kit widens every column to the longest whole word', "        // A tile this narrow can't fit a chord")]
 LINES['Shell/TitleBarToolbarCard.cs'] = [(re.compile(r'^\s*(?:var language = XmlLanguage|caption\.IsHyphenationEnabled = ).*'), ''), (re.compile(r'TrimEnd\(\)\), language\);'), 'TrimEnd()));'),

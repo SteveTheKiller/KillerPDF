@@ -77,7 +77,13 @@ public sealed class FrameworkElementFactory(Type type, string? name = null)
             (Avalonia.Controls.Presenters.TextPresenter.PasswordCharProperty, Avalonia.Controls.TextBox.PasswordCharProperty), (Avalonia.Controls.Presenters.TextPresenter.RevealPasswordProperty, Avalonia.Controls.TextBox.RevealPasswordProperty)];
         foreach (var (to, from) in same) text.Bind(to, new Avalonia.Data.TemplateBinding(from));
         if (host is KillerFamily.Controls.InputContentHost field) field.Hold(text, owner);
-        else text.Bind(Layoutable.MarginProperty, new Avalonia.Data.TemplateBinding(TemplatedControl.PaddingProperty));
+        else
+        {
+            text.Margin = new Thickness(2, 0);   // the room WPF's own text view keeps, inside the padding its template sets
+            // WPF's text box hides its bars unless it is told otherwise.
+            foreach (var bar in new[] { ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollViewer.HorizontalScrollBarVisibilityProperty })
+                host.SetValue(bar, owner.IsSet(bar) ? owner.GetValue(bar) : ScrollBarVisibility.Hidden);
+        }
         (host.Name, host.Content) = ("PART_ScrollViewer", text);
         names.Register("PART_TextPresenter", text);
         names.Register("PART_ScrollViewer", host);

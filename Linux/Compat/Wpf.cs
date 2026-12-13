@@ -221,6 +221,11 @@ public static class BindingOperations
     public static void SetBinding(AvaloniaObject target, AvaloniaProperty property, Binding binding)
     {
         if (binding.RelativeSource is { AncestorType: { } kind, AncestorLevel: var level }) { Inside((Avalonia.Controls.Control)target, property, binding.Path, kind, level); return; }
+        if (binding is { Path: "ActualWidth" or "ActualHeight", Source: Visual sized, Converter: null })   // a drawn size is no property of its own here
+        {
+            Watch(sized, Visual.BoundsProperty, () => target.SetValue(property, binding.Path == "ActualWidth" ? sized.Bounds.Width : sized.Bounds.Height));
+            return;
+        }
         var (from, source) = Source(target, binding);
         Watch(from, source, () =>
         {

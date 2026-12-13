@@ -64,6 +64,7 @@ public sealed partial class MainWindow
         InitToolbarLayout();
         IndexToolbarButtons();
         ApplyToolbarStyle();
+        BuildToolSearch();
         ApplyShortcutTooltips();
         InitThemePicker();
         SyncPickerState();
@@ -106,6 +107,7 @@ public sealed partial class MainWindow
     /// <summary>The window's keys for these parts, as Shell/KeyboardShortcuts.cs has them.</summary>
     private Action? ToolbarKey(KeyEventArgs e, bool typing) => (e.KeyModifiers, e.Key) switch
     {
+        (KeyModifiers.Control, Key.K) => ToggleToolSearch,
         (KeyModifiers.Control, Key.F) => ToggleSearchBar,
         (KeyModifiers.Control, Key.H) => ShowReplaceBar,
         (KeyModifiers.Control, Key.P) => () => Print_Click(this, e),

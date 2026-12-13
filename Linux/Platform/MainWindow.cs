@@ -61,7 +61,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
     private void Zoom(int way) => _viewer.StepZoomByUser(way > 0);
     private void OnKeys(object? sender, KeyEventArgs e)
     {
-        if (HandleSignaturePickerKey(e)) return;
+        if (HandleSignaturePickerKey(e) || HandleToolSearchKey(e)) return;
         bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control), alt = e.KeyModifiers == KeyModifiers.Alt, typing = e.Source is Avalonia.Controls.TextBox;
         bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), altShift = e.KeyModifiers == (KeyModifiers.Alt | KeyModifiers.Shift);
         if (EditKey(e, typing)) { e.Handled = true; return; }
