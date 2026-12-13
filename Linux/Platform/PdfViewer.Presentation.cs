@@ -18,6 +18,15 @@ public partial class PdfViewer
     /// <summary>A zoom typed or picked in the toolbar: the middle of the view stays where it is.</summary>
     internal void SetPickedZoom(double level) => SetTrueZoomAnchored(level);
 
+    /// <summary>Gives the page area its size before a document's first view is built. Appearing starts the wait for a resize to end, and the
+    /// first fit waits with it, so the page would show at 100% first. Nothing is being resized here.</summary>
+    internal void SettleForFirstFit()
+    {
+        (DropZone.Visibility, PagePreviewPanel.Visibility) = (Visibility.Collapsed, Visibility.Visible);
+        TopLevel.GetTopLevel(this)?.UpdateLayout();
+        _resizeRefitTimer?.Stop();
+    }
+
     /// <summary>True when every page in view has its picture. The headless check times pages with it.</summary>
     internal bool ViewIsDrawn
     {

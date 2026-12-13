@@ -77,6 +77,21 @@ public sealed partial class MainWindow
         return MainContentGrid;
     }
 
+    /// <summary>Opens the sidebar for a document at its full width, before the page is built. Sliding beside a page being built holds up
+    /// its first fit, so it shows at 100% first, and every step fits the page again, which takes back a jump made meanwhile.</summary>
+    private void OpenSidebarForDocument()
+    {
+        bool wasCollapsed = _sidebarCollapsed;
+        SyncSidebarToDocState(hasDoc: true, startup: false);
+        if (!wasCollapsed || _sidebarCollapsed) return;
+        _sidebarAnimationGeneration++;   // the slide just started no longer finishes by itself
+        _sidebarCol.BeginAnimation(null);
+        _sidebarCol.Width = new GridLength(SavedSidebarWidth());
+        _sidebarCol.MinWidth = SbPx(SidebarMinOpen);
+        EndSidebarSlide();
+        UpdateLayout();
+    }
+
     /// <summary>The wheel on the page list, as far a notch as on Windows; the toolkit's own step is shorter.</summary>
     private void PageList_StripWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
     {

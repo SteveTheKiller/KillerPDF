@@ -105,8 +105,9 @@ public sealed partial class MainWindow
             _viewer.FormFontSizesRef.Clear(); _viewer.FormTextStylesRef.Clear();
             _search.ClearPageResults();
             _viewer.OpenedFromProtectedRef = false; _viewer.ProtectionRef = OpenedProtection.None;
+            OpenSidebarForDocument();
+            _viewer.SettleForFirstFit();
             _viewer.BootstrapDocumentView(0, autoFit: true);
-            SyncSidebarToDocState(hasDoc: true, startup: false);
             SetStatus(string.Format(Loc("Str_Opened"), _fileName.Text, pages));
             _viewer.CompleteTabLoadExt();
         }
