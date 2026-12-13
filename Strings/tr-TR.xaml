@@ -1820,6 +1820,13 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_St_TextEditedChosenFont">Satır sayfada {0} ile değiştirildi.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Satır sayfada {0} ile değiştirildi, çünkü kendi yazı tipi yeni karakterleri gösteremiyor.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Satır değiştirilemedi: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Satır seçildi. Taşımak için sürükleyin veya tüm paragrafı seçmek için yeniden tıklayın.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Satır seçildi. Taşımak için sürükleyin veya ok tuşlarını kullanın.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Paragraf seçildi. Taşımak için sürükleyin veya ok tuşlarını kullanın.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Metin taşındı.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Metin taşınamadı: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Metin kendi sayfasında kalmalıdır, bu yüzden yerine geri döndü.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Bu metnin üzerinde bir örtü veya karartma işareti olduğundan metin taşınamaz.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Bu satır bir tarama üzerindeki tanınmış metin, bu yüzden düzenleme onun yerine üzerini kapatır.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Bu satır sayfada değiştirilemiyor, bu yüzden düzenleme onun yerine üzerini kapatır.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Seçilen yazıcı çift taraflı yazdırma desteği bildirmiyor.</sys:String>

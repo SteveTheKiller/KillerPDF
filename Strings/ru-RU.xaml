@@ -1843,6 +1843,13 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_St_TextEditedChosenFont">Строка изменена на странице шрифтом {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Строка изменена на странице шрифтом {0}, потому что её собственный шрифт не может показать новые символы.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Не удалось изменить строку: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Строка выделена. Перетащите её, чтобы переместить, или щёлкните ещё раз, чтобы выделить весь абзац.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Строка выделена. Перетащите её или переместите клавишами со стрелками.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Абзац выделен. Перетащите его или переместите клавишами со стрелками.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Текст перемещён.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Не удалось переместить текст: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Текст должен оставаться на своей странице, поэтому он вернулся на место.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Поверх этого текста лежит накладка или отметка скрытия, поэтому его нельзя переместить.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Эта строка является распознанным текстом поверх скана, поэтому правка вместо этого закрывает её.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Эту строку нельзя изменить на странице, поэтому правка вместо этого закрывает её.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Выбранный принтер не сообщает о поддержке двусторонней печати.</sys:String>

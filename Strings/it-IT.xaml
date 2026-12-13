@@ -1840,6 +1840,13 @@ Vuoi ridimensionare le pagine a una dimensione supportata? Le pagine manterranno
     <sys:String x:Key="Str_St_TextEditedChosenFont">Riga modificata nella pagina, con {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Riga modificata nella pagina, con {0}, perché il suo carattere non può mostrare i nuovi caratteri.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Impossibile modificare la riga: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Riga selezionata. Trascinala per spostarla oppure fai di nuovo clic per selezionare l'intero paragrafo.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Riga selezionata. Trascinala o usa i tasti freccia per spostarla.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Paragrafo selezionato. Trascinalo o usa i tasti freccia per spostarlo.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Testo spostato.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Impossibile spostare il testo: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Il testo deve restare sulla sua pagina, quindi è tornato al suo posto.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Sopra questo testo c'è una copertura o un segno di oscuramento, quindi non può essere spostato.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Questa riga è testo riconosciuto sopra una scansione, quindi la modifica la copre.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Questa riga non può essere modificata nella pagina, quindi la modifica la copre.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">La stampante selezionata non dispone del supporto per la stampa fronte-retro.</sys:String>

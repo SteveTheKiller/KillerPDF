@@ -1829,6 +1829,13 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_St_TextEditedChosenFont">Zeile in der Seite in {0} geändert.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Zeile in der Seite in {0} geändert, weil ihre eigene Schrift die neuen Zeichen nicht darstellen kann.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Die Zeile konnte nicht geändert werden: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Zeile ausgewählt. Ziehen Sie sie, um sie zu verschieben, oder klicken Sie sie erneut an, um den ganzen Absatz auszuwählen.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Zeile ausgewählt. Verschieben Sie sie durch Ziehen oder mit den Pfeiltasten.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Absatz ausgewählt. Verschieben Sie ihn durch Ziehen oder mit den Pfeiltasten.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Text verschoben.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Der Text konnte nicht verschoben werden: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Der Text muss auf seiner Seite bleiben und ist deshalb wieder an seinem alten Platz.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Über diesem Text liegt eine Abdeckung oder eine Schwärzungsmarkierung, daher kann er nicht verschoben werden.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Diese Zeile ist erkannter Text über einem Scan, daher wird sie stattdessen abgedeckt.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Diese Zeile kann in der Seite nicht geändert werden, daher wird sie stattdessen abgedeckt.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Der ausgewählte Drucker meldet keine Unterstützung für beidseitigen Druck.</sys:String>

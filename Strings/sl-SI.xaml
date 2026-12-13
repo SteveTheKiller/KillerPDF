@@ -1733,6 +1733,13 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_St_TextEditedChosenFont">Vrstica je spremenjena na strani s pisavo {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Vrstica je spremenjena na strani s pisavo {0}, ker njena izvirna pisava ne more prikazati novih znakov.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Vrstice ni bilo mogoče spremeniti: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Vrstica je izbrana. Povlecite jo, da jo premaknete, ali jo znova kliknite, da izberete celoten odstavek.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Vrstica je izbrana. Premaknite jo z vlečenjem ali s smernimi tipkami.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Odstavek je izbran. Premaknite ga z vlečenjem ali s smernimi tipkami.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Besedilo je premaknjeno.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Besedila ni bilo mogoče premakniti: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Besedilo mora ostati na svoji strani, zato se je vrnilo na svoje mesto.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Nad tem besedilom je prekrivna ploskev ali oznaka za prikrivanje, zato ga ni mogoče premakniti.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Ta vrstica je prepoznano besedilo nad optično prebrano sliko, zato jo sprememba prekrije.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Te vrstice ni mogoče spremeniti neposredno na strani, zato jo sprememba prekrije.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Izbrani tiskalnik ne sporoča podpore obojestranskemu tiskanju.</sys:String>

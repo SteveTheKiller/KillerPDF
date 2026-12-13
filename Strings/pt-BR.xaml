@@ -1840,6 +1840,13 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_St_TextEditedChosenFont">Linha alterada na página, com {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Linha alterada na página, com {0}, porque a própria fonte não consegue mostrar os novos caracteres.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Não foi possível alterar a linha: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Linha selecionada. Arraste-a para movê-la ou clique novamente para selecionar o parágrafo inteiro.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Linha selecionada. Arraste-a ou use as teclas de seta para movê-la.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Parágrafo selecionado. Arraste-o ou use as teclas de seta para movê-lo.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Texto movido.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Não foi possível mover o texto: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">O texto precisa ficar na própria página, por isso voltou ao lugar.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Há uma cobertura ou marcação de censura sobre este texto, por isso ele não pode ser movido.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Esta linha é texto reconhecido sobre uma digitalização, então a edição a cobre em vez disso.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Esta linha não pode ser alterada na página, então a edição a cobre em vez disso.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">A impressora selecionada não informa suporte a impressão frente e verso.</sys:String>

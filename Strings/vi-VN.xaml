@@ -1840,6 +1840,13 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_St_TextEditedChosenFont">Đã đổi dòng trong trang, bằng {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Đã đổi dòng trong trang, bằng {0}, vì phông chữ riêng của nó không hiển thị được các ký tự mới.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Không thể đổi dòng: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Đã chọn dòng. Kéo để di chuyển, hoặc nhấp lần nữa để chọn cả đoạn văn.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Đã chọn dòng. Kéo hoặc dùng các phím mũi tên để di chuyển.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Đã chọn đoạn văn. Kéo hoặc dùng các phím mũi tên để di chuyển.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Đã di chuyển văn bản.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Không thể di chuyển văn bản: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Văn bản phải nằm trong trang của nó nên đã trở về chỗ cũ.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Có lớp phủ hoặc dấu che thông tin nằm trên văn bản này nên không thể di chuyển.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Dòng này là văn bản nhận dạng nằm trên bản quét, nên thao tác sửa sẽ che nó lại.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Không thể đổi dòng này trong trang, nên thao tác sửa sẽ che nó lại.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Máy in được chọn không hỗ trợ in hai mặt.</sys:String>

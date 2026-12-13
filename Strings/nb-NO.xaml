@@ -1840,6 +1840,13 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_St_TextEditedChosenFont">Linjen er endret på siden, i {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Linjen er endret på siden, i {0}, fordi dens egen skrift ikke kan vise de nye tegnene.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Linjen kunne ikke endres: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Linjen er valgt. Dra den for å flytte den, eller klikk på den igjen for å velge hele avsnittet.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Linjen er valgt. Dra den eller bruk piltastene for å flytte den.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Avsnittet er valgt. Dra det eller bruk piltastene for å flytte det.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Teksten er flyttet.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Teksten kunne ikke flyttes: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Teksten må bli på siden sin, så den gikk tilbake til plassen sin.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Et dekke eller sladdemerke ligger over denne teksten, så den kan ikke flyttes.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Denne linjen er gjenkjent tekst over en skanning, så redigeringen dekker den i stedet.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Denne linjen kan ikke endres på siden, så redigeringen dekker den i stedet.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Den valgte skriveren oppgir ikke støtte for tosidig utskrift.</sys:String>

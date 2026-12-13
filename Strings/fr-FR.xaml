@@ -1840,6 +1840,13 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_St_TextEditedChosenFont">Ligne modifiée dans la page, en {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Ligne modifiée dans la page, en {0}, car sa propre police ne peut pas afficher les nouveaux caractères.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Impossible de modifier la ligne : {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Ligne sélectionnée. Faites-la glisser pour la déplacer, ou cliquez de nouveau pour sélectionner tout le paragraphe.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Ligne sélectionnée. Faites-la glisser ou utilisez les touches fléchées pour la déplacer.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Paragraphe sélectionné. Faites-le glisser ou utilisez les touches fléchées pour le déplacer.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Texte déplacé.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Impossible de déplacer le texte : {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Le texte doit rester sur sa page, il est donc revenu à sa place.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Un cache ou une marque de caviardage recouvre ce texte, il ne peut donc pas être déplacé.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Cette ligne est du texte reconnu sur une numérisation, la modification la recouvre donc à la place.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Cette ligne ne peut pas être modifiée dans la page, la modification la recouvre donc à la place.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">L’imprimante sélectionnée ne signale pas la prise en charge de l’impression recto verso.</sys:String>

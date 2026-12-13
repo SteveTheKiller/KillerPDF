@@ -1850,6 +1850,13 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_St_TextEditedChosenFont">Raden ändrades i sidan, med {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Raden ändrades i sidan, med {0}, eftersom dess eget teckensnitt inte kan visa de nya tecknen.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Raden kunde inte ändras: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Raden är markerad. Dra den för att flytta den, eller klicka på den igen för att markera hela stycket.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Raden är markerad. Dra den eller använd piltangenterna för att flytta den.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Stycket är markerat. Dra det eller använd piltangenterna för att flytta det.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Texten har flyttats.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Texten kunde inte flyttas: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Texten måste stanna på sin sida, så den gick tillbaka till sin plats.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">En täckning eller maskeringsmarkering ligger över texten, så den kan inte flyttas.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Den här raden är igenkänd text ovanpå en skanning, så redigeringen täcker den i stället.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Den här raden kan inte ändras i sidan, så redigeringen täcker den i stället.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Den valda skrivaren rapporterar inte stöd för dubbelsidig utskrift.</sys:String>

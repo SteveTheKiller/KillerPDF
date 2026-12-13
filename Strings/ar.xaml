@@ -1889,6 +1889,13 @@
     <sys:String x:Key="Str_St_TextEditedChosenFont">تم تغيير السطر داخل الصفحة بالخط {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">تم تغيير السطر داخل الصفحة بالخط {0}، لأن خطه الخاص لا يستطيع عرض الأحرف الجديدة.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">تعذر تغيير السطر: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">تم تحديد السطر. اسحبه لنقله، أو انقر فوقه مرة أخرى لتحديد الفقرة كاملة.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">تم تحديد السطر. اسحبه أو استخدم مفاتيح الأسهم لنقله.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">تم تحديد الفقرة. اسحبها أو استخدم مفاتيح الأسهم لنقلها.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">تم نقل النص.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">تعذر نقل النص: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">يجب أن يبقى النص داخل صفحته، لذلك عاد إلى مكانه.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">يوجد غطاء أو علامة حجب فوق هذا النص، لذلك لا يمكن نقله.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">هذا السطر نص تم التعرف عليه فوق صفحة ممسوحة ضوئيًا، لذلك يغطيه التحرير بدلًا من تغييره.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">لا يمكن تغيير هذا السطر داخل الصفحة، لذلك يغطيه التحرير بدلًا من تغييره.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">لا تفيد الطابعة المحددة بدعمها للطباعة على الوجهين.</sys:String>

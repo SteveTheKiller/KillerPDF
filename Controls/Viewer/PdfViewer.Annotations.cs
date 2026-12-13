@@ -378,6 +378,7 @@ namespace KillerPDF.Controls
             ApplyRedactionMarks(pageIndex, _activeCanvas);
             // Flowing text selection quads (#127) live here too - same deal, repaint last.
             ApplyTextSelectionQuads(pageIndex, _activeCanvas);
+            ApplySourceTextFrame(pageIndex, _activeCanvas);
         }
 
         // WPF rejects NaN and infinity for FrameworkElement dimensions. Keep malformed persisted
@@ -440,6 +441,7 @@ namespace KillerPDF.Controls
             if (_resizeUndoAnnot is { } resizing) FinishResizeUndo(resizing);
             CancelSourceImageDrag();
             _sourceImageSelection = null;
+            ClearSourceText();
             if (_selectionBorder is not null)
             {
                 (_selectionBorder.Parent as Canvas)?.Children.Remove(_selectionBorder);
@@ -1046,7 +1048,7 @@ namespace KillerPDF.Controls
                 if (IsDraggable(annotation) && !selected.Contains(annotation))
                     selected.Add(annotation);
 
-            if (selected.Count == 0) return false;
+            if (selected.Count == 0) return NudgeSourceText(requested);
 
             if (MovingMembers(selected) is not { } movable) return true;
             selected = movable;
@@ -1560,6 +1562,13 @@ namespace KillerPDF.Controls
                             for (int i = underPress.Count - 1; i >= 0; i--)
                                 if (IsDraggable(underPress[i]) && HitTestAnnotation(underPress[i], pos, out Rect ub))
                                 { topUnderPress = underPress[i]; topUnderPressBounds = ub; break; }
+                        // A press on text that is already framed moves it (#565). It comes before the text
+                        // selection, which would take the press otherwise.
+                        if (!shiftSel && !_ocrRegionMode && topUnderPress is null && TryBeginSourceTextDrag(pageIdx, pos))
+                        {
+                            e.Handled = true;
+                            break;
+                        }
                         if (SelectPressPolicy.TextMayOwnPress(shiftSel, _ocrRegionMode, selectedUnderPress, topUnderPress)
                             && TryBeginTextSelection(pageIdx, pos))
                         {
@@ -1933,7 +1942,7 @@ namespace KillerPDF.Controls
 
         internal void Canvas_MouseMove(object sender, MouseEventArgs e)
         {
-            if (MoveSourceImageDrag(e)) { e.Handled = true; return; }
+            if (MoveSourceImageDrag(e) || MoveSourceTextDrag(e)) { e.Handled = true; return; }
             // Don't interfere with mouse interaction inside form field overlays.
             if (e.OriginalSource is DependencyObject moveSrc && IsFormFieldElement(moveSrc))
                 return;
@@ -2328,7 +2337,7 @@ namespace KillerPDF.Controls
 
         internal void Canvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            if (FinishSourceImageDrag()) { e.Handled = true; return; }
+            if (FinishSourceImageDrag() || FinishSourceTextDrag()) { e.Handled = true; return; }
             // Don't process release events that originate inside the crop confirm bar.
             if (_cropConfirmBar is not null && e.OriginalSource is DependencyObject cropSrc &&
                 IsDescendantOf(cropSrc, _cropConfirmBar))

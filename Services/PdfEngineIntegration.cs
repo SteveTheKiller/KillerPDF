@@ -2786,6 +2786,37 @@ internal static partial class PdfEngineIntegration
         return result;
     }
 
+    /// <summary>The whole paragraph around a picked line, or null when the page shows none there.</summary>
+    internal static SourceTextPick? FindParagraph(string path, int pageIndex, PageTextRuns runs, SourceTextPick line)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        try
+        {
+            return ReadMendingDamage(File.ReadAllBytes(path), source => SourceTextMove.ParagraphAround(runs,
+                PdfParagraphEditor.InspectCandidates(PdfDocument.Open(source), pageIndex).Candidates, line));
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidOperationException or NotSupportedException
+            or ArgumentException or IOException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Moves picked text inside the page content by a distance in page points and swaps in the
+    /// result. The file is left alone when the text is no longer what was picked or cannot move there.</summary>
+    internal static void MoveText(string path, int pageIndex, SourceTextPick pick, double offsetX, double offsetY)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentNullException.ThrowIfNull(pick);
+        if (new TextRunService().GetPage(path, null, pageIndex) is not { } runs
+            || SourceTextMove.TextIn(runs, pick.Region) != pick.Text)
+            throw new InvalidOperationException("The text on the page has changed.");
+        var move = new PdfTextMove(pageIndex, pick.Region, offsetX, offsetY) { WholeArea = pick.Paragraph };
+        PdfTextMoveResult result = ReadMendingDamage(File.ReadAllBytes(path),
+            source => PdfTextMover.Move(PdfDocument.Open(source), move));
+        ReplaceWithBuiltResult(path, result.Document);
+    }
+
     /// <summary>Rewrites several lines in place, one after another, and swaps in the result.
     /// Returns the indexes of the edits the page content could not take.</summary>
     internal static IReadOnlyList<int> ReplaceTextLines(string path, IReadOnlyList<PdfTextLineEdit> edits)

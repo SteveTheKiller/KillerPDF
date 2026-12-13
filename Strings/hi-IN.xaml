@@ -1850,6 +1850,13 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_St_TextEditedChosenFont">पंक्ति पृष्ठ में, {0} में बदली गई।</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">पंक्ति पृष्ठ में, {0} में बदली गई, क्योंकि उसका अपना फ़ॉन्ट नए वर्णों को नहीं दिखा सकता।</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">पंक्ति बदली नहीं जा सकी: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">पंक्ति चुनी गई। इसे ले जाने के लिए खींचें, या पूरा अनुच्छेद चुनने के लिए फिर से क्लिक करें।</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">पंक्ति चुनी गई। इसे ले जाने के लिए खींचें या तीर कुंजियों का उपयोग करें।</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">अनुच्छेद चुना गया। इसे ले जाने के लिए खींचें या तीर कुंजियों का उपयोग करें।</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">टेक्स्ट ले जाया गया।</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">टेक्स्ट ले जाया नहीं जा सका: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">टेक्स्ट को अपने पृष्ठ पर ही रहना है, इसलिए यह अपनी जगह लौट गया।</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">इस टेक्स्ट के ऊपर कवर या रिडैक्शन चिह्न है, इसलिए इसे ले जाया नहीं जा सकता।</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">यह पंक्ति स्कैन के ऊपर पहचाना गया टेक्स्ट है, इसलिए संपादन उसे ढक देता है।</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">इस पंक्ति को पृष्ठ में नहीं बदला जा सकता, इसलिए संपादन उसे ढक देता है।</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">चुना गया प्रिंटर दोनों तरफ़ प्रिंट करने का समर्थन नहीं बताता।</sys:String>

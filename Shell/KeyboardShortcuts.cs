@@ -193,6 +193,10 @@ namespace KillerPDF.Shell
                 return;
             }
 
+            // Page text moved with the arrows is written after a short pause. Any other key writes it first, so a
+            // save or an undo never misses it (#565).
+            if (key is not (Key.Left or Key.Right or Key.Up or Key.Down or Key.Escape)) ActiveViewer.CommitSourceTextNudge();
+
             // Ctrl+Alt+Shift+arrow puts the sidebar on that side; the arrow points where it goes.
             if (mods == (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Shift) && !_fullScreen
                 && (key == Key.System ? systemKey : key) is Key.Left or Key.Right or Key.Up or Key.Down)
@@ -322,6 +326,11 @@ namespace KillerPDF.Shell
                 HideCropConfirmBar();
                 e.Handled = true;
             }
+            else if (key == Key.Escape && ActiveViewer.IsMovingSourceText && ActiveViewer.CancelSourceText())
+            {
+                // Page text on the move goes back where it was (#565).
+                e.Handled = true;
+            }
             else if (key == Key.Escape && ShortcutsOverlay.Visibility == Visibility.Visible)
             {
                 FadeOverlayOut(ShortcutsOverlay);
@@ -335,6 +344,10 @@ namespace KillerPDF.Shell
             else if (key == Key.Escape && _searchBar is not null && _searchBar.Visibility == Visibility.Visible)
             {
                 CloseSearchBar();
+                e.Handled = true;
+            }
+            else if (key == Key.Escape && _busyCts is null && ActiveViewer.CancelSourceText())
+            {
                 e.Handled = true;
             }
             else if (key == Key.Escape && _busyCts is not null)

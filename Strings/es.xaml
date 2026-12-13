@@ -1820,6 +1820,13 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_St_TextEditedChosenFont">Línea cambiada en la página, con {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Línea cambiada en la página, con {0}, porque su propia fuente no puede mostrar los caracteres nuevos.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">No se pudo cambiar la línea: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Línea seleccionada. Arrástrela para moverla o haga clic de nuevo para seleccionar todo el párrafo.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Línea seleccionada. Arrástrela o use las teclas de flecha para moverla.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Párrafo seleccionado. Arrástrelo o use las teclas de flecha para moverlo.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Texto movido.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">No se pudo mover el texto: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">El texto debe permanecer en su página, así que volvió a su lugar.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Hay una cubierta o una marca de censura sobre este texto, por lo que no se puede mover.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Esta línea es texto reconocido sobre un escaneo, así que la edición la cubre en su lugar.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Esta línea no se puede cambiar en la página, así que la edición la cubre en su lugar.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">La impresora seleccionada no indica que admita impresión a doble cara.</sys:String>

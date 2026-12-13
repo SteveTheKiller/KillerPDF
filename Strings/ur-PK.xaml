@@ -1889,6 +1889,13 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_St_TextEditedChosenFont">سطر صفحے میں {0} میں تبدیل ہو گئی۔</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">سطر صفحے میں {0} میں تبدیل ہو گئی، کیونکہ اس کا اپنا فونٹ نئے حروف نہیں دکھا سکتا۔</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">سطر تبدیل نہیں ہو سکی: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">سطر منتخب ہو گئی۔ اسے منتقل کرنے کے لیے گھسیٹیں، یا پورا پیراگراف منتخب کرنے کے لیے دوبارہ کلک کریں۔</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">سطر منتخب ہو گئی۔ اسے منتقل کرنے کے لیے گھسیٹیں یا تیر والی کلیدیں استعمال کریں۔</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">پیراگراف منتخب ہو گیا۔ اسے منتقل کرنے کے لیے گھسیٹیں یا تیر والی کلیدیں استعمال کریں۔</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">متن منتقل ہو گیا۔</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">متن منتقل نہیں ہو سکا: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">متن کو اپنے صفحے پر ہی رہنا ہے، اس لیے یہ اپنی جگہ واپس چلا گیا۔</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">اس متن کے اوپر کور یا سیاہ کاری کا نشان ہے، اس لیے اسے منتقل نہیں کیا جا سکتا۔</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">یہ سطر اسکین پر شناخت شدہ متن ہے، اس لیے ترمیم اسے ڈھانپ دیتی ہے۔</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">اس سطر کو صفحے میں تبدیل نہیں کیا جا سکتا، اس لیے ترمیم اسے ڈھانپ دیتی ہے۔</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">منتخب پرنٹر دو طرفہ پرنٹنگ کی سہولت کی اطلاع نہیں دیتا۔</sys:String>

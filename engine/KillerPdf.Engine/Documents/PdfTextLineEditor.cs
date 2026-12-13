@@ -143,14 +143,7 @@ public static partial class PdfContentRedaction
         var used = new Dictionary<object, Dictionary<uint, PdfDecodedCharacter>>();
         LineProbe probe = Probe(document, edit.PageIndex, edit.Region, used, cancellationToken,
             paragraph: edit.ParagraphLines is not null);
-        if (!probe.Inspection.CanEdit)
-            throw new NotSupportedException(probe.Inspection.Blocker switch
-            {
-                PdfTextLineBlocker.NoText => "No readable text lies in the area.",
-                PdfTextLineBlocker.InvisibleText => "The text in the area is drawn invisibly.",
-                PdfTextLineBlocker.ZeroSizeText => "The text in the area has a zero font size.",
-                _ => "The text in the area uses a font that cannot be decoded."
-            });
+        ThrowIfBlocked(probe.Inspection.Blocker);
         TextState first = probe.Insertion.State!;
         PdfExtractionFont font = first.Font!;
         string[] lines = ReplacementLines(edit.Text);
@@ -263,6 +256,28 @@ public static partial class PdfContentRedaction
         if (insertion.AfterText is { } rules) content.AddRange(rules);
         if (edit.ParagraphRows is { } sourceRows) content = WithoutUnderlines(content, sourceRows, probe.Geometry);
 
+        ReplacePageContent(update, page, content, rewriter);
+        return new PdfTextLineEditResult(update.Build(), written, rewriter.RemovedGlyphs);
+
+        Dictionary<uint, PdfDecodedCharacter> Used(object? key) =>
+            key is not null && used.TryGetValue(key, out Dictionary<uint, PdfDecodedCharacter>? codes) ? codes : [];
+    }
+
+    private static void ThrowIfBlocked(PdfTextLineBlocker blocker)
+    {
+        if (blocker == PdfTextLineBlocker.None) return;
+        throw new NotSupportedException(blocker switch
+        {
+            PdfTextLineBlocker.NoText => "No readable text lies in the area.",
+            PdfTextLineBlocker.InvisibleText => "The text in the area is drawn invisibly.",
+            PdfTextLineBlocker.ZeroSizeText => "The text in the area has a zero font size.",
+            _ => "The text in the area uses a font that cannot be decoded."
+        });
+    }
+
+    private static void ReplacePageContent(PdfIncrementalUpdateBuilder update, PdfPageTreeEntry page,
+        List<PdfContentInstruction> content, ContentRewriter rewriter)
+    {
         var instructions = new List<PdfContentInstruction>(content.Count + 2) { Op("q") };
         instructions.AddRange(content);
         instructions.Add(Op("Q"));
@@ -276,10 +291,6 @@ public static partial class PdfContentRedaction
         entries[ContentsName] = contentReference;
         entries[ResourcesName] = rewriter.PageScope!.Build();
         update.ReplaceObject(page.Reference.ObjectNumber, new PdfDictionary(entries));
-        return new PdfTextLineEditResult(update.Build(), written, rewriter.RemovedGlyphs);
-
-        Dictionary<uint, PdfDecodedCharacter> Used(object? key) =>
-            key is not null && used.TryGetValue(key, out Dictionary<uint, PdfDecodedCharacter>? codes) ? codes : [];
     }
 
     // An underline drawn as a thin filled box sits in the band just below a line's baseline, no wider
@@ -548,11 +559,15 @@ public static partial class PdfContentRedaction
     }
 
     private sealed record LineProbe(PdfTextLineInspection Inspection, LineInsertion Insertion,
-        PdfPageTree Tree, PageGeometry Geometry, LineBaseline? Line);
+        PdfPageTree Tree, PageGeometry Geometry, LineBaseline? Line)
+    {
+        // The glyphs the area was found to hold. A paragraph pass only counts them.
+        internal ParagraphGlyph[] Held { get; init; } = [];
+    }
 
     private static LineProbe Probe(PdfDocument document, int pageIndex, PdfContentBounds region,
         Dictionary<object, Dictionary<uint, PdfDecodedCharacter>>? used, CancellationToken cancellationToken,
-        bool paragraph = false)
+        bool paragraph = false, bool everyLine = false)
     {
         if (!double.IsFinite(region.Left) || !double.IsFinite(region.Bottom) || !double.IsFinite(region.Right)
             || !double.IsFinite(region.Top) || region.Right <= region.Left || region.Top <= region.Bottom)
@@ -569,11 +584,11 @@ public static partial class PdfContentRedaction
             cancellationToken, glyphsOnly: true, insertion: insertion, usedCodes: used);
         rewriter.RewritePage(page, geometry);
         if (recorded is null) return Summarize(document, insertion, Unreadable(rewriter), tree, geometry);
-        LineBaseline? line = LineBaseline.Dominant(recorded, region);
+        LineBaseline? line = everyLine ? null : LineBaseline.Dominant(recorded, region);
         ParagraphGlyph[] held = [.. recorded.Where(glyph => line?.Holds(glyph.State, glyph.Glyph) != false)];
         var lineGlyphs = new LineInsertion { LookGlyph = FirstShown(held, line) };
         foreach (ParagraphGlyph glyph in held) lineGlyphs.Observe(glyph.State, glyph.Glyph, glyph.Barred, glyph.Bounds);
-        return Summarize(document, lineGlyphs, Unreadable(rewriter), tree, geometry, line);
+        return Summarize(document, lineGlyphs, Unreadable(rewriter), tree, geometry, line) with { Held = held };
     }
 
     // A line drawn twice, as text with a shadow is, shows its last copy, so the first glyph that no
@@ -1060,17 +1075,7 @@ public static partial class PdfContentRedaction
             if (fontChange) output.Add(new PdfContentInstruction("Tf", 0, [original!, new PdfReal(size0)]));
             if (writer.Fill is not null || fillChange) output.AddRange(state.Fill.Length > 0 ? state.Fill : [Op("g", 0)]);
             output.AddRange(restore);
-            output.Add(Op("Tm", line.A, line.B, line.C, line.D, line.E, line.F));
-            bool vertical = state.Font?.IsVertical == true;
-            double axisX = vertical ? line.C : line.A, axisY = vertical ? line.D : line.B;
-            double length = axisX * axisX + axisY * axisY;
-            double moved = length > 0 ? ((text.E - line.E) * axisX + (text.F - line.F) * axisY) / length : 0;
-            if (Math.Abs(moved) > 1e-9)
-            {
-                double scale = vertical ? size0 : size0 * state.Scale;
-                if (scale == 0) throw new NotSupportedException("The text position cannot be restored at a zero font size.");
-                output.Add(new PdfContentInstruction("TJ", 0, [new PdfArray([new PdfReal(-moved * 1000 / scale)])]));
-            }
+            RestorePosition(output, state, text, line);
 
             if (writer.Underline || writer.Strike)
             {

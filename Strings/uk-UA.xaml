@@ -1840,6 +1840,13 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_St_TextEditedChosenFont">Рядок змінено на сторінці шрифтом {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Рядок змінено на сторінці шрифтом {0}, бо його власний шрифт не може показати нові символи.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Не вдалося змінити рядок: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Рядок вибрано. Перетягніть його, щоб перемістити, або клацніть ще раз, щоб вибрати весь абзац.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Рядок вибрано. Перетягніть його або перемістіть клавішами зі стрілками.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Абзац вибрано. Перетягніть його або перемістіть клавішами зі стрілками.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Текст переміщено.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Не вдалося перемістити текст: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Текст має залишатися на своїй сторінці, тому він повернувся на місце.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Поверх цього тексту лежить накладка або позначка приховування, тому його не можна перемістити.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Цей рядок є розпізнаним текстом поверх скану, тому редагування натомість закриває його.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Цей рядок не можна змінити на сторінці, тому редагування натомість закриває його.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Вибраний принтер не повідомляє про підтримку двостороннього друку.</sys:String>

@@ -1825,6 +1825,13 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_St_TextEditedChosenFont">Řádek byl na stránce změněn písmem {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Řádek byl na stránce změněn písmem {0}, protože jeho vlastní písmo nové znaky nezobrazí.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Řádek nelze změnit: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Řádek je vybrán. Přesuňte ho tažením, nebo na něj klikněte znovu a vyberte celý odstavec.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Řádek je vybrán. Přesuňte ho tažením nebo klávesami se šipkami.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Odstavec je vybrán. Přesuňte ho tažením nebo klávesami se šipkami.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Text byl přesunut.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Text nelze přesunout: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Text musí zůstat na své stránce, proto se vrátil zpět.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Přes tento text leží překrytí nebo značka začernění, proto ho nelze přesunout.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Tento řádek je rozpoznaný text na skenu, takže úprava ho místo toho zakryje.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Tento řádek nelze na stránce změnit, takže úprava ho místo toho zakryje.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Vybraná tiskárna nehlásí podporu oboustranného tisku.</sys:String>

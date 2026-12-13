@@ -1824,6 +1824,13 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_St_TextEditedChosenFont">已在页面中用 {0} 更改此行。</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">已在页面中用 {0} 更改此行，因为原有字体无法显示新字符。</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">无法更改此行：{0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">已选择此行。拖动可移动它，再次单击可选择整个段落。</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">已选择此行。拖动或使用方向键移动它。</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">已选择此段落。拖动或使用方向键移动它。</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">文本已移动。</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">无法移动文本：{0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">文本必须留在所在页面内，因此已回到原位。</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">此文本上有遮盖或涂黑标记，因此无法移动。</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">此行是扫描件上的识别文本，因此编辑改为覆盖它。</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">此行无法在页面中更改，因此编辑改为覆盖它。</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">所选打印机未报告支持双面打印。</sys:String>

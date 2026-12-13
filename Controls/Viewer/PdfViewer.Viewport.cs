@@ -552,6 +552,13 @@ namespace KillerPDF.Controls
             // ArgumentOutOfRangeException. Bail out instead of crashing; the view just stays empty.
             if (ReadPageCount == 0) return;
             initialPage = Math.Clamp(initialPage, 0, ReadPageCount - 1);
+            double? restoreHorizontalOffset = null;
+            if (TakeSourceTextView() is { } kept)
+            {
+                fitDefault = false;
+                restoreVerticalOffset = kept.Y;
+                restoreHorizontalOffset = kept.X;
+            }
             _continuousScrollTarget = restoreVerticalOffset.HasValue ? -1 : initialPage;
             SyncPageListSelection(initialPage);
             // Coming from Grid, the shared ScrollViewer still carries the grid's overrides
@@ -614,6 +621,8 @@ namespace KillerPDF.Controls
                     PagePreviewPanel.ScrollToVerticalOffset(restoreVerticalOffset.Value);
                 else
                     ScrollContinuousToPage(initialPage);
+                if (restoreHorizontalOffset.HasValue)
+                    PagePreviewPanel.ScrollToHorizontalOffset(restoreHorizontalOffset.Value);
             });
 
             _ = RenderContinuousPages(initialPage);

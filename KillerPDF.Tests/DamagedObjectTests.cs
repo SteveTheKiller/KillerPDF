@@ -189,7 +189,7 @@ public sealed class DamagedObjectTests : IDisposable
         ["Services/PdfDataMergeWorkflow.cs"] = 2,            // the mended template
         ["Services/PdfEngineBurn.cs"] = 5,                   // the saved copy
         ["Services/PdfEngineIntegration.DamagedSave.cs"] = 9, // the members named above
-        ["Services/PdfEngineIntegration.cs"] = 77,           // edits of a working copy
+        ["Services/PdfEngineIntegration.cs"] = 79,          // edits of a working copy
         ["Services/PdfImport.cs"] = 1,                       // hints an import does without
         ["Services/PdfOverlayAnnotations.cs"] = 3,           // the saved copy
         ["Services/PdfWorkingDocument.cs"] = 1,              // picture selection, which skips a page it cannot read

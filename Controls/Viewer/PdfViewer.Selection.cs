@@ -97,6 +97,7 @@ namespace KillerPDF.Controls
                 return Cursors.Arrow;
             var runs = SelectionPageRuns(pageIdx);
             if (runs is null || runs.Chars.Count == 0) return Cursors.Arrow;
+            if (IsOverSourceText(pageIdx, pos)) return Cursors.SizeAll;   // #565: a drag from here moves the framed text
             var (px, py) = CanvasToPdf(pageIdx, pos, rd.w, rd.h, runs);
             return TextRunService.IsOverText(runs, px, py) ? Cursors.IBeam : Cursors.Arrow;
         }
@@ -217,8 +218,11 @@ namespace KillerPDF.Controls
                 // Plain click: the annotation under the press (e.g. a highlight box covering this
                 // paragraph) gets selected, exactly as it did before flowing selection existed.
                 // (Select tool only - a highlight-tool click just drops the empty gesture.)
+                int clickPage = _txtSelAnchor.Page;
                 ClearTextSelection();
-                if (commitTool is null && clickAnnot is not null) SelectAnnotation(clickAnnot, clickBounds);
+                if (commitTool is not null) return;
+                if (clickAnnot is not null) SelectAnnotation(clickAnnot, clickBounds);
+                else if (!_txtSelDragStarted) SelectSourceTextAt(clickPage, _txtSelDownPos);
                 return;
             }
             if (commitTool is EditTool hlTool)

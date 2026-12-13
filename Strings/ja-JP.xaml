@@ -1840,6 +1840,13 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_St_TextEditedChosenFont">ページ内の行を {0} で変更しました。</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">元のフォントでは新しい文字を表示できないため、ページ内の行を {0} で変更しました。</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">行を変更できませんでした: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">行を選択しました。ドラッグで移動できます。もう一度クリックすると段落全体を選択します。</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">行を選択しました。ドラッグまたは方向キーで移動できます。</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">段落を選択しました。ドラッグまたは方向キーで移動できます。</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">テキストを移動しました。</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">テキストを移動できませんでした: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">テキストはページの外に移動できないため、元の位置に戻しました。</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">このテキストにはカバーまたは墨消しマークが重なっているため、移動できません。</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">この行はスキャン上の認識済みテキストのため、編集では代わりに覆い隠します。</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">この行はページ内で変更できないため、編集では代わりに覆い隠します。</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">選択したプリンターは両面印刷の対応状況を報告していません。</sys:String>

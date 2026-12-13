@@ -1763,6 +1763,8 @@ public static partial class PdfContentRedaction
         // False once the clip comes from anything but one axis-aligned rectangle, since the
         // clip bounds then say less than the real clip does.
         internal bool ClipIsRectangle { get; init; } = true;
+        // The clips in force one by one, kept only while text is being moved.
+        internal ClipLevel? ClipLevel { get; init; }
         internal bool SoftMasked { get; init; }
         internal double? NonstrokingAlpha { get; init; } = 1;
         internal string? BlendMode { get; init; } = "Normal";
@@ -1783,7 +1785,8 @@ public static partial class PdfContentRedaction
         PdfContentBounds[] regions, bool textOnly, Dictionary<PdfDictionary, PdfExtractionFont?> fonts,
         CancellationToken cancellationToken, bool glyphsOnly = false, PdfRgbColor[]? fills = null,
         LineInsertion? insertion = null, Dictionary<object, Dictionary<uint, PdfDecodedCharacter>>? usedCodes = null,
-        RetiredContent? retired = null, Func<PdfContentBounds, TextState, Matrix, bool>? glyphFilter = null)
+        RetiredContent? retired = null, Func<PdfContentBounds, TextState, Matrix, bool>? glyphFilter = null,
+        TextRelocation? relocation = null)
     {
         private static readonly PdfName FontCategory = Name("Font");
         private static readonly PdfName XObjectCategory = Name("XObject");
@@ -1929,6 +1932,7 @@ public static partial class PdfContentRedaction
                 resolveColorComponents: name => ColorComponents(scope, name),
                 compatibilityRecovery: document.UsesCompatibilityRecovery, cancellationToken: cancellationToken);
             bool localChanged = false;
+            var clips = new List<ClipLevel>();
             // A page with neither regions nor hidden areas here is only looked at for what it draws.
             bool drawsOnly = Judging && regions.Length == 0 && _hidden.Length == 0 && !textOnly;
             foreach (PdfContentInstruction instruction in instructions)
@@ -2042,6 +2046,8 @@ public static partial class PdfContentRedaction
                         {
                             if (textOnly) { MarkRemoved(); break; }
                             insertion?.Paint(state.Clip);
+                            relocation?.Paint(state, state.Clip);
+                            if (relocation is not null) TextRelocation.Keep(state, null);
                             if (!glyphsOnly && regions.Any(region => Overlaps(state.Clip, region)))
                             {
                                 if (regions.Any(region => Inside(state.Clip, region))) { MarkRemoved(); RemovedPaths++; break; }
@@ -2106,6 +2112,9 @@ public static partial class PdfContentRedaction
                 }
             }
             while (marked.Count > 0) EndMarkedContent();
+            // Last to first, so each clip is still where it was written.
+            for (int index = clips.Count - 1; index >= 0; index--)
+                if (clips[index].Openings.Count > 0) clips[index].Open(output);
             if (!glyphsOnly && scope.KeepEverything && scope.ReplacedNamedDescription)
             {
                 Reasons.Add("MarkedContentResource");
@@ -2129,6 +2138,8 @@ public static partial class PdfContentRedaction
             void MarkRemoved()
             {
                 localChanged = true;
+                // Moved text still says what its tags say.
+                if (relocation is not null) return;
                 var frames = marked.ToArray();
                 marked.Clear();
                 for (int index = frames.Length - 1; index >= 0; index--)
@@ -2199,24 +2210,30 @@ public static partial class PdfContentRedaction
             void ShowAndEmit(PdfContentInstruction instruction, PdfContentInstruction[] prefix, PdfObject value)
             {
                 if (!insideText || drawsOnly || value is not PdfString source) { Emit(instruction); return; }
-                List<PdfObject>? items = Show(source, out bool removed);
+                Matrix start = text;
+                List<PdfObject>? taken = relocation is null ? null : [];
+                List<PdfObject>? items = Show(source, out bool removed, taken);
                 if (!removed || items is null) { Emit(instruction); return; }
                 output.AddRange(prefix);
                 output.Add(new PdfContentInstruction("TJ", 0, [new PdfArray(Merge(items))]));
+                relocation?.Write(output, state, start, text, line, Merge(taken!));
                 insertion?.WritePending(output, state, text, line, scope, depth);
             }
 
             void ShowArray(PdfContentInstruction instruction, PdfArray array)
             {
                 if (!insideText || drawsOnly) { Emit(instruction); return; }
+                Matrix start = text;
+                List<PdfObject>? taken = relocation is null ? null : [];
                 var items = new List<PdfObject>();
-                bool removedAny = false;
+                bool removedAny = false, unread = false;
                 foreach (PdfObject item in array)
                 {
                     if (item is PdfString source)
                     {
-                        List<PdfObject>? shown = Show(source, out bool removed);
+                        List<PdfObject>? shown = Show(source, out bool removed, taken);
                         removedAny |= removed;
+                        unread |= shown is null;
                         if (shown is null) items.Add(item);
                         else items.AddRange(shown);
                     }
@@ -2226,19 +2243,26 @@ public static partial class PdfContentRedaction
                         text = state.Font?.IsVertical == true ? text.Move(0, -adjustment / 1000 * state.Size)
                             : text.Move(-adjustment / 1000 * state.Size * state.Scale, 0);
                         items.Add(item);
+                        taken?.Add(item);
                     }
                 }
                 if (!removedAny) { Emit(instruction); return; }
+                // A string that cannot be read has no known width, so nothing after it has a known place.
+                if (unread && relocation is not null) ThrowIfBlocked(PdfTextLineBlocker.UnreadableText);
                 output.Add(new PdfContentInstruction("TJ", 0, [new PdfArray(Merge(items))]));
+                relocation?.Write(output, state, start, text, line, Merge(taken!));
                 insertion?.WritePending(output, state, text, line, scope, depth);
             }
 
-            List<PdfObject>? Show(PdfString source, out bool removed)
+            // The items to show in place of the string, with a gap for each glyph taken out. What was
+            // taken goes to the other list the other way around, with a gap for each glyph that stays.
+            List<PdfObject>? Show(PdfString source, out bool removed, List<PdfObject>? taken = null)
             {
                 removed = false;
                 PdfExtractionFont? font = state.Font;
                 if (font is null)
                 {
+                    if (relocation is not null) TextRelocation.Keep(state, null);
                     if (source.Bytes.Length > 0)
                     {
                         Reasons.Add("UnreadableFont");
@@ -2250,12 +2274,14 @@ public static partial class PdfContentRedaction
                 try { characters = font.Decode(source.Bytes); }
                 catch (Exception error) when (error is FormatException or ArgumentException or NotSupportedException)
                 {
+                    if (relocation is not null) TextRelocation.Keep(state, null);
                     Reasons.Add("UndecodableText");
                     RefuseUnplacedText();
                     return null;
                 }
                 if (characters.Sum(character => character.ByteLength) != source.Bytes.Length)
                 {
+                    if (relocation is not null) TextRelocation.Keep(state, null);
                     Reasons.Add("UndecodableText");
                     RefuseUnplacedText();
                     return null;
@@ -2300,21 +2326,23 @@ public static partial class PdfContentRedaction
                         if (part == HiddenOverlap.Whole || textOnly && part != HiddenOverlap.None) covered = true;
                         else if (part == HiddenOverlap.Unclear) Reasons.Add(SharedContentReason);
                     }
+                    bool marks = character.Text.Any(letter => !char.IsWhiteSpace(letter));
                     if (covered)
                     {
                         if (state.Size == 0) Reasons.Add("ZeroSizeText");
                         insertion?.Observe(state, text, BarredFromParagraphs(), bounds);
                         Flush();
-                        double displacement = font.IsVertical
-                            ? vertical.Advance + (state.Size == 0 ? 0 : spacing * 1000 / state.Size)
-                            : font.GetWidth(character.Code) + (state.Size == 0 ? 0 : spacing * 1000 / state.Size);
-                        items.Add(new PdfReal(-displacement));
+                        if (marks) relocation?.Take(state, bounds);
+                        items.Add(Gap());
+                        taken?.Add(new PdfString(source.Bytes.Slice(offset, character.ByteLength).ToArray(), source.Form));
                         removed = true;
                         RemovedGlyphs++;
                     }
                     else
                     {
                         kept.AddRange(source.Bytes.Slice(offset, character.ByteLength).ToArray());
+                        taken?.Add(Gap());
+                        if (relocation is not null && marks) TextRelocation.Keep(state, bounds);
                         // Text painted after a replacement is opaque too, where it leaves a mark. The middle of
                         // the glyph stands for it: the next line's ascenders can reach into the box around this
                         // one's descenders without either touching the other.
@@ -2323,6 +2351,8 @@ public static partial class PdfContentRedaction
                             insertion.Paint(new PdfContentBounds(shown.Left + shown.Width * 0.2, shown.Bottom + shown.Height * 0.2,
                                 shown.Right - shown.Width * 0.2, shown.Top - shown.Height * 0.2));
                     }
+                    PdfReal Gap() => new(-((font.IsVertical ? vertical.Advance : font.GetWidth(character.Code))
+                        + (state.Size == 0 ? 0 : spacing * 1000 / state.Size)));
                     offset += character.ByteLength;
                     text = font.IsVertical ? text.Move(0, advanceY + spacing) : text.Move(width + spacing * state.Scale, 0);
                 }
@@ -2458,6 +2488,7 @@ public static partial class PdfContentRedaction
                 {
                     PdfContentBounds bounds = Visible(Transform(new PdfContentBounds(0, 0, 1, 1), state.Ctm));
                     insertion?.Paint(bounds);
+                    KeepDrawing(bounds, Transform(new PdfContentBounds(0, 0, 1, 1), state.Ctm));
                     if (Recording) retired!.CoverImage(xobject, OwnAreas(bounds, state.Ctm));
                     // A dropped or repainted image is retired with its masks, so the original samples
                     // cannot stay behind through a resource dictionary another page shares or inherits.
@@ -2564,6 +2595,7 @@ public static partial class PdfContentRedaction
                         rewritten = Rewrite(formBytes, formScope, state with
                         {
                             Ctm = formCtm, Clip = formClip,
+                            ClipLevel = relocation is null || formClip == state.Clip ? state.ClipLevel : new ClipLevel(state.ClipLevel, formClip),
                             HighlightPaintKnown = state.HighlightPaintKnown && !xobject.Dictionary.ContainsKey(Name("Group"))
                         },
                             depth + 1, out formChanged);
@@ -2685,6 +2717,7 @@ public static partial class PdfContentRedaction
                 if (textOnly) { MarkRemoved(); return; }
                 PdfContentBounds bounds = Visible(Transform(new PdfContentBounds(0, 0, 1, 1), state.Ctm));
                 insertion?.Paint(bounds);
+                KeepDrawing(bounds, Transform(new PdfContentBounds(0, 0, 1, 1), state.Ctm));
                 HiddenOverlap part = HiddenPart(Transform(new PdfContentBounds(0, 0, 1, 1), state.Ctm));
                 if (part == HiddenOverlap.Whole) { MarkRemoved(); return; }
                 if (part != HiddenOverlap.None) Reasons.Add(SharedContentReason);
@@ -2823,6 +2856,23 @@ public static partial class PdfContentRedaction
                 // text is not over it. A hairline has no width in page units, so its path stands for it.
                 if (insertion is not null && pathPoints.Count > 0 && stroked)
                     foreach (PdfContentBounds edge in StrokeEdges(bounds, paint.Operator)) insertion.Paint(Visible(edge));
+                bool ruleMoved = false;
+                if (relocation is not null && pathPoints.Count > 0 && paint.Operator != "n")
+                {
+                    bool fills = paint.Operator is not ("S" or "s");
+                    if (!pendingClip && (fills && !stroked && IsAxisAlignedRectangle(pendingPath, pathPoints)
+                        || paint.Operator == "S" && pendingPath.Count == 2 && pathPoints.Count == 2))
+                        ruleMoved = relocation.TryMoveRule(output, state, pendingPath, paint,
+                            stroked ? PdfContentBounds.Union(StrokeEdges(bounds, paint.Operator)) : bounds);
+                    if (ruleMoved) localChanged = true;
+                    else
+                    {
+                        TextRelocation.Keep(state, stroked ? StrokeBounds(bounds, state) : bounds);
+                        if (fills) foreach (PdfContentBounds part in PaintedParts(false)) relocation.Paint(state, part);
+                        if (stroked) foreach (PdfContentBounds edge in StrokeEdges(bounds, paint.Operator)) relocation.Paint(state, Visible(edge));
+                    }
+                }
+                int written = output.Count;
                 bool painted = !textOnly && !glyphsOnly && paint.Operator != "n" && pathPoints.Count > 0;
                 bool removable = painted && !pendingClip && regions.Any(region => Inside(paintedBounds, region));
                 if (textOnly)
@@ -2856,10 +2906,20 @@ public static partial class PdfContentRedaction
                         output.Add(paint);
                     }
                 }
-                else
+                else if (!ruleMoved)
                 {
                     output.AddRange(pendingPath);
                     output.Add(paint);
+                }
+                if (pendingClip && pathPoints.Count > 0 && relocation is not null)
+                {
+                    var level = new ClipLevel(state.ClipLevel, bounds)
+                    {
+                        CanOpen = paint.Operator == "n" && IsAxisAlignedRectangle(pendingPath, pathPoints),
+                        Ctm = state.Ctm, Start = written, Count = output.Count - written
+                    };
+                    clips.Add(level);
+                    state = state with { ClipLevel = level };
                 }
                 if (pendingClip && pathPoints.Count > 0)
                     state = state with
@@ -2874,6 +2934,13 @@ public static partial class PdfContentRedaction
             }
 
             PdfContentBounds Visible(PdfContentBounds bounds) => Intersect(bounds, state.Clip);
+
+            void KeepDrawing(PdfContentBounds visible, PdfContentBounds whole)
+            {
+                if (relocation is null) return;
+                TextRelocation.Keep(state, whole);
+                relocation.Paint(state, visible);
+            }
 
             HiddenOverlap HiddenPart(PdfContentBounds bounds) => Hidden(bounds, _hidden);
 

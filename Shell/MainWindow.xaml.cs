@@ -448,6 +448,7 @@ namespace KillerPDF.Shell
             // its page counter, jump box and sidebar selection never moved as it scrolled.
             Viewer.WireScrollChanged();      // handler moved into the control with the render pipeline
             ViewerB.WireScrollChanged();
+            PreviewMouseDown += (_, e) => { if (ActiveViewer.CommitSourceTextNudgeForPress(e.OriginalSource)) e.Handled = true; };
             PreviewMouseDown += NavHistory_PreviewMouseDown;        // mouse back/forward buttons retrace jumps
             MainContentGrid.SizeChanged += (_, _) => ScheduleFadeRefresh();
             // The sidebar column resizes via the splitter / collapse; track its width so the tab-strip

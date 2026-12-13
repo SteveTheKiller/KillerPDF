@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.12] - Unreleased
 
-1.9.12 imports forms whose field names are already in use, and reads a null catalog, page or resource entry as no entry, which ISO 32000-2 says it is.
+1.9.12 moves text inside a page's content, imports forms whose field names are already in use, and reads a null catalog, page or resource entry as no entry, which ISO 32000-2 says it is.
 
 ### Fixed
 
@@ -18,6 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
+- `PdfTextMover.Move` moves the line or, with `PdfTextMove.WholeArea`, all the text in an area of a page, as an incremental update. Each glyph is drawn again from its own code, so font, size, color, spacing, drawing order and tags stay the same, and a thin underline goes with its text. It throws `NotSupportedException` when the text can't be read or drawn visibly, or when the page would cover it or cut it off in its new place (#565).
 - `PdfDocumentWriteOptions.OmitNullEntries` leaves out a dictionary entry that refers to a null object. It is off by default.
 
 ## [1.9.11] - 2026-12-10

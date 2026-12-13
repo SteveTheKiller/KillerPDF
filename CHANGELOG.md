@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [1.9.12] - Unreleased
 
-1.9.12 keeps working on PDFs with a damaged object, merges forms that use the same field names, copies labels in reading order on pages that are themselves turned, turns a link's right-click menu into a row of tiles and marks the document tab under the pointer.
+1.9.12 moves a page's own text by dragging it, keeps working on PDFs with a damaged object, merges forms that use the same field names, copies labels in reading order on pages that are themselves turned, turns a link's right-click menu into a row of tiles and marks the document tab under the pointer.
 
 ### Fixed
 
@@ -27,6 +27,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
+- A page's own text can be moved. Click a line with the Select tool, then drag it. Click it a second time to take its whole paragraph, or to move it with the arrow keys. An outline shows where it will land, Esc puts it back, and Undo works. The text keeps its font, size and color, and it has to stay on its page. Links and highlights over the text stay where they were, and the text around it doesn't reflow (#565).
 - Holding Shift while you draw with the Line tool switches Level for that line, so a level line can slant and a free one can snap (#566).
 
 ## [1.9.11] - 2026-12-10

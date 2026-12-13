@@ -1850,6 +1850,13 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_St_TextEditedChosenFont">페이지에서 {0}(으)로 줄을 변경했습니다.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">원래 글꼴로는 새 문자를 표시할 수 없어 페이지에서 {0}(으)로 줄을 변경했습니다.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">줄을 변경할 수 없습니다: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">줄을 선택했습니다. 끌어서 이동하거나 다시 클릭하여 단락 전체를 선택하세요.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">줄을 선택했습니다. 끌거나 화살표 키를 사용하여 이동하세요.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">단락을 선택했습니다. 끌거나 화살표 키를 사용하여 이동하세요.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">텍스트를 이동했습니다.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">텍스트를 이동할 수 없습니다: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">텍스트는 해당 페이지를 벗어날 수 없어 원래 위치로 되돌렸습니다.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">이 텍스트 위에 덮개 또는 교정 표시가 있어 이동할 수 없습니다.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">이 줄은 스캔 위에 인식된 텍스트이므로 대신 편집 내용으로 덮습니다.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">이 줄은 페이지에서 변경할 수 없으므로 대신 편집 내용으로 덮습니다.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">선택한 프린터가 양면 인쇄 지원을 보고하지 않습니다.</sys:String>

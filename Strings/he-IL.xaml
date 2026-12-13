@@ -1889,6 +1889,13 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_St_TextEditedChosenFont">השורה שונתה בעמוד, בגופן {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">השורה שונתה בעמוד, בגופן {0}, משום שהגופן שלה אינו יכול להציג את התווים החדשים.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">לא ניתן היה לשנות את השורה: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">השורה נבחרה. גרור אותה כדי להזיז אותה, או לחץ עליה שוב לבחירת הפסקה כולה.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">השורה נבחרה. גרור אותה או השתמש במקשי החצים כדי להזיז אותה.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">הפסקה נבחרה. גרור אותה או השתמש במקשי החצים כדי להזיז אותה.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">הטקסט הוזז.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">לא ניתן היה להזיז את הטקסט: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">הטקסט חייב להישאר בעמוד שלו, ולכן הוא חזר למקומו.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">כיסוי או סימן השחרה מונח מעל טקסט זה, ולכן לא ניתן להזיז אותו.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">שורה זו היא טקסט שזוהה מעל סריקה, ולכן העריכה מכסה אותה במקום זאת.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">לא ניתן לשנות שורה זו בעמוד, ולכן העריכה מכסה אותה במקום זאת.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">המדפסת שנבחרה אינה מדווחת על תמיכה בהדפסה דו-צדדית.</sys:String>

@@ -1828,6 +1828,13 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_St_TextEditedChosenFont">Wiersz zmieniony na stronie, czcionką {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Wiersz zmieniony na stronie, czcionką {0}, ponieważ jego własna czcionka nie pokazuje nowych znaków.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Nie udało się zmienić wiersza: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Wybrano wiersz. Przeciągnij go, aby go przenieść, lub kliknij ponownie, aby wybrać cały akapit.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Wybrano wiersz. Przenieś go, przeciągając lub używając klawiszy strzałek.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Wybrano akapit. Przenieś go, przeciągając lub używając klawiszy strzałek.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Tekst przeniesiony.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Nie udało się przenieść tekstu: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Tekst musi pozostać na swojej stronie, więc wrócił na miejsce.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Na tym tekście leży zakrycie lub oznaczenie redakcji, więc nie można go przenieść.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Ten wiersz to rozpoznany tekst nad skanem, więc edycja zamiast tego go zakrywa.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Tego wiersza nie można zmienić na stronie, więc edycja zamiast tego go zakrywa.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Wybrana drukarka nie zgłasza obsługi drukowania dwustronnego.</sys:String>

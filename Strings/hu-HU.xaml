@@ -1827,6 +1827,13 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_St_TextEditedChosenFont">A sor megváltozott az oldalon, {0} betűtípussal.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">A sor megváltozott az oldalon, {0} betűtípussal, mert a saját betűtípusa nem tudja megjeleníteni az új karaktereket.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">A sort nem sikerült módosítani: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Sor kijelölve. Húzza el az áthelyezéshez, vagy kattintson rá újra a teljes bekezdés kijelöléséhez.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Sor kijelölve. Húzással vagy a nyílbillentyűkkel helyezheti át.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Bekezdés kijelölve. Húzással vagy a nyílbillentyűkkel helyezheti át.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Szöveg áthelyezve.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">A szöveget nem sikerült áthelyezni: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">A szövegnek a saját oldalán kell maradnia, ezért visszakerült a helyére.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">A szöveg fölött fedőréteg vagy kitakarási jelölés van, ezért nem helyezhető át.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Ez a sor egy szkennelt kép fölötti felismert szöveg, ezért a szerkesztés inkább letakarja.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Ez a sor nem módosítható az oldalon, ezért a szerkesztés inkább letakarja.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">A kiválasztott nyomtató nem jelzi a kétoldalas nyomtatás támogatását.</sys:String>

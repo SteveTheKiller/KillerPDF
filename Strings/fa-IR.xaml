@@ -1889,6 +1889,13 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_St_TextEditedChosenFont">خط در صفحه و با {0} تغییر کرد.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">خط در صفحه و با {0} تغییر کرد، زیرا قلم خودش نمی‌تواند نویسه‌های جدید را نشان دهد.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">تغییر خط ممکن نبود: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">خط انتخاب شد. برای جابه‌جایی آن را بکشید، یا برای انتخاب کل پاراگراف دوباره روی آن کلیک کنید.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">خط انتخاب شد. برای جابه‌جایی آن را بکشید یا از کلیدهای جهت‌نما استفاده کنید.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">پاراگراف انتخاب شد. برای جابه‌جایی آن را بکشید یا از کلیدهای جهت‌نما استفاده کنید.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">متن جابه‌جا شد.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">جابه‌جایی متن ممکن نبود: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">متن باید در صفحه خودش بماند، بنابراین به جای قبلی برگشت.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">یک پوشش یا علامت پوشاندن روی این متن قرار دارد، بنابراین نمی‌توان آن را جابه‌جا کرد.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">این خط متن تشخیص‌داده‌شده روی یک اسکن است، بنابراین ویرایش به‌جای آن، روی آن را می‌پوشاند.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">این خط را نمی‌توان در صفحه تغییر داد، بنابراین ویرایش به‌جای آن، روی آن را می‌پوشاند.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">چاپگر انتخاب‌شده پشتیبانی از چاپ دورو را گزارش نمی‌کند.</sys:String>

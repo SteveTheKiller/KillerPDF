@@ -1843,6 +1843,13 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_St_TextEditedChosenFont">Жол бетте {0} қаріпімен өзгертілді.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Жол бетте {0} қаріпімен өзгертілді, себебі өз қаріпі жаңа таңбаларды көрсете алмайды.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">Жолды өзгерту мүмкін болмады: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Жол таңдалды. Жылжыту үшін оны сүйреңіз немесе бүкіл абзацты таңдау үшін қайта басыңыз.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Жол таңдалды. Жылжыту үшін оны сүйреңіз немесе көрсеткі пернелерін пайдаланыңыз.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Абзац таңдалды. Жылжыту үшін оны сүйреңіз немесе көрсеткі пернелерін пайдаланыңыз.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Мәтін жылжытылды.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">Мәтінді жылжыту мүмкін болмады: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">Мәтін өз бетінде қалуы керек, сондықтан ол орнына қайтарылды.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Бұл мәтіннің үстінде жабын немесе қаралау белгісі бар, сондықтан оны жылжытуға болмайды.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Бұл жол сканерленген бет үстіндегі танылған мәтін, сондықтан өңдеу оның орнына оны жабады.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Бұл жолды бетте өзгерту мүмкін емес, сондықтан өңдеу оның орнына оны жабады.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Таңдалған принтер екі жақты басып шығаруды қолдайтынын хабарламайды.</sys:String>

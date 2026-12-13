@@ -1851,6 +1851,13 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_St_TextEditedChosenFont">Line changed in the page, in {0}.</sys:String>
     <sys:String x:Key="Str_St_TextEditedSubstitute">Line changed in the page, in {0}, because its own font can't show the new characters.</sys:String>
     <sys:String x:Key="Str_St_TextEditFailed">The line could not be changed: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextLineSelected">Line selected. Drag it to move it, or click it again for the whole paragraph.</sys:String>
+    <sys:String x:Key="Str_St_TextLineReady">Line selected. Drag it or use the arrow keys to move it.</sys:String>
+    <sys:String x:Key="Str_St_TextParagraphSelected">Paragraph selected. Drag it or use the arrow keys to move it.</sys:String>
+    <sys:String x:Key="Str_St_TextMoved">Text moved.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveFailed">The text could not be moved: {0}</sys:String>
+    <sys:String x:Key="Str_St_TextMoveOffPage">The text has to stay on its page, so it went back.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">A cover or redaction mark lies over this text, so it can't be moved.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">This line is recognized text over a scan, so the edit covers it instead.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">This line can't be changed in the page, so the edit covers it instead.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">The selected printer doesn't report two-sided support.</sys:String>
