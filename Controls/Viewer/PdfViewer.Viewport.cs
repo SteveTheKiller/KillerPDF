@@ -606,8 +606,8 @@ namespace KillerPDF.Controls
                     RenderAllAnnotations(annotPage);
 
             // Re-apply the view's zoom now that _continuousPageW is known. Honor the saved fit mode; for a
-            // custom (None) zoom, keep the exact level on a tab restore or view-mode switch (fitDefault=false)
-            // instead of snapping to fit-page. Fresh opens and reloads use the default and still fit the page.
+            // custom (None) zoom, keep the exact level on a tab restore, view-mode switch or page edit
+            // (fitDefault=false) instead of snapping to fit-page. Fresh opens use the default and fit the page.
             if (_active?.PendingZoom != null) RestoreManualZoom();
             else if (_fitMode == FitMode.Width) FitToWidth();
             else if (_fitMode == FitMode.Page) FitToPage();
@@ -1914,6 +1914,8 @@ namespace KillerPDF.Controls
             var margin = _viewMode == ViewMode.Grid
                 ? new Thickness(0, 0, GridGapPx / Math.Max(0.01, _zoomLevel), GridGapPx / Math.Max(0.01, _zoomLevel))
                 : new Thickness(0);
+            // A page drawn by an earlier pass can arrive after a reload emptied the Grid, before its slot is there.
+            EnsureGridSlotsThrough(pi);
             // A Grid page laid out ahead of its bitmap has an empty slot at its index: fill that slot in place.
             if (_viewMode == ViewMode.Grid && pi < _pageContentPanel.Children.Count
                 && _pageContentPanel.Children[pi] is Border { Child: null } slot)

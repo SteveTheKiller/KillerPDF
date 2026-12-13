@@ -88,6 +88,17 @@ public sealed class GridJumpTests
         Assert.Contains("if (_viewMode == ViewMode.Grid && _gridTileBudget > 0 && GridTileBudget() != _gridTileBudget)", timer, StringComparison.Ordinal);
     }
 
+    // A page edit empties the Grid, and a pass already under way could add its page before the slots were laid out
+    // again. Page 3 then took page 2's slot and page 2 went to the end, so Grid showed page 1 and then page 3.
+    [Fact]
+    public void AGridPageArrivingBeforeItsSlotStillLandsInPageOrder()
+    {
+        string tile = Between(Viewport(), "private void AddSecondaryTile(", "private void ScrollToGridTile(");
+        int slots = tile.IndexOf("EnsureGridSlotsThrough(pi);", StringComparison.Ordinal);
+
+        Assert.True(slots >= 0 && slots < tile.IndexOf("_pageContentPanel.Children[pi] is Border { Child: null } slot", StringComparison.Ordinal));
+    }
+
     private static string Viewport() => File.ReadAllText(Path.Combine(Root(), "Controls", "Viewer", "PdfViewer.Viewport.cs"));
 
     private static string Between(string source, string start, string end)

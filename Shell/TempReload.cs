@@ -146,8 +146,12 @@ namespace KillerPDF.Shell
                 _continuousRenderCts?.Cancel();
                 _continuousSharpenCts?.Cancel();
             }
+            // An edit to what is on a page leaves the reader where they were. One that adds, removes, moves or
+            // turns pages remaps the rotations, and goes to the page it picked.
+            var place = remapRotations is null && !preserveRenderedPages ? ActiveViewer.CapturePlace() : null;
             _doc = candidateDocument;
             _currentFile = tempPath;
+            if (place is not null) ActiveViewer.KeepPlaceThroughReload(place);
             doc.Close();
             // The working copy this edit replaced still holds what the edit removed, such as text
             // under a redaction. Undo keeps its own bytes in memory, so the file goes now rather than
@@ -199,7 +203,7 @@ namespace KillerPDF.Shell
             {
                 int contIdx = PageList.SelectedIndex;
                 Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,
-                    (Action)(() => ActiveViewer.SetupContinuousView(contIdx)));
+                    (Action)(() => ActiveViewer.SetupContinuousView(contIdx, fitDefault: false)));
                 return;
             }
 

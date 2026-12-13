@@ -188,7 +188,6 @@ public partial class PdfViewer
             return;
         }
         var (x, y) = SourceTextMove.PageOffset(moved, pw, ph, cw, ch, rotation);
-        var place = CapturePlace();
         Mouse.OverrideCursor = Cursors.Wait;
         try
         {
@@ -203,7 +202,6 @@ public partial class PdfViewer
         ReportResult(Loc("Str_St_TextMoved"));
 
         if (_doc is not { } document) return;
-        KeepPlaceThroughReload(place);
         var landed = new SourceTextSelection(document, text.Page, text.Pick.Shifted(x, y), text.Line.Shifted(x, y));
         KeepSourceText(landed);
         // The page finishes loading after this returns, and that clears whatever is selected.

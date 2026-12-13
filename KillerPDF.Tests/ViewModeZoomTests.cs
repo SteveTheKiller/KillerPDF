@@ -37,8 +37,8 @@ public sealed class ViewModeZoomTests
         Assert.Contains("SetupContinuousView(idx, fitDefault: false);", code);
     }
 
-    // Reloads after a save or a page edit call SetupContinuousView without fitDefault and fit the page as
-    // before #521; only the view-mode switch passes false to keep a custom zoom.
+    // A fresh open fits the page. The view-mode switch (#521) and the reload after a page edit pass false to keep
+    // a custom zoom.
     [Fact]
     public void SetupContinuousViewStillFitsByDefault()
     {

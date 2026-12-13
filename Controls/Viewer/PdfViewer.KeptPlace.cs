@@ -4,24 +4,24 @@ using KillerPDF.Services;
 
 namespace KillerPDF.Controls;
 
-// A reload fits the page and scrolls to its top. Moving page text, undo and redo reload too, and would lose the
-// reader's zoom and place each time, so they hand the place over to the view that is built next.
+// A page edit, undo and redo reload the document, which builds the view again at the top of the page. They hand
+// the reader's zoom and place over to that view, so neither is lost each time.
 public partial class PdfViewer
 {
     // Tops are the page tops of a continuous view, empty in the others.
-    private sealed record ReaderPlace(int Page, Point Offset, double Zoom, double[] Tops);
+    internal sealed record ReaderPlace(int Page, Point Offset, double Zoom, double[] Tops);
     private (PdfWorkingDocument Owner, ReaderPlace Place)? _keptPlace;
 
     /// <summary>The place handed over for the document on screen, until its view has settled.</summary>
     private ReaderPlace? KeptPlace => _keptPlace is { } kept && ReferenceEquals(kept.Owner, _doc) ? kept.Place : null;
 
     // An undo right after a move can come before the view was built again, when the offsets are not the reader's yet.
-    private ReaderPlace CapturePlace() => KeptPlace ?? new ReaderPlace(_currentPage,
+    internal ReaderPlace CapturePlace() => KeptPlace ?? new ReaderPlace(_currentPage,
         new Point(PagePreviewPanel.HorizontalOffset, PagePreviewPanel.VerticalOffset), _zoomLevel,
         _viewMode.IsContinuous() ? [.. _continuousTops] : []);
 
     /// <summary>Call once the replacement document is in place.</summary>
-    private void KeepPlaceThroughReload(ReaderPlace place)
+    internal void KeepPlaceThroughReload(ReaderPlace place)
     {
         if (_doc is not { } document) return;
         _keptPlace = (document, place);

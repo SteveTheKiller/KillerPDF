@@ -50,10 +50,30 @@ public sealed class SourceTextPressPinTests
 
         int kept = setup.IndexOf("KeptPlace is { } kept", StringComparison.Ordinal);
         Assert.True(kept > 0 && kept < setup.IndexOf("_continuousScrollTarget = ", StringComparison.Ordinal));
-        Assert.True(move.IndexOf("var place = CapturePlace();", StringComparison.Ordinal)
-            < move.IndexOf("SaveTempAndReload(", StringComparison.Ordinal));
-        Assert.Contains("KeepPlaceThroughReload(place);", move);
+        Assert.Contains("SaveTempAndReload(", move);
         Assert.DoesNotContain("selectedPageAfterReload", move);
+        Assert.DoesNotContain("remapRotations", move);
+    }
+
+    // Every page edit reloads here, so this is where a text edit, a crop or a removed link keeps the place. An
+    // edit that adds, removes, moves or turns pages passes remapRotations and goes to the page it picks instead.
+    [Fact]
+    public void AnEditToWhatIsOnAPageKeepsTheZoomAndTheScrollPosition()
+    {
+        string reload = Between(Source("Shell", "TempReload.cs"), "private void SaveTempAndReload(", "private bool WorkingCopyInUse(");
+
+        int captured = reload.IndexOf("var place = remapRotations is null && !preserveRenderedPages ? ActiveViewer.CapturePlace() : null;", StringComparison.Ordinal);
+        int published = reload.IndexOf("_doc = candidateDocument;", StringComparison.Ordinal);
+        int kept = reload.IndexOf("if (place is not null) ActiveViewer.KeepPlaceThroughReload(place);", StringComparison.Ordinal);
+        Assert.True(captured > 0 && captured < published && published < kept);
+        Assert.True(kept < reload.IndexOf("ActiveViewer.SetupContinuousView(", StringComparison.Ordinal));
+    }
+
+    // Continuous fitted the page after every page edit, where the other views keep the reader's own zoom.
+    [Fact]
+    public void AReloadInContinuousViewKeepsTheZoom()
+    {
+        Assert.Contains("ActiveViewer.SetupContinuousView(contIdx, fitDefault: false)", Source("Shell", "TempReload.cs"));
     }
 
     // Undo and redo share this path. It reloads the document too, so it has to hand the place over before the
