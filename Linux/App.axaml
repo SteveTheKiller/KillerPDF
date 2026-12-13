@@ -1,0 +1,10 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="KillerPDF.App">
+  <Application.Styles><SimpleTheme/></Application.Styles>
+  <Application.Resources>
+    <ResourceDictionary>
+      <FontFamily x:Key="KillerIcons">avares://KillerPDF/Fonts/#Killer Icons</FontFamily>
+      <FontFamily x:Key="IconFont">avares://KillerPDF/Fonts/#Killer Icons</FontFamily>
+      <FontFamily x:Key="MonoFont">Liberation Mono</FontFamily>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

@@ -1,0 +1,37 @@
+using System.Buffers.Binary;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+
+namespace KillerPDF.Controls;
+
+/// <summary>The window's icon, from the .ico frame drawn for its exact pixel size, or the master scaled down to it.</summary>
+public sealed class AppIcon : Avalonia.Controls.Control
+{
+    internal static readonly object Main = new();
+    private static readonly Dictionary<int, Bitmap> Frames = [];
+    public object? Source { get; set; }
+    public AppIcon() => RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
+
+    private static Bitmap Frame(int pixels)
+    {
+        if (Frames.TryGetValue(pixels, out var made)) return made;
+        using var file = Application.GetResourceStream(DialogChrome.IconUri!)!.Stream;   // set at startup, before any window
+        var all = new MemoryStream(); file.CopyTo(all);
+        var ico = all.ToArray();
+        for (int i = 0, n = BinaryPrimitives.ReadUInt16LittleEndian(ico.AsSpan(4)); i < n; i++)
+        {
+            var entry = ico.AsSpan(6 + i * 16, 16);
+            if ((entry[0] == 0 ? 256 : entry[0]) != pixels) continue;
+            return Frames[pixels] = new Bitmap(new MemoryStream(ico, BinaryPrimitives.ReadInt32LittleEndian(entry[12..]), BinaryPrimitives.ReadInt32LittleEndian(entry[8..])));
+        }
+        using var master = AssetLoader.Open(new Uri("avares://KillerPDF/Resources/app-icon-master.png"));
+        return Frames[pixels] = Bitmap.DecodeToWidth(master, pixels, BitmapInterpolationMode.HighQuality);
+    }
+    public override void Render(Avalonia.Media.DrawingContext context)
+    {
+        if (Bounds.Width <= 0 || Source == null) return;
+        double scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        var frame = Frame(Math.Max(1, (int)Math.Round(Bounds.Width * scale)));
+        context.DrawImage(frame, new Rect(0, 0, frame.PixelSize.Width, frame.PixelSize.Height), new Rect(Bounds.Size));
+    }
+}

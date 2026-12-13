@@ -60,6 +60,7 @@
     <Compile Remove="src\**" />
     <Compile Remove="tests\**" />
     <Compile Remove="tools\**" />
+    <Compile Remove="Linux\**" />
     <Compile Remove="PreviewHandler\**" />
     <Compile Remove="validation\**" />
     <!-- The update handoff arguments are parsed by the launcher and produced by the app. -->
@@ -70,6 +71,7 @@
     <EmbeddedResource Remove="src\**" />
     <EmbeddedResource Remove="tests\**" />
     <EmbeddedResource Remove="tools\**" />
+    <EmbeddedResource Remove="Linux\**" />
     <EmbeddedResource Remove="PreviewHandler\**" />
     <None Remove="engine\**" />
     <None Remove="third_party\**" />
@@ -77,6 +79,7 @@
     <None Remove="src\**" />
     <None Remove="tests\**" />
     <None Remove="tools\**" />
+    <None Remove="Linux\**" />
     <None Remove="PreviewHandler\**" />
     <Content Remove="engine\**" />
     <Content Remove="third_party\**" />
@@ -84,6 +87,7 @@
     <Content Remove="src\**" />
     <Content Remove="tests\**" />
     <Content Remove="tools\**" />
+    <Content Remove="Linux\**" />
     <Content Remove="PreviewHandler\**" />
     <Page Remove="engine\**" />
     <Page Remove="third_party\**" />
@@ -91,6 +95,7 @@
     <Page Remove="src\**" />
     <Page Remove="tests\**" />
     <Page Remove="tools\**" />
+    <Page Remove="Linux\**" />
     <Page Remove="PreviewHandler\**" />
     <Resource Remove="engine\**" />
     <Resource Remove="third_party\**" />

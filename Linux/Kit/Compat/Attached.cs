@@ -1,0 +1,59 @@
+using System.Windows;
+namespace KillerFamily.Compat;
+
+/// <summary>Attached properties the translated XAML leans on.</summary>
+public sealed class Wpf : AvaloniaObject
+{
+    /// <summary>A Visibility resource driving IsVisible.</summary>
+    public static readonly AttachedProperty<object?> VisibilityProperty = AvaloniaProperty.RegisterAttached<Wpf, Visual, object?>("Visibility");
+    /// <summary>The value a set of DataTriggers compares: it becomes a style class, "Switch/AP" as v-SwitchAP.</summary>
+    public static readonly AttachedProperty<object?> SwitchProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, object?>("Switch");
+    /// <summary>A DataTrigger that tests for True.</summary>
+    public static readonly AttachedProperty<object?> OnProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, object?>("On");
+    public static readonly AttachedProperty<bool> CompactProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, bool>("Compact");
+    /// <summary>Title bar parts that take clicks; anywhere else on the bar drags the window.</summary>
+    public static readonly AttachedProperty<bool> InChromeProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, bool>("InChrome");
+    public static void SetInChrome(StyledElement e, bool v) => e.SetValue(InChromeProperty, v);
+    public static bool GetInChrome(StyledElement e) => e.GetValue(InChromeProperty);
+    public static void SetVisibility(Visual e, object? v) => e.SetValue(VisibilityProperty, v);
+    public static object? GetVisibility(Visual e) => e.GetValue(VisibilityProperty);
+    public static void SetSwitch(StyledElement e, object? v) => e.SetValue(SwitchProperty, v);
+    public static object? GetSwitch(StyledElement e) => e.GetValue(SwitchProperty);
+    public static void SetOn(StyledElement e, object? v) => e.SetValue(OnProperty, v);
+    public static object? GetOn(StyledElement e) => e.GetValue(OnProperty);
+    public static void SetCompact(StyledElement e, bool v) => e.SetValue(CompactProperty, v);
+    public static bool GetCompact(StyledElement e) => e.GetValue(CompactProperty);
+
+    /// <summary>Shown unless the theme's opacity is 0, so a flat theme runs no blur that draws nothing.</summary>
+    public static readonly AttachedProperty<object?> OpaqueProperty = AvaloniaProperty.RegisterAttached<Wpf, Visual, object?>("Opaque");
+    public static void SetOpaque(Visual e, object? v) => e.SetValue(OpaqueProperty, v);
+    public static object? GetOpaque(Visual e) => e.GetValue(OpaqueProperty);
+
+    /// <summary>A border whose top or bottom corners go square, where an open list joins its box.</summary>
+    public static readonly AttachedProperty<string?> SquareProperty = AvaloniaProperty.RegisterAttached<Wpf, Border, string?>("Square");
+    public static void SetSquare(Border e, string? v) => e.SetValue(SquareProperty, v);
+    public static string? GetSquare(Border e) => e.GetValue(SquareProperty);
+
+    private static readonly KillerPDF.Controls.GlyphContentConverter Glyph = new();
+    static Wpf()
+    {
+        SquareProperty.Changed.AddClassHandler<Border>((e, c) =>
+        {
+            e.ClearValue(Border.CornerRadiusProperty);
+            var r = e.CornerRadius;
+            if (c.NewValue is "Top") e.CornerRadius = new(0, 0, r.BottomRight, r.BottomLeft);
+            else if (c.NewValue is "Bottom") e.CornerRadius = new(r.TopLeft, r.TopRight, 0, 0);
+        });
+        OpaqueProperty.Changed.AddClassHandler<Visual>((e, c) => e.IsVisible = c.NewValue is not 0.0);
+        VisibilityProperty.Changed.AddClassHandler<Visual>((e, c) => { if (c.NewValue is Visibility v) e.IsVisible = v == Visibility.Visible; });
+        SwitchProperty.Changed.AddClassHandler<StyledElement>((e, c) =>
+        {
+            if (Class(c.OldValue) is { } old) e.Classes.Remove(old);
+            if (Class(c.NewValue) is { } now) e.Classes.Add(now);
+        });
+        ContentControl.ContentProperty.Changed.AddClassHandler<Avalonia.Controls.Button>((e, c) =>
+            e.Classes.Set("glyph", Glyph.Convert(c.NewValue!, typeof(bool), null!, System.Globalization.CultureInfo.InvariantCulture) is true));
+        OnProperty.Changed.AddClassHandler<StyledElement>((e, c) => e.Classes.Set("t-on", c.NewValue is true));
+    }
+    private static string? Class(object? value) => value switch { null => null, string { Length: 0 } => "v-empty", _ => "v-" + string.Concat(value.ToString()!.Where(char.IsAsciiLetterOrDigit)) };
+}
