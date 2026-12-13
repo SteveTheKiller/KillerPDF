@@ -137,6 +137,8 @@ namespace KillerFamily.Compat
         public Stretch Stretch { get => GetValue(StretchProperty); set => SetValue(StretchProperty, value); }
         protected override Size MeasureOverride(Size available) => Source is { } s ? Stretch.CalculateSize(available, s.Size) : default;
         protected override Size ArrangeOverride(Size final) => Source is { } s ? Stretch.CalculateSize(final, s.Size) : default;
+        /// <summary>A window that reads right to left turns its controls around, and never a picture.</summary>
+        protected override bool BypassFlowDirectionPolicies => true;
         public sealed override void Render(Avalonia.Media.DrawingContext context)
         {
             if (Source is not { Size: { Width: > 0, Height: > 0 } size } source || Bounds.Width <= 0 || Bounds.Height <= 0) return;

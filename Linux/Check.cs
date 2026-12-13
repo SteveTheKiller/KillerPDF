@@ -8,7 +8,7 @@ namespace KillerPDF;
 
 /// <summary>Drives the real window with no display: --check script.txt. One command a line; every result is printed.
 /// open file | page n | zoom x | fit width|page | view name | theme name | search text | next | scroll dy | glide frames dy | drawn | wait ms | shot file | state
-/// click x y modifier | dclick|rclick|move x y | drag x y x y | hold x y x y (a drag that keeps the button down) | drop x y | key Name modifiers | menu file (a picture of the open menu)
+/// click x y modifier | dclick|rclick|move x y | drag x y x y | hold x y x y (a drag that keeps the button down) | drop x y | key Name modifiers | down|up Name (a key held, and let go) | language name | menu file (a picture of the open menu)
 /// A dialog holds up the step that opened it, so its answers go on the lines above that step, each after "> ":
 /// say (its words and buttons) | press Button | key Name modifiers | type text | click x y | shot file | wait.</summary>
 static class Check
@@ -74,6 +74,9 @@ static class Check
                 else if (verb == "shot" && live) Process.Start("grim", rest).WaitForExit();
                 else if (verb == "shot") { Settle(30); using var frame = window.CaptureRenderedFrame(); frame!.Save(rest); answer = $"{frame.PixelSize}"; }
                 else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "key") answer = Hand(window, verb, rest.Split(' '));
+                else if (verb == "down") window.KeyPress(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
+                else if (verb == "up") window.KeyRelease(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
+                else if (verb == "language") LocaleManager.Apply(Enum.Parse<Locale>(rest));
                 else if (verb == "type") window.KeyTextInput(rest);
                 else if (verb == "menu") { Settle(30); answer = MenuShot(rest); }
                 else if (verb == "focus") answer = Focused(window);

@@ -43,7 +43,7 @@ public sealed partial class MainWindow
     /// <summary>In the Windows window's order. The captions, the tooltips and the saved arrangement need the viewer and its first tab.</summary>
     private void StartToolbar()
     {
-        VersionLabel.Text = "v" + typeof(MainWindow).Assembly.GetName().Version?.ToString(3);
+        VersionLabel.Text = $"v{typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
         FlyoutPlacement.UsePane(ContentPane, MainContentGrid.Parent as Avalonia.Controls.Control, SidebarSide.Left);
         ToneToolbar();
         InitToolbarStyle();

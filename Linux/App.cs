@@ -95,6 +95,7 @@ public partial class App : Application
         foreach (string part in new[] { "Controls/Controls.xaml", "Controls/Picker.xaml", "AppStyles.xaml", "AppShared.xaml" }) Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerPDF/" + part)));
         Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary { Source = new Uri("pack://application:,,,/Strings/en-US.xaml") });
         LocaleManager.Initialize();
+        LayoutDirection.Install();
         Controls.GrainTexture.Publish();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

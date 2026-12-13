@@ -38,15 +38,14 @@ namespace System.Windows.Media.Imaging
         public void EndInit()
         {
             using var file = StreamSource ?? File.OpenRead(UriSource!.LocalPath);
-            _bitmap = new(file);
-            if (DecodePixelWidth <= 0 || _bitmap.PixelSize.Width <= DecodePixelWidth) return;
-            file.Position = 0; _bitmap.Dispose(); _bitmap = Avalonia.Media.Imaging.Bitmap.DecodeToWidth(file, DecodePixelWidth);
+            _bitmap = KillerFamily.Compat.PictureFrames.Load(file, DecodePixelWidth);
         }
         public void Freeze() { }
         public Size Size => _bitmap!.Size;
         public int PixelWidth => _bitmap!.PixelSize.Width;
         public int PixelHeight => _bitmap!.PixelSize.Height;
-        public void Draw(Avalonia.Media.DrawingContext context, Rect source, Rect target) => ((IImage)_bitmap!).Draw(context, source, target);
+        /// <summary>The caller asks in this picture's size, which its resolution sets, and the bitmap wants pixels.</summary>
+        public void Draw(Avalonia.Media.DrawingContext context, Rect source, Rect target) => ((IImage)_bitmap!).Draw(context, source * new Vector(PixelWidth / Size.Width, PixelHeight / Size.Height), target);
     }
     public sealed class BitmapFrame
     {
@@ -54,7 +53,7 @@ namespace System.Windows.Media.Imaging
         public static BitmapFrame Create(Avalonia.Media.Imaging.Bitmap picture) => new() { Picture = picture };
         public static BitmapFrame Create(Stream from, BitmapCreateOptions create, BitmapCacheOption cache)
         {
-            try { return new() { Picture = new(from) }; }
+            try { return new() { Picture = KillerFamily.Compat.PictureFrames.Load(from) }; }
             catch (Exception error) when (error is not OutOfMemoryException) { throw new NotSupportedException(error.Message, error); }   // as WPF reports a picture it cannot read
         }
         public int PixelWidth => Picture.PixelSize.Width;
