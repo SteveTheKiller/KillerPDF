@@ -434,14 +434,16 @@ namespace KillerPDF.Controls
             catch { return null; }
         }
 
-        internal void ClearSelection()
+        internal void ClearSelection() => ClearSelection(keepSourceText: false);
+
+        private void ClearSelection(bool keepSourceText)
         {
             // A page render can land mid-resize and clear the selection before the mouse-up. Finish the
             // gesture first so the size change keeps its undo step and its dirty mark.
             if (_resizeUndoAnnot is { } resizing) FinishResizeUndo(resizing);
             CancelSourceImageDrag();
             _sourceImageSelection = null;
-            ClearSourceText();
+            if (!keepSourceText) ClearSourceText();
             if (_selectionBorder is not null)
             {
                 (_selectionBorder.Parent as Canvas)?.Children.Remove(_selectionBorder);
@@ -3371,6 +3373,7 @@ namespace KillerPDF.Controls
             {
                 if (entry.DocBytes is null) return false;
                 int selectedIdx = _currentPage;
+                var place = CapturePlace();
                 var tempPath = App.MakeTempFile("undo");
                 System.IO.File.WriteAllBytes(tempPath, entry.DocBytes);
                 // PdfSharpCore can write a snapshot whose xref offset points at the xref table,
@@ -3435,6 +3438,7 @@ namespace KillerPDF.Controls
                 // RefreshPageList only updates the sidebar, and re-selecting the same page does not
                 // fire SelectionChanged, so grid/two-page tiles would otherwise stay stale.
                 int reIdx = _currentPage;
+                KeepPlaceThroughReload(place);
                 if (_viewMode.IsContinuous())
                     Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,
                         (Action)(() => SetupContinuousView(reIdx)));

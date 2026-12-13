@@ -42,4 +42,19 @@ public sealed class ContinuousPageLayoutTests
         Assert.Equal(0, pages[2].Left);
         Assert.Equal(312, pages[2].Top);
     }
+
+    // Undo can bring back pages of other sizes, such as after a crop. The reader stays on the same page, as far
+    // down it as before, instead of at the same distance from the top of the document.
+    [Theory]
+    [InlineData(250, new double[] { 0, 212, 524 }, new double[] { 0, 212, 524 }, 250)]   // nothing changed size
+    [InlineData(250, new double[] { 0, 212, 524 }, new double[] { 0, 412, 724 }, 450)]   // the page before grew
+    [InlineData(500, new double[] { 0, 212, 524 }, new double[] { 0, 212, 324 }, 324)]   // this page got shorter
+    [InlineData(600, new double[] { 0, 212, 524 }, new double[] { 0, 212 }, 288)]        // the last page is gone
+    [InlineData(330, new double[] { 0, 0, 312, 312 }, new double[] { 0, 0, 412, 412 }, 430)]   // facing pages
+    [InlineData(40, new double[0], new double[] { 0, 212 }, 40)]
+    [InlineData(40, new double[] { 0, 212 }, new double[0], 40)]
+    public void AReaderKeepsThePlaceOnTheSamePageWhenPageSizesChange(double offset, double[] before, double[] after, double kept)
+    {
+        Assert.Equal(kept, ContinuousPageLayout.KeepPlace(offset, before, after));
+    }
 }

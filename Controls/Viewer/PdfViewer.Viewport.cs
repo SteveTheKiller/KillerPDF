@@ -552,14 +552,13 @@ namespace KillerPDF.Controls
             // ArgumentOutOfRangeException. Bail out instead of crashing; the view just stays empty.
             if (ReadPageCount == 0) return;
             initialPage = Math.Clamp(initialPage, 0, ReadPageCount - 1);
-            double? restoreHorizontalOffset = null;
-            if (TakeSourceTextView() is { } kept)
+            ReaderPlace? place = null;
+            if (KeptPlace is { } kept)
             {
                 fitDefault = false;
-                restoreVerticalOffset = kept.Y;
-                restoreHorizontalOffset = kept.X;
+                place = kept;
             }
-            _continuousScrollTarget = restoreVerticalOffset.HasValue ? -1 : initialPage;
+            _continuousScrollTarget = restoreVerticalOffset.HasValue || place is not null ? -1 : initialPage;
             SyncPageListSelection(initialPage);
             // Coming from Grid, the shared ScrollViewer still carries the grid's overrides
             // (horizontal bar Disabled, vertical Visible). Continuous never passes through
@@ -617,12 +616,12 @@ namespace KillerPDF.Controls
 
             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
             {
-                if (restoreVerticalOffset.HasValue)
+                if (place is not null)
+                    ScrollContinuousToPlace(place);
+                else if (restoreVerticalOffset.HasValue)
                     PagePreviewPanel.ScrollToVerticalOffset(restoreVerticalOffset.Value);
                 else
                     ScrollContinuousToPage(initialPage);
-                if (restoreHorizontalOffset.HasValue)
-                    PagePreviewPanel.ScrollToHorizontalOffset(restoreHorizontalOffset.Value);
             });
 
             _ = RenderContinuousPages(initialPage);
@@ -1264,11 +1263,14 @@ namespace KillerPDF.Controls
                                                         // page actually shown (page 0 in grid), not the
                                                         // selected index - otherwise annotations on it
                                                         // are unhittable and clicks "do nothing".
-                ClearSelection();
+                // Text just moved is framed before its page is drawn, and arrow presses may be waiting on it.
+                ClearSelection(keepSourceText: HasSourceText && _sourceText?.Page == pageIndex);
                 if (!keepTiles) ClearSecondaryPages();
                 _pages[pageIndex] = _annotationCanvas;   // the primary is a normal entry in the unified map
                 RenderAllAnnotations(pageIndex);
                 PresentCurrentPageStatus();
+                // The zoom percentage comes from the page's size, which a reload clears until here.
+                if (_active?.PendingZoom is null && TryDisplayZoomFactor(out _)) SyncZoomBox();
                 // Defer additional pages until layout has settled so ActualWidth is valid.
                 // RenderPageLinks runs AFTER RenderAdditionalPages so ClearSecondaryPages
                 // inside RenderAdditionalPages doesn't wipe the overlays we just added.
@@ -1937,7 +1939,11 @@ namespace KillerPDF.Controls
             AddSecondaryPageLinks(pi, pageDipW, pageDipH);
             if (_viewMode == ViewMode.TwoPage && pi == State.CurrentPage)
             {
-                if (_active?.PendingZoom is null) SyncZoomBox();
+                if (_active?.PendingZoom is null)
+                {
+                    SyncZoomBox();
+                    PresentCurrentPageStatus(FitPageStatus(pi));
+                }
                 else if (_active.PendingFitRestore != null)
                 {
                     var expectedSession = _active;

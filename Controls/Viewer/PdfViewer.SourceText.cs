@@ -188,7 +188,7 @@ public partial class PdfViewer
             return;
         }
         var (x, y) = SourceTextMove.PageOffset(moved, pw, ph, cw, ch, rotation);
-        var view = new Point(PagePreviewPanel.HorizontalOffset, PagePreviewPanel.VerticalOffset);
+        var place = CapturePlace();
         Mouse.OverrideCursor = Cursors.Wait;
         try
         {
@@ -203,31 +203,11 @@ public partial class PdfViewer
         ReportResult(Loc("Str_St_TextMoved"));
 
         if (_doc is not { } document) return;
-        _sourceTextView = (document, view);
+        KeepPlaceThroughReload(place);
         var landed = new SourceTextSelection(document, text.Page, text.Pick.Shifted(x, y), text.Line.Shifted(x, y));
         KeepSourceText(landed);
         // The page finishes loading after this returns, and that clears whatever is selected.
-        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
-        {
-            // Still there when the view is not a continuous one, which scrolls back sideways on a reload.
-            if (TakeSourceTextView() is { } kept)
-            {
-                PagePreviewPanel.ScrollToHorizontalOffset(kept.X);
-                PagePreviewPanel.ScrollToVerticalOffset(kept.Y);
-            }
-            KeepSourceText(landed);
-        });
-    }
-
-    // Where the reader was before a move. A reload fits the page and scrolls to its top, which would lose the
-    // place on every move and every group of arrow presses.
-    private (PdfWorkingDocument Owner, Point Offset)? _sourceTextView;
-
-    private Point? TakeSourceTextView()
-    {
-        var view = _sourceTextView;
-        _sourceTextView = null;
-        return view is { } kept && ReferenceEquals(kept.Owner, _doc) ? kept.Offset : null;
+        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () => KeepSourceText(landed));
     }
 
     // Frames moved text in its new place, unless something else was picked meanwhile or it landed on other text,

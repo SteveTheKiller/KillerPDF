@@ -48,10 +48,58 @@ public sealed class SourceTextPressPinTests
         string setup = Between(Viewer("PdfViewer.Viewport.cs"), "internal void SetupContinuousView(", "private void AddContinuousSlot(int i)");
         string move = Between(Viewer("PdfViewer.SourceText.cs"), "private void MoveSourceText(Vector moved)", "private void KeepSourceText(");
 
-        int kept = setup.IndexOf("if (TakeSourceTextView() is { } kept)", StringComparison.Ordinal);
+        int kept = setup.IndexOf("KeptPlace is { } kept", StringComparison.Ordinal);
         Assert.True(kept > 0 && kept < setup.IndexOf("_continuousScrollTarget = ", StringComparison.Ordinal));
-        Assert.Contains("_sourceTextView = (document, view);", move);
+        Assert.True(move.IndexOf("var place = CapturePlace();", StringComparison.Ordinal)
+            < move.IndexOf("SaveTempAndReload(", StringComparison.Ordinal));
+        Assert.Contains("KeepPlaceThroughReload(place);", move);
         Assert.DoesNotContain("selectedPageAfterReload", move);
+    }
+
+    // Undo and redo share this path. It reloads the document too, so it has to hand the place over before the
+    // view is built again.
+    [Fact]
+    public void UndoingADocumentChangeKeepsTheZoomAndTheScrollPosition()
+    {
+        string undo = Between(Viewer("PdfViewer.Annotations.cs"), "else // Document snapshot", "private void PushUndo(UndoEntry entry)");
+
+        int captured = undo.IndexOf("var place = CapturePlace();", StringComparison.Ordinal);
+        int kept = undo.IndexOf("KeepPlaceThroughReload(place);", StringComparison.Ordinal);
+        Assert.True(captured > 0 && captured < undo.IndexOf("_doc = replacement;", StringComparison.Ordinal));
+        Assert.True(kept > undo.IndexOf("_doc = replacement;", StringComparison.Ordinal)
+            && kept < undo.IndexOf("SetupContinuousView(reIdx)", StringComparison.Ordinal));
+    }
+
+    // Outside Continuous the percentage comes from the size the page was drawn at. A reload clears that size, so
+    // the zoom box showed about half the real zoom until the next zoom step.
+    [Fact]
+    public void TheZoomBoxIsUpdatedOnceTheReloadedPageHasItsSize()
+    {
+        string render = Between(Viewer("PdfViewer.Viewport.cs"), "private async Task RenderPrimaryAsync(", "private void RemoveSecondaryTilesNotIn(");
+
+        int size = render.IndexOf("_renderDims[pageIndex] = (dipW, dipH);", StringComparison.Ordinal);
+        Assert.True(size > 0 && render.IndexOf("SyncZoomBox();", size, StringComparison.Ordinal) > size);
+    }
+
+    // The right page of a spread has no size until its own tile is there, after the footer was first written.
+    [Fact]
+    public void TheFooterShowsTheRealZoomForTheRightPageOfASpread()
+    {
+        string tile = Between(Viewer("PdfViewer.Viewport.cs"), "private void AddSecondaryTile(", "expectedSession = _active;");
+
+        int added = tile.LastIndexOf("_pageContentPanel.Children.Add(tile);", StringComparison.Ordinal);
+        Assert.True(added > 0 && tile.IndexOf("PresentCurrentPageStatus(FitPageStatus(pi));", added, StringComparison.Ordinal) > added);
+    }
+
+    // Outside Continuous the page is drawn in the background, and it drops the selection when it arrives. Without
+    // the frame the next arrow press scrolls the page instead of moving the text.
+    [Fact]
+    public void DrawingThePageKeepsTheFrameOnItsText()
+    {
+        string render = Between(Viewer("PdfViewer.Viewport.cs"), "private async Task RenderPrimaryAsync(", "private void RemoveSecondaryTilesNotIn(");
+
+        Assert.Contains("ClearSelection(keepSourceText: HasSourceText && _sourceText?.Page == pageIndex);", render);
+        Assert.Contains("if (!keepSourceText) ClearSourceText();", Viewer("PdfViewer.Annotations.cs"));
     }
 
     // Arrow presses wait for a pause before the page is rewritten, so a save or an undo has to write them first.
