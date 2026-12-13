@@ -31,20 +31,28 @@ public sealed partial record PageMediaSize(string Choice, PageMediaSizeName Page
         ["Letter"] = ("NorthAmericaLetter", 8.5, 11), ["Legal"] = ("NorthAmericaLegal", 8.5, 14), ["Tabloid"] = ("NorthAmericaTabloid", 11, 17), ["Ledger"] = ("NorthAmericaLedger", 17, 11),
         ["Executive"] = ("NorthAmericaExecutive", 7.25, 10.5), ["Statement"] = ("NorthAmericaStatement", 5.5, 8.5), ["Env10"] = ("NorthAmericaNumber10Envelope", 4.125, 9.5),
         ["EnvMonarch"] = ("NorthAmericaMonarchEnvelope", 3.875, 7.5), ["4x6"] = ("NorthAmerica 4x6", 4, 6), ["5x7"] = ("NorthAmerica 5x7", 5, 7), ["8x10"] = ("NorthAmerica 8x10", 8, 10),
+        ["AnsiA"] = ("NorthAmericaLetter", 8.5, 11), ["AnsiB"] = ("NorthAmericaTabloid", 11, 17), ["AnsiC"] = ("NorthAmericaCSheet", 17, 22), ["AnsiD"] = ("NorthAmericaDSheet", 22, 34), ["AnsiE"] = ("NorthAmericaESheet", 34, 44),
+        ["ArchA"] = ("NorthAmericaArchitectureASheet", 9, 12), ["ArchB"] = ("NorthAmericaArchitectureBSheet", 12, 18), ["ArchC"] = ("NorthAmericaArchitectureCSheet", 18, 24), ["ArchD"] = ("NorthAmericaArchitectureDSheet", 24, 36), ["ArchE"] = ("NorthAmericaArchitectureESheet", 36, 48),
+        ["SuperB"] = ("NorthAmericaSuperB", 13, 19),
     };
     private static readonly Dictionary<string, (string Name, double Width, double Height)> Millimeters = new(StringComparer.OrdinalIgnoreCase)
     {
         ["A0"] = ("ISOA0", 841, 1189), ["A1"] = ("ISOA1", 594, 841), ["A2"] = ("ISOA2", 420, 594), ["A3"] = ("ISOA3", 297, 420), ["A4"] = ("ISOA4", 210, 297), ["A5"] = ("ISOA5", 148, 210), ["A6"] = ("ISOA6", 105, 148),
         ["B4"] = ("JISB4", 257, 364), ["B5"] = ("JISB5", 182, 257), ["B6"] = ("JISB6", 128, 182), ["ISOB4"] = ("ISOB4", 250, 353), ["ISOB5"] = ("ISOB5", 176, 250),
         ["EnvDL"] = ("ISODLEnvelope", 110, 220), ["EnvC5"] = ("ISOC5Envelope", 162, 229), ["EnvC6"] = ("ISOC6Envelope", 114, 162), ["Postcard"] = ("JapanHagakiPostcard", 100, 148),
+        ["JISB0"] = ("JISB0", 1030, 1456), ["JISB1"] = ("JISB1", 728, 1030), ["JISB2"] = ("JISB2", 515, 728), ["JISB3"] = ("JISB3", 364, 515), ["JISB4"] = ("JISB4", 257, 364), ["JISB5"] = ("JISB5", 182, 257), ["JISB6"] = ("JISB6", 128, 182),
+        ["ISOB0"] = ("ISOB0", 1000, 1414), ["ISOB1"] = ("ISOB1", 707, 1000), ["ISOB2"] = ("ISOB2", 500, 707), ["ISOB3"] = ("ISOB3", 353, 500), ["EnvISOB5"] = ("ISOB5Envelope", 176, 250),
+        ["C0"] = ("ISOC0", 917, 1297), ["C1"] = ("ISOC1", 648, 917), ["C2"] = ("ISOC2", 458, 648), ["C3"] = ("ISOC3", 324, 458), ["C4"] = ("ISOC4", 229, 324), ["C5"] = ("ISOC5", 162, 229),
+        ["RA0"] = ("ISORA0", 860, 1220), ["RA1"] = ("ISORA1", 610, 860), ["RA2"] = ("ISORA2", 430, 610), ["RA3"] = ("ISORA3", 305, 430), ["RA4"] = ("ISORA4", 215, 305),
+        ["SRA0"] = ("ISOSRA0", 900, 1280), ["SRA1"] = ("ISOSRA1", 640, 900), ["SRA2"] = ("ISOSRA2", 450, 640), ["SRA3"] = ("ISOSRA3", 320, 450), ["SRA4"] = ("ISOSRA4", 225, 320),
     };
 
     /// <summary>The paper a printer's choice stands for, or null when its size cannot be told from its name.</summary>
     internal static PageMediaSize? From(string choice)
     {
-        // "A4.Borderless" is A4 with its own name.
-        string[] parts = choice.Split('.', 2);
-        string kind = parts.Length == 2 && parts[1].All(char.IsLetter) ? " " + parts[1] : "", plain = kind.Length > 0 ? parts[0] : choice;
+        // "A4.Borderless" is A4 with its own name. "3.5x5.Borderless" has a dot of its own, so only the last one counts.
+        int dot = choice.LastIndexOf('.');
+        string kind = dot > 0 && choice[(dot + 1)..] is { Length: > 0 } last && last.All(char.IsLetter) ? " " + last : "", plain = kind.Length > 0 ? choice[..dot] : choice;
         if (Inches.TryGetValue(plain, out var inches)) return new(choice, new(inches.Name + kind), inches.Width * 96, inches.Height * 96);
         if (Millimeters.TryGetValue(plain, out var metric)) return new(choice, new(metric.Name + kind), metric.Width / 25.4 * 96, metric.Height / 25.4 * 96);
         if (Points().Match(plain) is { Success: true } points) return Sized(points, 96 / 72.0);
@@ -55,9 +63,11 @@ public sealed partial record PageMediaSize(string Choice, PageMediaSizeName Page
         {
             double width = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) * unit, height = double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture) * unit;
             if (width <= 0 || height <= 0) return null;
-            // A size that is a paper we know gets its name: w288h432 is 4x6, and iso_a5_148x210mm is A5.
-            string name = Inches.Values.FirstOrDefault(p => Same(p.Width * 96, width) && Same(p.Height * 96, height)).Name
-                ?? Millimeters.Values.FirstOrDefault(p => Same(p.Width / 25.4 * 96, width) && Same(p.Height / 25.4 * 96, height)).Name;
+            // A size that is a paper we know gets its name: w288h432 is 4x6, and iso_a5_148x210mm is A5. Any other size in
+            // inches is called by them.
+            string? name = Inches.Values.FirstOrDefault(p => Same(p.Width * 96, width) && Same(p.Height * 96, height)).Name
+                ?? Millimeters.Values.FirstOrDefault(p => Same(p.Width / 25.4 * 96, width) && Same(p.Height / 25.4 * 96, height)).Name
+                ?? (unit == 96 ? "NorthAmerica " + match.Groups[1].Value + "x" + match.Groups[2].Value : null);
             return new(choice, new(name == null ? kind.Trim() : name + kind), width, height);
         }
     }
