@@ -29,7 +29,8 @@ LINES = {
     'Services/FontCoverage.cs': [(re.compile(r'foreach \(var family in ChainFor\(text\)\)'), 'foreach (var family in ChainFor(text).Concat(InstalledFontCatalog.Everything))')],
     'Services/AnnotationArrange.cs': [(re.compile(r'\bbox with \{ (X|Y|Width|Height) = (.*?) \}'), r'box.With\1(\2)')],
     'Services/LocaleManager.cs': [(re.compile(r'Application\.Current\.Resources\.MergedDictionaries'), 'new MergedDictionaries(Application.Current!.Resources.MergedDictionaries)')],
-    'Services/ThemeManager.cs': [(re.compile(r'new LinearGradientBrush\(top, bottom, 90\)'), 'GradientPoint.Down(top, bottom)')],
+    # The file name's line is set lower here than by WPF; -2 puts its baseline where the Windows title bar has it.
+    'Services/ThemeManager.cs': [(re.compile(r'new LinearGradientBrush\(top, bottom, 90\)'), 'GradientPoint.Down(top, bottom)'), (re.compile(r'fileNameShift = new TranslateTransform\(0, flatTitle \? 0 : 1\)'), 'fileNameShift = new TranslateTransform(0, flatTitle ? 1 : -2)')],
     'Services/BitmapHelpers.cs': [(re.compile(r'static readonly (.*\bPngEncoder) ='), r'static \1 =>')],   # GDI+ is only asked for when used
     'Services/PdfEngineBurn.cs': [(re.compile(r'string\.IsNullOrWhiteSpace\(family\) \? "Segoe UI" : family'), 'InstalledFontCatalog.ShownAs(family)'), (re.compile(r'(?<![\w.])(Image\.FromStream|Bitmap\(source)'), r'System.Drawing.\1'), (re.compile(r'(?<![\w.])Rectangle\('), 'System.Drawing.Rectangle('), (re.compile(r'new FontFamily\('), 'new Avalonia.Media.FontFamily(')],
     'Services/PdfImageJpeg.cs': [(re.compile(r'\bPixelFormat format\b'), 'PixelFormats format')],
@@ -87,7 +88,7 @@ KEEP = {
     'Features/Viewer/MainWindowViewerHost.cs': [('        private static string FooterPageSizeUnit', '        void IViewerHost.EnsureSidebarPageVisible('), ('        internal void SizePageJumpBox()', '        void IViewerHost.SelectAllPageJumpText()'), ('        void IViewerHost.SyncZoomDisplay(', '        // The host contract reports the new value')],
     'Shell/PageArrangement.cs': [('        private int[] PagesForDocumentCommand()', '        // ---- Fix Page Orientation')],
     'Shell/ContextMenu.cs': [('        private void AddOwnerPasswordItem(', '        private void BuildContextMenu()'), ('        internal void PopulateContextMenu(', '        // A native EPUB or DjVu book has no PDF page'), ('        private void AddNavRow(', "        // The row's host item draws only"),
-        ('        private void DuplicatePage(', '        /// <summary>The Menu key or Shift+F10 in the page list'),   # the page's own menu is above
+        ('        private List<CardTile> ViewTiles()', '        // Deep-copies page pageIdx'), ('        private void DuplicatePage(', '        /// <summary>The Menu key or Shift+F10 in the page list'),   # the page's own menu is above
         ('        private void OpenSidebarMenu(', '        // Right-click on any other part of the sidebar'), ('        private ContextMenu MakeThemedMenu()', '        private MenuItem MakeTransformMenuItem(')],
     'Shell/PageCard.cs': [('        private MenuItem PageCardHeader(', '        // Quick actions sit in rows the arrow keys skip'), ('        private static readonly ConditionalWeakTable<', '    }\n}')],
     # Reading the text in a picture and correcting its color come in with those tools.
@@ -102,6 +103,9 @@ KEEP = {
     'Features/Viewer/MainWindowViewerStubs.cs': [('        private void RenderAllAnnotations(', '        private void PageJumpBox_KeyDown(')],
     'Shell/Ocr.cs': [('        private CancellationTokenSource? _busyCts;', '        // ============================================================\n        // OCR languages')],
     'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '        internal long SessionEndingEditRevision'), ('        private void CommitEditorsForClose(','        protected override void OnClosing(')],
+    # The caption buttons and the window card's tiles. Dragging, sizing and the card's place are in Platform/MainWindow.TitleBar.cs.
+    'Shell/Chrome.cs': [('        private static void SetMaximizeGlyph(', '        private bool RoundedCornersWanted()'), ('        private void MinimizeBtn_Click(', '        private void Hyperlink_RequestNavigate(')],
+    'Shell/SystemMenu.cs': [('        private const int SC_SIZE ', '        /// <summary>\n        /// Call from WndProc.'), ('        partial void UseSystemMenuAccessKeys(', '        private void SendSysCommand(')],
     # Opening and saving. Books, scans, Office files, the recent list and the exports are their own pieces.
     'Shell/FileOperations.cs': [('        private bool _asyncOpenPending', '        // Writes an encrypted copy of the saved document.'), ('        // Remove Password is the one save', '        // ============================================================\n        // File toolbar handlers'),
         ('        private void New_Click(', '        /// <summary>\n        /// #480'), ('        private void Open_Click(', '        // Merge PDFs builds a new untitled document'), ('        private void OfferRescaleOutOfRangePages()', '        private async void SaveFlattened_Click(')],
@@ -126,8 +130,14 @@ LINES['Shell/ToolbarLayout.cs'] = [(re.compile(r'new TextChangedEventHandler\(')
 CUT['Controls/CustomizeToolbarDialog.cs'] = [('        list.PreviewMouseMove += (_, e) =>', '        // The lists sit in the family well')]
 LINES['Controls/CustomizeToolbarDialog.cs'] = [(re.compile(r'sealed class CustomizeToolbarDialog'), 'sealed partial class CustomizeToolbarDialog'), (re.compile(r'list\.AllowDrop = true;'), 'DragRows(list);'),
     (re.compile(r'!= Theme\.SE98'), '!= KillerPDF.Services.Theme.SE98')]
-# Tooltips of buttons that come in with their own panels, the title bar or a second window.
-LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:SetPageNavigationTip\(|RefreshDocumentToolsPanel\(|Tip\((?:_toolSearchBtn|SplitPaneRailBtn|Sidebar(?:Comments|Attachments|Layers|Signatures|DocumentTools)Tab|ShortcutHelpRailBtn|SettingsButton)\b|LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
+# Tooltips of buttons that come in with their own panels, the tool search, app scaling or a second window.
+LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:RefreshDocumentToolsPanel\(|Tip\((?:_toolSearchBtn|SplitPaneRailBtn|Sidebar(?:Comments|Attachments|Layers|Signatures|DocumentTools)Tab|ShortcutHelpRailBtn|SettingsButton)\b|LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
+# Text here has no hyphenation of its own, so the card breaks its words itself (Platform/MainWindow.TitleBar.cs).
+CUT['Shell/TitleBarToolbarCard.cs'] = [('        // The kit widens every column to the longest whole word', "        // A tile this narrow can't fit a chord")]
+LINES['Shell/TitleBarToolbarCard.cs'] = [(re.compile(r'^\s*(?:var language = XmlLanguage|caption\.IsHyphenationEnabled = ).*'), ''), (re.compile(r'TrimEnd\(\)\), language\);'), 'TrimEnd()));'),
+    (re.compile(r'caption\.Language = language;'), 'BreakCaption(menu, caption);'), (re.compile(r'is Style tile\)'), 'is Avalonia.Styling.ControlTheme tile)'),
+    (re.compile(r'new Style\(typeof\(Button\), tile\)'), 'new Avalonia.Styling.ControlTheme(typeof(Button))'), (re.compile(r'Setters = \{ new Setter\('), 'BasedOn = tile, Setters = { new Avalonia.Styling.Setter(')]
+LINES['Shell/PageNavigation.cs'] = [(re.compile(r'shortcut\.SetBinding\(VisibilityProperty, .*'), 'shortcut.SetBinding(UIElement.VisibilityProperty, ShortcutHints.Current, () => ShortcutHints.Current.MenuVisibility);')]
 LINES['Shell/DirtyTracking.cs'] = [(re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At(')]
 LINES['Shell/Ocr.cs'] =[(re.compile(r'(partial class MainWindow) : IOcrHost'), r'\1')]
 LINES['Shell/FileOperations.cs'] = [

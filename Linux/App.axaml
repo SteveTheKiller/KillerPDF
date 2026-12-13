@@ -1,5 +1,9 @@
-<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="KillerPDF.App">
-  <Application.Styles><SimpleTheme/></Application.Styles>
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:KillerPDF.Controls" x:Class="KillerPDF.App">
+  <Application.Styles>
+    <SimpleTheme/>
+    <!-- The app's icon is a picture, so it does not turn around in a right-to-left window. -->
+    <Style Selector="controls|AppIcon"><Setter Property="FlowDirection" Value="LeftToRight"/></Style>
+  </Application.Styles>
   <Application.Resources>
     <ResourceDictionary>
       <FontFamily x:Key="KillerIcons">avares://KillerPDF/Fonts/#Killer Icons</FontFamily>

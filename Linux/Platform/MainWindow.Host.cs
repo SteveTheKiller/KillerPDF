@@ -24,7 +24,7 @@ public sealed partial class MainWindow
     SearchController IViewerHost.Search => Search;
     void IViewerHost.ApplySearchHighlights(int page, Canvas canvas) => ApplySearchHighlights(page, canvas);
     void IViewerHost.HighlightSearchResultsOnCurrentPage() => HighlightSearchResultsOnCurrentPage();
-    TextBlock IViewerHost.FileNameLabel => _fileName;
+    TextBlock IViewerHost.FileNameLabel => FileNameLabel;
     TextBlock IViewerHost.StatusText => StatusText;
     Avalonia.Controls.Control IViewerHost.ShortcutsOverlay => _shortcuts;
     CheckBox IViewerHost.LinkConfirmCheck => _linkConfirm;
@@ -41,7 +41,7 @@ public sealed partial class MainWindow
         (e.DataTransfer.TryGetFiles() ?? []).Select(f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)).OfType<string>();
     void IViewerHost.ViewerDropZoneClick(object sender, System.Windows.Input.MouseButtonEventArgs e) => Open_Click(sender, e);
     void IViewerHost.ClearRecentFiles(object sender, System.Windows.Input.MouseButtonEventArgs e) => RecentClearAll_Click(sender, e);
-    void IViewerHost.ViewerTabStripMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) { }
+    void IViewerHost.ViewerTabStripMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) { if (e.Pressed is { } press) PressCaption(press); }
     void IViewerHost.NewDocumentTab(PdfViewer viewer) => NewDocument();
     bool IViewerHost.FullScreen => false;
     bool IViewerHost.SpaceHeld => System.Windows.Input.Keyboard.Down.Contains(Key.Space);

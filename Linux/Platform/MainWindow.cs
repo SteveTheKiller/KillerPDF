@@ -1,5 +1,5 @@
-// The Linux window: KillerPDF's shared viewer between the Windows window's own toolbar, sidebar and footer. Forms,
-// printing, scanning and the Windows title bar are ported after this.
+// The Linux window: KillerPDF's shared viewer inside the Windows window's own frame, title bar, toolbar, sidebar and footer.
+// Printing and scanning are ported after this.
 using Avalonia.Platform;
 using Avalonia.VisualTree;
 using KillerPDF.Controls;
@@ -11,7 +11,6 @@ namespace KillerPDF.Shell;
 public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
 {
     private readonly PdfViewer _viewer;
-    private readonly TextBlock _fileName = new();
     private readonly Canvas _shortcuts = new();
     private readonly CheckBox _linkConfirm = new() { IsChecked = true };
 
@@ -68,7 +67,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         if (EditKey(e, typing)) { e.Handled = true; return; }
         if (e.Key == Key.Space && !typing) _viewer.SyncPanCursorExt();   // held, it pans; a focused button still gets it
         int last = Math.Max(0, _viewer.PageCountExt - 1), page = CurrentPageIndex;
-        Action? act = ToolbarKey(e, typing) ?? (ctrl, e.Key) switch
+        Action? act = WindowKey(e) ?? ToolbarKey(e, typing) ?? (ctrl, e.Key) switch
         {
             (true, Key.O) when !shift => () => Open_Click(this, e),
             (true, Key.N) when !shift => NewDocument,
@@ -109,6 +108,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (false, Key.F6) => () => SetViewMode(ViewMode.Single),
             (false, Key.F7) => () => SetViewMode(ViewMode.TwoPage),
             (false, Key.F8) => () => SetViewMode(ViewMode.Grid),
+            (false, Key.F11) => ToggleFullScreen,
             (false, Key.F9) => () => SidebarToggle_Click(this, new RoutedEventArgs()),
             (_, Key.D1 or Key.NumPad1) when alt && SidebarPagesTab.IsEnabled => () => OpenSidebarPanel(SidebarPanel.Pages),
             (_, Key.D2 or Key.NumPad2) when alt && SidebarOutlinesTab.IsEnabled => () => OpenSidebarPanel(SidebarPanel.Outlines),
@@ -166,6 +166,6 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             case "state": break;
             default: throw new ArgumentException("Unknown check step: " + verb);
         }
-        return $"{(_isDirty ? "UNSAVED " : "")}undo {_undoStack.Count} redo {_redoStack.Count} file '{Path.GetFileName(_originalFile)}' page {CurrentPageIndex + 1}/{_viewer.PageCountExt} zoom {_viewer.TrueZoomLevelExt:0.###} {_viewer.State.Mode} offset {_viewer.PreviewScroller.Offset.Y:0} of {_viewer.PreviewScroller.Extent.Height:0} tabs {_viewer.SessionsRef.Count} sidebar {_sidebarCol.ActualWidth:0} {_sidebarPanel} picked {PageList.SelectedIndex + 1} rows {PageList.GetRealizedContainers().Count()} pictures {PageList.GetRealizedContainers().Count(row => row.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null))} more {_toolbarUnits.Count(u => u.Overflow.IsVisible)} matches '{_searchStatus?.Text}' status '{StatusText.Text}'";
+        return $"{WindowState} {(_isDirty ? "UNSAVED " : "")}undo {_undoStack.Count} redo {_redoStack.Count} file '{Path.GetFileName(_originalFile)}' page {CurrentPageIndex + 1}/{_viewer.PageCountExt} zoom {_viewer.TrueZoomLevelExt:0.###} {_viewer.State.Mode} offset {_viewer.PreviewScroller.Offset.Y:0} of {_viewer.PreviewScroller.Extent.Height:0} tabs {_viewer.SessionsRef.Count} sidebar {_sidebarCol.ActualWidth:0} {_sidebarPanel} picked {PageList.SelectedIndex + 1} rows {PageList.GetRealizedContainers().Count()} pictures {PageList.GetRealizedContainers().Count(row => row.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null))} more {_toolbarUnits.Count(u => u.Overflow.IsVisible)} matches '{_searchStatus?.Text}' status '{StatusText.Text}'";
     }
 }

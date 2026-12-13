@@ -30,14 +30,23 @@ public sealed partial class MainWindow
     private TextBlock VersionLabel => FooterVersionCell.VersionText;
     private PdfViewer ContentPane => _viewer;
 
-    /// <summary>The toolbar on top, the footer at the bottom, the sidebar and the document between them.</summary>
-    private DockPanel Layout()
+    /// <summary>The window's frame with the title bar on top, then the toolbar, the sidebar and the document, and the footer, in the
+    /// Windows window's own rows.</summary>
+    private WindowFrame Layout()
     {
         ShowAnyZoom();
         WireToolbarRow();
         WireFooterRow();
-        DockPanel.SetDock(_toolbarRow, Dock.Top); DockPanel.SetDock(_footerRow, Dock.Bottom);
-        return new DockPanel { Children = { _toolbarRow, _footerRow, BesideSidebar(_viewer) } };
+        var middle = new Border { Child = BesideSidebar(_viewer) };
+        middle.SetResourceReference(Border.BackgroundProperty, "BackgroundBrush");
+        ThemeMotif.SetBaseBrush(middle, "BackgroundBrush"); ThemeMotif.SetPart(middle, MotifPart.Chrome);
+        foreach (var (row, part) in new (int, Avalonia.Controls.Control)[] { (1, _toolbarRow), (3, middle), (4, _footerRow) })
+        {
+            Grid.SetRow(part, row);
+            RootGrid.Children.Add(part);
+        }
+        StartTitleBar();
+        return _windowFrame;
     }
 
     /// <summary>In the Windows window's order. The captions, the tooltips and the saved arrangement need the viewer and its first tab.</summary>
@@ -46,7 +55,7 @@ public sealed partial class MainWindow
         VersionLabel.Text = $"v{typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
         // English, so it keeps its own reading order in a right-to-left window. Mirrored, the © lands at the far end.
         FooterVersionCell.Copyright.FlowDirection = FlowDirection.LeftToRight;
-        FlyoutPlacement.UsePane(ContentPane, MainContentGrid.Parent as Avalonia.Controls.Control, SidebarSide.Left);
+        FlyoutPlacement.UsePane(ContentPane, _windowFrame, SidebarSide.Left);
         ToneToolbar();
         InitToolbarStyle();
         Viewer.DocInvert = App.GetSetting("DocInvert") == "1";
@@ -90,10 +99,6 @@ public sealed partial class MainWindow
     private void UpdateTabStripFade() => UpdateFooterFade();
     private void FlushAllRenderCaches() => _viewer.FlushAllRenderCachesExt();
     private const bool _comparisonActive = false;
-    /// <summary>The page arrows sit in the title bar, which is the desktop's own here for now.</summary>
-    private static void SyncPageNavigationButtons() { }
-    /// <summary>The title bar's button for bringing a hidden toolbar back, which comes in with the title bar. Alt+M does it meanwhile.</summary>
-    private readonly Button TitleToolbarBtn = new();
     /// <summary>The tool's options row only docks for now.</summary>
     private const bool ToolMenuFloating = false;
     private void ToggleToolMenuFloating() => NotPorted("The floating tool menu");
@@ -122,6 +127,7 @@ public sealed partial class MainWindow
     private Action? DocumentKey(Key key) => key switch
     {
         Key.P => () => EditParagraph(CurrentPageIndex),
+        Key.N => TogglePageNavigationButtons,
         Key.A => AddBlankPageAtEnd,
         Key.R => ReversePageOrder,
         Key.T => () => ExportTable(CurrentPageIndex),
@@ -155,7 +161,8 @@ public sealed partial class MainWindow
     private void Split_Click(object sender, RoutedEventArgs e) => NotPorted("Extracting pages");
     private void ToolRotate_Click(object sender, RoutedEventArgs e) => NotPorted("The Transform window");
     private void ToolColorCorrection_Click(object sender, RoutedEventArgs e) => NotPorted("Color correction");
-    private void FullScreenRailBtn_Click(object sender, RoutedEventArgs e) => NotPorted("Full screen");
+    private void FullScreenRailBtn_Click(object sender, RoutedEventArgs e) => ToggleFullScreen();
+    private void ToggleFullScreen() => NotPorted("Full screen");
     private void Install_Click(object sender, RoutedEventArgs e) { }   // the portable link never shows here
     private void ScanToPdf() => NotPorted("Scanning");
     private void ConvertOfficeDocument() => NotPorted("Converting Office files");

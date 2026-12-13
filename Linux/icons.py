@@ -85,6 +85,7 @@ def samew(p): box(p,480,1240,1568,1720); box(p,480,700,1568,1000); rect(p,480,16
 def sameh(p): box(p,328,480,808,1568); box(p,1048,480,1348,1568); rect(p,1548,480,1888,600); rect(p,1548,1448,1888,1568); rect(p,1668,600,1778,1448)
 def spreadv(p): rect(p,320,1780,1728,1890); rect(p,320,158,1728,268); rect(p,320,969,1728,1079); box(p,620,1240,1428,1620,100); box(p,620,428,1428,808,100)
 def spreadh(p): rect(p,1780,320,1890,1728); rect(p,158,320,268,1728); rect(p,969,320,1079,1728); box(p,1240,620,1620,1428,100); box(p,428,620,808,1428,100)
+def swipe(p): line(p,(820,620),(820,1180),(1000,1180),(1000,820),(1600,720),(1600,420),(1440,60),(860,60),(420,560),(540,680),(820,480),w=110); stroke(p,(300,1640),(1748,1640),110); line(p,(560,1900),(280,1640),(560,1380),w=110); line(p,(1488,1900),(1768,1640),(1488,1380),w=110)
 def side(p,at,up=False):
     """Two bars, long and short, against the edge or the middle they line up on."""
     q=lambda a,b,c,d: rect(p,b,a,d,c) if up else rect(p,a,b,c,d)
@@ -94,7 +95,7 @@ def side(p,at,up=False):
 G.update({0xE708:moon,0xE711:close,0xE712:lambda p:dots(p,[(x,1024) for x in(360,1024,1688)],130),0xE71F:zoomout,0xE723:clip,0xE728:star,0xE72E:lock,0xE736:book,0xE739:lambda p:box(p,224,224,1824,1824),
  0xE73F:inward,0xE740:outward,0xE751:enter,0xE75C:rubber,0xE768:tri,0xE769:together,0xE76F:lines2,0xE771:brush,0xE776:access,0xE785:lambda p:lock(p,False),0xE792:saveas,0xE7A6:redo,0xE7A8:crop,0xE7B8:package,
  0xE7C3:sheet,0xE7C4:views,0xE7E6:marker,0xE7FB:screen1,0xE7FD:apart,0xE809:table,0xE838:openfolder,0xE895:halfturn,0xE898:upload,0xE89F:lambda p:panel(p,True),0xE8A0:lambda p:panel(p,False),0xE8A1:form,0xE8A3:zoomin,
- 0xE8A4:outline,0xE8AB:swap,0xE8B0:arrow,0xE8B1:shuffle,0xE8B9:pictures,0xE8BD:bubble,0xE8D7:key,0xE8DA:openlocal,0xE8DC:under,0xE8E4:paragraph,0xE8E5:openfile,0xE8EF:calc,0xE8FE:scanner,0xE90A:comment,0xE932:stamp,
+ 0xE8A4:outline,0xE8AB:swap,0xE8B0:arrow,0xE8B1:shuffle,0xE8B9:pictures,0xE8BD:bubble,0xE8D7:key,0xE8DA:openlocal,0xE8DC:under,0xE8E4:paragraph,0xE8E5:openfile,0xE8EF:calc,0xE8FE:scanner,0xE90A:comment,0xE927:swipe,0xE932:stamp,
  0xE945:bolt,0xE97A:reply,0xE97E:bigA,0xE9D5:checklist,0xEB95:certificate,0xECC8:plus,0xECC9:less,0xED56:pizza,0xED5E:ruler,0xED62:rubberall,0xED63:pen,0xEDE0:strike,0xEE40:height,0xEE56:sign,0xEE6F:recognize,
  0xF012:zipped,0xF168:grouped,0xF57B:sameh,0xF58D:samew,0xF590:spreadv,0xF596:spreadh,0xF59C:lambda p:side(p,0),0xF5A9:lambda p:side(p,1),0xF59D:lambda p:side(p,2),
  0xF59E:lambda p:side(p,2,True),0xF5A0:lambda p:side(p,1,True),0xF59F:lambda p:side(p,0,True)})

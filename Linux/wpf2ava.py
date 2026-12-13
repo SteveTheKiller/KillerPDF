@@ -14,7 +14,7 @@ DROP_ATTR={'StrokeEndLineCap','IsReadOnly@ComboBox','IsSelected@ComboBoxItem','c
 # WPF events Avalonia has no match for: hooked up in a generated C# file, so the handlers keep their signatures.
 EVENTS={'MouseWheel','MouseLeftButtonDown','MouseLeftButtonUp','ToolTipOpening','MouseDoubleClick','PreviewKeyDown','DragDelta','DragCompleted','ContextMenuOpening','PreviewMouseRightButtonDown','PreviewMouseLeftButtonDown','PreviewMouseWheel','MouseRightButtonDown','Checked','Unchecked','MouseDown','PreviewMouseDown','PreviewMouseUp','MouseRightButtonUp','Drop','DragOver','DragLeave','MouseMove','PreviewMouseMove','PreviewMouseLeftButtonUp','LostMouseCapture'}
 events=[]; rowtype=['e:NetworkDevice']
-REN={'AllowDrop':'DragDrop.AllowDrop','Panel.ZIndex':'ZIndex','ToolTip':'ToolTip.Tip','SelectionTextBrush':'SelectionForegroundBrush','Viewport':'DestinationRect','ToolTipService.InitialShowDelay':'ToolTip.ShowDelay',
+REN={'AllowDrop':'DragDrop.AllowDrop','Panel.ZIndex':'ZIndex','ToolTip':'ToolTip.Tip','SelectionTextBrush':'SelectionForegroundBrush','Viewport':'DestinationRect','ToolTipService.InitialShowDelay':'ToolTip.ShowDelay','ToolTipService.ShowOnDisabled':'ToolTip.ShowOnDisabled',
  'ColumnHeaderStyle':'ColumnHeaderTheme','RowStyle':'RowTheme','CellStyle':'CellTheme','Style':'Theme','ItemContainerStyle':'ItemContainerTheme','ContentTemplate':'ContentTemplate','Viewbox':'SourceRect','MappingMode':None,'WindowChrome.IsHitTestVisibleInChrome':'c:Wpf.InChrome','StrokeLineJoin':'StrokeJoin','ButtonBase.Click':'Button.Click'}
 PSEUDO={('IsMouseOver','True'):':pointerover',('IsPressed','True'):':pressed',('IsEnabled','False'):':disabled',('IsSelected','True'):':selected',('IsKeyboardFocusWithin','True'):':focus-within',
  ('AlternationIndex','1'):':nth-child(even)',('SortDirection','{x:Static cm:ListSortDirection.Ascending}'):':sortascending',('SortDirection','{x:Static cm:ListSortDirection.Descending}'):':sortdescending',
@@ -457,12 +457,23 @@ if __name__=='__main__':
         write('Shell/Sidebar.axaml',f'<c:UserControl {HEAD} xmlns:vm="using:KillerPDF" x:Class="KillerPDF.Shell.Sidebar">\n'+body+'</c:UserControl>\n')
         write('Shell/Sidebar.Parts.cs','// Generated from MainWindow.xaml by wpf2ava.py.\nnamespace KillerPDF.Shell;\npublic partial class Sidebar : UserControl { public Sidebar() => InitializeComponent(true); }\npublic sealed partial class MainWindow\n{\n    private readonly Sidebar _sidebar = new();\n'+''.join(f'    internal {"Avalonia.Controls.Shapes.Rectangle" if t=="Rectangle" else t} {n} => _sidebar.{n};\n' for t,n in parts)+'    private void WireSidebar()\n    {\n'+''.join(f'        {n}.{k} += {h};\n' for n,k,h in hooks)+'    }\n}\n')
     run('MainWindow.xaml sidebar',sidebar)
-    def bar(name,root):
-        """The toolbar or the footer, whole, as a control of its own. Every handler stays the window's, under its Windows name."""
-        unnamed[0]=0; events.clear()
-        e=next(g for g in load('Shell/MainWindow.xaml').getElementsByTagName('Border') if g.getAttribute('x:Name')==root)
+    def bar(name,root,holds=None,styles=()):
+        """The toolbar or the footer, whole, as a control of its own. Every handler stays the window's, under its Windows name.
+        The window's frame comes the same way: its grid keeps the parts in holds, and the window puts the other rows in."""
+        unnamed[0]=0; events.clear(); page=load('Shell/MainWindow.xaml')
+        e=next(g for g in page.getElementsByTagName('Border') if g.getAttribute('x:Name')==root)
         for k in('Grid.Row','Panel.ZIndex'):
             if e.hasAttribute(k): e.removeAttribute(k)
+        if holds:
+            grid=next(g for g in e.getElementsByTagName('Grid') if g.getAttribute('x:Name')=='RootGrid'); grid.removeAttribute('Opacity')   # Windows fades it in
+            for k in kids(grid):
+                if k.getAttribute('x:Name') not in holds and k.tagName!='Grid.RowDefinitions': grid.removeChild(k)
+            for k in kids(grid.parentNode):   # the sheets over the window come in with their own features
+                if k.getAttribute('x:Name') and k is not grid: grid.parentNode.removeChild(k)
+            for b in e.getElementsByTagName('Button'):   # the code needs a name for what it hooks up
+                if not b.getAttribute('x:Name'): b.setAttribute('x:Name',b.getAttribute('Click').split('_')[0])
+        # The window's own version of a style, where the shared dialogs have another under the same name.
+        own_styles=''.join(x if isinstance(x,str) else x.out(2) for x in (conv(s) for s in page.getElementsByTagName('Style') if s.getAttribute('x:Key') in styles))
         parts=[]; hooks=[]
         for n in [e]+list(e.getElementsByTagName('*')):
             own=n.getAttribute('x:Name')
@@ -477,11 +488,16 @@ if __name__=='__main__':
             if n.tagName=='Button' and n.hasAttribute('ToolTip') and not n.hasAttribute('AutomationProperties.Name'): n.setAttribute('AutomationProperties.Name',n.getAttribute('ToolTip'))
             if own and not inner(n) and not n.tagName.endswith('Definition'): parts.append((TYPES.get(n.tagName,n.tagName).split(':')[-1],own))
         body=conv(e).out(1)
+        if holds:   # this toolkit sets the caption's tall line higher than WPF does
+            if body.count('<TranslateTransform Y="-5"/>')!=1: raise SystemExit('wpf2ava: the wordmark in the title bar is not as expected')
+            body=body.replace('<TranslateTransform Y="-5"/>','<TranslateTransform Y="0"/>')
+        if own_styles: body='  <c:UserControl.Resources>\n'+own_styles+'  </c:UserControl.Resources>\n'+body
         write(f'Shell/{name}.axaml',f'<c:UserControl {HEAD} x:Class="KillerPDF.Shell.{name}">\n'+body+'</c:UserControl>\n')
         field='_'+name[0].lower()+name[1:]
-        write(f'Shell/{name}.Parts.cs',f'// Generated from MainWindow.xaml by wpf2ava.py.\nusing FooterCorner = KillerFamily.Controls.FooterCorner;\nnamespace KillerPDF.Shell;\npublic partial class {name} : UserControl {{ public {name}() => InitializeComponent(true); }}\npublic sealed partial class MainWindow\n{{\n    private readonly {name} {field} = new();\n'+''.join(f'    internal {t} {n} => {field}.{n};\n' for t,n in parts)+f'    private void Wire{name}()\n    {{\n'+''.join(f'        {h}\n' for h in hooks)+'    }\n}\n')
+        write(f'Shell/{name}.Parts.cs',f'// Generated from MainWindow.xaml by wpf2ava.py.\nusing AppIcon = KillerPDF.Controls.AppIcon;\nusing FooterCorner = KillerFamily.Controls.FooterCorner;\nnamespace KillerPDF.Shell;\npublic partial class {name}: UserControl {{ public {name}() => InitializeComponent(true); }}\npublic sealed partial class MainWindow\n{{\n    private readonly {name} {field} = new();\n'+''.join(f'    internal {t} {n} => {field}.{n};\n' for t,n in parts)+f'    private void Wire{name}()\n    {{\n'+''.join(f'        {h}\n' for h in hooks)+'    }\n}\n')
     run('MainWindow.xaml toolbar',lambda:bar('ToolbarRow','ToolbarRowBorder'))
     run('MainWindow.xaml footer',lambda:bar('FooterRow','FooterBorder'))
+    run('MainWindow.xaml frame and title bar',lambda:bar('WindowFrame','RootBorder',{'TitleBarBorder','ResizeGripDots'},{'ChromeButton','PageNavigationButton','ChromeCloseButton'}))
     run('PdfViewer.xaml',viewer)
     def picker():
         """The family's file picker, by the kit's own translator, with the shared styles only it uses."""

@@ -247,6 +247,7 @@ namespace System.Windows.Automation
         public static void SetAutomationId(StyledElement e, string? id) => Avalonia.Automation.AutomationProperties.SetAutomationId(e, id);
         public static void SetHelpText(StyledElement e, string? text) => Avalonia.Automation.AutomationProperties.SetHelpText(e, text);
         public static void SetItemStatus(StyledElement e, string? text) => Avalonia.Automation.AutomationProperties.SetItemStatus(e, text);
+        public static string GetAcceleratorKey(StyledElement e) => Avalonia.Automation.AutomationProperties.GetAcceleratorKey(e) ?? "";
         public static void SetAcceleratorKey(StyledElement e, string? keys) => Avalonia.Automation.AutomationProperties.SetAcceleratorKey(e, keys);
         public static void SetLiveSetting(StyledElement e, AutomationLiveSetting how) => Avalonia.Automation.AutomationProperties.SetLiveSetting(e, (Avalonia.Automation.AutomationLiveSetting)(int)how);
     }
