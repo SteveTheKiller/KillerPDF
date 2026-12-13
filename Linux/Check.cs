@@ -1,16 +1,32 @@
 using System.Diagnostics;
 using Avalonia.Headless;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using KillerPDF.Services;
 
 namespace KillerPDF;
 
 /// <summary>Drives the real window with no display: --check script.txt. One command a line; every result is printed.
 /// open file | page n | zoom x | fit width|page | view name | theme name | search text | next | scroll dy | glide frames dy | drawn | wait ms | shot file | state
-/// click|rclick|move x y | drag x y x y | key Name modifiers | menu file (a picture of the open menu)</summary>
+/// click|rclick|move x y | drag x y x y | key Name modifiers | menu file (a picture of the open menu)
+/// A dialog holds up the step that opened it, so its answers go on the lines above that step, each after "> ":
+/// say (its words and buttons) | press Button | key Name modifiers | type text | click x y | shot file | wait.</summary>
 static class Check
 {
     private static bool _live;
+    /// <summary>The toolkit's warnings, with the place of the control each one is about: it only gives the type.</summary>
+    private sealed class Named(Avalonia.Logging.ILogSink inner) : Avalonia.Logging.ILogSink
+    {
+        public bool IsEnabled(Avalonia.Logging.LogEventLevel level, string area) => inner.IsEnabled(level, area);
+        public void Log(Avalonia.Logging.LogEventLevel level, string area, object? source, string message) => inner.Log(level, area, source, message);
+        public void Log(Avalonia.Logging.LogEventLevel level, string area, object? source, string message, params object?[] values)
+        {
+            inner.Log(level, area, source, message, values);
+            foreach (var about in values.OfType<Avalonia.Controls.Control>())
+                Console.WriteLine("           about " + string.Join(" < ", about.GetVisualAncestors().OfType<Avalonia.Controls.Control>().Prepend(about).Take(9)
+                    .Select(c => $"{c.GetType().Name}{(c.Name is { Length: > 0 } name ? "#" + name : "")} {c.Bounds.Width:0}x{c.Bounds.Height:0}")));
+        }
+    }
     internal static int Run(string script, bool live = false)
     {
         _live = live;
@@ -20,14 +36,30 @@ static class Check
         if (live) AppBuilder.Configure<App>().UsePlatformDetect().With(Program.Fonts).LogToTrace(Avalonia.Logging.LogEventLevel.Warning).SetupWithLifetime(app);
         else AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false, Fps = 1, FrameBufferFormat = Avalonia.Platform.PixelFormats.Bgra8888 }).With(Program.Fonts)
             .LogToTrace(Avalonia.Logging.LogEventLevel.Warning).SetupWithLifetime(app);
+        Avalonia.Logging.Logger.Sink = new Named(Avalonia.Logging.Logger.Sink!);
         var window = (Shell.MainWindow)app.MainWindow!; (window.Width, window.Height) = (1280, 900);
         window.Show();
         Settle(200);
         int failed = 0;
         bool timed = script.Contains("timed");   // a timed script waits with "drawn", not for quiet
+        var answers = new Queue<string>(); int ignored = 0;
+        var asked = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) =>
+        {
+            if (!live) AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            if (app.Windows.LastOrDefault(w => w != window && w.IsVisible) is not { } dialog) { ignored = 0; return; }
+            if (answers.TryDequeue(out string? answer))
+            {
+                ignored = 0;
+                try { Console.WriteLine($"           > {answer}  {Answer(dialog, answer)}"); }
+                catch (Exception e) { failed++; Console.WriteLine($"           > {answer}  FAILED {e}"); }
+            }
+            else if (++ignored == 12) { failed++; Console.WriteLine("           > FAILED, nothing answers " + Words(dialog)); dialog.Close(); }
+        });
+        asked.Start();
         foreach (string line in File.ReadAllLines(script))
         {
             if (line.Length == 0 || line[0] == '#') continue;
+            if (line.StartsWith("> ")) { answers.Enqueue(line[2..]); continue; }
             int cut = line.IndexOf(' ');
             string verb = cut < 0 ? line : line[..cut], rest = cut < 0 ? "" : line[(cut + 1)..];
             var clock = Stopwatch.StartNew();
@@ -42,14 +74,52 @@ static class Check
                 else if (verb == "drawn") answer = Drawn(window);
                 else if (verb == "glide") answer = Glide(window, rest.Split(' '));
                 else answer = window.Drive(verb, rest);
-                if (!timed && verb is not ("wait" or "shot" or "state" or "drawn" or "glide")) Quiet(window);
+                if (!timed && verb is not ("wait" or "shot" or "state" or "drawn" or "glide"))
+                {
+                    Quiet(window);
+                    if (verb is not ("click" or "rclick" or "move" or "drag" or "key" or "menu")) answer = window.Drive("state", "");
+                }
             }
             catch (Exception e) { failed++; answer = "FAILED " + e; }
             Console.WriteLine($"{clock.ElapsedMilliseconds,6} ms  {line}  {answer}");
+            if (answers.Count > 0) { failed++; Console.WriteLine("           FAILED, no dialog asked for: " + string.Join(" | ", answers)); answers.Clear(); }
         }
+        asked.Stop();
         App.DeleteTempFiles();
         return failed;
     }
+    /// <summary>One answer to a dialog. Nothing here waits, because the dialog's own loop is what is running.</summary>
+    private static string Answer(Avalonia.Controls.Window dialog, string line)
+    {
+        int cut = line.IndexOf(' ');
+        string verb = cut < 0 ? line : line[..cut], rest = cut < 0 ? "" : line[(cut + 1)..];
+        switch (verb)
+        {
+            case "wait": return "";
+            case "say": return Words(dialog);
+            case "type": dialog.KeyTextInput(rest); return "";
+            case "key": Press(dialog, rest.Split(' ')); return "";
+            case "press": Click(dialog, Buttons(dialog).First(b => b.Name == rest).At); return "";
+            case "click": { var at = rest.Split(' '); Click(dialog, new(double.Parse(at[0]), double.Parse(at[1]))); return ""; }
+            case "shot": { using var frame = dialog.CaptureRenderedFrame(); frame!.Save(rest); return $"{frame.PixelSize}"; }
+            default: throw new ArgumentException("Unknown answer: " + verb);
+        }
+    }
+    private static void Click(TopLevel on, Point at)
+    {
+        on.MouseMove(at); on.MouseDown(at, Avalonia.Input.MouseButton.Left); on.MouseUp(at, Avalonia.Input.MouseButton.Left);
+    }
+    private static void Press(TopLevel on, string[] key)
+    {
+        var held = key[1..].Aggregate(RawInputModifiers.None, (all, name) => all | Enum.Parse<RawInputModifiers>(name));
+        on.KeyPress(Enum.Parse<Key>(key[0]), held, PhysicalKey.None, null); on.KeyRelease(Enum.Parse<Key>(key[0]), held, PhysicalKey.None, null);
+    }
+    private static IEnumerable<(string Name, Point At, bool On)> Buttons(Visual top) => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(top).OfType<Avalonia.Controls.Button>().Where(b => b.IsEffectivelyVisible)
+        .Select(b => (Avalonia.Automation.AutomationProperties.GetName(b) ?? (b.Content as string) ?? (b.Content as Avalonia.Controls.TextBlock)?.Text ?? "?",
+            Avalonia.VisualExtensions.TranslatePoint(b, new(b.Bounds.Width / 2, b.Bounds.Height / 2), top) ?? default, b.IsEffectivelyEnabled));
+    private static string Words(Avalonia.Controls.Window dialog) => $"{dialog.GetType().Name} {dialog.Bounds.Width:0} x {dialog.Bounds.Height:0} '{string.Join(" / ", Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(dialog)
+        .OfType<Avalonia.Controls.TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Inlines is { Count: > 0 } parts ? parts.Text : t.Text).Where(t => !string.IsNullOrWhiteSpace(t)))}' "
+        + string.Join(" | ", Buttons(dialog).Select(b => $"{(b.On ? b.Name : "[" + b.Name + "]")} @{b.At.X:0} {b.At.Y:0}"));
     /// <summary>Runs the app's own loop, timers and all, for this long.</summary>
     private static void Settle(int ms)
     {
@@ -65,9 +135,7 @@ static class Check
         var on = OpenMenu ?? window;
         if (verb == "key")
         {
-            var held = rest[1..].Aggregate(RawInputModifiers.None, (all, name) => all | Enum.Parse<RawInputModifiers>(name));
-            on.KeyPress(Enum.Parse<Key>(rest[0]), held, PhysicalKey.None, null); on.KeyRelease(Enum.Parse<Key>(rest[0]), held, PhysicalKey.None, null);
-            Settle(200); return Menus();
+            Press(on, rest); Settle(200); return Menus();
         }
         Point Spot(int i) => new(double.Parse(rest[i]), double.Parse(rest[i + 1]));
         var button = verb == "rclick" ? Avalonia.Input.MouseButton.Right : Avalonia.Input.MouseButton.Left;

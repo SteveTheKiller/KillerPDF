@@ -180,7 +180,14 @@ public class TextBox : Avalonia.Controls.TextBox
     public static readonly StyledProperty<TextDecorationCollection?> TextDecorationsProperty = AvaloniaProperty.Register<TextBox, TextDecorationCollection?>(nameof(TextDecorations));
     public TextDecorationCollection? TextDecorations { get => GetValue(TextDecorationsProperty); set => SetValue(TextDecorationsProperty, value); }
     public event EventHandler<RoutedEventArgs>? SelectionChanged;
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs e) { base.OnPropertyChanged(e); if (e.Property == SelectionStartProperty || e.Property == SelectionEndProperty) SelectionChanged?.Invoke(this, new()); }
+    /// <summary>Raised as the text is set, as in WPF. The toolkit's own comes a turn later, when a "this is my own change" flag is already down.</summary>
+    public new event EventHandler<TextChangedEventArgs>? TextChanged;
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == SelectionStartProperty || e.Property == SelectionEndProperty) SelectionChanged?.Invoke(this, new());
+        else if (e.Property == TextProperty) TextChanged?.Invoke(this, new(TextChangedEvent, this));
+    }
     private Avalonia.Controls.Presenters.TextPresenter? _presenter;
     protected override void OnApplyTemplate(Avalonia.Controls.Primitives.TemplateAppliedEventArgs e) { base.OnApplyTemplate(e); _presenter = e.NameScope.Find<Avalonia.Controls.Presenters.TextPresenter>("PART_TextPresenter"); }
     /// <summary>The caret's place beside a character, in the box's own coordinates.</summary>
@@ -218,9 +225,16 @@ public static class BindingOperations
         {
             object? value = from.GetValue(source);
             if (binding.Converter != null) value = binding.Converter.Convert(value!, property.PropertyType, binding.ConverterParameter!, CultureInfo.CurrentCulture);
-            target.SetValue(property, value);
+            if (value != null || !property.PropertyType.IsValueType) target.SetValue(property, value);   // nothing yet: WPF keeps the default
         });
         Bound.AddOrUpdate(target, property);
+    }
+    /// <summary>Follows a property of a plain object for as long as the element is on screen.</summary>
+    public static void SetBinding(this Avalonia.Controls.Control target, AvaloniaProperty property, INotifyPropertyChanged item, Func<object?> value)
+    {
+        PropertyChangedEventHandler changed = (_, _) => target.SetValue(property, value());
+        target.AttachedToVisualTree += (_, _) => { item.PropertyChanged -= changed; item.PropertyChanged += changed; changed(null, null!); };
+        target.DetachedFromVisualTree += (_, _) => item.PropertyChanged -= changed;
     }
     public static void SetBinding(AvaloniaObject target, AvaloniaProperty property, System.Windows.Data.MultiBinding binding)
     {

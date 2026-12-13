@@ -64,12 +64,9 @@ namespace KillerPDF.Shell
         internal const double ZoomMin = 0.05, ZoomMax = 5.0, ZoomStep = 0.15;
         /// <summary>Scaling the whole app is not ported yet.</summary>
         internal double AppScale => 1;
+        /// <summary>The film grain a dialog takes from its window. The window itself has none yet, so a dialog asks the theme.</summary>
+        internal IImage? GrainTextureSource => null;
         internal static List<string> SystemFontNames => field ??=
             [.. Avalonia.Media.FontManager.Current.SystemFonts.Select(f => f.Name).Distinct().Order(StringComparer.CurrentCultureIgnoreCase)];
-        internal static void ReleaseUnreferencedTemps(IReadOnlyCollection<string> candidates)
-        {
-            foreach (string path in candidates)
-                try { System.IO.File.Delete(path); } catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { }
-        }
     }
 }

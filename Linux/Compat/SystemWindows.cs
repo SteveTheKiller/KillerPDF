@@ -110,6 +110,8 @@ namespace System.Windows.Data
         public object? Source { get; set; }
         public BindingMode Mode { get; set; }
         public RelativeSource? RelativeSource { get; set; }
+        /// <summary>Read by a template's triggers: the named part the property is on.</summary>
+        public string? ElementName { get; set; }
         public KillerFamily.Compat.IValueConverter? Converter { get; set; }
         public object? ConverterParameter { get; set; }
     }

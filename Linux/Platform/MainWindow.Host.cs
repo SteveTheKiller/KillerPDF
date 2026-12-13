@@ -76,49 +76,6 @@ public sealed partial class MainWindow
         }
     }
 
-    // ---- Opening ----
-    public void OpenFile(string path)
-    {
-        if (Path.GetExtension(path).ToLowerInvariant() is ".djvu" or ".djv" or ".epub") { NotPorted("Opening EPUB and DjVu books"); return; }
-        _viewer.NativeDocumentRef?.Close(); _viewer.NativeDocumentRef = null;
-        try
-        {
-            _viewer.DocumentRef?.Close(); _viewer.DocumentRef = null;
-            if (PdfRestrictions.ReadEncryptionState(path) == PdfEncryptionState.Encrypted) { NotPorted("Opening protected files"); return; }
-            var document = PdfWorkingDocument.Open(path, null);
-            _viewer.DocumentRef = document;
-            var source = CompleteDocumentSource.Capture(document);
-            _viewer.CompleteDocumentSourceRef = source;
-            _viewer.CurrentFileRef = source.Path;
-            _viewer.CloseEngineDocumentSessionExt();
-            int pages = _viewer.EnsureEngineDocumentSessionExt().Pages.Count;
-            if (pages == 0) throw new InvalidOperationException("The PDF contains no pages.");
-            _viewer.PublishedFileRef = null;
-            _viewer.OriginalFileRef = path; _viewer.SuggestedNameRef = null;
-            _viewer.LoadedRevisionRef = FileRevision.Capture(path);
-            _fileName.Text = Path.GetFileName(path);
-            Title = _fileName.Text + " - KillerPDF";
-            _viewer.StampSpecRef = null;
-            _viewer.AnnotationsRef.Clear(); _viewer.UndoStackRef.Clear(); _viewer.RedoStackRef.Clear(); _viewer.PageRotationsRef.Clear();
-            _viewer.NavBackRef.Clear(); _viewer.NavForwardRef.Clear(); _viewer.RenderDimsRef.Clear();
-            _viewer.FormTextValuesRef.Clear(); _viewer.FormChoiceValuesRef.Clear(); _viewer.FormCheckValuesRef.Clear(); _viewer.FormRadioValuesRef.Clear();
-            _viewer.FormFontSizesRef.Clear(); _viewer.FormTextStylesRef.Clear();
-            _search.ClearPageResults();
-            _viewer.OpenedFromProtectedRef = false; _viewer.ProtectionRef = OpenedProtection.None;
-            OpenSidebarForDocument();
-            _viewer.SettleForFirstFit();
-            _viewer.BootstrapDocumentView(0, autoFit: true);
-            SetStatus(string.Format(Loc("Str_Opened"), _fileName.Text, pages));
-            _viewer.CompleteTabLoadExt();
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or FormatException or ArgumentException)
-        {
-            _viewer.DocumentRef?.Close(); _viewer.DocumentRef = null;
-            _viewer.CloseEngineDocumentSessionExt();
-            SetStatus(string.Format(Loc("Str_Dlg_FailedOpen"), error.Message));
-        }
-    }
-
     // ---- The window's own controls ----
     Window IShellServices.Window => this;
     void IViewerHost.PopulateRecentFilesList(PdfViewer viewer) { }
@@ -144,10 +101,10 @@ public sealed partial class MainWindow
     void IViewerHost.ViewerDragOver(PdfViewer viewer, object sender, DragEventArgs e) => e.DragEffects = Dropped(e).Any() ? DragDropEffects.Copy : DragDropEffects.None;
     private static IEnumerable<string> Dropped(DragEventArgs e) =>
         (e.DataTransfer.TryGetFiles() ?? []).Select(f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)).OfType<string>();
-    void IViewerHost.ViewerDropZoneClick(object sender, System.Windows.Input.MouseButtonEventArgs e) => _ = Ask();
+    void IViewerHost.ViewerDropZoneClick(object sender, System.Windows.Input.MouseButtonEventArgs e) => Ask();
     void IViewerHost.ClearRecentFiles(object sender, System.Windows.Input.MouseButtonEventArgs e) { }
     void IViewerHost.ViewerTabStripMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) { }
-    void IViewerHost.NewDocumentTab(PdfViewer viewer) => _ = Ask();
+    void IViewerHost.NewDocumentTab(PdfViewer viewer) => NewDocument();
     bool IViewerHost.FullScreen => false;
     bool IViewerHost.SpaceHeld => System.Windows.Input.Keyboard.Down.Contains(Key.Space);
     bool IViewerHost.IsViewerFocused(PdfViewer viewer) => true;
@@ -164,16 +121,8 @@ public sealed partial class MainWindow
     Avalonia.Controls.Control IViewerHost.BuildBarHost(Avalonia.Controls.Control content) => content;
 
     // ---- Panels that come with editing, forms, signing and tab tear-off ----
-    void IViewerHost.MarkDirty(PdfViewer viewer, bool dirty) { }
-    void IViewerHost.ReconcileHistoryDirty(PdfViewer viewer) { }
-    void IViewerHost.SetTool(EditTool tool) { if (tool != EditTool.Select) NotPorted("This tool"); }
-    void IViewerHost.SaveAsWithName(string fileName) => NotPorted("Saving");
-    bool IViewerHost.SaveActiveDocument() { NotPorted("Saving"); return false; }
-    bool IViewerHost.UnlockOwnerRestrictions() { NotPorted("Unlocking"); return false; }
     void IViewerHost.HideSignaturePopup() { }
-    void IViewerHost.SaveTempAndReload(bool keepAnnotations, bool preserveZoom, Action<string>? finalizeSavedFile, Action<Dictionary<int, int>>? remapRotations,
-        int? selectedPageAfterReload, UndoEntry? documentUndo, bool preserveRenderedPages, Action? onPublished) => NotPorted("Changing the document");
-    PageAnnotation? IViewerHost.PairPartner(PageAnnotation annotation) => null;
+    PageAnnotation? IViewerHost.PairPartner(PageAnnotation annotation) => PairPartner(annotation);
     void IViewerHost.RenderStamps(PdfViewer viewer, int page) { }
     void IViewerHost.OpenStampTool(PdfViewer viewer) => NotPorted("Stamping");
     bool IViewerHost.StampHitTest(PdfViewer viewer, int page, Point position) => false;
@@ -193,7 +142,7 @@ public sealed partial class MainWindow
     void IViewerHost.UpdateShapePolyRubber(System.Windows.Input.MouseEventArgs e) { }
     void IViewerHost.OcrRegion(int page, Rect bounds) => NotPorted("Reading scanned pages");
     void IViewerHost.ShowShortcutsOverlayExclusive() { }
-    PageAnnotation? IViewerHost.CloneAnnotation(PageAnnotation annotation) => null;
+    PageAnnotation? IViewerHost.CloneAnnotation(PageAnnotation annotation) => CloneAnnotation(annotation);
     TextDecorationCollection? IViewerHost.BuildDecorations(bool underline, bool strike) =>
         !underline && !strike ? null : [.. (underline ? TextDecorations.Underline : []), .. (strike ? TextDecorations.Strikethrough : [])];
     PdfViewer? IViewerHost.TabDropTarget(PdfViewer source, System.Windows.Input.MouseEventArgs e) => null;

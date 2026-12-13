@@ -4,46 +4,6 @@ using KillerPDF.Services;
 
 namespace KillerPDF.Controls;
 
-internal static class UiKit
-{
-    private static T Res<T>(string key, T fallback) => Avalonia.Application.Current?.TryFindResource(key) is T found ? found : fallback;
-    public static FontFamily UiFont => Res("UiFont", FontFamily.Default);
-    public static FontFamily IconFont => Res("IconFont", FontFamily.Default);
-    public static CornerRadius RadCard => Res("RadCard", new CornerRadius(6));
-    public const double InlineFlyoutRestOpacity = 0.96;
-
-    public static Button Make(object content, bool accent)
-    {
-        var button = new Button { Content = content, FontFamily = UiFont, FontSize = 11, Padding = new(12, 3), MinWidth = 60, BorderThickness = new(1),
-            CornerRadius = Res("RadControl", new CornerRadius(4)), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
-        button.SetResourceReference(TemplatedControl.BackgroundProperty, accent ? "PrimaryBrush" : "TextFieldBrush");
-        button.SetResourceReference(TemplatedControl.ForegroundProperty, accent ? "OnPrimaryBrush" : "TextBrush");
-        button.SetResourceReference(TemplatedControl.BorderBrushProperty, accent ? "PrimaryBrush" : "PaneBorderBrush");
-        return button;
-    }
-    public static TextBox Field(double width = double.NaN)
-    {
-        var box = new TextBox { Width = width, FontFamily = UiFont, FontSize = 12 };
-        box.SetResourceReference(TemplatedControl.BackgroundProperty, "TextFieldBrush");
-        box.SetResourceReference(TemplatedControl.ForegroundProperty, "TextBrush");
-        box.SetResourceReference(TemplatedControl.BorderBrushProperty, "PaneBorderBrush");
-        return box;
-    }
-    public static StackPanel ButtonRow(params Button[] buttons)
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 10, 0, 0), Spacing = 8 };
-        row.Children.AddRange(buttons);
-        return row;
-    }
-    public static Border InlineFlyout(Avalonia.Controls.Control content)
-    {
-        var card = new Border { Child = content, Padding = new(6), BorderThickness = new(1), CornerRadius = RadCard, Opacity = InlineFlyoutRestOpacity };
-        card.SetResourceReference(Border.BackgroundProperty, "MenuBackgroundBrush");
-        card.SetResourceReference(Border.BorderBrushProperty, "PaneBorderBrush");
-        return card;
-    }
-}
-
 public static class ToolOptionsControls
 {
     public const double ControlHeight = 24;

@@ -25,32 +25,47 @@ public sealed class Cursor : Avalonia.Input.Cursor
 }
 
 /// <summary>A template built in code from a small tree of elements.</summary>
-public sealed class FrameworkElementFactory(Type type)
+public sealed class FrameworkElementFactory(Type type, string? name = null)
 {
     private readonly List<(AvaloniaProperty Property, object? Value)> _values = [];
     private readonly List<FrameworkElementFactory> _children = [];
     public void SetValue(AvaloniaProperty property, object? value) => _values.Add((property, value));
-    public string? Name { get; set; }
+    public void SetResourceReference(AvaloniaProperty property, object key) => _values.Add((property, new DynamicResourceExtension(key)));
+    public string? Name { get; set; } = name;
     private readonly List<(AvaloniaProperty Property, string Path)> _bound = [];
     public void SetBinding(AvaloniaProperty property, Binding binding) => _bound.Add((property, binding.Path));
     public void AppendChild(FrameworkElementFactory child) => _children.Add(child);
-    internal Avalonia.Controls.Control Build()
+    internal Avalonia.Controls.Control Build(TemplatedControl owner, NameScope names)
     {
         Avalonia.Controls.Control made = type == typeof(Border) ? new Border() : type == typeof(Grid) ? new Grid() : type == typeof(TextBlock) ? new TextBlock()
-            : type == typeof(ScrollViewer) ? TextHost() : type == typeof(ContentPresenter) ? new ContentPresenter() : throw new NotSupportedException(type.Name);
+            : type == typeof(DockPanel) ? new DockPanel() : type == typeof(StackPanel) ? new StackPanel()
+            : type == typeof(KillerFamily.Controls.InputContentHost) ? TextHost(new KillerFamily.Controls.InputContentHost(), owner, names)
+            : type == typeof(ScrollViewer) ? _children.Count > 0 ? new ScrollViewer() : TextHost(new ScrollViewer(), owner, names)
+            : type == typeof(Avalonia.Controls.Presenters.ItemsPresenter) ? new Avalonia.Controls.Presenters.ItemsPresenter()
+            : type == typeof(ContentPresenter) ? new ContentPresenter() : throw new NotSupportedException(type.Name);
+        if (Name != null) { names.Register(Name, made); if (made.Name == null) made.Name = Name; }
         // WPF's presenter finds its templated parent's content by itself.
         if (made is ContentPresenter presenter)
         {
             presenter.Bind(ContentPresenter.ContentProperty, new Avalonia.Data.TemplateBinding(ContentControl.ContentProperty));
             presenter.Bind(ContentPresenter.ContentTemplateProperty, new Avalonia.Data.TemplateBinding(ContentControl.ContentTemplateProperty));
         }
-        foreach (var (property, value) in _values) made.SetValue(property, value);
-        foreach (var (property, path) in _bound) made.Bind(property, new Avalonia.Data.TemplateBinding(AvaloniaPropertyRegistry.Instance.FindRegistered(typeof(Avalonia.Controls.TextBox), path)!));
-        foreach (var child in _children) { if (made is Decorator box) box.Child = child.Build(); else ((Panel)made).Children.Add(child.Build()); }
+        // At the template's own priority, so a trigger can stand over a value and give it back.
+        foreach (var (property, value) in _values)
+        {
+            if (value is TemplateBindingExtension from) made.Bind(property, owner.GetObservable(from.Property), Avalonia.Data.BindingPriority.Template);
+            else ControlTemplate.Put(made, property, value, Avalonia.Data.BindingPriority.Template);
+        }
+        foreach (var (property, path) in _bound) made.Bind(property, owner.GetObservable(AvaloniaPropertyRegistry.Instance.FindRegistered(owner, path)!), Avalonia.Data.BindingPriority.Template);
+        foreach (var child in _children)
+        {
+            var inner = child.Build(owner, names);
+            if (made is Decorator box) box.Child = inner; else if (made is ScrollViewer viewer) viewer.Content = inner; else ((Panel)made).Children.Add(inner);
+        }
         return made;
     }
     /// <summary>A text box's content host: the toolkit draws the text in a presenter it finds by name.</summary>
-    private static ScrollViewer TextHost()
+    private static ScrollViewer TextHost(ScrollViewer host, TemplatedControl owner, NameScope names)
     {
         var text = new Avalonia.Controls.Presenters.TextPresenter { Name = "PART_TextPresenter" };
         (AvaloniaProperty To, AvaloniaProperty From)[] same = [
@@ -58,16 +73,112 @@ public sealed class FrameworkElementFactory(Type type)
             (Avalonia.Controls.Presenters.TextPresenter.SelectionStartProperty, Avalonia.Controls.TextBox.SelectionStartProperty), (Avalonia.Controls.Presenters.TextPresenter.SelectionEndProperty, Avalonia.Controls.TextBox.SelectionEndProperty),
             (Avalonia.Controls.Presenters.TextPresenter.SelectionBrushProperty, Avalonia.Controls.TextBox.SelectionBrushProperty), (Avalonia.Controls.Presenters.TextPresenter.CaretBrushProperty, Avalonia.Controls.TextBox.CaretBrushProperty),
             (Avalonia.Controls.Presenters.TextPresenter.TextWrappingProperty, Avalonia.Controls.TextBox.TextWrappingProperty), (Avalonia.Controls.Presenters.TextPresenter.TextAlignmentProperty, Avalonia.Controls.TextBox.TextAlignmentProperty),
-            (Layoutable.MarginProperty, TemplatedControl.PaddingProperty)];
+            (Avalonia.Controls.Presenters.TextPresenter.SelectionForegroundBrushProperty, Avalonia.Controls.TextBox.SelectionForegroundBrushProperty),
+            (Avalonia.Controls.Presenters.TextPresenter.PasswordCharProperty, Avalonia.Controls.TextBox.PasswordCharProperty), (Avalonia.Controls.Presenters.TextPresenter.RevealPasswordProperty, Avalonia.Controls.TextBox.RevealPasswordProperty)];
         foreach (var (to, from) in same) text.Bind(to, new Avalonia.Data.TemplateBinding(from));
-        return new ScrollViewer { Name = "PART_ScrollViewer", Content = text };
+        if (host is KillerFamily.Controls.InputContentHost field) field.Hold(text, owner);
+        else text.Bind(Layoutable.MarginProperty, new Avalonia.Data.TemplateBinding(TemplatedControl.PaddingProperty));
+        (host.Name, host.Content) = ("PART_ScrollViewer", text);
+        names.Register("PART_TextPresenter", text);
+        names.Register("PART_ScrollViewer", host);
+        return host;
     }
 }
+
+public sealed class DynamicResourceExtension(object key) { public object Key => key; }
+public sealed class TemplateBindingExtension(AvaloniaProperty property) { public AvaloniaProperty Property => property; }
+public sealed class Setter(AvaloniaProperty property, object? value, string? targetName = null)
+{
+    public AvaloniaProperty Property => property;
+    public object? Value => value;
+    public string? TargetName { get; set; } = targetName;
+}
+/// <summary>One thing a trigger waits for: a property of the control, or of a named part of its template.</summary>
+public sealed class Condition
+{
+    public Condition(AvaloniaProperty property, object? value) => (Property, Value) = (property, value);
+    public Condition(Binding binding, object? value) => (Path, Part, Value) = (binding.Path, binding.ElementName, value);
+    internal AvaloniaProperty? Property { get; }
+    internal string? Path { get; }
+    internal string? Part { get; }
+    internal object? Value { get; }
+}
+public abstract class TriggerBase
+{
+    public List<Setter> Setters { get; } = [];
+    internal abstract IEnumerable<Condition> Waits { get; }
+}
+public sealed class Trigger : TriggerBase
+{
+    public AvaloniaProperty? Property { get; set; }
+    public object? Value { get; set; }
+    internal override IEnumerable<Condition> Waits => [new(Property!, Value)];
+}
+public sealed class MultiTrigger : TriggerBase { public List<Condition> Conditions { get; } = []; internal override IEnumerable<Condition> Waits => Conditions; }
+public sealed class MultiDataTrigger : TriggerBase { public List<Condition> Conditions { get; } = []; internal override IEnumerable<Condition> Waits => Conditions; }
 public sealed class ControlTemplate(Type targetType) : IControlTemplate
 {
     public Type TargetType => targetType;
     public FrameworkElementFactory? VisualTree { get; set; }
-    public TemplateResult<Avalonia.Controls.Control> Build(Avalonia.Controls.Primitives.TemplatedControl owner) => new(VisualTree!.Build(), new NameScope());
+    public List<TriggerBase> Triggers { get; } = [];
+    public void Seal() { }
+    public TemplateResult<Avalonia.Controls.Control> Build(Avalonia.Controls.Primitives.TemplatedControl owner)
+    {
+        var names = new NameScope();
+        var root = VisualTree!.Build(owner, names);
+        if (Triggers.Count > 0) Run(owner, root, names);
+        return new(root, names);
+    }
+
+    /// <summary>Sets a value, or follows a theme resource, at a priority that can be taken back.</summary>
+    internal static IDisposable? Put(AvaloniaObject on, AvaloniaProperty property, object? value, Avalonia.Data.BindingPriority priority) =>
+        value is DynamicResourceExtension theme ? on.Bind(property, new Themed(((IResourceHost)on).GetResourceObservable(theme.Key), property), priority) : on.SetValue(property, value, priority);
+    private sealed class Themed(IObservable<object?> resource, AvaloniaProperty property) : IObservable<object?>
+    {
+        public IDisposable Subscribe(IObserver<object?> to) => resource.Subscribe(new Fitting(to, property));
+        private sealed class Fitting(IObserver<object?> to, AvaloniaProperty property) : IObserver<object?>
+        {
+            public void OnCompleted() => to.OnCompleted();
+            public void OnError(Exception error) => to.OnError(error);
+            public void OnNext(object? value)
+            {
+                if (value is NullResource) value = null;
+                to.OnNext((value == null ? property.PropertyType.IsValueType : !property.PropertyType.IsInstanceOfType(value)) ? AvaloniaProperty.UnsetValue : value);
+            }
+        }
+    }
+
+    /// <summary>Every trigger that matches applies and the last one written wins, as in WPF. They run while the template is on screen.</summary>
+    private void Run(Avalonia.Controls.Primitives.TemplatedControl owner, Avalonia.Controls.Control root, NameScope names)
+    {
+        AvaloniaObject Part(string? name) => name == null ? owner : (AvaloniaObject)names.Find(name)!;
+        var triggers = Triggers.Select(t => (Waits: t.Waits.Select(w =>
+        {
+            var on = Part(w.Part);
+            var property = w.Property ?? AvaloniaPropertyRegistry.Instance.FindRegistered(on, w.Path!)!;
+            // WPF's IsEnabled already counts the parents.
+            return (On: on, Property: property == InputElement.IsEnabledProperty ? InputElement.IsEffectivelyEnabledProperty : property, w.Value);
+        }).ToArray(), t.Setters)).ToArray();
+        var set = new Dictionary<(AvaloniaObject On, AvaloniaProperty Property), (object? Value, IDisposable? Link)>();
+        void Apply()
+        {
+            var next = new Dictionary<(AvaloniaObject On, AvaloniaProperty Property), object?>();
+            foreach (var (waits, setters) in triggers)
+                if (waits.All(w => Equals(w.On.GetValue(w.Property), w.Value))) foreach (var s in setters) next[(Part(s.TargetName), s.Property)] = s.Value;
+            foreach (var key in set.Keys.Where(k => !next.TryGetValue(k, out var value) || !Equals(value, set[k].Value)).ToList()) { set[key].Link?.Dispose(); set.Remove(key); }
+            foreach (var (key, value) in next) if (!set.ContainsKey(key)) set[key] = (value, Put(key.On, key.Property, value, Avalonia.Data.BindingPriority.StyleTrigger));
+        }
+        var watched = triggers.SelectMany(t => t.Waits).Select(w => w.Property).ToHashSet();
+        var sources = triggers.SelectMany(t => t.Waits).Select(w => w.On).Distinct().ToList();
+        EventHandler<AvaloniaPropertyChangedEventArgs> changed = (_, e) => { if (watched.Contains(e.Property)) Apply(); };
+        root.AttachedToVisualTree += (_, _) => { foreach (var s in sources) { s.PropertyChanged -= changed; s.PropertyChanged += changed; } Apply(); };
+        root.DetachedFromVisualTree += (_, _) =>
+        {
+            foreach (var s in sources) s.PropertyChanged -= changed;
+            foreach (var (_, link) in set.Values) link?.Dispose();
+            set.Clear();
+        };
+    }
 }
 
 public static class FocusManager

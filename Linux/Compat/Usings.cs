@@ -109,3 +109,5 @@ global using GridLengthAnimation = System.Windows.Media.Animation.GridLengthAnim
 global using KeyboardDevice = System.Windows.Input.KeyboardDevice;
 global using QuadraticEase = System.Windows.Media.Animation.QuadraticEase;
 global using SineEase = System.Windows.Media.Animation.SineEase;
+global using LineBreak = Avalonia.Controls.Documents.LineBreak;
+global using ItemsPresenter = Avalonia.Controls.Presenters.ItemsPresenter;

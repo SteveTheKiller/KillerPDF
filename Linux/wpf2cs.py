@@ -66,25 +66,101 @@ KEEP = {
     'Shell/SidebarLayout.cs': [('        private void SidebarGrip_DragStarted(', '        // A Border with a CornerRadius does not clip'), ('        private void UpdateSidebarToggleGlyph()', "        // The footer's and the strip's scroll buttons"), ('        private void ScrollSidebarTree(', '        private void PageList_StripWheel('),
         ('        private void WirePageListEdgeFades()', "        /// <summary>\n        /// The page list's edge fades for any"), ('        private static double EdgeFadeRamp(', '    }\n}')],
     'Shell/ToolSelection.cs': [('        private void SidebarToggle_Click(', '    }\n}')],
-    'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', "        // A page's annotation space before a turn"), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
+    'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', "        private async void Split_Click("), ('        private void Delete_Click(', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
     'Shell/KeyboardShortcuts.cs': [('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons')],
     'Shell/ToolSearch.cs': [('        private static string CapName(', '        // English names are searched')],
     'Shell/ShortcutGestures.cs': [('        internal string GestureFor(', '        /// <summary>\n        /// Rebuilds every tooltip that names a shortcut')],
     'Shell/ShortcutsOverlay.cs': [('        private static string ResolveKeyLabel(', '        // #230: the key column')],
-    # The nav row keeps Back, Forward, Book layout, zoom and the page; Undo, Redo and Print come in with editing.
-    'Shell/ContextMenu.cs': [('        private (object target, int annotIndex)? LinkAt(', '        // A short human label'), ('        private void AddNavRow(', '            var rule = new Border'),
-        ('            // Book layout, in the two-page views', "        // The row's host item draws only"), ('        private ContextMenu MakeThemedMenu()', '        // Document-wide actions for'),
+    'Shell/ToolbarLayout.cs': [('        private (bool Undo, bool Redo, bool Clear) EditAvailability()', '        /// <summary>A More menu row for a button')],
+    'Shell/PageArrangement.cs': [('        private int[] PagesForDocumentCommand()', '        // ---- Fix Page Orientation')],
+    'Shell/ContextMenu.cs': [('        private (object target, int annotIndex)? LinkAt(', '        // A short human label'), ('        private void AddNavRow(', "        // The row's host item draws only"),
+        ('        private void DuplicatePage(', '        // Nearest annotation that visually overlaps'), ('        private static PageAnnotation? CloneAnnotation(', '        private void CutSelectedSourceImage()'),
+        ("        // The other half of a text/cover pair", '        // Switch the selection from one half'), ('        private void PageList_MouseRightButtonUp(', '        /// <summary>The Menu key or Shift+F10 in the page list'),
+        ('        private void OpenSidebarMenu(', '        // Right-click on any other part of the sidebar'), ('        private ContextMenu MakeThemedMenu()', '        // Document-wide actions for'),
         ('        internal void DocPaneBackground_RightClick(', '        private MenuItem MakeTransformMenuItem(')],
-    'Shell/PageCard.cs': [('        private static readonly ConditionalWeakTable<', '    }\n}')],
+    'Shell/PageCard.cs': [('        private MenuItem PageCardHeader(', '        // Quick actions sit in rows the arrow keys skip'), ('        private static readonly ConditionalWeakTable<', '    }\n}')],
     'Shell/AnnotationCard.cs': [('        private static MenuItem ObjectCardHeader(', "        // The Arrange tile's grid")],
     'Shell/Comments.cs': [('        private void CopyCommentText(', '        private void DeleteComment(')],
+    # The window's names for what the viewer holds, so the files below read the same here.
+    'Shell/MainWindow.xaml.cs': [('        private PdfWorkingDocument? _doc', '        private Point _dragStartPoint;'), ('        private double _zoomLevel', '        // internal: the viewer control aliases'),
+        ('        private FitMode _fitMode', '        // Installed font-family names'), ('        private bool _suppressSizeSync;', '        private readonly Button _toolCropBtn'), ('        private List<Rectangle> _cropHandles', '        // PDF link overlays'),
+        ('        private Rectangle? _pairedCoverOutline', '        // Search\n'), ('        private Canvas _annotationCanvas', '        private readonly Button _toolPanBtn'),
+        ('        private bool _isDirty {', '        // Whole-document search results')],
+    'Features/Viewer/MainWindowTabStubs.cs': [('        private void OpenInNewTab(', '        /// <summary>Night mode changed'), ('        private System.Collections.ObjectModel.ObservableCollection<', '        /// <summary>The focused pane\'s tab strip')],
+    'Features/Viewer/MainWindowViewerBridge.cs': [('        internal Controls.PdfViewer.DocumentSession? ActiveSession', '        // Live gesture state, shared'), ('        private System.Threading.Tasks.Task RenderContinuousPages(', '        private void SetViewMode(')],
+    'Features/Viewer/MainWindowViewerStubs.cs': [('        private void RenderAllAnnotations(', '        private void PageJumpBox_KeyDown(')],
+    'Shell/Ocr.cs': [('        private CancellationTokenSource? _busyCts;', '        // ============================================================\n        // OCR languages')],
+    'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '        internal long SessionEndingEditRevision'), ('        private void CommitEditorsForClose(','        protected override void OnClosing(')],
+    # Opening and saving. Books, scans, Office files, the recent list and the exports are their own pieces.
+    'Shell/FileOperations.cs': [('        private bool _asyncOpenPending', '        // Writes an encrypted copy of the saved document.'), ('        // Remove Password is the one save', '        // ============================================================\n        // File toolbar handlers'),
+        ('        private void NewDocument()', '        /// <summary>\n        /// #480'), ('        private void OfferRescaleOutOfRangePages()', '        private async void SaveFlattened_Click(')],
+    'Shell/TempReload.cs': [('        private void SaveTempAndReload(', '    }\n}')],
+    'Shell/DirtyTracking.cs': [('        private long _documentEditRevision;', '        // Cryptographic certificate signing'), ('        /// <summary>\n        /// Dims the window and shows a spinning ring', '        // RenderToPng lives in')],
+    'Shell/ReduceSize.cs': [('        private SavedCopy WriteSavedCopyToTemp(', '    }\n}')],
 }
+LINES['Shell/DirtyTracking.cs'] = [(re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At(')]
+LINES['Shell/Ocr.cs'] =[(re.compile(r'(partial class MainWindow) : IOcrHost'), r'\1')]
+LINES['Shell/FileOperations.cs'] = [
+    # The sidebar opens before the page is built: see OpenSidebarForDocument and SettleForFirstFit.
+    (re.compile(r'^(\s*)(_viewMode = Enum\.TryParse<ViewMode>)'), r'\1OpenSidebarForDocument(); ActiveViewer.SettleForFirstFit(); \2'),
+    (re.compile(r'bool offerEpub = .*;'), 'const bool offerEpub = false;')]   # exporting comes in later
 # Icons the icon font here has no drawing of, as the nearest one it has.
-LINES['Shell/ContextMenu.cs'] = [(re.compile(r'0xE736'), '0xE8F1'), (re.compile(r'item\.Click \+= click;'), 'item.Click += (s, e) => click(s!, e);')]
+LINES['Shell/PageCard.cs'] = [(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = row \}'), 'row, () => row.Thumbnail')]
+# Print comes in with its dialog. The icon font has no Redo, so it is Undo's arrow turned around.
+LINES['Shell/ContextMenu.cs'] = [(re.compile(r'^\s*buttons\.Children\.Add\(NavRowButton\(menu, "\\uE749".*'), ''), (re.compile(r'(NavRowButton\(menu, )"\\uE7A6"(.*\))\);'), r'TurnedAround(\1"\\uE7A7"\2));'),
+    (re.compile(r'0xE736'), '0xE8F1'),(re.compile(r'item\.Click \+= click;'), 'item.Click += (s, e) => click(s!, e);')]
 LINES['Shell/Comments.cs'] = [(re.compile(r'\bClipboard\.SetText'), 'KillerFamily.Compat.Clipboard.SetText')]   # a window has a Clipboard of its own here
 LINES['Controls/Viewer/PdfViewer.TabStrip.cs'] = [(re.compile(r'0xED62'), '0xE737'), (re.compile(r'0xE8AB'), '0xE7C2'),
     (re.compile(r'(TearOutTab\(this, s\)), movable\)'), r'\1, false)')]   # one window for now, so the tile holds its place, dimmed
 CUT['Controls/Viewer/PdfViewer.TabStrip.cs'] = [('        private static void OpenContainingFolder(', '        private void CloseTab_Click(')]   # Platform/PdfViewer.Folder.cs
+# The file picker: paths read the Linux way, the places come from Kit/FileDialog.Linux.cs, and the toolkit runs the edge drag.
+CUT['Controls/FileDialog.xaml.cs'] = [
+    ('            if (typed.StartsWith(@"\\\\") || typed.StartsWith("//")) return typed;\n            string combined', '        }\n\n        /// <summary>Whether typed text holds'),
+    ('            string rest = typed.StartsWith(@"\\\\?\\")', '        }\n\n        /// <summary>The names in quoted'),
+    ('            return path.Length >= 3 && char.IsLetter(path[0])', '        }\n\n        private void RejectTyped()'),
+    ('            try\n            {\n                foreach (var d in DriveInfo', '            return found;\n        }\n\n        private static bool PlaceExists'),
+    ("        /// <summary>\n        /// Explorer's Quick Access entries", '        /// <summary>\n        /// The persisted pin list.'),
+    ('        [System.Runtime.InteropServices.DllImport("user32.dll"', '    }\n}')]
+LINES['Controls/FileDialog.xaml.cs'] = [
+    (re.compile(r'^(\s*)(if \(typed\.Length == 0 \|\| _currentDir\.Length == 0\) return typed;)'), r'\1\2 return Path.GetFullPath(typed == "~" || typed.StartsWith("~/") ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + typed[1..] : typed, _currentDir);'),
+    # Every character but the zero one is allowed in a name here, and the limit counts bytes.
+    (re.compile(r'^(\s*)(internal static bool IsMalformedTyped\(string typed\))'), r"\1\2 => typed.Contains('\\0') || typed.Split('/').Any(part => System.Text.Encoding.UTF8.GetByteCount(part) > 255);\n        private static void MalformedOnWindows()"),
+    (re.compile(r'if \(path\.StartsWith\(@"\\\\"\) \|\| path\.StartsWith\("//"\)\) return true;'),'return Path.IsPathFullyQualified(path);'),
+    (re.compile(r'^\s*thread\.SetApartmentState\(.*'), ''),
+    (re.compile(r'new System\.ComponentModel\.Win32Exception\(1460\)\.Message'), 'new TimeoutException().Message'),
+    (re.compile(r'^(\s*)d = d is (?:System\.Windows\.Media\.)?Visual or .*'), r'\1d = VisualTreeHelper.GetParent(d) ?? LogicalTreeHelper.GetParent(d);'),
+    (re.compile(r'^\s*(?:\?|:) (?:System\.Windows\.Media\.)?(?:VisualTreeHelper|LogicalTreeHelper)\.GetParent\(d\);?$'), ''),
+    (re.compile(r'^(\s*)SendMessage\(new .*'), r'\1DragEdge(ht switch { HTLEFT => WindowEdge.West, HTRIGHT => WindowEdge.East, HTTOP => WindowEdge.North, HTBOTTOM => WindowEdge.South, HTTOPLEFT => WindowEdge.NorthWest, HTTOPRIGHT => WindowEdge.NorthEast, HTBOTTOMLEFT => WindowEdge.SouthWest, _ => WindowEdge.SouthEast });'),
+    (re.compile(r'^\s*WM_NCLBUTTONDOWN, new IntPtr\(ht\).*'), ''),
+    # The toolkit drops a focus request made before the window is up.
+    (re.compile(r'^(\s*)if \(_mode == FileDialogMode\.Folder\) AcceptButton\.Focus\(\);$'), r'\1Opened += (_, _) => { if (_mode == FileDialogMode.Folder) AcceptButton.Focus(); else FileNameBox.Focus(); };'),
+    (re.compile(r'^(\s*)else FileNameBox\.Focus\(\);$'), '')]
+LINES['Controls/FileDialog.NewFolder.cs'] = [(re.compile(r'new System\.ComponentModel\.Win32Exception\(1460\)\.Message'), 'new TimeoutException().Message')]
+LINES['Controls/PickerAcceptRule.cs'] = [(re.compile(r'(private static bool IsFullyQualified\(string path\))'), r'\1 => Path.IsPathFullyQualified(path);\n        private static bool OnWindows(string path)')]
+LINES['Controls/PickerBorder.cs'] = [(re.compile(r'&& IsDescendantOf\('), '&& this.IsDescendantOf('), (re.compile(r'&& TransformToAncestor\('), '&& this.TransformToAncestor('),
+    (re.compile(r'(first|second)\.(Width|Height) = (\w) \* ratio;'), lambda m: '%s = new Size(%s);' % (m[1], '%s * ratio, %s.Height' % (m[3], m[1]) if m[2] == 'Width' else '%s.Width, %s * ratio' % (m[1], m[3])))]
+CUT['Controls/UiKit.cs'] = [('    // WPF has no built-in animation for GridLength', '    // Design tokens (fonts, radii, shadows)')]   # Compat/SystemWindows.cs
+CUT['Services/AnnotationRotate.cs'] = [('            var path = System.Windows.Media.PathGeometry.CreateFromGeometry(', '        }\n    }\n}')]
+LINES['Services/AnnotationRotate.cs'] = [(re.compile(r'^(\s*private static string TurnPath\(.*\))$'), r'\1 => OutlineTurn.Apply(data, matrix); private static void Turned()')]   # Platform/OutlineTurn.cs
+LINES['Controls/Viewer/PdfViewer.Forms.cs'].append((re.compile(r'itemStyle\.Setters\.Add\(new Setter\('), 'itemStyle.Setters.Add(new Avalonia.Styling.Setter('))
+# An extension needs its receiver written out, and the wheel over a slider hooks the toolkit's own event.
+LINES['Controls/UiKit.cs'] = [(re.compile(r'(?<![.\w])(SetResourceReference|TryFindResource)\('), r'this.\1('), (re.compile(r'^(\s*)(MouseEnter|MouseLeave) \+='), r'\1this.\2 +='), (re.compile(r'= IsMouseOver;'), '= this.IsMouseOver;'),
+    (re.compile(r'^\s*FocusVisualStyle = null;'), ''), (re.compile(r'SelectionTextBrushProperty'), 'SelectionForegroundBrushProperty'), (re.compile(r'^\s*tb\.SetResourceReference\(TextBox\.SelectionOpacityProperty.*'), ''),
+    (re.compile(r'^(\s*)EventManager\.RegisterClassHandler\(typeof\(Slider\), .*'), r'\1InputElement.PointerWheelChangedEvent.AddClassHandler<Slider>((s, e) => { var wheel = new MouseWheelEventArgs(e); SliderWheelAdjust(s, wheel); }, RoutingStrategies.Tunnel);'),
+    (re.compile(r'^\s*new MouseWheelEventHandler\(SliderWheelAdjust\)\);'), '')]
+# The dialog card is shared. Its window plumbing is in Platform/DialogFrame.Linux.cs, and windows sized from a page come in with printing.
+CUT['Controls/DialogFrame.cs'] = [('        // ---- Page windows: resizable', '        private static Border FrameRing('),
+    ('            listStyle.Setters.Add(new Setter(Control.BackgroundProperty', '            TextOptions.SetTextFormattingMode(win,')]
+LINES['Controls/DialogFrame.cs'] = [(re.compile(r'internal static class DialogFrame'), 'internal static partial class DialogFrame'), (re.compile(r'internal static Image TitleIcon'), 'internal static Controls.AppIcon TitleIcon'),
+    (re.compile(r'var frames = BitmapDecoder\.Create\(.*'), 'var frames = new[] { Controls.AppIcon.Main };'), (re.compile(r'^\s*BitmapCreateOptions\.None, BitmapCacheOption\.OnLoad\)\.Frames;'), ''),
+    (re.compile(r'internal static ImageSource\? GrainTexture'), 'internal static BitmapSource? GrainTexture'), (re.compile(r'return main\.GrainTextureSource;'), 'return main.GrainTextureSource as BitmapSource;'),
+    (re.compile(r'^\s*WindowChrome\.SetIsHitTestVisibleInChrome\(.*'), ''), (re.compile(r'^\s*if \(showWordmark\) KillerFamily\.Theming\.Bevel\..*'), ''), (re.compile(r'^\s*RenderOptions\.SetClearTypeHint\(.*'), ''),
+    (re.compile(r'var listStyle = new Style\(typeof\(ListBox\)\);'), 'ListColors(win);'), (re.compile(r'SetBinding\(shadow\.Effect,'), 'SetBinding((AvaloniaObject)shadow.Effect!,')]
+LINES['Controls/KillerDialog.cs'] = [(re.compile(r'private static Image TitleIcon'), 'private static Controls.AppIcon TitleIcon'), (re.compile(r'KillerPDF\.Controls\.PageWindowLayout\.ThemeBrush\((.*)\);'), r'\1 as Brush ?? Brushes.Transparent;')]
+LINES['Controls/DeletePagesDialog.cs'] = [(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = vm \}'), 'vm, () => vm.Thumbnail')]
+LINES['Controls/DialogParts.cs'] = [(re.compile(r'button\.Click \+= click;'), 'button.Click += (s, e) => click(s!, e);')]
+# The icon draws itself here (Kit/AppIcon.cs).
+LINES['Controls/DialogChrome.cs'] = [(re.compile(r'SetTitleIcon\(Image icon\)'), 'SetTitleIcon(AppIcon icon)'), (re.compile(r'BitmapDecoder\.Create\(.*\)\.Frames;'), 'new[] { AppIcon.Main };')]
 SKIP = re.compile(r'\s*(?:using\s+(?:static\s+)?[\w.]+;|namespace |//)')
 
 

@@ -45,14 +45,29 @@ public partial class App : Application
     internal static string SmokeDataRoot => ConfigRoot;
     internal static void ForgetClosedWindowFile(string? path) { }
 
-    private static readonly Lazy<string> TempRoot = new(() => Directory.CreateTempSubdirectory("killerpdf-").FullName);
-    internal static string MakeTempFile(string tag) => Path.Combine(TempRoot.Value, $"{tag}-{Guid.NewGuid():N}.pdf");
-    internal static bool IsCleanupOwnedPath(string path) => TempRoot.IsValueCreated && Path.GetFullPath(path).StartsWith(TempRoot.Value + Path.DirectorySeparatorChar, StringComparison.Ordinal);
-    internal static void DeleteTempFiles()
+    /// <summary>Working copies, some of them decrypted, so only this user may look inside. They sit on the disk and not in /tmp,
+    /// which is often memory: a big document has several copies while it is edited.</summary>
+    private static readonly Lazy<ProcessTempFiles> TempFiles = new(() =>
     {
-        if (!TempRoot.IsValueCreated) return;
-        try { Directory.Delete(TempRoot.Value, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-    }
+        string root = Path.Combine(AppDataPaths.LocalRoot, "Temp");
+        if (!OperatingSystem.IsWindows())
+        {
+            const UnixFileMode mine = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+            Directory.CreateDirectory(root, mine);
+            File.SetUnixFileMode(root, mine);   // a folder that was already there keeps its old mode otherwise
+        }
+        return new ProcessTempFiles(root);
+    });
+    internal static string MakeTempFile(string tag) => TempFiles.Value.CreatePath(tag);
+    internal static bool IsCleanupOwnedPath(string path) => TempFiles.Value.Owns(path);
+    internal static void ReleaseSessionTemps(IEnumerable<string> paths) => TempFiles.Value.Release(paths);
+    /// <summary>This run's copies, and those of a run that crashed.</summary>
+    internal static void DeleteTempFiles() { TempFiles.Value.Dispose(); TempFiles.Value.CleanupStale(); }
+
+    private static readonly Dictionary<string, string> SuggestedNames = [];
+    internal static void RememberSuggestedName(string tempPath, string fileName) => SuggestedNames[tempPath] = fileName;
+    internal static string? TakeSuggestedName(string tempPath) => SuggestedNames.Remove(tempPath, out string? name) ? name : null;
+    internal static void AddRecentFile(string path) { }   // the list comes in with the start page
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
     public override void OnFrameworkInitializationCompleted()
@@ -62,7 +77,7 @@ public partial class App : Application
         if (Option("theme") is { } theme) ThemeManager.Apply(theme == "98SE" ? Theme.SE98 : Enum.Parse<Theme>(theme));
         RequestedThemeVariant = ThemeManager.Current is Theme.Light or Theme.SE98 ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
         KillerFamily.Compat.TreeExtensions.TrackInput();
-        foreach (string part in new[] { "Controls/Controls.xaml", "AppStyles.xaml" }) Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerPDF/" + part)));
+        foreach (string part in new[] { "Controls/Controls.xaml", "Controls/Picker.xaml", "AppStyles.xaml" }) Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerPDF/" + part)));
         Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary { Source = new Uri("pack://application:,,,/Strings/en-US.xaml") });
         LocaleManager.Initialize();
         Controls.GrainTexture.Publish();

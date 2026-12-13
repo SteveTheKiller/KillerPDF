@@ -5,6 +5,7 @@
       <FontFamily x:Key="KillerIcons">avares://KillerPDF/Fonts/#Killer Icons</FontFamily>
       <FontFamily x:Key="IconFont">avares://KillerPDF/Fonts/#Killer Icons</FontFamily>
       <FontFamily x:Key="MonoFont">Liberation Mono</FontFamily>
+      <FontFamily x:Key="WordmarkFontPdf">avares://KillerPDF/Fonts/#Lacquer</FontFamily>
     </ResourceDictionary>
   </Application.Resources>
 </Application>

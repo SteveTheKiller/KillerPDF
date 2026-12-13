@@ -442,4 +442,14 @@ if __name__=='__main__':
         write('Shell/Sidebar.Parts.cs','// Generated from MainWindow.xaml by wpf2ava.py.\nnamespace KillerPDF.Shell;\npublic partial class Sidebar : UserControl { public Sidebar() => InitializeComponent(true); }\npublic sealed partial class MainWindow\n{\n    private readonly Sidebar _sidebar = new();\n'+''.join(f'    internal {"Avalonia.Controls.Shapes.Rectangle" if t=="Rectangle" else t} {n} => _sidebar.{n};\n' for t,n in parts)+'    private void WireSidebar()\n    {\n'+''.join(f'        {n}.{k} += {h};\n' for n,k,h in hooks)+'    }\n}\n')
     run('MainWindow.xaml sidebar',sidebar)
     run('PdfViewer.xaml',viewer)
+    def picker():
+        """The family's file picker, by the kit's own translator, with the shared styles only it uses."""
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('kit',os.path.join(SRC,'Linux','Kit','wpf2ava.py')); kit=importlib.util.module_from_spec(spec); spec.loader.exec_module(kit); kit.OUT=OUT
+        keys={'DialogPickerTextBox','PickerPlaceRow','PickerRow','PickerName','PickerMeta','PickerViewBtn','PickerColBtn','RowTemplate','IconTemplate','DetailsTemplate','PanelStack','PanelListCols','PanelIconGrid'}
+        styles=[kit.conv(k) for k in kit.kids(kit.load('Controls/Controls.xaml')) if k.getAttribute('x:Key') in keys]
+        kit.write('Controls/Picker.axaml',f'<ResourceDictionary {kit.HEAD}>\n'+''.join(s if isinstance(s,str) else s.out(1) for s in styles)+'</ResourceDictionary>\n')
+        for name in('FileDialog','ConfirmDialog'): kit.dialog('Controls/'+name)
+        for mine,theirs in((auto,kit.auto),(dropped,kit.dropped),(hand,kit.hand)): mine.update(theirs)
+    run('FileDialog.xaml',picker)
     for k,v in stats.items(): print(k,'\n  translated',v[0],'\n  dropped',v[1],'\n  by hand',v[2])

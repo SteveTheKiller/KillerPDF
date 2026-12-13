@@ -168,7 +168,7 @@ public static class ShellExtensions
     extension(RoutedEventArgs e) { public object? OriginalSource => e.Source; }
     extension(StyledElement e) { public Style? Style { get => e.Theme; set => e.Theme = value as Avalonia.Styling.ControlTheme; } }
     extension(DataGrid grid) { public Avalonia.Styling.IStyle? ColumnHeaderStyle { get => grid.ColumnHeaderTheme; set => grid.ColumnHeaderTheme = value as Avalonia.Styling.ControlTheme; } }
-    extension(TextRenderingMode) { public static TextRenderingMode Grayscale => TextRenderingMode.Antialias; }
+    extension(TextRenderingMode) { public static TextRenderingMode Grayscale => TextRenderingMode.Antialias; public static TextRenderingMode ClearType => TextRenderingMode.SubpixelAntialias; }
     extension(Vector v) { public double LengthSquared => v.SquaredLength; }
     extension(TranslateTransform shift) { public bool IsFrozen => false; }
     extension(ItemsControl)
@@ -386,9 +386,16 @@ public class Window : Avalonia.Controls.Window
     {
         base.OnPropertyChanged(change);
         OnPropertyChanged(new DependencyPropertyChangedEventArgs(change.Property, change.OldValue, change.NewValue));
-        if (change.Property == WindowStateProperty) OnStateChanged(EventArgs.Empty);
+        if (change.Property == WindowStateProperty) { OnStateChanged(EventArgs.Empty); StateChanged?.Invoke(this, EventArgs.Empty); }
     }
+    public event EventHandler? StateChanged;
+    // A window drawn by the app itself: no system frame, and the card's corners and shadow over whatever is behind.
+    public WindowStyle WindowStyle { get => WindowDecorations == WindowDecorations.None ? WindowStyle.None : WindowStyle.SingleBorderWindow; set => WindowDecorations = value == WindowStyle.None ? WindowDecorations.None : WindowDecorations.Full; }
+    public bool AllowsTransparency { get => TransparencyLevelHint.Contains(WindowTransparencyLevel.Transparent); set => TransparencyLevelHint = value ? [WindowTransparencyLevel.Transparent] : [WindowTransparencyLevel.None]; }
+    public ResizeMode ResizeMode { get => CanResize ? ResizeMode.CanResize : ResizeMode.NoResize; set => CanResize = value == ResizeMode.CanResize; }
 }
+public enum WindowStyle { None, SingleBorderWindow }
+public enum ResizeMode { NoResize, CanMinimize, CanResize, CanResizeWithGrip }
 
 // ---- Property registration ----
 public readonly record struct DependencyPropertyChangedEventArgs(AvaloniaProperty Property, object? OldValue, object? NewValue);

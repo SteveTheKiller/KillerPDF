@@ -10,14 +10,6 @@ namespace KillerPDF.Shell;
 public sealed partial class MainWindow
 {
     private PdfViewer ActiveViewer => _viewer;
-    private PdfWorkingDocument? _doc => _viewer.DocumentRef;
-    private string? _currentFile => _viewer.CurrentFileRef;
-    private string? _originalFile => _viewer.OriginalFileRef;
-    private OpenedProtection _protection => _viewer.ProtectionRef;
-    private Dictionary<int, int> _pageRotations => _viewer.PageRotationsRef;
-    private Stack<int> _navBack => _viewer.NavBackRef;
-    private Stack<int> _navForward => _viewer.NavForwardRef;
-    private PdfEngineDocumentSession EnsureEngineDocumentSession() => _viewer.EnsureEngineDocumentSessionExt();
 
     private const double SidebarRailSize = 24, _appScale = 1;
     private const bool _sidebarStripLayout = false;
@@ -59,6 +51,7 @@ public sealed partial class MainWindow
         WireSidebar();
         WirePageListEdgeFades();
         OutlineTree.SelectionChanged += (_, _) => OutlineTree_SelectedItemChanged(OutlineTree, new(null!, OutlineTree.SelectedItem!));
+        PageList.MouseRightButtonUp += PageList_MouseRightButtonUp;
         SidebarSplitter.PreviewMouseMove += SplitterMoved;   // so the shared drag code has the mouse that moved it
         static void SplitterMoved(object s, System.Windows.Input.MouseEventArgs e) { }
         AddHandler(PointerPressedEvent, (_, e) =>

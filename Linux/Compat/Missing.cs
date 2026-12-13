@@ -21,7 +21,7 @@ global using PngBitmapEncoder = System.Windows.Media.Imaging.PngBitmapEncoder;
 global using RelativeSource = System.Windows.Data.RelativeSource;
 global using RelativeSourceMode = System.Windows.Data.RelativeSourceMode;
 global using RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior;
-global using Setter = Avalonia.Styling.Setter;
+global using Setter = KillerFamily.Compat.Setter;
 global using Visual3D = System.Windows.Media.Media3D.Visual3D;
 using System.Windows;
 using Avalonia.VisualTree;

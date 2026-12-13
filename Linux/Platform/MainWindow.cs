@@ -86,7 +86,9 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
 
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(6), Spacing = 2, Children =
         {
-            Tool("Open", "Open a file (Ctrl+O)", () => _ = Ask()), _views,
+            Tool("New", "New blank document (Ctrl+N)", NewDocument), Tool("Open", "Open a file (Ctrl+O)", Ask), Tool("Save", "Save (Ctrl+S)", SaveInPlace),
+            Tool("Save as", "Save under another name (Ctrl+Shift+S)", () => SaveAsWithName(null)),
+            Tool("Undo", "Undo (Ctrl+Z)", () => Undo_Click(this, new RoutedEventArgs())), Tool("Redo", "Redo (Ctrl+Y)", () => Redo_Click(this, new RoutedEventArgs())), _views,
             Tool("−", "Zoom out (Ctrl+Minus)", () => Zoom(-1)), _zoomBox, Tool("+", "Zoom in (Ctrl+Plus)", () => Zoom(1)),
             Tool("Width", "Fit the width (Ctrl+2)", () => _viewer.FitToWidth()), Tool("Page", "Fit the page (Ctrl+0)", () => _viewer.FitToPage()),
             _searchBar, Tool("‹", "Previous match (Shift+F3)", _search.Prev), Tool("›", "Next match (F3)", _search.Next), _matches, _themes,
@@ -109,11 +111,11 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         _syncing = true; _themes.SelectedIndex = (int)ThemeManager.Current; _syncing = false;
     }
     private void Zoom(int way) => _viewer.StepZoomByUser(way > 0);
-    private async Task Ask()
+    private void Ask()
     {
-        var picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = true,
-            FileTypeFilter = [new FilePickerFileType("Documents") { Patterns = ["*.pdf", "*.epub", "*.djvu", "*.djv"] }, FilePickerFileTypes.All] });
-        foreach (var file in picked) if (file.TryGetLocalPath() is { } path) _viewer.OpenInNewTabExt(path);
+        var picker = new Controls.FileDialog(Controls.FileDialogMode.Open) { Filter = OpenDialogFilter.For(Loc), Title = Loc("Str_Dlg_OpenPdf"), Multiselect = true };
+        if (picker.ShowDialog(this) != true) return;
+        foreach (string file in picker.FileNames) _viewer.OpenInNewTabExt(file);   // one window for now, so "in a new window" opens tabs too
     }
     private void OnKeys(object? sender, KeyEventArgs e)
     {
@@ -122,7 +124,16 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         int last = Math.Max(0, _viewer.PageCountExt - 1), page = CurrentPageIndex;
         Action? act = (ctrl, e.Key) switch
         {
-            (true, Key.O) => () => _ = Ask(),
+            (true, Key.O) when !shift => Ask,
+            (true, Key.N) when !shift => NewDocument,
+            (true, Key.S) => shift ? () => SaveAsWithName(null) : SaveInPlace,
+            (true, Key.Z) when !typing && !shift => () => Undo_Click(this, e),
+            (true, Key.Y) when !typing => () => Redo_Click(this, e),
+            (true, Key.Z) when !typing => () => Redo_Click(this, e),
+            (true, Key.R) when !shift => () => RotatePages_Click(90),
+            (true, Key.L) when !shift => () => RotatePages_Click(-90),
+            (true, Key.U) when shift => () => RotatePages_Click(180),
+            (false, Key.Delete) when !typing && PageList.IsKeyboardFocusWithin && PageList.SelectedItems!.Count > 0 => () => DeletePages(null),
             (true, Key.F) => () => { _searchBox.Focus(); _searchBox.SelectAll(); },
             (true, Key.C) when !typing && HasSelectedText => _viewer.CopySelectedTextExt,
             (true, Key.A) when !typing => _viewer.SelectAllTextExt,
@@ -179,9 +190,23 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             case "bookmark": OutlineTree.SelectedItem = rest.Split('/').Select(int.Parse).Aggregate((Items: OutlineTree.Items, Row: (TreeViewItem?)null), (at, i) => (((TreeViewItem)at.Items[i]!).Items, (TreeViewItem)at.Items[i]!)).Row; break;
             case "expand": OutlineExpandCollapseAll_Click(this, new RoutedEventArgs()); break;
             case "history": NavHistoryGo(rest == "back"); break;
+            case "new": NewDocument(); break;
+            case "openfile": Ask(); break;
+            case "save": SaveInPlace(); break;
+            case "saveas": SaveAsWithName(null); break;
+            case "rotate": RotatePages_Click(int.Parse(rest)); break;
+            case "delete": DeletePages(int.Parse(rest) - 1); break;
+            case "insert": InsertBlankPage(int.Parse(rest) - 1); break;
+            case "duplicate": DuplicatePage(int.Parse(rest) - 1); break;
+            case "movepage": MoveSelectedPage(int.Parse(rest)); break;
+            case "reverse": ReversePageOrder(); break;
+            case "undo": Undo_Click(this, new RoutedEventArgs()); break;
+            case "redo": Redo_Click(this, new RoutedEventArgs()); break;
+            case "close": Close(); break;
+            case "closetab": _viewer.CloseTabExt(_viewer.ActiveSessionExt); break;
             case "state": break;
             default: throw new ArgumentException("Unknown check step: " + verb);
         }
-        return $"page {CurrentPageIndex + 1}/{_viewer.PageCountExt} zoom {_viewer.TrueZoomLevelExt:0.###} {_viewer.State.Mode} offset {_viewer.PreviewScroller.Offset.Y:0} of {_viewer.PreviewScroller.Extent.Height:0} tabs {_viewer.SessionsRef.Count} sidebar {_sidebarCol.ActualWidth:0} {_sidebarPanel} picked {PageList.SelectedIndex + 1} rows {PageList.GetRealizedContainers().Count()} pictures {PageList.GetRealizedContainers().Count(row => row.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null))} matches '{_matches.Text}' status '{_status.Text}'";
+        return $"{(_isDirty ? "UNSAVED " : "")}undo {_undoStack.Count} redo {_redoStack.Count} file '{Path.GetFileName(_originalFile)}' page {CurrentPageIndex + 1}/{_viewer.PageCountExt} zoom {_viewer.TrueZoomLevelExt:0.###} {_viewer.State.Mode} offset {_viewer.PreviewScroller.Offset.Y:0} of {_viewer.PreviewScroller.Extent.Height:0} tabs {_viewer.SessionsRef.Count} sidebar {_sidebarCol.ActualWidth:0} {_sidebarPanel} picked {PageList.SelectedIndex + 1} rows {PageList.GetRealizedContainers().Count()} pictures {PageList.GetRealizedContainers().Count(row => row.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null))} matches '{_matches.Text}' status '{_status.Text}'";
     }
 }
