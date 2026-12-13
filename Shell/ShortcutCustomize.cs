@@ -96,7 +96,8 @@ namespace KillerPDF.Shell
         {
             if (KeyboardShortcutsCheck.Parent is not Grid footer
                 || footer.Children.OfType<Button>().Any(button => Equals(button.Tag, "customize"))) return;
-            var customize = UiKit.Make(Loc("Str_KS_Customize"), accent: false);
+            var customize = UiKit.Make("", accent: false);
+            customize.SetResourceReference(ContentProperty, "Str_KS_Customize");   // follows a language switch
             customize.Tag = "customize";
             customize.VerticalAlignment = VerticalAlignment.Center;
             customize.Click += (_, _) => OpenShortcutCustomizer();
@@ -118,7 +119,11 @@ namespace KillerPDF.Shell
             KbMap = ShortcutTable.BuildMap(ShortcutRemaps.Effective, Controls.PdfViewer.TextEnterMode.EnterCommits);
             BuildShortcutsColumn(ShortcutLeftColumn, KsColumn(right: false));
             BuildShortcutsColumn(ShortcutRightColumn, KsColumn(right: true));
-            if (_kbBuilt && ShortcutKeyboardHost.Visibility == Visibility.Visible) BuildKeyboardView();
+            if (_kbBuilt && ShortcutKeyboardHost.Visibility == Visibility.Visible)
+            {
+                BuildKeyboardView();
+                SetKbLayer(_kbLayer);   // a fresh map has no key lit
+            }
             else _kbBuilt = false;
             BuildToolbarMenu();
             ApplyShortcutTooltips();

@@ -17,6 +17,28 @@ public sealed class ShortcutSurfaceSourceTests
         Assert.Contains("BuildToolbarMenu();", refresh);
     }
 
+    // Building the keyboard map leaves every key unlit until a layer is set on it.
+    [Fact]
+    public void AMovedShortcutLightsTheRebuiltKeyboardMapAgain()
+    {
+        string source = ShellSource.Read("Shell", "ShortcutCustomize.cs");
+        string refresh = ShellSource.Between(source, "private void RefreshShortcutViews()", "BuildToolbarMenu();");
+
+        string rebuilt = refresh[refresh.IndexOf("BuildKeyboardView();", StringComparison.Ordinal)..];
+        Assert.Contains("SetKbLayer(_kbLayer);", rebuilt);
+    }
+
+    // The button is made once, so a caption read at that moment stayed in the old language after a switch.
+    [Fact]
+    public void TheCustomizeButtonFollowsALanguageSwitch()
+    {
+        string source = ShellSource.Read("Shell", "ShortcutCustomize.cs");
+        string button = ShellSource.Between(source, "private void AddShortcutCustomizeButton()", "footer.Children.Add(customize);");
+
+        Assert.Contains("customize.SetResourceReference(ContentProperty, \"Str_KS_Customize\");", button);
+        Assert.DoesNotContain("Loc(\"Str_KS_Customize\")", button);
+    }
+
     [Fact]
     public void TheBookmarkListDeletesOnTheKeyDeleteWasMovedTo()
     {

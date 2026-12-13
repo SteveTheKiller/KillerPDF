@@ -678,7 +678,7 @@ namespace KillerPDF
             var face = new FrameworkElementFactory(typeof(Border)) { Name = "face" };
             face.SetBinding(Border.BackgroundProperty, new Binding("Background") { RelativeSource = new RelativeSource(RelativeSourceMode.TemplatedParent) });
             face.SetBinding(Border.PaddingProperty, new Binding("Padding") { RelativeSource = new RelativeSource(RelativeSourceMode.TemplatedParent) });
-            var cp = new FrameworkElementFactory(typeof(ContentPresenter));
+            var cp = new FrameworkElementFactory(typeof(ContentPresenter)) { Name = "caption" };
             cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
             cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
             face.AppendChild(cp);
@@ -696,6 +696,10 @@ namespace KillerPDF
             pressed.Setters.Add(new Setter(Border.BorderBrushProperty, Brush("BevelDarkBrush"), "light"));
             pressed.Setters.Add(new Setter(Border.BorderBrushProperty, Brush("BevelLightBrush"), "dark"));
             template.Triggers.Add(pressed);
+            // Off, a classic button stays raised and only its caption fades.
+            var off = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+            off.Setters.Add(new Setter(UIElement.OpacityProperty, 0.45) { TargetName = "caption" });
+            template.Triggers.Add(off);
             return template;
         }
 
