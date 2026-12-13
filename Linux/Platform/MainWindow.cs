@@ -121,7 +121,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             _ => null,
         };
         // A slider, list or button in the tool's options row keeps the keys it uses itself.
-        if (act == null && !typing && e.KeyModifiers == KeyModifiers.None && !ToolOptionsBar.OwnsKey(e.Source, e.Key, e.KeyModifiers) && ToolKey(e.Key)) { e.Handled = true; return; }
+        if (act == null && !typing && e.KeyModifiers == KeyModifiers.None && !ToolOptionsBar.OwnsKey(e.Source, e.Key, e.KeyModifiers) && TryToolShortcut(e.Key)) { e.Handled = true; return; }
         if (act == null) return;
         act(); e.Handled = true;
     }

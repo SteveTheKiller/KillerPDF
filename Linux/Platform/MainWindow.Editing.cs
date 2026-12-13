@@ -36,23 +36,6 @@ public sealed partial class MainWindow
     private void CorrectPictureColor(ImageAnnotation picture, bool placed) => NotPorted("Color correction");
 
     private bool HasSelectedMark => _selectedAnnotation is not null || _selectedSet.Count > 0 || _viewer.HasSelectedSourceImageExt;
-    private bool ToolKey(Key key)
-    {
-        if (!HasReadingDocument) return false;
-        EditTool? tool = key switch
-        {
-            Key.P => EditTool.Pan, Key.V => EditTool.Select, Key.T => EditTool.Text, Key.H => EditTool.Highlight, Key.L or Key.U => EditTool.Line,
-            Key.O => EditTool.Shape, Key.D => EditTool.Draw, Key.C => EditTool.Crop, Key.M => EditTool.Measure, Key.I => EditTool.Image,
-            Key.X => EditTool.Redact, _ => null,
-        };
-        if (key == Key.G) { ToolSignature_Click(this, new RoutedEventArgs()); return true; }
-        if (key == Key.S) { OpenStampTool(); return true; }
-        if (key == Key.R) { ToolRotate_Click(this, new RoutedEventArgs()); return true; }
-        if (key == Key.E) { ToolColorCorrection_Click(this, new RoutedEventArgs()); return true; }
-        if (tool is not { } chosen) return false;
-        SetTool(chosen);
-        return true;
-    }
     private Task ExportStructuredToAsync(params object?[] _) { NotPorted("Exporting"); return Task.CompletedTask; }
 
     /// <summary>Closing with unsaved work asks first, and stays open when a save is canceled or fails.</summary>

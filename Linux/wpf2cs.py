@@ -25,6 +25,7 @@ LINES = {
     # Fonts come from Linux's folders, with the engine's own faces behind them (Platform/TextFonts.cs).
     'Services/PdfFonts.cs': [(re.compile(r'Add\(Environment\.ExpandEnvironmentVariables\(@"%SystemRoot%\\Fonts"\)\);'), 'AddFontFolders(Add);'), (re.compile(r'^\s*Add\(Environment\.ExpandEnvironmentVariables\(@"%LOCALAPPDATA%.*'), ''),
         (re.compile(r'(if \(!Families\.TryGetValue\(family, out var byStyle\)\) return) null;'), r'\1 StandIn(family, bold, italic);')],
+    'Services/FormTextStyle.cs': [(re.compile(r'DefaultFamily = "Arial"'), 'DefaultFamily = "Liberation Sans"')],
     'Services/FontCoverage.cs': [(re.compile(r'foreach \(var family in ChainFor\(text\)\)'), 'foreach (var family in ChainFor(text).Concat(InstalledFontCatalog.Everything))')],
     'Services/AnnotationArrange.cs': [(re.compile(r'\bbox with \{ (X|Y|Width|Height) = (.*?) \}'), r'box.With\1(\2)')],
     'Services/LocaleManager.cs': [(re.compile(r'Application\.Current\.Resources\.MergedDictionaries'), 'new MergedDictionaries(Application.Current!.Resources.MergedDictionaries)')],
@@ -35,6 +36,8 @@ LINES = {
     'Controls/Viewer/PdfViewer.Redaction.cs': [(re.compile(r'\bRoutedEventHandler click\b'), 'EventHandler<RoutedEventArgs> click')],
     'Services/PrintPagePlacement.cs': [(re.compile(r'\bpage\.Format,'), 'page.PixelLayout,')],
     'Controls/CardBuilder.cs': [(re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At('),
+        # The toolkit keeps the grid's whole height in the first row's offset, where WPF answers 0.
+        (re.compile(r'RowDefinitions\[row\]\.Offset'), '(row == 0 ? 0 : RowDefinitions[row].Offset)'),
         # A menu row has its own bridge to the toolkit's peer (Compat/Menus.cs), so it keeps the WPF signature.
         (re.compile(r'private protected override FrameworkElementAutomationPeer\? WpfPeer\(\)'), PEER),
         # The chevron that turns with the reading direction: no style triggers here, so it watches the direction itself.
@@ -66,13 +69,16 @@ LINES['Shell/SidebarLayout.cs'] = [(re.compile(r'strip \? new Point\(height, 0\)
 # The Windows window is one class over many files. From these only the parts a reader uses are compiled, each from its
 # first line up to the second one; the rest comes in with the feature that needs it.
 KEEP = {
-    'Shell/SidebarOutline.cs': [('        private void SidebarPagesTab_Click(', '        private void ApplyEngineBookmarkEdit('), ('        private void ToolPan_Click(', '    }\n}')],
+    'Shell/SidebarOutline.cs': [('        private void SidebarPagesTab_Click(', '    }\n}')],
+    # A bookmark is dragged inside the window, so that needs no desktop drag (Platform/MainWindow.OutlineDrag.cs).
+    'Shell/OutlineDrag.cs': [('        private bool _outlineDragWired;', '        private void WireOutlineDrag()'), ('        private void OutlineDrag_PreviewMouseLeftButtonDown(', '        private void OutlineDrag_PreviewMouseMove('),
+        ('        // Selects the bookmark where it landed', '        // Draws the drop spot over the tree')],
     'Shell/SidebarPanels.cs': [('        private SidebarPanel _sidebarPanel =', '        private CommentsFilter _commentsFilter'), ('        private double SidebarMaxFor(', '        private void SwitchSidebarToListPanel('), ('        /// <summary>Shows Pages or Outline in the shared header', '        private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons()')],
     'Shell/SidebarLayout.cs': [('        private void SidebarGrip_DragStarted(', '        // A Border with a CornerRadius does not clip'), ('        private double _footerMinimumWidth;', "        // The footer's and the strip's scroll buttons"), ('        private void ScrollSidebarTree(', '        private void PageList_StripWheel('),
         ('        private void WirePageListEdgeFades()', "        /// <summary>\n        /// The page list's edge fades for any"), ('        private static double EdgeFadeRamp(', '    }\n}')],
     'Shell/ToolSelection.cs': [('        internal static Cursor CursorForTool(', '    }\n}')],
     'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', "        private async void Split_Click("), ('        private void Delete_Click(', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
-    'Shell/KeyboardShortcuts.cs': [('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        // One Up/Down arrow press scrolls', '        protected override void OnPreviewKeyUp('), ('        private void SelectAllInView()', '        // Alt+Shift+G: Film Grain')],
+    'Shell/KeyboardShortcuts.cs': [('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        // One Up/Down arrow press scrolls', '        protected override void OnPreviewKeyUp('), ('        private bool TryToolShortcut(', '        // Alt+Shift+G: Film Grain')],
     'Shell/ToolSearch.cs': [('        private static string CapName(', '        // English names are searched')],
     'Shell/ShortcutGestures.cs': [('        internal string GestureFor(', '    }\n}')],
     'Shell/ShortcutsOverlay.cs': [('        private static string ResolveKeyLabel(', '        // #230: the key column')],
@@ -128,11 +134,15 @@ LINES['Shell/FileOperations.cs'] = [
     # The sidebar opens before the page is built: see OpenSidebarForDocument and SettleForFirstFit.
     (re.compile(r'^(\s*)(_viewMode = Enum\.TryParse<ViewMode>)'), r'\1OpenSidebarForDocument(); ActiveViewer.SettleForFirstFit(); \2'),
     (re.compile(r'bool offerEpub = .*;'), 'const bool offerEpub = false;')]   # exporting comes in later
-LINES['Shell/PageCard.cs'] = [(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = row \}'), 'row, () => row.Thumbnail')]
+# Marking a row as selected adds it to the selection here. Asking the tree for it replaces the old one.
+ONE_ROW = (re.compile(r'\b(tvi|item)\.IsSelected = true;'), r'OutlineTree.SelectedItem = \1;')
+LINES['Shell/SidebarOutline.cs'] = LINES.get('Shell/SidebarOutline.cs', []) + [ONE_ROW]
+LINES['Shell/OutlineDrag.cs'] = [(re.compile(r'\blayer\.Add\('), 'layer.Children.Add('), ONE_ROW]
+LINES['Shell/PageCard.cs'] =[(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = row \}'), 'row, () => row.Thumbnail')]
 # Print comes in with its dialog.
 LINES['Shell/ContextMenu.cs'] = [(re.compile(r'^\s*buttons\.Children\.Add\(NavRowButton\(menu, "\\uE749".*'), ''),
     # Tiles of tools that are not ported yet, and the menu of a book.
-    (re.compile(r'^.*(?:OpenTransformWindow|FixPageOrientation|RasterizeRegion|ExtractImage|ExportTable|OcrPageToClipboard|BuildComparisonContextItem|BuildFieldPresetMenu|Merge_Click|StraightenScannedPages|DivideSpreads|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
+    (re.compile(r'^.*(?:OpenTransformWindow|FixPageOrientation|RasterizeRegion|ExtractImage|ExportTable|OcrPageToClipboard|BuildComparisonContextItem|Merge_Click|StraightenScannedPages|DivideSpreads|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
     (re.compile(r'item\.Click \+= click;'), 'item.Click += (s, e) => click(s!, e);')]
 LINES['Shell/Comments.cs'] = [(re.compile(r'\bClipboard\.SetText'), 'KillerFamily.Compat.Clipboard.SetText')]   # a window has a Clipboard of its own here
 LINES['Controls/Viewer/PdfViewer.TabStrip.cs'] = [(re.compile(r'(TearOutTab\(this, s\)), movable\)'), r'\1, false)')]   # one window for now, so the tile holds its place, dimmed

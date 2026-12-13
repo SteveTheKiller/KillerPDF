@@ -8,7 +8,7 @@ namespace KillerPDF;
 
 /// <summary>Drives the real window with no display: --check script.txt. One command a line; every result is printed.
 /// open file | page n | zoom x | fit width|page | view name | theme name | search text | next | scroll dy | glide frames dy | drawn | wait ms | shot file | state
-/// click|rclick|move x y | drag x y x y | key Name modifiers | menu file (a picture of the open menu)
+/// click x y modifier | dclick|rclick|move x y | drag x y x y | hold x y x y (a drag that keeps the button down) | drop x y | key Name modifiers | menu file (a picture of the open menu)
 /// A dialog holds up the step that opened it, so its answers go on the lines above that step, each after "> ":
 /// say (its words and buttons) | press Button | key Name modifiers | type text | click x y | shot file | wait.</summary>
 static class Check
@@ -73,7 +73,7 @@ static class Check
                 if (verb == "wait") Settle(int.Parse(rest));
                 else if (verb == "shot" && live) Process.Start("grim", rest).WaitForExit();
                 else if (verb == "shot") { Settle(30); using var frame = window.CaptureRenderedFrame(); frame!.Save(rest); answer = $"{frame.PixelSize}"; }
-                else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "key") answer = Hand(window, verb, rest.Split(' '));
+                else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "key") answer = Hand(window, verb, rest.Split(' '));
                 else if (verb == "type") window.KeyTextInput(rest);
                 else if (verb == "menu") { Settle(30); answer = MenuShot(rest); }
                 else if (verb == "focus") answer = Focused(window);
@@ -157,12 +157,14 @@ static class Check
         }
         Point Spot(int i) => new(double.Parse(rest[i]), double.Parse(rest[i + 1]));
         var button = verb == "rclick" ? Avalonia.Input.MouseButton.Right : Avalonia.Input.MouseButton.Left;
-        on.MouseMove(Spot(0)); Settle(30);
+        on.MouseMove(Spot(0), verb == "drop" ? RawInputModifiers.LeftMouseButton : RawInputModifiers.None); Settle(30);
         if (verb == "move") { Settle(300); return Menus(); }
         if (verb == "dclick") { on.MouseDown(Spot(0), button); on.MouseUp(Spot(0), button); }
-        on.MouseDown(Spot(0), button);
-        if (verb == "drag") for (int i = 1; i <= 10; i++) { on.MouseMove(Spot(0) + (Spot(2) - Spot(0)) * (i / 10.0), RawInputModifiers.LeftMouseButton); Settle(20); }
-        on.MouseUp(verb == "drag" ? Spot(2) : Spot(0), button);
+        bool far = verb is "drag" or "hold";
+        var with = verb is "click" && rest.Length > 2 ? Enum.Parse<RawInputModifiers>(rest[2]) : RawInputModifiers.None;
+        if (verb != "drop") on.MouseDown(Spot(0), button, with);
+        if (far) for (int i = 1; i <= 10; i++) { on.MouseMove(Spot(0) + (Spot(2) - Spot(0)) * (i / 10.0), RawInputModifiers.LeftMouseButton); Settle(20); }
+        if (verb != "hold") on.MouseUp(far ? Spot(2) : Spot(0), button, with);
         Settle(300);
         return Menus();
     }

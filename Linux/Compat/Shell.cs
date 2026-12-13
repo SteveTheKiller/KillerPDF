@@ -125,6 +125,7 @@ public static class ShellExtensions
                 // WPF raises this after the button's release, and not when something inside took that for a menu of its own. Here it comes first.
                 void On(object? s, ContextRequestedEventArgs a)
                 {
+                    if (ContextMenu.OpenNow.Count > 0) { a.Handled = true; return; }   // the press opened its own
                     if (a.TryGetPosition(e, out _))
                         for (var at = a.Source as Visual; at != null && at != e; at = Avalonia.VisualTree.VisualExtensions.GetVisualParent(at))
                             if (EventHook<MouseButtonEventArgs>.Has(at, "rup")) return;

@@ -122,8 +122,19 @@ public class Popup : Avalonia.Controls.Primitives.Popup
         // WPF's Relative measures from the target's top left corner. Near the screen's edge the compositor mirrors it to the other side.
         PlacementAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft;
         PlacementGravity = Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
-        Opened += (_, _) => { if (Child is { } child && TopLevel.GetTopLevel(child) is { } top) Avalonia.Media.TextOptions.SetTextRenderingMode(top, TextRenderingMode.Antialias); };
+        Opened += (_, _) =>
+        {
+            if (Child is not { } child) return;
+            if (TopLevel.GetTopLevel(child) is { } top) Avalonia.Media.TextOptions.SetTextRenderingMode(top, TextRenderingMode.Antialias);
+            // A choice field sits on a page drawn at the zoom. Its list keeps readable text, and is as wide as the field looks.
+            if (TemplatedParent is Avalonia.Controls.ComboBox box && TopLevel.GetTopLevel(box) is { } window && Avalonia.VisualExtensions.TransformToVisual(box, window) is { } map && Math.Abs(map.M11) is var zoom && (_fitted || Math.Abs(zoom - 1) > 0.001))
+            {
+                child.MinWidth = box.Bounds.Width * zoom;
+                _fitted = true;
+            }
+        };
     }
+    private bool _fitted;
     public bool AllowsTransparency { get => true; set { } }
     public bool StaysOpen { get => !IsLightDismissEnabled; set => IsLightDismissEnabled = !value; }
     public new CustomPopupPlacementCallback? CustomPopupPlacementCallback { get; set { field = value; base.CustomPopupPlacementCallback = CustomPlacement.Wrap(value, () => PlacementTarget); } }

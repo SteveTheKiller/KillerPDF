@@ -269,7 +269,8 @@ namespace KillerFamily.Compat
             {
                 get => new(element, "prup", handler =>
                 {
-                    void On(object? s, PointerReleasedEventArgs e) { if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Right) handler(s!, new(e, System.Windows.Input.MouseButton.Right, 1)); }
+                    // A menu the press opened has the mouse in WPF, so the release is the menu's and not the page's.
+                    void On(object? s, PointerReleasedEventArgs e) { if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Right && ContextMenu.OpenNow.Count == 0) handler(s!, new(e, System.Windows.Input.MouseButton.Right, 1)); }
                     element.AddHandler(InputElement.PointerReleasedEvent, On, RoutingStrategies.Tunnel); return () => element.RemoveHandler(InputElement.PointerReleasedEvent, On);
                 });
                 set { }

@@ -1,6 +1,6 @@
 // The sidebar: its layout is made from the Windows window's XAML and its behavior is the Windows window's own code (KEEP
 // in wpf2cs.py). Here is what that code asks of the rest of the window, answered for a sidebar on the left with Pages
-// and Outline. The other panels, sides and bookmark editing are ported with the features they belong to.
+// and Outline. The other panels and sides are ported with the features they belong to.
 using KillerPDF.Controls;
 using KillerPDF.Features;
 using KillerPDF.Services;
@@ -31,11 +31,8 @@ public sealed partial class MainWindow
     private static readonly ShortcutRemap ShortcutRemaps = ShortcutRemap.Parse(App.GetSetting("ShortcutRemap"));
     private const bool PairedThumbnailsActive = false;
     private void ApplyPageThumbnailLayout() { }
-    private const bool CanEditBookmarks = false;
-    private readonly HashSet<(int ObjectNumber, int Generation)> _bmExtraSel = [];
-    private const bool _suppressOutlineNav = false;
-    private void WireOutlineDrag() { }
-    private static TreeViewItem BuildAddBookmarkGhostRow() => throw new NotSupportedException();
+    private const bool KeyboardShortcutsEnabled = true;   // turning them off and moving them come in with the shortcuts window
+    private static (Key Key, KeyModifiers Modifiers, Key SystemKey, bool Swallow) TranslateShortcut(Key key, KeyModifiers modifiers, Key system) => (key, modifiers, system, false);
     private void RefreshSidebarPanel() { }
 
     private Grid BesideSidebar(Avalonia.Controls.Control content)
