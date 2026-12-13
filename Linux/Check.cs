@@ -78,14 +78,14 @@ static class Check
                 else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "key") answer = Hand(window, verb, rest.Split(' '));
                 else if (verb == "down") window.KeyPress(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
                 else if (verb == "up") window.KeyRelease(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
-                else if (verb == "language") LocaleManager.Apply(Enum.Parse<Locale>(rest));
                 else if (verb == "type") window.KeyTextInput(rest);
                 else if (verb == "menu") { Settle(30); answer = MenuShot(rest); }
                 else if (verb == "focus") answer = Focused(window);
+                else if (verb == "leftover") { Settle(30); answer = Leftover(window); if (answer != "none") failed++; }
                 else if (verb == "drawn") answer = Drawn(window);
                 else if (verb == "glide") answer = Glide(window, rest.Split(' '));
                 else answer = window.Drive(verb, rest);
-                if (!timed && verb is not ("wait" or "shot" or "state" or "focus" or "drawn" or "glide"))
+                if (!timed && verb is not ("wait" or "shot" or "state" or "focus" or "leftover" or "drawn" or "glide"))
                 {
                     Quiet(window);
                     if (verb is not ("click" or "dclick" or "rclick" or "move" or "drag" or "key" or "menu")) answer = window.Drive("state", "");
@@ -125,6 +125,27 @@ static class Check
             case "shot": { using var frame = dialog.CaptureRenderedFrame(); frame!.Save(rest); return $"{frame.PixelSize}"; }
             default: throw new ArgumentException("Unknown answer: " + verb);
         }
+    }
+    /// <summary>What the window still shows or says in English after a switch to another language: its text, tooltips and spoken names.</summary>
+    private static string Leftover(TopLevel on)
+    {
+        var english = new System.Windows.ResourceDictionary { Source = new Uri("pack://application:,,,/Strings/en-US.xaml") };
+        var words = english.Keys.OfType<string>().Select(k => (English: english[k] as string, Now: Avalonia.Application.Current!.TryFindResource(k) as string)).Where(w => w.English?.Trim().Length > 1).ToList();
+        var now = words.Select(w => w.Now).ToHashSet();
+        // A sentence with a number or a name in it is known by the words around them.
+        System.Text.RegularExpressions.Regex Around(string s) => new("^" + System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Escape(s), @"\\\{\d[^}]*}", ".+") + "$", System.Text.RegularExpressions.RegexOptions.Singleline);
+        var changed = words.Where(w => w.Now != w.English && !now.Contains(w.English)).Select(w => w.English!).ToHashSet();
+        var shaped = changed.Where(s => s.Contains("{0") && s.Count(char.IsLetter) > 4).Select(Around).ToList();
+        bool Old(string? s) => s != null && (changed.Contains(s) || changed.Contains(s.Split('\n')[0].Split(" (")[0]) || shaped.Any(r => r.IsMatch(s)));
+        var found = new SortedSet<string>();
+        foreach (var part in Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(on).OfType<Avalonia.Controls.Control>().Where(c => c.IsEffectivelyVisible))
+        {
+            string? shown = part is Avalonia.Controls.TextBlock t ? t.Inlines is { Count: > 0 } parts ? parts.Text : t.Text : null;
+            if (Old(shown)) found.Add("shows '" + shown + "'");
+            if (Avalonia.Controls.ToolTip.GetTip(part) is { } tip && (tip as string ?? (tip as Avalonia.Controls.TextBlock)?.Text) is var told && Old(told)) found.Add("tip '" + told + "'");
+            if (Old(Avalonia.Automation.AutomationProperties.GetName(part))) found.Add("name '" + Avalonia.Automation.AutomationProperties.GetName(part) + "'");
+        }
+        return found.Count == 0 ? "none" : $"{found.Count}: " + string.Join(" | ", found.Select(f => f.Replace('\n', ' ')));
     }
     private static string Focused(TopLevel on) => string.Join(" < ", (on.FocusManager!.GetFocusedElement() as Visual)?.GetSelfAndVisualAncestors().OfType<Avalonia.Controls.Control>()
         .Take(6).Select(c => $"{c.GetType().Name}#{c.Name} {c.Bounds.Width:0}x{c.Bounds.Height:0}") ?? ["nothing"]);

@@ -26,8 +26,8 @@ public sealed partial class MainWindow
     void IViewerHost.HighlightSearchResultsOnCurrentPage() => HighlightSearchResultsOnCurrentPage();
     TextBlock IViewerHost.FileNameLabel => FileNameLabel;
     TextBlock IViewerHost.StatusText => StatusText;
-    Avalonia.Controls.Control IViewerHost.ShortcutsOverlay => _shortcuts;
-    CheckBox IViewerHost.LinkConfirmCheck => _linkConfirm;
+    Avalonia.Controls.Control IViewerHost.ShortcutsOverlay => ShortcutsOverlay;
+    CheckBox IViewerHost.LinkConfirmCheck => LinkConfirmCheck;
     void IViewerHost.CloseSearchBar() => CloseSearchBar();
     void IViewerHost.ViewerNavigationChanged(PdfViewer viewer) => SyncPickerState();
     bool IViewerHost.CloseFileEnabled { set => _closeFileBtnRef.IsEnabled = value; }
@@ -54,7 +54,7 @@ public sealed partial class MainWindow
     Cursor IViewerHost.CursorForTool(EditTool tool) => CursorForTool(tool);
     string IViewerHost.WordsToText(IEnumerable<PdfExtractedWord> words) => string.Join(' ', words.Select(w => w.Text));
     SolidColorBrush IViewerHost.SwatchDimBorder => _swatchDimBorder;
-    void IViewerHost.FadeOverlayOut(Avalonia.Controls.Control element) => element.IsVisible = false;
+    void IViewerHost.FadeOverlayOut(Avalonia.Controls.Control element) => FadeOverlayOut(element);
     void IViewerHost.FadeOutAndRemoveBar(Border? bar) { if (bar?.Parent is Panel panel) panel.Children.Remove(bar); }
     Avalonia.Controls.Control IViewerHost.BuildBarHost(Avalonia.Controls.Control content) => BuildBarHost(content);
 
@@ -79,7 +79,7 @@ public sealed partial class MainWindow
     void IViewerHost.CommitShapeDrag(int page) => CommitShapeDrag(page);
     void IViewerHost.UpdateShapePolyRubber(System.Windows.Input.MouseEventArgs e) => UpdateShapePolyRubber(e);
     void IViewerHost.OcrRegion(int page, Rect bounds) => NotPorted("Reading scanned pages");
-    void IViewerHost.ShowShortcutsOverlayExclusive() { }
+    void IViewerHost.ShowShortcutsOverlayExclusive() => ShowShortcutsOverlayExclusive();
     PageAnnotation? IViewerHost.CloneAnnotation(PageAnnotation annotation) => CloneAnnotation(annotation);
     TextDecorationCollection? IViewerHost.BuildDecorations(bool underline, bool strike) => BuildDecorations(underline, strike);
     PdfViewer? IViewerHost.TabDropTarget(PdfViewer source, System.Windows.Input.MouseEventArgs e) => null;

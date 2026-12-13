@@ -1,4 +1,4 @@
-<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:KillerPDF.Controls" x:Class="KillerPDF.App">
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:KillerPDF.Controls" xmlns:c="using:KillerFamily.Compat" x:Class="KillerPDF.App">
   <Application.Styles>
     <SimpleTheme/>
     <!-- The app's icon is a picture, so it does not turn around in a right-to-left window. -->
@@ -10,6 +10,23 @@
       <FontFamily x:Key="IconFont">avares://KillerPDF/Fonts/#Killer Icons</FontFamily>
       <FontFamily x:Key="MonoFont">Liberation Mono</FontFamily>
       <FontFamily x:Key="WordmarkFontPdf">avares://KillerPDF/Fonts/#Lacquer</FontFamily>
+      <!-- Controls/OverlayScrollViewer.xaml: what scrolls fades out under the top and bottom edge. -->
+      <ControlTheme x:Key="OverlayScrollViewer" TargetType="ScrollViewer">
+        <Setter Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template"><ControlTemplate><Grid Background="{TemplateBinding Background}" ColumnDefinitions="*,Auto">
+          <ScrollContentPresenter Name="PART_ContentPresenter" Margin="{TemplateBinding Padding}"/>
+          <Border Grid.ColumnSpan="2" Height="24" VerticalAlignment="Top" IsHitTestVisible="False" Opacity="{DynamicResource EdgeFadeOpacity}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,1,0,0">
+            <Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="#50000000" Offset="0"/><GradientStop Color="#22000000" Offset="0.35"/><GradientStop Color="#00000000" Offset="1"/></LinearGradientBrush></Border.Background>
+            <Border.IsVisible><MultiBinding Converter="{x:Static c:ScrollEdge.Instance}" ConverterParameter="Top"><Binding Path="Offset" RelativeSource="{RelativeSource TemplatedParent}"/><Binding Path="ScrollBarMaximum" RelativeSource="{RelativeSource TemplatedParent}"/></MultiBinding></Border.IsVisible>
+          </Border>
+          <Border Grid.ColumnSpan="2" Height="28" VerticalAlignment="Bottom" IsHitTestVisible="False" Opacity="{DynamicResource EdgeFadeOpacity}">
+            <Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#22000000" Offset="0.65"/><GradientStop Color="#50000000" Offset="1"/></LinearGradientBrush></Border.Background>
+            <Border.IsVisible><MultiBinding Converter="{x:Static c:ScrollEdge.Instance}" ConverterParameter="Bottom"><Binding Path="Offset" RelativeSource="{RelativeSource TemplatedParent}"/><Binding Path="ScrollBarMaximum" RelativeSource="{RelativeSource TemplatedParent}"/></MultiBinding></Border.IsVisible>
+          </Border>
+          <ScrollBar Name="PART_VerticalScrollBar" Grid.Column="1" Orientation="Vertical" Cursor="Arrow"/>
+        </Grid></ControlTemplate></Setter>
+      </ControlTheme>
     </ResourceDictionary>
   </Application.Resources>
 </Application>

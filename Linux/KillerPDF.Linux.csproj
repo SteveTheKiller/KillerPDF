@@ -15,6 +15,16 @@
     <PythonExe Condition="'$(PythonExe)' == '' and '$(OS)' == 'Windows_NT'">python</PythonExe>
     <PythonExe Condition="'$(PythonExe)' == ''">python3</PythonExe>
   </PropertyGroup>
+  <!-- The version and the release date are the Windows project's, so the two never disagree. -->
+  <PropertyGroup>
+    <WindowsProject>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../KillerPDF.csproj'))</WindowsProject>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(WindowsProject), '&lt;Version&gt;([^&lt;]+)').Groups[1].Value)</Version>
+    <ReleaseDate>$([System.Text.RegularExpressions.Regex]::Match($(WindowsProject), '&lt;ReleaseDate&gt;([^&lt;]+)').Groups[1].Value)</ReleaseDate>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="ReleaseDate" Value="$(ReleaseDate)" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.1" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
@@ -51,6 +61,11 @@
     <Shared Include="..\Shell\Signing.cs;..\Shell\SignaturePlacement.cs;..\Shell\SignatureEditor.cs;..\Shell\Stamps.cs;..\Shell\TextStamps.cs;..\Controls\StampWindow.cs;..\Controls\StampInput.cs;..\Controls\TextStampDialogs.cs;..\Controls\PageWindowLayout.cs;..\Controls\PageWindowSizing.cs;..\Controls\PageNavButtons.cs;..\Controls\SwatchRow.cs;..\Controls\SideArrow.cs;..\Shell\Rotate.cs" />
     <!-- The sidebar's comments, attachments, layers and signatures, and the dialogs they open. -->
     <Shared Include="..\Shell\DocumentTools.cs;..\Shell\Certificates.cs;..\Shell\ExpandedShortcuts.cs;..\Controls\AttachmentEditorDialog.cs;..\Controls\LayerEditorDialog.cs;..\Controls\DocumentReportDialog.cs;..\Controls\SignDocumentDialog.cs;..\Controls\CertificateCatalogDialog.cs" />
+    <!-- The shortcuts card and its keyboard map, the language menu, App Settings and About. Kit/AppServices.cs answers for updates and signatures. -->
+    <Shared Include="..\Shell\KeyboardMapOverlay.cs;..\Shell\ShortcutToggle.cs;..\Controls\ShortcutCustomizeDialog.cs;..\Controls\OverlayFocus.cs;..\Shell\Language.cs;..\Shell\Language.Extras.cs;..\Controls\LanguageMenu.cs;..\Controls\LanguageFlags.cs" />
+    <Shared Include="..\Shell\AppSettings.cs;..\Controls\AppSettingsDialog.cs;..\Shell\About.cs;..\Shell\About.Extras.cs;..\Features\About\*.cs" />
+    <Shared Remove="..\Features\About\IUpdateRestartHandoff.cs;..\Features\About\InstalledUpdateCommand.cs" />
+    <Shared Remove="..\Services\CodeSignature.cs;..\Services\ReleaseIdentity.cs;..\Services\ExecutableDeployment.cs;..\Services\ShippedLanguages.cs" />
     <!-- The print window. Compat/Printing.cs answers for the printers through CUPS. -->
     <Shared Include="..\Controls\PrintPreviewWindow.cs" />
     <!-- Windows only: the printer driver's own window, XPS pages, TWAIN, the Tesseract natives, the GPU page window. -->
@@ -64,7 +79,7 @@
        fuller version this viewer needs, and takes its place. The other kit files come in with the features that use them. -->
   <ItemGroup>
     <Own Include="*.cs;Compat\*.cs;Platform\*.cs" />
-    <Own Include="Kit\FileDialog.Linux.cs;Kit\ShellIcons.cs;Kit\AppIcon.cs;Kit\Later.cs;Kit\ThemeMotif.cs;Kit\Compat\Attached.cs;Kit\Compat\Grids.cs;Kit\Compat\Text.cs" />
+    <Own Include="Kit\FileDialog.Linux.cs;Kit\ShellIcons.cs;Kit\AppIcon.cs;Kit\AppServices.cs;Kit\Later.cs;Kit\ThemeMotif.cs;Kit\Compat\Attached.cs;Kit\Compat\Grids.cs;Kit\Compat\Text.cs" />
   </ItemGroup>
   <!-- The WPF XAML is translated into gen before every build; nothing under gen is edited or committed. -->
   <ItemGroup>

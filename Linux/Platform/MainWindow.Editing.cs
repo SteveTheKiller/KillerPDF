@@ -21,7 +21,6 @@ public sealed partial class MainWindow
 
     // ---- The names the shared code has for this window's controls ----
     private ScrollViewer PagePreviewPanel => _viewer.PreviewScroller;
-    private readonly Canvas ShortcutsOverlay = new() { IsVisible = false };
 
     // ---- Parts that come in with their own features ----
     private void OpenNativeFile(string path) => NotPorted("Opening EPUB and DjVu books");

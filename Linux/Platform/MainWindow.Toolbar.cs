@@ -66,7 +66,15 @@ public sealed partial class MainWindow
         ApplyToolbarStyle();
         BuildToolSearch();
         ApplyShortcutTooltips();
+        BuildShortcutsOverlay();
+        FollowShortcutRemapChanges();
         InitThemePicker();
+        InitLanguageMenu();
+        InitAppSettingsValues();
+        SyncAppSettingsValues();
+        _about = new Features.About.AboutController(this);
+        KillerFamily.Controls.FooterLink.AddClickHandler(VersionLabel, VersionLabel_Click);
+        new KillerFamily.Accessibility.OverlayFocus(this).Track(ShortcutsOverlay, AboutOverlay);
         SyncPickerState();
         SetTool(EditTool.Select);
         Loaded += (_, _) => { AdjustZoomBoxWidth(); UpdateFooterFade(); PopulateRecentFilesList(); };

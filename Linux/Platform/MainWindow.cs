@@ -11,8 +11,6 @@ namespace KillerPDF.Shell;
 public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
 {
     private readonly PdfViewer _viewer;
-    private readonly Canvas _shortcuts = new();
-    private readonly CheckBox _linkConfirm = new() { IsChecked = true };
 
     public MainWindow(string[] files)
     {
@@ -56,6 +54,10 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         Avalonia.Application.Current!.RequestedThemeVariant = ThemeManager.Current is KillerPDF.Services.Theme.Light or KillerPDF.Services.Theme.SE98 ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
         ShareGrain();
         ToneToolbar();
+        if (!_kbBuilt) return;
+        KbLayer layer = _kbLayer;   // the drawn keyboard takes its colors as it is built
+        BuildKeyboardView();
+        SetKbLayer(layer);
     }
     /// <summary>Trash Polka's ink sits on the title bar's color in the toolbar; every other theme has the window's there.</summary>
     private void ToneToolbar() => ThemeMotif.SetBaseBrush(ToolbarRowBorder, this.TryFindResource("ThemeMotif") is true ? "TitleBarBrush" : "BackgroundBrush");
@@ -65,8 +67,19 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
     private void OnKeys(object? sender, KeyEventArgs e)
     {
         if (HandleSignaturePickerKey(e) || HandleToolSearchKey(e)) return;
+        if (AsShortcut(e) is not { } shortcut) return;
+        RunKey(shortcut);
+        if (shortcut.Handled) e.Handled = true;
+    }
+
+    /// <summary>What a key does, once it is the key its command was made with (<see cref="AsShortcut"/>).</summary>
+    private void RunKey(KeyEventArgs e)
+    {
         bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control), alt = e.KeyModifiers == KeyModifiers.Alt, typing = e.Source is Avalonia.Controls.TextBox;
         bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), altShift = e.KeyModifiers == (KeyModifiers.Alt | KeyModifiers.Shift);
+        // Plain keys belong to the card that covers the page: they scroll it and press its buttons, and change nothing behind it.
+        if ((ShortcutsOverlay.IsVisible || AboutOverlay.IsVisible) && !ctrl && (e.KeyModifiers & KeyModifiers.Alt) == 0
+            && e.Key is not (Key.Escape or >= Key.F1 and <= Key.F24)) return;
         if (EditKey(e, typing)) { e.Handled = true; return; }
         if (e.Key == Key.Space && !typing) _viewer.SyncPanCursorExt();   // held, it pans; a focused button still gets it
         int last = Math.Max(0, _viewer.PageCountExt - 1), page = CurrentPageIndex;
@@ -95,6 +108,10 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (true, Key.Q) when shift => _viewer.CloseAllTabsExt,
             (true, Key.Q) => () => Close(),
             (true, Key.D) when !shift => () => DocInfo_Click(this, e),
+            (false, Key.F1) when e.KeyModifiers == KeyModifiers.None => ToggleShortcutsCard,
+            (true, _) when !e.KeyModifiers.HasFlag(KeyModifiers.Alt) && (e.KeySymbol == "?" || e.Key == Key.OemQuestion) => ToggleShortcutsCard,
+            (false, Key.F12) when e.KeyModifiers == KeyModifiers.None => ToggleAboutCard,
+            (true, Key.OemComma) when !shift => ShowAppSettings,
             (false, Key.F4) when e.KeyModifiers == KeyModifiers.None => () => DocInfo_Click(this, e),
             (true, Key.T) when shift => _viewer.ReopenClosedTab,
             (_, Key.Up) when altShift => () => SetTabPlacement(false),
@@ -143,6 +160,10 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             case "fit": if (rest == "width") _viewer.FitToWidth(); else _viewer.FitToPage(); break;
             case "view": SetViewMode(Enum.Parse<ViewMode>(rest)); break;
             case "theme": ThemeManager.Apply(rest == "98SE" ? KillerPDF.Services.Theme.SE98 : Enum.Parse<KillerPDF.Services.Theme>(rest)); break;
+            case "language":   // picked in the language menu, as a person does
+                if (!LangMenu.IsOpen) LangButton_Click(LangButton, new RoutedEventArgs());
+                Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(LangMenu).OfType<RadioButton>().First(row => row.Tag is Locale one && one == Enum.Parse<Locale>(rest)).IsChecked = true;
+                LangMenu.IsOpen = false; break;
             case "size": Width = double.Parse(rest, System.Globalization.CultureInfo.InvariantCulture); break;
             case "look": SetIconSize(Enum.Parse<IconSize>(rest.Split(' ')[0])); SetLabelMode(Enum.Parse<LabelMode>(rest.Split(' ')[1])); break;
             case "search": if (_searchBar is not { IsVisible: true }) ShowSearchBar(); _searchBox!.Text = rest; break;

@@ -23,9 +23,11 @@ internal static class Animator
             double t = (clock.Elapsed - slide.Delay) / slide.Span;
             if (t < 0) return;
             if (!started) { started = true; slide.Started(); }
-            t = slide.Forever ? t % 1 : Math.Min(1, t);
-            set(from + (slide.End - from) * slide.Ease(t));
-            if (t < 1) return;
+            double passes = slide.Returns ? 2 : 1;
+            bool over = !slide.Forever && t >= passes;
+            t = over ? passes : t % passes;
+            set(from + (slide.End - from) * slide.Ease(t > 1 ? 2 - t : t));
+            if (!over) return;
             ((DispatcherTimer)s!).Stop();
             slide.Finish();
         });

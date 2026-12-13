@@ -1,29 +1,37 @@
 // The title bar's tool search is Shell/ToolSearch.cs. Here is how a command it finds reaches this window's key handler, and the
 // commands it leaves out because the Linux version does not have them yet. A name comes off the list when its feature goes in.
 using System.Linq;
+using KillerPDF.Services;
 
 namespace KillerPDF.Shell;
 
-public sealed partial class MainWindow
+/// <summary>The commands the search, the shortcuts card and its map leave out. A class of its own, because the map is made from it
+/// while the window's own values are still being set up.</summary>
+internal static class NotHereYet
 {
-    private static readonly HashSet<string> NotHereYet =
+    internal static bool Contains(string labelKey) => Labels.Contains(labelKey);
+    private static readonly HashSet<string> Labels =
     [
         .. ShortcutTable.DocumentToolKeys.Select(tool => tool.LabelKey),
         "Str_DocumentTools", "Str_Rail_DocumentTools", "Str_Watch_Title", "Str_Menu_Scan", "Str_Menu_ConvertOffice",
         "Str_Pages_FixOrientation", "Str_Pages_Straighten", "Str_Pages_DivideSpreads", "Str_Pages_RasterizeRegion",
         "Str_Ctx_OcrPage", "Str_Ocr_Region", "Str_Ocr_ScanToText", "Str_Lbl_Rotate", "Str_ColorCorrection", "Str_TT_ComparePDFs",
-        "Str_KS_FileSize", "Str_KS_ThisList", "Str_KS_About", "Str_KS_Toggle", "Str_Settings_Title",
+        "Str_KS_FileSize", "Str_KS_SidebarSide", "Str_KS_MoveWindow", "Str_KS_ResizeWindow",
         "Str_Sidebar_Left", "Str_Sidebar_Right", "Str_Sidebar_Top", "Str_Sidebar_Bottom",
         "Str_Ctx_MoveToNewWindow", "Str_KS_SplitPane","Str_KS_ToolMenu", "Str_KS_AppSize",
     ];
+}
 
+public sealed partial class MainWindow
+{
     private sealed record DocumentTool(char? Key, bool Enabled, Action Run);
     private static List<DocumentTool> DocumentToolsForState() => [];
 
-    /// <summary>Runs a command from the shortcut table by handing its built-in key to the window's key handler.</summary>
+    /// <summary>Runs a command from the shortcut table by its built-in key, past the moved keys and the off switch.</summary>
     private void RunShortcut(KsCap cap)
     {
         if (ToolSearchKeyFor(cap.Id) is not Key key) return;
-        OnKeys(this, new KeyEventArgs { RoutedEvent = KeyDownEvent, Source = this, Key = key, KeyModifiers = ModifiersFor(cap.Layer) });
+        if (ShortcutTogglePolicy.IsToggle(key, ModifiersFor(cap.Layer))) { SetKeyboardShortcutsEnabled(!KeyboardShortcutsEnabled); return; }
+        RunKey(new KeyEventArgs { RoutedEvent = KeyDownEvent, Source = this, Key = key, KeyModifiers = ModifiersFor(cap.Layer) });
     }
 }

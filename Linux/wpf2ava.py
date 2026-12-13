@@ -358,6 +358,7 @@ if __name__=='__main__':
     themes,strings=files('Themes/**/*.xaml'),files('Strings/*.xaml')
     run('themes (%d files)'%len(themes),lambda:[dictionary(p) for p in themes])
     run('languages (%d files)'%len(strings),lambda:[dictionary(p) for p in strings])
+    write('ShippedLanguages.cs','// Generated from the Strings folder by wpf2ava.py.\nnamespace KillerPDF.Services;\ninternal static class ShippedLanguages\n{\n    private static readonly HashSet<string> Own = ['+', '.join('"%s"'%os.path.basename(p)[:-5] for p in strings)+'];\n    internal static bool Ships(string? file) => file is null || Own.Contains(file);\n}\n')
     # The app's own controls, each brought in when something on screen uses it.
     run('Controls.xaml (used part)',lambda:dictionary('Controls/Controls.xaml',{'WordmarkFont','WordmarkAccentFont','BrandSansFont','PrimaryButton','OutlineButton','SurfaceButton','DarkTextBox','TextBox','ComboBox','ComboBoxItem','DarkComboItem','DarkComboBox','MenuGlyph','MenuIcon','CardMenu','CardQuickButton','CardSwatch','CardSegment','CardToggle','MenuRowButton','CardSlot','CardLabel','ThinSlider','CardCaptionWidth','FlyoutCard','FlyoutGrain','Card','ChromeButton','OverlayCloseButton','CheckBox','ThemeCheck','DangerRed','WarningAmber','InfoBlue','ScrollCueBase','ScrollTopCue','ScrollBottomCueBrush','ScrollBottomCue','ScrollLeftCueBrush','ScrollLeftCue','ScrollRightCue'}))
     run('MainWindow.xaml (used part)',lambda:dictionary('Shell/MainWindow.xaml',{'ToolbarButton','ToolbarButtonAccent','ToolbarSplitMain','ToolbarSplitMainAccent','OverflowMenuButton','DangerCloseButton','FooterNavButton','FooterOverflowButton','FooterModeButton','FooterZoomComboItem','FooterZoomCombo','AccentDot','ThemeRadio','ThemeCheck','ToolbarButtonDanger','ToolbarToggleButton','DarkButton','TabCloseButton','TabNewButton','FormFieldTextBox','FormFieldListBoxItem','PageListBox','ListBoxItem','SidebarTabBtn','RailChevronBtn','RailPanelBtn','PanelMenuItem','OutlineTreeStyle','OutlineExpander','OutlineItemStyle'},'AppStyles.axaml'))
@@ -429,8 +430,8 @@ if __name__=='__main__':
         the handlers, so it gets the parts under their own names and hooks them up."""
         unnamed[0]=0; events.clear(); root=load('Shell/MainWindow.xaml')
         e=next(g for g in root.getElementsByTagName('Grid') if g.getAttribute('x:Name')=='SidebarOuterGrid')
-        later={'SplitPaneRailBtn','SidebarDocumentToolsTab','ShortcutHelpRailBtn','LangButton','SettingsButton','PageSelectionCanvas','PageDropIndicator','SidebarStripRow'}
-        wired={'ThemeButton_Click','DocInfo_Click','SidebarToggle_Click','SidebarPagesTab_Click','SidebarOutlinesTab_Click','SidebarCommentsTab_Click','SidebarAttachmentsTab_Click','SidebarLayersTab_Click','SidebarSignaturesTab_Click','SidebarPanelEdit_Click','OutlineExpandCollapseAll_Click','PageJumpBox_KeyDown','PageJumpBox_GotFocus','PageList_SelectionChanged','OutlineScroll_PreviewMouseWheel','OutlineTree_PreviewMouseRightButtonDown','OutlineTree_PreviewMouseLeftButtonDown','OutlineTree_PreviewKeyDown','SidebarGrip_DragStarted','SidebarGrip_DragCompleted','SidebarGrip_DragDelta'}
+        later={'SplitPaneRailBtn','SidebarDocumentToolsTab','PageSelectionCanvas','PageDropIndicator','SidebarStripRow'}
+        wired={'ShortcutHelp_Click','LangButton_Click','SettingsButton_Click','ThemeButton_Click','DocInfo_Click','SidebarToggle_Click','SidebarPagesTab_Click','SidebarOutlinesTab_Click','SidebarCommentsTab_Click','SidebarAttachmentsTab_Click','SidebarLayersTab_Click','SidebarSignaturesTab_Click','SidebarPanelEdit_Click','OutlineExpandCollapseAll_Click','PageJumpBox_KeyDown','PageJumpBox_GotFocus','PageList_SelectionChanged','OutlineScroll_PreviewMouseWheel','OutlineTree_PreviewMouseRightButtonDown','OutlineTree_PreviewMouseLeftButtonDown','OutlineTree_PreviewKeyDown','SidebarGrip_DragStarted','SidebarGrip_DragCompleted','SidebarGrip_DragDelta'}
         parts=[]; hooks=[]
         for n in list(e.getElementsByTagName('*')):
             name=n.getAttribute('x:Name')
@@ -495,6 +496,24 @@ if __name__=='__main__':
         write(f'Shell/{name}.axaml',f'<c:UserControl {HEAD} x:Class="KillerPDF.Shell.{name}">\n'+body+'</c:UserControl>\n')
         field='_'+name[0].lower()+name[1:]
         write(f'Shell/{name}.Parts.cs',f'// Generated from MainWindow.xaml by wpf2ava.py.\nusing AppIcon = KillerPDF.Controls.AppIcon;\nusing FooterCorner = KillerFamily.Controls.FooterCorner;\nnamespace KillerPDF.Shell;\npublic partial class {name}: UserControl {{ public {name}() => InitializeComponent(true); }}\npublic sealed partial class MainWindow\n{{\n    private readonly {name} {field} = new();\n'+''.join(f'    internal {t} {n} => {field}.{n};\n' for t,n in parts)+f'    private void Wire{name}()\n    {{\n'+''.join(f'        {h}\n' for h in hooks)+'    }\n}\n')
+    def sheet(name,root):
+        """A card over the whole window, as a control of its own. The window takes the sheet out of it and lays it over everything."""
+        unnamed[0]=0; events.clear(); page=load('Shell/MainWindow.xaml')
+        e=next(g for g in page.getElementsByTagName('Grid') if g.getAttribute('x:Name')==root); e.removeAttribute('Grid.RowSpan')
+        parts=[]; hooks=[]; named=0
+        for n in [e]+list(e.getElementsByTagName('*')):
+            if n.tagName=='ImageBrush' and n.hasAttribute('x:Name'): n.removeAttribute('x:Name'); continue
+            found=[k for k in sorted(EVENTS|{'Click','SizeChanged','RequestNavigate'}) if n.hasAttribute(k)]
+            if found and not n.hasAttribute('x:Name'): named+=1; n.setAttribute('x:Name',f'{root}Part{named}')
+            own=n.getAttribute('x:Name')
+            for k in found: hooks.append(f'{own}.{k} += {n.getAttribute(k)};'); n.removeAttribute(k)
+            if n.tagName=='Button' and n.getAttribute('Content')=='{DynamicResource AboutCloseGlyph}': n.setAttribute('AutomationProperties.Name','{DynamicResource Str_DocumentTools_Close}')
+            if own and not inner(n) and not n.tagName.endswith('Definition'): parts.append((TYPES.get(n.tagName,n.tagName).split(':')[-1],own))
+        write(f'Shell/{name}.axaml',f'<c:UserControl {HEAD} x:Class="KillerPDF.Shell.{name}">\n'+conv(e).out(1)+'</c:UserControl>\n')
+        field='_'+name[0].lower()+name[1:]
+        write(f'Shell/{name}.Parts.cs',f'// Generated from MainWindow.xaml by wpf2ava.py.\nusing AppIcon = KillerPDF.Controls.AppIcon;\nnamespace KillerPDF.Shell;\npublic partial class {name} : UserControl {{ public {name}() => InitializeComponent(true); }}\npublic sealed partial class MainWindow\n{{\n    private readonly {name} {field} = new();\n'+''.join(f'    internal {t} {n} => {field}.{n};\n' for t,n in parts)+f'    private void Wire{name}()\n    {{\n        {field}.Content = null;\n'+''.join(f'        {h}\n' for h in hooks)+'    }\n}\n')
+    run('MainWindow.xaml shortcuts',lambda:sheet('ShortcutsSheet','ShortcutsOverlay'))
+    run('MainWindow.xaml About',lambda:sheet('AboutSheet','AboutOverlay'))
     run('MainWindow.xaml toolbar',lambda:bar('ToolbarRow','ToolbarRowBorder'))
     run('MainWindow.xaml footer',lambda:bar('FooterRow','FooterBorder'))
     run('MainWindow.xaml frame and title bar',lambda:bar('WindowFrame','RootBorder',{'TitleBarBorder','ResizeGripDots'},{'ChromeButton','PageNavigationButton','ChromeCloseButton'}))

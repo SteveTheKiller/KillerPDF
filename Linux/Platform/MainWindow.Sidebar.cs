@@ -28,11 +28,8 @@ public sealed partial class MainWindow
     private GradientStop PageListFadeBottomOuter => FadeStop(3);
     private GradientStop FadeStop(int at) => _pageListEdgeMask!.GradientStops[at];
 
-    private static readonly ShortcutRemap ShortcutRemaps = ShortcutRemap.Parse(App.GetSetting("ShortcutRemap"));
     private const bool PairedThumbnailsActive = false;
     private void ApplyPageThumbnailLayout() { }
-    private const bool KeyboardShortcutsEnabled = true;   // turning them off and moving them come in with the shortcuts window
-    private static (Key Key, KeyModifiers Modifiers, Key SystemKey, bool Swallow) TranslateShortcut(Key key, KeyModifiers modifiers, Key system) => (key, modifiers, system, false);
     private static void RefreshDocumentToolsPanel() { }   // that panel comes in with the document tools
 
     private Grid BesideSidebar(Avalonia.Controls.Control content)

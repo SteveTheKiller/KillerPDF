@@ -40,6 +40,17 @@ public partial class App : Application
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { System.Diagnostics.Trace.WriteLine(e.Message); }
     }
 
+    /// <summary>Clear all Data: every setting, and the copies a crashed run left. This run's own copies stay, because an open document
+    /// is one of them and nothing here stops a file in use from being deleted.</summary>
+    internal static bool ClearAllData()
+    {
+        Settings.Value.Clear();
+        try { File.Delete(SettingsPath); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { System.Diagnostics.Trace.WriteLine(e.Message); }
+        TempFiles.Value.CleanupStale();
+        return true;
+    }
+
     internal static bool IsPortable() => false;
     internal static bool IsStartupSmoke => false;
     internal static string SmokeDataRoot => ConfigRoot;

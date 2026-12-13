@@ -84,12 +84,10 @@ KEEP = {
         ('        private void WirePageListEdgeFades()', "        /// <summary>\n        /// The page list's edge fades for any"), ('        private static double EdgeFadeRamp(', '    }\n}')],
     'Shell/ToolSelection.cs': [('        internal static Cursor CursorForTool(', '    }\n}')],
     'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
-    'Shell/KeyboardShortcuts.cs': [('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        // One Up/Down arrow press scrolls', '        protected override void OnPreviewKeyUp('), ('        private bool TryToolShortcut(', '        // Alt+Shift+G: Film Grain')],
-    'Shell/ShortcutCustomize.cs': [('        private static ModifierKeys ModifiersFor(', "        /// <summary>The overlay row's key text")],
+    'Shell/KeyboardShortcuts.cs': [('        // The keys that work while shortcuts are off', '        protected override void OnPreviewKeyDown('), ('        // Full-window overlays are mutually exclusive', '        // ── Jump history'), ('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        // One Up/Down arrow press scrolls', '        protected override void OnPreviewKeyUp('), ('        private bool TryToolShortcut(', '        // Alt+Shift+G: Film Grain'), ('        // Opens the online help', '    }\n}')],
     'Shell/ShortcutGestures.cs': [('        internal string GestureFor(', '    }\n}')],
-    'Shell/ShortcutsOverlay.cs': [('        private static string ResolveKeyLabel(', '        // #230: the key column')],
     # The toolbar's look and its More menu, the footer's view and night mode buttons.
-    'Shell/SettingsPanel.cs': [('        private void SyncPickerState()', '        // ── Quick fade in/out'), ('        private void ToggleDocInvert(', '        private void OnThemeChanged()'), ('        private void AdjustZoomBoxWidth()', '    }\n}')],
+    'Shell/SettingsPanel.cs': [('        private void SyncPickerState()', '        // Fades a field-anchored flyout bar'), ('        // Confirm-before-opening-links', '        // Invert document colors (#135)'), ('        private void ToggleDocInvert(', '        private void OnThemeChanged()'), ('        // The rest of a language switch', '    }\n}')],
     'Features/Viewer/MainWindowViewerHost.cs': [('        private static string FooterPageSizeUnit', '        void IViewerHost.EnsureSidebarPageVisible('), ('        internal void SizePageJumpBox()', '        void IViewerHost.SelectAllPageJumpText()'), ('        void IViewerHost.SyncZoomDisplay(', '        // The host contract reports the new value')],
     'Shell/PageArrangement.cs': [('        private int[] PagesForDocumentCommand()', '        // ---- Fix Page Orientation')],
     'Shell/ContextMenu.cs': [('        private void AddOwnerPasswordItem(', '        private void BuildContextMenu()'), ('        internal void PopulateContextMenu(', '        // A native EPUB or DjVu book has no PDF page'), ('        private void AddNavRow(', "        // The row's host item draws only"),
@@ -105,7 +103,7 @@ KEEP = {
         ('        private bool _isDirty {', '        // Whole-document search results'), ('        private DateTime _statusHoldUntil', '        // ============================================================\n        // Search (Ctrl+F)')],
     'Features/Viewer/MainWindowTabStubs.cs': [('        private void OpenInNewTab(', '        /// <summary>Night mode changed'), ('        private System.Collections.ObjectModel.ObservableCollection<', '        /// <summary>The focused pane\'s tab strip')],
     'Features/Viewer/MainWindowViewerBridge.cs': [('        internal Controls.PdfViewer.DocumentSession? ActiveSession', '        // Live gesture state, shared'), ('        private System.Threading.Tasks.Task RenderContinuousPages(', '    }\n}')],
-    'Features/Viewer/MainWindowViewerStubs.cs': [('        private void RenderAllAnnotations(', '        private void PageJumpBox_KeyDown(')],
+    'Features/Viewer/MainWindowViewerStubs.cs': [('        private void RenderAllAnnotations(', '        private void PageJumpBox_KeyDown('), ('        private void ShortcutHelp_Click(', '    }\n}')],
     'Shell/Ocr.cs': [('        private CancellationTokenSource? _busyCts;', '        // ============================================================\n        // OCR languages')],
     'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '        internal long SessionEndingEditRevision'), ('        private void CommitEditorsForClose(','        protected override void OnClosing(')],
     # The caption buttons and the window card's tiles. Dragging, sizing and the card's place are in Platform/MainWindow.TitleBar.cs.
@@ -145,7 +143,7 @@ LINES['Shell/ToolSearch.cs'] = [(re.compile(r'if \(!seen\.Add\(labelKey\)\) retu
     (re.compile(r'Reference\(VisibilityProperty'), 'Reference(UIElement.VisibilityProperty'), (re.compile(r'^\s*PreviewMouseDown \+='), '            this.PreviewMouseDown +='),
     (re.compile(r'e\.Key == Key\.System \? e\.SystemKey : e\.Key'), 'e.Key'), (re.compile(r'^\s*private \(Key Key, ModifierKeys Modifiers, Key SystemKey\)\? _syntheticShortcut;'), '')]
 # Tooltips of buttons that come in with their own panels, app scaling or a second window.
-LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:RefreshDocumentToolsPanel\(|Tip\((?:SplitPaneRailBtn|SidebarDocumentToolsTab|ShortcutHelpRailBtn|SettingsButton)\b|LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
+LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:RefreshDocumentToolsPanel\(|Tip\((?:SplitPaneRailBtn|SidebarDocumentToolsTab)\b|LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
 # Text here has no hyphenation of its own, so the card breaks its words itself (Platform/MainWindow.TitleBar.cs).
 CUT['Shell/TitleBarToolbarCard.cs'] = [('        // The kit widens every column to the longest whole word', "        // A tile this narrow can't fit a chord")]
 LINES['Shell/TitleBarToolbarCard.cs'] = [(re.compile(r'^\s*(?:var language = XmlLanguage|caption\.IsHyphenationEnabled = ).*'), ''), (re.compile(r'TrimEnd\(\)\), language\);'), 'TrimEnd()));'),
@@ -204,12 +202,10 @@ LINES['Controls/PrintPreviewWindow.cs'] = [(re.compile(r'_driverConfirmsNoColor 
 LINES['Shell/ContextMenu.cs'] = [
     # Tiles of tools that are not ported yet, and the menu of a book.
     (re.compile(r'^.*(?:OpenTransformWindow|FixPageOrientation|RasterizeRegion|ExtractImage|OcrPageToClipboard|BuildComparisonContextItem|StraightenScannedPages|DivideSpreads|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
-    # The language button comes in with its menu, and a menu about the sidebar's side alone has nothing to show.
-    (re.compile(r'railButton == LangButton \|\| '), ''), (re.compile(r'^\s*if \(railButton == LangButton\) _languageMenu\.Open\(\);'), ''), (re.compile(r'\belse (_themePicker\.Toggle\(\);)'), r'\1'),
+    (re.compile(r'custom\.ClearValue\(ContextMenu\.(\w+)Property\);'), r'custom.\1 = 0;'),
+    # A menu about the sidebar's side alone has nothing to show.
     (re.compile(r'\bmenu\.IsOpen = true;'), 'menu.IsOpen = menu.Items.Count > 0;'),
     (re.compile(r'item\.Click \+= click;'), 'item.Click += (s, e) => click(s!, e);')]
-# No button on the rail has a menu of its own yet.
-CUT['Shell/ContextMenu.cs'] = [('            if (rail && railButton?.ContextMenu is ContextMenu custom)', '            var menu = MakeThemedMenu();\n            if (_doc is not null)\n            {\n                if (!rail)')]
 # The list panels: one row is selected at a time, and the panel around a tree scrolls it.
 LINES['Shell/SidebarPanels.cs'] = [(re.compile(r'GestureFor\("CtrlShift:D"\) \+ ", " \+ ShortcutTable\.DocumentToolKey\("\w+"\)'), '""'),   # that key opens Document tools, which is not here yet
 (re.compile(r'\bclicked\.IsSelected = true;'), 'if (_sidebarPanelTree is { } shown) shown.SelectedItem = clicked;'),
@@ -318,6 +314,32 @@ CUT['Controls/ColorPickerDialog.cs'] = [('        private void RunEyedropperCore
 LINES['Controls/ColorPickerDialog.cs'] = [(re.compile(r'RunEyedropperCore\(\);'), ''), (re.compile(r'topRow\.Children\.Add\(_eyedropBtn\);'), 'Grid.SetColumnSpan(_newSwatch, 3);'),
     (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 0\)'), r'GradientPoint.Along(\1, \2)'), (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 90\)'), r'GradientPoint.Down(\1, \2)'),
     (re.compile(r'in new\[\] \{ \(Border'), 'in new (AvaloniaProperty, string)[] { (Border')]
+# App Settings shows the choices that do something here (Platform/MainWindow.AppSettings.cs): no tray, updates or restored session yet.
+CUT['Shell/AppSettings.cs'] = [('            dlg.RestoreSession.SetBinding(', '            dlg.StartupUpdateCheck.Click +='), ('        private static void Bind(', '    }\n}')]
+LINES['Shell/AppSettings.cs'] = [(re.compile(r'^\s*(?:SyncWhatsNewChecks\(\);|SyncRestoreSessionChoice\(\);|RestoreSessionCombo\.SelectionChanged \+=|dlg\.WhatsNew\.Click \+=|Bind\(dlg\.WhatsNew,).*'), '')]
+CUT['Controls/AppSettingsDialog.cs'] = [('        ShowShortcuts.SetBinding(', '        LinkConfirm = Check('), ('        TextBlock privacy = Heading(', '        Place(columns, Column(Heading("Str_Settings_Behavior")')]
+LINES['Controls/AppSettingsDialog.cs'] = [(re.compile(r'^(\s*)LinkConfirm = Check\('), r'\1Shell.MainWindow.BindShortcutHints(ShowShortcuts); LinkConfirm = Check('),
+    (re.compile(r'Rows\(CloseToTray, ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn\)'), 'Rows(ShowShortcuts, LinkConfirm)'),
+    (re.compile(r'Column\(Heading\("Str_Settings_Startup"\), .*, privacy, Rows\(NoRecent\)\)'), 'Column(Heading("Str_Settings_Privacy"), Rows(NoRecent))'),
+    (re.compile(r'CloseToTray\.Focus\(\)'), 'ShowShortcuts.Focus()'), (re.compile(r'\(StyleProperty,'), '(ThemeProperty,'),
+    (re.compile(r'is Style comboStyle\) RestoreSession\.Style ='), 'is Avalonia.Styling.ControlTheme comboStyle) RestoreSession.Theme =')]
+# The About card. It opens in the main window only. What updates the app and shows its news comes in once there is a release to update to.
+CUT['Shell/About.Extras.cs'] = [('        // ---- About above dialogs and tool windows', '        // ---- Card content that never varies'), ("        // The What's new card (Shell/WhatsNew.cs)", '        /// <summary>"Killer" in the text color')]
+LINES['Shell/About.Extras.cs'] = [(re.compile(r'IAboutTray, IAboutUpdateRestart'), 'IAboutTray'),
+    (re.compile(r'^\s*(?:if \(_aboutHost is null && .*|if \(ReferenceEquals\(overlay, AboutOverlay\) && _aboutHost .*|Controls\.GrainTexture\.Track\(AboutGrainBrush\);)'), ''),
+    (re.compile(r'Loc\("Str_Tagline"\)'), lambda _: r'Loc("Str_Tagline").Replace("Windows", "Linux").Replace("উইন্ডোজ", "লিনাক্স")'),   # the Bengali text spells the name in its own letters
+    (re.compile(r'new Hyperlink\(new Run\(text\)\)'), 'new Hyperlink'), (re.compile(r'^(\s*)TextDecorations = null$'), r'\1TextDecorations = null, Text = text'),
+    (re.compile(r'\belse FadePanelOut\(overlay\);'), 'FadePanelOut(overlay);'), (re.compile(r' \?\? _aboutHost \?\? this'), ' ?? this')]
+KEEP['Features/About/AboutController.Extras.cs'] = [('        // An unsigned build has no thumbprint', '        partial void UpdateNotVerified(')]
+LINES['Features/About/AboutController.Extras.cs'] = [(re.compile(r'string\.IsNullOrEmpty\(value\)'), 'value is null or "" or "(none)"')]   # what the kit's Linux stand-in says
+# The shortcuts card, its map and the window that moves keys leave out commands that are not here yet, as the tool search does.
+LINES['Services/ShortcutTable.cs'] = [(re.compile(r'KsAll\.Select\(binding => binding\.LabelKey == CommitTextLabel'), 'KsAll.Where(binding => !Shell.NotHereYet.Contains(binding.LabelKey)).Select(binding => binding.LabelKey == CommitTextLabel')]
+LINES['Shell/ShortcutsOverlay.cs'] = [(re.compile(r'KsGroups\.Where\(g => g\.Right == right\)'), 'KsGroups.Where(g => g.Right == right && ShortcutTable.Rows(false).Any(b => b.Cat == g.Cat))')]
+# The button follows a language switch, and the map keeps its lit layer after a key moves.
+LINES['Shell/ShortcutCustomize.cs'] = [(re.compile(r'customize\.Tag = "customize";'), 'customize.Tag = "customize"; customize.SetResourceReference(ContentProperty, "Str_KS_Customize");'),
+    (re.compile(r'Visibility\.Visible\) BuildKeyboardView\(\);'), 'Visibility.Visible) { BuildKeyboardView(); SetKbLayer(_kbLayer); }')]
+LINES['Controls/ShortcutCustomizeDialog.cs'] = [GRAIN_BRUSH,(re.compile(r'command\.Cat == group\.Cat\)'), 'command.Cat == group.Cat && !Shell.NotHereYet.Contains(command.LabelKey))'),
+    (re.compile(r'is Style overlay\) scroll\.Style = overlay;'), 'is Avalonia.Styling.ControlTheme overlay) scroll.Theme = overlay;')]
 SKIP = re.compile(r'\s*(?:using\s+(?:static\s+)?[\w.]+;|namespace |//)')
 
 

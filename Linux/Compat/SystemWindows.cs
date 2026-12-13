@@ -300,6 +300,7 @@ namespace System.Windows.Media.Animation
         internal abstract double End { get; }
         internal abstract TimeSpan Span { get; }
         internal virtual bool Forever => false;
+        internal virtual bool Returns => false;
         internal virtual TimeSpan Delay => TimeSpan.Zero;
         internal abstract double Ease(double t);
         internal virtual void Started() { }
@@ -326,6 +327,9 @@ namespace System.Windows.Media.Animation
         public DoubleAnimation(double to, Duration length) : this(to, length.TimeSpan) { }
         public RepeatBehavior RepeatBehavior { get; set; }
         internal override bool Forever => RepeatBehavior == RepeatBehavior.Forever;
+        /// <summary>Every other pass runs back to the start.</summary>
+        public bool AutoReverse { get; set; }
+        internal override bool Returns => AutoReverse;
         public DoubleAnimation(double from, double to, TimeSpan length) : this(to, length) => From = from;
         public double? From { get; set; }
         public double To => to;
