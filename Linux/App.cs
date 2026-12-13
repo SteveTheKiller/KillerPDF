@@ -59,6 +59,7 @@ public partial class App : Application
         return new ProcessTempFiles(root);
     });
     internal static string MakeTempFile(string tag) => TempFiles.Value.CreatePath(tag);
+    internal static string MakeImportDirectory() => TempFiles.Value.CreateImportDirectoryPath();
     internal static bool IsCleanupOwnedPath(string path) => TempFiles.Value.Owns(path);
     internal static void ReleaseSessionTemps(IEnumerable<string> paths) => TempFiles.Value.Release(paths);
     /// <summary>This run's copies, and those of a run that crashed.</summary>

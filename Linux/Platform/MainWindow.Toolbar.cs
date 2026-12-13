@@ -156,11 +156,8 @@ public sealed partial class MainWindow
     // ---- Buttons whose features are not ported yet ----
     private void Ocr_Click(object sender, RoutedEventArgs e) => NotPorted("Reading scanned pages");
     private void OcrMenu_Click(object sender, RoutedEventArgs e) { e.Handled = true; NotPorted("Reading scanned pages"); }
-    private void SaveFlattened_Click(object sender, RoutedEventArgs e) => NotPorted("Saving a flattened copy");
     private void Print_Click(object sender, RoutedEventArgs e) => NotPorted("Printing");
     private void ComparePdf_Click(object sender, RoutedEventArgs e) => NotPorted("Comparing documents");
-    private void Merge_Click(object sender, RoutedEventArgs e) => NotPorted("Merging documents");
-    private void Split_Click(object sender, RoutedEventArgs e) => NotPorted("Extracting pages");
     private void ToolRotate_Click(object sender, RoutedEventArgs e) => NotPorted("The Transform window");
     private void ToolColorCorrection_Click(object sender, RoutedEventArgs e) => NotPorted("Color correction");
     private void FullScreenRailBtn_Click(object sender, RoutedEventArgs e) => ToggleFullScreen();
@@ -168,12 +165,6 @@ public sealed partial class MainWindow
     private void Install_Click(object sender, RoutedEventArgs e) { }   // the portable link never shows here
     private void ScanToPdf() => NotPorted("Scanning");
     private void ConvertOfficeDocument() => NotPorted("Converting Office files");
-    private void CompressToZip_Click(object sender, RoutedEventArgs e) => NotPorted("Saving to a ZIP file");
-    private void ExportImages_Click(object sender, RoutedEventArgs e) => NotPorted("Exporting pages as images");
-    private void ExportDocument_Click(object sender, RoutedEventArgs e) => NotPorted("Exporting");
-    private void ReduceFileSize_Click(object sender, RoutedEventArgs e) => NotPorted("Reducing the file size");
-    private void ExportTable(int page) => NotPorted("Exporting a table");
-    private void OpenProtectDialog() => NotPorted("Adding a password");
     /// <summary>One window for now, so files asked for in a new one open as tabs.</summary>
     private void OpenInNewWindow(IReadOnlyList<string> files) { foreach (string file in files) OpenInNewTab(file); }
 }

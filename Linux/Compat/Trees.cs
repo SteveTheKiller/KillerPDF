@@ -41,7 +41,7 @@ public sealed class FrameworkElementFactory(Type type, string? name = null)
             : type == typeof(DockPanel) ? new DockPanel() : type == typeof(StackPanel) ? new StackPanel()
             : type == typeof(KillerFamily.Controls.InputContentHost) ? TextHost(new KillerFamily.Controls.InputContentHost(), owner, names)
             : type == typeof(ScrollViewer) ? _children.Count > 0 ? new ScrollViewer() : TextHost(new ScrollViewer(), owner, names)
-            : type == typeof(Avalonia.Controls.Presenters.ItemsPresenter) ? new Avalonia.Controls.Presenters.ItemsPresenter()
+            : type == typeof(Avalonia.Controls.Presenters.ItemsPresenter) ? new Avalonia.Controls.Presenters.ItemsPresenter { [!Avalonia.Controls.Presenters.ItemsPresenter.ItemsPanelProperty] = owner[!ItemsControl.ItemsPanelProperty] }
             : type == typeof(ContentPresenter) ? new ContentPresenter() : throw new NotSupportedException(type.Name);
         if (Name != null) { names.Register(Name, made); if (made.Name == null) made.Name = Name; }
         // WPF's presenter finds its templated parent's content by itself.

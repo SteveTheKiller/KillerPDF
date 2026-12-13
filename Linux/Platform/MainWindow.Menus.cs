@@ -41,13 +41,19 @@ public sealed partial class MainWindow
         }, new CardTile[]
         {
             new(GlyphText(0xE8C8), Loc("Str_Ctx_DuplicatePage"), null, () => DuplicatePage(page), false, true),
+            new(GlyphText(0xE8B1), Loc("Str_Ctx_ExtractPages"), "AltShift:X", () => Split_Click(this, new RoutedEventArgs()), false, true),
             new(GlyphText(0xE7C3), Loc("Str_Ctx_InsertBlank"), null, () => InsertBlankPage(page), false, true),
-            new(GlyphText(0xE8CB), Loc("Str_Pages_Reverse"), null, ReversePageOrder, false, true),
+        }, new CardTile[]
+        {
+            new(GlyphText(0xE710), Loc("Str_Ctx_InsertPages"), null, async () => await InsertPagesAt(page), false, true),
+            new(GlyphText(0xEB9F), Loc("Str_Ctx_ExportPageImage"), null, () =>
+                _ = ExportImagesFlow(string.Join(",", PageList.SelectedItems.Cast<PageThumbnailVm>().Select(vm => vm.PageIndex + 1).Order())), false, true),
+            new(GlyphText(0xE932), Loc("Str_Ctx_StampPages"), "S", () => OpenStampTool(page), false, true),
         }, new CardTile[]
         {
             new(GlyphText(0xE74A), Loc("Str_Lbl_MoveUp"), null, () => MoveSelectedPage(-1), false, page > 0),
             new(GlyphText(0xE74B), Loc("Str_Lbl_MoveDown"), null, () => MoveSelectedPage(1), false, page < (_doc?.PageCount ?? 0) - 1),
-            new(GlyphText(0xE932), Loc("Str_Ctx_StampPages"), "S", () => OpenStampTool(page), false, true),
+            new(GlyphText(0xE8CB), Loc("Str_Pages_Reverse"), null, ReversePageOrder, false, true),
         });
         menu.Items.Add(CardSlot(strip, new Thickness(0)));
         FocusFirstActionFromKeyboard(menu, strip);

@@ -44,9 +44,12 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         }, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, (_, e) => ReleaseKey(e.Key), RoutingStrategies.Tunnel, handledEventsToo: true);
         ThemeManager.ThemeChanged += OnThemeChanged;
-        Closed += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
+        Closed += (_, _) => { ThemeManager.ThemeChanged -= OnThemeChanged; _windowResourcesReleased = true; _busyCts?.Cancel(); };
         Opened += (_, _) => { foreach (string file in files) _viewer.OpenInNewTabExt(Path.GetFullPath(file)); };
     }
+
+    /// <summary>Work that finishes after the window is gone has nowhere to put its result.</summary>
+    private bool _windowResourcesReleased;
 
     private void OnThemeChanged()
     {
@@ -78,6 +81,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (true, Key.R) when !shift => () => RotatePages_Click(90),
             (true, Key.L) when !shift => () => RotatePages_Click(-90),
             (true, Key.U) when shift => () => RotatePages_Click(180),
+            (true, Key.E) when shift => () => ExportDocument_Click(this, e),
+            (true, Key.P) when shift => OpenProtectDialog,
             (false, Key.Delete) when !typing && PageList.IsKeyboardFocusWithin && PageList.SelectedItems!.Count > 0 => () => DeletePages(null),
             (false, Key.Delete) when !typing && _viewer.HasSelectedFormFieldExt => _viewer.DeleteSelectedFormFieldExt,
             (false, Key.Delete) when !typing && HasSelectedMark => DeleteSelected,

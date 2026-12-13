@@ -16,9 +16,10 @@ public sealed partial class MainWindow
     private void StartTitleBar()
     {
         WindowDecorations = WindowDecorations.None;
+        TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
         Resources["ChromeCloseCorner"] = new CornerRadius(0);
-        _windowFrame.Resources["WindowCornerRadius"] = _windowFrame.Resources["TitleBarCornerRadius"] = new CornerRadius(0);
         WireWindowFrame();
+        RootBorder.ClipToBounds = true;   // to its round corners, which Windows cuts by itself
         TitleIcon.Source = AppIcon.Main;
         // Its hint is about sizing the app, which comes in with app scaling.
         Avalonia.Controls.ToolTip.SetTip(LogoBar, null);
@@ -94,6 +95,12 @@ public sealed partial class MainWindow
         return edges;
     }
 
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ActualTransparencyLevelProperty && _resizeEdges is not null) DrawWindowEdge();
+    }
+
     protected override void OnStateChanged(EventArgs e)
     {
         base.OnStateChanged(e);
@@ -103,10 +110,15 @@ public sealed partial class MainWindow
     }
 
     /// <summary>A floating window has a 1px line around it, since the desktop draws none. One that fills the screen has none, and 98SE
-    /// draws its own raised frame in both.</summary>
+    /// draws its own raised frame in both. Its corners are the theme's while it floats, and square on a desktop that cannot show what is
+    /// behind them.</summary>
     private void DrawWindowEdge()
     {
         bool floating = WindowState != WindowState.Maximized;
+        bool round = floating && (Check.Headless || ActualTransparencyLevel == WindowTransparencyLevel.Transparent);
+        foreach (string corner in (string[])["WindowCornerRadius", "TitleBarCornerRadius"])
+            if (round) _windowFrame.Resources.Remove(corner); else _windowFrame.Resources[corner] = new CornerRadius(0);
+        if (round) Background = Brushes.Transparent; else this.SetResourceReference(BackgroundProperty, "BackgroundBrush");
         _windowFrame.Resources["RootBorderThickness"] = new Thickness(floating && ThemeManager.Current != KillerPDF.Services.Theme.SE98 ? 1 : 0);
         _resizeEdges.IsVisible = floating;
     }

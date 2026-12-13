@@ -205,9 +205,23 @@ public static class ShellExtensions
     }
     private static EventHook<RoutedEventArgs> Turned(ToggleButton box, string name, bool on) => new(box, name, handler =>
     {
-        void On(object? s, RoutedEventArgs a) { if (box.IsChecked == on) handler(s!, a); }
+        void On(object? s, RoutedEventArgs a)
+        {
+            if (box.IsChecked != on) return;
+            if (on && box is Avalonia.Controls.RadioButton choice) ClearOthers(choice);
+            if (box.IsChecked == on) handler(s!, a);
+        }
         box.IsCheckedChanged += On; return () => box.IsCheckedChanged -= On;
     });
+    /// <summary>WPF takes the old choice back before it says there is a new one, and handlers read the old one. The toolkit does it after.</summary>
+    private static void ClearOthers(Avalonia.Controls.RadioButton choice)
+    {
+        IEnumerable<Avalonia.LogicalTree.ILogical> near = choice.GroupName is { Length: > 0 }
+            ? Avalonia.LogicalTree.LogicalExtensions.GetLogicalAncestors(choice).LastOrDefault() is { } top ? Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(top) : []
+            : choice.Parent is Avalonia.LogicalTree.ILogical parent ? parent.LogicalChildren : [];
+        foreach (var other in near.OfType<Avalonia.Controls.RadioButton>().ToList())
+            if (other != choice && other.IsChecked == true && (other.GroupName ?? "") == (choice.GroupName ?? "")) other.IsChecked = false;
+    }
     extension(GeometryGroup group) { public int Count => group.Children.Count; }
     extension(Geometry geometry) { public Geometry Clone() => geometry; }
     /// <summary>WPF's composite-font tables; a family is only its name here.</summary>

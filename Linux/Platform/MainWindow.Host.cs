@@ -35,7 +35,7 @@ public sealed partial class MainWindow
     void IViewerHost.ViewerScrolled(PdfViewer viewer, double horizontal, double vertical) { }
     void IViewerHost.ViewerFocused() { }
     void IViewerHost.ViewerSizeChanged(PdfViewer viewer, object sender, SizeChangedEventArgs e) => PdfViewer.ClipToCard((Avalonia.Controls.Control)sender);
-    void IViewerHost.ViewerDrop(PdfViewer viewer, object sender, DragEventArgs e) { foreach (string file in Dropped(e)) viewer.OpenInNewTabExt(file); }
+    void IViewerHost.ViewerDrop(PdfViewer viewer, object sender, DragEventArgs e) { e.Handled = true; OnPathsDropped([.. Dropped(e)]); }
     void IViewerHost.ViewerDragOver(PdfViewer viewer, object sender, DragEventArgs e) => e.DragEffects = Dropped(e).Any() ? DragDropEffects.Copy : DragDropEffects.None;
     private static IEnumerable<string> Dropped(DragEventArgs e) =>
         (e.DataTransfer.TryGetFiles() ?? []).Select(f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)).OfType<string>();

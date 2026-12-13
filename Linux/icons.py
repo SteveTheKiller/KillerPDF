@@ -99,5 +99,9 @@ G.update({0xE708:moon,0xE711:close,0xE712:lambda p:dots(p,[(x,1024) for x in(360
  0xE945:bolt,0xE97A:reply,0xE97E:bigA,0xE9D5:checklist,0xEB95:certificate,0xECC8:plus,0xECC9:less,0xED56:pizza,0xED5E:ruler,0xED62:rubberall,0xED63:pen,0xEDE0:strike,0xEE40:height,0xEE56:sign,0xEE6F:recognize,
  0xF012:zipped,0xF168:grouped,0xF57B:sameh,0xF58D:samew,0xF590:spreadv,0xF596:spreadh,0xF59C:lambda p:side(p,0),0xF5A9:lambda p:side(p,1),0xF59D:lambda p:side(p,2),
  0xF59E:lambda p:side(p,2,True),0xF5A0:lambda p:side(p,1,True),0xF59F:lambda p:side(p,0,True)})
+# The window's own buttons fill their square, as Windows draws them, a tenth of it thick.
+def fullrestore(p): box(p,0,0,1638,1638,205); rect(p,410,1843,2048,2048); rect(p,1843,410,2048,1843); rect(p,410,1638,615,1843); rect(p,1638,410,1843,615)
+G.update({0xE921:lambda p:rect(p,0,819,2048,1024),0xE922:lambda p:box(p,0,0,2048,2048,205),0xE923:fullrestore,
+ 0xE8BB:lambda p:(stroke(p,(104,104),(1944,1944),146),stroke(p,(104,1944),(1944,104),146))})
 os.chdir(HERE)
 exec(kit[DRAWN_BY:])

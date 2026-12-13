@@ -34,7 +34,6 @@ public sealed partial class MainWindow
     private void CorrectPictureColor(ImageAnnotation picture, bool placed) => NotPorted("Color correction");
 
     private bool HasSelectedMark => _selectedAnnotation is not null || _selectedSet.Count > 0 || _viewer.HasSelectedSourceImageExt;
-    private Task ExportStructuredToAsync(params object?[] _) { NotPorted("Exporting"); return Task.CompletedTask; }
 
     /// <summary>Closing with unsaved work asks first, and stays open when a save is canceled or fails.</summary>
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)

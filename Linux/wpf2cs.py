@@ -30,7 +30,7 @@ LINES = {
     'Services/AnnotationArrange.cs': [(re.compile(r'\bbox with \{ (X|Y|Width|Height) = (.*?) \}'), r'box.With\1(\2)')],
     'Services/LocaleManager.cs': [(re.compile(r'Application\.Current\.Resources\.MergedDictionaries'), 'new MergedDictionaries(Application.Current!.Resources.MergedDictionaries)')],
     # The file name's line is set lower here than by WPF; -2 puts its baseline where the Windows title bar has it.
-    'Services/ThemeManager.cs': [(re.compile(r'new LinearGradientBrush\(top, bottom, 90\)'), 'GradientPoint.Down(top, bottom)'), (re.compile(r'fileNameShift = new TranslateTransform\(0, flatTitle \? 0 : 1\)'), 'fileNameShift = new TranslateTransform(0, flatTitle ? 1 : -2)')],
+    'Services/ThemeManager.cs': [(re.compile(r'new LinearGradientBrush\(top, bottom, 90\)'), 'GradientPoint.Down(top, bottom)'), (re.compile(r'fileNameShift = new TranslateTransform\(0, flatTitle \? 0 : 1\)'), 'fileNameShift = new TranslateTransform(0, 1)')],
     'Services/BitmapHelpers.cs': [(re.compile(r'static readonly (.*\bPngEncoder) ='), r'static \1 =>')],   # GDI+ is only asked for when used
     'Services/PdfEngineBurn.cs': [(re.compile(r'string\.IsNullOrWhiteSpace\(family\) \? "Segoe UI" : family'), 'InstalledFontCatalog.ShownAs(family)'), (re.compile(r'(?<![\w.])(Image\.FromStream|Bitmap\(source)'), r'System.Drawing.\1'), (re.compile(r'(?<![\w.])Rectangle\('), 'System.Drawing.Rectangle('), (re.compile(r'new FontFamily\('), 'new Avalonia.Media.FontFamily(')],
     'Services/PdfImageJpeg.cs': [(re.compile(r'\bPixelFormat format\b'), 'PixelFormats format')],
@@ -61,6 +61,8 @@ CUT = {'Controls/TabTitleScroll.cs': [('        public static void PlayWhenShown
        'Controls/WheelScroll.cs': [('        private static bool _registered;', '        /// <summary>Pixels one wheel movement scrolls.'), ('        private static void OnWheel(', '    }\n}')]}
 # A picture made from raw pixels: no GDI+ here, the toolkit takes them as they are.
 CUT['Models/PageThumbnailVm.cs'] = [('        private static BitmapFrame? EncodeToBitmapSource(', '    }\n}')]
+# The composite families that scale Chinese, Japanese and Korean text are a WPF file format, so each stack starts at its plain face.
+LINES['Services/UiFontStack.cs'] = [(re.compile(r'"\./Fonts/#Killer Sans(?: UI)? " \+ CompositeTag\(cultureName \?\? ""\) \+ ", " \+ '), '')]
 LINES['Models/PageThumbnailVm.cs'] = [(re.compile(r'\bEncodeToBitmapSource\('), 'Pixels.Picture(')]
 CUT['Shell/SidebarSide.cs'] = [("        /// <summary>The side menu's icon for this side", '    }\n\n    /// <summary>\n    /// The grid track')]
 LINES['Shell/ToolSelection.cs'] = [(re.compile(r'\b(From|To)( +)= new GridLength\((.*)\),'), r'\1\2= \3,'), (re.compile(r'= TimeSpan\.FromMilliseconds\(280\)'), '= new Duration(TimeSpan.FromMilliseconds(280))'), (re.compile(r'\bEasing( +)='), r'EasingFunction\1=')]
@@ -78,7 +80,7 @@ KEEP = {
     'Shell/SidebarLayout.cs': [('        private void SidebarGrip_DragStarted(', '        // A Border with a CornerRadius does not clip'), ('        private double _footerMinimumWidth;', "        // The footer's and the strip's scroll buttons"), ('        private void ScrollSidebarTree(', '        private void PageList_StripWheel('),
         ('        private void WirePageListEdgeFades()', "        /// <summary>\n        /// The page list's edge fades for any"), ('        private static double EdgeFadeRamp(', '    }\n}')],
     'Shell/ToolSelection.cs': [('        internal static Cursor CursorForTool(', '    }\n}')],
-    'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', "        private async void Split_Click("), ('        private void Delete_Click(', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
+    'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
     'Shell/KeyboardShortcuts.cs': [('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        // One Up/Down arrow press scrolls', '        protected override void OnPreviewKeyUp('), ('        private bool TryToolShortcut(', '        // Alt+Shift+G: Film Grain')],
     'Shell/ShortcutCustomize.cs': [('        private static ModifierKeys ModifiersFor(', "        /// <summary>The overlay row's key text")],
     'Shell/ShortcutGestures.cs': [('        internal string GestureFor(', '    }\n}')],
@@ -106,15 +108,18 @@ KEEP = {
     # The caption buttons and the window card's tiles. Dragging, sizing and the card's place are in Platform/MainWindow.TitleBar.cs.
     'Shell/Chrome.cs': [('        private static void SetMaximizeGlyph(', '        private bool RoundedCornersWanted()'), ('        private void MinimizeBtn_Click(', '        private void Hyperlink_RequestNavigate(')],
     'Shell/SystemMenu.cs': [('        private const int SC_SIZE ', '        /// <summary>\n        /// Call from WndProc.'), ('        partial void UseSystemMenuAccessKeys(', '        private void SendSysCommand(')],
-    # Opening and saving. Books, scans, Office files, the recent list and the exports are their own pieces.
-    'Shell/FileOperations.cs': [('        private bool _asyncOpenPending', '        // Writes an encrypted copy of the saved document.'), ('        // Remove Password is the one save', '        // ============================================================\n        // File toolbar handlers'),
-        ('        private void New_Click(', '        /// <summary>\n        /// #480'), ('        private void Open_Click(', '        // Merge PDFs builds a new untitled document'), ('        private void OfferRescaleOutOfRangePages()', '        private async void SaveFlattened_Click(')],
-    'Shell/ImportAndZip.cs': [('        private void ImportImages_Click(', '        // IsPdfPath lives in')],
+    # Opening, saving, merging and exporting. Books, scans and Office files are their own pieces, and so is printing.
+    'Shell/FileOperations.cs': [('        private bool _asyncOpenPending', '        // ============================================================\n        // File toolbar handlers'),
+        ('        private void New_Click(', '        /// <summary>\n        /// #480'), ('        private void Open_Click(', '        private void Print_Click(')],
+    'Shell/DragDrop.cs': [('        // #172/#233: import dropped files into the open document.', '        private void PageList_Drop(')],
+    'Shell/RasterizeRegion.cs': [('        // The base page without annotations or form fields', '    }\n}')],
     'Shell/Rotate.cs': [('        private readonly record struct PageBake(', '    }\n}')],
     'Shell/TempReload.cs': [('        private void SaveTempAndReload(', '    }\n}')],
     'Shell/DirtyTracking.cs': [('        private long _documentEditRevision;', '        // Cryptographic certificate signing'), ('        /// <summary>\n        /// Dims the window and shows a spinning ring', '        // RenderToPng lives in')],
-    'Shell/ReduceSize.cs': [('        private SavedCopy WriteSavedCopyToTemp(', '    }\n}')],
 }
+# Reading a typed page range is the one part of the command line the windows use.
+KEEP['Features/Cli/CliRunner.cs'] = [('        internal static List<int>? CliParsePageRange(', '        // ============================================================\n        // --merge <out.pdf>')]
+CUT['Features/Cli/CliRunner.cs'] = [('using System.Printing;', 'using System.Reflection;'), ('using static KillerPDF.Features.BatchRunner;', '\nnamespace KillerPDF.Features')]
 # The toolkit mirrors a menu's place itself when the window reads right to left.
 LINES['Shell/FlyoutPlacement.cs'] = [(re.compile(r'=> target is FrameworkElement \{ FlowDirection: FlowDirection\.RightToLeft \} \? -x - popupWidth : x;'), '=> x;'),
     # Its rectangles are fixed once made.
@@ -144,12 +149,29 @@ LINES['Shell/TitleBarToolbarCard.cs'] = [(re.compile(r'^\s*(?:var language = Xml
     (re.compile(r'caption\.Language = language;'), 'BreakCaption(menu, caption);'), (re.compile(r'is Style tile\)'), 'is Avalonia.Styling.ControlTheme tile)'),
     (re.compile(r'new Style\(typeof\(Button\), tile\)'), 'new Avalonia.Styling.ControlTheme(typeof(Button))'), (re.compile(r'Setters = \{ new Setter\('), 'BasedOn = tile, Setters = { new Avalonia.Styling.Setter(')]
 LINES['Shell/PageNavigation.cs'] = [(re.compile(r'shortcut\.SetBinding\(VisibilityProperty, .*'), 'shortcut.SetBinding(UIElement.VisibilityProperty, ShortcutHints.Current, () => ShortcutHints.Current.MenuVisibility);')]
-LINES['Shell/DirtyTracking.cs'] = [(re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At(')]
+# What covers the window while work runs goes over every row of its one grid.
+LINES['Shell/DirtyTracking.cs'] = [(re.compile(r'RootGrid\?\.Children\.Add\(overlay\);'), 'CoverWindow(overlay);'),(re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At(')]
+KEEP['Shell/Ocr.cs'].append(("        // Updates the busy overlay's message line", '    }\n}'))
 LINES['Shell/Ocr.cs'] =[(re.compile(r'(partial class MainWindow) : IOcrHost'), r'\1')]
 LINES['Shell/FileOperations.cs'] = [
+    (re.compile(r'if \(Content is Grid rootGrid\)'), 'if (RootGrid is { } rootGrid)'), (re.compile(r'rootGrid\.Children\.Add\(overlay\);'), 'CoverWindow(overlay);'),
     # The sidebar opens before the page is built: see OpenSidebarForDocument and SettleForFirstFit.
-    (re.compile(r'^(\s*)(_viewMode = Enum\.TryParse<ViewMode>)'), r'\1OpenSidebarForDocument(); ActiveViewer.SettleForFirstFit(); \2'),
-    (re.compile(r'bool offerEpub = .*;'), 'const bool offerEpub = false;')]   # exporting comes in later
+    (re.compile(r'^(\s*)(_viewMode = Enum\.TryParse<ViewMode>)'), r'\1OpenSidebarForDocument(); ActiveViewer.SettleForFirstFit(); \2')]
+# Rows, pages and files are dragged and dropped the toolkit's way (Platform/MergeFilesDialog.Drag.cs).
+CUT['Controls/MergeFilesDialog.cs'] = [('    // A tile dragged past the system drag distance takes', '    // Where a drop on the page view goes'), ('    private sealed class PageDropMarker : Adorner', '    private void Queue(string path)'),
+    ('    // A row dragged past the system drag distance moves', '    private void InsertDropped(')]
+LINES['Controls/MergeFilesDialog.cs'] = [(re.compile(r'sealed class MergeFilesDialog'), 'sealed partial class MergeFilesDialog'), (re.compile(r'^(\s*)DragOver \+= OnDragOver;'), r'\1WireDrops();'),
+    (re.compile(r'^\s*(?:DragLeave \+=|Drop \+= OnDrop|AllowDrop = true;|var tiles = new FrameworkElementFactory).*'), ''), (re.compile(r'AllowDrop = true, '), ''), (re.compile(r'\blayer\.Add\('), 'layer.Children.Add('),
+    (re.compile(r'new ItemsPanelTemplate\(tiles\)'), 'new Avalonia.Controls.Templates.FuncTemplate<Avalonia.Controls.Panel?>(() => new WrapPanel())')]
+LINES['Controls/InsertPagesDialog.cs'] = [(re.compile(r'ShellIcons\.KillerPdfDocument\(\)'), 'ShellIcons.Large("document.pdf", isFolder: false)')]
+# The selected text's opacity is part of its brush here.
+LINES['Controls/ProtectDocumentDialog.cs'] = [(re.compile(r'SelectionTextBrushProperty'), 'SelectionForegroundBrushProperty'), (re.compile(r'^\s*tb\.SetResourceReference\(TextBox\.SelectionOpacityProperty.*'), ''),
+    # A choice's ring stands 3 px out to the left of its row, past the scroll area's edge.
+    (re.compile(r'body\.Children\.Add\(scroll\);'), '((FrameworkElement)scroll.Content!).Margin = new Thickness(4, 0, 0, 0); body.Children.Add(scroll);')]
+# Enter goes past a read-only text to the dialog's own button on Windows; a box that takes lines keeps it here.
+LINES['Controls/ImportReviewDialog.cs'] = [(re.compile(r'^\s*text\.AcceptsReturn = true;'), '')]
+LINES['Controls/TableExportDialog.cs'] = [(re.compile(r', CanContentScroll = false'), ''), (re.compile(r'new ImageBrush\(grain\)'), 'new ImageBrush(grain as Avalonia.Media.IImageBrushSource)'),
+    (re.compile(r'KillerFamily\.Windowing\.WorkAreaFit\.Fit\(this, keepMargin: false\);'), 'DialogFrame.KeepOnScreen(this);')]
 # Marking a row as selected adds it to the selection here. Asking the tree for it replaces the old one.
 ONE_ROW = (re.compile(r'\b(tvi|item)\.IsSelected = true;'), r'OutlineTree.SelectedItem = \1;')
 LINES['Shell/SidebarOutline.cs'] = LINES.get('Shell/SidebarOutline.cs', []) + [ONE_ROW]
@@ -158,7 +180,7 @@ LINES['Shell/PageCard.cs'] =[(re.compile(r'new Binding\(nameof\(PageThumbnailVm\
 # Print comes in with its dialog.
 LINES['Shell/ContextMenu.cs'] = [(re.compile(r'^\s*buttons\.Children\.Add\(NavRowButton\(menu, "\\uE749".*'), ''),
     # Tiles of tools that are not ported yet, and the menu of a book.
-    (re.compile(r'^.*(?:OpenTransformWindow|FixPageOrientation|RasterizeRegion|ExtractImage|ExportTable|OcrPageToClipboard|BuildComparisonContextItem|Merge_Click|StraightenScannedPages|DivideSpreads|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
+    (re.compile(r'^.*(?:OpenTransformWindow|FixPageOrientation|RasterizeRegion|ExtractImage|OcrPageToClipboard|BuildComparisonContextItem|StraightenScannedPages|DivideSpreads|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
     (re.compile(r'item\.Click \+= click;'), 'item.Click += (s, e) => click(s!, e);')]
 LINES['Shell/Comments.cs'] = [(re.compile(r'\bClipboard\.SetText'), 'KillerFamily.Compat.Clipboard.SetText')]   # a window has a Clipboard of its own here
 LINES['Controls/Viewer/PdfViewer.TabStrip.cs'] = [(re.compile(r'(TearOutTab\(this, s\)), movable\)'), r'\1, false)')]   # one window for now, so the tile holds its place, dimmed
@@ -265,8 +287,8 @@ def gradient(match):
 
 
 def keep(text, parts):
-    """Empties every line of the window's class outside the parts asked for."""
-    at = text.index('{\n', text.index(' partial class MainWindow')) + 2
+    """Empties every line of the window's class, or of the file's own, outside the parts asked for."""
+    at = text.index('{\n', text.index(' partial class ' + ('MainWindow' if ' partial class MainWindow' in text else ''))) + 2
     end = text.rindex('    }\n}')
     out = [text[:at]]
     for first, after in parts:
@@ -302,8 +324,12 @@ def translate(text, rel=''):
             line = IN_PLACE.sub(lambda m: m[0] if m[2] in ('Rect', 'Vector') else '%s%s = %s.Wpf%s(' % (m[1], m[2], m[2], m[3]), line)
             line = SET_PART.sub(r'\1\2 = \2.With\3(\4);', line)
             line = re.sub(r'\bRect\.(Intersect|Offset|Transform)\(', r'GradientPoint.\1(', line)
+            # The app's table gives only its own entries here, without the theme's files under it.
+            line = re.sub(r'\bApplication\.Current\.Resources\[([^\]]+)\](?!\s*=[^=])', r'Application.Current.TryFindResource(\1)', line)
             for find, put in own:
                 line = find.sub(put, line)
+            # The app's own faces by the path this toolkit knows. A name it cannot find falls to the next one in the list, whose size differs.
+            line = line.replace('"./Fonts/#', '"avares://KillerPDF/Fonts/#')
             # Text starts out in the family that is always here, and any other is shown in the one it is saved in.
             line = line.replace('"Segoe UI"', '"Liberation Sans"')
             if rel.startswith('Controls/Viewer/') or rel == 'Shell/TextSettingsBar.cs':

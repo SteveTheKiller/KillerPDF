@@ -27,9 +27,11 @@ static class Check
                     .Select(c => $"{c.GetType().Name}{(c.Name is { Length: > 0 } name ? "#" + name : "")} {c.Bounds.Width:0}x{c.Bounds.Height:0}")));
         }
     }
+    /// <summary>True while the window is drawn with no display.</summary>
+    internal static bool Headless { get; private set; }
     internal static int Run(string script, bool live = false)
     {
-        _live = live;
+        _live = live; Headless = !live;
         App.Args = [];   // the script is not a document to open
         var app = new Avalonia.Controls.ApplicationLifetimes.ClassicDesktopStyleApplicationLifetime();   // as the real app has: copying goes through its main window
         Trace.Listeners.Add(new ConsoleTraceListener());

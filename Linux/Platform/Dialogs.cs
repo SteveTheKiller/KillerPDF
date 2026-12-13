@@ -16,19 +16,6 @@ namespace KillerPDF.Controls
     internal sealed class NativeDiagnosticsDialog(Window? owner, params object?[] _) : LaterDialog(owner, "The list of document problems");
 }
 
-namespace KillerPDF.Features
-{
-    internal static class CliRunner
-    {
-        internal static List<int>? CliParsePageRange(string range, int pages, out string error)
-        {
-            List<int> found = string.IsNullOrWhiteSpace(range) ? [] : [.. PdfBurn.StampPageRange(range, pages)];
-            error = found.Count > 0 ? "" : "Empty page range";
-            return found.Count > 0 ? found : null;
-        }
-    }
-}
-
 namespace KillerPDF.Presentation
 {
     /// <summary>Only the Windows page window needs other controls cut out of it.</summary>

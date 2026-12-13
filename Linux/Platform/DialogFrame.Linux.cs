@@ -15,6 +15,14 @@ internal static partial class DialogFrame
     /// <summary>One pane for now, so the toolkit's own centering on the owner is the right place.</summary>
     private static void CenterOnOwnerPane(Window win) { }
 
+    /// <summary>Moves a window that has grown past the bottom of its screen back up, so its buttons stay in reach.</summary>
+    internal static void KeepOnScreen(Window win)
+    {
+        if (win.Screens.ScreenFromWindow(win) is not { } screen) return;
+        int over = win.Position.Y + (int)Math.Ceiling(win.Height * win.RenderScaling) - screen.WorkingArea.Bottom;
+        if (over > 0) win.Position = win.Position.WithY(Math.Max(screen.WorkingArea.Y, win.Position.Y - over));
+    }
+
     /// <summary>Lists in a dialog take the pane's colors, and their rows fill the width.</summary>
     private static void ListColors(Window win)
     {
@@ -24,6 +32,14 @@ internal static partial class DialogFrame
         Follow(TemplatedControl.ForegroundProperty, "TextBrush");
         Follow(TemplatedControl.BorderBrushProperty, "CardBorderBrush");
         win.Styles.Add(lists);
+        // A list keeps Enter here. On Windows it goes past the list to the dialog's own button.
+        win.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Key.Enter || e.KeyModifiers != KeyModifiers.None || e.Source is not (ListBoxItem or ListBox)) return;
+            if (Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(win).OfType<Avalonia.Controls.Button>().FirstOrDefault(b => b.IsDefault && b.IsEffectivelyEnabled && b.IsEffectivelyVisible) is not { } own) return;
+            e.Handled = true;
+            own.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+        }, RoutingStrategies.Tunnel);
     }
 
     /// <summary>A window around a page preview: it opens as tall as its options, at the size it was last left at, shrinks until

@@ -1,5 +1,6 @@
 // The keys that work on what is being drawn, typed or selected, in the order Shell/KeyboardShortcuts.cs tries them.
 using KillerPDF.Controls;
+using KillerPDF.Services;
 
 namespace KillerPDF.Shell;
 
@@ -8,10 +9,37 @@ public sealed partial class MainWindow
     /// <summary>The arrow being held. The toolkit does not say when a key repeats, and a held arrow is one move to undo.</summary>
     private Key _heldArrow;
 
+    private void CoverWindow(Border overlay)
+    {
+        Grid.SetRowSpan(overlay, RootGrid.RowDefinitions.Count);
+        RootGrid.Children.Add(overlay);
+    }
+
+    /// <summary>Escape while work is running asks before it stops it. Work that finishes meanwhile waits for the answer.</summary>
+    private void OfferCancel()
+    {
+        OperationHold? hold = _busyHold;
+        hold?.Hold();
+        var answered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _busyCancelPrompt = answered.Task;
+        try
+        {
+            if (KillerDialog.Show(this, string.Format(Loc("Str_Dlg_CancelBusy"), _busyOpLabel), "KillerPDF", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                _busyCts?.Cancel();
+        }
+        finally
+        {
+            if (ReferenceEquals(hold, _busyHold)) hold?.Release();
+            if (ReferenceEquals(_busyCancelPrompt, answered.Task)) _busyCancelPrompt = null;
+            answered.SetResult();
+        }
+    }
+
     private bool EditKey(KeyEventArgs e, bool typing)
     {
         Key key = e.Key;
         KeyModifiers mods = e.KeyModifiers;
+        if (key == Key.Escape && _busyCts is not null) { OfferCancel(); return true; }
         if (_activeTextBox is { IsFocused: true } && mods == KeyModifiers.Control && key is Key.B or Key.I or Key.U)
         {
             if (key == Key.B) _textBold = !_textBold;
