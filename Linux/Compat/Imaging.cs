@@ -18,8 +18,8 @@ namespace System.Windows.Media.Imaging
         public static BitmapDecoder Create(Stream from, BitmapCreateOptions create, BitmapCacheOption cache) => new() { Frames = { BitmapFrame.Create(from, create, cache) } };
     }
     public enum PngInterlaceOption { Off }
-    [Flags] public enum BitmapCreateOptions { None = 0, PreservePixelFormat = 1, IgnoreColorProfile = 4, IgnoreImageCache = 8 }
-    public enum BitmapCacheOption { OnLoad }
+    [Flags] public enum BitmapCreateOptions { None = 0, PreservePixelFormat = 1, DelayCreation = 2, IgnoreColorProfile = 4, IgnoreImageCache = 8 }
+    public enum BitmapCacheOption { OnLoad, None }
     /// <summary>A picture read from a file, no wider than asked.</summary>
     public sealed class BitmapImage : IImage
     {
@@ -30,6 +30,10 @@ namespace System.Windows.Media.Imaging
         public Uri? UriSource { get; set; }
         public Stream? StreamSource { get; set; }
         public static implicit operator Avalonia.Media.Imaging.Bitmap(BitmapImage image) => image._bitmap!;
+        public BitmapImage() { }
+        public BitmapImage(Uri file) { UriSource = file; EndInit(); }
+        public double DpiX => _bitmap!.Dpi.X;
+        public double DpiY => _bitmap!.Dpi.Y;
         public void BeginInit() { }
         public void EndInit()
         {
@@ -80,7 +84,8 @@ namespace System.Windows.Media.Imaging
         private readonly Avalonia.Media.Imaging.RenderTargetBitmap _bitmap = new(new PixelSize(width, height), new Avalonia.Vector(dpiX, dpiY));
         public KillerFamily.Compat.PixelFormats Format => format;
         public void Freeze() { }
-        public static implicit operator Avalonia.Media.Imaging.Bitmap(RenderTargetBitmap b) => b._bitmap;
+        [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(b))]
+        public static implicit operator Avalonia.Media.Imaging.Bitmap?(RenderTargetBitmap? b) => b?._bitmap;
         public void Render(DrawingVisual visual) { using var dc = _bitmap.CreateDrawingContext(false); visual.Drawing.Draw(dc); }
         public void Clear() { using var dc = _bitmap.CreateDrawingContext(true); }
         public void CopyPixels(byte[] to, int stride, int offset)

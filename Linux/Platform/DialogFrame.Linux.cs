@@ -26,6 +26,46 @@ internal static partial class DialogFrame
         win.Styles.Add(lists);
     }
 
+    /// <summary>A window around a page preview: it opens as tall as its options, at the size it was last left at, shrinks until
+    /// only a few options show, and stays centered on its owner.</summary>
+    internal static void EnablePageSizing(Window win, string windowType, Avalonia.Controls.Control preview,
+        double scale = 1, double previewFloor = KillerPDF.Controls.PageWindowSizing.PreviewFloor, Func<double>? fittedExtraWidth = null)
+    {
+        KeepDeclaredMinimum(win);
+        EnableEdgeResize(win);
+        string key = KillerPDF.Controls.PageWindowSizing.SettingKey(windowType, "Size");
+        win.Opened += (_, _) =>
+        {
+            if (win.Content is not Avalonia.Controls.Control content) return;
+            preview.IsVisible = false;
+            content.InvalidateMeasure();
+            content.Measure(Size.Infinity);
+            Size options = content.DesiredSize;
+            double optionsHeight = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(content).OfType<ScrollViewer>()
+                .FirstOrDefault(s => s.Name == KillerPDF.Controls.PageWindowLayout.OptionsScrollerName)?.DesiredSize.Height ?? 0;
+            preview.IsVisible = true;
+            Size min = KillerPDF.Controls.PageWindowSizing.Minimum(options, previewFloor, scale), room = new(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height);
+            double leastHeight = KillerPDF.Controls.PageWindowSizing.MinimumHeight(options.Height, optionsHeight, scale);
+            win.SizeToContent = SizeToContent.Manual;
+            win.MinWidth = Math.Min(min.Width, room.Width); win.MinHeight = Math.Min(leastHeight, room.Height);
+            double[] kept = [.. (App.GetSetting(key) ?? "").Split(',').Select(n => double.TryParse(n, System.Globalization.CultureInfo.InvariantCulture, out double v) ? v : 0)];
+            Size size = min;
+            if (kept.Length == 2 && kept[0] > 0 && kept[1] > 0) size = new(kept[0], kept[1]);
+            else if (fittedExtraWidth != null)
+            {
+                content.InvalidateMeasure(); content.Measure(min); content.Arrange(new Rect(min));
+                if (fittedExtraWidth() is var extra && double.IsFinite(extra) && extra > 0) size = min.WithWidth(Math.Ceiling(min.Width + extra));
+            }
+            win.Width = Math.Clamp(size.Width, win.MinWidth, room.Width); win.Height = Math.Clamp(size.Height, win.MinHeight, room.Height);
+            if (win.Owner is not Avalonia.Controls.Window owner) return;
+            win.Position = owner.Position + new PixelVector((int)((owner.Bounds.Width - win.Width) / 2 * owner.RenderScaling), (int)((owner.Bounds.Height - win.Height) / 2 * owner.RenderScaling));
+        };
+        win.Closing += (_, _) =>
+        {
+            if (win.WindowState == WindowState.Normal) App.SetSetting(key, string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{win.Bounds.Width:0},{win.Bounds.Height:0}"));
+        };
+    }
+
     /// <summary>A drag on the shadow halo or just inside the card's edge resizes the window. It never gets smaller than it opened.</summary>
     internal static void EnableEdgeResize(Window win)
     {

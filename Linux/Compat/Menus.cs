@@ -252,5 +252,6 @@ public static class MenuExtensions
             if (x > viewer.ScrollableWidth) viewer.UpdateLayout();
             viewer.Offset = new(Math.Clamp(x, 0, viewer.ScrollableWidth), viewer.Offset.Y);
         }
+        public void ScrollToLeftEnd() => viewer.Offset = new(0, viewer.Offset.Y);
     }
 }

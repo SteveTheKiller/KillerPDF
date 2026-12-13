@@ -402,7 +402,7 @@ public enum ResizeMode { NoResize, CanMinimize, CanResize, CanResizeWithGrip }
 
 // ---- Property registration ----
 public readonly record struct DependencyPropertyChangedEventArgs(AvaloniaProperty Property, object? OldValue, object? NewValue);
-[Flags] public enum FrameworkPropertyMetadataOptions { None = 0, AffectsMeasure = 1, AffectsArrange = 2, AffectsRender = 4, Inherits = 8 }
+[Flags] public enum FrameworkPropertyMetadataOptions { None = 0, AffectsMeasure = 1, AffectsArrange = 2, AffectsRender = 4, Inherits = 8, AffectsParentMeasure = 16 }
 public class PropertyMetadata(object? value, Action<AvaloniaObject, DependencyPropertyChangedEventArgs>? changed = null)
 {
     internal object? Default => value;
@@ -427,6 +427,7 @@ public static class PropertyRegistration
             meta?.Changed?.Invoke(e, new(property, c.OldValue, c.NewValue));
             if (e is not Avalonia.Layout.Layoutable view || meta == null) return;
             if (meta.Options.HasFlag(FrameworkPropertyMetadataOptions.AffectsMeasure)) view.InvalidateMeasure();
+            if (meta.Options.HasFlag(FrameworkPropertyMetadataOptions.AffectsParentMeasure)) (view.Parent as Avalonia.Layout.Layoutable)?.InvalidateMeasure();
             if (meta.Options.HasFlag(FrameworkPropertyMetadataOptions.AffectsArrange)) view.InvalidateArrange();
             if (meta.Options.HasFlag(FrameworkPropertyMetadataOptions.AffectsRender)) view.InvalidateVisual();
         });

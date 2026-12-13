@@ -1,0 +1,141 @@
+// The toolbar, the find bar, the footer and the theme picker are the Windows window's own: the layout is made from its XAML
+// (wpf2ava.py) and the behavior is its own code (wpf2cs.py). Here is what that code asks of the rest of the window, and the
+// buttons whose features are not ported yet. They keep their place and say so.
+using KillerPDF.Controls;
+using KillerPDF.Services;
+
+namespace KillerPDF.Shell;
+
+public sealed partial class MainWindow
+{
+    // ---- The names the shared code has for these controls ----
+    private Button _toolPanBtn => ToolPanBtn;
+    private Button _toolSelectBtn => ToolSelectBtn;
+    private Button _toolTextBtn => ToolTextBtn;
+    private Button _toolFormFieldBtn => ToolFormFieldBtn;
+    private Button _toolHighlightBtn => ToolHighlightBtn;
+    private Button _toolUnderlineBtn => ToolUnderlineBtn;
+    private Button _toolDrawBtn => ToolDrawBtn;
+    private Button _toolShapeBtn => ToolShapeBtn;
+    private Button _toolSignatureBtn => ToolSignatureBtn;
+    private Button _toolImageBtn => ToolImageBtn;
+    private Button _toolCropBtn => ToolCropBtn;
+    private Button _toolRotateBtn => ToolRotateBtn;
+    private Button _toolMeasureBtn => ToolMeasureBtn;
+    private Button _saveAsBtnRef => SaveAsBtn;
+    private Button _closeFileBtnRef => CloseFileBtn;
+    private ComboBox _zoomBox => ZoomBox;
+    private TextBox _pageJumpBox => PageJumpBox;
+    private TextBlock _pageTotalLabel => PageTotalLabel;
+    private TextBlock VersionLabel => FooterVersionCell.VersionText;
+    private PdfViewer ContentPane => _viewer;
+
+    /// <summary>The toolbar on top, the footer at the bottom, the sidebar and the document between them.</summary>
+    private DockPanel Layout()
+    {
+        ShowAnyZoom();
+        WireToolbarRow();
+        WireFooterRow();
+        DockPanel.SetDock(_toolbarRow, Dock.Top); DockPanel.SetDock(_footerRow, Dock.Bottom);
+        return new DockPanel { Children = { _toolbarRow, _footerRow, BesideSidebar(_viewer) } };
+    }
+
+    /// <summary>In the Windows window's order. The captions, the tooltips and the saved arrangement need the viewer and its first tab.</summary>
+    private void StartToolbar()
+    {
+        VersionLabel.Text = "v" + typeof(MainWindow).Assembly.GetName().Version?.ToString(3);
+        FlyoutPlacement.UsePane(ContentPane, MainContentGrid.Parent as Avalonia.Controls.Control, SidebarSide.Left);
+        ToneToolbar();
+        InitToolbarStyle();
+        Viewer.DocInvert = App.GetSetting("DocInvert") == "1";
+        BitmapHelpers.DocInvertImages = App.GetSetting("DocInvertImages") == "1";
+        DocInvertBtn.Tag = Viewer.DocInvert ? "on" : null;
+        InitToolbarLayout();
+        IndexToolbarButtons();
+        ApplyToolbarStyle();
+        ApplyShortcutTooltips();
+        InitThemePicker();
+        SyncPickerState();
+        SetTool(EditTool.Select);
+        Loaded += (_, _) => { AdjustZoomBoxWidth(); UpdateFooterFade(); PopulateRecentFilesList(); };
+    }
+
+    /// <summary>The zoom box shows zooms that are not in its list, and takes no typing. Windows uses an editable box set to read only;
+    /// this toolkit's has no read only, so here it is a plain list with its own line of text. It starts at 100% from here, because a
+    /// row marked as selected in the layout would be picked again each time the list opens.</summary>
+    private void ShowAnyZoom()
+    {
+        ZoomBox.IsEditable = false;
+        ZoomBox.SelectedItem = ZoomBox.Items.OfType<ComboBoxItem>().First(i => i.Tag as string == "1.0");
+        ZoomBox.Text = "100%";
+        void Follow() { if (ZoomBox.SelectedItem is ComboBoxItem { Content: string picked }) ZoomBox.Text = picked; }
+        ZoomBox.SelectionChanged += (_, _) => Follow();
+        foreach (var item in ZoomBox.Items.OfType<ComboBoxItem>())
+            item.PropertyChanged += (_, e) => { if (e.Property == ContentControl.ContentProperty) Follow(); };   // another language
+        ZoomBox.TemplateApplied += (_, e) =>
+        {
+            if (e.NameScope.Find<Avalonia.Controls.Presenters.ContentPresenter>("ContentSite") is not { Parent: Avalonia.Controls.Panel place } site) return;
+            site.IsVisible = false;
+            place.Children.Add(new Avalonia.Controls.TextBlock
+            {
+                [!Avalonia.Controls.TextBlock.TextProperty] = ZoomBox[!ComboBox.TextProperty], FontSize = 11, Margin = new(6, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false,
+            });
+        };
+    }
+
+    private void SyncSplitMinWidth() => MinWidth = Math.Max(480, _footerMinimumWidth);
+    private void UpdateTabStripFade() => UpdateFooterFade();
+    private void FlushAllRenderCaches() => _viewer.FlushAllRenderCachesExt();
+    private const bool _comparisonActive = false;
+    /// <summary>The page arrows sit in the title bar, which is the desktop's own here for now.</summary>
+    private static void SyncPageNavigationButtons() { }
+    /// <summary>The title bar's button for bringing a hidden toolbar back, which comes in with the title bar. Alt+M does it meanwhile.</summary>
+    private readonly Button TitleToolbarBtn = new();
+    /// <summary>The tool's options row only docks for now.</summary>
+    private const bool ToolMenuFloating = false;
+    private void ToggleToolMenuFloating() => NotPorted("The floating tool menu");
+
+    /// <summary>The window's keys for these parts, as Shell/KeyboardShortcuts.cs has them.</summary>
+    private Action? ToolbarKey(KeyEventArgs e, bool typing) => (e.KeyModifiers, e.Key) switch
+    {
+        (KeyModifiers.Control, Key.F) => ToggleSearchBar,
+        (KeyModifiers.Control, Key.H) => ShowReplaceBar,
+        (KeyModifiers.Control, Key.P) => () => Print_Click(this, e),
+        (KeyModifiers.Alt, Key.M) => ToggleToolbarHidden,
+        (KeyModifiers.Alt, Key.B) => ToggleToolMenuFloating,
+        (KeyModifiers.Alt | KeyModifiers.Shift, Key.G) => _themePicker.ToggleFilmGrain,
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.D1) => () => SetIconSize(IconSize.Small),
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.D2) => () => SetIconSize(IconSize.Large),
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.D3) => () => SetLabelMode(LabelMode.None),
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.D4) => () => SetLabelMode(LabelMode.Beside),
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.D5) => () => SetLabelMode(LabelMode.Under),
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.D6) => () => SetLabelMode(LabelMode.Only),
+        (KeyModifiers.None, Key.N) when !typing => () => ToggleDocInvert(!ActiveViewer.DocInvert),
+        (KeyModifiers.Shift, Key.N) when !typing => () => ToggleInvertImages(!BitmapHelpers.DocInvertImages),
+        _ => null,
+    };
+
+    // ---- Buttons whose features are not ported yet ----
+    private void Ocr_Click(object sender, RoutedEventArgs e) => NotPorted("Reading scanned pages");
+    private void OcrMenu_Click(object sender, RoutedEventArgs e) { e.Handled = true; NotPorted("Reading scanned pages"); }
+    private void SaveFlattened_Click(object sender, RoutedEventArgs e) => NotPorted("Saving a flattened copy");
+    private void Print_Click(object sender, RoutedEventArgs e) => NotPorted("Printing");
+    private void ComparePdf_Click(object sender, RoutedEventArgs e) => NotPorted("Comparing documents");
+    private void Merge_Click(object sender, RoutedEventArgs e) => NotPorted("Merging documents");
+    private void Split_Click(object sender, RoutedEventArgs e) => NotPorted("Extracting pages");
+    private void ToolRotate_Click(object sender, RoutedEventArgs e) => NotPorted("The Transform window");
+    private void ToolColorCorrection_Click(object sender, RoutedEventArgs e) => NotPorted("Color correction");
+    private void FullScreenRailBtn_Click(object sender, RoutedEventArgs e) => NotPorted("Full screen");
+    private void Install_Click(object sender, RoutedEventArgs e) { }   // the portable link never shows here
+    private void ScanToPdf() => NotPorted("Scanning");
+    private void ConvertOfficeDocument() => NotPorted("Converting Office files");
+    private void CompressToZip_Click(object sender, RoutedEventArgs e) => NotPorted("Saving to a ZIP file");
+    private void ExportImages_Click(object sender, RoutedEventArgs e) => NotPorted("Exporting pages as images");
+    private void ExportDocument_Click(object sender, RoutedEventArgs e) => NotPorted("Exporting");
+    private void ReduceFileSize_Click(object sender, RoutedEventArgs e) => NotPorted("Reducing the file size");
+    private void ExportTable(int page) => NotPorted("Exporting a table");
+    private void OpenProtectDialog() => NotPorted("Adding a password");
+    /// <summary>One window for now, so files asked for in a new one open as tabs.</summary>
+    private void OpenInNewWindow(IReadOnlyList<string> files) { foreach (string file in files) OpenInNewTab(file); }
+}

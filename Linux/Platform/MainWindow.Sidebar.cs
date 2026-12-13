@@ -120,7 +120,12 @@ public sealed partial class MainWindow
     void IViewerHost.RefreshPageList(PdfViewer viewer) => RefreshPageList();
     void IViewerHost.LoadOutlines(PdfViewer viewer) => LoadOutlines();
     void IViewerHost.RecordNavJump() => RecordNavJump();
-    void IViewerHost.ViewerPageChanged(PdfViewer viewer, int page) { if (page >= 0 && PageList.SelectedIndex != page) PageList.SelectedIndex = page; }
+    void IViewerHost.ViewerPageChanged(PdfViewer viewer, int page)
+    {
+        UpdatePageSizeDisplay();
+        RefreshMeasureBar();
+        if (page >= 0 && PageList.SelectedIndex != page) PageList.SelectedIndex = page;
+    }
     void IViewerHost.EnsureSidebarPageVisible(PdfViewer viewer, int page) { if (page >= 0 && page < PageList.Items.Count) PageList.ScrollIntoView(page); }
     void IViewerHost.ScrollSidebar(PdfViewer viewer, double delta)
     {
@@ -129,7 +134,7 @@ public sealed partial class MainWindow
     void IViewerHost.ClearSidebarPages(PdfViewer viewer) => PageList.ItemsSource = null;
     string IViewerHost.PageJumpText { get => PageJumpBox.Text ?? ""; set => PageJumpBox.Text = value; }
     bool IViewerHost.PageJumpEnabled { set => PageJumpBox.IsEnabled = value; }
-    string IViewerHost.PageTotalText { set => PageTotalLabel.Text = value; }
+    string IViewerHost.PageTotalText { set { PageTotalLabel.Text = value; SizePageJumpBox(); } }
     void IViewerHost.SelectAllPageJumpText() => PageJumpBox.SelectAll();
     string IViewerHost.GestureFor(string cap) => GestureFor(cap);
 }

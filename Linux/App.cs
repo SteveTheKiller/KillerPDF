@@ -67,7 +67,20 @@ public partial class App : Application
     private static readonly Dictionary<string, string> SuggestedNames = [];
     internal static void RememberSuggestedName(string tempPath, string fileName) => SuggestedNames[tempPath] = fileName;
     internal static string? TakeSuggestedName(string tempPath) => SuggestedNames.Remove(tempPath, out string? name) ? name : null;
-    internal static void AddRecentFile(string path) { }   // the list comes in with the start page
+
+    // Most recent first. A line each, as a name here may hold the bar the Windows list is split on.
+    internal static List<string> GetRecentFiles() => [.. (GetSetting("RecentFiles") ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries)];
+    internal static void AddRecentFile(string path)
+    {
+        if (GetSetting(NoRecentFilesSetting) == "1" || string.IsNullOrWhiteSpace(path) || path.Contains('\n')) return;
+        SetSetting("RecentFiles", string.Join('\n', RecentFilesList.With(GetRecentFiles(), path, 10)));
+    }
+    internal static void ClearRecentFiles() => RemoveSetting("RecentFiles");
+    internal static void RemoveRecentFile(string path)
+    {
+        var rest = GetRecentFiles().Where(p => p != path).ToList();
+        if (rest.Count == 0) ClearRecentFiles(); else SetSetting("RecentFiles", string.Join('\n', rest));
+    }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
     public override void OnFrameworkInitializationCompleted()

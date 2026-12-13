@@ -102,6 +102,15 @@ static class Check
             case "key": Press(dialog, rest.Split(' ')); return "";
             case "press": Click(dialog, Buttons(dialog).First(b => b.Name == rest).At); return "";
             case "click": { var at = rest.Split(' '); Click(dialog, new(double.Parse(at[0]), double.Parse(at[1]))); return ""; }
+            case "drag":
+            {
+                var at = rest.Split(' ').Select(double.Parse).ToArray();
+                Point from = new(at[0], at[1]), to = new(at[2], at[3]);
+                dialog.MouseMove(from); dialog.MouseDown(from, Avalonia.Input.MouseButton.Left);
+                for (int i = 1; i <= 10; i++) dialog.MouseMove(from + (to - from) * (i / 10.0), RawInputModifiers.LeftMouseButton);
+                dialog.MouseUp(to, Avalonia.Input.MouseButton.Left);
+                return "";
+            }
             case "shot": { using var frame = dialog.CaptureRenderedFrame(); frame!.Save(rest); return $"{frame.PixelSize}"; }
             default: throw new ArgumentException("Unknown answer: " + verb);
         }

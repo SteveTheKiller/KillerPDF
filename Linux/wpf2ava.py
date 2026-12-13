@@ -8,7 +8,7 @@ auto=collections.Counter(); dropped=collections.Counter(); hand=collections.Coun
 HEAD='xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:KillerFamily.Compat" xmlns:s="using:System.Windows" xmlns:controls="using:KillerPDF.Controls" xmlns:kl="using:KillerFamily.Layout" xmlns:local="using:KillerPDF.Controls" xmlns:icons="using:KillerPDF.Controls" xmlns:kfc="using:KillerFamily.Controls"'
 TYPES={**{'sys:'+t:'x:'+t for t in('Int32','Single','Byte','Char','Int64','Decimal','TimeSpan','Uri','Object')},'sys:Double':'x:Double','sys:Boolean':'x:Boolean','sys:String':'x:String','Visibility':'s:Visibility','x:Null':'c:NullResource',
  'DropShadowEffect':'DropShadowDirectionEffect','a11y:Glyph':'TextBlock','ContextMenu':'c:ContextMenu','MenuItem':'c:MenuItem','Popup':'c:Popup','Control':'TemplatedControl','Grid':'c:Grid','Canvas':'c:Canvas','Image':'c:Image','kl:UnclippedGrid':'c:Grid','controls:PickerBorder':'controls:PickerBorder','icons:AppIcon':'controls:AppIcon'}
-DROP_ATTR={'HasDropShadow','OverridesDefaultStyle','PopupAnimation','RenderOptions.EdgeMode','RecognizesAccessKey','po:Freeze','ColorInterpolationMode','SnapsToDevicePixels','AlternationCount','VirtualizingPanel.ScrollUnit','VirtualizingPanel.IsVirtualizing','VirtualizingPanel.VirtualizationMode','TextOptions.TextFormattingMode','TextOptions.TextRenderingMode',
+DROP_ATTR={'StrokeEndLineCap','IsReadOnly@ComboBox','IsSelected@ComboBoxItem','controls:ThemeMotif.MotifBrush','IsMoveToPointEnabled','HasDropShadow','OverridesDefaultStyle','PopupAnimation','RenderOptions.EdgeMode','RecognizesAccessKey','po:Freeze','ColorInterpolationMode','SnapsToDevicePixels','AlternationCount','VirtualizingPanel.ScrollUnit','VirtualizingPanel.IsVirtualizing','VirtualizingPanel.VirtualizationMode','TextOptions.TextFormattingMode','TextOptions.TextRenderingMode',
  'ToolTipService.ShowDuration','SelectionOpacity','CanContentScroll','ScrollViewer.CanContentScroll','KeyboardNavigation.DirectionalNavigation','FocusVisualStyle',
  'Stretch@ImageBrush','ViewportUnits','ViewboxUnits','KeyboardNavigation.TabIndex','WindowStyle','ResizeMode','mc:Ignorable','RenderOptions.BitmapScalingMode','HorizontalContentAlignment@ListBox','LineStackingStrategy','QueryCursor','AutomationProperties.LiveSetting','RenderingBias','RenderOptions.ClearTypeHint','PanningMode','IsManipulationEnabled','x:Shared'}
 # WPF events Avalonia has no match for: hooked up in a generated C# file, so the handlers keep their signatures.
@@ -41,6 +41,7 @@ def ttype(t):
     return {'ContextMenu':'c:ContextMenu','MenuItem':'c:MenuItem','Control':'TemplatedControl'}.get(t,t)
 def point(v): return ','.join(f'{float(x)*100:g}%' for x in v.split(','))
 def val(v):
+    v=v.replace('{StaticResource GrainBrushShared}','{DynamicResource GrainBrushShared}')   # the window's own, and it has one only once it is built
     v=v.replace('pack://application:,,,/KillerPDF;component/','avares://KillerPDF/').replace('/KillerPDF;component/','avares://KillerPDF/').replace('pack://application:,,,/','avares://KillerPDF/')
     v=v.replace('sys:','x:')
     return v
@@ -58,6 +59,7 @@ def attr(tag,k,v):
         return ('c:Wpf.Visibility',v) if v.startswith('{') else ('IsVisible',str(v=='Visible'))
     if v=='{TemplateBinding ActualWidth}': v='{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}'
     v=re.sub(r'\{TemplateBinding (ScrollViewer\.\w+)\}',r'{TemplateBinding (\1)}',v)
+    if k=='StrokeStartLineCap': return 'StrokeLineCap',v   # one cap for both ends
     if v=='Segoe MDL2 Assets': return k,'{DynamicResource KillerIcons}'
     if v=='Consolas': return k,'{DynamicResource MonoFont}'
     if k in('Height','Width') and v=='Auto' and not tag.endswith('Definition'): v='NaN'
@@ -265,6 +267,11 @@ def conv(e,intemplate=False):
 ROWS={'HistoryList':'svc:ScanHistoryEntry','LocationsList':'local:LocationRow','WatchCardTemplate':'controls:WatchCard','{Binding Checks}':'controls:CheckRow','{Binding Events}':'controls:CardEvent','PlacesList':'controls:PickerPlace','FileList':'controls:PickerEntry','RowTemplate':'controls:PickerEntry','IconTemplate':'controls:PickerEntry','DetailsTemplate':'controls:PickerEntry','RecentsList':'x:String','PageList':'vm:PageThumbnailVm'}
 # ---- What had to be written by hand -----------------------------------------------------------
 HAND_STYLE={
+'FooterZoomCombo':'''<Style Selector="^[IsEditable=True] /template/ ContentPresenter#ContentSite"><Setter Property="IsVisible" Value="False"/></Style>
+<Style Selector="^ /template/ TextBox#PART_EditableTextBox"><Setter Property="IsHitTestVisible" Value="False"/><Setter Property="Focusable" Value="False"/></Style>
+''',   # the level is picked or stepped, never typed
+'DarkComboBox':'''<Style Selector="^[IsEditable=True] /template/ ContentPresenter#ContentSite"><Setter Property="IsVisible" Value="False"/></Style>
+''',
 'BareButton':'''<Style Selector="^ /template/ Border#ink"><Setter Property="IsVisible" Value="False"/></Style>
 ''',
 'DarkDataGridRow':'''<Style Selector="^:selected /template/ Rectangle#BackgroundRectangle, ^:pointerover /template/ Rectangle#BackgroundRectangle"><Setter Property="IsVisible" Value="False"/></Style>
@@ -291,6 +298,8 @@ HAND_EL={
 <Track.IncreaseButton><RepeatButton Name="PART_IncreaseButton" Theme="{DynamicResource DarkSliderRepeat}"/></Track.IncreaseButton>
 <Thumb Theme="{DynamicResource DarkSliderThumb}"/>
 </Track>
+''',
+'PART_EditableTextBox':'''<TextBox Name="PART_EditableTextBox" Grid.Column="0" Margin="5,0,0,0" Padding="0" MinHeight="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource UiFont}" FontSize="11" VerticalAlignment="Center" IsVisible="{TemplateBinding IsEditable}" Text="{TemplateBinding Text, Mode=TwoWay}" SelectionBrush="{DynamicResource TextSelectionBrush}" SelectionForegroundBrush="{DynamicResource TextSelectionTextBrush}" CaretBrush="{DynamicResource PrimaryBrush}"/>
 ''',
 'FolderTreeCtl':'''<TreeView x:Name="FolderTreeCtl" IsVisible="False"/>
 ''',
@@ -320,9 +329,9 @@ def write(p,s):
 def dictionary(p,keys=None,dest=None):
     ch=[]
     root=load(p)
-    # No combo here is typed into, so the dark one's edit field and the trigger that shows it stay behind.
-    for t in list(root.getElementsByTagName('TextBox'))+list(root.getElementsByTagName('Trigger')):
-        if t.getAttribute('x:Name')=='PART_EditableTextBox' or t.getAttribute('Property')=='IsEditable': t.parentNode.removeChild(t)
+    # A combo's edit field shows itself here (HAND_EL and HAND_STYLE), so the trigger that does it on Windows stays behind.
+    for t in list(root.getElementsByTagName('Trigger')):
+        if t.getAttribute('Property')=='IsEditable': t.parentNode.removeChild(t)
     if p in('App.xaml','Shell/MainWindow.xaml'):
         for n in root.getElementsByTagName('*'):   # the toolkit looks for a tree row's children by this name
             for a in('x:Name','TargetName'):
@@ -350,8 +359,8 @@ if __name__=='__main__':
     run('themes (%d files)'%len(themes),lambda:[dictionary(p) for p in themes])
     run('languages (%d files)'%len(strings),lambda:[dictionary(p) for p in strings])
     # The app's own controls, each brought in when something on screen uses it.
-    run('Controls.xaml (used part)',lambda:dictionary('Controls/Controls.xaml',{'WordmarkFont','WordmarkAccentFont','BrandSansFont','PrimaryButton','OutlineButton','SurfaceButton','DarkTextBox','TextBox','ComboBox','ComboBoxItem','DarkComboItem','DarkComboBox','MenuGlyph','MenuIcon','CardMenu','CardQuickButton','CardSwatch','CardSegment','CardToggle','MenuRowButton','CardSlot','CardLabel','CardCaptionWidth','FlyoutCard','FlyoutGrain','Card','ChromeButton','OverlayCloseButton','CheckBox','ThemeCheck','DangerRed','WarningAmber','InfoBlue','ScrollCueBase','ScrollTopCue','ScrollBottomCueBrush','ScrollBottomCue','ScrollLeftCueBrush','ScrollLeftCue','ScrollRightCue'}))
-    run('MainWindow.xaml (used part)',lambda:dictionary('Shell/MainWindow.xaml',{'ToolbarButton','ToolbarToggleButton','TabCloseButton','TabNewButton','FormFieldTextBox','FormFieldListBoxItem','PageListBox','ListBoxItem','SidebarTabBtn','RailChevronBtn','RailPanelBtn','OutlineTreeStyle','OutlineExpander','OutlineItemStyle'},'AppStyles.axaml'))
+    run('Controls.xaml (used part)',lambda:dictionary('Controls/Controls.xaml',{'WordmarkFont','WordmarkAccentFont','BrandSansFont','PrimaryButton','OutlineButton','SurfaceButton','DarkTextBox','TextBox','ComboBox','ComboBoxItem','DarkComboItem','DarkComboBox','MenuGlyph','MenuIcon','CardMenu','CardQuickButton','CardSwatch','CardSegment','CardToggle','MenuRowButton','CardSlot','CardLabel','ThinSlider','CardCaptionWidth','FlyoutCard','FlyoutGrain','Card','ChromeButton','OverlayCloseButton','CheckBox','ThemeCheck','DangerRed','WarningAmber','InfoBlue','ScrollCueBase','ScrollTopCue','ScrollBottomCueBrush','ScrollBottomCue','ScrollLeftCueBrush','ScrollLeftCue','ScrollRightCue'}))
+    run('MainWindow.xaml (used part)',lambda:dictionary('Shell/MainWindow.xaml',{'ToolbarButton','ToolbarButtonAccent','ToolbarSplitMain','ToolbarSplitMainAccent','OverflowMenuButton','DangerCloseButton','FooterNavButton','FooterOverflowButton','FooterModeButton','FooterZoomComboItem','FooterZoomCombo','AccentDot','ThemeRadio','ThemeCheck','ToolbarButtonDanger','ToolbarToggleButton','DarkButton','TabCloseButton','TabNewButton','FormFieldTextBox','FormFieldListBoxItem','PageListBox','ListBoxItem','SidebarTabBtn','RailChevronBtn','RailPanelBtn','PanelMenuItem','OutlineTreeStyle','OutlineExpander','OutlineItemStyle'},'AppStyles.axaml'))
     run('App.xaml (used part)',lambda:dictionary('App.xaml',{'PaneBevelOverlay','DarkSliderRepeat','DarkSliderThumb','DarkSlider'},'AppShared.axaml'))
     def hook(e,owner=''):
         n,k,v=e
@@ -420,8 +429,8 @@ if __name__=='__main__':
         the handlers, so it gets the parts under their own names and hooks them up."""
         unnamed[0]=0; events.clear(); root=load('Shell/MainWindow.xaml')
         e=next(g for g in root.getElementsByTagName('Grid') if g.getAttribute('x:Name')=='SidebarOuterGrid')
-        later={'SplitPaneRailBtn','SidebarCommentsTab','SidebarAttachmentsTab','SidebarLayersTab','SidebarSignaturesTab','SidebarDocumentToolsTab','DocInfoRailBtn','ShortcutHelpRailBtn','LangButton','ThemeButton','SettingsButton','PageSelectionCanvas','PageDropIndicator','SidebarStripRow'}
-        wired={'SidebarToggle_Click','SidebarPagesTab_Click','SidebarOutlinesTab_Click','OutlineExpandCollapseAll_Click','PageJumpBox_KeyDown','PageJumpBox_GotFocus','PageList_SelectionChanged','OutlineScroll_PreviewMouseWheel','SidebarGrip_DragStarted','SidebarGrip_DragCompleted','SidebarGrip_DragDelta'}
+        later={'SplitPaneRailBtn','SidebarCommentsTab','SidebarAttachmentsTab','SidebarLayersTab','SidebarSignaturesTab','SidebarDocumentToolsTab','DocInfoRailBtn','ShortcutHelpRailBtn','LangButton','SettingsButton','PageSelectionCanvas','PageDropIndicator','SidebarStripRow'}
+        wired={'ThemeButton_Click','SidebarToggle_Click','SidebarPagesTab_Click','SidebarOutlinesTab_Click','OutlineExpandCollapseAll_Click','PageJumpBox_KeyDown','PageJumpBox_GotFocus','PageList_SelectionChanged','OutlineScroll_PreviewMouseWheel','SidebarGrip_DragStarted','SidebarGrip_DragCompleted','SidebarGrip_DragDelta'}
         parts=[]; hooks=[]
         for n in list(e.getElementsByTagName('*')):
             name=n.getAttribute('x:Name')
@@ -448,6 +457,31 @@ if __name__=='__main__':
         write('Shell/Sidebar.axaml',f'<c:UserControl {HEAD} xmlns:vm="using:KillerPDF" x:Class="KillerPDF.Shell.Sidebar">\n'+body+'</c:UserControl>\n')
         write('Shell/Sidebar.Parts.cs','// Generated from MainWindow.xaml by wpf2ava.py.\nnamespace KillerPDF.Shell;\npublic partial class Sidebar : UserControl { public Sidebar() => InitializeComponent(true); }\npublic sealed partial class MainWindow\n{\n    private readonly Sidebar _sidebar = new();\n'+''.join(f'    internal {"Avalonia.Controls.Shapes.Rectangle" if t=="Rectangle" else t} {n} => _sidebar.{n};\n' for t,n in parts)+'    private void WireSidebar()\n    {\n'+''.join(f'        {n}.{k} += {h};\n' for n,k,h in hooks)+'    }\n}\n')
     run('MainWindow.xaml sidebar',sidebar)
+    def bar(name,root):
+        """The toolbar or the footer, whole, as a control of its own. Every handler stays the window's, under its Windows name."""
+        unnamed[0]=0; events.clear()
+        e=next(g for g in load('Shell/MainWindow.xaml').getElementsByTagName('Border') if g.getAttribute('x:Name')==root)
+        for k in('Grid.Row','Panel.ZIndex'):
+            if e.hasAttribute(k): e.removeAttribute(k)
+        parts=[]; hooks=[]
+        for n in [e]+list(e.getElementsByTagName('*')):
+            own=n.getAttribute('x:Name')
+            if n.tagName=='ImageBrush' and own: n.removeAttribute('x:Name'); continue
+            for k in sorted(EVENTS|{'Click','SelectionChanged','Checked','SizeChanged','ScrollChanged','PortableClick','ButtonBase.Click'}):
+                if not n.hasAttribute(k): continue
+                h=n.getAttribute(k); n.removeAttribute(k)
+                if k=='Checked': hooks.append(f'{own}.IsCheckedChanged += (s, e) => {{ if ({own}.IsChecked == true) {h}(s!, e); }};')
+                elif k=='ButtonBase.Click': hooks.append(f'{own}.AddHandler(Button.ClickEvent, {h});')
+                elif k=='MouseRightButtonUp' and h.endswith('_Click'): hooks.append(f'{own}.{k} += (s, e) => {h}(s!, e);')   # the button beside it opens the same menu
+                else: hooks.append(f'{own}.{k} += {h};')
+            if n.tagName=='Button' and n.hasAttribute('ToolTip') and not n.hasAttribute('AutomationProperties.Name'): n.setAttribute('AutomationProperties.Name',n.getAttribute('ToolTip'))
+            if own and not inner(n) and not n.tagName.endswith('Definition'): parts.append((TYPES.get(n.tagName,n.tagName).split(':')[-1],own))
+        body=conv(e).out(1)
+        write(f'Shell/{name}.axaml',f'<c:UserControl {HEAD} x:Class="KillerPDF.Shell.{name}">\n'+body+'</c:UserControl>\n')
+        field='_'+name[0].lower()+name[1:]
+        write(f'Shell/{name}.Parts.cs',f'// Generated from MainWindow.xaml by wpf2ava.py.\nusing FooterCorner = KillerFamily.Controls.FooterCorner;\nnamespace KillerPDF.Shell;\npublic partial class {name} : UserControl {{ public {name}() => InitializeComponent(true); }}\npublic sealed partial class MainWindow\n{{\n    private readonly {name} {field} = new();\n'+''.join(f'    internal {t} {n} => {field}.{n};\n' for t,n in parts)+f'    private void Wire{name}()\n    {{\n'+''.join(f'        {h}\n' for h in hooks)+'    }\n}\n')
+    run('MainWindow.xaml toolbar',lambda:bar('ToolbarRow','ToolbarRowBorder'))
+    run('MainWindow.xaml footer',lambda:bar('FooterRow','FooterBorder'))
     run('PdfViewer.xaml',viewer)
     def picker():
         """The family's file picker, by the kit's own translator, with the shared styles only it uses."""

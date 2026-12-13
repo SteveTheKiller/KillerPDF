@@ -60,6 +60,14 @@ namespace KillerFamily.Compat
             public static bool ContainsImage() => Wait(board => Avalonia.Input.Platform.ClipboardExtensions.GetDataFormatsAsync(board))?.Contains(Avalonia.Input.DataFormat.Bitmap) == true;
             public static BitmapSource? GetImage() => Wait(board => Avalonia.Input.Platform.ClipboardExtensions.TryGetBitmapAsync(board));
         }
+        /// <summary>A number that changes when other text, or another kind of thing, is copied.</summary>
+        public static uint Fingerprint()
+        {
+            var kinds = Wait(board => Avalonia.Input.Platform.ClipboardExtensions.GetDataFormatsAsync(board));
+            if (kinds is not { Count: > 0 }) return 0;
+            string text = kinds.Contains(Avalonia.Input.DataFormat.Text) ? Clipboard.GetText() : "";
+            return (uint)HashCode.Combine(text, string.Join('|', kinds.Select(kind => kind.ToString()).Order()));
+        }
         /// <summary>Other programs answer in their own time, so this waits up to two seconds, with the window still running.</summary>
         private static T? Wait<T>(Func<Avalonia.Input.Platform.IClipboard, Task<T>> ask) where T : class?
         {
@@ -101,6 +109,13 @@ namespace KillerFamily.Compat
         public static RelativePoint Px(double x, double y) => new(x, y, RelativeUnit.Absolute);
         public static LinearGradientBrush Down(Color top, Color bottom) => new() { StartPoint = At(0, 0), EndPoint = At(0, 1), GradientStops = { new(top, 0), new(bottom, 1) } };
         public static LinearGradientBrush Along(Color left, Color right) => new() { StartPoint = At(0, 0), EndPoint = At(1, 0), GradientStops = { new(left, 0), new(right, 1) } };
+        /// <summary>Left to right, or turned clockwise by an angle as WPF's brush takes it. Only level sweeps are used.</summary>
+        public static LinearGradientBrush Sweep(IEnumerable<GradientStop> stops, double _)
+        {
+            var brush = new LinearGradientBrush { StartPoint = At(0, 0), EndPoint = At(1, 0) };
+            brush.GradientStops.AddRange(stops);
+            return brush;
+        }
         public static MatrixTransform Matrix(double a, double b, double c, double d, double x, double y) => new(new Avalonia.Matrix(a, b, c, d, x, y));
         public static Rect Intersect(Rect a, Rect b) => a.WpfIntersect(b);
         public static Rect Transform(Rect rect, Avalonia.Matrix by) => rect.IsEmpty ? rect : rect.TransformToAABB(by);
@@ -232,6 +247,15 @@ namespace KillerFamily.Compat
             /// <summary>The innermost cursor wins here, so a child's own cursor is not overridden.</summary>
             public bool ForceCursor { get => false; set { } }
             public void SetBinding(AvaloniaProperty property, MultiBinding binding) => BindingOperations.SetBinding(element, property, binding);
+            public EventHook<EventArgs> LostKeyboardFocus
+            {
+                get => new(element, "keylost", handler =>
+                {
+                    void On(object? s, FocusChangedEventArgs e) => handler(s!, e);
+                    element.LostFocus += On; return () => element.LostFocus -= On;
+                });
+                set { }
+            }
             public EventHook<EventArgs> IsKeyboardFocusedChanged
             {
                 get => new(element, "keyfocused", handler =>
