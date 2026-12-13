@@ -30,7 +30,7 @@ public sealed partial record PageMediaSize(string Choice, PageMediaSizeName Page
     {
         ["Letter"] = ("NorthAmericaLetter", 8.5, 11), ["Legal"] = ("NorthAmericaLegal", 8.5, 14), ["Tabloid"] = ("NorthAmericaTabloid", 11, 17), ["Ledger"] = ("NorthAmericaLedger", 17, 11),
         ["Executive"] = ("NorthAmericaExecutive", 7.25, 10.5), ["Statement"] = ("NorthAmericaStatement", 5.5, 8.5), ["Env10"] = ("NorthAmericaNumber10Envelope", 4.125, 9.5),
-        ["EnvMonarch"] = ("NorthAmericaMonarchEnvelope", 3.875, 7.5),
+        ["EnvMonarch"] = ("NorthAmericaMonarchEnvelope", 3.875, 7.5), ["4x6"] = ("NorthAmerica 4x6", 4, 6), ["5x7"] = ("NorthAmerica 5x7", 5, 7), ["8x10"] = ("NorthAmerica 8x10", 8, 10),
     };
     private static readonly Dictionary<string, (string Name, double Width, double Height)> Millimeters = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -54,9 +54,16 @@ public sealed partial record PageMediaSize(string Choice, PageMediaSizeName Page
         PageMediaSize? Sized(Match match, double unit)
         {
             double width = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) * unit, height = double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture) * unit;
-            return width > 0 && height > 0 ? new(choice, new(kind.Trim()), width, height) : null;
+            if (width <= 0 || height <= 0) return null;
+            // A size that is a paper we know gets its name: w288h432 is 4x6, and iso_a5_148x210mm is A5.
+            string name = Inches.Values.FirstOrDefault(p => Same(p.Width * 96, width) && Same(p.Height * 96, height)).Name
+                ?? Millimeters.Values.FirstOrDefault(p => Same(p.Width / 25.4 * 96, width) && Same(p.Height / 25.4 * 96, height)).Name;
+            return new(choice, new(name == null ? kind.Trim() : name + kind), width, height);
         }
     }
+    private static bool Same(double a, double b) => Math.Abs(a - b) < 2;   // half a millimeter
+    /// <summary>The same sheet under another of the printer's names for it.</summary>
+    internal bool Matches(PageMediaSize other) => PageMediaSizeName == other.PageMediaSizeName && Same(Width!.Value, other.Width!.Value) && Same(Height!.Value, other.Height!.Value);
     /// <summary>w288h432, in points.</summary>
     [GeneratedRegex(@"^w(\d{1,6})h(\d{1,6})$")] private static partial Regex Points();
     /// <summary>4x6, 100x150mm, and the standard's own iso_a4_210x297mm.</summary>
@@ -97,7 +104,8 @@ public sealed class PrintCapabilities
                     foreach (string choice in choices.OrderBy(c => c.Contains('.')))
                     {
                         if (PageMediaSize.From(choice.TrimStart('*')) is not { } paper) continue;
-                        made.PageMediaSizeCapability.Add(paper);
+                        if (made.PageMediaSizeCapability.Find(paper.Matches) is { } listed) paper = listed;
+                        else made.PageMediaSizeCapability.Add(paper);
                         if (choice[0] == '*') made.Paper = paper;
                     }
                     break;

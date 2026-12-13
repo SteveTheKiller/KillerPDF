@@ -1,6 +1,6 @@
 // The print window is Controls/PrintPreviewWindow.cs. Here its sheets become a PDF and go to CUPS. Windows takes the sheets as
-// live controls; here each one is laid out by the same code, its pictures are read off with their places, and it is let go
-// before the next, so a long document never has all its pages in memory.
+// live controls; here each one is laid out by the same code and its pictures are read off with their places. Only a few
+// sheets' pixels are in memory at once, though every packed sheet stays there until the PDF is written.
 using System.Printing;
 using KillerPdf.Engine.Authoring;
 using KillerPDF.Services;
