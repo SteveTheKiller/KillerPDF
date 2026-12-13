@@ -4,7 +4,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <SolidColorBrush x:Key="BgRecentPanel"  Color="#0a0a0a" po:Freeze="True"/>
+    <SolidColorBrush x:Key="BgRecentPanel"  Color="#161616" po:Freeze="True"/>
     <LinearGradientBrush x:Key="TabStripFadeBrush" StartPoint="0,0" EndPoint="0,1" po:Freeze="True">
         <GradientStop Offset="0.0" Color="#00000000"/>
         <GradientStop Offset="0.55" Color="#1f000000"/>
@@ -18,5 +18,5 @@
     <SolidColorBrush x:Key="DragLine"       Color="#313131" po:Freeze="True"/>
     <SolidColorBrush x:Key="BgOverlay"      Color="#CC000000" po:Freeze="True"/>
     <sys:Double x:Key="HeaderShadowOpacity">0.5</sys:Double>
-    <SolidColorBrush x:Key="BgCanvas"                                                       Color="#0d0d0d" po:Freeze="True"/>
+    <SolidColorBrush x:Key="BgCanvas"                                                       Color="#161616" po:Freeze="True"/>
 </ResourceDictionary>
