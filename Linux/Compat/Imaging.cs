@@ -33,13 +33,14 @@ namespace System.Windows.Media.Imaging
         public static implicit operator Avalonia.Media.Imaging.Bitmap(BitmapImage image) => image._bitmap!;
         public BitmapImage() { }
         public BitmapImage(Uri file) { UriSource = file; EndInit(); }
-        public double DpiX => _bitmap!.Dpi.X;
-        public double DpiY => _bitmap!.Dpi.Y;
+        private Avalonia.Vector _dpi;
+        public double DpiX => _dpi.X;
+        public double DpiY => _dpi.Y;
         public void BeginInit() { }
         public void EndInit()
         {
             using var file = StreamSource ?? File.OpenRead(UriSource!.LocalPath);
-            _bitmap = KillerFamily.Compat.PictureFrames.Load(file, DecodePixelWidth);
+            (_bitmap, _dpi) = KillerFamily.Compat.PictureFrames.LoadWithResolution(file, DecodePixelWidth);
         }
         public void Freeze() { }
         public Size Size => _bitmap!.Size;
@@ -51,16 +52,17 @@ namespace System.Windows.Media.Imaging
     public sealed class BitmapFrame
     {
         internal Avalonia.Media.Imaging.Bitmap Picture { get; private init; } = null!;
-        public static BitmapFrame Create(Avalonia.Media.Imaging.Bitmap picture) => new() { Picture = picture };
+        private Avalonia.Vector Dpi { get; init; }
+        public static BitmapFrame Create(Avalonia.Media.Imaging.Bitmap picture) => new() { Picture = picture, Dpi = picture.Dpi };
         public static BitmapFrame Create(Stream from, BitmapCreateOptions create, BitmapCacheOption cache)
         {
-            try { return new() { Picture = KillerFamily.Compat.PictureFrames.Load(from) }; }
+            try { var (picture, dpi) = KillerFamily.Compat.PictureFrames.LoadWithResolution(from); return new() { Picture = picture, Dpi = dpi }; }
             catch (Exception error) when (error is not OutOfMemoryException) { throw new NotSupportedException(error.Message, error); }   // as WPF reports a picture it cannot read
         }
         public int PixelWidth => Picture.PixelSize.Width;
         public int PixelHeight => Picture.PixelSize.Height;
-        public double DpiX => Picture.Dpi.X;
-        public double DpiY => Picture.Dpi.Y;
+        public double DpiX => Dpi.X;
+        public double DpiY => Dpi.Y;
         public void Freeze() { }
         public static implicit operator Avalonia.Media.Imaging.Bitmap(BitmapFrame frame) => frame.Picture;
     }
@@ -87,8 +89,8 @@ namespace System.Windows.Media.Imaging
             if (file.Length > 18 && file.AsSpan(2, 2).SequenceEqual((ReadOnlySpan<byte>)[0xFF, 0xE0]) && file.AsSpan(6, 4).SequenceEqual("JFIF"u8))
             {
                 file[13] = 1;
-                System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(file.AsSpan(14), (ushort)Math.Clamp(Math.Round(picture.Dpi.X), 1, ushort.MaxValue));
-                System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(file.AsSpan(16), (ushort)Math.Clamp(Math.Round(picture.Dpi.Y), 1, ushort.MaxValue));
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(file.AsSpan(14), (ushort)Math.Clamp(Math.Round(Frames[0].DpiX), 1, ushort.MaxValue));
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt16BigEndian(file.AsSpan(16), (ushort)Math.Clamp(Math.Round(Frames[0].DpiY), 1, ushort.MaxValue));
             }
             to.Write(file);
         }

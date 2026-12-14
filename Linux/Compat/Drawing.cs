@@ -146,10 +146,19 @@ namespace KillerFamily.Compat
         internal static PictureFrames Read(byte[] file) => TiffFile.Is(file) ? new TiffFile(file) : new SkiaPicture(file);
 
         /// <summary>The first frame as the toolkit's own bitmap, TIFF included; no wider than asked, when a width is asked for.</summary>
-        internal static Avalonia.Media.Imaging.Bitmap Load(Stream from, int width = 0)
+        internal static Avalonia.Media.Imaging.Bitmap Load(Stream from, int width = 0) => LoadWithResolution(from, width).Picture;
+
+        /// <summary>The same, with the resolution the file stores, which the toolkit's bitmap leaves behind; 96 when it stores none.</summary>
+        internal static (Avalonia.Media.Imaging.Bitmap Picture, Avalonia.Vector Dpi) LoadWithResolution(Stream from, int width = 0)
         {
             using var all = new MemoryStream();
             from.CopyTo(all);
+            var (x, y) = StoredResolution(all.GetBuffer().AsSpan(0, (int)all.Length));
+            var picture = Load(all, width);
+            return (picture, x > 0 && y > 0 ? new(x, y) : picture.Dpi);
+        }
+        private static Avalonia.Media.Imaging.Bitmap Load(MemoryStream all, int width)
+        {
             all.Position = 0;
             if (!TiffFile.Is(all.GetBuffer().AsSpan(0, (int)all.Length)))
             {
