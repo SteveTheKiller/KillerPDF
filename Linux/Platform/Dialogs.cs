@@ -1,20 +1,13 @@
-// The tool windows that are not ported yet, and the Windows-only helpers the shared code asks for.
+// The Windows-only helpers the shared code asks for.
 using KillerPDF.Services;
 using KillerPdf.Engine.Authoring;
 
 namespace KillerPDF.Controls
 {
-    /// <summary>A tool window that is not ported yet. Asking for it says so, and the caller sees it canceled.</summary>
-    internal abstract class LaterDialog(Window? owner, string name)
-    {
-        public bool? ShowDialog() { KillerDialog.Show(owner, name + " is not in the Linux version yet."); return false; }
-    }
     /// <summary>Alt and drag moves a window by the desktop here, not by the app.</summary>
     internal static class AltDrag { internal static void SetIsEnabled(AvaloniaObject window, bool on) { } }
     /// <summary>The desktop draws the window's edge here.</summary>
-    internal static class DwmChrome { internal static int? ThemeBorderColorRef() => null; internal static void SetThemeBorder(Window window) { } }
-    internal sealed class NativeDiagnosticsDialog(Window? owner, params object?[] _) : LaterDialog(owner, "The list of document problems");
-}
+    internal static class DwmChrome { internal static int? ThemeBorderColorRef() => null; internal static void SetThemeBorder(Window window) { } }}
 
 namespace KillerPDF.Presentation
 {

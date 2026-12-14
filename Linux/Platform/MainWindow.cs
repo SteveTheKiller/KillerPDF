@@ -150,8 +150,14 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (_, Key.Right) when alt => () => NavHistoryGo(back: false),
             (false, Key.PageDown) when !typing => () => ActiveViewer.NavigateToPageExt(Math.Min(last, page + 1)),
             (false, Key.PageUp) when !typing => () => ActiveViewer.NavigateToPageExt(Math.Max(0, page - 1)),
-            (_, Key.Home) when !typing => () => { RecordNavJump(); ActiveViewer.NavigateToPageExt(0); },
-            (_, Key.End) when !typing => () => { RecordNavJump(); ActiveViewer.NavigateToPageExt(last); },
+            (_, Key.Home) when !typing => () => { ActiveViewer.CancelPaginationWaitExt(); RecordNavJump(); ActiveViewer.NavigateToPageExt(0); },
+            (_, Key.End) when !typing => () =>
+            {
+                // A book still being paginated has its last page once pagination ends.
+                var viewer = ActiveViewer;
+                if (viewer.GoToPageWhenPaginatedExt(0, end => { if (ActiveViewer == viewer) { RecordNavJump(); viewer.NavigateToPageExt(end); } }, last: true)) return;
+                RecordNavJump(); viewer.NavigateToPageExt(last);
+            },
             _ => null,
         };
         // A slider, list or button in the tool's options row keeps the keys it uses itself.

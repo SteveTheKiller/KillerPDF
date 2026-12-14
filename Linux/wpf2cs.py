@@ -95,7 +95,7 @@ KEEP = {
         ('        internal void SizePageJumpBox()', '        void IViewerHost.SelectAllPageJumpText()'), ('        void IViewerHost.SyncZoomDisplay(', '        void IViewerHost.ViewerFocused()'),
         ('        bool IViewerHost.IsViewerFocused(', '        bool IViewerHost.IsViewportLayoutReady'), ('        void IViewerHost.FocusViewer(', '        bool IViewerHost.IsOutsideWindow('),
         ('        void IViewerHost.RunWithViewerContext(', '    }\n}')],
-    'Shell/ContextMenu.cs': [('        private void AddOwnerPasswordItem(', '        // Rebuild the shared context menu for a right-click'),('        internal void PopulateContextMenu(', '        // A native EPUB or DjVu book has no PDF page'), ('        private void AddNavRow(', "        // The row's host item draws only"),
+    'Shell/ContextMenu.cs': [('        private void AddOwnerPasswordItem(', '        // Rebuild the shared context menu for a right-click'),('        internal void PopulateContextMenu(', "        // The row's host item draws only"),
         ('        private List<CardTile> ViewTiles()', '        // Deep-copies page pageIdx'), ('        private void DuplicatePage(', '        /// <summary>The Menu key or Shift+F10 in the page list'),   # the page's own menu is above
         ('        private void OpenSidebarMenu(', '        // The sidebar-side picker rides'), ('        private ContextMenu MakeThemedMenu()', '        private MenuItem MakeTransformMenuItem(')],
     # The window's names for what the viewer holds, so the files below read the same here.
@@ -110,7 +110,7 @@ KEEP = {
     # The caption buttons and the window card's tiles. Dragging, sizing and the card's place are in Platform/MainWindow.TitleBar.cs.
     'Shell/Chrome.cs': [('        private static void SetMaximizeGlyph(', '        private bool RoundedCornersWanted()'), ('        private void MinimizeBtn_Click(', '        private void Hyperlink_RequestNavigate(')],
     'Shell/SystemMenu.cs': [('        private const int SC_SIZE ', '        /// <summary>\n        /// Call from WndProc.'), ('        partial void UseSystemMenuAccessKeys(', '        private void SendSysCommand(')],
-    # Opening, saving, merging, exporting and printing. Books, scans and Office files are their own pieces.
+    # Opening, saving, merging, exporting and printing.
     'Shell/FileOperations.cs': [('        private bool _asyncOpenPending', '        // ============================================================\n        // File toolbar handlers'),
         ('        private void New_Click(', '        /// <summary>\n        /// #480'), ('        private void Open_Click(', '    }\n}')],
     'Shell/DragDrop.cs': [('        // #172/#233: import dropped files into the open document.', '        private void PageList_Drop(')],
@@ -137,7 +137,9 @@ LINES['Services/PdfFonts.Epub.cs'] = [(re.compile(r'if \(best is not \{ \} chose
 for name in ('Features/Cli/BatchRenderRunner.cs', 'Features/Cli/BatchRunner.cs', 'Services/PdfFonts.cs'):
     LINES[name] += [(re.compile(r'Directory\.GetFiles\((\w+), ("\*\.pdf"|pattern), SearchOption\.AllDirectories\)'), r'FolderFiles.All(\1, \2)')]
 LINES['Features/Cli/PdfUaBatch.cs'] += [(re.compile(r'files\.Distinct\(StringComparer\.OrdinalIgnoreCase\)'), 'files.Distinct()')]   # A.pdf and a.pdf are two files
-LINES['Services/OfficeConversion.cs'] = [(re.compile(r'return InstalledOffice\(path, .*'), 'throw new NotSupportedException("The older .doc and .xls formats need Microsoft Office, which Linux does not have. Save the file as .docx or .xlsx first.");')]
+# The older .doc and .xls formats go through Microsoft Office, which is never installed here.
+LINES['Services/OfficeConversion.cs'] = [(re.compile(r'return InstalledOffice\(path, .*'), 'throw new OfficeNotInstalledException(spreadsheet ? "Excel" : "Word");')]
+LINES['Features/Cli/CliRunner.Content.cs'] += [(re.compile(r'\$"Converting this file needs \{ex\.Application\} installed\."'), '"The older .doc and .xls formats need Microsoft Office, which Linux does not have. Save the file as .docx or .xlsx first."')]
 LINES['Features/Cli/CliProtectionGate.cs'] = [(re.compile(r'"--startup-smoke", '), r'\g<0>"--theme", ')]
 # The toolkit mirrors a menu's place itself when the window reads right to left.
 LINES['Shell/FlyoutPlacement.cs'] = [(re.compile(r'=> target is FrameworkElement \{ FlowDirection: FlowDirection\.RightToLeft \} \? -x - popupWidth : x;'), '=> x;'),
@@ -209,8 +211,6 @@ ONE_ROW = (re.compile(r'\b(tvi|item)\.IsSelected = true;'), r'OutlineTree.Select
 LINES['Shell/SidebarOutline.cs'] = LINES.get('Shell/SidebarOutline.cs', []) + [ONE_ROW]
 LINES['Shell/OutlineDrag.cs'] = [(re.compile(r'\blayer\.Add\('), 'layer.Children.Add('), ONE_ROW]
 LINES['Shell/PageCard.cs'] =[(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = row \}'), 'row, () => row.Thumbnail')]
-# The Document tools panel has no tool for a book, which does not open here yet.
-LINES['Shell/DocumentTools.cs'] = [(re.compile(r'^.*\bConvertNativeDocumentToPdf, .*$'), '')]
 # A style reads this one, and XAML here only binds to a property that says its type.
 LINES['Shell/ToolBadge.cs'] = [(re.compile(r'DependencyProperty GlyphProperty = DependencyProperty\.RegisterAttached\('), 'Avalonia.AttachedProperty<string> GlyphProperty = Avalonia.AvaloniaProperty.RegisterAttached<Avalonia.Controls.Control, Avalonia.AvaloniaObject, string>('),
     (re.compile(r'"Glyph", typeof\(string\), typeof\(ToolBadge\), new PropertyMetadata\(string\.Empty\)\)'), '"Glyph", string.Empty)')]
@@ -220,7 +220,6 @@ AUTOMATION_ID = (re.compile(r'\bId\(DependencyObject '), 'Id(StyledElement ')
 LINES['Controls/MacroDialog.cs'] = [(re.compile(r'^(\s*)button\.Click \+= click;'), r'\1button.Click += (s, e) => click(s!, e);')]
 # Automatic folders. Platform/WatchedFolders.cs opens the folders and files, a.pdf and A.pdf are two files here, and a name may hold
 # anything but a slash. A path with a link in it is used as the place it leads to.
-SAME_PATH = (re.compile(r'StringComparison\.OrdinalIgnoreCase'), 'StringComparison.Ordinal')
 CUT['Services/WatchedFolderService.cs'] = [('    private static FileStream OpenInput(', '    private sealed record Observation(')]
 LINES['Services/WatchedFolderService.cs'] = [(re.compile(r'sealed class WatchedFolderService'), 'sealed partial class WatchedFolderService'),
     (re.compile(r'(Dictionary<string, Observation> _observations = new\(StringComparer\.Ordinal)IgnoreCase'), r'\1'),
@@ -282,8 +281,6 @@ LINES['Controls/PrintPreviewWindow.cs'] = [(re.compile(r'_driverConfirmsNoColor 
     (re.compile(r'box\.PreviewTextInput \+= .*'), 'DigitsOnly(box);'), (re.compile(r'^\s*OverridesDefaultStyle = true,'), ''), (re.compile(r'\bStrokeDashCap\b'), 'StrokeStartLineCap'),
     (re.compile(r'\bAutomationLiveSetting\.'), 'System.Windows.Automation.AutomationLiveSetting.'), (re.compile(r'UIElement\.IsKeyboardFocusedProperty'), 'InputElement.IsFocusedProperty'), GRAIN_BRUSH, CENTERED]
 LINES['Shell/ContextMenu.cs'] = [
-    # The menu of a book, which does not open here yet.
-    (re.compile(r'^.*AddNativePageMenuItems\(pageIdx\); return\b.*'), ''),
     (re.compile(r'custom\.ClearValue\(ContextMenu\.(\w+)Property\);'), r'custom.\1 = 0;'),
     # A menu about the sidebar's side alone has nothing to show.
     (re.compile(r'\bmenu\.IsOpen = true;'), 'menu.IsOpen = menu.Items.Count > 0;'),
@@ -292,7 +289,8 @@ LINES['Shell/ContextMenu.cs'] = [
 LINES['Shell/SidebarPanels.cs'] = [(re.compile(r'\bclicked\.IsSelected = true;'), 'if (_sidebarPanelTree is { } shown) shown.SelectedItem = clicked;'),
     (re.compile(r'tree\.SelectedItemChanged \+= SidebarPanelTree_SelectedItemChanged;'),
      'tree.SelectionChanged += (_, _) => SidebarPanelTree_SelectedItemChanged(tree, new(null!, tree.SelectedItem!)); ScrollViewer.SetHorizontalScrollBarVisibility(tree, ScrollBarVisibility.Disabled); ScrollViewer.SetVerticalScrollBarVisibility(tree, ScrollBarVisibility.Disabled);')]
-LINES['Shell/Comments.cs'] = [(re.compile(r'\bClipboard\.SetText'), 'KillerFamily.Compat.Clipboard.SetText')]   # a window has a Clipboard of its own here
+for name in ('Shell/Comments.cs', 'Controls/NativeDiagnosticsDialog.cs'):
+    LINES[name] = [(re.compile(r'\bClipboard\.SetText'), 'KillerFamily.Compat.Clipboard.SetText')]   # a window has a Clipboard of its own here
 LINES['Controls/Viewer/PdfViewer.TabStrip.cs'] = [(re.compile(r'(TearOutTab\(this, s\)), movable\)'), r'\1, false)')]   # one window for now, so the tile holds its place, dimmed
 CUT['Controls/Viewer/PdfViewer.TabStrip.cs'] = [('        private static void OpenContainingFolder(', '        private void CloseTab_Click(')]   # Platform/PdfViewer.Folder.cs
 # The file picker: paths read the Linux way, the places come from Kit/FileDialog.Linux.cs, and the toolkit runs the edge drag.

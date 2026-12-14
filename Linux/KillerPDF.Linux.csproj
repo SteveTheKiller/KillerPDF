@@ -81,6 +81,8 @@
     <Shared Remove="..\Features\Cli\ShellPrintFailure.Dialog.cs" />
     <!-- Scanning, through SANE (Platform/Scanning.cs), and the folders a macro runs on by itself (Platform/WatchedFolders.cs). -->
     <Shared Include="..\Shell\ScanToPdf.cs;..\Controls\ScanDialog.cs;..\App.WatchedFolders.cs;..\Shell\WatchedFolders.cs;..\Controls\WatchedFolderDialog.cs" />
+    <!-- EPUB and DjVu books, and Word and Excel files. -->
+    <Shared Include="..\Shell\NativeDocuments.cs;..\Shell\NativePagination.cs;..\Shell\NativeConversion.cs;..\Shell\ConvertDocument.cs;..\Controls\NativePdfConversionDialog.cs;..\Controls\NativeDiagnosticsDialog.cs" />
     <!-- Windows only: the printer driver's own window, XPS pages, the Tesseract natives, the GPU page window. -->
     <Shared Remove="..\Services\PrintRasterDocument.cs;..\Services\PrinterDriverProperties.cs" />
     <Shared Remove="..\Services\OcrNativeBootstrap.cs" />

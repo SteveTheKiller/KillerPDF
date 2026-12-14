@@ -166,7 +166,6 @@ public sealed partial class MainWindow
     // ---- Buttons whose features are not ported yet ----
     private void ShowResult(string text) => SetStatusHeld(text);
     private void Install_Click(object sender, RoutedEventArgs e) { }   // the portable link never shows here
-    private void ConvertOfficeDocument() => NotPorted("Converting Office files");
     /// <summary>One window for now, so files asked for in a new one open as tabs.</summary>
     private void OpenInNewWindow(IReadOnlyList<string> files) { foreach (string file in files) OpenInNewTab(file); }
 }

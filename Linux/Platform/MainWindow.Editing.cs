@@ -13,7 +13,6 @@ public sealed partial class MainWindow
     private ScrollViewer PagePreviewPanel => ActiveViewer.PreviewScroller;
 
     // ---- Parts that come in with their own features ----
-    private void OpenNativeFile(string path) => NotPorted("Opening EPUB and DjVu books");
     private void NoteDocumentOpenedForSession() { }
     private void CompleteProtectedRecovery(string path) { }
     private static void AbandonProtectedRecovery(string path) { }
