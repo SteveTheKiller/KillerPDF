@@ -1,0 +1,145 @@
+// Shell/CloseToTray.cs for Linux. The icon is a StatusNotifierItem, which the toolkit draws. Not every desktop shows those, so a window
+// only hides while one does, and comes back when the tray goes away under it.
+using System.ComponentModel;
+using Avalonia.Controls;
+using Avalonia.Platform;
+using Avalonia.Threading;
+using Tmds.DBus.Protocol;
+
+namespace KillerFamily.Shell;
+
+internal sealed class CloseToTray
+{
+    /// <summary>The app setting that turns the option on, "1" or "0".</summary>
+    internal const string SettingName = "CloseToTray";
+
+    private const string Watcher = "org.kde.StatusNotifierWatcher";
+    private static readonly List<CloseToTray> Open = [];
+    private static bool _watching;
+
+    private readonly Window _window;
+    private readonly string _appName;
+    private readonly Func<string, string> _loc;
+    private readonly Func<bool> _isEnabled;
+    private TrayIcon? _icon;
+    private bool _exitRequested;
+
+    /// <summary>Whether this desktop shows icons from apps.</summary>
+    internal static bool Available { get; private set; }
+
+    internal static CloseToTray Attach(Window window, string appName, Func<string, string> loc, Func<bool> isEnabled) => new(window, appName, loc, isEnabled);
+
+    private CloseToTray(Window window, string appName, Func<string, string> loc, Func<bool> isEnabled)
+    {
+        (_window, _appName, _loc, _isEnabled) = (window, appName, loc, isEnabled);
+        Open.Add(this);
+        window.Closed += WindowClosed;
+        // A prompt that was turned down leaves the window open, and what the user does next ends the exit: the next close hides again.
+        window.AddHandler(Avalonia.Input.InputElement.PointerPressedEvent, (_, _) => _exitRequested = false, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        window.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, (_, _) => _exitRequested = false, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        if (_watching) return;
+        _watching = true;
+        _ = Task.Run(Watch);
+    }
+
+    /// <summary>Asks whether a tray is there, and hears of it coming and going.</summary>
+    private static async Task Watch()
+    {
+        try
+        {
+            if (DBusAddress.Session is not { } address) return;
+            var bus = new DBusConnection(address);   // for as long as the app runs
+            await bus.ConnectAsync();
+            await bus.AddMatchAsync(
+                new MatchRule { Type = MessageType.Signal, Sender = "org.freedesktop.DBus", Interface = "org.freedesktop.DBus", Member = "NameOwnerChanged", Arg0 = Watcher },
+                static (Message message, object? _) =>
+                {
+                    var reader = message.GetBodyReader();
+                    reader.ReadString(); reader.ReadString();
+                    return reader.ReadString().Length > 0;
+                },
+                static (Notification<bool> change) => { if (change.HasValue) Dispatcher.UIThread.Post(() => Changed(change.Value)); },
+                emitOnCapturedContext: false);
+            bool there = await bus.CallMethodAsync(Ask(bus), static (Message message, object? _) => message.GetBodyReader().ReadBool());
+            Dispatcher.UIThread.Post(() => Changed(there));
+        }
+        catch (Exception e) when (e is DBusExceptionBase or IOException or System.Net.Sockets.SocketException or InvalidOperationException) { System.Diagnostics.Trace.WriteLine(e.Message); }
+
+        static MessageBuffer Ask(DBusConnection bus)
+        {
+            using var writer = bus.GetMessageWriter();
+            writer.WriteMethodCallHeader("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner", "s");
+            writer.WriteString(Watcher);
+            return writer.CreateMessage();
+        }
+    }
+
+    private static void Changed(bool available)
+    {
+        Available = available;
+        if (available) return;
+        // A desktop shell that restarts is back in a moment, and the toolkit puts the icon back with it.
+        DispatcherTimer.RunOnce(() => { if (!Available) foreach (var tray in Open.Where(t => t.InTray).ToList()) tray.ShowWindow(); }, TimeSpan.FromSeconds(5));
+    }
+
+    /// <summary>True while the window is hidden and its icon stands for it.</summary>
+    internal bool InTray => _icon != null && !_window.IsVisible;
+
+    /// <summary>Call first when the window closes. With the option on and a tray to go to, cancels the close, hides the window and
+    /// returns true. Without a tray the window closes, because it could never be reached again.</summary>
+    internal bool HideInstead(CancelEventArgs e)
+    {
+        if (_exitRequested || e.Cancel || !Available || !_isEnabled()) return false;
+        if (e is WindowClosingEventArgs { CloseReason: WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown }) return false;
+        e.Cancel = true;
+        ShowIcon();
+        _window.Hide();
+        return true;
+    }
+
+    /// <summary>Brings the window back from the tray, the taskbar or behind other windows.</summary>
+    internal void ShowWindow()
+    {
+        if (!_window.IsVisible) _window.Show();
+        if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
+        _window.Activate();
+        HideIcon();
+    }
+
+    /// <summary>Quits without hiding to the tray. The window comes back and closes the normal way, so its prompts run and can cancel,
+    /// and the app's other windows follow it one at a time.</summary>
+    internal void Exit()
+    {
+        ShowWindow();
+        _exitRequested = true;
+        _window.Close();
+    }
+
+    private void WindowClosed(object? sender, EventArgs e)
+    {
+        Open.Remove(this);
+        HideIcon();
+        if (_exitRequested && Open.Count > 0) Open[0].Exit();
+    }
+
+    private void ShowIcon()
+    {
+        if (_icon != null) return;
+        var open = new NativeMenuItem(string.Format(_loc("Str_Tray_Open"), _appName));
+        open.Click += (_, _) => ShowWindow();
+        var exit = new NativeMenuItem(_loc("Str_Tray_Exit"));
+        exit.Click += (_, _) => Exit();
+        _icon = new TrayIcon
+        {
+            Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://KillerPDF/Resources/kp-icon.png"))),
+            ToolTipText = _appName, Menu = new NativeMenu { Items = { open, new NativeMenuItemSeparator(), exit } }, IsVisible = true,
+        };
+        _icon.Clicked += (_, _) => ShowWindow();
+    }
+
+    private void HideIcon()
+    {
+        _icon?.Dispose();
+        _icon = null;
+    }
+}

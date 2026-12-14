@@ -44,12 +44,13 @@ public sealed partial class MainWindow
         else RestoreLastSession(["KillerPDF"]);   // the files named at launch are handled above
         // An unanswered bar keeps the stored session as it is, so the list it offers is not written over.
         if (!_sessionPromptPending) App.ReleaseSessionWrites();
+        Dispatcher.BeginInvoke(ShowWhatsNewAfterUpdate, System.Windows.Threading.DispatcherPriority.Background);
     }
 
-    /// <summary>Brought forward for a file another launch handed over. Some desktops only mark the window as wanting attention instead.</summary>
-    public void RestoreAndActivate()
-    {
-        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
-        Activate();
-    }
+    /// <summary>The icon the window hides behind when the user wants that.</summary>
+    private KillerFamily.Shell.CloseToTray _tray = null!;
+
+    /// <summary>Brought forward for a file another launch handed over, out of the tray if it is there. Some desktops only mark the
+    /// window as wanting attention instead.</summary>
+    public void RestoreAndActivate() => _tray.ShowWindow();
 }

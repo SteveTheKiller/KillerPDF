@@ -71,7 +71,7 @@
     <Shared Include="..\Controls\AccessibilityReviewDialog.cs;..\Controls\BatesBatchDialog.cs;..\Controls\ColorManagementDialog.cs;..\Controls\CommandLauncher.cs;..\Controls\DataMergeDialog.cs;..\Controls\DocumentCommandDialog.cs;..\Controls\DocumentListDialog.cs;..\Controls\DocumentValuesDialog.cs;..\Controls\FormRecognitionReviewDialog.cs;..\Controls\GuidedTasksDialog.cs;..\Controls\MacroDialog.cs;..\Controls\MacroStepEditor.cs;..\Controls\ProductionLayoutDialog.cs;..\Controls\ProductionPreviewDialog.cs;..\Controls\SeparationPreviewDialog.cs" />
     <!-- The shortcuts card and its keyboard map, the language menu, App Settings and About. Kit/AppServices.cs answers for updates and signatures. -->
     <Shared Include="..\Shell\KeyboardMapOverlay.cs;..\Shell\ShortcutToggle.cs;..\Controls\ShortcutCustomizeDialog.cs;..\Controls\OverlayFocus.cs;..\Shell\Language.cs;..\Shell\Language.Extras.cs;..\Controls\LanguageMenu.cs;..\Controls\LanguageFlags.cs" />
-    <Shared Include="..\Shell\AppSettings.cs;..\Controls\AppSettingsDialog.cs;..\Shell\About.cs;..\Shell\About.Extras.cs;..\Features\About\*.cs" />
+    <Shared Include="..\Shell\AppSettings.cs;..\Controls\AppSettingsDialog.cs;..\Shell\About.cs;..\Shell\About.Extras.cs;..\Shell\WhatsNew.cs;..\Features\About\*.cs" />
     <Shared Remove="..\Features\About\IUpdateRestartHandoff.cs;..\Features\About\InstalledUpdateCommand.cs" />
     <Shared Remove="..\Services\CodeSignature.cs;..\Services\ReleaseIdentity.cs;..\Services\ExecutableDeployment.cs;..\Services\ShippedLanguages.cs" />
     <!-- The print window. Compat/Printing.cs answers for the printers through CUPS. -->
@@ -96,11 +96,13 @@
        fuller version this viewer needs, and takes its place. The other kit files come in with the features that use them. -->
   <ItemGroup>
     <Own Include="*.cs;Compat\*.cs;Platform\*.cs" />
-    <Own Include="Kit\FileDialog.Linux.cs;Kit\ShellIcons.cs;Kit\AppIcon.cs;Kit\AppServices.cs;Kit\Later.cs;Kit\ThemeMotif.cs;Kit\Compat\Attached.cs;Kit\Compat\Grids.cs;Kit\Compat\Text.cs" />
+    <Own Include="Kit\FileDialog.Linux.cs;Kit\ShellIcons.cs;Kit\AppIcon.cs;Kit\AppServices.cs;Kit\ThemeMotif.cs;Kit\Compat\Attached.cs;Kit\Compat\Grids.cs;Kit\Compat\Text.cs" />
   </ItemGroup>
   <!-- The WPF XAML is translated into gen before every build; nothing under gen is edited or committed. -->
   <ItemGroup>
     <AvaloniaXaml Include="App.axaml" />
+    <!-- What's new reads this version's notes from here. -->
+    <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="CHANGELOG.md" />
     <AvaloniaResource Include="..\Fonts\*.ttf" Link="Fonts\%(Filename)%(Extension)" />
     <!-- The kit's icons and this app's own in one font: see icons.py. -->
     <AvaloniaResource Include="KillerIcons.ttf" Link="Fonts\KillerIcons.ttf" />

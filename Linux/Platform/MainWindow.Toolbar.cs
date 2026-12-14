@@ -77,7 +77,8 @@ public sealed partial class MainWindow
         SyncAppSettingsValues();
         _about = new Features.About.AboutController(this);
         KillerFamily.Controls.FooterLink.AddClickHandler(VersionLabel, VersionLabel_Click);
-        new KillerFamily.Accessibility.OverlayFocus(this).Track(ShortcutsOverlay, AboutOverlay);
+        new KillerFamily.Accessibility.OverlayFocus(this).Track(ShortcutsOverlay, AboutOverlay, WhatsNewOverlay);
+        _tray = KillerFamily.Shell.CloseToTray.Attach(this, "KillerPDF", Loc, () => Features.About.AboutController.CloseToTrayEnabled);
         SyncPickerState();
         SetTool(EditTool.Select);
         Loaded += (_, _) => { AdjustZoomBoxWidth(); UpdateFooterFade(); PopulateRecentFilesList(); };

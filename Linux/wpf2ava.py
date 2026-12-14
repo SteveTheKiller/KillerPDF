@@ -525,6 +525,7 @@ if __name__=='__main__':
         write(f'Shell/{name}.Parts.cs',f'// Generated from MainWindow.xaml by wpf2ava.py.\nusing AppIcon = KillerPDF.Controls.AppIcon;\nusing TabDragPreview = KillerPDF.Controls.TabDragPreview;\nnamespace KillerPDF.Shell;\npublic partial class {name} : UserControl {{ public {name}() => InitializeComponent(true); }}\npublic sealed partial class MainWindow\n{{\n    private readonly {name} {field} = new();\n'+''.join(f'    internal {t} {n} => {field}.{n};\n' for t,n in parts)+f'    private void Wire{name}()\n    {{\n        {field}.Content = null;\n'+''.join(f'        {h}\n' for h in hooks)+'    }\n}\n')
     run('MainWindow.xaml shortcuts',lambda:sheet('ShortcutsSheet','ShortcutsOverlay'))
     run('MainWindow.xaml About',lambda:sheet('AboutSheet','AboutOverlay'))
+    run("MainWindow.xaml What's new",lambda:sheet('WhatsNewSheet','WhatsNewOverlay'))
     run('MainWindow.xaml toolbar',lambda:bar('ToolbarRow','ToolbarRowBorder'))
     run('MainWindow.xaml footer',lambda:bar('FooterRow','FooterBorder'))
     run('MainWindow.xaml document panes',lambda:bar('DocumentPanes','ContentPane',tag='Grid'))

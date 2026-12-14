@@ -203,8 +203,8 @@ LINES['Shell/ToolSearch.cs'] = [(re.compile(r'if \(!seen\.Add\(labelKey\)\) retu
     (re.compile(r'FindResource\("ChromeButton"\)'), '_windowFrame.FindResource("ChromeButton")'), (re.compile(r'^\s*LocationChanged \+='), '            PositionChanged +='),
     (re.compile(r'Reference\(VisibilityProperty'), 'Reference(UIElement.VisibilityProperty'), (re.compile(r'^\s*PreviewMouseDown \+='), '            this.PreviewMouseDown +='),
     (re.compile(r'e\.Key == Key\.System \? e\.SystemKey : e\.Key'), 'e.Key'), (re.compile(r'^\s*private \(Key Key, ModifierKeys Modifiers, Key SystemKey\)\? _syntheticShortcut;'), '')]
-# Closing asks what it asks on Windows. There is no update restart, tray or fade here: the desktop closes the window its own way.
-CUT['Shell/WindowChrome.cs'] = CUT.get('Shell/WindowChrome.cs', []) + [('            if (App.UpdateRestartPrepared)', '            // Fold the live (active-tab) dirty flag'), ('            // Fade the whole app out before it really closes', '        }\n    }\n}')]
+# Closing asks what it asks on Windows. There is no update restart or fade here: the desktop closes the window its own way.
+CUT['Shell/WindowChrome.cs'] = CUT.get('Shell/WindowChrome.cs', []) + [('            if (App.UpdateRestartPrepared)', '            if (_tray.HideInstead(e)) return;'),('            // Fade the whole app out before it really closes', '        }\n    }\n}')]
 # What another launch hands over (Platform/SingleInstance.cs). Nothing here uninstalls the app, and bringing the window forward is in Platform/MainWindow.Startup.cs.
 CUT['App.xaml.cs'] = CUT.get('App.xaml.cs', []) + [('                if (string.Equals(path, UninstallCloseCommand', '                mw.RestoreAndActivate();\n                if (!string.IsNullOrEmpty(path))')]
 CUT['Shell/ExternalOpen.cs'] = [('        public void RestoreAndActivate()', '    }\n}')]
@@ -470,20 +470,20 @@ CUT['Controls/ColorPickerDialog.cs'] = [('        private void RunEyedropperCore
 LINES['Controls/ColorPickerDialog.cs'] = [(re.compile(r'RunEyedropperCore\(\);'), 'if (await KillerPDF.Services.ScreenColor.PickAsync(this) is { } picked && IsVisible) SetFromColor(picked);'), (re.compile(r'private void RunEyedropper\(\)'), 'private async void RunEyedropper()'), (re.compile(r'_eyedropArmed = true;'), 'if (_eyedropArmed) return; _eyedropArmed = true;'),
     (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 0\)'), r'GradientPoint.Along(\1, \2)'), (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 90\)'), r'GradientPoint.Down(\1, \2)'),
     (re.compile(r'in new\[\] \{ \(Border'), 'in new (AvaloniaProperty, string)[] { (Border')]
-# App Settings shows the choices that do something here (Platform/MainWindow.AppSettings.cs): no tray or updates yet.
+# App Settings shows the choices that do something here (Platform/MainWindow.AppSettings.cs): no updates yet, and the tray only where the desktop has one.
 CUT['Shell/AppSettings.cs'] = [('        private static void Bind(', '    }\n}')]
-LINES['Shell/AppSettings.cs'] = [(re.compile(r'^\s*(?:SyncWhatsNewChecks\(\);|dlg\.WhatsNew\.Click \+=|Bind\(dlg\.WhatsNew,|new Binding\(nameof\(ComboBox\.SelectedIndex\)).*'), ''),
+LINES['Shell/AppSettings.cs'] = [(re.compile(r'^\s*new Binding\(nameof\(ComboBox\.SelectedIndex\).*'), ''),
     (re.compile(r'dlg\.RestoreSession\.SetBinding\(Selector\.SelectedIndexProperty,'), 'Bind(dlg.RestoreSession, RestoreSessionCombo);')]
 CUT['Controls/AppSettingsDialog.cs'] = [('        ShowShortcuts.SetBinding(', '        LinkConfirm = Check(')]
 LINES['Controls/AppSettingsDialog.cs'] = [(re.compile(r'^(\s*)LinkConfirm = Check\('), r'\1Shell.MainWindow.BindShortcutHints(ShowShortcuts); LinkConfirm = Check('),
-    (re.compile(r'Rows\(CloseToTray, ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn\)'), 'Rows(ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn)'),
-    (re.compile(r'Rows\(StartupUpdateCheck, WhatsNew, restoreRow\)'), 'Rows(restoreRow)'),
-    (re.compile(r'CloseToTray\.Focus\(\)'), 'ShowShortcuts.Focus()'), (re.compile(r'\(StyleProperty,'), '(ThemeProperty,'),
+    (re.compile(r'Rows\(CloseToTray, (ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn)\)'), r'Rows(KillerFamily.Shell.CloseToTray.Available ? [CloseToTray, \1] : [\1])'),
+    (re.compile(r'Rows\(StartupUpdateCheck, WhatsNew, restoreRow\)'), 'Rows(WhatsNew, restoreRow)'),
+    (re.compile(r'CloseToTray\.Focus\(\)'), '(CloseToTray.Parent is null ? ShowShortcuts : CloseToTray).Focus()'),(re.compile(r'\(StyleProperty,'), '(ThemeProperty,'),
     (re.compile(r'is Style comboStyle\) RestoreSession\.Style ='), 'is Avalonia.Styling.ControlTheme comboStyle) RestoreSession.Theme =')]
-# The About card. It opens in the main window only. What updates the app and shows its news comes in once there is a release to update to.
-CUT['Shell/About.Extras.cs'] = [('        // ---- About above dialogs and tool windows', '        // ---- Card content that never varies'), ("        // The What's new card (Shell/WhatsNew.cs)", '        /// <summary>"Killer" in the text color')]
+# The About card. It opens in the main window only. What updates the app comes in once there is a release to update to.
+CUT['Shell/About.Extras.cs'] = [('        // ---- About above dialogs and tool windows', '        // ---- Card content that never varies')]
 LINES['Shell/About.Extras.cs'] = [(re.compile(r'IAboutTray, IAboutUpdateRestart'), 'IAboutTray'),
-    (re.compile(r'^\s*(?:if \(_aboutHost is null && .*|if \(ReferenceEquals\(overlay, AboutOverlay\) && _aboutHost .*|Controls\.GrainTexture\.Track\(AboutGrainBrush\);)'), ''),
+    (re.compile(r'^\s*(?:if \(_aboutHost is null && .*|if \(ReferenceEquals\(overlay, AboutOverlay\) && _aboutHost .*|Controls\.GrainTexture\.Track\((?:About|WhatsNew)GrainBrush\);)'), ''),
     (re.compile(r'Loc\("Str_Tagline"\)'), lambda _: r'Loc("Str_Tagline").Replace("Windows", "Linux").Replace("উইন্ডোজ", "লিনাক্স")'),   # the Bengali text spells the name in its own letters
     (re.compile(r'new Hyperlink\(new Run\(text\)\)'), 'new Hyperlink'), (re.compile(r'^(\s*)TextDecorations = null$'), r'\1TextDecorations = null, Text = text'),
     (re.compile(r'\belse FadePanelOut\(overlay\);'), 'FadePanelOut(overlay);'), (re.compile(r' \?\? _aboutHost \?\? this'), ' ?? this')]

@@ -61,6 +61,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         ShareGrain();
         ToneToolbar();
         SizeTabBands();
+        SpaceWhatsNewNotes();
+        ClipWhatsNewNotes();
         foreach (var pane in Panes)
         {
             pane.RefreshSelectionAccentExt();
@@ -78,7 +80,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
     private void Zoom(int way) => ActiveViewer.StepZoomByUser(way > 0);
     private void OnKeys(object? sender, KeyEventArgs e)
     {
-        if (HandleSignaturePickerKey(e) || HandleToolSearchKey(e) || HandleDocumentToolsKey(e)) return;
+        if (WhatsNewOwnsKey(e) || HandleSignaturePickerKey(e) ||HandleToolSearchKey(e) || HandleDocumentToolsKey(e)) return;
         // The document's text takes these while it has the keyboard, but a selected mark moves with the arrow keys.
         if (DocumentSurface.Reading(e.Source) is not null && DocumentSurface.IsReadingNavigation(e.Key, e.KeyModifiers)
             && !(SelectionCount() > 0 && e.Key is Key.Left or Key.Right or Key.Up or Key.Down)) return;
@@ -125,7 +127,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (true, Key.A) when !typing => PageList.IsKeyboardFocusWithin ? PageList.SelectAll : SelectAllInView,
             (true, Key.W) when shift => () => ActiveViewer.CloseOtherTabsExt(),
             (true, Key.Q) when shift => ActiveViewer.CloseAllTabsExt,
-            (true, Key.Q) => () => Close(),
+            (true, Key.Q) => _tray.Exit,
             (true, Key.D) when !shift => () => DocInfo_Click(this, e),
             (false, Key.F1) when e.KeyModifiers == KeyModifiers.None => ToggleShortcutsCard,
             (true, _) when !e.KeyModifiers.HasFlag(KeyModifiers.Alt) && (e.KeySymbol == "?" || e.Key == Key.OemQuestion) => ToggleShortcutsCard,

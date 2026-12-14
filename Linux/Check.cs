@@ -97,7 +97,7 @@ static class Check
                 else if (verb == "drawn") answer = Drawn(window);
                 else if (verb == "glide") answer = Glide(window, rest.Split(' '));
                 else answer = window.Drive(verb, rest);
-                if (!window.IsVisible) answer = "the window has closed";
+                if (!window.IsVisible) answer = app.Windows.Contains(window) ? "the window is hidden" : "the window has closed";
                 else if (!timed && verb is not ("wait" or "shot" or "state" or "focus" or "leftover" or "drawn" or "glide"))
                 {
                     Quiet(window);

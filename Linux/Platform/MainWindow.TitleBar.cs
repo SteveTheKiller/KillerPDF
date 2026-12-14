@@ -33,8 +33,10 @@ public sealed partial class MainWindow
         var over = (Grid)RootBorder.Child!;
         WireShortcutsSheet();
         WireAboutSheet();
+        WireWhatsNewSheet();
         over.Children.Add(ShortcutsOverlay);   // a long job's cover goes beside it, over the whole window
         over.Children.Add(AboutOverlay);
+        over.Children.Add(WhatsNewOverlay);
         over.Children.Add(_resizeEdges = ResizeEdges());
         // The desktop only lets a window move or resize while a button is held, so the card's Move and Size take hold at the next press.
         AddHandler(PointerPressedEvent, RunArmedCommand, RoutingStrategies.Tunnel);
