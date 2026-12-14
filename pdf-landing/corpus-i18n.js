@@ -62,14 +62,16 @@
     var table = tables[lang], out = [];
     if (!table) return null;
     for (var i = 0; i < parts.length; i++) {
-      var key = parts[i].key, text = /[A-Za-z]/.test(key) ? table[key] : key;   // a lone date needs no translation
+      // A date on its own needs no translation. It sits in a narrow result card, so it takes the short form.
+      var key = parts[i].key, alone = !/[A-Za-z]/.test(key), text = alone ? key : table[key];
+      var month = alone ? '2-digit' : 'long', day = alone ? '2-digit' : 'numeric';
       if (text == null) return null;
       out.push(text.replace(/\{(\d+)\}/g, function (all, n) {
         var value = parts[i].values[n - 1];
         return value instanceof Date
-          ? new Intl.DateTimeFormat(locale(lang), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(value)
+          ? new Intl.DateTimeFormat(locale(lang), { year: 'numeric', month: month, day: day, timeZone: 'UTC' }).format(value)
           : value === undefined ? all : value;
-      }));
+      }).replace(/\.\.(?= |$)/g, '.'));   // a Russian or Hungarian date brings its own period
     }
     // Chinese and Japanese sentences follow each other without a space; a step number still gets one.
     return out.reduce(function (all, text) { return all + (/^(ja|zh|zh-cn)$/.test(lang) && !/^\d+\.$/.test(all) ? '' : ' ') + text; });

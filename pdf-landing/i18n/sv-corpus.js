@@ -35,7 +35,7 @@
   "Inputs tested": "Testade indatafiler",
   "Rejected or skipped": "Avvisade eller överhoppade",
   "Crashes": "Krascher",
-  "Timeouts": "Tidsgränsöverskridanden",
+  "Timeouts": "Tidsgräns nådd",
   "Tested": "Testad",
   "This measures batch opening and saving, not rendering accuracy or PDF conformance.": "Detta mäter öppning och sparning av många filer i följd, inte renderingsnoggrannhet eller PDF-överensstämmelse.",
   "{1} opened a {2}-page document in {3} seconds against {4}'s {5} seconds, with half the peak memory, and rendered three {6}-line A{7} CAD sheets in {8} seconds against {9}.": "{1} öppnade ett dokument på {2} sidor på {3} sekunder mot {5} sekunder för {4}, med hälften så hög toppminnesanvändning, och renderade tre CAD-ark i formatet A{7} med {6} linjer vardera på {8} sekunder mot {9} sekunder.",
