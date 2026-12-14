@@ -49,7 +49,6 @@ internal sealed class PageLabelsDialog : Window
         // Add range is an icon over the ranges; each range has its own remove icon.
         Button addRange = DialogParts.IconAction("Str_PageLabels_AddRange", 0xE710, (_, _) => AddRow(null));
         DockPanel header = DialogParts.Header(string.Empty, addRange);
-        header.Children.Remove(header.Children.OfType<TextBlock>().First());
         header.Children.Add(ColumnLabels());
         DockPanel.SetDock(header, Dock.Top);
         body.Children.Add(header);
