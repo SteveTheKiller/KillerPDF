@@ -50,6 +50,17 @@ public sealed class ToolbarAvailabilityTests
         Assert.False(ToolbarAvailability.MainEnabled("draw", ReadingBook));
     }
 
+    [Theory]
+    [InlineData("close")]
+    [InlineData("search")]
+    public void CloseAndFindTextWorkOnABookAsTheirKeysDo(string id)
+    {
+        Assert.True(ToolbarAvailability.MainEnabled(id, ReadingBook));
+        Assert.True(ToolbarAvailability.GroupEnabled(id, ReadingBook));
+        Assert.True(ToolbarAvailability.MainEnabled(id, ThreePagesSecondSelected));
+        Assert.False(ToolbarAvailability.MainEnabled(id, NoDocument));
+    }
+
     [Fact]
     public void MergeNeedsNoDocumentBecauseItBuildsANewOne()
     {

@@ -26,6 +26,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Edit page labels and Accessibility review open again. Both have stopped with an error since 1.9.8.
 - The Outline panel shows new bookmarks right after Create bookmarks from headings, and points at the right pages after Insert table of contents.
 - Grid keeps its pages in order after a page edit. One could end up at the end, so page 3 followed page 1.
+- Close and Find Text on the toolbar work with an EPUB or DjVu book open. They stayed gray, though Ctrl+W and Ctrl+F worked.
+- A word found in an EPUB book is highlighted as one box instead of one for each letter.
 - The zoom box and the footer show the real zoom after a page edit. In Single Page and Two-Page view they could show about half of it until you zoomed again.
 - In Guided tasks, Cancel and Run no longer grow taller when Open appears beside them.
 - Next and previous difference in a comparison scroll to the difference. The counter moved, but one further down the page stayed out of sight.

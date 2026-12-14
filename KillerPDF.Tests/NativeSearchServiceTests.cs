@@ -183,6 +183,26 @@ public sealed class NativeSearchServiceTests
         Assert.Equal(28.8, second.top, 12);
     }
 
+    // A justified EPUB line places each letter by itself. Letters that follow each other on a line are one box; the same
+    // word broken over two lines is one box on each. 10 DjVu pixels are 2.4 points.
+    [Fact]
+    public void LettersPlacedOneByOneAreOneHighlightOnEachLine()
+    {
+        using var revision = new PdfCapturedReadRevision(PdfReadSnapshot.OpenDjvu(Page("ABCD",
+            Zone(10, 80, 10, 20, 0, 1), Zone(20, 80, 10, 20, 1, 1), Zone(31, 80, 9, 20, 2, 1), Zone(10, 20, 10, 20, 3, 1))));
+
+        var hit = Assert.Single(SearchService.Search(new CurrentSearchSnapshot([], []) { NativeRevision = revision },
+            "ABCD", false, false, CancellationToken.None).Hits);
+
+        Assert.Equal(2, hit.Areas.Count);
+        Assert.Equal(2.4, hit.Areas[0].Left, 12);
+        Assert.Equal(9.6, hit.Areas[0].Right, 12);
+        Assert.Equal(19.2, hit.Areas[0].Bottom, 12);
+        Assert.Equal(24.0, hit.Areas[0].Top, 12);
+        Assert.Equal(4.8, hit.Areas[1].Right, 12);
+        Assert.Equal(9.6, hit.Areas[1].Top, 12);
+    }
+
     // One zone (10,20,30,40) on a 100x200 page at 300 dpi is the rectangle x 2.4..9.6, y 4.8..14.4 (the points are
     // 0.24 of a DjVu pixel). Its text "A A" has 3 characters, so each character takes 7.2 / 3 = 2.4 of the width.
     // Hit 0 is character 0 (x 2.4..4.8) and hit 1 is character 2 (x 7.2..9.6); the height is not clearly greater
