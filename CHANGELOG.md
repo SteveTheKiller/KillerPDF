@@ -27,6 +27,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The Outline panel shows new bookmarks right after Create bookmarks from headings, and points at the right pages after Insert table of contents.
 - Grid keeps its pages in order after a page edit. One could end up at the end, so page 3 followed page 1.
 - The zoom box and the footer show the real zoom after a page edit. In Single Page and Two-Page view they could show about half of it until you zoomed again.
+- Next and previous difference in a comparison scroll to the difference. The counter moved, but one further down the page stayed out of sight.
+- Ending a comparison goes back to the page you were on before it.
+- Split view opens with two equal panes when the window has no room to double. The second pane took everything the window grew and could be twice as wide as the first.
+- Dragging a tab to the other pane shows that document's title, pages and outline. They stayed on the document left behind.
+- In split view, the footer names the page of the pane you are in, and a page is sharp after you resize the other pane or the window.
 - In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
 - The keyboard map in the shortcuts list stays lit after you save a changed shortcut. Every key went dark until you picked a layer.
 - In Guided tasks, Cancel and Run no longer grow taller when Open appears beside them.

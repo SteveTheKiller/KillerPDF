@@ -272,6 +272,9 @@ public partial class MainWindow
         ViewerB.ShowDifferenceRegionsExt(_comparisonRegionPage, _comparisonRegionWidth,
             _comparisonRegionHeight, _comparisonRegions, _comparisonRegionIndex);
         ComparisonRegionText.Text = $"{_comparisonRegionIndex + 1}/{_comparisonRegions.Count}";
+        // The other pane follows this one.
+        ActiveViewer.BringDifferenceIntoViewExt(_comparisonRegionPage, _comparisonRegionWidth,
+            _comparisonRegionHeight, _comparisonRegions[_comparisonRegionIndex]);
     }
 
     private void SetComparisonRegions(int page, int width, int height,

@@ -2115,7 +2115,8 @@ namespace KillerPDF.Controls
                         // TextBox guard swallows every shortcut), so arrows and PageUp/Down did
                         // nothing until a click. Do not take focus back from a control the user
                         // reached while the initial render was completing, such as a signature picker.
-                        if (Window.GetWindow(this) is { IsActive: true }
+                        // A pane drawn while the other one is in use leaves the keyboard there.
+                        if (Window.GetWindow(this) is { IsActive: true } && Host?.IsViewerFocused(this) != false
                             && ReferenceEquals(Keyboard.FocusedElement, focusBeforeInitialRender)
                             && Keyboard.FocusedElement is not TextBox { IsReadOnly: false })
                             FocusDocumentView();
@@ -2238,6 +2239,9 @@ namespace KillerPDF.Controls
             // in (the last render zoom stays at the earlier, higher value).
             if (applyIdx >= 0 && HasReadDocument && _viewMode != ViewMode.Grid)
             {
+                // A pane without focus is sharpened when it gets focus. Until then its smoothly scaled page shows
+                // instead of detail drawn pixel for pixel at the old zoom, which loses lines of text when scaled.
+                if (_inOwnSessionScope) CancelVisibleRefinement();
                 StartRerenderTimer();
             }
         }

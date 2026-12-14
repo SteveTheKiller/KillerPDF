@@ -20,7 +20,8 @@ public partial class PdfViewer
     private void PresentCurrentPageStatus(string? positionStatus = null)
     {
         int page = _currentPage;
-        if (!HasReadDocument || page < 0 || page >= ReadPageCount
+        // A pane working on its own document stands in for the focused one meanwhile; the footer is not its to write.
+        if (!HasReadDocument || page < 0 || page >= ReadPageCount || _inOwnSessionScope
             || Host?.IsViewerFocused(this) == false) return;
         SetStatus(positionStatus ?? string.Format(Loc("Str_PageOf"), page + 1, ReadPageTotal) + $" - {DisplayZoomPct():F0}%");
         if (VisibleCanvasForPage(page)?.Parent is Grid grid && grid.Children.Count > 0

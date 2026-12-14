@@ -74,9 +74,12 @@ namespace KillerPDF.Controls
         internal void ShowDifferenceRegionsExt(int page, int sourceWidth, int sourceHeight,
             IReadOnlyList<DifferenceRegion> regions, int selectedRegion = -1)
             => ShowDifferenceRegions(page, sourceWidth, sourceHeight, regions, selectedRegion);
+        internal void BringDifferenceIntoViewExt(int page, int sourceWidth, int sourceHeight, DifferenceRegion region)
+            => BringDifferenceIntoView(page, sourceWidth, sourceHeight, region);
         internal void ClearDifferenceRegionsExt() => ClearDifferenceRegions();
         internal void ShowMissingComparisonPageExt(int page, string text)
             => ShowMissingComparisonPage(page, text);
+        internal void PresentPageStatusExt() => PresentCurrentPageStatus(FitPageStatus(_currentPage));
         internal string? CurrentFilePathExt => _currentFile;
         internal int PageCountExt => ReadPageCount;
         internal (string Label, string Details, bool Metric, string Pixels, string Inches,
@@ -156,8 +159,11 @@ namespace KillerPDF.Controls
         }
         internal void RestoreComparisonViewStateExt(ComparisonViewState state)
         {
+            // The page first: the view lays out at the page it finds here, after the jump below has run.
+            int page = Math.Clamp(state.Page, 0, Math.Max(0, PageCountExt - 1));
+            _currentPage = page;
             ApplyViewMode(state.View, force: true);
-            NavigateToPageExt(Math.Clamp(state.Page, 0, Math.Max(0, PageCountExt - 1)));
+            NavigateToPageExt(page);
             _fitMode = state.Fit;
             if (state.Fit == FitMode.Width) FitToWidth();
             else if (state.Fit == FitMode.Page) FitToPage();
