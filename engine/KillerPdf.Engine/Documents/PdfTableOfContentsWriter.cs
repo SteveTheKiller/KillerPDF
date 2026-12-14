@@ -1,5 +1,6 @@
 using KillerPdf.Engine.Authoring;
 using KillerPdf.Engine.Editing;
+using KillerPdf.Engine.Objects;
 
 namespace KillerPdf.Engine.Documents;
 
@@ -28,6 +29,9 @@ public static class PdfTableOfContentsWriter
         int pageCount = Math.Max(1, (plan.Entries.Count + rowsPerPage - 1) / rowsPerPage);
         var pageEditor = new PdfIncrementalPageEditor(document);
         var links = new List<LinkPlacement>();
+        // A document's own page labels stay with their pages. Without any, pages are counted from the
+        // front, so every one after the contents moves up by the pages inserted here.
+        bool labeled = PdfPageTree.Read(document).Catalog.ContainsKey(new PdfName("PageLabels"u8));
 
         for (int tocPageIndex = 0; tocPageIndex < pageCount; tocPageIndex++)
         {
@@ -46,7 +50,9 @@ public static class PdfTableOfContentsWriter
                     - row * options.RowHeight - options.EntryFontSize;
                 double left = options.LeftMargin + entry.Depth * options.IndentWidth;
                 string title = Latin1(entry.Title);
-                string label = Latin1(entry.PageLabel ?? string.Empty);
+                string label = labeled || entry.PageIndex is not { } target
+                    ? Latin1(entry.PageLabel ?? string.Empty)
+                    : (target + pageCount + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
                 int leaderCount = Math.Max(2, (int)((pageWidth
                     - options.RightMargin - left) / (options.EntryFontSize * 0.52))
                     - title.Length - label.Length - 2);

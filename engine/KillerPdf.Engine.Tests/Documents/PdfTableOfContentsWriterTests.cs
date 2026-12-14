@@ -57,6 +57,34 @@ public sealed class PdfTableOfContentsWriterTests
             Assert.False(string.IsNullOrWhiteSpace(link.Description)));
     }
 
+    // A document without page labels is counted again from the new first page. One with labels keeps them.
+    [Theory]
+    [InlineData(false, 1, new[] { "2", "4" })]
+    [InlineData(false, 2, new[] { "3", "5" })]
+    [InlineData(true, 1, new[] { "i", "A-3" })]
+    public void PrintedNumbersAreTheOnesTheReaderSeesAfterwards(bool labeled, int contentsPages, string[] expected)
+    {
+        var builder = new PdfDocumentBuilder().AddBlankPage().AddBlankPage().AddBlankPage();
+        if (labeled)
+            builder.AddPageLabelRange(0, PdfPageLabelStyle.LowerRoman)
+                .AddPageLabelRange(2, PdfPageLabelStyle.Decimal, "A-", 3);
+        PdfDocument source = PdfDocument.Open(builder
+            .AddBookmark("Chapter", 0).AddBookmark("Section", 2).Build());
+
+        PdfTableOfContentsWriteResult result = PdfTableOfContentsWriter.Write(source,
+            new PdfTableOfContentsWriteOptions { RowHeight = contentsPages == 1 ? 16 : 400 });
+        PdfDocument output = PdfDocument.Open(result.Document);
+
+        Assert.Equal(contentsPages, result.InsertedPageCount);
+        int[] pages = [.. Enumerable.Range(0, contentsPages)];
+        string[] printed = [.. System.Text.RegularExpressions.Regex.Matches(
+            PdfStructuredExport.ToPlainText(output, pages), @"\.{3,} (\S+)").Select(match => match.Groups[1].Value)];
+        Assert.Equal(expected, printed);
+        IReadOnlyList<string> labels = PdfPageLabelReader.Read(output);
+        Assert.Equal(expected, pages.SelectMany(page => PdfLinkReader.ReadPage(output, page))
+            .Select(link => labels[link.DestinationPageIndex!.Value]));
+    }
+
     [Fact]
     public void ContentsPagesTakeTheDocumentsOwnPageSize()
     {
