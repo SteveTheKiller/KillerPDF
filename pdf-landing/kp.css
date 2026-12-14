@@ -1285,5 +1285,7 @@ html[dir="rtl"] :is(pre, .codeblock, .code-block) { text-align: left; }
 /* Names built from several pieces keep their order. */
 html[dir="rtl"] :is(.tb-mcp-wordmark, .page-title) { direction: ltr; }
 /* The corner dots stay at the right, where the left-hand text now starts. */
-html[dir="rtl"] .statusbar .left { padding-right: 10px; }
-html[dir="rtl"] .statusbar .right { padding-right: 0; text-align: left; }
+@media (min-width: 761px) {
+  html[dir="rtl"] .statusbar .left { padding-right: 10px; }
+  html[dir="rtl"] .statusbar .right { padding-right: 0; text-align: left; }
+}
