@@ -142,13 +142,14 @@ namespace KillerPDF.Shell
             target.AdoptSessionExt(s, insert);
 
             FocusPane(target);               // swaps s into the shared fields and moves the chrome
+            // The source pane first, with its own fields and its own tiles restored for the call. Drawing a
+            // document also writes the title, page list, outline and page count, so the pane the tab went to
+            // draws last and the window describes it.
+            source.WithOwnSession(source.RenderActiveSessionExt);
             // This pane has never drawn this document. A deferred tab (restored, never clicked) has
             // no document yet, and SwitchToTab will not load the tab that is already active.
             if (s.Doc == null && s.DeferredPath != null) target.MaterializeDeferredExt(s);
             else target.RenderActiveSessionExt();
-
-            // And the source pane, with its own fields and its own tiles restored for the call.
-            source.WithOwnSession(source.RenderActiveSessionExt);
 
             source.CleanupTabTransforms();   // drop the drag offset the grabbed tab still carries
             source.RebuildTabStripExt();

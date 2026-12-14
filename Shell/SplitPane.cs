@@ -265,14 +265,11 @@ namespace KillerPDF.Shell
             // grow the window by pane A's full width, so keeping pane A at its size would squeeze
             // pane B down to the bare minimum - a lopsided split nobody asked for on a window that
             // is plainly big enough for two. When the window cannot grow that far, split what is
-            // already there evenly instead (2026-08-01). The exact round-trip (pane A keeps
+            // there, with whatever it did grow, evenly instead (2026-08-01). The exact round-trip (pane A keeps
             // its size, the window grows to match) stays the behavior whenever there IS room.
             bool evenSplit = !_restoringSplit && grow + 0.5 < aNow + SplitGutter;
             if (evenSplit)
-            {
-                _paneAWidth = Math.Max(MinPaneWidth, (aNow - SplitGutter) / 2);
-                bTarget     = Math.Max(MinPaneWidth, aNow - SplitGutter - _paneAWidth);
-            }
+                (_paneAWidth, bTarget) = Services.PaneWidths.Even(aNow, grow, SplitGutter, MinPaneWidth);
             // Remembered so closing an even split gives back only what the window grew.
             _splitEvenGrow = evenSplit ? grow : -1;
 
@@ -573,6 +570,10 @@ namespace KillerPDF.Shell
             finally { _focusingPane = false; }
             UpdateSignaturePlacementHint();
             UpdateStampIndicator();
+            // The footer names this pane's page. A comparison keeps its own result there.
+            if (!_comparisonActive) pane.PresentPageStatusExt();
+            // Sharpening a zoom or resize that happened while this pane had no focus waited for it.
+            if (pane.HasReadDocumentExt) pane.StartRerenderTimer();
 
             // No render here. Each pane keeps its own tile tree, so its document stays painted
             // whether or not it has focus - focus moves the chrome, not the pixels. A

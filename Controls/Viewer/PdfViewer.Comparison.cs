@@ -122,4 +122,18 @@ public partial class PdfViewer
             canvas.Children.Add(box);
         }
     }
+
+    // Scrolls no further than it takes to show the difference, so the page it is on stays the current one.
+    private void BringDifferenceIntoView(int page, int sourceWidth, int sourceHeight, DifferenceRegion region)
+    {
+        Canvas? canvas = VisibleCanvasForPage(page);
+        if (canvas is null || sourceWidth <= 0 || sourceHeight <= 0) return;
+        double sx = canvas.ActualWidth / sourceWidth;
+        double sy = canvas.ActualHeight / sourceHeight;
+        double margin = canvas.ActualHeight * 0.02;
+        var target = new Rect(region.X * sx - margin, region.Y * sy - margin,
+            region.Width * sx + 2 * margin, region.Height * sy + 2 * margin);
+        target.Intersect(new Rect(0, 0, canvas.ActualWidth, canvas.ActualHeight));
+        canvas.BringIntoView(target);
+    }
 }
