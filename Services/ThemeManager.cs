@@ -1147,6 +1147,10 @@ namespace KillerPDF.Services
             // The title bar lost 3px at the bottom. The file name takes a 3px top margin, so it stays centered
             // where it was and only the toolbar moves up. The logo row's offset lives in TitleLogoTransform.
             SetIfAbsent("FileNameMargin", new Thickness(16, flatTitle ? 0 : 3, 12, 0));
+            // The open database's button (TitleNameButton): an outline 21px tall in the 29px bar, or on a flat
+            // theme a raised caption button as tall as the others.
+            SetIfAbsent("TitleNameInset", flatTitle ? new Thickness(8, 0, 0, 0) : new Thickness(8, 4, 0, 4));
+            SetIfAbsent("TitleNameEdge", new Thickness(flatTitle ? 0 : 1));
             // The app (mono) slot: Killer Sans UI, the family UI face, over the Segoe stack. It is
             // completed here rather than in AppStyles.xaml so 98SE can state its own face; a font
             // picked in Fonts still overrides it from the top-level application dictionary.
