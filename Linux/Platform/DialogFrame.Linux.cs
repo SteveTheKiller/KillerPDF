@@ -156,8 +156,14 @@ internal static partial class DialogFrame
         win.Opened += (_, _) =>
         {
             if (DeclaredMinimums.TryGetValue(win, out _)) return;
+            // One sized by its content still has the window system's own starting size here, and gets its real one in the first layout.
+            if (win.SizeToContent == SizeToContent.Manual) Hold();
+            else Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (win.IsVisible) Hold(); }, Avalonia.Threading.DispatcherPriority.Loaded);
+        };
+        void Hold()
+        {
             win.MinWidth = Math.Max(win.MinWidth, Math.Min(win.Bounds.Width, SystemParameters.WorkArea.Width));
             win.MinHeight = Math.Max(win.MinHeight, Math.Min(win.Bounds.Height, SystemParameters.WorkArea.Height));
-        };
+        }
     }
 }
