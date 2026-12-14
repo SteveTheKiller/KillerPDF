@@ -4,9 +4,9 @@ All notable changes to KillerPDF are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.9.12] - Unreleased
+## [2.0.0] - Unreleased
 
-1.9.12 moves a page's own text by dragging it, keeps working on PDFs with a damaged object, merges forms that use the same field names, copies labels in reading order on pages that are themselves turned, turns a link's right-click menu into a row of tiles and marks the document tab under the pointer.
+2.0.0 moves a page's own text by dragging it, keeps working on PDFs with a damaged object, merges forms that use the same field names, copies labels in reading order on pages that are themselves turned, turns a link's right-click menu into a row of tiles and marks the document tab under the pointer.
 
 ### Fixed
 

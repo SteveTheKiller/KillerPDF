@@ -366,7 +366,7 @@ public sealed class CardMenuTests
         Assert.Contains("void ShowObjectCard(PdfViewer viewer, ViewerObjectCard card, UIElement target);", Read("Features", "Viewer", "IViewerHost.cs"));
     }
 
-    // 1.9.12: a link's right-click is one row of three tiles, Open Link, Copy Link Address and Remove Link from PDF,
+    // 2.0.0: a link's right-click is one row of three tiles, Open Link, Copy Link Address and Remove Link from PDF,
     // the same in every view, with no nav row or header. None names a shortcut: Ctrl+C and Delete act on the
     // selection, never on a link.
     [Fact]
