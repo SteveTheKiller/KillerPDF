@@ -120,6 +120,7 @@ public sealed partial class MainWindow
         (KeyModifiers.Control, Key.H) => ShowReplaceBar,
         (KeyModifiers.Control, Key.P) => () => Print_Click(this, e),
         (KeyModifiers.Control | KeyModifiers.Shift, Key.G) => OpenSidebarSigning,
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.D) => ShowDocumentToolsPanel,
         (KeyModifiers.Alt, Key.M) => ToggleToolbarHidden,
         (KeyModifiers.Alt, Key.B) => ToggleToolMenuFloating,
         (KeyModifiers.Alt | KeyModifiers.Shift, Key.G) => _themePicker.ToggleFilmGrain,

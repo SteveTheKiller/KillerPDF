@@ -63,6 +63,8 @@
     <Shared Include="..\Shell\Signing.cs;..\Shell\SignaturePlacement.cs;..\Shell\SignatureEditor.cs;..\Shell\Stamps.cs;..\Shell\TextStamps.cs;..\Controls\StampWindow.cs;..\Controls\StampInput.cs;..\Controls\TextStampDialogs.cs;..\Controls\PageWindowLayout.cs;..\Controls\PageWindowSizing.cs;..\Controls\PageNavButtons.cs;..\Controls\SwatchRow.cs;..\Controls\SideArrow.cs;..\Shell\Rotate.cs" />
     <!-- The sidebar's comments, attachments, layers and signatures, and the dialogs they open. -->
     <Shared Include="..\Shell\DocumentTools.cs;..\Shell\Certificates.cs;..\Shell\ExpandedShortcuts.cs;..\Controls\AttachmentEditorDialog.cs;..\Controls\LayerEditorDialog.cs;..\Controls\DocumentReportDialog.cs;..\Controls\SignDocumentDialog.cs;..\Controls\CertificateCatalogDialog.cs" />
+    <!-- The Document tools panel's own dialogs. -->
+    <Shared Include="..\Shell\ToolBadge.cs;..\Controls\TableOfContentsDialog.cs;..\Controls\InitialViewDialog.cs;..\Controls\PortfolioEditorDialog.cs;..\Controls\PortfolioStructureDialog.cs;..\Controls\NavigationRepairDialog.cs;..\Controls\BookmarkDetectionDialog.cs;..\Controls\BookmarkReviewDialog.cs;..\Controls\PageLabelsDialog.cs" />
     <!-- The shortcuts card and its keyboard map, the language menu, App Settings and About. Kit/AppServices.cs answers for updates and signatures. -->
     <Shared Include="..\Shell\KeyboardMapOverlay.cs;..\Shell\ShortcutToggle.cs;..\Controls\ShortcutCustomizeDialog.cs;..\Controls\OverlayFocus.cs;..\Shell\Language.cs;..\Shell\Language.Extras.cs;..\Controls\LanguageMenu.cs;..\Controls\LanguageFlags.cs" />
     <Shared Include="..\Shell\AppSettings.cs;..\Controls\AppSettingsDialog.cs;..\Shell\About.cs;..\Shell\About.Extras.cs;..\Features\About\*.cs" />

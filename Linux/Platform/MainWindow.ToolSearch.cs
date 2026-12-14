@@ -12,8 +12,11 @@ internal static class NotHereYet
     internal static bool Contains(string labelKey) => Labels.Contains(labelKey);
     private static readonly HashSet<string> Labels =
     [
-        .. ShortcutTable.DocumentToolKeys.Select(tool => tool.LabelKey),
-        "Str_DocumentTools", "Str_Rail_DocumentTools", "Str_Watch_Title", "Str_Menu_Scan", "Str_Menu_ConvertOffice",
+        // Left out of the Document tools panel too: see DocumentTools.cs in wpf2cs.py.
+        "Str_DocumentTools_Preflight", "Str_CM_Title", "Str_DocumentTools_Separations", "Str_DocumentTools_Accessibility",
+        "Str_DocumentTools_StructuralComparison", "Str_Guided_Title", "Str_DocumentTools_Macros", "Str_DocumentTools_DataMerge",
+        "Str_DocumentTools_FormData", "Str_DocumentTools_BookmarkData", "Str_DocumentTools_ProductionLayouts",
+        "Str_Watch_Title", "Str_Menu_Scan", "Str_Menu_ConvertOffice",
         "Str_Ctx_OcrPage", "Str_Ocr_Region", "Str_Ocr_ScanToText", "Str_Lbl_Rotate", "Str_ColorCorrection", "Str_TT_ComparePDFs",
         "Str_KS_FileSize", "Str_KS_SidebarSide", "Str_KS_MoveWindow", "Str_KS_ResizeWindow",
         "Str_Sidebar_Left", "Str_Sidebar_Right", "Str_Sidebar_Top", "Str_Sidebar_Bottom",
@@ -23,9 +26,6 @@ internal static class NotHereYet
 
 public sealed partial class MainWindow
 {
-    private sealed record DocumentTool(char? Key, bool Enabled, Action Run);
-    private static List<DocumentTool> DocumentToolsForState() => [];
-
     /// <summary>Runs a command from the shortcut table by its built-in key, past the moved keys and the off switch.</summary>
     private void RunShortcut(KsCap cap)
     {

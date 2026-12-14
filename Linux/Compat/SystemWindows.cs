@@ -177,7 +177,9 @@ namespace System.Windows.Input
         private static readonly KeyboardDevice Keys = new();
         public object MostRecentInputDevice => Keyboard.UsedLast ? Keys : MouseDevice.Primary;
     }
-    public enum FocusNavigationDirection { First, Next, Previous }
+    /// <summary>A pen counts as the mouse here.</summary>
+    public sealed class StylusDevice { private StylusDevice() { } }
+    public enum FocusNavigationDirection { First, Next, Previous, Left, Right, Up, Down }
     public sealed record TraversalRequest(FocusNavigationDirection Direction);
     public static class ModifierKeys
     {

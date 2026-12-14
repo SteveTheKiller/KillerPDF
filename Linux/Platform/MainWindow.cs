@@ -68,7 +68,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
     private void Zoom(int way) => _viewer.StepZoomByUser(way > 0);
     private void OnKeys(object? sender, KeyEventArgs e)
     {
-        if (HandleSignaturePickerKey(e) || HandleToolSearchKey(e)) return;
+        if (HandleSignaturePickerKey(e) || HandleToolSearchKey(e) || HandleDocumentToolsKey(e)) return;
         if (AsShortcut(e) is not { } shortcut) return;
         RunKey(shortcut);
         if (shortcut.Handled) e.Handled = true;
@@ -134,8 +134,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (false, Key.F8) => () => SetViewMode(ViewMode.Grid),
             (false, Key.F11) => ToggleFullScreen,
             (false, Key.F9) when !_fullScreen => () =>SidebarToggle_Click(this, new RoutedEventArgs()),
-            (_, >= Key.D1 and <= Key.D6) when alt && RailPanelButtons().ElementAt(e.Key - Key.D1) is { Button.IsEnabled: true } rail => () => OpenSidebarPanel(rail.Panel),
-            (_, >= Key.NumPad1 and <= Key.NumPad6) when alt && RailPanelButtons().ElementAt(e.Key - Key.NumPad1) is { Button.IsEnabled: true } rail => () => OpenSidebarPanel(rail.Panel),
+            (_, >= Key.D1 and <= Key.D7) when alt && RailPanelButtons().ElementAt(e.Key - Key.D1) is { Button.IsEnabled: true } rail => () => OpenSidebarPanel(rail.Panel),
+            (_, >= Key.NumPad1 and <= Key.NumPad7) when alt && RailPanelButtons().ElementAt(e.Key - Key.NumPad1) is { Button.IsEnabled: true } rail => () => OpenSidebarPanel(rail.Panel),
             (_, Key.Left) when alt => () => NavHistoryGo(back: true),
             (_, Key.Right) when alt => () => NavHistoryGo(back: false),
             (false, Key.PageDown) when !typing => () => _viewer.NavigateToPageExt(Math.Min(last, page + 1)),

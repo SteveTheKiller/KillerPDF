@@ -239,6 +239,7 @@ public static class TreeExtensions
     {
         public bool MoveFocus(System.Windows.Input.TraversalRequest request)
         {
+            if (request.Direction >= System.Windows.Input.FocusNavigationDirection.Left) return MoveAcross(e, request.Direction);
             var stops = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(e).OfType<Avalonia.Controls.Control>().Where(c => c.Focusable && c.IsEffectivelyEnabled && c.IsEffectivelyVisible && c.IsTabStop).ToList();
             int at = stops.FindIndex(c => c.IsFocused);
             var next = request.Direction switch
@@ -250,6 +251,29 @@ public static class TreeExtensions
             return next?.Focus() == true;
         }
         public static AvaloniaProperty VisibilityProperty => Wpf.VisibilityProperty;
+    }
+    /// <summary>To the nearest one on that side on the screen, among what scrolls together with it.</summary>
+    private static bool MoveAcross(Avalonia.Controls.Control from, System.Windows.Input.FocusNavigationDirection way)
+    {
+        if (Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<Avalonia.Controls.ScrollViewer>(from) is not { } area) return false;
+        static Point Middle(Avalonia.Controls.Control c) => c.PointToScreen(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2));
+        Point start = Middle(from);
+        (double Along, double Aside) Away(Avalonia.Controls.Control c)
+        {
+            Point at = Middle(c);
+            double x = at.X - start.X, y = at.Y - start.Y;
+            return way switch
+            {
+                System.Windows.Input.FocusNavigationDirection.Left => (-x, Math.Abs(y)),
+                System.Windows.Input.FocusNavigationDirection.Right => (x, Math.Abs(y)),
+                System.Windows.Input.FocusNavigationDirection.Up => (-y, Math.Abs(x)),
+                _ => (y, Math.Abs(x)),
+            };
+        }
+        return Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(area).OfType<Avalonia.Controls.Control>()
+            .Where(c => c != from && c.Focusable && c.IsEffectivelyEnabled && c.IsEffectivelyVisible && c.IsTabStop)
+            .Select(c => (Stop: c, Off: Away(c))).Where(c => c.Off.Along > 4 && c.Off.Along >= c.Off.Aside / 2)
+            .OrderBy(c => c.Off.Along + 2 * c.Off.Aside).FirstOrDefault().Stop?.Focus(Avalonia.Input.NavigationMethod.Directional) == true;
     }
     extension(Avalonia.Controls.ToolTip tip)
     {

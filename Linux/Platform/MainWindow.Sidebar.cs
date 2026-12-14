@@ -30,7 +30,6 @@ public sealed partial class MainWindow
 
     private const bool PairedThumbnailsActive = false;
     private void ApplyPageThumbnailLayout() { }
-    private static void RefreshDocumentToolsPanel() { }   // that panel comes in with the document tools
 
     private Grid BesideSidebar(Avalonia.Controls.Control content)
     {
@@ -106,12 +105,14 @@ public sealed partial class MainWindow
     [
         (SidebarPagesTab, SidebarPanel.Pages), (SidebarOutlinesTab, SidebarPanel.Outlines), (SidebarCommentsTab, SidebarPanel.Comments),
         (SidebarAttachmentsTab, SidebarPanel.Attachments), (SidebarLayersTab, SidebarPanel.Layers), (SidebarSignaturesTab, SidebarPanel.Signatures),
+        (SidebarDocumentToolsTab, SidebarPanel.DocumentTools),
     ];
     private void SyncRailPanelAvailability(bool hasDoc)
     {
         foreach (var (button, panel) in RailPanelButtons())
-            if (panel != SidebarPanel.Outlines) button.IsEnabled = hasDoc;
+            if (panel is not (SidebarPanel.Outlines or SidebarPanel.DocumentTools)) button.IsEnabled = hasDoc;
         if (!hasDoc) SidebarOutlinesTab.IsEnabled = false;
+        RefreshDocumentToolsPanel();
     }
 
     private void PageList_SelectionChanged(object? sender, SelectionChangedEventArgs e) => _viewer.PageListSelectionChangedExt(PageList, e);

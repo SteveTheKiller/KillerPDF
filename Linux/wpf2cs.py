@@ -67,6 +67,7 @@ LINES['Models/PageThumbnailVm.cs'] = [(re.compile(r'\bEncodeToBitmapSource\('), 
 CUT['Shell/SidebarSide.cs'] = [("        /// <summary>The side menu's icon for this side", '    }\n\n    /// <summary>\n    /// The grid track')]
 LINES['Shell/ToolSelection.cs'] = [(re.compile(r'\b(From|To)( +)= new GridLength\((.*)\),'), r'\1\2= \3,'), (re.compile(r'= TimeSpan\.FromMilliseconds\(280\)'), '= new Duration(TimeSpan.FromMilliseconds(280))'), (re.compile(r'\bEasing( +)='), r'EasingFunction\1=')]
 LINES['Shell/SidebarLayout.cs'] = [(re.compile(r'strip \? new Point\(height, 0\) : new Point\(0, height\)'), 'strip ? GradientPoint.Px(height, 0) : GradientPoint.Px(0, height)'),
+    (re.compile(r'\b(StartPoint|EndPoint) = new Point\('), r'\1 = GradientPoint.Px('),
     (re.compile(r'new MouseEventArgs\($'), 'Mouse.LastMove);'), (re.compile(r'^\s*(?:Mouse\.PrimaryDevice, Environment\.TickCount\)|\{ RoutedEvent = .*\}\);)$'), ''),
     (re.compile(r'new ScrollChangedEventHandler\(\(_, _\) => SyncPageListEdgeFades\(\)\)'), '(EventHandler<ScrollChangedEventArgs>)((_, _) => SyncPageListEdgeFades())')]
 # The Windows window is one class over many files. From these only the parts a reader uses are compiled, each from its
@@ -77,11 +78,10 @@ KEEP = {
     # A bookmark is dragged inside the window, so that needs no desktop drag (Platform/MainWindow.OutlineDrag.cs).
     'Shell/OutlineDrag.cs': [('        private bool _outlineDragWired;', '        private void WireOutlineDrag()'), ('        private void OutlineDrag_PreviewMouseLeftButtonDown(', '        private void OutlineDrag_PreviewMouseMove('),
         ('        // Selects the bookmark where it landed', '        // Draws the drop spot over the tree')],
-    'Shell/SidebarPanels.cs': [('        private SidebarPanel _sidebarPanel =', '        private void SidebarDocumentToolsTab_Click('), ('        private double SidebarMaxFor(', '        private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons()'), ('        private void SidebarPanelEdit_Click(', '    }\n}')],
-    'Shell/DocumentTools.cs': [('    private void EditLayers()', '    private void EditInitialView()'), ('    private void EditAttachments()', '    private void AuditNavigation()'), ("    // A report reads the tab's file", '    }\n}')],
+    'Shell/SidebarPanels.cs': [('        private SidebarPanel _sidebarPanel =', '        /// <summary>\n        /// A rail panel button:'), ('        private double SidebarMaxFor(', '        private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons()'), ('        private void SidebarPanelEdit_Click(', '    }\n}')],
     'Shell/ExpandedShortcuts.cs': [('    private void SelectMeasurement(', '    }\n}')],
     'Shell/SidebarLayout.cs': [('        private void SidebarGrip_DragStarted(', '        // A Border with a CornerRadius does not clip'), ('        private double _footerMinimumWidth;', "        // The footer's and the strip's scroll buttons"), ('        private static void ApplyTreeStripLayout(', '        private void PageList_StripWheel('),
-        ('        private void WirePageListEdgeFades()', "        /// <summary>\n        /// The page list's edge fades for any"), ('        private static double EdgeFadeRamp(', '    }\n}')],
+        ('        private void WirePageListEdgeFades()', '    }\n}')],
     'Shell/ToolSelection.cs': [('        internal static Cursor CursorForTool(', '    }\n}')],
     'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
     'Shell/KeyboardShortcuts.cs': [('        // The keys that work while shortcuts are off', '        protected override void OnPreviewKeyDown('), ('        // Full-window overlays are mutually exclusive', '        // ── Jump history'), ('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        // One Up/Down arrow press scrolls', '        protected override void OnPreviewKeyUp('), ('        private bool TryToolShortcut(', '        // Alt+Shift+G: Film Grain'), ('        // Opens the online help', '    }\n}')],
@@ -140,7 +140,7 @@ LINES['Shell/ToolSearch.cs'] = [(re.compile(r'if \(!seen\.Add\(labelKey\)\) retu
     (re.compile(r'Reference\(VisibilityProperty'), 'Reference(UIElement.VisibilityProperty'), (re.compile(r'^\s*PreviewMouseDown \+='), '            this.PreviewMouseDown +='),
     (re.compile(r'e\.Key == Key\.System \? e\.SystemKey : e\.Key'), 'e.Key'), (re.compile(r'^\s*private \(Key Key, ModifierKeys Modifiers, Key SystemKey\)\? _syntheticShortcut;'), '')]
 # Tooltips of buttons that come in with their own panels, app scaling or a second window.
-LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:RefreshDocumentToolsPanel\(|Tip\((?:SplitPaneRailBtn|SidebarDocumentToolsTab)\b|LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
+LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:Tip\(SplitPaneRailBtn\b|LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
 # Text here has no hyphenation of its own, so the card breaks its words itself (Platform/MainWindow.TitleBar.cs).
 CUT['Shell/TitleBarToolbarCard.cs'] = [('        // The kit widens every column to the longest whole word', "        // A tile this narrow can't fit a chord")]
 LINES['Shell/TitleBarToolbarCard.cs'] = [(re.compile(r'^\s*(?:var language = XmlLanguage|caption\.IsHyphenationEnabled = ).*'), ''), (re.compile(r'TrimEnd\(\)\), language\);'), 'TrimEnd()));'),
@@ -179,9 +179,18 @@ LINES['Shell/SidebarOutline.cs'] = LINES.get('Shell/SidebarOutline.cs', []) + [O
 LINES['Shell/OutlineDrag.cs'] = [(re.compile(r'\blayer\.Add\('), 'layer.Children.Add('), ONE_ROW]
 LINES['Shell/PageCard.cs'] =[(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = row \}'), 'row, () => row.Thumbnail'),
     (re.compile(r'^.*(?:OpenTransformWindow|OcrSelectedPagesToClipboard|BuildComparisonContextItem)\b.*'), '')]   # tools that are not ported yet
+# The Document tools panel leaves out the tools that are not here yet (their names are in Platform/MainWindow.ToolSearch.cs).
+CUT['Shell/DocumentTools.cs'] = [('        var comparison = ', '        return\n        [\n            DocumentToolItem("Str_DocumentTools_Preflight"'),
+    ('    private async void RunDataMerge()', '    private void InsertTableOfContents()'), ('    private void ShowStructuralComparison()', "    // A report reads the tab's file")]
+LINES['Shell/DocumentTools.cs'] = [(re.compile(r'^\s*(?:comparison,|.*\b(?:ConvertNativeDocumentToPdf|OpenPreflightTools|OpenColorManagement|ShowSeparationPreview|OpenAccessibilityTools|OpenGuidedTasks|OpenMacroDialog|RunDataMerge|OpenFormDataTools|OpenBookmarkDataTools|OpenProductionTools), .*)$'), '')]
+# A style reads this one, and XAML here only binds to a property that says its type.
+LINES['Shell/ToolBadge.cs'] = [(re.compile(r'DependencyProperty GlyphProperty = DependencyProperty\.RegisterAttached\('), 'Avalonia.AttachedProperty<string> GlyphProperty = Avalonia.AvaloniaProperty.RegisterAttached<Avalonia.Controls.Control, Avalonia.AvaloniaObject, string>('),
+    (re.compile(r'"Glyph", typeof\(string\), typeof\(ToolBadge\), new PropertyMetadata\(string\.Empty\)\)'), '"Glyph", string.Empty)')]
+LINES['Controls/PortfolioStructureDialog.cs'] =[(re.compile(r'OnVisualChildrenChanged\(DependencyObject visualAdded, DependencyObject visualRemoved\)'), 'ChildrenChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)'),
+    (re.compile(r'base\.OnVisualChildrenChanged\(visualAdded, visualRemoved\)'), 'base.ChildrenChanged(sender, e)')]
 # What a page tool did stays up for a moment: the pages it changed are drawn again right after, and that writes the page number.
-for tool in ('PageArrangement', 'DivideSpreads', 'RasterizeRegion', 'ExtractImage'):
-    LINES['Shell/%s.cs' % tool] = [(re.compile(r'^(\s*)SetStatus\('), r'\1ShowResult(')]
+for tool in ('PageArrangement', 'DivideSpreads', 'RasterizeRegion', 'ExtractImage', 'DocumentTools'):
+    LINES['Shell/%s.cs' % tool] = LINES.get('Shell/%s.cs' % tool, []) + [(re.compile(r'^(\s*)SetStatus\('), r'\1ShowResult(')]
 GRAIN_BRUSH = (re.compile(r'new ImageBrush\(grain\)'), 'new ImageBrush(grain as Avalonia.Media.IImageBrushSource)')
 CENTERED = (re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At(')
 # Printing goes to CUPS: Compat/Printing.cs stands in for the printer types and Platform/PrintPreviewWindow.Job.cs makes the job. A Windows
@@ -208,8 +217,7 @@ LINES['Shell/ContextMenu.cs'] = [
     (re.compile(r'\bmenu\.IsOpen = true;'), 'menu.IsOpen = menu.Items.Count > 0;'),
     (re.compile(r'item\.Click \+= click;'), 'item.Click += (s, e) => click(s!, e);')]
 # The list panels: one row is selected at a time, and the panel around a tree scrolls it.
-LINES['Shell/SidebarPanels.cs'] = [(re.compile(r'GestureFor\("CtrlShift:D"\) \+ ", " \+ ShortcutTable\.DocumentToolKey\("\w+"\)'), '""'),   # that key opens Document tools, which is not here yet
-(re.compile(r'\bclicked\.IsSelected = true;'), 'if (_sidebarPanelTree is { } shown) shown.SelectedItem = clicked;'),
+LINES['Shell/SidebarPanels.cs'] = [(re.compile(r'\bclicked\.IsSelected = true;'), 'if (_sidebarPanelTree is { } shown) shown.SelectedItem = clicked;'),
     (re.compile(r'tree\.SelectedItemChanged \+= SidebarPanelTree_SelectedItemChanged;'),
      'tree.SelectionChanged += (_, _) => SidebarPanelTree_SelectedItemChanged(tree, new(null!, tree.SelectedItem!)); ScrollViewer.SetHorizontalScrollBarVisibility(tree, ScrollBarVisibility.Disabled); ScrollViewer.SetVerticalScrollBarVisibility(tree, ScrollBarVisibility.Disabled);')]
 LINES['Shell/Comments.cs'] = [(re.compile(r'\bClipboard\.SetText'), 'KillerFamily.Compat.Clipboard.SetText')]   # a window has a Clipboard of its own here

@@ -89,6 +89,19 @@ namespace KillerFamily.Compat
     }
     public sealed class DataObjectEventArgs : EventArgs { public DataObject DataObject { get; } = new(); }
 
+    /// <summary>Text that never breaks inside a word: one too long for its line is cut short instead. The toolkit's own control
+    /// breaks it when the text is trimmed, though its layout does not, so this builds that layout. Letters may stand past the last line.</summary>
+    public sealed class WholeWordText : TextBlock
+    {
+        private Size _room;
+        public WholeWordText() => ClipToBounds = false;
+        protected override Type StyleKeyOverride => typeof(TextBlock);
+        protected override Size MeasureOverride(Size availableSize) { _room = availableSize.Deflate(Padding); return base.MeasureOverride(availableSize); }
+        protected override Size ArrangeOverride(Size finalSize) { _room = finalSize.Deflate(Padding); return base.ArrangeOverride(finalSize); }
+        protected override Avalonia.Media.TextFormatting.TextLayout CreateTextLayout(string? text) => new(text, new Typeface(FontFamily, FontStyle, FontWeight, FontStretch),
+            FontSize, Foreground, TextAlignment, TextWrapping, TextTrimming, TextDecorations, FlowDirection, _room.Width, _room.Height, LineHeight, LetterSpacing, MaxLines);
+    }
+
     /// <summary>One character's shift. The viewer spaces letters with a growing row of these; Avalonia spaces them itself.</summary>
     public sealed class TextEffect { public int PositionStart { get; set; } public int PositionCount { get; set; } public TranslateTransform? Transform { get; set; } }
     public sealed class TextEffectCollection : List<TextEffect>
