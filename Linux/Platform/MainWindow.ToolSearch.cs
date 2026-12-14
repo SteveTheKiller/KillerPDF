@@ -12,9 +12,7 @@ internal static class NotHereYet
     internal static bool Contains(string labelKey) => Labels.Contains(labelKey);
     private static readonly HashSet<string> Labels =
     [
-        "Str_KS_FileSize", "Str_KS_MoveWindow", "Str_KS_ResizeWindow",
-        "Str_KS_ToolMenu",
-    ];
+        "Str_KS_FileSize", "Str_KS_MoveWindow", "Str_KS_ResizeWindow",    ];
 }
 
 public sealed partial class MainWindow

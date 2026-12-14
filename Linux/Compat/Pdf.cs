@@ -60,42 +60,6 @@ namespace KillerFamily.Compat
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs e) { base.OnPropertyChanged(e); if (e.Property == TextProperty) PasswordChanged?.Invoke(this, new()); }
     }
 }
-namespace KillerPDF.Controls
-{
-    /// <summary>The document area with the current tool's options bar docked over it. A floating bar that is dragged and
-    /// minimized is not ported yet, so this only docks.</summary>
-    public sealed class ToolOptionsDock : DockPanel
-    {
-        private Avalonia.Controls.Control? _document;
-        private Border? _bar;
-        public event EventHandler? FloatingStateChanged, TopSealChanged;
-        public bool Dimmed { get; set; }
-        public bool SealsTop { get; set; }
-        public (double From, double To)? OpenSpan { get; set; }
-        public (double From, double To)? TopSeal => null;
-
-        [Avalonia.Metadata.Content]
-        public Avalonia.Controls.Control? Document { get => _document; set { if (_document != null) Children.Remove(_document); _document = value; if (value != null) Children.Add(value); } }
-        /// <summary>The row in front of the document. The document stays where it is when the row changes: taking it out and back would rebuild the page view.</summary>
-        public Border? Bar
-        {
-            get => _bar;
-            set
-            {
-                if (ReferenceEquals(_bar, value)) return;
-                // A rebuilt row keeps the keyboard on the control that had it, found by its id.
-                string? held = _bar is { IsKeyboardFocusWithin: true } && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Avalonia.Controls.Control at ? Avalonia.Automation.AutomationProperties.GetAutomationId(at) : null;
-                if (_bar != null) { (_bar as ToolOptionsBar)?.Retire(); Children.Remove(_bar); }
-                _bar = value;
-                if (value == null) return;
-                SetDock(value, Avalonia.Controls.Dock.Top); Children.Insert(0, value);
-                if (!string.IsNullOrEmpty(held)) Dispatcher.UIThread.Post(() => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(value).OfType<Avalonia.Controls.Control>()
-                    .FirstOrDefault(c => Avalonia.Automation.AutomationProperties.GetAutomationId(c) == held)?.Focus(), DispatcherPriority.Input);
-            }
-        }
-    }
-}
-
 namespace KillerFamily.Compat
 {
     /// <summary>A canvas with WPF's LayoutTransform: it keeps its own size and coordinates and takes the scaled size in its parent.</summary>

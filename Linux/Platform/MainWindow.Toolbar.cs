@@ -108,9 +108,6 @@ public sealed partial class MainWindow
     }
 
     private void UpdateTabStripFade() => UpdateFooterFade();
-    /// <summary>The tool's options row only docks for now.</summary>
-    private const bool ToolMenuFloating = false;
-    private void ToggleToolMenuFloating() => NotPorted("The floating tool menu");
 
     /// <summary>The window's keys for these parts, as Shell/KeyboardShortcuts.cs has them.</summary>
     private Action? ToolbarKey(KeyEventArgs e, bool typing) => (e.KeyModifiers, e.Key) switch

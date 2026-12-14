@@ -64,7 +64,10 @@ CUT['Models/PageThumbnailVm.cs'] = [('        private static BitmapFrame? Encode
 # The composite families that scale Chinese, Japanese and Korean text are a WPF file format, so each stack starts at its plain face.
 LINES['Services/UiFontStack.cs'] = [(re.compile(r'"\./Fonts/#Killer Sans(?: UI)? " \+ CompositeTag\(cultureName \?\? ""\) \+ ", " \+ '), '')]
 LINES['Models/PageThumbnailVm.cs'] = [(re.compile(r'\bEncodeToBitmapSource\('), 'Pixels.Picture(')]
-CUT['Shell/SidebarSide.cs'] = [("        /// <summary>The side menu's icon for this side", '    }\n\n    /// <summary>\n    /// The grid track')]
+CUT['Shell/SidebarSide.cs'] = [('        private static System.Windows.Data.Binding InheritedForeground', '    }\n\n    /// <summary>\n    /// The grid track')]
+CUT['Shell/ToolMenuIcons.cs'] = [('        private static Binding InheritedForeground', '    }\n}')]
+LINES['Shell/SidebarSide.cs'] = LINES['Shell/ToolMenuIcons.cs'] = [(re.compile(r'(\w+)\.SetBinding\(Border\.(\w+), InheritedForeground\(\)\);'),
+    r'\1.Bind(Border.\2, \1.GetObservable(Avalonia.Controls.Documents.TextElement.ForegroundProperty));')]
 LINES['Shell/ToolSelection.cs'] = [(re.compile(r'\b(From|To)( +)= new GridLength\((.*)\),'), r'\1\2= \3,'), (re.compile(r'= TimeSpan\.FromMilliseconds\(280\)'), '= new Duration(TimeSpan.FromMilliseconds(280))'), (re.compile(r'\bEasing( +)='), r'EasingFunction\1=')]
 CUT['Shell/SidebarLayout.cs'] = [('            SyncPageListScrollBar();\n            // ContentPane, NOT', '            // ContentPane, NOT'),
     ('            _pageColumnTemplate ??= PageList.ItemTemplate;', '            ApplyPageThumbnailLayout();\n            ScrollViewer.SetVertical')]

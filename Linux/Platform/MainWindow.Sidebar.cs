@@ -49,6 +49,7 @@ public sealed partial class MainWindow
         MainContentGrid.Children.Add(content);
         WirePageList();
         InitRailOrder();
+        InitToolMenuPlacement();
         HookPageRowWrap();
         WireSidebar();
         WirePageListEdgeFades();
