@@ -21,7 +21,7 @@ public partial class App : Application
     internal static LaunchTarget[] Launches()
     {
         int? page = LaunchTarget.FromArguments(Args, File.Exists)?.Page;
-        return [.. Args.Where(a => !a.StartsWith('-')).Select(a => LaunchTarget.FromText(a, File.Exists))
+        return [.. Args.Where(a => !a.StartsWith('-')).Select(a => LaunchTarget.FromText(AppPackage.LocalPath(a), File.Exists))
             .Where(open => File.Exists(open.Path) || ProtocolRegistrar.IsHandoffLaunch(open.Path))
             .Select((open, i) => new LaunchTarget(File.Exists(open.Path) ? Path.GetFullPath(open.Path) : open.Path, i == 0 ? page ?? open.Page : open.Page))];
     }

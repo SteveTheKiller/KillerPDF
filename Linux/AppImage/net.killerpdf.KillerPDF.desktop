@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=KillerPDF
+GenericName=PDF Editor
+Comment=View, edit, OCR, organize, fill and sign PDFs
+Exec=KillerPDF %U
+Icon=net.killerpdf.KillerPDF
+Terminal=false
+StartupNotify=true
+StartupWMClass=KillerPDF
+Categories=Office;Viewer;
+MimeType=application/pdf;application/epub+zip;image/vnd.djvu;image/x-djvu;image/vnd.djvu+multipage;x-scheme-handler/killerpdf;
+Keywords=pdf;epub;djvu;annotate;sign;ocr;merge;

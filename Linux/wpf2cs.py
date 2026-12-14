@@ -487,6 +487,7 @@ LINES['Shell/About.Extras.cs'] = [(re.compile(r'IAboutTray, IAboutUpdateRestart'
 ]
 KEEP['Features/About/AboutController.Extras.cs'] = [('        // An unsigned build has no thumbprint', '        partial void UpdateNotVerified(')]
 LINES['Features/About/AboutController.Extras.cs'] = [(re.compile(r'string\.IsNullOrEmpty\(value\)'), 'value is null or "" or "(none)"')]   # what the kit's Linux stand-in says
+LINES['Features/About/AboutController.cs'] = [(re.compile(r'CodeSignature\.ExeSha256\(\)'), 'AppPackage.Sha256()')]   # Platform/AppPackage.cs
 # The shortcuts card, its map and the window that moves keys leave out commands that are not here yet, as the tool search does.
 LINES['Shell/ShortcutsOverlay.cs'] = [(re.compile(r'KsGroups\.Where\(g => g\.Right == right\)'), 'KsGroups.Where(g => g.Right == right && ShortcutTable.Rows(false).Any(b => b.Cat == g.Cat))')]
 # The button follows a language switch, and the map keeps its lit layer after a key moves.

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>net.killerpdf.KillerPDF</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>KillerPDF</name>
+  <summary>View, edit, OCR, organize, fill and sign PDFs</summary>
+  <developer id="net.thekiller">
+    <name>Steve the Killer</name>
+  </developer>
+  <description>
+    <p>KillerPDF is a free, open-source PDF editor that also reads EPUB books and DjVu scans. It works locally, with no account.</p>
+  </description>
+  <launchable type="desktop-id">net.killerpdf.KillerPDF.desktop</launchable>
+  <url type="homepage">https://killerpdf.net</url>
+  <url type="bugtracker">https://github.com/SteveTheKiller/KillerPDF/issues</url>
+  <content_rating type="oars-1.1" />
+</component>
