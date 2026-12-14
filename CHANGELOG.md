@@ -27,6 +27,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The zoom box and the footer show the real zoom after a page edit. In Single Page and Two-Page view they could show about half of it until you zoomed again.
 - In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
 - The keyboard map in the shortcuts list stays lit after you save a changed shortcut. Every key went dark until you picked a layer.
+- In Guided tasks, Cancel and Run no longer grow taller when Open appears beside them.
 - In the 98SE theme, a button that can't be used has a faded caption, so it no longer looks like one that can.
 - The Customize Shortcuts button changes with the language instead of keeping the old one until a restart.
 

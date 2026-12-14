@@ -109,6 +109,15 @@ public sealed class DialogButtonRoleTests
         Assert.DoesNotContain("private static void Danger(", settings);
     }
 
+    // Guided tasks gave its first button a margin of its own, and the buttons beside it stretched to match.
+    [Fact]
+    public void ButtonsInARowAreTheSameHeight()
+    {
+        Match row = Regex.Match(Read("Controls", "UiKit.cs"), @"public static StackPanel ButtonRow\(.*?\n        \}", RegexOptions.Singleline);
+        Assert.True(row.Success, "UiKit.ButtonRow was not found.");
+        Assert.Matches(@"\n\s*buttons\[i\]\.Margin = new Thickness\(i > 0 \? 8 : 0, 0, 0, 0\);", row.Value);
+    }
+
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine([RepoRoot, .. parts]));
 
     private static string FindRepoRoot()
