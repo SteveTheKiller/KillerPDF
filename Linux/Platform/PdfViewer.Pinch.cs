@@ -7,11 +7,11 @@ public partial class PdfViewer
     {
         double last = 1;
         bool begun = false;
-        TouchScroll.Enable(PagePreviewPanel);
+        TouchScroll.Enable(PagePreviewPanel, () => HoldsSomething, DropHalfDone);
         PagePreviewPanel.GestureRecognizers.Add(new PinchGestureRecognizer());
         PagePreviewPanel.AddHandler(PinchEvent, (_, e) =>
         {
-            if (!begun) { begun = true; last = 1; PagePreview_ManipulationStarting(this, new()); }
+            if (!begun) { DropHalfDone(); begun = true; last = 1; PagePreview_ManipulationStarting(this, new()); }
             if (last > 0 && e.Scale > 0) PagePreview_ManipulationDelta(this, new(e.Scale / last, e.ScaleOrigin));
             last = e.Scale;
             e.Handled = true;
@@ -22,5 +22,28 @@ public partial class PdfViewer
             begun = false;
             PagePreview_ManipulationCompleted(this, new());
         });
+    }
+
+    /// <summary>The press started a stroke or a shape, or took hold of something on the page, so the finger finishes that instead of scrolling.</summary>
+    private bool HoldsSomething => _isDrawing || _redactDrawing || _isDraggingAnnot || _isResizingSig || _draggingTextEditHandle
+        || _activeCropHandleTag is not null || _sourceImageDrag is not null || _sourceTextDrag is not null
+        || _txtSelActive && _currentTool != EditTool.Select;
+
+    /// <summary>Scrolling or zooming took over from a press that had begun drawing or selecting. Nothing of it stays on the page.</summary>
+    private void DropHalfDone()
+    {
+        if (_isDrawing)
+        {
+            _isDrawing = false;
+            (_activePreview?.Parent as Panel)?.Children.Remove(_activePreview!);
+            _activePreview = null;
+            _activeInk = null;
+        }
+        if (_redactDrawing) CancelRedactionDrag();
+        if (_isSelecting || _txtSelActive)
+        {
+            _isSelecting = false;
+            ClearTextSelection();
+        }
     }
 }
