@@ -31,7 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The zoom box and the footer show the real zoom after a page edit. In Single Page and Two-Page view they could show about half of it until you zoomed again.
 - Next and previous difference in a comparison scroll to the difference. The counter moved, but one further down the page stayed out of sight.
 - Ending a comparison goes back to the page you were on before it.
-- A file keeps the place you left it at when you open it again and KillerPDF ends without closing, by a power cut for example. The next time, the footer named that page while the first one was on screen.
+- Opening a file at the page you left it on no longer overwrites that saved place with the top of the document. If KillerPDF then ended without closing, the next opening showed page 1 while the footer named the other page.
 - Split view opens with two equal panes when the window has no room to double. The second pane took everything the window grew and could be twice as wide as the first.
 - Dragging a tab to the other pane shows that document's title, pages and outline. They stayed on the document left behind.
 - Moving a tab into a window with nothing open brings that window's sidebar back. It stayed shut until you opened it yourself.
