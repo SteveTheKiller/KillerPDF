@@ -19,13 +19,53 @@ internal static class ThumbnailOverlay
     {
         var shown = items.Where(item => item.IsVisible).ToList();
         if (shown.Count == 0 || canvas.Width <= 0 || canvas.Height <= 0) return page;
+        for (int next = 0; next < shown.Count;)
+        {
+            int first = next;
+            if (!Multiplies(shown[first]))
+            {
+                while (next < shown.Count && !Multiplies(shown[next])) next++;
+                page = Layer(page, page, shown.GetRange(first, next - first), canvas, picture);
+                continue;
+            }
+            // Marks that stay clear of each other are multiplied together; one that overlaps another comes after it.
+            var taken = new List<Rect>();
+            for (; next < shown.Count && Multiplies(shown[next]); next++)
+            {
+                Rect area = Area(shown[next]);
+                if (taken.Any(other => area.IntersectsWith(other))) break;
+                taken.Add(area);
+            }
+            page = Multiply(page, Layer(page, null, shown.GetRange(first, next - first), canvas, picture));
+        }
+        return page;
+    }
+
+    private static bool Multiplies(PageAnnotation item) =>
+        item is HighlightAnnotation highlight && PdfBurn.IsHighlighterMark(highlight)
+        || item is InkAnnotation ink && PdfBurn.IsHighlighterStroke(ink);
+
+    private static Rect Area(PageAnnotation item)
+    {
+        if (item is HighlightAnnotation highlight) return highlight.DrawRect();
+        var ink = (InkAnnotation)item;
+        if (ink.Points.Count == 0) return new Rect();
+        double reach = Math.Max(1, ink.StrokeWidth) / 2;
+        double left = ink.Points.Min(point => point.X) - reach, top = ink.Points.Min(point => point.Y) - reach;
+        return new Rect(left, top, ink.Points.Max(point => point.X) + reach - left, ink.Points.Max(point => point.Y) + reach - top);
+    }
+
+    // The items drawn at the page's size, over a picture or over nothing.
+    private static BitmapSource Layer(BitmapSource page, BitmapSource? under, List<PageAnnotation> items, Size canvas,
+        Func<PlacedAnnotation, BitmapSource?> picture)
+    {
         int width = page.PixelWidth, height = page.PixelHeight;
         var visual = new DrawingVisual();
         using (DrawingContext context = visual.RenderOpen())
         {
-            context.DrawImage(page, new Rect(0, 0, width, height));
+            if (under is not null) context.DrawImage(under, new Rect(0, 0, width, height));
             context.PushTransform(new ScaleTransform(width / canvas.Width, height / canvas.Height));
-            foreach (PageAnnotation item in shown) Draw(context, item, picture);
+            foreach (PageAnnotation item in items) Draw(context, item, picture);
             context.Pop();
         }
         var target = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
@@ -34,12 +74,33 @@ internal static class ThumbnailOverlay
         return target;
     }
 
+    // Highlighter marks take their color to the paper and leave the text dark, as on the page and in the saved copy.
+    private static BitmapSource Multiply(BitmapSource page, BitmapSource marks)
+    {
+        int width = page.PixelWidth, height = page.PixelHeight, stride = width * 4;
+        byte[] under = new byte[stride * height], over = new byte[stride * height];
+        new FormatConvertedBitmap(page, PixelFormats.Pbgra32, null, 0).CopyPixels(under, stride, 0);
+        marks.CopyPixels(over, stride, 0);
+        for (int pixel = 0; pixel < under.Length; pixel += 4)
+        {
+            int alpha = over[pixel + 3];
+            if (alpha == 0) continue;
+            for (int channel = pixel; channel < pixel + 3; channel++)
+                under[channel] = (byte)((under[channel] * (255 - alpha + over[channel]) + 127) / 255);
+        }
+        var result = BitmapSource.Create(width, height, 96, 96, PixelFormats.Pbgra32, null, under, stride);
+        result.Freeze();
+        return result;
+    }
+
     private static void Draw(DrawingContext context, PageAnnotation item, Func<PlacedAnnotation, BitmapSource?> picture)
     {
         switch (item)
         {
             case HighlightAnnotation highlight:   // covers too
-                context.DrawRectangle(new SolidColorBrush(highlight.GetColor()), null, highlight.DrawRect());
+                var color = new SolidColorBrush(highlight.GetColor());
+                if (PdfBurn.HighlightEraseGeometry(highlight) is { } left) context.DrawGeometry(color, null, left);
+                else context.DrawRectangle(color, null, highlight.DrawRect());
                 break;
 
             case InkAnnotation ink when ink.Points.Count > 1:

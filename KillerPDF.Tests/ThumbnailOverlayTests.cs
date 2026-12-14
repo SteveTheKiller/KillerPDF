@@ -67,6 +67,52 @@ public sealed class ThumbnailOverlayTests
     });
 
     [Fact]
+    public void TheTextUnderAHighlighterMarkStaysDark() => RunSta(() =>
+    {
+        var page = Solid(100, 100, Color.FromRgb(0, 0, 0));
+        var box = new HighlightAnnotation { Bounds = new Rect(0, 0, 30, 30) };
+        box.SetColor(Color.FromArgb(255, 255, 255, 0));
+        var brush = new InkAnnotation { Points = [new Point(0, 80), new Point(100, 80)], StrokeWidth = 10, Highlighter = true };
+        brush.SetColor(Color.FromArgb(255, 255, 255, 0));
+
+        var shown = ThumbnailOverlay.Compose(page, [box, brush], new Size(100, 100), _ => null);
+
+        Assert.Equal(Colors.Black, At(shown, 15, 15));
+        Assert.Equal(Colors.Black, At(shown, 50, 80));
+    });
+
+    [Fact]
+    public void HighlighterMarksThatOverlapMultiplyEachOther() => RunSta(() =>
+    {
+        var yellow = new HighlightAnnotation { Bounds = new Rect(0, 0, 60, 60) };
+        yellow.SetColor(Color.FromArgb(255, 255, 255, 0));
+        var cyan = new HighlightAnnotation { Bounds = new Rect(30, 30, 60, 60) };
+        cyan.SetColor(Color.FromArgb(255, 0, 255, 255));
+
+        var shown = ThumbnailOverlay.Compose(Solid(100, 100, Colors.White), [yellow, cyan], new Size(100, 100), _ => null);
+
+        Assert.Equal(Color.FromRgb(255, 255, 0), At(shown, 10, 10));
+        Assert.Equal(Color.FromRgb(0, 255, 0), At(shown, 45, 45));
+        Assert.Equal(Color.FromRgb(0, 255, 255), At(shown, 80, 80));
+    });
+
+    [Fact]
+    public void WhatWasErasedFromAHighlightIsGoneFromTheThumbnail() => RunSta(() =>
+    {
+        var highlight = new HighlightAnnotation
+        {
+            Bounds = new Rect(0, 0, 100, 100),
+            Erases = [new HighlightErase { Points = [new Point(50, 50)], Radius = 20 }]
+        };
+        highlight.SetColor(Color.FromArgb(255, 255, 255, 0));
+
+        var shown = ThumbnailOverlay.Compose(Solid(100, 100, Colors.White), [highlight], new Size(100, 100), _ => null);
+
+        Assert.Equal(Colors.White, At(shown, 50, 50));
+        Assert.Equal(Color.FromRgb(255, 255, 0), At(shown, 10, 10));
+    });
+
+    [Fact]
     public void HiddenEditsStayOffTheThumbnail() => RunSta(() =>
     {
         var page = Solid(100, 100, Colors.White);

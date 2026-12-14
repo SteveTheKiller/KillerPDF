@@ -37,6 +37,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Picking a language changes every open window. The others kept their toolbar, page names and menus in the old one.
 - Restoring the last session names any file that was moved or deleted long enough to read it. The page number replaced the message right away.
 - In split view, the footer names the page of the pane you are in, and a page is sharp after you resize the other pane or the window.
+- Page thumbnails show highlights the way the page does. A strong highlight hid the text under it, and the parts you erased stayed colored.
 - In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
 - The page size in the footer reads in the right order in those languages. An 8.33 x 10.42 in page was shown as "x 10.42 in 8.33".
 - The keyboard map in the shortcuts list stays lit after you save a changed shortcut. Every key went dark until you picked a layer.
