@@ -45,11 +45,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         Closed += (_, _) => { ThemeManager.ThemeChanged -= OnThemeChanged; _windowResourcesReleased = true; _busyCts?.Cancel(); };
         Opened += (_, _) =>
         {
-            foreach (var file in files)
-            {
-                if (file.Page is int page) _viewer.OpenAtPage(Path.GetFullPath(file.Path), page);
-                _viewer.OpenInNewTabExt(Path.GetFullPath(file.Path));
-            }
+            foreach (var file in files) _viewer.OpenInNewTabExt(Path.GetFullPath(file.Path), page: file.Page);
         };
     }
 

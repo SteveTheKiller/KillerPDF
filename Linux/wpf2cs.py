@@ -136,9 +136,6 @@ for name in ('Features/Cli/BatchRenderRunner.cs', 'Features/Cli/BatchRunner.cs',
 LINES['Features/Cli/PdfUaBatch.cs'] += [(re.compile(r'files\.Distinct\(StringComparer\.OrdinalIgnoreCase\)'), 'files.Distinct()')]   # A.pdf and a.pdf are two files
 LINES['Services/OfficeConversion.cs'] = [(re.compile(r'return InstalledOffice\(path, .*'), 'throw new NotSupportedException("The older .doc and .xls formats need Microsoft Office, which Linux does not have. Save the file as .docx or .xlsx first.");')]
 LINES['Features/Cli/CliProtectionGate.cs'] = [(re.compile(r'"--startup-smoke", '), r'\g<0>"--theme", ')]
-# Opening at a page: file.pdf --page 3, or file.pdf#page=3.
-# The document opens there, since the first fit and the saved scroll position both come after a jump made once it is open.
-LINES['Controls/Viewer/PdfViewer.Viewport.cs'] = LINES.get('Controls/Viewer/PdfViewer.Viewport.cs', []) + [(re.compile(r'^\s*DocumentSession\? expectedSession = _active;'), r'\g<0> TakeLaunchPage(ref initialPage, ref restoreVerticalOffset);')]
 # The toolkit mirrors a menu's place itself when the window reads right to left.
 LINES['Shell/FlyoutPlacement.cs'] = [(re.compile(r'=> target is FrameworkElement \{ FlowDirection: FlowDirection\.RightToLeft \} \? -x - popupWidth : x;'), '=> x;'),
     # Its rectangles are fixed once made.

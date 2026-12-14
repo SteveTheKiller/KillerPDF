@@ -68,9 +68,10 @@ namespace KillerPDF.Services
         }
         internal bool Landscape => _pages.Count(page => page.Width > page.Height) * 2 > _pages.Count;
         internal Size PageSize { get; set; }
+        internal bool TwoSided { get; set; }
         public void Dispose() => _pages.Clear();
 
-        private byte[] Build(bool twoSided)
+        private byte[] Build()
         {
             const double PointsPerDip = 72.0 / 96;
             double sheetWidth = PageSize.Width * PointsPerDip, sheetHeight = PageSize.Height * PointsPerDip;
@@ -89,7 +90,7 @@ namespace KillerPDF.Services
             {
                 foreach (var sheet in sheets) job.AddPage(sheetWidth, sheetHeight, sheet);
                 // A two-sided copy that ends on a front gets a blank back, so the next one starts on a fresh sheet.
-                if (twoSided && sheets.Count % 2 == 1 && copy < copies - 1) job.AddBlankPage(sheetWidth, sheetHeight);
+                if (TwoSided && sheets.Count % 2 == 1 && copy < copies - 1) job.AddBlankPage(sheetWidth, sheetHeight);
             }
             return job.Build();
         }
@@ -102,7 +103,7 @@ namespace KillerPDF.Services
                 string file = App.MakeTempFile("printjob");
                 try
                 {
-                    File.WriteAllBytes(file, document.Build(ticket.Duplexing is Duplexing.TwoSidedLongEdge or Duplexing.TwoSidedShortEdge));
+                    File.WriteAllBytes(file, document.Build());
                     Task.Run(() => Cups.Print(queue.FullName, ticket, file, CancellationToken.None)).GetAwaiter().GetResult();
                 }
                 finally { try { File.Delete(file); } catch (IOException) { } }

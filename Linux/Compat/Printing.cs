@@ -100,6 +100,8 @@ public sealed class PrintCapabilities
     public List<Duplexing> DuplexingCapability { get; } = [Duplexing.OneSided];
     /// <summary>The paper the printer uses when a job names none.</summary>
     internal PageMediaSize? Paper { get; private set; }
+    /// <summary>The sides the printer uses when a job names none.</summary>
+    internal Duplexing? Sides { get; private set; }
 
     /// <summary>Reads the lines of lpoptions -l: "PageSize/Media Size: Letter *A4 Legal", the star on the one in use.</summary>
     internal static PrintCapabilities Read(string text)
@@ -127,6 +129,7 @@ public sealed class PrintCapabilities
                     break;
                 case "Duplex" when choices.Any(c => c.TrimStart('*') == "DuplexNoTumble"):
                     made.DuplexingCapability.AddRange([Duplexing.TwoSidedLongEdge, Duplexing.TwoSidedShortEdge]);
+                    made.Sides = choices.Contains("*DuplexNoTumble") ? Duplexing.TwoSidedLongEdge : choices.Contains("*DuplexTumble") ? Duplexing.TwoSidedShortEdge : null;
                     break;
             }
         }
@@ -176,7 +179,7 @@ public sealed class LocalPrintServer : IDisposable
 public sealed class PrintDialog
 {
     public PrintQueue? PrintQueue { get; set; }
-    public PrintTicket PrintTicket { get => field ??= new() { PageMediaSize = PrintQueue?.GetPrintCapabilities().Paper }; set; }
+    public PrintTicket PrintTicket { get => field ??= new() { PageMediaSize = PrintQueue?.GetPrintCapabilities().Paper, Duplexing = PrintQueue?.GetPrintCapabilities().Sides }; set; }
     public double PrintableAreaWidth => PrintTicket.PageMediaSize?.Width ?? 0;
     public double PrintableAreaHeight => PrintTicket.PageMediaSize?.Height ?? 0;
 }
