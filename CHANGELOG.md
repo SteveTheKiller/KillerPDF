@@ -36,6 +36,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Dragging a tab to the other pane shows that document's title, pages and outline. They stayed on the document left behind.
 - In split view, the footer names the page of the pane you are in, and a page is sharp after you resize the other pane or the window.
 - In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
+- The page size in the footer reads in the right order in those languages. An 8.33 x 10.42 in page was shown as "x 10.42 in 8.33".
 - The keyboard map in the shortcuts list stays lit after you save a changed shortcut. Every key went dark until you picked a layer.
 - In the 98SE theme, a button that can't be used has a faded caption, so it no longer looks like one that can.
 - The Customize Shortcuts button changes with the language instead of keeping the old one until a restart.
