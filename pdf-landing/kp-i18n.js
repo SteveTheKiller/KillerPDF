@@ -13544,7 +13544,7 @@ I18N.uk = {
  "ui_extra_12": "released",
  "ui_extra_13": "size",
  "ui_extra_14": "platform",
- "ui_extra_15": "BASE",
+ "ui_extra_15": "ОСНОВНИЙ",
  "kb_next_result": "Наступний результат",
  "kb_previous_result": "Попередній результат",
  "kb_first_page": "Перша сторінка",
