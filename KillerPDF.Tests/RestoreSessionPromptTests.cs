@@ -26,6 +26,14 @@ public class RestoreSessionPromptTests
         Assert.Equal("Restore last session ({0} file)?", Value(english, "Str_RestoreSession_PromptOne"));
     }
 
+    // The restored page reports its own number as it draws, right after the files that were not reopened are named.
+    [Fact]
+    public void TheMissingFilesMessageStaysLongEnoughToRead()
+    {
+        string restore = ShellSource.Read("Shell", "SessionRestore.cs");
+        Assert.Contains("SetStatusHeld(string.Format(Loc(\"Str_St_SessionMissing\")", restore, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void OneStoredFileUsesTheSingularPrompt()
     {
