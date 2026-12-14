@@ -13,7 +13,7 @@ public sealed partial class MainWindow
     string IShellServices.Loc(string key) => Loc(key);
     internal static string Loc(string key) => Avalonia.Application.Current is { } app && app.TryFindResource(key) is string text ? text : key;
     void IShellServices.SetStatus(string text) => SetStatus(text);
-    public int CurrentPageIndex => _viewer.State.CurrentPage;
+    public int CurrentPageIndex => ActiveViewer.State.CurrentPage;
 
     // ---- The window's own controls ----
     Window IShellServices.Window => this;
@@ -29,28 +29,19 @@ public sealed partial class MainWindow
     Avalonia.Controls.Control IViewerHost.ShortcutsOverlay => ShortcutsOverlay;
     CheckBox IViewerHost.LinkConfirmCheck => LinkConfirmCheck;
     void IViewerHost.CloseSearchBar() => CloseSearchBar();
-    void IViewerHost.ViewerNavigationChanged(PdfViewer viewer) => SyncPickerState();
     bool IViewerHost.CloseFileEnabled { set => _closeFileBtnRef.IsEnabled = value; }
-    void IViewerHost.ViewerZoomChanged(PdfViewer viewer, double zoom) { }
-    void IViewerHost.ViewerScrolled(PdfViewer viewer, double horizontal, double vertical) { }
     void IViewerHost.ViewerFocused() { }
     void IViewerHost.ViewerSizeChanged(PdfViewer viewer, object sender, SizeChangedEventArgs e) => PdfViewer.ClipToCard((Avalonia.Controls.Control)sender);
-    void IViewerHost.ViewerDrop(PdfViewer viewer, object sender, DragEventArgs e) { e.Handled = true; OnPathsDropped([.. Dropped(e)]); }
+    void IViewerHost.ViewerDrop(PdfViewer viewer, object sender, DragEventArgs e) { e.Handled = true; FocusPane(viewer); OnPathsDropped([.. Dropped(e)]); }
     void IViewerHost.ViewerDragOver(PdfViewer viewer, object sender, DragEventArgs e) => e.DragEffects = Dropped(e).Any() ? DragDropEffects.Copy : DragDropEffects.None;
     private static IEnumerable<string> Dropped(DragEventArgs e) =>
         (e.DataTransfer.TryGetFiles() ?? []).Select(f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)).OfType<string>();
     void IViewerHost.ViewerDropZoneClick(object sender, System.Windows.Input.MouseButtonEventArgs e) => Open_Click(sender, e);
     void IViewerHost.ClearRecentFiles(object sender, System.Windows.Input.MouseButtonEventArgs e) => RecentClearAll_Click(sender, e);
     void IViewerHost.ViewerTabStripMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) { if (e.Pressed is { } press) PressCaption(press); }
-    void IViewerHost.NewDocumentTab(PdfViewer viewer) => NewDocument();
     bool IViewerHost.FullScreen => _fullScreen;
     bool IViewerHost.SpaceHeld => System.Windows.Input.Keyboard.Down.Contains(Key.Space);
-    bool IViewerHost.IsViewerFocused(PdfViewer viewer) => true;
-    bool IViewerHost.IsSplitView => false;
     bool IViewerHost.IsViewportLayoutReady => IsVisible;
-    void IViewerHost.FocusViewer(PdfViewer viewer) { }
-    bool IViewerHost.OtherViewerHasFile(PdfViewer viewer, string? file) => false;
-    void IViewerHost.RunWithViewerContext(PdfViewer viewer, Action work) => work();
     Cursor IViewerHost.CursorForTool(EditTool tool) => CursorForTool(tool);
     string IViewerHost.WordsToText(IEnumerable<PdfExtractedWord> words) => string.Join(' ', words.Select(w => w.Text));
     SolidColorBrush IViewerHost.SwatchDimBorder => _swatchDimBorder;
@@ -61,8 +52,6 @@ public sealed partial class MainWindow
     // ---- Panels that come with editing, forms, signing and tab tear-off ----
     void IViewerHost.HideSignaturePopup() => HideSignaturePopup();
     PageAnnotation? IViewerHost.PairPartner(PageAnnotation annotation) => PairPartner(annotation);
-    void IViewerHost.RenderStamps(PdfViewer viewer, int page) => RenderStamps(page);
-    void IViewerHost.OpenStampTool(PdfViewer viewer) => OpenStampTool();
     bool IViewerHost.StampHitTest(PdfViewer viewer, int page, Point position) => viewer.StampHitTestExt(page, position);
     void IViewerHost.ShowTextSettings() => ShowTextSettings();
     void IViewerHost.HideTextSettings() => HideTextSettings();
@@ -82,10 +71,6 @@ public sealed partial class MainWindow
     void IViewerHost.ShowShortcutsOverlayExclusive() => ShowShortcutsOverlayExclusive();
     PageAnnotation? IViewerHost.CloneAnnotation(PageAnnotation annotation) => CloneAnnotation(annotation);
     TextDecorationCollection? IViewerHost.BuildDecorations(bool underline, bool strike) => BuildDecorations(underline, strike);
-    PdfViewer? IViewerHost.TabDropTarget(PdfViewer source, System.Windows.Input.MouseEventArgs e) => null;
-    void IViewerHost.UpdateTabDragFeedback(PdfViewer source, PdfViewer.DocumentSession session, System.Windows.Input.MouseEventArgs e, PdfViewer? target) { }
-    void IViewerHost.HideTabDragFeedback() { }
-    void IViewerHost.MoveTabToPane(PdfViewer source, PdfViewer target, PdfViewer.DocumentSession session, System.Windows.Input.MouseEventArgs e) { }
     bool IViewerHost.IsOutsideWindow(System.Windows.Input.MouseEventArgs e) => false;
     void IViewerHost.TearOutTab(PdfViewer source, PdfViewer.DocumentSession session) { }
     IReadOnlyList<(string Name, Window Window)> IViewerHost.OtherDocumentWindows() => [];

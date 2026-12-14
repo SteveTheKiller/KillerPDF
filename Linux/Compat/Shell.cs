@@ -491,6 +491,7 @@ public static class PointerCapture
 }
 public sealed record CompositionTarget(Matrix TransformToDevice)
 {
+    public Matrix TransformFromDevice => TransformToDevice.Invert();
     private static readonly Avalonia.Threading.DispatcherTimer Frames = new(TimeSpan.FromMilliseconds(16), Avalonia.Threading.DispatcherPriority.Render, (_, _) => _rendering?.Invoke(null, EventArgs.Empty));
     private static EventHandler? _rendering;
     public static event EventHandler? Rendering { add { _rendering += value; Frames.Start(); } remove { _rendering -= value; if (_rendering == null) Frames.Stop(); } }

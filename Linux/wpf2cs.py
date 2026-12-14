@@ -88,8 +88,14 @@ KEEP = {
     'Shell/ShortcutGestures.cs': [('        internal string GestureFor(', '    }\n}')],
     # The toolbar's look and its More menu, the footer's view and night mode buttons.
     'Shell/SettingsPanel.cs': [('        private void SyncPickerState()', '        // Fades a field-anchored flyout bar'), ('        // Confirm-before-opening-links', '        // Invert document colors (#135)'), ('        private void ToggleDocInvert(', '        private void OnThemeChanged()'), ('        // The rest of a language switch', '    }\n}')],
-    'Features/Viewer/MainWindowViewerHost.cs': [('        private static string FooterPageSizeUnit', '        void IViewerHost.EnsureSidebarPageVisible('), ('        internal void SizePageJumpBox()', '        void IViewerHost.SelectAllPageJumpText()'), ('        void IViewerHost.SyncZoomDisplay(', '        // The host contract reports the new value')],
-    'Shell/ContextMenu.cs': [('        private void AddOwnerPasswordItem(', '        private void BuildContextMenu()'), ('        internal void PopulateContextMenu(', '        // A native EPUB or DjVu book has no PDF page'), ('        private void AddNavRow(', "        // The row's host item draws only"),
+    # Besides the footer, what the window does for the pane that asks, which may not be the one with the keyboard.
+    'Features/Viewer/MainWindowViewerHost.cs': [('        void IViewerHost.ReconcileHistoryDirty(', '        void IViewerHost.SetTool('), ('        void IViewerHost.ShowObjectCard(', '        void IViewerHost.CloseSearchBar('),
+        ('        void IViewerHost.RenderStamps(', '        bool IViewerHost.StampHitTest('), ('        void IViewerHost.PopulateContextMenu(', '        Cursor IViewerHost.CursorForTool('),
+        ('        void IViewerHost.ViewerNavigationChanged(', '        void IViewerHost.EnsureSidebarPageVisible('), ('        void IViewerHost.ScrollSidebar(', '        string IViewerHost.PageJumpText'),
+        ('        internal void SizePageJumpBox()', '        void IViewerHost.SelectAllPageJumpText()'), ('        void IViewerHost.SyncZoomDisplay(', '        void IViewerHost.ViewerFocused()'),
+        ('        bool IViewerHost.IsViewerFocused(', '        bool IViewerHost.IsViewportLayoutReady'), ('        void IViewerHost.FocusViewer(', '        bool IViewerHost.IsOutsideWindow('),
+        ('        void IViewerHost.RunWithViewerContext(', '    }\n}')],
+    'Shell/ContextMenu.cs': [('        private void AddOwnerPasswordItem(', '        // Rebuild the shared context menu for a right-click'),('        internal void PopulateContextMenu(', '        // A native EPUB or DjVu book has no PDF page'), ('        private void AddNavRow(', "        // The row's host item draws only"),
         ('        private List<CardTile> ViewTiles()', '        // Deep-copies page pageIdx'), ('        private void DuplicatePage(', '        /// <summary>The Menu key or Shift+F10 in the page list'),   # the page's own menu is above
         ('        private void OpenSidebarMenu(', '        // The sidebar-side picker rides'), ('        private ContextMenu MakeThemedMenu()', '        private MenuItem MakeTransformMenuItem(')],
     # Correcting a picture's color comes in with that tool.
@@ -99,7 +105,7 @@ KEEP = {
         ('        private FitMode _fitMode', '        private readonly Button _toolCropBtn'), ('        private List<Rectangle> _cropHandles', '        // PDF link overlays'),
         ('        private Rectangle? _pairedCoverOutline', '        // Manual element refs.'), ('        private Canvas _annotationCanvas', '        private readonly Button _toolPanBtn'),
         ('        private bool _isDirty {', '        // Whole-document search results'), ('        private DateTime _statusHoldUntil', '        // ============================================================\n        // Search (Ctrl+F)')],
-    'Features/Viewer/MainWindowTabStubs.cs': [('        private void OpenInNewTab(', '        /// <summary>Night mode changed'), ('        private System.Collections.ObjectModel.ObservableCollection<', '        /// <summary>The focused pane\'s tab strip')],
+    'Features/Viewer/MainWindowTabStubs.cs': [('        private void OpenInNewTab(', '        /// <summary>The focused pane\'s tab strip'), ('        private bool OtherPaneHasDirtyCopyOf(', '        /// <summary>Place the restored session list')],
     'Features/Viewer/MainWindowViewerBridge.cs': [('        internal Controls.PdfViewer.DocumentSession? ActiveSession', '        // Live gesture state, shared'), ('        private System.Threading.Tasks.Task RenderContinuousPages(', '    }\n}')],
     'Features/Viewer/MainWindowViewerStubs.cs': [('        private void RenderAllAnnotations(', '        private void PageJumpBox_KeyDown('), ('        private void ShortcutHelp_Click(', '    }\n}')],
     'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '        internal long SessionEndingEditRevision'), ('        private void CommitEditorsForClose(','        protected override void OnClosing(')],
@@ -157,8 +163,14 @@ LINES['Shell/ToolSearch.cs'] = [(re.compile(r'if \(!seen\.Add\(labelKey\)\) retu
     (re.compile(r'FindResource\("ChromeButton"\)'), '_windowFrame.FindResource("ChromeButton")'), (re.compile(r'^\s*LocationChanged \+='), '            PositionChanged +='),
     (re.compile(r'Reference\(VisibilityProperty'), 'Reference(UIElement.VisibilityProperty'), (re.compile(r'^\s*PreviewMouseDown \+='), '            this.PreviewMouseDown +='),
     (re.compile(r'e\.Key == Key\.System \? e\.SystemKey : e\.Key'), 'e.Key'), (re.compile(r'^\s*private \(Key Key, ModifierKeys Modifiers, Key SystemKey\)\? _syntheticShortcut;'), '')]
+# Split view. How far the window can grow and how it moves is in Platform/MainWindow.SplitPane.cs, and no session is restored yet.
+CUT['Shell/SplitPane.cs'] = [('        private void RestorePaneB(Services.SessionPane? stored)', '        /// <summary>Sidebar rail button, same action as F10.'), ('        /// <summary>How far the window can grow to the right', '        /// <summary>Combines the reading-pane minimum')]
+LINES['Shell/SplitPane.cs'] = [(re.compile(r'\bAddHandler\(Keyboard\.GotKeyboardFocusEvent,'), 'AddHandler(InputElement.GotFocusEvent,'),
+    (re.compile(r'new KeyboardFocusChangedEventHandler\(\(_, _\) => FocusPane\((\w+)\)\)'), r'(_, _) => FocusPane(\1)')]
+# The open documents' rows in the Compare menu, with the picture any other file row has here.
+LINES['Shell/PdfComparison.cs'] = [(re.compile(r'Services\.ShellIcons\.MenuIcon\(Services\.ShellIcons\.DocumentIcon\((.+?)\), this\)'), r'DocumentRowIcon(\1)')]
 # Tooltips of buttons that come in with their own panels, app scaling or a second window.
-LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:Tip\(SplitPaneRailBtn\b|LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
+LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
 # Text here has no hyphenation of its own, so the card breaks its words itself (Platform/MainWindow.TitleBar.cs).
 CUT['Shell/TitleBarToolbarCard.cs'] = [('        // The kit widens every column to the longest whole word', "        // A tile this narrow can't fit a chord")]
 LINES['Shell/TitleBarToolbarCard.cs'] = [(re.compile(r'^\s*(?:var language = XmlLanguage|caption\.IsHyphenationEnabled = ).*'), ''), (re.compile(r'TrimEnd\(\)\), language\);'), 'TrimEnd()));'),
@@ -200,11 +212,9 @@ ONE_ROW = (re.compile(r'\b(tvi|item)\.IsSelected = true;'), r'OutlineTree.Select
 LINES['Shell/SidebarOutline.cs'] = LINES.get('Shell/SidebarOutline.cs', []) + [ONE_ROW]
 LINES['Shell/OutlineDrag.cs'] = [(re.compile(r'\blayer\.Add\('), 'layer.Children.Add('), ONE_ROW]
 LINES['Shell/PageCard.cs'] =[(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = row \}'), 'row, () => row.Thumbnail'),
-    (re.compile(r'^.*(?:OpenTransformWindow|BuildComparisonContextItem)\b.*'), '')]   # tools that are not ported yet
-# The Document tools panel leaves out the tools that are not here yet (their names are in Platform/MainWindow.ToolSearch.cs).
-CUT['Shell/DocumentTools.cs'] = [('        var comparison = ', '        return\n        [\n            DocumentToolItem("Str_DocumentTools_Preflight"'),
-    ('    private void ShowStructuralComparison()', "    // A report reads the tab's file")]
-LINES['Shell/DocumentTools.cs'] = [(re.compile(r'^\s*(?:comparison,|.*\bConvertNativeDocumentToPdf, .*)$'), '')]
+    (re.compile(r'^.*OpenTransformWindow\b.*'), '')]   # not ported yet
+# The Document tools panel has no tool for a book, which does not open here yet.
+LINES['Shell/DocumentTools.cs'] = [(re.compile(r'^.*\bConvertNativeDocumentToPdf, .*$'), '')]
 # A style reads this one, and XAML here only binds to a property that says its type.
 LINES['Shell/ToolBadge.cs'] = [(re.compile(r'DependencyProperty GlyphProperty = DependencyProperty\.RegisterAttached\('), 'Avalonia.AttachedProperty<string> GlyphProperty = Avalonia.AvaloniaProperty.RegisterAttached<Avalonia.Controls.Control, Avalonia.AvaloniaObject, string>('),
     (re.compile(r'"Glyph", typeof\(string\), typeof\(ToolBadge\), new PropertyMetadata\(string\.Empty\)\)'), '"Glyph", string.Empty)')]
@@ -239,7 +249,7 @@ LINES['Controls/PrintPreviewWindow.cs'] = [(re.compile(r'_driverConfirmsNoColor 
     (re.compile(r'\bAutomationLiveSetting\.'), 'System.Windows.Automation.AutomationLiveSetting.'), (re.compile(r'UIElement\.IsKeyboardFocusedProperty'), 'InputElement.IsFocusedProperty'), GRAIN_BRUSH, CENTERED]
 LINES['Shell/ContextMenu.cs'] = [
     # Tiles of tools that are not ported yet, and the menu of a book.
-    (re.compile(r'^.*(?:OpenTransformWindow|BuildComparisonContextItem|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
+    (re.compile(r'^.*(?:OpenTransformWindow|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
     (re.compile(r'custom\.ClearValue\(ContextMenu\.(\w+)Property\);'), r'custom.\1 = 0;'),
     # A menu about the sidebar's side alone has nothing to show.
     (re.compile(r'\bmenu\.IsOpen = true;'), 'menu.IsOpen = menu.Items.Count > 0;'),

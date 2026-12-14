@@ -9,8 +9,6 @@ namespace KillerPDF.Shell;
 
 public sealed partial class MainWindow
 {
-    internal PdfViewer ActiveViewer => _viewer;
-
     private const double SidebarRailSize = 24, _appScale = 1;
     private const bool _sidebarStripLayout = false;
     private readonly SidebarSide _sidebarSide = SidebarSide.Left;
@@ -115,9 +113,9 @@ public sealed partial class MainWindow
         RefreshDocumentToolsPanel();
     }
 
-    private void PageList_SelectionChanged(object? sender, SelectionChangedEventArgs e) => _viewer.PageListSelectionChangedExt(PageList, e);
-    private void PageJumpBox_KeyDown(object? sender, KeyEventArgs e) => _viewer.PageJumpBoxKeyDownExt(PageJumpBox, e);
-    private void PageJumpBox_GotFocus(object? sender, RoutedEventArgs e) => _viewer.PageJumpBoxGotFocusExt(PageJumpBox, e);
+    private void PageList_SelectionChanged(object? sender, SelectionChangedEventArgs e) => ActiveViewer.PageListSelectionChangedExt(PageList, e);
+    private void PageJumpBox_KeyDown(object? sender, KeyEventArgs e) => ActiveViewer.PageJumpBoxKeyDownExt(PageJumpBox, e);
+    private void PageJumpBox_GotFocus(object? sender, RoutedEventArgs e) => ActiveViewer.PageJumpBoxGotFocusExt(PageJumpBox, e);
 
     // ---- What the viewer tells the sidebar ----
     bool IViewerHost.SidebarShowingOutlines => _sidebarShowingOutlines;
@@ -125,19 +123,12 @@ public sealed partial class MainWindow
     void IViewerHost.SyncSidebarToDocState(bool hasDoc, bool startup) => SyncSidebarToDocState(hasDoc, startup);
     TreeView IViewerHost.OutlineTree => OutlineTree;
     Button IViewerHost.SidebarOutlinesTab => SidebarOutlinesTab;
-    void IViewerHost.RefreshPageList(PdfViewer viewer) => RefreshPageList();
-    void IViewerHost.LoadOutlines(PdfViewer viewer) => LoadOutlines();
     void IViewerHost.RecordNavJump() => RecordNavJump();
-    void IViewerHost.ViewerPageChanged(PdfViewer viewer, int page)
-    {
-        UpdatePageSizeDisplay();
-        RefreshMeasureBar();
-        if (page >= 0 && PageList.SelectedIndex != page) PageList.SelectedIndex = page;
-    }
     private int _pageToShow = -1;
     /// <summary>Waits for the layout under way. This toolkit's list lays the whole window out again to scroll, which can scroll the document and ask for this again without end.</summary>
     void IViewerHost.EnsureSidebarPageVisible(PdfViewer viewer, int page)
     {
+        if (!ReferenceEquals(ActiveViewer, viewer)) return;
         bool waiting = _pageToShow >= 0;
         if (page >= 0) _pageToShow = page;
         if (waiting || page < 0) return;
@@ -148,14 +139,9 @@ public sealed partial class MainWindow
             _pageToShow = -1;   // last, so a request made by that layout does not start another round
         }, Avalonia.Threading.DispatcherPriority.Loaded);
     }
-    void IViewerHost.ScrollSidebar(PdfViewer viewer, double delta)
-    {
-        if (FindSidebarDescendant<ScrollViewer>(PageList) is { } list) list.ScrollToVerticalOffset(list.VerticalOffset + delta);
-    }
-    void IViewerHost.ClearSidebarPages(PdfViewer viewer) => PageList.ItemsSource = null;
     string IViewerHost.PageJumpText { get => PageJumpBox.Text ?? ""; set => PageJumpBox.Text = value; }
-    bool IViewerHost.PageJumpEnabled { set => PageJumpBox.IsEnabled = value; }
-    string IViewerHost.PageTotalText { set { PageTotalLabel.Text = value; SizePageJumpBox(); } }
+    bool IViewerHost.PageJumpEnabled { set { PageJumpBox.IsEnabled = value; SyncPageNavigationButtons(); } }
+    string IViewerHost.PageTotalText { set { PageTotalLabel.Text = value; SizePageJumpBox(); SyncPageNavigationButtons(); } }
     void IViewerHost.SelectAllPageJumpText() => PageJumpBox.SelectAll();
     string IViewerHost.GestureFor(string cap) => GestureFor(cap);
 }

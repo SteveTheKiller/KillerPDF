@@ -12,8 +12,30 @@ internal static partial class DialogFrame
 
     internal static void KeepDeclaredMinimum(Window win) => DeclaredMinimums.AddOrUpdate(win, new object());
 
-    /// <summary>One pane for now, so the toolkit's own centering on the owner is the right place.</summary>
-    private static void CenterOnOwnerPane(Window win) { }
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Window, object> PageWindows = new();
+
+    /// <summary>With two documents side by side, a dialog that fits opens over the one it belongs to, else over the window.
+    /// One sized by its content still reports the largest size it may have here, so the content is measured.</summary>
+    private static void CenterOnOwnerPane(Window win)
+    {
+        if (PageWindows.TryGetValue(win, out _) || win.WindowStartupLocation != WindowStartupLocation.CenterOwner) return;
+        if (win.Owner is not KillerPDF.Shell.MainWindow main || win.Content is not Avalonia.Controls.Control content) return;
+        content.Measure(new Size(double.IsNaN(win.Width) ? win.MaxWidth : win.Width, double.IsNaN(win.Height) ? win.MaxHeight : win.Height));
+        Place(new(double.IsNaN(win.Width) ? Math.Max(content.DesiredSize.Width, win.MinWidth) : win.Width,
+            double.IsNaN(win.Height) ? Math.Max(content.DesiredSize.Height, win.MinHeight) : win.Height));
+        // Its text can still settle narrower in the first layout.
+        if (win.SizeToContent != SizeToContent.Manual)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (win.IsVisible) Place(win.Bounds.Size); }, Avalonia.Threading.DispatcherPriority.Loaded);
+
+        void Place(Size size)
+        {
+            Rect area = main.ActivePaneScreenArea() is { } pane && KillerPDF.Controls.PageWindowSizing.FitsOnPane(pane, size) ? pane
+                : new(main.Position.X / main.RenderScaling, main.Position.Y / main.RenderScaling, main.Bounds.Width, main.Bounds.Height);
+            var corner = KillerPDF.Controls.PageWindowSizing.CenteredIn(area, size);
+            win.Position = new PixelPoint((int)(corner.X * main.RenderScaling), (int)(corner.Y * main.RenderScaling));
+            KeepOnScreen(win);
+        }
+    }
 
     /// <summary>Moves a window that has grown past the bottom of its screen back up, so its buttons stay in reach.</summary>
     internal static void KeepOnScreen(Window win)
@@ -49,6 +71,7 @@ internal static partial class DialogFrame
         double scale = 1, double previewFloor = KillerPDF.Controls.PageWindowSizing.PreviewFloor, Func<double>? fittedExtraWidth = null)
     {
         KeepDeclaredMinimum(win);
+        PageWindows.AddOrUpdate(win, new object());
         EnableEdgeResize(win);
         win.Opened += (_, _) =>
         {

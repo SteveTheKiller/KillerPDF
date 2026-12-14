@@ -40,6 +40,7 @@ public sealed partial class MainWindow
         over.Children.Add(_resizeEdges = ResizeEdges());
         // The desktop only lets a window move or resize while a button is held, so the card's Move and Size take hold at the next press.
         AddHandler(PointerPressedEvent, RunArmedCommand, RoutingStrategies.Tunnel);
+        AddHandler(PointerMovedEvent, EndResizeByEdge, RoutingStrategies.Tunnel);
         ThemeManager.ThemeChanged += DrawWindowEdge;
         Closed += (_, _) => ThemeManager.ThemeChanged -= DrawWindowEdge;
         DrawWindowEdge();
@@ -60,7 +61,7 @@ public sealed partial class MainWindow
     {
         if (WindowState != WindowState.Normal || e.Pressed is not { } press || !press.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
         e.Handled = true;
-        BeginResizeDrag(FlowDirection == FlowDirection.RightToLeft ? WindowEdge.SouthWest : WindowEdge.SouthEast, press);
+        ResizeByEdge(FlowDirection == FlowDirection.RightToLeft ? WindowEdge.SouthWest : WindowEdge.SouthEast, press);
     }
 
     /// <summary>A thin strip along each side and corner that sizes the window, over everything else. It does not turn around in a
@@ -75,7 +76,7 @@ public sealed partial class MainWindow
             {
                 if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
                 e.Handled = true;
-                BeginResizeDrag(edge, e);
+                ResizeByEdge(edge, e);
             };
             edges.Children.Add(strip);
         }
@@ -180,7 +181,7 @@ public sealed partial class MainWindow
         // The nearest corner follows the pointer.
         var at = e.GetPosition(null);
         bool left = at.X < Bounds.Width / 2, top = at.Y < Bounds.Height / 2;
-        BeginResizeDrag(top ? left ? WindowEdge.NorthWest : WindowEdge.NorthEast : left ? WindowEdge.SouthWest : WindowEdge.SouthEast, e);
+        ResizeByEdge(top ? left ? WindowEdge.NorthWest : WindowEdge.NorthEast : left ? WindowEdge.SouthWest : WindowEdge.SouthEast, e);
     }
 
     /// <summary>Alt+Space opens the window card, and Escape lets go of its Move or Size before the next press.</summary>

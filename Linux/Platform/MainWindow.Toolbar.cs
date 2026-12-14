@@ -28,7 +28,6 @@ public sealed partial class MainWindow
     private TextBox _pageJumpBox => PageJumpBox;
     private TextBlock _pageTotalLabel => PageTotalLabel;
     private TextBlock VersionLabel => FooterVersionCell.VersionText;
-    private PdfViewer ContentPane => _viewer;
 
     /// <summary>The window's frame with the title bar on top, then the toolbar, the sidebar and the document, and the footer, in the
     /// Windows window's own rows.</summary>
@@ -37,7 +36,9 @@ public sealed partial class MainWindow
         ShowAnyZoom();
         WireToolbarRow();
         WireFooterRow();
-        var middle = new Border { Child = BesideSidebar(_viewer) };
+        WireDocumentPanes();
+        WireTabDragSheet();
+        var middle = new Border { Child = BesideSidebar(_documentPanes) };
         middle.SetResourceReference(Border.BackgroundProperty, "BackgroundBrush");
         ThemeMotif.SetBaseBrush(middle, "BackgroundBrush"); ThemeMotif.SetPart(middle, MotifPart.Chrome);
         foreach (var (row, part) in new (int, Avalonia.Controls.Control)[] { (1, _toolbarRow), (3, middle), (4, _footerRow) })
@@ -45,6 +46,8 @@ public sealed partial class MainWindow
             Grid.SetRow(part, row);
             RootGrid.Children.Add(part);
         }
+        Grid.SetRowSpan(DragLayer, RootGrid.RowDefinitions.Count);
+        RootGrid.Children.Add(DragLayer);   // a tab on its way to the other pane passes over everything
         StartTitleBar();
         return _windowFrame;
     }
@@ -104,10 +107,7 @@ public sealed partial class MainWindow
         };
     }
 
-    private void SyncSplitMinWidth() => MinWidth = Math.Max(480, _footerMinimumWidth);
     private void UpdateTabStripFade() => UpdateFooterFade();
-    private void FlushAllRenderCaches() => _viewer.FlushAllRenderCachesExt();
-    private const bool _comparisonActive = false;
     /// <summary>The tool's options row only docks for now.</summary>
     private const bool ToolMenuFloating = false;
     private void ToggleToolMenuFloating() => NotPorted("The floating tool menu");
@@ -164,7 +164,6 @@ public sealed partial class MainWindow
 
     // ---- Buttons whose features are not ported yet ----
     private void ShowResult(string text) => SetStatusHeld(text);
-    private void ComparePdf_Click(object sender, RoutedEventArgs e) => NotPorted("Comparing documents");
     private void ToolRotate_Click(object sender, RoutedEventArgs e) => NotPorted("The Transform window");
     private void ToolColorCorrection_Click(object sender, RoutedEventArgs e) => NotPorted("Color correction");
     private void Install_Click(object sender, RoutedEventArgs e) { }   // the portable link never shows here

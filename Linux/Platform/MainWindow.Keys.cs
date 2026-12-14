@@ -53,12 +53,12 @@ public sealed partial class MainWindow
         {
             if (key != Key.Escape || mods != KeyModifiers.None) return false;
             if (ReferenceEquals(e.Source, _searchBox) || ReferenceEquals(e.Source, _replaceBox)) { CloseSearchBar(); return true; }
-            if (_activeTextBox is { IsFocused: true }) _viewer.CancelActiveTextEditExt();   // losing the keyboard alone would commit it
+            if (_activeTextBox is { IsFocused: true }) ActiveViewer.CancelActiveTextEditExt();   // losing the keyboard alone would commit it
             PagePreviewPanel.Focus();
             return true;
         }
         // Page text moved with the arrows is written after a short pause. Any other key writes it first.
-        if (key is not (Key.Left or Key.Right or Key.Up or Key.Down or Key.Escape)) _viewer.CommitSourceTextNudge();
+        if (key is not (Key.Left or Key.Right or Key.Up or Key.Down or Key.Escape)) ActiveViewer.CommitSourceTextNudge();
         if (mods == KeyModifiers.Shift && _doc is not null)
         {
             if (key == Key.O) { CycleShapeKind(); return true; }
@@ -69,21 +69,22 @@ public sealed partial class MainWindow
         return key switch
         {
             Key.Escape => Leave(),
-            Key.Back => _viewer.RemoveLastMeasurePoint() || Placing(1, ShapePolyBackspace),
-            Key.Enter => _viewer.FinishMeasurePlacement() || Placing(3, CommitShapePolygon) || Cropping(() => _viewer.ApplyCropExt([CurrentPageIndex])),
+            Key.Back => ActiveViewer.RemoveLastMeasurePoint() || Placing(1, ShapePolyBackspace),
+            Key.Enter => ActiveViewer.FinishMeasurePlacement() || Placing(3, CommitShapePolygon) || Cropping(() => ActiveViewer.ApplyCropExt([CurrentPageIndex])),
             Key.Left or Key.Right or Key.Up or Key.Down => Arrow(key),
             _ => false,
         };
     }
 
-    /// <summary>Escape drops one thing at a time: what is being placed, the crop, an open card, the find bar, page text on the move, full screen, then the tool.</summary>
+    /// <summary>Escape ends a comparison, then drops one thing at a time: what is being placed, the crop, an open card, the find bar, page text on the move, full screen, then the tool.</summary>
     private bool Leave()
     {
-        if (_viewer.CancelMeasurePlacement() || Placing(1, CancelShapePolygon) || Cropping(_viewer.HideCropConfirmBarExt)) return true;
+        if (_comparisonActive) { EndComparison(closeSplit: true); return true; }
+        if (ActiveViewer.CancelMeasurePlacement() ||Placing(1, CancelShapePolygon) || Cropping(ActiveViewer.HideCropConfirmBarExt)) return true;
         if (ShortcutsOverlay.IsVisible) { FadeOverlayOut(ShortcutsOverlay); return true; }
         if (AboutOverlay.IsVisible) { CloseAboutOverlay(); return true; }
         if (_searchBar is { IsVisible: true }) { CloseSearchBar(); return true; }
-        if (_viewer.CancelSourceText()) return true;
+        if (ActiveViewer.CancelSourceText()) return true;
         if (_fullScreen) { ToggleFullScreen(); return true; }
         if (!HasReadingDocument|| _currentTool == EditTool.Select) return false;
         SetTool(EditTool.Select);
@@ -109,8 +110,8 @@ public sealed partial class MainWindow
     {
         bool again = _heldArrow == key;
         _heldArrow = key;
-        if (_viewer.NudgeSelectionExt(new Vector(key == Key.Left ? -1 : key == Key.Right ? 1 : 0, key == Key.Up ? -1 : key == Key.Down ? 1 : 0), createUndo: !again)) return true;
-        if (key is Key.Left or Key.Right) return _viewer.NavigatePageStep(key == Key.Left ? -1 : 1);
+        if (ActiveViewer.NudgeSelectionExt(new Vector(key == Key.Left ? -1 : key == Key.Right ? 1 : 0, key == Key.Up ? -1 : key == Key.Down ? 1 : 0), createUndo: !again)) return true;
+        if (key is Key.Left or Key.Right) return ActiveViewer.NavigatePageStep(key == Key.Left ? -1 : 1);
         if (!HasReadingDocument) return false;
         ScrollOrFlipByKey(up: key == Key.Up);
         return true;
@@ -120,6 +121,6 @@ public sealed partial class MainWindow
     {
         ShowHeldLayer(key, down: false);
         if (key == _heldArrow) _heldArrow = Key.None;
-        if (key == Key.Space) _viewer.SyncPanCursorExt();
+        if (key == Key.Space) foreach (var pane in Panes) pane.SyncPanCursorExt();
     }
 }

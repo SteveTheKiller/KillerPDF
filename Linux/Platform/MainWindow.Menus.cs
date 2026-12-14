@@ -9,22 +9,10 @@ namespace KillerPDF.Shell;
 public sealed partial class MainWindow
 {
     private ContextMenu _ctxMenu = null!;
-    private bool HasSelectedText => !string.IsNullOrEmpty(_viewer.SelectedTextRef);
+    private bool HasSelectedText => !string.IsNullOrEmpty(ActiveViewer.SelectedTextRef);
     /// <summary>The nav row's host item draws only the buttons: no highlight, no gutter, no click of its own.</summary>
     private static readonly Avalonia.Controls.Templates.IControlTemplate NavRowTemplate = new Avalonia.Controls.Templates.FuncControlTemplate<MenuItem>((item, _) =>
         new Avalonia.Controls.Presenters.ContentPresenter { [!Avalonia.Controls.Presenters.ContentPresenter.ContentProperty] = item[!HeaderedSelectingItemsControl.HeaderProperty] });
-    private void SetTabPlacement(bool bottom)
-    {
-        _viewer.SetTabPlacement(bottom);
-        App.SetSetting("TabsAtBottom", bottom ? "1" : "0");
-    }
-
-    private void BuildContextMenu()
-    {
-        _ctxMenu = MakeThemedMenu();
-        _viewer.AttachContextMenuExt(_ctxMenu);
-        _viewer.SetTabPlacement(App.GetSetting("TabsAtBottom") == "1");
-    }
 
     /// <summary>Which side the sidebar is on is not a choice here yet.</summary>
     private static void AppendSidebarSideSection(ContextMenu menu) { }
@@ -40,8 +28,8 @@ public sealed partial class MainWindow
     private void OpenPageMenuFromKeyboard()
     {
         int page = _selectedAnnotation?.PageIndex ?? CurrentPageIndex;
-        if (_doc is null || _viewer.VisibleCanvasForPageExt(page) is not { } canvas) return;
-        PopulateContextMenu(_viewer.RenderDimsRef.TryGetValue(page, out var drawn) ? new Point(drawn.w / 2.0, drawn.h / 2.0) : default, page, _selectedAnnotation);
+        if (_doc is null || ActiveViewer.VisibleCanvasForPageExt(page) is not { } canvas) return;
+        PopulateContextMenu(ActiveViewer.RenderDimsRef.TryGetValue(page, out var drawn) ? new Point(drawn.w / 2.0, drawn.h / 2.0) : default, page, _selectedAnnotation);
         var place = _ctxMenu.Placement;
         _ctxMenu.PlacementTarget = canvas; _ctxMenu.Placement = PlacementMode.Center;
         void Restore(object? s, RoutedEventArgs e) { _ctxMenu.Placement = place; _ctxMenu.Closed -= Restore; }
@@ -50,11 +38,8 @@ public sealed partial class MainWindow
     }
 
     // ---- What the viewer asks for ----
-    void IViewerHost.PopulateContextMenu(PdfViewer viewer, Point point, int page) => PopulateContextMenu(point, page);
     void IViewerHost.ViewerBackgroundRightClick(object sender, System.Windows.Input.MouseButtonEventArgs e) => DocPaneBackground_RightClick(sender, e);
     ContextMenu IViewerHost.MakeThemedMenu() => MakeThemedMenu();
     MenuItem IViewerHost.MakeMenuItem(string header, RoutedEventHandler click, string? gesture, string? glyph) => MakeMenuItem(header, click, gesture, glyph);
-    void IViewerHost.ShowObjectCard(PdfViewer viewer, ViewerObjectCard card, Avalonia.Controls.Control target) => ShowObjectCard(card, target);
     void IViewerHost.FillCardMenu(ContextMenu menu, int columns, IReadOnlyList<ViewerCardTile> tiles) => AddCard(menu, [.. tiles.Select(ToCardTile)], columns);
-    void IViewerHost.SetTabPlacement(bool bottom) => SetTabPlacement(bottom);
 }

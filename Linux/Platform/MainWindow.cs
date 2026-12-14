@@ -10,7 +10,7 @@ namespace KillerPDF.Shell;
 
 public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
 {
-    private readonly PdfViewer _viewer;
+    private PdfViewer[] Panes => [Viewer, ViewerB];
 
     internal MainWindow(LaunchTarget[] files)
     {
@@ -18,21 +18,22 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://KillerPDF/Resources/kp-icon.png")));
         this.SetResourceReference(BackgroundProperty, "BackgroundBrush");
         ShareGrain();
-        _viewer = new PdfViewer();
+        ActiveViewer = Viewer;
         Content = Layout();
-        _viewer.AttachHost(this);
-        _viewer.InitTiles();
-        _viewer.InitTabStripExt();
-        _viewer.EnsureInitialSessionExt();
-        if (Enum.TryParse<ViewMode>(App.GetSetting("ViewMode"), out var view)) _viewer.State.Mode = view;
+        InitSplitPanes();
+        EnsureInitialSession();
+        if (Enum.TryParse<ViewMode>(App.GetSetting("ViewMode"), out var view)) _viewMode = view;
         BuildContextMenu();
+        InitTabPlacement();
         LoadSignatures();
         LoadTextStamps();
-        InitializeSignaturePlacement(_viewer);
-        _viewer.WireScrollChanged();
-        Controls.LongList.Watch(_viewer.ContinuousHost); Controls.LongList.Watch(_viewer.PageHost);
+        foreach (var pane in Panes)
+        {
+            pane.WireScrollChanged();
+            Controls.LongList.Watch(pane.ContinuousHost); Controls.LongList.Watch(pane.PageHost);
+        }
         StartToolbar();
-        Deactivated += (_, _) => { _viewer.EndPanExt(); _viewer.SyncPanCursorExt(); };   // a lost mouse-up must not leave the page stuck to the cursor
+        Deactivated += (_, _) => { foreach (var pane in Panes) { pane.EndPanExt(); pane.SyncPanCursorExt(); } };   // a lost mouse-up must not leave the page stuck to the cursor
         AddHandler(KeyDownEvent, OnKeys, RoutingStrategies.Tunnel);
         // The Menu key opens on release, as on Windows: the toolkit takes the release for closing a card that is already up.
         AddHandler(KeyUpEvent, (_, e) =>
@@ -45,7 +46,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         Closed += (_, _) => { ThemeManager.ThemeChanged -= OnThemeChanged; _windowResourcesReleased = true; _busyCts?.Cancel(); };
         Opened += (_, _) =>
         {
-            foreach (var file in files) _viewer.OpenInNewTabExt(Path.GetFullPath(file.Path), page: file.Page);
+            foreach (var file in files) ActiveViewer.OpenInNewTabExt(Path.GetFullPath(file.Path), page: file.Page);
         };
     }
 
@@ -57,8 +58,11 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         Avalonia.Application.Current!.RequestedThemeVariant = ThemeManager.Current is KillerPDF.Services.Theme.Light or KillerPDF.Services.Theme.SE98 ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
         ShareGrain();
         ToneToolbar();
-        _viewer.RefreshSelectionAccentExt();
-        _viewer.RebuildTabStripExt();   // 98SE has its own face for the pane and its active tab
+        foreach (var pane in Panes)
+        {
+            pane.RefreshSelectionAccentExt();
+            pane.RebuildTabStripExt();   // 98SE has its own face for the pane and its active tab
+        }
         if (!_kbBuilt) return;
         KbLayer layer = _kbLayer;   // the drawn keyboard takes its colors as it is built
         BuildKeyboardView();
@@ -68,7 +72,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
     private void ToneToolbar() => ThemeMotif.SetBaseBrush(ToolbarRowBorder, this.TryFindResource("ThemeMotif") is true ? "TitleBarBrush" : "BackgroundBrush");
     /// <summary>The Windows window has its own copy of the grain brush under this name, and the shared panels ask for it.</summary>
     private void ShareGrain() => Resources["GrainBrushShared"] = Avalonia.Application.Current!.TryFindResource("GrainTileBrush");
-    private void Zoom(int way) => _viewer.StepZoomByUser(way > 0);
+    private void Zoom(int way) => ActiveViewer.StepZoomByUser(way > 0);
     private void OnKeys(object? sender, KeyEventArgs e)
     {
         if (HandleSignaturePickerKey(e) || HandleToolSearchKey(e) || HandleDocumentToolsKey(e)) return;
@@ -86,8 +90,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         if ((ShortcutsOverlay.IsVisible || AboutOverlay.IsVisible) && !ctrl && (e.KeyModifiers & KeyModifiers.Alt) == 0
             && e.Key is not (Key.Escape or >= Key.F1 and <= Key.F24)) return;
         if (EditKey(e, typing)) { e.Handled = true; return; }
-        if (e.Key == Key.Space && !typing) _viewer.SyncPanCursorExt();   // held, it pans; a focused button still gets it
-        int last = Math.Max(0, _viewer.PageCountExt - 1), page = CurrentPageIndex;
+        if (e.Key == Key.Space && !typing) ActiveViewer.SyncPanCursorExt();   // held, it pans; a focused button still gets it
+        int last = Math.Max(0, ActiveViewer.PageCountExt - 1), page = CurrentPageIndex;
         Action? act = WindowKey(e) ?? ToolbarKey(e, typing) ?? (ctrl, e.Key) switch
         {
             (true, Key.O) when !shift => () => Open_Click(this, e),
@@ -105,15 +109,15 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (true, Key.E) when shift => () => ExportDocument_Click(this, e),
             (true, Key.P) when shift => OpenProtectDialog,
             (false, Key.Delete) when !typing && PageList.IsKeyboardFocusWithin && PageList.SelectedItems!.Count > 0 => () => DeletePages(null),
-            (false, Key.Delete) when !typing && _viewer.HasSelectedFormFieldExt => _viewer.DeleteSelectedFormFieldExt,
+            (false, Key.Delete) when !typing && ActiveViewer.HasSelectedFormFieldExt => ActiveViewer.DeleteSelectedFormFieldExt,
             (false, Key.Delete) when !typing && HasSelectedMark => DeleteSelected,
             (true, Key.C) when !typing && HasSelectedMark => CopySelectedAnnotations,
-            (true, Key.C) when !typing && HasSelectedText => _viewer.CopySelectedTextExt,
-            (true, Key.X) when !typing && _viewer.HasSelectedSourceImageExt => CutSelectedSourceImage,
+            (true, Key.C) when !typing && HasSelectedText => ActiveViewer.CopySelectedTextExt,
+            (true, Key.X) when !typing && ActiveViewer.HasSelectedSourceImageExt => CutSelectedSourceImage,
             (true, Key.V) when !typing && _doc is not null => () => PasteInView(page),
             (true, Key.A) when !typing => PageList.IsKeyboardFocusWithin ? PageList.SelectAll : SelectAllInView,
-            (true, Key.W) when shift => () => _viewer.CloseOtherTabsExt(),
-            (true, Key.Q) when shift => _viewer.CloseAllTabsExt,
+            (true, Key.W) when shift => () => ActiveViewer.CloseOtherTabsExt(),
+            (true, Key.Q) when shift => ActiveViewer.CloseAllTabsExt,
             (true, Key.Q) => () => Close(),
             (true, Key.D) when !shift => () => DocInfo_Click(this, e),
             (false, Key.F1) when e.KeyModifiers == KeyModifiers.None => ToggleShortcutsCard,
@@ -121,18 +125,19 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (false, Key.F12) when e.KeyModifiers == KeyModifiers.None => ToggleAboutCard,
             (true, Key.OemComma) when !shift => ShowAppSettings,
             (false, Key.F4) when e.KeyModifiers == KeyModifiers.None => () => DocInfo_Click(this, e),
-            (true, Key.T) when shift => _viewer.ReopenClosedTab,
+            (true, Key.T) when shift => ActiveViewer.ReopenClosedTab,
             (_, Key.Up) when altShift => () => SetTabPlacement(false),
             (_, Key.Down) when altShift => () => SetTabPlacement(true),
             (false, Key.B) when !typing && e.KeyModifiers == KeyModifiers.None => ToggleBookMode,
             (false, Key.F10) when shift && !typing => OpenPageMenuFromKeyboard,
-            (true, Key.W) => () => _viewer.CloseTabExt(_viewer.ActiveSessionExt),
-            (true, Key.Tab) => () => _viewer.CycleTabExt(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1),
+            (false, Key.F10) when e.KeyModifiers == KeyModifiers.None => ToggleSplit,
+            (true, Key.W) => () => ActiveViewer.CloseTabExt(ActiveViewer.ActiveSessionExt),
+            (true, Key.Tab) => () => ActiveViewer.CycleTabExt(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1),
             (true, Key.OemPlus or Key.Add) => () => Zoom(1),
             (true, Key.OemMinus or Key.Subtract) => () => Zoom(-1),
-            (true, Key.D0 or Key.NumPad0 or Key.D1) => () => _viewer.SetTrueZoom(1),
-            (true, Key.D2 or Key.NumPad2) => () => { App.SetSetting("DefaultFitMode", nameof(FitMode.Width)); _viewer.FitToWidth(); },
-            (true, Key.D3) => () => { App.SetSetting("DefaultFitMode", nameof(FitMode.Page)); _viewer.FitToPage(); },
+            (true, Key.D0 or Key.NumPad0 or Key.D1) => () => ActiveViewer.SetTrueZoom(1),
+            (true, Key.D2 or Key.NumPad2) => () => { App.SetSetting("DefaultFitMode", nameof(FitMode.Width)); ActiveViewer.FitToWidth(); },
+            (true, Key.D3) => () => { App.SetSetting("DefaultFitMode", nameof(FitMode.Page)); ActiveViewer.FitToPage(); },
             (false, Key.F3) => shift ? SearchPrevResult : SearchNextResult,
             (false, Key.F5) => () => SetViewMode(ViewMode.Continuous),
             (false, Key.F6) => () => SetViewMode(ViewMode.Single),
@@ -144,10 +149,10 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (_, >= Key.NumPad1 and <= Key.NumPad7) when alt && RailPanelButtons().ElementAt(e.Key - Key.NumPad1) is { Button.IsEnabled: true } rail => () => OpenSidebarPanel(rail.Panel),
             (_, Key.Left) when alt => () => NavHistoryGo(back: true),
             (_, Key.Right) when alt => () => NavHistoryGo(back: false),
-            (false, Key.PageDown) when !typing => () => _viewer.NavigateToPageExt(Math.Min(last, page + 1)),
-            (false, Key.PageUp) when !typing => () => _viewer.NavigateToPageExt(Math.Max(0, page - 1)),
-            (_, Key.Home) when !typing => () => { RecordNavJump(); _viewer.NavigateToPageExt(0); },
-            (_, Key.End) when !typing => () => { RecordNavJump(); _viewer.NavigateToPageExt(last); },
+            (false, Key.PageDown) when !typing => () => ActiveViewer.NavigateToPageExt(Math.Min(last, page + 1)),
+            (false, Key.PageUp) when !typing => () => ActiveViewer.NavigateToPageExt(Math.Max(0, page - 1)),
+            (_, Key.Home) when !typing => () => { RecordNavJump(); ActiveViewer.NavigateToPageExt(0); },
+            (_, Key.End) when !typing => () => { RecordNavJump(); ActiveViewer.NavigateToPageExt(last); },
             _ => null,
         };
         // A slider, list or button in the tool's options row keeps the keys it uses itself.
@@ -156,16 +161,16 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         act(); e.Handled = true;
     }
 
-    internal bool ViewIsDrawn => _viewer.ViewIsDrawn;
+    internal bool ViewIsDrawn => ActiveViewer.ViewIsDrawn;
     /// <summary>One step of the headless check, in the words its script uses.</summary>
     internal string Drive(string verb, string rest)
     {
         switch (verb)
         {
-            case "open": _viewer.OpenInNewTabExt(Path.GetFullPath(rest)); break;
-            case "page": _viewer.NavigateToPageExt(int.Parse(rest) - 1); break;
-            case "zoom": _viewer.SetPickedZoom(double.Parse(rest, System.Globalization.CultureInfo.InvariantCulture)); break;
-            case "fit": if (rest == "width") _viewer.FitToWidth(); else _viewer.FitToPage(); break;
+            case "open": ActiveViewer.OpenInNewTabExt(Path.GetFullPath(rest)); break;
+            case "page": ActiveViewer.NavigateToPageExt(int.Parse(rest) - 1); break;
+            case "zoom": ActiveViewer.SetPickedZoom(double.Parse(rest, System.Globalization.CultureInfo.InvariantCulture)); break;
+            case "fit": if (rest == "width") ActiveViewer.FitToWidth(); else ActiveViewer.FitToPage(); break;
             case "view": SetViewMode(Enum.Parse<ViewMode>(rest)); break;
             case "theme": ThemeManager.Apply(rest == "98SE" ? KillerPDF.Services.Theme.SE98 : Enum.Parse<KillerPDF.Services.Theme>(rest)); break;
             case "language":   // picked in the language menu, as a person does
@@ -176,7 +181,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             case "look": SetIconSize(Enum.Parse<IconSize>(rest.Split(' ')[0])); SetLabelMode(Enum.Parse<LabelMode>(rest.Split(' ')[1])); break;
             case "search": if (_searchBar is not { IsVisible: true }) ShowSearchBar(); _searchBox!.Text = rest; break;
             case "next": SearchNextResult(); break;
-            case "scroll": _viewer.PreviewScroller.Offset += new Vector(0, double.Parse(rest, System.Globalization.CultureInfo.InvariantCulture)); break;
+            case "scroll": ActiveViewer.PreviewScroller.Offset += new Vector(0, double.Parse(rest, System.Globalization.CultureInfo.InvariantCulture)); break;
             case "sidebar": SidebarToggle_Click(this, new RoutedEventArgs()); break;
             case "panel": OpenSidebarPanel(Enum.Parse<SidebarPanel>(rest)); break;
             case "bookmark": OutlineTree.SelectedItem = rest.Split('/').Select(int.Parse).Aggregate((Items: OutlineTree.Items, Row: (TreeViewItem?)null), (at, i) => (((TreeViewItem)at.Items[i]!).Items, (TreeViewItem)at.Items[i]!)).Row; break;
@@ -196,10 +201,14 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             case "redo": Redo_Click(this, new RoutedEventArgs()); break;
             case "tool": SetTool(Enum.Parse<EditTool>(rest)); break;
             case "close": Close(); break;
-            case "closetab": _viewer.CloseTabExt(_viewer.ActiveSessionExt); break;
+            case "closetab": ActiveViewer.CloseTabExt(ActiveViewer.ActiveSessionExt); break;
+            case "split": ToggleSplit(); break;
+            case "pane": FocusPane(rest == "B" ? ViewerB : Viewer); break;
+            case "compare": ActiveViewer.CaptureActiveIfAny(); BeginComparison(ActiveViewer.ActiveComparisonDocumentExt()!.Value, new(Path.GetFullPath(rest), Path.GetFullPath(rest), Path.GetFileName(rest))); break;
             case "state": break;
             default: throw new ArgumentException("Unknown check step: " + verb);
         }
-        return $"{WindowState} {(_isDirty ? "UNSAVED " : "")}undo {_undoStack.Count} redo {_redoStack.Count} file '{Path.GetFileName(_originalFile)}' page {CurrentPageIndex + 1}/{_viewer.PageCountExt} zoom {_viewer.TrueZoomLevelExt:0.###} {_viewer.State.Mode} offset {_viewer.PreviewScroller.Offset.Y:0} of {_viewer.PreviewScroller.Extent.Height:0} tabs {_viewer.SessionsRef.Count} sidebar {_sidebarCol.ActualWidth:0} {_sidebarPanel} picked {PageList.SelectedIndex + 1} rows {PageList.GetRealizedContainers().Count()} pictures {PageList.GetRealizedContainers().Count(row => row.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null))} more {_toolbarUnits.Count(u => u.Overflow.IsVisible)} matches '{_searchStatus?.Text}' status '{StatusText.Text}'";
+        string panes = !_isSplit ? "" : $"split {(ReferenceEquals(ActiveViewer, ViewerB) ? "B" : "A")} [{string.Join(" | ", Panes.Select(p => $"{p.Bounds.Width:0}: {string.Join(", ", p.SessionsRef.Select(s => (s.IsDirty ? "*" : "") + Path.GetFileName(s.OriginalFile ?? "-")))}"))}] in {Bounds.Width:0} min {MinWidth:0} {(_comparisonActive ? $"comparing '{ComparisonResultText.Text}' {ComparisonRegionText.Text} " : "")}";
+        return $"{panes}{WindowState} {(_isDirty ? "UNSAVED " : "")}undo {_undoStack.Count} redo {_redoStack.Count} file '{Path.GetFileName(_originalFile)}' page {CurrentPageIndex + 1}/{ActiveViewer.PageCountExt} zoom {ActiveViewer.TrueZoomLevelExt:0.###} {ActiveViewer.State.Mode} offset {ActiveViewer.PreviewScroller.Offset.Y:0} of {ActiveViewer.PreviewScroller.Extent.Height:0} tabs {ActiveViewer.SessionsRef.Count} sidebar {_sidebarCol.ActualWidth:0} {_sidebarPanel} picked {PageList.SelectedIndex + 1} rows {PageList.GetRealizedContainers().Count()} pictures {PageList.GetRealizedContainers().Count(row => row.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null))} more {_toolbarUnits.Count(u => u.Overflow.IsVisible)} matches '{_searchStatus?.Text}' status '{StatusText.Text}'";
     }
 }

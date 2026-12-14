@@ -161,7 +161,7 @@ static class Check
     private static IEnumerable<(string Name, Point At, bool On)> Buttons(Visual top) => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(top).OfType<Avalonia.Controls.Button>().Where(b => b.IsEffectivelyVisible)
         .Select(b => (Avalonia.Automation.AutomationProperties.GetName(b) ?? (b.Content as string) ?? (b.Content as Avalonia.Controls.TextBlock)?.Text ?? "?",
             Avalonia.VisualExtensions.TranslatePoint(b, new(b.Bounds.Width / 2, b.Bounds.Height / 2), top) ?? default, b.IsEffectivelyEnabled));
-    private static string Words(Avalonia.Controls.Window dialog) => $"{dialog.GetType().Name} {dialog.Bounds.Width:0} x {dialog.Bounds.Height:0} '{string.Join(" / ", Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(dialog)
+    private static string Words(Avalonia.Controls.Window dialog) => $"{dialog.GetType().Name} {dialog.Bounds.Width:0} x {dialog.Bounds.Height:0} at {dialog.Position} '{string.Join(" / ", Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(dialog)
         .OfType<Avalonia.Controls.TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Inlines is { Count: > 0 } parts ? parts.Text : t.Text).Where(t => !string.IsNullOrWhiteSpace(t)))}' "
         + string.Join(" | ", Buttons(dialog).Select(b => $"{(b.On ? b.Name : "[" + b.Name + "]")} @{b.At.X:0} {b.At.Y:0}"));
     /// <summary>Runs the app's own loop, timers and all, for this long.</summary>
