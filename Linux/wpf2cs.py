@@ -79,6 +79,16 @@ LINES['Shell/SidebarLayout.cs'] = [(re.compile(r'FindName\("(Sidebar|Doc|Sb)'), 
     (re.compile(r'\b(StartPoint|EndPoint) = new Point\('), r'\1 = GradientPoint.Px('),
     (re.compile(r'new MouseEventArgs\($'), 'Mouse.LastMove);'), (re.compile(r'^\s*(?:Mouse\.PrimaryDevice, Environment\.TickCount\)|\{ RoutedEvent = .*\}\);)$'), ''),
     (re.compile(r'new ScrollChangedEventHandler\(\(_, _\) => SyncPageListEdgeFades\(\)\)'), '(EventHandler<ScrollChangedEventArgs>)((_, _) => SyncPageListEdgeFades())')]
+CUT['Shell/DragDrop.cs'] = [('                        var data = new DataObject();', '                        BitmapSource? thumbnail ='),
+    ('                        GiveFeedbackEventHandler feedback', '                    }\n                    HidePageDropIndicator();\n                }\n            }'),
+    ('            StopPageDragAutoScroll();\n            if (_doc != null\n', '            if (_doc is null || !e.Data.GetDataPresent(typeof(int[])))'),
+    ('            int insertionIndex = _pageDropInsertionIndex;', '            HidePageDropIndicator();\n            IReadOnlyList<int> order')]
+LINES['Shell/DragDrop.cs'] = [(re.compile(r'(_pageDragCursor = PageDragCursor\.Create\(.*\);)'), r'\1 BeginPageDrag(payload, restricted, e);'),
+    (re.compile(r'if \(item == DependencyProperty\.UnsetValue\) return;'), 'if (item is null) return;'), (re.compile(r'\bGetWindow\(payload'), 'TopLevel.GetTopLevel(payload'),
+    (re.compile(r'\bobject item = PageList'), 'object? item = PageList'), (re.compile(r'move = move\.WithX\((Math\.Clamp\(marker.*)\);'), r'move.SetValue(TranslateTransform.XProperty, \1);'),
+    (re.compile(r'PageList_Drop\(object sender, DragEventArgs e\)'), 'MovePagesTo(int[] fromIndices, int insertionIndex)'),
+    (re.compile(r'_doc is null \|\| !e\.Data\.GetDataPresent\(typeof\(int\[\]\)\)'), '_doc is null'), (re.compile(r'^\s*int\[\] fromIndices = .*'), '')]
+LINES['Shell/ThumbnailBoxSelection.cs'] = [(re.compile(r'\bSelector\.SelectionChangedEvent'), 'Avalonia.Controls.Primitives.SelectingItemsControl.SelectionChangedEvent')]
 LINES['Controls/ColumnFlowPanel.cs'] = [(re.compile(r'\bInternalChildren\b'), 'Children')]
 # Which page goes in which row, and the guessed heights. The rest is Platform/PageThumbnailSpreadPanel.cs.
 CUT['Controls/PageThumbnailSpreadPanel.cs'] = [('    public static readonly DependencyProperty FirstPageAloneProperty', '    private const double EstimatedRowHeight'),
@@ -135,7 +145,10 @@ KEEP = {
     # Opening, saving, merging, exporting and printing.
     'Shell/FileOperations.cs': [('        private bool _asyncOpenPending', '        // ============================================================\n        // File toolbar handlers'),
         ('        private void New_Click(', '    }\n}')],
-    'Shell/DragDrop.cs': [('        // #172/#233: import dropped files into the open document.', '        private void PageList_Drop(')],
+    # The mouse carries a page drag here instead of the desktop (Platform/MainWindow.PageDrag.cs).
+    'Shell/DragDrop.cs': [('        private bool _pageDragArmed;', '        private void PageDrag_GiveFeedback('), ('        // Pages dragged out of a limited tab:', '        private void PageList_DragOver('),
+        ('        private void UpdatePageDragAutoScroll(', '        private static string[] DroppedOpenablePaths('),
+        ('        // #172/#233: import dropped files into the open document.', '    }\n}')],
     'Shell/TempReload.cs': [('        private void SaveTempAndReload(', '    }\n}')],
     'Shell/DirtyTracking.cs': [('        private long _documentEditRevision;', '        // RenderToPng lives in')],
 }

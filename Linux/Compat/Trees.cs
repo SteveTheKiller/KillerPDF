@@ -17,6 +17,7 @@ public static class LogicalTreeHelper
 public sealed class Cursor : Avalonia.Input.Cursor
 {
     public Cursor(StandardCursorType type) : base(type) { }
+    public Cursor(Avalonia.Media.Imaging.Bitmap picture, PixelPoint hotSpot) : base(picture, hotSpot) { }
     public Cursor(Stream file) : this(Bytes(file)) { }
     private Cursor(byte[] file) : base(new Avalonia.Media.Imaging.Bitmap(new MemoryStream(AsIcon(file))), new PixelPoint(BitConverter.ToUInt16(file, 10), BitConverter.ToUInt16(file, 12))) { }
     private static byte[] Bytes(Stream s) { using var m = new MemoryStream(); s.CopyTo(m); return m.ToArray(); }

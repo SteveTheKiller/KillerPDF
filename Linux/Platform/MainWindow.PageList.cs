@@ -20,6 +20,7 @@ public sealed partial class MainWindow
         });
         PageList.ContainerPrepared += (_, e) => SpacePage(e.Container, e.Index);
         PageList.ContainerIndexChanged += (_, e) => SpacePage(e.Container, e.NewIndex);
+        WirePageDrag();
     }
 
     private void ApplyPageThumbnailLayout()
@@ -69,7 +70,7 @@ public sealed partial class MainWindow
         var picture = new Avalonia.Controls.Image { Stretch = Avalonia.Media.Stretch.Uniform };
         picture.Bind(Avalonia.Controls.Image.SourceProperty, new Avalonia.Data.Binding(nameof(PageThumbnailVm.Thumbnail)));
         Avalonia.Media.RenderOptions.SetBitmapInterpolationMode(picture, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
-        var sheet = new Avalonia.Controls.Border { Background = Avalonia.Media.Brushes.White, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Center, Child = picture };
+        var sheet = new Avalonia.Controls.Border { Name = "ThumbBorder", Background = Avalonia.Media.Brushes.White, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Center, Child = picture };
         sheet.SetResourceReference(Avalonia.Controls.Border.BorderBrushProperty, "SurfaceBrush");
         sheet.Bind(IsVisibleProperty, new Avalonia.Data.Binding(nameof(PageThumbnailVm.Thumbnail)) { Converter = Avalonia.Data.Converters.ObjectConverters.IsNotNull });
         var label = new Avalonia.Controls.TextBlock { FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0), Classes = { "strip-label" } };

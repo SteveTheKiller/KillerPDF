@@ -56,7 +56,7 @@
     <!-- The title bar: its buttons, the tool search, the window card and the Tools card. -->
     <Shared Include="..\Shell\ToolSearch.cs;..\Shell\Chrome.cs;..\Shell\PageNavigation.cs;..\Shell\AppScale.cs;..\Shell\AppScale.Extras.cs;..\Shell\SystemMenu.cs;..\Shell\SystemMenu.Extras.cs;..\Shell\TitleBarToolbarCard.cs" />
     <!-- Merging, inserting and extracting pages, and the copies a document is saved out as. -->
-    <Shared Include="..\Shell\DragDrop.cs;..\Shell\InsertPages.cs;..\Shell\TableExport.cs;..\Shell\RasterizeRegion.cs;..\Shell\ExportLossReview.cs" />
+    <Shared Include="..\Shell\DragDrop.cs;..\Shell\ThumbnailBoxSelection.cs;..\Shell\InsertPages.cs;..\Shell\TableExport.cs;..\Shell\RasterizeRegion.cs;..\Shell\ExportLossReview.cs" />
     <Shared Include="..\Controls\MergeFilesDialog.cs;..\Controls\InsertPagesDialog.cs;..\Controls\TwinPageBoxes.cs;..\Controls\SplitDialog.cs;..\Controls\FlattenOptionsDialog.cs;..\Controls\BusyProgressPanel.cs;..\Controls\ReduceSizeDialog.cs" />
     <Shared Include="..\Controls\ExportDocumentDialog.cs;..\Controls\ExportImagesDialog.cs;..\Controls\TableExportDialog.cs;..\Controls\ImportReviewDialog.cs;..\Controls\ProtectDocumentDialog.cs;..\Controls\SignDialogLayout.cs" />
     <!-- Dividing spreads, turning part of a page into a picture, and lifting a picture off it. -->

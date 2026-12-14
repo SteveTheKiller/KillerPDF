@@ -240,6 +240,7 @@ public static class ShellExtensions
     private static extern ref ItemsControl Owner(Avalonia.Controls.Generators.ItemContainerGenerator generator);
     public static Avalonia.Controls.Control? ContainerFromIndex(this Avalonia.Controls.Generators.ItemContainerGenerator generator, int index) => Owner(generator).ContainerFromIndex(index);
     public static int IndexFromContainer(this Avalonia.Controls.Generators.ItemContainerGenerator generator, Avalonia.Controls.Control container) => Owner(generator).IndexFromContainer(container);
+    public static object? ItemFromContainer(this Avalonia.Controls.Generators.ItemContainerGenerator generator, Avalonia.Controls.Control container) => Owner(generator).ItemFromContainer(container);
     extension(Matrix matrix) { public Point Transform(Point p) => matrix.Transform(p); public Rect TransformBounds(Rect r) => r.TransformToAABB(matrix); }
     extension(ScrollViewer viewer)
     {

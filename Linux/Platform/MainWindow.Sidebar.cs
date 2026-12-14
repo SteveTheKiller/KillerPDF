@@ -17,6 +17,7 @@ public sealed partial class MainWindow
     private Button _sidebarToggleBtn => SidebarToggleBtn;
     private Border _sidebarBorder => SidebarBorder;
     private readonly Grid MainContentGrid = new();
+    private Point _dragStartPoint;
     private GradientStop PageListFadeTopOuter => FadeStop(0);
     private GradientStop PageListFadeTopInner => FadeStop(1);
     private GradientStop PageListFadeBottomInner => FadeStop(2);

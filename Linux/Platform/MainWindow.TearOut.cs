@@ -18,14 +18,18 @@ public sealed partial class MainWindow
 
     private bool TryMoveTabToWindowUnderCursor(PdfViewer source, PdfViewer.DocumentSession session)
     {
-        if (PointerCapture.Last is not { } last) return false;
+        if (PointerCapture.Last is not { } last || OtherWindowAt(Avalonia.VisualExtensions.PointToScreen(this, last.GetPosition(this))) is not { } other) return false;
+        MoveTabToWindow(source, session, other);
+        return true;
+    }
+
+    private MainWindow? OtherWindowAt(PixelPoint point)
+    {
         var others = Application.Current!.Windows.OfType<MainWindow>()
             .Where(w => w != this && w.IsVisible && w.WindowState != WindowState.Minimized).ToList();
-        int at = UnderPoint(Avalonia.VisualExtensions.PointToScreen(this, last.GetPosition(this)),
+        int at = UnderPoint(point,
             [.. others.Select(w => (new PixelRect(w.Position, PixelSize.FromSize(w.Bounds.Size, w.RenderScaling)), w._lastUsed))]);
-        if (at < 0) return false;
-        MoveTabToWindow(source, session, others[at]);
-        return true;
+        return at < 0 ? null : others[at];
     }
 
     /// <summary>Which of these frames a point on the screen is in, the one used last where they overlap, or -1. Everything is in the screen's own pixels.</summary>

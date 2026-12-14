@@ -142,6 +142,7 @@ namespace KillerFamily.Compat
         }
         public static Rect WpfOffset(this Rect rect, double x, double y) => rect.Translate(new(x, y));
         public static Rect WpfOffset(this Rect rect, Vector by) => rect.Translate(by);
+        public static Point WpfOffset(this Point point, double x, double y) => new(point.X + x, point.Y + y);
         public static Rect WpfUnion(this Rect rect, Rect other) => rect.IsEmpty ? other : other.IsEmpty ? rect : rect.Union(other);
         /// <summary>WPF counts touching edges as a meeting of no size, not as none.</summary>
         public static Rect WpfIntersect(this Rect a, Rect b)
