@@ -34,6 +34,19 @@ public partial class App
         };
     }
 
+    // A path from its first slash to the end of the quotes or the line. An apostrophe inside a word belongs to the name.
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<!\w)/(?:(?:[^/\r\n""'`<>|*?]|(?<=\w)'(?=\w))+/)*(?:[^/\r\n""'`<>|*?]|(?<=\w)'(?=\w))+/?")]
+    private static partial System.Text.RegularExpressions.Regex LinuxPath();
+
+    /// <summary>CrashTextScrub for the paths of this system: the issue is public, so only the last part of each stays.</summary>
+    private static string ScrubPaths(string? text) => LinuxPath().Replace(Services.CrashTextScrub.Paths(text), match =>
+    {
+        string path = match.Value.TrimEnd(' ', '.', ',', ';', ':', ')');
+        string last = System.IO.Path.GetFileName(path.TrimEnd('/'));
+        string home = System.IO.Path.GetFileName(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        return "<path>/" + (last == home ? "" : last) + match.Value[path.Length..];
+    });
+
     /// <summary>Shows the window once the failing step has unwound. One at a time: an error that repeats does not stack windows.</summary>
     private static void QueueCrashDialog(Exception error, string log)
     {

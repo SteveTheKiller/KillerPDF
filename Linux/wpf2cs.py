@@ -491,14 +491,14 @@ LINES['Features/About/AboutController.cs'] = [(re.compile(r'CodeSignature\.ExeSh
 # The shortcuts card, its map and the window that moves keys leave out commands that are not here yet, as the tool search does.
 LINES['Shell/ShortcutsOverlay.cs'] = [(re.compile(r'KsGroups\.Where\(g => g\.Right == right\)'), 'KsGroups.Where(g => g.Right == right && ShortcutTable.Rows(false).Any(b => b.Cat == g.Cat))')]
 # The button follows a language switch, and the map keeps its lit layer after a key moves.
-LINES['Shell/ShortcutCustomize.cs'] = [(re.compile(r'customize\.Tag = "customize";'), 'customize.Tag = "customize"; customize.SetResourceReference(ContentProperty, "Str_KS_Customize");'),
-    (re.compile(r'Visibility\.Visible\) BuildKeyboardView\(\);'), 'Visibility.Visible) { BuildKeyboardView(); SetKbLayer(_kbLayer); }')]
+LINES['Shell/ShortcutCustomize.cs'] = [(re.compile(r'customize\.Tag = "customize";'), 'customize.Tag = "customize"; customize.SetResourceReference(ContentProperty, "Str_KS_Customize");')]
 LINES['Controls/ShortcutCustomizeDialog.cs'] = [GRAIN_BRUSH,
     (re.compile(r'is Style overlay\) scroll\.Style = overlay;'), 'is Avalonia.Styling.ControlTheme overlay) scroll.Theme = overlay;')]
 # The window that reports a crash, its words and its buttons. Platform/Crash.cs catches the error.
 KEEP['App.xaml.cs'] += [('        private static string CrashText(', '        private static Button MakeTitleBarCloseButton('),
     ('        private static Button MakeCrashButton(', '        // ============================================================\n        // Public surface used by MainWindow')]
-LINES.setdefault('App.xaml.cs', []).append((re.compile(r'as System\.Windows\.Media\.Effects\.Effect;'), 'as Avalonia.Media.DropShadowDirectionEffect;'))
+LINES.setdefault('App.xaml.cs', []).extend([(re.compile(r'as System\.Windows\.Media\.Effects\.Effect;'), 'as Avalonia.Media.DropShadowDirectionEffect;'),
+    (re.compile(r'\bServices\.CrashTextScrub\.Paths\('), 'ScrubPaths(')])
 # The focus ring is drawn the same. Which controls get one, and the names of icon buttons, are in Compat/Accessible.cs.
 CUT['Controls/AccessibleControls.cs'] = [('    internal static class AccessibleControls\n', '    /// <summary>\n    /// The keyboard focus outline'),
     ('    /// <summary>\n    /// An icon drawn from a symbol font.', '}')]
