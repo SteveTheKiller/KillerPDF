@@ -195,7 +195,11 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
                 if (!LangMenu.IsOpen) LangButton_Click(LangButton, new RoutedEventArgs());
                 Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(LangMenu).OfType<RadioButton>().First(row => row.Tag is Locale one && one == Enum.Parse<Locale>(rest)).IsChecked = true;
                 LangMenu.IsOpen = false; break;
-            case "size": Width = double.Parse(rest, System.Globalization.CultureInfo.InvariantCulture); break;
+            case "size":   // the width, and the height too if it is given
+                double[] size = [.. rest.Split(' ').Select(part => double.Parse(part, System.Globalization.CultureInfo.InvariantCulture))];
+                Width = size[0];
+                if (size.Length > 1) Height = size[1];
+                break;
             case "look": SetIconSize(Enum.Parse<IconSize>(rest.Split(' ')[0])); SetLabelMode(Enum.Parse<LabelMode>(rest.Split(' ')[1])); break;
             case "search": if (_searchBar is not { IsVisible: true }) ShowSearchBar(); _searchBox!.Text = rest; break;
             case "next": SearchNextResult(); break;
@@ -225,6 +229,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             case "activate": Activate(); break;
             case "pane": FocusPane(rest == "B" ? ViewerB : Viewer); break;
             case "compare": ActiveViewer.CaptureActiveIfAny(); BeginComparison(ActiveViewer.ActiveComparisonDocumentExt()!.Value, new(Path.GetFullPath(rest), Path.GetFullPath(rest), Path.GetFileName(rest))); break;
+            case "movetab":   // into another window, counted from 1 in the order they opened
+                MoveTabToWindow(ActiveViewer, ActiveViewer.ActiveSessionExt!, System.Windows.Application.Current.Windows.OfType<MainWindow>().ElementAt(int.Parse(rest) - 1)); break;
             case "crash": App.CatchCrashes(); Avalonia.Threading.Dispatcher.UIThread.Post(() => throw new InvalidOperationException(rest)); break;
             case "crashthread": App.CatchCrashes(); new Thread(() => throw new InvalidOperationException(rest)).Start(); break;   // ends the app
             case "state": break;
