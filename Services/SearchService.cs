@@ -272,8 +272,16 @@ namespace KillerPDF.Services
             foreach (var span in spans)
             {
                 var areas = new List<KillerPdf.Engine.Documents.PdfContentBounds>();
+                int textEnd = -1;
                 foreach (var (index, region) in perSpan[spanIndex++])
-                    areas.Add(overlapping[index] >= 2 ? ShareOfRegion(region, span.Start, span.Length, page.Text) : region.Bounds);
+                {
+                    var area = overlapping[index] >= 2 ? ShareOfRegion(region, span.Start, span.Length, page.Text) : region.Bounds;
+                    if (region.Start == textEnd && ContinuesLine(areas[^1], area))
+                        areas[^1] = new(Math.Min(areas[^1].Left, area.Left), Math.Min(areas[^1].Bottom, area.Bottom),
+                            Math.Max(areas[^1].Right, area.Right), Math.Max(areas[^1].Top, area.Top));
+                    else areas.Add(area);
+                    textEnd = region.Start + region.Length;
+                }
                 bool found = areas.Count > 0;
                 double left = found ? areas.Min(area => area.Left) : 0, bottom = found ? areas.Min(area => area.Bottom) : 0;
                 double right = found ? areas.Max(area => area.Right) : 0, top = found ? areas.Max(area => area.Top) : 0;
@@ -283,6 +291,17 @@ namespace KillerPDF.Services
                     { Source = source, HasGeometry = found, Areas = areas.AsReadOnly() });
             }
             return located;
+        }
+
+        // Whether text that follows on from another piece stands beside it on the same line: at least half the lower
+        // one's height is shared, and the gap between them is no wider than a quarter of it. An EPUB line can place
+        // every letter by itself, and a word found in it is one highlight.
+        private static bool ContinuesLine(KillerPdf.Engine.Documents.PdfContentBounds before,
+            KillerPdf.Engine.Documents.PdfContentBounds next)
+        {
+            double height = Math.Min(before.Height, next.Height);
+            return Math.Min(before.Top, next.Top) - Math.Max(before.Bottom, next.Bottom) >= height / 2
+                && Math.Max(before.Left, next.Left) - Math.Min(before.Right, next.Right) <= height / 4;
         }
 
         // The part of a region the span's characters cover, by character share along the text axis: left to right

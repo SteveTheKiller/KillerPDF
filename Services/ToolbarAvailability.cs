@@ -12,7 +12,8 @@ internal static class ToolbarAvailability
     {
         // Merge builds a new document from the files its dialog picks, so it needs nothing open (#495).
         "new" or "open" or "merge" => true,
-        "pan" or "select" => state.HasReadingDocument || state.HasDocument,
+        // What a book can do too.
+        "pan" or "select" or "close" or "search" => state.HasReadingDocument || state.HasDocument,
         "undo" => state.HasDocument && state.CanUndo,
         "redo" => state.HasDocument && state.CanRedo,
         "clear" => state.HasDocument && state.CanClear,
