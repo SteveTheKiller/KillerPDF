@@ -234,6 +234,9 @@ public sealed class RenderBoundaryTests
             Path.Combine(root, "Services", "TesseractOcrFallback.cs"));
         string thisTest = Path.GetFullPath(
             Path.Combine(root, "KillerPDF.Tests", "RenderBoundaryTests.cs"));
+        // The Linux build has no Tesseract package. This file binds the system's library under the package's names.
+        string linuxBinding = Path.GetFullPath(
+            Path.Combine(root, "Linux", "Compat", "Tesseract.cs"));
 
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
@@ -242,6 +245,7 @@ public sealed class RenderBoundaryTests
                     StringComparison.OrdinalIgnoreCase)
                 || fullPath.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}",
                     StringComparison.OrdinalIgnoreCase)
+                || fullPath.Equals(linuxBinding, StringComparison.OrdinalIgnoreCase)
                 || fullPath.Equals(fallback, StringComparison.OrdinalIgnoreCase)
                 || fullPath.Equals(thisTest, StringComparison.OrdinalIgnoreCase))
                 continue;
