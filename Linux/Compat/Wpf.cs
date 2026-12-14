@@ -95,16 +95,37 @@ public static class WpfExtensions
     {
         private bool _set, _stopped;
         private object? _put;
+        private IDisposable? _under;
         internal IDisposable? Link { get; set { field = value; if (_stopped) value?.Dispose(); } }
-        internal void Stop() { _stopped = true; Link?.Dispose(); }
+        internal void Stop() { _stopped = true; Link?.Dispose(); _under?.Dispose(); }
         public void OnCompleted() { }
         public void OnError(Exception error) { }
         public void OnNext(object? value)
         {
             if (_stopped) return;
-            if (_set && !Equals(element.GetValue(property), _put)) { Stop(); return; }
+            // A size or margin goes in underneath what the code sets. The code can set the very number the theme has now,
+            // which looks like no change at all, and the next theme would then write over it.
+            bool below = property.PropertyType.IsValueType && !property.IsDirect;
+            if (!below && _set && !Equals(element.GetValue(property), _put)) { Stop(); return; }
             if (value is NullResource) value = null;
+            // A key no theme defines leaves a size or margin at the property's own default, as in WPF, not at the inherited value.
+            else if (value == AvaloniaProperty.UnsetValue && property.PropertyType.IsValueType) value = property switch
+            {
+                StyledProperty<double> p => p.GetDefaultValue(element),
+                StyledProperty<Thickness> p => p.GetDefaultValue(element),
+                StyledProperty<CornerRadius> p => p.GetDefaultValue(element),
+                _ => null,
+            };
             if (value == null ? property.PropertyType.IsValueType : !property.PropertyType.IsInstanceOfType(value)) return;
+            if (below)
+            {
+                if (!_set) element.ClearValue(property);
+                var last = _under;
+                _under = element.SetValue(property, value, Avalonia.Data.BindingPriority.StyleTrigger);
+                last?.Dispose();
+                _set = true;
+                return;
+            }
             element.SetValue(property, value);
             (_set, _put) = (true, element.GetValue(property));
         }
