@@ -87,6 +87,8 @@ public sealed class PrintTicket
     public InputBin? InputBin { get; set; }
     public Duplexing? Duplexing { get; set; }
     public OutputColor? OutputColor { get; set; }
+    /// <summary>The sheets are in the printer's own colors already.</summary>
+    internal bool PrinterColors { get; set; }
     /// <summary>The sheets carry their own copies and orientation, so a command's ticket only holds these.</summary>
     public int? CopyCount { get; set; }
     public PageOrientation? PageOrientation { get; set; }
@@ -221,6 +223,8 @@ internal static class Cups
         // What the job does not say is left to the printer's own settings.
         if (ticket.Duplexing is { } sides) Option("sides", sides switch { Duplexing.TwoSidedLongEdge => "two-sided-long-edge", Duplexing.TwoSidedShortEdge => "two-sided-short-edge", _ => "one-sided" });
         if (ticket.OutputColor is { } color) Option("print-color-mode", color == OutputColor.Grayscale ? "monochrome" : "color");
+        // Made for printing calibration charts: CUPS leaves its own color correction off. A printer may still do one, which the window says.
+        if (ticket.PrinterColors) Option("cm-calibration", "true");
         Option("print-scaling", "none");
         job.AddRange(["--", file]);
         return job;

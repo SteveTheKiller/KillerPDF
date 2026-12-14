@@ -139,6 +139,7 @@ namespace KillerPDF.Services
         {
             ticket.Duplexing = !settings.TwoSided ? Duplexing.OneSided : settings.ShortEdge ? Duplexing.TwoSidedShortEdge : Duplexing.TwoSidedLongEdge;
             ticket.OutputColor = settings.Grayscale ? OutputColor.Grayscale : OutputColor.Color;
+            ticket.PrinterColors = settings.AppManagesColor;
             if (settings.Media is not null) ticket.PageMediaSize = settings.Media;
             if (settings.Source is { } source) ticket.InputBin = source;
             return ticket;

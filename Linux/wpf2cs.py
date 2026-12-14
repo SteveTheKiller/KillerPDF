@@ -331,8 +331,6 @@ CUT['Services/PrintJobTicket.cs'] = [('    private static readonly XNamespace Fr
 LINES['Services/PrintJobTicket.cs'] = [(re.compile(r'internal static class PrintJobTicket'), 'internal static partial class PrintJobTicket')]
 CUT['Controls/PrintPreviewWindow.cs'] = [('            DataObject.AddPastingHandler(box,', '            box.PreviewKeyDown += (_, ev) =>'), ('            bool confirmed = false;\n            try', '            _driverConfirmsNoColor = confirmed;'), ('                if (!ok && _queue is not null)', '            }\n            catch { /* capability query not supported'),
     ("            // The driver's own dialog reaches what this window has no control for", '            // The combo fills, the button sits right of it'),
-    # Its printer profiles are imported in Color Management, so the color section comes in with that.
-    ('            options.Children.Add(PageWindowLayout.Divider());\n            options.Children.Add(PageWindowLayout.Section(S("Str_Print_SecColor")', '            return options;'),
     ("        // Opens the printer driver's own preferences dialog", '        private async void DoPrint()'), ('                // Re-rasterize ONLY the selected pages', '                if (cancellationToken.IsCancellationRequested || !IsLoaded) return;\n                PrintedPageCount'),
     ('        /// <summary>\n        /// Composes the sheet sequence and spools it from a dedicated', '        // Body scrim with a spinner')]
 LINES['Controls/PrintPreviewWindow.cs'] = [(re.compile(r'_driverConfirmsNoColor = confirmed;'), '_driverConfirmsNoColor = false;'), (re.compile(r'^\s*(?:Grid\.SetColumn\(properties, 1\);|printerRow\.Children\.Add\(properties\);)'), ''),
