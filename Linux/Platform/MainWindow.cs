@@ -1,5 +1,4 @@
 // The Linux window: KillerPDF's shared viewer inside the Windows window's own frame, title bar, toolbar, sidebar and footer.
-// Scanning is ported after this.
 using Avalonia.Platform;
 using Avalonia.VisualTree;
 using KillerPDF.Controls;

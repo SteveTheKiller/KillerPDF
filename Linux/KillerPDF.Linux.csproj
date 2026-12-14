@@ -78,14 +78,16 @@
     <Shared Include="..\Controls\PrintPreviewWindow.cs" />
     <!-- The command line. Platform/CommandLine.cs has the parts that differ here, and says what is not in yet. -->
     <Shared Include="..\Features\Cli\*.cs" />
-    <Shared Remove="..\Features\Cli\CliRunner.Scan.cs;..\Features\Cli\ShellPrintFailure.Dialog.cs" />
-    <!-- Windows only: the printer driver's own window, XPS pages, TWAIN, the Tesseract natives, the GPU page window. -->
+    <Shared Remove="..\Features\Cli\ShellPrintFailure.Dialog.cs" />
+    <!-- Scanning, through SANE (Platform/Scanning.cs), and the folders a macro runs on by itself (Platform/WatchedFolders.cs). -->
+    <Shared Include="..\Shell\ScanToPdf.cs;..\Controls\ScanDialog.cs;..\App.WatchedFolders.cs;..\Shell\WatchedFolders.cs;..\Controls\WatchedFolderDialog.cs" />
+    <!-- Windows only: the printer driver's own window, XPS pages, the Tesseract natives, the GPU page window. -->
     <Shared Remove="..\Services\PrintRasterDocument.cs;..\Services\PrinterDriverProperties.cs" />
-    <Shared Remove="..\Services\TwainScan.cs;..\Services\OcrNativeBootstrap.cs" />
+    <Shared Remove="..\Services\OcrNativeBootstrap.cs" />
     <!-- Reading scanned pages. Compat/Tesseract.cs stands in for the Tesseract package, over the distribution's own library. -->
     <Shared Include="..\Features\Ocr\*.cs;..\Controls\ScanTextReviewDialog.cs" />
     <!-- Not needed to read a document; each comes in with the feature that uses it. -->
-    <Shared Remove="..\Services\ShellIcons.cs;..\Services\ImagesToPdfCommand.cs;..\Services\ImagesToPdfCommand.Run.cs;..\Services\PageDragCursor.cs;..\Services\WatchedFolderHost.cs;..\Services\StartupRegistration.cs;..\Services\UpdateService.cs;..\Services\UpdateService.Extras.cs;..\Services\UpdateTargetChoice.cs;..\Services\KeyLayout.cs;..\Services\TrustedUpdate.cs;..\Services\UpdateImagePublication.cs" />
+    <Shared Remove="..\Services\ShellIcons.cs;..\Services\ImagesToPdfCommand.cs;..\Services\ImagesToPdfCommand.Run.cs;..\Services\PageDragCursor.cs;..\Services\StartupRegistration.cs;..\Services\UpdateService.cs;..\Services\UpdateService.Extras.cs;..\Services\UpdateTargetChoice.cs;..\Services\KeyLayout.cs;..\Services\TrustedUpdate.cs;..\Services\UpdateImagePublication.cs" />
     <Shared Remove="..\Services\Presentation\ViewportOcclusion.cs;..\Services\Presentation\ViewportClipKey.cs;..\Services\Presentation\Windows*.cs;..\Controls\Viewer\PdfViewer.Presentation.cs;..\Controls\Viewer\HighlighterLook.cs;..\Features\Viewer\MainWindowViewerElements.cs" />
   </ItemGroup>
   <!-- Kit is KillerUI's Linux/Kit, copied whole and never edited. A file in Compat with the same name as one in Kit is the

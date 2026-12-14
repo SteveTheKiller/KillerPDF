@@ -34,6 +34,7 @@ public static class Cursors
     public static Cursor SizeWE { get; } = new(StandardCursorType.SizeWestEast);
     public static Cursor IBeam { get; } = new(StandardCursorType.Ibeam);
     public static Cursor Wait { get; } = new(StandardCursorType.Wait);
+    public static Cursor AppStarting { get; } = new(StandardCursorType.AppStarting);
     public static Cursor SizeNESW { get; } = new(StandardCursorType.BottomLeftCorner);
     public static Cursor SizeNWSE { get; } = new(StandardCursorType.BottomRightCorner);
     public static Cursor Cross { get; } = new(StandardCursorType.Cross);

@@ -14,4 +14,11 @@ internal static class WithoutWindows
         }
         return text;
     }
+
+    /// <summary>The scan dialog's hint without its middle sentence, about the Windows driver's own window.</summary>
+    internal static string AroundTheMiddle(string text)
+    {
+        string rest = AfterFirstSentence(text), last = AfterFirstSentence(rest);
+        return rest == text || last == rest ? text : text[..^rest.Length] + last;
+    }
 }

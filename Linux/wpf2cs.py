@@ -180,8 +180,8 @@ LINES['Shell/DirtyTracking.cs'] = [(re.compile(r'RootGrid\?\.Children\.Add\(over
 CUT['Controls/ScanTextReviewDialog.cs'] = [('    // A row: the check box, the word as scanned', '    private sealed class Row(')]
 LINES['Controls/ScanTextReviewDialog.cs'] = [(re.compile(r'sealed class ScanTextReviewDialog'), 'sealed partial class ScanTextReviewDialog'), (re.compile(r'^\s*(?:HorizontalContentAlignment = |VirtualizingPanel\.Set).*'), '')]
 LINES['Services/TesseractOcrFallback.cs'] = [(re.compile(r'(?<=\()Page page\b'), 'Tesseract.Page page')]   # the toolkit has a Page too
-LINES['Shell/Ocr.cs'] = [(re.compile(r'if \(missing\.Count == 0\) return true;'), r'\g<0> if (!OcrNativeBootstrap.Installed) { KillerDialog.Show(owner ?? this, OcrNativeBootstrap.Missing, "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; }'),
-    (re.compile(r'(private async Task<bool> )DownloadOcrLanguage(\(string code, string name\))'), r'\1DownloadOcrLanguage\2 { if (OcrNativeBootstrap.Installed) return await FetchOcrLanguage(code, name); KillerDialog.Show(this, OcrNativeBootstrap.Missing, "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; } \1FetchOcrLanguage\2')]
+LINES['Shell/Ocr.cs'] = [(re.compile(r'if \(missing\.Count == 0\) return true;'), r'\g<0> if (!OcrNativeBootstrap.Installed) { KillerDialog.Show(owner ?? this, OcrNativeBootstrap.MissingText,"KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; }'),
+    (re.compile(r'(private async Task<bool> )DownloadOcrLanguage(\(string code, string name\))'), r'\1DownloadOcrLanguage\2 { if (OcrNativeBootstrap.Installed) return await FetchOcrLanguage(code, name); KillerDialog.Show(this, OcrNativeBootstrap.MissingText,"KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; } \1FetchOcrLanguage\2')]
 LINES['Shell/FileOperations.cs'] = [
     (re.compile(r'if \(Content is Grid rootGrid\)'), 'if (RootGrid is { } rootGrid)'), (re.compile(r'rootGrid\.Children\.Add\(overlay\);'), 'CoverWindow(overlay);'),
     # The printers are asked for while the print copy is made, and a preview page is its pixels as they are.
@@ -218,10 +218,48 @@ LINES['Controls/PortfolioStructureDialog.cs'] =[(re.compile(r'OnVisualChildrenCh
     (re.compile(r'base\.OnVisualChildrenChanged\(visualAdded, visualRemoved\)'), 'base.ChildrenChanged(sender, e)')]
 AUTOMATION_ID = (re.compile(r'\bId\(DependencyObject '), 'Id(StyledElement ')
 LINES['Controls/MacroDialog.cs'] = [(re.compile(r'^(\s*)button\.Click \+= click;'), r'\1button.Click += (s, e) => click(s!, e);')]
-# Watched folders are not here yet, so no button offers them.
+# Automatic folders. Platform/WatchedFolders.cs opens the folders and files, a.pdf and A.pdf are two files here, and a name may hold
+# anything but a slash. A path with a link in it is used as the place it leads to.
+SAME_PATH = (re.compile(r'StringComparison\.OrdinalIgnoreCase'), 'StringComparison.Ordinal')
+CUT['Services/WatchedFolderService.cs'] = [('    private static FileStream OpenInput(', '    private sealed record Observation(')]
+LINES['Services/WatchedFolderService.cs'] = [(re.compile(r'sealed class WatchedFolderService'), 'sealed partial class WatchedFolderService'),
+    (re.compile(r'(Dictionary<string, Observation> _observations = new\(StringComparer\.Ordinal)IgnoreCase'), r'\1'),
+    (re.compile(r'(string\.Equals\((?:job\.InputPath, path|input, output|first\.InputFolder, second\.InputFolder|first\.OutputFolder, second\.OutputFolder), StringComparison\.Ordinal)IgnoreCase'), r'\1'),
+    (re.compile(r'(TrimEndingDirectorySeparator\(Path\.GetFullPath\(folder\)\), StringComparison\.Ordinal)IgnoreCase'), r'\1'),
+    (re.compile(r'Path\.GetFullPath\((options\.(?:Input|Output)Folder)\)'), r'RealFolder.Of(\1)'),
+    (re.compile(r'&& !name\.Any\(character => character < 32 .*'), "&& !name.Contains('\\\\0')"),
+    # A link among the files is the file's doing and not the folders': it says it needs a manual run.
+    (re.compile(r'^(        \{ lock \(_gate\) _errorCode = )"ReparsePath"; \}'), r'\1"UnsupportedOperation"; }')]
+LINES['Controls/WatchedFolderDialog.cs'] = [(re.compile(r'Path\.GetFullPath\((_(?:input|output)\.Text\.Trim\(\))\)'), r'RealFolder.Of(\1)'),
+    (re.compile(r'(options\.(?:Input|Output)Folder, StringComparison\.Ordinal)IgnoreCase'), r'\1'),
+    (re.compile(r'^\s*(?:var row = new FrameworkElementFactory\(typeof\(TextBlock\)\);|row\.Set(?:Binding|Value)\(TextBlock\..*)$'), ''),
+    (re.compile(r'new DataTemplate \{ VisualTree = row \}'), 'new Avalonia.Controls.Templates.FuncDataTemplate<string>((said, _) => new TextBlock { Text = said, TextWrapping = TextWrapping.Wrap })'),
+    (re.compile(r'\bContentRendered \+= \(_, _\) => (\{)(.*\});'), r'Opened += (_, _) => Dispatcher.BeginInvoke(() => \1 Height = Bounds.Height;\2, DispatcherPriority.Background);'), (re.compile(r', CanContentScroll = false'), ''), (re.compile(r'Identify\(DependencyObject control'), 'Identify(StyledElement control')]
+LINES['App.WatchedFolders.cs'] = [(re.compile(r'=> Path\.Combine\(AppDataPaths\.UserRoot, "automatic-folders"\)'), '=> Path.Combine(RealFolder.Of(AppDataPaths.UserRoot), "automatic-folders")')]
+# Scanning. Platform/Scanning.cs stands in for TWAIN, and what a scanner can do is chosen in the dialog, as SANE has no window for it.
+CUT['Services/TwainScan.cs'] = [('    private readonly ITwainSession _session;', '}')]
+LINES['Services/TwainScan.cs'] = [(re.compile(r'sealed class TwainScan :'), 'sealed partial class TwainScan :')]
+LINES['Controls/ScanDialog.cs'] = [(re.compile(r'private readonly CheckBox _showSettings;'), 'private readonly ScanSettings _settings;'),
+    (re.compile(r'^\s*internal bool ShowSettings => .*'), ''), (re.compile(r'string\? lastScanner, bool showSettings\)'), 'string? lastScanner, IReadOnlyList<NTwain.DataSource> sources)'),
+    (re.compile(r'Text = L\("Str_Scan_Hint"\)'), 'Text = WithoutWindows.AroundTheMiddle(L("Str_Scan_Hint"))'),
+    (re.compile(r'_showSettings = UiKit\.CheckBox\(.*'), '_settings = new ScanSettings(sources, _scanners, box => { if (owner.TryFindResource("DarkComboBox") is Style style) box.Style = style; });'),
+    (re.compile(r'^\s*_showSettings\.IsChecked = showSettings;'), ''), (re.compile(r'Children\.Add\(_showSettings\)'), 'Children.Add(_settings)'),
+    (re.compile(r'Confirmed = true; Close\(\);'), 'Confirmed = true; _settings.Save(); Close();')]
+LINES['Shell/ScanToPdf.cs'] = [(re.compile(r'^(\s*)if \(!TwainScan\.ManagerInstalled\)'), r'\1if (TwainScan.Busy) return; if (!TwainScan.ManagerInstalled)'),
+    (re.compile(r'Loc\("Str_Scan_NoManager"\)'), 'TwainScan.Missing'), (re.compile(r'Loc\("Str_Scan_NoScanners"\)'), r'\g<0>.Replace("TWAIN", "SANE")'),
+    (re.compile(r'sources = scan\.Sources;'), 'sources = await FindScanners(scan);'),
+    (re.compile(r'App\.GetSetting\(ScanSettingsWindowSetting\) != "0"\)'), 'sources)'), (re.compile(r'^\s*App\.SetSetting\(ScanSettingsWindowSetting, .*'), ''),
+    (re.compile(r'await scan\.ScanAsync\(chosen, dialog\.ShowSettings, folder\)'), 'await ScanPages(scan, chosen, folder)'),
+    (re.compile(r'string tempPath = Path\.Combine\(.*'), 'string tempPath = App.MakeTempFile("scanned");')]
+LINES['Features/Cli/CliRunner.Scan.cs'] = [EXE, (re.compile(r'(--scanner <name>\]) \[--show-settings\]'), r'\1'),
+    (re.compile(r'"  --show-settings opens the scanner.*'), '"  Its source, color and resolution are the ones last chosen in the Scan to PDF window.";'),
+    (re.compile(r'if \(!list && pos\.Count != 1\)'), 'if (!list && pos.Count != 1 || options.ContainsKey("--show-settings"))'),
+    (re.compile(r'"The 64-bit TWAIN manager .*"\);'), '"Scanning needs the scanimage program, which is not installed. The package is called sane-utils on Debian and Ubuntu, sane-backends on Fedora and sane on Arch.");'),
+    (re.compile(r'^\s*using var window = new HwndSource\(.*'), ''), (re.compile(r'TwainScan\.Open\(window\.Handle\)'), 'TwainScan.Open(IntPtr.Zero)'),
+    (re.compile(r'^\s*(?:var frame = new DispatcherFrame|Dispatcher dispatcher = |scanning\.ContinueWith|Dispatcher\.PushFrame).*'), '')]
+LINES['Features/Cli/CliRunner.cs'] += [(re.compile(r'(scan <out\.pdf> \[--scanner <name>\]) \[--show-settings\]'), r'\1'), (re.compile(r'through a TWAIN scanner'), 'through a SANE scanner')]
 LINES['Controls/GuidedTasksDialog.cs'] = [AUTOMATION_ID]
 LINES['Shell/GuidedTasks.cs'] = [(re.compile(r'\bOpenFromExternal\(path\)'), 'OpenInNewTab(path)')]
-LINES['Shell/Macros.cs'] = [(re.compile(r'addable, OpenWatchedFolders\)'), 'addable)')]
 # What a page tool did stays up for a moment: the pages it changed are drawn again right after, and that writes the page number.
 for tool in ('PageArrangement', 'DivideSpreads', 'RasterizeRegion', 'ExtractImage', 'DocumentTools'):
     LINES['Shell/%s.cs' % tool] = LINES.get('Shell/%s.cs' % tool, []) + [(re.compile(r'^(\s*)SetStatus\('), r'\1ShowResult(')]
@@ -451,7 +489,7 @@ def translate(text, rel=''):
             for find, put in own:
                 line = find.sub(put, line)
             # WPF's right is the far side of a window read from right to left too; here only End is.
-            line = line.replace('TextAlignment.Right', 'TextAlignment.End')
+            line = line.replace('TextAlignment.Right', 'TextAlignment.End').replace('TextAlignment.Left', 'TextAlignment.Start')
             # The app's own faces by the path this toolkit knows. A name it cannot find falls to the next one in the list, whose size differs.
             line = line.replace('"./Fonts/#', '"avares://KillerPDF/Fonts/#')
             # Text starts out in the family that is always here, and any other is shown in the one it is saved in.

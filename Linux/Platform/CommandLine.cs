@@ -14,7 +14,6 @@ namespace KillerPDF.Features
         /// <summary>Why a command cannot run here, or null when it can.</summary>
         private static string? NotHereYet(string command) => command.TrimStart('-', '/').ToLowerInvariant() switch
         {
-            "scan" => "Scanning is not in the Linux version yet.",
             "verify" => "The Linux version has no installed payload to verify.",
             _ => null,
         };
@@ -33,8 +32,6 @@ namespace KillerPDF.Features
             }
             return string.Join(Environment.NewLine, kept);
         }
-
-        private static int CliScan(List<string> pos, Dictionary<string, string> options, TextWriter con) { con.WriteLine(NotHereYet("scan")); return 1; }
     }
 }
 

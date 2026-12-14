@@ -132,10 +132,10 @@ public sealed partial class MainWindow
         (KeyModifiers.Control | KeyModifiers.Shift, Key.D6) => () => SetLabelMode(LabelMode.Only),
         (KeyModifiers.None, Key.N) when !typing => () => ToggleDocInvert(!ActiveViewer.DocInvert),
         (KeyModifiers.Shift, Key.N) when !typing => () => ToggleInvertImages(!BitmapHelpers.DocInvertImages),
-        (KeyModifiers.Alt | KeyModifiers.Shift, _) when _doc is not null => DocumentKey(e.Key),
+        (KeyModifiers.Alt | KeyModifiers.Shift, _) when ExpandedShortcutGate.Runs(_doc is not null, HasReadingDocument, false, e.Key, e.KeyModifiers) => DocumentKey(e.Key),
         _ => null,
     };
-    /// <summary>Alt+Shift and a key, for an open document, as Shell/ExpandedShortcuts.cs has them.</summary>
+    /// <summary>Alt+Shift and a key, as Shell/ExpandedShortcuts.cs has them.</summary>
     private Action? DocumentKey(Key key) => key switch
     {
         Key.P => () => EditParagraph(CurrentPageIndex),
@@ -154,6 +154,7 @@ public sealed partial class MainWindow
         Key.B => () => Merge_Click(this, new RoutedEventArgs()),
         Key.X => () => Split_Click(this, new RoutedEventArgs()),
         Key.V => () => ComparePdf_Click(this, new RoutedEventArgs()),
+        Key.W => () => OpenWatchedFolders(this),
         Key.D1 => () => SelectMeasurement(MeasurementKind.Distance),
         Key.D2 => () => SelectMeasurement(MeasurementKind.Perimeter),
         Key.D3 => () => SelectMeasurement(MeasurementKind.Area),
@@ -165,7 +166,6 @@ public sealed partial class MainWindow
     // ---- Buttons whose features are not ported yet ----
     private void ShowResult(string text) => SetStatusHeld(text);
     private void Install_Click(object sender, RoutedEventArgs e) { }   // the portable link never shows here
-    private void ScanToPdf() => NotPorted("Scanning");
     private void ConvertOfficeDocument() => NotPorted("Converting Office files");
     /// <summary>One window for now, so files asked for in a new one open as tabs.</summary>
     private void OpenInNewWindow(IReadOnlyList<string> files) { foreach (string file in files) OpenInNewTab(file); }

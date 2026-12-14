@@ -45,6 +45,11 @@ public partial class App : Application
     /// is one of them and nothing here stops a file in use from being deleted.</summary>
     internal static bool ClearAllData()
     {
+        try { _folderAutomation?.Pause(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { }
+        if (!StopFolderAutomation()) return false;
+        try { if (Directory.Exists(FolderAutomationDirectory)) Directory.Delete(FolderAutomationDirectory, recursive: true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { System.Diagnostics.Trace.WriteLine(e.Message); }
         Settings.Value.Clear();
         try { File.Delete(SettingsPath); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { System.Diagnostics.Trace.WriteLine(e.Message); }
@@ -118,7 +123,8 @@ public partial class App : Application
             int? page = LaunchTarget.FromArguments(Args, File.Exists)?.Page;
             desktop.MainWindow = new Shell.MainWindow([.. Args.Where(a => !a.StartsWith('-')).Select(a => LaunchTarget.FromText(a, File.Exists))
                 .Where(file => File.Exists(file.Path)).Select((file, i) => i == 0 ? file with { Page = page ?? file.Page } : file)]);
-            desktop.Exit += (_, _) => DeleteTempFiles();
+            StartFolderAutomationIfConfigured();
+            desktop.Exit += (_, _) => { StopFolderAutomation(); DeleteTempFiles(); };
         }
         base.OnFrameworkInitializationCompleted();
     }
