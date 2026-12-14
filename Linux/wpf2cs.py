@@ -69,8 +69,7 @@ CUT['Shell/ToolMenuIcons.cs'] = [('        private static Binding InheritedForeg
 LINES['Shell/SidebarSide.cs'] = LINES['Shell/ToolMenuIcons.cs'] = [(re.compile(r'(\w+)\.SetBinding\(Border\.(\w+), InheritedForeground\(\)\);'),
     r'\1.Bind(Border.\2, \1.GetObservable(Avalonia.Controls.Documents.TextElement.ForegroundProperty));')]
 LINES['Shell/ToolSelection.cs'] = [(re.compile(r'\b(From|To)( +)= new GridLength\((.*)\),'), r'\1\2= \3,'), (re.compile(r'= TimeSpan\.FromMilliseconds\(280\)'), '= new Duration(TimeSpan.FromMilliseconds(280))'), (re.compile(r'\bEasing( +)='), r'EasingFunction\1=')]
-CUT['Shell/SidebarLayout.cs'] = [('            SyncPageListScrollBar();\n            // ContentPane, NOT', '            // ContentPane, NOT'),
-    ('            _pageColumnTemplate ??= PageList.ItemTemplate;', '            ApplyPageThumbnailLayout();\n            ScrollViewer.SetVertical')]
+CUT['Shell/SidebarLayout.cs'] = [('            _pageColumnTemplate ??= PageList.ItemTemplate;', '            ApplyPageThumbnailLayout();\n            ScrollViewer.SetVertical')]
 LINES['Shell/SidebarLayout.cs'] = [(re.compile(r'FindName\("(Sidebar|Doc|Sb)'), r'SidebarPart("\1'), (re.compile(r'is not Grid sbOuter'), 'is not Sidebar sbOuter'),
     # The panes are a control of their own here, and that is what the sidebar stands beside.
     (re.compile(r'ContentPane is not FrameworkElement docPane'), '_fullScreen || _documentPanes is not FrameworkElement docPane'),
@@ -110,7 +109,7 @@ KEEP = {
     'Shell/SidebarPanels.cs': [('        private SidebarPanel _sidebarPanel =', '        private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons()'), ('        private void SidebarPanelEdit_Click(', '    }\n}')],
     'Shell/ExpandedShortcuts.cs': [('    private void SelectMeasurement(', '    }\n}')],
     # The page list's own panels and templates are in Platform/MainWindow.PageList.cs.
-    'Shell/SidebarLayout.cs': [('        private void ApplySidebarSide()', '        // A Border with a CornerRadius does not clip'), ('        private double _footerMinimumWidth;', '        private DataTemplate? _pageColumnTemplate;'),
+    'Shell/SidebarLayout.cs': [("        // The page list's bar sized to",'        // A Border with a CornerRadius does not clip'), ('        private double _footerMinimumWidth;', '        private DataTemplate? _pageColumnTemplate;'),
         ('        private bool PairedThumbnailsActive =>', '        private bool? _stripPairBook;'), ("        /// <summary>A strip item's padding for its place", '        private void ApplyPageThumbnailLayout()'),
         ('        private void ApplySidebarOrientation(', '        // The family rail order (RailOrder)'), ('        private static void ApplyTreeStripLayout(', '        private void PageList_StripWheel('), ('        private void WirePageListEdgeFades()', '    }\n}')],
     'Shell/ToolSelection.cs': [('        internal static Cursor CursorForTool(', '    }\n}')],
