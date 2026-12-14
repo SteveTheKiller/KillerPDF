@@ -87,7 +87,7 @@ static class Check
                 }
                 else if (verb == "shot" && live) Process.Start("grim", rest).WaitForExit();
                 else if (verb == "shot") { Settle(30); using var frame = window.CaptureRenderedFrame(); frame!.Save(rest); answer = $"{frame.PixelSize}"; }
-                else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "wheel" or "key" or "pinch" or "altdrag") answer = Hand(window, verb, rest.Split(' '));
+                else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "wheel" or "key" or "pinch" or "swipe" or "altdrag") answer = Hand(window, verb, rest.Split(' '));
                 else if (verb == "down") window.KeyPress(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
                 else if (verb == "up") window.KeyRelease(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
                 else if (verb == "type") window.KeyTextInput(rest);
@@ -209,6 +209,13 @@ static class Check
             }
             on.TouchEnd(left, Spot(0) - At(to)); on.TouchEnd(right, Spot(0) + At(to));
             Settle(500);
+            return "";
+        }
+        if (verb == "swipe")   // one finger
+        {
+            var finger = on.TouchBegin(Spot(0));
+            for (int i = 1; i <= 10; i++) { on.TouchMove(finger, Spot(0) + (Spot(2) - Spot(0)) * (i / 10.0)); Settle(20); }
+            on.TouchEnd(finger, Spot(2)); Settle(500);
             return "";
         }
         if (verb == "altdrag")   // Alt and the right button

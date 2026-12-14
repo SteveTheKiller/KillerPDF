@@ -34,6 +34,7 @@ public sealed partial class MainWindow
         WireShortcutsSheet();
         WireAboutSheet();
         WireWhatsNewSheet();
+        TouchScroll.Enable(WhatsNewScroller);
         over.Children.Add(ShortcutsOverlay);   // a long job's cover goes beside it, over the whole window
         over.Children.Add(AboutOverlay);
         over.Children.Add(WhatsNewOverlay);

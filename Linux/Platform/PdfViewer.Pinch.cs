@@ -7,6 +7,7 @@ public partial class PdfViewer
     {
         double last = 1;
         bool begun = false;
+        TouchScroll.Enable(PagePreviewPanel);
         PagePreviewPanel.GestureRecognizers.Add(new PinchGestureRecognizer());
         PagePreviewPanel.AddHandler(PinchEvent, (_, e) =>
         {

@@ -22,6 +22,7 @@ public sealed partial class MainWindow
     {
         if (_fullScreen == entering) return;
         _fullScreen = entering;
+        ApplyAltDrag();   // which must not move a full-screen window
         TitleBarBorder.IsVisible = FooterBorder.IsVisible = ResizeGripDots.IsVisible = _sidebar.IsVisible = !entering;
         ToolbarRowBorder.IsVisible = !entering && !_toolbarHidden;
         // The documents lie over the sidebar's place too, so it keeps its size, and may even change it, underneath.
