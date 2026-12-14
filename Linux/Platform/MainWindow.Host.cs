@@ -78,7 +78,7 @@ public sealed partial class MainWindow
     void IViewerHost.ShapeToolMouseDown(int page, Point position, System.Windows.Input.MouseButtonEventArgs e) => ShapeToolMouseDown(page, position, e);
     void IViewerHost.CommitShapeDrag(int page) => CommitShapeDrag(page);
     void IViewerHost.UpdateShapePolyRubber(System.Windows.Input.MouseEventArgs e) => UpdateShapePolyRubber(e);
-    void IViewerHost.OcrRegion(int page, Rect bounds) => NotPorted("Reading scanned pages");
+    void IViewerHost.OcrRegion(int page, Rect bounds) => OcrRegion(page, bounds);
     void IViewerHost.ShowShortcutsOverlayExclusive() => ShowShortcutsOverlayExclusive();
     PageAnnotation? IViewerHost.CloneAnnotation(PageAnnotation annotation) => CloneAnnotation(annotation);
     TextDecorationCollection? IViewerHost.BuildDecorations(bool underline, bool strike) => BuildDecorations(underline, strike);

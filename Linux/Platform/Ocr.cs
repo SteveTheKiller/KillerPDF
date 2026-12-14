@@ -1,14 +1,22 @@
-// Scanned pages on Linux will use the distribution's own Tesseract. Until that is in, asking for OCR says so.
+// Scanned pages are read by the distribution's own Tesseract (Compat/Tesseract.cs), so there is nothing to unpack. The language
+// data is downloaded when it is first needed, as on Windows, and kept with the app's other files.
 namespace KillerPDF.Services;
 
-internal sealed class TesseractOcrFallback(params object?[] settings) : IDisposable
-{
-    internal static Exception NotPorted() => new NotSupportedException("Reading scanned pages is not in the Linux version yet.");
-    internal KillerPdf.Engine.Documents.PdfOcrResult Recognize(params object?[] _) => throw NotPorted();
-    public void Dispose() { }
-}
 internal static class OcrNativeBootstrap
 {
-    internal static string TessDataDir => System.IO.Path.Combine(AppContext.BaseDirectory, "tessdata");
-    internal static string EnsureLanguageData() => throw TesseractOcrFallback.NotPorted();
+    internal const string Missing = "Reading scanned pages needs Tesseract 5, which is not installed. The package is called libtesseract5 on Debian and Ubuntu, tesseract-libs on Fedora and tesseract on Arch.";
+
+    internal static bool Installed => Tesseract.Library.Installed;
+    internal static string TessDataDir => AppDataPaths.TessDataDirectory;
+
+    internal static string EnsureLanguageData()
+    {
+        System.IO.Directory.CreateDirectory(TessDataDir);
+        return TessDataDir;
+    }
+
+    internal static void EnsureReady()
+    {
+        if (!Installed) throw new DllNotFoundException(Missing);
+    }
 }

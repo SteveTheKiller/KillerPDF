@@ -95,6 +95,9 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         Action? act = WindowKey(e) ?? ToolbarKey(e, typing) ?? (ctrl, e.Key) switch
         {
             (true, Key.O) when !shift => () => Open_Click(this, e),
+            (true, Key.O) => OcrSelectedPagesToClipboard,
+            (true, Key.I) when shift => BeginOcrRegion,
+            (true, Key.R) when shift => ConvertScanToText,
             (true, Key.N) when !shift => NewDocument,
             (true, Key.S) => shift ? () => SaveAsWithName(null) : SaveInPlace,
             (true, Key.Z) when !typing && !shift => () => Undo_Click(this, e),

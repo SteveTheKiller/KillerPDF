@@ -92,8 +92,8 @@ KEEP = {
     'Shell/ContextMenu.cs': [('        private void AddOwnerPasswordItem(', '        private void BuildContextMenu()'), ('        internal void PopulateContextMenu(', '        // A native EPUB or DjVu book has no PDF page'), ('        private void AddNavRow(', "        // The row's host item draws only"),
         ('        private List<CardTile> ViewTiles()', '        // Deep-copies page pageIdx'), ('        private void DuplicatePage(', '        /// <summary>The Menu key or Shift+F10 in the page list'),   # the page's own menu is above
         ('        private void OpenSidebarMenu(', '        // The sidebar-side picker rides'), ('        private ContextMenu MakeThemedMenu()', '        private MenuItem MakeTransformMenuItem(')],
-    # Reading the text in a picture and correcting its color come in with those tools.
-    'Shell/PictureCard.cs': [('        private CardTile SavePictureTile(', '        private void CopyPictureText('), ("        // The picture's pixels as stored", '    }\n}')],
+    # Correcting a picture's color comes in with that tool.
+    'Shell/PictureCard.cs': [('        private CardTile SavePictureTile(', '        // Color Correction for one picture'), ("        // The picture's pixels as stored", '    }\n}')],
     # The window's names for what the viewer holds, so the files below read the same here.
     'Shell/MainWindow.xaml.cs': [('        private PdfWorkingDocument? _doc', '        private Point _dragStartPoint;'), ('        private double _zoomLevel', '        // internal: the viewer control aliases'),
         ('        private FitMode _fitMode', '        private readonly Button _toolCropBtn'), ('        private List<Rectangle> _cropHandles', '        // PDF link overlays'),
@@ -102,7 +102,6 @@ KEEP = {
     'Features/Viewer/MainWindowTabStubs.cs': [('        private void OpenInNewTab(', '        /// <summary>Night mode changed'), ('        private System.Collections.ObjectModel.ObservableCollection<', '        /// <summary>The focused pane\'s tab strip')],
     'Features/Viewer/MainWindowViewerBridge.cs': [('        internal Controls.PdfViewer.DocumentSession? ActiveSession', '        // Live gesture state, shared'), ('        private System.Threading.Tasks.Task RenderContinuousPages(', '    }\n}')],
     'Features/Viewer/MainWindowViewerStubs.cs': [('        private void RenderAllAnnotations(', '        private void PageJumpBox_KeyDown('), ('        private void ShortcutHelp_Click(', '    }\n}')],
-    'Shell/Ocr.cs': [('        private CancellationTokenSource? _busyCts;', '        // ============================================================\n        // OCR languages')],
     'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '        internal long SessionEndingEditRevision'), ('        private void CommitEditorsForClose(','        protected override void OnClosing(')],
     # The caption buttons and the window card's tiles. Dragging, sizing and the card's place are in Platform/MainWindow.TitleBar.cs.
     'Shell/Chrome.cs': [('        private static void SetMaximizeGlyph(', '        private bool RoundedCornersWanted()'), ('        private void MinimizeBtn_Click(', '        private void Hyperlink_RequestNavigate(')],
@@ -115,14 +114,13 @@ KEEP = {
     'Shell/TempReload.cs': [('        private void SaveTempAndReload(', '    }\n}')],
     'Shell/DirtyTracking.cs': [('        private long _documentEditRevision;', '        // RenderToPng lives in')],
 }
-# The command line. The commands that read scanned pages are answered in Platform/CommandLine.cs, as is what the help leaves out.
+# The command line. Platform/CommandLine.cs answers the commands that are not here yet, and leaves them out of the help.
 EXE = (re.compile(r'\bKillerPDF\.exe\b'), 'killerpdf')
 for name in ('BatchRenderRunner', 'BatchRunner', 'CliRunner', 'CliRunner.Content', 'CliRunner.Convert', 'CliRunner.Edits', 'CliRunner.Macros', 'CliRunner.Pages', 'CliRunner.Redact', 'CliRunner.Reports', 'CliRunner.Sign', 'CliRunner.Structure', 'PdfUaBatch'):
     LINES['Features/Cli/%s.cs' % name] = [EXE]
-CUT['Features/Cli/CliRunner.cs'] = [('        // ============================================================\n        // --ocr <in.pdf>', '        private static int CliRotatePages('),
-    ('        private static bool CliEnsureOcrLanguage(', '    }\n}')]
-CUT['Features/Cli/CliRunner.Macros.cs'] = [('        private static PdfMacroOperationResult CliMacroOcr(', "        // What a macro's Redact steps remove")]
-LINES['Features/Cli/CliRunner.cs'] += [(re.compile(r'WriteLine\(CliHelpText\(\)\)'), 'WriteLine(HelpHere(CliHelpText()))'),
+# Tesseract comes from the distribution, so a missing one is said before any language is downloaded for it.
+LINES['Features/Cli/CliRunner.cs'] += [(re.compile(r'if \(File\.Exists\(dest\)\) return true;'), r'\g<0> if (!OcrNativeBootstrap.Installed) { con.WriteLine(OcrNativeBootstrap.Missing); return false; }'),
+    (re.compile(r'WriteLine\(CliHelpText\(\)\)'), 'WriteLine(HelpHere(CliHelpText()))'),
     (re.compile(r'^(\s*)(switch \(command\.ToLowerInvariant\(\)\))'), r'\1if (NotHereYet(command) is string missing) { con.WriteLine(missing); exitCode = 1; return true; }\n\1\2'),
     (re.compile(r'queue = LocalPrintServer\.GetDefaultPrintQueue\(\);'), r'\g<0> if (queue is null) { con.WriteLine(NoDefaultPrinter); return 1; }'),
     (re.compile(r'^(\s*)double aw = pd\.PrintableAreaWidth.*'), r'\g<0> if (aw <= 0 || ah <= 0) (aw, ah) = (816, 1056);')]   # Letter, as in the print window
@@ -172,8 +170,12 @@ LINES['Shell/TitleBarToolbarCard.cs'] = [(re.compile(r'^\s*(?:var language = Xml
 LINES['Shell/PageNavigation.cs'] = [(re.compile(r'shortcut\.SetBinding\(VisibilityProperty, .*'), 'shortcut.SetBinding(UIElement.VisibilityProperty, ShortcutHints.Current, () => ShortcutHints.Current.MenuVisibility);')]
 # What covers the window while work runs goes over every row of its one grid.
 LINES['Shell/DirtyTracking.cs'] = [(re.compile(r'RootGrid\?\.Children\.Add\(overlay\);'), 'CoverWindow(overlay);'),(re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At(')]
-KEEP['Shell/Ocr.cs'].append(("        // Updates the busy overlay's message line", '    }\n}'))
-LINES['Shell/Ocr.cs'] =[(re.compile(r'(partial class MainWindow) : IOcrHost'), r'\1')]
+# The rows of the scan review are made in Platform/ScanTextReviewDialog.Row.cs.
+CUT['Controls/ScanTextReviewDialog.cs'] = [('    // A row: the check box, the word as scanned', '    private sealed class Row(')]
+LINES['Controls/ScanTextReviewDialog.cs'] = [(re.compile(r'sealed class ScanTextReviewDialog'), 'sealed partial class ScanTextReviewDialog'), (re.compile(r'^\s*(?:HorizontalContentAlignment = |VirtualizingPanel\.Set).*'), '')]
+LINES['Services/TesseractOcrFallback.cs'] = [(re.compile(r'(?<=\()Page page\b'), 'Tesseract.Page page')]   # the toolkit has a Page too
+LINES['Shell/Ocr.cs'] = [(re.compile(r'if \(missing\.Count == 0\) return true;'), r'\g<0> if (!OcrNativeBootstrap.Installed) { KillerDialog.Show(owner ?? this, OcrNativeBootstrap.Missing, "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; }'),
+    (re.compile(r'(private async Task<bool> )DownloadOcrLanguage(\(string code, string name\))'), r'\1DownloadOcrLanguage\2 { if (OcrNativeBootstrap.Installed) return await FetchOcrLanguage(code, name); KillerDialog.Show(this, OcrNativeBootstrap.Missing, "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; } \1FetchOcrLanguage\2')]
 LINES['Shell/FileOperations.cs'] = [
     (re.compile(r'if \(Content is Grid rootGrid\)'), 'if (RootGrid is { } rootGrid)'), (re.compile(r'rootGrid\.Children\.Add\(overlay\);'), 'CoverWindow(overlay);'),
     # The printers are asked for while the print copy is made, and a preview page is its pixels as they are.
@@ -201,7 +203,7 @@ ONE_ROW = (re.compile(r'\b(tvi|item)\.IsSelected = true;'), r'OutlineTree.Select
 LINES['Shell/SidebarOutline.cs'] = LINES.get('Shell/SidebarOutline.cs', []) + [ONE_ROW]
 LINES['Shell/OutlineDrag.cs'] = [(re.compile(r'\blayer\.Add\('), 'layer.Children.Add('), ONE_ROW]
 LINES['Shell/PageCard.cs'] =[(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = row \}'), 'row, () => row.Thumbnail'),
-    (re.compile(r'^.*(?:OpenTransformWindow|OcrSelectedPagesToClipboard|BuildComparisonContextItem)\b.*'), '')]   # tools that are not ported yet
+    (re.compile(r'^.*(?:OpenTransformWindow|BuildComparisonContextItem)\b.*'), '')]   # tools that are not ported yet
 # The Document tools panel leaves out the tools that are not here yet (their names are in Platform/MainWindow.ToolSearch.cs).
 CUT['Shell/DocumentTools.cs'] = [('        var comparison = ', '        return\n        [\n            DocumentToolItem("Str_DocumentTools_Preflight"'),
     ('    private void ShowStructuralComparison()', "    // A report reads the tab's file")]
@@ -213,13 +215,10 @@ LINES['Controls/PortfolioStructureDialog.cs'] =[(re.compile(r'OnVisualChildrenCh
     (re.compile(r'base\.OnVisualChildrenChanged\(visualAdded, visualRemoved\)'), 'base.ChildrenChanged(sender, e)')]
 AUTOMATION_ID = (re.compile(r'\bId\(DependencyObject '), 'Id(StyledElement ')
 LINES['Controls/MacroDialog.cs'] = [(re.compile(r'^(\s*)button\.Click \+= click;'), r'\1button.Click += (s, e) => click(s!, e);')]
-# Reading scanned pages and watched folders are not here yet, so no macro step, guided task or button offers them.
-LINES['Controls/GuidedTasksDialog.cs'] = [AUTOMATION_ID, (re.compile(r'"Str_Guided_Scan(?:Hint)?", (?="Str_Guided_Privacy)'), ''),
-    (re.compile(r'=> \(GuidedTaskKind\)_choice\.SelectedIndex;'), '=> _choice.SelectedIndex is > 0 and var row ? (GuidedTaskKind)(row + 1) : GuidedTaskKind.Email;')]
-LINES['Shell/GuidedTasks.cs'] = [(re.compile(r'EnsureOcrModelsReadyAsync\(owner, token\)'), 'EnsureOcrModelsReadyAsync()'), (re.compile(r'\bOpenFromExternal\(path\)'), 'OpenInNewTab(path)')]
-CUT['Shell/Macros.cs'] = [('            new PdfMacroOperationRegistration(PdfMacroOperation.Ocr,', '            new PdfMacroOperationRegistration(PdfMacroOperation.Redact,'),
-    ('    // Adds a searchable text layer the same way', '    private static PdfMacroFileResult AssertSingleResult(')]
-LINES['Shell/Macros.cs'] = [(re.compile(r'addable, OpenWatchedFolders\)'), 'addable)'), (re.compile(r'^\s*(?:string language = CurrentOcrLanguageString|bool formAware = OcrFormAware).*'), '')]
+# Watched folders are not here yet, so no button offers them.
+LINES['Controls/GuidedTasksDialog.cs'] = [AUTOMATION_ID]
+LINES['Shell/GuidedTasks.cs'] = [(re.compile(r'\bOpenFromExternal\(path\)'), 'OpenInNewTab(path)')]
+LINES['Shell/Macros.cs'] = [(re.compile(r'addable, OpenWatchedFolders\)'), 'addable)')]
 # What a page tool did stays up for a moment: the pages it changed are drawn again right after, and that writes the page number.
 for tool in ('PageArrangement', 'DivideSpreads', 'RasterizeRegion', 'ExtractImage', 'DocumentTools'):
     LINES['Shell/%s.cs' % tool] = LINES.get('Shell/%s.cs' % tool, []) + [(re.compile(r'^(\s*)SetStatus\('), r'\1ShowResult(')]
@@ -243,7 +242,7 @@ LINES['Controls/PrintPreviewWindow.cs'] = [(re.compile(r'_driverConfirmsNoColor 
     (re.compile(r'\bAutomationLiveSetting\.'), 'System.Windows.Automation.AutomationLiveSetting.'), (re.compile(r'UIElement\.IsKeyboardFocusedProperty'), 'InputElement.IsFocusedProperty'), GRAIN_BRUSH, CENTERED]
 LINES['Shell/ContextMenu.cs'] = [
     # Tiles of tools that are not ported yet, and the menu of a book.
-    (re.compile(r'^.*(?:OpenTransformWindow|OcrPageToClipboard|BuildComparisonContextItem|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
+    (re.compile(r'^.*(?:OpenTransformWindow|BuildComparisonContextItem|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
     (re.compile(r'custom\.ClearValue\(ContextMenu\.(\w+)Property\);'), r'custom.\1 = 0;'),
     # A menu about the sidebar's side alone has nothing to show.
     (re.compile(r'\bmenu\.IsOpen = true;'), 'menu.IsOpen = menu.Items.Count > 0;'),

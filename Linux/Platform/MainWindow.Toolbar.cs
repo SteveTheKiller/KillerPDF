@@ -163,11 +163,6 @@ public sealed partial class MainWindow
     };
 
     // ---- Buttons whose features are not ported yet ----
-    private void Ocr_Click(object sender, RoutedEventArgs e) => NotPorted("Reading scanned pages");
-    private void OcrMenu_Click(object sender, RoutedEventArgs e) { e.Handled = true; NotPorted("Reading scanned pages"); }
-    /// <summary>Fix Page Orientation asks this for pages with no text of their own. No means they are counted as unread and the rest are still turned.</summary>
-    private static Task<bool> EnsureOcrModelsReadyAsync() => Task.FromResult(false);
-    private static string CurrentOcrLanguageString() => "eng";
     private void ShowResult(string text) => SetStatusHeld(text);
     private void ComparePdf_Click(object sender, RoutedEventArgs e) => NotPorted("Comparing documents");
     private void ToolRotate_Click(object sender, RoutedEventArgs e) => NotPorted("The Transform window");

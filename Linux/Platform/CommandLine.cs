@@ -10,12 +10,10 @@ namespace KillerPDF.Features
     internal static partial class CliRunner
     {
         private const string NoDefaultPrinter = "No default printer is set. Name one with --printer.";
-        private static string NoOcr => TesseractOcrFallback.NotPorted().Message;
 
         /// <summary>Why a command cannot run here, or null when it can.</summary>
         private static string? NotHereYet(string command) => command.TrimStart('-', '/').ToLowerInvariant() switch
         {
-            "ocr" or "scan-to-text" => NoOcr,
             "scan" => "Scanning is not in the Linux version yet.",
             "verify" => "The Linux version has no installed payload to verify.",
             _ => null,
@@ -31,17 +29,12 @@ namespace KillerPDF.Features
             {
                 if (line.StartsWith(Start, StringComparison.Ordinal)) skipping = NotHereYet(line[Start.Length..].Split(' ')[0]) is not null;
                 else if (!line.StartsWith("     ", StringComparison.Ordinal)) skipping = false;
-                if (!skipping) kept.Add(line.Replace("ocr, scan-to-text, ", "").Replace(" (OCR reads scans)", ""));
+                if (!skipping) kept.Add(line);
             }
             return string.Join(Environment.NewLine, kept);
         }
 
-        private static int CliOcr(List<string> pos, Dictionary<string, string> options, TextWriter con) { con.WriteLine(NoOcr); return 1; }
-        private static int CliScanToText(List<string> pos, Dictionary<string, string> options, TextWriter con) => CliOcr(pos, options, con);
         private static int CliScan(List<string> pos, Dictionary<string, string> options, TextWriter con) { con.WriteLine(NotHereYet("scan")); return 1; }
-        /// <summary>A macro's OCR step and a scanned page's orientation ask for this first.</summary>
-        private static bool CliEnsureOcrLanguage(string lang, TextWriter con) { con.WriteLine(NoOcr); return false; }
-        private static PdfMacroOperationResult CliMacroOcr(ReadOnlyMemory<byte> data, string language, TextWriter con, CancellationToken cancel) => throw TesseractOcrFallback.NotPorted();
     }
 }
 

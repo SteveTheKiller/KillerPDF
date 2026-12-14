@@ -3,6 +3,12 @@
     <SimpleTheme/>
     <!-- The app's icon is a picture, so it does not turn around in a right-to-left window. -->
     <Style Selector="controls|AppIcon"><Setter Property="FlowDirection" Value="LeftToRight"/></Style>
+    <!-- A progress bar is as high as it asks to be, in the theme's own colors. The toolkit's is blue and never under 16 high. -->
+    <Style Selector="ProgressBar">
+      <Setter Property="MinHeight" Value="0"/><Setter Property="MinWidth" Value="0"/><Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/><Setter Property="Background" Value="{DynamicResource CardBorderBrush}"/>
+    </Style>
+    <Style Selector="ProgressBar:horizontal"><Setter Property="MinHeight" Value="0"/><Setter Property="MinWidth" Value="0"/></Style>
   </Application.Styles>
   <Application.Resources>
     <ResourceDictionary>
