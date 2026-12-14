@@ -21,6 +21,7 @@ public sealed class ThemeMotif : AvaloniaObject
 
     private static readonly Dictionary<(int Seed, Color Accent, Color Base, double Opacity, Size Size, double Dpi), RenderTargetBitmap> Pieces = [];
     internal static void EnableForAllWindows() { }
+    internal static void FinishComposes() { }
     private static event Action? Retuned;
     internal static void Retune() => Retuned?.Invoke();
 
@@ -86,8 +87,9 @@ public sealed class ThemeMotif : AvaloniaObject
         if (!state.Painted) { state.HadBackground = e.IsSet(Border.BackgroundProperty); state.Painted = true; }
         e.Background = new ImageBrush(picture)
         {
-            Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top,
-            SourceRect = new RelativeRect(place, RelativeUnit.Absolute), DestinationRect = new RelativeRect(new Rect(place.Size), RelativeUnit.Absolute),
+            // The place is measured in the window, the border in its own units. The two differ when the app is scaled.
+            Stretch = Stretch.Fill,
+            SourceRect = new RelativeRect(place, RelativeUnit.Absolute), DestinationRect = new RelativeRect(new Rect(e.Bounds.Size), RelativeUnit.Absolute),
             // A right-to-left window draws everything in it mirrored; the ink is turned back so it stays the same picture.
             Transform = map.M11 < 0 ? new ScaleTransform(-1, 1) : null, TransformOrigin = RelativePoint.Center,
         };
