@@ -2921,7 +2921,7 @@
                                       Padding="0" BorderThickness="0" ScrollChanged="FooterToolsScroll_ScrollChanged">
                     <StackPanel x:Name="FooterToolsPanel" Orientation="Horizontal" HorizontalAlignment="Right"
                                 VerticalAlignment="Center" Margin="{DynamicResource FooterCellPadding}">
-                    <Button x:Name="PageSizeLabel" Margin="4,0,5,0" MinWidth="90" Width="Auto"
+                    <Button x:Name="PageSizeLabel" Margin="4,0,5,0" MinWidth="90" Width="Auto" FlowDirection="LeftToRight"
                             ToolTip="{DynamicResource Str_Crop_Size}"
                             Style="{StaticResource FooterNavButton}" Click="PageSizeLabel_Click" Height="Auto"
                             FontFamily="{DynamicResource BrandSansFont}" FontSize="16"
