@@ -60,7 +60,8 @@ public partial class App : Application
     internal static bool IsPortable() => false;
     internal static bool IsStartupSmoke => false;
     internal static string SmokeDataRoot => ConfigRoot;
-    internal static void ForgetClosedWindowFile(string? path) { }
+    private static void ForgetClosedSessionWindows() { }
+    private static void RememberClosedSessionWindow(Shell.MainWindow window) { }
 
     /// <summary>Working copies, some of them decrypted, so only this user may look inside. They sit on the disk and not in /tmp,
     /// which is often memory: a big document has several copies while it is edited.</summary>

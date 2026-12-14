@@ -120,9 +120,15 @@ namespace KillerFamily.Compat
             {
                 get => new(app, "deactivated", handler =>
                 {
-                    if (app.MainWindow is not { } window) return () => { };
-                    void On(object? s, EventArgs e) => handler(s!, e);
-                    window.Deactivated += On; return () => window.Deactivated -= On;
+                    // Left once no window of the app is active. Going from one of them to another passes through none, so it is asked after that.
+                    var watch = WindowBase.IsActiveProperty.Changed.AddClassHandler<Avalonia.Controls.Window>((window, e) =>
+                    {
+                        if (e.NewValue is false) Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                        {
+                            if (!app.Windows.OfType<Avalonia.Controls.Window>().Any(w => w.IsActive)) handler(window, EventArgs.Empty);
+                        });
+                    });
+                    return watch.Dispose;
                 });
                 set { }
             }

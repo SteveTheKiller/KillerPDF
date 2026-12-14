@@ -49,7 +49,7 @@ public sealed partial class MainWindow
     void IViewerHost.FadeOutAndRemoveBar(Border? bar) { if (bar?.Parent is Panel panel) panel.Children.Remove(bar); }
     Avalonia.Controls.Control IViewerHost.BuildBarHost(Avalonia.Controls.Control content) => BuildBarHost(content);
 
-    // ---- Panels that come with editing, forms, signing and tab tear-off ----
+    // ---- Panels that come with editing, forms and signing ----
     void IViewerHost.HideSignaturePopup() => HideSignaturePopup();
     PageAnnotation? IViewerHost.PairPartner(PageAnnotation annotation) => PairPartner(annotation);
     bool IViewerHost.StampHitTest(PdfViewer viewer, int page, Point position) => viewer.StampHitTestExt(page, position);
@@ -71,9 +71,4 @@ public sealed partial class MainWindow
     void IViewerHost.ShowShortcutsOverlayExclusive() => ShowShortcutsOverlayExclusive();
     PageAnnotation? IViewerHost.CloneAnnotation(PageAnnotation annotation) => CloneAnnotation(annotation);
     TextDecorationCollection? IViewerHost.BuildDecorations(bool underline, bool strike) => BuildDecorations(underline, strike);
-    bool IViewerHost.IsOutsideWindow(System.Windows.Input.MouseEventArgs e) => false;
-    void IViewerHost.TearOutTab(PdfViewer source, PdfViewer.DocumentSession session) { }
-    IReadOnlyList<(string Name, Window Window)> IViewerHost.OtherDocumentWindows() => [];
-    void IViewerHost.MoveTabToWindow(PdfViewer source, PdfViewer.DocumentSession session, Window target) { }
-    bool IViewerHost.TryMoveTabToWindowUnderCursor(PdfViewer source, PdfViewer.DocumentSession session) => false;
 }

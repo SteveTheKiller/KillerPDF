@@ -65,7 +65,11 @@ public static class WpfExtensions
     }
     extension(Avalonia.Application app)
     {
-        public Window? MainWindow => (app.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow as Window;
+        public Window? MainWindow
+        {
+            get => (app.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow as Window;
+            set { if (app.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop) desktop.MainWindow = value; }
+        }
         public object FindResource(object key) => app.TryFindResource(key) ?? throw new KeyNotFoundException(key.ToString());
     }
     public static object? FindName(this Avalonia.Controls.Control scope, string name) => Avalonia.Controls.NameScopeExtensions.Find<object>(scope, name);

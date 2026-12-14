@@ -26,7 +26,8 @@ namespace System.Windows
         public static int WheelScrollLines => 3;
         public static bool ClientAreaAnimation => true;
         public static double VerticalScrollBarWidth => 17;
-        public static Rect WorkArea => Application.Current is { } app && app.MainWindow is { } main && (main.Screens.ScreenFromWindow(main) ?? main.Screens.Primary) is { } screen
+        /// <summary>That of the screen the window in use is on.</summary>
+        public static Rect WorkArea => Application.Current is { } app && (app.Windows.OfType<Avalonia.Controls.Window>().FirstOrDefault(w => w.IsActive) ?? app.MainWindow) is { } main && (main.Screens.ScreenFromWindow(main) ?? main.Screens.Primary) is { } screen
             ? screen.WorkingArea.ToRect(screen.Scaling) : new(0, 0, 1920, 1080);
         public static double HorizontalScrollBarHeight => 17;
         public static double MinimumHorizontalDragDistance => 4;

@@ -85,7 +85,7 @@ KEEP = {
         ('        private void WirePageListEdgeFades()', '    }\n}')],
     'Shell/ToolSelection.cs': [('        internal static Cursor CursorForTool(', '    }\n}')],
     'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
-    'Shell/KeyboardShortcuts.cs': [('        // The keys that work while shortcuts are off', '        protected override void OnPreviewKeyDown('), ('        // Full-window overlays are mutually exclusive', '        // ── Jump history'), ('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        // One Up/Down arrow press scrolls', '        protected override void OnPreviewKeyUp('), ('        private bool TryToolShortcut(', '        // Alt+Shift+G: Film Grain'), ('        // Opens the online help', '    }\n}')],
+    'Shell/KeyboardShortcuts.cs': [('        // The keys that work while shortcuts are off', '        protected override void OnPreviewKeyDown('), ('        // Full-window overlays are mutually exclusive', '        // ── Jump history'), ('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        // One Up/Down arrow press scrolls', '        protected override void OnPreviewKeyUp('), ('        private bool TryToolShortcut(', '        // Alt+Shift+G: Film Grain'), ('        // Ctrl+Shift+N: the keyboard twin','    }\n}')],
     'Shell/ShortcutGestures.cs': [('        internal string GestureFor(', '    }\n}')],
     # The toolbar's look and its More menu, the footer's view and night mode buttons.
     'Shell/SettingsPanel.cs': [('        private void SyncPickerState()', '        // Fades a field-anchored flyout bar'), ('        // Confirm-before-opening-links', '        // Invert document colors (#135)'), ('        private void ToggleDocInvert(', '        private void OnThemeChanged()'), ('        // The rest of a language switch', '    }\n}')],
@@ -103,8 +103,10 @@ KEEP = {
     'Shell/MainWindow.xaml.cs': [('        private PdfWorkingDocument? _doc', '        private Point _dragStartPoint;'), ('        private double _zoomLevel', '        // internal: the viewer control aliases'),
         ('        private FitMode _fitMode', '        private readonly Button _toolCropBtn'), ('        private List<Rectangle> _cropHandles', '        // PDF link overlays'),
         ('        private Rectangle? _pairedCoverOutline', '        // Manual element refs.'), ('        private Canvas _annotationCanvas', '        private readonly Button _toolPanBtn'),
-        ('        private bool _isDirty {', '        // Whole-document search results'), ('        private DateTime _statusHoldUntil', '        // ============================================================\n        // Search (Ctrl+F)')],
-    'Features/Viewer/MainWindowTabStubs.cs': [('        private void OpenInNewTab(', '        /// <summary>The focused pane\'s tab strip'), ('        private bool OtherPaneHasDirtyCopyOf(', '        /// <summary>Place the restored session list')],
+        ('        private bool _isDirty {', '        // Whole-document search results'), ('        internal string[] FilesForSessionRestore()', '        private void SaveWindowSettings()'), ('        private DateTime _statusHoldUntil', '        // ============================================================\n        // Search (Ctrl+F)')],
+    'Features/Viewer/MainWindowTabStubs.cs': [('        private void OpenInNewTab(', '        /// <summary>The focused pane\'s tab strip'), ('        private bool OtherPaneHasDirtyCopyOf(', '    }\n}')],
+    # Which windows are open, and what the closed ones had.
+    'App.xaml.cs': [('        private static readonly HashSet<string> ClosedWindowFiles', '        /// <summary>#513: Shift was down when this process started.')],
     'Features/Viewer/MainWindowViewerBridge.cs': [('        internal Controls.PdfViewer.DocumentSession? ActiveSession', '        // Live gesture state, shared'), ('        private System.Threading.Tasks.Task RenderContinuousPages(', '    }\n}')],
     'Features/Viewer/MainWindowViewerStubs.cs': [('        private void RenderAllAnnotations(', '        private void PageJumpBox_KeyDown('), ('        private void ShortcutHelp_Click(', '    }\n}')],
     'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '        internal long SessionEndingEditRevision'), ('        private void CommitEditorsForClose(','        protected override void OnClosing(')],
@@ -295,7 +297,9 @@ LINES['Shell/SidebarPanels.cs'] = [(re.compile(r'\bclicked\.IsSelected = true;')
      'tree.SelectionChanged += (_, _) => SidebarPanelTree_SelectedItemChanged(tree, new(null!, tree.SelectedItem!)); ScrollViewer.SetHorizontalScrollBarVisibility(tree, ScrollBarVisibility.Disabled); ScrollViewer.SetVerticalScrollBarVisibility(tree, ScrollBarVisibility.Disabled);')]
 for name in ('Shell/Comments.cs', 'Controls/NativeDiagnosticsDialog.cs'):
     LINES[name] = [(re.compile(r'\bClipboard\.SetText'), 'KillerFamily.Compat.Clipboard.SetText')]   # a window has a Clipboard of its own here
-LINES['Controls/Viewer/PdfViewer.TabStrip.cs'] = [(re.compile(r'(TearOutTab\(this, s\)), movable\)'), r'\1, false)')]   # one window for now, so the tile holds its place, dimmed
+# A tab in another window: which window the pointer is over comes from Platform/MainWindow.TearOut.cs.
+CUT['Shell/TabTearOut.cs'] = [('        internal bool TryMoveTabToWindowUnderCursor(', '    }\n}')]
+LINES['Shell/TabTearOut.cs'] = [(re.compile(r'else viewer\.RenderActiveSessionExt\(\);'), 'else { OpenSidebarForDocument(); viewer.RenderActiveSessionExt(); }')]   # the sidebar opens before the page is built
 CUT['Controls/Viewer/PdfViewer.TabStrip.cs'] = [('        private static void OpenContainingFolder(', '        private void CloseTab_Click(')]   # Platform/PdfViewer.Folder.cs
 # The file picker: paths read the Linux way, the places come from Kit/FileDialog.Linux.cs, and the toolkit runs the edge drag.
 CUT['Controls/FileDialog.xaml.cs'] = [

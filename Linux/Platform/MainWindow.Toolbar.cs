@@ -73,6 +73,7 @@ public sealed partial class MainWindow
         FollowShortcutRemapChanges();
         InitThemePicker();
         InitLanguageMenu();
+        FollowLanguageOfOtherWindows();
         InitAppSettingsValues();
         SyncAppSettingsValues();
         _about = new Features.About.AboutController(this);
@@ -170,5 +171,4 @@ public sealed partial class MainWindow
     private void ShowResult(string text) => SetStatusHeld(text);
     private void Install_Click(object sender, RoutedEventArgs e) { }   // the portable link never shows here
     /// <summary>One window for now, so files asked for in a new one open as tabs.</summary>
-    private void OpenInNewWindow(IReadOnlyList<string> files) { foreach (string file in files) OpenInNewTab(file); }
 }

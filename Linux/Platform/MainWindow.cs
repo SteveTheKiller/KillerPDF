@@ -11,7 +11,11 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
 {
     private PdfViewer[] Panes => [Viewer, ViewerB];
 
-    internal MainWindow(LaunchTarget[] files)
+    internal MainWindow(LaunchTarget[] files) : this(files, null) { }
+    internal MainWindow(string[] files) : this([.. files.Select(file => LaunchTarget.FromText(file, File.Exists))], null) { }
+    internal MainWindow(PdfViewer.DocumentSession? tornOut) : this([], tornOut) { }
+
+    private MainWindow(LaunchTarget[] files, PdfViewer.DocumentSession? tornOut)
     {
         Title = "KillerPDF"; Width = 1280; Height = 900; MinWidth = 480; MinHeight = 320;
         Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://KillerPDF/Resources/kp-icon.png")));
@@ -43,15 +47,22 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         }, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, (_, e) => ReleaseKey(e.Key), RoutingStrategies.Tunnel, handledEventsToo: true);
         ThemeManager.ThemeChanged += OnThemeChanged;
-        Closed += (_, _) => { ThemeManager.ThemeChanged -= OnThemeChanged; _windowResourcesReleased = true; _busyCts?.Cancel(); };
+        Closed += MainWindow_Closed;
+        Activated += (_, _) => _lastUsed = ++_uses;
         Opened += (_, _) =>
         {
+            if (tornOut != null)
+            {
+                SetRestoredSessions([tornOut], tornOut);
+                ActiveViewer.ApplySessionStateExt(tornOut);
+                ActiveViewer.RebuildTabStripExt();
+                // A tab that was never looked at has not read its document yet.
+                if (tornOut.Doc == null && tornOut.DeferredPath != null) ActiveViewer.MaterializeDeferredExt(tornOut);
+                else { OpenSidebarForDocument(); ActiveViewer.RenderActiveSessionExt(); }
+            }
             foreach (var file in files) ActiveViewer.OpenInNewTabExt(Path.GetFullPath(file.Path), page: file.Page);
         };
     }
-
-    /// <summary>Work that finishes after the window is gone has nowhere to put its result.</summary>
-    private bool _windowResourcesReleased;
 
     private void OnThemeChanged()
     {
@@ -100,6 +111,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (true, Key.I) when shift => BeginOcrRegion,
             (true, Key.R) when shift => ConvertScanToText,
             (true, Key.N) when !shift => NewDocument,
+            (true, Key.N) => MoveActiveTabToNewWindow,
             (true, Key.S) => shift ? () => SaveAsWithName(null) : SaveInPlace,
             (true, Key.Z) when !typing && !shift => () => Undo_Click(this, e),
             (true, Key.Y) when !typing => () => Redo_Click(this, e),
@@ -210,6 +222,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             case "close": Close(); break;
             case "closetab": ActiveViewer.CloseTabExt(ActiveViewer.ActiveSessionExt); break;
             case "split": ToggleSplit(); break;
+            case "place": { var at = rest.Split(' ').Select(int.Parse).ToArray(); Position = new(at[0], at[1]); break; }
+            case "activate": Activate(); break;
             case "pane": FocusPane(rest == "B" ? ViewerB : Viewer); break;
             case "compare": ActiveViewer.CaptureActiveIfAny(); BeginComparison(ActiveViewer.ActiveComparisonDocumentExt()!.Value, new(Path.GetFullPath(rest), Path.GetFullPath(rest), Path.GetFileName(rest))); break;
             case "state": break;
