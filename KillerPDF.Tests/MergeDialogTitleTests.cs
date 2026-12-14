@@ -35,6 +35,27 @@ public sealed class MergeDialogTitleTests
         Assert.True(guard > header && guard < label);
     }
 
+    // A row made with an empty title has no heading in it, so a dialog that then looks for one cannot open.
+    [Fact]
+    public void NoDialogLooksForTheHeadingItLeftOut()
+    {
+        var looking = new List<string>();
+        int rows = 0;
+        foreach (string file in Directory.GetFiles(Path.Combine(FindRepositoryRoot(), "Controls"), "*.cs"))
+        {
+            string source = File.ReadAllText(file);
+            foreach (System.Text.RegularExpressions.Match row in System.Text.RegularExpressions.Regex.Matches(source,
+                @"(\w+) = DialogParts\.Header\((?:""""|string\.Empty),"))
+            {
+                rows++;
+                if (source.Contains(row.Groups[1].Value + ".Children.OfType<TextBlock>().First()", StringComparison.Ordinal))
+                    looking.Add(Path.GetFileName(file));
+            }
+        }
+        Assert.True(rows > 0, "No dialog leaves its heading out, so this checks nothing.");
+        Assert.Empty(looking);
+    }
+
     private static string FindRepositoryRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

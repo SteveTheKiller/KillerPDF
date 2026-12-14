@@ -74,7 +74,8 @@ internal sealed class AccessibilityReviewDialog : Window
         _undo = IconButton("Str_Lbl_Undo", 0xE7A7, "A11yUndo"); _undo.Click += (_, _) => Undo();
         _recheck = IconButton("Str_A11y_Recheck", 0xE72C, "A11yRecheck"); _recheck.Click += (_, _) => Recheck();
         Button copy = IconButton("Str_DocumentTools_Copy", 0xE8C8, "A11yCopy");
-        DockPanel listHeader = DialogParts.Header("", _undo, _recheck, copy);
+        // The heading is the count of problems left, which Refresh writes over this.
+        DockPanel listHeader = DialogParts.Header(L("Str_DocumentTools_Accessibility"), _undo, _recheck, copy);
         _count = listHeader.Children.OfType<TextBlock>().First();
         _count.TextWrapping = TextWrapping.Wrap; Id(_count, "A11yCount");
         _findings = new ListBox();

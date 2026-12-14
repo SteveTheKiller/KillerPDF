@@ -471,6 +471,7 @@ public partial class MainWindow
                 }
                 throw;
             }
+            LoadOutlines();   // every bookmark now points past the new pages
             SetStatus(string.Format(Loc("Str_DocumentTools_TocInserted"), insertedPages));
         }
         catch (Exception ex)
@@ -727,6 +728,7 @@ public partial class MainWindow
                 finalizeSavedFile: path =>
                     PdfEngineIntegration.ApplyBookmarkProposals(path, review.Proposals),
                 documentUndo: documentUndo);
+            LoadOutlines();
             SetStatus(string.Format(Loc("Str_AutoBookmarks_Added"),
                 review.Proposals.Count(item =>
                     item.Decision == PdfBookmarkProposalDecision.Accepted)));
