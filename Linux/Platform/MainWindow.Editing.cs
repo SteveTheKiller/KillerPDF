@@ -13,21 +13,10 @@ public sealed partial class MainWindow
     private ScrollViewer PagePreviewPanel => ActiveViewer.PreviewScroller;
 
     // ---- Parts that come in with their own features ----
-    private void NoteDocumentOpenedForSession() { }
     private void CompleteProtectedRecovery(string path) { }
     private static void AbandonProtectedRecovery(string path) { }
 
     private bool HasSelectedMark => _selectedAnnotation is not null || _selectedSet.Count > 0 || ActiveViewer.HasSelectedSourceImageExt;
-
-    /// <summary>Closing with unsaved work asks first, and stays open when a save is canceled or fails.</summary>
-    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
-    {
-        base.OnClosing(e);
-        CommitEditorsForClose();
-        if (!_isDirty && !AllSessions().Any(s => s.IsDirty)) return;
-        var answer = KillerDialog.AskToSave(this, Loc("Str_Dlg_UnsavedExit"), Loc("Str_Btn_Save"), Loc("Str_Btn_DontSave"), Loc("Str_Btn_CancelDlg"));
-        e.Cancel = answer == MessageBoxResult.Cancel || (answer == MessageBoxResult.Yes && !SaveAllDirtyDocuments());
-    }
 
     // ---- What the viewer asks for ----
     void IViewerHost.MarkDirty(PdfViewer viewer, bool dirty) => MarkViewerDirty(viewer, dirty);

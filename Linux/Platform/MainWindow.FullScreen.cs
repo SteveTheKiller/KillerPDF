@@ -1,5 +1,5 @@
 // F11. The fade over the switch and the hint after it are Shell/FullScreen.cs (KEEP in wpf2cs.py). Here is the switch itself: the
-// desktop covers the monitor when asked, so the window's own place needs no saving.
+// desktop covers the monitor when asked and puts the window back, so its place is noted only for the settings saved at exit.
 using KillerPDF.Controls;
 
 namespace KillerPDF.Shell;
@@ -8,6 +8,7 @@ public sealed partial class MainWindow
 {
     private bool _fullScreen, _fsAnimating;
     private WindowState _fsPrevState;
+    private double _fsPrevLeft, _fsPrevTop, _fsPrevW, _fsPrevH;
 
     private void ApplyFullScreen(bool entering)
     {
@@ -25,7 +26,11 @@ public sealed partial class MainWindow
             pane.RebuildTabStripExt();   // its strip, and the card's corners, follow _fullScreen
             pane.FillWindow(entering);
         }
-        if (entering) _fsPrevState = WindowState;
+        if (entering)
+        {
+            _fsPrevState = WindowState;
+            (_fsPrevLeft, _fsPrevTop, _fsPrevW, _fsPrevH) = (Left, Top, Bounds.Width, Bounds.Height);
+        }
         WindowState = entering ? WindowState.FullScreen : _fsPrevState;
         if (!entering) UpdateFooterFade();
         DrawWindowEdge();

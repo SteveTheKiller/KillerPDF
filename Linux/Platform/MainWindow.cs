@@ -18,6 +18,9 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
     private MainWindow(LaunchTarget[] files, PdfViewer.DocumentSession? tornOut)
     {
         Title = "KillerPDF"; Width = 1280; Height = 900; MinWidth = 480; MinHeight = 320;
+        _ownsWindowGeometry = App.RegisterDocumentWindow(this);
+        RestoreWindowBounds();
+        RestoreToolSettings();
         Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://KillerPDF/Resources/kp-icon.png")));
         this.SetResourceReference(BackgroundProperty, "BackgroundBrush");
         ShareGrain();
@@ -49,19 +52,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         ThemeManager.ThemeChanged += OnThemeChanged;
         Closed += MainWindow_Closed;
         Activated += (_, _) => _lastUsed = ++_uses;
-        Opened += (_, _) =>
-        {
-            if (tornOut != null)
-            {
-                SetRestoredSessions([tornOut], tornOut);
-                ActiveViewer.ApplySessionStateExt(tornOut);
-                ActiveViewer.RebuildTabStripExt();
-                // A tab that was never looked at has not read its document yet.
-                if (tornOut.Doc == null && tornOut.DeferredPath != null) ActiveViewer.MaterializeDeferredExt(tornOut);
-                else { OpenSidebarForDocument(); ActiveViewer.RenderActiveSessionExt(); }
-            }
-            foreach (var file in files) ActiveViewer.OpenInNewTabExt(Path.GetFullPath(file.Path), page: file.Page);
-        };
+        Opened += (_, _) => OpenStartupTabs(files, tornOut);
     }
 
     private void OnThemeChanged()

@@ -39,7 +39,8 @@ static class Check
         else AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false, Fps = 1, FrameBufferFormat = Avalonia.Platform.PixelFormats.Bgra8888 }).With(Program.Fonts)
             .LogToTrace(Avalonia.Logging.LogEventLevel.Warning).SetupWithLifetime(app);
         Avalonia.Logging.Logger.Sink = new Named(Avalonia.Logging.Logger.Sink!);
-        var window = (Shell.MainWindow)app.MainWindow!; (window.Width, window.Height) = (1280, 900);
+        var window = (Shell.MainWindow)app.MainWindow!;
+        if (App.GetSetting("WindowWidth") is null) (window.Width, window.Height) = (1280, 900);   // the saved size is something to check too
         var dialogs = () => app.Windows.Where(w => w is not Shell.MainWindow && w.IsVisible);
         window.Show();
         Settle(200);
@@ -95,7 +96,8 @@ static class Check
                 else if (verb == "drawn") answer = Drawn(window);
                 else if (verb == "glide") answer = Glide(window, rest.Split(' '));
                 else answer = window.Drive(verb, rest);
-                if (!timed && verb is not ("wait" or "shot" or "state" or "focus" or "leftover" or "drawn" or "glide"))
+                if (!window.IsVisible) answer = "the window has closed";
+                else if (!timed && verb is not ("wait" or "shot" or "state" or "focus" or "leftover" or "drawn" or "glide"))
                 {
                     Quiet(window);
                     if (verb is not ("click" or "dclick" or "rclick" or "move" or "drag" or "key" or "menu")) answer = window.Drive("state", "");

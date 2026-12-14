@@ -103,13 +103,14 @@ KEEP = {
     'Shell/MainWindow.xaml.cs': [('        private PdfWorkingDocument? _doc', '        private Point _dragStartPoint;'), ('        private double _zoomLevel', '        // internal: the viewer control aliases'),
         ('        private FitMode _fitMode', '        private readonly Button _toolCropBtn'), ('        private List<Rectangle> _cropHandles', '        // PDF link overlays'),
         ('        private Rectangle? _pairedCoverOutline', '        // Manual element refs.'), ('        private Canvas _annotationCanvas', '        private readonly Button _toolPanBtn'),
-        ('        private bool _isDirty {', '        // Whole-document search results'), ('        internal string[] FilesForSessionRestore()', '        private void SaveWindowSettings()'), ('        private DateTime _statusHoldUntil', '        // ============================================================\n        // Search (Ctrl+F)')],
+        ('        private bool _isDirty {', '        // Whole-document search results'), ('        internal string[] FilesForSessionRestore()', '        // Runs from the constructor, before the first show.'),
+        ('        private void RestoreWindowSettings()', '        // ============================================================\n        // Core helpers'), ('        private DateTime _statusHoldUntil', '        // ============================================================\n        // Search (Ctrl+F)')],
     'Features/Viewer/MainWindowTabStubs.cs': [('        private void OpenInNewTab(', '        /// <summary>The focused pane\'s tab strip'), ('        private bool OtherPaneHasDirtyCopyOf(', '    }\n}')],
     # Which windows are open, and what the closed ones had.
     'App.xaml.cs': [('        private static readonly HashSet<string> ClosedWindowFiles', '        /// <summary>#513: Shift was down when this process started.')],
     'Features/Viewer/MainWindowViewerBridge.cs': [('        internal Controls.PdfViewer.DocumentSession? ActiveSession', '        // Live gesture state, shared'), ('        private System.Threading.Tasks.Task RenderContinuousPages(', '    }\n}')],
     'Features/Viewer/MainWindowViewerStubs.cs': [('        private void RenderAllAnnotations(', '        private void PageJumpBox_KeyDown('), ('        private void ShortcutHelp_Click(', '    }\n}')],
-    'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '        internal long SessionEndingEditRevision'), ('        private void CommitEditorsForClose(','        protected override void OnClosing(')],
+    'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '        internal long SessionEndingEditRevision'), ('        private void CommitEditorsForClose(', '    }\n}')],
     # The caption buttons and the window card's tiles. Dragging, sizing and the card's place are in Platform/MainWindow.TitleBar.cs.
     'Shell/Chrome.cs': [('        private static void SetMaximizeGlyph(', '        private bool RoundedCornersWanted()'), ('        private void MinimizeBtn_Click(', '        private void Hyperlink_RequestNavigate(')],
     'Shell/SystemMenu.cs': [('        private const int SC_SIZE ', '        /// <summary>\n        /// Call from WndProc.'), ('        partial void UseSystemMenuAccessKeys(', '        private void SendSysCommand(')],
@@ -168,8 +169,17 @@ LINES['Shell/ToolSearch.cs'] = [(re.compile(r'if \(!seen\.Add\(labelKey\)\) retu
     (re.compile(r'FindResource\("ChromeButton"\)'), '_windowFrame.FindResource("ChromeButton")'), (re.compile(r'^\s*LocationChanged \+='), '            PositionChanged +='),
     (re.compile(r'Reference\(VisibilityProperty'), 'Reference(UIElement.VisibilityProperty'), (re.compile(r'^\s*PreviewMouseDown \+='), '            this.PreviewMouseDown +='),
     (re.compile(r'e\.Key == Key\.System \? e\.SystemKey : e\.Key'), 'e.Key'), (re.compile(r'^\s*private \(Key Key, ModifierKeys Modifiers, Key SystemKey\)\? _syntheticShortcut;'), '')]
-# Split view. How far the window can grow and how it moves is in Platform/MainWindow.SplitPane.cs, and no session is restored yet.
-CUT['Shell/SplitPane.cs'] = [('        private void RestorePaneB(Services.SessionPane? stored)', '        /// <summary>Sidebar rail button, same action as F10.'), ('        /// <summary>How far the window can grow to the right', '        /// <summary>Combines the reading-pane minimum')]
+# Closing asks what it asks on Windows. There is no update restart, tray or fade here: the desktop closes the window its own way.
+CUT['Shell/WindowChrome.cs'] = CUT.get('Shell/WindowChrome.cs', []) + [('            if (App.UpdateRestartPrepared)', '            // Fold the live (active-tab) dirty flag'), ('            // Fade the whole app out before it really closes', '        }\n    }\n}')]
+# Two names that differ only in upper and lower case are two files here.
+OWN_CASE = (re.compile(r'^(?!.*"killerpdf:")(.*)\b(StringCompar(?:ison|er))\.OrdinalIgnoreCase'), r'\1\2.Ordinal')
+for name in ('Services/SessionStore.cs', 'Services/DocStateHistory.cs', 'Services/ClosedTabs.cs', 'Services/RecentFilesList.cs', 'Shell/SessionRestore.cs', 'App.xaml.cs'):
+    LINES[name] = LINES.get(name, []) + [OWN_CASE]
+LINES['Controls/Viewer/PdfViewer.Tabs.cs'] = LINES.get('Controls/Viewer/PdfViewer.Tabs.cs', []) + [
+    (re.compile(r'(string\.Equals\((?:p\[0\], path|SafeFullPath\(s\.OriginalFile!\), full), StringComparison)\.OrdinalIgnoreCase'), r'\1.Ordinal')]
+LINES['Services/MergeFileList.cs'] = LINES.get('Services/MergeFileList.cs', []) + [(re.compile(r'(string\.Equals\(existing, full, StringComparison)\.OrdinalIgnoreCase'), r'\1.Ordinal')]
+# Split view. How far the window can grow and how it moves is in Platform/MainWindow.SplitPane.cs.
+CUT['Shell/SplitPane.cs'] = [('        /// <summary>How far the window can grow to the right', '        /// <summary>Combines the reading-pane minimum')]
 LINES['Shell/SplitPane.cs'] = [(re.compile(r'\bAddHandler\(Keyboard\.GotKeyboardFocusEvent,'), 'AddHandler(InputElement.GotFocusEvent,'),
     (re.compile(r'new KeyboardFocusChangedEventHandler\(\(_, _\) => FocusPane\((\w+)\)\)'), r'(_, _) => FocusPane(\1)')]
 # The open documents' rows in the Compare menu, with the picture any other file row has here.
@@ -191,6 +201,8 @@ LINES['Services/TesseractOcrFallback.cs'] = [(re.compile(r'(?<=\()Page page\b'),
 LINES['Shell/Ocr.cs'] = [(re.compile(r'if \(missing\.Count == 0\) return true;'), r'\g<0> if (!OcrNativeBootstrap.Installed) { KillerDialog.Show(owner ?? this, OcrNativeBootstrap.MissingText,"KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; }'),
     (re.compile(r'(private async Task<bool> )DownloadOcrLanguage(\(string code, string name\))'), r'\1DownloadOcrLanguage\2 { if (OcrNativeBootstrap.Installed) return await FetchOcrLanguage(code, name); KillerDialog.Show(this, OcrNativeBootstrap.MissingText,"KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; } \1FetchOcrLanguage\2')]
 LINES['Shell/FileOperations.cs'] = [
+    # A folder here starts with a slash, which a line read from right to left would move to its far end. The mark in front keeps it.
+    (re.compile(r'^(\s*Text\s+= )dir,'), r'\1"\\u200E" + dir,'),
     (re.compile(r'if \(Content is Grid rootGrid\)'), 'if (RootGrid is { } rootGrid)'), (re.compile(r'rootGrid\.Children\.Add\(overlay\);'), 'CoverWindow(overlay);'),
     # The printers are asked for while the print copy is made, and a preview page is its pixels as they are.
     (re.compile(r'if \(!TryAllowPrinting\(out double printDpi\)\) return;'), r'\g<0> System.Printing.LocalPrintServer.Warm();'),
@@ -417,13 +429,14 @@ CUT['Controls/ColorPickerDialog.cs'] = [('        private void RunEyedropperCore
 LINES['Controls/ColorPickerDialog.cs'] = [(re.compile(r'RunEyedropperCore\(\);'), ''), (re.compile(r'topRow\.Children\.Add\(_eyedropBtn\);'), 'Grid.SetColumnSpan(_newSwatch, 3);'),
     (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 0\)'), r'GradientPoint.Along(\1, \2)'), (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 90\)'), r'GradientPoint.Down(\1, \2)'),
     (re.compile(r'in new\[\] \{ \(Border'), 'in new (AvaloniaProperty, string)[] { (Border')]
-# App Settings shows the choices that do something here (Platform/MainWindow.AppSettings.cs): no tray, updates or restored session yet.
-CUT['Shell/AppSettings.cs'] = [('            dlg.RestoreSession.SetBinding(', '            dlg.StartupUpdateCheck.Click +='), ('        private static void Bind(', '    }\n}')]
-LINES['Shell/AppSettings.cs'] = [(re.compile(r'^\s*(?:SyncWhatsNewChecks\(\);|SyncRestoreSessionChoice\(\);|RestoreSessionCombo\.SelectionChanged \+=|dlg\.WhatsNew\.Click \+=|Bind\(dlg\.WhatsNew,).*'), '')]
-CUT['Controls/AppSettingsDialog.cs'] = [('        ShowShortcuts.SetBinding(', '        LinkConfirm = Check('), ('        TextBlock privacy = Heading(', '        Place(columns, Column(Heading("Str_Settings_Behavior")')]
+# App Settings shows the choices that do something here (Platform/MainWindow.AppSettings.cs): no tray or updates yet.
+CUT['Shell/AppSettings.cs'] = [('        private static void Bind(', '    }\n}')]
+LINES['Shell/AppSettings.cs'] = [(re.compile(r'^\s*(?:SyncWhatsNewChecks\(\);|dlg\.WhatsNew\.Click \+=|Bind\(dlg\.WhatsNew,|new Binding\(nameof\(ComboBox\.SelectedIndex\)).*'), ''),
+    (re.compile(r'dlg\.RestoreSession\.SetBinding\(Selector\.SelectedIndexProperty,'), 'Bind(dlg.RestoreSession, RestoreSessionCombo);')]
+CUT['Controls/AppSettingsDialog.cs'] = [('        ShowShortcuts.SetBinding(', '        LinkConfirm = Check(')]
 LINES['Controls/AppSettingsDialog.cs'] = [(re.compile(r'^(\s*)LinkConfirm = Check\('), r'\1Shell.MainWindow.BindShortcutHints(ShowShortcuts); LinkConfirm = Check('),
-    (re.compile(r'Rows\(CloseToTray, ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn\)'), 'Rows(ShowShortcuts, LinkConfirm)'),
-    (re.compile(r'Column\(Heading\("Str_Settings_Startup"\), .*, privacy, Rows\(NoRecent\)\)'), 'Column(Heading("Str_Settings_Privacy"), Rows(NoRecent))'),
+    (re.compile(r'Rows\(CloseToTray, ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn\)'), 'Rows(ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn)'),
+    (re.compile(r'Rows\(StartupUpdateCheck, WhatsNew, restoreRow\)'), 'Rows(restoreRow)'),
     (re.compile(r'CloseToTray\.Focus\(\)'), 'ShowShortcuts.Focus()'), (re.compile(r'\(StyleProperty,'), '(ThemeProperty,'),
     (re.compile(r'is Style comboStyle\) RestoreSession\.Style ='), 'is Avalonia.Styling.ControlTheme comboStyle) RestoreSession.Theme =')]
 # The About card. It opens in the main window only. What updates the app and shows its news comes in once there is a release to update to.

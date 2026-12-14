@@ -53,6 +53,10 @@ public partial class App : Application
         Settings.Value.Clear();
         try { File.Delete(SettingsPath); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { System.Diagnostics.Trace.WriteLine(e.Message); }
+        // The stored session is a file of its own, outside the settings.
+        _sessionSaveTimer?.Stop();
+        ForgetClosedSessionWindows();
+        SessionStore.Delete(SessionStore.DefaultFile);
         TempFiles.Value.CleanupStale();
         return true;
     }
@@ -60,8 +64,8 @@ public partial class App : Application
     internal static bool IsPortable() => false;
     internal static bool IsStartupSmoke => false;
     internal static string SmokeDataRoot => ConfigRoot;
-    private static void ForgetClosedSessionWindows() { }
-    private static void RememberClosedSessionWindow(Shell.MainWindow window) { }
+    /// <summary>Windows starts the app again when its drawing fails. Nothing here does.</summary>
+    internal static bool RestartedAfterRenderFailure => false;
 
     /// <summary>Working copies, some of them decrypted, so only this user may look inside. They sit on the disk and not in /tmp,
     /// which is often memory: a big document has several copies while it is edited.</summary>
