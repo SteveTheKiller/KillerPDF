@@ -32,7 +32,7 @@ static class Check
     internal static int Run(string script, bool live = false)
     {
         _live = live; Headless = !live;
-        App.Args = [];   // the script is not a document to open
+        App.Args = [.. App.Args.Skip(2)];   // what follows the script is the launch to check
         var app = new Avalonia.Controls.ApplicationLifetimes.ClassicDesktopStyleApplicationLifetime();   // as the real app has: copying goes through its main window
         Trace.Listeners.Add(new ConsoleTraceListener());
         if (live) AppBuilder.Configure<App>().UsePlatformDetect().With(Program.Fonts).LogToTrace(Avalonia.Logging.LogEventLevel.Warning).SetupWithLifetime(app);

@@ -87,6 +87,9 @@ public sealed class PrintTicket
     public InputBin? InputBin { get; set; }
     public Duplexing? Duplexing { get; set; }
     public OutputColor? OutputColor { get; set; }
+    /// <summary>The sheets carry their own copies and orientation, so a command's ticket only holds these.</summary>
+    public int? CopyCount { get; set; }
+    public PageOrientation? PageOrientation { get; set; }
     public PrintTicket Clone() => (PrintTicket)MemberwiseClone();
 }
 
@@ -137,6 +140,7 @@ public sealed class PrintQueue(string name)
     public string FullName => name;
     /// <summary>Asked once and kept. A network printer can take a moment to answer.</summary>
     public PrintCapabilities GetPrintCapabilities() => _capabilities.Value;
+    internal static KillerPDF.Services.PrintRasterDocument.Writer CreateXpsDocumentWriter(PrintQueue queue) => new(queue);
 }
 
 public sealed class LocalPrintServer : IDisposable
@@ -211,8 +215,9 @@ internal static class Cups
         void Option(string name, string value) => job.AddRange(["-o", name + "=" + value]);
         if (ticket.PageMediaSize is { } paper) Option("media", paper.Choice);
         if (ticket.InputBin is { } tray) Option("InputSlot", tray.Name);
-        Option("sides", ticket.Duplexing switch { Duplexing.TwoSidedLongEdge => "two-sided-long-edge", Duplexing.TwoSidedShortEdge => "two-sided-short-edge", _ => "one-sided" });
-        Option("print-color-mode", ticket.OutputColor == OutputColor.Grayscale ? "monochrome" : "color");
+        // What the job does not say is left to the printer's own settings.
+        if (ticket.Duplexing is { } sides) Option("sides", sides switch { Duplexing.TwoSidedLongEdge => "two-sided-long-edge", Duplexing.TwoSidedShortEdge => "two-sided-short-edge", _ => "one-sided" });
+        if (ticket.OutputColor is { } color) Option("print-color-mode", color == OutputColor.Grayscale ? "monochrome" : "color");
         Option("print-scaling", "none");
         job.AddRange(["--", file]);
         return job;

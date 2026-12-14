@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Headless;
 using Avalonia.Markup.Xaml;
 using KillerPDF.Services;
 
@@ -75,6 +76,8 @@ public partial class App : Application
     internal static void ReleaseSessionTemps(IEnumerable<string> paths) => TempFiles.Value.Release(paths);
     /// <summary>This run's copies, and those of a run that crashed.</summary>
     internal static void DeleteTempFiles() { TempFiles.Value.Dispose(); TempFiles.Value.CleanupStale(); }
+    /// <summary>The same at the end of a command, under the shared code's name for it.</summary>
+    internal static void CleanupSessionTemps() => DeleteTempFiles();
 
     private static readonly Dictionary<string, string> SuggestedNames = [];
     internal static void RememberSuggestedName(string tempPath, string fileName) => SuggestedNames[tempPath] = fileName;
@@ -111,7 +114,10 @@ public partial class App : Application
         Controls.GrainTexture.Publish();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new Shell.MainWindow(Args.Where(a => !a.StartsWith('-') && File.Exists(a)).ToArray());
+            // --page goes with the first file. Each can also name its own, as file.pdf#page=3.
+            int? page = LaunchTarget.FromArguments(Args, File.Exists)?.Page;
+            desktop.MainWindow = new Shell.MainWindow([.. Args.Where(a => !a.StartsWith('-')).Select(a => LaunchTarget.FromText(a, File.Exists))
+                .Where(file => File.Exists(file.Path)).Select((file, i) => i == 0 ? file with { Page = page ?? file.Page } : file)]);
             desktop.Exit += (_, _) => DeleteTempFiles();
         }
         base.OnFrameworkInitializationCompleted();
@@ -135,6 +141,19 @@ static class Program
         },
     };
 
+    /// <summary>The toolkit's drawing and the app's words for a command, with no window, theme or screen.</summary>
+    internal static void ReadyWithoutWindow() =>
+        AppBuilder.Configure<CommandApp>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).With(Fonts).SetupWithoutStarting();
+
+    private sealed class CommandApp : Application
+    {
+        public override void Initialize()
+        {
+            FontManager.Current.AddFontCollection(new BuiltInFonts());
+            Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary { Source = new Uri("pack://application:,,,/Strings/en-US.xaml") });
+        }
+    }
+
     [STAThread]
     public static int Main(string[] args)
     {
@@ -145,6 +164,7 @@ static class Program
         System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.TextWriterTraceListener(Console.Error));
         if (args.Length > 1 && args[0] == "--check") return Check.Run(args[1]);
         if (args.Length > 1 && args[0] == "--check-live") return Check.Run(args[1], live: true);
+        if (Features.CliRunner.TryRunCli(args, out int result)) return result;
         return AppBuilder.Configure<App>().UsePlatformDetect().With(Fonts).LogToTrace(Avalonia.Logging.LogEventLevel.Warning).StartWithClassicDesktopLifetime(args);
     }
 }

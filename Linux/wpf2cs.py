@@ -115,9 +115,32 @@ KEEP = {
     'Shell/TempReload.cs': [('        private void SaveTempAndReload(', '    }\n}')],
     'Shell/DirtyTracking.cs': [('        private long _documentEditRevision;', '        // RenderToPng lives in')],
 }
-# Reading a typed page range is the one part of the command line the windows use.
-KEEP['Features/Cli/CliRunner.cs'] = [('        internal static List<int>? CliParsePageRange(', '        // ============================================================\n        // --merge <out.pdf>')]
-CUT['Features/Cli/CliRunner.cs'] = [('using System.Printing;', 'using System.Reflection;'), ('using static KillerPDF.Features.BatchRunner;', '\nnamespace KillerPDF.Features')]
+# The command line. The commands that read scanned pages are answered in Platform/CommandLine.cs, as is what the help leaves out.
+EXE = (re.compile(r'\bKillerPDF\.exe\b'), 'killerpdf')
+for name in ('BatchRenderRunner', 'BatchRunner', 'CliRunner', 'CliRunner.Content', 'CliRunner.Convert', 'CliRunner.Edits', 'CliRunner.Macros', 'CliRunner.Pages', 'CliRunner.Redact', 'CliRunner.Reports', 'CliRunner.Sign', 'CliRunner.Structure', 'PdfUaBatch'):
+    LINES['Features/Cli/%s.cs' % name] = [EXE]
+CUT['Features/Cli/CliRunner.cs'] = [('        // ============================================================\n        // --ocr <in.pdf>', '        private static int CliRotatePages('),
+    ('        private static bool CliEnsureOcrLanguage(', '    }\n}')]
+CUT['Features/Cli/CliRunner.Macros.cs'] = [('        private static PdfMacroOperationResult CliMacroOcr(', "        // What a macro's Redact steps remove")]
+LINES['Features/Cli/CliRunner.cs'] += [(re.compile(r'WriteLine\(CliHelpText\(\)\)'), 'WriteLine(HelpHere(CliHelpText()))'),
+    (re.compile(r'^(\s*)(switch \(command\.ToLowerInvariant\(\)\))'), r'\1if (NotHereYet(command) is string missing) { con.WriteLine(missing); exitCode = 1; return true; }\n\1\2'),
+    (re.compile(r'queue = LocalPrintServer\.GetDefaultPrintQueue\(\);'), r'\g<0> if (queue is null) { con.WriteLine(NoDefaultPrinter); return 1; }'),
+    (re.compile(r'^(\s*)double aw = pd\.PrintableAreaWidth.*'), r'\g<0> if (aw <= 0 || ah <= 0) (aw, ah) = (816, 1056);')]   # Letter, as in the print window
+# A program here writes to the terminal it was started from. The pictures need the toolkit's drawing, though no window.
+CUT['Features/Cli/BatchRunner.cs'] = [('        [LibraryImport("kernel32.dll"', '        /// <summary>\n        /// Entry point for CLI batch mode.')]
+LINES['Features/Cli/BatchRunner.cs'] += [(re.compile(r'if \(BatchAttachConsole\(BatchAttachParentProcess\)\)'), 'Program.ReadyWithoutWindow();'), (re.compile(r'return TextWriter\.Null;'), 'return Console.Out;')]
+# A book's font that is not installed gets the same stand-in as any other text (Platform/TextFonts.cs), which has a regular and a bold.
+LINES['Services/PdfFonts.Epub.cs'] = [(re.compile(r'if \(best is not \{ \} chosen\) return null;'),
+    'if (best is not { } chosen) return StandIn(family, requestedWeight > 500, requestedStyle == EpubFontStyle.Italic) is { } standIn ? (standIn, requestedWeight > 500 ? 700 : 400) : null;')]
+# A search here minds upper and lower case and comes back in no order, so the files of a folder are asked for by FolderFiles.
+for name in ('Features/Cli/BatchRenderRunner.cs', 'Features/Cli/BatchRunner.cs', 'Services/PdfFonts.cs'):
+    LINES[name] += [(re.compile(r'Directory\.GetFiles\((\w+), ("\*\.pdf"|pattern), SearchOption\.AllDirectories\)'), r'FolderFiles.All(\1, \2)')]
+LINES['Features/Cli/PdfUaBatch.cs'] += [(re.compile(r'files\.Distinct\(StringComparer\.OrdinalIgnoreCase\)'), 'files.Distinct()')]   # A.pdf and a.pdf are two files
+LINES['Services/OfficeConversion.cs'] = [(re.compile(r'return InstalledOffice\(path, .*'), 'throw new NotSupportedException("The older .doc and .xls formats need Microsoft Office, which Linux does not have. Save the file as .docx or .xlsx first.");')]
+LINES['Features/Cli/CliProtectionGate.cs'] = [(re.compile(r'"--startup-smoke", '), r'\g<0>"--theme", ')]
+# Opening at a page: file.pdf --page 3, or file.pdf#page=3.
+# The document opens there, since the first fit and the saved scroll position both come after a jump made once it is open.
+LINES['Controls/Viewer/PdfViewer.Viewport.cs'] = LINES.get('Controls/Viewer/PdfViewer.Viewport.cs', []) + [(re.compile(r'^\s*DocumentSession\? expectedSession = _active;'), r'\g<0> TakeLaunchPage(ref initialPage, ref restoreVerticalOffset);')]
 # The toolkit mirrors a menu's place itself when the window reads right to left.
 LINES['Shell/FlyoutPlacement.cs'] = [(re.compile(r'=> target is FrameworkElement \{ FlowDirection: FlowDirection\.RightToLeft \} \? -x - popupWidth : x;'), '=> x;'),
     # Its rectangles are fixed once made.

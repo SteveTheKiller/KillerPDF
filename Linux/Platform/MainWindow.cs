@@ -12,7 +12,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
 {
     private readonly PdfViewer _viewer;
 
-    public MainWindow(string[] files)
+    internal MainWindow(LaunchTarget[] files)
     {
         Title = "KillerPDF"; Width = 1280; Height = 900; MinWidth = 480; MinHeight = 320;
         Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://KillerPDF/Resources/kp-icon.png")));
@@ -43,7 +43,14 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         AddHandler(KeyUpEvent, (_, e) => ReleaseKey(e.Key), RoutingStrategies.Tunnel, handledEventsToo: true);
         ThemeManager.ThemeChanged += OnThemeChanged;
         Closed += (_, _) => { ThemeManager.ThemeChanged -= OnThemeChanged; _windowResourcesReleased = true; _busyCts?.Cancel(); };
-        Opened += (_, _) => { foreach (string file in files) _viewer.OpenInNewTabExt(Path.GetFullPath(file)); };
+        Opened += (_, _) =>
+        {
+            foreach (var file in files)
+            {
+                if (file.Page is int page) _viewer.OpenAtPage(Path.GetFullPath(file.Path), page);
+                _viewer.OpenInNewTabExt(Path.GetFullPath(file.Path));
+            }
+        };
     }
 
     /// <summary>Work that finishes after the window is gone has nowhere to put its result.</summary>

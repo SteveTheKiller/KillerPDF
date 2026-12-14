@@ -107,7 +107,7 @@ namespace KillerPDF
         }
 
         /// <summary>A picture's colors, or its gray, packed for the job. The page is drawn on white, so it carries no transparency.</summary>
-        private static PdfImage Encode(BitmapSource picture, bool gray)
+        internal static PdfImage Encode(BitmapSource picture, bool gray)
         {
             int width = picture.PixelWidth, height = picture.PixelHeight, step = gray ? 1 : 3;
             byte[] to = new byte[checked(width * height * step)];
