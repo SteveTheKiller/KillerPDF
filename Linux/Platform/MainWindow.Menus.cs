@@ -1,5 +1,5 @@
 // The right-click cards are the Windows window's own code (KEEP in wpf2cs.py). Here is what they ask for that this window
-// does its own way, and the thumbnail's card, which has only the page tools that are ported.
+// does its own way.
 using KillerPDF.Controls;
 using KillerPDF.Features;
 using KillerPDF.Services;
@@ -26,39 +26,6 @@ public sealed partial class MainWindow
         _viewer.SetTabPlacement(App.GetSetting("TabsAtBottom") == "1");
     }
 
-    /// <summary>A thumbnail's right-click card: the pages it is about, the turns, and the moves. The turns are for every page picked in the sidebar.</summary>
-    private ContextMenu BuildPageCard(int page)
-    {
-        var menu = MakeThemedMenu();
-        menu.MinWidth = menu.MaxWidth = 320;
-        menu.Items.Add(PageCardHeader(menu, page, PageList.SelectedItems!.Count, page < PageList.Items.Count ? PageList.Items[page] as PageThumbnailVm : null));
-        if (TryFindResource("CardMenu") is Style card) menu.Style = card;
-        var strip = TileGroups(menu, new CardTile[]
-        {
-            new(GlyphText(0xE7AD), Loc("Str_Ctx_RotateCCWShort"), "Ctrl:L", () => RotatePages_Click(-90, null), true, true),
-            new(GlyphText(0xE895), Loc("Str_Ctx_UpsideDown"), "CtrlShift:U", () => RotatePages_Click(180, null), false, true),
-            new(GlyphText(0xE7AD), Loc("Str_Ctx_RotateCWShort"), "Ctrl:R", () => RotatePages_Click(90, null), false, true),
-        }, new CardTile[]
-        {
-            new(GlyphText(0xE8C8), Loc("Str_Ctx_DuplicatePage"), null, () => DuplicatePage(page), false, true),
-            new(GlyphText(0xE8B1), Loc("Str_Ctx_ExtractPages"), "AltShift:X", () => Split_Click(this, new RoutedEventArgs()), false, true),
-            new(GlyphText(0xE7C3), Loc("Str_Ctx_InsertBlank"), null, () => InsertBlankPage(page), false, true),
-        }, new CardTile[]
-        {
-            new(GlyphText(0xE710), Loc("Str_Ctx_InsertPages"), null, async () => await InsertPagesAt(page), false, true),
-            new(GlyphText(0xEB9F), Loc("Str_Ctx_ExportPageImage"), null, () =>
-                _ = ExportImagesFlow(string.Join(",", PageList.SelectedItems.Cast<PageThumbnailVm>().Select(vm => vm.PageIndex + 1).Order())), false, true),
-            new(GlyphText(0xE932), Loc("Str_Ctx_StampPages"), "S", () => OpenStampTool(page), false, true),
-        }, new CardTile[]
-        {
-            new(GlyphText(0xE74A), Loc("Str_Lbl_MoveUp"), null, () => MoveSelectedPage(-1), false, page > 0),
-            new(GlyphText(0xE74B), Loc("Str_Lbl_MoveDown"), null, () => MoveSelectedPage(1), false, page < (_doc?.PageCount ?? 0) - 1),
-            new(GlyphText(0xE8CB), Loc("Str_Pages_Reverse"), null, ReversePageOrder, false, true),
-        });
-        menu.Items.Add(CardSlot(strip, new Thickness(0)));
-        FocusFirstActionFromKeyboard(menu, strip);
-        return menu;
-    }
     /// <summary>Which side the sidebar is on is not a choice here yet.</summary>
     private static void AppendSidebarSideSection(ContextMenu menu) { }
     private void AddCard(ContextMenu menu, CardTile[] tiles, int columns)

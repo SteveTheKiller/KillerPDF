@@ -7,6 +7,7 @@ namespace System.Windows.Media
     {
         private readonly DrawingGroup _group = new();
         internal DrawingGroup Drawing => _group;
+        internal bool Smooth { get; set; }
         public KillerFamily.Compat.DrawingScope RenderOpen() => new(_group.Open());
     }
 }
@@ -99,7 +100,13 @@ namespace System.Windows.Media.Imaging
         public void Freeze() { }
         [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(b))]
         public static implicit operator Avalonia.Media.Imaging.Bitmap?(RenderTargetBitmap? b) => b?._bitmap;
-        public void Render(DrawingVisual visual) { using var dc = _bitmap.CreateDrawingContext(false); visual.Drawing.Draw(dc); }
+        public int PixelWidth => width;
+        public int PixelHeight => height;
+        public void Render(DrawingVisual visual)
+        {
+            using var dc = _bitmap.CreateDrawingContext(false);
+            using (dc.PushRenderOptions(visual.Smooth ? new() { BitmapInterpolationMode = Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality } : default)) visual.Drawing.Draw(dc);
+        }
         public void Clear() { using var dc = _bitmap.CreateDrawingContext(true); }
         public void CopyPixels(byte[] to, int stride, int offset)
         {
@@ -125,6 +132,7 @@ namespace KillerFamily.Compat
     }
     public static class ImagingExtensions
     {
+        extension(RenderOptions) { public static void SetBitmapScalingMode(System.Windows.Media.DrawingVisual visual, BitmapScalingMode mode) => visual.Smooth = mode == BitmapScalingMode.HighQuality; }
         extension(Avalonia.Media.Imaging.Bitmap)
         {
             public static Avalonia.Media.Imaging.Bitmap Create(int width, int height, double dpiX, double dpiY, PixelFormats format, object? palette, byte[] pixels, int stride)

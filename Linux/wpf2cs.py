@@ -89,11 +89,9 @@ KEEP = {
     # The toolbar's look and its More menu, the footer's view and night mode buttons.
     'Shell/SettingsPanel.cs': [('        private void SyncPickerState()', '        // Fades a field-anchored flyout bar'), ('        // Confirm-before-opening-links', '        // Invert document colors (#135)'), ('        private void ToggleDocInvert(', '        private void OnThemeChanged()'), ('        // The rest of a language switch', '    }\n}')],
     'Features/Viewer/MainWindowViewerHost.cs': [('        private static string FooterPageSizeUnit', '        void IViewerHost.EnsureSidebarPageVisible('), ('        internal void SizePageJumpBox()', '        void IViewerHost.SelectAllPageJumpText()'), ('        void IViewerHost.SyncZoomDisplay(', '        // The host contract reports the new value')],
-    'Shell/PageArrangement.cs': [('        private int[] PagesForDocumentCommand()', '        // ---- Fix Page Orientation')],
     'Shell/ContextMenu.cs': [('        private void AddOwnerPasswordItem(', '        private void BuildContextMenu()'), ('        internal void PopulateContextMenu(', '        // A native EPUB or DjVu book has no PDF page'), ('        private void AddNavRow(', "        // The row's host item draws only"),
         ('        private List<CardTile> ViewTiles()', '        // Deep-copies page pageIdx'), ('        private void DuplicatePage(', '        /// <summary>The Menu key or Shift+F10 in the page list'),   # the page's own menu is above
         ('        private void OpenSidebarMenu(', '        // The sidebar-side picker rides'), ('        private ContextMenu MakeThemedMenu()', '        private MenuItem MakeTransformMenuItem(')],
-    'Shell/PageCard.cs': [('        private MenuItem PageCardHeader(', '        // Quick actions sit in rows the arrow keys skip'), ('        private static readonly ConditionalWeakTable<', '    }\n}')],
     # Reading the text in a picture and correcting its color come in with those tools.
     'Shell/PictureCard.cs': [('        private CardTile SavePictureTile(', '        private void CopyPictureText('), ("        // The picture's pixels as stored", '    }\n}')],
     # The window's names for what the viewer holds, so the files below read the same here.
@@ -113,7 +111,6 @@ KEEP = {
     'Shell/FileOperations.cs': [('        private bool _asyncOpenPending', '        // ============================================================\n        // File toolbar handlers'),
         ('        private void New_Click(', '        /// <summary>\n        /// #480'), ('        private void Open_Click(', '    }\n}')],
     'Shell/DragDrop.cs': [('        // #172/#233: import dropped files into the open document.', '        private void PageList_Drop(')],
-    'Shell/RasterizeRegion.cs': [('        // The base page without annotations or form fields', '    }\n}')],
     'Shell/Rotate.cs': [('        private readonly record struct PageBake(', '    }\n}')],
     'Shell/TempReload.cs': [('        private void SaveTempAndReload(', '    }\n}')],
     'Shell/DirtyTracking.cs': [('        private long _documentEditRevision;', '        // RenderToPng lives in')],
@@ -180,7 +177,11 @@ LINES['Controls/TableExportDialog.cs'] = [(re.compile(r', CanContentScroll = fal
 ONE_ROW = (re.compile(r'\b(tvi|item)\.IsSelected = true;'), r'OutlineTree.SelectedItem = \1;')
 LINES['Shell/SidebarOutline.cs'] = LINES.get('Shell/SidebarOutline.cs', []) + [ONE_ROW]
 LINES['Shell/OutlineDrag.cs'] = [(re.compile(r'\blayer\.Add\('), 'layer.Children.Add('), ONE_ROW]
-LINES['Shell/PageCard.cs'] =[(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = row \}'), 'row, () => row.Thumbnail')]
+LINES['Shell/PageCard.cs'] =[(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = row \}'), 'row, () => row.Thumbnail'),
+    (re.compile(r'^.*(?:OpenTransformWindow|OcrSelectedPagesToClipboard|BuildComparisonContextItem)\b.*'), '')]   # tools that are not ported yet
+# What a page tool did stays up for a moment: the pages it changed are drawn again right after, and that writes the page number.
+for tool in ('PageArrangement', 'DivideSpreads', 'RasterizeRegion', 'ExtractImage'):
+    LINES['Shell/%s.cs' % tool] = [(re.compile(r'^(\s*)SetStatus\('), r'\1ShowResult(')]
 GRAIN_BRUSH = (re.compile(r'new ImageBrush\(grain\)'), 'new ImageBrush(grain as Avalonia.Media.IImageBrushSource)')
 CENTERED = (re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At(')
 # Printing goes to CUPS: Compat/Printing.cs stands in for the printer types and Platform/PrintPreviewWindow.Job.cs makes the job. A Windows
@@ -201,7 +202,7 @@ LINES['Controls/PrintPreviewWindow.cs'] = [(re.compile(r'_driverConfirmsNoColor 
     (re.compile(r'\bAutomationLiveSetting\.'), 'System.Windows.Automation.AutomationLiveSetting.'), (re.compile(r'UIElement\.IsKeyboardFocusedProperty'), 'InputElement.IsFocusedProperty'), GRAIN_BRUSH, CENTERED]
 LINES['Shell/ContextMenu.cs'] = [
     # Tiles of tools that are not ported yet, and the menu of a book.
-    (re.compile(r'^.*(?:OpenTransformWindow|FixPageOrientation|RasterizeRegion|ExtractImage|OcrPageToClipboard|BuildComparisonContextItem|StraightenScannedPages|DivideSpreads|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
+    (re.compile(r'^.*(?:OpenTransformWindow|OcrPageToClipboard|BuildComparisonContextItem|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
     (re.compile(r'custom\.ClearValue\(ContextMenu\.(\w+)Property\);'), r'custom.\1 = 0;'),
     # A menu about the sidebar's side alone has nothing to show.
     (re.compile(r'\bmenu\.IsOpen = true;'), 'menu.IsOpen = menu.Items.Count > 0;'),
@@ -287,6 +288,11 @@ LINES['Controls/SwatchRow.cs'] = [(re.compile(r'\(StyleProperty,'), '(ThemePrope
 # The rows of a page window's size that the toolkit keeps its own way (Platform/DialogFrame.Linux.cs).
 CUT['Controls/PageWindowSizing.cs'] = [('        /// <summary>Restores the saved placement', '        /// <summary>The top-left corner'), ("        /// <summary>Saves this window type's size", '    }\n}')]
 LINES['Controls/StampWindow.cs'] = [GRAIN_BRUSH, CENTERED]
+LINES['Controls/SpreadDivideDialog.cs'] = [GRAIN_BRUSH]
+# The picture of the selection is made again by its first write, and the toolkit redraws it only when told to.
+LINES['Controls/ExtractImageDialog.cs'] = [GRAIN_BRUSH, (re.compile(r'^\s*_overlay\.Source = _overlayBitmap;'), ''),
+    (re.compile(r'(_overlayBitmap\.WritePixels\(.*\);)'), r'\1 _overlay.Source = (BitmapSource)_overlayBitmap; _overlay.InvalidateVisual();'),
+    (re.compile(r'_keyPointer\.X ([-+])= step;'), r'_keyPointer = new Point(_keyPointer.X \1 step, _keyPointer.Y);'), (re.compile(r'_keyPointer\.Y ([-+])= step;'), r'_keyPointer = new Point(_keyPointer.X, _keyPointer.Y \1 step);')]
 LINES['Shell/Stamps.cs'] = [CENTERED]
 LINES['Controls/ParagraphEditDialog.cs'] = [GRAIN_BRUSH, (re.compile(r'\bId\(DependencyObject element'), 'Id(StyledElement element')]
 # The second line of a row takes the row's own text color while it is selected (Platform/RowInk.cs).
