@@ -403,6 +403,8 @@ public class Window : Avalonia.Controls.Window
         var frame = new Avalonia.Threading.DispatcherFrame();
         Closed += (_, _) => frame.Continue = false;
         _modal = true;
+        // The button whose click opens this still has the mouse, and would take the first click here too.
+        PointerCapture.Last?.Pointer.Capture(null);
         if (owner != null) _ = ShowDialog(owner); else Show();
         Avalonia.Threading.Dispatcher.UIThread.PushFrame(frame);
         _modal = false;
@@ -427,7 +429,16 @@ public class Window : Avalonia.Controls.Window
     public object? TryFindResource(object key) => WpfExtensions.TryFindResource(this, key);
     public object? FindName(string name) => WpfExtensions.FindName(this, name);
     protected virtual void OnClosing(System.ComponentModel.CancelEventArgs e) { }
-    protected override void OnClosing(WindowClosingEventArgs e) { OnClosing((System.ComponentModel.CancelEventArgs)e); base.OnClosing(e); }
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        OnClosing((System.ComponentModel.CancelEventArgs)e);
+        base.OnClosing(e);
+        if (!e.Cancel) CloseWhatHangsOnIt();
+    }
+    /// <summary>Closes the window's menus, popups and tooltips. Wayland wants them gone before the window goes, and labwc
+    /// ends the whole session over one left open. Closing does it by itself; call it before Hide.</summary>
+    internal void CloseWhatHangsOnIt() { KillerFamily.Compat.ContextMenu.CloseOn(this); Popup.CloseOn(this); OpenTips.CloseOn(this); }
+    static Window() => OpenTips.Watch();
     protected virtual void OnStateChanged(EventArgs e) { }
     protected virtual void OnPropertyChanged(DependencyPropertyChangedEventArgs e) { }
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -441,6 +452,21 @@ public class Window : Avalonia.Controls.Window
     public WindowStyle WindowStyle { get => WindowDecorations == WindowDecorations.None ? WindowStyle.None : WindowStyle.SingleBorderWindow; set => WindowDecorations = value == WindowStyle.None ? WindowDecorations.None : WindowDecorations.Full; }
     public bool AllowsTransparency { get => TransparencyLevelHint.Contains(WindowTransparencyLevel.Transparent); set => TransparencyLevelHint = value ? [WindowTransparencyLevel.Transparent] : [WindowTransparencyLevel.None]; }
     public ResizeMode ResizeMode { get => CanResize ? ResizeMode.CanResize : ResizeMode.NoResize; set => CanResize = value == ResizeMode.CanResize; }
+}
+/// <summary>The tooltips on screen, so a window can put its own away before it goes.</summary>
+internal static class OpenTips
+{
+    private static readonly List<Avalonia.Controls.Control> Shown = [];
+    internal static void Watch() => Avalonia.Controls.ToolTip.IsOpenProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((owner, change) =>
+    {
+        Shown.Remove(owner);
+        if (change.NewValue is true) Shown.Add(owner);
+    });
+    internal static void CloseOn(TopLevel window)
+    {
+        foreach (var owner in Shown.ToArray())
+            if (ContextMenu.RootOf(owner) == window) Avalonia.Controls.ToolTip.SetIsOpen(owner, false);
+    }
 }
 public enum WindowStyle { None, SingleBorderWindow }
 public enum ResizeMode { NoResize, CanMinimize, CanResize, CanResizeWithGrip }

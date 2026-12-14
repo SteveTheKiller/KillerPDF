@@ -39,6 +39,20 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         base.Opened += (s, e) => Opened?.Invoke(s!, e);
         base.Closed += (s, e) => Closed?.Invoke(s!, e);
         Closing += (_, e) => e.Cancel = StaysOpen && !_closing && (!Held || GetValue(KillerFamily.Controls.CardBuilder.IsEditingProperty) is true);
+        // A row whose click rebuilds the menu is no longer in it when Avalonia looks for the menu to close.
+        AddHandler(Avalonia.Controls.MenuItem.ClickEvent, (_, e) =>
+        {
+            if (e.Source is Avalonia.Controls.MenuItem { StaysOpenOnClick: false, ItemCount: 0, Parent: null } && !StaysOpen) IsOpen = false;
+        }, handledEventsToo: true);
+    }
+    /// <summary>Closes every menu that hangs on this window, the newest first.</summary>
+    internal static void CloseOn(TopLevel window) { foreach (var menu in OpenNow.ToArray().Reverse()) if (RootOf(menu) == window) menu.IsOpen = false; }
+    /// <summary>The window a menu or popup hangs on, through any menus in between.</summary>
+    internal static TopLevel? RootOf(Visual inside)
+    {
+        var top = TopLevel.GetTopLevel(inside);
+        while (top is Avalonia.Controls.Primitives.PopupRoot root) top = root.ParentTopLevel;
+        return top;
     }
     private bool _closing;
     /// <summary>In a card the arrow keys go to the nearest tile or button that way, which WPF does by itself.</summary>
@@ -65,6 +79,8 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
     }
     private Rect? Place(Avalonia.Controls.Control c) => Avalonia.VisualExtensions.TransformToVisual(c, this) is { } map ? new Rect(c.Bounds.Size).TransformToAABB(map) : null;
     protected override Type StyleKeyOverride => typeof(ContextMenu);
+    /// <summary>A panel put straight into a menu gets this kit's row, whose theme the app sets, not Avalonia's blue one.</summary>
+    protected override Avalonia.Controls.Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => new MenuItem();
     public new event RoutedEventHandler? Opened;
     public new event RoutedEventHandler? Closed;
     public bool StaysOpen { get; set { field = value; Held = false; } }
@@ -107,6 +123,7 @@ public class MenuItem : PeeredMenuItem
     protected new virtual System.Windows.Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => null;
     public static readonly StyledProperty<string> InputGestureTextProperty = AvaloniaProperty.Register<MenuItem, string>(nameof(InputGestureText), "");
     protected override Type StyleKeyOverride => typeof(MenuItem);
+    protected override Avalonia.Controls.Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => new MenuItem();
     public string InputGestureText { get => GetValue(InputGestureTextProperty); set => SetValue(InputGestureTextProperty, value); }
     public static readonly AvaloniaProperty StyleProperty = ThemeProperty;
     protected void SetResourceReference(AvaloniaProperty property, object key) => WpfExtensions.SetResourceReference(this, property, key);
@@ -134,6 +151,16 @@ public class Popup : Avalonia.Controls.Primitives.Popup
                 _fitted = true;
             }
         };
+        Opened += (_, _) => { OpenNow.Remove(this); OpenNow.Add(this); };
+        Closed += (_, _) => OpenNow.Remove(this);
+    }
+    private static readonly List<Popup> OpenNow = [];
+    internal static void CloseOn(TopLevel window) { foreach (var popup in OpenNow.ToArray().Reverse()) if (popup.Child is { } child && KillerFamily.Compat.ContextMenu.RootOf(child) == window) popup.IsOpen = false; }
+    /// <summary>A popup made in code belongs to no window, so it has no colors or theme: it joins the one it opens on.</summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == IsOpenProperty && IsOpen && Parent == null && PlacementTarget is { } target) ((Avalonia.Controls.ISetLogicalParent)this).SetParent(target);
+        base.OnPropertyChanged(change);
     }
     private bool _fitted;
     public bool AllowsTransparency { get => true; set { } }

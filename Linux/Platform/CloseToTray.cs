@@ -93,6 +93,7 @@ internal sealed class CloseToTray
         if (e is WindowClosingEventArgs { CloseReason: WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown }) return false;
         if (!ShowIcon()) return false;
         e.Cancel = true;
+        (_window as KillerFamily.Compat.Window)?.CloseWhatHangsOnIt();
         _window.Hide();
         return true;
     }
