@@ -2026,6 +2026,8 @@ namespace KillerPDF.Controls
             // doc at the same page index + zoom would skip the render and leave the previous doc on
             // screen. Invalidate it here so the new document always renders.
             _renderedPrimaryPage = -1;
+            // Until the fit and scroll queued below are done.
+            var placement = _viewPlacement = ReadPageCount > 0 ? new ViewPlacement(this) : null;
             ClearSecondaryPages();
             ClearSelection();
             RefreshPageList();
@@ -2072,6 +2074,7 @@ namespace KillerPDF.Controls
                 Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,
                     (Action)(async () =>
                     {
+                        using var placed = placement;
                         await initialRender;
                         if (!InitialCurrent()) return;
                         await Dispatcher.InvokeAsync(UpdateLayout, System.Windows.Threading.DispatcherPriority.ContextIdle);
@@ -2393,8 +2396,22 @@ namespace KillerPDF.Controls
         }
 
         // Preserve the previous completed viewport until ordered inputs have usable geometry.
-        internal bool CanPersistViewportExt => _active?.PendingZoom?.HasOperations != true
-            || (_active.PendingFitRestore is null && TryDisplayZoomFactor(out _));
+        // A view still being placed already has its page but not its scroll, so saving it would pair
+        // the page with the top of the document.
+        internal bool CanPersistViewportExt => _viewPlacement is null
+            && (_active?.PendingZoom?.HasOperations != true
+                || (_active.PendingFitRestore is null && TryDisplayZoomFactor(out _)));
+
+        private ViewPlacement? _viewPlacement;
+
+        // The latest one counts: a document opened while another is being placed takes its turn.
+        private sealed class ViewPlacement(PdfViewer viewer) : IDisposable
+        {
+            public void Dispose()
+            {
+                if (ReferenceEquals(viewer._viewPlacement, this)) viewer._viewPlacement = null;
+            }
+        }
 
         internal double? PersistableTrueZoomExt
         {
