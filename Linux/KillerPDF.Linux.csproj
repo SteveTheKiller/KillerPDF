@@ -39,6 +39,7 @@
   <ItemGroup>
     <Shared Include="..\Controls\Viewer\*.cs;..\Features\IShellServices.cs;..\Features\Viewer\*.cs;..\Features\Search\*.cs;..\Models\*.cs;..\Services\**\*.cs" />
     <Shared Include="..\Controls\SafeCanvas.cs;..\Controls\TabFaceCache.cs;..\Controls\GlyphContentConverter.cs;..\Controls\FormToggleSurface.cs" />
+    <Shared Include="..\Controls\AccessibleControls.cs" />
     <Shared Include="..\Controls\DragCursors.cs;..\Controls\ToolOptionsLayout.cs;..\Controls\NoticePlacement.cs;..\Controls\PreviewSpreads.cs;..\Controls\CardCorners.cs;..\Controls\CombTextBox.cs;..\Controls\SafeWrapPanel.cs;..\Controls\RetroTabBorder.cs;..\Controls\TrashPolkaInk.cs;..\Controls\GrainTexture.cs;..\Controls\LayoutRace.cs;..\Controls\ScaledDialogFit.cs;..\Controls\TooltipTextConverter.cs;..\Controls\TabTitleScroll.cs;..\Controls\CapCenterMargin.cs" />
     <Shared Include="..\Controls\CardBuilder.cs;..\Controls\WheelScroll.cs;..\Controls\SidebarPageBinding.cs;..\Controls\ColumnFlowPanel.cs;..\Controls\PageThumbnailSpreadPanel.cs;..\Controls\GlyphInk.cs;..\Controls\SideArrow.cs" />
     <!-- The window's own files, for the parts a reader uses: see KEEP in wpf2cs.py. -->

@@ -133,6 +133,7 @@ public partial class App : Application
         if (Option("theme") is { } theme) ThemeManager.Apply(theme == "98SE" ? Theme.SE98 : Enum.Parse<Theme>(theme));
         RequestedThemeVariant = ThemeManager.Current is Theme.Light or Theme.SE98 ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
         KillerFamily.Compat.TreeExtensions.TrackInput();
+        KillerFamily.Accessibility.AccessibleControls.Initialize();
         foreach (string part in new[] { "Controls/Controls.xaml", "Controls/Picker.xaml", "AppStyles.xaml", "AppShared.xaml" }) Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerPDF/" + part)));
         Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary { Source = new Uri("pack://application:,,,/Strings/en-US.xaml") });
         LocaleManager.Initialize();
@@ -140,6 +141,7 @@ public partial class App : Application
         Controls.GrainTexture.Publish();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            if (!Check.Running) CatchCrashes();
             desktop.MainWindow = new Shell.MainWindow(Launches());
             Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() => DeliverExternalOpen(message)));
             StartFolderAutomationIfConfigured();

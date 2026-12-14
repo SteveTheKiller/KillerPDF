@@ -495,6 +495,19 @@ LINES['Shell/ShortcutCustomize.cs'] = [(re.compile(r'customize\.Tag = "customize
     (re.compile(r'Visibility\.Visible\) BuildKeyboardView\(\);'), 'Visibility.Visible) { BuildKeyboardView(); SetKbLayer(_kbLayer); }')]
 LINES['Controls/ShortcutCustomizeDialog.cs'] = [GRAIN_BRUSH,
     (re.compile(r'is Style overlay\) scroll\.Style = overlay;'), 'is Avalonia.Styling.ControlTheme overlay) scroll.Theme = overlay;')]
+# The window that reports a crash, its words and its buttons. Platform/Crash.cs catches the error.
+KEEP['App.xaml.cs'] += [('        private static string CrashText(', '        private static Button MakeTitleBarCloseButton('),
+    ('        private static Button MakeCrashButton(', '        // ============================================================\n        // Public surface used by MainWindow')]
+LINES.setdefault('App.xaml.cs', []).append((re.compile(r'as System\.Windows\.Media\.Effects\.Effect;'), 'as Avalonia.Media.DropShadowDirectionEffect;'))
+# The focus ring is drawn the same. Which controls get one, and the names of icon buttons, are in Compat/Accessible.cs.
+CUT['Controls/AccessibleControls.cs'] = [('    internal static class AccessibleControls\n', '    /// <summary>\n    /// The keyboard focus outline'),
+    ('    /// <summary>\n    /// An icon drawn from a symbol font.', '}')]
+LINES['Controls/AccessibleControls.cs'] = [(re.compile(r'class FocusRing : FrameworkElement'), 'class FocusRing : DrawnElement'),
+    (re.compile(r'^\s*SnapsToDevicePixels = true;'), ''), (re.compile(r'SystemColors\.WindowTextBrush'), 'Brushes.Gray')]
+# A key pressed with Alt arrives as itself here, not as a system key.
+LINES.setdefault('Shell/Search.cs', []).extend([(re.compile(r' \|\| e\.Key != Key\.System\) return false;'), ') return false;'),
+    (re.compile(r'\(e\.Key == Key\.Enter \|\| \(e\.Key == Key\.System && e\.SystemKey == Key\.Enter\)\)'), '(e.Key == Key.Enter)')])
+LINES['Controls/FileDialog.xaml.cs'].append((re.compile(r'\(e\.Key == Key\.System && e\.SystemKey == Key\.Down\)'), '(Keyboard.Modifiers == ModifierKeys.Alt && e.Key == Key.Down)'))
 SKIP = re.compile(r'\s*(?:using\s+(?:static\s+)?[\w.]+;|namespace |//)')
 
 

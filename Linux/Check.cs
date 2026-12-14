@@ -29,9 +29,11 @@ static class Check
     }
     /// <summary>True while the window is drawn with no display.</summary>
     internal static bool Headless { get; private set; }
+    /// <summary>True while a script drives the app, which reports an error itself.</summary>
+    internal static bool Running { get; private set; }
     internal static int Run(string script, bool live = false)
     {
-        _live = live; Headless = !live;
+        _live = live; Headless = !live; Running = true;
         App.Args = [.. App.Args.Skip(2)];   // what follows the script is the launch to check
         App.Instance = SingleInstance.Claim([], out _);
         var app = new Avalonia.Controls.ApplicationLifetimes.ClassicDesktopStyleApplicationLifetime();   // as the real app has: copying goes through its main window
@@ -194,7 +196,12 @@ static class Check
         var on = OpenMenu ?? window;
         if (verb == "key")
         {
-            Press(on, rest); Settle(200); return Menus();
+            bool? taken = null;   // whether anything acted on the press
+            void Saw(object? _, KeyEventArgs e) => taken ??= e.Handled;
+            on.AddHandler(InputElement.KeyDownEvent, Saw, RoutingStrategies.Bubble, handledEventsToo: true);
+            Press(on, rest);
+            on.RemoveHandler(InputElement.KeyDownEvent, Saw);
+            Settle(200); return (taken == true ? "taken, " : "NOT TAKEN, ") + Menus();
         }
         Point Spot(int i) => new(double.Parse(rest[i]), double.Parse(rest[i + 1]));
         if (verb == "pinch")   // two fingers around a spot, from one distance apart to another
