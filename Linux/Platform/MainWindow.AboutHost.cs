@@ -56,6 +56,8 @@ public sealed partial class MainWindow
         };
         _aboutHost = host;
         _ = host.ShowDialog(front);
+        // A desktop that cannot show through a window would put a black frame there.
+        if (host.ActualTransparencyLevel == WindowTransparencyLevel.None) AboutOverlay.Margin = default;
     }
 
     /// <summary>Another window's resources, which can only belong to that window.</summary>
