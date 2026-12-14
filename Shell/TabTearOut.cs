@@ -157,6 +157,7 @@ namespace KillerPDF.Shell
             viewer.RebuildTabStripExt();
             if (session.Doc == null && session.DeferredPath != null) viewer.MaterializeDeferredExt(session);
             else viewer.RenderActiveSessionExt();
+            SyncSidebarToDocState(hasDoc: true, startup: false);   // an empty window had shut its sidebar
             if (session.NativeDoc is { IsClosed: false } book)
                 FollowNativePagination(book, Path.GetFileName(session.OriginalFile ?? session.CurrentFile ?? ""));
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;

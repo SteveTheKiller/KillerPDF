@@ -10,5 +10,14 @@ namespace KillerPDF.Shell
     {
         /// <summary>True while the shortcuts card shows the keyboard view (KeyboardMapOverlay.cs).</summary>
         private bool _ksMapView => App.GetSetting(KsViewSetting) == "keyboard";
+
+        /// <summary>A language picked in another window renews this one's code-built text too. The window it
+        /// was picked in does that itself, with its menu open.</summary>
+        private void FollowLanguageOfOtherWindows()
+        {
+            void Follow() { if (!LangMenu.IsOpen) RelocalizeDynamicUi(); }
+            Services.LocaleManager.LocaleChanged += Follow;
+            Closed += (_, _) => Services.LocaleManager.LocaleChanged -= Follow;
+        }
     }
 }
