@@ -64,7 +64,33 @@ def cloud(p):
     poly(p,circ(560,820,400,90,270)+circ(1500,780,360,-90,60)+circ(1020,1150,520,20,150)); poly(p,circ(560,820,280,90,270)+circ(1500,780,240,-90,60)+circ(1020,1150,400,20,150),True)
 def add(p): rect(p,960,256,1088,1792); rect(p,256,960,960,1088); rect(p,1088,960,1792,1088)
 def globe(p): ring(p,1024,1024,860); ring(p,1024,1024,400,110,ry=860); rect(p,200,960,1848,1088)
-G={0xE70D:down,0xE71C:funnel,0xE707:pin,0xE896:export,0xE701:wifi,0xE839:ether,0xE713:gear,0xE73E:check,0xE76B:left,0xE76C:right,0xE8BB:close,0xE921:minimize,0xE922:maximize,0xE923:restore,
+def more(p): [poly(p,circ(x,1024,120)) for x in(320,1024,1728)]
+def lock(p,open_=False):
+    box(p,352,128,1696,1152); arc(p,1024,1400,440,0,150 if open_ else 180); rect(p,584,1150,712,1400,) if not open_ else None; rect(p,1336,1150,1464,1400)
+def star(p):
+    f=lambda R,r:[(1024+(R if i%2==0 else r)*math.cos(math.radians(90+36*i)),960+(R if i%2==0 else r)*math.sin(math.radians(90+36*i))) for i in range(10)]
+    poly(p,f(960,390)); poly(p,f(690,290),True)
+def sheet(p): poly(p,[(320,1920),(1180,1920),(1728,1372),(1728,128),(320,128)]); poly(p,[(448,1792),(1060,1792),(1060,1252),(1600,1252),(1600,256),(448,256)],True); poly(p,[(1180,1740),(1548,1372),(1180,1372)],True)
+def admin(p): line(p,(820,700),(192,700),(192,1664),(1792,1664),(1792,1400)); poly(p,[(1400,1250),(1860,1080),(1840,600),(1640,280),(1400,128),(1160,280),(960,600),(940,1080)]); poly(p,[(1400,1115),(1735,990),(1715,620),(1560,375),(1400,270),(1240,375),(1085,620),(1065,990)],True)
+def wide(p): box(p,96,448,1952,1664)
+def clock(p): ring(p,1024,1024,920); line(p,(1024,1560),(1024,960),(1400,960))
+def opened(p): box(p,420,256,1700,1856); poly(p,[(420,1856),(960,1400),(960,64),(420,400)]); poly(p,[(540,1600),(840,1340),(840,290),(540,470)],True)
+def preview(p): box(p,96,320,1952,1728); box(p,352,1180,1696,1470,110); rect(p,352,880,960,990); rect(p,352,540,960,650); box(p,1200,540,1696,990,110)
+def lines(p,rows):
+    for x,y in rows: rect(p,x,y-60,1920,y+60)
+    for y in(rows[0][1],rows[-1][1]): rect(p,128,y-60,248,y+60)
+def month(p): box(p,96,192,1952,1728); rect(p,96,1350,1952,1470); rect(p,480,1560,600,1920); rect(p,1448,1560,1568,1920)
+def day(p): month(p); rect(p,420,1100,1628,1210); box(p,420,420,1628,980,110)
+def week(p): month(p); [rect(p,x,460,x+110,1180) for x in(440,790,1150,1500)]
+def today(p): line(p,(700,256),(160,256),(160,1664),(1888,1664),(1888,256),(1348,256)); rect(p,96,1350,1952,1470); rect(p,480,1560,600,1920); rect(p,1448,1560,1568,1920); box(p,860,900,1188,1228,110); stroke(p,(1024,64),(1024,700),120); line(p,(760,480),(1024,740),(1288,480),w=120)
+def key(p): ring(p,700,1340,600); poly(p,circ(560,1500,120)); line(p,(1130,920),(1880,230),(1880,160),(1500,160),(1500,420),(1250,420),(1250,660),(1010,660),(1010,830),w=110)
+def arrowin(p,x): stroke(p,(x,64),(x,800),120); line(p,(x-270,560),(x,830),(x+270,560),w=120)
+def openlocal(p): line(p,(330,1000),(330,1856),(1650,1856),(1650,700)); line(p,(720,192),(1500,192)); box(p,1460,192,1740,900,100); arrowin(p,330)
+def openfile(p): line(p,(1180,192),(300,192),(300,1856),(1150,1856),(1640,1366),(1640,960)); line(p,(1150,1856),(1150,1366),(1640,1366),w=110); arrowin(p,1660)
+def repeat(p): arc(p,760,1024,700,95,235); line(p,(740,1660),(1500,1660)); arc(p,1288,1024,700,-85,55); line(p,(1308,388),(548,388)); line(p,(1230,1930),(1520,1660),(1230,1390),w=120); line(p,(818,658),(528,388),(818,118),w=120)
+def stopwatch(p): ring(p,1024,900,800); line(p,(1024,1340),(1024,840),(1340,840)); rect(p,700,1840,1348,1960); rect(p,964,1660,1084,1880); stroke(p,(1540,1500),(1760,1720),120)
+G={0xE70D:down,0xE711:close,0xE712:more,0xE72E:lock,0xE785:lambda p:lock(p,True),0xE734:star,0xE7C3:sheet,0xE7EF:admin,0xE7FB:wide,0xE823:clock,0xE838:opened,0xE8A1:preview,0xE8BF:day,0xE8C0:week,0xE8D1:today,
+ 0xE8A4:lambda p:lines(p,[(448,1640),(960,1230),(1440,820),(448,410)]),0xE8BC:lambda p:lines(p,[(448,1700),(448,1330),(448,700),(448,330)]),0xE8D7:key,0xE8DA:openlocal,0xE8E5:openfile,0xE8EE:repeat,0xE916:stopwatch,0xE97E:lambda p:letter(p,380,200,1288,130),0xE71C:funnel,0xE707:pin,0xE896:export,0xE701:wifi,0xE839:ether,0xE713:gear,0xE73E:check,0xE76B:left,0xE76C:right,0xE8BB:close,0xE921:minimize,0xE922:maximize,0xE923:restore,
  0xE81C:history,0xE8B5:importing,0xE9D2:chart,0xF2B7:language,0xE790:palette,0xE74A:up_,0xE74B:down_,0xE756:prompt,0xE772:devices,0xE9D9:pulse,0xE8FD:listing,0xE90C:lambda p:dock(p,128),0xE90D:lambda p:dock(p,1360),
  0xE80F:home,0xE821:office,0xE719:shop,0xE7BE:school,0xE968:network,0xE753:cloud,0xE710:add,0xE774:globe}
 # The terminal prompt's arrow and branch. The terminal squeezes them to one character's width, so both are drawn wide.
@@ -167,6 +193,29 @@ G2={0xE12B:globe,0xE700:menu3,0xE704:tower,0xE70B:note,0xE70E:chevup,0xE70F:penc
  0xE8D2:font,0xE8E9:fontsize,0xE8EA:phone,0xE8EC:tag,0xE8F1:library,0xE8F4:newfolder,0xE902:group,0xE90E:lambda p:(box(p,128,320,1920,1728),rect(p,128,1168,1920,1728)),0xE91B:picture,0xE943:code,0xE946:info,0xE95A:radial,0xE965:router,
  0xE977:desktop,0xE9A6:width,0xE9A9:chip,0xE9CE:unknown,0xE9F9:report,0xEA18:shield,0xEA3B:dot,0xEB9F:picture,0xECA5:tilesbig,0xED1A:hidden,0xEDA2:server,0xEDE1:export,0xF003:tree,0xF0E2:grid4,0xF16A:ringnodes}
 G.update(G2)
+def barIn(p): rect(p,1780,540,1908,1508); stroke(p,(1560,1024),(230,1024)); line(p,(620,1440),(200,1024),(620,608))
+def barOut(p): rect(p,140,540,268,1508); stroke(p,(488,1024),(1818,1024)); line(p,(1428,1440),(1848,1024),(1428,608))
+def grid22(p): box(p,240,240,1808,1808); rect(p,960,240,1088,1808); rect(p,240,960,960,1088); rect(p,1088,960,1808,1088)
+def undo(p): line(p,(420,1850),(420,1150),(1120,1150)); stroke(p,(440,1170),(760,1500)); arc(p,1150,1110,600,-45,130); stroke(p,(1530,730),(900,130))
+G.update({0xE8B5:barIn,0xEDE1:barOut,0xE8A9:grid22,0xE7A7:undo,0xE8FD:lambda p:[(rect(p,128,y-60,248,y+60),rect(p,448,y-60,1920,y+60)) for y in(1640,1230,820,410)]})
+# The sidebar's icons are outlines. Cell (column, row) of the 16 by 16 grid is 128 units.
+def cell(p,x,y,w=1,h=1): rect(p,x*128,2048-(y+h)*128,(x+w)*128,2048-y*128)
+def calendar16(p):
+    box(p,0,128,2048,1792); cell(p,1,4,14); [cell(p,x,1,1,2) for x in(3,12)]
+    [cell(p,x,y) for y,xs in((7,(6,9,12)),(9,(3,6,9,12)),(11,(3,6,9,12)),(13,(3,6,9))) for x in xs]
+def gearline(p):
+    def teeth(tip,root,a,b): return [(1024+r*math.cos(math.radians(k*45+22.5+d)),1024+r*math.sin(math.radians(k*45+22.5+d))) for k in range(8) for d,r in((-b,root),(-a,tip),(a,tip),(b,root))]
+    poly(p,teeth(1010,790,9,14)); poly(p,teeth(885,665,3.5,7.5),True); ring(p,1024,1024,400,120)
+def paletteline(p):
+    poly(p,circ(1024,1024,960,190,-98)+[(790,200),(790,640),(640,800),(200,800)]); poly(p,circ(1024,1024,832,186,-96)+[(918,240),(918,690),(700,928)],True)
+    [poly(p,circ(x,y,115)) for x,y in((576,1216),(960,1472),(1472,1344),(1600,832),(1344,448))]
+def languages(p):
+    arc(p,640,1408,620,-12,192,110); stroke(p,(60,1408),(1220,1408),100); stroke(p,(140,1720),(1140,1720),90); stroke(p,(640,1980),(640,1100),100)
+    for s in(-1,1): line(p,(640,1980),(640+s*290,1700),(640+s*290,1180),w=90)
+    line(p,(130,30),(480,880),(830,30),w=120); stroke(p,(270,300),(690,300),110)
+    stroke(p,(1480,1330),(1480,1180),120); line(p,(960,900),(960,1110),(1990,1110),(1990,900),w=110)
+    stroke(p,(1180,820),(1790,820),110); line(p,(1790,820),(1480,640),(1480,60),(1280,60),w=120); stroke(p,(940,440),(2010,440),110)
+G.update({0xE787:calendar16,0xE713:gearline,0xE790:paletteline,0xF2B7:languages})
 # Marlett's four triangles, at its own characters: left, right, up, down.
 G.update({0x33:lambda p:poly(p,[(1312,1536),(800,1024),(1312,512)]),0x34:lambda p:poly(p,[(736,1536),(1248,1024),(736,512)]),0x35:lambda p:poly(p,[(512,736),(1024,1248),(1536,736)]),0x36:lambda p:poly(p,[(512,1312),(1024,800),(1536,1312)])})
 fb=FontBuilder(U,isTTF=True); order=['.notdef']+['u%X'%c for c in G]; fb.setupGlyphOrder(order); fb.setupCharacterMap({c:'u%X'%c for c in G})
