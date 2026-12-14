@@ -32,8 +32,12 @@ internal sealed class PrintRasterDocument : DocumentPaginator, IDisposable
     }
 
     internal bool Landscape => pages.Count(page => page.Width > page.Height) * 2 > pages.Count;
+    /// <summary>The job prints on both sides, so a copy that ends on a front gets a blank back before the next one.</summary>
+    internal bool TwoSided { get; set; }
     public override bool IsPageCountValid => true;
-    public override int PageCount => checked(pages.Count * copies);
+    // The pages of one copy, with its blank back when it needs one. The last copy never does.
+    private int Stride => TwoSided && copies > 1 ? pages.Count + pages.Count % 2 : pages.Count;
+    public override int PageCount => pages.Count == 0 ? 0 : checked(Stride * (copies - 1) + pages.Count);
     public override Size PageSize { get; set; }
     public override IDocumentPaginatorSource? Source => null;
 
@@ -41,7 +45,8 @@ internal sealed class PrintRasterDocument : DocumentPaginator, IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (pageNumber < 0 || pageNumber >= PageCount) return DocumentPage.Missing;
-        int index = pageNumber % pages.Count;
+        int index = pageNumber % Stride;
+        if (index == pages.Count) return new DocumentPage(new DrawingVisual(), PageSize, new Rect(PageSize), new Rect(PageSize));
         var node = cache.First;
         while (node is not null && node.Value.Index != index) node = node.Next;
         BitmapSource bitmap;

@@ -47,6 +47,47 @@ public sealed class PrintRasterDocumentTests
         if (error is not null) ExceptionDispatchInfo.Capture(error).Throw();
     }
 
+    // Two-sided, an odd page count left the next copy starting on the back of the last one's final sheet.
+    [Theory]
+    [InlineData(3, 2, true, "0 1 2 blank 0 1 2")]
+    [InlineData(3, 2, false, "0 1 2 0 1 2")]
+    [InlineData(2, 2, true, "0 1 0 1")]
+    [InlineData(1, 3, true, "0 blank 0 blank 0")]
+    [InlineData(3, 1, true, "0 1 2")]
+    public void EveryTwoSidedCopyStartsOnAFreshSheet(int pages, int copies, bool twoSided, string expected)
+    {
+        Exception? error = null;
+        string printed = "";
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var document = new PrintRasterDocument(copies) { PageSize = new Size(100, 100), TwoSided = twoSided };
+                for (int page = 0; page < pages; page++)
+                {
+                    // Each page is one row of a different width, so its drawing tells which page it is.
+                    var bitmap = BitmapSource.Create(page + 1, 4, 96, 96, PixelFormats.Bgra32, null, new byte[(page + 1) * 16], (page + 1) * 4);
+                    bitmap.Freeze();
+                    document.Add(bitmap);
+                }
+                printed = string.Join(" ", Enumerable.Range(0, document.PageCount).Select(index =>
+                {
+                    var page = document.GetPage(index);
+                    Assert.Equal(new Size(100, 100), page.Size);
+                    Rect drawn = ((DrawingVisual)page.Visual).Drawing?.Bounds ?? Rect.Empty;
+                    return drawn.IsEmpty ? "blank" : (Math.Round(drawn.Width / 25) - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }));
+            }
+            catch (Exception exception) { error = exception; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(30)), "Print page composition timed out.");
+        if (error is not null) ExceptionDispatchInfo.Capture(error).Throw();
+
+        Assert.Equal(expected, printed);
+    }
+
     // #482: the command line prints a landscape page in a portrait job turned to fill the sheet.
     [Fact]
     public void LandscapePageTurnsToFillAPortraitSheet()

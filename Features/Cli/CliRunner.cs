@@ -2122,6 +2122,8 @@ namespace KillerPDF.Features
             if (landscape && ah > aw) (aw, ah) = (ah, aw);
 
             document.PageSize = new Size(aw, ah);
+            // Without --duplex the ticket still carries the printer's own two-sided setting.
+            document.TwoSided = ticket.Duplexing is Duplexing.TwoSidedLongEdge or Duplexing.TwoSidedShortEdge;
             // All pages passed render validation before any job is submitted. The paginator
             // decodes only the current small cache instead of retaining the entire job's pixels.
             var writer = PrintQueue.CreateXpsDocumentWriter(queue);
