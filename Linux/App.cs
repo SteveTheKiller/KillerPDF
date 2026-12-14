@@ -29,7 +29,7 @@ public partial class App : Application
     internal static string? Option(string name) { int i = Array.IndexOf(Args, "--" + name); return i >= 0 && i + 1 < Args.Length ? Args[i + 1] : null; }
 
     private static string ConfigRoot => Environment.GetEnvironmentVariable("KILLERPDF_CONFIG")
-        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KillerPDF");
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "KillerPDF");
     private static string SettingsPath => Path.Combine(ConfigRoot, "settings.json");
     private static readonly Lazy<Dictionary<string, string>> Settings = new(() =>
     {
@@ -123,7 +123,11 @@ public partial class App : Application
         if (rest.Count == 0) ClearRecentFiles(); else SetSetting("RecentFiles", string.Join('\n', rest));
     }
 
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        Name = "KillerPDF";   // what a screen reader calls the app
+        AvaloniaXamlLoader.Load(this);
+    }
     public override void OnFrameworkInitializationCompleted()
     {
         AppTheme.Configure();
