@@ -9,7 +9,8 @@ namespace KillerPDF.Shell;
 
 public sealed partial class MainWindow
 {
-    private const double SidebarRailSize = 24, _appScale = 1;
+    private const double SidebarRailSize = 24;
+    private Sidebar SidebarOuterGrid => _sidebar;
     private const bool _sidebarStripLayout = false;
     private readonly SidebarSide _sidebarSide = SidebarSide.Left;
     private bool _sidebarCollapsed, _sidebarShowingOutlines, _outlinesFitted;
@@ -19,7 +20,6 @@ public sealed partial class MainWindow
     private Button _sidebarToggleBtn => SidebarToggleBtn;
     private Border _sidebarBorder => SidebarBorder;
     private readonly Grid MainContentGrid = new();
-    private static double SbPx(double logical) => logical;
     private GradientStop PageListFadeTopOuter => FadeStop(0);
     private GradientStop PageListFadeTopInner => FadeStop(1);
     private GradientStop PageListFadeBottomInner => FadeStop(2);

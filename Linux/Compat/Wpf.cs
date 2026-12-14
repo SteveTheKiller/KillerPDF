@@ -21,8 +21,10 @@ public static class WpfExtensions
             get => element.IsVisible ? Visibility.Visible : Visibility.Collapsed;
             set => element.IsVisible = value == Visibility.Visible;
         }
-        public double ActualWidth => element.Bounds.Width / (element is Grid g ? g.Scale : 1);
-        public double ActualHeight => element.Bounds.Height / (element is Grid g ? g.Scale : 1);
+        public double ActualWidth => element.Bounds.Width / element.LayoutScale;
+        public double ActualHeight => element.Bounds.Height / element.LayoutScale;
+        /// <summary>What an element's LayoutTransform scales it by. WPF gives its size in the space inside that scale.</summary>
+        internal double LayoutScale => element switch { Grid g => g.Scale, Border { Child: ScaledBody body } => body.Scale, UserControl { Content: Grid body } => body.Scale, ScaledStack s => s.Scale, _ => 1 };
     }
     extension(DataGridColumn column)
     {

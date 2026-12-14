@@ -32,6 +32,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             Controls.LongList.Watch(pane.ContinuousHost); Controls.LongList.Watch(pane.PageHost);
         }
         StartToolbar();
+        InitAppScale();
         Deactivated += (_, _) => { foreach (var pane in Panes) { pane.EndPanExt(); pane.SyncPanCursorExt(); } };   // a lost mouse-up must not leave the page stuck to the cursor
         AddHandler(KeyDownEvent, OnKeys, RoutingStrategies.Tunnel);
         // The Menu key opens on release, as on Windows: the toolkit takes the release for closing a card that is already up.
@@ -57,6 +58,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         Avalonia.Application.Current!.RequestedThemeVariant = ThemeManager.Current is KillerPDF.Services.Theme.Light or KillerPDF.Services.Theme.SE98 ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
         ShareGrain();
         ToneToolbar();
+        SizeTabBands();
         foreach (var pane in Panes)
         {
             pane.RefreshSelectionAccentExt();

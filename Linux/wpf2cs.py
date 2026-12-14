@@ -80,7 +80,8 @@ KEEP = {
         ('        // Selects the bookmark where it landed', '        // Draws the drop spot over the tree')],
     'Shell/SidebarPanels.cs': [('        private SidebarPanel _sidebarPanel =', '        /// <summary>\n        /// A rail panel button:'), ('        private double SidebarMaxFor(', '        private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons()'), ('        private void SidebarPanelEdit_Click(', '    }\n}')],
     'Shell/ExpandedShortcuts.cs': [('    private void SelectMeasurement(', '    }\n}')],
-    'Shell/SidebarLayout.cs': [('        private void SidebarGrip_DragStarted(', '        // A Border with a CornerRadius does not clip'), ('        private double _footerMinimumWidth;', "        // The footer's and the strip's scroll buttons"), ('        private static void ApplyTreeStripLayout(', '        private void PageList_StripWheel('),
+    'Shell/SidebarLayout.cs': [('        private void SidebarGrip_DragStarted(', '        // A Border with a CornerRadius does not clip'), ('        private double _footerMinimumWidth;', "        // The footer's and the strip's scroll buttons"),
+        ("        // A column's icons stack up from the bottom", '        // A column keeps the chevron at the top'), ('        private static void ApplyTreeStripLayout(', '        private void PageList_StripWheel('),
         ('        private void WirePageListEdgeFades()', '    }\n}')],
     'Shell/ToolSelection.cs': [('        internal static Cursor CursorForTool(', '    }\n}')],
     'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
@@ -148,6 +149,9 @@ LINES['Shell/FlyoutPlacement.cs'] = [(re.compile(r'=> target is FrameworkElement
     (re.compile(r'bounds\.Height = y - bounds\.Top;'), 'bounds = bounds.WithHeight(y - bounds.Top);'), (re.compile(r'position\.X -= faceWidth;'), 'position = position.WithX(position.X - faceWidth);')]
 LINES['Controls/FooterCorner.cs'] = [(re.compile(r'^(\s*)SetResourceReference\(MarginProperty'), r'\1this.SetResourceReference(MarginProperty'),
     (re.compile(r'\(VisibilityProperty'), '(UIElement.VisibilityProperty'), (re.compile(r'\(ToolTipProperty'), '(Avalonia.Controls.ToolTip.TipProperty')]
+# The app's size. The wordmark drags the window from Platform/MainWindow.TitleBar.cs.
+CUT['Shell/AppScale.cs'] = [('        // The wordmark is a client hit (for the wheel above)', '        /// <summary>Optional app hook: scale the app')]
+LINES['Shell/AppScale.Extras.cs'] = [(re.compile(r'^(\s*)FitRailToColumn\(\);'), r'\1SizeTabBands(); FitRailToColumn();')]
 LINES['Controls/ThemePicker.cs'] = [(re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At(')]
 LINES['Shell/ThemeFlyout.cs'] = [(re.compile(r'^\s*Controls\.ThemeMotif\.FinishComposes\(\);'), '')]   # the kit's ink is drawn with the window here
 LINES['Shell/ToolbarLayout.cs'] = [(re.compile(r'new TextChangedEventHandler\('), 'new EventHandler<TextChangedEventArgs>('), (re.compile(r'Keyboard\.LostKeyboardFocusEvent'), 'InputElement.LostFocusEvent'),

@@ -40,6 +40,7 @@ static class Check
             .LogToTrace(Avalonia.Logging.LogEventLevel.Warning).SetupWithLifetime(app);
         Avalonia.Logging.Logger.Sink = new Named(Avalonia.Logging.Logger.Sink!);
         var window = (Shell.MainWindow)app.MainWindow!; (window.Width, window.Height) = (1280, 900);
+        var dialogs = () => app.Windows.Where(w => w is not Shell.MainWindow && w.IsVisible);
         window.Show();
         Settle(200);
         int failed = 0;
@@ -49,7 +50,7 @@ static class Check
         var asked = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) =>
         {
             if (!live) AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            if (app.Windows.LastOrDefault(w => w != window && w.IsVisible) is not { } dialog) { ignored = 0; return; }
+            if (dialogs().LastOrDefault() is not { } dialog) { ignored = 0; return; }
             if (dialog == busy) return;   // a click or drag draws while it goes on, and the next answer waits for its end
             if (answers.TryDequeue(out string? answer))
             {
@@ -77,9 +78,14 @@ static class Check
             try
             {
                 if (verb == "wait") Settle(int.Parse(rest));
+                else if (verb == "window")   // the steps that follow go to this one, counted from 1 in the order they opened
+                {
+                    var all = app.Windows.OfType<Shell.MainWindow>().Where(w => w.IsVisible).ToList();
+                    window = all[int.Parse(rest) - 1]; answer = $"{all.Count} open, this one at {window.Position}, {window.Bounds.Size}, active {window.IsActive}";
+                }
                 else if (verb == "shot" && live) Process.Start("grim", rest).WaitForExit();
                 else if (verb == "shot") { Settle(30); using var frame = window.CaptureRenderedFrame(); frame!.Save(rest); answer = $"{frame.PixelSize}"; }
-                else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "key") answer = Hand(window, verb, rest.Split(' '));
+                else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "wheel" or "key") answer = Hand(window, verb, rest.Split(' '));
                 else if (verb == "down") window.KeyPress(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
                 else if (verb == "up") window.KeyRelease(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
                 else if (verb == "type") window.KeyTextInput(rest);
@@ -189,6 +195,12 @@ static class Check
         var button = verb == "rclick" ? Avalonia.Input.MouseButton.Right : Avalonia.Input.MouseButton.Left;
         on.MouseMove(Spot(0), verb == "drop" ? RawInputModifiers.LeftMouseButton : RawInputModifiers.None); Settle(30);
         if (verb == "move") { Settle(300); return Menus(); }
+        if (verb == "wheel")
+        {
+            int notches = int.Parse(rest[2]);
+            for (int i = 0; i < Math.Abs(notches); i++) { on.MouseWheel(Spot(0), new Vector(0, Math.Sign(notches))); Settle(20); }
+            return "";
+        }
         if (verb == "dclick") { on.MouseDown(Spot(0), button); on.MouseUp(Spot(0), button); }
         bool far = verb is "drag" or "hold";
         var with = verb is "click" && rest.Length > 2 ? Enum.Parse<RawInputModifiers>(rest[2]) : RawInputModifiers.None;

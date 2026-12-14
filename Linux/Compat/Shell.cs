@@ -160,13 +160,14 @@ public static class ShellExtensions
         public void ReleaseMouseCapture() { if (PointerCapture.Last?.Pointer is { } p && p.Captured == e) p.Capture(null); }
         public Transform? LayoutTransform
         {
-            get => e is Canvas c ? c.LayoutTransform : e is Grid g ? g.LayoutTransform : (e as UserControl)?.LayoutTransform ?? new MatrixTransform(Matrix.Identity);
-            set { if (e is Canvas c) c.LayoutTransform = value; else if (e is Grid g) g.LayoutTransform = value; else if (e is UserControl u) u.LayoutTransform = value;
+            get => e is Canvas c ? c.LayoutTransform : e is Grid g ? g.LayoutTransform : e is ScaledStack s ? s.LayoutTransform : e is Border { Child: ScaledBody b } ? b.LayoutTransform : (e as UserControl)?.LayoutTransform ?? new MatrixTransform(Matrix.Identity);
+            set { if (e is Canvas c) c.LayoutTransform = value; else if (e is Grid g) g.LayoutTransform = value; else if (e is UserControl u) u.LayoutTransform = value; else if (e is ScaledStack s) s.LayoutTransform = value;
+                else if (e is Border border) ScaledBody.In(border).LayoutTransform = value;
                 else if (e is Avalonia.Controls.Shapes.Shape) { e.RenderTransformOrigin = RelativePoint.TopLeft; e.RenderTransform = value; } }   // a shape is only ever placed by its corner
         }
         public bool IsMouseOver => e.IsPointerOver;
         public object? ToolTip { get => Avalonia.Controls.ToolTip.GetTip(e); set => Avalonia.Controls.ToolTip.SetTip(e, value); }
-        public Size RenderSize => e.Bounds.Size / (e is Grid g ? g.Scale : 1);
+        public Size RenderSize => e.Bounds.Size / e.LayoutScale;
         // Snapping to whole pixels is UseLayoutRounding's job here.
         public bool SnapsToDevicePixels { get => true; set { } }
     }
@@ -303,6 +304,43 @@ public class Grid : Avalonia.Controls.Grid
     /// <summary>The RenderTransform the XAML gave this grid, in screen pixels, kept beside the layout scale.</summary>
     internal TranslateTransform Shift => _shift ??= RenderTransform as TranslateTransform ?? new();
     internal double Scale => _scale is ScaleTransform { ScaleX: > 0 } s ? s.ScaleX : 1;
+    protected override Size MeasureOverride(Size available) => base.MeasureOverride(available / Scale) * Scale;
+    protected override Size ArrangeOverride(Size final) { base.ArrangeOverride(final / Scale); return final; }
+}
+
+/// <summary>What a border with a LayoutTransform holds. Avalonia's Border cannot scale itself, so its content does; a height it was given is the caller's to scale.</summary>
+internal sealed class ScaledBody : Grid
+{
+    internal static ScaledBody In(Border border)
+    {
+        if (border.Child is ScaledBody has) return has;
+        var child = border.Child;
+        border.Child = null;
+        var body = new ScaledBody();
+        if (child != null) body.Children.Add(child);
+        border.Child = body;
+        return body;
+    }
+}
+
+/// <summary>A stack panel with WPF's LayoutTransform.</summary>
+public class ScaledStack : StackPanel
+{
+    protected override Type StyleKeyOverride => typeof(StackPanel);
+    internal double Scale { get; private set; } = 1;
+    public Transform? LayoutTransform
+    {
+        get; set
+        {
+            field = value;
+            double scale = value is ScaleTransform { ScaleX: > 0 } s ? s.ScaleX : 1;
+            if (scale == Scale) return;   // the rail asks again on every size change
+            Scale = scale;
+            RenderTransformOrigin = RelativePoint.TopLeft;
+            RenderTransform = scale == 1 ? null : value;
+            InvalidateMeasure();
+        }
+    }
     protected override Size MeasureOverride(Size available) => base.MeasureOverride(available / Scale) * Scale;
     protected override Size ArrangeOverride(Size final) { base.ArrangeOverride(final / Scale); return final; }
 }

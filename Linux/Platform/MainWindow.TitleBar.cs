@@ -21,8 +21,6 @@ public sealed partial class MainWindow
         WireWindowFrame();
         RootBorder.ClipToBounds = true;   // to its round corners, which Windows cuts by itself
         TitleIcon.Source = AppIcon.Main;
-        // Its hint is about sizing the app, which comes in with app scaling.
-        Avalonia.Controls.ToolTip.SetTip(LogoBar, null);
         TitleBarBorder.PointerPressed += (_, e) => PressCaption(e);
         TitleBarBorder.PointerReleased += (_, e) =>
         {
@@ -55,7 +53,17 @@ public sealed partial class MainWindow
         else BeginMoveDrag(e);
     }
     private void LogoBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) { if (e.Pressed is { } press) PressCaption(press); }
-    private void LogoBar_MouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e) { e.Handled = true; NotPorted("Changing the app's size"); }
+
+    /// <summary>98SE's tab strip has a set height, which the strip's own scale does not reach.</summary>
+    private void SizeTabBands()
+    {
+        foreach (var pane in Panes)
+        {
+            pane.TabStripBorderCtl.Resources.Remove("TabBandHeight");
+            if (_appScale != 1 && pane.TabStripBorderCtl.TryFindResource("TabBandHeight") is double height and > 0)
+                pane.TabStripBorderCtl.Resources["TabBandHeight"] = height * _appScale;
+        }
+    }
 
     private void ResizeGrip_MouseDown(object sender, MouseButtonEventArgs e)
     {

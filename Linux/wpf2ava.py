@@ -260,6 +260,7 @@ def conv(e,intemplate=False):
     if tag=='DataTemplate': a.pop('DataType',None); a.setdefault('x:DataType',rowtype[0])
     rowtype[0]=outer
     if a.get('x:Name')=='ServicesGrid': a['x:CompileBindings']='False'
+    if a.get('x:Name')=='SidebarRailStack': tag='c:ScaledStack'   # its icons shrink to the room they have
     if tag=='DataGrid': tag='c:SharedDataGrid'
     if tag=='TextBox': tag='c:TextBox'
     if tag=='TextBlock' and a.get('TextWrapping')=='WrapWithOverflow': tag='c:WholeWordText'

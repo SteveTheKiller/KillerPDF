@@ -62,8 +62,6 @@ namespace KillerPDF.Shell
     public sealed partial class MainWindow
     {
         internal const double ZoomMin = 0.05, ZoomMax = 5.0, ZoomStep = 0.15;
-        /// <summary>Scaling the whole app is not ported yet.</summary>
-        internal double AppScale => 1;
         /// <summary>The film grain a dialog takes from its window.</summary>
         internal IImage? GrainTextureSource => (this.TryFindResource("GrainBrushShared") as Avalonia.Media.IImageBrush)?.Source as IImage;
     }
