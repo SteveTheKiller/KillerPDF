@@ -15,6 +15,14 @@ internal static class WithoutWindows
         return text;
     }
 
+    /// <summary>"The Windows certificate store" as "the certificate store", in each language's own words for it.</summary>
+    internal static string Unnamed(string text)
+    {
+        string plain = System.Text.RegularExpressions.Regex.Replace(text.Replace("Windows-", ""), @"( (systému|systemu|sistema|de|di|do|của|של))? ?Windows", "").Trim()
+            .Replace("来自 ", "来自").Replace("來自 ", "來自");   // Chinese puts a space beside a Latin name only
+        return plain.Length == 0 ? text : char.ToUpper(plain[0]) + plain[1..];
+    }
+
     /// <summary>The scan dialog's hint without its middle sentence, about the Windows driver's own window.</summary>
     internal static string AroundTheMiddle(string text)
     {

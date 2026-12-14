@@ -242,7 +242,7 @@ LINES['Controls/ScanTextReviewDialog.cs'] = [(re.compile(r'sealed class ScanText
 LINES['Services/TesseractOcrFallback.cs'] = [(re.compile(r'(?<=\()Page page\b'), 'Tesseract.Page page')]   # the toolkit has a Page too
 LINES['Shell/Ocr.cs'] = [(re.compile(r'if \(missing\.Count == 0\) return true;'), r'\g<0> if (!OcrNativeBootstrap.Installed) { KillerDialog.Show(owner ?? this, OcrNativeBootstrap.MissingText,"KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; }'),
     (re.compile(r'(private async Task<bool> )DownloadOcrLanguage(\(string code, string name\))'), r'\1DownloadOcrLanguage\2 { if (OcrNativeBootstrap.Installed) return await FetchOcrLanguage(code, name); KillerDialog.Show(this, OcrNativeBootstrap.MissingText,"KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; } \1FetchOcrLanguage\2')]
-LINES['Shell/FileOperations.cs'] = [
+LINES['Shell/FileOperations.cs'] = [(re.compile(r'WindowsCertificateStore\.ListEncryptionCertificates'), 'WindowsCertificateStore.ListDecryptionCertificates'),
     # A folder here starts with a slash, which a line read from right to left would move to its far end. The mark in front keeps it.
     (re.compile(r'^(\s*Text\s+= )dir,'), r'\1"\\u200E" + dir,'),
     (re.compile(r'if \(Content is Grid rootGrid\)'), 'if (RootGrid is { } rootGrid)'), (re.compile(r'rootGrid\.Children\.Add\(overlay\);'), 'CoverWindow(overlay);'),
@@ -453,10 +453,11 @@ LINES['Controls/TextFieldPresetsDialog.cs'] = [(re.compile(r'detail\.Style = det
 CUT['Controls/CertificateCatalogDialog.cs'] = [('            var style = new Style(typeof(TextBlock));', '            detail.Style = style;')]
 LINES['Controls/CertificateCatalogDialog.cs'] = [(re.compile(r'detail\.Style = style;'), 'RowInk.Follow(detail);'), (re.compile(r'^\s*_list\.HorizontalContentAlignment = .*'), ''),   # rows fill a dialog's list here
     (re.compile(r'L\("Str_CertCatalog_Hint"\)'), 'WithoutWindows.AfterFirstSentence(L("Str_CertCatalog_Hint"))')]   # its first sentence is about the Windows stores
-# Certificates come from a file: there is no Windows certificate store, so there is no choice of source to show.
-CUT['Controls/SignDocumentDialog.cs'] = [('            column.Children.Add(_storeRadio);', '            _storeCombo = new ComboBox'), ('            try\n            {\n                foreach (var c in WindowsCertificateStore', '            // --- Metadata: each optional field')]
-LINES['Controls/SignDocumentDialog.cs'] = [(re.compile(r'column\.Children\.Add\(_fileRadio\);'), 'var fromFile = Layout.Label(L("Str_Sign_FromFile")); fromFile.Margin = new Thickness(0, 4, 0, 4); column.Children.Add(fromFile);'),
-    (re.compile(r'const double SourceIndent = 20;'), 'const double SourceIndent = 0;'),
+# A store certificate signs inside the store (Platform/CertificateStore.cs), so its key travels beside it and not in it.
+LINES['Services/Signing/KillerCmsSigner.cs'] = [(re.compile(r'new CmsSigner\(cert\)'), 'new CmsSigner(SubjectIdentifierType.IssuerAndSerialNumber, cert, StoreKeys.For(cert))')]
+LINES['Services/Signing/PdfSigner.cs'] = [(re.compile(r'if \(!cert\.HasPrivateKey\)'), 'if (!cert.HasPrivateKey && StoreKeys.For(cert) is null)')]
+LINES['Features/Cli/CliRunner.Sign.cs'] += [(re.compile(r'if \(!certificate\.HasPrivateKey\)'), 'if (!certificate.HasPrivateKey && StoreKeys.For(certificate) is null)')]
+LINES['Controls/SignDocumentDialog.cs'] = [(re.compile(r'L\("(Str_Sign_FromStore|Str_Sign_NoStoreCert)"\)'), r'WithoutWindows.Unnamed(L("\1"))'),
     # Its size is kept the way every other window's is here (Platform/DialogFrame.Linux.cs).
     (re.compile(r'^\s*Closing \+= .*PageWindowSizing\.Save\(.*'), '            DialogFrame.RememberSize(this, PlacementType);'), (re.compile(r'if \(Controls\.PageWindowSizing\.Restore\(.*'), 'DialogFrame.RestoreSize(this, PlacementType);'),
     (re.compile(r'^\s*KillerFamily\.Windowing\.WorkAreaFit\.Fit\(this, keepMargin: false\);'), '')]

@@ -85,7 +85,7 @@
     <Shared Include="..\Shell\NativeDocuments.cs;..\Shell\NativePagination.cs;..\Shell\NativeConversion.cs;..\Shell\ConvertDocument.cs;..\Controls\NativePdfConversionDialog.cs;..\Controls\NativeDiagnosticsDialog.cs" />
     <!-- Windows only: the printer driver's own window, XPS pages, the Tesseract natives, the GPU page window. -->
     <Shared Remove="..\Services\PrintRasterDocument.cs;..\Services\PrinterDriverProperties.cs" />
-    <Shared Remove="..\Services\OcrNativeBootstrap.cs" />
+    <Shared Remove="..\Services\OcrNativeBootstrap.cs;..\Services\Signing\WindowsCertificateStore.cs" />
     <!-- Reading scanned pages. Compat/Tesseract.cs stands in for the Tesseract package, over the distribution's own library. -->
     <Shared Include="..\Features\Ocr\*.cs;..\Controls\ScanTextReviewDialog.cs" />
     <!-- Not needed to read a document; each comes in with the feature that uses it. -->
