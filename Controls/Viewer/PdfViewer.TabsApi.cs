@@ -32,7 +32,8 @@ namespace KillerPDF.Controls
 
         // ── Opening and closing ──────────────────────────────────────────────────────────────
         internal Services.TabOpen OpenInNewTabExt(string path,
-            KillerPdf.Engine.ColorManagement.PdfDocumentProofSettings? initialProof = null) => OpenInNewTab(path, initialProof);
+            KillerPdf.Engine.ColorManagement.PdfDocumentProofSettings? initialProof = null, int? page = null)
+            => OpenInNewTab(path, initialProof, page);
         internal DocumentSession? ActiveSessionExt => _active;
         internal readonly record struct ComparisonDocument(
             string WorkingPath, string OriginalPath, string Title);

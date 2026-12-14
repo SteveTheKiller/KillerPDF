@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A saved text field preset keeps its background, border and text colors. All three came back black when the preset was used, and saving another preset wrote them to disk that way, so a preset that was already there when you saved another needs its colors set again. A color in a page numbering or Bates macro file is kept too.
 - Insert table of contents prints the right page numbers. In a PDF without its own page labels they were too low by the number of contents pages added. The `--toc` command gets this too.
 - Printing several two-sided copies with `--print` starts each copy on a fresh sheet. With an odd number of pages, the next copy began on the back of the last one.
+- `--page N` and `file.pdf#page=N` go to that page the first time KillerPDF opens a file, and when the file is already open in another tab. Both stayed on the page the file was last at, or page 1 (#555).
 - Edit page labels and Accessibility review open again. Both have stopped with an error since 1.9.8.
 - The Outline panel shows new bookmarks right after Create bookmarks from headings, and points at the right pages after Insert table of contents.
 - Grid keeps its pages in order after a page edit. One could end up at the end, so page 3 followed page 1.
