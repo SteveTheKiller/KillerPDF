@@ -45,18 +45,22 @@ static class Check
         int failed = 0;
         bool timed = script.Contains("timed");   // a timed script waits with "drawn", not for quiet
         var answers = new Queue<string>(); int ignored = 0;
+        Avalonia.Controls.Window? busy = null;   // the dialog an answer is still being given to
         var asked = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) =>
         {
             if (!live) AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             if (app.Windows.LastOrDefault(w => w != window && w.IsVisible) is not { } dialog) { ignored = 0; return; }
+            if (dialog == busy) return;   // a click or drag draws while it goes on, and the next answer waits for its end
             if (answers.TryDequeue(out string? answer))
             {
                 ignored = 0;
+                var before = busy; busy = dialog;
                 // Posted, so this timer keeps answering while one answer waits on a dialog of its own.
                 Dispatcher.UIThread.Post(() =>
                 {
                     try { Console.WriteLine($"           > {answer}  {Answer(dialog, answer)}"); }
                     catch (Exception e) { failed++; Console.WriteLine($"           > {answer}  FAILED {e}"); }
+                    finally { busy = before; }
                 });
             }
             else if (++ignored == 12) { failed++; Console.WriteLine("           > FAILED, nothing answers " + Words(dialog)); dialog.Close(); }

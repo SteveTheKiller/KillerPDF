@@ -17,7 +17,6 @@ public sealed partial class MainWindow
     private void NoteDocumentOpenedForSession() { }
     private void CompleteProtectedRecovery(string path) { }
     private static void AbandonProtectedRecovery(string path) { }
-    private void CorrectPictureColor(ImageAnnotation picture, bool placed) => NotPorted("Color correction");
 
     private bool HasSelectedMark => _selectedAnnotation is not null || _selectedSet.Count > 0 || ActiveViewer.HasSelectedSourceImageExt;
 

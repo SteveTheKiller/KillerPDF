@@ -62,7 +62,7 @@
     <!-- Dividing spreads, turning part of a page into a picture, and lifting a picture off it. -->
     <Shared Include="..\Shell\DivideSpreads.cs;..\Shell\ExtractImage.cs;..\Controls\SpreadDivideDialog.cs;..\Controls\RasterizeRegionDialog.cs;..\Controls\ExtractImageDialog.cs" />
     <!-- Stamps and signatures. -->
-    <Shared Include="..\Shell\Signing.cs;..\Shell\SignaturePlacement.cs;..\Shell\SignatureEditor.cs;..\Shell\Stamps.cs;..\Shell\TextStamps.cs;..\Controls\StampWindow.cs;..\Controls\StampInput.cs;..\Controls\TextStampDialogs.cs;..\Controls\PageWindowLayout.cs;..\Controls\PageWindowSizing.cs;..\Controls\PageNavButtons.cs;..\Controls\SwatchRow.cs;..\Controls\SideArrow.cs;..\Shell\Rotate.cs" />
+    <Shared Include="..\Shell\Signing.cs;..\Shell\SignaturePlacement.cs;..\Shell\SignatureEditor.cs;..\Shell\Stamps.cs;..\Shell\TextStamps.cs;..\Controls\StampWindow.cs;..\Controls\StampInput.cs;..\Controls\TextStampDialogs.cs;..\Controls\PageWindowLayout.cs;..\Controls\PageWindowSizing.cs;..\Controls\PageNavButtons.cs;..\Controls\SwatchRow.cs;..\Controls\SideArrow.cs;..\Shell\Rotate.cs;..\Controls\TransformWindow.cs" />
     <!-- The sidebar's comments, attachments, layers and signatures, and the dialogs they open. -->
     <Shared Include="..\Shell\DocumentTools.cs;..\Shell\Certificates.cs;..\Shell\ExpandedShortcuts.cs;..\Controls\AttachmentEditorDialog.cs;..\Controls\LayerEditorDialog.cs;..\Controls\DocumentReportDialog.cs;..\Controls\SignDocumentDialog.cs;..\Controls\CertificateCatalogDialog.cs" />
     <!-- The Document tools panel's own dialogs. -->
@@ -85,7 +85,7 @@
     <!-- Reading scanned pages. Compat/Tesseract.cs stands in for the Tesseract package, over the distribution's own library. -->
     <Shared Include="..\Features\Ocr\*.cs;..\Controls\ScanTextReviewDialog.cs" />
     <!-- Not needed to read a document; each comes in with the feature that uses it. -->
-    <Shared Remove="..\Services\ShellIcons.cs;..\Services\ImagesToPdfCommand.cs;..\Services\ImagesToPdfCommand.Run.cs;..\Services\PageDragCursor.cs;..\Services\PerspectiveWarp.cs;..\Services\ColorCorrection.cs;..\Services\WatchedFolderHost.cs;..\Services\StartupRegistration.cs;..\Services\UpdateService.cs;..\Services\UpdateService.Extras.cs;..\Services\UpdateTargetChoice.cs;..\Services\KeyLayout.cs;..\Services\TrustedUpdate.cs;..\Services\UpdateImagePublication.cs" />
+    <Shared Remove="..\Services\ShellIcons.cs;..\Services\ImagesToPdfCommand.cs;..\Services\ImagesToPdfCommand.Run.cs;..\Services\PageDragCursor.cs;..\Services\WatchedFolderHost.cs;..\Services\StartupRegistration.cs;..\Services\UpdateService.cs;..\Services\UpdateService.Extras.cs;..\Services\UpdateTargetChoice.cs;..\Services\KeyLayout.cs;..\Services\TrustedUpdate.cs;..\Services\UpdateImagePublication.cs" />
     <Shared Remove="..\Services\Presentation\ViewportOcclusion.cs;..\Services\Presentation\ViewportClipKey.cs;..\Services\Presentation\Windows*.cs;..\Controls\Viewer\PdfViewer.Presentation.cs;..\Controls\Viewer\HighlighterLook.cs;..\Features\Viewer\MainWindowViewerElements.cs" />
   </ItemGroup>
   <!-- Kit is KillerUI's Linux/Kit, copied whole and never edited. A file in Compat with the same name as one in Kit is the

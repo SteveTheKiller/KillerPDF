@@ -59,6 +59,7 @@ def attr(tag,k,v):
         return ('c:Wpf.Visibility',v) if v.startswith('{') else ('IsVisible',str(v=='Visible'))
     if v=='{TemplateBinding ActualWidth}': v='{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}'
     v=re.sub(r'\{TemplateBinding (ScrollViewer\.\w+)\}',r'{TemplateBinding (\1)}',v)
+    if k=='TextAlignment' and v=='Right': return k,'End'   # WPF's right is the far side in a window read from right to left too
     if k=='StrokeStartLineCap': return 'StrokeLineCap',v   # one cap for both ends
     if v=='Segoe MDL2 Assets': return k,'{DynamicResource KillerIcons}'
     if v=='Consolas': return k,'{DynamicResource MonoFont}'

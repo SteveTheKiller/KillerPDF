@@ -13,7 +13,6 @@ internal static class NotHereYet
     private static readonly HashSet<string> Labels =
     [
         "Str_Watch_Title", "Str_Menu_Scan", "Str_Menu_ConvertOffice",
-        "Str_Lbl_Rotate", "Str_ColorCorrection",
         "Str_KS_FileSize", "Str_KS_SidebarSide", "Str_KS_MoveWindow", "Str_KS_ResizeWindow",
         "Str_Sidebar_Left", "Str_Sidebar_Right", "Str_Sidebar_Top", "Str_Sidebar_Bottom",
         "Str_Ctx_MoveToNewWindow", "Str_KS_ToolMenu", "Str_KS_AppSize",

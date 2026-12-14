@@ -98,8 +98,6 @@ KEEP = {
     'Shell/ContextMenu.cs': [('        private void AddOwnerPasswordItem(', '        // Rebuild the shared context menu for a right-click'),('        internal void PopulateContextMenu(', '        // A native EPUB or DjVu book has no PDF page'), ('        private void AddNavRow(', "        // The row's host item draws only"),
         ('        private List<CardTile> ViewTiles()', '        // Deep-copies page pageIdx'), ('        private void DuplicatePage(', '        /// <summary>The Menu key or Shift+F10 in the page list'),   # the page's own menu is above
         ('        private void OpenSidebarMenu(', '        // The sidebar-side picker rides'), ('        private ContextMenu MakeThemedMenu()', '        private MenuItem MakeTransformMenuItem(')],
-    # Correcting a picture's color comes in with that tool.
-    'Shell/PictureCard.cs': [('        private CardTile SavePictureTile(', '        // Color Correction for one picture'), ("        // The picture's pixels as stored", '    }\n}')],
     # The window's names for what the viewer holds, so the files below read the same here.
     'Shell/MainWindow.xaml.cs': [('        private PdfWorkingDocument? _doc', '        private Point _dragStartPoint;'), ('        private double _zoomLevel', '        // internal: the viewer control aliases'),
         ('        private FitMode _fitMode', '        private readonly Button _toolCropBtn'), ('        private List<Rectangle> _cropHandles', '        // PDF link overlays'),
@@ -116,7 +114,6 @@ KEEP = {
     'Shell/FileOperations.cs': [('        private bool _asyncOpenPending', '        // ============================================================\n        // File toolbar handlers'),
         ('        private void New_Click(', '        /// <summary>\n        /// #480'), ('        private void Open_Click(', '    }\n}')],
     'Shell/DragDrop.cs': [('        // #172/#233: import dropped files into the open document.', '        private void PageList_Drop(')],
-    'Shell/Rotate.cs': [('        private readonly record struct PageBake(', '    }\n}')],
     'Shell/TempReload.cs': [('        private void SaveTempAndReload(', '    }\n}')],
     'Shell/DirtyTracking.cs': [('        private long _documentEditRevision;', '        // RenderToPng lives in')],
 }
@@ -211,8 +208,7 @@ LINES['Controls/TableExportDialog.cs'] = [(re.compile(r', CanContentScroll = fal
 ONE_ROW = (re.compile(r'\b(tvi|item)\.IsSelected = true;'), r'OutlineTree.SelectedItem = \1;')
 LINES['Shell/SidebarOutline.cs'] = LINES.get('Shell/SidebarOutline.cs', []) + [ONE_ROW]
 LINES['Shell/OutlineDrag.cs'] = [(re.compile(r'\blayer\.Add\('), 'layer.Children.Add('), ONE_ROW]
-LINES['Shell/PageCard.cs'] =[(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = row \}'), 'row, () => row.Thumbnail'),
-    (re.compile(r'^.*OpenTransformWindow\b.*'), '')]   # not ported yet
+LINES['Shell/PageCard.cs'] =[(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = row \}'), 'row, () => row.Thumbnail')]
 # The Document tools panel has no tool for a book, which does not open here yet.
 LINES['Shell/DocumentTools.cs'] = [(re.compile(r'^.*\bConvertNativeDocumentToPdf, .*$'), '')]
 # A style reads this one, and XAML here only binds to a property that says its type.
@@ -248,8 +244,8 @@ LINES['Controls/PrintPreviewWindow.cs'] = [(re.compile(r'_driverConfirmsNoColor 
     (re.compile(r'box\.PreviewTextInput \+= .*'), 'DigitsOnly(box);'), (re.compile(r'^\s*OverridesDefaultStyle = true,'), ''), (re.compile(r'\bStrokeDashCap\b'), 'StrokeStartLineCap'),
     (re.compile(r'\bAutomationLiveSetting\.'), 'System.Windows.Automation.AutomationLiveSetting.'), (re.compile(r'UIElement\.IsKeyboardFocusedProperty'), 'InputElement.IsFocusedProperty'), GRAIN_BRUSH, CENTERED]
 LINES['Shell/ContextMenu.cs'] = [
-    # Tiles of tools that are not ported yet, and the menu of a book.
-    (re.compile(r'^.*(?:OpenTransformWindow|AddNativePageMenuItems\(pageIdx\); return)\b.*'), ''),
+    # The menu of a book, which does not open here yet.
+    (re.compile(r'^.*AddNativePageMenuItems\(pageIdx\); return\b.*'), ''),
     (re.compile(r'custom\.ClearValue\(ContextMenu\.(\w+)Property\);'), r'custom.\1 = 0;'),
     # A menu about the sidebar's side alone has nothing to show.
     (re.compile(r'\bmenu\.IsOpen = true;'), 'menu.IsOpen = menu.Items.Count > 0;'),
@@ -337,6 +333,15 @@ LINES['Controls/SwatchRow.cs'] = [(re.compile(r'\(StyleProperty,'), '(ThemePrope
 CUT['Controls/PageWindowSizing.cs'] = [('        /// <summary>Restores the saved placement', '        /// <summary>The top-left corner'), ("        /// <summary>Saves this window type's size", '    }\n}')]
 LINES['Controls/StampWindow.cs'] = [GRAIN_BRUSH, CENTERED]
 LINES['Controls/SpreadDivideDialog.cs'] = [GRAIN_BRUSH]
+# A matrix is fixed once made here, a picture turns around its middle unless told otherwise, and a drag holds the pointer itself.
+LINES['Controls/TransformWindow.cs'] = [(re.compile(r'new ImageBrush\(pgGrain\)'), 'new ImageBrush(pgGrain as Avalonia.Media.IImageBrushSource)'),
+    (re.compile(r'\bMouse\.(PreviewMouse(?:Move|Up)Event)'), r'UIElement.\1'),
+    (re.compile(r'Mouse\.Capture\(_perspectiveCanvas, CaptureMode\.SubTree\);'), '_perspectiveCanvas.CaptureMouse();'), (re.compile(r'Mouse\.Capture\(null\);'), '_perspectiveCanvas.ReleaseMouseCapture();'),
+    (re.compile(r'_preview\.RenderTransform = _previewTransform;'), r'_preview.RenderTransformOrigin = RelativePoint.TopLeft; \g<0>'),
+    (re.compile(r'\bmatrix\.Translate\((.*)\);'), r'matrix *= Avalonia.Matrix.CreateTranslation(\1);'),
+    (re.compile(r'\bmatrix\.ScaleAt\(factor, factor, anchor\.X, anchor\.Y\);'), 'matrix = matrix * Avalonia.Matrix.CreateTranslation(-anchor.X, -anchor.Y) * Avalonia.Matrix.CreateScale(factor, factor) * Avalonia.Matrix.CreateTranslation(anchor.X, anchor.Y);'),
+    (re.compile(r'\bmatrix\.OffsetX = Offset\(matrix\.OffsetX, (.*)\);'), r'matrix = new Matrix(matrix.M11, matrix.M12, matrix.M21, matrix.M22, Offset(matrix.M31, \1), matrix.M32);'),
+    (re.compile(r'\bmatrix\.OffsetY = Offset\(matrix\.OffsetY, (.*)\);'), r'matrix = new Matrix(matrix.M11, matrix.M12, matrix.M21, matrix.M22, matrix.M31, Offset(matrix.M32, \1));')]
 # The picture of the selection is made again by its first write, and the toolkit redraws it only when told to.
 LINES['Controls/ExtractImageDialog.cs'] = [GRAIN_BRUSH, (re.compile(r'^\s*_overlay\.Source = _overlayBitmap;'), ''),
     (re.compile(r'(_overlayBitmap\.WritePixels\(.*\);)'), r'\1 _overlay.Source = (BitmapSource)_overlayBitmap; _overlay.InvalidateVisual();'),
@@ -445,6 +450,8 @@ def translate(text, rel=''):
             line = re.sub(r'\bApplication\.Current\.Resources\[([^\]]+)\](?!\s*=[^=])', r'Application.Current.TryFindResource(\1)', line)
             for find, put in own:
                 line = find.sub(put, line)
+            # WPF's right is the far side of a window read from right to left too; here only End is.
+            line = line.replace('TextAlignment.Right', 'TextAlignment.End')
             # The app's own faces by the path this toolkit knows. A name it cannot find falls to the next one in the list, whose size differs.
             line = line.replace('"./Fonts/#', '"avares://KillerPDF/Fonts/#')
             # Text starts out in the family that is always here, and any other is shown in the one it is saved in.

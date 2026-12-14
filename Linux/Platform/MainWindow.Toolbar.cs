@@ -164,8 +164,6 @@ public sealed partial class MainWindow
 
     // ---- Buttons whose features are not ported yet ----
     private void ShowResult(string text) => SetStatusHeld(text);
-    private void ToolRotate_Click(object sender, RoutedEventArgs e) => NotPorted("The Transform window");
-    private void ToolColorCorrection_Click(object sender, RoutedEventArgs e) => NotPorted("Color correction");
     private void Install_Click(object sender, RoutedEventArgs e) { }   // the portable link never shows here
     private void ScanToPdf() => NotPorted("Scanning");
     private void ConvertOfficeDocument() => NotPorted("Converting Office files");
