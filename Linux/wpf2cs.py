@@ -465,9 +465,9 @@ LINES['Shell/Signing.cs'] = [(re.compile(r'SizeChangedEventHandler refit'), 'Eve
 # Dragging a signature from the picker onto the page stays inside the window, so it needs no desktop drag (Platform/MainWindow.Signing.cs).
 CUT['Shell/SignaturePlacement.cs'] = [('    private void InitializeSignaturePlacement(', '    private bool SignatureDragIsCurrent(')]
 LINES['Shell/SignaturePlacement.cs'] = [(re.compile(r'^\s*(?:private bool SignatureDropIsCurrent|_signatureDragOrigin is \{ \} origin && Ref|&& SignatureDragIsCurrent\(origin\) && ReferenceEquals\(e\.Data).*'), '')]
-# Reading a color off the screen goes through the desktop on Linux and is not ported yet, so the preview takes the button's room.
+# Reading a color off the screen goes through the desktop and takes as long as the user does (Platform/ScreenColor.cs).
 CUT['Controls/ColorPickerDialog.cs'] = [('        private void RunEyedropperCore()', '        private static List<Color> LoadSaved()'), ('        [StructLayout(LayoutKind.Sequential)]', '    }\n}')]
-LINES['Controls/ColorPickerDialog.cs'] = [(re.compile(r'RunEyedropperCore\(\);'), ''), (re.compile(r'topRow\.Children\.Add\(_eyedropBtn\);'), 'Grid.SetColumnSpan(_newSwatch, 3);'),
+LINES['Controls/ColorPickerDialog.cs'] = [(re.compile(r'RunEyedropperCore\(\);'), 'if (await KillerPDF.Services.ScreenColor.PickAsync(this) is { } picked && IsVisible) SetFromColor(picked);'), (re.compile(r'private void RunEyedropper\(\)'), 'private async void RunEyedropper()'), (re.compile(r'_eyedropArmed = true;'), 'if (_eyedropArmed) return; _eyedropArmed = true;'),
     (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 0\)'), r'GradientPoint.Along(\1, \2)'), (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 90\)'), r'GradientPoint.Down(\1, \2)'),
     (re.compile(r'in new\[\] \{ \(Border'), 'in new (AvaloniaProperty, string)[] { (Border')]
 # App Settings shows the choices that do something here (Platform/MainWindow.AppSettings.cs): no tray or updates yet.
