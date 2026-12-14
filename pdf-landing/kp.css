@@ -4,7 +4,7 @@
 /* ---- Theme palettes (match the KillerPDF app) ---- */
 html[data-theme="dark"]     { --bg:#333333; --surface:#2b2b2b; --panel:#3a3a3a; --sidebar:#1c1c1c; --canvas:#3a3a3a; --border:#2e2e2e; --pane-border:#2e2e2e; --dragline:#363636; --tab-edge:var(--sel,var(--btn)); --accent:#22bb56; --accent-text:#1e1f22; --text:#ededed; --text2:#bcbcbc; --muted:#a3a3a3; --footer-text:#b4b4b4; --danger:#ef4444; --grain:0.26; --btn:var(--accent); --btn-text:#1e1f22; --logo-pdf:var(--accent); --chrome:#222222; --modal:#1e1e1e; --fade:rgba(0,0,0,0.55); }
 html[data-theme="light"]    { --bg:#b8b8b8; --surface:#e8e8e8; --panel:#f3f3f3; --sidebar:#dcdcdc; --canvas:#b8b8b8; --border:#c0c0c0; --pane-border:#a8a8a8; --dragline:#a0a0a0; --tab-edge:var(--sel,var(--btn)); --accent:#105527; --accent-text:#ffffff; --text:#1a1a1a; --text2:#494949; --muted:#494949; --footer-text:#494949; --danger:#dc2626; --grain:0.28; --btn:var(--accent); --btn-text:#ffffff; --logo-pdf:var(--accent); --chrome:#dcdcdc; --modal:#ffffff; --fade:rgba(0,0,0,0.22); }
-html[data-theme="hc"]       { --bg:#0d0d0d; --surface:#0a0a0a; --panel:#141414; --sidebar:#000000; --canvas:#0d0d0d; --border:#787878; --pane-border:#333333; --dragline:#373737; --tab-edge:var(--sel,var(--btn)); --accent:#00ff66; --accent-text:#000000; --text:#ffffff; --text2:#cccccc; --muted:#cccccc; --footer-text:#aaaaaa; --danger:#ff4444; --grain:0.08; --btn:var(--accent); --btn-text:#000000; --logo-pdf:var(--accent); --chrome:#000000; --modal:#000000; --fade:rgba(0,0,0,0.75); }
+html[data-theme="hc"]       { --bg:#161616; --surface:#0a0a0a; --panel:#141414; --sidebar:#000000; --canvas:#161616; --border:#787878; --pane-border:#333333; --dragline:#373737; --tab-edge:var(--sel,var(--btn)); --accent:#00ff66; --accent-text:#000000; --text:#ffffff; --text2:#cccccc; --muted:#cccccc; --footer-text:#aaaaaa; --danger:#ff4444; --grain:0.08; --btn:var(--accent); --btn-text:#000000; --logo-pdf:var(--accent); --chrome:#000000; --modal:#000000; --fade:rgba(0,0,0,0.75); }
 html[data-theme="blood"]    { --bg:#4a1f20; --surface:#321416; --panel:#321416; --sidebar:#1e0a0b; --canvas:#4a1f20; --border:#361619; --pane-border:#3a1a1d; --dragline:#3e1e21; --tab-edge:rgba(255,255,255,0.27); --accent:#ffffff; --accent-text:#450002; --text:#fffde8; --text2:#b09e9c; --muted:#f8c99e; --footer-text:#b09e9c; --danger:#ff6666; --grain:0.32; --btn:#1ea54c; --btn-text:#1e1f22; --logo-pdf:#1ea54c; --chrome:#240c0d; --modal:#1e0a0b; --fade:rgba(0,0,0,0.6); }
 html[data-theme="greed"]    { --bg:#0a5234; --surface:#003824; --panel:#003824; --sidebar:#001e13; --canvas:#0a5234; --border:#07371f; --pane-border:#07371f; --dragline:#0b3b23; --tab-edge:rgba(255,255,255,0.27); --accent:#ffffff; --accent-text:#002819; --text:#fffde8; --text2:#b4b7aa; --muted:#e0d49a; --footer-text:#b4b7aa; --danger:#ff6666; --grain:0.26; --btn:#e6b800; --btn-text:#1a1a1a; --logo-pdf:#1ea54c; --chrome:#002115; --modal:#001e13; --fade:rgba(0,0,0,0.6); }
 html[data-theme="cyanotic"] { --bg:#0a4a6e; --surface:#002e48; --panel:#002e48; --sidebar:#001a28; --canvas:#0a4a6e; --border:#093250; --pane-border:#093250; --dragline:#0d3654; --tab-edge:rgba(255,255,255,0.27); --accent:#ffffff; --accent-text:#001e2e; --text:#fffde8; --text2:#adb4bb; --muted:#e0d49a; --footer-text:#adb4bb; --danger:#ff6666; --grain:0.26; --btn:#1ea54c; --btn-text:#1e1f22; --logo-pdf:#1ea54c; --chrome:#001a28; --modal:#001624; --fade:rgba(0,0,0,0.6); }
@@ -440,7 +440,7 @@ html:not([data-theme="light"]) .engine-doc pre { background-color: color-mix(in 
 [data-theme="light"] .codeblock .syn-variable,[data-theme="light"] .code-block .syn-variable{color:#00766c}
 [data-theme="light"] .codeblock .syn-operator,[data-theme="light"] .code-block .syn-operator{color:#6842a0}
 [data-theme="light"] .codeblock .syn-comment,[data-theme="light"] .code-block .syn-comment{color:#647069}
-html[data-theme="hc"]{--panel:#000000;--modal:#050505}
+html[data-theme="hc"]{--panel:#000000;--modal:#202020}
 [data-theme="hc"] .codeblock .syn-command,[data-theme="hc"] .code-block .syn-command{color:#38d7ff}
 [data-theme="hc"] .codeblock .syn-option,[data-theme="hc"] .code-block .syn-option{color:#ff72d8}
 [data-theme="hc"] .codeblock .syn-string,[data-theme="hc"] .code-block .syn-string{color:#ffd15c}
@@ -1282,3 +1282,10 @@ html[dir="rtl"] :is(pre, code, kbd, .kbd, .kbd-row .k, .codeblock, .code-block, 
   unicode-bidi: isolate;
 }
 html[dir="rtl"] :is(pre, .codeblock, .code-block) { text-align: left; }
+/* Names built from several pieces keep their order. */
+html[dir="rtl"] :is(.tb-mcp-wordmark, .page-title) { direction: ltr; }
+/* The corner dots stay at the right, where the left-hand text now starts. */
+@media (min-width: 761px) {
+  html[dir="rtl"] .statusbar .left { padding-right: 10px; }
+  html[dir="rtl"] .statusbar .right { padding-right: 0; text-align: left; }
+}

@@ -10,7 +10,7 @@
 .outcome-bar .failed{background:var(--danger,#DD504B)}
 .result dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:13px}
 .result dt{color:var(--text2)}
-.result dt.legend-key::before{content:"";display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;border-radius:2px}
+.result dt.legend-key::before{content:"";display:inline-block;width:7px;height:7px;margin:0 0 1px;margin-inline-end:7px;border-radius:2px}
 .result dt.saved-key::before{background:var(--accent)}
 .result dt.skipped-key::before{background:color-mix(in srgb,var(--accent) 38%,var(--modal))}
 .result dt.failed-key::before{background:var(--danger,#DD504B)}

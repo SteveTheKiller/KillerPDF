@@ -29,7 +29,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Close and Find Text on the toolbar work with an EPUB or DjVu book open. They stayed gray, though Ctrl+W and Ctrl+F worked.
 - A word found in an EPUB book is highlighted as one box instead of one for each letter.
 - The zoom box and the footer show the real zoom after a page edit. In Single Page and Two-Page view they could show about half of it until you zoomed again.
-- In Guided tasks, Cancel and Run no longer grow taller when Open appears beside them.
 - Next and previous difference in a comparison scroll to the difference. The counter moved, but one further down the page stayed out of sight.
 - Ending a comparison goes back to the page you were on before it.
 - Split view opens with two equal panes when the window has no room to double. The second pane took everything the window grew and could be twice as wide as the first.
@@ -42,6 +41,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
 - The page size in the footer reads in the right order in those languages. An 8.33 x 10.42 in page was shown as "x 10.42 in 8.33".
 - The keyboard map in the shortcuts list stays lit after you save a changed shortcut. Every key went dark until you picked a layer.
+- In Guided tasks, Cancel and Run no longer grow taller when Open appears beside them.
 - In the 98SE theme, a button that can't be used has a faded caption, so it no longer looks like one that can.
 - The Customize Shortcuts button changes with the language instead of keeping the old one until a restart.
 

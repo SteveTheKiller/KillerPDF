@@ -12,7 +12,7 @@
 <link rel="icon" type="image/x-icon" href="kp-icon.ico">
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="4036b11d-f6c0-4254-b448-933d3e38b0cb"></script>
 <script>/* kp-tabs.js turns the page into tabs at the end of body; hold the paint until then (or 2.5 s). */(function(){var d=document.documentElement;d.classList.add('kp-tabs-pending');setTimeout(function(){d.classList.remove('kp-tabs-pending');},2500);})();</script>
-<link rel="stylesheet" href="kp.css?v=44">
+<link rel="stylesheet" href="kp.css?v=45">
 <style>
 .content-inner { max-width: 880px; margin: 0 auto; padding: 0 28px 56px; }
 .help-hero { text-align: center; padding: 44px 16px 6px; }
@@ -449,7 +449,7 @@ html[data-theme="light"] .kbmap { --kc-file:#009e99; --kc-tools:#a67c00; --kc-ed
 .kbmap-layers button { font-family: Consolas, monospace; font-size: 12px; padding: 5px 12px; background: var(--surface); color: var(--text2); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
 .kbmap-layers button.on { color: var(--accent); border-color: var(--accent); }
 .kbmap-hint { font-size: 11.5px; color: var(--muted); margin-left: 6px; }
-.kbmap-scroll { overflow: hidden; padding-top: 6px; }
+.kbmap-scroll { overflow: hidden; padding-top: 6px; direction: ltr; }
 .kbmap-board { display: inline-block; transform-origin: 0 0; }
 .kbmap-row { display: flex; margin-bottom: 4px; }
 .kb-key { flex: none; margin-right: 4px; height: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; font-family: Consolas, monospace; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5px 2px 3px; transition: transform .09s ease; }
@@ -480,7 +480,7 @@ html[data-theme="light"] .kbmap { --kc-file:#009e99; --kc-tools:#a67c00; --kc-ed
 <div class="kbmap-scroll"><div class="kbmap-board" id="kbmapBoard"></div></div>
 <div class="kbmap-detail" id="kbmapDetail">&nbsp;</div>
 </div>
-<script src="shortcuts.generated.js?v=1.9.5-3"></script>
+<script src="shortcuts.generated.js?v=1.9.5-4"></script>
 <script>
 (function(){
 var SHORTCUTS = window.KillerPDFShortcuts;
@@ -571,7 +571,7 @@ function startMarquee(h){   // a cut-off caption scrolls, marquee-style
   h.act.classList.add('scrolling');   // unclamps the span so the full text width is measurable
   var d = h.m.offsetWidth - h.act.clientWidth + 4;   // +4: the act's own side padding
   if (d > 2) {
-    h.k._anim = h.m.animate([{transform:'translateX(0)'},{transform:'translateX(' + (-d) + 'px)'}],
+    h.k._anim = h.m.animate([{transform:'translateX(0)'},{transform:'translateX(' + (getComputedStyle(h.act).direction === 'rtl' ? d : -d) + 'px)'}],
       {duration: Math.max(600, d * 40), direction: 'alternate', iterations: Infinity, easing: 'linear', delay: 350});
   } else { h.act.classList.remove('scrolling'); }
 }
@@ -584,7 +584,7 @@ KBROWS.forEach(function(row){
   row.forEach(function(c){
     if (!c[0]) { var g = document.createElement('div'); g.style.cssText = 'flex:none;width:' + (U * c[1]) + 'px'; r.appendChild(g); return; }
     var k = document.createElement('div'); k.className = 'kb-key'; k.style.width = (U * c[2] - 4) + 'px';
-    k.innerHTML = '<span class="cap"></span><span class="act"><span></span></span><span class="bar"></span>';
+    k.innerHTML = '<span class="cap"></span><span class="act" dir="auto"><span></span></span><span class="bar"></span>';
     k.setAttribute('data-key-cap',c[1]);
     k.firstChild.textContent = kbKey(c[0],c[1]);
     var id = c[0], act = k.querySelector('.act'), m = act.firstChild;
@@ -653,7 +653,7 @@ window.addEventListener('resize', fit);
 </footer>
 <div class="egg-toast" id="eggToast"></div>
 <script src="kp-tabs.js?v=6"></script>
-<script src="kp-i18n.js?v=33"></script>
+<script src="kp-i18n.js?v=34"></script>
 <script src="kp-i18n-load.js?v=2"></script>
 <script src="engine/engine-site-facts.js?v=1.9.11"></script>
 <script src="kp-site-info.js?v=3"></script>
