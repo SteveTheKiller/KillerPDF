@@ -165,6 +165,31 @@ public sealed class DocumentTabLayoutTests
         Assert.Contains("MaterializeDeferred(", api[show..(show + 400)], StringComparison.Ordinal);
     }
 
+    // A window with nothing open keeps its sidebar shut, so one that takes a tab opens it again for the document.
+    [Fact]
+    public void AWindowThatTakesATabOpensItsSidebar()
+    {
+        string tearOut = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "Shell", "TabTearOut.cs"));
+        string adopt = tearOut[tearOut.IndexOf("private void AdoptMovedTab(", StringComparison.Ordinal)..];
+        int render = adopt.IndexOf("viewer.RenderActiveSessionExt();", StringComparison.Ordinal);
+        int sidebar = adopt.IndexOf("SyncSidebarToDocState(hasDoc: true, startup: false);", StringComparison.Ordinal);
+        Assert.True(render >= 0 && sidebar > render, adopt);
+    }
+
+    // A language picked in one window is for the whole app, so every other window renews its built text too,
+    // and a closed window stops listening.
+    [Fact]
+    public void ALanguagePickedInOneWindowReachesTheOthers()
+    {
+        string root = FindRepositoryRoot();
+        Assert.Contains("FollowLanguageOfOtherWindows();",
+            File.ReadAllText(Path.Combine(root, "Shell", "MainWindow.xaml.cs")), StringComparison.Ordinal);
+        string language = File.ReadAllText(Path.Combine(root, "Shell", "Language.Extras.cs"));
+        Assert.Contains("LocaleManager.LocaleChanged += ", language, StringComparison.Ordinal);
+        Assert.Contains("LocaleManager.LocaleChanged -= ", language, StringComparison.Ordinal);
+        Assert.Contains("RelocalizeDynamicUi();", language, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void DragGhostUsesTheLiveTabPreview()
     {

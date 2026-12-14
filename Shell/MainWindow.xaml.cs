@@ -500,6 +500,7 @@ namespace KillerPDF.Shell
             FollowShortcutRemapChanges();   // a key moved in another window refreshes this one (ShortcutCustomize.cs)
             InitThemePicker();           // ThemeFlyout.cs: the kit's theme menu on the rail's theme button
             InitLanguageMenu();          // Language.cs: the kit's language menu on the rail's language button
+            FollowLanguageOfOtherWindows();   // Language.Extras.cs: a language picked in another window
             SourceInitialized += MainWindow_SourceInitialized;   // Chrome.cs: hook, snap layouts, corners
             SourceInitialized += ChromeExtras_SourceInitialized;
             Closed += MainWindow_Closed;

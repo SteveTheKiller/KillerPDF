@@ -33,6 +33,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Ending a comparison goes back to the page you were on before it.
 - Split view opens with two equal panes when the window has no room to double. The second pane took everything the window grew and could be twice as wide as the first.
 - Dragging a tab to the other pane shows that document's title, pages and outline. They stayed on the document left behind.
+- Moving a tab into a window with nothing open brings that window's sidebar back. It stayed shut until you opened it yourself.
+- Picking a language changes every open window. The others kept their toolbar, page names and menus in the old one.
 - In split view, the footer names the page of the pane you are in, and a page is sharp after you resize the other pane or the window.
 - In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
 - The page size in the footer reads in the right order in those languages. An 8.33 x 10.42 in page was shown as "x 10.42 in 8.33".
