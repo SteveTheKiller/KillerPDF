@@ -290,8 +290,21 @@ public static class TreeExtensions
     /// <summary>Keeps what WPF tracks by itself: the modifiers, the last kind of input, and the window that has the keyboard.</summary>
     internal static void TrackInput()
     {
-        InputElement.KeyDownEvent.AddClassHandler<TopLevel>((top, e) => { Keyboard.Repeating = !Keyboard.Down.Add(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true; Keyboard.Root = top; }, RoutingStrategies.Tunnel, true);
-        InputElement.KeyUpEvent.AddClassHandler<TopLevel>((_, e) => { Keyboard.Down.Remove(e.Key); Keyboard.Modifiers = e.KeyModifiers; }, RoutingStrategies.Tunnel, true);
+        // A menu drawn inside the window instead of in one of its own keeps its keys to itself, so its host is asked too. An event that passes both counts once.
+        KeyEventArgs? pressed = null;
+        Avalonia.Controls.ComboBox? open = null;
+        Avalonia.Controls.ComboBox.IsDropDownOpenProperty.Changed.AddClassHandler<Avalonia.Controls.ComboBox>((box, _) => { if (box.IsDropDownOpen) open = box; else if (open == box) open = null; });
+        void Press(KeyEventArgs e)
+        {
+            if (ReferenceEquals(pressed, e)) return;
+            pressed = e; Keyboard.Repeating = !Keyboard.Down.Add(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true;
+            if (e.Key == Key.Escape && open is { } list) { list.IsDropDownOpen = false; list.Focus(); e.Handled = true; }   // Escape closes an open list, not the dialog it is in
+        }
+        void Release(KeyEventArgs e) { Keyboard.Down.Remove(e.Key); Keyboard.Modifiers = e.KeyModifiers; }
+        InputElement.KeyDownEvent.AddClassHandler<TopLevel>((top, e) => { Press(e); Keyboard.Root = top; }, RoutingStrategies.Tunnel, true);
+        InputElement.KeyDownEvent.AddClassHandler<Avalonia.Controls.Primitives.OverlayPopupHost>((_, e) => Press(e), RoutingStrategies.Tunnel, true);
+        InputElement.KeyUpEvent.AddClassHandler<TopLevel>((_, e) => Release(e), RoutingStrategies.Tunnel, true);
+        InputElement.KeyUpEvent.AddClassHandler<Avalonia.Controls.Primitives.OverlayPopupHost>((_, e) => Release(e), RoutingStrategies.Tunnel, true);
         InputElement.PointerPressedEvent.AddClassHandler<TopLevel>((top, e) => { Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = false; Keyboard.Root = top; PointerCapture.Remember(e); }, RoutingStrategies.Tunnel, true);
     }
 }

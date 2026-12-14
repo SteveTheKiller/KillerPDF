@@ -13,9 +13,7 @@ internal static class NotHereYet
     private static readonly HashSet<string> Labels =
     [
         // Left out of the Document tools panel too: see DocumentTools.cs in wpf2cs.py.
-        "Str_DocumentTools_Preflight", "Str_CM_Title", "Str_DocumentTools_Separations", "Str_DocumentTools_Accessibility",
-        "Str_DocumentTools_StructuralComparison", "Str_Guided_Title", "Str_DocumentTools_Macros", "Str_DocumentTools_DataMerge",
-        "Str_DocumentTools_FormData", "Str_DocumentTools_BookmarkData", "Str_DocumentTools_ProductionLayouts",
+        "Str_DocumentTools_StructuralComparison",
         "Str_Watch_Title", "Str_Menu_Scan", "Str_Menu_ConvertOffice",
         "Str_Ctx_OcrPage", "Str_Ocr_Region", "Str_Ocr_ScanToText", "Str_Lbl_Rotate", "Str_ColorCorrection", "Str_TT_ComparePDFs",
         "Str_KS_FileSize", "Str_KS_SidebarSide", "Str_KS_MoveWindow", "Str_KS_ResizeWindow",

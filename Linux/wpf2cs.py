@@ -181,13 +181,22 @@ LINES['Shell/PageCard.cs'] =[(re.compile(r'new Binding\(nameof\(PageThumbnailVm\
     (re.compile(r'^.*(?:OpenTransformWindow|OcrSelectedPagesToClipboard|BuildComparisonContextItem)\b.*'), '')]   # tools that are not ported yet
 # The Document tools panel leaves out the tools that are not here yet (their names are in Platform/MainWindow.ToolSearch.cs).
 CUT['Shell/DocumentTools.cs'] = [('        var comparison = ', '        return\n        [\n            DocumentToolItem("Str_DocumentTools_Preflight"'),
-    ('    private async void RunDataMerge()', '    private void InsertTableOfContents()'), ('    private void ShowStructuralComparison()', "    // A report reads the tab's file")]
-LINES['Shell/DocumentTools.cs'] = [(re.compile(r'^\s*(?:comparison,|.*\b(?:ConvertNativeDocumentToPdf|OpenPreflightTools|OpenColorManagement|ShowSeparationPreview|OpenAccessibilityTools|OpenGuidedTasks|OpenMacroDialog|RunDataMerge|OpenFormDataTools|OpenBookmarkDataTools|OpenProductionTools), .*)$'), '')]
+    ('    private void ShowStructuralComparison()', "    // A report reads the tab's file")]
+LINES['Shell/DocumentTools.cs'] = [(re.compile(r'^\s*(?:comparison,|.*\bConvertNativeDocumentToPdf, .*)$'), '')]
 # A style reads this one, and XAML here only binds to a property that says its type.
 LINES['Shell/ToolBadge.cs'] = [(re.compile(r'DependencyProperty GlyphProperty = DependencyProperty\.RegisterAttached\('), 'Avalonia.AttachedProperty<string> GlyphProperty = Avalonia.AvaloniaProperty.RegisterAttached<Avalonia.Controls.Control, Avalonia.AvaloniaObject, string>('),
     (re.compile(r'"Glyph", typeof\(string\), typeof\(ToolBadge\), new PropertyMetadata\(string\.Empty\)\)'), '"Glyph", string.Empty)')]
 LINES['Controls/PortfolioStructureDialog.cs'] =[(re.compile(r'OnVisualChildrenChanged\(DependencyObject visualAdded, DependencyObject visualRemoved\)'), 'ChildrenChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)'),
     (re.compile(r'base\.OnVisualChildrenChanged\(visualAdded, visualRemoved\)'), 'base.ChildrenChanged(sender, e)')]
+AUTOMATION_ID = (re.compile(r'\bId\(DependencyObject '), 'Id(StyledElement ')
+LINES['Controls/MacroDialog.cs'] = [(re.compile(r'^(\s*)button\.Click \+= click;'), r'\1button.Click += (s, e) => click(s!, e);')]
+# Reading scanned pages and watched folders are not here yet, so no macro step, guided task or button offers them.
+LINES['Controls/GuidedTasksDialog.cs'] = [AUTOMATION_ID, (re.compile(r'"Str_Guided_Scan(?:Hint)?", (?="Str_Guided_Privacy)'), ''),
+    (re.compile(r'=> \(GuidedTaskKind\)_choice\.SelectedIndex;'), '=> _choice.SelectedIndex is > 0 and var row ? (GuidedTaskKind)(row + 1) : GuidedTaskKind.Email;')]
+LINES['Shell/GuidedTasks.cs'] = [(re.compile(r'EnsureOcrModelsReadyAsync\(owner, token\)'), 'EnsureOcrModelsReadyAsync()'), (re.compile(r'\bOpenFromExternal\(path\)'), 'OpenInNewTab(path)')]
+CUT['Shell/Macros.cs'] = [('            new PdfMacroOperationRegistration(PdfMacroOperation.Ocr,', '            new PdfMacroOperationRegistration(PdfMacroOperation.Redact,'),
+    ('    // Adds a searchable text layer the same way', '    private static PdfMacroFileResult AssertSingleResult(')]
+LINES['Shell/Macros.cs'] = [(re.compile(r'addable, OpenWatchedFolders\)'), 'addable)'), (re.compile(r'^\s*(?:string language = CurrentOcrLanguageString|bool formAware = OcrFormAware).*'), '')]
 # What a page tool did stays up for a moment: the pages it changed are drawn again right after, and that writes the page number.
 for tool in ('PageArrangement', 'DivideSpreads', 'RasterizeRegion', 'ExtractImage', 'DocumentTools'):
     LINES['Shell/%s.cs' % tool] = LINES.get('Shell/%s.cs' % tool, []) + [(re.compile(r'^(\s*)SetStatus\('), r'\1ShowResult(')]
@@ -279,6 +288,8 @@ LINES['Shell/ReplacementLayerBar.cs'] = [(re.compile(r'RoutedEventHandler change
 CLIPBOARD = (re.compile(r'(?<![.\w])Clipboard\.(?=[A-Z])'), 'KillerFamily.Compat.Clipboard.')   # a window has a Clipboard of its own here
 LINES['Shell/TextSettingsBar.cs'] = [CLIPBOARD, (re.compile(r'SelectionTextBrushProperty'), 'SelectionForegroundBrushProperty'), (re.compile(r'^\s*\w+\.SetResourceReference\(TextBox\.SelectionOpacityProperty.*'), '')]
 LINES['Controls/DocumentReportDialog.cs'] = LINES['Controls/MeasurementReportDialog.cs'] = LINES['Shell/KeyboardShortcuts.cs'] = LINES['Shell/AnnotationCard.cs'] = [CLIPBOARD]
+LINES['Controls/AccessibilityReviewDialog.cs'] = [CLIPBOARD, AUTOMATION_ID]
+LINES['Controls/FormRecognitionReviewDialog.cs'] = LINES['Controls/SeparationPreviewDialog.cs'] = [GRAIN_BRUSH]
 # Marks copied here stay the ones to paste until something else is copied. Linux keeps no count of that, so what is on the clipboard is compared.
 LINES['Services/MarkupClipboard.cs'] = [(re.compile(r'GetClipboardSequenceNumber\(\);$'), 'ClipboardPictures.Fingerprint();'), (re.compile(r'^\s*\[DllImport.*'), '')]
 # A section header says whether it is open through the toolkit's own peer (Platform/SectionPeer.cs).
