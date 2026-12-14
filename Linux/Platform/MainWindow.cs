@@ -54,6 +54,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         Avalonia.Application.Current!.RequestedThemeVariant = ThemeManager.Current is KillerPDF.Services.Theme.Light or KillerPDF.Services.Theme.SE98 ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
         ShareGrain();
         ToneToolbar();
+        _viewer.RefreshSelectionAccentExt();
+        _viewer.RebuildTabStripExt();   // 98SE has its own face for the pane and its active tab
         if (!_kbBuilt) return;
         KbLayer layer = _kbLayer;   // the drawn keyboard takes its colors as it is built
         BuildKeyboardView();
