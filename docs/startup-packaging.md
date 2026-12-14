@@ -55,6 +55,11 @@ A completed full dry run writes `bin/Release/net10.0-windows/publish/release-val
 and retains the engine and desktop TRX files beside it. A dry run started with an older
 script has no reusable record. An unsigned dry run cannot authorize reuse.
 
+The same run builds the Linux `.deb` and AppImage into the publish folder. That needs Python on
+the PATH and WSL with `squashfs-tools`, `dpkg` and `binutils`; the script checks for them before
+it builds or signs anything. The Linux packages carry no Authenticode signature. Their hashes
+are in `SHA256SUMS.txt` and in the dry-run record.
+
 Desktop CLI tests use the newly built installer payload's `KillerPDF.App.exe`, selected
 through `KILLERPDF_CLI_TEST_EXE`, instead of a leftover development EXE. The release runner
 and CLI tests reject a mismatched file version, and the runner restores the caller's

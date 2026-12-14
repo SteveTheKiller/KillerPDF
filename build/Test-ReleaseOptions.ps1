@@ -39,7 +39,8 @@ $package=Join-Path $EvidenceRoot 'Package.dll'
 if($LASTEXITCODE -ne 0){throw 'Fixture compilation failed.'}
 foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe')){Copy-Item -LiteralPath $package -Destination (Join-Path $publish $name)}
 Copy-Item -LiteralPath $zip -Destination (Join-Path $publish 'KillerPDF-1.9.2-src.zip')
-$sums=foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','KillerPDF-1.9.2-src.zip')){
+foreach($name in @('killerpdf_1.9.2_amd64.deb','KillerPDF-x86_64.AppImage')){[IO.File]::WriteAllText((Join-Path $publish $name),'fixture '+$name)}
+$sums=foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','killerpdf_1.9.2_amd64.deb','KillerPDF-x86_64.AppImage','KillerPDF-1.9.2-src.zip')){
     $name+' '+(Get-FileHash -LiteralPath (Join-Path $publish $name)).Hash
 }
 [IO.File]::WriteAllLines((Join-Path $publish 'SHA256SUMS.txt'),[string[]]$sums)
@@ -105,8 +106,12 @@ if($RequireStore){
     Write-Output 'PASS reusable DryRun stops before publication and skips the Store.'
 }else{
     if($failure){throw $failure}
-    if(@($events|Where-Object{$_ -like 'gh release create *'}).Count -ne 1){throw 'Release did not reach the modeled GitHub publication boundary.'}
-    if(@($events|Where-Object{$_ -eq 'audit'}).Count -ne 2){throw 'Live dependency audits were not retained.'}
+    $created=@($events|Where-Object{$_ -like 'gh release create *'})
+    if($created.Count -ne 1){throw 'Release did not reach the modeled GitHub publication boundary.'}
+    foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','killerpdf_1.9.2_amd64.deb','KillerPDF-x86_64.AppImage','KillerPDF-1.9.2-src.zip','SHA256SUMS.txt')){
+        if(!$created[0].Contains('\'+$name+' ')){throw "The GitHub release was created without $name."}
+    }
+    if(@($events|Where-Object{$_ -eq 'audit'}).Count -ne 3){throw 'Live dependency audits were not retained.'}
     if(@($events|Where-Object{$_ -like 'signature *'}).Count -ne 12){throw 'Package and embedded signature checks were not retained.'}
     if(@($events|Where-Object{$_ -eq 'store-network'}).Count){throw 'The skipped Store was contacted.'}
     Write-Output 'PASS reusable command skips tests and both Store calls, retaining audits, signatures, checksums and release flow. All publication boundaries were modeled.'

@@ -10,7 +10,9 @@
        and retries the timestamp across three TSA endpoints.
     4. Runs "signtool verify /pa /v" as a post-sign gate - aborts if either signature chain
        is not trusted to an accepted root.
-    5. Builds the GPL source archive, checksums, and publish summary.
+    5. Builds the GPL source archive, the Linux .deb and AppImage, checksums, and publish summary.
+       The Linux packages need Python, and WSL with squashfs-tools, dpkg and binutils. They carry no Authenticode
+       signature; SHA256SUMS.txt covers them.
 
 .PARAMETER CertThumbprint
     Preferred. SHA1 thumbprint of your code-signing certificate (40 hex chars, no spaces).
@@ -223,7 +225,9 @@ Write-Host "    Release date: $releaseDate"
 Write-Host "`n==> Auditing package vulnerabilities..." -ForegroundColor Cyan
 # The app audit does not surface the engine's own package references, and the NuGet engine
 # workflow fails on any engine advisory after the release is already published, so audit both.
-foreach ($auditProject in @($proj, $engineProject)) {
+# The Linux app has packages of its own.
+$linuxProject = Join-Path $PSScriptRoot 'Linux\KillerPDF.Linux.csproj'
+foreach ($auditProject in @($proj, $engineProject, $linuxProject)) {
     $auditOutput = @(dotnet list $auditProject package --vulnerable --include-transitive 2>&1)
     $auditExitCode = $LASTEXITCODE
     $auditText = ($auditOutput | Out-String).TrimEnd()
@@ -289,7 +293,26 @@ if (-not $ReuseDryRun) {
 # Nothing outside this checkout changes until every check has passed: the WinGet fork sync and
 # every push happen in the publish phase at the end (BF-A009).
 
+# The Linux packages go out from the same folder as the Windows ones.
+$linuxDeb      = Join-Path $publishDir "killerpdf_${Version}_amd64.deb"
+$linuxAppImage = Join-Path $publishDir 'KillerPDF-x86_64.AppImage'
+
 if (-not $PublishOnly) {
+
+# 0. Linux packaging preflight, before anything is built or signed
+Write-Host "`n==> Checking the Linux packaging tools..." -ForegroundColor Cyan
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) { throw 'The Linux build needs Python, and python is not on the PATH.' }
+& python --version
+if ($LASTEXITCODE -ne 0) { throw 'The Linux build needs Python, and python does not run.' }
+if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) { throw 'The Linux packages need WSL, which is not installed.' }
+foreach ($tool in @(
+    @{ Name = 'mksquashfs'; Package = 'squashfs-tools' },
+    @{ Name = 'dpkg-deb'; Package = 'dpkg' },
+    @{ Name = 'objdump'; Package = 'binutils' }
+)) {
+    & wsl.exe --exec which $tool.Name
+    if ($LASTEXITCODE -ne 0) { throw "WSL did not find $($tool.Name). The Linux packages need the $($tool.Package) package there." }
+}
 
 # 0. SimplySign preflight
 if (-not $SkipSign) {
@@ -521,12 +544,34 @@ else { $storeBuildArguments += @('-CertName', $CertName) }
 if ($LASTEXITCODE -ne 0) { throw "Microsoft Store installer build failed." }
 Assert-ReleaseArtifactVersion $storeExe "$releaseBuildVersion.0"
 
+# 3c. Linux packages. Both hold the same files, built from scratch in one work folder.
+Write-Host "`n==> Building the Linux packages..." -ForegroundColor Cyan
+$linuxWork = Join-Path $PSScriptRoot 'bin\Release\linux-x64\package'
+if ([IO.Directory]::Exists($linuxWork)) { [IO.Directory]::Delete($linuxWork, $true) }
+foreach ($package in @(
+    @{ Script = 'build\build-deb.ps1'; Path = $linuxDeb },
+    @{ Script = 'build\build-appimage.ps1'; Path = $linuxAppImage }
+)) {
+    # An older package must not stand in for one this run did not make.
+    if ([IO.File]::Exists($package.Path)) { [IO.File]::Delete($package.Path) }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot $package.Script) -OutputDir $publishDir -WorkDir $linuxWork
+    if ($LASTEXITCODE -ne 0) { throw "Linux package build failed: $($package.Script)" }
+    if (-not [IO.File]::Exists($package.Path)) { throw "The Linux build did not produce $($package.Path)." }
+    # Windows PowerShell cannot load the name of an assembly compiled for Linux, so this reads the file version.
+    $linuxVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $linuxWork 'AppDir\usr\lib\killerpdf\KillerPDF.dll')).FileVersion
+    if ($linuxVersion -ne "$releaseBuildVersion.0") { throw "$($package.Script) packed version $linuxVersion, expected $releaseBuildVersion.0." }
+}
+
 } else {
     # PublishOnly: the artifacts from the last full run are the release.
     Write-Host "`n==> PublishOnly: skipping build and sign, using existing artifacts." -ForegroundColor Yellow
     $expectedAssemblyVersion = "$Version.0"
     foreach ($artifact in @($portableExe, $installerExe, $storeExe)) {
         Assert-ReleaseArtifactVersion $artifact $expectedAssemblyVersion
+    }
+    # A Linux package has no version Windows can read. SHA256SUMS.txt below ties both to the run that built them.
+    foreach ($package in @($linuxDeb, $linuxAppImage)) {
+        if (-not [IO.File]::Exists($package)) { throw "Release artifact not found at: $package" }
     }
     $actualThumb = "(existing signature)"
     $actualCN    = "(existing signature)"
@@ -537,13 +582,17 @@ $expectedAssemblyVersion = "$Version.0"
 Test-ReleaseArtifacts -InstallerPath $installerExe -PortablePath $portableExe -StorePath $storeExe `
     -ExpectedVersion $expectedAssemblyVersion -RequireValidSignature (-not $SkipSign) -SkipStartupChecks ([bool]$ReuseDryRun)
 
-Write-Host "`n==> Computing final EXE SHA256 values..." -ForegroundColor Cyan
+Write-Host "`n==> Computing final SHA256 values..." -ForegroundColor Cyan
 $portableHash  = (Get-FileHash $portableExe -Algorithm SHA256).Hash
 $installerHash = (Get-FileHash $installerExe -Algorithm SHA256).Hash
 $storeHash     = (Get-FileHash $storeExe -Algorithm SHA256).Hash
+$debHash       = (Get-FileHash $linuxDeb -Algorithm SHA256).Hash
+$appImageHash  = (Get-FileHash $linuxAppImage -Algorithm SHA256).Hash
 Write-Host "    KillerPDF-Portable.exe : $portableHash" -ForegroundColor Green
 Write-Host "    KillerPDF.exe          : $installerHash" -ForegroundColor Green
 Write-Host "    KillerPDF-Store.exe    : $storeHash" -ForegroundColor Green
+Write-Host "    Linux .deb             : $debHash" -ForegroundColor Green
+Write-Host "    Linux AppImage         : $appImageHash" -ForegroundColor Green
 
 # 5. Source zip
 $srcZipPath = Join-Path $publishDir "KillerPDF-$Version-src.zip"
@@ -565,6 +614,8 @@ if ($PublishOnly -and (Test-Path $sumsPath)) {
         @{ Name = 'KillerPDF.exe'; Hash = $installerHash },
         @{ Name = 'KillerPDF-Portable.exe'; Hash = $portableHash },
         @{ Name = 'KillerPDF-Store.exe'; Hash = $storeHash },
+        @{ Name = [IO.Path]::GetFileName($linuxDeb); Hash = $debHash },
+        @{ Name = [IO.Path]::GetFileName($linuxAppImage); Hash = $appImageHash },
         @{ Name = $srcZip.Name; Hash = $srcHash }
     )) {
         $pattern = '(?im)^' + [regex]::Escape($expected.Name) + '\s+' + [regex]::Escape($expected.Hash) + '\s*$'
@@ -578,6 +629,8 @@ $lines    = [System.Collections.Generic.List[string]]::new()
 $lines.Add("KillerPDF.exe           $installerHash")
 $lines.Add("KillerPDF-Portable.exe  $portableHash")
 $lines.Add("KillerPDF-Store.exe     $storeHash")
+$lines.Add("$([IO.Path]::GetFileName($linuxDeb))  $debHash")
+$lines.Add("$([IO.Path]::GetFileName($linuxAppImage))  $appImageHash")
 if ($srcZip) {
     $srcHash = (Get-FileHash $srcZip.FullName -Algorithm SHA256).Hash
     $lines.Add("$($srcZip.Name.PadRight(23)) $srcHash")
@@ -591,6 +644,8 @@ Write-Host "`n==============================================================" -F
 Write-Host   "  KillerPDF release artifacts" -ForegroundColor White
 Write-Host   "  SETUP   : $installerExe"
 Write-Host   "  PORTABLE: $portableExe"
+Write-Host   "  DEB     : $linuxDeb"
+Write-Host   "  APPIMAGE: $linuxAppImage"
 if ($srcZip) { Write-Host "  SRC  : $($srcZip.FullName)" }
 Write-Host   ""
 Write-Host   "  SHA256 (Setup)      : $installerHash" -ForegroundColor Green
@@ -815,7 +870,7 @@ try {
             Write-Host "    Dry-run validation record: $(Join-Path $publishDir 'release-validation.json')"
         }
         Write-Host "`n==> DryRun: stopping before tag and release." -ForegroundColor Yellow
-        Write-Host "    Would tag $Tag, push it, and publish Setup, Portable, the Microsoft Store installer, the source archive, and SHA256SUMS.txt."
+        Write-Host "    Would tag $Tag, push it, and publish Setup, Portable, the Microsoft Store installer, the Linux .deb and AppImage, the source archive, and SHA256SUMS.txt."
         exit 0
     }
 
@@ -845,7 +900,7 @@ try {
 
     # 11. GitHub release
     Write-Host "`n==> Creating GitHub release..." -ForegroundColor Cyan
-    $assets = @($installerExe, $portableExe, $storeExe)
+    $assets = @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxAppImage)
     if ($srcZip) { $assets += $srcZip.FullName }
     if (Test-Path $sumsPath) { $assets += $sumsPath }
     gh release create $Tag @assets --title "KillerPDF $Tag" --notes-file $notesFile --verify-tag

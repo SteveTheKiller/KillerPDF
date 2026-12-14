@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][string]$EvidenceRoot,
     [ValidateSet('unsigned-store', 'missing-store-payload', 'unsigned-store-inner', 'mismatched-store-version',
         'valid-store', 'checksum-create', 'checksum-replaced-store', 'checksum-missing-store',
-        'checksum-unchanged-store')][string]$Mode = 'unsigned-store')
+        'checksum-unchanged-store', 'checksum-replaced-linux', 'checksum-missing-linux')][string]$Mode = 'unsigned-store')
 
 # Exercise the final release gate offline. No release entry point or package is run.
 # Only Windows signature API results are modeled. Version reads, embedded ZIP inspection,
@@ -105,11 +105,15 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
     $srcPath = Join-Path $fixtureRoot 'KillerPDF-1.9.0-src.zip'
     [IO.File]::Copy($zip, $srcPath)
     $srcZip = Get-Item -LiteralPath $srcPath
+    $linuxDeb = Join-Path $fixtureRoot 'killerpdf_1.9.0_amd64.deb'
+    $linuxAppImage = Join-Path $fixtureRoot 'KillerPDF-x86_64.AppImage'
+    foreach ($file in @($linuxDeb, $linuxAppImage)) { [IO.File]::WriteAllText($file, 'fixture ' + $file) }
     $sumsFile = Join-Path $fixtureRoot 'SHA256SUMS.txt'
     $PublishOnly = $Mode -ne 'checksum-create'
     if ($PublishOnly) {
-        $seed = foreach ($file in @($installerExe, $portableExe, $storeExe, $srcPath)) {
+        $seed = foreach ($file in @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxAppImage, $srcPath)) {
             if ($Mode -eq 'checksum-missing-store' -and $file -eq $storeExe) { continue }
+            if ($Mode -eq 'checksum-missing-linux' -and $file -eq $linuxDeb) { continue }
             [IO.Path]::GetFileName($file) + '  ' + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
         }
         [IO.File]::WriteAllLines($sumsFile, [string[]]$seed, [Text.UTF8Encoding]::new($false))
@@ -118,13 +122,15 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
             $append = [IO.File]::Open($storeExe, [IO.FileMode]::Append, [IO.FileAccess]::Write)
             try { $append.WriteByte(10) } finally { $append.Dispose() }
         }
+        # The AppImage's name has no version in it, so only its checksum tells an old one from a new one.
+        if ($Mode -eq 'checksum-replaced-linux') { [IO.File]::AppendAllText($linuxAppImage, 'changed') }
         if ([Reflection.AssemblyName]::GetAssemblyName($storeExe).Version.ToString() -ne '1.9.0.0') {
             throw 'Replaced Store fixture no longer has the same version.'
         }
     }
     $assignments = @($ast.FindAll({ param($node)
         $node -is [Management.Automation.Language.AssignmentStatementAst] -and
-        $node.Left.Extent.Text -in @('$portableHash', '$installerHash', '$storeHash', '$sumsPath')
+        $node.Left.Extent.Text -in @('$portableHash', '$installerHash', '$storeHash', '$debHash', '$appImageHash', '$sumsPath')
     }, $true) | Sort-Object { $_.Extent.StartOffset })
     foreach ($assignment in $assignments) { . ([scriptblock]::Create($assignment.Extent.Text)) }
     $checksum = $ast.Find({ param($node)
@@ -142,6 +148,11 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
             (Get-FileHash -LiteralPath (Join-Path $evidence 'baseline-sums.txt') -Algorithm SHA256).Hash) {
             throw 'PublishOnly rewrote the valid checksum file.'
         }
+    } elseif ($Mode.EndsWith('-linux', [StringComparison]::Ordinal)) {
+        $changed = if ($Mode -eq 'checksum-missing-linux') { 'killerpdf_1.9.0_amd64.deb' } else { 'KillerPDF-x86_64.AppImage' }
+        if ($observed -notlike "*SHA256SUMS.txt does not match $changed*") {
+            throw "PublishOnly accepted a Linux package its checksums do not cover. Observed: $observed"
+        }
     } elseif ($PublishOnly) {
         if ($observed -notlike '*SHA256SUMS.txt does not match KillerPDF-Store.exe*') {
             throw "WIRE-003: PublishOnly accepted a replaced same-version Store artifact. Observed: $observed"
@@ -151,6 +162,10 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
         $expectedHash = (Get-FileHash -LiteralPath $storeExe -Algorithm SHA256).Hash
         if ([IO.File]::ReadAllText($sumsFile) -notmatch ('(?m)^KillerPDF-Store\.exe\s+' + $expectedHash + '\s*$')) {
             throw 'WIRE-003: newly created checksums omit the exact Store artifact.'
+        }
+        foreach ($file in @($linuxDeb, $linuxAppImage)) {
+            $line = [regex]::Escape([IO.Path]::GetFileName($file)) + '\s+' + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+            if ([IO.File]::ReadAllText($sumsFile) -notmatch ('(?m)^' + $line + '\s*$')) { throw "Newly created checksums omit $file." }
         }
     }
     Write-Output ("PASS final release checksum case: $Mode")

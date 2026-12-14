@@ -13,7 +13,7 @@ public sealed class ReleaseScriptSafetyTests
         string packageScript = File.ReadAllText(Path.Combine(root, "build", "build-portable.ps1"));
 
         Assert.Contains("$SkipSign -and -not $DryRun", script, StringComparison.Ordinal);
-        Assert.Contains("foreach ($auditProject in @($proj, $engineProject))", script,
+        Assert.Contains("foreach ($auditProject in @($proj, $engineProject, $linuxProject))", script,
             StringComparison.Ordinal);
         Assert.Contains("dotnet list $auditProject package --vulnerable --include-transitive", script,
             StringComparison.Ordinal);
