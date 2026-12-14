@@ -1,6 +1,5 @@
 // The toolbar, the find bar, the footer and the theme picker are the Windows window's own: the layout is made from its XAML
-// (wpf2ava.py) and the behavior is its own code (wpf2cs.py). Here is what that code asks of the rest of the window, and the
-// buttons whose features are not ported yet. They keep their place and say so.
+// (wpf2ava.py) and the behavior is its own code (wpf2cs.py). Here is what that code asks of the rest of the window.
 using KillerPDF.Controls;
 using KillerPDF.Services;
 
@@ -168,8 +167,6 @@ public sealed partial class MainWindow
         _ => null,
     };
 
-    // ---- Buttons whose features are not ported yet ----
     private void ShowResult(string text) => SetStatusHeld(text);
     private void Install_Click(object sender, RoutedEventArgs e) { }   // the portable link never shows here
-    /// <summary>One window for now, so files asked for in a new one open as tabs.</summary>
 }

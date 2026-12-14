@@ -87,7 +87,7 @@ static class Check
                 }
                 else if (verb == "shot" && live) Process.Start("grim", rest).WaitForExit();
                 else if (verb == "shot") { Settle(30); using var frame = window.CaptureRenderedFrame(); frame!.Save(rest); answer = $"{frame.PixelSize}"; }
-                else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "wheel" or "key") answer = Hand(window, verb, rest.Split(' '));
+                else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "wheel" or "key" or "pinch" or "altdrag") answer = Hand(window, verb, rest.Split(' '));
                 else if (verb == "down") window.KeyPress(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
                 else if (verb == "up") window.KeyRelease(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
                 else if (verb == "type") window.KeyTextInput(rest);
@@ -170,7 +170,8 @@ static class Check
     private static void Press(TopLevel on, string[] key)
     {
         var held = key[1..].Aggregate(RawInputModifiers.None, (all, name) => all | Enum.Parse<RawInputModifiers>(name));
-        on.KeyPress(Enum.Parse<Key>(key[0]), held, PhysicalKey.None, null); on.KeyRelease(Enum.Parse<Key>(key[0]), held, PhysicalKey.None, null);
+        string? types = key is [[var letter]] ? char.ToLowerInvariant(letter).ToString() : null;   // a plain letter says what it types
+        on.KeyPress(Enum.Parse<Key>(key[0]), held, PhysicalKey.None, types); on.KeyRelease(Enum.Parse<Key>(key[0]), held, PhysicalKey.None, null);
     }
     private static IEnumerable<(string Name, Point At, bool On)> Buttons(Visual top) => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(top).OfType<Avalonia.Controls.Button>().Where(b => b.IsEffectivelyVisible)
         .Select(b => (Avalonia.Automation.AutomationProperties.GetName(b) ?? (b.Content as string) ?? (b.Content as Avalonia.Controls.TextBlock)?.Text ?? "?",
@@ -196,6 +197,27 @@ static class Check
             Press(on, rest); Settle(200); return Menus();
         }
         Point Spot(int i) => new(double.Parse(rest[i]), double.Parse(rest[i + 1]));
+        if (verb == "pinch")   // two fingers around a spot, from one distance apart to another
+        {
+            Point At(double apart) => new(apart / 2, 0);
+            double from = double.Parse(rest[2]), to = double.Parse(rest[3]);
+            var left = on.TouchBegin(Spot(0) - At(from)); var right = on.TouchBegin(Spot(0) + At(from));
+            for (int i = 1; i <= 10; i++)
+            {
+                double apart = from + (to - from) * (i / 10.0);
+                on.TouchMove(left, Spot(0) - At(apart)); on.TouchMove(right, Spot(0) + At(apart)); Settle(20);
+            }
+            on.TouchEnd(left, Spot(0) - At(to)); on.TouchEnd(right, Spot(0) + At(to));
+            Settle(500);
+            return "";
+        }
+        if (verb == "altdrag")   // Alt and the right button
+        {
+            on.MouseDown(Spot(0), Avalonia.Input.MouseButton.Right, RawInputModifiers.Alt);
+            on.MouseMove(Spot(2), RawInputModifiers.Alt | RawInputModifiers.RightMouseButton); Settle(50);
+            on.MouseUp(Spot(2), Avalonia.Input.MouseButton.Right, RawInputModifiers.Alt); Settle(200);
+            return $"{window.Position}, {window.ClientSize}, {Menus()}";
+        }
         var button = verb == "rclick" ? Avalonia.Input.MouseButton.Right : Avalonia.Input.MouseButton.Left;
         on.MouseMove(Spot(0), verb == "drop" ? RawInputModifiers.LeftMouseButton : RawInputModifiers.None); Settle(30);
         if (verb == "move") { Settle(300); return Menus(); }

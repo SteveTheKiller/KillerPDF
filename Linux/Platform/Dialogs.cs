@@ -4,8 +4,6 @@ using KillerPdf.Engine.Authoring;
 
 namespace KillerPDF.Controls
 {
-    /// <summary>Alt and drag moves a window by the desktop here, not by the app.</summary>
-    internal static class AltDrag { internal static void SetIsEnabled(AvaloniaObject window, bool on) { } }
     /// <summary>The desktop draws the window's edge here.</summary>
     internal static class DwmChrome { internal static int? ThemeBorderColorRef() => null; internal static void SetThemeBorder(Window window) { } }}
 

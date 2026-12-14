@@ -1,5 +1,5 @@
 // Opening, changing and saving a document is the Windows window's own code (KEEP in wpf2cs.py). Here is what that code
-// asks of the rest of the window, and the parts that are not ported yet.
+// asks of the rest of the window.
 using KillerPDF.Controls;
 using KillerPDF.Features;
 using KillerPDF.Services;

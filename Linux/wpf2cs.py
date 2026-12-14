@@ -197,10 +197,9 @@ LINES['Shell/ToolbarLayout.cs'] = [(re.compile(r'new TextChangedEventHandler\(')
 CUT['Controls/CustomizeToolbarDialog.cs'] = [('        list.PreviewMouseMove += (_, e) =>', '        // The lists sit in the family well')]
 LINES['Controls/CustomizeToolbarDialog.cs'] = [(re.compile(r'sealed class CustomizeToolbarDialog'), 'sealed partial class CustomizeToolbarDialog'), (re.compile(r'list\.AllowDrop = true;'), 'DragRows(list);'),
     (re.compile(r'!= Theme\.SE98'), '!= KillerPDF.Services.Theme.SE98')]
-# The tool search leaves out what is not here yet, and hands a command's key to this window's own handler (Platform/MainWindow.ToolSearch.cs).
+# The tool search hands a command's key to this window's own handler (Platform/MainWindow.ToolSearch.cs).
 CUT['Shell/ToolSearch.cs'] = [('        // Runs a command from the shortcut table by handing', '        private static Key? ToolSearchKeyFor(')]
-LINES['Shell/ToolSearch.cs'] = [(re.compile(r'if \(!seen\.Add\(labelKey\)\) return;'), 'if (NotHereYet.Contains(labelKey) || !seen.Add(labelKey)) return;'),
-    (re.compile(r'FindResource\("ChromeButton"\)'), '_windowFrame.FindResource("ChromeButton")'), (re.compile(r'^\s*LocationChanged \+='), '            PositionChanged +='),
+LINES['Shell/ToolSearch.cs'] = [(re.compile(r'FindResource\("ChromeButton"\)'), '_windowFrame.FindResource("ChromeButton")'), (re.compile(r'^\s*LocationChanged \+='), '            PositionChanged +='),
     (re.compile(r'Reference\(VisibilityProperty'), 'Reference(UIElement.VisibilityProperty'), (re.compile(r'^\s*PreviewMouseDown \+='), '            this.PreviewMouseDown +='),
     (re.compile(r'e\.Key == Key\.System \? e\.SystemKey : e\.Key'), 'e.Key'), (re.compile(r'^\s*private \(Key Key, ModifierKeys Modifiers, Key SystemKey\)\? _syntheticShortcut;'), '')]
 # Closing asks what it asks on Windows. There is no update restart or fade here: the desktop closes the window its own way.
@@ -480,22 +479,21 @@ LINES['Controls/AppSettingsDialog.cs'] = [(re.compile(r'^(\s*)LinkConfirm = Chec
     (re.compile(r'Rows\(StartupUpdateCheck, WhatsNew, restoreRow\)'), 'Rows(WhatsNew, restoreRow)'),
     (re.compile(r'CloseToTray\.Focus\(\)'), '(CloseToTray.Parent is null ? ShowShortcuts : CloseToTray).Focus()'),(re.compile(r'\(StyleProperty,'), '(ThemeProperty,'),
     (re.compile(r'is Style comboStyle\) RestoreSession\.Style ='), 'is Avalonia.Styling.ControlTheme comboStyle) RestoreSession.Theme =')]
-# The About card. It opens in the main window only. What updates the app comes in once there is a release to update to.
+# The About card, and above a dialog (Platform/MainWindow.AboutHost.cs). What updates the app comes in once there is a release to update to.
 CUT['Shell/About.Extras.cs'] = [('        // ---- About above dialogs and tool windows', '        // ---- Card content that never varies')]
 LINES['Shell/About.Extras.cs'] = [(re.compile(r'IAboutTray, IAboutUpdateRestart'), 'IAboutTray'),
-    (re.compile(r'^\s*(?:if \(_aboutHost is null && .*|if \(ReferenceEquals\(overlay, AboutOverlay\) && _aboutHost .*|Controls\.GrainTexture\.Track\((?:About|WhatsNew)GrainBrush\);)'), ''),
+    (re.compile(r'^\s*Controls\.GrainTexture\.Track\((?:About|WhatsNew)GrainBrush\);'), ''),
     (re.compile(r'Loc\("Str_Tagline"\)'), lambda _: r'Loc("Str_Tagline").Replace("Windows", "Linux").Replace("উইন্ডোজ", "লিনাক্স")'),   # the Bengali text spells the name in its own letters
     (re.compile(r'new Hyperlink\(new Run\(text\)\)'), 'new Hyperlink'), (re.compile(r'^(\s*)TextDecorations = null$'), r'\1TextDecorations = null, Text = text'),
-    (re.compile(r'\belse FadePanelOut\(overlay\);'), 'FadePanelOut(overlay);'), (re.compile(r' \?\? _aboutHost \?\? this'), ' ?? this')]
+]
 KEEP['Features/About/AboutController.Extras.cs'] = [('        // An unsigned build has no thumbprint', '        partial void UpdateNotVerified(')]
 LINES['Features/About/AboutController.Extras.cs'] = [(re.compile(r'string\.IsNullOrEmpty\(value\)'), 'value is null or "" or "(none)"')]   # what the kit's Linux stand-in says
 # The shortcuts card, its map and the window that moves keys leave out commands that are not here yet, as the tool search does.
-LINES['Services/ShortcutTable.cs'] = [(re.compile(r'KsAll\.Select\(binding => binding\.LabelKey == CommitTextLabel'), 'KsAll.Where(binding => !Shell.NotHereYet.Contains(binding.LabelKey)).Select(binding => binding.LabelKey == CommitTextLabel')]
 LINES['Shell/ShortcutsOverlay.cs'] = [(re.compile(r'KsGroups\.Where\(g => g\.Right == right\)'), 'KsGroups.Where(g => g.Right == right && ShortcutTable.Rows(false).Any(b => b.Cat == g.Cat))')]
 # The button follows a language switch, and the map keeps its lit layer after a key moves.
 LINES['Shell/ShortcutCustomize.cs'] = [(re.compile(r'customize\.Tag = "customize";'), 'customize.Tag = "customize"; customize.SetResourceReference(ContentProperty, "Str_KS_Customize");'),
     (re.compile(r'Visibility\.Visible\) BuildKeyboardView\(\);'), 'Visibility.Visible) { BuildKeyboardView(); SetKbLayer(_kbLayer); }')]
-LINES['Controls/ShortcutCustomizeDialog.cs'] = [GRAIN_BRUSH,(re.compile(r'command\.Cat == group\.Cat\)'), 'command.Cat == group.Cat && !Shell.NotHereYet.Contains(command.LabelKey))'),
+LINES['Controls/ShortcutCustomizeDialog.cs'] = [GRAIN_BRUSH,
     (re.compile(r'is Style overlay\) scroll\.Style = overlay;'), 'is Avalonia.Styling.ControlTheme overlay) scroll.Theme = overlay;')]
 SKIP = re.compile(r'\s*(?:using\s+(?:static\s+)?[\w.]+;|namespace |//)')
 

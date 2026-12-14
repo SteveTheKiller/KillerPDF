@@ -150,7 +150,7 @@ public class UserControl : Avalonia.Controls.UserControl
     protected object FindResource(object key) => TryFindResource(key) ?? throw new KeyNotFoundException(key.ToString());
     protected static readonly MouseRoute PreviewMouseDownEvent = new("down", true);
     protected EventHook<MouseButtonEventArgs> PreviewMouseLeftButtonDown { get => ((Avalonia.Controls.Control)this).PreviewMouseLeftButtonDown; set { } }
-    // A touch pinch is not ported yet; nothing raises these.
+    // Nothing raises these: the toolkit's own gesture calls what they are hooked to (Platform/PdfViewer.Pinch.cs).
     protected static readonly MouseRoute ManipulationStartingEvent = new("", false), ManipulationDeltaEvent = ManipulationStartingEvent, ManipulationCompletedEvent = ManipulationStartingEvent;
     /// <summary>WPF tells a control when its monitor's scaling changes.</summary>
     protected virtual void OnDpiChanged(DpiScale before, DpiScale after) { }
@@ -478,7 +478,7 @@ public sealed class PathGeometry : Avalonia.Media.StreamGeometry
     private bool _drawn;
     /// <summary>Draws the figures once, whichever comes first: freezing, or being asked for an outline.</summary>
     public void Freeze() { if (!_drawn && Figures.Count > 0) Draw(Figures); }
-    public Geometry GetWidenedPathGeometry(Pen pen) { Freeze(); return GetWidenedGeometry((Avalonia.Media.Pen)pen!); }
+    public Geometry GetWidenedPathGeometry(Pen pen) { var edge = Outlines.Widen(this, (Avalonia.Media.Pen)pen!); edge.Freeze(); return edge; }
     public PathGeometry(IEnumerable<PathFigure> figures) => Draw(figures);
     private void Draw(IEnumerable<PathFigure> figures)
     {

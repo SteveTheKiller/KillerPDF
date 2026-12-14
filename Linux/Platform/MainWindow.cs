@@ -40,6 +40,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         }
         StartToolbar();
         InitAppScale();
+        AltDrag.Register();
+        foreach (var pane in Panes) pane.FollowPinch();
         Deactivated += (_, _) => { foreach (var pane in Panes) { pane.EndPanExt(); pane.SyncPanCursorExt(); } };   // a lost mouse-up must not leave the page stuck to the cursor
         AddHandler(KeyDownEvent, OnKeys, RoutingStrategies.Tunnel);
         // The Menu key opens on release, as on Windows: the toolkit takes the release for closing a card that is already up.
@@ -134,6 +136,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (false, Key.F12) when e.KeyModifiers == KeyModifiers.None => ToggleAboutCard,
             (true, Key.OemComma) when !shift => ShowAppSettings,
             (false, Key.F4) when e.KeyModifiers == KeyModifiers.None => () => DocInfo_Click(this, e),
+            (false, Key.F4) when e.KeyModifiers == KeyModifiers.Shift => ShowCurrentFileSize,
             (true, Key.T) when shift => ActiveViewer.ReopenClosedTab,
             (_, Key.Up) when altShift => () => SetTabPlacement(false),
             (_, Key.Down) when altShift => () => SetTabPlacement(true),

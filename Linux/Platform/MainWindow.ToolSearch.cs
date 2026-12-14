@@ -1,19 +1,7 @@
-// The title bar's tool search is Shell/ToolSearch.cs. Here is how a command it finds reaches this window's key handler, and the
-// commands it leaves out because the Linux version does not have them yet. A name comes off the list when its feature goes in.
-using System.Linq;
+// The title bar's tool search is Shell/ToolSearch.cs. Here is how a command it finds reaches this window's key handler.
 using KillerPDF.Services;
 
 namespace KillerPDF.Shell;
-
-/// <summary>The commands the search, the shortcuts card and its map leave out. A class of its own, because the map is made from it
-/// while the window's own values are still being set up.</summary>
-internal static class NotHereYet
-{
-    internal static bool Contains(string labelKey) => Labels.Contains(labelKey);
-    private static readonly HashSet<string> Labels =
-    [
-        "Str_KS_FileSize", "Str_KS_MoveWindow", "Str_KS_ResizeWindow",    ];
-}
 
 public sealed partial class MainWindow
 {

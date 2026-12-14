@@ -1,4 +1,4 @@
-// What the shared viewer asks of its window. A member that belongs to a panel not ported yet says so in the status line.
+// What the shared viewer asks of its window.
 using KillerPDF.Controls;
 using KillerPDF.Features;
 using KillerPDF.Services;
@@ -8,8 +8,6 @@ namespace KillerPDF.Shell;
 
 public sealed partial class MainWindow
 {
-    private void NotPorted(string what) => SetStatus(what + " is not in the Linux version yet.");
-
     string IShellServices.Loc(string key) => Loc(key);
     internal static string Loc(string key) => Avalonia.Application.Current is { } app && app.TryFindResource(key) is string text ? text : key;
     void IShellServices.SetStatus(string text) => SetStatus(text);

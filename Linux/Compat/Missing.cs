@@ -79,15 +79,28 @@ namespace KillerFamily.Compat
             return asked.IsCompletedSuccessfully ? asked.Result : null;
         }
     }
-    /// <summary>A text field's style travelling on the clipboard is not ported yet, so neither handler is ever called.</summary>
+    /// <summary>What goes along with copied text. The toolkit puts the text itself on the clipboard, and the rest stays in the app,
+    /// which is the only one that reads it.</summary>
     public sealed class DataObject
     {
-        public void SetData(string format, object data) { }
-        public object? GetData(string format) => null;
-        public static void AddCopyingHandler(Avalonia.Controls.Control _, Action<object, DataObjectEventArgs> handler) { }
-        public static void AddPastingHandler(Avalonia.Controls.Control _, Action<object, DataObjectEventArgs> handler) { }
+        private static DataObject? _copied;
+        private readonly Dictionary<string, object> _data = [];
+        public void SetData(string format, object data) => _data[format] = data;
+        public object? GetData(string format) => _data.GetValueOrDefault(format);
+        public static void AddCopyingHandler(Avalonia.Controls.TextBox box, Action<object, DataObjectEventArgs> handler)
+        {
+            void Copy(object? _, RoutedEventArgs __) => handler(box, new(_copied = new()));
+            box.CopyingToClipboard += Copy;
+            box.CuttingToClipboard += Copy;
+        }
+        public static void AddPastingHandler(Avalonia.Controls.TextBox box, Action<object, DataObjectEventArgs> handler) => box.PastingFromClipboard += (_, _) =>
+        {
+            if (_copied is not { } copied) return;
+            copied.SetData(DataFormats.UnicodeText, Clipboard.GetText());
+            handler(box, new(copied));
+        };
     }
-    public sealed class DataObjectEventArgs : EventArgs { public DataObject DataObject { get; } = new(); }
+    public sealed class DataObjectEventArgs(DataObject data) : EventArgs { public DataObject DataObject { get; } = data; }
 
     /// <summary>Text that never breaks inside a word: one too long for its line is cut short instead. The toolkit's own control
     /// breaks it when the text is trimmed, though its layout does not, so this builds that layout. Letters may stand past the last line.</summary>
@@ -329,8 +342,7 @@ namespace KillerFamily.Compat
         }
         extension(Geometry geometry)
         {
-            /// <summary>Only saving an erased highlight into the file asks for this, and saving is not ported yet.</summary>
-            public PathGeometry GetFlattenedPathGeometry() => throw new NotSupportedException("Saving an erased highlight is not in the Linux version yet.");
+            public PathGeometry GetFlattenedPathGeometry() => Outlines.Flatten(geometry);
         }
         extension(TextBlock) { public static AvaloniaProperty TextEffectsProperty => TextEffectCollection.Property; }
         extension(ItemsControl items)
