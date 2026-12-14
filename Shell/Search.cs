@@ -142,6 +142,7 @@ namespace KillerPDF.Shell
                     return box;
                 }
                 _searchBox = MakeFindTextBox();
+                _searchBox.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty, "Str_Lbl_Search");
                 _searchBox.KeyDown += SearchBox_KeyDown;
                 _searchBox.TextChanged += SearchBox_TextChanged;
                 _replaceBox = MakeFindTextBox();

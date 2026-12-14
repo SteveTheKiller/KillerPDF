@@ -80,6 +80,7 @@ namespace KillerPDF
         {
             host.Children.Add(UiKit.GroupLabel(label));
             var f = UiKit.Field();
+            System.Windows.Automation.AutomationProperties.SetName(f, label);
             f.Text = value ?? "";
             f.Margin = new Thickness(0, 0, 0, 8);
             // Every field wraps and grows with its content up to a cap, then scrolls - so long titles,

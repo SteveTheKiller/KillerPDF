@@ -17,9 +17,12 @@ internal static class AccessibleControls
         if (_initialized) return;
         _initialized = true;
         Avalonia.Controls.Control.FocusAdornerProperty.OverrideDefaultValue<TemplatedControl>(new FuncTemplate<Avalonia.Controls.Control>(Ring));
-        // The same rule as on Windows: an icon button reads as its tooltip.
-        Avalonia.Controls.Control.LoadedEvent.AddClassHandler<AnyContent>((control, _) => Name(control));
-        Avalonia.Controls.ToolTip.TipProperty.Changed.AddClassHandler<AnyContent>((control, _) => Name(control));
+        // The same rule as on Windows: a control with no words of its own reads as its tooltip.
+        Avalonia.Controls.Control.LoadedEvent.AddClassHandler<TemplatedControl>((control, _) => Name(control));
+        Avalonia.Controls.ToolTip.TipProperty.Changed.AddClassHandler<TemplatedControl>((control, _) => Name(control));
+        // A screen reader keeps the first name it was given until it is told of another, and the toolkit does not tell it.
+        AutomationProperties.NameProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((control, change) =>
+            Avalonia.Automation.Peers.ControlAutomationPeer.FromElement(control)?.RaisePropertyChangedEvent(AutomationElementIdentifiers.NameProperty, change.OldValue, change.NewValue));
     }
 
     private static Avalonia.Controls.Control Ring()
@@ -36,12 +39,13 @@ internal static class AccessibleControls
         return ring;
     }
 
-    private static void Name(AnyContent control)
+    private static void Name(TemplatedControl control)
     {
-        if (control is not (Avalonia.Controls.Button or Avalonia.Controls.ListBoxItem or Avalonia.Controls.TabItem)) return;
+        if (control is not (Avalonia.Controls.Button or Avalonia.Controls.ListBoxItem or Avalonia.Controls.TabItem or Avalonia.Controls.TextBox
+            or Avalonia.Controls.ComboBox or RangeBase)) return;
         string? now = AutomationProperties.GetName(control);
         bool ours = Given.TryGetValue(control, out string? given) && given == now;
-        if (!ours && Readable(now) || Readable(Text(control.Content))) return;
+        if (!ours && Readable(now) || Readable(Text((control as AnyContent)?.Content))) return;
         // WithHint puts its shortcut behind a marker; the name is what comes before it.
         string tip = Text(Avalonia.Controls.ToolTip.GetTip(control)).Split(KillerFamily.Layout.ShortcutHints.HintMarker)[0].Trim();
         if (!Readable(tip)) return;
