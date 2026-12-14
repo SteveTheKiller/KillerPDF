@@ -6,7 +6,7 @@ param(
     # Where the build goes. Nothing is left in the repository except the finished file.
     [string]$WorkDir = (Join-Path ([IO.Path]::GetTempPath()) 'KillerPDF-appimage'),
     [string]$Python = 'python',
-    # The starter that goes in front: github.com/AppImage/type2-runtime.
+    # The starter that goes in front: see third_party\AppImage\VENDORING.md.
     [string]$Runtime,
     # Stops before packing and leaves the AppDir in WorkDir.
     [switch]$AppDirOnly
@@ -19,7 +19,9 @@ $projectDir = Split-Path -Parent $PSScriptRoot
 $source = Join-Path $projectDir 'Linux\AppImage'
 if (-not $OutputDir) { $OutputDir = Join-Path $projectDir "bin\$Configuration\linux-x64\publish" }
 if (-not $Runtime) { $Runtime = Join-Path $projectDir 'third_party\AppImage\runtime-x86_64' }
-if (-not $AppDirOnly -and -not [IO.File]::Exists($Runtime)) { throw "The AppImage starter is missing: $Runtime" }
+if ((Get-FileHash -LiteralPath $Runtime -Algorithm SHA256).Hash -ne '2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d') {
+    throw "The AppImage starter is not the one this build was checked with: $Runtime"
+}
 
 function ConvertTo-WslPath([string]$Path) {
     $full = [IO.Path]::GetFullPath($Path)
@@ -49,6 +51,7 @@ foreach ($name in 'KillerPDF', 'KillerPDF.dll', 'KillerPdf.Engine.dll', 'libopen
 $licenses = Join-Path $appDir 'usr\share\doc\killerpdf'
 New-Item -ItemType Directory -Force -Path $licenses | Out-Null
 Copy-Item (Join-Path $projectDir 'LICENSE'), (Join-Path $projectDir 'engine\THIRD-PARTY-NOTICES.txt'), (Join-Path $source 'THIRD-PARTY-NOTICES-LINUX.txt') $licenses
+Copy-Item (Join-Path $projectDir 'third_party\AppImage\LICENSE.txt') (Join-Path $licenses 'appimage-runtime-LICENSE.txt')
 $packages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget\packages' }
 $deps = [IO.File]::ReadAllText((Join-Path $app 'KillerPDF.deps.json')) | ConvertFrom-Json
 foreach ($library in $deps.libraries.PSObject.Properties) {
