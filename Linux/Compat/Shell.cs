@@ -162,7 +162,7 @@ public static class ShellExtensions
         {
             get => e is Canvas c ? c.LayoutTransform : e is Grid g ? g.LayoutTransform : e is ScaledStack s ? s.LayoutTransform : e is Border { Child: ScaledBody b } ? b.LayoutTransform : (e as UserControl)?.LayoutTransform ?? new MatrixTransform(Matrix.Identity);
             set { if (e is Canvas c) c.LayoutTransform = value; else if (e is Grid g) g.LayoutTransform = value; else if (e is UserControl u) u.LayoutTransform = value; else if (e is ScaledStack s) s.LayoutTransform = value;
-                else if (e is Border border) ScaledBody.In(border).LayoutTransform = value;
+                else if (e is Border { Child: ScaledBody inside }) inside.LayoutTransform = value;
                 else if (e is Avalonia.Controls.Shapes.Shape) { e.RenderTransformOrigin = RelativePoint.TopLeft; e.RenderTransform = value; } }   // a shape is only ever placed by its corner
         }
         public bool IsMouseOver => e.IsPointerOver;
@@ -308,20 +308,9 @@ public class Grid : Avalonia.Controls.Grid
     protected override Size ArrangeOverride(Size final) { base.ArrangeOverride(final / Scale); return final; }
 }
 
-/// <summary>What a border with a LayoutTransform holds. Avalonia's Border cannot scale itself, so its content does; a height it was given is the caller's to scale.</summary>
-internal sealed class ScaledBody : Grid
-{
-    internal static ScaledBody In(Border border)
-    {
-        if (border.Child is ScaledBody has) return has;
-        var child = border.Child;
-        border.Child = null;
-        var body = new ScaledBody();
-        if (child != null) body.Children.Add(child);
-        border.Child = body;
-        return body;
-    }
-}
+/// <summary>What a border with a LayoutTransform holds. Avalonia's Border cannot scale itself, so its content does; a height it was given is the caller's to scale.
+/// wpf2ava.py puts it in the borders that scale: swapping it in later would take their content out of the window for a moment.</summary>
+public sealed class ScaledBody : Grid;
 
 /// <summary>A stack panel with WPF's LayoutTransform.</summary>
 public class ScaledStack : StackPanel

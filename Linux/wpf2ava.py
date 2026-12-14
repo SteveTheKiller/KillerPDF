@@ -261,6 +261,9 @@ def conv(e,intemplate=False):
     rowtype[0]=outer
     if a.get('x:Name')=='ServicesGrid': a['x:CompileBindings']='False'
     if a.get('x:Name')=='SidebarRailStack': tag='c:ScaledStack'   # its icons shrink to the room they have
+    if a.get('x:Name') in('TabStripBorder','ToolbarRowBorder'):   # what is in it grows with the app's size, see ScaledBody
+        inside=[c for c in ch if not(isinstance(c,El) and c.tag.startswith('Border.'))]
+        ch=[c for c in ch if c not in inside]+[El('c:ScaledBody',{},inside)]
     if tag=='DataGrid': tag='c:SharedDataGrid'
     if tag=='TextBox': tag='c:TextBox'
     if tag=='TextBlock' and a.get('TextWrapping')=='WrapWithOverflow': tag='c:WholeWordText'
