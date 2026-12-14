@@ -1995,6 +1995,15 @@ namespace KillerPDF.Controls
             double? restoreHorizontalOffset = null, double? restoreVerticalOffset = null, double? restoreTrueZoom = null)
         {
             DocumentSession? expectedSession = _active;
+            // #555: a launch that names a page lays out there from the start. Going to the page afterwards
+            // loses to the fit and scroll queued below.
+            if (expectedSession?.LaunchPage is int launchPage)
+            {
+                expectedSession.LaunchPage = null;
+                initialPage = LaunchTarget.PageIndex(launchPage, ReadPageCount);
+                restoreVerticalOffset = null;
+                if (_viewMode == ViewMode.Grid) _gridScrollToPage = initialPage;
+            }
             if (expectedSession != null && (restoreFitMode || autoFit))
             {
                 ClearPendingTrueZoom();

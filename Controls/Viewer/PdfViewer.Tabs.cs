@@ -68,6 +68,7 @@ namespace KillerPDF.Controls
             public double? PreGridTrueZoom;
             public EditTool Tool = EditTool.Select;   // active editing tool, remembered per document
             public int PageIndex;
+            public int? LaunchPage;                    // #555: page a launch asked for, counted from 1, until the first layout shows it
             public bool IsDirty;
             public string? SavedStateIdentity;
             public StampSpec? StampSpec;
@@ -734,6 +735,7 @@ namespace KillerPDF.Controls
             // incoming session is already active, so those layout-only events can overwrite its
             // saved offsets with the outgoing tab's position before the deferred restore runs.
             double sh = session.ScrollH, sv = session.ScrollV;
+            bool launched = session.LaunchPage is not null;
 
             FileNameLabel.Text = System.IO.Path.GetFileName(_active.OriginalFile ?? "");
             _annotationCanvas.Children.Clear();
@@ -744,6 +746,7 @@ namespace KillerPDF.Controls
                 restoreVerticalOffset: session.View.IsContinuous() ? session.ScrollV : null);
             Host?.ViewerNavigationChanged(this);
             SetTool(_active.Tool); // restore this document's active editing tool (and its tool bar)
+            if (launched) return;  // a launch named its own page, so the place the tab was left at stays behind
 
             // Restore the saved scroll position after the Background zoom pass queued inside
             // BootstrapDocumentView has run (ContextIdle is lower priority than Background).
@@ -839,6 +842,7 @@ namespace KillerPDF.Controls
             target.ProofPreferenceNoticeKey = null;
             target.PreviousProofPreferences = null;
             target.PreserveInitialProofOnLoad = false;
+            target.LaunchPage = null;
             SetActiveSession(target);
             ApplySessionState(target);     // blank live fields (target has no document yet)
             target.LoadRollback = new TabLoadRollback(prev, createdNew);
@@ -920,8 +924,9 @@ namespace KillerPDF.Controls
         // Open a PDF in its own tab (reusing the current tab if it is empty). If the same file is
         // already open in an unedited tab, switch to that tab instead of opening a duplicate.
         // Says whether the tab it opened into is still loading on a background thread.
+        // A page, counted from 1, opens the file there in place of where it was left.
         private Services.TabOpen OpenInNewTab(string path,
-            KillerPdf.Engine.ColorManagement.PdfDocumentProofSettings? initialProof = null)
+            KillerPdf.Engine.ColorManagement.PdfDocumentProofSettings? initialProof = null, int? page = null)
         {
             EnsureInitialSession();
             CommitActiveTextBox();
@@ -930,6 +935,12 @@ namespace KillerPDF.Controls
             var existing = FindOpenSession(path);
             if (existing != null && !existing.IsDirty)
             {
+                if (!ReferenceEquals(existing, _active)) existing.LaunchPage = page;
+                else if (page is int wanted)
+                    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, (Action)(() =>
+                    {
+                        if (ReferenceEquals(existing, _active)) NavigateToPageExt(LaunchTarget.PageIndex(wanted, ReadPageCount));
+                    }));
                 SwitchToTab(existing);
                 SetStatus(string.Format(Loc("Str_St_AlreadyOpen"), System.IO.Path.GetFileName(path)));
                 return new Services.TabOpen(existing.LoadPending, _asyncOpenPending,
@@ -937,6 +948,7 @@ namespace KillerPDF.Controls
             }
 
             var target = BeginTabLoad(out var prev, out bool createdNew);
+            target.LaunchPage = page;
             if (initialProof is not null)
             {
                 target.ProofView.Document.Proof = initialProof;
