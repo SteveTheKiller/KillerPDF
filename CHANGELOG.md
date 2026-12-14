@@ -25,6 +25,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The Outline panel shows new bookmarks right after Create bookmarks from headings, and points at the right pages after Insert table of contents.
 - Grid keeps its pages in order after a page edit. One could end up at the end, so page 3 followed page 1.
 - The zoom box and the footer show the real zoom after a page edit. In Single Page and Two-Page view they could show about half of it until you zoomed again.
+- In Guided tasks, Cancel and Run no longer grow taller when Open appears beside them.
 - In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
 
 ### Changed

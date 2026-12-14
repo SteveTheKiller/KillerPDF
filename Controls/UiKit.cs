@@ -513,7 +513,8 @@ namespace KillerPDF
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
             for (int i = 0; i < buttons.Length; i++)
             {
-                if (i > 0) buttons[i].Margin = new Thickness(8, 0, 0, 0);
+                // The first one too: a margin it came with would make the row taller and stretch the others.
+                buttons[i].Margin = new Thickness(i > 0 ? 8 : 0, 0, 0, 0);
                 row.Children.Add(buttons[i]);
             }
             return row;
