@@ -162,7 +162,7 @@ static class Check
         return found.Count == 0 ? "none" : $"{found.Count}: " + string.Join(" | ", found.Select(f => f.Replace('\n', ' ')));
     }
     private static string Focused(TopLevel on) => string.Join(" < ", (on.FocusManager!.GetFocusedElement() as Visual)?.GetSelfAndVisualAncestors().OfType<Avalonia.Controls.Control>()
-        .Take(6).Select(c => $"{c.GetType().Name}#{c.Name} {c.Bounds.Width:0}x{c.Bounds.Height:0}") ?? ["nothing"]);
+        .Take(6).Select(c => $"{c.GetType().Name}#{c.Name} {c.Bounds.Width:0}x{c.Bounds.Height:0}{(Avalonia.Automation.AutomationProperties.GetName(c) is { } name ? $" '{name}'" : "")}") ?? ["nothing"]);
     private static void Click(TopLevel on, Point at)
     {
         on.MouseMove(at); on.MouseDown(at, Avalonia.Input.MouseButton.Left); on.MouseUp(at, Avalonia.Input.MouseButton.Left);

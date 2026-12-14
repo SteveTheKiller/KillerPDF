@@ -3,31 +3,6 @@ using KillerPDF.Services;
 
 namespace KillerPDF.Controls
 {
-    /// <summary>What the reading surface needs from the viewer that shows the document.</summary>
-    internal interface IDocumentReadingSource
-    {
-        int PageCount { get; }
-        int CurrentPage { get; }
-        object Version { get; }
-        PageReadingText PageText(int page);
-        IReadOnlyList<Rect> ScreenRects(int page, int startCaret, int endCaret);
-        (int Page, int Caret)? CaretFromScreenPoint(Point point);
-        IReadOnlyList<(int Page, int Start, int End)> VisibleCaretRanges();
-        void Select(int startPage, int startCaret, int endPage, int endCaret);
-        (int StartPage, int StartCaret, int EndPage, int EndCaret)? Selection { get; }
-        void ScrollToPage(int page);
-        void ScrollToCaret(int page, int caret, bool? alignToTop = null) => ScrollToPage(page);
-        event Action? TextChanged;
-        event Action? SelectionChanged;
-    }
-
-    /// <summary>The border around the document's pages. Reading it aloud and from the keyboard is not ported yet,
-    /// so it never takes the keyboard: a click here would, where WPF leaves it with the scrolling panel around the pages.</summary>
-    internal sealed class DocumentSurface : Border
-    {
-        internal IDocumentReadingSource? Source { get; set; }
-    }
-
     /// <summary>A highlighter mark as a translucent shape. The multiplied look of the Windows build is not ported yet.</summary>
     internal static class HighlighterLook
     {
