@@ -33,6 +33,8 @@
     <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <ProjectReference Include="..\engine\KillerPdf.Engine\KillerPdf.Engine.csproj" />
+    <!-- The engine picks its JPEG 2000 library by the machine that builds it, so a build made on Windows has to bring Linux's. -->
+    <None Include="..\third_party\OpenJPEG\linux-x64\libopenjp2.so" Link="libopenjp2.so" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Shared Include="..\Controls\Viewer\*.cs;..\Features\IShellServices.cs;..\Features\Viewer\*.cs;..\Features\Search\*.cs;..\Models\*.cs;..\Services\**\*.cs" />
