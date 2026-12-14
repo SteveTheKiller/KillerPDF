@@ -66,10 +66,26 @@ LINES['Services/UiFontStack.cs'] = [(re.compile(r'"\./Fonts/#Killer Sans(?: UI)?
 LINES['Models/PageThumbnailVm.cs'] = [(re.compile(r'\bEncodeToBitmapSource\('), 'Pixels.Picture(')]
 CUT['Shell/SidebarSide.cs'] = [("        /// <summary>The side menu's icon for this side", '    }\n\n    /// <summary>\n    /// The grid track')]
 LINES['Shell/ToolSelection.cs'] = [(re.compile(r'\b(From|To)( +)= new GridLength\((.*)\),'), r'\1\2= \3,'), (re.compile(r'= TimeSpan\.FromMilliseconds\(280\)'), '= new Duration(TimeSpan.FromMilliseconds(280))'), (re.compile(r'\bEasing( +)='), r'EasingFunction\1=')]
-LINES['Shell/SidebarLayout.cs'] = [(re.compile(r'strip \? new Point\(height, 0\) : new Point\(0, height\)'), 'strip ? GradientPoint.Px(height, 0) : GradientPoint.Px(0, height)'),
+CUT['Shell/SidebarLayout.cs'] = [('            SyncPageListScrollBar();\n            // ContentPane, NOT', '            // ContentPane, NOT'),
+    ('            _pageColumnTemplate ??= PageList.ItemTemplate;', '            ApplyPageThumbnailLayout();\n            ScrollViewer.SetVertical')]
+LINES['Shell/SidebarLayout.cs'] = [(re.compile(r'FindName\("(Sidebar|Doc|Sb)'), r'SidebarPart("\1'), (re.compile(r'is not Grid sbOuter'), 'is not Sidebar sbOuter'),
+    # The panes are a control of their own here, and that is what the sidebar stands beside.
+    (re.compile(r'ContentPane is not FrameworkElement docPane'), '_fullScreen || _documentPanes is not FrameworkElement docPane'),
+    (re.compile(r'docPane\.Margin = '), 'ContentPane.Margin = '),
+    (re.compile(r'FlyoutPlacement\.UsePane\(ContentPane, _sidebarSide\)'), 'FlyoutPlacement.UsePane(ContentPane, _windowFrame, _sidebarSide)'),
+    (re.compile(r'tree\.Tag = strip \? "strip" : null;'), 'TreeStrip.Set(tree, strip);'),
+    (re.compile(r'strip \? new Point\(1, 0\) : new Point\(0, 1\)'), 'new RelativePoint(strip ? 1 : 0, strip ? 0 : 1, RelativeUnit.Relative)'), (re.compile(r'^\s*CanContentScroll = false,'), ''),
+    (re.compile(r'strip \? new Point\(height, 0\) : new Point\(0, height\)'), 'strip ? GradientPoint.Px(height, 0) : GradientPoint.Px(0, height)'),
     (re.compile(r'\b(StartPoint|EndPoint) = new Point\('), r'\1 = GradientPoint.Px('),
     (re.compile(r'new MouseEventArgs\($'), 'Mouse.LastMove);'), (re.compile(r'^\s*(?:Mouse\.PrimaryDevice, Environment\.TickCount\)|\{ RoutedEvent = .*\}\);)$'), ''),
     (re.compile(r'new ScrollChangedEventHandler\(\(_, _\) => SyncPageListEdgeFades\(\)\)'), '(EventHandler<ScrollChangedEventArgs>)((_, _) => SyncPageListEdgeFades())')]
+LINES['Controls/ColumnFlowPanel.cs'] = [(re.compile(r'\bInternalChildren\b'), 'Children')]
+# Which page goes in which row, and the guessed heights. The rest is Platform/PageThumbnailSpreadPanel.cs.
+CUT['Controls/PageThumbnailSpreadPanel.cs'] = [('    public static readonly DependencyProperty FirstPageAloneProperty', '    private const double EstimatedRowHeight'),
+    ('    private readonly Dictionary<UIElement, int> _indices', '    private double _width;'), ('    private int? _bringIndex;', '    /// <summary>Counted work for tests'),
+    ('    protected override Size MeasureOverride(', '}')]
+LINES['Controls/PageThumbnailSpreadPanel.cs'] = [(re.compile(r'sealed class PageThumbnailSpreadPanel : VirtualizingPanel, IScrollInfo'), 'sealed partial class PageThumbnailSpreadPanel'),
+    (re.compile(r'ItemsControl\.GetItemsOwner\(this\)\?\.Items\.Count'), 'Items.Count')]
 # The Windows window is one class over many files. From these only the parts a reader uses are compiled, each from its
 # first line up to the second one; the rest comes in with the feature that needs it.
 KEEP = {
@@ -78,11 +94,12 @@ KEEP = {
     # A bookmark is dragged inside the window, so that needs no desktop drag (Platform/MainWindow.OutlineDrag.cs).
     'Shell/OutlineDrag.cs': [('        private bool _outlineDragWired;', '        private void WireOutlineDrag()'), ('        private void OutlineDrag_PreviewMouseLeftButtonDown(', '        private void OutlineDrag_PreviewMouseMove('),
         ('        // Selects the bookmark where it landed', '        // Draws the drop spot over the tree')],
-    'Shell/SidebarPanels.cs': [('        private SidebarPanel _sidebarPanel =', '        /// <summary>\n        /// A rail panel button:'), ('        private double SidebarMaxFor(', '        private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons()'), ('        private void SidebarPanelEdit_Click(', '    }\n}')],
+    'Shell/SidebarPanels.cs': [('        private SidebarPanel _sidebarPanel =', '        private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons()'), ('        private void SidebarPanelEdit_Click(', '    }\n}')],
     'Shell/ExpandedShortcuts.cs': [('    private void SelectMeasurement(', '    }\n}')],
-    'Shell/SidebarLayout.cs': [('        private void SidebarGrip_DragStarted(', '        // A Border with a CornerRadius does not clip'), ('        private double _footerMinimumWidth;', "        // The footer's and the strip's scroll buttons"),
-        ("        // A column's icons stack up from the bottom", '        // A column keeps the chevron at the top'), ('        private static void ApplyTreeStripLayout(', '        private void PageList_StripWheel('),
-        ('        private void WirePageListEdgeFades()', '    }\n}')],
+    # The page list's own panels and templates are in Platform/MainWindow.PageList.cs.
+    'Shell/SidebarLayout.cs': [('        private void ApplySidebarSide()', '        // A Border with a CornerRadius does not clip'), ('        private double _footerMinimumWidth;', '        private DataTemplate? _pageColumnTemplate;'),
+        ('        private bool PairedThumbnailsActive =>', '        private bool? _stripPairBook;'), ("        /// <summary>A strip item's padding for its place", '        private void ApplyPageThumbnailLayout()'),
+        ('        private void ApplySidebarOrientation(', '        // The family rail order (RailOrder)'), ('        private static void ApplyTreeStripLayout(', '        private void PageList_StripWheel('), ('        private void WirePageListEdgeFades()', '    }\n}')],
     'Shell/ToolSelection.cs': [('        internal static Cursor CursorForTool(', '    }\n}')],
     'Shell/PageOperations.cs': [('        private static readonly TimeSpan ThumbnailRenderDeadline', '        // Cancels the previous thumbnail background load'), ('        private System.Threading.CancellationTokenSource? _thumbCts', '    }\n}')],
     'Shell/KeyboardShortcuts.cs': [('        // The keys that work while shortcuts are off', '        protected override void OnPreviewKeyDown('), ('        // Full-window overlays are mutually exclusive', '        // ── Jump history'), ('        private bool HasReadingDocument =>', '        // Mouse back / forward buttons'), ('        // One Up/Down arrow press scrolls', '        protected override void OnPreviewKeyUp('), ('        private bool TryToolShortcut(', '        // Alt+Shift+G: Film Grain'), ('        // Ctrl+Shift+N: the keyboard twin','    }\n}')],
@@ -98,7 +115,7 @@ KEEP = {
         ('        void IViewerHost.RunWithViewerContext(', '    }\n}')],
     'Shell/ContextMenu.cs': [('        private void AddOwnerPasswordItem(', '        // Rebuild the shared context menu for a right-click'),('        internal void PopulateContextMenu(', "        // The row's host item draws only"),
         ('        private List<CardTile> ViewTiles()', '        // Deep-copies page pageIdx'), ('        private void DuplicatePage(', '        /// <summary>The Menu key or Shift+F10 in the page list'),   # the page's own menu is above
-        ('        private void OpenSidebarMenu(', '        // The sidebar-side picker rides'), ('        private ContextMenu MakeThemedMenu()', '        private MenuItem MakeTransformMenuItem(')],
+        ('        private void OpenSidebarMenu(', '        private MenuItem MakeTransformMenuItem(')],
     # The window's names for what the viewer holds, so the files below read the same here.
     'Shell/MainWindow.xaml.cs': [('        private PdfWorkingDocument? _doc', '        private Point _dragStartPoint;'), ('        private double _zoomLevel', '        // internal: the viewer control aliases'),
         ('        private FitMode _fitMode', '        private readonly Button _toolCropBtn'), ('        private List<Rectangle> _cropHandles', '        // PDF link overlays'),
@@ -307,13 +324,13 @@ LINES['Controls/PrintPreviewWindow.cs'] = [(re.compile(r'_driverConfirmsNoColor 
     # Typing and pasting into a number box: Platform/PrintPreviewWindow.Job.cs.
     (re.compile(r'box\.PreviewTextInput \+= .*'), 'DigitsOnly(box);'), (re.compile(r'^\s*OverridesDefaultStyle = true,'), ''), (re.compile(r'\bStrokeDashCap\b'), 'StrokeStartLineCap'),
     (re.compile(r'\bAutomationLiveSetting\.'), 'System.Windows.Automation.AutomationLiveSetting.'), (re.compile(r'UIElement\.IsKeyboardFocusedProperty'), 'InputElement.IsFocusedProperty'), GRAIN_BRUSH, CENTERED]
-LINES['Shell/ContextMenu.cs'] = [
+LINES['Shell/ContextMenu.cs'] = [(re.compile(r'RenderTransformOrigin = new Point\(0\.5, 0\.5\)'), 'RenderTransformOrigin = RelativePoint.Center'),
     (re.compile(r'custom\.ClearValue\(ContextMenu\.(\w+)Property\);'), r'custom.\1 = 0;'),
     # A menu about the sidebar's side alone has nothing to show.
     (re.compile(r'\bmenu\.IsOpen = true;'), 'menu.IsOpen = menu.Items.Count > 0;'),
     (re.compile(r'item\.Click \+= click;'), 'item.Click += (s, e) => click(s!, e);')]
 # The list panels: one row is selected at a time, and the panel around a tree scrolls it.
-LINES['Shell/SidebarPanels.cs'] = [(re.compile(r'\bclicked\.IsSelected = true;'), 'if (_sidebarPanelTree is { } shown) shown.SelectedItem = clicked;'),
+LINES['Shell/SidebarPanels.cs'] = [(re.compile(r'FlyoutPlacement\.UsePane\(ContentPane, _sidebarSide\)'), 'FlyoutPlacement.UsePane(ContentPane, _windowFrame, _sidebarSide)'),(re.compile(r'\bclicked\.IsSelected = true;'), 'if (_sidebarPanelTree is { } shown) shown.SelectedItem = clicked;'),
     (re.compile(r'tree\.SelectedItemChanged \+= SidebarPanelTree_SelectedItemChanged;'),
      'tree.SelectionChanged += (_, _) => SidebarPanelTree_SelectedItemChanged(tree, new(null!, tree.SelectedItem!)); ScrollViewer.SetHorizontalScrollBarVisibility(tree, ScrollBarVisibility.Disabled); ScrollViewer.SetVerticalScrollBarVisibility(tree, ScrollBarVisibility.Disabled);')]
 for name in ('Shell/Comments.cs', 'Controls/NativeDiagnosticsDialog.cs'):

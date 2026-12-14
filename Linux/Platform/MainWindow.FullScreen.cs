@@ -10,17 +10,29 @@ public sealed partial class MainWindow
     private WindowState _fsPrevState;
     private double _fsPrevLeft, _fsPrevTop, _fsPrevW, _fsPrevH;
 
+    private (int Column, int Columns, int Row, int Rows) _fsPanePlace;
+
+    private void PlacePanes((int Column, int Columns, int Row, int Rows) at)
+    {
+        Grid.SetColumn(_documentPanes, at.Column); Grid.SetColumnSpan(_documentPanes, at.Columns);
+        Grid.SetRow(_documentPanes, at.Row); Grid.SetRowSpan(_documentPanes, at.Rows);
+    }
+
     private void ApplyFullScreen(bool entering)
     {
         if (_fullScreen == entering) return;
         _fullScreen = entering;
         TitleBarBorder.IsVisible = FooterBorder.IsVisible = ResizeGripDots.IsVisible = _sidebar.IsVisible = !entering;
         ToolbarRowBorder.IsVisible = !entering && !_toolbarHidden;
-        // The documents lie over the sidebar's column too, so the column keeps its width, and may even change it, underneath.
-        Grid.SetColumn(_documentPanes, entering ? 0 : 1);
-        Grid.SetColumnSpan(_documentPanes, entering ? 2 : 1);
-        if (entering) ContentPane.Margin = new Thickness(0);
-        else ContentPane.SetResourceReference(MarginProperty, "SplitHostMargin");
+        // The documents lie over the sidebar's place too, so it keeps its size, and may even change it, underneath.
+        if (entering)
+        {
+            _fsPanePlace = (Grid.GetColumn(_documentPanes), Grid.GetColumnSpan(_documentPanes), Grid.GetRow(_documentPanes), Grid.GetRowSpan(_documentPanes));
+            PlacePanes((0, 3, 0, 2));
+        }
+        else PlacePanes(_fsPanePlace);
+        ContentPane.Margin = entering ? new Thickness(0) : DocPaneInsetMargin();
+        if (!entering) ApplySidebarSide();   // which waits for the end of full screen, so a theme picked meanwhile is followed here
         foreach (var pane in Panes)
         {
             pane.RebuildTabStripExt();   // its strip, and the card's corners, follow _fullScreen

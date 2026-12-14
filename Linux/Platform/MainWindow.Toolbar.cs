@@ -58,7 +58,6 @@ public sealed partial class MainWindow
         VersionLabel.Text = $"v{typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
         // English, so it keeps its own reading order in a right-to-left window. Mirrored, the © lands at the far end.
         FooterVersionCell.Copyright.FlowDirection = FlowDirection.LeftToRight;
-        FlyoutPlacement.UsePane(ContentPane, _windowFrame, SidebarSide.Left);
         ToneToolbar();
         InitToolbarStyle();
         Viewer.DocInvert = App.GetSetting("DocInvert") == "1";
@@ -125,6 +124,10 @@ public sealed partial class MainWindow
         (KeyModifiers.Alt, Key.M) => ToggleToolbarHidden,
         (KeyModifiers.Alt, Key.B) => ToggleToolMenuFloating,
         (KeyModifiers.Alt | KeyModifiers.Shift, Key.G) => _themePicker.ToggleFilmGrain,
+        (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Shift, Key.Left) when !_fullScreen => () => SelectSidebarSide(SidebarSide.Left),
+        (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Shift, Key.Right) when !_fullScreen => () => SelectSidebarSide(SidebarSide.Right),
+        (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Shift, Key.Up) when !_fullScreen => () => SelectSidebarSide(SidebarSide.Top),
+        (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Shift, Key.Down) when !_fullScreen => () => SelectSidebarSide(SidebarSide.Bottom),
         (KeyModifiers.Control | KeyModifiers.Shift, Key.OemPlus or Key.Add) => () => ApplyAppScale(_appScale + AppScaleStep, persist: true),
         (KeyModifiers.Control | KeyModifiers.Shift, Key.OemMinus or Key.Subtract) => () => ApplyAppScale(_appScale - AppScaleStep, persist: true),
         (KeyModifiers.Control | KeyModifiers.Shift, Key.D0 or Key.NumPad0) => () => ApplyAppScale(1, persist: true),

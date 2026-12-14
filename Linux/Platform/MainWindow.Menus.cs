@@ -14,8 +14,6 @@ public sealed partial class MainWindow
     private static readonly Avalonia.Controls.Templates.IControlTemplate NavRowTemplate = new Avalonia.Controls.Templates.FuncControlTemplate<MenuItem>((item, _) =>
         new Avalonia.Controls.Presenters.ContentPresenter { [!Avalonia.Controls.Presenters.ContentPresenter.ContentProperty] = item[!HeaderedSelectingItemsControl.HeaderProperty] });
 
-    /// <summary>Which side the sidebar is on is not a choice here yet.</summary>
-    private static void AppendSidebarSideSection(ContextMenu menu) { }
     private void AddCard(ContextMenu menu, CardTile[] tiles, int columns)
     {
         if (TryFindResource("CardMenu") is Style card) menu.Style = card;

@@ -438,12 +438,11 @@ if __name__=='__main__':
         the handlers, so it gets the parts under their own names and hooks them up."""
         unnamed[0]=0; events.clear(); root=load('Shell/MainWindow.xaml')
         e=next(g for g in root.getElementsByTagName('Grid') if g.getAttribute('x:Name')=='SidebarOuterGrid')
-        later={'PageSelectionCanvas','PageDropIndicator','SidebarStripRow'}
         wired={'SplitPaneRailBtn_Click','ShortcutHelp_Click','LangButton_Click','SettingsButton_Click','ThemeButton_Click','DocInfo_Click','SidebarToggle_Click','SidebarPagesTab_Click','SidebarOutlinesTab_Click','SidebarCommentsTab_Click','SidebarAttachmentsTab_Click','SidebarLayersTab_Click','SidebarSignaturesTab_Click','SidebarDocumentToolsTab_Click','SidebarPanelEdit_Click','OutlineExpandCollapseAll_Click','PageJumpBox_KeyDown','PageJumpBox_GotFocus','PageList_SelectionChanged','OutlineScroll_PreviewMouseWheel','OutlineTree_PreviewMouseRightButtonDown','OutlineTree_PreviewMouseLeftButtonDown','OutlineTree_PreviewKeyDown','SidebarGrip_DragStarted','SidebarGrip_DragCompleted','SidebarGrip_DragDelta'}
         parts=[]; hooks=[]
         for n in list(e.getElementsByTagName('*')):
             name=n.getAttribute('x:Name')
-            if name in later or n.tagName=='DataTemplate.Triggers': dropped['part not here yet '+(name or n.tagName)]+=1; n.parentNode.removeChild(n)
+            if n.tagName=='DataTemplate.Triggers': dropped['thumbnail trigger']+=1; n.parentNode.removeChild(n)
         for n in e.getElementsByTagName('*'):
             name=n.getAttribute('x:Name')
             if n.tagName=='GradientStop' and name: n.removeAttribute('x:Name'); continue

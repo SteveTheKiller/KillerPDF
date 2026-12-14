@@ -1,6 +1,5 @@
 // The sidebar: its layout is made from the Windows window's XAML and its behavior is the Windows window's own code (KEEP
-// in wpf2cs.py). Here is what that code asks of the rest of the window, answered for a sidebar on the left with every
-// panel but Document tools. That one and the other sides are ported with the features they belong to.
+// in wpf2cs.py). Here is what that code asks of the rest of the window. The page list is in MainWindow.PageList.cs.
 using KillerPDF.Controls;
 using KillerPDF.Features;
 using KillerPDF.Services;
@@ -9,10 +8,8 @@ namespace KillerPDF.Shell;
 
 public sealed partial class MainWindow
 {
-    private const double SidebarRailSize = 24;
     private Sidebar SidebarOuterGrid => _sidebar;
-    private const bool _sidebarStripLayout = false;
-    private readonly SidebarSide _sidebarSide = SidebarSide.Left;
+    private SidebarSide _sidebarSide = SidebarSides.Parse(App.GetSetting(SidebarSides.SettingName));
     private bool _sidebarCollapsed, _sidebarShowingOutlines, _outlinesFitted;
     private double _savedPagesWidth = 180, _savedOutlinesWidth = 300;
     private SidebarTrack _sidebarCol = null!;
@@ -26,19 +23,32 @@ public sealed partial class MainWindow
     private GradientStop PageListFadeBottomOuter => FadeStop(3);
     private GradientStop FadeStop(int at) => _pageListEdgeMask!.GradientStops[at];
 
-    private const bool PairedThumbnailsActive = false;
-    private void ApplyPageThumbnailLayout() { }
+    /// <summary>The parts Shell/SidebarLayout.cs places, by the names they have in the Windows window.</summary>
+    private object SidebarPart(string name) => name switch
+    {
+        "SidebarCol" => MainContentGrid.ColumnDefinitions[0], "DocCol" => MainContentGrid.ColumnDefinitions[2],
+        "SbContentCol" => SidebarParts.ColumnDefinitions[0], "SbToggleCol" => SidebarParts.ColumnDefinitions[1],
+        "SbContentRow" => SidebarParts.RowDefinitions[0], "SbToggleRow" => SidebarParts.RowDefinitions[1],
+        "SidebarOuterGrid" => _sidebar, "SidebarBorder" => SidebarBorder, "SidebarToggleStrip" => SidebarToggleStrip,
+        _ => SidebarSplitter,
+    };
+    private Avalonia.Controls.Grid SidebarParts => (Avalonia.Controls.Grid)_sidebar.Content!;
 
     private Grid BesideSidebar(Avalonia.Controls.Control content)
     {
-        var column = new ColumnDefinition { Width = new GridLength(_savedPagesWidth), MinWidth = SidebarRailSize, MaxWidth = SidebarMaxFor(SidebarPanel.Pages) };
-        MainContentGrid.ColumnDefinitions.Add(column);
+        // The Windows window's three columns and two rows. ApplySidebarSide says which of them holds what.
+        MainContentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(_savedPagesWidth) });
+        MainContentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0) });
         MainContentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        _sidebarCol = new SidebarTrack(column);
+        MainContentGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        MainContentGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        _sidebarCol = new SidebarTrack(MainContentGrid.ColumnDefinitions[0]);
         _sidebarPages = new SidebarPageBinding(PageList, PageTotalLabel);
-        Grid.SetColumn(content, 1);
         MainContentGrid.Children.Add(_sidebar);
         MainContentGrid.Children.Add(content);
+        WirePageList();
+        InitRailOrder();
+        HookPageRowWrap();
         WireSidebar();
         WirePageListEdgeFades();
         OutlineTree.SelectionChanged += (_, _) => OutlineTree_SelectedItemChanged(OutlineTree, new(null!, OutlineTree.SelectedItem!));
@@ -53,6 +63,7 @@ public sealed partial class MainWindow
             if (!held.IsXButton1Pressed && !held.IsXButton2Pressed) return;
             NavHistoryGo(held.IsXButton1Pressed); e.Handled = true;
         }, RoutingStrategies.Tunnel);
+        ApplySidebarSide();
         if (App.GetSetting("SidebarCollapsed") == "1")
         {
             _sidebarAutoToggling = true;
@@ -78,26 +89,15 @@ public sealed partial class MainWindow
         UpdateLayout();
     }
 
-    /// <summary>The wheel on the page list, as far a notch as on Windows; the toolkit's own step is shorter.</summary>
-    private void PageList_StripWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    /// <summary>The rail's fixed and movable buttons, and the order they were dragged into. Each panel's button shows only while its panel has something.</summary>
+    private void InitRailOrder()
     {
-        if (FindSidebarDescendant<ScrollViewer>(PageList) is not { } list) return;
-        list.ScrollToVerticalOffset(list.VerticalOffset - KillerFamily.Controls.WheelScroll.Step(e.Delta, System.Windows.SystemParameters.WheelScrollLines, list.ViewportHeight));
-        e.Handled = true;
+        foreach (var (button, _) in RailPanelButtons()) button.Bind(IsVisibleProperty, button.GetObservable(IsEnabledProperty));
+        RailOrder.Attach(SidebarRailStack, [SettingsButton, ThemeButton, LangButton, ShortcutHelpRailBtn],
+            [SplitPaneRailBtn, SidebarPagesTab, SidebarOutlinesTab, SidebarCommentsTab, SidebarAttachmentsTab, SidebarLayersTab, SidebarSignaturesTab, SidebarDocumentToolsTab, DocInfoRailBtn],
+            App.GetSetting(RailOrderSetting), value => App.SetSetting(RailOrderSetting, value));
     }
 
-    private void OpenSidebarPanel(SidebarPanel panel)
-    {
-        if (!_sidebarCollapsed && _sidebarPanel == panel) return;   // the menu a second click opens is about the sides, which are not here yet
-        switch (panel)
-        {
-            case SidebarPanel.Pages: SwitchSidebarToPagesTab(); break;
-            case SidebarPanel.Outlines: SwitchSidebarToOutlinesTab(); break;
-            default: SwitchSidebarToListPanel(panel); break;
-        }
-        if (_sidebarCollapsed) SidebarToggle_Click(this, new RoutedEventArgs());
-        SyncRailPanelButtons();
-    }
     /// <summary>In the order of their Alt keys.</summary>
     private IEnumerable<(Button Button, SidebarPanel Panel)> RailPanelButtons() =>
     [
