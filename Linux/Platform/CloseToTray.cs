@@ -21,7 +21,7 @@ internal sealed class CloseToTray
     private readonly string _appName;
     private readonly Func<string, string> _loc;
     private readonly Func<bool> _isEnabled;
-    private TrayIcon? _icon;
+    private static KeptTrayIcon? _icon;   // one for all windows
     private bool _exitRequested;
 
     /// <summary>Whether this desktop shows icons from apps.</summary>
@@ -91,8 +91,8 @@ internal sealed class CloseToTray
     {
         if (_exitRequested || e.Cancel || !Available || !_isEnabled()) return false;
         if (e is WindowClosingEventArgs { CloseReason: WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown }) return false;
+        if (!ShowIcon()) return false;
         e.Cancel = true;
-        ShowIcon();
         _window.Hide();
         return true;
     }
@@ -103,7 +103,6 @@ internal sealed class CloseToTray
         if (!_window.IsVisible) _window.Show();
         if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
         _window.Activate();
-        HideIcon();
     }
 
     /// <summary>Quits without hiding to the tray. The window comes back and closes the normal way, so its prompts run and can cancel,
@@ -118,28 +117,21 @@ internal sealed class CloseToTray
     private void WindowClosed(object? sender, EventArgs e)
     {
         Open.Remove(this);
-        HideIcon();
-        if (_exitRequested && Open.Count > 0) Open[0].Exit();
+        if (Open.Count == 0) { _icon?.Remove(); _icon = null; }
+        else if (_exitRequested) Open[0].Exit();
     }
 
-    private void ShowIcon()
+    /// <summary>False when the desktop took no icon.</summary>
+    private bool ShowIcon()
     {
-        if (_icon != null) return;
-        var open = new NativeMenuItem(string.Format(_loc("Str_Tray_Open"), _appName));
-        open.Click += (_, _) => ShowWindow();
-        var exit = new NativeMenuItem(_loc("Str_Tray_Exit"));
-        exit.Click += (_, _) => Exit();
-        _icon = new TrayIcon
-        {
-            Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://KillerPDF/Resources/kp-icon.png"))),
-            ToolTipText = _appName, Menu = new NativeMenu { Items = { open, new NativeMenuItemSeparator(), exit } }, IsVisible = true,
-        };
-        _icon.Clicked += (_, _) => ShowWindow();
+        _icon ??= new KeptTrayIcon(_appName, new Uri("avares://KillerPDF/Resources/kp-icon.png"), ShowAll, () => { if (Open.Count > 0) Open[0].Exit(); });
+        return _icon.Show(string.Format(_loc("Str_Tray_Open"), _appName), _loc("Str_Tray_Exit"));
     }
 
-    private void HideIcon()
+    /// <summary>The icon stands for every window that is in the tray. With none there it brings the app to the front.</summary>
+    private static void ShowAll()
     {
-        _icon?.Dispose();
-        _icon = null;
+        var hidden = Open.Where(tray => tray.InTray).ToList();
+        foreach (var tray in hidden.Count > 0 ? hidden : Open.TakeLast(1)) tray.ShowWindow();
     }
 }

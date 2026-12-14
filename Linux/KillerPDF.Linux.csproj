@@ -98,7 +98,7 @@
        fuller version this viewer needs, and takes its place. The other kit files come in with the features that use them. -->
   <ItemGroup>
     <Own Include="*.cs;Compat\*.cs;Platform\*.cs" />
-    <Own Include="Kit\FileDialog.Linux.cs;Kit\ShellIcons.cs;Kit\AppIcon.cs;Kit\AppServices.cs;Kit\ThemeMotif.cs;Kit\Compat\Attached.cs;Kit\Compat\Grids.cs;Kit\Compat\Text.cs" />
+    <Own Include="Kit\FileDialog.Linux.cs;Kit\ShellIcons.cs;Kit\AppIcon.cs;Kit\AppServices.cs;Kit\KeptTrayIcon.cs;Kit\ThemeMotif.cs;Kit\Compat\Attached.cs;Kit\Compat\Grids.cs;Kit\Compat\Text.cs" />
   </ItemGroup>
   <!-- The WPF XAML is translated into gen before every build; nothing under gen is edited or committed. -->
   <ItemGroup>
