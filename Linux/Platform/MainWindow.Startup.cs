@@ -40,9 +40,16 @@ public sealed partial class MainWindow
             else { OpenSidebarForDocument(); ActiveViewer.RenderActiveSessionExt(); }
         }
         else if (files.Length > 0)
-            foreach (var file in files) ActiveViewer.OpenInNewTabExt(Path.GetFullPath(file.Path), page: file.Page);
+            foreach (var file in files) OpenFromExternal(file.Message);
         else RestoreLastSession(["KillerPDF"]);   // the files named at launch are handled above
         // An unanswered bar keeps the stored session as it is, so the list it offers is not written over.
         if (!_sessionPromptPending) App.ReleaseSessionWrites();
+    }
+
+    /// <summary>Brought forward for a file another launch handed over. Some desktops only mark the window as wanting attention instead.</summary>
+    public void RestoreAndActivate()
+    {
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
     }
 }

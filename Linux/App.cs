@@ -10,6 +10,22 @@ namespace KillerPDF;
 public partial class App : Application
 {
     internal static string[] Args = [];
+    /// <summary>This copy's place as the one that is running. Null for a check of the window that found another copy at work.</summary>
+    internal static SingleInstance? Instance;
+    // What the shared delivery code asks for: only Explorer starts the app with Shift held.
+    private const bool StartedWithShift = false;
+    private static readonly System.Diagnostics.Stopwatch SinceStartup = System.Diagnostics.Stopwatch.StartNew();
+
+    /// <summary>What this launch was asked to open: files, by their full paths, and a page a browser handed over. --page goes with the
+    /// first, and each can also name its own, as file.pdf#page=3.</summary>
+    internal static LaunchTarget[] Launches()
+    {
+        int? page = LaunchTarget.FromArguments(Args, File.Exists)?.Page;
+        return [.. Args.Where(a => !a.StartsWith('-')).Select(a => LaunchTarget.FromText(a, File.Exists))
+            .Where(open => File.Exists(open.Path) || ProtocolRegistrar.IsHandoffLaunch(open.Path))
+            .Select((open, i) => new LaunchTarget(File.Exists(open.Path) ? Path.GetFullPath(open.Path) : open.Path, i == 0 ? page ?? open.Page : open.Page))];
+    }
+
     internal static string? Option(string name) { int i = Array.IndexOf(Args, "--" + name); return i >= 0 && i + 1 < Args.Length ? Args[i + 1] : null; }
 
     private static string ConfigRoot => Environment.GetEnvironmentVariable("KILLERPDF_CONFIG")
@@ -124,12 +140,11 @@ public partial class App : Application
         Controls.GrainTexture.Publish();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // --page goes with the first file. Each can also name its own, as file.pdf#page=3.
-            int? page = LaunchTarget.FromArguments(Args, File.Exists)?.Page;
-            desktop.MainWindow = new Shell.MainWindow([.. Args.Where(a => !a.StartsWith('-')).Select(a => LaunchTarget.FromText(a, File.Exists))
-                .Where(file => File.Exists(file.Path)).Select((file, i) => i == 0 ? file with { Page = page ?? file.Page } : file)]);
+            desktop.MainWindow = new Shell.MainWindow(Launches());
+            Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() => DeliverExternalOpen(message)));
             StartFolderAutomationIfConfigured();
-            desktop.Exit += (_, _) => { StopFolderAutomation(); DeleteTempFiles(); };
+            // The place is given up first, so a launch from here on opens a window of its own instead of one that is going away.
+            desktop.Exit += (_, _) => { Instance?.Dispose(); StopFolderAutomation(); DeleteTempFiles(); };
         }
         base.OnFrameworkInitializationCompleted();
     }
@@ -176,6 +191,12 @@ static class Program
         if (args.Length > 1 && args[0] == "--check") return Check.Run(args[1]);
         if (args.Length > 1 && args[0] == "--check-live") return Check.Run(args[1], live: true);
         if (Features.CliRunner.TryRunCli(args, out int result)) return result;
+        App.Instance = SingleInstance.Claim([.. App.Launches().Select(open => open.Message)], out bool failed);
+        if (App.Instance is null)
+        {
+            if (failed) Console.Error.WriteLine("KillerPDF is already running but does not answer.");
+            return failed ? 1 : 0;
+        }
         return AppBuilder.Configure<App>().UsePlatformDetect().With(Fonts).LogToTrace(Avalonia.Logging.LogEventLevel.Warning).StartWithClassicDesktopLifetime(args);
     }
 }

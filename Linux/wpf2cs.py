@@ -107,7 +107,8 @@ KEEP = {
         ('        private void RestoreWindowSettings()', '        // ============================================================\n        // Core helpers'), ('        private DateTime _statusHoldUntil', '        // ============================================================\n        // Search (Ctrl+F)')],
     'Features/Viewer/MainWindowTabStubs.cs': [('        private void OpenInNewTab(', '        /// <summary>The focused pane\'s tab strip'), ('        private bool OtherPaneHasDirtyCopyOf(', '    }\n}')],
     # Which windows are open, and what the closed ones had.
-    'App.xaml.cs': [('        private static readonly HashSet<string> ClosedWindowFiles', '        /// <summary>#513: Shift was down when this process started.')],
+    'App.xaml.cs': [('        private static readonly HashSet<string> ClosedWindowFiles', '        /// <summary>#513: Shift was down when this process started.'),
+        ('        private static void DeliverExternalOpen(', '        // Release the single-instance mutex')],
     'Features/Viewer/MainWindowViewerBridge.cs': [('        internal Controls.PdfViewer.DocumentSession? ActiveSession', '        // Live gesture state, shared'), ('        private System.Threading.Tasks.Task RenderContinuousPages(', '    }\n}')],
     'Features/Viewer/MainWindowViewerStubs.cs': [('        private void RenderAllAnnotations(', '        private void PageJumpBox_KeyDown('), ('        private void ShortcutHelp_Click(', '    }\n}')],
     'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '        internal long SessionEndingEditRevision'), ('        private void CommitEditorsForClose(', '    }\n}')],
@@ -116,7 +117,7 @@ KEEP = {
     'Shell/SystemMenu.cs': [('        private const int SC_SIZE ', '        /// <summary>\n        /// Call from WndProc.'), ('        partial void UseSystemMenuAccessKeys(', '        private void SendSysCommand(')],
     # Opening, saving, merging, exporting and printing.
     'Shell/FileOperations.cs': [('        private bool _asyncOpenPending', '        // ============================================================\n        // File toolbar handlers'),
-        ('        private void New_Click(', '        /// <summary>\n        /// #480'), ('        private void Open_Click(', '    }\n}')],
+        ('        private void New_Click(', '    }\n}')],
     'Shell/DragDrop.cs': [('        // #172/#233: import dropped files into the open document.', '        private void PageList_Drop(')],
     'Shell/TempReload.cs': [('        private void SaveTempAndReload(', '    }\n}')],
     'Shell/DirtyTracking.cs': [('        private long _documentEditRevision;', '        // RenderToPng lives in')],
@@ -171,6 +172,14 @@ LINES['Shell/ToolSearch.cs'] = [(re.compile(r'if \(!seen\.Add\(labelKey\)\) retu
     (re.compile(r'e\.Key == Key\.System \? e\.SystemKey : e\.Key'), 'e.Key'), (re.compile(r'^\s*private \(Key Key, ModifierKeys Modifiers, Key SystemKey\)\? _syntheticShortcut;'), '')]
 # Closing asks what it asks on Windows. There is no update restart, tray or fade here: the desktop closes the window its own way.
 CUT['Shell/WindowChrome.cs'] = CUT.get('Shell/WindowChrome.cs', []) + [('            if (App.UpdateRestartPrepared)', '            // Fold the live (active-tab) dirty flag'), ('            // Fade the whole app out before it really closes', '        }\n    }\n}')]
+# What another launch hands over (Platform/SingleInstance.cs). Nothing here uninstalls the app, and bringing the window forward is in Platform/MainWindow.Startup.cs.
+CUT['App.xaml.cs'] = CUT.get('App.xaml.cs', []) + [('                if (string.Equals(path, UninstallCloseCommand', '                mw.RestoreAndActivate();\n                if (!string.IsNullOrEmpty(path))')]
+CUT['Shell/ExternalOpen.cs'] = [('        public void RestoreAndActivate()', '    }\n}')]
+LINES['Shell/ExternalOpen.cs'] = [(re.compile(r'^\s*App\.InvalidateUpdateRestart\(\);'), ''), (re.compile(r'(InvokeAsync\(\(\) => ConfirmBrowserHost\(next\)\))\.Task;'), r'\1.GetTask();'),(re.compile(r'System\.StringComparer\.OrdinalIgnoreCase'), 'System.StringComparer.Ordinal')]
+# A full path starts with the slash a Windows switch does.
+for name in ('Services/LaunchTarget.cs', 'Services/ImagesToPdfPlan.cs'):
+    LINES[name] = LINES.get(name, []) + [(re.compile(r"argument\.StartsWith\('/'\) \|\| "), ''), (re.compile(r" && !argument\.StartsWith\('/'\)"), ''),
+        (re.compile(r'\.Distinct\(StringComparer\.OrdinalIgnoreCase\)'), '.Distinct()')]
 # Two names that differ only in upper and lower case are two files here.
 OWN_CASE = (re.compile(r'^(?!.*"killerpdf:")(.*)\b(StringCompar(?:ison|er))\.OrdinalIgnoreCase'), r'\1\2.Ordinal')
 for name in ('Services/SessionStore.cs', 'Services/DocStateHistory.cs', 'Services/ClosedTabs.cs', 'Services/RecentFilesList.cs', 'Shell/SessionRestore.cs', 'App.xaml.cs'):

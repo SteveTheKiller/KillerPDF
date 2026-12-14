@@ -33,6 +33,7 @@ static class Check
     {
         _live = live; Headless = !live;
         App.Args = [.. App.Args.Skip(2)];   // what follows the script is the launch to check
+        App.Instance = SingleInstance.Claim([], out _);
         var app = new Avalonia.Controls.ApplicationLifetimes.ClassicDesktopStyleApplicationLifetime();   // as the real app has: copying goes through its main window
         Trace.Listeners.Add(new ConsoleTraceListener());
         if (live) AppBuilder.Configure<App>().UsePlatformDetect().With(Program.Fonts).LogToTrace(Avalonia.Logging.LogEventLevel.Warning).SetupWithLifetime(app);
@@ -108,6 +109,7 @@ static class Check
             if (answers.Count > 0) { failed++; Console.WriteLine("           FAILED, no dialog asked for: " + string.Join(" | ", answers)); answers.Clear(); }
         }
         asked.Stop();
+        App.Instance?.Dispose();
         App.DeleteTempFiles();
         return failed;
     }
