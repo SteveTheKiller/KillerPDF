@@ -121,8 +121,9 @@ namespace KillerPDF.Shell
             }
             RestorePaneB(window.Panes.Count > 1 ? window.Panes[1] : null);
             if (missing.Count > 0)
-                SetStatus(string.Format(Loc("Str_St_SessionMissing"),
-                    string.Join(", ", missing.Select(path => Path.GetFileName(path)))));
+                // Held: the page drawn next reports its own number.
+                SetStatusHeld(string.Format(Loc("Str_St_SessionMissing"),
+                    string.Join(", ", missing.Select(path => Path.GetFileName(path)))), 6000);
             App.ReleaseSessionWrites();
             App.ScheduleSessionSave();
         }
