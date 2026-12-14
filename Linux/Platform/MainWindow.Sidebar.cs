@@ -132,12 +132,37 @@ public sealed partial class MainWindow
         bool waiting = _pageToShow >= 0;
         if (page >= 0) _pageToShow = page;
         if (waiting || page < 0) return;
+        KeepPageShown();
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             int show = _pageToShow;
             if (show < PageList.Items.Count) PageList.ScrollIntoView(show);
+            (_pageKept, _keepsLeft) = (show, 40);
             _pageToShow = -1;   // last, so a request made by that layout does not start another round
         }, Avalonia.Threading.DispatcherPriority.Loaded);
+    }
+    private int _pageKept = -1, _keepsLeft;
+    private bool _pageKeepWired;
+    /// <summary>A row is short until its picture is drawn, so the rows above the shown page push it out of view as theirs arrive.
+    /// It is brought back each time the list's length changes, until the reader scrolls the list. The count ends a list that never settles.</summary>
+    private void KeepPageShown()
+    {
+        if (_pageKeepWired) return;
+        _pageKeepWired = true;
+        bool asked = false;
+        void LetGo(object? sender, RoutedEventArgs e) => _pageKept = -1;
+        PageList.AddHandler(PointerWheelChangedEvent, LetGo, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        PageList.AddHandler(PointerPressedEvent, LetGo, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        PageList.AddHandler(ScrollViewer.ScrollChangedEvent, (_, e) =>
+        {
+            if (asked || _pageKept < 0 || _keepsLeft <= 0 || e.ExtentDelta == default) return;
+            asked = true; _keepsLeft--;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                asked = false;
+                if (_pageToShow < 0 && _pageKept >= 0 && _pageKept < PageList.Items.Count) PageList.ScrollIntoView(_pageKept);
+            }, Avalonia.Threading.DispatcherPriority.Loaded);
+        });
     }
     string IViewerHost.PageJumpText { get => PageJumpBox.Text ?? ""; set => PageJumpBox.Text = value; }
     bool IViewerHost.PageJumpEnabled { set { PageJumpBox.IsEnabled = value; SyncPageNavigationButtons(); } }
