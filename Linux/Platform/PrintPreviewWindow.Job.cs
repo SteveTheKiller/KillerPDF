@@ -26,6 +26,9 @@ namespace KillerPDF
             var packing = new List<Task<PdfContentStreamBuilder>>();
             var gate = new SemaphoreSlim(Math.Clamp(Environment.ProcessorCount / 2, 1, 4));
             int done = 0;
+            PdfContentStreamBuilder[] sheets;
+            try
+            {
             using (var session = await Task.Run(() => PdfPageRenderSession.OpenEngineFirst(_renderPath, _printDpi / 72.0, null, forPrinting: true), cancel))
                 foreach (var sheet in PrintJobTicket.Sheets(indices, layout.NUp, layout.Reverse))
                 {
@@ -55,6 +58,7 @@ namespace KillerPDF
                     }
                     packing.Add(Task.Run(() =>
                     {
+                        int encoded = 0;
                         try
                         {
                             var content = new PdfContentStreamBuilder();
@@ -63,13 +67,32 @@ namespace KillerPDF
                                 cancel.ThrowIfCancellationRequested();
                                 // A PDF counts up from the bottom of the sheet.
                                 content.DrawImage(Encode(p.Picture, gray), p.X * PointsPerDip, height - (p.Y + p.Height) * PointsPerDip, p.Width * PointsPerDip, p.Height * PointsPerDip);
+                                encoded++;
                             }
                             return content;
                         }
-                        finally { gate.Release(); }
+                        finally
+                        {
+                            // Encoding frees each picture; the ones a cancelled or failed sheet never reached are freed here.
+                            for (int i = encoded; i < placed.Count; i++) placed[i].Picture.Dispose();
+                            gate.Release();
+                        }
                     }, CancellationToken.None));
                 }
-            PdfContentStreamBuilder[] sheets = await Task.WhenAll(packing);
+            sheets = await Task.WhenAll(packing);
+            }
+            catch
+            {
+                // The sheets already being packed finish before anything is given up, so none is left running unobserved.
+                try { await Task.WhenAll(packing); }
+                catch (Exception e) when (e is OperationCanceledException or InvalidOperationException or IOException or ArgumentException) { }
+                throw;
+            }
+            finally
+            {
+                foreach (var page in pages) page?.Dispose();
+                gate.Dispose();
+            }
 
             status.Text = S("Str_Print_Sending");
             string file = App.MakeTempFile("printjob");
