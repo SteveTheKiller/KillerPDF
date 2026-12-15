@@ -134,18 +134,27 @@ namespace KillerPDF.Services
         private static unsafe Pix CreateGrayscalePix(Gray image, CancellationToken cancellationToken)
         {
             Pix pix = Pix.Create(image.Width, image.Height, 8);
-            PixData data = pix.GetData();
-            uint* start = (uint*)data.Data.ToPointer();
-            ReadOnlySpan<byte> pixels = image.Pixels.Span;
-            for (int y = 0; y < image.Height; y++)
+            try
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                uint* row = start + y * data.WordsPerLine;
-                int source = y * image.Width;
-                for (int x = 0; x < image.Width; x++)
-                    PixData.SetDataByte(row, x, pixels[source + x]);
+                PixData data = pix.GetData();
+                uint* start = (uint*)data.Data.ToPointer();
+                ReadOnlySpan<byte> pixels = image.Pixels.Span;
+                for (int y = 0; y < image.Height; y++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    uint* row = start + y * data.WordsPerLine;
+                    int source = y * image.Width;
+                    for (int x = 0; x < image.Width; x++)
+                        PixData.SetDataByte(row, x, pixels[source + x]);
+                }
+                return pix;
             }
-            return pix;
+            catch
+            {
+                // A cancelled read would otherwise leave the whole page's native picture behind.
+                pix.Dispose();
+                throw;
+            }
         }
 
         // Tesseract's default is one Otsu threshold for the whole page. A gray scanned sheet or photo on a
