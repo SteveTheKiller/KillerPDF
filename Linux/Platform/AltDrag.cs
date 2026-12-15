@@ -26,6 +26,8 @@ internal static class AltDrag
 
     private static void Press(Window window, PointerPressedEventArgs e)
     {
+        // A window closed in the middle of a resize never sees its button let go; its leftover must not block every other window.
+        if (_sizing is { } stale && !stale.Window.IsVisible) _sizing = null;
         if (e.KeyModifiers != KeyModifiers.Alt || !window.GetValue(IsEnabledProperty) || _sizing != null) return;
         var buttons = e.GetCurrentPoint(null).Properties;
         if (buttons.IsLeftButtonPressed) { e.Handled = true; window.BeginMoveDrag(e); return; }
