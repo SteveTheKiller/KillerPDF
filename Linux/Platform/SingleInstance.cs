@@ -40,7 +40,12 @@ internal sealed class SingleInstance : IDisposable
                     first._path = path;
                     first._socket.Listen(64);
                 }
-                catch (Exception e) when (e is SocketException or IOException or UnauthorizedAccessException or ArgumentException) { System.Diagnostics.Trace.WriteLine(e.Message); }
+                catch (Exception e) when (e is SocketException or IOException or UnauthorizedAccessException or ArgumentException)
+                {
+                    // Holding the lock with nothing listening would leave every later launch waiting on a copy that never answers.
+                    first.Dispose();
+                    return Alone(e);
+                }
                 return first;
             }
             // Tried again for a while: the other copy may be just starting, or just leaving and about to let go of the lock.
