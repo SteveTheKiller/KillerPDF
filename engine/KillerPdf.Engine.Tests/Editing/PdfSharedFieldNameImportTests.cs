@@ -9,6 +9,17 @@ namespace KillerPdf.Engine.Tests.Editing;
 /// <summary>Forms that use the same field names, brought into one document.</summary>
 public sealed class PdfSharedFieldNameImportTests
 {
+    [Theory]
+    [InlineData("this.getField(\"a\\\"b\")", "this.getField(\"a\\\"b_2\")")]
+    [InlineData("this.getField('a\\'b')", "this.getField('a\\'b_2')")]
+    [InlineData("this.getField(\"a\\\\b\")", "this.getField(\"a\\\\b_2\")")]
+    public void AScriptNamingAFieldWithAQuoteOrBackslashFollowsItsNewName(string script, string expected)
+    {
+        var renamed = new Dictionary<string, string> { ["a\"b"] = "a\"b_2", ["a'b"] = "a'b_2", ["a\\b"] = "a\\b_2" };
+
+        Assert.Equal(expected, PdfFieldNameReferences.RewriteScript(script, renamed));
+    }
+
     private const string Resources = "/DR << /Font << /Helv << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >>";
 
     private static string Text(string name, string value, int left = 10, string more = "") =>

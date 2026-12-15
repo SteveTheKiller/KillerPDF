@@ -137,9 +137,10 @@ internal sealed class PdfFieldNameReferences(
                 int after = end + 1;
                 while (after < script.Length && char.IsWhiteSpace(script[after])) after++;
                 bool whole = last != '+' && (after >= script.Length || script[after] != '+');
-                if (whole && TakesFieldName(frames, out bool list) && Replacement(literal, list) is string replacement)
+                // The name is looked up as the script means it, and the new one is written back escaped for the same quote.
+                if (whole && TakesFieldName(frames, out bool list) && Replacement(Unescape(literal), list) is string replacement)
                 {
-                    output.Append(script, copied, start - copied).Append(replacement);
+                    output.Append(script, copied, start - copied).Append(Escape(replacement, current));
                     copied = end;
                 }
                 position = end + 1;
@@ -183,6 +184,41 @@ internal sealed class PdfFieldNameReferences(
             })];
             return changed ? string.Join(',', parts) : null;
         }
+    }
+
+    private static string Unescape(string literal)
+    {
+        if (!literal.Contains('\\')) return literal;
+        var text = new StringBuilder(literal.Length);
+        for (int i = 0; i < literal.Length; i++)
+        {
+            if (literal[i] != '\\' || i + 1 >= literal.Length) { text.Append(literal[i]); continue; }
+            char escaped = literal[++i];
+            if (escaped == 'u' && i + 4 < literal.Length
+                && int.TryParse(literal.AsSpan(i + 1, 4), System.Globalization.NumberStyles.HexNumber, null, out int code))
+            {
+                text.Append((char)code);
+                i += 4;
+                continue;
+            }
+            text.Append(escaped switch { 'n' => '\n', 'r' => '\r', 't' => '\t', 'b' => '\b', 'f' => '\f', 'v' => '\v', '0' => '\0', _ => escaped });
+        }
+        return text.ToString();
+    }
+
+    private static string Escape(string name, char quote)
+    {
+        var text = new StringBuilder(name.Length);
+        foreach (char c in name)
+            text.Append(c switch
+            {
+                '\\' => "\\\\",
+                '\n' => "\\n",
+                '\r' => "\\r",
+                _ when c == quote => "\\" + quote,
+                _ => c.ToString()
+            });
+        return text.ToString();
     }
 
     // The nearest call around the literal decides. Brackets, braces and Array() only hold its arguments.
