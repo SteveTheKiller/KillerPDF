@@ -168,13 +168,20 @@ public sealed class LocalPrintServer : IDisposable
         (all.FirstOrDefault(q => q.FullName == kept) ?? first ?? all.FirstOrDefault())?.GetPrintCapabilities();
         return (all, first);
     });
+    private static (List<PrintQueue> All, PrintQueue? Default)? _last;
+    // Only the first print of a run waits for CUPS. After that the window opens on the last answer while a fresh one is asked for.
     private static (List<PrintQueue> All, PrintQueue? Default) Known
     {
-        get { if (_known == null) Warm(); return _known!.GetAwaiter().GetResult(); }
+        get
+        {
+            if (_known == null) Warm();
+            if (_known!.IsCompleted || _last == null) _last = _known.GetAwaiter().GetResult();
+            return _last.Value;
+        }
     }
     public IEnumerable<PrintQueue> GetPrintQueues(EnumeratedPrintQueueTypes[] _) => Known.All;
     public static PrintQueue? GetDefaultPrintQueue() => Known.Default;
-    public void Dispose() => _known = null;   // asked again the next time
+    public void Dispose() => Warm();   // asked again in the background, ready for the next time
 }
 
 /// <summary>The sheet a printer puts out: the paper a job asks for, or the one the printer has in.</summary>
