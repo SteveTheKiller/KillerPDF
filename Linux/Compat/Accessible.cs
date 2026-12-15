@@ -45,10 +45,15 @@ internal static class AccessibleControls
             or Avalonia.Controls.ComboBox or RangeBase)) return;
         string? now = AutomationProperties.GetName(control);
         bool ours = Given.TryGetValue(control, out string? given) && given == now;
-        if (!ours && Readable(now) || Readable(Text((control as AnyContent)?.Content))) return;
+        if (!ours && Readable(now)) return;
         // WithHint puts its shortcut behind a marker; the name is what comes before it.
         string tip = Text(Avalonia.Controls.ToolTip.GetTip(control)).Split(KillerFamily.Layout.ShortcutHints.HintMarker)[0].Trim();
-        if (!Readable(tip)) return;
+        if (Readable(Text((control as AnyContent)?.Content)) || !Readable(tip))
+        {
+            // A name this gave from a tip that has since gone, or that the control's own words now replace, is taken back.
+            if (ours) { Given.Remove(control); control.ClearValue(AutomationProperties.NameProperty); }
+            return;
+        }
         Given.AddOrUpdate(control, tip);
         AutomationProperties.SetName(control, tip);
     }
