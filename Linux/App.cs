@@ -148,7 +148,9 @@ public partial class App : Application
         FontManager.Current.AddFontCollection(new BuiltInFonts());
         _ = Task.Run(Services.InstalledFontCatalog.Warm);
         ThemeManager.Initialize();
-        if (Option("theme") is { } theme) ThemeManager.Apply(theme == "98SE" ? Theme.SE98 : Enum.Parse<Theme>(theme));
+        // A name that is not a theme is ignored, as an unknown option is, instead of stopping the app before it opens.
+        if (Option("theme") is { } theme && (theme == "98SE" ? Theme.SE98 : Enum.TryParse(theme, out Theme named) && Enum.IsDefined(named) ? named : (Theme?)null) is { } chosen)
+            ThemeManager.Apply(chosen);
         RequestedThemeVariant = ThemeManager.Current is Theme.Light or Theme.SE98 ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
         KillerFamily.Compat.TreeExtensions.TrackInput();
         KillerFamily.Accessibility.AccessibleControls.Initialize();
