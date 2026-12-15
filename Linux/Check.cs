@@ -87,7 +87,15 @@ static class Check
                     var all = app.Windows.OfType<Shell.MainWindow>().Where(w => w.IsVisible).ToList();
                     window = all[int.Parse(rest) - 1]; answer = $"{all.Count} open, this one at {window.Position}, {window.Bounds.Size}, active {window.IsActive}";
                 }
-                else if (verb == "shot" && live) Process.Start("grim", rest).WaitForExit();
+                else if (verb == "shot" && live)
+                {
+                    // The path goes over whole, so one with spaces is still one file, and a failed capture fails the step.
+                    var grim = new ProcessStartInfo("grim");
+                    grim.ArgumentList.Add(rest);
+                    using var capture = Process.Start(grim)!;
+                    capture.WaitForExit();
+                    if (capture.ExitCode != 0) throw new InvalidOperationException($"grim could not capture {rest} (exit {capture.ExitCode}).");
+                }
                 else if (verb == "shot") { Settle(30); using var frame = window.CaptureRenderedFrame(); frame!.Save(rest); answer = $"{frame.PixelSize}"; }
                 else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "wheel" or "key" or "pinch" or "swipe" or "altdrag") answer = Hand(window, verb, rest.Split(' '));
                 else if (verb == "down") window.KeyPress(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
