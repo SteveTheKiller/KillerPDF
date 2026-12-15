@@ -133,7 +133,8 @@ public sealed class ToolOptionsDock : Panel
         if (_bar != null)
         {
             _bar.ZIndex = _floating ? 1 : 0;
-            if (_bar.Child is { } content) { content.Opacity = ShowsStrip ? 0 : 1; content.IsHitTestVisible = !ShowsStrip; }
+            // Minimized, the bar's controls are out of sight, so they are kept out of the Tab order as well.
+            if (_bar.Child is { } content) { content.Opacity = ShowsStrip ? 0 : 1; content.IsHitTestVisible = !ShowsStrip; content.IsEnabled = !ShowsStrip; }
             if (!ShowsStrip) _bar.Clip = null;
         }
         Show(ref _strip, ShowsStrip, () => new Border { Child = Dots(6, Orientation.Horizontal, new(2, 0)), IsHitTestVisible = false });
