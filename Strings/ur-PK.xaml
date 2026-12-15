@@ -1373,6 +1373,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
 پاس ورڈ غلط ہو سکتا ہے، یا فائل درست .pfx / .p12 سرٹیفکیٹ نہیں ہے۔</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">سرٹیفکیٹ لوڈ نہیں ہو سکا:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">دستخط ناکام ہو گئے:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">یہ PDF خراب ہے، اس لیے KillerPDF دستخط سے پہلے اسے ٹھیک کرے گا۔ آپ کے دستخط ٹھیک کی گئی کاپی پر ہوں گے، جو آپ کو نظر آنے والے مواد سے تھوڑی مختلف ہو سکتی ہے۔ پھر بھی دستخط کریں؟</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">نقطے شامل کرنے کے لیے کلک کریں۔ بند کرنے کے لیے پہلے نقطے پر کلک کریں یا ڈبل کلک کریں، Esc منسوخ کرتا ہے، Backspace آخری نقطہ ہٹاتا ہے</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">شکل منسوخ کر دی گئی</sys:String>
 

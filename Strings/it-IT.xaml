@@ -1354,6 +1354,7 @@ Vuoi ridimensionare le pagine a una dimensione supportata? Le pagine manterranno
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Impossibile aprire il certificato.&#10;&#10;La password potrebbe non essere corretta oppure il file non è un certificato .pfx / .p12 valido.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Impossibile caricare il certificato:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Firma non riuscita:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Questo PDF è danneggiato, quindi KillerPDF lo riparerà prima della firma. La firma riguarderà la copia riparata, che potrebbe differire leggermente da ciò che vedi. Firmare comunque?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Fai clic per aggiungere punti: fai clic sul primo punto o fai doppio clic per chiudere, 'Esc' per annullare, 'Backspace' per rimuovere l'ultimo punto</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Forma annullata</sys:String>
 

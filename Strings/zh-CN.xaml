@@ -1347,6 +1347,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">无法打开证书。&#10;&#10;密码可能不正确，或者该文件不是有效的 .pfx / .p12 证书。</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">无法加载证书：</sys:String>
     <sys:String x:Key="Str_Sign_Failed">签名失败：</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">此 PDF 已损坏，因此 KillerPDF 会在签名前修复它。您的签名将针对修复后的副本，它可能与您看到的内容略有不同。仍要签名吗？</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">单击添加点 - 单击第一个点或双击闭合，Esc 取消，Backspace 删除最后一个点</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">形状已取消</sys:String>
     <sys:String x:Key="Str_Err_PrintFailed">打印失败：</sys:String>

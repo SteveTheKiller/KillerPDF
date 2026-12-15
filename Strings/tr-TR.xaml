@@ -1343,6 +1343,7 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Sertifika açılamadı.&#10;&#10;Parola yanlış olabilir veya dosya geçerli bir .pfx / .p12 sertifikası değil.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Sertifika yüklenemedi:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">İmzalama başarısız oldu:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Bu PDF hasarlı, bu yüzden KillerPDF imzalamadan önce onu onaracak. İmzanız, gördüğünüzden biraz farklı olabilecek onarılmış kopyayı kapsayacak. Yine de imzalansın mı?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Nokta eklemek için tıklayın - kapatmak için ilk noktaya tıklayın veya çift tıklayın, Esc iptal eder, Backspace son noktayı siler</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Şekil iptal edildi</sys:String>
     <sys:String x:Key="Str_Err_PrintFailed">Yazdırma başarısız oldu:</sys:String>

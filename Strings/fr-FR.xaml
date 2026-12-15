@@ -1354,6 +1354,7 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Impossible d'ouvrir le certificat.&#10;&#10;Le mot de passe est peut-être incorrect, ou le fichier n'est pas un certificat .pfx / .p12 valide.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Impossible de charger le certificat :</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Échec de la signature :</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Ce PDF est endommagé, KillerPDF va donc le réparer avant la signature. Votre signature portera sur la copie réparée, qui peut légèrement différer de ce que vous voyez. Signer quand même ?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Cliquez pour ajouter des points - cliquez sur le premier point ou double-cliquez pour fermer, Échap annule, Retour arrière supprime le dernier point</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Forme annulée</sys:String>
 

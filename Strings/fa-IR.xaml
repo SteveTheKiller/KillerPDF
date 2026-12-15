@@ -1373,6 +1373,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
 ممکن است گذرواژه نادرست باشد یا فایل یک گواهی .pfx / .p12 معتبر نباشد.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">گواهی بارگذاری نشد:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">امضا ناموفق بود:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">این PDF آسیب دیده است، بنابراین KillerPDF پیش از امضا آن را تعمیر می‌کند. امضای شما نسخهٔ تعمیرشده را در بر می‌گیرد که ممکن است کمی با آنچه می‌بینید فرق داشته باشد. با این حال امضا شود؟</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">برای افزودن نقطه کلیک کنید. برای بستن شکل روی نقطه اول کلیک یا دوبار کلیک کنید، Esc لغو می‌کند، Backspace آخرین نقطه را حذف می‌کند</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">شکل لغو شد</sys:String>
 

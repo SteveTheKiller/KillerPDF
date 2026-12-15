@@ -1345,6 +1345,7 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">無法開啟憑證。&#10;&#10;密碼可能不正確，或該檔案不是有效的 .pfx / .p12 憑證。</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">無法載入憑證：</sys:String>
     <sys:String x:Key="Str_Sign_Failed">簽名失敗：</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">此 PDF 已損毀，因此 KillerPDF 會在簽名前修復它。您的簽名將套用於修復後的副本，可能與您看到的內容略有不同。仍要簽名嗎？</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">按一下新增點 - 按一下第一個點或按兩下閉合，Esc 取消，Backspace 刪除最後一個點</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">形狀已取消</sys:String>
     <sys:String x:Key="Str_Err_PrintFailed">列印失敗：</sys:String>

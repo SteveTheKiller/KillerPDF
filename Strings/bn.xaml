@@ -1343,6 +1343,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">সার্টিফিকেট খোলা যায়নি।&#10;&#10;পাসওয়ার্ড ভুল হতে পারে, অথবা ফাইলটি বৈধ .pfx / .p12 সার্টিফিকেট নয়।</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">সার্টিফিকেট লোড করা যায়নি:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">স্বাক্ষর ব্যর্থ হয়েছে:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">এই PDF টি ক্ষতিগ্রস্ত, তাই স্বাক্ষর করার আগে KillerPDF এটি মেরামত করবে। আপনার স্বাক্ষর মেরামত করা কপিটির উপর প্রযোজ্য হবে, যা আপনি যা দেখছেন তার থেকে সামান্য আলাদা হতে পারে। তবুও স্বাক্ষর করবেন?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">পয়েন্ট যোগ করতে ক্লিক করুন - বন্ধ করতে প্রথম পয়েন্টে ক্লিক বা ডাবল ক্লিক করুন, Esc বাতিল করে, Backspace শেষ পয়েন্ট মুছে দেয়</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">আকৃতি বাতিল হয়েছে</sys:String>
     <sys:String x:Key="Str_Err_PrintFailed">প্রিন্ট ব্যর্থ হয়েছে:</sys:String>

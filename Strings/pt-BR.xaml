@@ -1354,6 +1354,7 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Não foi possível abrir o certificado.&#10;&#10;A senha pode estar incorreta, ou o arquivo não é um certificado .pfx / .p12 válido.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Não foi possível carregar o certificado:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Falha na assinatura:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Este PDF está danificado, então o KillerPDF vai repará-lo antes de assinar. Sua assinatura cobrirá a cópia reparada, que pode ser um pouco diferente do que você vê. Assinar mesmo assim?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Clique para adicionar pontos - clique no primeiro ponto ou clique duas vezes para fechar, Esc cancela, Backspace remove o último ponto</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Forma cancelada</sys:String>
 

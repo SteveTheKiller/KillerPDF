@@ -1362,6 +1362,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Could not open the certificate.&#10;&#10;The password may be incorrect, or the file is not a valid .pfx / .p12 certificate.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Could not load the certificate:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Signing failed:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">This PDF is damaged, so KillerPDF will repair it before signing. Your signature will cover the repaired copy, which may differ slightly from what you see. Sign it anyway?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Click to add points. Click the first point or double-click to close, Esc cancels, Backspace removes the last point</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Shape canceled</sys:String>
 

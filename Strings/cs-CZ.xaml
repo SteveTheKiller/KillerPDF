@@ -1348,6 +1348,7 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Certifikát se nepodařilo otevřít.&#10;&#10;Heslo může být nesprávné, nebo soubor není platný certifikát .pfx / .p12.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Certifikát se nepodařilo načíst:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Podepisování se nezdařilo:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Tento PDF je poškozený, takže ho KillerPDF před podpisem opraví. Váš podpis se bude vztahovat na opravenou kopii, která se může mírně lišit od toho, co vidíte. Přesto podepsat?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Kliknutím přidáte body - kliknutím na první bod nebo dvojklikem uzavřete, Esc zruší, Backspace odebere poslední bod</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Tvar zrušen</sys:String>
     <sys:String x:Key="Str_Err_PrintFailed">Tisk se nezdařil:</sys:String>

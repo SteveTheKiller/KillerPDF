@@ -1361,6 +1361,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">प्रमाणपत्र नहीं खोला जा सका।&#10;&#10;हो सकता है पासवर्ड गलत हो, या फ़ाइल मान्य .pfx / .p12 प्रमाणपत्र न हो।</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">प्रमाणपत्र लोड नहीं किया जा सका:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">हस्ताक्षर करना विफल रहा:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">यह PDF क्षतिग्रस्त है, इसलिए KillerPDF हस्ताक्षर करने से पहले इसे ठीक करेगा। आपका हस्ताक्षर ठीक की गई प्रति पर लागू होगा, जो आपको दिख रही सामग्री से थोड़ी अलग हो सकती है। फिर भी हस्ताक्षर करें?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">बिंदु जोड़ने के लिए क्लिक करें। बंद करने के लिए पहले बिंदु पर क्लिक करें या डबल-क्लिक करें, Esc रद्द करता है, Backspace आख़िरी बिंदु हटाता है</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">आकृति रद्द की गई</sys:String>
 

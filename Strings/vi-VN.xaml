@@ -1354,6 +1354,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Không thể mở chứng chỉ.&#10;&#10;Mật khẩu có thể không đúng hoặc tệp không phải là chứng chỉ .pfx / .p12 hợp lệ.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Không thể tải chứng chỉ:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Ký thất bại:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Tệp PDF này bị hỏng, vì vậy KillerPDF sẽ sửa nó trước khi ký. Chữ ký của bạn sẽ áp dụng cho bản đã sửa, bản này có thể hơi khác so với những gì bạn thấy. Vẫn ký?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Nhấp để thêm điểm - nhấp vào điểm đầu tiên hoặc nhấp đúp để đóng, Esc để hủy, Backspace để xóa điểm cuối cùng</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Đã hủy hình vẽ</sys:String>
 

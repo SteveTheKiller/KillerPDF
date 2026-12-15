@@ -1351,6 +1351,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Nie można otworzyć certyfikatu.&#10;&#10;Hasło może być nieprawidłowe lub plik nie jest prawidłowym certyfikatem .pfx / .p12.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Nie można załadować certyfikatu:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Podpisywanie nie powiodło się:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Ten plik PDF jest uszkodzony, więc KillerPDF naprawi go przed podpisaniem. Twój podpis obejmie naprawioną kopię, która może nieznacznie różnić się od tego, co widzisz. Podpisać mimo to?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Kliknij, aby dodać punkty - kliknij pierwszy punkt lub kliknij dwukrotnie, aby zamknąć, Esc anuluje, Backspace usuwa ostatni punkt</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Kształt anulowany</sys:String>
     <sys:String x:Key="Str_Err_PrintFailed">Drukowanie nie powiodło się:</sys:String>

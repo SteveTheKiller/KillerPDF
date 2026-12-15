@@ -1361,6 +1361,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">인증서를 열 수 없습니다.&#10;&#10;암호가 올바르지 않거나 파일이 유효한 .pfx / .p12 인증서가 아닙니다.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">인증서를 불러올 수 없습니다:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">서명 실패:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">이 PDF는 손상되어 KillerPDF가 서명 전에 복구합니다. 서명은 복구된 사본에 적용되며, 지금 보이는 내용과 조금 다를 수 있습니다. 그래도 서명하시겠습니까?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">클릭하여 점을 추가하세요. 첫 번째 점을 클릭하거나 두 번 클릭하면 닫히고, Esc는 취소, Backspace는 마지막 점을 제거합니다</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">도형이 취소되었습니다</sys:String>
 

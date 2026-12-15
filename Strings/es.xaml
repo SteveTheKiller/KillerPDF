@@ -1343,6 +1343,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">No se pudo abrir el certificado.&#10;&#10;La contraseña puede ser incorrecta, o el archivo no es un certificado .pfx / .p12 válido.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">No se pudo cargar el certificado:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Error al firmar:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Este PDF está dañado, así que KillerPDF lo reparará antes de firmarlo. Su firma cubrirá la copia reparada, que puede diferir ligeramente de lo que ve. ¿Firmar de todos modos?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Haga clic para añadir puntos - haga clic en el primer punto o doble clic para cerrar, Esc cancela, Retroceso elimina el último punto</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Forma cancelada</sys:String>
     <sys:String x:Key="Str_Err_PrintFailed">Error al imprimir:</sys:String>

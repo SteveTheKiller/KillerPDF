@@ -1350,6 +1350,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">A tanúsítvány nem nyitható meg.&#10;&#10;A jelszó hibás lehet, vagy a fájl nem érvényes .pfx / .p12 tanúsítvány.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">A tanúsítvány betöltése nem sikerült:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Az aláírás nem sikerült:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Ez a PDF sérült, ezért a KillerPDF aláírás előtt kijavítja. Az aláírása a javított példányra vonatkozik, amely kissé eltérhet attól, amit lát. Mégis aláírja?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Kattintással pontokat ad hozzá - az első pontra kattintva vagy dupla kattintással zárja, Esc megszakítja, Backspace törli az utolsó pontot</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Alakzat megszakítva</sys:String>
     <sys:String x:Key="Str_Err_PrintFailed">A nyomtatás nem sikerült:</sys:String>

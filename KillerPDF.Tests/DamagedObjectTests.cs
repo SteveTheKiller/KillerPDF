@@ -116,6 +116,15 @@ public sealed class DamagedObjectTests : IDisposable
 
     [Theory]
     [MemberData(nameof(Kinds))]
+    public void SigningSaysWhenItWouldSignAMendedCopy(Damage damage)
+    {
+        Assert.True(PdfEngineIntegration.SigningMends(Write(Pdf(true, damage))));
+        Assert.False(PdfEngineIntegration.SigningMends(Write(Pdf(true, Damage.None), "healthy.pdf")));
+        Assert.False(PdfEngineIntegration.SigningMends(Write(Pdf(true, damage, signed: true), "signed.pdf")));
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
     public void ASnapshotOrSavedCopyReadsStrictlyAndKeepsItsText(Damage damage)
     {
         Action<string>[] ways = [PdfEngineIntegration.MendDamagedCopy,

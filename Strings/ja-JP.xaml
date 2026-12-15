@@ -1354,6 +1354,7 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">証明書を開けませんでした。&#10;&#10;パスワードが間違っているか、ファイルが有効な .pfx / .p12 証明書ではありません。</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">証明書を読み込めませんでした：</sys:String>
     <sys:String x:Key="Str_Sign_Failed">署名に失敗しました：</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">この PDF は破損しているため、KillerPDF は署名の前に修復します。署名の対象は修復されたコピーになり、表示されている内容とわずかに異なる場合があります。それでも署名しますか？</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">クリックで点を追加 - 最初の点をクリックまたはダブルクリックで閉じる、Esc でキャンセル、Backspace で最後の点を削除</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">図形をキャンセルしました</sys:String>
 

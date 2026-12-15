@@ -1361,6 +1361,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Tidak dapat membuka sertifikat.&#10;&#10;Kata sandi mungkin salah, atau file bukan sertifikat .pfx / .p12 yang valid.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Tidak dapat memuat sertifikat:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Penandatanganan gagal:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">PDF ini rusak, jadi KillerPDF akan memperbaikinya sebelum ditandatangani. Tanda tangan Anda akan mencakup salinan yang diperbaiki, yang mungkin sedikit berbeda dari yang Anda lihat. Tetap tandatangani?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Klik untuk menambahkan titik. Klik titik pertama atau klik dua kali untuk menutup, Esc membatalkan, Backspace menghapus titik terakhir</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Bentuk dibatalkan</sys:String>
 

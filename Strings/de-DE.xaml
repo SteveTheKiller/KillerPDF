@@ -1349,6 +1349,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Das Zertifikat konnte nicht geöffnet werden.&#10;&#10;Das Passwort ist möglicherweise falsch oder die Datei ist kein gültiges .pfx- bzw. .p12-Zertifikat.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Das Zertifikat konnte nicht geladen werden:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Signieren fehlgeschlagen:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Diese PDF ist beschädigt, daher repariert KillerPDF sie vor dem Signieren. Ihre Signatur gilt für die reparierte Kopie, die leicht von dem abweichen kann, was Sie sehen. Trotzdem signieren?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Klicken fügt Punkte hinzu - Klick auf den ersten Punkt oder Doppelklick schließt, Esc zum Abbrechen, Rücktaste entfernt den letzten Punkt</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Form abgebrochen</sys:String>
     <sys:String x:Key="Str_Err_PrintFailed">Drucken fehlgeschlagen:</sys:String>

@@ -1354,6 +1354,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Не удалось открыть сертификат.&#10;&#10;Возможно, введен неверный пароль или файл не является действительным .pfx / .p12 сертификатом.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Не удалось загрузить сертификат:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Не удалось выполнить подпись:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Этот PDF повреждён, поэтому KillerPDF исправит его перед подписью. Ваша подпись будет относиться к исправленной копии, которая может немного отличаться от того, что вы видите. Всё равно подписать?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Нажмите, чтобы добавить точки - щелкните первую точку или дважды щелкните, чтобы закрыть, клавиша Esc отменяет, клавиша Backspace удаляет последнюю точку</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Форма отменена</sys:String>
 

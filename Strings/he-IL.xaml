@@ -1373,6 +1373,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
 ייתכן שהסיסמה שגויה, או שהקובץ אינו אישור .pfx / .p12 תקין.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">לא ניתן היה לטעון את האישור:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">החתימה נכשלה:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">קובץ PDF זה פגום, ולכן KillerPDF יתקן אותו לפני החתימה. החתימה שלך תחול על העותק המתוקן, שעשוי להיות שונה מעט ממה שאתה רואה. לחתום בכל זאת?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">יש ללחוץ כדי להוסיף נקודות. לחיצה על הנקודה הראשונה או לחיצה כפולה סוגרת את הצורה, Esc מבטל, Backspace מסיר את הנקודה האחרונה</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">הצורה בוטלה</sys:String>
 

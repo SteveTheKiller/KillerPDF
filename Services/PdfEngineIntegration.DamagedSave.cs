@@ -162,6 +162,14 @@ internal static partial class PdfEngineIntegration
     /// when every object reads, else a mended copy.</summary>
     internal static byte[] MendedSource(byte[] source) => EveryObjectReads(source) ? source : MendBytes(source);
 
+    /// <summary>Whether signing this file would sign a mended copy of it instead of its bytes as they are, so the
+    /// signer can be told first. A healthy file, and one that is protected and so never mended, sign as they are.</summary>
+    internal static bool SigningMends(string path)
+    {
+        byte[] source = File.ReadAllBytes(path);
+        return !ReferenceEquals(MendedSource(source), source);
+    }
+
     /// <summary>Mends a temporary copy some object of which does not read. A healthy copy keeps its bytes, and so
     /// does a protected one.</summary>
     internal static void MendDamagedCopy(string path)

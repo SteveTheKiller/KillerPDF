@@ -1361,6 +1361,7 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Det gick inte att öppna certifikatet.&#10;&#10;Lösenordet kan vara fel, eller så är filen inte ett giltigt .pfx / .p12-certifikat.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Det gick inte att läsa in certifikatet:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Signeringen misslyckades:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Den här PDF-filen är skadad, så KillerPDF reparerar den före signeringen. Din signatur gäller den reparerade kopian, som kan skilja sig något från det du ser. Signera ändå?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Klicka för att lägga till punkter. Klicka på den första punkten eller dubbelklicka för att stänga, Esc avbryter, Backspace tar bort den sista punkten</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Formen avbröts</sys:String>
 

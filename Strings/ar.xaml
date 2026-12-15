@@ -1373,6 +1373,7 @@
 قد تكون كلمة المرور غير صحيحة، أو الملف ليس شهادة .pfx / .p12 صالحة.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">تعذّر تحميل الشهادة:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">فشل التوقيع:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">ملف PDF هذا تالف، لذلك سيصلحه KillerPDF قبل التوقيع. سيشمل توقيعك النسخة المُصلَحة، وقد تختلف قليلًا عما تراه. هل تريد التوقيع على أي حال؟</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">انقر لإضافة نقاط. انقر على النقطة الأولى أو انقر مرتين للإغلاق، ويلغي Esc الرسم، ويزيل Backspace آخر نقطة</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">تم إلغاء الشكل</sys:String>
 

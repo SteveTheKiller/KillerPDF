@@ -448,6 +448,10 @@ namespace KillerPDF
             }
             // A timestamp waits on the server for up to 30 seconds, so show that work is underway.
             if (!Services.OutputOverwrite.StillAsApproved(this, output, approved)) return;
+            // A damaged file is signed as its repaired copy; the signer agrees to that before attesting to it.
+            if (Services.PdfEngineIntegration.SigningMends(_sourcePdf)
+                && KillerDialog.Show(this, L("Str_Sign_MendedAsk"), L("Str_Sign_Name"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
             Mouse.OverrideCursor = Cursors.Wait;
             try
             {

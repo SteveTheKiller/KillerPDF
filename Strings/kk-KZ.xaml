@@ -1245,6 +1245,7 @@ Windows параметрлері - Әдепкі қолданбалар ашыл�
     <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Сертификат ашылмады.&#10;&#10;Құпиясөз қате болуы мүмкін немесе файл жарамды .pfx / .p12 сертификаты емес.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Сертификат жүктелмеді:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Қол қою сәтсіз:</sys:String>
+    <sys:String x:Key="Str_Sign_MendedAsk">Бұл PDF зақымдалған, сондықтан KillerPDF қол қоюдан бұрын оны жөндейді. Қолыңыз жөнделген көшірмеге қойылады, ол көріп тұрғаныңыздан сәл өзгеше болуы мүмкін. Бәрібір қол қоясыз ба?</sys:String>
     <sys:String x:Key="Str_St_ShapeHint">Нүктелер қосу үшін басыңыз - жабу үшін бірінші нүктені басыңыз немесе екі рет басыңыз, Esc болдырмайды, Backspace соңғы нүктені жояды</sys:String>
     <sys:String x:Key="Str_St_ShapeCanceled">Пішін болдырылмады</sys:String>
 
