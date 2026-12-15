@@ -573,6 +573,10 @@ foreach ($package in @(
     foreach ($package in @($linuxDeb, $linuxAppImage)) {
         if (-not [IO.File]::Exists($package)) { throw "Release artifact not found at: $package" }
     }
+    # Without that file, nothing shows the AppImage, whose name has no version, came from this release and not an older run.
+    if (-not $ReuseDryRun -and -not [IO.File]::Exists((Join-Path $publishDir 'SHA256SUMS.txt'))) {
+        throw "PublishOnly needs the SHA256SUMS.txt from the full run that built these artifacts. Run a full release build first."
+    }
     $actualThumb = "(existing signature)"
     $actualCN    = "(existing signature)"
 }
