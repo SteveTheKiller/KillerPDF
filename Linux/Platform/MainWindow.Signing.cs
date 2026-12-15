@@ -19,6 +19,8 @@ public sealed partial class MainWindow
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerReleasedEvent, (_, e) =>
         {
+            // Each pane adds its own handler to the window, so only the pane the drag started in may finish it.
+            if (_signatureDragOrigin is not { } started || !ReferenceEquals(started.Viewer, viewer)) return;
             bool dropped = _signatureDragRunning;
             var origin = _signatureDragOrigin;
             _signatureDragRunning = false; _signatureDragOrigin = null;
