@@ -18,6 +18,8 @@ internal sealed partial class ScanTextReviewDialog
         var box = UiKit.CheckBox("");
         box.VerticalAlignment = VerticalAlignment.Center;
         box.Bind(Avalonia.Controls.Primitives.ToggleButton.IsCheckedProperty, new Avalonia.Data.Binding(nameof(Row.UseText)) { Mode = Avalonia.Data.BindingMode.TwoWay });
+        // The box has no text of its own, so a screen reader names it by the word and page it decides.
+        box.Bind(Avalonia.Automation.AutomationProperties.NameProperty, new Avalonia.Data.Binding(nameof(Row.Label)));
         grid.Children.Add(box);
         grid.Children.Add(WordImage(nameof(Row.ScanImage), 1));
         grid.Children.Add(WordImage(nameof(Row.TextImage), 2));
