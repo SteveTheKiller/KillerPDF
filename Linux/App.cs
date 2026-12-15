@@ -26,6 +26,13 @@ public partial class App : Application
             .Select((open, i) => new LaunchTarget(File.Exists(open.Path) ? Path.GetFullPath(open.Path) : open.Path, i == 0 ? page ?? open.Page : open.Page))];
     }
 
+    /// <summary>What a launch sends to the copy already running. Each message ends at a line break, so a name with a line break or
+    /// another control character in it goes as a file address, which writes them escaped; the listener turns it back into the path.</summary>
+    internal static string Forwarded(LaunchTarget open) =>
+        open.Path.Any(char.IsControl) && Path.IsPathFullyQualified(open.Path)
+            ? new Uri(open.Path).AbsoluteUri + (open.Page is int page ? "#page=" + page.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")
+            : open.Message;
+
     // An option's value is not a file even when a file has that name, and after a bare -- everything is one.
     private static readonly HashSet<string> TakesValue = ["--page", "--theme", "--lang-file"];
     private static IEnumerable<string> Files(string[] args)
@@ -175,7 +182,7 @@ public partial class App : Application
         {
             if (!Check.Running) CatchCrashes();
             desktop.MainWindow = new Shell.MainWindow(Launches());
-            Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() => DeliverExternalOpen(message)));
+            Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() => DeliverExternalOpen(AppPackage.LocalPath(message))));
             StartFolderAutomationIfConfigured();
             // The place is given up first, so a launch from here on opens a window of its own instead of one that is going away.
             desktop.Exit += (_, _) => { Instance?.Dispose(); StopFolderAutomation(); DeleteTempFiles(); };
@@ -225,7 +232,7 @@ static class Program
         if (args.Length > 1 && args[0] == "--check") return Check.Run(args[1]);
         if (args.Length > 1 && args[0] == "--check-live") return Check.Run(args[1], live: true);
         if (Features.CliRunner.TryRunCli(args, out int result)) return result;
-        App.Instance = SingleInstance.Claim([.. App.Launches().Select(open => open.Message)], out bool failed);
+        App.Instance = SingleInstance.Claim([.. App.Launches().Select(App.Forwarded)], out bool failed);
         if (App.Instance is null)
         {
             if (failed) Console.Error.WriteLine("KillerPDF is already running but does not answer.");
