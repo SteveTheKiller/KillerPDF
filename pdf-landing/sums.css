@@ -16,7 +16,7 @@
 .sums-x:hover, .sums-x:focus-visible { background: #c42b1c; color: #fff; }
 .sums-body { padding: 4px 8px 8px; }
 .sums-ver { margin: 4px 0; color: var(--muted); font-size: 13px; }
-.sums-well { padding: 0 8px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0,0,0,0.12); }
+.sums-well { padding: 0 8px; }
 .sum { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 8px 0; }
 .sum + .sum { border-top: 1px solid var(--border); }
 .sum-file { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 13px; color: var(--accent); overflow-wrap: anywhere; }
