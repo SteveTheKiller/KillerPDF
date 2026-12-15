@@ -72,11 +72,14 @@ internal sealed class TiffFile : PictureFrames
         int samples = Int(page, 277, 1), bits = Int(page, 258, 1), compression = Int(page, 259, 1), photometric = Int(page, 262, 0);
         bool separate = Int(page, 284, 1) == 2 && samples > 1, tiled = _pages[page].ContainsKey(322);
         if (bits is not (1 or 2 or 4 or 8 or 16) || samples is < 1 or > 16 || Int(page, 339, 1) == 3) throw Unknown($"{bits}-bit samples");
-        int across = tiled ? Int(page, 322, 0) : width, down = tiled ? Int(page, 323, 0) : Math.Min(height, Int(page, 278, height));
+        // Scanners often write the largest RowsPerStrip there is (2^32 - 1) to mean the whole page is one strip.
+        int across = tiled ? Int(page, 322, 0) : width, down = tiled ? Int(page, 323, 0)
+            : Numbers(page, 278) is [var strip, ..] && strip > 0 ? (int)Math.Min(height, strip) : height;
         long[] starts = Numbers(page, tiled ? 324 : 273), lengths = Numbers(page, tiled ? 325 : 279);
         if (across <= 0 || down <= 0 || starts.Length == 0 || starts.Length != lengths.Length) throw new ArgumentException("This TIFF page has no picture data.");
         int perRow = (width + across - 1) / across, perPlane = perRow * ((height + down - 1) / down);
         int planes = separate ? samples : 1, held = separate ? 1 : samples;
+        if (separate && starts.Length < (long)perPlane * planes) throw new ArgumentException("This TIFF page is missing some of its picture data.");
         byte[] pixels = new byte[checked(width * height * 4)];
         var colors = new Colors(this, page, photometric, bits, samples);
         // One plane at a time would need the whole page at once, so the planes of a block are read together.
