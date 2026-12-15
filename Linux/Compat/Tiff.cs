@@ -84,6 +84,16 @@ internal sealed class TiffFile : PictureFrames
         int perRow = (width + across - 1) / across, perPlane = perRow * ((height + down - 1) / down);
         int planes = separate ? samples : 1, held = separate ? 1 : samples;
         if (separate && starts.Length < (long)perPlane * planes) throw new ArgumentException("This TIFF page is missing some of its picture data.");
+        if (compression == 1)
+        {
+            // Plain samples take exactly their size, so a page whose strips hold less than its rows need is cut short; it is refused
+            // before the page is made, instead of a few bytes growing into gigabytes of padding.
+            long need = 0, have = 0, stripe = (across * (long)held * bits + 7) / 8;
+            for (int block = 0; block < Math.Min(perPlane, starts.Length / planes); block++)
+                need += stripe * (tiled ? down : Math.Min(down, height - block / perRow * down)) * planes;
+            foreach (long length in lengths) have += Math.Max(0, length);
+            if (have < need) throw new ArgumentException("This TIFF file was cut short.");
+        }
         byte[] pixels = new byte[checked(width * height * 4)];
         var colors = new Colors(this, page, photometric, bits, samples);
         // One plane at a time would need the whole page at once, so the planes of a block are read together.
