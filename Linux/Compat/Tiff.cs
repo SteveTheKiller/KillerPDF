@@ -45,10 +45,14 @@ internal sealed class TiffFile : PictureFrames
         {
             int width = Int(page, 256, 0), height = Int(page, 257, 0);
             if (width <= 0 || height <= 0 || (long)width * height * 4 > Array.MaxLength) throw new ArgumentException("This TIFF page has no usable size.");
+            // A header a few bytes long can claim a page of billions of pixels; one past any real scan is refused before it is made.
+            if ((long)width * height > MaximumPixels) throw new ArgumentException("This TIFF page is too large to open.");
             var (x, y) = Resolution(page);
             _frames.Add(new(width, height, x, y));
         }
     }
+
+    private const long MaximumPixels = 256_000_000;   // a little under a 1200 dpi scan of an A3 sheet
 
     internal override int Count => _pages.Count;
     internal override PictureFrame this[int index] => _frames[index];
@@ -199,7 +203,12 @@ internal sealed class TiffFile : PictureFrames
                 case 1: to[0] = to[1] = to[2] = (byte)Level(0); break;
                 case 2: to[2] = (byte)Level(0); to[1] = (byte)Level(1); to[0] = (byte)Level(2); break;
                 case 3:
-                    int color = Raw(0), colors = 1 << _bits;
+                    // A palette index is a whole number, so a 16-bit one needs both of its bytes, not only the high one a screen level uses.
+                    byte[] indices = parts[0];
+                    int at = row + index * 2;
+                    int color = _bits == 16
+                        ? (_of._little ? indices[at] | indices[at + 1] << 8 : indices[at] << 8 | indices[at + 1])
+                        : Raw(0), colors = 1 << _bits;
                     to[2] = (byte)(_palette[color] >> 8); to[1] = (byte)(_palette[color + colors] >> 8); to[0] = (byte)(_palette[color + colors * 2] >> 8);
                     break;
                 case 5:
