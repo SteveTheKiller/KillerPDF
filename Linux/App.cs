@@ -21,9 +21,21 @@ public partial class App : Application
     internal static LaunchTarget[] Launches()
     {
         int? page = LaunchTarget.FromArguments(Args, File.Exists)?.Page;
-        return [.. Args.Where(a => !a.StartsWith('-')).Select(a => LaunchTarget.FromText(AppPackage.LocalPath(a), File.Exists))
+        return [.. Files(Args).Select(a => LaunchTarget.FromText(AppPackage.LocalPath(a), File.Exists))
             .Where(open => File.Exists(open.Path) || ProtocolRegistrar.IsHandoffLaunch(open.Path))
             .Select((open, i) => new LaunchTarget(File.Exists(open.Path) ? Path.GetFullPath(open.Path) : open.Path, i == 0 ? page ?? open.Page : open.Page))];
+    }
+
+    // An option's value is not a file even when a file has that name, and after a bare -- everything is one.
+    private static readonly HashSet<string> TakesValue = ["--page", "--theme", "--lang-file"];
+    private static IEnumerable<string> Files(string[] args)
+    {
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--") { foreach (string rest in args[(i + 1)..]) yield return rest; yield break; }
+            if (TakesValue.Contains(args[i])) { i++; continue; }
+            if (!args[i].StartsWith('-')) yield return args[i];
+        }
     }
 
     internal static string? Option(string name) { int i = Array.IndexOf(Args, "--" + name); return i >= 0 && i + 1 < Args.Length ? Args[i + 1] : null; }
