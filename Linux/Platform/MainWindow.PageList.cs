@@ -49,6 +49,9 @@ public sealed partial class MainWindow
     private void SpacePage(Avalonia.Controls.Control row, int page)
     {
         if (row is not ListBoxItem item) return;
+        // A strip thumbnail shows no words a screen reader can take its name from, so every row names its page itself.
+        if (!item.IsSet(Avalonia.Automation.AutomationProperties.NameProperty))
+            item.Bind(Avalonia.Automation.AutomationProperties.NameProperty, new Avalonia.Data.Binding(nameof(PageThumbnailVm.Label)));
         if (PairedStripActive) item.Padding = StripPairPadding.For(page, PdfViewer.BookMode);
         else if (PairedThumbnailsActive) item.Padding = new Thickness(0, 4, 0, 4);
         else item.ClearValue(ListBoxItem.PaddingProperty);
