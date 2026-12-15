@@ -13,9 +13,16 @@ public sealed class InputContentHost : ScrollViewer
 
     internal void Hold(TextPresenter text, TemplatedControl field)
     {
+        // A field templated again hands its host over again: the watch on the field it had is taken off first, so they never pile up.
+        if (_field != null) _field.PropertyChanged -= PaddingChanged;
         (_text, _field) = (text, field);
-        field.PropertyChanged += (_, e) => { if (e.Property == TemplatedControl.PaddingProperty) Inset(); };
+        field.PropertyChanged += PaddingChanged;
         Inset();
+    }
+
+    private void PaddingChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == TemplatedControl.PaddingProperty) Inset();
     }
 
     /// <summary>The compact inset, plus any room the field keeps on one side beyond the other.</summary>
