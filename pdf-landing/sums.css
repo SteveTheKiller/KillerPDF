@@ -14,7 +14,8 @@
 .sums-bar form { margin: 0; }
 .sums-x { display: grid; place-items: center; width: 28px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--text2); cursor: pointer; }
 .sums-x:hover, .sums-x:focus-visible { background: #c42b1c; color: #fff; }
-.sums-body { padding: 4px 8px 8px; }
+.sums-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 4px 8px 8px; }
+.sums-ver, .sums-well { grid-column: 1 / -1; }
 .sums-ver { margin: 4px 0; color: var(--muted); font-size: 13px; }
 .sums-well { padding: 0 8px; }
 .sum { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 8px 0; }
