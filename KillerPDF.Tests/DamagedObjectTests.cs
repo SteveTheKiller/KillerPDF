@@ -59,6 +59,19 @@ public sealed class DamagedObjectTests : IDisposable
     }
 
     [Fact]
+    public void ARestoreThatFailsLeavesTheDamageAsTheReason()
+    {
+        byte[] damaged = Pdf(true, Damage.RepeatedKey);
+        string path = Write(damaged);
+
+        Exception failure = Assert.ThrowsAny<Exception>(() => PdfEngineIntegration.EditWorkingCopy(path,
+            _ => throw new IOException("The copy could not be written again."),
+            copy => PdfEngineIntegration.RotatePages(copy, [0], 90)));
+
+        Assert.True(PdfEngineIntegration.IsParserDamage(failure), failure.ToString());
+    }
+
+    [Fact]
     public void AnEditThatFailsForAnotherReasonIsNotRunAgain()
     {
         string path = Write(Pdf(true, Damage.RepeatedKey));

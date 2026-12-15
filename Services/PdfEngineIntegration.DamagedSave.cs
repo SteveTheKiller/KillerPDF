@@ -132,7 +132,12 @@ internal static partial class PdfEngineIntegration
         try { edit(path); }
         catch (Exception error) when (IsParserDamage(error))
         {
-            restore(path);
+            // The damage stays the reason the edit failed, even when the copy cannot be written again.
+            try { restore(path); }
+            catch (Exception restoreError) when (restoreError is not OutOfMemoryException)
+            {
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+            }
             if (!TryMendWorkingCopy(path)) throw;
             edit(path);
         }
