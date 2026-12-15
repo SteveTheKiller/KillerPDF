@@ -193,9 +193,8 @@ namespace KillerPDF.Shell
                         skippedPictures += bake.Skipped;
                     }
                     var (epw, eph) = engineSession.PhysicalPageSize(pageIdx, _pageRotations);
-                    int renderBudget = outputDpi > 0
-                        ? Math.Max(1, checked((int)Math.Ceiling(Math.Max(epw, eph) * outputDpi / 72.0)))
-                        : 2200;
+                    int renderBudget = OutputPixelDimensions.TransformRenderBudget(
+                        epw, eph, outputDpi, engineSession.PageImagePixels(pageIdx, _pageRotations));
                     var src = RenderPageBitmap(pageIdx, renderBudget, burned) ?? throw new InvalidOperationException(Loc("Str_Tf_NoRender"));
                     var perspective = PerspectiveWarp.IsIdentity(perspectiveCorners)
                         ? src : PerspectiveWarp.Apply(src, perspectiveCorners);

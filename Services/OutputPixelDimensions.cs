@@ -37,6 +37,21 @@ internal static class OutputPixelDimensions
             ? (pixels.Width * previewWidth / sourceWidth, pixels.Height * previewHeight / sourceHeight)
             : (previewWidth, previewHeight);
 
+    /// <summary>The longest side, in pixels, a page is rendered at before Transform or Color Correction
+    /// turns it into a picture: the chosen DPI when one is set, otherwise a fixed budget. A page one image
+    /// covers stays at that image's own pixels when they are fewer, so a small scan is not enlarged and
+    /// saved bigger than it came in (issue 568).</summary>
+    internal static int TransformRenderBudget(double widthPoints, double heightPoints, int outputDpi,
+        (int Width, int Height)? imagePixels)
+    {
+        const int Budget = 2200;
+        if (outputDpi > 0)
+            return Math.Max(1, checked((int)Math.Ceiling(Math.Max(widthPoints, heightPoints) * outputDpi / 72.0)));
+        return imagePixels is { } pixels && pixels.Width > 0 && pixels.Height > 0
+            ? Math.Min(Budget, Math.Max(pixels.Width, pixels.Height))
+            : Budget;
+    }
+
     /// <summary>The DPI that keeps a page's image at its own pixels, or the fallback for a page with no
     /// single image. It is a whole number when that renders the page within a pixel of the exact one, so
     /// scans of one size share a resolution (and one render session) without changing the output size.</summary>

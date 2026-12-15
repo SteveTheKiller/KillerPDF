@@ -31,6 +31,34 @@ public sealed class PageNativeDpiTests : IDisposable
         Assert.Equal(150, dpis[2]);
     }
 
+    // Issue 568: Color Correction grayscale rendered a 607 px scan at 2200 px before graying it, so the
+    // saved page doubled in size. A page one image covers is rendered at that image's own pixels.
+    [Fact]
+    public void TransformRendersAScanAtItsOwnPixelsAndOtherPagesAtTheBudget()
+    {
+        PdfImage image = PdfImage.FromBitonal(607, 366, new byte[607 * 366]);
+        string path = Path.Combine(_folder, "issue568.pdf");
+        File.WriteAllBytes(path, new PdfDocumentBuilder()
+            .AddPage(412.32447116222414, 248.61739117854043,
+                new PdfContentStreamBuilder().DrawImage(image, 0, 0, 412.32447116222414, 248.61739117854043))
+            .AddPage(612, 792, new PdfContentStreamBuilder().DrawImage(image, 0, 0, 60, 36))
+            .AddPage(1000, 800, new PdfContentStreamBuilder().DrawImage(
+                PdfImage.FromBitonal(5000, 4000, new byte[5000 * 4000]), 0, 0, 1000, 800))
+            .Build());
+        PdfEngineDocumentSession session = PdfEngineDocumentSession.Open(path, null);
+
+        int Budget(int page, int dpi = 0)
+        {
+            var (width, height) = session.PhysicalPageSize(page);
+            return OutputPixelDimensions.TransformRenderBudget(width, height, dpi, session.PageImagePixels(page));
+        }
+
+        Assert.Equal(607, Budget(0));
+        Assert.Equal(2200, Budget(1));
+        Assert.Equal(2200, Budget(2));
+        Assert.Equal(1100, Budget(1, 100));
+    }
+
     // R2-015: a canceled export stops reading pages instead of parsing every one first.
     [Fact]
     public void ACanceledReadStopsBeforeTheNextPage()

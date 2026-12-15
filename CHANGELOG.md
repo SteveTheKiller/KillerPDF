@@ -23,6 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Insert table of contents prints the right page numbers. In a PDF without its own page labels they were too low by the number of contents pages added. The `--toc` command gets this too.
 - Printing several two-sided copies with `--print` starts each copy on a fresh sheet. With an odd number of pages, the next copy began on the back of the last one.
 - `--page N` and `file.pdf#page=N` go to that page the first time KillerPDF opens a file, and when the file is already open in another tab. Both stayed on the page the file was last at, or page 1 (#555).
+- Color Correction and Transform keep a scanned page at its own resolution when no DPI is set, so turning a small scan gray or black and white makes the file smaller instead of bigger. The page used to be enlarged to 2200 pixels first, which could double the saved size (#568).
 - Edit page labels and Accessibility review open again. Both have stopped with an error since 1.9.8.
 - The Outline panel shows new bookmarks right after Create bookmarks from headings, and points at the right pages after Insert table of contents.
 - Grid keeps its pages in order after a page edit. One could end up at the end, so page 3 followed page 1.
