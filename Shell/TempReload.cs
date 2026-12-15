@@ -88,6 +88,9 @@ namespace KillerPDF.Shell
                             _currentFile!, tempPath) &&
                         !PdfImport.TryImportRepairToPath(_currentFile!, tempPath, stripRotations: true))
                         throw; // re-throw original if both fallbacks fail
+                    // The failed save can leave serializedPath empty or half written. A retry after damage restores the
+                    // working copy from it, so it has to hold what this copy was actually made from.
+                    File.Copy(tempPath, serializedPath, overwrite: true);
                 }
 
                 // Structural operations can finalize the freshly serialized working file through
