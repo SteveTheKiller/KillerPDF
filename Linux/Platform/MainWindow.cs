@@ -42,7 +42,14 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         InitAppScale();
         AltDrag.Register();
         foreach (var pane in Panes) pane.FollowPinch();
-        Deactivated += (_, _) => { foreach (var pane in Panes) { pane.EndPanExt(); pane.SyncPanCursorExt(); } };   // a lost mouse-up must not leave the page stuck to the cursor
+        Deactivated += (_, _) =>
+        {
+            foreach (var pane in Panes) { pane.EndPanExt(); pane.SyncPanCursorExt(); }   // a lost mouse-up must not leave the page stuck to the cursor
+            // Nor a lost key-up a key held down: Space let go in another window would make every click here pan, and an arrow would
+            // fold the next nudge into the last one's undo step.
+            System.Windows.Input.Keyboard.Down.Clear();
+            _heldArrow = Key.None;
+        };
         AddHandler(KeyDownEvent, OnKeys, RoutingStrategies.Tunnel);
         // The Menu key opens on release, as on Windows: the toolkit takes the release for closing a card that is already up.
         AddHandler(KeyUpEvent, (_, e) =>
