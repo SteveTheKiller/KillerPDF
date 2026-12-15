@@ -567,7 +567,9 @@ def translate(text, rel=''):
             # The app's own faces by the path this toolkit knows. A name it cannot find falls to the next one in the list, whose size differs.
             line = line.replace('"./Fonts/#', '"avares://KillerPDF/Fonts/#')
             # Text starts out in the family that is always here, and any other is shown in the one it is saved in.
-            line = line.replace('"Segoe UI"', '"Liberation Sans"')
+            # A table that names the font a PDF uses is data, not a default: a PDF set in Segoe UI still says Segoe UI.
+            if '["segoeui"]' not in line:
+                line = line.replace('"Segoe UI"', '"Liberation Sans"')
             if rel.startswith('Controls/Viewer/') or rel == 'Shell/TextSettingsBar.cs':
                 line = TEXT_FAMILY.sub(r'new FontFamily(Services.InstalledFontCatalog.ShownAs(\1))', line)
             for alias, name in used.items():
