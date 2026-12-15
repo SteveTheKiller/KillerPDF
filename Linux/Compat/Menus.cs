@@ -10,7 +10,8 @@ namespace KillerFamily.Compat;
 public class ContextMenu : Avalonia.Controls.ContextMenu
 {
     /// <summary>What each menu is attached to. The pages of every tab share one, and it opens only on something that has it.</summary>
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.ContextMenu, List<Avalonia.Controls.Control>> Owners = new();
+    /// Held weakly: the shared menu outlives every tab, and a closed tab's pages must not be kept alive by it.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.ContextMenu, List<WeakReference<Avalonia.Controls.Control>>> Owners = new();
     private System.Windows.ResourceDictionary? _resources;
     static ContextMenu()
     {
@@ -20,8 +21,14 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         FocusableProperty.OverrideDefaultValue<ContextMenu>(true);   // an open menu has the keyboard, as in WPF: Escape and the arrows are for it, not the page behind
         Avalonia.Controls.Control.ContextMenuProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((owner, change) =>
     {
-        if (change.OldValue is Avalonia.Controls.ContextMenu old && Owners.TryGetValue(old, out var had)) had.Remove(owner);
-        if (change.NewValue is Avalonia.Controls.ContextMenu now) Owners.GetOrCreateValue(now).Add(owner);
+        if (change.OldValue is Avalonia.Controls.ContextMenu old && Owners.TryGetValue(old, out var had))
+            had.RemoveAll(held => !held.TryGetTarget(out var control) || ReferenceEquals(control, owner));
+        if (change.NewValue is Avalonia.Controls.ContextMenu now)
+        {
+            var owners = Owners.GetOrCreateValue(now);
+            owners.RemoveAll(held => !held.TryGetTarget(out _));
+            owners.Add(new(owner));
+        }
     });
     }
     /// <summary>Every menu on screen, the newest last.</summary>
@@ -96,7 +103,9 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         {
             if (value == base.IsOpen) return;
             if (!value) { _closing = true; try { Close(); } finally { _closing = false; } return; }
-            if (Owners.TryGetValue(this, out var owners) && owners.Count > 0) Open(owners.FindLast(o => TopLevel.GetTopLevel(o) != null) ?? owners[^1]);
+            List<Avalonia.Controls.Control> owners = Owners.TryGetValue(this, out var held)
+                ? [.. held.Select(h => h.TryGetTarget(out var control) ? control : null).OfType<Avalonia.Controls.Control>()] : [];
+            if (owners.Count > 0) Open(owners.FindLast(o => TopLevel.GetTopLevel(o) != null) ?? owners[^1]);
             else if (PlacementTarget is { } target) Open(target);
         }
     }
