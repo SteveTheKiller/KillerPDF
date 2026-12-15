@@ -46,7 +46,23 @@ namespace System.Windows.Automation.Peers
         protected virtual bool IsKeyboardFocusableCore() => owner.Focusable;
         public virtual object? GetPattern(PatternInterface pattern) => null;
         /// <summary>Avalonia's own peer has to announce a change, and the bridge reads the state again when asked.</summary>
-        protected void RaisePropertyChangedEvent(object property, object before, object after) { }
+        protected void RaisePropertyChangedEvent(object property, object before, object after)
+        {
+            var peer = Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement(owner);
+            if (ReferenceEquals(property, TogglePatternIdentifiers.ToggleStateProperty))
+                peer.RaisePropertyChangedEvent(Avalonia.Automation.TogglePatternIdentifiers.ToggleStateProperty, Toggle(before), Toggle(after));
+            else if (ReferenceEquals(property, SelectionItemPatternIdentifiers.IsSelectedProperty))
+                peer.RaisePropertyChangedEvent(Avalonia.Automation.SelectionItemPatternIdentifiers.IsSelectedProperty, before, after);
+
+            static object Toggle(object state) => state is System.Windows.Automation.Provider.ToggleState toggle
+                ? toggle switch
+                {
+                    System.Windows.Automation.Provider.ToggleState.On => Avalonia.Automation.Provider.ToggleState.On,
+                    System.Windows.Automation.Provider.ToggleState.Indeterminate => Avalonia.Automation.Provider.ToggleState.Indeterminate,
+                    _ => Avalonia.Automation.Provider.ToggleState.Off
+                }
+                : state;
+        }
     }
 }
 namespace KillerFamily.Compat
