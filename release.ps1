@@ -654,7 +654,7 @@ Write-Host   ""
 Write-Host   "  Signer : $actualCN"
 Write-Host   "  Thumbprint: $actualThumb"
 Write-Host   ""
-Write-Host   "  pdf-landing's hero (version/date/size/sha256) is updated automatically"
+Write-Host   "  pdf-landing's hero (version/date) and checksums list are updated automatically"
 Write-Host   "  in the publish preflight below - no hand-pasting."
 Write-Host "==============================================================" -ForegroundColor Cyan
 
@@ -708,7 +708,7 @@ try {
     # Ported from Killendar's release.ps1 step 7 (the family standard - KillerNotes has it
     # too; KillerPDF was the odd one out and its hero went stale by hand every release).
     # killerpdf.net is a MANUAL Cloudflare Pages drop, so nothing here deploys - the hero
-    # block (version, released, size, sha256), the verEgg footer on every page, and the
+    # block (version, released) and checksums dialog, the verEgg footer on every page, and the
     # translated footers in kp-i18n.js are rewritten and committed BEFORE the tag.
     # Two site-specific differences from Killendar's copy: the hash is stored LOWERCASE
     # here, and the size row is the exact size with no '~' prefix. ReadAllText/WriteAllText keep the files
@@ -720,8 +720,6 @@ try {
         throw "No <ReleaseDate>yyyy-MM-dd</ReleaseDate> found in KillerPDF.csproj"
     }
     $releaseDate = $Matches[1]
-    $hashLower   = $installerHash.ToLower()
-    $exeMB       = [math]::Round((Get-Item $installerExe).Length / 1MB, 2)
     $siteDir     = Join-Path $PSScriptRoot 'pdf-landing'
 
     $indexPath = Join-Path $siteDir 'index.html'
@@ -730,8 +728,7 @@ try {
     $releaseFields = @(
         @{ Pattern = '(<span class="k"[^>]*>version</span>&nbsp;<span class="v">)KillerPDF v[0-9]+\.[0-9]+\.[0-9]+'; Value = "KillerPDF v$Version" },
         @{ Pattern = '(<span class="k"[^>]*>released</span>&nbsp;<span class="v">)[0-9]{4}-[0-9]{2}-[0-9]{2}'; Value = $releaseDate },
-        @{ Pattern = '(<span class="k"[^>]*>size</span>&nbsp;<span class="v">)[^<]*'; Value = "$exeMB MB exe" },
-        @{ Pattern = '(<span class="v hash">)[0-9A-Fa-f]{32}<br>[0-9A-Fa-f]{32}'; Value = $hashLower.Substring(0, 32) + '<br>' + $hashLower.Substring(32, 32) }
+        @{ Pattern = '(<p class="sums-ver">)KillerPDF v[0-9]+\.[0-9]+\.[0-9]+'; Value = "KillerPDF v$Version" }
     )
     foreach ($field in $releaseFields) {
         if ([regex]::Matches($indexNew, $field.Pattern).Count -ne 1) {
@@ -739,6 +736,29 @@ try {
         }
         $indexNew = $indexNew -replace $field.Pattern, ('${1}' + $field.Value)
     }
+
+    # The checksums dialog lists every download. The block between its two markers is rewritten whole,
+    # so a file added or dropped here never leaves a stale row behind. A hash is two lines of 32, stored
+    # lowercase. The source archive already exists at this point, so it is listed too.
+    function Format-SumRow([string]$File, [string]$Label, [string]$Path, [string]$Hash) {
+        $h  = $Hash.ToLower()
+        $mb = [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:N2} MB', (Get-Item -LiteralPath $Path).Length / 1MB)
+        return '<div class="sum"><span class="sum-file">' + $File + '</span><span class="sum-meta">' + $Label + ', ' + $mb +
+            '</span><span class="v hash">' + $h.Substring(0, 32) + '<br>' + $h.Substring(32, 32) + '</span></div>'
+    }
+    $sumRows = @(
+        (Format-SumRow 'KillerPDF.exe' 'Windows installer' $installerExe $installerHash),
+        (Format-SumRow 'KillerPDF-Portable.exe' 'Windows portable' $portableExe $portableHash),
+        (Format-SumRow 'KillerPDF-Store.exe' 'Windows Store installer' $storeExe $storeHash),
+        (Format-SumRow ([IO.Path]::GetFileName($linuxDeb)) 'Linux x64 (.deb)' $linuxDeb $debHash),
+        (Format-SumRow ([IO.Path]::GetFileName($linuxAppImage)) 'Linux x64 AppImage' $linuxAppImage $appImageHash),
+        (Format-SumRow $srcZip.Name 'Source code (zip)' $srcZip.FullName $srcHash)
+    ) -join "`n"
+    $sumsPattern = '(?s)(<!-- sums: release\.ps1 writes this list -->\r?\n).*?(\r?\n<!-- /sums -->)'
+    if ([regex]::Matches($indexNew, $sumsPattern).Count -ne 1) {
+        throw "Expected exactly one checksums list matching: $sumsPattern"
+    }
+    $indexNew = [regex]::Replace($indexNew, $sumsPattern, ('${1}' + $sumRows.Replace('$', '$$') + '${2}'))
 
     if (-not $ReuseDryRun) {
         [IO.Directory]::CreateDirectory($validationDirectory) | Out-Null
@@ -751,8 +771,7 @@ try {
         Write-Host "    DryRun: would write these release facts to pdf-landing and commit:" -ForegroundColor Yellow
         Write-Host "      version  : KillerPDF v$Version"
         Write-Host "      released : $releaseDate"
-        Write-Host "      size     : $exeMB MB exe"
-        Write-Host "      sha256   : $hashLower"
+        Write-Host "      checksums: $(([regex]::Matches($sumRows, 'sum-file">([^<]*)') | ForEach-Object { $_.Groups[1].Value }) -join ', ')"
         Write-Host "      verEgg   : v$Version on index, help, technical, engine, about + kp-i18n.js"
     } else {
         if ($indexNew -ne $indexRaw) { [System.IO.File]::WriteAllText($indexPath, $indexNew) }
