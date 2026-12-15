@@ -142,7 +142,11 @@ namespace System.Windows.Input
         public int ClickCount => clicks;
         public MouseButtonState ButtonState => Inner is PointerPressedEventArgs ? MouseButtonState.Pressed : MouseButtonState.Released;
     }
-    public sealed class MouseWheelEventArgs(PointerWheelEventArgs e) : MouseEventArgs(e) { public int Delta => (int)(e.Delta.Y * 120); }
+    public sealed class MouseWheelEventArgs(PointerWheelEventArgs e) : MouseEventArgs(e)
+    {
+        // A touchpad sends fractions of a notch; one that small still counts, in its own direction, instead of rounding to nothing.
+        public int Delta => e.Delta.Y * 120 is var notches && notches != 0 && Math.Abs(notches) < 1 ? Math.Sign(notches) : (int)Math.Round(e.Delta.Y * 120);
+    }
     /// <summary>Avalonia gives the modifiers with each event only, so the last key event's are kept.</summary>
     public static class Keyboard
     {
