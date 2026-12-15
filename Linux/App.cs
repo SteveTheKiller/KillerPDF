@@ -33,9 +33,22 @@ public partial class App : Application
     private static string SettingsPath => Path.Combine(ConfigRoot, "settings.json");
     private static readonly Lazy<Dictionary<string, string>> Settings = new(() =>
     {
-        try { return JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(SettingsPath)) ?? []; }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return []; }
+        string text;
+        try { text = File.ReadAllText(SettingsPath); }
+        catch (FileNotFoundException) { return []; }
+        catch (DirectoryNotFoundException) { return []; }
+        // A file that is there but cannot be read now may read later, so nothing is written over it this run.
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _settingsUnreadable = true; return []; }
+        try { return JsonSerializer.Deserialize<Dictionary<string, string>>(text) ?? []; }
+        catch (JsonException)
+        {
+            // A damaged file is kept beside the new one instead of being replaced by it.
+            try { File.Copy(SettingsPath, SettingsPath + ".damaged", true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _settingsUnreadable = true; }
+            return [];
+        }
     });
+    private static bool _settingsUnreadable;
     internal const string NoRecentFilesSetting = "NoRecentFiles";
     internal static string? GetSetting(string name) => Settings.Value.GetValueOrDefault(name);
     internal static void SetSetting(string name, string value)
@@ -47,6 +60,7 @@ public partial class App : Application
     private static void SaveSettings()
     {
         // Written beside the real file and moved over it, so a crash cannot leave half a file.
+        if (_settingsUnreadable) return;
         try
         {
             Directory.CreateDirectory(ConfigRoot);
