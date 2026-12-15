@@ -16,6 +16,13 @@ internal sealed partial class MergeFilesDialog
             list.AddHandler(PointerReleasedEvent, (_, e) => DropDragged(e), RoutingStrategies.Tunnel, handledEventsToo: true);
             list.AddHandler(PointerCaptureLostEvent, (_, _) => EndDrag(), handledEventsToo: true);
         }
+        // Escape during a drag gives it up with nothing moved; it closes the dialog only when nothing is being dragged.
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Key.Escape || (_draggedPages is null && _draggedRow < 0)) return;
+            EndDrag();
+            e.Handled = true;
+        }, RoutingStrategies.Tunnel);
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DragOverEvent, (_, e) =>
         {

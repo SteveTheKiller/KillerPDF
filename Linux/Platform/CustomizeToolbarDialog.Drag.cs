@@ -29,6 +29,14 @@ internal sealed partial class CustomizeToolbarDialog
             if (_dragged is { } row && ListAt(e.GetPosition(this)) is { } target && CanDrop(row, target)) DropRow(row, target, e);
             EndDrag();
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        list.AddHandler(PointerCaptureLostEvent, (_, _) => EndDrag(), handledEventsToo: true);
+        // Escape during a drag gives it up with nothing moved; it closes the dialog only when nothing is being dragged.
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Key.Escape || _dragged is null) return;
+            EndDrag();
+            e.Handled = true;
+        }, RoutingStrategies.Tunnel);
     }
 
     private void EndDrag() { if (_dragged != null) { _dragged = null; Cursor = Cursors.Arrow; } }
