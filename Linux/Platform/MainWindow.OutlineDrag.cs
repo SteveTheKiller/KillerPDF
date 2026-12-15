@@ -18,6 +18,13 @@ public sealed partial class MainWindow
         OutlineTree.AddHandler(PointerMovedEvent, (_, e) => DragOutline(e), RoutingStrategies.Tunnel, handledEventsToo: true);
         OutlineTree.AddHandler(PointerReleasedEvent, (_, e) => DropOutline(e), RoutingStrategies.Tunnel, handledEventsToo: true);
         OutlineTree.AddHandler(PointerCaptureLostEvent, (_, _) => EndOutlineDrag(), handledEventsToo: true);
+        // Escape gives the drag up with nothing moved, as it does for pages.
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (_outlineMoving is null) return;
+            if (e.Key == Key.Escape) EndOutlineDrag();
+            e.Handled = true;
+        }, RoutingStrategies.Tunnel);
     }
 
     private void DragOutline(PointerEventArgs e)
