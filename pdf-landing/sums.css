@@ -5,6 +5,8 @@
 .sums-open:hover, .sums-open:focus-visible { color: var(--text); }
 .sums { width: fit-content; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); margin: auto; padding: 0; border: 1px solid var(--pane-border); border-radius: 6px; background: var(--modal); color: var(--text); font-family: var(--kt-font-ui); box-shadow: 0 10px 32px rgba(0,0,0,0.5); }
 .sums::backdrop { background: rgba(0,0,0,0.55); }
+.sums::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: var(--grain-img) repeat; background-size: 256px 256px; }
+.sums > * { position: relative; }
 .sums-bar { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 2px 0 6px; }
 .sums-icon { width: 22px; height: 22px; flex: none; }
 .sums-wm { height: 22px; flex: none; }
