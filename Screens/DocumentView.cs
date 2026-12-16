@@ -159,7 +159,7 @@ namespace KillerPDF.Screens
             : Math.Max(1, _scroller.Bounds.Width - 2 * Gap - _app.Safe.Left - _app.Safe.Right) * _reading.Zoom / File.Pages.Max(p => p.Width);
 
         /// <summary>Gives every page its size for the width of the screen and the zoom.</summary>
-        private void Size(bool keep)
+        private void Size(bool keep, bool draw = true)
         {
             double scale = Scale;
             if (scale <= 0) return;
@@ -170,7 +170,7 @@ namespace KillerPDF.Screens
             _pages.UpdateLayout();
             _sizing = false;
             if (keep) GoTo(page);
-            Draw();
+            if (draw) Draw();
         }
 
         internal void Zoom(double zoom, bool draw = true)
@@ -181,7 +181,7 @@ namespace KillerPDF.Screens
             _pinchFrom = zoom;
             int page = _reading.Page;
             double into = _slots.Count == 0 ? 0 : (_scroller.Offset.Y - Top(_slots[page])) / Math.Max(1, _slots[page].Height);
-            Size(keep: false);
+            Size(keep: false, draw: false);
             _scroller.Offset = new(Math.Max(0, (_pages.Bounds.Width - _scroller.Bounds.Width) / 2), Top(_slots[page]) + into * _slots[page].Height);
             if (draw) Draw();
         }
@@ -238,12 +238,22 @@ namespace KillerPDF.Screens
             {
                 if (slot.IsNear(_scroller, screen))
                 {
-                    int width = (int)Math.Round(slot.Width * scaling);
+                    int width = Math.Min((int)Math.Round(slot.Width * scaling), MostPixels(slot.Index, scaling));
                     if (slot.DrawnWidth != width) wanted.Add((slot, width));
                 }
                 else if (slot.IsDrawn && !slot.IsNear(_scroller, 3 * screen)) slot.Drop();
             }
             _drawing.Draw(wanted);
+        }
+
+        /// <summary>The widest a page is drawn. A letter page at five times on a phone would be over a hundred
+        /// megabytes, and two or three are kept near the screen. Past this the picture is stretched.</summary>
+        internal int MostPixels(int page, double scaling)
+        {
+            const double Budget = 8_000_000;   // pixels, 32 MB as BGRA
+            double twiceTheScreen = 2 * Math.Max(1, _scroller.Bounds.Width) * scaling;
+            double withinBudget = Math.Sqrt(Budget * File.Pages[page].Width / File.Pages[page].Height);
+            return Math.Max(1, (int)Math.Min(twiceTheScreen, withinBudget));
         }
 
         // ---- The panel ----

@@ -54,6 +54,12 @@ namespace KillerPDF.Screens
             {
                 throw new PasswordNeeded(wrong: true);
             }
+            // A file locked only against changes has an empty password for reading, and nobody is asked for it.
+            if (!document.CanReadPageContent && password == null)
+            {
+                try { document = PdfDocument.OpenWithCompatibilityRecovery(bytes, ""); }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { }
+            }
             if (!document.CanReadPageContent) throw new PasswordNeeded(wrong: password != null);
             return new PdfFile(name, bytes, document);
         }

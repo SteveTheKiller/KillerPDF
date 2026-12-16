@@ -26,4 +26,10 @@
     <ProjectReference Include="..\Screens\KillerPDF.Screens.csproj" />
   </ItemGroup>
 
+  <!-- Real files from the Windows app's tests: a scan with JPEG pages, and a file locked only against
+       changes, which opens without a password. -->
+  <ItemGroup>
+    <None Include="..\KillerPDF.Tests\TestData\scan-realocr.pdf;..\KillerPDF.Tests\TestData\restricted-noedit.pdf" Link="TestData\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

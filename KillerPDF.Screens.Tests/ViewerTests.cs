@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using KillerPdf.Engine.Security;
 using Xunit;
 
 namespace KillerPDF.Screens.Tests
@@ -82,6 +83,42 @@ namespace KillerPDF.Screens.Tests
             await phone.Done();
             Assert.NotNull(phone.App.Viewer);
             Assert.True(phone.App.Viewer!.Slots[0].IsDrawn);
+        });
+
+        // Locked only against changes, as bank statements often are. Anyone may read it, so nobody is asked.
+        [Fact]
+        public Task AFileLockedOnlyAgainstChangesOpensWithoutAPassword() => Phone.Run(async phone =>
+        {
+            await phone.Open(Fixtures.Hand("Statement.pdf", Fixtures.File("restricted-noedit.pdf")));
+            Assert.Null(phone.Named("Password"));
+            Assert.NotNull(phone.App.Viewer);
+            Assert.True(phone.App.Viewer!.Slots[0].IsDrawn);
+        });
+
+        [Fact]
+        public Task AnEmptyUserPasswordOpensWithoutAsking() => Phone.Run(async phone =>
+        {
+            var owner = new PdfPasswordEncryptionOptions { UserPassword = "", OwnerPassword = "owner-only", AllowDocumentModification = false };
+            await phone.Open(Fixtures.Hand("Owner.pdf", Fixtures.ThreePages(password: owner)));
+            Assert.Null(phone.Named("Password"));
+            Assert.True(phone.App.Viewer!.Slots[0].IsDrawn);
+        });
+
+        // Scans are what people open most on a phone. Their pages are JPEG pictures, which the engine
+        // decodes itself where Windows lends it a decoder.
+        [Fact]
+        public Task AScannedPageShowsItsPicture() => Phone.Run(async phone =>
+        {
+            await phone.Open(Fixtures.Hand("Scan.pdf", Fixtures.File("scan-realocr.pdf")));
+            phone.Picture("viewer-scan");
+            var first = phone.App.Viewer!.Slots[0];
+            Assert.True(first.IsDrawn);
+            int inked = 0;
+            // The lines of text are thin, near the top left of a cream page.
+            for (double y = 0.15; y < 0.40; y += 0.002)
+                for (double x = 0.10; x < 0.55; x += 0.004)
+                    if (first.PixelAt(x, y) is { } c && c.R + c.G + c.B < 450) inked++;
+            Assert.True(inked > 20, $"Only {inked} dark samples on the scanned page; center is {first.PixelAt(0.5, 0.5)}, problems {phone.Host.Problems.Count}.");
         });
 
         [Fact]
@@ -213,6 +250,21 @@ namespace KillerPDF.Screens.Tests
             Assert.Equal(width, viewer.Slots[0].Width);
             phone.Key(Key.PageDown);
             Assert.Equal(1, viewer.Page);
+        });
+
+        // Zoomed all the way in, a page is drawn no wider than twice the screen. A phone has no room for more.
+        [Fact]
+        public Task ZoomedInAPageIsDrawnNoBiggerThanTheCap() => Phone.Run(async phone =>
+        {
+            await phone.Open(Fixtures.Hand("Deep.pdf", Three));
+            var viewer = phone.App.Viewer!;
+            viewer.Zoom(5);
+            await phone.Done();
+            var slot = viewer.Slots[viewer.Page];
+            Assert.True(slot.Width > 1000,$"zoom {viewer.ZoomLevel}, page {viewer.Page}, width {slot.Width}");
+            Assert.True(slot.IsDrawn);
+            Assert.InRange(slot.DrawnWidth, 1, 720);
+            Assert.Equal(viewer.MostPixels(slot.Index, 1), slot.DrawnWidth);
         });
 
         // Only the pages near what is in sight are drawn, and far ones are let go of again.

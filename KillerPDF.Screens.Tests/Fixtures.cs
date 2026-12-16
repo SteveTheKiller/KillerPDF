@@ -32,6 +32,8 @@ namespace KillerPDF.Screens.Tests
             return builder.Build();
         }
 
+        internal static byte[] File(string name) => System.IO.File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", name));
+
         internal static PdfPasswordEncryptionOptions Locked => new() { UserPassword = "hunter2", OwnerPassword = "owner-hunter2" };
 
         internal static byte[] Many(int pages)

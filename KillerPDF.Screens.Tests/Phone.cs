@@ -104,7 +104,8 @@ namespace KillerPDF.Screens.Tests
         /// <summary>Waits until whatever was asked for is open and drawn.</summary>
         internal async Task Done()
         {
-            await App.Opening;
+            // A card nobody answers would wait for ever.
+            await App.Opening.WaitAsync(TimeSpan.FromSeconds(30));
             for (int round = 0; round < 6; round++)
             {
                 Settle();
