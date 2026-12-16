@@ -62,6 +62,21 @@ namespace KillerPDF.Screens.Tests
             return Task.FromResult(SaveTo?.Picked);
         }
 
+        /// <summary>The folder the next folder pick hands over, by its name. Null is one that was called off.</summary>
+        internal string? FolderName { get; set; } = "Downloads";
+
+        /// <summary>The files written into folders, by name.</summary>
+        internal Dictionary<string, Disk> InFolder { get; } = [];
+
+        internal Task<Folder?> PickFolder() => Task.FromResult<Folder?>(FolderName is { } folder
+            ? new Folder(folder, name =>
+            {
+                var disk = new Disk(name, [], name);
+                InFolder[name] = disk;
+                return disk.Picked.Write!();
+            })
+            : null);
+
         internal Task<Picked?> Bookmark(string key) =>
             Task.FromResult(Kept.TryGetValue(key, out var bytes) ? Fixtures.Hand(key, bytes, key) : null);
     }
@@ -81,7 +96,7 @@ namespace KillerPDF.Screens.Tests
             Settings.Use(Host.DataFolder);
             if (language != null) Settings.Set("Locale", language);
             AppView.Moves = false;
-            App = new AppView(Host) { PickDocument = Host.Pick, PickSaveTarget = Host.PickSave, OpenBookmark = Host.Bookmark, Browse = Host.Browsed.Add };
+            App = new AppView(Host) { PickDocument = Host.Pick, PickSaveTarget = Host.PickSave, PickFolder = Host.PickFolder, OpenBookmark = Host.Bookmark, Browse = Host.Browsed.Add };
             Window = new Window { Width = width, Height = height, Content = App };
             Window.Show();
             Settle();

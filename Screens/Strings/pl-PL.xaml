@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">Ten dokument nie ma zarysu.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Nasycenie i jasność</sys:String>
     <sys:String x:Key="Str_Color_Hue">Odcień</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">Uporządkuj strony</sys:String>
 </ResourceDictionary>

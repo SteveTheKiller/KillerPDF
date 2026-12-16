@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">इस दस्तावेज़ में कोई रूपरेखा नहीं है।</sys:String>
     <sys:String x:Key="Str_Color_SatValue">संतृप्ति और चमक</sys:String>
     <sys:String x:Key="Str_Color_Hue">रंगत</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">पेज व्यवस्थित करें</sys:String>
 </ResourceDictionary>

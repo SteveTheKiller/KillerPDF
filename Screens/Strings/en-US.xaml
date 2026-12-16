@@ -11,4 +11,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">This document has no outline.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Saturation and brightness</sys:String>
     <sys:String x:Key="Str_Color_Hue">Hue</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">Arrange pages</sys:String>
 </ResourceDictionary>

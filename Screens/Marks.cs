@@ -81,6 +81,11 @@ namespace KillerPDF.Screens
             Allowed(document, p => p.AllowFormFilling || p.AllowAnnotationModification)
             && Certified(document) != PdfSignatureCertificationPermission.NoChanges;
 
+        /// <summary>Pages may be turned, moved, added and taken out. A certified file allows no change to its
+        /// pages at all, whatever it allows for marks.</summary>
+        internal static bool CanArrange(PdfDocument document) =>
+            Allowed(document, p => p.AllowDocumentAssembly) && Certified(document) is null;
+
         // Only the password for reading is bound by what the author allowed.
         private static bool Allowed(PdfDocument document, Func<KillerPdf.Engine.Security.PdfDocumentPermissions, bool> what) =>
             document.PasswordAuthenticationRole != KillerPdf.Engine.Security.PdfPasswordAuthenticationRole.User

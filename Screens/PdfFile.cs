@@ -9,6 +9,9 @@ namespace KillerPDF.Screens
     /// again after the app was closed. A file picked on Android stays readable only through that key.</summary>
     internal sealed record Picked(string Name, Func<Task<Stream>> Read, string? Bookmark, Func<Task<Stream>>? Write = null);
 
+    /// <summary>A folder the system handed over, and a way to make a file in it by name.</summary>
+    internal sealed record Folder(string Name, Func<string, Task<Stream>> Create);
+
     /// <summary>The document needs a password, or the one given does not open it.</summary>
     internal sealed class PasswordNeeded(bool wrong) : Exception
     {
@@ -35,6 +38,7 @@ namespace KillerPDF.Screens
             Outline = ReadOutline(document);
             CanMark = Marks.CanMark(document);
             CanFill = Marks.CanFill(document);
+            CanArrange = Marks.CanArrange(document);
         }
 
         private readonly string? _password;
@@ -54,6 +58,12 @@ namespace KillerPDF.Screens
 
         /// <summary>Fields may be filled in.</summary>
         internal bool CanFill { get; }
+
+        /// <summary>Pages may be turned, moved, added and taken out.</summary>
+        internal bool CanArrange { get; }
+
+        /// <summary>The document opened a second time, to take pages from while the first is changed.</summary>
+        internal PdfDocument Copy() => With(Bytes).Document;
 
         /// <summary>The same document after a change: opened again from the file the change made, with the
         /// password it was opened with.</summary>

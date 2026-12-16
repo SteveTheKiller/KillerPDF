@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">Det här dokumentet har ingen disposition.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Mättnad och ljusstyrka</sys:String>
     <sys:String x:Key="Str_Color_Hue">Nyans</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">Ordna sidor</sys:String>
 </ResourceDictionary>

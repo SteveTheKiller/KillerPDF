@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">Бұл құжатта мазмұн жоқ.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Қанықтық пен жарықтық</sys:String>
     <sys:String x:Key="Str_Color_Hue">Түс реңкі</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">Беттерді реттеу</sys:String>
 </ResourceDictionary>

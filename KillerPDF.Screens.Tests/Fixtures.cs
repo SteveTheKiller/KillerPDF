@@ -60,6 +60,16 @@ namespace KillerPDF.Screens.Tests
             return builder.Build();
         }
 
+        /// <summary>Pages that each have a width of their own, 300 points and 50 more for every page after the
+        /// first, so their order can be read back from their sizes.</summary>
+        internal static byte[] Sized(int pages)
+        {
+            var builder = new PdfDocumentBuilder();
+            for (int i = 0; i < pages; i++)
+                builder.AddPage(300 + 50 * i, 500, new PdfContentStreamBuilder().SetFillRgb(0.2 * i, 0.4, 0.8 - 0.15 * i).Rectangle(20, 20, 260 + 50 * i, 460).Fill());
+            return builder.Build();
+        }
+
         internal static byte[] Many(int pages)
         {
             var builder = new PdfDocumentBuilder();

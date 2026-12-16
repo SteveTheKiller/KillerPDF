@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">Ce document n’a pas de plan.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Saturation et luminosité</sys:String>
     <sys:String x:Key="Str_Color_Hue">Teinte</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">Organiser les pages</sys:String>
 </ResourceDictionary>

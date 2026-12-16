@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">لا يحتوي هذا المستند على مخطط.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">التشبع والسطوع</sys:String>
     <sys:String x:Key="Str_Color_Hue">تدرج اللون</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">ترتيب الصفحات</sys:String>
 </ResourceDictionary>

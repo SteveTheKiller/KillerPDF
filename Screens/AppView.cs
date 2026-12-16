@@ -36,6 +36,7 @@ namespace KillerPDF.Screens
             Browse = address => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address));
             PickDocument = PickWithSystem;
             PickSaveTarget = SaveWithSystem;
+            PickFolder = FolderWithSystem;
             OpenBookmark = OpenWithSystem;
             Build();
         }
@@ -54,6 +55,9 @@ namespace KillerPDF.Screens
 
         /// <summary>Asks the system where to save a copy, suggesting this name. Null when it was called off.</summary>
         internal Func<string, Task<Picked?>> PickSaveTarget { get; set; }
+
+        /// <summary>Asks the system for a folder to write files into. Null when it was called off.</summary>
+        internal Func<Task<Folder?>> PickFolder { get; set; }
 
         /// <summary>Asks the system for a document opened before, by the key it gave then. Null when it is gone.</summary>
         internal Func<string, Task<Picked?>> OpenBookmark { get; set; }
@@ -100,8 +104,9 @@ namespace KillerPDF.Screens
             ApplyFullScreen();
         }
 
-        // The document if one is open, and otherwise the opening screen.
-        private void ShowReading()
+        // The document if one is open, and otherwise the opening screen. A change to the pages themselves
+        // makes the document's view again too.
+        internal void ShowReading()
         {
             Viewer?.Stop();
             _document.Children.Clear();
@@ -322,7 +327,7 @@ namespace KillerPDF.Screens
         }
 
         // Android can hand over a file opened at its old length, so what is past the new end is cut off.
-        private static async Task WriteTo(Func<Task<Stream>> open, byte[] bytes)
+        internal static async Task WriteTo(Func<Task<Stream>> open, byte[] bytes)
         {
             await using var stream = await open();
             if (stream.CanSeek) stream.Position = 0;
@@ -369,6 +374,16 @@ namespace KillerPDF.Screens
                 FileTypeChoices = [new FilePickerFileType("PDF") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }],
             });
             return file == null ? null : await Handed(file);
+        }
+
+        private async Task<Folder?> FolderWithSystem()
+        {
+            if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanPickFolder: true } files) return null;
+            var picked = await files.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false });
+            if (picked.Count == 0) return null;
+            var folder = picked[0];
+            return new Folder(folder.Name, async name =>
+                await folder.CreateFileAsync(name) is { } file ? await file.OpenWriteAsync() : throw new IOException(name));
         }
 
         // On Android the key keeps the right to read the file after the app is closed. Whether it may be

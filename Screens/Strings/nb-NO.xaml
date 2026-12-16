@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">Dette dokumentet har ingen disposisjon.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Metning og lysstyrke</sys:String>
     <sys:String x:Key="Str_Color_Hue">Fargetone</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">Ordne sider</sys:String>
 </ResourceDictionary>

@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">Ennek a dokumentumnak nincs vázlata.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Telítettség és fényerő</sys:String>
     <sys:String x:Key="Str_Color_Hue">Színárnyalat</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">Oldalak rendezése</sys:String>
 </ResourceDictionary>

@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">Tento dokument nemá osnovu.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Sytost a jas</sys:String>
     <sys:String x:Key="Str_Color_Hue">Odstín</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">Uspořádat stránky</sys:String>
 </ResourceDictionary>

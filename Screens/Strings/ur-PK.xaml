@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">اس دستاویز میں کوئی خاکہ نہیں ہے۔</sys:String>
     <sys:String x:Key="Str_Color_SatValue">سیچوریشن اور چمک</sys:String>
     <sys:String x:Key="Str_Color_Hue">ہیو</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">صفحات ترتیب دیں</sys:String>
 </ResourceDictionary>

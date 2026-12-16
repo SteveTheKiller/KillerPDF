@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">此文档没有大纲。</sys:String>
     <sys:String x:Key="Str_Color_SatValue">饱和度和亮度</sys:String>
     <sys:String x:Key="Str_Color_Hue">色调</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">整理页面</sys:String>
 </ResourceDictionary>

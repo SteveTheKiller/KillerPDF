@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">این سند طرح کلی ندارد.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">اشباع و روشنایی</sys:String>
     <sys:String x:Key="Str_Color_Hue">فام</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">مرتب‌سازی صفحه‌ها</sys:String>
 </ResourceDictionary>

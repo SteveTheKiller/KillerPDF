@@ -9,4 +9,5 @@
     <sys:String x:Key="Str_Phone_NoOutline">이 문서에는 개요가 없습니다.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">채도 및 밝기</sys:String>
     <sys:String x:Key="Str_Color_Hue">색상</sys:String>
+    <sys:String x:Key="Str_Phone_ArrangePages">페이지 정리</sys:String>
 </ResourceDictionary>

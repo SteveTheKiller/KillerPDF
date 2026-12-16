@@ -102,6 +102,8 @@ namespace KillerPDF.Screens
         };
         private readonly StackPanel _pages = new() { Spacing = Gap, Margin = new(Gap), HorizontalAlignment = HorizontalAlignment.Center };
         private readonly List<PageSlot> _slots = [];
+        // The size of each page when the view was made.
+        private readonly Size[] _sizes;
         private readonly TextBlock _where;
         private readonly Border _wherePill;
         private readonly Drawing _drawing;
@@ -148,6 +150,7 @@ namespace KillerPDF.Screens
             Children.Add(top);
 
             // The pages.
+            _sizes = [.. reading.File.Pages];
             for (int i = 0; i < reading.File.Pages.Count; i++)
             {
                 var slot = new PageSlot(i);
@@ -640,7 +643,7 @@ namespace KillerPDF.Screens
 
         /// <summary>Makes a change on another thread and shows the file it made. A change that makes nothing,
         /// such as an eraser that touched no mark, changes nothing.</summary>
-        private void Change(Func<PdfFile, byte[]?> change) => Marking = Changed(Marking, change);
+        internal Task Change(Func<PdfFile, byte[]?> change) => Marking = Changed(Marking, change);
 
         // One change after the other, each on the file the one before made.
         private async Task Changed(Task before, Func<PdfFile, byte[]?> change)
@@ -661,8 +664,8 @@ namespace KillerPDF.Screens
             }
         }
 
-        private void Undo() => Step(_reading.Undo);
-        private void Redo() => Step(_reading.Redo);
+        internal void Undo() => Step(_reading.Undo);
+        internal void Redo() => Step(_reading.Redo);
 
         private void Step(Action step)
         {
@@ -672,8 +675,16 @@ namespace KillerPDF.Screens
         }
 
         // Every page in sight is drawn again from the file as it is now. What is shown stays until then.
+        // Pages that were added, taken out, moved or turned need places of other sizes, so the view is made
+        // again around the page being read.
         private void Again()
         {
+            if (_slots.Count != File.Pages.Count || _slots.Any(s => _sizes[s.Index] != File.Pages[s.Index]))
+            {
+                _reading.Page = Math.Clamp(_reading.Page, 0, File.Pages.Count - 1);
+                _app.ShowReading();
+                return;
+            }
             foreach (var slot in _slots) slot.Stale();
             _panel.Again();
             ShowHead();
@@ -995,6 +1006,8 @@ namespace KillerPDF.Screens
                     k.Row(k.W.Name("TT_SaveAs"), () => { _view.ShowPanel(false); _app.SaveAs(); }, "saveas"),
                 },
             };
+            if (_reading.File.CanArrange)
+                list.Children.Add(k.Row(k.W["Phone_ArrangePages"], () => { _view.ShowPanel(false); _app.Show(new PagesPage(_app)); }, "pages"));
             if (_app.Host.Scan is { } scan) list.Children.Add(k.Row(k.W["Scan_Start"], () => { _view.ShowPanel(false); scan(); }, "camera"));
             list.Children.Add(k.Row(k.W["Theme"], () => Dialogs.Theme(_app), "theme"));
             list.Children.Add(k.Row(k.W["Language"], () => Dialogs.Language(_app), "language"));
