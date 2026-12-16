@@ -1,0 +1,45 @@
+using KillerPdf.Engine.Authoring;
+using KillerPdf.Engine.Security;
+
+namespace KillerPDF.Screens.Tests
+{
+    /// <summary>PDFs made for the tests, small and each with what one test needs.</summary>
+    internal static class Fixtures
+    {
+        internal static Picked Hand(string name, byte[] bytes, string? bookmark = null) =>
+            new(name, () => Task.FromResult<Stream>(new MemoryStream(bytes, writable: false)), bookmark);
+
+        /// <summary>Three pages: a letter page with a red square, a landscape A5 page, and a letter page
+        /// turned on its side. The first page has a line of Helvetica that is not in the file, so the engine
+        /// has to bring a face of its own.</summary>
+        internal static byte[] ThreePages(bool outline = true, PdfPasswordEncryptionOptions? password = null)
+        {
+            var builder = new PdfDocumentBuilder();
+            builder.AddPage(612, 792, new PdfContentStreamBuilder()
+                .SetFillRgb(0.9, 0.1, 0.1).Rectangle(72, 600, 200, 120).Fill()
+                .SetFillRgb(0, 0, 0).BeginText().SetFont(PdfStandardFont.Helvetica, 48).MoveText(72, 400).ShowLatin1Text("HHHHHHHH").EndText());
+            builder.AddPage(595, 420, new PdfContentStreamBuilder().SetFillRgb(0.1, 0.3, 0.9).Rectangle(50, 50, 495, 320).Fill());
+            builder.AddPage(612, 792, new PdfContentStreamBuilder().SetFillRgb(0.1, 0.7, 0.2).Rectangle(0, 0, 612, 396).Fill());
+            builder.SetPageRotation(2, 90);
+            if (outline)
+            {
+                builder.AddBookmark("Introduction", 0);
+                builder.AddBookmarkHeading("Part two", 0);
+                builder.AddBookmark("Wide page", 1, 1);
+                builder.AddBookmark("Turned page", 2, 1);
+            }
+            if (password != null) builder.SetPasswordEncryption(password);
+            return builder.Build();
+        }
+
+        internal static PdfPasswordEncryptionOptions Locked => new() { UserPassword = "hunter2", OwnerPassword = "owner-hunter2" };
+
+        internal static byte[] Many(int pages)
+        {
+            var builder = new PdfDocumentBuilder();
+            for (int i = 0; i < pages; i++)
+                builder.AddPage(612, 792, new PdfContentStreamBuilder().SetFillRgb(i % 2, 0.2, 0.5).Rectangle(72, 72, 468, 648).Fill());
+            return builder.Build();
+        }
+    }
+}

@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_Phone_Working">お待ちください</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">パスワードを表示</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">パスワードを非表示</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">選択済み</sys:String>
+    <sys:String x:Key="Str_Phone_OpenFailed">「{0}」を開けませんでした。</sys:String>
+    <sys:String x:Key="Str_Phone_NoOutline">このドキュメントにはアウトラインがありません。</sys:String>
+</ResourceDictionary>

@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_Phone_Working">একটু অপেক্ষা করুন</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">পাসওয়ার্ড দেখান</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">পাসওয়ার্ড লুকান</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">নির্বাচিত</sys:String>
+    <sys:String x:Key="Str_Phone_OpenFailed">“{0}” খোলা যায়নি।</sys:String>
+    <sys:String x:Key="Str_Phone_NoOutline">এই নথিতে কোনো আউটলাইন নেই।</sys:String>
+</ResourceDictionary>

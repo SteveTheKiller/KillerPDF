@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_Phone_Working">Sebentar</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">Tampilkan kata sandi</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">Sembunyikan kata sandi</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">Dipilih</sys:String>
+    <sys:String x:Key="Str_Phone_OpenFailed">Tidak dapat membuka “{0}”.</sys:String>
+    <sys:String x:Key="Str_Phone_NoOutline">Dokumen ini tidak memiliki kerangka.</sys:String>
+</ResourceDictionary>

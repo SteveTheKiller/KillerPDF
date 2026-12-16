@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_Phone_Working">Одну минуту</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">Показать пароль</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">Скрыть пароль</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">Выбрано</sys:String>
+    <sys:String x:Key="Str_Phone_OpenFailed">Не удалось открыть «{0}».</sys:String>
+    <sys:String x:Key="Str_Phone_NoOutline">В этом документе нет схемы.</sys:String>
+</ResourceDictionary>

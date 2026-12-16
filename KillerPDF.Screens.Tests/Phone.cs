@@ -37,7 +37,16 @@ namespace KillerPDF.Screens.Tests
         internal List<Exception> Problems { get; } = [];
         internal override void Log(Exception problem) => Problems.Add(problem);
 
-        internal Task<Stream?> Pick() { Picks++; return Task.FromResult<Stream?>(null); }
+        /// <summary>What the next pick hands over. Null is a pick that was called off.</summary>
+        internal Picked? Next { get; set; }
+
+        /// <summary>The documents the system can open again, by their keys.</summary>
+        internal Dictionary<string, byte[]> Kept { get; } = [];
+
+        internal Task<Picked?> Pick() { Picks++; return Task.FromResult(Next); }
+
+        internal Task<Picked?> Bookmark(string key) =>
+            Task.FromResult(Kept.TryGetValue(key, out var bytes) ? Fixtures.Hand(key, bytes, key) : null);
     }
 
     /// <summary>The whole app in a window that exists only in memory, the size of a phone, and a finger.</summary>
@@ -55,7 +64,7 @@ namespace KillerPDF.Screens.Tests
             Settings.Use(Host.DataFolder);
             if (language != null) Settings.Set("Locale", language);
             AppView.Moves = false;
-            App = new AppView(Host) { PickDocument = Host.Pick, Browse = Host.Browsed.Add };
+            App = new AppView(Host) { PickDocument = Host.Pick, OpenBookmark = Host.Bookmark, Browse = Host.Browsed.Add };
             Window = new Window { Width = width, Height = height, Content = App };
             Window.Show();
             Settle();
@@ -83,6 +92,34 @@ namespace KillerPDF.Screens.Tests
             for (int i = 0; i < 4; i++) { Dispatcher.UIThread.RunJobs(); Window.UpdateLayout(); }
         }
 
+        /// <summary>Opens a document the way the Open button does, and waits until its pages in sight are drawn.</summary>
+        internal async Task Open(Picked? picked)
+        {
+            Host.Next = picked;
+            Settle();
+            if (App.Viewer == null) Tap(App.Kit.W.Name("TT_Open")); else App.Open();
+            await Done();
+        }
+
+        /// <summary>Waits until whatever was asked for is open and drawn.</summary>
+        internal async Task Done()
+        {
+            await App.Opening;
+            for (int round = 0; round < 6; round++)
+            {
+                Settle();
+                if (App.Viewer is { } viewer) await viewer.Drawn;
+                Settle();
+            }
+        }
+
+        internal void Key(Avalonia.Input.Key key, Avalonia.Input.RawInputModifiers modifiers = Avalonia.Input.RawInputModifiers.None)
+        {
+            Window.KeyPress(key, modifiers, Avalonia.Input.PhysicalKey.None, null);
+            Window.KeyRelease(key, modifiers, Avalonia.Input.PhysicalKey.None, null);
+            Settle();
+        }
+
         /// <summary>A picture of the screen, when KP_SCREENS_PNG_DIR says where to.</summary>
         internal void Picture(string name)
         {
@@ -103,7 +140,8 @@ namespace KillerPDF.Screens.Tests
         internal Control Find(string name) => Named(name) is Button or TextBox ? Named(name)!
             : throw new InvalidOperationException($"No button \"{name}\". On the screen: " + string.Join(" | ", Texts()));
 
-        internal Rect Bounds(Control control) => new(control.TranslatePoint(default, Window)!.Value, control.Bounds.Size);
+        // The whole box through the transform, which right to left turns around.
+        internal Rect Bounds(Control control) => new Rect(control.Bounds.Size).TransformToAABB(control.TransformToVisual(Window)!.Value);
 
         internal void Tap(string name) => Tap(Find(name));
 

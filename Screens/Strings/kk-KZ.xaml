@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_Phone_Working">Бір сәт</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">Құпия сөзді көрсету</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">Құпия сөзді жасыру</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">Таңдалған</sys:String>
+    <sys:String x:Key="Str_Phone_OpenFailed">«{0}» ашылмады.</sys:String>
+    <sys:String x:Key="Str_Phone_NoOutline">Бұл құжатта мазмұн жоқ.</sys:String>
+</ResourceDictionary>

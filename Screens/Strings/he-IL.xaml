@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_Phone_Working">רק רגע</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">הצגת הסיסמה</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">הסתרת הסיסמה</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">נבחר</sys:String>
+    <sys:String x:Key="Str_Phone_OpenFailed">לא ניתן לפתוח את “{0}”.</sys:String>
+    <sys:String x:Key="Str_Phone_NoOutline">למסמך הזה אין מתאר.</sys:String>
+</ResourceDictionary>

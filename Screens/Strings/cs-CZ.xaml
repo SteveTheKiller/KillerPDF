@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_Phone_Working">Okamžik</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">Zobrazit heslo</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">Skrýt heslo</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">Vybráno</sys:String>
+    <sys:String x:Key="Str_Phone_OpenFailed">Soubor „{0}“ nelze otevřít.</sys:String>
+    <sys:String x:Key="Str_Phone_NoOutline">Tento dokument nemá osnovu.</sys:String>
+</ResourceDictionary>

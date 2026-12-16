@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_Phone_Working">Egy pillanat</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">Jelszó megjelenítése</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">Jelszó elrejtése</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">Kiválasztva</sys:String>
+    <sys:String x:Key="Str_Phone_OpenFailed">A(z) „{0}” nem nyitható meg.</sys:String>
+    <sys:String x:Key="Str_Phone_NoOutline">Ennek a dokumentumnak nincs vázlata.</sys:String>
+</ResourceDictionary>

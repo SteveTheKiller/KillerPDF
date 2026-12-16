@@ -35,6 +35,7 @@ namespace KillerPDF.Screens
             Content = new Panel { Children = { _grain, _root } };
             Browse = address => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address));
             PickDocument = PickWithSystem;
+            OpenBookmark = OpenWithSystem;
             Build();
         }
 
@@ -48,7 +49,10 @@ namespace KillerPDF.Screens
         internal Action<string> Browse { get; set; }
 
         /// <summary>Asks the system for a PDF. Null when the person called it off.</summary>
-        internal Func<Task<Stream?>> PickDocument { get; set; }
+        internal Func<Task<Picked?>> PickDocument { get; set; }
+
+        /// <summary>Asks the system for a document opened before, by the key it gave then. Null when it is gone.</summary>
+        internal Func<string, Task<Picked?>> OpenBookmark { get; set; }
 
         // ---- Theme and language ----
 
@@ -86,11 +90,25 @@ namespace KillerPDF.Screens
             _grain.Children.Add(new Grain(Kit.P));
             FlowDirection = Kit.W.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             if (Application.Current is { } app) app.RequestedThemeVariant = Kit.P.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
-            // The pages in front are made in the old theme and language, so they are made again.
-            var opening = _layers.Any(l => l.View is OpeningPage) || _layers.Count == 0;
+            // Everything is made in the old theme and language, so it is made again.
             CloseAll();
-            if (opening) Show(new OpeningPage(this), canBack: false);
+            ShowReading();
             ApplyFullScreen();
+        }
+
+        // The document if one is open, and otherwise the opening screen.
+        private void ShowReading()
+        {
+            Viewer?.Stop();
+            _document.Children.Clear();
+            Viewer = null;
+            foreach (var opening in _layers.Where(l => l.View is OpeningPage).ToList()) Close(opening.View);
+            if (Reading is { } reading)
+            {
+                Viewer = new DocumentView(this, reading);
+                _document.Children.Add(Viewer);
+            }
+            else Show(new OpeningPage(this), canBack: false);
         }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -144,6 +162,7 @@ namespace KillerPDF.Screens
             if (IsKeyboardOpen) Safe = new(Safe.Left, Safe.Top, Safe.Right, 0);
             _root.Margin = new(0, 0, 0, _keyboard);
             foreach (var layer in _layers) if (layer.View is Page page) page.Place();
+            Viewer?.Place();
         }
 
         /// <summary>The camera that the line at the top goes around in full screen. The opening screen has no
@@ -163,22 +182,86 @@ namespace KillerPDF.Screens
 
         // ---- Documents ----
 
+        /// <summary>The open document, or null.</summary>
+        internal Reading? Reading { get; private set; }
+
+        internal DocumentView? Viewer { get; private set; }
+
+        /// <summary>Done when the document asked for last is open, or turned out not to open.</summary>
+        internal Task Opening { get; private set; } = Task.CompletedTask;
+
         /// <summary>Asks the system for a PDF to open.</summary>
-        internal async void Open()
+        internal void Open() => Opening = Opened(PickDocument);
+
+        /// <summary>Opens a document from the recent ones. One that is gone leaves the list.</summary>
+        internal void Reopen(string name, string bookmark) => Opening = Opened(async () =>
         {
+            var picked = await OpenBookmark(bookmark);
+            if (picked == null)
+            {
+                Recents.Remove(bookmark);
+                Toast(Kit.W.Of("Phone_OpenFailed", name));
+            }
+            return picked;
+        });
+
+        /// <summary>Opens what the system handed over, from another app or the picker.</summary>
+        internal Task Load(Picked picked) => Opening = Opened(() => Task.FromResult<Picked?>(picked));
+
+        private async Task Opened(Func<Task<Picked?>> pick)
+        {
+            Picked? picked = null;
             try
             {
-                await using var picked = await PickDocument();
-                // Showing the document comes with the viewer.
+                picked = await pick();
+                if (picked == null) return;
+                byte[] bytes;
+                await using (var from = await picked.Read())
+                {
+                    using var copy = new MemoryStream();
+                    await from.CopyToAsync(copy);
+                    bytes = copy.ToArray();
+                }
+                string? password = null;
+                while (true)
+                {
+                    try
+                    {
+                        var file = await Task.Run(() => PdfFile.Open(bytes, picked.Name, password));
+                        Show(new Reading(file, picked));
+                        return;
+                    }
+                    catch (PasswordNeeded needed)
+                    {
+                        password = await Dialogs.Password(this, picked.Name, needed.Wrong);
+                        if (password == null) return;
+                    }
+                }
             }
+            // A file that is not a PDF, or a broken one, is what the person picked and no fault of the app.
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
-                Host.Log(ex);
-                Toast(ex.Message);
+                Toast(Kit.W.Of("Phone_OpenFailed", picked?.Name ?? ""));
             }
         }
 
-        private async Task<Stream?> PickWithSystem()
+        private void Show(Reading reading)
+        {
+            CloseAll();
+            Reading = reading;
+            if (reading.Source.Bookmark is { } bookmark) Recents.Add(reading.File.Name, bookmark);
+            ShowReading();
+        }
+
+        internal void CloseDocument()
+        {
+            if (Reading == null) return;
+            CloseAll();
+            Reading = null;
+            ShowReading();
+        }
+
+        private async Task<Picked?> PickWithSystem()
         {
             if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } files) return null;
             var picked = await files.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -186,8 +269,15 @@ namespace KillerPDF.Screens
                 AllowMultiple = false,
                 FileTypeFilter = [new FilePickerFileType("PDF") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }],
             });
-            return picked.Count == 0 ? null : await picked[0].OpenReadAsync();
+            return picked.Count == 0 ? null : await Handed(picked[0]);
         }
+
+        private async Task<Picked?> OpenWithSystem(string bookmark) =>
+            TopLevel.GetTopLevel(this)?.StorageProvider is { } files && await files.OpenFileBookmarkAsync(bookmark) is { } file ? await Handed(file) : null;
+
+        // On Android the key keeps the right to read the file after the app is closed.
+        private static async Task<Picked> Handed(IStorageFile file) =>
+            new(file.Name, file.OpenReadAsync, file.CanBookmark ? await file.SaveBookmarkAsync() : null);
 
         // ---- Pages and questions in front ----
 
@@ -218,8 +308,14 @@ namespace KillerPDF.Screens
         /// <summary>Back, from the button or the gesture. False leaves it to the system, which leaves the app.</summary>
         internal bool Back()
         {
-            if (_layers.Count == 0 || !_layers[^1].CanBack) return false;
-            if (_layers[^1].View is Page page) page.Leave(); else Close(_layers[^1].View);
+            if (_layers.Count > 0 && _layers[^1].CanBack)
+            {
+                if (_layers[^1].View is Page page) page.Leave(); else Close(_layers[^1].View);
+                return true;
+            }
+            if (Viewer?.Back() == true) return true;
+            if (Reading == null) return false;
+            CloseDocument();
             return true;
         }
 
@@ -263,7 +359,8 @@ namespace KillerPDF.Screens
         {
             if (e.Handled) return;
             if (e.Key == Key.Escape) { e.Handled = Back(); return; }
-            if (e.Key == Key.O && e.KeyModifiers == KeyModifiers.Control) { Open(); e.Handled = true; }
+            if (e.Key == Key.O && e.KeyModifiers == KeyModifiers.Control) { Open(); e.Handled = true; return; }
+            if (_layers.Count == 0 && Viewer?.Key(e) == true) e.Handled = true;
         }
     }
 }

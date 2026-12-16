@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_Phone_Working">Trenutek</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">Pokaži geslo</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">Skrij geslo</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">Izbrano</sys:String>
+    <sys:String x:Key="Str_Phone_OpenFailed">Datoteke »{0}« ni bilo mogoče odpreti.</sys:String>
+    <sys:String x:Key="Str_Phone_NoOutline">Ta dokument nima orisa.</sys:String>
+</ResourceDictionary>

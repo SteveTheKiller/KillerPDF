@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_Phone_Working">Bir dakika</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">Parolayı göster</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">Parolayı gizle</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">Seçili</sys:String>
+    <sys:String x:Key="Str_Phone_OpenFailed">“{0}” açılamadı.</sys:String>
+    <sys:String x:Key="Str_Phone_NoOutline">Bu belgede ana hatlar yok.</sys:String>
+</ResourceDictionary>

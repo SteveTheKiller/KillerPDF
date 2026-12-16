@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="Str_Phone_Working">एक क्षण</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">पासवर्ड दिखाएँ</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">पासवर्ड छिपाएँ</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">चयनित</sys:String>
+    <sys:String x:Key="Str_Phone_OpenFailed">“{0}” नहीं खोला जा सका।</sys:String>
+    <sys:String x:Key="Str_Phone_NoOutline">इस दस्तावेज़ में कोई रूपरेखा नहीं है।</sys:String>
+</ResourceDictionary>

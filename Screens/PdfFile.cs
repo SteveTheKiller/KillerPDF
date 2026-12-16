@@ -1,0 +1,95 @@
+using Avalonia;
+using KillerPdf.Engine.Documents;
+using KillerPdf.Engine.Rendering;
+
+namespace KillerPDF.Screens
+{
+    /// <summary>A document the system handed over: its name, a way to read it, and a key that opens it
+    /// again after the app was closed. A file picked on Android stays readable only through that key.</summary>
+    internal sealed record Picked(string Name, Func<Task<Stream>> Read, string? Bookmark);
+
+    /// <summary>The document needs a password, or the one given does not open it.</summary>
+    internal sealed class PasswordNeeded(bool wrong) : Exception
+    {
+        internal bool Wrong { get; } = wrong;
+    }
+
+    /// <summary>One open PDF and what the screens read from it: the size of each page, the outline, and
+    /// pictures of its pages. Opened and drawn away from the screen's thread.</summary>
+    internal sealed class PdfFile
+    {
+        private readonly PdfPageRenderer _renderer;
+        // The renderer is not made for two pages at once. The viewer and the thumbnails take turns.
+        private readonly Lock _rendering = new();
+
+        private PdfFile(string name, byte[] bytes, PdfDocument document)
+        {
+            Name = name;
+            Bytes = bytes;
+            Document = document;
+            _renderer = new PdfPageRenderer(document, fontResolver: null, sharedCache: new PdfPageRenderer.SharedCache());
+            Pages = [.. PdfPageInformation.Read(document).Select(Shown)];
+            Outline = ReadOutline(document);
+        }
+
+        internal string Name { get; }
+        internal byte[] Bytes { get; }
+        internal PdfDocument Document { get; }
+
+        /// <summary>Each page's size in points as it is shown, turned the way the page says.</summary>
+        internal IReadOnlyList<Size> Pages { get; }
+
+        internal IReadOnlyList<PdfBookmarkInfo> Outline { get; }
+
+        /// <summary>Opens a PDF. Throws <see cref="PasswordNeeded"/> when it is locked and the password
+        /// is missing or does not open it.</summary>
+        internal static PdfFile Open(byte[] bytes, string name, string? password = null)
+        {
+            PdfDocument document;
+            try
+            {
+                document = password == null ? PdfDocument.OpenWithCompatibilityRecovery(bytes) : PdfDocument.OpenWithCompatibilityRecovery(bytes, password);
+            }
+            catch (Exception ex) when (password != null && ex is not OutOfMemoryException && PdfDocument.OpenWithCompatibilityRecovery(bytes).IsEncrypted)
+            {
+                throw new PasswordNeeded(wrong: true);
+            }
+            if (!document.CanReadPageContent) throw new PasswordNeeded(wrong: password != null);
+            return new PdfFile(name, bytes, document);
+        }
+
+        private static Size Shown(PdfPageInformation page)
+        {
+            double width = Math.Max(1, page.PhysicalWidth), height = Math.Max(1, page.PhysicalHeight);
+            return page.Rotation is 90 or 270 ? new(height, width) : new(width, height);
+        }
+
+        // A broken outline is no reason to keep the pages closed.
+        private static IReadOnlyList<PdfBookmarkInfo> ReadOutline(PdfDocument document)
+        {
+            try { return PdfBookmarkReader.Read(document); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return []; }
+        }
+
+        /// <summary>The height of a page drawn this wide.</summary>
+        internal int HeightAt(int page, int width) => Math.Max(1, (int)Math.Round(width * Pages[page].Height / Pages[page].Width));
+
+        /// <summary>A picture of a page this many pixels wide, as BGRA with no transparency. Nothing is
+        /// kept: the screens keep only the pictures they show.</summary>
+        internal Picture Render(int page, int width, CancellationToken cancel)
+        {
+            width = Math.Clamp(width, 1, PdfRenderOptions.MaximumDimension);
+            int height = Math.Clamp(HeightAt(page, width), 1, PdfRenderOptions.MaximumDimension);
+            var pixels = new byte[checked(width * height * 4)];
+            var options = new PdfRenderOptions(width, height);
+            lock (_rendering)
+            {
+                cancel.ThrowIfCancellationRequested();
+                _renderer.RenderInto(page, options, pixels, cancel);
+            }
+            return new(pixels, width, height);
+        }
+    }
+
+    internal sealed record Picture(byte[] Pixels, int Width, int Height);
+}

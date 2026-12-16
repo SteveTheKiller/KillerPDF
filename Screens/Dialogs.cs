@@ -244,6 +244,32 @@ namespace KillerPDF.Screens
             return done.Task;
         }
 
+        /// <summary>Asks for the password of a locked document. Null when the person called it off.</summary>
+        internal static Task<string?> Password(AppView app, string document, bool wrong)
+        {
+            var done = new TaskCompletionSource<string?>();
+            var k = app.Kit;
+            var content = Head(k, k.W["Sign_Password"], k.W.Of("PasswordProtected", document));
+            var dialog = new Dialog(app, content);
+            var (field, box) = k.Password(k.W["Sign_Password"]);
+            var said = Wrong(k);
+            if (wrong) said.Say(k.W["Protection_ReasonWrongPassword"]);
+            string? answer = null;
+            void Accept()
+            {
+                if (string.IsNullOrEmpty(box.Text)) return;
+                answer = box.Text;
+                app.Close(dialog);
+            }
+            box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Accept(); } };
+            content.Children.Add(field);
+            content.Children.Add(said);
+            content.Children.Add(Answers(Cancel(app, () => app.Close(dialog)), k.Act("unlock", k.W["Btn_Open"], Accept)));
+            app.Show(dialog, () => done.TrySetResult(answer));
+            Kit.Focus(box);
+            return done.Task;
+        }
+
         /// <summary>A list to choose one from. Each choice closes the card and then does its work.</summary>
         internal static void List(AppView app, string title, IEnumerable<(string Text, string? Icon, bool IsChosen, Action Action)> choices)
         {
