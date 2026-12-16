@@ -287,6 +287,36 @@ namespace KillerPDF.Screens
         /// <summary>Writes over the file it came from. Where that cannot be written, asks where to put a copy.</summary>
         internal Task<bool> Save() => Saving = Stored(copy: false);
 
+        /// <summary>Done when the print asked for last was handed to the system, or turned out not to be.</summary>
+        internal Task Printing { get; private set; } = Task.CompletedTask;
+
+        /// <summary>Hands the document, as it is now, to the system's printing. A file whose author forbade
+        /// printing goes only with the owner's password, as on Windows.</summary>
+        internal void Print() => Printing = Printed();
+
+        private async Task Printed()
+        {
+            if (Reading is not { } reading || Host.Print is not { } print) return;
+            var file = reading.File;
+            bool wrong = false;
+            while (!file.CanPrint)
+            {
+                if (await Dialogs.Password(this, file.Name, wrong, Kit.W.Of("Print_Restricted_Prompt", file.Name)) is not { } password) return;
+                try { file = reading.File.Unlocked(password); }
+                catch (PasswordNeeded) { wrong = true; }
+            }
+            try
+            {
+                var printing = file;
+                print(Path.GetFileNameWithoutExtension(file.Name), await Task.Run(printing.ForPrinting));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Host.Log(ex);
+                Toast(Kit.W["Err_PrintFailed"] + " " + ex.Message);
+            }
+        }
+
         /// <summary>Asks where to put a copy, which is then the file that is open.</summary>
         internal Task<bool> SaveAs() => Saving = Stored(copy: true);
 

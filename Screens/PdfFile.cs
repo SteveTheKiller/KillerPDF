@@ -62,6 +62,24 @@ namespace KillerPDF.Screens
         /// <summary>Pages may be turned, moved, added and taken out.</summary>
         internal bool CanArrange { get; }
 
+        /// <summary>The author lets the document be printed. Opened with the owner's password, it always may be.</summary>
+        internal bool CanPrint => Marks.CanPrint(Document);
+
+        /// <summary>The same file opened with another password, such as the owner's. Throws
+        /// <see cref="PasswordNeeded"/> when it doesn't open it.</summary>
+        internal PdfFile Unlocked(string password) => Open(Bytes, Name, password);
+
+        /// <summary>The file as a printer can take it: with every change, and without its password, since a
+        /// printer has nobody to ask. The copy goes only to the printer.</summary>
+        internal byte[] ForPrinting() => Document.IsEncrypted
+            ? KillerPdf.Engine.Writing.PdfDocumentWriter.Write(Document, new KillerPdf.Engine.Writing.PdfDocumentWriteOptions
+            {
+                RemoveEncryption = true,
+                ForRestrictedViewing = true,
+                AllowSignatureInvalidation = true,
+            })
+            : Bytes;
+
         /// <summary>The document opened a second time, to take pages from while the first is changed.</summary>
         internal PdfDocument Copy() => With(Bytes).Document;
 

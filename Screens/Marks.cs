@@ -86,6 +86,11 @@ namespace KillerPDF.Screens
         internal static bool CanArrange(PdfDocument document) =>
             Allowed(document, p => p.AllowDocumentAssembly) && Certified(document) is null;
 
+        // Android's print service has no low quality, so a file that allows only that is printed as it is,
+        // as most readers do.
+        internal static bool CanPrint(PdfDocument document) =>
+            Allowed(document, p => p.AllowLowQualityPrinting || p.AllowHighQualityPrinting);
+
         // Only the password for reading is bound by what the author allowed.
         private static bool Allowed(PdfDocument document, Func<KillerPdf.Engine.Security.PdfDocumentPermissions, bool> what) =>
             document.PasswordAuthenticationRole != KillerPdf.Engine.Security.PdfPasswordAuthenticationRole.User

@@ -77,6 +77,11 @@ namespace KillerPDF.Screens.Tests
             })
             : null);
 
+        /// <summary>The system's printing, and what was handed to it.</summary>
+        internal bool CanPrint { get; set; } = true;
+        internal List<(string Name, byte[] Bytes)> Printed { get; } = [];
+        internal override Action<string, byte[]>? Print => CanPrint ? (name, bytes) => Printed.Add((name, bytes)) : null;
+
         /// <summary>What the next certificate pick hands over.</summary>
         internal Picked? NextCertificate { get; set; }
         internal Task<Picked?> PickCertificate() => Task.FromResult(NextCertificate);

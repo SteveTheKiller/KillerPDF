@@ -721,6 +721,7 @@ namespace KillerPDF.Screens
                 case Avalonia.Input.Key.D0 or Avalonia.Input.Key.NumPad0 when control: Zoom(1); return true;
                 case Avalonia.Input.Key.W when control: _app.CloseDocument(); return true;
                 case Avalonia.Input.Key.S when control: _app.Save(); return true;
+                case Avalonia.Input.Key.P when control: _app.Print(); return true;
                 case Avalonia.Input.Key.S when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift): _app.SaveAs(); return true;
                 case Avalonia.Input.Key.F9: ShowPanel(!_reading.PanelOpen); return true;
                 case Avalonia.Input.Key.PageDown: GoTo(_reading.Page + 1); return true;
@@ -1009,6 +1010,8 @@ namespace KillerPDF.Screens
             if (_reading.File.CanArrange)
                 list.Children.Add(k.Row(k.W["Phone_ArrangePages"], () => { _view.ShowPanel(false); _app.Show(new PagesPage(_app)); }, "pages"));
             list.Children.Add(k.Row(k.W["Sign_Name"], () => { _view.ShowPanel(false); _app.Show(new SignPage(_app)); }, "fingerprint"));
+            if (_app.Host.Print != null)
+                list.Children.Add(k.Row(k.W.Name("TT_Print"), () => { _view.ShowPanel(false); _app.Print(); }, "print"));
             if (_app.Host.Scan is { } scan) list.Children.Add(k.Row(k.W["Scan_Start"], () => { _view.ShowPanel(false); scan(); }, "camera"));
             list.Children.Add(k.Row(k.W["Theme"], () => Dialogs.Theme(_app), "theme"));
             list.Children.Add(k.Row(k.W["Language"], () => Dialogs.Language(_app), "language"));

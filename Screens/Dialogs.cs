@@ -263,11 +263,11 @@ namespace KillerPDF.Screens
         }
 
         /// <summary>Asks for the password of a locked document. Null when the person called it off.</summary>
-        internal static Task<string?> Password(AppView app, string document, bool wrong)
+        internal static Task<string?> Password(AppView app, string document, bool wrong, string? why = null)
         {
             var done = new TaskCompletionSource<string?>();
             var k = app.Kit;
-            var content = Head(k, k.W["Sign_Password"], k.W.Of("PasswordProtected", document));
+            var content = Head(k, k.W["Sign_Password"], why ?? k.W.Of("PasswordProtected", document));
             var dialog = new Dialog(app, content);
             var (field, box) = k.Password(k.W["Sign_Password"]);
             var said = Wrong(k);

@@ -70,6 +70,8 @@ namespace KillerPDF.Phone
             activity.Window?.DecorView.RootWindowInsets?.DisplayCutout?.BoundingRectTop is { IsEmpty: false } hole
                 ? new(hole.Left / scale, hole.Top / scale, hole.Width() / scale, hole.Height() / scale) : null;
 
+        internal override Action<string, byte[]>? Print => (name, bytes) => Printing.Print(activity, name, bytes);
+
         internal override Func<Task<SigningKey?>>? KeyChain => () => KeyChainKey.Choose(activity);
 
         internal override void Log(Exception problem) => Android.Util.Log.Error("KillerPDF", problem.ToString());

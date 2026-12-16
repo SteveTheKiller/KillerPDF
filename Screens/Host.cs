@@ -50,6 +50,10 @@ namespace KillerPDF.Screens
         /// the task gives null when nothing was chosen.</summary>
         internal virtual Func<Task<SigningKey?>>? KeyChain => null;
 
+        /// <summary>Hands a PDF to the system's printing, which asks for the printer, pages and copies itself.
+        /// The name is the job's name. Null where the system can't print.</summary>
+        internal virtual Action<string, byte[]>? Print => null;
+
         internal virtual void Log(Exception problem) => System.Diagnostics.Trace.WriteLine(problem);
     }
 }
