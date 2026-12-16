@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Texts only the phone app has. Everything else is the Windows app's, from Strings. Each comes into
+         the other languages with the first screen that shows it. -->
+    <sys:String x:Key="Str_Phone_Working">One moment</sys:String>
+    <sys:String x:Key="Str_Phone_ShowPassword">Show password</sys:String>
+    <sys:String x:Key="Str_Phone_HidePassword">Hide password</sys:String>
+    <sys:String x:Key="Str_Phone_Chosen">Chosen</sys:String>
+</ResourceDictionary>

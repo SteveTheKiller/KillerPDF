@@ -1,0 +1,119 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Themes.Simple;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Xunit;
+
+// The settings are one set per process.
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+
+namespace KillerPDF.Screens.Tests
+{
+    public sealed class TestApp : Application
+    {
+        public override void Initialize() => Styles.Add(new SimpleTheme());
+
+        public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<TestApp>().UseSkia().WithInterFont()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+    }
+
+    internal sealed class TestHost : Host
+    {
+        private static readonly string Root = Path.Combine(Path.GetTempPath(), "killerpdf-screens-tests", Environment.ProcessId + "-" + Guid.NewGuid().ToString("N"));
+
+        internal override string DataFolder { get; } = Directory.CreateDirectory(Path.Combine(Root, Guid.NewGuid().ToString("N"))).FullName;
+        internal override string CacheFolder { get; } = Directory.CreateDirectory(Path.Combine(Root, "cache")).FullName;
+        internal override string Version => "2.0.0";
+        internal override CultureInfo Region => CultureInfo.GetCultureInfo("en-US");
+        internal bool HasCamera { get; set; } = true;
+        internal int Scans { get; private set; }
+        internal override Action? Scan => HasCamera ? () => Scans++ : null;
+        internal int Picks { get; private set; }
+        internal List<string> Browsed { get; } = [];
+        internal List<Exception> Problems { get; } = [];
+        internal override void Log(Exception problem) => Problems.Add(problem);
+
+        internal Task<Stream?> Pick() { Picks++; return Task.FromResult<Stream?>(null); }
+    }
+
+    /// <summary>The whole app in a window that exists only in memory, the size of a phone, and a finger.</summary>
+    internal sealed class Phone
+    {
+        private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(TestApp));
+
+        internal TestHost Host { get; }
+        internal AppView App { get; }
+        internal Window Window { get; }
+
+        private Phone(double width, double height, string? language)
+        {
+            Host = new TestHost();
+            Settings.Use(Host.DataFolder);
+            if (language != null) Settings.Set("Locale", language);
+            AppView.Moves = false;
+            App = new AppView(Host) { PickDocument = Host.Pick, Browse = Host.Browsed.Add };
+            Window = new Window { Width = width, Height = height, Content = App };
+            Window.Show();
+            Settle();
+        }
+
+        internal static Task Run(Func<Phone, Task> test, double width = 360, double height = 720, string? language = null) =>
+            Session.Dispatch(async () =>
+            {
+                var phone = new Phone(width, height, language);
+                try
+                {
+                    await test(phone);
+                    Assert.Empty(phone.App.Kit.W.Missing);
+                    Assert.Empty(phone.Host.Problems);
+                }
+                finally { phone.Window.Close(); }
+                return true;
+            }, CancellationToken.None);
+
+        internal static Task Run(Action<Phone> test, double width = 360, double height = 720, string? language = null) =>
+            Run(phone => { test(phone); return Task.CompletedTask; }, width, height, language);
+
+        internal void Settle()
+        {
+            for (int i = 0; i < 4; i++) { Dispatcher.UIThread.RunJobs(); Window.UpdateLayout(); }
+        }
+
+        /// <summary>A picture of the screen, when KP_SCREENS_PNG_DIR says where to.</summary>
+        internal void Picture(string name)
+        {
+            Settle();
+            using var frame = Window.CaptureRenderedFrame();
+            if (Environment.GetEnvironmentVariable("KP_SCREENS_PNG_DIR") is not { Length: > 0 } folder || frame == null) return;
+            Directory.CreateDirectory(folder);
+            frame.Save(Path.Combine(folder, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        }
+
+        internal IEnumerable<string> Texts() => App.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.Text?.Length > 0).Select(t => t.Text!);
+        internal bool Shows(string text) => Texts().Any(t => t.Contains(text, StringComparison.Ordinal));
+
+        /// <summary>What a screen reader would find under this name, in front of everything else.</summary>
+        internal Control? Named(string name) => App.GetVisualDescendants().OfType<Control>()
+            .LastOrDefault(c => c.IsEffectivelyVisible && AutomationProperties.GetName(c) == name);
+
+        internal Control Find(string name) => Named(name) is Button or TextBox ? Named(name)!
+            : throw new InvalidOperationException($"No button \"{name}\". On the screen: " + string.Join(" | ", Texts()));
+
+        internal Rect Bounds(Control control) => new(control.TranslatePoint(default, Window)!.Value, control.Bounds.Size);
+
+        internal void Tap(string name) => Tap(Find(name));
+
+        internal void Tap(Control target)
+        {
+            target.BringIntoView();
+            Settle();
+            var at = Bounds(target).Center;
+            Window.TouchEnd(Window.TouchBegin(at), at);
+            Settle();
+        }
+    }
+}

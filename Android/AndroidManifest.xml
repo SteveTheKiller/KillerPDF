@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="internalOnly">
+  <!-- Documents stay out of Google's backup and out of a move to another phone. The app has no permission
+       for the internet yet: the OCR language download brings it, and nothing else uses it. -->
+  <application android:label="KillerPDF" android:icon="@mipmap/app_icon" android:supportsRtl="true"
+               android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/no_backup">
+  </application>
+</manifest>

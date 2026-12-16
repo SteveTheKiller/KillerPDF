@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- KillerPDF's own screens for phones and tablets, on Avalonia. It knows nothing of the system it runs
+       on. What only the system can do (the camera, signatures, the app's own file) comes in through
+       Host.cs. The Windows app and the Linux app do not use this project. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KillerPDF.Screens</RootNamespace>
+    <AssemblyName>KillerPDF.Screens</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <!-- The Windows app's ink, grain and flag files are older than KillerUI's and carry a few unused names. -->
+    <NoWarn>$(NoWarn);CS0169;CS0414;CS0649</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\engine\KillerPdf.Engine\KillerPdf.Engine.csproj" />
+  </ItemGroup>
+
+  <!-- The Trash Polka ink, the round flags and the film grain, drawn by the Windows app's own code
+       (Ink.cs, Flag.cs and Grain.cs answer for the WPF types they use). -->
+  <ItemGroup>
+    <Compile Include="..\Controls\TrashPolkaInk.cs" Link="TrashPolkaInk.cs" />
+    <Compile Include="..\Controls\LanguageFlags.cs" Link="LanguageFlags.cs" />
+    <Compile Include="..\Controls\GrainTexture.cs" Link="GrainTexture.cs" />
+  </ItemGroup>
+
+  <!-- The Windows app's own themes and texts, read as plain XML (Palette.cs, Words.cs), so that there
+       is one copy of each. Texts only a phone needs are in Strings here. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\Themes\*.xaml" LogicalName="Themes/%(Filename).xaml" />
+    <EmbeddedResource Include="..\Themes\Accents\**\*.xaml" LogicalName="Accents/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename).xaml" />
+    <EmbeddedResource Include="..\Themes\App\*.xaml" LogicalName="App/%(Filename).xaml" />
+    <EmbeddedResource Include="..\Themes\App\Accents\**\*.xaml" LogicalName="App/Accents/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename).xaml" />
+    <EmbeddedResource Include="..\Strings\*.xaml" LogicalName="Strings/%(Filename).xaml" />
+    <EmbeddedResource Include="Strings\*.xaml" LogicalName="PhoneStrings/%(Filename).xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\Fonts\KillerSansUI-Regular.ttf" Link="Assets\KillerSansUI-Regular.ttf" />
+    <AvaloniaResource Include="..\Fonts\Punktype.ttf" Link="Assets\Punktype.ttf" />
+    <AvaloniaResource Include="..\Fonts\Lacquer-Regular.ttf" Link="Assets\Lacquer-Regular.ttf" />
+    <AvaloniaResource Include="..\Resources\kp-icon.png" Link="Assets\kp-icon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="KillerPDF.Screens.Tests" />
+    <InternalsVisibleTo Include="KillerPDF.Android" />
+  </ItemGroup>
+
+</Project>

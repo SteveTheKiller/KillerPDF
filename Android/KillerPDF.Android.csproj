@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- KillerPDF for Android phones and tablets. The screens are in ..\Screens, the PDF engine in
+       ..\engine. Here is only what Android itself has to be asked for.
+
+       Build from this folder, because global.json holds the SDK that has the Android tools:
+           dotnet build KillerPDF.Android.csproj -c Release
+       Not part of KillerPDF.sln, so the Windows app builds without those tools. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android36.0</TargetFramework>
+    <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- Otherwise a Release build asks for a runtime of the computer it is built on. -->
+    <PublishRuntimeIdentifier>android-arm64</PublishRuntimeIdentifier>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Not KillerPDF.Android, where "Android" would no longer mean the system's own types. -->
+    <RootNamespace>KillerPDF.Phone</RootNamespace>
+    <AssemblyName>KillerPDF.Android</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- The ID for trying the app out, beside the released one on the same phone. -->
+  <PropertyGroup Condition="'$(ForRelease)' != 'true'">
+    <ApplicationId>net.killerpdf.dev</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+  </PropertyGroup>
+
+  <!-- The app that people get:
+           dotnet build KillerPDF.Android.csproj -c Release -p:ForRelease=true
+       Android takes an update only with the same ID and the same key, so neither may ever change. The key
+       is outside the repository. KILLER_ANDROID_KEY is its file and KILLER_ANDROID_KEY_PASS its password,
+       which stays in the environment and out of the build's log. Version 2.1.3 gets the number 20103. -->
+  <PropertyGroup Condition="'$(ForRelease)' == 'true'">
+    <ApplicationId>net.killerpdf</ApplicationId>
+    <AppVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\KillerPDF.csproj')), '(?&lt;=&lt;Version&gt;)[^&lt;]+'))</AppVersion>
+    <ApplicationVersion>$(AppVersion.Split('.')[0])$(AppVersion.Split('.')[1].PadLeft(2, '0'))$(AppVersion.Split('.')[2].PadLeft(2, '0'))</ApplicationVersion>
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(KILLER_ANDROID_KEY)</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>killer</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>env:KILLER_ANDROID_KEY_PASS</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>env:KILLER_ANDROID_KEY_PASS</AndroidSigningKeyPass>
+    <!-- Away from the test app, so that the one is never taken for the other. -->
+    <OutputPath>bin\ForRelease\</OutputPath>
+  </PropertyGroup>
+  <Target Name="NeedTheKey" BeforeTargets="PrepareForBuild" Condition="'$(ForRelease)' == 'true'">
+    <Error Condition="'$(Configuration)' != 'Release'" Text="Build the app for release with -c Release." />
+    <Error Condition="'$(KILLER_ANDROID_KEY)' == '' Or !Exists('$(KILLER_ANDROID_KEY)')" Text="KILLER_ANDROID_KEY has to name the file with the signing key." />
+    <Error Condition="'$(KILLER_ANDROID_KEY_PASS)' == ''" Text="KILLER_ANDROID_KEY_PASS has to hold the password of the signing key." />
+  </Target>
+
+  <PropertyGroup>
+    <ApplicationDisplayVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\KillerPDF.csproj')), '(?&lt;=&lt;Version&gt;)[^&lt;]+'))</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == ''">$(LOCALAPPDATA)\Android\Sdk</AndroidSdkDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Android" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Screens\KillerPDF.Screens.csproj" />
+  </ItemGroup>
+
+  <!-- The Windows app's icon, under a name that Android accepts. -->
+  <ItemGroup>
+    <AndroidResource Include="obj\icon\kp_icon.png" Link="Resources\drawable-nodpi\kp_icon.png" />
+  </ItemGroup>
+  <Target Name="TakeIcon" BeforeTargets="BeforeBuild;PrepareForBuild">
+    <Copy SourceFiles="..\Resources\kp-icon.png" DestinationFiles="obj\icon\kp_icon.png" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

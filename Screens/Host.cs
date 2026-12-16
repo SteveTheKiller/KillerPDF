@@ -1,0 +1,46 @@
+using System.Globalization;
+
+namespace KillerPDF.Screens
+{
+    /// <summary>What only the system the app runs on can do. What Avalonia offers itself, such as
+    /// picking files, the keyboard and the status bar, is not here.</summary>
+    internal class Host
+    {
+        /// <summary>Where the app keeps its settings and what it downloads. It stays between two runs.</summary>
+        internal virtual string DataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KillerPDF");
+
+        /// <summary>A folder whose files may disappear between two runs.</summary>
+        internal virtual string CacheFolder => Path.GetTempPath();
+
+        internal virtual string Version => "";
+
+        /// <summary>The phone's own language and region, whatever the app is set to.</summary>
+        internal virtual CultureInfo Region => CultureInfo.CurrentCulture;
+
+        /// <summary>Who signed the app, and the SHA-256 of the certificate. The system has checked the
+        /// signature before it installed the app. Null when there is none.</summary>
+        internal virtual (string Publisher, string Thumbprint)? Signature => null;
+
+        /// <summary>The file the app was installed from.</summary>
+        internal virtual string? AppFile => null;
+
+        /// <summary>Opens the camera to scan pages. Null where there is no camera.</summary>
+        internal virtual Action? Scan => null;
+
+        /// <summary>False where a swipe from the edge would stop going back if the navigation bar were hidden.
+        /// Full screen then hides only the status bar, which the host does itself.</summary>
+        internal virtual bool CanHideNavigation => true;
+
+        /// <summary>Full screen was switched on or off, or has to be set again.</summary>
+        internal virtual void FullScreenSet(bool on) { }
+
+        /// <summary>What the camera takes of the screen while the system's bars are hidden. Only where the
+        /// system goes on counting a hidden bar as covered, which Android did before 11. Otherwise null.</summary>
+        internal virtual Avalonia.Thickness? FullScreenEdges(double scale) => null;
+
+        /// <summary>The camera in the top edge of the screen, measured from the top left. Null where there is none.</summary>
+        internal virtual Avalonia.Rect? CameraHole(double scale) => null;
+
+        internal virtual void Log(Exception problem) => System.Diagnostics.Trace.WriteLine(problem);
+    }
+}
