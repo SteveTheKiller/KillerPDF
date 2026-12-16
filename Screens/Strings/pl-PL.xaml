@@ -10,4 +10,5 @@
     <sys:String x:Key="Str_Color_SatValue">Nasycenie i jasność</sys:String>
     <sys:String x:Key="Str_Color_Hue">Odcień</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Uporządkuj strony</sys:String>
+    <sys:String x:Key="Str_Phone_SignFromPhone">Z tego telefonu</sys:String>
 </ResourceDictionary>

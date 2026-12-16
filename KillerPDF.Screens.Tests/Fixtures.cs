@@ -70,6 +70,27 @@ namespace KillerPDF.Screens.Tests
             return builder.Build();
         }
 
+        /// <summary>A certificate of its own making, good for a year, as a file locked with a password.</summary>
+        internal static byte[] CertificateFile(string password, string name = "Test Signer")
+        {
+            using var rsa = System.Security.Cryptography.RSA.Create(2048);
+            var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=" + name, rsa,
+                System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1);
+            using var certificate = request.CreateSelfSigned(DateTimeOffset.Now.AddDays(-1), DateTimeOffset.Now.AddYears(1));
+            return certificate.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pfx, password);
+        }
+
+        /// <summary>A key the phone keeps, an elliptic curve one, which signs without ever being read out.</summary>
+        internal static SigningKey PhoneKey(string name = "Phone Signer")
+        {
+            var ec = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+            var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=" + name, ec, System.Security.Cryptography.HashAlgorithmName.SHA256);
+            var certificate = request.CreateSelfSigned(DateTimeOffset.Now.AddDays(-1), DateTimeOffset.Now.AddYears(1));
+            // Only the public part, as Android hands it over; the key signs on its own.
+            var publicOnly = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadCertificate(certificate.RawData);
+            return new SigningKey(publicOnly, [], ec);
+        }
+
         internal static byte[] Many(int pages)
         {
             var builder = new PdfDocumentBuilder();

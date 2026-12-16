@@ -10,4 +10,5 @@
     <sys:String x:Key="Str_Color_SatValue">彩度と明るさ</sys:String>
     <sys:String x:Key="Str_Color_Hue">色相</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">ページの整理</sys:String>
+    <sys:String x:Key="Str_Phone_SignFromPhone">このスマートフォンから</sys:String>
 </ResourceDictionary>

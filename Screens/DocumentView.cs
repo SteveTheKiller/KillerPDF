@@ -1008,6 +1008,7 @@ namespace KillerPDF.Screens
             };
             if (_reading.File.CanArrange)
                 list.Children.Add(k.Row(k.W["Phone_ArrangePages"], () => { _view.ShowPanel(false); _app.Show(new PagesPage(_app)); }, "pages"));
+            list.Children.Add(k.Row(k.W["Sign_Name"], () => { _view.ShowPanel(false); _app.Show(new SignPage(_app)); }, "fingerprint"));
             if (_app.Host.Scan is { } scan) list.Children.Add(k.Row(k.W["Scan_Start"], () => { _view.ShowPanel(false); scan(); }, "camera"));
             list.Children.Add(k.Row(k.W["Theme"], () => Dialogs.Theme(_app), "theme"));
             list.Children.Add(k.Row(k.W["Language"], () => Dialogs.Language(_app), "language"));

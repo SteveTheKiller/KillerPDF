@@ -10,4 +10,5 @@
     <sys:String x:Key="Str_Color_SatValue">Doygunluk ve parlaklık</sys:String>
     <sys:String x:Key="Str_Color_Hue">Ton</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Sayfaları düzenle</sys:String>
+    <sys:String x:Key="Str_Phone_SignFromPhone">Bu telefondan</sys:String>
 </ResourceDictionary>

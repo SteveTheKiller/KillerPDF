@@ -37,6 +37,7 @@ namespace KillerPDF.Screens
             PickDocument = PickWithSystem;
             PickSaveTarget = SaveWithSystem;
             PickFolder = FolderWithSystem;
+            PickCertificate = CertificateWithSystem;
             OpenBookmark = OpenWithSystem;
             Build();
         }
@@ -58,6 +59,9 @@ namespace KillerPDF.Screens
 
         /// <summary>Asks the system for a folder to write files into. Null when it was called off.</summary>
         internal Func<Task<Folder?>> PickFolder { get; set; }
+
+        /// <summary>Asks the system for a certificate file to sign with. Null when it was called off.</summary>
+        internal Func<Task<Picked?>> PickCertificate { get; set; }
 
         /// <summary>Asks the system for a document opened before, by the key it gave then. Null when it is gone.</summary>
         internal Func<string, Task<Picked?>> OpenBookmark { get; set; }
@@ -374,6 +378,17 @@ namespace KillerPDF.Screens
                 FileTypeChoices = [new FilePickerFileType("PDF") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }],
             });
             return file == null ? null : await Handed(file);
+        }
+
+        private async Task<Picked?> CertificateWithSystem()
+        {
+            if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } files) return null;
+            var picked = await files.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                AllowMultiple = false,
+                FileTypeFilter = [new FilePickerFileType(Kit.W["Filter_Cert"]) { Patterns = ["*.pfx", "*.p12"], MimeTypes = ["application/x-pkcs12"] }],
+            });
+            return picked.Count == 0 ? null : await Handed(picked[0]);
         }
 
         private async Task<Folder?> FolderWithSystem()

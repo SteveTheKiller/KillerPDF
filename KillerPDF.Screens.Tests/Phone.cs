@@ -77,6 +77,15 @@ namespace KillerPDF.Screens.Tests
             })
             : null);
 
+        /// <summary>What the next certificate pick hands over.</summary>
+        internal Picked? NextCertificate { get; set; }
+        internal Task<Picked?> PickCertificate() => Task.FromResult(NextCertificate);
+
+        /// <summary>The phone's own certificate store, and what it hands over when asked.</summary>
+        internal bool HasKeyChain { get; set; } = true;
+        internal SigningKey? Keyed { get; set; }
+        internal override Func<Task<SigningKey?>>? KeyChain => HasKeyChain ? () => Task.FromResult(Keyed) : null;
+
         internal Task<Picked?> Bookmark(string key) =>
             Task.FromResult(Kept.TryGetValue(key, out var bytes) ? Fixtures.Hand(key, bytes, key) : null);
     }
@@ -96,7 +105,7 @@ namespace KillerPDF.Screens.Tests
             Settings.Use(Host.DataFolder);
             if (language != null) Settings.Set("Locale", language);
             AppView.Moves = false;
-            App = new AppView(Host) { PickDocument = Host.Pick, PickSaveTarget = Host.PickSave, PickFolder = Host.PickFolder, OpenBookmark = Host.Bookmark, Browse = Host.Browsed.Add };
+            App = new AppView(Host) { PickDocument = Host.Pick, PickSaveTarget = Host.PickSave, PickFolder = Host.PickFolder, PickCertificate = Host.PickCertificate, OpenBookmark = Host.Bookmark, Browse = Host.Browsed.Add };
             Window = new Window { Width = width, Height = height, Content = App };
             Window.Show();
             Settle();

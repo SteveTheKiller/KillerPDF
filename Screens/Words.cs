@@ -87,11 +87,15 @@ namespace KillerPDF.Screens
         {
             using var stream = typeof(Words).Assembly.GetManifestResourceStream(file);
             if (stream == null) return;
-            foreach (var element in XDocument.Load(stream, LoadOptions.PreserveWhitespace).Root!.Elements())
+            // A break written as &#10; is meant, as WPF keeps it; a break in the file itself is only wrapping.
+            // Parsing would make the two alike, so the meant ones are marked first.
+            string text = new StreamReader(stream).ReadToEnd().Replace("&#10;", "&#xE000;").Replace("&#xA;", "&#xE000;");
+            foreach (var element in XDocument.Parse(text, LoadOptions.PreserveWhitespace).Root!.Elements())
             {
                 if ((string?)element.Attribute(X + "Key") is not { } key || element.Name.LocalName != "String") continue;
                 bool whole = (string?)element.Attribute(XNamespace.Xml + "space") == "preserve";
-                _texts[key] = whole ? element.Value : Regex.Replace(element.Value.Trim(), @"[ \t\r\n]*\r?\n[ \t\r\n]*", " ");
+                string value = whole ? element.Value : Regex.Replace(element.Value.Trim(), @"[ \t\r\n]*\r?\n[ \t\r\n]*", " ");
+                _texts[key] = value.Replace('', '\n');
             }
         }
     }

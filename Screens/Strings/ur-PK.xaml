@@ -10,4 +10,5 @@
     <sys:String x:Key="Str_Color_SatValue">سیچوریشن اور چمک</sys:String>
     <sys:String x:Key="Str_Color_Hue">ہیو</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">صفحات ترتیب دیں</sys:String>
+    <sys:String x:Key="Str_Phone_SignFromPhone">اس فون سے</sys:String>
 </ResourceDictionary>

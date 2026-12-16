@@ -10,4 +10,5 @@
     <sys:String x:Key="Str_Color_SatValue">التشبع والسطوع</sys:String>
     <sys:String x:Key="Str_Color_Hue">تدرج اللون</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">ترتيب الصفحات</sys:String>
+    <sys:String x:Key="Str_Phone_SignFromPhone">من هذا الهاتف</sys:String>
 </ResourceDictionary>

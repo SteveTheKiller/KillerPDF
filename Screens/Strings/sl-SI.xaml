@@ -10,4 +10,5 @@
     <sys:String x:Key="Str_Color_SatValue">Nasičenost in svetlost</sys:String>
     <sys:String x:Key="Str_Color_Hue">Odtenek</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Razporedi strani</sys:String>
+    <sys:String x:Key="Str_Phone_SignFromPhone">S tega telefona</sys:String>
 </ResourceDictionary>

@@ -10,4 +10,5 @@
     <sys:String x:Key="Str_Color_SatValue">飽和度和亮度</sys:String>
     <sys:String x:Key="Str_Color_Hue">色相</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">整理頁面</sys:String>
+    <sys:String x:Key="Str_Phone_SignFromPhone">來自此手機</sys:String>
 </ResourceDictionary>

@@ -1,0 +1,181 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using Avalonia.Controls;
+using Avalonia.Layout;
+
+namespace KillerPDF.Screens
+{
+    /// <summary>Signs the open document with a certificate: one the phone keeps, or a certificate file. The
+    /// signatures already in the document are listed first, with what they are worth. A signed document is
+    /// saved at once, since a signature only counts in the file.</summary>
+    internal sealed class SignPage : Page
+    {
+        // A certificate file that was used is kept in the app's folder, still locked with its password. The
+        // password is asked for each time and never kept.
+        private const string FileSetting = "SignFile", NameSetting = "SignName";
+
+        private readonly StackPanel _body = new();
+        private readonly TextBox _reason, _location, _contact;
+        private readonly Control[] _fields;
+        private readonly TextBlock _wrong;
+        private SigningKey? _key;
+        private bool _visible;
+        private bool _right = true, _top;
+
+        internal SignPage(AppView app) : base(app)
+        {
+            _reason = K.Box(W["Sign_Reason"]);
+            _location = K.Box(W["Sign_Location"]);
+            _contact = K.Box(W["Sign_Contact"]);
+            // Made once, so what was typed stays when the screen is drawn again.
+            _fields = [.. new[] { _reason, _location, _contact }.Select(box =>
+            {
+                var field = K.Field(box);
+                field.Margin = new(0, 10, 0, 0);
+                return field;
+            })];
+            _wrong = Wrong();
+            Child = Titled(W["Sign_Name"], _body, K.Act("tick", W["Sign_Sign"], () => Signing = Sign()));
+            Build();
+        }
+
+        /// <summary>Done when the certificate asked for last is chosen, or it turned out not to be.</summary>
+        internal Task Choosing { get; private set; } = Task.CompletedTask;
+
+        /// <summary>Done when the signature asked for last is in the file and saved, or failed.</summary>
+        internal Task Signing { get; private set; } = Task.CompletedTask;
+
+        private string Kept => Path.Combine(App.Host.DataFolder, "signing.pfx");
+
+        private void Build()
+        {
+            _body.Children.Clear();
+            if (App.Reading is not { } reading) return;
+
+            var signatures = KillerPDF.Screens.Signing.Read(reading.File);
+            if (signatures.Count > 0)
+            {
+                _body.Children.Add(Heading(W["Sig_Signatures"]));
+                foreach (var (signature, keys) in signatures)
+                {
+                    string state = string.Join(", ", keys.Select(k => W[k]));
+                    if (signature.SigningTime is { } time) state += "\n" + time.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+                    _body.Children.Add(Line(signature.SignerName ?? signature.FieldName, state, null));
+                }
+            }
+
+            _body.Children.Add(Heading(W["Sign_Certificate"]));
+            if (_key is { } key)
+                _body.Children.Add(Line(key.Name, W["CertCatalog_ValidUntil"] + " " + key.Certificate.NotAfter.ToString("d", CultureInfo.CurrentCulture), K.Icon("tick", 18, "PrimaryBrush")));
+            else if (Settings.Get(NameSetting) is { Length: > 0 } name && File.Exists(Kept))
+                _body.Children.Add(Line(name, Settings.Get(FileSetting), K.Icon("lock", 18, "MutedTextBrush")));
+            if (App.Host.KeyChain != null)
+                _body.Children.Add(K.Row(W["Phone_SignFromPhone"], () => Choosing = FromPhone(), "fingerprint"));
+            _body.Children.Add(K.Row(W.Name("Sign_FromFile"), () => Choosing = FromFile(), "open"));
+
+            foreach (var field in _fields) _body.Children.Add(field);
+
+            _body.Children.Add(Line(W["Sign_VisibleAppearance"], null, K.Switch(_visible, W["Sign_VisibleAppearance"], on => { _visible = on; Build(); })));
+            if (_visible)
+            {
+                _body.Children.Add(Label("Sign_Position"));
+                var corners = Chips();
+                corners.Margin = new(0, 6, 0, 0);
+                foreach (var (corner, right, top) in new[] { ("Sign_TopLeft", false, true), ("Sign_TopRight", true, true), ("Sign_BottomLeft", false, false), ("Sign_BottomRight", true, false) })
+                    corners.Children.Add(K.Chip(W[corner], _right == right && _top == top, () => { (_right, _top) = (right, top); Build(); }));
+                _body.Children.Add(corners);
+                var where = K.Text(W.Of("PageOf", reading.Page + 1, reading.File.Pages.Count), 13, "MutedTextBrush");
+                where.Margin = new(0, 8, 0, 0);
+                _body.Children.Add(where);
+            }
+            _body.Children.Add(_wrong);
+        }
+
+        private async Task FromPhone()
+        {
+            if (App.Host.KeyChain is not { } pick) return;
+            try
+            {
+                if (await pick() is { } key) _key = key;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                App.Host.Log(ex);
+                App.Toast(W["Sign_CertLoadFailed"] + " " + ex.Message);
+            }
+            Build();
+        }
+
+        private async Task FromFile()
+        {
+            Picked? picked = null;
+            try
+            {
+                picked = await App.PickCertificate();
+                if (picked == null) return;
+                byte[] bytes;
+                await using (var from = await picked.Read())
+                {
+                    using var copy = new MemoryStream();
+                    await from.CopyToAsync(copy);
+                    bytes = copy.ToArray();
+                }
+                if (await Unlock(bytes, picked.Name) is not { } key) return;
+                Directory.CreateDirectory(App.Host.DataFolder);
+                await File.WriteAllBytesAsync(Kept, bytes);
+                Settings.Set(FileSetting, picked.Name);
+                Settings.Set(NameSetting, key.Name);
+                _key = key;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                App.Host.Log(ex);
+                App.Toast(W["Sign_CertLoadFailed"] + " " + ex.Message);
+            }
+            finally { Build(); }
+        }
+
+        // Asks for the file's password until it opens or the person gives up.
+        private async Task<SigningKey?> Unlock(byte[] pfx, string name)
+        {
+            bool wrong = false;
+            while (true)
+            {
+                if (await Dialogs.Password(App, name, wrong) is not { } password) return null;
+                try { return await Task.Run(() => SigningKey.FromFile(pfx, password)); }
+                catch (CryptographicException) { wrong = true; }
+            }
+        }
+
+        private async Task Sign()
+        {
+            if (App.Viewer is not { } viewer || App.Reading is not { } reading) return;
+            if (_key == null && Settings.Get(NameSetting) is { Length: > 0 } && File.Exists(Kept))
+                _key = await Unlock(await File.ReadAllBytesAsync(Kept), Settings.Get(FileSetting) ?? "");
+            if (_key is not { } key)
+            {
+                Build();
+                _wrong.Say(W["Sign_ChooseCert"]);
+                return;
+            }
+            var when = DateTimeOffset.Now;
+            var place = _visible
+                ? new SignPlace(reading.Page, _right, _top, KillerPDF.Screens.Signing.Shown(W, key.Name, when, _reason.Text, _location.Text))
+                : null;
+            var details = new SignDetails(_reason.Text, _location.Text, _contact.Text, place);
+            var file = reading.File;
+            byte[] signed;
+            try { signed = await Task.Run(() => KillerPDF.Screens.Signing.Sign(file, key, details, when)); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                App.Host.Log(ex);
+                Build();
+                _wrong.Say(W["Sign_Failed"] + " " + ex.Message);
+                return;
+            }
+            await viewer.Change(_ => signed);
+            App.Close(this);
+            await App.Save();
+        }
+    }
+}

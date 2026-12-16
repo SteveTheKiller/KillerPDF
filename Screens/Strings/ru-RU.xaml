@@ -10,4 +10,5 @@
     <sys:String x:Key="Str_Color_SatValue">Насыщенность и яркость</sys:String>
     <sys:String x:Key="Str_Color_Hue">Оттенок</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Упорядочить страницы</sys:String>
+    <sys:String x:Key="Str_Phone_SignFromPhone">С этого телефона</sys:String>
 </ResourceDictionary>

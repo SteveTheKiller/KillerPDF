@@ -10,4 +10,5 @@
     <sys:String x:Key="Str_Color_SatValue">Saturation et luminosité</sys:String>
     <sys:String x:Key="Str_Color_Hue">Teinte</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Organiser les pages</sys:String>
+    <sys:String x:Key="Str_Phone_SignFromPhone">Depuis ce téléphone</sys:String>
 </ResourceDictionary>

@@ -45,6 +45,11 @@ namespace KillerPDF.Screens
         /// the first that has every letter of it, and the font goes into the file with it.</summary>
         internal virtual IReadOnlyList<string> FontFiles => [];
 
+        /// <summary>Asks the system for one of the certificates it keeps for signing, such as Android's
+        /// KeyChain. The key stays with the system and signs through it. Null where there is no such store;
+        /// the task gives null when nothing was chosen.</summary>
+        internal virtual Func<Task<SigningKey?>>? KeyChain => null;
+
         internal virtual void Log(Exception problem) => System.Diagnostics.Trace.WriteLine(problem);
     }
 }

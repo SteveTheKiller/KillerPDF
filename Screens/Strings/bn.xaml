@@ -10,4 +10,5 @@
     <sys:String x:Key="Str_Color_SatValue">স্যাচুরেশন ও উজ্জ্বলতা</sys:String>
     <sys:String x:Key="Str_Color_Hue">বর্ণ</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">পৃষ্ঠা সাজান</sys:String>
+    <sys:String x:Key="Str_Phone_SignFromPhone">এই ফোন থেকে</sys:String>
 </ResourceDictionary>
