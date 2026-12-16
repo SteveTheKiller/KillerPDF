@@ -1,12 +1,13 @@
 using Avalonia;
 using KillerPdf.Engine.Documents;
 using KillerPdf.Engine.Rendering;
+using KillerPdf.Engine.Writing;
 
 namespace KillerPDF.Screens
 {
     /// <summary>A document the system handed over: its name, a way to read it, and a key that opens it
     /// again after the app was closed. A file picked on Android stays readable only through that key.</summary>
-    internal sealed record Picked(string Name, Func<Task<Stream>> Read, string? Bookmark);
+    internal sealed record Picked(string Name, Func<Task<Stream>> Read, string? Bookmark, Func<Task<Stream>>? Write = null);
 
     /// <summary>The document needs a password, or the one given does not open it.</summary>
     internal sealed class PasswordNeeded(bool wrong) : Exception
@@ -32,8 +33,15 @@ namespace KillerPDF.Screens
             Outline = ReadOutline(document);
         }
 
-        internal string Name { get; }
-        internal byte[] Bytes { get; }
+        /// <summary>The file's name. Save As gives it the new one.</summary>
+        internal string Name { get; set; }
+
+        /// <summary>The file as it was last opened or saved.</summary>
+        internal byte[] Bytes { get; set; }
+
+        /// <summary>The file to write. Without changes it is the file exactly as it came, which keeps every
+        /// signature in it. With them the engine writes it again, locked the way it was.</summary>
+        internal byte[] Saved(bool changed) => changed ? PdfDocumentWriter.Write(Document) : Bytes;
         internal PdfDocument Document { get; }
 
         /// <summary>Each page's size in points as it is shown, turned the way the page says.</summary>

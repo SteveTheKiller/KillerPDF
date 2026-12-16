@@ -18,7 +18,12 @@ namespace KillerPDF.Screens
     internal sealed class Reading(PdfFile file, Picked source)
     {
         internal PdfFile File { get; } = file;
-        internal Picked Source { get; } = source;
+
+        /// <summary>Where the file came from, and since Save As, where it went.</summary>
+        internal Picked Source { get; set; } = source;
+
+        /// <summary>Something was changed since the file was opened or saved.</summary>
+        internal bool Changed { get; set; }
         internal int Page { get; set; }
         internal double Zoom { get; set; } = 1;
         internal PanelMode Mode { get; set; } = PanelMode.Pages;
@@ -301,6 +306,8 @@ namespace KillerPDF.Screens
                 case Avalonia.Input.Key.OemMinus or Avalonia.Input.Key.Subtract when control: Zoom(_reading.Zoom / 1.25); return true;
                 case Avalonia.Input.Key.D0 or Avalonia.Input.Key.NumPad0 when control: Zoom(1); return true;
                 case Avalonia.Input.Key.W when control: _app.CloseDocument(); return true;
+                case Avalonia.Input.Key.S when control: _app.Save(); return true;
+                case Avalonia.Input.Key.S when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift): _app.SaveAs(); return true;
                 case Avalonia.Input.Key.F9: ShowPanel(!_reading.PanelOpen); return true;
                 case Avalonia.Input.Key.PageDown: GoTo(_reading.Page + 1); return true;
                 case Avalonia.Input.Key.PageUp: GoTo(_reading.Page - 1); return true;
@@ -412,13 +419,13 @@ namespace KillerPDF.Screens
                         new Border { Height = 3, Width = 22, CornerRadius = new(1.5), Background = chosen ? k.P["PrimaryBrush"] : Brushes.Transparent },
                     },
                 };
-                var button = k.Button(face, Name(each), () => Choose(each));
+                var button = k.Button(face, Called(each), () => Choose(each));
                 button.HorizontalAlignment = HorizontalAlignment.Stretch;
                 if (chosen) AutomationProperties.SetItemStatus(button, k.W["Phone_Chosen"]);
                 Grid.SetColumn(button, i);
                 _modes.Children.Add(button);
             }
-            _title.Text = Name(mode);
+            _title.Text = Called(mode);
             _drawing.Stop();
             _thumbs.Clear();
             _thumbScroller = null;
@@ -448,7 +455,7 @@ namespace KillerPDF.Screens
             Dispatcher.UIThread.Post(() => { made.Opacity = 1; made.RenderTransform = TransformOperations.Identity; }, DispatcherPriority.Render);
         }
 
-        private string Name(PanelMode mode) => mode switch
+        private string Called(PanelMode mode) => mode switch
         {
             PanelMode.Pages => _app.Kit.W["Rail_Pages"],
             PanelMode.Recent => _app.Kit.W.Name("TT_RecentFiles"),
@@ -574,6 +581,8 @@ namespace KillerPDF.Screens
                 Children =
                 {
                     k.Row(k.W.Name("TT_Open"), () => { _view.ShowPanel(false); _app.Open(); }, "open"),
+                    k.Row(k.W.Name("TT_Save"), () => { _view.ShowPanel(false); _app.Save(); }, "save"),
+                    k.Row(k.W.Name("TT_SaveAs"), () => { _view.ShowPanel(false); _app.SaveAs(); }, "saveas"),
                 },
             };
             if (_app.Host.Scan is { } scan) list.Children.Add(k.Row(k.W["Scan_Start"], () => { _view.ShowPanel(false); scan(); }, "camera"));

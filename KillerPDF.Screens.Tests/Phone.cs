@@ -45,6 +45,19 @@ namespace KillerPDF.Screens.Tests
 
         internal Task<Picked?> Pick() { Picks++; return Task.FromResult(Next); }
 
+        /// <summary>Where the next Save As puts the copy. Null is one that was called off.</summary>
+        internal Disk? SaveTo { get; set; }
+        internal int SaveAsks { get; private set; }
+        internal string? Suggested { get; private set; }
+
+        internal Task<Picked?> PickSave(string name)
+        {
+            SaveAsks++;
+            Suggested = name;
+            if (SaveTo is { } disk) Kept[disk.Picked.Bookmark!] = disk.Bytes;
+            return Task.FromResult(SaveTo?.Picked);
+        }
+
         internal Task<Picked?> Bookmark(string key) =>
             Task.FromResult(Kept.TryGetValue(key, out var bytes) ? Fixtures.Hand(key, bytes, key) : null);
     }
@@ -64,7 +77,7 @@ namespace KillerPDF.Screens.Tests
             Settings.Use(Host.DataFolder);
             if (language != null) Settings.Set("Locale", language);
             AppView.Moves = false;
-            App = new AppView(Host) { PickDocument = Host.Pick, OpenBookmark = Host.Bookmark, Browse = Host.Browsed.Add };
+            App = new AppView(Host) { PickDocument = Host.Pick, PickSaveTarget = Host.PickSave, OpenBookmark = Host.Bookmark, Browse = Host.Browsed.Add };
             Window = new Window { Width = width, Height = height, Content = App };
             Window.Show();
             Settle();

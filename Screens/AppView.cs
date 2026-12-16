@@ -35,6 +35,7 @@ namespace KillerPDF.Screens
             Content = new Panel { Children = { _grain, _root } };
             Browse = address => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address));
             PickDocument = PickWithSystem;
+            PickSaveTarget = SaveWithSystem;
             OpenBookmark = OpenWithSystem;
             Build();
         }
@@ -50,6 +51,9 @@ namespace KillerPDF.Screens
 
         /// <summary>Asks the system for a PDF. Null when the person called it off.</summary>
         internal Func<Task<Picked?>> PickDocument { get; set; }
+
+        /// <summary>Asks the system where to save a copy, suggesting this name. Null when it was called off.</summary>
+        internal Func<string, Task<Picked?>> PickSaveTarget { get; set; }
 
         /// <summary>Asks the system for a document opened before, by the key it gave then. Null when it is gone.</summary>
         internal Func<string, Task<Picked?>> OpenBookmark { get; set; }
@@ -213,6 +217,8 @@ namespace KillerPDF.Screens
             Picked? picked = null;
             try
             {
+                // Only one document is open, so a new one takes the place of the one with changes.
+                if (!await Leave()) return;
                 picked = await pick();
                 if (picked == null) return;
                 byte[] bytes;
@@ -253,12 +259,95 @@ namespace KillerPDF.Screens
             ShowReading();
         }
 
-        internal void CloseDocument()
+        /// <summary>Closes the document, after asking about changes that were not saved.</summary>
+        internal void CloseDocument() => _ = Closed();
+
+        private async Task Closed()
         {
-            if (Reading == null) return;
+            if (Reading == null || !await Leave()) return;
             CloseAll();
             Reading = null;
             ShowReading();
+        }
+
+        // ---- Saving ----
+
+        /// <summary>Done when the save asked for last is written, or turned out not to be.</summary>
+        internal Task<bool> Saving { get; private set; } = Task.FromResult(true);
+
+        /// <summary>Writes over the file it came from. Where that cannot be written, asks where to put a copy.</summary>
+        internal Task<bool> Save() => Saving = Stored(copy: false);
+
+        /// <summary>Asks where to put a copy, which is then the file that is open.</summary>
+        internal Task<bool> SaveAs() => Saving = Stored(copy: true);
+
+        // True when the document may go: it had no changes, they were saved, or the person let them go.
+        private async Task<bool> Leave()
+        {
+            if (Reading is not { Changed: true } reading) return true;
+            switch (await Dialogs.Unsaved(this, reading.File.Name))
+            {
+                case null: return false;
+                case false: return true;
+                default: return await (Saving = Stored(copy: false));
+            }
+        }
+
+        private async Task<bool> Stored(bool copy)
+        {
+            if (Reading is not { } reading) return false;
+            byte[] bytes;
+            try { bytes = await Task.Run(() => reading.File.Saved(reading.Changed)); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Toast(Kit.W["Err_SaveFailed"] + " " + ex.Message);
+                return false;
+            }
+            // A file handed over by another app is often only to be read. That is no failure: it goes where
+            // the person says instead.
+            if (!copy && reading.Source.Write is { } write)
+            {
+                try
+                {
+                    await WriteTo(write, bytes);
+                    Kept(reading, bytes, null);
+                    return true;
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { }
+            }
+            if (await PickSaveTarget(reading.File.Name) is not { Write: { } into } target) return false;
+            try { await WriteTo(into, bytes); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Toast(Kit.W["Err_SaveFailed"] + " " + ex.Message);
+                return false;
+            }
+            Kept(reading, bytes, target);
+            return true;
+        }
+
+        // Android can hand over a file opened at its old length, so what is past the new end is cut off.
+        private static async Task WriteTo(Func<Task<Stream>> open, byte[] bytes)
+        {
+            await using var stream = await open();
+            if (stream.CanSeek) stream.Position = 0;
+            await stream.WriteAsync(bytes);
+            if (stream.CanSeek) stream.SetLength(bytes.Length);
+            await stream.FlushAsync();
+        }
+
+        private void Kept(Reading reading, byte[] bytes, Picked? copy)
+        {
+            reading.File.Bytes = bytes;
+            reading.Changed = false;
+            if (copy != null)
+            {
+                reading.Source = copy;
+                reading.File.Name = copy.Name;
+                if (copy.Bookmark is { } bookmark) Recents.Add(copy.Name, bookmark);
+                if (ReferenceEquals(reading, Reading)) ShowReading();
+            }
+            Toast(Kit.W.Of("St_Saved", reading.File.Name));
         }
 
         private async Task<Picked?> PickWithSystem()
@@ -275,9 +364,23 @@ namespace KillerPDF.Screens
         private async Task<Picked?> OpenWithSystem(string bookmark) =>
             TopLevel.GetTopLevel(this)?.StorageProvider is { } files && await files.OpenFileBookmarkAsync(bookmark) is { } file ? await Handed(file) : null;
 
-        // On Android the key keeps the right to read the file after the app is closed.
+        private async Task<Picked?> SaveWithSystem(string name)
+        {
+            if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanSave: true } files) return null;
+            var file = await files.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                SuggestedFileName = name,
+                DefaultExtension = "pdf",
+                ShowOverwritePrompt = true,
+                FileTypeChoices = [new FilePickerFileType("PDF") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }],
+            });
+            return file == null ? null : await Handed(file);
+        }
+
+        // On Android the key keeps the right to read the file after the app is closed. Whether it may be
+        // written is found out by writing it.
         private static async Task<Picked> Handed(IStorageFile file) =>
-            new(file.Name, file.OpenReadAsync, file.CanBookmark ? await file.SaveBookmarkAsync() : null);
+            new(file.Name, file.OpenReadAsync, file.CanBookmark ? await file.SaveBookmarkAsync() : null, file.OpenWriteAsync);
 
         // ---- Pages and questions in front ----
 

@@ -1,4 +1,5 @@
 using Android.App;
+using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Android.Runtime;
@@ -25,7 +26,10 @@ namespace KillerPDF.Phone
         public override void Initialize() => Styles.Add(new SimpleTheme());
     }
 
-    /// <summary>The app's only window. Turning the phone or changing its settings leaves it as it is.</summary>
+    /// <summary>The app's only window. Turning the phone or changing its settings leaves it as it is. Another
+    /// app can open a PDF with it, or share one to it.</summary>
+    [IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable], DataMimeType = "application/pdf", DataScheme = "content")]
+    [IntentFilter([Intent.ActionSend], Categories = [Intent.CategoryDefault], DataMimeType = "application/pdf")]
     [Activity(Name = "net.killerpdf.Main", Label = "KillerPDF", MainLauncher = true, Exported = true, Theme = "@style/App", LaunchMode = LaunchMode.SingleTask,
         ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode
             | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Navigation | ConfigChanges.Density | ConfigChanges.FontScale | ConfigChanges.Locale | ConfigChanges.LayoutDirection)]
@@ -43,6 +47,53 @@ namespace KillerPDF.Phone
             base.OnCreate(savedInstanceState);
             _app = new AppView(new PhoneHost(this));
             Content = _app;
+            // Not again after Android made the window again, which hands over the same request.
+            if (savedInstanceState == null) Handed(Intent);
+        }
+
+        // The app is open already: one window, so the document comes into it.
+        protected override void OnNewIntent(Intent? intent)
+        {
+            base.OnNewIntent(intent);
+            Handed(intent);
+        }
+
+        private void Handed(Intent? intent)
+        {
+            if (_app == null || Handed(intent, ContentResolver!) is not { } picked) return;
+            _ = _app.Load(picked);
+        }
+
+        /// <summary>The PDF another app opened or shared with this one, or null. It may be written only when
+        /// that app said so; otherwise saving asks where to put a copy.</summary>
+        internal static Picked? Handed(Intent? intent, Android.Content.ContentResolver resolver)
+        {
+            var uri = intent?.Action switch
+            {
+                Intent.ActionView => intent.Data,
+                Intent.ActionSend => OperatingSystem.IsAndroidVersionAtLeast(33)
+                    ? (Android.Net.Uri?)intent.GetParcelableExtra(Intent.ExtraStream, Java.Lang.Class.FromType(typeof(Android.Net.Uri)))
+                    : (Android.Net.Uri?)intent.GetParcelableExtra(Intent.ExtraStream),
+                _ => null,
+            };
+            if (uri == null) return null;
+            bool writable = intent!.Flags.HasFlag(ActivityFlags.GrantWriteUriPermission);
+            return new Picked(NameOf(uri, resolver),
+                () => Task.FromResult(resolver.OpenInputStream(uri) ?? throw new IOException("Nothing to read.")),
+                Bookmark: null,
+                Write: writable ? () => Task.FromResult(resolver.OpenOutputStream(uri, "wt") ?? throw new IOException("Nothing to write.")) : null);
+        }
+
+        // What the other app calls the file. A file address carries it in its last part.
+        private static string NameOf(Android.Net.Uri uri, Android.Content.ContentResolver resolver)
+        {
+            try
+            {
+                using var row = resolver.Query(uri, [Android.Provider.IOpenableColumns.DisplayName], null, null, null);
+                if (row?.MoveToFirst() == true && row.GetString(0) is { Length: > 0 } name) return name;
+            }
+            catch (Java.Lang.Exception) { }
+            return uri.LastPathSegment is { Length: > 0 } last ? last : "document.pdf";
         }
 
         // Android before 11 brings the bars back for a question from the system, and then leaves them there,

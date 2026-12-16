@@ -244,6 +244,24 @@ namespace KillerPDF.Screens
             return done.Task;
         }
 
+        /// <summary>A document with changes is about to go. True saves first, false lets the changes go, and
+        /// null, from Cancel or Back, keeps the document open.</summary>
+        internal static Task<bool?> Unsaved(AppView app, string document)
+        {
+            var done = new TaskCompletionSource<bool?>();
+            var k = app.Kit;
+            var content = Head(k, document, k.W["Dlg_UnsavedClose"]);
+            var dialog = new Dialog(app, content);
+            bool? answer = null;
+            // In words: three icons side by side would leave the person guessing which one loses the changes.
+            content.Children.Add(Answers(
+                k.Act("x", k.W["Btn_Cancel"], () => app.Close(dialog), "MutedTextBrush", words: true),
+                k.Act("x", k.W["Btn_DontSave"], () => { answer = false; app.Close(dialog); }, "MutedTextBrush", words: true),
+                k.Act("save", k.W["Btn_Save"], () => { answer = true; app.Close(dialog); }, words: true)));
+            app.Show(dialog, () => done.TrySetResult(answer));
+            return done.Task;
+        }
+
         /// <summary>Asks for the password of a locked document. Null when the person called it off.</summary>
         internal static Task<string?> Password(AppView app, string document, bool wrong)
         {
