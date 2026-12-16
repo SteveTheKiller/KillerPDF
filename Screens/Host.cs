@@ -54,6 +54,10 @@ namespace KillerPDF.Screens
         /// The name is the job's name. Null where the system can't print.</summary>
         internal virtual Action<string, byte[]>? Print => null;
 
+        /// <summary>Makes a reader for the words on scanned pages, with the language files in this folder and
+        /// the languages joined by +, such as eng+deu. Null where the app has no Tesseract.</summary>
+        internal virtual Func<string, string, IPageReader>? Reader => null;
+
         internal virtual void Log(Exception problem) => System.Diagnostics.Trace.WriteLine(problem);
     }
 }

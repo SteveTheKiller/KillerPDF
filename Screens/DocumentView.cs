@@ -1012,6 +1012,8 @@ namespace KillerPDF.Screens
             list.Children.Add(k.Row(k.W["Sign_Name"], () => { _view.ShowPanel(false); _app.Show(new SignPage(_app)); }, "fingerprint"));
             if (_app.Host.Print != null)
                 list.Children.Add(k.Row(k.W.Name("TT_Print"), () => { _view.ShowPanel(false); _app.Print(); }, "print"));
+            if (_app.Host.Reader != null)
+                list.Children.Add(k.Row(k.W["Lbl_Ocr"], () => { _view.ShowPanel(false); _app.Show(new OcrPage(_app)); }, "ocr"));
             if (_app.Host.Scan is { } scan) list.Children.Add(k.Row(k.W["Scan_Start"], () => { _view.ShowPanel(false); scan(); }, "camera"));
             list.Children.Add(k.Row(k.W["Theme"], () => Dialogs.Theme(_app), "theme"));
             list.Children.Add(k.Row(k.W["Language"], () => Dialogs.Language(_app), "language"));

@@ -6,6 +6,7 @@ using Avalonia.Headless;
 using Avalonia.Themes.Simple;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using KillerPdf.Engine.Documents;
 using Xunit;
 
 // The settings are one set per process.
@@ -93,6 +94,45 @@ namespace KillerPDF.Screens.Tests
 
         internal Task<Picked?> Bookmark(string key) =>
             Task.FromResult(Kept.TryGetValue(key, out var bytes) ? Fixtures.Hand(key, bytes, key) : null);
+
+        /// <summary>Tesseract, which finds "Hello" near the top left of every page.</summary>
+        internal bool CanRead { get; set; } = true;
+        internal List<string> ReadIn { get; } = [];
+        internal int PagesRead;
+        internal int ReadersLeft;
+        /// <summary>While set, reading waits for it, or for being called off.</summary>
+        internal TaskCompletionSource? Hold { get; set; }
+        internal override Func<string, string, IPageReader>? Reader => CanRead ? (folder, languages) =>
+        {
+            ReadIn.Add(languages);
+            Interlocked.Increment(ref ReadersLeft);
+            return new FakeReader(this);
+        } : null;
+
+        private sealed class FakeReader(TestHost host) : IPageReader
+        {
+            public PdfOcrResult Read(byte[] bgra, int width, int height, CancellationToken cancel)
+            {
+                host.Hold?.Task.Wait(cancel);
+                cancel.ThrowIfCancellationRequested();
+                Interlocked.Increment(ref host.PagesRead);
+                return new PdfOcrResult("Hello", 0.9f, [new PdfOcrPixelWord("Hello", 0.9f, width / 10, height / 10, width * 4 / 10, height * 16 / 100)]);
+            }
+
+            public void Dispose() => Interlocked.Decrement(ref host.ReadersLeft);
+        }
+
+        /// <summary>The web: what was downloaded, and how the next download goes.</summary>
+        internal List<string> Downloaded { get; } = [];
+        internal Exception? DownloadFails { get; set; }
+        internal Task Download(string address, string into, Action<long, long?> progress, CancellationToken cancel)
+        {
+            Downloaded.Add(address);
+            if (DownloadFails is { } problem) throw problem;
+            progress(2_000_000, 4_000_000);
+            File.WriteAllText(into, "model");
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>The whole app in a window that exists only in memory, the size of a phone, and a finger.</summary>
@@ -110,7 +150,7 @@ namespace KillerPDF.Screens.Tests
             Settings.Use(Host.DataFolder);
             if (language != null) Settings.Set("Locale", language);
             AppView.Moves = false;
-            App = new AppView(Host) { PickDocument = Host.Pick, PickSaveTarget = Host.PickSave, PickFolder = Host.PickFolder, PickCertificate = Host.PickCertificate, OpenBookmark = Host.Bookmark, Browse = Host.Browsed.Add };
+            App = new AppView(Host) { PickDocument = Host.Pick, PickSaveTarget = Host.PickSave, PickFolder = Host.PickFolder, PickCertificate = Host.PickCertificate, OpenBookmark = Host.Bookmark, Browse = Host.Browsed.Add, Download = Host.Download };
             Window = new Window { Width = width, Height = height, Content = App };
             Window.Show();
             Settle();

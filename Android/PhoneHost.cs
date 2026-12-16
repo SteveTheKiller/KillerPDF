@@ -74,6 +74,9 @@ namespace KillerPDF.Phone
 
         internal override Func<Task<SigningKey?>>? KeyChain => () => KeyChainKey.Choose(activity);
 
+        // Tesseract is in the APK (third_party/Tesseract).
+        internal override Func<string, string, IPageReader>? Reader => (folder, languages) => new TesseractReader(folder, languages);
+
         internal override void Log(Exception problem) => Android.Util.Log.Error("KillerPDF", problem.ToString());
 
         // The phone's own fonts for words written on a page. Roboto and Noto Sans come first, and the other Noto

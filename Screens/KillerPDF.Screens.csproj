@@ -13,6 +13,8 @@
     <IsPackable>false</IsPackable>
     <!-- The Windows app's ink, grain and flag files are older than KillerUI's and carry a few unused names. -->
     <NoWarn>$(NoWarn);CS0169;CS0414;CS0649</NoWarn>
+    <!-- Tesseract is called through its C interface, and pictures go to it as raw bytes. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -30,6 +32,13 @@
     <Compile Include="..\Controls\TrashPolkaInk.cs" Link="TrashPolkaInk.cs" />
     <Compile Include="..\Controls\LanguageFlags.cs" Link="LanguageFlags.cs" />
     <Compile Include="..\Controls\GrainTexture.cs" Link="GrainTexture.cs" />
+  </ItemGroup>
+
+  <!-- Reading scanned pages the way the Windows app does, over the Linux app's binding to Tesseract's C
+       interface. The Android app brings the library itself (third_party\Tesseract). -->
+  <ItemGroup>
+    <Compile Include="..\Services\TesseractOcrFallback.cs;..\Services\OcrBackground.cs;..\Services\OcrRuleLines.cs;..\Services\OcrSparseWordMerge.cs;..\Services\OcrWordBoxRepair.cs;..\Services\OcrCatalog.cs" LinkBase="Ocr" />
+    <Compile Include="..\Linux\Compat\Tesseract.cs" Link="Ocr\Tesseract.cs" />
   </ItemGroup>
 
   <!-- The Windows app's own themes and texts, read as plain XML (Palette.cs, Words.cs), so that there

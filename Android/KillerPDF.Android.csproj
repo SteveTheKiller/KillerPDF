@@ -75,6 +75,13 @@
     <AndroidNativeLibrary Include="..\third_party\OpenJPEG\android-x64\libopenjp2.so" Abi="x86_64" />
   </ItemGroup>
 
+  <!-- Tesseract 5.5.5 with Leptonica in it, for reading scanned pages (third_party\Tesseract\VENDORING.md).
+       The languages it reads are downloaded when they are first wanted. -->
+  <ItemGroup>
+    <AndroidNativeLibrary Include="..\third_party\Tesseract\android-arm64\libtesseract.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Include="..\third_party\Tesseract\android-x64\libtesseract.so" Abi="x86_64" />
+  </ItemGroup>
+
   <!-- The Windows app's icon, under a name that Android accepts. -->
   <ItemGroup>
     <AndroidResource Include="obj\icon\kp_icon.png" Link="Resources\drawable-nodpi\kp_icon.png" />

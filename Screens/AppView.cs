@@ -66,6 +66,10 @@ namespace KillerPDF.Screens
         /// <summary>Asks the system for a document opened before, by the key it gave then. Null when it is gone.</summary>
         internal Func<string, Task<Picked?>> OpenBookmark { get; set; }
 
+        /// <summary>Downloads a web address into a file: what was asked for, such as a language for reading pages.
+        /// Progress gets what came and what is to come.</summary>
+        internal Func<string, string, Action<long, long?>, CancellationToken, Task> Download { get; set; } = OcrLanguages.Download;
+
         // ---- Theme and language ----
 
         private Kit MakeKit()
