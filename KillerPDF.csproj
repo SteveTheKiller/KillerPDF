@@ -136,6 +136,16 @@
     <Page Remove="KillerPDF.Tests\**" />
   </ItemGroup>
 
+  <!-- The phone app (Screens and Android) and its tests are projects of their own, on Avalonia. -->
+  <ItemGroup>
+    <Compile Remove="Screens\**;KillerPDF.Screens.Tests\**;Android\**" />
+    <None Remove="Screens\**;KillerPDF.Screens.Tests\**;Android\**" />
+    <Content Remove="Screens\**;KillerPDF.Screens.Tests\**;Android\**" />
+    <EmbeddedResource Remove="Screens\**;KillerPDF.Screens.Tests\**;Android\**" />
+    <Resource Remove="Screens\**;KillerPDF.Screens.Tests\**;Android\**" />
+    <Page Remove="Screens\**;KillerPDF.Screens.Tests\**;Android\**" />
+  </ItemGroup>
+
   <!-- /brand holds heavy source art only (stored locally, see .gitignore). Keep it out of the SDK default
        globs so it is not part of the project. This targets KillerPDF\brand only, not pdf-landing\brand. -->
   <ItemGroup>
