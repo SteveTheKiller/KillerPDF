@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">محدد</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">تعذّر فتح “{0}”.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">لا يحتوي هذا المستند على مخطط.</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">التشبع والسطوع</sys:String>
+    <sys:String x:Key="Str_Color_Hue">تدرج اللون</sys:String>
 </ResourceDictionary>

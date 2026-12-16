@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">Таңдалған</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">«{0}» ашылмады.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Бұл құжатта мазмұн жоқ.</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">Қанықтық пен жарықтық</sys:String>
+    <sys:String x:Key="Str_Color_Hue">Түс реңкі</sys:String>
 </ResourceDictionary>

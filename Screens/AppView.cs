@@ -296,13 +296,8 @@ namespace KillerPDF.Screens
         private async Task<bool> Stored(bool copy)
         {
             if (Reading is not { } reading) return false;
-            byte[] bytes;
-            try { bytes = await Task.Run(() => reading.File.Saved(reading.Changed)); }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                Toast(Kit.W["Err_SaveFailed"] + " " + ex.Message);
-                return false;
-            }
+            // Every change is in the file already.
+            byte[] bytes = reading.File.Bytes;
             // A file handed over by another app is often only to be read. That is no failure: it goes where
             // the person says instead.
             if (!copy && reading.Source.Write is { } write)
@@ -338,8 +333,7 @@ namespace KillerPDF.Screens
 
         private void Kept(Reading reading, byte[] bytes, Picked? copy)
         {
-            reading.File.Bytes = bytes;
-            reading.Changed = false;
+            reading.Kept(bytes);
             if (copy != null)
             {
                 reading.Source = copy;

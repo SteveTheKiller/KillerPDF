@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">Dipilih</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">Tidak dapat membuka “{0}”.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Dokumen ini tidak memiliki kerangka.</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">Saturasi dan kecerahan</sys:String>
+    <sys:String x:Key="Str_Color_Hue">Rona</sys:String>
 </ResourceDictionary>

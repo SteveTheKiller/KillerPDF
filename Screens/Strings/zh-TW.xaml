@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">已選取</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">無法開啟「{0}」。</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">此文件沒有大綱。</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">飽和度和亮度</sys:String>
+    <sys:String x:Key="Str_Color_Hue">色相</sys:String>
 </ResourceDictionary>

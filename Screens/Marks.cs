@@ -1,0 +1,254 @@
+using Avalonia;
+using Avalonia.Media;
+using KillerPdf.Engine.Authoring;
+using KillerPdf.Engine.Documents;
+using KillerPdf.Engine.Editing;
+using KillerPdf.Engine.Fonts;
+
+namespace KillerPDF.Screens
+{
+    /// <summary>What a finger makes on a page. None reads, and touching a mark or a field opens it.</summary>
+    // Public because the tests' theories take it.
+    public enum Tool { None, Draw, Highlight, Underline, Strike, Line, Box, Ellipse, TextBox, Note, Eraser }
+
+    /// <summary>How a mark looks when it is made.</summary>
+    internal sealed record Pen(Color Color, double Width, double Opacity = 1);
+
+    /// <summary>
+    /// Marks and filled-in fields, written into the file as the desktop writes them: each change is added to
+    /// the end of the file as an update of its own, which leaves what was there before, signatures too, as it
+    /// was. A place on a page is given as parts of the page's width and height as it is shown, from its top
+    /// left corner, and turned here into the page's own places.
+    /// </summary>
+    internal static class Marks
+    {
+        // ---- Places ----
+
+        /// <summary>The page's own place for a place on the page as it is shown.</summary>
+        internal static PdfPoint ToPage(PdfPageInformation page, Point shown)
+        {
+            double x = Math.Clamp(shown.X, 0, 1), y = Math.Clamp(shown.Y, 0, 1);
+            // The page is shown turned clockwise by its rotation. Undone, from its lower left corner.
+            var (across, up) = page.Rotation switch
+            {
+                90 => (y, x),
+                180 => (1 - x, y),
+                270 => (1 - y, 1 - x),
+                _ => (x, 1 - y),
+            };
+            return new(page.Left + across * page.Width, page.Bottom + up * page.Height);
+        }
+
+        /// <summary>Where a place of the page is shown, the other way around.</summary>
+        internal static Point ToShown(PdfPageInformation page, double x, double y)
+        {
+            double across = (x - page.Left) / page.Width, up = (y - page.Bottom) / page.Height;
+            return page.Rotation switch
+            {
+                90 => new(up, across),
+                180 => new(1 - across, up),
+                270 => new(1 - up, 1 - across),
+                _ => new(across, 1 - up),
+            };
+        }
+
+        internal static Rect ToShown(PdfPageInformation page, PdfContentBounds bounds)
+        {
+            var a = ToShown(page, bounds.Left, bounds.Bottom);
+            var b = ToShown(page, bounds.Right, bounds.Top);
+            return new Rect(a, b).Normalize();
+        }
+
+        // A box between two shown places, in the page's own places, with its lower left corner first.
+        private static (double X, double Y, double Width, double Height) Box(PdfPageInformation page, Point a, Point b)
+        {
+            PdfPoint one = ToPage(page, a), two = ToPage(page, b);
+            double x = Math.Min(one.X, two.X), y = Math.Min(one.Y, two.Y);
+            return (x, y, Math.Max(1, Math.Abs(one.X - two.X)), Math.Max(1, Math.Abs(one.Y - two.Y)));
+        }
+
+        private static PdfRgbColor Rgb(Color c) => new(c.R / 255.0, c.G / 255.0, c.B / 255.0);
+
+        // ---- What may be done ----
+
+        /// <summary>Marks may be added and taken off: the file is not locked against it.</summary>
+        internal static bool CanMark(PdfDocument document) =>
+            Allowed(document, p => p.AllowAnnotationModification)
+            && Certified(document) is null or PdfSignatureCertificationPermission.FormFillingSignaturesAndAnnotations;
+
+        /// <summary>Fields may be filled in. A file that lets marks be added lets that too.</summary>
+        internal static bool CanFill(PdfDocument document) =>
+            Allowed(document, p => p.AllowFormFilling || p.AllowAnnotationModification)
+            && Certified(document) != PdfSignatureCertificationPermission.NoChanges;
+
+        // Only the password for reading is bound by what the author allowed.
+        private static bool Allowed(PdfDocument document, Func<KillerPdf.Engine.Security.PdfDocumentPermissions, bool> what) =>
+            document.PasswordAuthenticationRole != KillerPdf.Engine.Security.PdfPasswordAuthenticationRole.User
+            || document.DeclaredPermissions is { } permissions && what(permissions);
+
+        private static PdfSignatureCertificationPermission? Certified(PdfDocument document)
+        {
+            try { return KillerPdf.Engine.Signing.PdfSignatureReader.ReadCertificationPermission(document); }
+            // A signature that cannot be read is no permission to change the file.
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return PdfSignatureCertificationPermission.NoChanges; }
+        }
+
+        // ---- New marks ----
+
+        /// <summary>The file with a new mark that is drawn between places, or along them.</summary>
+        internal static byte[] Add(PdfFile file, int index, Tool tool, IReadOnlyList<Point> path, Pen pen)
+        {
+            var page = file.Info[index];
+            var editor = new PdfIncrementalAnnotationEditor(file.Document);
+            Point first = path[0], last = path[^1];
+            var color = Rgb(pen.Color);
+            // A width on the screen is in points of the page as wide as the screen shows it.
+            double width = Math.Max(0.5, pen.Width);
+            switch (tool)
+            {
+                case Tool.Draw:
+                    editor.AddInk(index, [.. path.Select(p => ToPage(page, p))], color, width, pen.Opacity);
+                    break;
+                case Tool.Line:
+                    editor.AddLine(index, ToPage(page, first), ToPage(page, last), color, width, pen.Opacity);
+                    break;
+                case Tool.Box:
+                case Tool.Ellipse:
+                {
+                    var (x, y, w, h) = Box(page, first, last);
+                    if (tool == Tool.Box) editor.AddRectangle(index, x, y, w, h, color, null, width, pen.Opacity);
+                    else editor.AddEllipse(index, x, y, w, h, color, null, width, pen.Opacity);
+                    break;
+                }
+                case Tool.Highlight:
+                case Tool.Underline:
+                case Tool.Strike:
+                {
+                    var (x, y, w, h) = Box(page, first, last);
+                    if (tool == Tool.Highlight) editor.AddHighlight(index, x, y, w, h, color: color, opacity: pen.Opacity);
+                    else if (tool == Tool.Underline) editor.AddUnderline(index, x, y, w, h, color: color, opacity: pen.Opacity);
+                    else editor.AddStrikeOut(index, x, y, w, h, color: color, opacity: pen.Opacity);
+                    break;
+                }
+                default: throw new ArgumentOutOfRangeException(nameof(tool));
+            }
+            return editor.Build();
+        }
+
+        /// <summary>The file with a comment at a place: a note that opens to its text.</summary>
+        internal static byte[] Note(PdfFile file, int index, Point at, string text, Color color)
+        {
+            var place = ToPage(file.Info[index], at);
+            return new PdfIncrementalAnnotationEditor(file.Document).AddTextNote(index, place.X, place.Y - 24, text, Rgb(color)).Build();
+        }
+
+        /// <summary>The file with words written on the page from a place, in a font that has every letter.</summary>
+        internal static byte[] Text(PdfFile file, int index, Point at, string text, Color color, TrueTypeFont font, double size = 14)
+        {
+            var page = file.Info[index];
+            var place = ToPage(page, at);
+            string[] lines = text.Replace("\r\n", "\n").Split('\n');
+            double longest = lines.Max(l => Measure(font, l, size));
+            double width = Math.Min(longest + 8, Math.Max(40, page.Left + page.Width - place.X));
+            double height = lines.Length * size * 1.25 + 6;
+            // Without a border color no frame is drawn around the words.
+            return new PdfIncrementalAnnotationEditor(file.Document)
+                .AddFreeText(index, place.X, place.Y - height, width, height, text, font, size, Rgb(color))
+                .Build();
+        }
+
+        private static double Measure(TrueTypeFont font, string text, double size) =>
+            text.EnumerateRunes().Sum(r => font.GetPdfAdvanceWidth(font.GetGlyphId(r.Value))) * size / 1000;
+
+        // ---- Marks that are there ----
+
+        /// <summary>The marks on a page, the last drawn first, as they are shown.</summary>
+        internal static IReadOnlyList<(PdfCommentInfo Mark, Rect Shown)> On(PdfFile file, int index)
+        {
+            try
+            {
+                var page = file.Info[index];
+                return [.. PdfCommentReader.Read(file.Document, includeMarkupWithoutText: true)
+                    .Where(m => m.PageIndex == index && m.Bounds is { } && m.Subtype != "Popup")
+                    .Select(m => (m, ToShown(page, m.Bounds!.Value)))
+                    .Reverse()];
+            }
+            // Marks that cannot be read cannot be touched either, and the page still reads.
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return []; }
+        }
+
+        /// <summary>The mark under a place, or null. A thin mark is easier to hit than it is wide.</summary>
+        internal static PdfCommentInfo? At(PdfFile file, int index, Point at, double slop) =>
+            On(file, index).FirstOrDefault(m => m.Shown.Inflate(slop).Contains(at)).Mark;
+
+        internal static byte[] Remove(PdfFile file, IReadOnlyList<PdfCommentInfo> marks)
+        {
+            var editor = new PdfIncrementalAnnotationEditor(file.Document);
+            foreach (var mark in marks) editor.RemoveAnnotationAt(mark.PageIndex, mark.AnnotationIndex);
+            return editor.Build();
+        }
+
+        internal static byte[] Comment(PdfFile file, PdfCommentInfo mark, string text) =>
+            new PdfIncrementalAnnotationEditor(file.Document).SetAnnotationContentsAt(mark.PageIndex, mark.AnnotationIndex, text.Length == 0 ? null : text).Build();
+
+        // ---- Fields ----
+
+        /// <summary>The field under a place on a page, or null.</summary>
+        internal static PdfFormWidgetInfo? FieldAt(PdfFile file, int index, Point at)
+        {
+            try
+            {
+                var page = file.Info[index];
+                return PdfFormWidgetReader.ReadPage(file.Document, index).LastOrDefault(w =>
+                    w.FieldKind != PdfFormFieldKind.Signature
+                    && ToShown(page, new PdfContentBounds(w.Left, w.Bottom, w.Right, w.Top)).Contains(at));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
+        }
+
+        /// <summary>A field that only shows what is in it.</summary>
+        internal static bool IsReadOnly(PdfFormWidgetInfo field) => (field.Flags & 1) != 0;
+
+        internal static byte[] Fill(PdfFile file, PdfFormWidgetInfo field, string value, Func<string, TrueTypeFont?> font)
+        {
+            var editor = new PdfIncrementalPageEditor(file.Document);
+            // Letters past Latin-1 need a font of their own in the file. The ones before it have one already.
+            var face = value.Any(c => c > 0xFF) ? font(value) ?? throw new InvalidOperationException("No font has these letters.") : null;
+            if (field.FieldKind == PdfFormFieldKind.Choice) editor.SetChoiceFieldValue(field.FieldName, value, face);
+            else editor.SetTextFieldValue(field.FieldName, value, face);
+            return editor.Build();
+        }
+
+        internal static byte[] Tick(PdfFile file, PdfFormWidgetInfo field)
+        {
+            var editor = new PdfIncrementalPageEditor(file.Document);
+            bool isOn = field.Value.Length > 0 && field.Value != "Off" && field.Value == field.OnValue;
+            // A radio button is turned on by touching it. Only another one of its group turns it off.
+            if (IsRadio(field)) editor.SetRadioButtonValue(field.FieldName, field.OnValue);
+            else editor.SetCheckBoxValue(field.FieldName, !isOn);
+            return editor.Build();
+        }
+
+        // The field flags of ISO 32000-1, table 226.
+        internal static bool IsRadio(PdfFormWidgetInfo field) => field.FieldKind == PdfFormFieldKind.Button && (field.Flags & (1 << 15)) != 0;
+        internal static bool IsPushButton(PdfFormWidgetInfo field) => field.FieldKind == PdfFormFieldKind.Button && (field.Flags & (1 << 16)) != 0;
+
+        // ---- Fonts ----
+
+        /// <summary>The first of the system's fonts that has every letter of the text, or null.</summary>
+        internal static TrueTypeFont? FontFor(IReadOnlyList<string> files, string text)
+        {
+            var letters = text.Where(c => !char.IsWhiteSpace(c) && !char.IsSurrogate(c)).Distinct().ToArray();
+            foreach (string path in files)
+            {
+                TrueTypeFont font;
+                try { font = Loaded.TryGetValue(path, out var kept) ? kept : Loaded[path] = TrueTypeFont.Load(File.ReadAllBytes(path)); }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { continue; }
+                if (font.EmbeddingAllowed && letters.All(c => font.GetGlyphId(c) != 0)) return font;
+            }
+            return null;
+        }
+
+        private static readonly Dictionary<string, TrueTypeFont> Loaded = [];
+    }
+}

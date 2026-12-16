@@ -41,6 +41,10 @@ namespace KillerPDF.Screens
         /// <summary>The camera in the top edge of the screen, measured from the top left. Null where there is none.</summary>
         internal virtual Avalonia.Rect? CameraHole(double scale) => null;
 
+        /// <summary>TrueType fonts the system has, the plainest first. Text written onto a page is drawn with
+        /// the first that has every letter of it, and the font goes into the file with it.</summary>
+        internal virtual IReadOnlyList<string> FontFiles => [];
+
         internal virtual void Log(Exception problem) => System.Diagnostics.Trace.WriteLine(problem);
     }
 }

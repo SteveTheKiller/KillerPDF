@@ -71,5 +71,22 @@ namespace KillerPDF.Phone
                 ? new(hole.Left / scale, hole.Top / scale, hole.Width() / scale, hole.Height() / scale) : null;
 
         internal override void Log(Exception problem) => Android.Util.Log.Error("KillerPDF", problem.ToString());
+
+        // The phone's own fonts for words written on a page. Roboto and Noto Sans come first, and the other Noto
+        // fonts cover the scripts those two lack. Collections (.ttc) can't be embedded and are left out.
+        internal override IReadOnlyList<string> FontFiles => _fonts ??= Fonts();
+        private static IReadOnlyList<string>? _fonts;
+
+        private static IReadOnlyList<string> Fonts()
+        {
+            try
+            {
+                static int Rank(string name) => name.StartsWith("Roboto-Regular", StringComparison.OrdinalIgnoreCase) ? 0
+                    : name.StartsWith("NotoSans-Regular", StringComparison.OrdinalIgnoreCase) ? 1
+                    : name.StartsWith("NotoSans", StringComparison.OrdinalIgnoreCase) && name.Contains("-Regular", StringComparison.OrdinalIgnoreCase) ? 2 : 3;
+                return [.. Directory.EnumerateFiles("/system/fonts", "*.ttf").OrderBy(f => Rank(Path.GetFileName(f))).ThenBy(f => f, StringComparer.Ordinal)];
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }
+        }
     }
 }

@@ -61,6 +61,10 @@ namespace KillerPDF.Screens
         /// "Duplicate (Ctrl+D)" is "Duplicate".</summary>
         internal string Name(string key) => Regex.Replace(this[key], @"\s*[(（].*$", "", RegexOptions.Singleline);
 
+        /// <summary>A name that the desktop follows with how to use it: "Box: drag a rectangle" is "Box", and
+        /// "More colors..." is "More colors".</summary>
+        internal string Short(string key) => Regex.Replace(Name(key), @"\s*[:：].*$", "", RegexOptions.Singleline).TrimEnd('.', '…');
+
         /// <summary>What a language calls itself.</summary>
         internal static string NameOf(string file)
         {

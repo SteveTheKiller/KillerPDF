@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">Vald</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">Det gick inte att öppna ”{0}”.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Det här dokumentet har ingen disposition.</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">Mättnad och ljusstyrka</sys:String>
+    <sys:String x:Key="Str_Color_Hue">Nyans</sys:String>
 </ResourceDictionary>

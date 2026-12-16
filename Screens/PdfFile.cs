@@ -23,26 +23,44 @@ namespace KillerPDF.Screens
         // The renderer is not made for two pages at once. The viewer and the thumbnails take turns.
         private readonly Lock _rendering = new();
 
-        private PdfFile(string name, byte[] bytes, PdfDocument document)
+        private PdfFile(string name, byte[] bytes, PdfDocument document, string? password)
         {
             Name = name;
             Bytes = bytes;
             Document = document;
+            _password = password;
             _renderer = new PdfPageRenderer(document, fontResolver: null, sharedCache: new PdfPageRenderer.SharedCache());
-            Pages = [.. PdfPageInformation.Read(document).Select(Shown)];
+            Info = PdfPageInformation.Read(document);
+            Pages = [.. Info.Select(Shown)];
             Outline = ReadOutline(document);
+            CanMark = Marks.CanMark(document);
+            CanFill = Marks.CanFill(document);
         }
+
+        private readonly string? _password;
 
         /// <summary>The file's name. Save As gives it the new one.</summary>
         internal string Name { get; set; }
 
-        /// <summary>The file as it was last opened or saved.</summary>
-        internal byte[] Bytes { get; set; }
+        /// <summary>The file as it is now, with every change in it. A change is added to the end of the file,
+        /// so what was there before, signatures too, is kept, and a locked file stays locked. Without changes
+        /// it is the file exactly as it came.</summary>
+        internal byte[] Bytes { get; }
 
-        /// <summary>The file to write. Without changes it is the file exactly as it came, which keeps every
-        /// signature in it. With them the engine writes it again, locked the way it was.</summary>
-        internal byte[] Saved(bool changed) => changed ? PdfDocumentWriter.Write(Document) : Bytes;
         internal PdfDocument Document { get; }
+
+        /// <summary>Marks may be added and taken off.</summary>
+        internal bool CanMark { get; }
+
+        /// <summary>Fields may be filled in.</summary>
+        internal bool CanFill { get; }
+
+        /// <summary>The same document after a change: opened again from the file the change made, with the
+        /// password it was opened with.</summary>
+        internal PdfFile With(byte[] bytes) => Open(bytes, Name, _password);
+
+        /// <summary>Each page's place on its sheet and how it is turned.</summary>
+        internal IReadOnlyList<PdfPageInformation> Info { get; }
 
         /// <summary>Each page's size in points as it is shown, turned the way the page says.</summary>
         internal IReadOnlyList<Size> Pages { get; }
@@ -69,7 +87,7 @@ namespace KillerPDF.Screens
                 catch (Exception ex) when (ex is not OutOfMemoryException) { }
             }
             if (!document.CanReadPageContent) throw new PasswordNeeded(wrong: password != null);
-            return new PdfFile(name, bytes, document);
+            return new PdfFile(name, bytes, document, password ?? (document.IsEncrypted ? "" : null));
         }
 
         private static Size Shown(PdfPageInformation page)

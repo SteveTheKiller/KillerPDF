@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">選択済み</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">「{0}」を開けませんでした。</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">このドキュメントにはアウトラインがありません。</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">彩度と明るさ</sys:String>
+    <sys:String x:Key="Str_Color_Hue">色相</sys:String>
 </ResourceDictionary>

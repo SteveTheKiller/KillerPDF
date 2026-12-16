@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">선택됨</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">“{0}”을(를) 열 수 없습니다.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">이 문서에는 개요가 없습니다.</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">채도 및 밝기</sys:String>
+    <sys:String x:Key="Str_Color_Hue">색상</sys:String>
 </ResourceDictionary>

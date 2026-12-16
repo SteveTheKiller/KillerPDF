@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">चयनित</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">“{0}” नहीं खोला जा सका।</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">इस दस्तावेज़ में कोई रूपरेखा नहीं है।</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">संतृप्ति और चमक</sys:String>
+    <sys:String x:Key="Str_Color_Hue">रंगत</sys:String>
 </ResourceDictionary>

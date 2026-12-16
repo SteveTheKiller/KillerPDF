@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">নির্বাচিত</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">“{0}” খোলা যায়নি।</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">এই নথিতে কোনো আউটলাইন নেই।</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">স্যাচুরেশন ও উজ্জ্বলতা</sys:String>
+    <sys:String x:Key="Str_Color_Hue">বর্ণ</sys:String>
 </ResourceDictionary>

@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">Valgt</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">Kunne ikke åpne «{0}».</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Dette dokumentet har ingen disposisjon.</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">Metning og lysstyrke</sys:String>
+    <sys:String x:Key="Str_Color_Hue">Fargetone</sys:String>
 </ResourceDictionary>

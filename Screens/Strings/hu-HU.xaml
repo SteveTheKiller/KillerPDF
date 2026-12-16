@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">Kiválasztva</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">A(z) „{0}” nem nyitható meg.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Ennek a dokumentumnak nincs vázlata.</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">Telítettség és fényerő</sys:String>
+    <sys:String x:Key="Str_Color_Hue">Színárnyalat</sys:String>
 </ResourceDictionary>

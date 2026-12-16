@@ -36,6 +36,30 @@ namespace KillerPDF.Screens.Tests
 
         internal static PdfPasswordEncryptionOptions Locked => new() { UserPassword = "hunter2", OwnerPassword = "owner-hunter2" };
 
+        /// <summary>Two white pages to draw on. The first is cut down to part of its sheet away from the
+        /// corner and turned on its side, so a mark only lands where the finger was when the screen's places
+        /// are turned back into the page's own the right way.</summary>
+        internal static byte[] Blank(PdfPasswordEncryptionOptions? password = null)
+        {
+            var builder = new PdfDocumentBuilder();
+            builder.AddPage(612, 792, new PdfContentStreamBuilder().SetFillRgb(1, 1, 1).Rectangle(0, 0, 612, 792).Fill());
+            builder.SetPageBox(0, PdfPageBox.Crop, 100, 150, 400, 500);
+            builder.SetPageRotation(0, 90);
+            builder.AddPage(612, 792, new PdfContentStreamBuilder().SetFillRgb(1, 1, 1).Rectangle(0, 0, 612, 792).Fill());
+            if (password != null) builder.SetPasswordEncryption(password);
+            return builder.Build();
+        }
+
+        /// <summary>A form: a text field near the top of the page and a check box under it.</summary>
+        internal static byte[] Form()
+        {
+            var builder = new PdfDocumentBuilder();
+            builder.AddPage(612, 792, new PdfContentStreamBuilder().SetFillRgb(1, 1, 1).Rectangle(0, 0, 612, 792).Fill());
+            builder.AddTextField(0, "Name", 72, 650, 300, 40);
+            builder.AddCheckBox(0, "Agree", 72, 560, 40, 40);
+            return builder.Build();
+        }
+
         internal static byte[] Many(int pages)
         {
             var builder = new PdfDocumentBuilder();

@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">انتخاب‌شده</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">باز کردن «{0}» ممکن نشد.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">این سند طرح کلی ندارد.</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">اشباع و روشنایی</sys:String>
+    <sys:String x:Key="Str_Color_Hue">فام</sys:String>
 </ResourceDictionary>

@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">Выбрано</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">Не удалось открыть «{0}».</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">В этом документе нет схемы.</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">Насыщенность и яркость</sys:String>
+    <sys:String x:Key="Str_Color_Hue">Оттенок</sys:String>
 </ResourceDictionary>

@@ -20,6 +20,8 @@ namespace KillerPDF.Screens
             Index = index;
             Background = Brushes.White;
             Child = _image;
+            // A page reads the way it was printed in every language, and a place on it is counted from its left.
+            FlowDirection = FlowDirection.LeftToRight;
         }
 
         internal int Index { get; }
@@ -41,6 +43,9 @@ namespace KillerPDF.Screens
             Drop();
             (_bitmap, DrawnWidth, _image.Source) = (bitmap, picture.Width, bitmap);
         }
+
+        /// <summary>The page changed. What is shown stays until the new picture takes its place.</summary>
+        internal void Stale() => DrawnWidth = 0;
 
         internal void Drop()
         {
@@ -72,7 +77,7 @@ namespace KillerPDF.Screens
 
     /// <summary>Draws pages one after the other away from the screen's thread. A new request calls off the
     /// one before, so scrolling fast draws only where it stops.</summary>
-    internal sealed class Drawing(PdfFile file, Action<Exception> failed)
+    internal sealed class Drawing(Func<PdfFile> file, Action<Exception> failed)
     {
         private CancellationTokenSource _pass = new();
 
@@ -96,7 +101,8 @@ namespace KillerPDF.Screens
                 if (cancel.IsCancellationRequested) return;
                 try
                 {
-                    var picture = await Task.Run(() => file.Render(slot.Index, width, cancel), cancel);
+                    var now = file();
+                    var picture = await Task.Run(() => now.Render(slot.Index, width, cancel), cancel);
                     if (!cancel.IsCancellationRequested) slot.Show(picture);
                 }
                 catch (OperationCanceledException) { return; }

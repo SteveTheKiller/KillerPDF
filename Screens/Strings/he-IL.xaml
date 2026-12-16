@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">נבחר</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">לא ניתן לפתוח את “{0}”.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">למסמך הזה אין מתאר.</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">רוויה ובהירות</sys:String>
+    <sys:String x:Key="Str_Color_Hue">גוון</sys:String>
 </ResourceDictionary>

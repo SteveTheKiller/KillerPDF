@@ -17,7 +17,12 @@ namespace KillerPDF.Screens
     /// language: the file, where it is read, how near, and the panel.</summary>
     internal sealed class Reading(PdfFile file, Picked source)
     {
-        internal PdfFile File { get; } = file;
+        // The file as it was before each change, and as it was after each one that was undone.
+        private readonly Stack<byte[]> _undo = [], _redo = [];
+        private byte[] _saved = file.Bytes;
+
+        /// <summary>The document as it is now. Each change opens it again with the change in it.</summary>
+        internal PdfFile File { get; private set; } = file;
 
         /// <summary>Where the file came from, and since Save As, where it went.</summary>
         internal Picked Source { get; set; } = source;
@@ -28,6 +33,56 @@ namespace KillerPDF.Screens
         internal double Zoom { get; set; } = 1;
         internal PanelMode Mode { get; set; } = PanelMode.Pages;
         internal bool PanelOpen { get; set; }
+
+        /// <summary>The tool in use, and how it draws. They stay through a change of theme.</summary>
+        internal Tool Tool { get; set; }
+        internal bool BarOpen { get; set; }
+        internal Color Ink { get; set; } = Color.Parse("#DD504B");
+        internal Color Marker { get; set; } = Color.Parse("#E8D44B");
+        internal double Width { get; set; } = 2;
+
+        /// <summary>How a tool draws now. A highlight lets the words through.</summary>
+        internal Pen PenFor(Tool tool) => tool == Tool.Highlight ? new(Marker, Width, 0.35) : new(Ink, Width);
+
+        internal bool CanUndo => _undo.Count > 0;
+        internal bool CanRedo => _redo.Count > 0;
+
+        /// <summary>Takes the file a change made.</summary>
+        internal void Take(PdfFile changed)
+        {
+            _undo.Push(File.Bytes);
+            _redo.Clear();
+            Become(changed);
+        }
+
+        internal void Undo()
+        {
+            if (!CanUndo) return;
+            _redo.Push(File.Bytes);
+            Become(File.With(_undo.Pop()));
+        }
+
+        internal void Redo()
+        {
+            if (!CanRedo) return;
+            _undo.Push(File.Bytes);
+            Become(File.With(_redo.Pop()));
+        }
+
+        // Undone back to what was saved is no change.
+        private void Become(PdfFile file)
+        {
+            file.Name = File.Name;
+            File = file;
+            Changed = !ReferenceEquals(file.Bytes, _saved);
+        }
+
+        /// <summary>The file was written as it is now.</summary>
+        internal void Kept(byte[] bytes)
+        {
+            _saved = bytes;
+            Changed = false;
+        }
     }
 
     /// <summary>An open document over the whole screen: a line at the top with the panel's button, the
@@ -51,6 +106,12 @@ namespace KillerPDF.Screens
         private readonly Border _wherePill;
         private readonly Drawing _drawing;
         private readonly SidePanel _panel;
+        private readonly Tap _panelButton;
+        private readonly TextBlock _name;
+        private readonly Grid _body = new() { RowDefinitions = new("*,Auto") };
+        // What a finger is drawing, before it is in the file.
+        private readonly Canvas _preview = new() { IsHitTestVisible = false, FlowDirection = FlowDirection.LeftToRight };
+        private MarkBar? _bar;
         private double _pinchFrom = 1;
         // A view that is being replaced scrolls back to the top as it leaves, which is not the reader's doing.
         // Until its first layout the view has no places for its pages, so it waits to go to the page it was
@@ -67,18 +128,16 @@ namespace KillerPDF.Screens
             _reading = reading;
             _start = reading.Page;
             var k = app.Kit;
-            _drawing = new Drawing(reading.File, app.Host.Log);
+            _drawing = new Drawing(() => reading.File, app.Host.Log);
             RowDefinitions = new("Auto,*");
 
             // The line at the top.
-            var panelButton = k.IconButton("panel", k.W.Name("TT_ExpandSidebar"), () => ShowPanel(true));
-            var close = k.IconButton("x", k.W.Name("TT_CloseFile"), app.CloseDocument);
-            DockPanel.SetDock(panelButton, Dock.Left);
-            DockPanel.SetDock(close, Dock.Right);
-            var name = k.Text(reading.File.Name, 17, wrap: TextWrapping.NoWrap);
-            name.Margin = new(6, 0);
-            AutomationProperties.SetHeadingLevel(name, 1);
-            _head.Children.AddRange([panelButton, close, name]);
+            _panelButton = k.IconButton("panel", k.W.Name("TT_ExpandSidebar"), () => ShowPanel(true));
+            DockPanel.SetDock(_panelButton, Dock.Left);
+            _name = k.Text(reading.File.Name, 17, wrap: TextWrapping.NoWrap);
+            _name.Margin = new(6, 0);
+            AutomationProperties.SetHeadingLevel(_name, 1);
+            ShowHead();
             var top = new Border
             {
                 Child = _head,
@@ -102,7 +161,7 @@ namespace KillerPDF.Screens
             _scroller.GestureRecognizers.Add(new PinchGestureRecognizer());
             _scroller.AddHandler(InputElement.PinchEvent, (_, e) => { Zoom(_pinchFrom * e.Scale, draw: false); e.Handled = true; });
             _scroller.AddHandler(InputElement.PinchEndedEvent, (_, _) => { _pinchFrom = _reading.Zoom; Draw(); });
-            _scroller.DoubleTapped += (_, _) => Zoom(_reading.Zoom > 1.01 ? 1 : 2.5);
+            _scroller.DoubleTapped += (_, _) => { if (!_onField && !ToolOn) Zoom(_reading.Zoom > 1.01 ? 1 : 2.5); };
 
             _where = k.Text("", 13, "MenuTextBrush", TextWrapping.NoWrap);
             AutomationProperties.SetLiveSetting(_where, AutomationLiveSetting.Polite);
@@ -131,13 +190,80 @@ namespace KillerPDF.Screens
                 if (Math.Abs(now.X - start.X) > 40 && Math.Abs(now.X - start.X) > Math.Abs(now.Y - start.Y)) { from = null; ShowPanel(true); }
             };
 
+            // A finger, a pen or a mouse on the pages is looked at before the pages scroll with it.
+            _scroller.AddHandler(PointerPressedEvent, Pressed, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+            _scroller.AddHandler(PointerMovedEvent, Moved, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+            _scroller.AddHandler(PointerReleasedEvent, Released, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+            _scroller.AddHandler(PointerCaptureLostEvent, (_, e) => Lost(e.Pointer.Id), Avalonia.Interactivity.RoutingStrategies.Tunnel);
+
             _panel = new SidePanel(app, this, reading);
-            var body = new Panel { Children = { _scroller, _wherePill, edge, _panel } };
-            SetRow(body, 1);
-            Children.Add(body);
+            var sheet = new Panel { Children = { _scroller, _preview, _wherePill, edge } };
+            Grid.SetRowSpan(_panel, 2);
+            _body.Children.AddRange([sheet, _panel]);
+            SetRow(_body, 1);
+            Children.Add(_body);
             ShowPanel(reading.PanelOpen);
+            ShowBar(reading.BarOpen && reading.File.CanMark);
             Place();
         }
+
+        /// <summary>The name of the button that brings the tools for marks.</summary>
+        internal static string MarkName(Words w) => w.Short("TT_DrawTool");
+
+        // The line at the top: the panel's button and the name, and at the end what can be done now. While
+        // marks are made that is Undo, Redo and Done, and otherwise the marks' tools and Close.
+        private void ShowHead()
+        {
+            var k = _app.Kit;
+            _head.Children.Clear();
+            _head.Children.Add(_panelButton);
+            var end = new List<Control>();
+            if (_reading.BarOpen)
+            {
+                var done = k.Primary("tick", k.W["Card_EditDone"], () => ShowBar(false));
+                (done.HorizontalAlignment, done.VerticalAlignment, done.MinHeight, done.Padding) = (HorizontalAlignment.Right, VerticalAlignment.Center, 40, new(14, 0));
+                var undo = k.IconButton("undo", k.W["Lbl_Undo"], Undo, 19);
+                var redo = k.IconButton("redo", k.W["Ctx_Redo"], Redo, 19);
+                (undo.IsEnabled, redo.IsEnabled) = (_reading.CanUndo, _reading.CanRedo);
+                end.AddRange([done, redo, undo]);
+            }
+            else
+            {
+                end.Add(k.IconButton("x", k.W.Name("TT_CloseFile"), _app.CloseDocument));
+                if (File.CanMark) end.Add(k.IconButton("draw", MarkName(k.W), () => ShowBar(true)));
+            }
+            foreach (var control in end)
+            {
+                DockPanel.SetDock(control, Dock.Right);
+                _head.Children.Add(control);
+            }
+            _name.Text = File.Name;
+            _head.Children.Add(_name);
+        }
+
+        /// <summary>The tools for marks, along the bottom. Null while they are put away.</summary>
+        internal MarkBar? Bar => _bar;
+
+        /// <summary>Brings the tools for marks, or puts them away.</summary>
+        internal void ShowBar(bool open)
+        {
+            open &= File.CanMark;
+            _reading.BarOpen = open;
+            if (open && _reading.Tool == Tool.None) _reading.Tool = Tool.Draw;
+            if (_bar != null) _body.Children.Remove(_bar);
+            _bar = null;
+            if (open)
+            {
+                _bar = new MarkBar(_app, _reading);
+                SetRow(_bar, 1);
+                _body.Children.Insert(1, _bar);
+            }
+            CancelStroke();
+            ShowHead();
+            Place();
+        }
+
+        private bool ToolOn => _reading.BarOpen && _reading.Tool != Tool.None;
 
         internal PdfFile File => _reading.File;
         internal int Page => _reading.Page;
@@ -152,9 +278,12 @@ namespace KillerPDF.Screens
         internal void Place()
         {
             var safe = _app.Safe;
+            // The bar keeps clear of the navigation bar itself, and the pages end above it.
+            double bottom = _bar == null ? safe.Bottom : 0;
             _head.Margin = new(6 + safe.Left, safe.Top, 6 + safe.Right, 0);
-            _wherePill.Margin = new(0, 0, 0, 14 + safe.Bottom);
-            _pages.Margin = new(Gap + safe.Left, Gap, Gap + safe.Right, Gap + safe.Bottom + 40);
+            _wherePill.Margin = new(0, 0, 0, 14 + bottom);
+            _pages.Margin = new(Gap + safe.Left, Gap, Gap + safe.Right, Gap + bottom + 40);
+            _bar?.Place(safe, wide: _app.Bounds.Width > _app.Bounds.Height);
             _panel.Place(safe);
         }
 
@@ -269,12 +398,286 @@ namespace KillerPDF.Screens
             _panel.Show(open);
         }
 
-        /// <summary>Back: the panel closes first.</summary>
+        /// <summary>Back: the panel closes first, then the tools for marks.</summary>
         internal bool Back()
         {
-            if (!_reading.PanelOpen) return false;
-            ShowPanel(false);
+            if (_reading.PanelOpen) ShowPanel(false);
+            else if (_reading.BarOpen) ShowBar(false);
+            else return false;
             return true;
+        }
+
+        // ---- Marks and fields ----
+
+        /// <summary>Where the pages are scrolled to, from the top.</summary>
+        internal double Offset => _scroller.Offset.Y;
+
+        /// <summary>Done when the change asked for last is in the file and the pages are drawn from it.</summary>
+        internal Task Marking { get; private set; } = Task.CompletedTask;
+
+        // The pointers that are down on the pages, where they are now, and where each went down.
+        private readonly Dictionary<long, (Point Now, Point From, PointerType Type)> _down = [];
+        private Stroke? _stroke;
+        // Two fingers move the pages while a tool is on; the one left after them draws nothing.
+        private bool _moving, _waitForAllUp, _onField;
+        private Point _middleWas;
+        private double _spreadWas;
+
+        private sealed class Stroke(long pointer, PageSlot slot, Tool tool)
+        {
+            internal long Pointer { get; } = pointer;
+            internal PageSlot Slot { get; } = slot;
+            internal Tool Tool { get; } = tool;
+            internal List<Point> Points { get; } = [];
+        }
+
+        private PageSlot? SlotAt(Point at) =>
+            _slots.FirstOrDefault(s => s.IsEffectivelyVisible && this.TranslatePoint(at, s) is { } on && new Rect(s.Bounds.Size).Contains(on));
+
+        // A place on a page as parts of its shown width and height.
+        private Point Part(PageSlot slot, Point at) =>
+            this.TranslatePoint(at, slot) is { } on && slot.Bounds.Width > 0 ? new(on.X / slot.Bounds.Width, on.Y / slot.Bounds.Height) : default;
+
+        private void Pressed(object? sender, PointerPressedEventArgs e)
+        {
+            var at = e.GetPosition(this);
+            var type = e.Pointer.Type;
+            _down[e.Pointer.Id] = (at, at, type);
+            int fingers = _down.Values.Count(d => d.Type == PointerType.Touch);
+            switch (Touches.Decide(type, ToolOn, fingers))
+            {
+                case Touches.Act.Leave:
+                    // Ticking a box twice is not a double tap, which would zoom the box away from the finger.
+                    _onField = SlotAt(at) is { } under && File.CanFill && Marks.FieldAt(File, under.Index, Part(under, at)) != null;
+                    return;
+                case Touches.Act.Move:
+                    // The finger that was drawing was the first of two.
+                    CancelStroke();
+                    _moving = true;
+                    (_middleWas, _spreadWas) = Spread();
+                    e.PreventGestureRecognition();
+                    e.Handled = true;
+                    return;
+                default:
+                    e.PreventGestureRecognition();
+                    e.Handled = true;
+                    if (_stroke != null || _moving || _waitForAllUp || SlotAt(at) is not { } slot) return;
+                    // A pen with no tool chosen draws with the pen.
+                    var tool = ToolOn ? _reading.Tool : Tool.Draw;
+                    _stroke = new Stroke(e.Pointer.Id, slot, tool);
+                    _stroke.Points.Add(Part(slot, at));
+                    e.Pointer.Capture(_scroller);
+                    ShowStroke();
+                    return;
+            }
+        }
+
+        private void Moved(object? sender, PointerEventArgs e)
+        {
+            if (!_down.TryGetValue(e.Pointer.Id, out var down)) return;
+            var at = e.GetPosition(this);
+            _down[e.Pointer.Id] = (at, down.From, down.Type);
+            if (_moving)
+            {
+                var (middle, spread) = Spread();
+                _scroller.Offset = new(_scroller.Offset.X - (middle.X - _middleWas.X), _scroller.Offset.Y - (middle.Y - _middleWas.Y));
+                if (_spreadWas > 40 && spread > 40 && Math.Abs(spread / _spreadWas - 1) > 0.02)
+                {
+                    Zoom(_reading.Zoom * spread / _spreadWas, draw: false);
+                    _spreadWas = spread;
+                }
+                _middleWas = middle;
+                e.Handled = true;
+                return;
+            }
+            if (_stroke is not { } stroke || stroke.Pointer != e.Pointer.Id) return;
+            var part = Part(stroke.Slot, at);
+            if (stroke.Points.Count > 0 && Distance(stroke.Points[^1], part, stroke.Slot) < 1.5) return;
+            stroke.Points.Add(new(Math.Clamp(part.X, 0, 1), Math.Clamp(part.Y, 0, 1)));
+            ShowStroke();
+            e.Handled = true;
+        }
+
+        private void Released(object? sender, PointerReleasedEventArgs e)
+        {
+            if (!_down.Remove(e.Pointer.Id, out var down)) return;
+            var at = e.GetPosition(this);
+            if (_stroke is { } stroke && stroke.Pointer == e.Pointer.Id)
+            {
+                _stroke = null;
+                _preview.Children.Clear();
+                e.Pointer.Capture(null);
+                e.Handled = true;
+                Finish(stroke, Moved(down.From, at));
+                return;
+            }
+            if (_moving)
+            {
+                e.Handled = true;
+                if (_down.Values.Count(d => d.Type == PointerType.Touch) < 2) { _moving = false; _waitForAllUp = _down.Count > 0; Draw(); }
+                return;
+            }
+            if (_down.Count == 0) _waitForAllUp = false;
+            // A touch that stayed where it went down opens what is there.
+            if (!ToolOn && !Moved(down.From, at) && SlotAt(at) is { } slot) Touched(slot, Part(slot, at));
+        }
+
+        private void Lost(long pointer)
+        {
+            _down.Remove(pointer);
+            if (_stroke?.Pointer == pointer) CancelStroke();
+            if (_down.Count == 0) (_moving, _waitForAllUp) = (false, false);
+        }
+
+        private static bool Moved(Point from, Point to) => Math.Abs(from.X - to.X) > 10 || Math.Abs(from.Y - to.Y) > 10;
+
+        private static double Distance(Point a, Point b, PageSlot slot) =>
+            Math.Sqrt(Math.Pow((a.X - b.X) * slot.Bounds.Width, 2) + Math.Pow((a.Y - b.Y) * slot.Bounds.Height, 2));
+
+        private (Point Middle, double Spread) Spread()
+        {
+            var touches = _down.Values.Where(d => d.Type == PointerType.Touch).Take(2).Select(d => d.Now).ToArray();
+            if (touches.Length < 2) return (touches.FirstOrDefault(), 0);
+            return (new((touches[0].X + touches[1].X) / 2, (touches[0].Y + touches[1].Y) / 2),
+                Math.Sqrt(Math.Pow(touches[0].X - touches[1].X, 2) + Math.Pow(touches[0].Y - touches[1].Y, 2)));
+        }
+
+        private void CancelStroke()
+        {
+            _stroke = null;
+            _preview.Children.Clear();
+        }
+
+        // What the finger has drawn so far, over the page, until the page has it.
+        private void ShowStroke()
+        {
+            _preview.Children.Clear();
+            if (_stroke is not { } stroke || stroke.Tool is Tool.Note or Tool.TextBox || stroke.Slot.TranslatePoint(default, _preview) is not { } corner) return;
+            var size = stroke.Slot.Bounds.Size;
+            Point On(Point part) => new(corner.X + part.X * size.Width, corner.Y + part.Y * size.Height);
+            var pen = _reading.PenFor(stroke.Tool);
+            var color = new SolidColorBrush(stroke.Tool == Tool.Eraser ? _app.Kit.P.Color("MutedTextBrush") : pen.Color, stroke.Tool == Tool.Highlight ? 0.35 : 1);
+            double thick = Math.Max(1, pen.Width * size.Width / Math.Max(1, File.Pages[stroke.Slot.Index].Width));
+            var first = On(stroke.Points[0]);
+            var last = On(stroke.Points[^1]);
+            var box = new Rect(first, last).Normalize();
+            Control shape = stroke.Tool switch
+            {
+                Tool.Draw or Tool.Eraser => new Avalonia.Controls.Shapes.Polyline
+                {
+                    Points = [.. stroke.Points.Select(On)], Stroke = color, StrokeThickness = stroke.Tool == Tool.Eraser ? 3 : thick,
+                    StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round,
+                },
+                Tool.Line => new Avalonia.Controls.Shapes.Line { StartPoint = first, EndPoint = last, Stroke = color, StrokeThickness = thick, StrokeLineCap = PenLineCap.Round },
+                Tool.Ellipse => new Avalonia.Controls.Shapes.Ellipse { Width = box.Width, Height = box.Height, Stroke = color, StrokeThickness = thick, [Canvas.LeftProperty] = box.X, [Canvas.TopProperty] = box.Y },
+                Tool.Highlight => new Border { Width = box.Width, Height = box.Height, Background = color, [Canvas.LeftProperty] = box.X, [Canvas.TopProperty] = box.Y },
+                Tool.Underline => new Border { Width = box.Width, Height = 2, Background = color, [Canvas.LeftProperty] = box.X, [Canvas.TopProperty] = box.Bottom - 2 },
+                Tool.Strike => new Border { Width = box.Width, Height = 2, Background = color, [Canvas.LeftProperty] = box.X, [Canvas.TopProperty] = box.Center.Y - 1 },
+                _ => new Border { Width = box.Width, Height = box.Height, BorderBrush = color, BorderThickness = new(thick), [Canvas.LeftProperty] = box.X, [Canvas.TopProperty] = box.Y },
+            };
+            _preview.Children.Add(shape);
+        }
+
+        // A finished stroke goes into the file. One that went nowhere is a touch.
+        private void Finish(Stroke stroke, bool moved)
+        {
+            int page = stroke.Slot.Index;
+            var points = stroke.Points;
+            var pen = _reading.PenFor(stroke.Tool);
+            switch (stroke.Tool)
+            {
+                case Tool.Note:
+                    _ = MarkCards.Note(_app, text => Change(file => Marks.Note(file, page, points[0], text, _reading.Ink)));
+                    return;
+                case Tool.TextBox:
+                    _ = MarkCards.Words(_app, text =>
+                    {
+                        if (Marks.FontFor(_app.Host.FontFiles, text) is not { } font) { _app.Toast(_app.Kit.W["Err_SaveFailed"]); return; }
+                        Change(file => Marks.Text(file, page, points[0], text, _reading.Ink, font));
+                    });
+                    return;
+                case Tool.Eraser:
+                    Change(file =>
+                    {
+                        var hit = points.Select(p => Marks.At(file, page, p, Slop(stroke.Slot))).OfType<KillerPdf.Engine.Documents.PdfCommentInfo>()
+                            .DistinctBy(m => m.AnnotationIndex).ToList();
+                        return hit.Count == 0 ? null : Marks.Remove(file, hit);
+                    });
+                    return;
+                case Tool.Draw:
+                    // A dot is a short stroke.
+                    if (points.Count == 1) points.Add(points[0] + new Point(0.002, 0.002));
+                    break;
+                default:
+                    if (!moved) return;
+                    break;
+            }
+            Change(file => Marks.Add(file, page, stroke.Tool, points, pen));
+        }
+
+        // How far beside a thin mark a finger may be and still touch it, as a part of the page's width.
+        private static double Slop(PageSlot slot) => 12 / Math.Max(1, slot.Bounds.Width);
+
+        // A touch with no tool: a field fills in, a mark opens its card.
+        private void Touched(PageSlot slot, Point at)
+        {
+            var file = File;
+            int page = slot.Index;
+            if (file.CanFill && Marks.FieldAt(file, page, at) is { } field && !Marks.IsReadOnly(field) && !Marks.IsPushButton(field))
+            {
+                if (field.FieldKind == KillerPdf.Engine.Documents.PdfFormFieldKind.Button) Change(f => Marks.Tick(f, field));
+                else if (field.FieldKind == KillerPdf.Engine.Documents.PdfFormFieldKind.Choice && field.Options.Count > 0)
+                    MarkCards.Choice(_app, field, value => Change(f => Marks.Fill(f, field, value, text => Marks.FontFor(_app.Host.FontFiles, text))));
+                else if (field.FieldKind == KillerPdf.Engine.Documents.PdfFormFieldKind.Text)
+                    _ = MarkCards.Field(_app, field, value => Change(f => Marks.Fill(f, field, value, text => Marks.FontFor(_app.Host.FontFiles, text))));
+                return;
+            }
+            if (file.CanMark && Marks.At(file, page, at, Slop(slot)) is { } mark)
+                MarkCards.Mark(_app, mark,
+                    text => Change(f => Marks.Comment(f, mark, text)),
+                    () => Change(f => Marks.Remove(f, [mark])));
+        }
+
+        /// <summary>Makes a change on another thread and shows the file it made. A change that makes nothing,
+        /// such as an eraser that touched no mark, changes nothing.</summary>
+        private void Change(Func<PdfFile, byte[]?> change) => Marking = Changed(Marking, change);
+
+        // One change after the other, each on the file the one before made.
+        private async Task Changed(Task before, Func<PdfFile, byte[]?> change)
+        {
+            await before;
+            var file = File;
+            try
+            {
+                var made = await Task.Run(() => change(file) is { } bytes ? file.With(bytes) : null);
+                if (made == null || _stopped || !ReferenceEquals(file, File)) return;
+                _reading.Take(made);
+                Again();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _app.Host.Log(ex);
+                _app.Toast(_app.Kit.W["Err_SaveFailed"] + " " + ex.Message);
+            }
+        }
+
+        private void Undo() => Step(_reading.Undo);
+        private void Redo() => Step(_reading.Redo);
+
+        private void Step(Action step)
+        {
+            try { step(); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { _app.Host.Log(ex); return; }
+            Again();
+        }
+
+        // Every page in sight is drawn again from the file as it is now. What is shown stays until then.
+        private void Again()
+        {
+            foreach (var slot in _slots) slot.Stale();
+            _panel.Again();
+            ShowHead();
+            Draw();
         }
 
         internal void Stop()
@@ -347,7 +750,7 @@ namespace KillerPDF.Screens
             _view = view;
             _reading = reading;
             var k = app.Kit;
-            _drawing = new Drawing(reading.File, app.Host.Log);
+            _drawing = new Drawing(() => reading.File, app.Host.Log);
             _veil.Tapped += (_, _) => view.ShowPanel(false);
             _title = k.Text("", 18, wrap: TextWrapping.NoWrap);
             AutomationProperties.SetHeadingLevel(_title, 2);
@@ -398,6 +801,13 @@ namespace KillerPDF.Screens
         }
 
         internal void Stop() => _drawing.Stop();
+
+        /// <summary>The document changed: the small pages are drawn again.</summary>
+        internal void Again()
+        {
+            foreach (var thumb in _thumbs) thumb.Stale();
+            DrawThumbs();
+        }
 
         /// <summary>Switches the panel to one of its four ways.</summary>
         internal void Choose(PanelMode mode, bool slide = true)

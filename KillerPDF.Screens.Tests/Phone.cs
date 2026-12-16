@@ -37,6 +37,10 @@ namespace KillerPDF.Screens.Tests
         internal List<Exception> Problems { get; } = [];
         internal override void Log(Exception problem) => Problems.Add(problem);
 
+        // Arial has Hebrew. Whatever Windows has, as Android lists its own.
+        internal override IReadOnlyList<string> FontFiles { get; } =
+            [.. new[] { "arial.ttf", "segoeui.ttf" }.Select(f => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), f)).Where(File.Exists)];
+
         /// <summary>What the next pick hands over. Null is a pick that was called off.</summary>
         internal Picked? Next { get; set; }
 
@@ -165,6 +169,34 @@ namespace KillerPDF.Screens.Tests
             Settle();
             var at = Bounds(target).Center;
             Window.TouchEnd(Window.TouchBegin(at), at);
+            Settle();
+        }
+
+        /// <summary>A place on a page, as parts of its width and height from its top left corner.</summary>
+        internal Point At(Control page, double x, double y)
+        {
+            var box = Bounds(page);
+            return new(box.X + x * box.Width, box.Y + y * box.Height);
+        }
+
+        internal void TapAt(Point at)
+        {
+            Window.TouchEnd(Window.TouchBegin(at), at);
+            Settle();
+        }
+
+        /// <summary>One finger down at the first place, along the others in small steps, and up at the last.</summary>
+        internal void Drag(params Point[] path)
+        {
+            var finger = Window.TouchBegin(path[0]);
+            Dispatcher.UIThread.RunJobs();
+            for (int i = 1; i < path.Length; i++)
+                for (int step = 1; step <= 8; step++)
+                {
+                    Window.TouchMove(finger, path[i - 1] + (path[i] - path[i - 1]) * (step / 8.0));
+                    Dispatcher.UIThread.RunJobs();
+                }
+            Window.TouchEnd(finger, path[^1]);
             Settle();
         }
     }

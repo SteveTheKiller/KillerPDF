@@ -7,4 +7,6 @@
     <sys:String x:Key="Str_Phone_Chosen">Wybrane</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">Nie można otworzyć „{0}”.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Ten dokument nie ma zarysu.</sys:String>
+    <sys:String x:Key="Str_Color_SatValue">Nasycenie i jasność</sys:String>
+    <sys:String x:Key="Str_Color_Hue">Odcień</sys:String>
 </ResourceDictionary>
