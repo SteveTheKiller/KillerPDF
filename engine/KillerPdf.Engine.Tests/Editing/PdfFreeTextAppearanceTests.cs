@@ -64,6 +64,34 @@ public sealed class PdfFreeTextAppearanceTests
             pixel => pixel.All(component => component < 20));
     }
 
+    // A text box can be just its words, with no frame, the way the desktop writes one.
+    [Theory]
+    [InlineData(0, 255)]
+    [InlineData(1, 0)]
+    public void ABorderOfZeroLeavesTheTextBoxUnframed(double borderWidth, byte edge)
+    {
+        TrueTypeFont font = TrueTypeFont.Load(TrueTypeFontTests.BuildTestFont(
+            format12: false, includeOutlines: true));
+        PdfDocument blank = PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage(100, 100).Build());
+        byte[] saved = new PdfIncrementalAnnotationEditor(blank)
+            .AddFreeText(0, 30, 30, 40, 40, "", font, borderWidth: borderWidth).Build();
+        PdfDocument reopened = PdfDocument.Open(saved);
+        var rendered = new PdfPageRenderer(reopened).Render(0, new PdfRenderOptions(100, 100));
+        Assert.Empty(rendered.Diagnostics);
+        AssertPixel(rendered.Pixels.ToArray(), 30, 50, edge, edge, edge);
+    }
+
+    [Fact]
+    public void ACalloutStillNeedsALineToDraw()
+    {
+        TrueTypeFont font = TrueTypeFont.Load(TrueTypeFontTests.BuildTestFont(
+            format12: false, includeOutlines: true));
+        PdfDocument blank = PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage(100, 100).Build());
+        Assert.Throws<ArgumentOutOfRangeException>(() => new PdfIncrementalAnnotationEditor(blank)
+            .AddFreeText(0, 30, 30, 40, 40, "", font, borderWidth: 0, intent: PdfFreeTextIntent.Callout,
+                calloutLine: [new PdfPoint(5, 5), new PdfPoint(30, 30)]));
+    }
+
     [Fact]
     public void TypedAppearanceImportsEmbeddedFontsAndImageSoftMasks()
     {

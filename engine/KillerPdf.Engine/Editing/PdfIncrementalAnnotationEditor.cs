@@ -423,11 +423,13 @@ public sealed class PdfIncrementalAnnotationEditor
         ArgumentNullException.ThrowIfNull(contents);
         ArgumentNullException.ThrowIfNull(font);
         if (!double.IsFinite(fontSize) || fontSize <= 0) throw new ArgumentOutOfRangeException(nameof(fontSize));
-        ValidateStroke(borderWidth, opacity);
-        if (!Enum.IsDefined(alignment))
-            throw new ArgumentOutOfRangeException(nameof(alignment));
         if (!Enum.IsDefined(intent))
             throw new ArgumentOutOfRangeException(nameof(intent));
+        // A border of 0 leaves the box unframed; a callout's line is drawn at the border width, so it needs one.
+        if (borderWidth == 0 && intent != PdfFreeTextIntent.Callout) ValidateStroke(1, opacity);
+        else ValidateStroke(borderWidth, opacity);
+        if (!Enum.IsDefined(alignment))
+            throw new ArgumentOutOfRangeException(nameof(alignment));
         if (!Enum.IsDefined(calloutEnding))
             throw new ArgumentOutOfRangeException(nameof(calloutEnding));
         if (intent == PdfFreeTextIntent.Callout
@@ -3317,8 +3319,11 @@ public sealed class PdfIncrementalAnnotationEditor
         WriteAscii(output,
             $"q\n1 0 0 1 {Format(value.X - bounds.X)} " +
             $"{Format(value.Y - bounds.Y)} cm\n");
-        WriteBox(output, value.Width, value.Height, value.BorderWidth,
-            value.BorderColor, value.FillColor, ellipse: false);
+        if (value.BorderWidth > 0)
+            WriteBox(output, value.Width, value.Height, value.BorderWidth,
+                value.BorderColor, value.FillColor, ellipse: false);
+        else if (value.FillColor is { } fill)
+            WriteAscii(output, $"{ColorOperands(fill)} rg\n0 0 {Format(value.Width)} {Format(value.Height)} re\nf\n");
         WriteFreeText(output, value, fontResource, usage);
         output.Write("Q\nQ\n"u8);
         return Appearance(bounds.Width, bounds.Height, resources, output.ToArray());

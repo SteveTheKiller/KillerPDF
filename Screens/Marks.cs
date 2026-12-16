@@ -151,9 +151,9 @@ namespace KillerPDF.Screens
             double longest = lines.Max(l => Measure(font, l, size));
             double width = Math.Min(longest + 8, Math.Max(40, page.Left + page.Width - place.X));
             double height = lines.Length * size * 1.25 + 6;
-            // Without a border color no frame is drawn around the words.
+            // Just the words, with no frame around them, as the desktop writes a text box.
             return new PdfIncrementalAnnotationEditor(file.Document)
-                .AddFreeText(index, place.X, place.Y - height, width, height, text, font, size, Rgb(color))
+                .AddFreeText(index, place.X, place.Y - height, width, height, text, font, size, Rgb(color), borderWidth: 0)
                 .Build();
         }
 
