@@ -68,6 +68,13 @@
     <ProjectReference Include="..\Screens\KillerPDF.Screens.csproj" />
   </ItemGroup>
 
+  <!-- OpenJPEG for JPEG 2000 pictures, built for Android from the same 2.5.4 source as the other
+       platforms (third_party\OpenJPEG\VENDORING.md). The engine asks for "openjp2" by name. -->
+  <ItemGroup>
+    <AndroidNativeLibrary Include="..\third_party\OpenJPEG\android-arm64\libopenjp2.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Include="..\third_party\OpenJPEG\android-x64\libopenjp2.so" Abi="x86_64" />
+  </ItemGroup>
+
   <!-- The Windows app's icon, under a name that Android accepts. -->
   <ItemGroup>
     <AndroidResource Include="obj\icon\kp_icon.png" Link="Resources\drawable-nodpi\kp_icon.png" />
