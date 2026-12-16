@@ -4800,10 +4800,11 @@ public sealed partial class PdfDocumentBuilder
         else
         {
             output.WriteByte((byte)'<');
-            foreach (FontGlyphMapping mapping in embeddedFont.MapText(value))
+            foreach (FontGlyphMapping mapping in embeddedFont.MapVisualText(value))
             {
-                ushort code = usage?.AddMapping(mapping.Glyph, mapping.UnicodeSequence)
-                    ?? mapping.Glyph;
+                ushort code = usage is null ? mapping.Glyph
+                    : mapping.Mirrored ? usage.AddSubstituteMapping(mapping.Glyph, mapping.UnicodeSequence)
+                    : usage.AddMapping(mapping.Glyph, mapping.UnicodeSequence);
                 WriteAscii(output, code.ToString("X4", CultureInfo.InvariantCulture));
             }
             output.WriteByte((byte)'>');

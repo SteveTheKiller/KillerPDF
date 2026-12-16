@@ -4210,8 +4210,10 @@ public sealed class PdfIncrementalAnnotationEditor
         Stream output, string value, TrueTypeFont font, EmbeddedFontUsage usage)
     {
         output.WriteByte((byte)'<');
-        foreach (FontGlyphMapping mapping in font.MapText(value))
-            WriteAscii(output, usage.AddMapping(mapping.Glyph, mapping.UnicodeSequence)
+        foreach (FontGlyphMapping mapping in font.MapVisualText(value))
+            WriteAscii(output, (mapping.Mirrored
+                    ? usage.AddSubstituteMapping(mapping.Glyph, mapping.UnicodeSequence)
+                    : usage.AddMapping(mapping.Glyph, mapping.UnicodeSequence))
                 .ToString("X4", CultureInfo.InvariantCulture));
         output.Write("> Tj\n"u8);
     }

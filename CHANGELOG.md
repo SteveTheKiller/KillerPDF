@@ -42,6 +42,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Page thumbnails show highlights the way the page does. A strong highlight hid the text under it, and the parts you erased stayed colored.
 - In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
 - The page size in the footer reads in the right order in those languages. An 8.33 x 10.42 in page was shown as "x 10.42 in 8.33".
+- Hebrew typed into a form field reads the right way on the page. It was drawn backward, letter by letter, though it copied correctly.
 - The keyboard map in the shortcuts list stays lit after you save a changed shortcut. Every key went dark until you picked a layer.
 - In Guided tasks, Cancel and Run no longer grow taller when Open appears beside them.
 - In the 98SE theme, a button that can't be used has a faded caption, so it no longer looks like one that can.

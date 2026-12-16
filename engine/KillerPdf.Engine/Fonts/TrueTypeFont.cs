@@ -319,6 +319,31 @@ public sealed class TrueTypeFont
         return result;
     }
 
+    /// <summary>The glyphs of one line in the order they are drawn from left to right. Hebrew is put
+    /// in the order it is seen, and a bracket inside it draws its mirror image when the font has one;
+    /// every glyph still copies as what was typed. Widths do not depend on the order, so measuring
+    /// keeps using <see cref="MapText"/>.</summary>
+    internal IReadOnlyList<FontGlyphMapping> MapVisualText(string line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        if (!PdfBidiText.HasRightToLeft(line)) return MapText(line);
+        var result = new List<FontGlyphMapping>(line.Length);
+        foreach ((string drawn, string typed) in PdfBidiText.VisualOrder(line))
+        {
+            if (drawn != typed)
+            {
+                ushort mirror = GetGlyphId(char.ConvertToUtf32(drawn, 0));
+                if (mirror != 0)
+                {
+                    result.Add(new FontGlyphMapping(mirror, typed, Mirrored: true));
+                    continue;
+                }
+            }
+            result.AddRange(MapText(typed));
+        }
+        return result;
+    }
+
     /// <summary>Gets a glyph's horizontal advance in the original font design units.</summary>
     public int GetAdvanceWidth(ushort glyphId)
     {
@@ -1032,4 +1057,6 @@ public sealed class TrueTypeFont
 /// <param name="XMax">The maximum horizontal coordinate.</param>
 /// <param name="YMax">The maximum vertical coordinate.</param>
 public readonly record struct TrueTypeBounds(int XMin, int YMin, int XMax, int YMax);
-internal readonly record struct FontGlyphMapping(ushort Glyph, string UnicodeSequence);
+// Mirrored marks a glyph drawn in place of the typed character (a bracket inside right-to-left text),
+// which needs a code of its own so it still copies as what was typed.
+internal readonly record struct FontGlyphMapping(ushort Glyph, string UnicodeSequence, bool Mirrored = false);
