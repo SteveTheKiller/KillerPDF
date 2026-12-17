@@ -28,6 +28,16 @@ namespace KillerPDF.Screens.Tests
 
         private static string Text(PdfFile file, int page) => new PdfPageContentReader(file.Document).Read(page).Text;
 
+        private static Control Switch(Phone phone, string name) =>
+            phone.App.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().First(b => AutomationProperties.GetName(b) == name);
+
+        // Red at a place on a drawn page, measured from the page's left and bottom edges in points.
+        private static bool Red(Picture page, double x, double y)
+        {
+            int at = ((int)(page.Height * (1 - y / 792)) * page.Width + (int)(page.Width * x / 612)) * 4;
+            return page.Pixels[at + 2] > 150 && page.Pixels[at] < 80;
+        }
+
         private static async Task Transform(Phone phone, bool asks = false, string? picture = null)
         {
             var transform = Assert.IsType<TransformPage>(phone.App.Front);
@@ -90,7 +100,7 @@ namespace KillerPDF.Screens.Tests
             await phone.Open(new Disk("Words.pdf", Fixtures.Worded(2), "key-words").Picked);
             var w = phone.App.Kit.W;
             FromTools(phone, w["Tf_Suffix"]);
-            phone.Tap("90°");
+            phone.Tap(w["Ctx_RotateCWShort"]);
             phone.Settle();
             Assert.Equal(90, Assert.IsType<TransformPage>(phone.App.Front).Current.Angle);
             await Transform(phone, picture: $"transform-{theme}-{language ?? "en"}");
@@ -109,7 +119,7 @@ namespace KillerPDF.Screens.Tests
             await phone.Open(new Disk("Words.pdf", Fixtures.Worded(3), "key-words").Picked);
             var w = phone.App.Kit.W;
             FromTools(phone, w["Tf_Suffix"]);
-            phone.Tap("50%");
+            phone.Choose(w.Short("Tf_Size"), "50%");
             Box(phone, w["Crop_Pages"]).Text = "2-3";
             await Transform(phone);
             var file = phone.App.Reading!.File;
@@ -125,7 +135,7 @@ namespace KillerPDF.Screens.Tests
             await phone.Open(new Disk("Shapes.pdf", Fixtures.ThreePages(), "key-shapes").Picked);
             var w = phone.App.Kit.W;
             FromTools(phone, w["Tf_Suffix"]);
-            phone.Tap(w["Tf_Grayscale"]);
+            phone.Choose(w.Short("Tf_ColorMode"), w["Tf_Grayscale"]);
             phone.Settle();
             await Transform(phone, asks: true, picture: "transform-gray");
             var file = phone.App.Reading!.File;
@@ -140,6 +150,47 @@ namespace KillerPDF.Screens.Tests
             var next = file.Render(1, 300, default);
             int middle = (next.Height / 2 * next.Width + next.Width / 2) * 4;
             Assert.True(next.Pixels[middle] > 150 && next.Pixels[middle + 2] < 80);
+        });
+
+        [Fact]
+        public Task AFlipMirrorsThePageAndKeepsTheWords() => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Shapes.pdf", Fixtures.ThreePages(), "key-shapes").Picked);
+            var w = phone.App.Kit.W;
+            Assert.True(Red(phone.App.Reading!.File.Render(0, 306, default), 172, 660));
+            FromTools(phone, w["Tf_Suffix"]);
+            phone.Tap(Switch(phone, w["Tf_FlipH"]));
+            Assert.True(Assert.IsType<TransformPage>(phone.App.Front).Current.FlipH);
+            Box(phone, w["Crop_Pages"]).Text = "1";
+            await Transform(phone);
+            var file = phone.App.Reading!.File;
+            var page = file.Render(0, 306, default);
+            Assert.True(Red(page, 612 - 172, 660));
+            Assert.False(Red(page, 172, 660));
+            Assert.Contains("HHHH", Text(file, 0));
+        });
+
+        [Fact]
+        public Task ASetResolutionAndJpegMakeThePageAJpegPicture() => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Shapes.pdf", Fixtures.ThreePages(), "key-shapes").Picked);
+            var w = phone.App.Kit.W;
+            FromTools(phone, w["Tf_Suffix"]);
+            phone.Tap(Switch(phone, w["Tf_SetDpi"]));
+            phone.Choose(w.Short("ExportImg_Dpi"), "72");
+            phone.Tap(Switch(phone, w["Tf_UseJpeg"]));
+            var shape = Assert.IsType<TransformPage>(phone.App.Front).Current;
+            Assert.Equal(72, shape.Dpi);
+            Assert.True(shape.UseJpeg);
+            Box(phone, w["Crop_Pages"]).Text = "1";
+            await Transform(phone, asks: true, picture: "transform-jpeg");
+            var file = phone.App.Reading!.File;
+            Assert.DoesNotContain("HHHH", Text(file, 0));
+            var image = Assert.Single(new PdfPageContentReader(file.Document).Read(0).GetImages());
+            Assert.Equal(72, image.HorizontalDpi!.Value, 0);
+            Assert.Contains("/DCTDecode", System.Text.Encoding.Latin1.GetString(file.Bytes));
+            // Out of the range, the next page is left as it was drawn.
+            Assert.Empty(new PdfPageContentReader(file.Document).Read(1).GetImages());
         });
 
         [Fact]
@@ -180,7 +231,7 @@ namespace KillerPDF.Screens.Tests
             phone.Tap(phone.App.Kit.W["Btn_Open"]);
             await phone.Done();
             FromTools(phone, phone.App.Kit.W["Tf_Suffix"]);
-            phone.Tap("90°");
+            phone.Tap(phone.App.Kit.W["Ctx_RotateCWShort"]);
             await Transform(phone);
             byte[] bytes = phone.App.Reading!.File.Bytes;
             Assert.True(PdfDocument.Open(bytes).IsEncrypted);

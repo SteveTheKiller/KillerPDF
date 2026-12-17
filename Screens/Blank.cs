@@ -10,7 +10,6 @@ namespace KillerPDF.Screens
         // Sizes in points, upright.
         private static readonly (string Name, double Width, double Height)[] Papers =
             [("Paper_Letter", 612, 792), ("Paper_Legal", 612, 1008), ("A4", 595.28, 841.89), ("A5", 419.53, 595.28)];
-        private readonly WrapPanel _papers = Chips(), _ways = Chips();
         private int _paper;
         private bool _sideways;
 
@@ -18,30 +17,23 @@ namespace KillerPDF.Screens
         {
             // Letter where the region measures in inches, A4 everywhere else.
             _paper = App.Host.Region.Name is "en-US" or "en-CA" or "es-MX" or "fr-CA" ? 0 : 2;
-            var go = K.Primary("tick", W["Lbl_New"], () => _ = Make(), words: true);
-            go.Margin = new(0, 20, 0, 0);
-            var body = new StackPanel { Children = { Label("Print_Paper"), _papers, Label("Print_Orientation"), _ways, go } };
-            Child = Titled(W["KS_NewBlank"], body);
-            Choices();
+            var body = new StackPanel
+            {
+                Children =
+                {
+                    Pick(W.Short("Print_Paper"), () => Paper(_paper),
+                        () => Papers.Select((_, i) => (Paper(i), i == _paper, (Action)(() => _paper = i)))),
+                    Pick(W.Short("Print_Orientation"), () => W[_sideways ? "Print_Landscape" : "Print_Portrait"],
+                        () => [(W["Print_Portrait"], !_sideways, () => _sideways = false), (W["Print_Landscape"], _sideways, () => _sideways = true)]),
+                },
+            };
+            Child = Titled(W["KS_NewBlank"], body, K.Act("tick", W["Lbl_New"], () => _ = Make()));
         }
 
         /// <summary>Done when the new document is open.</summary>
         internal Task Making { get; private set; } = Task.CompletedTask;
 
-        private void Choices()
-        {
-            _papers.Children.Clear();
-            for (int i = 0; i < Papers.Length; i++)
-            {
-                int at = i;
-                string name = Papers[i].Name.StartsWith("Paper_", StringComparison.Ordinal) ? W[Papers[i].Name] : Papers[i].Name;
-                _papers.Children.Add(K.Chip(name, i == _paper, () => { _paper = at; Choices(); }));
-            }
-            _ways.Children.Clear();
-            _ways.Children.Add(K.Chip(W["Print_Portrait"], !_sideways, () => { _sideways = false; Choices(); }));
-            _ways.Children.Add(K.Chip(W["Print_Landscape"], _sideways, () => { _sideways = true; Choices(); }));
-            _papers.Margin = _ways.Margin = new(0, 6, 0, 0);
-        }
+        private string Paper(int i) => Papers[i].Name.StartsWith("Paper_", StringComparison.Ordinal) ? W[Papers[i].Name] : Papers[i].Name;
 
         internal static byte[] Make(double width, double height)
         {

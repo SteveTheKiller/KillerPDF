@@ -187,10 +187,7 @@ namespace KillerPDF.Screens
             body.Children.Add(Line(W["Protect_AllowEdit"], null, K.Switch(_edit, W["Protect_AllowEdit"], on => _edit = on)));
             body.Children.Add(Problem);
             body.Children.Add(Status);
-            var go = K.Primary("lock", W["Protect_Protect"], Protect, words: true);
-            go.Margin = new(0, 20, 0, 0);
-            body.Children.Add(go);
-            Child = Titled(W.Short("Menu_ProtectDocument"), body);
+            Child = Titled(W.Short("Menu_ProtectDocument"), body, K.Act("tick", W["Protect_Protect"], Protect));
         }
 
         private static Border Spaced(Border field)
@@ -230,7 +227,6 @@ namespace KillerPDF.Screens
     {
         private static readonly int[] Resolutions = [72, 96, 150, 200, 300];
         private static readonly int[] Qualities = [50, 65, 80, 95];
-        private readonly WrapPanel _dpis = Chips(), _qualities = Chips();
         private readonly StackPanel _pictures;
         private bool _downsample = true;
         private int _dpi = 150, _quality = 80;
@@ -242,24 +238,18 @@ namespace KillerPDF.Screens
             var line = Line(W["Reduce_Downsample"], null, K.Switch(_downsample, W["Reduce_Downsample"], on => { _downsample = on; _pictures!.IsVisible = on; }));
             line.Margin = new(0, 10, 0, 0);
             body.Children.Add(line);
-            _dpis.Margin = _qualities.Margin = new(0, 6, 0, 0);
-            _pictures = new StackPanel { Children = { Label("ExportImg_Dpi"), _dpis, Label("Reduce_Quality"), _qualities } };
+            _pictures = new StackPanel
+            {
+                Children =
+                {
+                    Pick(W.Short("ExportImg_Dpi"), Resolutions, () => _dpi, d => d.ToString(App.Host.Region), d => _dpi = d),
+                    Pick(W.Short("Reduce_Quality"), Qualities, () => _quality, q => q.ToString(App.Host.Region), q => _quality = q),
+                },
+            };
             body.Children.Add(_pictures);
             body.Children.Add(Problem);
             body.Children.Add(Status);
-            var go = K.Primary("shrink",W["Reduce_Title"], Reduce, words: true);
-            go.Margin = new(0, 20, 0, 0);
-            body.Children.Add(go);
-            Child = Titled(W["Reduce_Title"], body);
-            Choices();
-        }
-
-        private void Choices()
-        {
-            _dpis.Children.Clear();
-            foreach (int dpi in Resolutions) _dpis.Children.Add(K.Chip(dpi.ToString(App.Host.Region), dpi == _dpi, () => { _dpi = dpi; Choices(); }));
-            _qualities.Children.Clear();
-            foreach (int quality in Qualities) _qualities.Children.Add(K.Chip(quality.ToString(App.Host.Region), quality == _quality, () => { _quality = quality; Choices(); }));
+            Child = Titled(W["Reduce_Title"], body, K.Act("tick", W["Reduce_Title"], Reduce));
         }
 
         protected override string Failed => W["Reduce_Failed"];
@@ -307,7 +297,6 @@ namespace KillerPDF.Screens
     internal sealed class FlattenPage : CopyPage
     {
         private static readonly int[] Resolutions = [100, 150, 200, 300];
-        private readonly WrapPanel _dpis = Chips(), _looks = Chips();
         private int _dpi = 150;
         private ScanLook _look = ScanLook.Original;
         private bool _tilt, _paper, _grain, _soft, _shadow;
@@ -316,11 +305,9 @@ namespace KillerPDF.Screens
         {
             var body = new StackPanel();
             body.Children.Add(K.Text(W["Phone_FlattenHint"], 14, "MutedTextBrush"));
-            _dpis.Margin = _looks.Margin = new(0, 6, 0, 0);
-            body.Children.Add(Label("ExportImg_Dpi"));
-            body.Children.Add(_dpis);
-            body.Children.Add(Label("Tf_ColorMode"));
-            body.Children.Add(_looks);
+            body.Children.Add(Pick(W.Short("ExportImg_Dpi"), Resolutions, () => _dpi, d => d.ToString(App.Host.Region), d => _dpi = d));
+            var looks = new[] { (ScanLook.Original, "Paragraph_Original"), (ScanLook.Gray, "Tf_Grayscale"), (ScanLook.BlackWhite, "Tf_BlackWhite") };
+            body.Children.Add(Pick(W.Short("Tf_ColorMode"), looks, () => looks.First(l => l.Item1 == _look), l => W[l.Item2], l => _look = l.Item1));
             body.Children.Add(Heading(W["Flatten_ScanLook"]));
             body.Children.Add(Line(W["Flatten_Tilt"], null, K.Switch(_tilt, W["Flatten_Tilt"], on => _tilt = on)));
             body.Children.Add(Line(W["Flatten_PaperTone"], null, K.Switch(_paper, W["Flatten_PaperTone"], on => _paper = on)));
@@ -329,20 +316,7 @@ namespace KillerPDF.Screens
             body.Children.Add(Line(W["Flatten_EdgeShadow"], null, K.Switch(_shadow, W["Flatten_EdgeShadow"], on => _shadow = on)));
             body.Children.Add(Problem);
             body.Children.Add(Status);
-            var go = K.Primary("flatten", W["Dlg_SaveFlattened"], Flatten, words: true);
-            go.Margin = new(0, 20, 0, 0);
-            body.Children.Add(go);
-            Child = Titled(W["Dlg_SaveFlattened"], body);
-            Choices();
-        }
-
-        private void Choices()
-        {
-            _dpis.Children.Clear();
-            foreach (int dpi in Resolutions) _dpis.Children.Add(K.Chip(dpi.ToString(App.Host.Region), dpi == _dpi, () => { _dpi = dpi; Choices(); }));
-            _looks.Children.Clear();
-            foreach (var (look, key) in new[] { (ScanLook.Original, "Paragraph_Original"), (ScanLook.Gray, "Tf_Grayscale"), (ScanLook.BlackWhite, "Tf_BlackWhite") })
-                _looks.Children.Add(K.Chip(W[key], look == _look, () => { _look = look; Choices(); }));
+            Child = Titled(W["Dlg_SaveFlattened"], body, K.Act("tick", W["Dlg_SaveFlattened"], Flatten));
         }
 
         protected override string Failed => W["Err_FlattenFailed"];

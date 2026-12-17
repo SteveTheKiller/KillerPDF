@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using KillerPdf.Engine.Documents;
+using KillerPdf.Engine.Editing;
 using Xunit;
 
 namespace KillerPDF.Screens.Tests
@@ -40,18 +41,9 @@ namespace KillerPDF.Screens.Tests
             phone.App.Restyle();
             await phone.Open(new Disk("Blank.pdf", Fixtures.Blank(), "key-blank").Picked);
             var w = phone.App.Kit.W;
-            phone.App.Viewer!.ShowPanel(true);
-            phone.Settle();
-            phone.Tap(w["Rail_DocumentTools"]);
-            phone.Tap(w["Lbl_Measure"]);
-            phone.Settle();
-            var measure = Assert.IsType<MeasurePage>(phone.App.Front);
-            phone.Tap("in");
-            for (int i = 0; i < 200 && phone.App.GetVisualDescendants().OfType<Image>().All(image => image.Source == null); i++) { await Task.Delay(25); phone.Settle(); }
-            phone.Settle();
-            var stage = phone.Bounds(phone.Named(w["Phone_MeasureHint"])!);
-            double scale = Math.Min(stage.Width / Wide, stage.Height / High);
-            var page = new Rect(stage.Center.X - Wide / 2 * scale, stage.Center.Y - High / 2 * scale, Wide * scale, High * scale);
+            var measure = await Measure(phone);
+            phone.Choose(w.Short("Crop_Units"), w["Measure_Unit_in"]);
+            var page = Page(phone);
             phone.Drag(new Point(page.X + page.Width * 0.25, page.Center.Y), new Point(page.X + page.Width * 0.75, page.Center.Y));
             Assert.Equal(Wide / 2 / 72, measure.Current.Value(Turned), 1);
             Assert.True(phone.Shows("3.4") || phone.Shows("3,4") || phone.Shows("3.5") || phone.Shows("3,5"));
@@ -69,15 +61,8 @@ namespace KillerPDF.Screens.Tests
         {
             await phone.Open(new Disk("Blank.pdf", Fixtures.Blank(), "key-blank").Picked);
             var w = phone.App.Kit.W;
-            phone.App.Viewer!.ShowPanel(true);
-            phone.Settle();
-            phone.Tap(w["Rail_DocumentTools"]);
-            phone.Tap(w["Lbl_Measure"]);
-            phone.Settle();
-            var measure = Assert.IsType<MeasurePage>(phone.App.Front);
+            var measure = await Measure(phone);
             phone.Tap(w["Measure_Area"]);
-            for (int i = 0; i < 200 && phone.App.GetVisualDescendants().OfType<Image>().All(image => image.Source == null); i++) { await Task.Delay(25); phone.Settle(); }
-            phone.Settle();
             var stage = phone.Bounds(phone.Named(w["Phone_MeasureHint"])!);
             foreach (var (x, y) in new[] { (0.3, 0.3), (0.7, 0.3), (0.7, 0.7), (0.3, 0.7) })
                 phone.TapAt(new Point(stage.X + stage.Width * x, stage.Y + stage.Height * y));
@@ -89,5 +74,88 @@ namespace KillerPDF.Screens.Tests
             await phone.Done();
             Assert.Single(PdfMeasurementAnnotationReader.Read(phone.App.Reading!.File.Document));
         });
+
+        [Theory]
+        [InlineData("Measure_Perimeter", PdfMeasurementKind.Perimeter, 6.25)]
+        [InlineData("Measure_Angle", PdfMeasurementKind.Angle, 90)]
+        public Task ThreeTapsMakeAPerimeterOrAnAngle(string tool, PdfMeasurementKind kind, double value) => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Blank.pdf", Fixtures.Blank(), "key-blank").Picked);
+            var w = phone.App.Kit.W;
+            var measure = await Measure(phone);
+            if (kind != PdfMeasurementKind.Angle) phone.Choose(w.Short("Crop_Units"), w["Measure_Unit_in"]);
+            phone.Tap(w[tool]);
+            // Up the left side and across the top: 200 points and then 250, with a square corner between.
+            var page = Page(phone);
+            foreach (var (x, y) in new[] { (0.25, 0.75), (0.25, 0.25), (0.75, 0.25) })
+                phone.TapAt(new Point(page.X + page.Width * x, page.Y + page.Height * y));
+            Assert.InRange(measure.Current.Value(Turned), value * 0.98, value * 1.02);
+            if (kind == PdfMeasurementKind.Angle) Assert.False(phone.Named(w.Short("Crop_Units") + ", " + w["Measure_Unit_in"])?.IsEffectivelyVisible ?? false);
+            phone.Tap(w["Btn_OK"]);
+            await measure.Saving;
+            await phone.Done();
+            Assert.Equal(kind, Assert.Single(PdfMeasurementAnnotationReader.Read(phone.App.Reading!.File.Document)).Kind);
+        });
+
+        [Fact]
+        public Task TheChosenUnitIsKeptForNextTime() => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Blank.pdf", Fixtures.Blank(), "key-blank").Picked);
+            var w = phone.App.Kit.W;
+            var measure = await Measure(phone);
+            phone.Choose(w.Short("Crop_Units"), w["Measure_Unit_cm"]);
+            Assert.Equal("cm", measure.Current.Unit);
+            phone.Key(Avalonia.Input.Key.Escape);
+            phone.Settle();
+            var again = await Measure(phone);
+            Assert.NotSame(measure, again);
+            Assert.Equal("cm", again.Current.Unit);
+            Assert.NotNull(phone.Named(w.Short("Crop_Units") + ", " + w["Measure_Unit_cm"]));
+        });
+
+        [Fact]
+        public Task APageScaleMeasuresInItsOwnUnits() => Phone.Run(async phone =>
+        {
+            byte[] plan = new PdfIncrementalAnnotationEditor(PdfDocument.Open(Fixtures.Blank()))
+                .SetPageMeasurementScale(0, new PdfMeasurementProfile("1 in = 10 ft", 10.0 / 72, "ft", 2)).Build();
+            await phone.Open(new Disk("Plan.pdf", plan, "key-plan").Picked);
+            var w = phone.App.Kit.W;
+            var measure = await Measure(phone);
+            Assert.True(phone.Shows("1 in = 10 ft"));
+            Assert.Equal("ft", measure.Current.Unit);
+            var page = Page(phone);
+            phone.Drag(new Point(page.X + page.Width * 0.25, page.Center.Y), new Point(page.X + page.Width * 0.75, page.Center.Y));
+            // Half of 500 points is 3.47 inches on paper, and 34.7 feet at this scale.
+            Assert.InRange(measure.Current.Value(Turned), 34.0, 35.4);
+            phone.Tap(w["Btn_OK"]);
+            await measure.Saving;
+            await phone.Done();
+            var saved = Assert.Single(PdfMeasurementAnnotationReader.Read(phone.App.Reading!.File.Document));
+            Assert.Equal("1 in = 10 ft", saved.Profile!.Name);
+            Assert.Equal("ft", saved.Profile.UnitSymbol);
+        });
+
+        // Measure from Document tools, once the page is drawn.
+        private static async Task<MeasurePage> Measure(Phone phone)
+        {
+            var w = phone.App.Kit.W;
+            phone.App.Viewer!.ShowPanel(true);
+            phone.Settle();
+            phone.Tap(w["Rail_DocumentTools"]);
+            phone.Tap(w["Lbl_Measure"]);
+            phone.Settle();
+            var measure = Assert.IsType<MeasurePage>(phone.App.Front);
+            for (int i = 0; i < 200 && phone.App.GetVisualDescendants().OfType<Image>().All(image => image.Source == null); i++) { await Task.Delay(25); phone.Settle(); }
+            phone.Settle();
+            return measure;
+        }
+
+        // Where the turned page is drawn on the screen.
+        private static Rect Page(Phone phone)
+        {
+            var stage = phone.Bounds(phone.Named(phone.App.Kit.W["Phone_MeasureHint"])!);
+            double scale = Math.Min(stage.Width / Wide, stage.Height / High);
+            return new Rect(stage.Center.X - Wide / 2 * scale, stage.Center.Y - High / 2 * scale, Wide * scale, High * scale);
+        }
     }
 }

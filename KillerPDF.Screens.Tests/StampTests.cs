@@ -86,7 +86,7 @@ namespace KillerPDF.Screens.Tests
             Switch(phone, w["Stamp_SecNumbers"]);
             Switch(phone, w["Stamp_SecWatermark"]);
             phone.Tap(w["Color_Red"]);
-            phone.Tap("100%");
+            phone.Choose(w.Short("Stamp_Opacity"), "100%");
             phone.Settle();
             phone.Picture("stamp-watermark");
             phone.Tap(phone.App.GetVisualDescendants().OfType<Button>().Last(b => AutomationProperties.GetName(b) == w["Tf_Apply"]));
@@ -190,7 +190,7 @@ namespace KillerPDF.Screens.Tests
             var stamp = Assert.IsType<StampPage>(phone.App.Front);
             Switch(phone, w["Stamp_SecNumbers"]);
             Switch(phone, w["Stamp_SecClear"]);
-            phone.Tap(phone.App.GetVisualDescendants().OfType<Button>().Last(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == w["Pos_TopCenter"]));
+            phone.Choose(w.Short("Stamp_Position"), w["Pos_TopCenter"]);
             phone.App.GetVisualDescendants().OfType<TextBox>().Last(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == w["Stamp_Pages"]).Text = "1";
             phone.Settle();
             phone.Picture("stamp-clear");

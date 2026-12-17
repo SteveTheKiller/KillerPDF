@@ -281,6 +281,17 @@ namespace KillerPDF.Screens.Tests
 
         internal void Tap(string name) => Tap(Find(name));
 
+        /// <summary>Picks from a setting row: the row by its title, which a screen reader hears with its value, and
+        /// then the choice in the list it opens.</summary>
+        internal void Choose(string title, string choice)
+        {
+            var row = App.GetVisualDescendants().OfType<Button>().LastOrDefault(b => b.IsEffectivelyVisible
+                && AutomationProperties.GetName(b) is { } name && name.StartsWith(title + ", ", StringComparison.Ordinal))
+                ?? throw new InvalidOperationException($"No setting \"{title}\". On the screen: " + string.Join(" | ", Texts()));
+            Tap(row);
+            Tap(choice);
+        }
+
         internal void Tap(Control target)
         {
             target.BringIntoView();

@@ -149,9 +149,7 @@ namespace KillerPDF.Screens
         private static readonly double[] Gammas = [0.5, 0.75, 1, 1.5, 2];
         private readonly Image _preview = new() { Stretch = Stretch.Uniform, RenderTransformOrigin = RelativePoint.Center };
         private readonly TextBox _angle, _pages;
-        private readonly WrapPanel _angles = Chips(), _scales = Chips(), _sizing = Chips(), _blacks = Chips(), _whites = Chips(), _gammas = Chips(),
-            _looks = Chips(), _thresholds = Chips(), _dpis = Chips();
-        private readonly StackPanel _threshold, _dpi;
+        private readonly Border _threshold, _dpi;
         private readonly TextBlock _wrong;
         private Picture? _page;
         private Shape _shape = new();
@@ -176,36 +174,59 @@ namespace KillerPDF.Screens
             {
                 Height = 240, Margin = new(0, 0, 0, 8), ClipToBounds = true, Background = K.Veil(0.06), CornerRadius = K.P.Corner(),
                 Child = new Border { Margin = new(24), Child = _preview },
+                // The page as it is, not mirrored in a right-to-left language.
+                FlowDirection = FlowDirection.LeftToRight,
             };
-            _threshold = new StackPanel { Children = { Label("Tf_Threshold"), _thresholds } };
-            _dpi = new StackPanel { Children = { _dpis } };
-            var angleField = K.Field(_angle);
+            // The quarter turns have a picture; the finer steps are in the list at the end of the field.
+            var turns = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Children =
+                {
+                    K.IconButton("turnleft", W["Ctx_RotateCCWShort"], () => Turn(-90)),
+                    K.IconButton("turnright", W["Ctx_RotateCWShort"], () => Turn(90)),
+                    K.IconButton("down", W.Short("Tf_Angle"), () => Dialogs.List(App, W.Short("Tf_Angle"),
+                        QuickAngles.Select(a => (a.ToString("0", App.Host.Region) + "°", (string?)null, false, (Action)(() => Turn(a))))), 11, color: "MutedTextBrush"),
+                },
+            };
+            // A turn leaves the keyboard down; the rest of the field still opens it.
+            turns.Tapped += (_, e) => e.Handled = true;
+            var angleField = K.Field(_angle, turns);
             var pagesField = K.Field(_pages);
             angleField.Margin = pagesField.Margin = new(0, 4, 0, 0);
-            var go = K.Primary("tick", W["Tf_Apply"], () => _ = Apply(), words: true);
-            go.Margin = new(0, 20, 0, 0);
+            _threshold = Pick(W.Short("Tf_Threshold"), () => _shape.Threshold.ToString(App.Host.Region),
+                () => Thresholds.Select(t => (t.ToString(App.Host.Region), t == _shape.Threshold, (Action)(() => Change(_shape with { Threshold = t })))));
+            _dpi = Pick(W.Short("ExportImg_Dpi"), () => _shape.Dpi.ToString(App.Host.Region),
+                () => Resolutions.Select(d => (d.ToString(App.Host.Region), d == _shape.Dpi, (Action)(() => Change(_shape with { Dpi = d })))));
             var body = new StackPanel
             {
                 Children =
                 {
                     stage,
-                    Label("Tf_Angle"), angleField, _angles,
-                    Label("Tf_Size"), _scales,
-                    Label("Tf_WhenScaling"), _sizing,
+                    Label("Tf_Angle"), angleField,
+                    Pick(W.Short("Tf_Size"), () => Percent(_shape.Scale),
+                        () => Scales.Select(s => (Percent(s), Math.Abs(s - _shape.Scale) < 0.001, (Action)(() => Change(_shape with { Scale = s }))))),
+                    Pick(W.Short("Tf_WhenScaling"), () => W[_shape.KeepSize ? "Tf_KeepSize" : "Tf_ResizePage"],
+                        () => new[] { false, true }.Select(k => (W[k ? "Tf_KeepSize" : "Tf_ResizePage"], k == _shape.KeepSize, (Action)(() => Change(_shape with { KeepSize = k }))))),
                     Line(W["Tf_FlipH"], null, K.Switch(false, W["Tf_FlipH"], on => Change(_shape with { FlipH = on }, choices: false))),
                     Line(W["Tf_FlipV"], null, K.Switch(false, W["Tf_FlipV"], on => Change(_shape with { FlipV = on }, choices: false))),
                     K.Row(W["Tf_CorrectPerspective"], Straighten, "crop", hint: W["Tf_PerspectiveHint"]),
-                    Label("Tf_LevelsBlack"), _blacks,
-                    Label("Tf_LevelsWhite"), _whites,
-                    Label("Tf_LevelsGamma"), _gammas,
-                    Label("Tf_ColorMode"), _looks, _threshold,
+                    Pick(W.Short("Tf_LevelsBlack"), () => _shape.Black.ToString(App.Host.Region),
+                        () => Blacks.Select(b => (b.ToString(App.Host.Region), b == _shape.Black, (Action)(() => Change(_shape with { Black = b }))))),
+                    Pick(W.Short("Tf_LevelsWhite"), () => _shape.White.ToString(App.Host.Region),
+                        () => Whites.Select(v => (v.ToString(App.Host.Region), v == _shape.White, (Action)(() => Change(_shape with { White = v }))))),
+                    Pick(W.Short("Tf_LevelsGamma"), () => _shape.Gamma.ToString("0.##", App.Host.Region),
+                        () => Gammas.Select(g => (g.ToString("0.##", App.Host.Region), Math.Abs(g - _shape.Gamma) < 0.001, (Action)(() => Change(_shape with { Gamma = g }))))),
+                    Pick(W.Short("Tf_ColorMode"), () => Look(_shape.Look),
+                        () => new[] { ScanLook.Original, ScanLook.Gray, ScanLook.BlackWhite }.Select(l => (Look(l), l == _shape.Look, (Action)(() => Change(_shape with { Look = l }))))),
+                    _threshold,
                     Line(W["Tf_SetDpi"], null, K.Switch(false, W["Tf_SetDpi"], on => { _setDpi = on; Change(_shape with { Dpi = on ? 150 : 0 }); })), _dpi,
                     Line(W["Tf_UseJpeg"], null, K.Switch(false, W["Tf_UseJpeg"], on => Change(_shape with { UseJpeg = on }, choices: false))),
                     Label("Crop_Pages"), pagesField,
-                    _wrong, go,
+                    _wrong,
                 },
             };
-            Child = Titled(W["Tf_Suffix"], body);
+            Child = Titled(W["Tf_Suffix"], body, K.Act("tick", W["Tf_Apply"], () => _ = Apply()));
             Choices();
             _ = Load();
         }
@@ -255,27 +276,16 @@ namespace KillerPDF.Screens
 
         private string Percent(double value) => (value * 100).ToString("0", App.Host.Region) + "%";
 
+        private string Look(ScanLook look) => W[look switch { ScanLook.Gray => "Tf_Grayscale", ScanLook.BlackWhite => "Tf_BlackWhite", _ => "Paragraph_Original" }];
+
+        // Turns by that much more, kept between -180 and 180.
+        private void Turn(double by) => _angle.Text = (((_shape.Angle + by) % 360 + 540) % 360 - 180).ToString("0.##", CultureInfo.CurrentCulture);
+
         private void Choices()
         {
-            Fill(_angles, QuickAngles, _ => false, a => a.ToString("0", App.Host.Region) + "°", a => _angle.Text = (((_shape.Angle + a) % 360 + 540) % 360 - 180).ToString("0.##", CultureInfo.CurrentCulture));
-            Fill(_scales, Scales, s => Math.Abs(s - _shape.Scale) < 0.001, Percent, s => Change(_shape with { Scale = s }));
-            Fill(_sizing, [false, true], k => k == _shape.KeepSize, k => W[k ? "Tf_KeepSize" : "Tf_ResizePage"], k => Change(_shape with { KeepSize = k }));
-            Fill(_blacks, Blacks, b => b == _shape.Black, b => b.ToString(App.Host.Region), b => Change(_shape with { Black = b }));
-            Fill(_whites, Whites, v => v == _shape.White, v => v.ToString(App.Host.Region), v => Change(_shape with { White = v }));
-            Fill(_gammas, Gammas, g => Math.Abs(g - _shape.Gamma) < 0.001, g => g.ToString("0.##", App.Host.Region), g => Change(_shape with { Gamma = g }));
-            Fill(_looks, [ScanLook.Original, ScanLook.Gray, ScanLook.BlackWhite], l => l == _shape.Look,
-                l => W[l switch { ScanLook.Gray => "Tf_Grayscale", ScanLook.BlackWhite => "Tf_BlackWhite", _ => "Paragraph_Original" }], l => Change(_shape with { Look = l }));
-            Fill(_thresholds, Thresholds, t => t == _shape.Threshold, t => t.ToString(App.Host.Region), t => Change(_shape with { Threshold = t }));
-            Fill(_dpis, Resolutions, d => d == _shape.Dpi, d => d.ToString(App.Host.Region), d => Change(_shape with { Dpi = d }));
+            Picked();
             _threshold.IsVisible = _shape.Look == ScanLook.BlackWhite;
             _dpi.IsVisible = _setDpi;
-        }
-
-        private void Fill<T>(WrapPanel panel, IEnumerable<T> values, Func<T, bool> chosen, Func<T, string> name, Action<T> choose)
-        {
-            panel.Margin = new(0, 6, 0, 0);
-            panel.Children.Clear();
-            foreach (T value in values) panel.Children.Add(K.Chip(name(value), chosen(value), () => choose(value)));
         }
 
         private void Straighten()
@@ -294,7 +304,8 @@ namespace KillerPDF.Screens
             if (pages.Count == 0) { _wrong.Say(W["Print_NoPages"]); return; }
             if (shape.Pictures && !await Dialogs.Ask(App, W["Tf_Suffix"], W["Tf_Warn"], "flatten", W["Tf_Apply"])) return;
             App.Close(this);
-            var jpeg = App.Host.Jpeg;
+            // The phone's own encoder when it has one, and the one in the app otherwise, so JPEG is always JPEG.
+            var jpeg = App.Host.Jpeg ?? ((bgra, w, h) => Jpeg.FromBgra(bgra, w, h));
             Transforming = Run(viewer, file => shape.Write(file, pages, jpeg), pages);
         }
 

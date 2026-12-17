@@ -90,8 +90,8 @@ namespace KillerPDF.Screens
             private readonly Action<Signature> _made;
             private readonly StrokesView _pad = new() { IsPad = true };
             private readonly TextBlock _hint;
-            private readonly WrapPanel _kinds = Chips(), _colors = Chips();
-            private int _kind, _ink;
+            private int _kind;
+            private Color _ink = Color.FromUInt32(Inks[0]);
 
             internal DrawPage(AppView app, Action<Signature> made) : base(app)
             {
@@ -107,31 +107,24 @@ namespace KillerPDF.Screens
                     Height = 200, ClipToBounds = true, Margin = new(0, 4, 0, 0),
                     Child = new Panel { Children = { baseline, _hint, _pad } },
                 };
-                var clear = K.Act("eraser", W["Sig_Clear"], Clear, "MutedTextBrush", words: true);
-                clear.HorizontalAlignment = HorizontalAlignment.Left;
-                var save = K.Primary("tick", W["Sig_SaveSig"], Save, words: true);
-                save.Margin = new(0, 20, 0, 0);
-                var body = new StackPanel { Children = { paper, clear, Label("Sig_InkColor"), _colors, _kinds, save } };
-                _colors.Margin = new(0, 6, 0, 0);
-                _kinds.Margin = new(0, 18, 0, 0);
-                Child = Titled(W["Sig_Create"], body);
-                Choices();
+                var inks = Tiles([.. Inks.Select((ink, i) => (W[InkNames[i]], Color.FromUInt32(ink)))], () => _ink, color =>
+                {
+                    _ink = color;
+                    _pad.Ink = color;
+                    _pad.InvalidateVisual();
+                });
+                var initials = Line(W["Sig_Initials"], null, K.Switch(false, W["Sig_Initials"], on => _kind = on ? 1 : 0));
+                initials.Margin = new(0, 12, 0, 0);
+                var body = new StackPanel { Children = { paper, Label("Sig_InkColor"), inks, initials } };
+                var tools = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Children = { K.IconButton("eraser", W["Sig_Clear"], Clear), K.Act("tick", W["Sig_SaveSig"], Save) },
+                };
+                Child = Titled(W["Sig_Create"], body, tools);
             }
 
             internal StrokesView Pad => _pad;
-
-            private void Choices()
-            {
-                _colors.Children.Clear();
-                for (int i = 0; i < Inks.Length; i++)
-                {
-                    int which = i;
-                    _colors.Children.Add(K.Chip(W[InkNames[i]], i == _ink, () => { _ink = which; _pad.Ink = Color.FromUInt32(Inks[which]); _pad.InvalidateVisual(); Choices(); }, color: i == _ink ? Color.FromUInt32(Inks[i]) : null));
-                }
-                _kinds.Children.Clear();
-                _kinds.Children.Add(K.Chip(W["Sig_Signatures"], _kind == 0, () => { _kind = 0; Choices(); }));
-                _kinds.Children.Add(K.Chip(W["Sig_Initials"], _kind == 1, () => { _kind = 1; Choices(); }));
-            }
 
             private void Clear()
             {
@@ -152,7 +145,8 @@ namespace KillerPDF.Screens
                 {
                     Name = W[_kind == 0 ? "Lbl_Signature" : "Sig_Initials"], Kind = _kind, StrokeWidth = _pad.Width2,
                     CanvasWidth = Math.Max(1, right - left), CanvasHeight = Math.Max(1, bottom - top),
-                    InkColor = _ink == 0 ? null : Inks[_ink],
+                    // Black is what a signature without a color of its own is drawn in.
+                    InkColor = _ink.ToUInt32() == Inks[0] ? null : _ink.ToUInt32(),
                     Strokes = [.. _pad.Strokes.Select(s => s.Select(p => new Signature.Spot { X = p.X - left, Y = p.Y - top }).ToList())],
                 };
                 var store = new SignatureStore(App.Host);

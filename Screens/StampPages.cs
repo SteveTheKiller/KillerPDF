@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input.TextInput;
 using Avalonia.Media;
 using KillerPdf.Engine.Authoring;
@@ -95,9 +96,8 @@ namespace KillerPDF.Screens
             [(0xFF000000, "Color_Black"), (0xFF888888, "Phone_Gray"), (0xFFC62828, "Color_Red"), (0xFF1F4FBF, "Color_Blue")];
 
         private readonly TextBox _format, _start, _numberPages, _text, _markPages;
-        private readonly WrapPanel _numberSpots = Chips(), _numberSizes = Chips(), _numberColors = Chips();
-        private readonly WrapPanel _scales = Chips(), _kinds = Chips(), _markSpots = Chips(), _markSizes = Chips(), _angles = Chips(), _opacities = Chips(), _markColors = Chips();
         private readonly StackPanel _numbers, _mark, _textPart, _picturePart;
+        private readonly UniformGrid _kinds = new() { Columns = 2, Rows = 1, Margin = new(0, 6, 0, 0) };
         private readonly TextBlock _pictureName, _wrong;
         private bool _numbering = true, _marking, _mirror, _isPicture;
         private Spot _numberSpot = Spot.BottomCenter, _markSpot = Spot.Center;
@@ -107,7 +107,6 @@ namespace KillerPDF.Screens
         private static readonly double[] ClearWidths = [0.1, 0.2, 0.3, 0.5, 1];
         private static readonly double[] ClearHeights = [0.04, 0.06, 0.1, 0.2];
         private readonly TextBox _clearPages;
-        private readonly WrapPanel _clearSpots = Chips(), _clearWidths = Chips(), _clearHeights = Chips();
         private readonly StackPanel _clear;
         private bool _clearing;
         private Spot _clearSpot = Spot.BottomCenter;
@@ -129,9 +128,9 @@ namespace KillerPDF.Screens
                 {
                     Label("Stamp_Format"), Spaced(K.Field(_format)), hint,
                     Label("Stamp_StartAt"), Spaced(K.Field(_start)),
-                    Label("Stamp_Position"), _numberSpots,
-                    Label("Stamp_FontSize"), _numberSizes,
-                    Label("Stamp_Color"), _numberColors,
+                    Pick(W.Short("Stamp_Position"), NumberSpots, () => _numberSpot, Named, s => _numberSpot = s),
+                    Pick(W.Short("Stamp_FontSize"), NumberSizes, () => _numberSize, Number, s => _numberSize = s),
+                    Label("Stamp_Color"), Tiles(Inks, () => _numberColor, c => _numberColor = c),
                     Label("Stamp_Pages"), Spaced(K.Field(_numberPages)),
                     Line(W["Stamp_Mirror"], null, K.Switch(_mirror, W["Stamp_Mirror"], on => _mirror = on)),
                 },
@@ -145,20 +144,34 @@ namespace KillerPDF.Screens
             _markPages = Boxed(W["Stamp_Pages"], "");
             _markPages.PlaceholderText = W["Print_AllPages"];
             _pictureName = K.Text("", 14, "MutedTextBrush");
-            _textPart = new StackPanel { Children = { Label("Stamp_WmTextLabel"), Spaced(K.Field(_text)), Label("Stamp_FontSize"), _markSizes, Label("Stamp_Color"), _markColors } };
-            _picturePart = new StackPanel { Children = { K.Row(W.Short("Stamp_ChooseImage"), Choose, "image"), _pictureName, Label("Stamp_Scale"), _scales } };
+            _textPart = new StackPanel
+            {
+                Children =
+                {
+                    Label("Stamp_WmTextLabel"), Spaced(K.Field(_text)),
+                    Pick(W.Short("Stamp_FontSize"), MarkSizes, () => _markSize, Number, s => _markSize = s),
+                    Label("Stamp_Color"), Tiles(Inks, () => _markColor, c => _markColor = c),
+                },
+            };
+            _picturePart = new StackPanel
+            {
+                Children =
+                {
+                    K.Row(W.Short("Stamp_ChooseImage"), Choose, "image"), _pictureName,
+                    Pick(W.Short("Stamp_Scale"), Scales, () => _scale, Percent, s => _scale = s),
+                },
+            };
             _mark = new StackPanel
             {
                 Children =
                 {
                     _kinds, _textPart, _picturePart,
-                    Label("Stamp_Position"), _markSpots,
-                    Label("Stamp_Angle"), _angles,
-                    Label("Stamp_Opacity"), _opacities,
+                    Pick(W.Short("Stamp_Position"), MarkSpots, () => _markSpot, Named, s => _markSpot = s),
+                    Pick(W.Short("Stamp_Angle"), Angles, () => _angle, a => Number(a) + "°", a => _angle = a),
+                    Pick(W.Short("Stamp_Opacity"), Opacities, () => _opacity, Percent, o => _opacity = o),
                     Label("Stamp_Pages"), Spaced(K.Field(_markPages)),
                 },
             };
-            _kinds.Margin = new(0, 6, 0, 0);
             body.Children.Add(_mark);
 
             var clearLine = Line(W["Stamp_SecClear"], null, K.Switch(_clearing, W["Stamp_SecClear"], on => { _clearing = on; Shown(); }));
@@ -173,19 +186,16 @@ namespace KillerPDF.Screens
                 Children =
                 {
                     clearHint,
-                    Label("Stamp_Position"), _clearSpots,
-                    Label("Stamp_AreaWidth"), _clearWidths,
-                    Label("Stamp_AreaHeight"), _clearHeights,
+                    Pick(W.Short("Stamp_Position"), MarkSpots, () => _clearSpot, Named, s => _clearSpot = s),
+                    Pick(W.Short("Stamp_AreaWidth"), ClearWidths, () => _clearWidth, Percent, w => _clearWidth = w),
+                    Pick(W.Short("Stamp_AreaHeight"), ClearHeights, () => _clearHeight, Percent, h => _clearHeight = h),
                     Label("Stamp_Pages"), Spaced(K.Field(_clearPages)),
                 },
             };
             body.Children.Add(_clear);
             _wrong = Dialogs.Wrong(K);
             body.Children.Add(_wrong);
-            var go = K.Primary("tick", W["Tf_Apply"], Apply, words: true);
-            go.Margin = new(0, 20, 0, 0);
-            body.Children.Add(go);
-            Child = Titled(W["Stamp_Suffix"], body);
+            Child = Titled(W["Stamp_Suffix"], body, K.Act("tick", W["Tf_Apply"], Apply));
             Shown();
         }
 
@@ -222,7 +232,9 @@ namespace KillerPDF.Screens
         private static string Percent(double value) => (value * 100).ToString("0", CultureInfo.CurrentCulture) + "%";
         private string Number(double value) => value.ToString("0", App.Host.Region);
 
-        // Every choice drawn again, with the parts that are off hidden.
+        private IReadOnlyList<(string, Color)> Inks => [.. Colors.Select(c => (W[c.Key], Color.FromUInt32(c.Argb)))];
+
+        // The parts that are off hidden.
         private void Shown()
         {
             _numbers.IsVisible = _numbering;
@@ -230,20 +242,10 @@ namespace KillerPDF.Screens
             _textPart.IsVisible = !_isPicture;
             _picturePart.IsVisible = _isPicture;
             _pictureName.IsVisible = _picture != null;
-            Fill(_numberSpots, NumberSpots, s => s == _numberSpot, Named, s => _numberSpot = s);
-            Fill(_numberSizes, NumberSizes, s => s == _numberSize, Number, s => _numberSize = s);
-            Fill(_numberColors, Colors, c => c.Argb == _numberColor.ToUInt32(), c => W[c.Key], c => _numberColor = Color.FromUInt32(c.Argb));
-            Fill(_kinds, [false, true], p => p == _isPicture, p => W[p ? "Stamp_WmImage" : "Stamp_WmText"], p => _isPicture = p);
-            Fill(_markSizes, MarkSizes, s => s == _markSize, Number, s => _markSize = s);
-            Fill(_markColors, Colors, c => c.Argb == _markColor.ToUInt32(), c => W[c.Key], c => _markColor = Color.FromUInt32(c.Argb));
-            Fill(_scales, Scales, s => s == _scale, Percent, s => _scale = s);
-            Fill(_markSpots, MarkSpots, s => s == _markSpot, Named, s => _markSpot = s);
-            Fill(_angles, Angles, a => a == _angle, a => Number(a) + "°", a => _angle = a);
-            Fill(_opacities, Opacities, o => o == _opacity, Percent, o => _opacity = o);
             _clear.IsVisible = _clearing;
-            Fill(_clearSpots, MarkSpots, s => s == _clearSpot, Named, s => _clearSpot = s);
-            Fill(_clearWidths, ClearWidths, w => w == _clearWidth, Percent, w => _clearWidth = w);
-            Fill(_clearHeights, ClearHeights, h => h == _clearHeight, Percent, h => _clearHeight = h);
+            _kinds.Children.Clear();
+            _kinds.Children.Add(Tool("textbox", W["Stamp_WmText"], !_isPicture, () => { _isPicture = false; Shown(); }));
+            _kinds.Children.Add(Tool("image", W["Stamp_WmImage"], _isPicture, () => { _isPicture = true; Shown(); }));
         }
 
         /// <summary>Where the area to clear sits, in parts of the page as shown, inside the margins the stamps keep,
@@ -255,13 +257,6 @@ namespace KillerPDF.Screens
             double x = spot is Spot.TopLeft or Spot.BottomLeft ? mx : spot is Spot.TopRight or Spot.BottomRight ? 1 - w - mx : (1 - w) / 2;
             double y = spot is Spot.TopLeft or Spot.TopCenter or Spot.TopRight ? my : spot == Spot.Center ? (1 - h) / 2 : 1 - h - my;
             return new Rect(Math.Clamp(x, 0, 1 - w), Math.Clamp(y, 0, 1 - h), w, h);
-        }
-
-        private void Fill<T>(WrapPanel panel, IEnumerable<T> values, Func<T, bool> chosen, Func<T, string> name, Action<T> choose)
-        {
-            panel.Margin = new(0, 6, 0, 0);
-            panel.Children.Clear();
-            foreach (T value in values) panel.Children.Add(K.Chip(name(value), chosen(value), () => { choose(value); Shown(); }));
         }
 
         private async void Choose()
@@ -410,7 +405,6 @@ namespace KillerPDF.Screens
         private static readonly Spot[] Spots = [Spot.BottomRight, Spot.BottomCenter, Spot.BottomLeft, Spot.TopRight, Spot.TopCenter, Spot.TopLeft];
         private static readonly double[] Sizes = [8, 10, 12, 14];
         private readonly TextBox _prefix, _start, _digits, _suffix;
-        private readonly WrapPanel _spots = Chips(), _sizes = Chips();
         private readonly TextBlock _example, _wrong;
         private Spot _spot = Spot.BottomRight;
         private double _size = 10;
@@ -437,18 +431,13 @@ namespace KillerPDF.Screens
                     Label("Production_Digits"), Spaced(K.Field(_digits)),
                     Label("Production_Suffix"), Spaced(K.Field(_suffix)),
                     _example,
-                    Label("Stamp_Position"), _spots,
-                    Label("Stamp_FontSize"), _sizes,
+                    Pick(W.Short("Stamp_Position"), Spots, () => _spot, Named, s => _spot = s),
+                    Pick(W.Short("Stamp_FontSize"), Sizes, () => _size, s => s.ToString("0", App.Host.Region), s => _size = s),
                     Line(W["Production_AllowOverlap"], null, K.Switch(_overlap, W["Production_AllowOverlap"], on => _overlap = on)),
                     _wrong,
                 },
             };
-            _spots.Margin = _sizes.Margin = new(0, 6, 0, 0);
-            var go = K.Primary("tick", W["Tf_Apply"], Apply, words: true);
-            go.Margin = new(0, 20, 0, 0);
-            body.Children.Add(go);
-            Child = Titled(W["Phone_Bates"], body);
-            Choices();
+            Child = Titled(W["Phone_Bates"], body, K.Act("tick", W["Tf_Apply"], Apply));
             Example();
         }
 
@@ -470,22 +459,15 @@ namespace KillerPDF.Screens
             return field;
         }
 
-        private void Choices()
+        private string Named(Spot spot) => W[spot switch
         {
-            _spots.Children.Clear();
-            foreach (var spot in Spots)
-                _spots.Children.Add(K.Chip(W[spot switch
-                {
-                    Spot.BottomRight => "Pos_BottomRight",
-                    Spot.BottomCenter => "Pos_BottomCenter",
-                    Spot.BottomLeft => "Pos_BottomLeft",
-                    Spot.TopRight => "Pos_TopRight",
-                    Spot.TopCenter => "Pos_TopCenter",
-                    _ => "Pos_TopLeft",
-                }], spot == _spot, () => { _spot = spot; Choices(); }));
-            _sizes.Children.Clear();
-            foreach (double size in Sizes) _sizes.Children.Add(K.Chip(size.ToString("0", App.Host.Region), size == _size, () => { _size = size; Choices(); }));
-        }
+            Spot.BottomRight => "Pos_BottomRight",
+            Spot.BottomCenter => "Pos_BottomCenter",
+            Spot.BottomLeft => "Pos_BottomLeft",
+            Spot.TopRight => "Pos_TopRight",
+            Spot.TopCenter => "Pos_TopCenter",
+            _ => "Pos_TopLeft",
+        }];
 
         private PdfBatesMacroOptions? Options()
         {

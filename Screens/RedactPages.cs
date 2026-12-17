@@ -121,7 +121,6 @@ namespace KillerPDF.Screens
         private static readonly (uint Argb, string Key)[] Fills =
             [(0xFF000000, "Color_Black"), (0xFFFFFFFF, "Color_White"), (0xFF888888, "Phone_Gray"), (0xFFC62828, "Color_Red")];
         private readonly TextBlock _count = new() { FontSize = 15, TextWrapping = TextWrapping.Wrap };
-        private readonly WrapPanel _fills = Chips();
         private readonly TextBox _overlay;
         private readonly TextBlock _wrong;
         private readonly Control _clear;
@@ -135,8 +134,9 @@ namespace KillerPDF.Screens
             Avalonia.Automation.AutomationProperties.SetName(_overlay, W["RedactProps_Overlay"]);
             _overlay.TextChanged += (_, _) => Redacting.Overlay = _overlay.Text ?? "";
             var overlay = K.Field(_overlay);
-            overlay.Margin = _fills.Margin = new(0, 6, 0, 0);
+            overlay.Margin = new(0, 6, 0, 0);
             _clear = K.Row(W["Redact_Clear"], Clear, "trash", hint: W["Redact_ClearTip"]);
+            // In words: it takes things out for good, and an icon alone would leave somebody guessing.
             var apply = K.Primary("redact", W["Redact_Apply"], () => _ = Apply(), words: true);
             apply.Margin = new(0, 16, 0, 0);
             var tip = K.Text(W["Redact_ApplyTip"], 13, "DimTextBrush");
@@ -152,28 +152,18 @@ namespace KillerPDF.Screens
                     K.Row(W.Short("Redact_Find"), () => App.Show(new RedactFindPage(App), Changed), "search", hint: W["Redact_FindTip"]),
                     K.Row(W["Redact_MarkPages"], () => App.Show(new RedactPagesPage(App), Changed), "pages", hint: W["Redact_MarkPagesTip"]),
                     _clear,
-                    Label("RedactProps_Fill"), _fills,
+                    Label("RedactProps_Fill"),
+                    Tiles([.. Fills.Select(f => (W[f.Key], Color.FromUInt32(f.Argb)))], () => Redacting.Fill, c => Redacting.Fill = c),
                     Label("RedactProps_Overlay"), overlay, hint,
                     _wrong, apply, tip,
                 },
             };
             Child = Titled(W["Lbl_Redact"], body);
-            ShowFills();
             Count();
         }
 
         /// <summary>Done when the last change asked for here is in the file.</summary>
         internal Task Working { get; private set; } = Task.CompletedTask;
-
-        private void ShowFills()
-        {
-            _fills.Children.Clear();
-            foreach (var (argb, key) in Fills)
-            {
-                var color = Color.FromUInt32(argb);
-                _fills.Children.Add(K.Chip(W[key], color == Redacting.Fill, () => { Redacting.Fill = color; ShowFills(); }));
-            }
-        }
 
         private void Count()
         {
@@ -259,7 +249,6 @@ namespace KillerPDF.Screens
             (PdfRedactionSearchKind.SocialSecurityNumber, "RedactFind_KindSsn"), (PdfRedactionSearchKind.PaymentCardNumber, "RedactFind_KindCard"),
             (PdfRedactionSearchKind.InternationalBankAccountNumber, "RedactFind_KindIban"),
         ];
-        private readonly WrapPanel _kinds = Chips();
         private readonly TextBox _query;
         private readonly Border _queryField;
         private readonly StackPanel _results = new();
@@ -278,11 +267,11 @@ namespace KillerPDF.Screens
             (_query.AcceptsReturn, _query.TextWrapping, _query.MinHeight) = (true, TextWrapping.Wrap, 72);
             Avalonia.Automation.AutomationProperties.SetName(_query, W["RedactFind_Query"]);
             _queryField = K.Field(_query);
-            _queryField.Margin = _kinds.Margin = new(0, 6, 0, 0);
+            _queryField.Margin = new(0, 6, 0, 0);
+            // The one thing this screen does that is not its OK, in words as KillerNotes has them.
             var search = K.Primary("search", W["RedactFind_Search"], () => _ = Search(), words: true);
             search.Margin = new(0, 12, 0, 0);
-            _mark = K.Primary("redact", W["RedactFind_Mark"], Mark, words: true);
-            _mark.Margin = new(0, 16, 0, 0);
+            _mark = K.Act("tick", W["RedactFind_Mark"], Mark);
             _mark.IsVisible = false;
             var hint = K.Text(W["RedactFind_Hint"], 13, "DimTextBrush");
             hint.Margin = new(0, 6, 0, 0);
@@ -290,26 +279,21 @@ namespace KillerPDF.Screens
             {
                 Children =
                 {
-                    Label("RedactFind_Kind"), _kinds,
+                    Pick(W.Short("RedactFind_Kind"), Kinds, () => Kinds.First(k => k.Kind == _kind), k => W[k.Key], k => { _kind = k.Kind; Typed(); }),
                     Label("RedactFind_Query"), _queryField,
                     Line(W["RedactFind_MatchCase"], null, K.Switch(false, W["RedactFind_MatchCase"], on => _matchCase = on)),
-                    search, _status, _results, _mark, hint,
+                    search, _status, _results, hint,
                 },
             };
-            Child = Titled(W["RedactFind_Title"], body);
-            ShowKinds();
+            Child = Titled(W["RedactFind_Title"], body, _mark);
+            Typed();
         }
 
         /// <summary>Done when the last search has its results.</summary>
         internal Task Searching { get; private set; } = Task.CompletedTask;
 
-        private void ShowKinds()
-        {
-            _kinds.Children.Clear();
-            foreach (var (kind, key) in Kinds) _kinds.Children.Add(K.Chip(W[key], kind == _kind, () => { _kind = kind; ShowKinds(); }));
-            // A kind of number needs nothing typed.
-            _queryField.IsVisible = _kind is PdfRedactionSearchKind.ExactText or PdfRedactionSearchKind.RegularExpression;
-        }
+        // A kind of number needs nothing typed.
+        private void Typed() => _queryField.IsVisible = _kind is PdfRedactionSearchKind.ExactText or PdfRedactionSearchKind.RegularExpression;
 
         private Task Search() => Searching = Searched();
 
@@ -362,10 +346,15 @@ namespace KillerPDF.Screens
             _mark.IsVisible = _found.Count > 0;
             if (_found.Count == 0) { _status.Text = W["RedactFind_None"]; return; }
             _status.Text = W.Of("RedactFind_Results", _found.Count, _found.Select(m => m.PageIndex).Distinct().Count());
-            var all = Chips();
-            all.Margin = new(0, 6, 0, 0);
-            all.Children.Add(K.Chip(W["RedactFind_CheckAll"], false, () => { _left.Clear(); Show(); }));
-            all.Children.Add(K.Chip(W["RedactFind_UncheckAll"], false, () => { _left.UnionWith(_found.Select(m => m.Id)); Show(); }));
+            var all = new StackPanel
+            {
+                Orientation = Avalonia.Layout.Orientation.Horizontal, Margin = new(0, 6, 0, 0),
+                Children =
+                {
+                    K.IconButton("all", W["RedactFind_CheckAll"], () => { _left.Clear(); Show(); }),
+                    K.IconButton("x", W["RedactFind_UncheckAll"], () => { _left.UnionWith(_found.Select(m => m.Id)); Show(); }, 16),
+                },
+            };
             _results.Children.Add(all);
             foreach (var page in _found.GroupBy(m => m.PageIndex))
             {
@@ -408,9 +397,7 @@ namespace KillerPDF.Screens
             var prompt = K.Text(W["Redact_MarkPagesPrompt"], 15);
             var field = K.Field(_pages);
             field.Margin = new(0, 10, 0, 0);
-            var mark = K.Primary("redact", W["Redact_MarkPagesConfirm"], Mark, words: true);
-            mark.Margin = new(0, 16, 0, 0);
-            Child = Titled(W["Redact_MarkPages"], new StackPanel { Children = { prompt, field, _wrong, mark } });
+            Child = Titled(W["Redact_MarkPages"], new StackPanel { Children = { prompt, field, _wrong } }, K.Act("tick", W["Redact_MarkPagesConfirm"], Mark));
         }
 
         private void Mark()

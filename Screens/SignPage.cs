@@ -78,12 +78,9 @@ namespace KillerPDF.Screens
             _body.Children.Add(Line(W["Sign_VisibleAppearance"], null, K.Switch(_visible, W["Sign_VisibleAppearance"], on => { _visible = on; Build(); })));
             if (_visible)
             {
-                _body.Children.Add(Label("Sign_Position"));
-                var corners = Chips();
-                corners.Margin = new(0, 6, 0, 0);
-                foreach (var (corner, right, top) in new[] { ("Sign_TopLeft", false, true), ("Sign_TopRight", true, true), ("Sign_BottomLeft", false, false), ("Sign_BottomRight", true, false) })
-                    corners.Children.Add(K.Chip(W[corner], _right == right && _top == top, () => { (_right, _top) = (right, top); Build(); }));
-                _body.Children.Add(corners);
+                var corners = new[] { ("Sign_TopLeft", false, true), ("Sign_TopRight", true, true), ("Sign_BottomLeft", false, false), ("Sign_BottomRight", true, false) };
+                _body.Children.Add(Pick(W.Short("Sign_Position"), corners, () => corners.First(c => c.Item2 == _right && c.Item3 == _top), c => W[c.Item1],
+                    c => (_right, _top) = (c.Item2, c.Item3)));
                 var where = K.Text(W.Of("PageOf", reading.Page + 1, reading.File.Pages.Count), 13, "MutedTextBrush");
                 where.Margin = new(0, 8, 0, 0);
                 _body.Children.Add(where);

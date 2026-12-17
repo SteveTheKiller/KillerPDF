@@ -280,22 +280,9 @@ namespace KillerPDF.Screens
             _values = lists.ToDictionary(l => l.Name, l => l.Default, StringComparer.Ordinal);
             var body = new StackPanel();
             foreach (var list in lists)
-            {
-                body.Children.Add(Heading(list.Name));
-                var chips = Chips();
-                void Fill()
-                {
-                    chips.Children.Clear();
-                    foreach (string value in list.Values)
-                        chips.Children.Add(K.Chip(value, _values[list.Name] == value, () => { _values[list.Name] = value; Fill(); }));
-                }
-                Fill();
-                body.Children.Add(chips);
-            }
-            var go = K.Primary("tick", W["TStamp_Place"], () => TextStampsPage.Place(App, kind, StampTokens.Resolve(kind.Text, DateTime.Now, _values), this), words: true);
-            go.Margin = new(0, 20, 0, 0);
-            body.Children.Add(go);
-            Child = Titled(kind.Name, body);
+                body.Children.Add(Pick(list.Name, list.Values, () => _values[list.Name], v => v, v => _values[list.Name] = v));
+            Child = Titled(kind.Name, body, K.Act("tick", W["TStamp_Place"],
+                () => TextStampsPage.Place(App, kind, StampTokens.Resolve(kind.Text, DateTime.Now, _values), this)));
         }
     }
 
@@ -310,7 +297,6 @@ namespace KillerPDF.Screens
         private readonly TextStampKind _kind;
         private readonly bool _isNew;
         private readonly TextBox _name, _text;
-        private readonly WrapPanel _inserts = Chips(), _sizes = Chips(), _inks = Chips();
         private readonly Border _preview = new() { Background = Brushes.White, Padding = new(10, 8), MinHeight = 60 };
 
         internal TextStampEditor(AppView app, TextStampsPage list, TextStampKind? kind) : base(app)
@@ -329,26 +315,28 @@ namespace KillerPDF.Screens
             _text.TextChanged += (_, _) => { _kind.Text = _text.Text ?? ""; Preview(); };
             var hint = K.Text(W["TStamp_Hint"], 13, "DimTextBrush");
             hint.Margin = new(0, 4, 0, 0);
+            // What can be put in: the date, the time and each kept list, all in one list as KillerNotes has them.
+            var inserts = new[] { (W["TStamp_InsDate"], "{date:yyyy/MM/dd}"), (W["TStamp_InsTime"], "{date:HH:mm}") }
+                .Concat(book.Variables.Select(v => (v.Name, "{" + v.Name + "}"))).ToList();
+            string insert = W.Short("TStamp_Insert");
             var body = new StackPanel
             {
                 Children =
                 {
                     Label("TStamp_Name"), Spaced(K.Field(_name)),
                     Label("TStamp_Text"), Spaced(K.Field(_text)), hint,
-                    Label("TStamp_Insert"), _inserts,
-                    Label("TStamp_Size"), _sizes,
-                    Label("Stamp_Color"), _inks,
+                    Line(insert, null, K.Icon("plus", 18, "MutedTextBrush"),
+                        () => Dialogs.List(App, insert, inserts.Select(i => (i.Item1, (string?)null, false, (Action)(() => Insert(i.Item2)))))),
+                    Pick(W.Short("TStamp_Size"), Sizes, () => _kind.FontSize, s => s.ToString("0", App.Host.Region), s => { _kind.FontSize = s; Preview(); }),
+                    Label("Stamp_Color"),
+                    Tiles([.. Inks.Select(i => (W[i.Key], Color.FromUInt32(i.Argb)))], () => _kind.Color, c => { (_kind.ColorR, _kind.ColorG, _kind.ColorB) = (c.R, c.G, c.B); Preview(); }),
                     Line(W["TStamp_Bold"], null, K.Switch(_kind.Bold, W["TStamp_Bold"], on => { _kind.Bold = on; Preview(); })),
                     Line(W["TStamp_Frame"], null, K.Switch(_kind.Frame, W["TStamp_Frame"], on => { _kind.Frame = on; Preview(); })),
                     Label("TStamp_Preview"), _preview,
                 },
             };
-            _inserts.Margin = _sizes.Margin = _inks.Margin = _preview.Margin = new(0, 6, 0, 0);
-            foreach (var (key, token) in new[] { ("TStamp_InsDate", "{date:yyyy/MM/dd}"), ("TStamp_InsTime", "{date:HH:mm}") })
-                _inserts.Children.Add(K.Chip(W[key], false, () => Insert(token)));
-            foreach (var kept in book.Variables) _inserts.Children.Add(K.Chip(kept.Name, false, () => Insert("{" + kept.Name + "}")));
+            _preview.Margin = new(0, 6, 0, 0);
             Child = Titled(W["TStamp_EditorTitle"], body, K.Act("tick", W["Btn_Save"], Save));
-            Choices();
             Preview();
         }
 
@@ -377,18 +365,6 @@ namespace KillerPDF.Screens
             int at = Math.Clamp(_text.CaretIndex, 0, text.Length);
             _text.Text = text.Insert(at, token);
             _text.CaretIndex = at + token.Length;
-        }
-
-        private void Choices()
-        {
-            _sizes.Children.Clear();
-            foreach (double size in Sizes) _sizes.Children.Add(K.Chip(size.ToString("0", App.Host.Region), size == _kind.FontSize, () => { _kind.FontSize = size; Choices(); Preview(); }));
-            _inks.Children.Clear();
-            foreach (var (argb, key) in Inks)
-            {
-                var color = Color.FromUInt32(argb);
-                _inks.Children.Add(K.Chip(W[key], color == _kind.Color, () => { (_kind.ColorR, _kind.ColorG, _kind.ColorB) = (color.R, color.G, color.B); Choices(); Preview(); }));
-            }
         }
 
         private void Preview()
@@ -455,7 +431,7 @@ namespace KillerPDF.Screens
         private readonly StampListsPage _lists;
         private readonly string? _was;
         private readonly TextBox _name, _values;
-        private readonly WrapPanel _defaults = Chips();
+        private readonly Border _defaults;
         private readonly TextBlock _wrong;
         private string _default;
 
@@ -475,10 +451,12 @@ namespace KillerPDF.Screens
             _wrong = Dialogs.Wrong(K);
             var nameField = K.Field(_name);
             var valuesField = K.Field(_values);
-            nameField.Margin = valuesField.Margin = _defaults.Margin = new(0, 4, 0, 0);
+            nameField.Margin = valuesField.Margin = new(0, 4, 0, 0);
+            _defaults = Pick(W.Short("TStamp_Default"), () => _default, () => Values().Select(v => (v, v == _default, (Action)(() => _default = v))));
+            _defaults.Margin = new(0, 8, 0, 0);
             var body = new StackPanel
             {
-                Children = { Label("TStamp_ListName"), nameField, Label("TStamp_Values"), valuesField, Label("TStamp_Default"), _defaults, _wrong },
+                Children = { Label("TStamp_ListName"), nameField, Label("TStamp_Values"), valuesField, _defaults, _wrong },
             };
             if (list != null)
             {
@@ -496,8 +474,9 @@ namespace KillerPDF.Screens
         {
             var values = Values();
             if (!values.Contains(_default)) _default = values.FirstOrDefault() ?? "";
-            _defaults.Children.Clear();
-            foreach (string value in values) _defaults.Children.Add(K.Chip(value, value == _default, () => { _default = value; Defaults(); }));
+            // Nothing to choose until there are values.
+            _defaults.IsVisible = values.Count > 0;
+            Picked();
         }
 
         private void Save()

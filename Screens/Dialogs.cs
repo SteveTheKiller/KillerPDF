@@ -110,6 +110,74 @@ namespace KillerPDF.Screens
 
         protected static WrapPanel Chips() => new() { ItemSpacing = 6, LineSpacing = 6 };
 
+        private readonly List<Action> _picks = [];
+
+        /// <summary>A setting with no picture of its own, as in KillerNotes: its value and a chevron at the end. A tap
+        /// opens the choices with the current one ticked, and the row shows the new value after a choice.</summary>
+        protected Border Pick(string title, Func<string> now, Func<IEnumerable<(string Text, bool IsChosen, Action Action)>> choices, string? hint = null)
+        {
+            var value = new ContentControl();
+            Border? line = null;
+            void Show()
+            {
+                string shown = now();
+                value.Content = Choice(shown);
+                if (line?.Child is Tap tap) AutomationProperties.SetName(tap, title + ", " + shown);
+            }
+            line = Line(title, hint, value, () => Dialogs.List(App, title,
+                choices().Select(c => (c.Text, (string?)null, c.IsChosen, (Action)(() => { c.Action(); Show(); })))));
+            Show();
+            _picks.Add(Show);
+            return line;
+        }
+
+        /// <summary>A <see cref="Pick(string, Func{string}, Func{IEnumerable{ValueTuple{string, bool, Action}}}, string?)"/>
+        /// row over a set of values, each shown by its name.</summary>
+        protected Border Pick<T>(string title, IEnumerable<T> values, Func<T> now, Func<T, string> name, Action<T> choose, string? hint = null) =>
+            Pick(title, () => name(now()), () => values.Select(v => (name(v), EqualityComparer<T>.Default.Equals(v, now()), (Action)(() => choose(v)))), hint);
+
+        /// <summary>One of a row of tools, as in KillerNotes' sketch bar: an icon, filled with the accent while it is the
+        /// one in use.</summary>
+        protected Tap Tool(string icon, string name, bool isOn, Action action)
+        {
+            var tap = K.Button(K.Icon(icon, 22, isOn ? K.OnPrimary : "TextBrush"), name, action);
+            if (isOn)
+            {
+                tap.Colors(K.P["PrimaryBrush"], K.P["PrimaryBrush"]);
+                AutomationProperties.SetItemStatus(tap, W["Phone_Chosen"]);
+            }
+            return tap;
+        }
+
+        /// <summary>Shows again what every row from <see cref="Pick"/> is set to, after a change from somewhere else.</summary>
+        protected void Picked() { foreach (var show in _picks) show(); }
+
+        /// <summary>Ready-made colors as solid tiles, each named by its color, and a last tile that opens the color
+        /// picker and shows a color that came from there.</summary>
+        protected WrapPanel Tiles(IReadOnlyList<(string Name, Color Color)> colors, Func<Color> now, Action<Color> chosen)
+        {
+            var tiles = Chips();
+            tiles.Margin = new(0, 6, 0, 0);
+            Border Face(Color color, bool isOn) => new()
+            {
+                Width = 34, Height = 34, CornerRadius = K.P.Corner(), Background = new SolidColorBrush(color),
+                // The ring is in the text's color, since the accent can be the tile's own.
+                BorderThickness = new(isOn ? 3 : 1), BorderBrush = K.P.Flat(isOn ? "TextBrush" : "DimTextBrush"),
+            };
+            void Fill()
+            {
+                tiles.Children.Clear();
+                var ink = now();
+                foreach (var (name, color) in colors)
+                    tiles.Children.Add(K.Button(Face(color, color == ink), name, () => { chosen(color); Fill(); }));
+                bool own = !colors.Any(c => c.Color == ink);
+                tiles.Children.Add(K.Button(own ? Face(ink, true) : K.Icon("theme", 22), W.Short("Bar_MoreColors"),
+                    () => ColorPicker.Show(App, now(), chosen, closed: Fill)));
+            }
+            Fill();
+            return tiles;
+        }
+
         protected TextBlock Label(string key)
         {
             var label = K.Text(W[key], 12.5, "MutedTextBrush");

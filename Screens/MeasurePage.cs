@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -117,7 +118,8 @@ namespace KillerPDF.Screens
         private readonly Polyline _line = new() { StrokeThickness = 2, IsHitTestVisible = false };
         private readonly Canvas _marks = new() { IsHitTestVisible = false };
         private readonly TextBlock _value;
-        private readonly WrapPanel _kinds = Chips(), _units = Chips();
+        private readonly UniformGrid _kinds = new() { Columns = 4, Rows = 1 };
+        private readonly Border _units;
         private readonly List<Point> _points = [];
         private readonly (double UnitsPerPoint, string Unit, string Name)? _scale;
         private Measuring _kind = Measuring.Distance;
@@ -155,6 +157,12 @@ namespace KillerPDF.Screens
             Avalonia.Automation.AutomationProperties.SetName(_stage, W["Phone_MeasureHint"]);
             var hint = K.Text(W["Phone_MeasureHint"], 14, "MutedTextBrush");
             var scale = K.Text(W.Of("Measure_Scale", _scale?.Name ?? W["Measure_ActualSize"]), 13, "DimTextBrush");
+            _units = Pick(W.Short("Crop_Units"), () => UnitName(_unit), () => MeasurementUnits.Offered.Select(unit => (UnitName(unit.Id), unit.Id == _unit, (Action)(() =>
+            {
+                _unit = unit.Id;
+                Settings.Set(UnitSetting, unit.Id);
+                Show();
+            }))));
             var top = new StackPanel { Margin = new(18, 0, 18, 4), Spacing = 6, Children = { _kinds, _units, hint, scale, _value } };
             var undo = K.IconButton("undo", W["Lbl_Undo"], () => { if (_points.Count > 0) _points.RemoveAt(_points.Count - 1); Show(); }, 20);
             var clear = K.IconButton("trash", W["Redact_Clear"], () => { _points.Clear(); Show(); }, 20);
@@ -201,27 +209,20 @@ namespace KillerPDF.Screens
             catch (Exception ex) when (ex is not OutOfMemoryException) { App.Host.Log(ex); }
         }
 
+        private string UnitName(string id) => W["Measure_Unit_" + id.Replace("-", "", StringComparison.Ordinal)];
+
         private void Choices()
         {
             _kinds.Children.Clear();
             foreach (var kind in Enum.GetValues<Measuring>())
-                _kinds.Children.Add(K.Chip(W["Measure_" + kind], kind == _kind, () =>
+                _kinds.Children.Add(Tool(kind.ToString().ToLowerInvariant(), W["Measure_" + kind], kind == _kind, () =>
                 {
                     _kind = kind;
                     _points.Clear();
                     Choices();
                     Show();
                 }));
-            _units.Children.Clear();
             _units.IsVisible = _kind != Measuring.Angle;
-            foreach (var unit in MeasurementUnits.Offered)
-                _units.Children.Add(K.Chip(MeasurementUnits.Symbol(unit.Id), unit.Id == _unit, () =>
-                {
-                    _unit = unit.Id;
-                    Settings.Set(UnitSetting, unit.Id);
-                    Choices();
-                    Show();
-                }));
         }
 
         private Rect Shown()

@@ -217,12 +217,15 @@ namespace KillerPDF.Screens
                 body.Children.Add(K.Row(W.Of("PageOf", i + 1, _shots.Count), () => Edit(page), before: small));
             }
             body.Children.Add(K.Row(W["Phone_TakePicture"], Shoot, "camera"));
-            body.Children.Add(Heading(W["Phone_ScanLook"]));
-            var looks = Chips();
-            foreach (var (look, words) in new[] { (ScanLook.Original, W["Paragraph_Original"]), (ScanLook.Gray, W["Tf_Grayscale"]), (ScanLook.BlackWhite, W["Tf_BlackWhite"]) })
-                looks.Children.Add(K.Chip(words, _look == look, () => { _look = look; foreach (var shot in _shots) shot.Small = null; List(); }));
-            looks.Margin = new(0, 6, 0, 18);
-            body.Children.Add(looks);
+            var looks = new[] { (ScanLook.Original, W["Paragraph_Original"]), (ScanLook.Gray, W["Tf_Grayscale"]), (ScanLook.BlackWhite, W["Tf_BlackWhite"]) };
+            var look = Pick(W.Short("Tf_ColorMode"), looks, () => looks.First(l => l.Item1 == _look), l => l.Item2, l =>
+            {
+                _look = l.Item1;
+                foreach (var shot in _shots) shot.Small = null;
+                List();
+            });
+            look.Margin = new(0, 0, 0, 12);
+            body.Children.Add(look);
             if (App.Reading is { } reading && App.Viewer != null)
                 body.Children.Add(K.Row(W.Of("Phone_ScanAddTo", reading.File.Name), () => Finish(add: true), "putin"));
             body.Children.Add(K.Row(W["Phone_ScanNew"], () => Finish(add: false), "document"));

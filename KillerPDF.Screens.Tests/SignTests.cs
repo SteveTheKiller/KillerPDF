@@ -156,7 +156,7 @@ namespace KillerPDF.Screens.Tests
             var page = Signer(phone);
             await FromFile(phone, page);
             phone.Tap(phone.App.Kit.W["Sign_VisibleAppearance"]);
-            phone.Tap(phone.App.Kit.W["Sign_BottomLeft"]);
+            phone.Choose(phone.App.Kit.W.Short("Sign_Position"), phone.App.Kit.W["Sign_BottomLeft"]);
             phone.Picture("sign-visible");
             await Sign(phone, page);
             var file = PdfFile.Open(disk.Bytes, "check");

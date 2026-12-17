@@ -29,17 +29,15 @@ namespace KillerPDF.Screens
             TextInputOptions.SetReturnKeyType(_box, TextInputReturnKeyType.Search);
             _box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Find(); } };
             var field = K.Field(_box, K.IconButton("search", W.Name("TT_Search"), Find));
-            var matchCase = K.Chip(W.Name("Search_MatchCaseTT"), reading.MatchCase, () =>
+            string match = W.Name("Search_MatchCaseTT");
+            var matchCase = Line(match, null, K.Switch(reading.MatchCase, match, on =>
             {
-                reading.MatchCase = !reading.MatchCase;
+                reading.MatchCase = on;
                 if (!string.IsNullOrWhiteSpace(_box.Text)) Find();
-            });
-            var chips = Chips();
-            chips.Children.Add(matchCase);
-            chips.Margin = new(0, 8, 0, 0);
+            }));
             _summary = K.Text("", 14, "MutedTextBrush");
             _summary.Margin = new(0, 10, 0, 2);
-            var head = new StackPanel { Margin = new(18, 0, 18, 4), MaxWidth = 640, Children = { field, chips, _summary } };
+            var head = new StackPanel { Margin = new(18, 0, 18, 4), MaxWidth = 640, Children = { field, matchCase, _summary } };
             Child = Titled(W.Name("TT_Search"), _results, under: head);
             if (reading.Found.Count > 0) List();
             AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(() => _box.Focus(), DispatcherPriority.Loaded);

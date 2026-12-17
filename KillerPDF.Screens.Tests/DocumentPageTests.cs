@@ -166,7 +166,7 @@ namespace KillerPDF.Screens.Tests
             var w = phone.App.Kit.W;
             FromTools(phone, w["Dlg_SaveFlattened"]);
             var flatten = Assert.IsType<FlattenPage>(phone.App.Front);
-            phone.Tap(w["Tf_Grayscale"]);
+            phone.Choose(w.Short("Tf_ColorMode"), w["Tf_Grayscale"]);
             phone.Settle();
             phone.Picture($"flatten-{theme}-{language ?? "en"}");
             phone.Tap(phone.App.GetVisualDescendants().OfType<Button>().Last(b => AutomationProperties.GetName(b) == w["Dlg_SaveFlattened"]));

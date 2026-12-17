@@ -79,14 +79,42 @@ namespace KillerPDF.Screens.Tests
         });
 
         [Fact]
+        public Task PicturesTooTurnsThePicturesAsWell() => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Picture.pdf", Pictured(), "key-picture").Picked);
+            var w = phone.App.Kit.W;
+            FromTools(phone, w["DocInvertSetting"]);
+            var images = Switch(phone, w["InvertImagesToo"]);
+            Assert.False(images.IsEnabled);
+            phone.Tap(Switch(phone, w["DocInvertSetting"]));
+            Assert.True(images.IsEnabled);
+            phone.Tap(images);
+            Assert.True(Viewing.ImagesToo);
+            phone.Picture("invert-card-images");
+            phone.Key(Avalonia.Input.Key.Escape);
+            phone.App.Viewer!.ShowPanel(false);
+            phone.Settle();
+            await phone.Done();
+            phone.Settle();
+            var slot = phone.App.Viewer!.GetVisualDescendants().OfType<PageSlot>().First();
+            var shown = Assert.IsType<Avalonia.Media.Imaging.WriteableBitmap>(slot.GetVisualDescendants().OfType<Image>().First().Source);
+            using var buffer = shown.Lock();
+            var middle = new byte[4];
+            System.Runtime.InteropServices.Marshal.Copy(buffer.Address + shown.PixelSize.Height / 2 * buffer.RowBytes + shown.PixelSize.Width / 2 * 4, middle, 0, 4);
+            // Red turned to its opposite has all the green that red had none of.
+            Assert.True(middle[1] > 230, $"{middle[0]},{middle[1]},{middle[2]}");
+        });
+
+        [Fact]
         public Task ANewBlankDocumentOpensUnsaved() => Phone.Run(async phone =>
         {
             phone.Settle();
             phone.Tap(phone.App.Kit.W["KS_NewBlank"]);
             phone.Settle();
             var blank = Assert.IsType<BlankPage>(phone.App.Front);
-            phone.Tap("A4");
-            phone.Tap(phone.App.Kit.W["Print_Landscape"]);
+            var w = phone.App.Kit.W;
+            phone.Choose(w.Short("Print_Paper"), "A4");
+            phone.Choose(w.Short("Print_Orientation"), w["Print_Landscape"]);
             phone.Picture("blank-new");
             phone.Tap(phone.App.Kit.W["Lbl_New"]);
             await blank.Making;
