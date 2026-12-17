@@ -302,7 +302,7 @@ namespace KillerPDF.Screens
             var file = reading.File;
             var pages = string.IsNullOrWhiteSpace(_pages.Text) ? [reading.Page] : Burning.Range(_pages.Text, file.Pages.Count);
             if (pages.Count == 0) { _wrong.Say(W["Print_NoPages"]); return; }
-            if (shape.Pictures && !await Dialogs.Ask(App, W["Tf_Suffix"], W["Tf_Warn"], "flatten", W["Tf_Apply"])) return;
+            if (shape.Pictures && !Options.Is(SettingsPage.RasterWarnOff) && !await Dialogs.Ask(App, W["Tf_Suffix"], W["Tf_Warn"], "flatten", W["Tf_Apply"])) return;
             App.Close(this);
             // The phone's own encoder when it has one, and the one in the app otherwise, so JPEG is always JPEG.
             var jpeg = App.Host.Jpeg ?? ((bgra, w, h) => Jpeg.FromBgra(bgra, w, h));

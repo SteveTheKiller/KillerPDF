@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Tambahkan ke “{0}”</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Buang {0} halaman yang dipindai?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">Buang halaman yang dipindai?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">Tampilan</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">Layar penuh</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">Menyembunyikan bilah status dan tombol navigasi. Geser dari tepi untuk melihatnya.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Seret sudut-sudut ke tepi kertas.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Seret kotak ke tempatnya, lalu seret sudutnya untuk mengubah ukuran.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Setiap halaman menjadi gambar di file baru, jadi tidak ada yang bisa diubah di dalamnya. Dokumen yang terbuka tetap seperti semula.</sys:String>

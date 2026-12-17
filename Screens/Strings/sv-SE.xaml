@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Lägg till i ”{0}”</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Kasta de {0} skannade sidorna?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">Kasta den skannade sidan?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">Skärm</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">Helskärm</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">Döljer statusfältet och navigeringsknapparna. Svep från kanten för att se dem.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Dra hörnen till papperets kanter.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Dra rutan på plats och dra i hörnet för att ändra storleken.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Varje sida blir en bild i en ny fil, så ingenting på den kan ändras. Det öppna dokumentet förblir som det är.</sys:String>

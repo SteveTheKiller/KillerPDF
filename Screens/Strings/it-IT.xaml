@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Aggiungi a «{0}»</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Scartare le {0} pagine scansionate?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">Scartare la pagina scansionata?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">Schermo</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">Schermo intero</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">Nasconde la barra di stato e i pulsanti di navigazione. Scorri dal bordo per vederli.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Trascina gli angoli sui bordi del foglio.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Trascina il riquadro al suo posto e trascina l'angolo per ridimensionarlo.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Ogni pagina diventa un'immagine in un nuovo file, quindi non si può più modificare nulla. Il documento aperto resta com'è.</sys:String>

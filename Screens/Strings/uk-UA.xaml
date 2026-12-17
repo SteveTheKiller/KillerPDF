@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Додати до «{0}»</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Відкинути відскановані сторінки ({0})?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">Відкинути відскановану сторінку?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">Екран</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">Повний екран</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">Ховає рядок стану та кнопки навігації. Проведіть від краю, щоб їх побачити.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Перетягніть кути на краї аркуша.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Перетягніть рамку на місце, а її кут, щоб змінити розмір.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Кожна сторінка стає зображенням у новому файлі, тож на ній нічого не можна змінити. Відкритий документ лишається як є.</sys:String>

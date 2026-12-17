@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">“{0}” dosyasına ekle</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Taranan {0} sayfa atılsın mı?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">Taranan sayfa atılsın mı?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">Ekran</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">Tam ekran</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">Durum çubuğunu ve gezinme düğmelerini gizler. Görmek için kenardan kaydırın.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Köşeleri kâğıdın kenarlarına sürükleyin.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Kutuyu yerine sürükleyin, boyutunu değiştirmek için köşesini sürükleyin.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Her sayfa yeni bir dosyada resme dönüşür, bu yüzden üzerinde hiçbir şey değiştirilemez. Açık belge olduğu gibi kalır.</sys:String>

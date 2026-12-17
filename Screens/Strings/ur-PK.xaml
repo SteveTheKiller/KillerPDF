@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">”&#x2068;{0}&#x2069;“ میں شامل کریں</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">اسکین کیے گئے {0} صفحات ضائع کر دیں؟</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">اسکین کیا گیا صفحہ ضائع کر دیں؟</sys:String>
+    <sys:String x:Key="Str_Phone_Display">ڈسپلے</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">فل اسکرین</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">اسٹیٹس بار اور نیویگیشن بٹن چھپاتا ہے۔ انہیں دیکھنے کے لیے کنارے سے سوائپ کریں۔</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">کونوں کو کاغذ کے کناروں تک گھسیٹیں۔</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">خانے کو اس کی جگہ پر گھسیٹیں، اور سائز بدلنے کے لیے اس کا کونا گھسیٹیں۔</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">ہر صفحہ ایک نئی فائل میں تصویر بن جاتا ہے، اس لیے اس پر کچھ بھی بدلا نہیں جا سکتا۔ کھلی دستاویز جیسی ہے ویسی ہی رہتی ہے۔</sys:String>

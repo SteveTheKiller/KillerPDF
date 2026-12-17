@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">“{0}”에 추가</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">스캔한 {0}페이지를 버릴까요?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">스캔한 페이지를 버릴까요?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">화면</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">전체 화면</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">상태 표시줄과 탐색 버튼을 숨깁니다. 가장자리에서 밀면 다시 보입니다.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">모서리를 종이 가장자리로 끌어 놓으세요.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">상자를 원하는 위치로 끌고, 모서리를 끌어 크기를 조절하세요.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">각 페이지가 새 파일에서 그림이 되므로 그 안의 어떤 것도 바꿀 수 없습니다. 열려 있는 문서는 그대로 남습니다.</sys:String>

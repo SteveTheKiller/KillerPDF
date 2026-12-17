@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Adicionar a “{0}”</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Descartar as {0} páginas digitalizadas?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">Descartar a página digitalizada?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">Tela</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">Tela inteira</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">Oculta a barra de status e os botões de navegação. Deslize a partir da borda para vê-los.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Arraste os cantos até as bordas do papel.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Arraste a caixa até o lugar e arraste o canto dela para mudar o tamanho.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Cada página vira uma imagem em um arquivo novo, então nada nela pode ser alterado. O documento aberto continua como está.</sys:String>

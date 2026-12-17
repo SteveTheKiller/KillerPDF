@@ -42,6 +42,16 @@ namespace KillerPDF.Screens
             }
         }
 
+        /// <summary>Forgets every setting, as Clear all Data does on Windows.</summary>
+        internal static void Clear()
+        {
+            lock (Gate)
+            {
+                _values = [];
+                if (_file != null && File.Exists(_file)) File.Delete(_file);
+            }
+        }
+
         private static Dictionary<string, string> Values()
         {
             if (_values != null) return _values;

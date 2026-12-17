@@ -13,8 +13,14 @@ namespace KillerPDF.Screens
                 .Where(parts => parts.Length == 2)
                 .Select(parts => (parts[0], parts[1]))];
 
-        internal static void Add(string name, string bookmark) =>
+        // Nothing is remembered while the setting says not to (desktop NoRecent).
+        internal static void Add(string name, string bookmark)
+        {
+            if (Options.Is(SettingsPage.NoRecent)) return;
             Save([(Clean(name), bookmark), .. All.Where(r => r.Bookmark != bookmark)]);
+        }
+
+        internal static void Clear() => Settings.Set(Key, "");
 
         internal static void Remove(string bookmark) => Save([.. All.Where(r => r.Bookmark != bookmark)]);
 

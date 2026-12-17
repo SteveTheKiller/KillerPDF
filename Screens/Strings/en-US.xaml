@@ -21,6 +21,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Add to “{0}”</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Throw away the {0} scanned pages?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">Throw away the scanned page?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">Display</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">Full screen</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">Hides the status bar and the navigation buttons. Swipe from the edge to see them.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Drag the corners onto the edges of the paper.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Drag the box into place, and drag its corner to resize it.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Every page becomes a picture in a new file, so nothing on it can be changed. The open document stays as it is.</sys:String>

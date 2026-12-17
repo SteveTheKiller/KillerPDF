@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Hozzáadás ehhez: „{0}”</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Eldobja a(z) {0} beolvasott oldalt?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">Eldobja a beolvasott oldalt?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">Kijelző</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">Teljes képernyő</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">Elrejti az állapotsort és a navigációs gombokat. Húzza az ujját a képernyő szélétől, ha látni szeretné őket.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Húzza a sarkokat a papír széleire.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Húzza a keretet a helyére, a méretezéshez pedig a sarkát.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Minden oldal képpé válik egy új fájlban, így semmi sem módosítható rajta. A megnyitott dokumentum változatlan marad.</sys:String>

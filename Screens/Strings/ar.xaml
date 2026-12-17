@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">إضافة إلى ”&#x2068;{0}&#x2069;“</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">هل تريد التخلص من الصفحات الممسوحة ({0})؟</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">هل تريد التخلص من الصفحة الممسوحة؟</sys:String>
+    <sys:String x:Key="Str_Phone_Display">العرض</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">ملء الشاشة</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">يخفي شريط الحالة وأزرار التنقل. اسحب من الحافة لإظهارها.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">اسحب الزوايا إلى حواف الورقة.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">اسحب المربع إلى مكانه، واسحب زاويته لتغيير حجمه.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">تصبح كل صفحة صورة في ملف جديد، فلا يمكن تغيير أي شيء فيها. يبقى المستند المفتوح كما هو.</sys:String>

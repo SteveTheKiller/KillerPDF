@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Ajouter à « {0} »</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Abandonner les {0} pages numérisées ?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">Abandonner la page numérisée ?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">Affichage</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">Plein écran</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">Masque la barre d'état et les boutons de navigation. Balayez depuis le bord pour les voir.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Faites glisser les coins sur les bords du papier.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Faites glisser le cadre à sa place, puis son coin pour le redimensionner.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Chaque page devient une image dans un nouveau fichier, si bien que plus rien ne peut y être modifié. Le document ouvert reste tel quel.</sys:String>

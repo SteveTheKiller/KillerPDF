@@ -859,12 +859,16 @@ namespace KillerPDF.Screens
             {
                 ("pages", k.W["Rail_Pages"], () => Choose(PanelMode.Pages)),
                 ("outline", k.W["Rail_Outline"], () => Choose(PanelMode.Outline)),
+                ("comments", k.W["Rail_Comments"], () => Then(() => app.Show(new CommentsPage(app)))),
+                ("attach", k.W["Rail_Attachments"], () => Then(() => app.Show(new AttachmentsPage(app)))),
+                ("layers", k.W["Rail_Layers"], () => Then(() => app.Show(new LayersPage(app)))),
                 ("fingerprint", k.W["Rail_Signatures"], () => Then(() => app.Show(new SignPage(app)))),
                 ("tools", k.W["Rail_DocumentTools"], () => Choose(PanelMode.Tools)),
                 ("info", k.W.Name("TT_DocInfo"), () => Then(() => app.Show(new InfoPage(app)))),
             };
             tools.Add(("language", k.W["Language"], () => Dialogs.Language(app)));
             tools.Add(("theme", k.W["Theme"], () => Dialogs.Theme(app)));
+            tools.Add(("settings", k.W["Settings_Title"], () => Then(() => app.Show(new SettingsPage(app)))));
             var rail = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
             foreach (var (icon, name, action) in tools) rail.Children.Add(k.IconButton(icon, name, action, 21, 46));
 

@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">添加到“{0}”</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">放弃已扫描的 {0} 页?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">放弃已扫描的页面?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">显示</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">全屏</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">隐藏状态栏和导航按钮。从屏幕边缘滑动即可显示。</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">将四个角拖到纸张边缘。</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">将方框拖到位置上，拖动它的角可调整大小。</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">每一页都会在新文件中变成图片，因此页面上的内容都无法再更改。打开的文档保持不变。</sys:String>

@@ -19,6 +19,9 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">הוספה ל־„&#x2068;{0}&#x2069;”</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">לזרוק את {0} העמודים שנסרקו?</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscardOne">לזרוק את העמוד שנסרק?</sys:String>
+    <sys:String x:Key="Str_Phone_Display">תצוגה</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreen">מסך מלא</sys:String>
+    <sys:String x:Key="Str_Phone_FullScreenHint">מסתיר את שורת המצב ואת לחצני הניווט. החלקה מהקצה מציגה אותם.</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">גררו את הפינות אל שולי הנייר.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">גררו את המסגרת למקומה, וגררו את הפינה שלה כדי לשנות את גודלה.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">כל עמוד הופך לתמונה בקובץ חדש, כך שאי אפשר לשנות בו דבר. המסמך הפתוח נשאר כמו שהוא.</sys:String>
