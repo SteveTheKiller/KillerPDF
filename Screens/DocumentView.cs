@@ -853,12 +853,16 @@ namespace KillerPDF.Screens
             close.VerticalAlignment = VerticalAlignment.Top;
             close.Margin = new(0, 4, 0, 0);
             void Then(Action action) { view.ShowPanel(false); action(); }
+            // The desktop sidebar rail's icons, in its order (Shell/MainWindow.xaml, SidebarRailStack), without
+            // the split pane and the keyboard shortcuts, which a phone has no use for.
             var tools = new List<(string Icon, string Name, Action Action)>
             {
-                ("search", k.W.Name("TT_Search"), () => Then(() => app.Show(new FindPage(app)))),
-                ("page", k.W.Name("TT_GoToPage"), () => Then(() => app.Show(new GoToPage(app)))),
+                ("pages", k.W["Rail_Pages"], () => Choose(PanelMode.Pages)),
+                ("outline", k.W["Rail_Outline"], () => Choose(PanelMode.Outline)),
+                ("fingerprint", k.W["Rail_Signatures"], () => Then(() => app.Show(new SignPage(app)))),
+                ("tools", k.W["Rail_DocumentTools"], () => Choose(PanelMode.Tools)),
+                ("info", k.W.Name("TT_DocInfo"), () => Then(() => app.Show(new InfoPage(app)))),
             };
-            if (reading.File.CanMark) tools.Add(("draw", DocumentView.MarkName(k.W), () => Then(() => view.ShowBar(true))));
             tools.Add(("language", k.W["Language"], () => Dialogs.Language(app)));
             tools.Add(("theme", k.W["Theme"], () => Dialogs.Theme(app)));
             var rail = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
