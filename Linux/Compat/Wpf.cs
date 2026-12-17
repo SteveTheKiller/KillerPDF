@@ -65,16 +65,11 @@ public static class WpfExtensions
     }
     extension(Avalonia.Application app)
     {
-#if SINGLEVIEW
-        /// <summary>The view's first layer.</summary>
-        public Window? MainWindow { get => ViewHost.Open.FirstOrDefault() as Window; set { } }
-#else
         public Window? MainWindow
         {
             get => (app.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow as Window;
             set { if (app.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop) desktop.MainWindow = value; }
         }
-#endif
         public object FindResource(object key) => app.TryFindResource(key) ?? throw new KeyNotFoundException(key.ToString());
     }
     public static object? FindName(this Avalonia.Controls.Control scope, string name) => Avalonia.Controls.NameScopeExtensions.Find<object>(scope, name);
@@ -536,11 +531,7 @@ public static class MessageBox
         var frame = new DispatcherFrame();
         box.Closed += (_, _) => frame.Continue = false;
         if (owner != null) _ = box.ShowDialog(owner); else box.Show();
-#if SINGLEVIEW
-        ViewHost.WaitWhile(() => frame.Continue);
-#else
         Dispatcher.UIThread.PushFrame(frame);
-#endif
         return result;
     }
 }

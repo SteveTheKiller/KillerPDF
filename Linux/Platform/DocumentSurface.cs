@@ -185,7 +185,7 @@ internal sealed class DocumentSurface : Border
         protected override string GetClassNameCore() => "PdfDocument";
         // Named after the window, which carries the open file's name, so a screen reader says which document it entered.
         protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name
-            : Window.GetWindow(owner)?.Title;
+            : (TopLevel.GetTopLevel(owner) as Window)?.Title;
         protected override bool IsControlElementCore() => true;
         protected override bool IsContentElementCore() => true;
         public bool IsReadOnly => true;

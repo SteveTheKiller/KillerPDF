@@ -29,18 +29,6 @@ public sealed partial class MainWindow
             ShowSystemMenu(e.GetPosition(this), keyboard: false);
         };
         ResizeGripDots.PointerEntered += (_, _) => ResizeGripDots.Cursor = LayoutDirection.GripCursor(FlowDirection);
-#if SINGLEVIEW
-        // The phone sizes, hides and closes the app itself: the window's own buttons after the search, the resize grip and
-        // the comparison, which the phone does not have, go.
-        if (ToolSearchHost.Parent is Avalonia.Controls.Panel caption)
-            foreach (var button in caption.Children.Skip(caption.Children.IndexOf(ToolSearchHost) + 1)) button.IsVisible = false;
-        ResizeGripDots.IsVisible = false;
-        ComparePdfBtn.IsVisible = false;
-        // The footer is too narrow for the version, copyright and page size beside the page status; About shows the first two,
-        // and Document Properties the size.
-        FooterVersionCell.IsVisible = false;
-        PageSizeLabel.IsVisible = false;
-#endif
 
         var over = (Grid)RootBorder.Child!;
         WireShortcutsSheet();

@@ -94,7 +94,7 @@ internal static partial class DialogFrame
                 if (fittedExtraWidth() is var extra && double.IsFinite(extra) && extra > 0) size = min.WithWidth(Math.Ceiling(min.Width + extra));
             }
             win.Width = Math.Clamp(size.Width, win.MinWidth, room.Width); win.Height = Math.Clamp(size.Height, win.MinHeight, room.Height);
-            if (win.Owner is not AnyWindow owner) return;
+            if (win.Owner is not Avalonia.Controls.Window owner) return;
             win.Position = owner.Position + new PixelVector((int)((owner.Bounds.Width - win.Width) / 2 * owner.RenderScaling), (int)((owner.Bounds.Height - win.Height) / 2 * owner.RenderScaling));
         };
         RememberSize(win, windowType);

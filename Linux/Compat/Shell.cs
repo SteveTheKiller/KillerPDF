@@ -1,10 +1,4 @@
 // What the window itself needs: mouse and key events, the window and grid members, property registration, animation.
-// A window as this platform has them: a top-level window on a desktop, a layer of the one view on a phone.
-#if SINGLEVIEW
-global using AnyWindow = KillerFamily.Compat.ViewWindow;
-#else
-global using AnyWindow = Avalonia.Controls.Window;
-#endif
 using System.Windows;
 using System.Windows.Input;
 using Avalonia.Layout;
@@ -393,15 +387,9 @@ public class DrawnBorder : PeeredDecorator, Avalonia.Rendering.ICustomHitTest
 }
 
 /// <summary>The window members the shared files call without a receiver, which extensions cannot supply.</summary>
-#if SINGLEVIEW
-public class Window : ViewWindow
-#else
 public class Window : Avalonia.Controls.Window
-#endif
 {
-#if !SINGLEVIEW
     protected override Type StyleKeyOverride => typeof(Avalonia.Controls.Window);
-#endif
     public static readonly AvaloniaProperty ToolTipProperty = Avalonia.Controls.ToolTip.TipProperty;
     public static readonly AvaloniaProperty StyleProperty = ThemeProperty;
     // WPF's modal window: the call returns when the window has closed, and it says how.
@@ -410,11 +398,7 @@ public class Window : Avalonia.Controls.Window
     private bool _modal;
     public bool? ShowDialog()
     {
-#if SINGLEVIEW
-        var owner = Owner is { IsVisible: true } set ? set : ViewHost.Top;
-#else
         Avalonia.Controls.Window? owner = Owner is { IsVisible: true } set ? set : (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Windows.LastOrDefault(w => w.IsActive && w != this);
-#endif
         if (owner == null && WindowStartupLocation == WindowStartupLocation.CenterOwner) WindowStartupLocation = WindowStartupLocation.CenterScreen;
         var frame = new Avalonia.Threading.DispatcherFrame();
         Closed += (_, _) => frame.Continue = false;
@@ -422,11 +406,7 @@ public class Window : Avalonia.Controls.Window
         // The button whose click opens this still has the mouse, and would take the first click here too.
         PointerCapture.Last?.Pointer.Capture(null);
         if (owner != null) _ = ShowDialog(owner); else Show();
-#if SINGLEVIEW
-        ViewHost.WaitWhile(() => frame.Continue);
-#else
         Avalonia.Threading.Dispatcher.UIThread.PushFrame(frame);
-#endif
         _modal = false;
         return DialogResult ?? false;
     }
@@ -445,11 +425,7 @@ public class Window : Avalonia.Controls.Window
     public double Left { get => Position.X; set => Position = new((int)value, Position.Y); }
     public double Top { get => Position.Y; set => Position = new(Position.X, (int)value); }
     public Rect RestoreBounds => new(Left, Top, Width, Height);
-#if SINGLEVIEW
-    public IEnumerable<ViewWindow> OwnedWindowList => OwnedWindows;
-#else
     public IEnumerable<Avalonia.Controls.Window> OwnedWindowList => OwnedWindows;
-#endif
     public object? TryFindResource(object key) => WpfExtensions.TryFindResource(this, key);
     public object? FindName(string name) => WpfExtensions.FindName(this, name);
     protected virtual void OnClosing(System.ComponentModel.CancelEventArgs e) { }
@@ -461,12 +437,7 @@ public class Window : Avalonia.Controls.Window
     }
     /// <summary>Closes the window's menus, popups and tooltips. Wayland wants them gone before the window goes, and labwc
     /// ends the whole session over one left open. Closing does it by itself; call it before Hide.</summary>
-#if SINGLEVIEW
-    // The menus and popups of every layer hang on the one view; those of a closing layer are the ones open over it.
-    internal void CloseWhatHangsOnIt() { if (TopLevel.GetTopLevel(this) is { } view) { KillerFamily.Compat.ContextMenu.CloseOn(view); Popup.CloseOn(view); OpenTips.CloseOn(view); } }
-#else
     internal void CloseWhatHangsOnIt() { KillerFamily.Compat.ContextMenu.CloseOn(this); Popup.CloseOn(this); OpenTips.CloseOn(this); }
-#endif
     static Window() => OpenTips.Watch();
     protected virtual void OnStateChanged(EventArgs e) { }
     protected virtual void OnPropertyChanged(DependencyPropertyChangedEventArgs e) { }

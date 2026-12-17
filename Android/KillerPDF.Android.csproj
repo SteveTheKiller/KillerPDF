@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- KillerPDF for Android phones and tablets. It is the same app as on Linux: the Windows app's code and XAML, translated
-       for Avalonia by ..\Linux\KillerPDF.Avalonia.targets. A phone has one view and no windows, so SINGLEVIEW stacks the
-       app's windows in that view (..\Linux\Compat\ViewWindow.cs). Here is only what Android itself has to be asked for.
+  <!-- KillerPDF for Android phones and tablets. The screens are in ..\Screens, the PDF engine in
+       ..\engine. Here is only what Android itself has to be asked for.
 
        Build from this folder, because global.json holds the SDK that has the Android tools:
            dotnet build KillerPDF.Android.csproj -c Release
@@ -14,19 +13,12 @@
     <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
     <!-- Otherwise a Release build asks for a runtime of the computer it is built on. -->
     <PublishRuntimeIdentifier>android-arm64</PublishRuntimeIdentifier>
-    <LangVersion>latest</LangVersion>
+    <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- The app's resources are addressed as avares://KillerPDF/, on every platform. -->
-    <AssemblyName>KillerPDF</AssemblyName>
-    <RootNamespace>KillerPDF</RootNamespace>
-    <EnableDefaultItems>false</EnableDefaultItems>
-    <!-- LINUX, because Android is Linux underneath and the Linux code paths are the ones that apply. -->
-    <DefineConstants>$(DefineConstants);LINUX;ANDROID;SINGLEVIEW</DefineConstants>
-    <NoWarn>$(NoWarn);CS0067;CS0169;CS0414;CS0649;CS8618;CS0436;CA1416;CA1422</NoWarn>
-    <PythonExe Condition="'$(PythonExe)' == ''">python</PythonExe>
+    <!-- Not KillerPDF.Android, where "Android" would no longer mean the system's own types. -->
+    <RootNamespace>KillerPDF.Phone</RootNamespace>
+    <AssemblyName>KillerPDF.Android</AssemblyName>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
@@ -70,28 +62,10 @@
     <PackageReference Include="Avalonia" Version="12.2.1" />
     <PackageReference Include="Avalonia.Android" Version="12.2.1" />
     <PackageReference Include="Avalonia.Themes.Simple" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <ProjectReference Include="..\engine\KillerPdf.Engine\KillerPdf.Engine.csproj" />
   </ItemGroup>
 
-  <!-- Android's own namespaces have a Button, a ProgressBar and more that the app's code means as Avalonia's. -->
   <ItemGroup>
-    <Using Remove="Android.App;Android.Widget;Android.OS;Android.Views;Android.Content;Android.Runtime;Android.Graphics" />
-  </ItemGroup>
-
-  <!-- The app's start on Android, and the desktop pieces a phone has no use for, in their place. -->
-  <ItemGroup>
-    <Compile Include="MainActivity.cs;ModalLoop.cs;Desktop\*.cs" />
-    <AndroidResource Include="Resources\**\*" />
-  </ItemGroup>
-  <ItemGroup>
-    <Own Include="..\Linux\App.cs" />
-  </ItemGroup>
-  <Import Project="..\Linux\KillerPDF.Avalonia.targets" />
-  <ItemGroup>
-    <!-- The tray and the screen's color profile come over D-Bus from a Linux desktop; Desktop\ answers for them here. -->
-    <Own Remove="$(KpRoot)Linux\Platform\CloseToTray.cs;$(KpRoot)Linux\Platform\ScreenColor.cs" />
+    <ProjectReference Include="..\Screens\KillerPDF.Screens.csproj" />
   </ItemGroup>
 
   <!-- OpenJPEG for JPEG 2000 pictures, built for Android from the same 2.5.4 source as the other

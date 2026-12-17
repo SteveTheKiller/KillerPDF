@@ -14,7 +14,7 @@ namespace KillerFamily.Accessibility
 }
 namespace KillerPDF.Controls
 {
-    internal static class TaskbarIdentity { internal static void Track(Avalonia.Controls.Control _) { } }
+    internal static class TaskbarIdentity { internal static void Track(Avalonia.Controls.Window _) { } }
 }
 namespace KillerFamily.Windowing
 {

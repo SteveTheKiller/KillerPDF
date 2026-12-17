@@ -9,11 +9,11 @@ public sealed partial class MainWindow
     private Window? _aboutHost;
 
     /// <summary>F12, or whatever key About is moved to, pressed in a window that belongs to this one.</summary>
-    static MainWindow() => KeyDownEvent.AddClassHandler<AnyWindow>((window, e) =>
+    static MainWindow() => KeyDownEvent.AddClassHandler<Avalonia.Controls.Window>((window, e) =>
     {
         if (window is MainWindow) return;
         MainWindow? main = null;
-        for (var owner = window.Owner; owner is AnyWindow next; owner = next.Owner)
+        for (var owner = window.Owner; owner is Avalonia.Controls.Window next; owner = next.Owner)
             if (owner is MainWindow found) { main = found; break; }
         if (main is null) return;
         var (key, _, _, swallow) = main.TranslateShortcut(e.Key, e.KeyModifiers, Key.None);
@@ -23,15 +23,15 @@ public sealed partial class MainWindow
     }, RoutingStrategies.Tunnel);
 
     /// <summary>The window About opens above: the active one that belongs to this window, or else the newest.</summary>
-    private AnyWindow? AboutFrontWindow()
+    private Avalonia.Controls.Window? AboutFrontWindow()
     {
-        var below = new List<AnyWindow>();
-        void Gather(AnyWindow window) { foreach (var owned in window.OwnedWindows.Where(w => w.IsVisible)) { below.Add(owned); Gather(owned); } }
+        var below = new List<Avalonia.Controls.Window>();
+        void Gather(Avalonia.Controls.Window window) { foreach (var owned in window.OwnedWindows.Where(w => w.IsVisible)) { below.Add(owned); Gather(owned); } }
         Gather(this);
         return below.LastOrDefault(w => w.IsActive) ?? below.LastOrDefault();
     }
 
-    private void HostAboutAbove(AnyWindow front)
+    private void HostAboutAbove(Avalonia.Controls.Window front)
     {
         if (_aboutHost is not null || AboutOverlay.Parent is not Avalonia.Controls.Panel home) return;
         int place = home.Children.IndexOf(AboutOverlay);

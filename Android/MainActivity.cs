@@ -4,23 +4,26 @@ using Android.Content.PM;
 using Android.OS;
 using Android.Runtime;
 using Android.Views;
-using Avalonia;
 using Avalonia.Android;
-using KillerFamily.Compat;
+using Avalonia.Themes.Simple;
+using KillerPDF.Screens;
 
 namespace KillerPDF.Phone
 {
-    /// <summary>KillerPDF on Android: the same App as on Linux, with its windows stacked in the phone's one view.</summary>
     [Android.App.Application]
-    public sealed class PhoneApplication(nint handle, JniHandleOwnership transfer) : AvaloniaAndroidApplication<KillerPDF.App>(handle, transfer)
+    public sealed class PhoneApplication(nint handle, JniHandleOwnership transfer) : AvaloniaAndroidApplication<PhoneApp>(handle, transfer)
     {
-        protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
+        // Before the first screen, because it reads the settings from there.
+        public override void OnCreate()
         {
-            KillerPDF.App.Prepare();
-            // A dialog's wait runs Android's own message loop, since Avalonia cannot run a nested one here.
-            ViewHost.WaitWhile = ModalLoop.Wait;
-            return base.CustomizeAppBuilder(builder).With(KillerPDF.App.Fonts).LogToTrace(Avalonia.Logging.LogEventLevel.Warning);
+            Settings.Use(FilesDir!.AbsolutePath);
+            base.OnCreate();
         }
+    }
+
+    public sealed class PhoneApp : Avalonia.Application
+    {
+        public override void Initialize() => Styles.Add(new SimpleTheme());
     }
 
     /// <summary>The app's only window. Turning the phone or changing its settings leaves it as it is. Another
@@ -32,19 +35,18 @@ namespace KillerPDF.Phone
             | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Navigation | ConfigChanges.Density | ConfigChanges.FontScale | ConfigChanges.Locale | ConfigChanges.LayoutDirection)]
     public sealed class MainActivity : AvaloniaMainActivity
     {
+        private AppView? _app;
+
         // Avalonia reads the Back key as Escape, and then Android reports Back as well: one press would close
-        // two things, or close a dialog and leave the app. Back closes the window on top, and on the main
-        // window it goes to Android, which leaves the app.
-        public override bool DispatchKeyEvent(KeyEvent? e)
-        {
-            if (e is not { KeyCode: Keycode.Back }) return base.DispatchKeyEvent(e);
-            if (e.Action == KeyEventActions.Up && ViewHost.Back()) return true;
-            return ViewHost.Open.Count > 1 || base.DispatchKeyEvent(e);
-        }
+        // two things, or close a page and leave the app. Only Android's report is let through.
+        public override bool DispatchKeyEvent(KeyEvent? e) =>
+            e is { KeyCode: Keycode.Back } ? e.Dispatch(this, Window?.DecorView.KeyDispatcherState, this) : base.DispatchKeyEvent(e);
 
         protected override void OnCreate(Bundle? savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
+            _app = new AppView(new PhoneHost(this));
+            Content = _app;
             // Not again after Android made the window again, which hands over the same request.
             if (savedInstanceState == null) Handed(Intent);
         }
@@ -56,9 +58,15 @@ namespace KillerPDF.Phone
             Handed(intent);
         }
 
-        /// <summary>The PDF another app opened or shared: copied into the app's own space and opened from there, as a
-        /// file the Linux code can read.</summary>
         private void Handed(Intent? intent)
+        {
+            if (_app == null || Handed(intent, ContentResolver!) is not { } picked) return;
+            _ = _app.Load(picked);
+        }
+
+        /// <summary>The PDF another app opened or shared with this one, or null. It may be written only when
+        /// that app said so; otherwise saving asks where to put a copy.</summary>
+        internal static Picked? Handed(Intent? intent, Android.Content.ContentResolver resolver)
         {
             var uri = intent?.Action switch
             {
@@ -68,26 +76,47 @@ namespace KillerPDF.Phone
                     : (Android.Net.Uri?)intent.GetParcelableExtra(Intent.ExtraStream),
                 _ => null,
             };
-            if (uri == null || ContentResolver is not { } resolver) return;
-            string folder = System.IO.Path.Combine(CacheDir!.AbsolutePath, "handed", Guid.NewGuid().ToString("N"));
-            System.IO.Directory.CreateDirectory(folder);
-            string path = System.IO.Path.Combine(folder, NameOf(uri, resolver));
-            using (var from = resolver.OpenInputStream(uri) ?? throw new System.IO.IOException("Nothing to read."))
-            using (var to = System.IO.File.Create(path))
-                from.CopyTo(to);
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => KillerPDF.App.OpenHanded(path));
+            if (uri == null) return null;
+            bool writable = intent!.Flags.HasFlag(ActivityFlags.GrantWriteUriPermission);
+            return new Picked(NameOf(uri, resolver),
+                () => Task.FromResult(resolver.OpenInputStream(uri) ?? throw new IOException("Nothing to read.")),
+                Bookmark: null,
+                Write: writable ? () => Task.FromResult(resolver.OpenOutputStream(uri, "wt") ?? throw new IOException("Nothing to write.")) : null);
         }
 
         // What the other app calls the file. A file address carries it in its last part.
-        private static string NameOf(Android.Net.Uri uri, ContentResolver resolver)
+        private static string NameOf(Android.Net.Uri uri, Android.Content.ContentResolver resolver)
         {
             try
             {
                 using var row = resolver.Query(uri, [Android.Provider.IOpenableColumns.DisplayName], null, null, null);
-                if (row?.MoveToFirst() == true && row.GetString(0) is { Length: > 0 } name) return System.IO.Path.GetFileName(name);
+                if (row?.MoveToFirst() == true && row.GetString(0) is { Length: > 0 } name) return name;
             }
             catch (Java.Lang.Exception) { }
-            return uri.LastPathSegment is { Length: > 0 } last ? System.IO.Path.GetFileName(last) : "document.pdf";
+            return uri.LastPathSegment is { Length: > 0 } last ? last : "document.pdf";
+        }
+
+        // Android before 11 brings the bars back for a question from the system, and then leaves them there,
+        // over the app.
+        public override void OnWindowFocusChanged(bool hasFocus)
+        {
+            base.OnWindowFocusChanged(hasFocus);
+            if (hasFocus && Options.Is("FullScreen")) _app?.ApplyFullScreen();
+        }
+
+        /// <summary>Hears Android's answer to a permission the app asked for: the request's number, and yes or no.</summary>
+        internal Action<int, bool>? Answered { get; set; }
+
+        public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
+        {
+            base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+            Answered?.Invoke(requestCode, grantResults.Length > 0 && grantResults[0] == Permission.Granted);
+        }
+
+        protected override void OnDestroy()
+        {
+            _app = null;
+            base.OnDestroy();
         }
     }
 }

@@ -27,13 +27,8 @@ namespace System.Windows
         public static bool ClientAreaAnimation => true;
         public static double VerticalScrollBarWidth => 17;
         /// <summary>That of the screen the window in use is on.</summary>
-#if SINGLEVIEW
-        // The view is the whole screen the app has.
-        public static Rect WorkArea => KillerFamily.Compat.ViewHost.Root.Bounds is { Width: > 0 } view ? view : new(0, 0, 412, 915);
-#else
         public static Rect WorkArea => Application.Current is { } app && (app.Windows.OfType<Avalonia.Controls.Window>().FirstOrDefault(w => w.IsActive) ?? app.MainWindow) is { } main && (main.Screens.ScreenFromWindow(main) ?? main.Screens.Primary) is { } screen
             ? screen.WorkingArea.ToRect(screen.Scaling) : new(0, 0, 1920, 1080);
-#endif
         public static double HorizontalScrollBarHeight => 17;
         public static double MinimumHorizontalDragDistance => 4;
         public static double MinimumVerticalDragDistance => 4;
@@ -95,7 +90,7 @@ namespace System.ComponentModel
 namespace System.Windows.Controls { }
 namespace System.Windows.Interop { /// <summary>No window has one here, so "is not HwndSource" takes the portable path.</summary>
     public sealed class HwndSource() : KillerFamily.Compat.PresentationSource(null!, null!) { public IntPtr Handle => IntPtr.Zero; }
-    public sealed class WindowInteropHelper(Avalonia.Controls.Control _) { public IntPtr Handle => IntPtr.Zero; } }
+    public sealed class WindowInteropHelper(Avalonia.Controls.Window _) { public IntPtr Handle => IntPtr.Zero; } }
 namespace System.Windows.Controls.Primitives {
     /// <summary>WPF lines a dropped or side menu up with its target's near edge; Avalonia's plain Bottom and Right center it.</summary>
     public static class PlacementMode

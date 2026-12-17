@@ -95,7 +95,7 @@ public sealed class MenuIconConsistencyTests
 
     [Fact]
     public void ExtractPagesShowsTheExtractToolOnTheCard()
-        => AllShow(Only(Toolbar, "\"Str_Lbl_Extract\""), "Extract Pages",
+        => AllShow(Only(Toolbar, "\"Str_Lbl_Extract\""), "Extract Page(s)",
             ("page card", Glyphs(PageCard, "Loc(\"Str_Ctx_ExtractPages\")")),
             ("overflow", [OverflowGlyph("MiExtract")]));
 
