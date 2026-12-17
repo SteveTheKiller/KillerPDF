@@ -55,7 +55,7 @@ namespace KillerPDF.Screens
         private static string BuiltInAccent(string theme) => theme == "TrashPolka" ? "Red" : "Green";
 
         /// <summary>What the Windows app starts with before anything is chosen (Services/AppTheme.cs).</summary>
-        internal static string FirstAccent(string theme) => theme switch { "Dark" or "Black" => "Red", "98SE" => "Blue", _ => BuiltInAccent(theme) };
+        internal static string FirstAccent(string theme) => theme switch { "98SE" => "Blue", _ => BuiltInAccent(theme) };
 
         /// <summary>Where the accent of a theme is kept: each family of themes remembers its own.</summary>
         internal static string AccentSetting(string theme) => theme + "Accent";

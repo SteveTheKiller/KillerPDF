@@ -155,7 +155,14 @@ namespace KillerPDF.Screens
             RowDefinitions = new("Auto,*");
 
             // The line at the top.
-            _panelButton = k.IconButton("panel", k.W.Name("TT_ExpandSidebar"), () => ShowPanel(true));
+            // The round chevron KillerNotes opens its panel with.
+            _panelButton = k.IconButton("right", k.W.Name("TT_ExpandSidebar"), () => ShowPanel(true), 15);
+            _panelButton.Width = _panelButton.Height = _panelButton.MinWidth = _panelButton.MinHeight = 42;
+            _panelButton.CornerRadius = new(21);
+            _panelButton.BorderThickness = new(1);
+            _panelButton.BorderBrush = k.Veil(0.3);
+            _panelButton.VerticalAlignment = VerticalAlignment.Center;
+            _panelButton.Colors(k.Veil(0.09), k.P.Flat("RowHoverBrush"));
             DockPanel.SetDock(_panelButton, Dock.Left);
             _name = k.Text(reading.File.Name, 17, wrap: TextWrapping.NoWrap);
             _name.Margin = new(6, 0);
@@ -224,10 +231,12 @@ namespace KillerPDF.Screens
 
             _panel = new SidePanel(app, this, reading);
             var sheet = new Panel { Children = { _scroller, _preview, _wherePill, edge } };
-            Grid.SetRowSpan(_panel, 2);
-            _body.Children.AddRange([sheet, _panel]);
+            _body.Children.Add(sheet);
             SetRow(_body, 1);
             Children.Add(_body);
+            // Over everything, the line at the top too.
+            SetRowSpan(_panel, 2);
+            Children.Add(_panel);
             ShowPanel(reading.PanelOpen);
             ShowBar(reading.BarOpen && reading.File.CanMark);
             Place();
@@ -824,11 +833,20 @@ namespace KillerPDF.Screens
             var k = app.Kit;
             _drawing = new Drawing(() => reading.File, app.Host.Log);
             _veil.Tapped += (_, _) => view.ShowPanel(false);
-            _title = k.Text("", 18, wrap: TextWrapping.NoWrap);
+            _title = k.Text("", 15, "MutedTextBrush", TextWrapping.NoWrap);
+            _title.Margin = new(14, 0, 14, 6);
             AutomationProperties.SetHeadingLevel(_title, 2);
-            var close = k.IconButton("left", k.W.Name("TT_CollapseSidebar"), () => view.ShowPanel(false), 18);
+            // The app's name at the top, as in KillerNotes; on a narrow screen it gets smaller, never cut off.
+            var brand = new Viewbox
+            {
+                StretchDirection = StretchDirection.DownOnly,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { Kit.AppIcon(32), k.Wordmark(20) } },
+            };
+            var close = k.IconButton("left", k.W.Name("TT_CollapseSidebar"), () => view.ShowPanel(false), 15);
             DockPanel.SetDock(close, Dock.Right);
-            _top = new Border { Child = new DockPanel { Height = 56, Margin = new(14, 0, 4, 0), Children = { close, _title } } };
+            var head = new DockPanel { Height = 52, Margin = new(12, 0, 4, 0), Children = { close, brand } };
+            _top = new Border { Child = new StackPanel { Children = { head, _title } } };
             DockPanel.SetDock(_top, Dock.Top);
             _foot = new Border { Child = _modes, BorderBrush = k.P.Flat("MenuBorderBrush"), BorderThickness = new(0, 1, 0, 0) };
             DockPanel.SetDock(_foot, Dock.Bottom);
@@ -863,8 +881,8 @@ namespace KillerPDF.Screens
 
         internal void Place(Thickness safe)
         {
-            // The panel opens under the title line, which already keeps clear of the status bar.
-            _top.Padding = new(safe.Left, 0, 0, 0);
+            // The panel covers the whole screen, the title line too, so it keeps clear of the status bar itself.
+            _top.Padding = new(safe.Left, safe.Top, 0, 0);
             _foot.Padding = new(safe.Left, 0, 0, safe.Bottom);
         }
 
