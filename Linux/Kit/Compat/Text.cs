@@ -29,10 +29,12 @@ namespace KillerFamily.Compat
 
     /// <summary>A link or other piece of text that can hold the keyboard in WPF. Here those are controls, so nothing is one.</summary>
     public class FrameworkContentElement : AvaloniaObject { public bool IsEnabled => false; public bool Focusable => false; public AvaloniaObject? Parent => null; }
-    public sealed class KeyboardFocusChangedEventArgs(FocusChangingEventArgs e)
+    /// <summary>WPF's focus event. The source is the element that lost or got the keyboard, which may be a child of the one listening.</summary>
+    public sealed class KeyboardFocusChangedEventArgs(FocusChangingEventArgs? e, object? source = null)
     {
-        public Avalonia.Input.IInputElement? NewFocus => e.NewFocusedElement;
-        public bool Handled { get => e.Canceled; set { if (value) e.TryCancel(); } }
+        public Avalonia.Input.IInputElement? NewFocus => e?.NewFocusedElement;
+        public object? OriginalSource => source ?? e?.Source;
+        public bool Handled { get => e?.Canceled ?? false; set { if (value) e?.TryCancel(); } }
     }
     public static class TextExtensions
     {

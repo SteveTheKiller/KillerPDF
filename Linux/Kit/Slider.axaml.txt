@@ -1,0 +1,17 @@
+<!-- Controls.xaml's implicit Slider: a thin sunken groove and a raised thumb standing proud of it. Avalonia's Track takes
+     its buttons and thumb under other names than WPF's, so the theme is written here and the WPF one stays behind. -->
+<ControlTheme x:Key="{x:Type Slider}" TargetType="Slider"><Setter Property="Focusable" Value="False"/><Setter Property="Height" Value="24"/>
+<Setter Property="Template"><ControlTemplate><Grid VerticalAlignment="Center" Background="Transparent">
+<Grid Height="4" VerticalAlignment="Center"><Border Background="{DynamicResource SliderTrack}" CornerRadius="{DynamicResource SmallCornerRadius}"/>
+<Border IsHitTestVisible="False" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
+<Border IsHitTestVisible="False" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/></Grid>
+<Track Name="PART_Track" Orientation="Horizontal" IsDirectionReversed="{TemplateBinding IsDirectionReversed}" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}">
+<Track.DecreaseButton><RepeatButton Name="PART_DecreaseButton" Focusable="False" IsTabStop="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseButton>
+<Track.IncreaseButton><RepeatButton Name="PART_IncreaseButton" Focusable="False" IsTabStop="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseButton>
+<Thumb Name="thumb" Width="11" Height="21" Focusable="False" IsTabStop="False"><Thumb.Template><ControlTemplate TargetType="Thumb"><Grid>
+<Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource SmallCornerRadius}"/>
+<Border IsHitTestVisible="False" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
+<Border IsHitTestVisible="False" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/>
+</Grid></ControlTemplate></Thumb.Template></Thumb>
+</Track></Grid></ControlTemplate></Setter>
+</ControlTheme>

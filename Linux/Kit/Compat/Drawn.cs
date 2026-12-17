@@ -27,7 +27,7 @@ namespace KillerFamily.Compat
 
         public new ContextMenu ContextMenu { get => (ContextMenu)base.ContextMenu!; set => base.ContextMenu = value; }
         protected EventHook<ContextMenuEventArgs> ContextMenuOpening { get => ((Avalonia.Controls.Control)this).ContextMenuOpening; set { } }
-        public EventHook<EventArgs> GotKeyboardFocus { get => ((Avalonia.Controls.Control)this).GotKeyboardFocus; set { } }
+        public EventHook<RoutedEventArgs> GotKeyboardFocus { get => ((Avalonia.Controls.Control)this).GotKeyboardFocus; set { } }
         public object? TryFindResource(object key) => WpfExtensions.TryFindResource(this, key) ?? (Avalonia.Application.Current is { } app ? WpfExtensions.TryFindResource(app, key) : null);
         protected Style? FocusVisualStyle { set { } }
         protected bool IsKeyboardFocusWithin => ((Avalonia.Controls.Control)this).IsKeyboardFocusWithin;
@@ -59,7 +59,7 @@ namespace System.Windows.Input
     /// <summary>Nothing here re-asks whether a command is available on its own, so there is nothing to nudge.</summary>
     public static class CommandManager { public static void InvalidateRequerySuggested() { } }
 }
-namespace System.Media { public sealed class SystemSounds { public static SystemSounds Beep { get; } = new(); /// <summary>Linux desktops have no common alert sound call.</summary>
+namespace System.Media { public sealed class SystemSounds { public static SystemSounds Beep { get; } = new(); public static SystemSounds Asterisk => Beep; /// <summary>Linux desktops have no common alert sound call.</summary>
     public void Play() { } } }
 namespace System.Windows.Media
 {

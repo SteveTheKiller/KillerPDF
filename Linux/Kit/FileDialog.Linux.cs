@@ -10,7 +10,7 @@ public partial class FileDialog
         var places = new List<(string, string)>();
         try
         {
-            string file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "gtk-3.0", "bookmarks");
+            string file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "gtk-3.0", "bookmarks");
             if (!File.Exists(file)) return places;
             foreach (string line in File.ReadLines(file))
             {

@@ -26,6 +26,12 @@ internal static class Animator
             t = Math.Min(1, t);
             set(from + (slide.End - from) * slide.Ease(t));
             if (t < 1) return;
+            if (slide.RepeatBehavior.IsForever)
+            {
+                clock.Restart();
+                set(from);
+                return;
+            }
             ((DispatcherTimer)s!).Stop();
             slide.Finish();
         });

@@ -5,6 +5,8 @@ using Avalonia.VisualTree;
 namespace System.Windows
 {
     public enum Visibility { Visible, Hidden, Collapsed }
+    /// <summary>Linux has no system highlight to read, so this is Windows' own default blue.</summary>
+    public static class SystemColors { public static IBrush HighlightBrush { get; } = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(0x00, 0x78, 0xD7)); }
     public static class Application { public static Avalonia.Application? Current => Avalonia.Application.Current; }
     public static class FlowDirection { public const Avalonia.Media.FlowDirection LeftToRight = Avalonia.Media.FlowDirection.LeftToRight, RightToLeft = Avalonia.Media.FlowDirection.RightToLeft; }
     public static class FontWeights
@@ -88,7 +90,13 @@ namespace System.ComponentModel
 }
 namespace System.Windows.Controls { }
 namespace System.Windows.Interop { /// <summary>No window has one here, so "is not HwndSource" takes the portable path.</summary>
-    public sealed class HwndSource() : KillerFamily.Compat.PresentationSource(null!, null!) { public IntPtr Handle => IntPtr.Zero; } }
+    public sealed class HwndSource() : KillerFamily.Compat.PresentationSource(null!, null!) { public IntPtr Handle => IntPtr.Zero; }
+    /// <summary>The window's own handle from the platform: the X window id on X11, zero where there is none yet.</summary>
+    public sealed class WindowInteropHelper(Avalonia.Controls.Window window)
+    {
+        public IntPtr Handle => window.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+        public IntPtr EnsureHandle() => Handle;
+    } }
 namespace System.Windows.Controls.Primitives {
     /// <summary>WPF lines a dropped or side menu up with its target's near edge; Avalonia's plain Bottom and Right center it.</summary>
     public static class PlacementMode
@@ -99,6 +107,11 @@ namespace System.Windows.Controls.Primitives {
             Relative = Avalonia.Controls.PlacementMode.AnchorAndGravity, RelativePoint = Avalonia.Controls.PlacementMode.AnchorAndGravity;
     }
     public class UniformGrid : Avalonia.Controls.Primitives.UniformGrid { } }
+namespace System.IO
+{
+    /// <summary>WPF's decoders throw this for a broken image. Avalonia's never do, so the shared catch clauses that name it simply never match it here.</summary>
+    public sealed class FileFormatException(string? message = null) : FormatException(message);
+}
 namespace System.Windows.Data
 {
     /// <summary>The code-side bindings the shared files make: a property following the same one of another element.</summary>
@@ -108,12 +121,17 @@ namespace System.Windows.Data
         public string Path => path;
         public object? Source { get; set; }
         public BindingMode Mode { get; set; }
+        /// <summary>Only Self is used: the binding reads the element it is set on.</summary>
+        public RelativeSource? RelativeSource { get; set; }
+        public IValueConverter? Converter { get; set; }
+        public object? ConverterParameter { get; set; }
     }
+    public sealed class RelativeSource { public static RelativeSource Self { get; } = new(); }
 }
 namespace System.Windows.Input
 {
 
-    public enum MouseButton { Left, Middle, Right }
+    public enum MouseButton { Left, Middle, Right, XButton1, XButton2 }
     public enum MouseButtonState { Released, Pressed }
     public class MouseEventArgs(PointerEventArgs e)
     {
@@ -143,6 +161,8 @@ namespace System.Windows.Input
         internal static bool Repeating { get; set; }
         internal static TopLevel? Root { get; set; }
         public static Avalonia.Input.IInputElement? FocusedElement => Root?.FocusManager?.GetFocusedElement();
+        /// <summary>Avalonia has no empty focus, so the window itself takes it, which holds nothing to type into.</summary>
+        public static void ClearFocus() => Root?.Focus();
     }
     public enum MouseDevice { Primary }
     public enum CaptureMode { None, Element, SubTree }
@@ -151,6 +171,7 @@ namespace System.Windows.Input
     {
         public static MouseDevice PrimaryDevice => MouseDevice.Primary;
         public static MouseButtonState LeftButton => KillerFamily.Compat.PointerCapture.Last is { } last && last.GetCurrentPoint(null).Properties.IsLeftButtonPressed ? MouseButtonState.Pressed : MouseButtonState.Released;
+        public static MouseButtonState RightButton => KillerFamily.Compat.PointerCapture.Last is { } last && last.GetCurrentPoint(null).Properties.IsRightButtonPressed ? MouseButtonState.Pressed : MouseButtonState.Released;
         public static object? DirectlyOver => KillerFamily.Compat.PointerCapture.Last?.Source;
         public static object? Captured => KillerFamily.Compat.PointerCapture.Last?.Pointer.Captured;
         public static bool Capture(Avalonia.Controls.Control? e, CaptureMode mode) { if (e is KillerFamily.Compat.ContextMenu card) card.Held = true; return true; }
@@ -168,9 +189,9 @@ namespace System.Windows.Input
     public sealed record TraversalRequest(FocusNavigationDirection Direction);
     public static class ModifierKeys
     {
-        public const KeyModifiers None = KeyModifiers.None, Control = KeyModifiers.Control, Alt = KeyModifiers.Alt, Shift = KeyModifiers.Shift;
+        public const KeyModifiers None = KeyModifiers.None, Control = KeyModifiers.Control, Alt = KeyModifiers.Alt, Shift = KeyModifiers.Shift, Windows = KeyModifiers.Meta;
     }
-    public static class Key { public const Avalonia.Input.Key Delete = Avalonia.Input.Key.Delete, F2 = Avalonia.Input.Key.F2; }
+    public static class Key { public const Avalonia.Input.Key Delete = Avalonia.Input.Key.Delete, F2 = Avalonia.Input.Key.F2, Escape = Avalonia.Input.Key.Escape; }
 }
 namespace System.Windows.Media
 {
@@ -181,10 +202,15 @@ namespace System.Windows.Media
         public static implicit operator Avalonia.Media.Typeface(Typeface t) => t._value;
         public bool TryGetGlyphTypeface(out GlyphTypeface face) { bool found = FontManager.Current.TryGetGlyphTypeface(_value, out var got) && got.FamilyName == _value.FontFamily.Name; face = got!; return found; }
         private readonly Avalonia.Media.Typeface _value = new(family, style, weight, stretch);
+        public FontFamily FontFamily => _value.FontFamily;
+        public FontWeight Weight => _value.Weight;
     }
     public class FormattedText(string text, Globalization.CultureInfo culture, Avalonia.Media.FlowDirection flow, Typeface face, double size, IBrush brush, double pixelsPerDip)
         : Avalonia.Media.FormattedText(text, culture, flow, face, size, brush)
-    { public double PixelsPerDip => pixelsPerDip; }
+    {
+        public FormattedText(string text, Globalization.CultureInfo culture, Avalonia.Media.FlowDirection flow, Typeface face, double size, IBrush brush, object? substitution, KillerFamily.Compat.TextFormattingMode mode, double pixelsPerDip) : this(text, culture, flow, face, size, brush, pixelsPerDip) { }
+        public double PixelsPerDip => pixelsPerDip;
+    }
     public static class VisualTreeHelper
     {
         public static int GetChildrenCount(AvaloniaObject parent) => parent is Visual v ? v.GetVisualChildren().Count() : 0;
@@ -225,7 +251,11 @@ namespace System.Windows.Automation
     public static class AutomationProperties
     {
         public static readonly AvaloniaProperty NameProperty = Avalonia.Automation.AutomationProperties.NameProperty;
+        public static readonly AvaloniaProperty ItemStatusProperty = Avalonia.Automation.AutomationProperties.ItemStatusProperty;
+        public static void SetAutomationId(StyledElement e, string id) => Avalonia.Automation.AutomationProperties.SetAutomationId(e, id);
+        public static void SetHelpText(StyledElement e, string? text) => Avalonia.Automation.AutomationProperties.SetHelpText(e, text);
         public static void SetName(StyledElement e, string? name) => Avalonia.Automation.AutomationProperties.SetName(e, name);
+        public static void SetLabeledBy(StyledElement e, Avalonia.Controls.Control label) => Avalonia.Automation.AutomationProperties.SetLabeledBy(e, label);
         public static string GetName(StyledElement e) => Avalonia.Automation.AutomationProperties.GetName(e) ?? "";
         public static void SetAcceleratorKey(StyledElement e, string? keys) => Avalonia.Automation.AutomationProperties.SetAcceleratorKey(e, keys);
         public static void SetLiveSetting(StyledElement e, AutomationLiveSetting how) => Avalonia.Automation.AutomationProperties.SetLiveSetting(e, (Avalonia.Automation.AutomationLiveSetting)(int)how);
@@ -279,6 +309,12 @@ namespace System.Windows.Media.Animation
         internal virtual TimeSpan Delay => TimeSpan.Zero;
         internal abstract double Ease(double t);
         internal virtual void Started() { }
+        /// <summary>Forever starts the run over each time it ends, as a spinner does; anything else runs once.</summary>
+        public RepeatBehavior RepeatBehavior { get; set; }
+    }
+    public readonly record struct RepeatBehavior(bool IsForever)
+    {
+        public static RepeatBehavior Forever => new(true);
     }
     public readonly record struct Duration(TimeSpan TimeSpan);
     public enum EasingMode { EaseIn, EaseOut, EaseInOut }

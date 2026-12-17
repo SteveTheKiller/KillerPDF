@@ -48,20 +48,21 @@ namespace System.Windows.Automation.Peers
         protected virtual string GetNameCore() => Avalonia.Automation.AutomationProperties.GetName(owner) ?? "";
         protected virtual bool IsKeyboardFocusableCore() => owner.Focusable;
         public virtual object? GetPattern(PatternInterface pattern) => null;
+        public bool IsEnabled() => owner.IsEnabled;
     }
 }
 namespace KillerFamily.Compat
 {
     /// <summary>Carries a shared file's WPF peer to Avalonia's side.</summary>
-    internal class PeerBridge(Avalonia.Controls.Control owner, FrameworkElementAutomationPeer peer) : Avalonia.Automation.Peers.ControlAutomationPeer(owner)
+    internal class PeerBridge(Avalonia.Controls.Control owner, System.Windows.Automation.Peers.FrameworkElementAutomationPeer peer) : Avalonia.Automation.Peers.ControlAutomationPeer(owner)
     {
         protected override Avalonia.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() => (Avalonia.Automation.Peers.AutomationControlType)(int)peer.ControlType;
         protected override string GetClassNameCore() => peer.ClassName;
         protected override string? GetNameCore() => peer.Name;
         protected override bool IsKeyboardFocusableCore() => peer.Focusable;
-        internal static Avalonia.Automation.Peers.AutomationPeer For(Avalonia.Controls.Control owner, FrameworkElementAutomationPeer peer) =>
+        internal static Avalonia.Automation.Peers.AutomationPeer For(Avalonia.Controls.Control owner, System.Windows.Automation.Peers.FrameworkElementAutomationPeer peer) =>
             peer.GetPattern(PatternInterface.SelectionItem) is ISelectionItemProvider item ? new Selectable(owner, peer, item) : new PeerBridge(owner, peer);
-        private sealed class Selectable(Avalonia.Controls.Control owner, FrameworkElementAutomationPeer peer, ISelectionItemProvider item) : PeerBridge(owner, peer), Avalonia.Automation.Provider.ISelectionItemProvider
+        private sealed class Selectable(Avalonia.Controls.Control owner, System.Windows.Automation.Peers.FrameworkElementAutomationPeer peer, ISelectionItemProvider item) : PeerBridge(owner, peer), Avalonia.Automation.Provider.ISelectionItemProvider
         {
             public bool IsSelected => item.IsSelected;
             public Avalonia.Automation.Provider.ISelectionProvider? SelectionContainer => null;
@@ -72,7 +73,7 @@ namespace KillerFamily.Compat
     }
     public abstract class PeeredDecorator : Decorator
     {
-        private protected abstract FrameworkElementAutomationPeer? WpfPeer();
+        private protected abstract System.Windows.Automation.Peers.FrameworkElementAutomationPeer? WpfPeer();
         protected sealed override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => WpfPeer() is { } peer ? PeerBridge.For(this, peer) : base.OnCreateAutomationPeer();
     }
     /// <summary>Whether a scroll viewer has more past one of its edges.</summary>
@@ -124,15 +125,39 @@ namespace KillerFamily.Compat
         }
         // Inside a control, the bare name ContextMenu is its own property rather than the type.
         extension(Avalonia.Controls.ContextMenu menu) { public AvaloniaProperty PlacementRectangleProperty => Avalonia.Controls.ContextMenu.PlacementRectProperty; }
-        extension(Rect) { public static Rect Union(Rect a, Rect b) => a.Union(b); }
+        extension(Rect)
+        {
+            public static Rect Union(Rect a, Rect b) => a.Union(b);
+            public static Rect Inflate(Rect rect, double x, double y) { rect.Inflate(x, y); return rect; }
+            /// <summary>Where two rects overlap, or an empty rect when they do not.</summary>
+            public static Rect Intersect(Rect a, Rect b) => a.Intersect(b);
+        }
+        // WPF's Rect changes in place, Avalonia's returns a new one. The calls with an Avalonia
+        // overload (Union and Intersect with a rect) cannot be caught here and would do nothing,
+        // so shared code uses the static Rect.Union and Rect.Intersect for those.
+        extension(ref Rect rect)
+        {
+            /// <summary>Grows each side by x and y, or shrinks for negatives; empty once a side goes below zero, as WPF's is.</summary>
+            public void Inflate(double x, double y)
+            {
+                double width = rect.Width + 2 * x, height = rect.Height + 2 * y;
+                rect = width < 0 || height < 0 ? default : new Rect(rect.X - x, rect.Y - y, width, height);
+            }
+            /// <summary>Grows to take in a point.</summary>
+            public void Union(Point point)
+            {
+                double left = Math.Min(rect.X, point.X), top = Math.Min(rect.Y, point.Y);
+                rect = new Rect(left, top, Math.Max(rect.Right, point.X) - left, Math.Max(rect.Bottom, point.Y) - top);
+            }
+        }
         extension(Avalonia.Controls.Control e)
         {
             public bool IsKeyboardFocusWithin => e.IsKeyboardFocusWithin_();
-            public EventHook<EventArgs> GotKeyboardFocus
+            public EventHook<RoutedEventArgs> GotKeyboardFocus
             {
                 get => new(e, "keyfocus", handler =>
                 {
-                    void On(object? s, RoutedEventArgs a) => handler(s!, EventArgs.Empty);
+                    void On(object? s, RoutedEventArgs a) => handler(s!, a);
                     e.AddHandler(InputElement.GotFocusEvent, On); return () => e.RemoveHandler(InputElement.GotFocusEvent, On);
                 });
                 set { }

@@ -35,6 +35,7 @@ public static class Cursors
     public static Cursor Wait { get; } = new(StandardCursorType.Wait);
     public static Cursor SizeNESW { get; } = new(StandardCursorType.BottomLeftCorner);
     public static Cursor SizeNWSE { get; } = new(StandardCursorType.BottomRightCorner);
+    public static Cursor Cross { get; } = new(StandardCursorType.Cross);
     public static Cursor SizeNS { get; } = new(StandardCursorType.SizeNorthSouth);
 }
 public static class ShellExtensions
@@ -43,6 +44,8 @@ public static class ShellExtensions
     {
         PointerUpdateKind.LeftButtonPressed or PointerUpdateKind.LeftButtonReleased => MouseButton.Left,
         PointerUpdateKind.RightButtonPressed or PointerUpdateKind.RightButtonReleased => MouseButton.Right,
+        PointerUpdateKind.XButton1Pressed or PointerUpdateKind.XButton1Released => MouseButton.XButton1,
+        PointerUpdateKind.XButton2Pressed or PointerUpdateKind.XButton2Released => MouseButton.XButton2,
         PointerUpdateKind.MiddleButtonPressed or PointerUpdateKind.MiddleButtonReleased => MouseButton.Middle,
         _ => null,
     };
@@ -52,6 +55,11 @@ public static class ShellExtensions
         void Released(object? s, PointerReleasedEventArgs a) { if (Changed(a) is { } b && (button ?? b) == b) handler(s!, new(a, b, 1)); }
         if (down) { e.AddHandler(InputElement.PointerPressedEvent, Pressed, route); return () => e.RemoveHandler(InputElement.PointerPressedEvent, Pressed); }
         e.AddHandler(InputElement.PointerReleasedEvent, Released, route); return () => e.RemoveHandler(InputElement.PointerReleasedEvent, Released);
+    });
+    private static EventHook<Avalonia.Input.DragEventArgs> Drag(Interactive e, string name, RoutedEvent<Avalonia.Input.DragEventArgs> routed, bool handledToo) => new(e, name, handler =>
+    {
+        void On(object? s, Avalonia.Input.DragEventArgs a) => handler(s!, a);
+        e.AddHandler(routed, On, RoutingStrategies.Bubble, handledToo); return () => e.RemoveHandler(routed, On);
     });
     private static EventHook<MouseEventArgs> Move<T>(Interactive e, string name, RoutedEvent<T> routed, RoutingStrategies route) where T : PointerEventArgs => new(e, name, handler =>
     {
@@ -71,6 +79,11 @@ public static class ShellExtensions
         public EventHook<MouseButtonEventArgs> PreviewMouseLeftButtonUp { get => Button(e, "plup", false, MouseButton.Left, RoutingStrategies.Tunnel); set { } }
         public EventHook<MouseButtonEventArgs> PreviewMouseRightButtonDown { get => Button(e, "prdown", true, MouseButton.Right, RoutingStrategies.Tunnel); set { } }
         public EventHook<MouseButtonEventArgs> MouseRightButtonDown { get => Button(e, "rdown", true, MouseButton.Right, RoutingStrategies.Bubble); set { } }
+        public EventHook<MouseButtonEventArgs> MouseRightButtonUp { get => Button(e, "rup", false, MouseButton.Right, RoutingStrategies.Bubble); set { } }
+        public EventHook<MouseButtonEventArgs> PreviewMouseDown { get => Button(e, "pdown", true, null, RoutingStrategies.Tunnel); set { } }
+        public EventHook<MouseButtonEventArgs> PreviewMouseUp { get => Button(e, "pup", false, null, RoutingStrategies.Tunnel); set { } }
+        public EventHook<MouseButtonEventArgs> MouseDown { get => Button(e, "mdown", true, null, RoutingStrategies.Bubble); set { } }
+        public EventHook<MouseButtonEventArgs> MouseUp { get => Button(e, "mup", false, null, RoutingStrategies.Bubble); set { } }
         public EventHook<MouseWheelEventArgs> PreviewMouseWheel
         {
             get => new(e, "pwheel", handler =>
@@ -127,15 +140,70 @@ public static class ShellExtensions
             });
             set { }
         }
+        /// <summary>WPF's IsVisible is true only when the element, every parent and its window are shown.
+        /// Avalonia's IsVisible is the element's own setting, so this follows effective visibility and the
+        /// visual tree instead, and reports only real changes, as WPF does.</summary>
         public EventHook<DependencyPropertyChangedEventArgs> IsVisibleChanged
         {
             get => new(e, "visible", handler =>
             {
-                void On(object? s, AvaloniaPropertyChangedEventArgs a) { if (a.Property == Visual.IsVisibleProperty) handler(s!, new(a.Property, a.OldValue, a.NewValue)); }
+                // Avalonia keeps its own effective-visibility event internal, so this watches IsVisible on the
+                // element and every parent up to the window, and hooks the chain again when the tree changes.
+                var watched = new List<Visual>();
+                bool Shown() => e.IsAttachedToVisualTree() && e.IsEffectivelyVisible;
+                bool last = Shown();
+                void Check()
+                {
+                    bool now = Shown();
+                    if (now == last) return;
+                    last = now;
+                    handler(e, new(Visual.IsVisibleProperty, !now, now));
+                }
+                void OnProperty(object? s, AvaloniaPropertyChangedEventArgs a) { if (a.Property == Visual.IsVisibleProperty) Check(); }
+                void Unhook() { foreach (var v in watched) v.PropertyChanged -= OnProperty; watched.Clear(); }
+                void Hook()
+                {
+                    Unhook();
+                    for (Visual? v = e; v != null; v = v.GetVisualParent()) { v.PropertyChanged += OnProperty; watched.Add(v); }
+                }
+                void OnTree(object? s, VisualTreeAttachmentEventArgs a) { Hook(); Check(); }
+                Hook();
+                e.AttachedToVisualTree += OnTree;
+                e.DetachedFromVisualTree += OnTree;
+                return () => { Unhook(); e.AttachedToVisualTree -= OnTree; e.DetachedFromVisualTree -= OnTree; };
+            });
+            set { }
+        }
+        public EventHook<DependencyPropertyChangedEventArgs> IsKeyboardFocusWithinChanged
+        {
+            get => new(e, "focuswithin", handler =>
+            {
+                void On(object? s, AvaloniaPropertyChangedEventArgs a) { if (a.Property == InputElement.IsKeyboardFocusWithinProperty) handler(s!, new(a.Property, a.OldValue, a.NewValue)); }
                 e.PropertyChanged += On; return () => e.PropertyChanged -= On;
             });
             set { }
         }
+        public EventHook<KeyboardFocusChangedEventArgs> LostKeyboardFocus
+        {
+            get => new(e, "lostfocus", handler =>
+            {
+                void On(object? s, RoutedEventArgs a) => handler(s!, new(null, a.Source));
+                e.LostFocus += On; return () => e.LostFocus -= On;
+            });
+            set { }
+        }
+        /// <summary>Whether things can be dropped here: Avalonia keeps it as DragDrop's attached property.</summary>
+        public bool AllowDrop { get => DragDrop.GetAllowDrop(e); set => DragDrop.SetAllowDrop(e, value); }
+        // Avalonia's drag events only bubble. The Preview ones hear the same bubble with handled
+        // events included, so a child that takes the drop still lets the outer element see it.
+        public EventHook<Avalonia.Input.DragEventArgs> DragEnter { get => Drag(e, "dragenter", DragDrop.DragEnterEvent, false); set { } }
+        public EventHook<Avalonia.Input.DragEventArgs> DragOver { get => Drag(e, "dragover", DragDrop.DragOverEvent, false); set { } }
+        public EventHook<Avalonia.Input.DragEventArgs> DragLeave { get => Drag(e, "dragleave", DragDrop.DragLeaveEvent, false); set { } }
+        public EventHook<Avalonia.Input.DragEventArgs> Drop { get => Drag(e, "drop", DragDrop.DropEvent, false); set { } }
+        public EventHook<Avalonia.Input.DragEventArgs> PreviewDragEnter { get => Drag(e, "pdragenter", DragDrop.DragEnterEvent, true); set { } }
+        public EventHook<Avalonia.Input.DragEventArgs> PreviewDragOver { get => Drag(e, "pdragover", DragDrop.DragOverEvent, true); set { } }
+        public EventHook<Avalonia.Input.DragEventArgs> PreviewDragLeave { get => Drag(e, "pdragleave", DragDrop.DragLeaveEvent, true); set { } }
+        public EventHook<Avalonia.Input.DragEventArgs> PreviewDrop { get => Drag(e, "pdrop", DragDrop.DropEvent, true); set { } }
         public bool IsMouseCaptured => PointerCapture.Last?.Pointer.Captured == e;
         public bool CaptureMouse() { PointerCapture.Last?.Pointer.Capture(e); return true; }
         public void ReleaseMouseCapture() { if (PointerCapture.Last?.Pointer is { } p && p.Captured == e) p.Capture(null); }
@@ -154,7 +222,8 @@ public static class ShellExtensions
     extension(RoutedEventArgs e) { public object? OriginalSource => e.Source; }
     extension(StyledElement e) { public Style? Style { get => e.Theme; set => e.Theme = value as Avalonia.Styling.ControlTheme; } }
     extension(DataGrid grid) { public Avalonia.Styling.IStyle? ColumnHeaderStyle { get => grid.ColumnHeaderTheme; set => grid.ColumnHeaderTheme = value as Avalonia.Styling.ControlTheme; } }
-    extension(TextRenderingMode) { public static TextRenderingMode Grayscale => TextRenderingMode.Antialias; }
+    extension(TextRenderingMode) { public static TextRenderingMode Grayscale => TextRenderingMode.Antialias; /// <summary>Gray smoothing, as the main window and menus have (Menus.cs); subpixel text fringes on anything not opaque.</summary>
+        public static TextRenderingMode ClearType => TextRenderingMode.Antialias; }
     extension(Vector v) { public double LengthSquared => v.SquaredLength; }
     extension(TranslateTransform shift) { public bool IsFrozen => false; }
     extension(ItemsControl)
@@ -190,10 +259,58 @@ public static class ShellExtensions
         void On(object? s, RoutedEventArgs a) { if (box.IsChecked == on) handler(s!, a); }
         box.IsCheckedChanged += On; return () => box.IsCheckedChanged -= On;
     });
+    /// <summary>A checkable menu item turns its check on and off itself; WPF reports each turn as an event.</summary>
+    extension(Avalonia.Controls.MenuItem item)
+    {
+        public EventHook<RoutedEventArgs> Checked { get => Turned(item, "checked", true); set { } }
+        public EventHook<RoutedEventArgs> Unchecked { get => Turned(item, "unchecked", false); set { } }
+    }
+    private static EventHook<RoutedEventArgs> Turned(Avalonia.Controls.MenuItem item, string name, bool on) => new(item, name, handler =>
+    {
+        void On(object? s, AvaloniaPropertyChangedEventArgs a) { if (a.Property == Avalonia.Controls.MenuItem.IsCheckedProperty && item.IsChecked == on) handler(item, new RoutedEventArgs()); }
+        item.PropertyChanged += On; return () => item.PropertyChanged -= On;
+    });
+    /// <summary>WPF's first-render event: Avalonia opens the window, then the render pass after it has drawn the content.</summary>
+    extension(Avalonia.Controls.Window window)
+    {
+        public EventHook<EventArgs> ContentRendered
+        {
+            get => new(window, "rendered", handler =>
+            {
+                void On(object? s, EventArgs a) => Avalonia.Threading.Dispatcher.UIThread.Post(() => handler(window, a), Avalonia.Threading.DispatcherPriority.Background);
+                window.Opened += On;
+                return () => window.Opened -= On;
+            });
+            set { }
+        }
+    }
+    /// <summary>WPF raises a UI-thread failure on the application; Avalonia raises it on the UI thread's dispatcher.</summary>
+    extension(Avalonia.Application app)
+    {
+        public EventHook<Avalonia.Threading.DispatcherUnhandledExceptionEventArgs> DispatcherUnhandledException
+        {
+            get => new(app, "unhandled", handler =>
+            {
+                void On(object? s, Avalonia.Threading.DispatcherUnhandledExceptionEventArgs a) => handler(app, a);
+                Avalonia.Threading.Dispatcher.UIThread.UnhandledException += On;
+                return () => Avalonia.Threading.Dispatcher.UIThread.UnhandledException -= On;
+            });
+            set { }
+        }
+    }
     extension(GeometryGroup group) { public int Count => group.Children.Count; }
-    extension(Geometry geometry) { public Geometry Clone() => geometry; }
+    extension(Geometry geometry)
+    {
+        public Geometry Clone() => geometry;
+        // The compat Pen converts to Avalonia's Pen but not to the IPen these take.
+        public bool StrokeContains(Pen pen, Point point) => geometry.StrokeContains((Avalonia.Media.Pen)pen!, point);
+        public Rect GetRenderBounds(Pen pen) => geometry.GetRenderBounds((Avalonia.Media.Pen)pen!);
+    }
+    extension(IBrush brush) { /// <summary>Avalonia brushes have no freezing step, so none can be frozen.</summary>
+        public bool CanFreeze => false; }
     /// <summary>WPF's composite-font tables; a family is only its name here.</summary>
     extension(FontFamily family) { public Uri? BaseUri => null; public IReadOnlyList<FontFamilyMap> FamilyMaps => []; }
+    extension(RenderOptions) { public static void SetBitmapScalingMode(System.Windows.Media.DrawingVisual e, BitmapScalingMode mode) => e.Scaling = mode; }
     extension(RenderOptions) { public static void SetBitmapScalingMode(Visual e, BitmapScalingMode mode) => RenderOptions.SetBitmapInterpolationMode(e, mode == BitmapScalingMode.NearestNeighbor ? Avalonia.Media.Imaging.BitmapInterpolationMode.None : Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality); }
     extension(Avalonia.Media.Fonts.Tables.Cmap.CharacterToGlyphMap map) { public bool ContainsKey(int c) => map.ContainsGlyph(c); }
     public static void SetFocusedElement(this Avalonia.Input.IFocusManager? _, Visual scope, Avalonia.Input.IInputElement element) => element.Focus();
@@ -201,6 +318,8 @@ public static class ShellExtensions
     extension(SelectionMode) { /// <summary>Plain click replaces, Ctrl adds, Shift ranges: what Avalonia calls Multiple.</summary>
         public static SelectionMode Extended => SelectionMode.Multiple; }
     extension(KeyEventArgs e) { public KeyboardDevice KeyboardDevice => KeyboardDevice.With(e.KeyModifiers); }
+    // Where the global ModifierKeys alias wins over System.Windows.Input's class: the Windows key is Super here.
+    extension(KeyModifiers) { public static KeyModifiers Windows => KeyModifiers.Meta; }
     [System.Runtime.CompilerServices.UnsafeAccessor(System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_owner")]
     private static extern ref ItemsControl Owner(Avalonia.Controls.Generators.ItemContainerGenerator generator);
     public static Avalonia.Controls.Control? ContainerFromIndex(this Avalonia.Controls.Generators.ItemContainerGenerator generator, int index) => Owner(generator).ContainerFromIndex(index);
@@ -242,6 +361,7 @@ public sealed class ThicknessConverter { public object ConvertFromInvariantStrin
 /// <summary>A grid with WPF's LayoutTransform: its content is laid out in the scaled-down space and drawn back up.</summary>
 public class Grid : Avalonia.Controls.Grid
 {
+    protected void SetResourceReference(AvaloniaProperty property, object key) => WpfExtensions.SetResourceReference(this, property, key);
     private Transform? _scale;
     public Transform? LayoutTransform
     {
@@ -314,6 +434,8 @@ public class DrawnBorder : PeeredDecorator, Avalonia.Rendering.ICustomHitTest
     }
 }
 
+public enum WindowStyle { SingleBorderWindow, None }
+public enum ResizeMode { CanResize, NoResize }
 /// <summary>The window members the shared files call without a receiver, which extensions cannot supply.</summary>
 public class Window : Avalonia.Controls.Window
 {
@@ -331,6 +453,8 @@ public class Window : Avalonia.Controls.Window
         var frame = new Avalonia.Threading.DispatcherFrame();
         Closed += (_, _) => frame.Continue = false;
         _modal = true;
+        // The button whose click opens this still has the mouse, and would take the first click here too.
+        PointerCapture.Last?.Pointer.Capture(null);
         if (owner != null) _ = ShowDialog(owner); else Show();
         Avalonia.Threading.Dispatcher.UIThread.PushFrame(frame);
         _modal = false;
@@ -341,11 +465,17 @@ public class Window : Avalonia.Controls.Window
     /// <summary>Keys on their way down to the focused control.</summary>
     protected virtual void OnPreviewKeyDown(KeyEventArgs e) { }
     public Window() => AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = e.KeyModifiers; OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
+    // For a window made in code; the translator sets these for one made in XAML.
+    public WindowStyle WindowStyle { get; set { field = value; if (value == WindowStyle.None) WindowDecorations = Avalonia.Controls.WindowDecorations.None; } }
+    public bool AllowsTransparency { get; set { field = value; if (value) TransparencyLevelHint = [WindowTransparencyLevel.Transparent]; } }
+    public ResizeMode ResizeMode { get; set { field = value; CanResize = value != ResizeMode.NoResize; } }
     protected void DragEdge(WindowEdge edge) { if (PointerCapture.Last is PointerPressedEventArgs press) BeginResizeDrag(edge, press); }
     public void DragMove() { if (PointerCapture.Last is PointerPressedEventArgs press) BeginMoveDrag(press); }
     public object FindResource(object key) => TryFindResource(key) ?? throw new KeyNotFoundException(key.ToString());
     public event EventHandler? SourceInitialized { add => Opened += value; remove => Opened -= value; }
     public event EventHandler? DpiChanged { add => ScalingChanged += value; remove => ScalingChanged -= value; }
+    /// <summary>WPF's event. Avalonia's window has a method of this name, which would hide the element's hook.</summary>
+    public new EventHook<DependencyPropertyChangedEventArgs> IsVisibleChanged { get => ((Avalonia.Controls.Control)this).IsVisibleChanged; set { } }
     public double ActualWidth => Bounds.Width;
     public double ActualHeight => Bounds.Height;
     public double Left { get => Position.X; set => Position = new((int)value, Position.Y); }
@@ -355,14 +485,42 @@ public class Window : Avalonia.Controls.Window
     public object? TryFindResource(object key) => WpfExtensions.TryFindResource(this, key);
     public object? FindName(string name) => WpfExtensions.FindName(this, name);
     protected virtual void OnClosing(System.ComponentModel.CancelEventArgs e) { }
-    protected override void OnClosing(WindowClosingEventArgs e) { OnClosing((System.ComponentModel.CancelEventArgs)e); base.OnClosing(e); }
-    protected virtual void OnStateChanged(EventArgs e) { }
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        OnClosing((System.ComponentModel.CancelEventArgs)e);
+        base.OnClosing(e);
+        if (!e.Cancel) CloseWhatHangsOnIt();
+    }
+    /// <summary>Closes the window's menus, popups and tooltips. Wayland wants them gone before the window goes, and labwc
+    /// ends the whole session over one left open. Closing does it by itself; call it before Hide.</summary>
+    internal void CloseWhatHangsOnIt() { KillerFamily.Compat.ContextMenu.CloseOn(this); Popup.CloseOn(this); OpenTips.CloseOn(this); }
+    static Window() => OpenTips.Watch();
+    protected virtual void OnStateChanged(EventArgs e) => StateChanged?.Invoke(this, e);
+    public event EventHandler? StateChanged;
+    public EventHook<MouseWheelEventArgs> PreviewMouseWheel { get => ((Avalonia.Controls.Control)this).PreviewMouseWheel; set { } }
+    public EventHook<MouseButtonEventArgs> PreviewMouseDown { get => ((Avalonia.Controls.Control)this).PreviewMouseDown; set { } }
     protected virtual void OnPropertyChanged(DependencyPropertyChangedEventArgs e) { }
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         OnPropertyChanged(new DependencyPropertyChangedEventArgs(change.Property, change.OldValue, change.NewValue));
         if (change.Property == WindowStateProperty) OnStateChanged(EventArgs.Empty);
+    }
+}
+
+/// <summary>The tooltips on screen, so a window can put its own away before it goes.</summary>
+internal static class OpenTips
+{
+    private static readonly List<Avalonia.Controls.Control> Shown = [];
+    internal static void Watch() => Avalonia.Controls.ToolTip.IsOpenProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((owner, change) =>
+    {
+        Shown.Remove(owner);
+        if (change.NewValue is true) Shown.Add(owner);
+    });
+    internal static void CloseOn(TopLevel window)
+    {
+        foreach (var owner in Shown.ToArray())
+            if (KillerFamily.Compat.ContextMenu.RootOf(owner) == window) Avalonia.Controls.ToolTip.SetIsOpen(owner, false);
     }
 }
 
@@ -436,14 +594,28 @@ public static class RoutedEventExtensions
 public static class PointerCapture
 {
     internal static PointerEventArgs? Last { get; private set; }
-    internal static PointerEventArgs Remember(PointerEventArgs e) => Last = e;
+    /// <summary>The last press. Moves replace <see cref="Last"/>, and a drag starts after a few of them.</summary>
+    internal static PointerPressedEventArgs? LastPress { get; private set; }
+    internal static PointerEventArgs Remember(PointerEventArgs e)
+    {
+        if (e is PointerPressedEventArgs press) LastPress = press;
+        return Last = e;
+    }
+
+    /// <summary>WPF's DragDrop.DoDragDrop starts from an element; Avalonia's starts from the press
+    /// that began the gesture, so the drag runs from the last one. Null when nothing was pressed.</summary>
+    public static Task<DragDropEffects>? DragFromLastPress(IDataTransfer data, DragDropEffects allowed)
+        => LastPress is { } press ? DragDrop.DoDragDropAsync(press, data, allowed) : null;
 }
 public sealed record CompositionTarget(Matrix TransformToDevice)
 {
-    private static readonly Avalonia.Threading.DispatcherTimer Frames = new(TimeSpan.FromMilliseconds(16), Avalonia.Threading.DispatcherPriority.Render, (_, _) => _rendering?.Invoke(null, EventArgs.Empty));
+    // WPF hands each frame its time, which animations step by; one clock serves every frame.
+    private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
+    private static readonly Avalonia.Threading.DispatcherTimer Frames = new(TimeSpan.FromMilliseconds(16), Avalonia.Threading.DispatcherPriority.Render, (_, _) => _rendering?.Invoke(null, new RenderingEventArgs(Clock.Elapsed)));
     private static EventHandler? _rendering;
     public static event EventHandler? Rendering { add { _rendering += value; Frames.Start(); } remove { _rendering -= value; if (_rendering == null) Frames.Stop(); } }
 }
+public sealed class RenderingEventArgs(TimeSpan renderingTime) : EventArgs { public TimeSpan RenderingTime => renderingTime; }
 public class PresentationSource(Visual root, CompositionTarget target)
 {
     public Visual RootVisual => root;
@@ -473,4 +645,4 @@ public static class ToolTipService
 }
 public sealed class RoutedPropertyChangedEventArgs<T>(T old, T now) : RoutedEventArgs { public T OldValue => old; public T NewValue => now; }
 public sealed class ContextMenuEventArgs(ContextRequestedEventArgs e) { /// <summary>Minus one when the keyboard asked, as in WPF.</summary>
-    public double CursorLeft => e.TryGetPosition(null, out var at) ? at.X : -1; public object? OriginalSource => e.Source; public object? Source => (e.Source as Visual)?.FindAncestorOfType<DataGrid>(true) ?? e.Source; public bool Handled { get => e.Handled; set => e.Handled = value; } }
+    public double CursorLeft => e.TryGetPosition(null, out var at) ? at.X : -1; public double CursorTop => e.TryGetPosition(null, out var at) ? at.Y : -1; public object? OriginalSource => e.Source; public object? Source => (e.Source as Visual)?.FindAncestorOfType<DataGrid>(true) ?? e.Source; public bool Handled { get => e.Handled; set => e.Handled = value; } }

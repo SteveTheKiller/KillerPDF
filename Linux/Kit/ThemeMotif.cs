@@ -9,15 +9,15 @@ public enum MotifPart { None, Window, Chrome, Split, Popup }
 /// Each surface's picture is drawn once at screen size; a resize only moves the part of it that shows.</summary>
 public sealed class ThemeMotif : AvaloniaObject
 {
-    public static readonly AttachedProperty<MotifPart> PartProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Border, MotifPart>("Part");
-    public static readonly AttachedProperty<string> BaseBrushProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Border, string>("BaseBrush", "BackgroundBrush");
-    public static readonly AttachedProperty<bool> ScreenProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Border, bool>("Screen");
-    public static void SetPart(Border e, MotifPart v) => e.SetValue(PartProperty, v);
-    public static MotifPart GetPart(Border e) => e.GetValue(PartProperty);
-    public static void SetBaseBrush(Border e, string v) => e.SetValue(BaseBrushProperty, v);
-    public static string GetBaseBrush(Border e) => e.GetValue(BaseBrushProperty);
-    public static void SetScreen(Border e, bool v) => e.SetValue(ScreenProperty, v);
-    public static bool GetScreen(Border e) => e.GetValue(ScreenProperty);
+    public static readonly AttachedProperty<MotifPart> PartProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, MotifPart>("Part");
+    public static readonly AttachedProperty<string> BaseBrushProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, string>("BaseBrush", "BackgroundBrush");
+    public static readonly AttachedProperty<bool> ScreenProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, bool>("Screen");
+    public static void SetPart(Decorator e, MotifPart v) => e.SetValue(PartProperty, v);
+    public static MotifPart GetPart(Decorator e) => e.GetValue(PartProperty);
+    public static void SetBaseBrush(Decorator e, string v) => e.SetValue(BaseBrushProperty, v);
+    public static string GetBaseBrush(Decorator e) => e.GetValue(BaseBrushProperty);
+    public static void SetScreen(Decorator e, bool v) => e.SetValue(ScreenProperty, v);
+    public static bool GetScreen(Decorator e) => e.GetValue(ScreenProperty);
 
     private static readonly Dictionary<(int Seed, Color Accent, Color Base, double Opacity, Size Size, double Dpi), RenderTargetBitmap> Pieces = [];
     internal static void EnableForAllWindows() { }
@@ -27,21 +27,21 @@ public sealed class ThemeMotif : AvaloniaObject
 
     /// <summary>What a border was last painted with. Each border gets one, however often its part changes.</summary>
     private sealed class State { public Rect Last; public bool Painted, HadBackground; }
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Border, State> States = [];
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Decorator, State> States = [];
 
     static ThemeMotif()
     {
-        PartProperty.Changed.AddClassHandler<Border>((e, _) =>
+        PartProperty.Changed.AddClassHandler<Decorator>((e, _) =>
         {
             if (!States.TryGetValue(e, out var state)) Watch(e, state = States.GetOrCreateValue(e));
             Repaint(e, state);
         });
         // A tab changes its base and strength along with its part.
-        BaseBrushProperty.Changed.AddClassHandler<Border>((e, _) => { if (States.TryGetValue(e, out var state)) Repaint(e, state); });
-        ScreenProperty.Changed.AddClassHandler<Border>((e, _) => { if (States.TryGetValue(e, out var state)) Repaint(e, state); });
+        BaseBrushProperty.Changed.AddClassHandler<Decorator>((e, _) => { if (States.TryGetValue(e, out var state)) Repaint(e, state); });
+        ScreenProperty.Changed.AddClassHandler<Decorator>((e, _) => { if (States.TryGetValue(e, out var state)) Repaint(e, state); });
     }
 
-    private static void Watch(Border e, State state)
+    private static void Watch(Decorator e, State state)
     {
         void Again() => Repaint(e, state);
         void Follow() { ThemeManager.ThemeChanged -= Again; Retuned -= Again; ThemeManager.ThemeChanged += Again; Retuned += Again; }
@@ -51,10 +51,10 @@ public sealed class ThemeMotif : AvaloniaObject
         if (e.IsLoaded) Follow();
     }
 
-    private static void Repaint(Border e, State state) { state.Last = default; Paint(e, state); }
+    private static void Repaint(Decorator e, State state) { state.Last = default; Paint(e, state); }
 
     /// <summary>Gives back the background the ink covered. A border the ink never touched keeps its own.</summary>
-    private static void Restore(Border e, State state)
+    private static void Restore(Decorator e, State state)
     {
         if (!state.Painted) return;
         state.Painted = false;
@@ -62,7 +62,7 @@ public sealed class ThemeMotif : AvaloniaObject
         else e.ClearValue(Border.BackgroundProperty);
     }
 
-    private static void Paint(Border e, State state)
+    private static void Paint(Decorator e, State state)
     {
         if (GetPart(e) == MotifPart.None) { Restore(e, state); return; }
         if (!e.IsLoaded || TopLevel.GetTopLevel(e) is not { } top || e.Bounds.Width <= 0) return;
@@ -85,14 +85,15 @@ public sealed class ThemeMotif : AvaloniaObject
         var id = (part is MotifPart.Chrome or MotifPart.Popup ? TrashPolkaInk.BackgroundSeed : TrashPolkaInk.WindowSeed, accent.Color, face.Color, opacity, screen, dpi);
         if (!Pieces.TryGetValue(id, out var picture)) Pieces[id] = picture = Draw(id.Item1, accent.Color, face.Color, opacity, screen, dpi);
         if (!state.Painted) { state.HadBackground = e.IsSet(Border.BackgroundProperty); state.Painted = true; }
-        e.Background = new ImageBrush(picture)
+        // Set through the property, because a Border and the compat layer's DrawnBorder share it but not a base class with it.
+        e.SetValue(Border.BackgroundProperty, new ImageBrush(picture)
         {
             // The place is measured in the window, the border in its own units. The two differ when the app is scaled.
             Stretch = Stretch.Fill,
             SourceRect = new RelativeRect(place, RelativeUnit.Absolute), DestinationRect = new RelativeRect(new Rect(e.Bounds.Size), RelativeUnit.Absolute),
             // A right-to-left window draws everything in it mirrored; the ink is turned back so it stays the same picture.
             Transform = map.M11 < 0 ? new ScaleTransform(-1, 1) : null, TransformOrigin = RelativePoint.Center,
-        };
+        });
     }
 
     private static RenderTargetBitmap Draw(int seed, Color accent, Color face, double opacity, Size screen, double dpi)

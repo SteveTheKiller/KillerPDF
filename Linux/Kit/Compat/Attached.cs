@@ -34,9 +34,42 @@ public sealed class Wpf : AvaloniaObject
     public static void SetSquare(Border e, string? v) => e.SetValue(SquareProperty, v);
     public static string? GetSquare(Border e) => e.GetValue(SquareProperty);
 
+    /// <summary>A named element's theme references, "Property=Key" joined by semicolons. They go through the follower, so
+    /// a value the code sets later stays, as it does in WPF; a plain DynamicResource would write over it at the next move.</summary>
+    public static readonly AttachedProperty<string?> FollowProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, string?>("Follow");
+    public static void SetFollow(StyledElement e, string? v) => e.SetValue(FollowProperty, v);
+    public static string? GetFollow(StyledElement e) => e.GetValue(FollowProperty);
+
+    /// <summary>An element inside a data template whose WPF events the page handles. The page's generated HookEvents
+    /// registers what to hook under this name, and each copy of the element is hooked once, as it first joins the page.</summary>
+    public static readonly AttachedProperty<string?> HookProperty = AvaloniaProperty.RegisterAttached<Wpf, Visual, string?>("Hook");
+    public static void SetHook(Visual e, string? v) => e.SetValue(HookProperty, v);
+    public static string? GetHook(Visual e) => e.GetValue(HookProperty);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Visual, Dictionary<string, Action<object>>> Hooks = new();
+    public static void HookTemplate<T>(Visual page, string name, Action<T> hook) where T : class => Hooks.GetOrCreateValue(page)[name] = e => hook((T)e);
+
     private static readonly KillerPDF.Controls.GlyphContentConverter Glyph = new();
     static Wpf()
     {
+        HookProperty.Changed.AddClassHandler<Visual>((e, c) =>
+        {
+            if (c.NewValue is not string name) return;
+            void Joined(object? s, VisualTreeAttachmentEventArgs a)
+            {
+                for (var up = Avalonia.VisualTree.VisualExtensions.GetVisualParent(e); up != null; up = Avalonia.VisualTree.VisualExtensions.GetVisualParent(up))
+                    if (Hooks.TryGetValue(up, out var named) && named.TryGetValue(name, out var hook)) { e.AttachedToVisualTree -= Joined; hook(e); return; }
+            }
+            e.AttachedToVisualTree += Joined;
+        });
+        FollowProperty.Changed.AddClassHandler<StyledElement>((e, c) =>
+        {
+            foreach (string pair in (c.NewValue as string ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
+            {
+                int cut = pair.IndexOf('=');
+                var property = AvaloniaPropertyRegistry.Instance.FindRegistered(e, pair[..cut]) ?? throw new InvalidOperationException(e.GetType().Name + " has no " + pair);
+                WpfExtensions.Follow(e, property, e.GetResourceObservable(pair[(cut + 1)..]));
+            }
+        });
         SquareProperty.Changed.AddClassHandler<Border>((e, c) =>
         {
             e.ClearValue(Border.CornerRadiusProperty);
@@ -45,7 +78,11 @@ public sealed class Wpf : AvaloniaObject
             else if (c.NewValue is "Bottom") e.CornerRadius = new(r.TopLeft, r.TopRight, 0, 0);
         });
         OpaqueProperty.Changed.AddClassHandler<Visual>((e, c) => e.IsVisible = c.NewValue is not 0.0);
-        VisibilityProperty.Changed.AddClassHandler<Visual>((e, c) => { if (c.NewValue is Visibility v) e.IsVisible = v == Visibility.Visible; });
+        VisibilityProperty.Changed.AddClassHandler<Visual>((e, c) =>
+        {
+            // The theme gives the value itself, a template its name.
+            if (c.NewValue is Visibility v || c.NewValue is string name && Enum.TryParse(name, out v)) e.IsVisible = v == Visibility.Visible;
+        });
         SwitchProperty.Changed.AddClassHandler<StyledElement>((e, c) =>
         {
             if (Class(c.OldValue) is { } old) e.Classes.Remove(old);

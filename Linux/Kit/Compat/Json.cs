@@ -7,12 +7,23 @@ namespace KillerFamily.Compat;
 internal static class JsonSerializer
 {
     private static readonly JsonSerializerOptions Plain = new() { TypeInfoResolver = SavedTypes.Default };
-    private static readonly JsonSerializerOptions Indented = new() { TypeInfoResolver = SavedTypes.Default, WriteIndented = true };
-    private static JsonTypeInfo<T> Info<T>(JsonSerializerOptions? options) => (JsonTypeInfo<T>)(options?.WriteIndented == true ? Indented : Plain).GetTypeInfo(typeof(T));
+    // A caller's own options (naming, converters, enums as text) are kept, with SavedTypes answering for the types,
+    // so a file written here reads the same as one the Windows build wrote.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<JsonSerializerOptions, JsonSerializerOptions> Kept = new();
+    private static JsonSerializerOptions With(JsonSerializerOptions? options) => options switch
+    {
+        null => Plain,
+        { TypeInfoResolver: not null } => options,
+        _ => Kept.GetValue(options, own => new JsonSerializerOptions(own) { TypeInfoResolver = SavedTypes.Default }),
+    };
+    private static JsonTypeInfo<T> Info<T>(JsonSerializerOptions? options) => (JsonTypeInfo<T>)With(options).GetTypeInfo(typeof(T));
     public static T? Deserialize<T>(string json) => System.Text.Json.JsonSerializer.Deserialize(json, Info<T>(null));
+    public static T? Deserialize<T>(string json, JsonSerializerOptions? options) => System.Text.Json.JsonSerializer.Deserialize(json, Info<T>(options));
     public static T? Deserialize<T>(byte[] json) => System.Text.Json.JsonSerializer.Deserialize(json, Info<T>(null));
+    public static T? Deserialize<T>(Stream json, JsonSerializerOptions? options = null) => System.Text.Json.JsonSerializer.Deserialize(json, Info<T>(options));
     public static string Serialize<T>(T value, JsonSerializerOptions? options = null) =>
         Plain.TryGetTypeInfo(typeof(T), out _) ? System.Text.Json.JsonSerializer.Serialize(value, Info<T>(options)) : Report(value, options?.WriteIndented == true);
+    public static void Serialize<T>(Stream json, T value, JsonSerializerOptions? options = null) => System.Text.Json.JsonSerializer.Serialize(json, value, Info<T>(options));
 
     /// <summary>The command line prints unnamed types, which no list can name. They are only ever written, so a missing saved type still throws when it is read back.</summary>
     private static string Report(object? value, bool indented)

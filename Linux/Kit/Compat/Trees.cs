@@ -23,6 +23,7 @@ public sealed class Cursor : Avalonia.Input.Cursor
     private static byte[] AsIcon(byte[] file) { var icon = (byte[])file.Clone(); icon[2] = 1; icon[10] = 1; icon[11] = 0; icon[12] = 32; icon[13] = 0; return icon; }
 }
 
+public sealed record TemplateBindingExtension(AvaloniaProperty Property);
 /// <summary>A template built in code from a small tree of elements.</summary>
 public sealed class FrameworkElementFactory(Type type)
 {
@@ -40,7 +41,7 @@ public sealed class FrameworkElementFactory(Type type)
             presenter.Bind(ContentPresenter.ContentProperty, new Avalonia.Data.TemplateBinding(ContentControl.ContentProperty));
             presenter.Bind(ContentPresenter.ContentTemplateProperty, new Avalonia.Data.TemplateBinding(ContentControl.ContentTemplateProperty));
         }
-        foreach (var (property, value) in _values) made.SetValue(property, value);
+        foreach (var (property, value) in _values) { if (value is TemplateBindingExtension from) made.Bind(property, new Avalonia.Data.TemplateBinding(from.Property)); else made.SetValue(property, value); }
         foreach (var child in _children) { if (made is Decorator box) box.Child = child.Build(); else ((Panel)made).Children.Add(child.Build()); }
         return made;
     }
@@ -49,7 +50,8 @@ public sealed class ControlTemplate(Type targetType) : IControlTemplate
 {
     public Type TargetType => targetType;
     public FrameworkElementFactory? VisualTree { get; set; }
-    public TemplateResult<Avalonia.Controls.Control> Build(Avalonia.Controls.Primitives.TemplatedControl owner) => new(VisualTree!.Build(), new NameScope());
+    internal Func<Avalonia.Controls.Primitives.TemplatedControl, Avalonia.Controls.Control>? Make { get; init; }
+    public TemplateResult<Avalonia.Controls.Control> Build(Avalonia.Controls.Primitives.TemplatedControl owner) => new(Make?.Invoke(owner) ?? VisualTree!.Build(), new NameScope());
 }
 
 public static class FocusManager

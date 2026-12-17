@@ -16,6 +16,8 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         // The menu's place is worked out before its theme applies, so the halo's offset is the property's own default.
         HorizontalOffsetProperty.OverrideDefaultValue<ContextMenu>(-17);
         VerticalOffsetProperty.OverrideDefaultValue<ContextMenu>(-13);
+        // An open menu has the keyboard, whatever is in it, so Escape and the arrows reach it.
+        FocusableProperty.OverrideDefaultValue<ContextMenu>(true);
         Avalonia.Controls.Control.ContextMenuProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((owner, change) =>
     {
         if (change.OldValue is Avalonia.Controls.ContextMenu old) Owners.Remove(old);
@@ -37,6 +39,20 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         base.Opened += (s, e) => Opened?.Invoke(s!, e);
         base.Closed += (s, e) => Closed?.Invoke(s!, e);
         Closing += (_, e) => e.Cancel = StaysOpen && !_closing && (!Held || GetValue(KillerFamily.Controls.CardBuilder.IsEditingProperty) is true);
+        // A row whose click rebuilds the menu is no longer in it when Avalonia looks for the menu to close.
+        AddHandler(Avalonia.Controls.MenuItem.ClickEvent, (_, e) =>
+        {
+            if (e.Source is Avalonia.Controls.MenuItem { StaysOpenOnClick: false, ItemCount: 0, Parent: null } && !StaysOpen) IsOpen = false;
+        }, handledEventsToo: true);
+    }
+    /// <summary>Closes every menu that hangs on this window, the newest first.</summary>
+    internal static void CloseOn(TopLevel window) { foreach (var menu in OpenNow.ToArray().Reverse()) if (RootOf(menu) == window) menu.IsOpen = false; }
+    /// <summary>The window a menu or popup hangs on, through any menus in between.</summary>
+    internal static TopLevel? RootOf(Visual inside)
+    {
+        var top = TopLevel.GetTopLevel(inside);
+        while (top is Avalonia.Controls.Primitives.PopupRoot root) top = root.ParentTopLevel;
+        return top;
     }
     private bool _closing;
     /// <summary>In a card the arrow keys go to the nearest tile or button that way, which WPF does by itself.</summary>
@@ -63,6 +79,8 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
     }
     private Rect? Place(Avalonia.Controls.Control c) => Avalonia.VisualExtensions.TransformToVisual(c, this) is { } map ? new Rect(c.Bounds.Size).TransformToAABB(map) : null;
     protected override Type StyleKeyOverride => typeof(ContextMenu);
+    /// <summary>A panel put straight into a menu gets this kit's row, whose theme the app sets, not Avalonia's blue one.</summary>
+    protected override Avalonia.Controls.Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => new MenuItem();
     public new event RoutedEventHandler? Opened;
     public new event RoutedEventHandler? Closed;
     public bool StaysOpen { get; set { field = value; Held = false; } }
@@ -105,6 +123,7 @@ public class MenuItem : PeeredMenuItem
     protected new virtual System.Windows.Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => null;
     public static readonly StyledProperty<string> InputGestureTextProperty = AvaloniaProperty.Register<MenuItem, string>(nameof(InputGestureText), "");
     protected override Type StyleKeyOverride => typeof(MenuItem);
+    protected override Avalonia.Controls.Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) => new MenuItem();
     public string InputGestureText { get => GetValue(InputGestureTextProperty); set => SetValue(InputGestureTextProperty, value); }
     public static readonly AvaloniaProperty StyleProperty = ThemeProperty;
     protected void SetResourceReference(AvaloniaProperty property, object key) => WpfExtensions.SetResourceReference(this, property, key);
@@ -122,13 +141,26 @@ public class Popup : Avalonia.Controls.Primitives.Popup
         PlacementAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft;
         PlacementGravity = Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
         Opened += (_, _) => { if (Child is { } child && TopLevel.GetTopLevel(child) is { } top) Avalonia.Media.TextOptions.SetTextRenderingMode(top, TextRenderingMode.Antialias); };
+        Opened += (_, _) => { OpenNow.Remove(this); OpenNow.Add(this); };
+        Closed += (_, _) => OpenNow.Remove(this);
+    }
+    private static readonly List<Popup> OpenNow = [];
+    internal static void CloseOn(TopLevel window) { foreach (var popup in OpenNow.ToArray().Reverse()) if (popup.Child is { } child && KillerFamily.Compat.ContextMenu.RootOf(child) == window) popup.IsOpen = false; }
+    /// <summary>A popup made in code belongs to no window, so it has no colors or theme: it joins the one it opens on.</summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == IsOpenProperty && IsOpen && Parent == null && PlacementTarget is { } target) ((Avalonia.Controls.ISetLogicalParent)this).SetParent(target);
+        base.OnPropertyChanged(change);
     }
     public bool AllowsTransparency { get => true; set { } }
     public bool StaysOpen { get => !IsLightDismissEnabled; set => IsLightDismissEnabled = !value; }
+    /// <summary>Avalonia's popups open at once, so the animation is kept and read back only.</summary>
+    public PopupAnimation PopupAnimation { get; set; }
     public new CustomPopupPlacementCallback? CustomPopupPlacementCallback { get; set { field = value; base.CustomPopupPlacementCallback = CustomPlacement.Wrap(value, () => PlacementTarget); } }
 }
 
 public enum PopupPrimaryAxis { None, Horizontal, Vertical }
+public enum PopupAnimation { None, Fade, Slide, Scroll }
 /// <summary>A place worked out by the app: the popup's top-left from the target's, in device pixels.</summary>
 public readonly record struct CustomPopupPlacement(Point Point, PopupPrimaryAxis PrimaryAxis);
 public delegate CustomPopupPlacement[] CustomPopupPlacementCallback(Size popupSize, Size targetSize, Point offset);
@@ -169,20 +201,20 @@ public static class MouseRoutes
         public static AvaloniaProperty HorizontalAlignmentProperty => Avalonia.Layout.Layoutable.HorizontalAlignmentProperty;
         public static AvaloniaProperty VerticalAlignmentProperty => Avalonia.Layout.Layoutable.VerticalAlignmentProperty;
     }
-    public static void AddHandler(this Interactive e, MouseRoute route, Delegate handler, bool handledToo = false)
+    public static void AddHandler(this Interactive e, MouseRoute route, Delegate handler, bool handledEventsToo = false)
     {
         var way = route.Tunnel ? RoutingStrategies.Tunnel : RoutingStrategies.Bubble;
         Action attach, detach;
         switch (route.Name)
         {
             case "down": { void On(object? s, PointerPressedEventArgs a) { if (ShellExtensions.Changed(a) is { } b && (!route.LeftOnly || b == System.Windows.Input.MouseButton.Left)) { ((MouseButtonEventHandler)handler)(s!, new(a, b, a.ClickCount)); if (route.Tunnel && a.Handled && s is Avalonia.Controls.Control { IsVisible: true } surface && TopLevel.GetTopLevel(surface) != null) a.Pointer.Capture(surface); } }   // it goes on seeing the pointer, even when the pressed element is rebuilt
-                attach = () => e.AddHandler(InputElement.PointerPressedEvent, On, way, handledToo); detach = () => e.RemoveHandler(InputElement.PointerPressedEvent, On); break; }
+                attach = () => e.AddHandler(InputElement.PointerPressedEvent, On, way, handledEventsToo); detach = () => e.RemoveHandler(InputElement.PointerPressedEvent, On); break; }
             case "up": { void On(object? s, PointerReleasedEventArgs a) { if (ShellExtensions.Changed(a) is { } b && (!route.LeftOnly || b == System.Windows.Input.MouseButton.Left)) ((MouseButtonEventHandler)handler)(s!, new(a, b, 1)); }
-                attach = () => e.AddHandler(InputElement.PointerReleasedEvent, On, way, handledToo); detach = () => e.RemoveHandler(InputElement.PointerReleasedEvent, On); break; }
+                attach = () => e.AddHandler(InputElement.PointerReleasedEvent, On, way, handledEventsToo); detach = () => e.RemoveHandler(InputElement.PointerReleasedEvent, On); break; }
             case "move": { void On(object? s, PointerEventArgs a) => ((MouseEventHandler)handler)(s!, new(a));
-                attach = () => e.AddHandler(InputElement.PointerMovedEvent, On, way, handledToo); detach = () => e.RemoveHandler(InputElement.PointerMovedEvent, On); break; }
+                attach = () => e.AddHandler(InputElement.PointerMovedEvent, On, way, handledEventsToo); detach = () => e.RemoveHandler(InputElement.PointerMovedEvent, On); break; }
             default: { void On(object? s, PointerWheelEventArgs a) => ((MouseWheelEventHandler)handler)(s!, new(a));
-                attach = () => e.AddHandler(InputElement.PointerWheelChangedEvent, On, way, handledToo); detach = () => e.RemoveHandler(InputElement.PointerWheelChangedEvent, On); break; }
+                attach = () => e.AddHandler(InputElement.PointerWheelChangedEvent, On, way, handledEventsToo); detach = () => e.RemoveHandler(InputElement.PointerWheelChangedEvent, On); break; }
         }
         var hooked = Hooked.GetOrCreateValue(e);
         // WPF runs an element's handlers in the order they were added. Avalonia runs tunneling ones newest first, so the earlier ones go back on after this one.

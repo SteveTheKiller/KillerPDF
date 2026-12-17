@@ -23,6 +23,19 @@ public static class GridExtensions
     }
     extension(DataGrid grid) { public void ScrollIntoView(object item) => grid.ScrollIntoView(item, null); }
     extension(ScrollViewer viewer) { public bool CanContentScroll => false; }
+    /// <summary>Lists here always scroll by the pixel, which is what turning content scrolling off asks WPF for.</summary>
+    extension(ScrollViewer) { public static void SetCanContentScroll(AvaloniaObject e, bool on) { } }
+    /// <summary>WPF sets the rows' content alignment on the list; here each row has its own, so the list hands it down by style.</summary>
+    extension(Avalonia.Controls.ItemsControl list)
+    {
+        public HorizontalAlignment HorizontalContentAlignment
+        {
+            set => list.Styles.Add(new Avalonia.Styling.Style(x => Avalonia.Styling.Selectors.Is<Avalonia.Controls.ListBoxItem>(x))
+            {
+                Setters = { new Avalonia.Styling.Setter(Avalonia.Controls.ContentControl.HorizontalContentAlignmentProperty, value) },
+            });
+        }
+    }
     /// <summary>Where a row starts. Avalonia works it out as WPF does but keeps it to itself.</summary>
     extension(Avalonia.Controls.RowDefinition row) { public double Offset => FinalOffset(row); }
     [System.Runtime.CompilerServices.UnsafeAccessor(System.Runtime.CompilerServices.UnsafeAccessorKind.Method, Name = "get_FinalOffset")]
