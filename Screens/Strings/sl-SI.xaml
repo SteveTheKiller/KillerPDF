@@ -24,4 +24,5 @@
     <sys:String x:Key="Str_Phone_Bates">Oštevilčenje Bates</sys:String>
     <sys:String x:Key="Str_Phone_BatesLetters">Številke Bates lahko vsebujejo samo latinične črke, števke in simbole.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Siva</sys:String>
+    <sys:String x:Key="Str_Phone_RedactArea">Označi območje</sys:String>
 </ResourceDictionary>

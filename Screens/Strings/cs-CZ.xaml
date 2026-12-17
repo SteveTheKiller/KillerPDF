@@ -24,4 +24,5 @@
     <sys:String x:Key="Str_Phone_Bates">Číslování Bates</sys:String>
     <sys:String x:Key="Str_Phone_BatesLetters">Čísla Bates mohou obsahovat jen latinská písmena, číslice a symboly.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Šedá</sys:String>
+    <sys:String x:Key="Str_Phone_RedactArea">Označit oblast</sys:String>
 </ResourceDictionary>

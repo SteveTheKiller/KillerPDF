@@ -24,4 +24,5 @@
     <sys:String x:Key="Str_Phone_Bates">Bates নম্বরিং</sys:String>
     <sys:String x:Key="Str_Phone_BatesLetters">Bates নম্বরে শুধু লাতিন অক্ষর, অঙ্ক আর চিহ্ন ব্যবহার করা যায়।</sys:String>
     <sys:String x:Key="Str_Phone_Gray">ধূসর</sys:String>
+    <sys:String x:Key="Str_Phone_RedactArea">একটি এলাকা চিহ্নিত করুন</sys:String>
 </ResourceDictionary>

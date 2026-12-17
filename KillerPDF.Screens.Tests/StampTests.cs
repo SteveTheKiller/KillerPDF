@@ -178,6 +178,35 @@ namespace KillerPDF.Screens.Tests
         }, language: language);
 
         [Fact]
+        public Task AClearedAreaLosesItsTextWithNoBoxLeft() => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Words.pdf", Fixtures.Worded(2), "key-words").Picked);
+            var w = phone.App.Kit.W;
+            const string line = "Plain words fill the rest of the line here.";
+            static int Lines(string text) => text.Split(line).Length - 1;
+            var before = phone.App.Reading!.File;
+            int[] had = [Lines(new PdfPageContentReader(before.Document).Read(0).Text), Lines(new PdfPageContentReader(before.Document).Read(1).Text)];
+            FromTools(phone, w["Stamp_Suffix"]);
+            var stamp = Assert.IsType<StampPage>(phone.App.Front);
+            Switch(phone, w["Stamp_SecNumbers"]);
+            Switch(phone, w["Stamp_SecClear"]);
+            phone.Tap(phone.App.GetVisualDescendants().OfType<Button>().Last(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == w["Pos_TopCenter"]));
+            phone.App.GetVisualDescendants().OfType<TextBox>().Last(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == w["Stamp_Pages"]).Text = "1";
+            phone.Settle();
+            phone.Picture("stamp-clear");
+            phone.Tap(phone.App.GetVisualDescendants().OfType<Button>().Last(b => AutomationProperties.GetName(b) == w["Tf_Apply"]));
+            await stamp.Stamping;
+            await phone.Done();
+            var file = phone.App.Reading!.File;
+            Assert.NotSame(before, file);
+            // The top line lost the words in the middle of the page; the rest, and the next page, are as they were.
+            Assert.Equal(had[0] - 1, Lines(new PdfPageContentReader(file.Document).Read(0).Text));
+            Assert.Equal(had[1], Lines(new PdfPageContentReader(file.Document).Read(1).Text));
+            Assert.Equal(0, Inked(file, 0, StampPage.ClearArea(Spot.TopCenter, 0.3, 0.06)));
+            Assert.True(Inked(file, 1, StampPage.ClearArea(Spot.TopCenter, 0.3, 0.06)) > 20);
+        });
+
+        [Fact]
         public void APageRangeIsReadAsOnWindows()
         {
             Assert.Equal([0, 1, 2, 4], Burning.Range("1-3, 5", 6));

@@ -24,4 +24,5 @@
     <sys:String x:Key="Str_Phone_Bates">Нумерація Bates</sys:String>
     <sys:String x:Key="Str_Phone_BatesLetters">У номерах Bates можуть бути лише латинські літери, цифри й символи.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Сірий</sys:String>
+    <sys:String x:Key="Str_Phone_RedactArea">Позначити область</sys:String>
 </ResourceDictionary>

@@ -186,6 +186,7 @@ namespace KillerPDF.Screens
         // What a finger does from where it went down: moves the box, or sizes it from its corner.
         private (bool Sizing, Point From, Rect Was)? _dragging;
 
+        /// <param name="aspect">Width over height of what is placed, kept as it is sized; zero or less lets it take any shape.</param>
         internal PlacePage(AppView app, string title, Control face, double aspect, double width, Func<PdfFile, int, Rect, byte[]> write) : base(app)
         {
             _write = write;
@@ -237,7 +238,8 @@ namespace KillerPDF.Screens
         private void Start(double width)
         {
             var size = App.Reading!.File.Pages[_index];
-            double w = width, h = w * size.Width / _aspect / size.Height;
+            // No shape of its own: a strip, like a line of text, to be sized from there.
+            double w = width, h = _aspect > 0 ? w * size.Width / _aspect / size.Height : Math.Min(w, 0.06);
             if (h > 0.6) (w, h) = (w * 0.6 / h, 0.6);
             _part = new Rect((1 - w) / 2, (1 - h) / 2, w, h);
             Draw();
@@ -340,6 +342,13 @@ namespace KillerPDF.Screens
             double dx = (at.X - drag.From.X) / shown.Width, dy = (at.Y - drag.From.Y) / shown.Height;
             if (!drag.Sizing)
                 _part = Kept(new Rect(drag.Was.X + dx, drag.Was.Y + dy, drag.Was.Width, drag.Was.Height));
+            else if (_aspect <= 0)
+            {
+                // Any shape: the corner follows the finger both ways, as far as the page lets it.
+                double w = Math.Clamp(drag.Was.Width + dx, 16 / shown.Width, 1 - drag.Was.X);
+                double h = Math.Clamp(drag.Was.Height + dy, 16 / shown.Height, 1 - drag.Was.Y);
+                _part = new Rect(drag.Was.X, drag.Was.Y, w, h);
+            }
             else
             {
                 // The shape stays; the corner follows the finger across, as far as the page lets it.

@@ -24,4 +24,5 @@
     <sys:String x:Key="Str_Phone_Bates">Bates 번호 매기기</sys:String>
     <sys:String x:Key="Str_Phone_BatesLetters">Bates 번호에는 라틴 문자, 숫자, 기호만 쓸 수 있습니다.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">회색</sys:String>
+    <sys:String x:Key="Str_Phone_RedactArea">영역 표시</sys:String>
 </ResourceDictionary>

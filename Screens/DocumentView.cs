@@ -1069,6 +1069,7 @@ namespace KillerPDF.Screens
             {
                 list.Children.Add(k.Row(k.W["Stamp_Suffix"], () => { _view.ShowPanel(false); _app.Show(new StampPage(_app)); }, "numbers"));
                 list.Children.Add(k.Row(k.W["Phone_Bates"], () => { _view.ShowPanel(false); _app.Show(new BatesPage(_app)); }, "numbers"));
+                list.Children.Add(k.Row(k.W["Lbl_Redact"], () => { _view.ShowPanel(false); _app.Show(new RedactPage(_app)); }, "redact"));
             }
             list.Children.Add(k.Row(k.W["Sign_Name"], () => { _view.ShowPanel(false); _app.Show(new SignPage(_app)); }, "fingerprint"));
             if (_app.Host.Print != null)

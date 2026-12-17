@@ -24,4 +24,5 @@
     <sys:String x:Key="Str_Phone_Bates">Bates-numrering</sys:String>
     <sys:String x:Key="Str_Phone_BatesLetters">Bates-nummer kan bara innehålla latinska bokstäver, siffror och tecken.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Grå</sys:String>
+    <sys:String x:Key="Str_Phone_RedactArea">Markera ett område</sys:String>
 </ResourceDictionary>

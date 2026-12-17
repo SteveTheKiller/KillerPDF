@@ -1,4 +1,5 @@
 using System.Globalization;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input.TextInput;
 using Avalonia.Media;
@@ -103,6 +104,14 @@ namespace KillerPDF.Screens
         private double _numberSize = 12, _markSize = 64, _scale = 1, _angle = 45, _opacity = 0.25;
         private Color _numberColor = Color.FromUInt32(0xFF000000), _markColor = Color.FromUInt32(0xFF888888);
         private Picture? _picture;
+        private static readonly double[] ClearWidths = [0.1, 0.2, 0.3, 0.5, 1];
+        private static readonly double[] ClearHeights = [0.04, 0.06, 0.1, 0.2];
+        private readonly TextBox _clearPages;
+        private readonly WrapPanel _clearSpots = Chips(), _clearWidths = Chips(), _clearHeights = Chips();
+        private readonly StackPanel _clear;
+        private bool _clearing;
+        private Spot _clearSpot = Spot.BottomCenter;
+        private double _clearWidth = 0.3, _clearHeight = 0.06;
 
         internal StampPage(AppView app) : base(app)
         {
@@ -151,6 +160,26 @@ namespace KillerPDF.Screens
             };
             _kinds.Margin = new(0, 6, 0, 0);
             body.Children.Add(_mark);
+
+            var clearLine = Line(W["Stamp_SecClear"], null, K.Switch(_clearing, W["Stamp_SecClear"], on => { _clearing = on; Shown(); }));
+            clearLine.Margin = new(0, 12, 0, 0);
+            body.Children.Add(clearLine);
+            _clearPages = Boxed(W["Stamp_Pages"], "");
+            _clearPages.Watermark = W["Print_AllPages"];
+            var clearHint = K.Text(W["Stamp_ClearHint"], 13, "DimTextBrush");
+            clearHint.Margin = new(0, 4, 0, 0);
+            _clear = new StackPanel
+            {
+                Children =
+                {
+                    clearHint,
+                    Label("Stamp_Position"), _clearSpots,
+                    Label("Stamp_AreaWidth"), _clearWidths,
+                    Label("Stamp_AreaHeight"), _clearHeights,
+                    Label("Stamp_Pages"), Spaced(K.Field(_clearPages)),
+                },
+            };
+            body.Children.Add(_clear);
             _wrong = Dialogs.Wrong(K);
             body.Children.Add(_wrong);
             var go = K.Primary("tick", W["Tf_Apply"], Apply, words: true);
@@ -211,6 +240,21 @@ namespace KillerPDF.Screens
             Fill(_markSpots, MarkSpots, s => s == _markSpot, Named, s => _markSpot = s);
             Fill(_angles, Angles, a => a == _angle, a => Number(a) + "°", a => _angle = a);
             Fill(_opacities, Opacities, o => o == _opacity, Percent, o => _opacity = o);
+            _clear.IsVisible = _clearing;
+            Fill(_clearSpots, MarkSpots, s => s == _clearSpot, Named, s => _clearSpot = s);
+            Fill(_clearWidths, ClearWidths, w => w == _clearWidth, Percent, w => _clearWidth = w);
+            Fill(_clearHeights, ClearHeights, h => h == _clearHeight, Percent, h => _clearHeight = h);
+        }
+
+        /// <summary>Where the area to clear sits, in parts of the page as shown, inside the margins the stamps keep,
+        /// as on Windows.</summary>
+        internal static Rect ClearArea(Spot spot, double width, double height)
+        {
+            double w = Math.Clamp(width, 0.01, 1), h = Math.Clamp(height, 0.01, 1);
+            const double mx = 0.05, my = 0.04;
+            double x = spot is Spot.TopLeft or Spot.BottomLeft ? mx : spot is Spot.TopRight or Spot.BottomRight ? 1 - w - mx : (1 - w) / 2;
+            double y = spot is Spot.TopLeft or Spot.TopCenter or Spot.TopRight ? my : spot == Spot.Center ? (1 - h) / 2 : 1 - h - my;
+            return new Rect(Math.Clamp(x, 0, 1 - w), Math.Clamp(y, 0, 1 - h), w, h);
         }
 
         private void Fill<T>(WrapPanel panel, IEnumerable<T> values, Func<T, bool> chosen, Func<T, string> name, Action<T> choose)
@@ -243,7 +287,8 @@ namespace KillerPDF.Screens
             int count = reading.File.Pages.Count;
             var numbered = _numbering ? Burning.Range(_numberPages.Text, count) : [];
             var marked = _marking ? Burning.Range(_markPages.Text, count) : [];
-            if (numbered.Count + marked.Count == 0) { _wrong.Say(W["Print_NoPages"]); return; }
+            var cleared = _clearing ? Burning.Range(_clearPages.Text, count) : [];
+            if (numbered.Count + marked.Count + cleared.Count == 0) { _wrong.Say(W["Print_NoPages"]); return; }
             if (!int.TryParse((_start.Text ?? "").Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out int start)) start = 1;
             string format = string.IsNullOrEmpty(_format.Text) ? "{n}" : _format.Text;
             string words = _text.Text ?? "";
@@ -253,13 +298,52 @@ namespace KillerPDF.Screens
                 words, _isPicture ? _picture : null, _markSpot, _markSize, _scale, _angle, _opacity, _markColor);
             App.Close(this);
             int pages = numbered.Union(marked).Count();
-            Stamping = Run(viewer, file => stamp.Write(file, numbered, marked, text => Marks.FontFor(fonts, text), App.Host.Jpeg), pages);
+            var area = ClearArea(_clearSpot, _clearWidth, _clearHeight);
+            Stamping = Run(viewer, cleared, area, pages == 0 ? null : file => stamp.Write(file, numbered, marked, text => Marks.FontFor(fonts, text), App.Host.Jpeg), pages);
         }
 
-        private async Task Run(DocumentView viewer, Func<PdfFile, byte[]?> change, int pages)
+        // The area cleared first, when it is on, and then the stamps; a clear that is turned down leaves the pages
+        // as they were and puts no stamps on.
+        private async Task Run(DocumentView viewer, IReadOnlySet<int> cleared, Rect area, Func<PdfFile, byte[]?>? change, int pages)
         {
-            await viewer.Change(change);
-            App.Toast(W.Of("Stamp_Applied", pages));
+            string said = "";
+            if (cleared.Count > 0)
+            {
+                await viewer.Marking;
+                var file = viewer.File;
+                var regions = cleared.Select(p =>
+                {
+                    var page = file.Info[p];
+                    var on = Redacting.Area(page, area);
+                    return new PdfRedactionRegion(p, new PdfContentBounds(on.Left - page.Left, on.Bottom - page.Bottom, on.Right - page.Left, on.Top - page.Bottom));
+                }).ToList();
+                try
+                {
+                    var pictures = await Task.Run(() => Redacting.PicturePages(file, regions));
+                    if (pictures.Count > 0 && !await Dialogs.Ask(App, W["Stamp_Suffix"],
+                            W.Of("Stamp_ClearRasterPrompt", string.Join(", ", pictures.Select(p => (p + 1).ToString(App.Host.Region)))), "redact", W["Redact_ConvertAll"]))
+                        return;
+                    var (bytes, result) = await Task.Run(() => Redacting.Apply(file, regions, pictures, removeOnly: true));
+                    var unread = result.PagesWithUnreadImages;
+                    if (unread.Count > 0 && !await Dialogs.Ask(App, W["Stamp_Suffix"],
+                            W.Of(unread.Count == 1 ? "Redact_UnreadImage" : "Redact_UnreadImages", string.Join(", ", unread.Select(p => (p + 1).ToString(App.Host.Region)))), "redact", W["Btn_OK"]))
+                        return;
+                    await viewer.Change(now => ReferenceEquals(now, file) ? bytes : null);
+                    said = W.Of("Stamp_Cleared", cleared.Count);
+                }
+                catch (Exception ex) when (ex is FormatException or InvalidOperationException or NotSupportedException or ArgumentException)
+                {
+                    App.Host.Log(ex);
+                    App.Toast(W.Of("Stamp_ClearFailed", ex.Message));
+                    return;
+                }
+            }
+            if (change != null)
+            {
+                await viewer.Change(change);
+                said = said.Length == 0 ? W.Of("Stamp_Applied", pages) : said + ". " + W.Of("Stamp_Applied", pages);
+            }
+            App.Toast(said);
         }
     }
 

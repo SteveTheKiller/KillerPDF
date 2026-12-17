@@ -24,4 +24,5 @@
     <sys:String x:Key="Str_Phone_Bates">Penomoran Bates</sys:String>
     <sys:String x:Key="Str_Phone_BatesLetters">Nomor Bates hanya boleh memakai huruf Latin, angka, dan simbol.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Abu-abu</sys:String>
+    <sys:String x:Key="Str_Phone_RedactArea">Tandai area</sys:String>
 </ResourceDictionary>

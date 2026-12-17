@@ -24,4 +24,5 @@
     <sys:String x:Key="Str_Phone_Bates">Bates-Nummerierung</sys:String>
     <sys:String x:Key="Str_Phone_BatesLetters">Bates-Nummern dürfen nur lateinische Buchstaben, Ziffern und Zeichen enthalten.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Grau</sys:String>
+    <sys:String x:Key="Str_Phone_RedactArea">Bereich markieren</sys:String>
 </ResourceDictionary>

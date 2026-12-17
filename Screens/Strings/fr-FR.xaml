@@ -24,4 +24,5 @@
     <sys:String x:Key="Str_Phone_Bates">Numérotation Bates</sys:String>
     <sys:String x:Key="Str_Phone_BatesLetters">Les numéros Bates ne peuvent contenir que des lettres latines, des chiffres et des symboles.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Gris</sys:String>
+    <sys:String x:Key="Str_Phone_RedactArea">Marquer une zone</sys:String>
 </ResourceDictionary>
