@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Przeciągnij narożniki na krawędzie kartki.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Przeciągnij ramkę na miejsce, a jej róg, aby zmienić rozmiar.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Każda strona staje się obrazem w nowym pliku, więc nie da się na niej nic zmienić. Otwarty dokument pozostaje bez zmian.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Numeracja Bates</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">Numery Bates mogą zawierać tylko litery łacińskie, cyfry i symbole.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">Szary</sys:String>
 </ResourceDictionary>

@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">모서리를 종이 가장자리로 끌어 놓으세요.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">상자를 원하는 위치로 끌고, 모서리를 끌어 크기를 조절하세요.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">각 페이지가 새 파일에서 그림이 되므로 그 안의 어떤 것도 바꿀 수 없습니다. 열려 있는 문서는 그대로 남습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Bates 번호 매기기</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">Bates 번호에는 라틴 문자, 숫자, 기호만 쓸 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">회색</sys:String>
 </ResourceDictionary>

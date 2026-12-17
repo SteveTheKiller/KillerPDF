@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">কোণগুলি কাগজের প্রান্তে টেনে আনুন।</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">বাক্সটি তার জায়গায় টেনে আনুন, আর আকার বদলাতে এর কোণ টানুন।</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">প্রতিটি পৃষ্ঠা একটি নতুন ফাইলে ছবি হয়ে যায়, তাই এতে কিছুই বদলানো যায় না। খোলা নথিটি যেমন আছে তেমনই থাকে।</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Bates নম্বরিং</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">Bates নম্বরে শুধু লাতিন অক্ষর, অঙ্ক আর চিহ্ন ব্যবহার করা যায়।</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">ধূসর</sys:String>
 </ResourceDictionary>

@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Ziehen Sie die Ecken auf die Ränder des Papiers.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Ziehen Sie den Rahmen an seine Stelle und an der Ecke, um die Größe zu ändern.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Jede Seite wird in einer neuen Datei zum Bild, sodass sich darauf nichts mehr ändern lässt. Das geöffnete Dokument bleibt, wie es ist.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Bates-Nummerierung</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">Bates-Nummern dürfen nur lateinische Buchstaben, Ziffern und Zeichen enthalten.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">Grau</sys:String>
 </ResourceDictionary>

@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Húzza a sarkokat a papír széleire.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Húzza a keretet a helyére, a méretezéshez pedig a sarkát.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Minden oldal képpé válik egy új fájlban, így semmi sem módosítható rajta. A megnyitott dokumentum változatlan marad.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Bates-számozás</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">A Bates-számok csak latin betűket, számjegyeket és jeleket tartalmazhatnak.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">Szürke</sys:String>
 </ResourceDictionary>

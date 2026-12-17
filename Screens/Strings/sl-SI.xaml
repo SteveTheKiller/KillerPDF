@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Povlecite vogale na robove papirja.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Povlecite okvir na mesto, za spremembo velikosti pa povlecite njegov vogal.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Vsaka stran postane slika v novi datoteki, zato na njej ni mogoče ničesar spremeniti. Odprti dokument ostane takšen, kot je.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Oštevilčenje Bates</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">Številke Bates lahko vsebujejo samo latinične črke, števke in simbole.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">Siva</sys:String>
 </ResourceDictionary>

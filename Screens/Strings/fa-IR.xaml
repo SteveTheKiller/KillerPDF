@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">گوشه‌ها را روی لبه‌های کاغذ بکشید.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">کادر را به جای خودش بکشید و برای تغییر اندازه، گوشه‌اش را بکشید.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">هر صفحه در یک فایل تازه به تصویر تبدیل می‌شود، پس چیزی در آن قابل تغییر نیست. سند باز همان‌طور که هست می‌ماند.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">شماره‌گذاری Bates</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">شماره‌های Bates فقط می‌توانند حروف لاتین، رقم و نماد داشته باشند.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">خاکستری</sys:String>
 </ResourceDictionary>

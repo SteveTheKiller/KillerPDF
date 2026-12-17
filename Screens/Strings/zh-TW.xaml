@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">將四個角拖到紙張邊緣。</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">將方框拖到位置上，拖曳它的角可調整大小。</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">每一頁都會在新檔案中變成圖片，因此頁面上的內容都無法再變更。開啟的文件保持不變。</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Bates 編號</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">Bates 編號只能使用拉丁字母、數字和符號。</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">灰色</sys:String>
 </ResourceDictionary>

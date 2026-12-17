@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Seret sudut-sudut ke tepi kertas.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Seret kotak ke tempatnya, lalu seret sudutnya untuk mengubah ukuran.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Setiap halaman menjadi gambar di file baru, jadi tidak ada yang bisa diubah di dalamnya. Dokumen yang terbuka tetap seperti semula.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Penomoran Bates</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">Nomor Bates hanya boleh memakai huruf Latin, angka, dan simbol.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">Abu-abu</sys:String>
 </ResourceDictionary>

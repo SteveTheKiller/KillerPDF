@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Kéo các góc tới mép tờ giấy.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Kéo khung đến đúng chỗ, rồi kéo góc của nó để đổi kích thước.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Mỗi trang trở thành một hình ảnh trong tệp mới, nên không thể thay đổi gì trên đó. Tài liệu đang mở vẫn giữ nguyên.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Đánh số Bates</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">Số Bates chỉ được dùng chữ Latinh, chữ số và ký hiệu.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">Xám</sys:String>
 </ResourceDictionary>

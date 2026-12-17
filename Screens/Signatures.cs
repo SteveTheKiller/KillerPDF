@@ -161,6 +161,15 @@ namespace KillerPDF.Screens
         /// is drawn is upright on the screen however the page is turned.</summary>
         internal static byte[] Stamp(PdfFile file, int index, Rect part, Action<PdfContentStreamBuilder, double, double> draw, string contents)
         {
+            var (x, y, pw, ph, form) = Form(file, index, part, draw);
+            return new PdfIncrementalAnnotationEditor(file.Document).AddStamp(index, x, y, pw, ph, form, contents).Build();
+        }
+
+        /// <summary>A drawing for a part of a page as it is shown, turned onto the page's own space, with where it
+        /// goes on the page.</summary>
+        internal static (double X, double Y, double Width, double Height, PdfFormXObject Form) Form(PdfFile file, int index, Rect part,
+            Action<PdfContentStreamBuilder, double, double> draw)
+        {
             var page = file.Info[index];
             var shown = file.Pages[index];
             double sw = part.Width * shown.Width, sh = part.Height * shown.Height;
@@ -178,7 +187,7 @@ namespace KillerPDF.Screens
             var content = new PdfContentStreamBuilder().SaveState().Transform(ma, mb, mc, md, me, mf);
             draw(content, sw, sh);
             content.RestoreState();
-            return new PdfIncrementalAnnotationEditor(file.Document).AddStamp(index, x, y, pw, ph, new PdfFormXObject(pw, ph, content), contents).Build();
+            return (x, y, pw, ph, new PdfFormXObject(pw, ph, content));
         }
 
         /// <summary>A picture as it goes into the file: a photo as JPEG where the system makes one, anything with

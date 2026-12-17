@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Arraste os cantos até as bordas do papel.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Arraste a caixa até o lugar e arraste o canto dela para mudar o tamanho.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Cada página vira uma imagem em um arquivo novo, então nada nela pode ser alterado. O documento aberto continua como está.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Numeração Bates</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">Os números Bates só podem ter letras latinas, algarismos e símbolos.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">Cinza</sys:String>
 </ResourceDictionary>

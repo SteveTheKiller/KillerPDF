@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">اسحب الزوايا إلى حواف الورقة.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">اسحب المربع إلى مكانه، واسحب زاويته لتغيير حجمه.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">تصبح كل صفحة صورة في ملف جديد، فلا يمكن تغيير أي شيء فيها. يبقى المستند المفتوح كما هو.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">ترقيم Bates</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">لا يمكن أن تحتوي أرقام Bates إلا على حروف لاتينية وأرقام ورموز.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">رمادي</sys:String>
 </ResourceDictionary>

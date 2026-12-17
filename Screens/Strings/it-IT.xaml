@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Trascina gli angoli sui bordi del foglio.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Trascina il riquadro al suo posto e trascina l'angolo per ridimensionarlo.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Ogni pagina diventa un'immagine in un nuovo file, quindi non si può più modificare nulla. Il documento aperto resta com'è.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Numerazione Bates</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">I numeri Bates possono contenere solo lettere latine, cifre e simboli.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">Grigio</sys:String>
 </ResourceDictionary>

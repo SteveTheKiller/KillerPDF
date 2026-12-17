@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Перетягніть кути на краї аркуша.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Перетягніть рамку на місце, а її кут, щоб змінити розмір.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Кожна сторінка стає зображенням у новому файлі, тож на ній нічого не можна змінити. Відкритий документ лишається як є.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Нумерація Bates</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">У номерах Bates можуть бути лише латинські літери, цифри й символи.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">Сірий</sys:String>
 </ResourceDictionary>

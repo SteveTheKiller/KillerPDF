@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Köşeleri kâğıdın kenarlarına sürükleyin.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Kutuyu yerine sürükleyin, boyutunu değiştirmek için köşesini sürükleyin.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Her sayfa yeni bir dosyada resme dönüşür, bu yüzden üzerinde hiçbir şey değiştirilemez. Açık belge olduğu gibi kalır.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Bates numaralandırma</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">Bates numaralarında yalnızca Latin harfleri, rakamlar ve simgeler olabilir.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">Gri</sys:String>
 </ResourceDictionary>

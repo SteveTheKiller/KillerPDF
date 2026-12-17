@@ -21,4 +21,7 @@
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Přetáhněte rohy na okraje papíru.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Přetáhněte rámeček na místo a tažením za roh změňte jeho velikost.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Každá stránka se v novém souboru stane obrázkem, takže na ní nic nejde změnit. Otevřený dokument zůstane, jak je.</sys:String>
+    <sys:String x:Key="Str_Phone_Bates">Číslování Bates</sys:String>
+    <sys:String x:Key="Str_Phone_BatesLetters">Čísla Bates mohou obsahovat jen latinská písmena, číslice a symboly.</sys:String>
+    <sys:String x:Key="Str_Phone_Gray">Šedá</sys:String>
 </ResourceDictionary>
