@@ -103,7 +103,9 @@ namespace KillerPDF.Screens
             return (key == null ? bytes : PdfDocumentEncryptionWriter.EncryptUnder(PdfDocument.Open(bytes), key), result);
         }
 
-        private static PdfDocument Plain(PdfFile file, out PdfEncryptionSnapshot? key)
+        /// <summary>The file's document read plain, with the key that encrypts it again, or null when it is not
+        /// encrypted.</summary>
+        internal static PdfDocument Plain(PdfFile file, out PdfEncryptionSnapshot? key)
         {
             var document = file.Document;
             key = document.IsEncrypted ? document.CaptureEncryption() : null;
@@ -191,7 +193,7 @@ namespace KillerPDF.Screens
 
         private bool OverlayFits()
         {
-            if (string.IsNullOrWhiteSpace(Redacting.Overlay) || PdfContentRedaction.SupportsOverlayText(Redacting.Overlay.Trim())) { _wrong.Say(null); return true; }
+            if (string.IsNullOrWhiteSpace(Redacting.Overlay) || PdfContentRedaction.SupportsOverlayText(Redacting.Overlay.Trim())) { _wrong.IsVisible = false; return true; }
             _wrong.Say(W["RedactProps_Unsupported"]);
             return false;
         }

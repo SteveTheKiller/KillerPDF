@@ -96,13 +96,13 @@ namespace KillerPDF.Screens
     {
         private CancellationTokenSource? _stop;
         protected readonly TextBlock Status;
-        protected readonly TextBlock Wrong;
+        protected readonly TextBlock Problem;
 
         protected CopyPage(AppView app) : base(app)
         {
             Status = K.Text("", 14, "MutedTextBrush");
             Status.Margin = new(0, 12, 0, 0);
-            Wrong = Dialogs.Wrong(K);
+            Problem = Wrong();
         }
 
         /// <summary>Done when the copy is written, or was not.</summary>
@@ -119,7 +119,7 @@ namespace KillerPDF.Screens
 
         private async Task Run(PdfFile file, string name, string working, Func<PdfFile, Action<string>, CancellationToken, byte[]> make, Func<Picked, byte[], string> done)
         {
-            Wrong.IsVisible = false;
+            Problem.IsVisible = false;
             if (await App.PickSaveTarget(name) is not { Write: { } into } target) return;
             _stop = new CancellationTokenSource();
             var stop = _stop.Token;
@@ -138,7 +138,7 @@ namespace KillerPDF.Screens
             {
                 App.Host.Log(ex);
                 Status.Text = "";
-                Wrong.Say(Failed + " " + ex.Message);
+                Problem.Say(Failed + " " + ex.Message);
             }
         }
 
@@ -185,7 +185,7 @@ namespace KillerPDF.Screens
             body.Children.Add(Line(W["Protect_AllowPrint"], null, K.Switch(_print, W["Protect_AllowPrint"], on => _print = on)));
             body.Children.Add(Line(W["Protect_AllowCopy"], null, K.Switch(_copy, W["Protect_AllowCopy"], on => _copy = on)));
             body.Children.Add(Line(W["Protect_AllowEdit"], null, K.Switch(_edit, W["Protect_AllowEdit"], on => _edit = on)));
-            body.Children.Add(Wrong);
+            body.Children.Add(Problem);
             body.Children.Add(Status);
             var go = K.Primary("lock", W["Protect_Protect"], Protect, words: true);
             go.Margin = new(0, 20, 0, 0);
@@ -204,8 +204,8 @@ namespace KillerPDF.Screens
         private async void Protect()
         {
             string open = _open.Text ?? "", owner = _owner.Text ?? "";
-            if (open.Length == 0 && owner.Length == 0) { Wrong.Say(W["Protect_NeedPassword"]); return; }
-            if (open != (_confirm.Text ?? "")) { Wrong.Say(W["Protect_Mismatch"]); return; }
+            if (open.Length == 0 && owner.Length == 0) { Problem.Say(W["Protect_NeedPassword"]); return; }
+            if (open != (_confirm.Text ?? "")) { Problem.Say(W["Protect_Mismatch"]); return; }
             var file = App.Reading!.File;
             if (IsSigned(file) && !await Dialogs.Ask(App, W.Short("Menu_ProtectDocument"), W["Protect_SignedWarning"], "lock", W["Btn_OK"])) return;
             // Left empty, the permissions password is one nobody knows, so the limits stay.
@@ -245,7 +245,7 @@ namespace KillerPDF.Screens
             _dpis.Margin = _qualities.Margin = new(0, 6, 0, 0);
             _pictures = new StackPanel { Children = { Label("ExportImg_Dpi"), _dpis, Label("Reduce_Quality"), _qualities } };
             body.Children.Add(_pictures);
-            body.Children.Add(Wrong);
+            body.Children.Add(Problem);
             body.Children.Add(Status);
             var go = K.Primary("shrink",W["Reduce_Title"], Reduce, words: true);
             go.Margin = new(0, 20, 0, 0);
@@ -327,7 +327,7 @@ namespace KillerPDF.Screens
             body.Children.Add(Line(W["Flatten_Grain"], null, K.Switch(_grain, W["Flatten_Grain"], on => _grain = on)));
             body.Children.Add(Line(W["Flatten_SoftFocus"], null, K.Switch(_soft, W["Flatten_SoftFocus"], on => _soft = on)));
             body.Children.Add(Line(W["Flatten_EdgeShadow"], null, K.Switch(_shadow, W["Flatten_EdgeShadow"], on => _shadow = on)));
-            body.Children.Add(Wrong);
+            body.Children.Add(Problem);
             body.Children.Add(Status);
             var go = K.Primary("flatten", W["Dlg_SaveFlattened"], Flatten, words: true);
             go.Margin = new(0, 20, 0, 0);

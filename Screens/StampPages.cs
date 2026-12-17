@@ -120,7 +120,7 @@ namespace KillerPDF.Screens
             _format = Boxed(W["Stamp_Format"], "{n}");
             _start = Boxed(W["Stamp_StartAt"], "1", digits: true);
             _numberPages = Boxed(W["Stamp_Pages"], "");
-            _numberPages.Watermark = W["Print_AllPages"];
+            _numberPages.PlaceholderText = W["Print_AllPages"];
             var hint = K.Text(W["Stamp_Hint"], 13, "DimTextBrush");
             hint.Margin = new(0, 4, 0, 0);
             _numbers = new StackPanel
@@ -143,7 +143,7 @@ namespace KillerPDF.Screens
             body.Children.Add(markLine);
             _text = Boxed(W["Stamp_WmTextLabel"], W["Stamp_DefaultText"]);
             _markPages = Boxed(W["Stamp_Pages"], "");
-            _markPages.Watermark = W["Print_AllPages"];
+            _markPages.PlaceholderText = W["Print_AllPages"];
             _pictureName = K.Text("", 14, "MutedTextBrush");
             _textPart = new StackPanel { Children = { Label("Stamp_WmTextLabel"), Spaced(K.Field(_text)), Label("Stamp_FontSize"), _markSizes, Label("Stamp_Color"), _markColors } };
             _picturePart = new StackPanel { Children = { K.Row(W.Short("Stamp_ChooseImage"), Choose, "image"), _pictureName, Label("Stamp_Scale"), _scales } };
@@ -165,7 +165,7 @@ namespace KillerPDF.Screens
             clearLine.Margin = new(0, 12, 0, 0);
             body.Children.Add(clearLine);
             _clearPages = Boxed(W["Stamp_Pages"], "");
-            _clearPages.Watermark = W["Print_AllPages"];
+            _clearPages.PlaceholderText = W["Print_AllPages"];
             var clearHint = K.Text(W["Stamp_ClearHint"], 13, "DimTextBrush");
             clearHint.Margin = new(0, 4, 0, 0);
             _clear = new StackPanel

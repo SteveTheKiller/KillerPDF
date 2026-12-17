@@ -187,7 +187,10 @@ namespace KillerPDF.Screens
         private (bool Sizing, Point From, Rect Was)? _dragging;
 
         /// <param name="aspect">Width over height of what is placed, kept as it is sized; zero or less lets it take any shape.</param>
-        internal PlacePage(AppView app, string title, Control face, double aspect, double width, Func<PdfFile, int, Rect, byte[]> write) : base(app)
+        /// <param name="extra">Choices shown under the hint, such as which pages it goes on.</param>
+        /// <param name="start">Where the box starts, in parts of the page; otherwise in the middle, as wide as asked.</param>
+        internal PlacePage(AppView app, string title, Control face, double aspect, double width, Func<PdfFile, int, Rect, byte[]> write,
+            Control? extra = null, Rect? start = null) : base(app)
         {
             _write = write;
             _aspect = aspect;
@@ -216,14 +219,21 @@ namespace KillerPDF.Screens
             var bottom = new Grid { ColumnDefinitions = new("Auto,*,Auto"), Height = 56, Margin = new(6, 0), Children = { _previous, _where, _next } };
             Grid.SetColumn(_where, 1);
             Grid.SetColumn(_next, 2);
-            var body = new Grid { RowDefinitions = new("Auto,*,Auto"), Children = { hint, _stage, bottom } };
+            Control top = hint;
+            if (extra != null)
+            {
+                extra.Margin = new(18, 0, 18, 8);
+                top = new StackPanel { Children = { hint, extra } };
+            }
+            var body = new Grid { RowDefinitions = new("Auto,*,Auto"), Children = { top, _stage, bottom } };
             Grid.SetRow(_stage, 1);
             Grid.SetRow(bottom, 2);
             _stage.Margin = new(12, 0);
             // A page is the same way around in every language, and so is where a finger drags on it.
             _stage.FlowDirection = FlowDirection.LeftToRight;
             Child = Titled(title, body, K.Act("tick", W["Btn_OK"], Put), scrolls: false);
-            Start(width);
+            if (start is { } part) { _part = Kept(part); Draw(); }
+            else Start(width);
         }
 
         /// <summary>Done when the stamp is in the file and the pages are drawn from it.</summary>
