@@ -1177,6 +1177,7 @@ namespace KillerPDF.Screens
                 (document, words) => Services.LocalizedReports.Signatures(CertificatesPage.Catalog(_app).Inspect(document), words)));
             Tool("CertCatalog_Title", "lock", () => _app.Show(new CertificatesPage(_app)));
             Tool("DocumentTools_Measurements", "measure", () => _app.Show(new MeasurementsPage(_app)));
+            Tool("DocumentTools_ProductionLayouts", "pages", () => ProductionPage.Card(_app));
             Tool("DocumentTools_FormData", "textbox", () => ToolCards.FormData(_app));
             Tool("DocumentTools_BookmarkData", "outline", () => ToolCards.BookmarkData(_app));
             if (_app.Host.Camera != null) list.Children.Add(k.Row(k.W["Scan_Start"],() => { _view.ShowPanel(false); _app.Scan(); }, "camera"));
