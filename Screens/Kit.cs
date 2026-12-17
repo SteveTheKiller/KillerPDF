@@ -294,15 +294,18 @@ namespace KillerPDF.Screens
         /// name, so a screen reader hears it once.</summary>
         internal Control Wordmark(double size)
         {
-            var mark = new StackPanel
+            // One line of two runs, so both words stand on the same baseline. Two blocks centered on each other
+            // drop the bigger word below the smaller one.
+            var mark = new TextBlock
             {
-                Orientation = Orientation.Horizontal,
                 FlowDirection = FlowDirection.LeftToRight,
-                Children =
-                {
-                    new TextBlock { Text = "Killer", FontFamily = Punktype, FontSize = size, Foreground = P.Flat("TextBrush"), VerticalAlignment = VerticalAlignment.Center },
-                    new TextBlock { Text = "PDF", FontFamily = Lacquer, FontSize = size * 1.5, Foreground = P.Flat("AccentLogo"), VerticalAlignment = VerticalAlignment.Center },
-                },
+                VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.NoWrap,
+            };
+            mark.Inlines = new Avalonia.Controls.Documents.InlineCollection
+            {
+                new Avalonia.Controls.Documents.Run("Killer") { FontFamily = Punktype, FontSize = size, Foreground = P.Flat("TextBrush") },
+                new Avalonia.Controls.Documents.Run("PDF") { FontFamily = Lacquer, FontSize = size * 1.5, Foreground = P.Flat("AccentLogo") },
             };
             AutomationProperties.SetName(mark, "KillerPDF");
             return mark;
