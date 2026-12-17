@@ -313,6 +313,24 @@ namespace KillerPDF.Screens
             return done.Task;
         }
 
+        /// <summary>Several lines of text, one answer a line, as the desktop's PromptLines asks. Null when canceled.</summary>
+        internal static Task<string?> Lines(AppView app, string title, string body, string yes)
+        {
+            var done = new TaskCompletionSource<string?>();
+            var k = app.Kit;
+            var content = Head(k, title, body);
+            var dialog = new Dialog(app, content);
+            var box = k.Box("");
+            (box.AcceptsReturn, box.TextWrapping, box.MinHeight) = (true, Avalonia.Media.TextWrapping.Wrap, 96);
+            AutomationProperties.SetName(box, title);
+            string? answer = null;
+            content.Children.Add(k.Field(box));
+            content.Children.Add(Answers(Cancel(app, () => app.Close(dialog)), k.Act("tick", yes, () => { answer = box.Text ?? ""; app.Close(dialog); })));
+            app.Show(dialog, () => done.TrySetResult(answer));
+            Kit.Focus(box);
+            return done.Task;
+        }
+
         /// <summary>A document with changes is about to go. True saves first, false lets the changes go, and
         /// null, from Cancel or Back, keeps the document open.</summary>
         internal static Task<bool?> Unsaved(AppView app, string document)

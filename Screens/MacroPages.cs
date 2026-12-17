@@ -73,13 +73,14 @@ namespace KillerPDF.Screens
         /// <summary>The engine's own steps and the ones the desktop hands to the app, done the phone's way: text is
         /// read with the downloaded languages, a redaction takes out the areas marked in the file, and a merge reads
         /// the records chosen when the macro runs.</summary>
-        internal static PdfMacroDispatcher Dispatcher(AppView app, IReadOnlyList<IReadOnlyDictionary<string, string?>>? records = null)
+        internal static PdfMacroDispatcher Dispatcher(AppView app, IReadOnlyList<IReadOnlyDictionary<string, string?>>? records = null,
+            IReadOnlyCollection<string>? terms = null)
         {
             var fonts = app.Host.FontFiles;
             var registrations = new List<PdfMacroOperationRegistration>
             {
                 new(PdfMacroOperation.Save, (_, source, _, token) => { token.ThrowIfCancellationRequested(); return new PdfMacroOperationResult(source); }),
-                new(PdfMacroOperation.Redact, (_, source, _, token) => Redact(source, token)),
+                new(PdfMacroOperation.Redact, (_, source, _, token) => Redact(source, terms ?? [], token)),
                 new(PdfMacroOperation.Watermark, (step, source, _, token) => Watermark(step, source, fonts, app.Host.Jpeg, token)),
                 new(PdfMacroOperation.Resize, PdfResizeMacro.Execute),
                 new(PdfMacroOperation.ConvertColor, (step, source, values, token) => PdfColorConversionMacro.Execute(step, source, values, token)),
@@ -88,17 +89,37 @@ namespace KillerPDF.Screens
             if (records != null)
                 registrations.Add(new(PdfMacroOperation.DataMerge, (step, source, _, token) => PdfDataMergeMacro.Execute(step, source, records, token,
                     _ => throw new NotSupportedException(app.Kit.W["Repair_Figure"]))));
+            // The languages are downloaded at the start of a run when they are missing, so the step is there whenever
+            // the phone can read text.
             string languages = string.Join("+", OcrLanguages.Chosen(app.Kit.W).Where(c => OcrLanguages.Has(app.Host, c)));
-            if (app.Host.Reader is { } make && languages.Length > 0)
-                registrations.Add(new(PdfMacroOperation.Ocr, (_, source, _, token) => Recognize(source, make(OcrLanguages.Folder(app.Host), languages), fonts, token)));
+            if (app.Host.Reader is { } make)
+                registrations.Add(new(PdfMacroOperation.Ocr, (_, source, _, token) => languages.Length == 0
+                    ? throw new InvalidOperationException(app.Kit.W["Lbl_Ocr"] + " (" + app.Kit.W["Macro_NotAvailable"] + ")")
+                    : Recognize(source, make(OcrLanguages.Folder(app.Host), languages), fonts, token)));
             return new PdfMacroDispatcher(registrations);
         }
 
-        private static PdfMacroOperationResult Redact(ReadOnlyMemory<byte> source, CancellationToken token)
+        /// <summary>The words asked for at the start of the run, one a line, as the desktop splits them.</summary>
+        internal static string[] Terms(string text) =>
+            [.. text.Replace("\r", "").Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).Distinct(StringComparer.Ordinal)];
+
+        // The words asked for at the start of the run and the areas marked with the Redact tool, as the desktop's
+        // Redact step removes them (Services/MacroRedactionPass.cs), found with the phone's Find and Redact search.
+        private static PdfMacroOperationResult Redact(ReadOnlyMemory<byte> source, IReadOnlyCollection<string> terms, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             var file = PdfFile.Open(source.ToArray(), "macro.pdf");
             var regions = Redacting.Regions(file);
+            if (terms.Count > 0)
+            {
+                var reader = new PdfPageContentReader(file.Document);
+                var pages = new List<PdfPageContent?>(file.Pages.Count);
+                for (int i = 0; i < file.Pages.Count; i++) pages.Add(reader.Read(i));
+                foreach (string term in terms)
+                    foreach (var match in PdfRedactionSearch.Find(pages, new PdfRedactionSearchOptions { Kind = PdfRedactionSearchKind.ExactText, Query = term }, token).Matches)
+                        foreach (var area in match.Areas.Count > 0 ? match.Areas : [match.Bounds])
+                            regions.Add(new PdfRedactionRegion(match.PageIndex, area));
+            }
             if (regions.Count == 0) return new PdfMacroOperationResult(source);
             return new PdfMacroOperationResult(Redacting.Apply(file, regions, [.. Redacting.PicturePages(file, regions)]).Bytes);
         }
@@ -488,7 +509,8 @@ namespace KillerPDF.Screens
             var duplicate = K.Act("page", W["Macro_Duplicate"], Duplicate, "PrimaryBrush", words: true);
             var export = K.Act("saveas", W["ExportImg_Export"], () => _ = Export(), "PrimaryBrush", words: true);
             var delete = K.Act("trash", W["Ctx_BmDelete"], () => _ = Delete(), "MutedTextBrush", words: true);
-            var actions = new StackPanel { Spacing = 4, Margin = new(0, 12, 0, 0), Children = { save, duplicate, export, delete } };
+            var batch = K.Act("open", W["Macro_Batch"], Batch, "PrimaryBrush", words: true);
+            var actions = new StackPanel { Spacing = 4, Margin = new(0, 12, 0, 0), Children = { batch, save, duplicate, export, delete } };
             Fill();
             Child = Titled(W["DocumentTools_Macros"], new StackPanel
             {
@@ -633,9 +655,18 @@ namespace KillerPDF.Screens
                 try { records = DataMergePage.Records(data.Name, data.Bytes); }
                 catch (Exception ex) when (ex is not OutOfMemoryException) { _wrong.Say(W["Macro_Failed"] + " " + ex.Message); return; }
             }
+            if (macro.Steps.Any(s => s.Operation == PdfMacroOperation.Ocr) && !await Languages()) return;
+            string[]? terms = null;
+            if (macro.Steps.Any(s => s.Operation == PdfMacroOperation.Redact))
+            {
+                // As on the desktop: the words come first, then the run; areas marked on this document count too.
+                if (await Dialogs.Lines(App, W["Lbl_Redact"], W["Macro_RedactPrompt"], W["Btn_OK"]) is not { } text) return;
+                terms = Macros.Terms(text);
+                if (terms.Length == 0 && Redacting.Regions(reading.File).Count == 0) { _wrong.Say(W["Macro_RedactNothing"]); return; }
+            }
             string name = reading.File.Name;
             bool renames = macro.Steps.Any(s => s.Operation == PdfMacroOperation.Rename);
-            var dispatcher = Macros.Dispatcher(App, records);
+            var dispatcher = Macros.Dispatcher(App, records, terms);
             byte[] source = reading.File.Bytes;
             App.Toast(W["Macro_Running"]);
             PdfMacroRunReport report;
@@ -657,6 +688,106 @@ namespace KillerPDF.Screens
                 App.Toast(W.Of("Macro_Complete", files.Count == 1 ? files[0].OutputFileName! : files.Count.ToString(CultureInfo.CurrentCulture)));
             }
             App.Show(new ReportPage(App, W["DocumentTools_Macros"], LocalizedReports.MacroRun(report, o => W[Macros.TitleKey(o)], ReportPage.Words(W))));
+        }
+
+        /// <summary>Runs the macro over several picked PDFs, each result into one picked folder, as the desktop's
+        /// Run on selected PDFs does. A merge reads its own records, so it runs on the open document only.</summary>
+        internal void Batch()
+        {
+            if (!Save() || !Build(out var macro)) return;
+            if (macro.Steps.Any(s => !_supported.Contains(s.Operation))) { Shown(); return; }
+            if (macro.Steps.Any(s => s.Operation == PdfMacroOperation.DataMerge))
+            {
+                _wrong.Say(W[Macros.TitleKey(PdfMacroOperation.DataMerge)] + " (" + W["Macro_NotAvailable"] + ")");
+                return;
+            }
+            Running = Batching(macro);
+        }
+
+        private async Task Batching(PdfMacro macro)
+        {
+            _wrong.IsVisible = false;
+            var inputs = await App.PickDocuments();
+            if (inputs.Count == 0) return;
+            if (macro.Steps.Any(s => s.Operation == PdfMacroOperation.Ocr) && !await Languages()) return;
+            string[]? terms = null;
+            if (macro.Steps.Any(s => s.Operation == PdfMacroOperation.Redact))
+            {
+                // Marked areas belong to the open document, so a batch redacts only the words, as on the desktop.
+                if (await Dialogs.Lines(App, W["Lbl_Redact"], W["Macro_RedactPrompt"], W["Btn_OK"]) is not { } text) return;
+                terms = Macros.Terms(text);
+                if (terms.Length == 0) { _wrong.Say(W["Macro_RedactNothing"]); return; }
+            }
+            if (await App.PickFolder() is not { } folder) return;
+            var dispatcher = Macros.Dispatcher(App, null, terms);
+            bool renames = macro.Steps.Any(s => s.Operation == PdfMacroOperation.Rename);
+            var report = new System.Text.StringBuilder();
+            App.Toast(W["Macro_Running"]);
+            for (int index = 0; index < inputs.Count; index++)
+            {
+                var input = inputs[index];
+                report.AppendLine(input.Name);
+                try
+                {
+                    byte[] source;
+                    await using (var from = await input.Read())
+                    {
+                        using var copy = new MemoryStream();
+                        await from.CopyToAsync(copy);
+                        source = copy.ToArray();
+                    }
+                    int number = index + 1;
+                    var run = await Task.Run(() => dispatcher.RunReport(macro, [new ReadOnlyMemory<byte>(source)],
+                        renames ? PdfRenameMacro.CreateContext(input.Name, number) : null));
+                    var result = run.Results.Single();
+                    if (!result.Succeeded)
+                    {
+                        report.AppendLine(LocalizedReports.MacroRun(run, o => W[Macros.TitleKey(o)], ReportPage.Words(W)));
+                        continue;
+                    }
+                    string fallback = (Path.GetFileNameWithoutExtension(input.Name) is { Length: > 0 } stem ? stem : "document") + "-" + Macros.SafeFileName(macro.Name) + ".pdf";
+                    IReadOnlyList<PdfMacroOutput> made = result.Outputs
+                        ?? [new PdfMacroOutput(result.Data, result.OutputFileName ?? fallback) { Exports = result.Exports }];
+                    foreach (var file in made.SelectMany(PdfMacroExportFiles.Expand).Where(o => o.Succeeded))
+                    {
+                        await using var stream = await folder.Create(file.OutputFileName!);
+                        await stream.WriteAsync(file.Data!.Value);
+                        report.AppendLine(W.Of("Macro_Complete", file.OutputFileName!));
+                    }
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    App.Host.Log(ex);
+                    report.AppendLine(W["Macro_Failed"] + " " + ex.Message);
+                }
+                report.AppendLine();
+            }
+            App.Show(new ReportPage(App, W["Macro_Batch"], report.ToString().TrimEnd()));
+        }
+
+        // The OCR step's languages that are not on the phone are asked for and downloaded first, as the OCR screen
+        // and the desktop's run do.
+        private async Task<bool> Languages()
+        {
+            var missing = OcrLanguages.Chosen(W).Where(c => !OcrLanguages.Has(App.Host, c)).ToList();
+            if (missing.Count == 0) return true;
+            string names = string.Join(", ", missing.Select(OcrLanguages.NameOf));
+            if (!await Dialogs.Ask(App, W["Lbl_Ocr"], W.Of("Dlg_LangDownloadAsk", names), "tick", W["Btn_OK"])) return false;
+            bool best = OcrLanguages.Best;
+            Directory.CreateDirectory(OcrLanguages.Folder(App.Host));
+            foreach (string code in missing)
+            {
+                string name = OcrLanguages.NameOf(code);
+                App.Toast(W.Of("Busy_Downloading", name));
+                try { await App.Download(OcrLanguages.Address(code, best), OcrLanguages.File(App.Host, code), (_, _) => { }, CancellationToken.None); }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    _wrong.Say(W.Of("Err_LangDataFailed", name) + " " + ex.Message);
+                    return false;
+                }
+                OcrLanguages.MarkBest(code, best);
+            }
+            return true;
         }
 
         // One file is saved where the person picks, as on the desktop; a merge or a step that also exports makes
