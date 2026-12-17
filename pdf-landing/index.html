@@ -108,20 +108,29 @@ html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display
 .lin-note { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--text2); }
 .lin-note code, .lin-lead code { padding: 1px 5px; border-radius: 3px; background: var(--panel); font: 12px Consolas, monospace; color: var(--text); }
 .lin-lead { margin-bottom: 10px; font-size: 13.5px; line-height: 1.6; color: var(--text2); }
-.lin-os { display: flex; gap: 4px; }
-.lin-os button { padding: 6px 12px; border: 1px solid var(--pane-border); border-bottom: 0; border-radius: 6px 6px 0 0; background: transparent; color: var(--text2); font: inherit; font-size: 13px; cursor: pointer; }
-.lin-os button[aria-selected="true"] { background: rgba(0, 0, 0, 0.32); color: var(--accent); font-weight: 700; }
-.lin-term { position: relative; border: 1px solid var(--pane-border); border-radius: 0 6px 6px 6px; background: rgba(0, 0, 0, 0.32); }
+/* The repository tabs are the family's document tabs (landing-tabs.css .tab and .feature-stage): bare muted
+   labels with faded dividers; the open tab is the stage's own grained fill with a 1px outline, inverted
+   foot corners and the accent line, so tab and stage are one surface in every theme. */
+.lin-os { display: flex; flex-wrap: wrap; position: relative; z-index: 2; margin-bottom: -1px; padding-inline-end: 84px; }
+.lin-os button { position: relative; padding: 8px 15px 10px 13px; font: 13px var(--kt-font-ui); color: var(--muted); background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; white-space: nowrap; cursor: pointer; }
+.lin-os button:hover { color: var(--text); }
+.lin-os button:not([aria-selected="true"]):not(:last-child):not(:has(+ [aria-selected="true"]))::after { content: ""; position: absolute; right: 0; top: 24%; bottom: 24%; width: 1px; background: linear-gradient(180deg, transparent, var(--tab-line) 30%, var(--tab-line) 70%, transparent); }
+.lin-os button[aria-selected="true"] { color: var(--text); border-color: var(--tab-line); z-index: 3;
+  background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--accent) 70%, transparent) 12px calc(100% - 3px) / calc(100% - 24px) 2px no-repeat scroll,
+              var(--modal) var(--grain-img) repeat fixed; background-size: calc(100% - 24px) 2px, 256px 256px; }
+.lin-os button[aria-selected="true"]::before, .lin-os button[aria-selected="true"]::after { content: ""; position: absolute; bottom: 0; width: 7px; height: 7px; }
+.lin-os button[aria-selected="true"]::after { right: -7px; background: radial-gradient(circle at 100% 0, transparent 6px, var(--tab-line) 6px, var(--tab-line) 7px, var(--modal) 7px); }
+.lin-os button[aria-selected="true"]::before { left: -7px; background: radial-gradient(circle at 0 0, transparent 6px, var(--tab-line) 6px, var(--tab-line) 7px, var(--modal) 7px); }
+.lin-os button[aria-selected="true"]:first-child::before, .lin-os button[aria-selected="true"]:last-child::after { content: none; }
+.lin-term { position: relative; background: var(--modal) var(--grain-img) repeat fixed; background-size: 256px 256px; border: 1px solid var(--tab-line); border-radius: 7px; }
+/* The first tab stands on a square corner. */
+.lin-os:has(> button:first-child[aria-selected="true"]) + .lin-term { border-top-left-radius: 0; }
 .lin-term pre { margin: 0; padding: 14px 16px; }
 .lin-term pre[hidden] { display: none; }
 /* Long commands wrap inside the box. The prompt hangs in the left gutter, so a wrapped line lines up under its command. */
 .lin-term code { display: block; padding-left: 2ch; font: 12.5px/1.75 Consolas, 'Courier New', monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .lin-term .p { display: inline-block; width: 2ch; margin-left: -2ch; color: var(--accent); user-select: none; }
-/* Light: the dark wash would leave the accent on mid-gray, so the box is the page's own light panel and the accent is darkened to read on it. */
-html[data-theme="light"] .lin-term, html[data-theme="light"] .lin-os button[aria-selected="true"] { background: var(--panel); }
-html[data-theme="light"] .lin-os button[aria-selected="true"], html[data-theme="light"] .lin-term .p, html[data-theme="light"] .lin-copy { color: color-mix(in srgb, var(--accent) 55%, #000); }
-html[data-theme="light"] .lin-copy { border-color: color-mix(in srgb, var(--accent) 55%, #000); }
-.lin-copy { position: absolute; bottom: calc(100% + 4px); right: 0; padding: 4px 12px; border: 1px solid var(--accent); border-radius: 4px; background: var(--panel); color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
+.lin-copy { position: absolute; bottom: calc(100% + 4px); right: 0; padding: 4px 12px; border: 1px solid var(--accent); border-radius: 4px; background: transparent; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
 .lin-more { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--pane-border); }
 @media (max-width: 900px) { .lin { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
 @media (max-width: 520px) { .lin-copy { bottom: 8px; right: 8px; } }
