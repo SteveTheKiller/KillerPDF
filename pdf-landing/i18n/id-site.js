@@ -748,7 +748,7 @@ Object.assign(I18N["id"] = I18N["id"] || {}, {
 "lin_get": "Unduh untuk Linux",
 "lin_dl_t": "Unduh",
 "lin_any": "Distribusi apa pun",
-"lin_dl_note": "64-bit, untuk Ubuntu 22.04, Debian 12, Fedora, openSUSE, dan yang lebih baru. Masing-masing membawa .NET sendiri. .deb dan .rpm dipasang di /opt/KillerPDF dengan satu entri menu dan perintah <code>killerpdf</code>; AppImage dan .tar.gz berjalan dari mana pun Anda menaruhnya.",
+"lin_dl_note": "64-bit, untuk Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16, dan yang lebih baru. Masing-masing membawa .NET sendiri. .deb dan .rpm dipasang di /opt/KillerPDF dengan satu entri menu dan perintah <code>killerpdf</code>; AppImage dan .tar.gz berjalan dari mana pun Anda menaruhnya.",
 "lin_repo_d": "Tambahkan repositori Killer Tools sekali saja, lalu KillerPDF diperbarui bersama sistem Anda yang lain.",
 "f_lin_same_t": "Aplikasi yang sama",
 "f_lin_same_d": "Alat, tema, bahasa, pintasan, dan baris perintah yang sama seperti di Windows. Pencetakan lewat CUPS, pemindaian lewat SANE, dan OCR memakai Tesseract yang dipasang distribusi Anda. Penandatanganan memakai sertifikat yang disimpan Firefox dan Chrome. Tema kontras Windows dan <code>--verify</code> hanya ada di versi Windows.",

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 # Builds the Linux packages that hold the AppDir's files in /opt/KillerPDF, and checks them with Linux\test-packages.sh:
 #   KillerPDF-linux-amd64.deb       for Debian, Ubuntu and their relatives
-#   KillerPDF-linux-x86_64.rpm      for Fedora, openSUSE and their relatives
+#   KillerPDF-linux-x86_64.rpm      for Fedora, openSUSE Leap 16 and their relatives
 #   KillerPDF-linux-x86_64.tar.gz   a KillerPDF folder that runs where it is unpacked
 # The names carry no version, so links to releases/latest/download/<name> never go stale.
 # Needs WSL with dpkg, binutils, rpm (rpmbuild, rpm2cpio), cpio and gzip.

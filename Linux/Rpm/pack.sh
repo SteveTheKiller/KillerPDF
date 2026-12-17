@@ -1,7 +1,7 @@
 #!/bin/bash
 # The half of build/build-deb.ps1 that makes the .rpm: pack.sh <killerpdf .deb> <version> <out.rpm>
 # The RPM carries the files of the .deb it is given, taken out of it, so the two cannot differ. Its libraries are named by
-# soname, which Fedora and openSUSE both provide, and rpmbuild adds the glibc and libstdc++ versions it reads from the files.
+# soname, which Fedora and openSUSE Leap 16 both provide, and rpmbuild adds the glibc and libstdc++ versions it reads from the files.
 # It runs no scripts when it is installed or removed: rpm's own triggers pick up the menu entry and the icon.
 set -euo pipefail
 command -v rpmbuild > /dev/null || { echo "rpmbuild is missing. Install the rpm package in WSL." >&2; exit 1; }

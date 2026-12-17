@@ -752,7 +752,7 @@ Object.assign(I18N["ar"] = I18N["ar"] || {}, {
 "lin_get": "تنزيل لنظام Linux",
 "lin_dl_t": "تنزيل",
 "lin_any": "أي توزيعة",
-"lin_dl_note": "إصدار 64 بت، لنظام Ubuntu 22.04 وDebian 12 وFedora وopenSUSE وما بعدها. يحمل كل منها .NET الخاص به. يُثبَّت ملف .deb وملف .rpm في /opt/KillerPDF مع عنصر في القائمة والأمر <code>killerpdf</code>، بينما يعمل ملف AppImage وملف .tar.gz من المكان الذي تضعهما فيه.",
+"lin_dl_note": "إصدار 64 بت، لنظام Ubuntu 22.04 وDebian 12 وFedora وopenSUSE Leap 16 وما بعدها. يحمل كل منها .NET الخاص به. يُثبَّت ملف .deb وملف .rpm في /opt/KillerPDF مع عنصر في القائمة والأمر <code>killerpdf</code>، بينما يعمل ملف AppImage وملف .tar.gz من المكان الذي تضعهما فيه.",
 "lin_repo_d": "أضف مستودع Killer Tools مرة واحدة، فيتحدّث KillerPDF مع بقية النظام.",
 "f_lin_same_t": "التطبيق نفسه",
 "f_lin_same_d": "الأدوات والسمات واللغات واختصارات لوحة المفاتيح وسطر الأوامر نفسها كما في Windows. تمر الطباعة عبر CUPS والمسح الضوئي عبر SANE، ويستخدم التعرف الضوئي على الحروف Tesseract الذي تثبّته توزيعتك. يستخدم التوقيع الشهادات التي يحتفظ بها Firefox وChrome. سمات التباين في Windows و<code>--verify</code> خاصة بإصدار Windows فقط.",

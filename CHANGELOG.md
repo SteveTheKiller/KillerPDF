@@ -60,7 +60,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
-- KillerPDF runs on Linux, as a `.deb` for Ubuntu 22.04, Debian 12 and later, an `.rpm` for Fedora and openSUSE, a `.tar.gz` that runs from any folder, or an AppImage for 64-bit PCs. It has the Windows version's tools, themes, languages, shortcuts and command line.
+- KillerPDF runs on Linux, as a `.deb` for Ubuntu 22.04, Debian 12 and later, an `.rpm` for Fedora and openSUSE Leap 16, a `.tar.gz` that runs from any folder, or an AppImage for 64-bit PCs. It has the Windows version's tools, themes, languages, shortcuts and command line.
 - On Linux, printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. Windows contrast themes and `--verify` are the Windows version's only.
 - KillerPDF runs on Android 10 and later, as an APK for 64-bit phones and tablets. It opens one PDF at a time and has the Windows version's tools except split view, tabs and comparison.
 - On Android, every tool has its own screen, and the side panel switches between thumbnails, recent documents, the outline and the tools. Save writes over the file it came from where Android allows it, and Save As otherwise.

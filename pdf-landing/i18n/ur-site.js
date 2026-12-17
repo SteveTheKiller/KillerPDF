@@ -746,7 +746,7 @@ Object.assign(I18N["ur"] = I18N["ur"] || {}, {
 "lin_get": "Linux کے لیے ڈاؤن لوڈ کریں",
 "lin_dl_t": "ڈاؤن لوڈ",
 "lin_any": "کوئی بھی ڈسٹری بیوشن",
-"lin_dl_note": "64 بٹ، Ubuntu 22.04، Debian 12، Fedora، openSUSE اور اس کے بعد کے لیے۔ ہر ایک کے ساتھ اپنا .NET آتا ہے۔ .deb اور .rpm /opt/KillerPDF میں ایک مینو اندراج اور <code>killerpdf</code> کمانڈ کے ساتھ انسٹال ہوتے ہیں؛ AppImage اور .tar.gz وہیں سے چلتے ہیں جہاں آپ انہیں رکھیں۔",
+"lin_dl_note": "64 بٹ، Ubuntu 22.04، Debian 12، Fedora، openSUSE Leap 16 اور اس کے بعد کے لیے۔ ہر ایک کے ساتھ اپنا .NET آتا ہے۔ .deb اور .rpm /opt/KillerPDF میں ایک مینو اندراج اور <code>killerpdf</code> کمانڈ کے ساتھ انسٹال ہوتے ہیں؛ AppImage اور .tar.gz وہیں سے چلتے ہیں جہاں آپ انہیں رکھیں۔",
 "lin_repo_d": "Killer Tools ریپوزٹری ایک بار شامل کریں، پھر KillerPDF آپ کے باقی سسٹم کے ساتھ اپ ڈیٹ ہوتا رہے گا۔",
 "f_lin_same_t": "وہی ایپ",
 "f_lin_same_d": "وہی ٹولز، تھیمز، زبانیں، شارٹ کٹس اور کمانڈ لائن جو Windows پر ہیں۔ پرنٹنگ CUPS کے ذریعے، اسکیننگ SANE کے ذریعے ہوتی ہے، اور OCR وہ Tesseract استعمال کرتا ہے جو آپ کی ڈسٹری بیوشن انسٹال کرتی ہے۔ دستخط کے لیے وہ سرٹیفکیٹ استعمال ہوتے ہیں جو Firefox اور Chrome رکھتے ہیں۔ Windows کے کنٹراسٹ تھیمز اور <code>--verify</code> صرف Windows ورژن میں ہیں۔",
