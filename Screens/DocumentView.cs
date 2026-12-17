@@ -674,13 +674,20 @@ namespace KillerPDF.Screens
                 else if (field.FieldKind == KillerPdf.Engine.Documents.PdfFormFieldKind.Choice && field.Options.Count > 0)
                     MarkCards.Choice(_app, field, value => Change(f => Marks.Fill(f, field, value, text => Marks.FontFor(_app.Host.FontFiles, text))));
                 else if (field.FieldKind == KillerPdf.Engine.Documents.PdfFormFieldKind.Text)
-                    _ = MarkCards.Field(_app, field, value => Change(f => Marks.Fill(f, field, value, text => Marks.FontFor(_app.Host.FontFiles, text))));
+                    _ = MarkCards.Field(_app, field, value => Change(f => Marks.Fill(f, field, value, text => Marks.FontFor(_app.Host.FontFiles, text))),
+                        Marks.CanEdit(file.Document) ? () => _ = Deleted(field.FieldName) : null);
                 return;
             }
             if (file.CanMark && Marks.At(file, page, at, Slop(slot)) is { } mark)
                 MarkCards.Mark(_app, mark,
                     text => Change(f => Marks.Comment(f, mark, text)),
                     () => Change(f => Marks.Remove(f, [mark])));
+        }
+
+        private async Task Deleted(string name)
+        {
+            await Change(f => new KillerPdf.Engine.Editing.PdfIncrementalPageEditor(f.Document).RemoveFormField(name).Build());
+            _app.Toast(_app.Kit.W.Of("St_FormFieldDeleted", name));
         }
 
         /// <summary>Makes a change on another thread and shows the file it made. A change that makes nothing,
@@ -1076,6 +1083,7 @@ namespace KillerPDF.Screens
                 list.Children.Add(k.Row(k.W["Phone_Bates"], () => { _view.ShowPanel(false); _app.Show(new BatesPage(_app)); }, "numbers"));
                 list.Children.Add(k.Row(k.W["Lbl_Redact"], () => { _view.ShowPanel(false); _app.Show(new RedactPage(_app)); }, "redact"));
                 list.Children.Add(k.Row(k.W["Lbl_Crop"], () => { _view.ShowPanel(false); Cropping.Show(_app); }, "crop"));
+                list.Children.Add(k.Row(k.W["KS_FormField"], () => { _view.ShowPanel(false); Fields.Show(_app); }, "textbox"));
                 list.Children.Add(k.Row(k.W["Tf_Suffix"], () => { _view.ShowPanel(false); _app.Show(new TransformPage(_app)); }, "transform"));
             }
             list.Children.Add(k.Row(k.W["Sign_Name"], () => { _view.ShowPanel(false); _app.Show(new SignPage(_app)); }, "fingerprint"));

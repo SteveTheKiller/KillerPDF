@@ -185,14 +185,17 @@ namespace KillerPDF.Screens
 
         // What a finger does from where it went down: moves the box, or sizes it from its corner.
         private (bool Sizing, Point From, Rect Was)? _dragging;
+        private readonly Func<string?>? _said;
 
         /// <param name="aspect">Width over height of what is placed, kept as it is sized; zero or less lets it take any shape.</param>
         /// <param name="extra">Choices shown under the hint, such as which pages it goes on.</param>
         /// <param name="start">Where the box starts, in parts of the page; otherwise in the middle, as wide as asked.</param>
+        /// <param name="said">What to say once it is on the page, or null to say nothing.</param>
         internal PlacePage(AppView app, string title, Control face, double aspect, double width, Func<PdfFile, int, Rect, byte[]> write,
-            Control? extra = null, Rect? start = null) : base(app)
+            Control? extra = null, Rect? start = null, Func<string?>? said = null) : base(app)
         {
             _write = write;
+            _said = said;
             _aspect = aspect;
             _index = app.Reading!.Page;
             face.IsHitTestVisible = false;
@@ -379,7 +382,13 @@ namespace KillerPDF.Screens
             var part = _part;
             App.Close(this);
             viewer.GoTo(index, part.Y);
-            Placing = viewer.Change(file => _write(file, index, part));
+            Placing = Placed(viewer.Change(file => _write(file, index, part)));
+        }
+
+        private async Task Placed(Task change)
+        {
+            await change;
+            if (_said?.Invoke() is { Length: > 0 } words) App.Toast(words);
         }
 
         internal override void Leave()

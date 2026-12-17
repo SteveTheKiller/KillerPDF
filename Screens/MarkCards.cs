@@ -53,11 +53,18 @@ namespace KillerPDF.Screens
 
         /// <summary>What a text field holds. Its name in the file is what it is called, unless it has a
         /// description for people.</summary>
-        internal static Task Field(AppView app, PdfFormWidgetInfo field, Action<string> done)
+        /// <param name="delete">Takes the field out of the document, where it can be changed; otherwise null.</param>
+        internal static Task Field(AppView app, PdfFormWidgetInfo field, Action<string> done, Action? delete = null)
         {
             string name = field.Tooltip.Length > 0 ? field.Tooltip : field.FieldName;
             bool lines = (field.Flags & (1 << 12)) != 0;
-            return Ask(app, name, name, field.Value, lines, field.MaximumLength, value => { if (value != field.Value) done(value); });
+            var k = app.Kit;
+            var remove = delete == null ? null : k.Act("trash", k.W["Ctx_BmDelete"], () =>
+            {
+                if (app.Front is Dialog open) app.Close(open);
+                delete();
+            }, "MutedTextBrush");
+            return Ask(app, name, name, field.Value, lines, field.MaximumLength, value => { if (value != field.Value) done(value); }, remove == null ? [] : [remove]);
         }
 
         /// <summary>One of a choice field's choices.</summary>

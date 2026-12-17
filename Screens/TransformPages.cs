@@ -32,9 +32,11 @@ namespace KillerPDF.Screens
             var field = app.Kit.Field(pages);
             field.Margin = new(0, 4, 0, 0);
             var face = new Border { Background = Brushes.Transparent };
+            int cropped = 0;
             app.Show(new PlacePage(app, w["Lbl_Crop"], face, 0, 0.9,
-                (file, page, part) => Write(file, string.IsNullOrWhiteSpace(range) ? [page] : Burning.Range(range, file.Pages.Count), part, out _) ?? file.Bytes,
-                extra: new StackPanel { Children = { label, field } }, start: new Rect(0.05, 0.05, 0.9, 0.9)));
+                (file, page, part) => Write(file, string.IsNullOrWhiteSpace(range) ? [page] : Burning.Range(range, file.Pages.Count), part, out cropped) ?? file.Bytes,
+                extra: new StackPanel { Children = { label, field } }, start: new Rect(0.05, 0.05, 0.9, 0.9),
+                said: () => cropped > 0 ? w.Of("Cropped", cropped) : null));
         }
 
         /// <summary>Each page cut down to the same part of it, as it is shown, by its crop and trim boxes.</summary>
