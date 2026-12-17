@@ -1171,6 +1171,10 @@ namespace KillerPDF.Screens
                 list.Children.Add(k.Row(k.W.Short("Menu_ProtectDocument"), () => { _view.ShowPanel(false); _app.Show(new ProtectPage(_app)); }, "lock"));
             list.Children.Add(k.Row(k.W.Short("Menu_ReduceSize"), () => { _view.ShowPanel(false); _app.Show(new ReducePage(_app)); }, "shrink"));
             list.Children.Add(k.Row(k.W["Dlg_SaveFlattened"], () => { _view.ShowPanel(false); _app.Show(new FlattenPage(_app)); }, "flatten"));
+            list.Children.Add(k.Row(k.W.Short("Menu_CompressZip"), () => { _view.ShowPanel(false); _ = FileTiles.Zip(_app); }, "shrink"));
+            list.Children.Add(k.Row(k.W.Short("Menu_ExportImages"), () => { _view.ShowPanel(false); _app.Show(new ExportImagesPage(_app)); }, "saveas"));
+            list.Children.Add(k.Row(k.W.Short("Menu_ExportDocument"), () => { _view.ShowPanel(false); _app.Show(new ExportDocumentPage(_app)); }, "saveas"));
+            list.Children.Add(k.Row(k.W.Short("Menu_Import"), () => { _view.ShowPanel(false); _ = FileTiles.Import(_app); }, "open"));
             // The desktop's Document tools: navigation, then the reports.
             void Tool(string key, string icon, Action show) => list.Children.Add(k.Row(k.W[key], () => { _view.ShowPanel(false); show(); }, icon));
             bool editable = Marks.CanEdit(_reading.File.Document);

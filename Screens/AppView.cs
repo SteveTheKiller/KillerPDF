@@ -40,6 +40,7 @@ namespace KillerPDF.Screens
             PickFolder = FolderWithSystem;
             PickCertificate = CertificateWithSystem;
             PickPicture = PictureWithSystem;
+            PickPictures = PicturesWithSystem;
             PickAnyFile = AnyWithSystem;
             OpenBookmark = OpenWithSystem;
             Build();
@@ -71,6 +72,7 @@ namespace KillerPDF.Screens
 
         /// <summary>Asks the system for a picture to put on a page.</summary>
         internal Func<Task<Picked?>> PickPicture { get; set; }
+        internal Func<Task<IReadOnlyList<Picked>>> PickPictures { get; set; }
 
         /// <summary>Asks the system for any file at all, such as one to attach to the PDF.</summary>
         internal Func<Task<Picked?>> PickAnyFile { get; set; }
@@ -466,6 +468,21 @@ namespace KillerPDF.Screens
                 FileTypeFilter = [new FilePickerFileType(Kit.W["Filter_Images"]) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif"], MimeTypes = ["image/*"] }],
             });
             return picked.Count == 0 ? null : await Handed(picked[0]);
+        }
+
+        // Several pictures at once, for Import.
+        private async Task<IReadOnlyList<Picked>> PicturesWithSystem()
+        {
+            if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } files) return [];
+            var picked = await files.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                AllowMultiple = true,
+                FileTypeFilter = [new FilePickerFileType(Kit.W["Filter_Images"]) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif"], MimeTypes = ["image/*"] }],
+            });
+            var handed = new List<Picked>();
+            foreach (var one in picked)
+                if (await Handed(one) is { } file) handed.Add(file);
+            return handed;
         }
 
         private async Task<Folder?> FolderWithSystem()

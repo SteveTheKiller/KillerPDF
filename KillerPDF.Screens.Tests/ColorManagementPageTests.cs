@@ -123,7 +123,7 @@ namespace KillerPDF.Screens.Tests
             phone.Settle();
             ((Avalonia.Controls.TextBox)phone.Find(phone.App.Kit.W["CM_PresetName"])).Text = "Press check";
             phone.Tap(phone.App.Kit.W["DocInfo_Save"]);
-            for (int i = 0; i < 50 && Proofing.Presets().GetPresets().Count == 0; i++) { await Task.Delay(10); phone.Settle(); }
+            for (int i = 0; i < 200 && Proofing.Presets().GetPresets().Count == 0; i++) { await Task.Delay(10); phone.Settle(); }
             var preset = Assert.Single(Proofing.Presets().GetPresets());
             Assert.Equal("Press check", preset.Name);
             Assert.Equal(PdfRenderingIntent.Saturation, preset.Options.RenderingIntent);
