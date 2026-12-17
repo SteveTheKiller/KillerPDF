@@ -20,4 +20,5 @@
     <sys:String x:Key="Str_Phone_ScanDiscard">Forkaste de {0} skannede sidene?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Dra hjørnene ut til kantene av arket.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Dra rammen på plass, og dra i hjørnet for å endre størrelsen.</sys:String>
+    <sys:String x:Key="Str_Phone_FlattenHint">Hver side blir et bilde i en ny fil, så ingenting på den kan endres. Det åpne dokumentet blir som det er.</sys:String>
 </ResourceDictionary>

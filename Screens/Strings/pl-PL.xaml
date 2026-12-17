@@ -20,4 +20,5 @@
     <sys:String x:Key="Str_Phone_ScanDiscard">Odrzucić zeskanowane strony ({0})?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Przeciągnij narożniki na krawędzie kartki.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Przeciągnij ramkę na miejsce, a jej róg, aby zmienić rozmiar.</sys:String>
+    <sys:String x:Key="Str_Phone_FlattenHint">Każda strona staje się obrazem w nowym pliku, więc nie da się na niej nic zmienić. Otwarty dokument pozostaje bez zmian.</sys:String>
 </ResourceDictionary>

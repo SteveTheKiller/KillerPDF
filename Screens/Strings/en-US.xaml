@@ -22,4 +22,5 @@
     <sys:String x:Key="Str_Phone_ScanDiscard">Throw away the {0} scanned page(s)?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Drag the corners onto the edges of the paper.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Drag the box into place, and drag its corner to resize it.</sys:String>
+    <sys:String x:Key="Str_Phone_FlattenHint">Every page becomes a picture in a new file, so nothing on it can be changed. The open document stays as it is.</sys:String>
 </ResourceDictionary>

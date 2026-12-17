@@ -20,4 +20,5 @@
     <sys:String x:Key="Str_Phone_ScanDiscard">Сканерленген {0} бетті тастау керек пе?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Бұрыштарды қағаздың шеттеріне сүйреңіз.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Жақтауды орнына сүйреңіз, өлшемін өзгерту үшін бұрышын сүйреңіз.</sys:String>
+    <sys:String x:Key="Str_Phone_FlattenHint">Әр бет жаңа файлда суретке айналады, сондықтан онда ештеңені өзгертуге болмайды. Ашық құжат сол күйінде қалады.</sys:String>
 </ResourceDictionary>

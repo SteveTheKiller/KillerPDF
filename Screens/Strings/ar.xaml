@@ -20,4 +20,5 @@
     <sys:String x:Key="Str_Phone_ScanDiscard">هل تريد التخلص من الصفحات الممسوحة ({0})؟</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">اسحب الزوايا إلى حواف الورقة.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">اسحب المربع إلى مكانه، واسحب زاويته لتغيير حجمه.</sys:String>
+    <sys:String x:Key="Str_Phone_FlattenHint">تصبح كل صفحة صورة في ملف جديد، فلا يمكن تغيير أي شيء فيها. يبقى المستند المفتوح كما هو.</sys:String>
 </ResourceDictionary>

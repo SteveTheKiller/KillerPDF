@@ -20,4 +20,5 @@
     <sys:String x:Key="Str_Phone_ScanDiscard">स्कैन किए गए {0} पेज हटा दें?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">कोनों को काग़ज़ के किनारों पर खींचें।</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">बॉक्स को उसकी जगह पर खींचें, और आकार बदलने के लिए उसका कोना खींचें।</sys:String>
+    <sys:String x:Key="Str_Phone_FlattenHint">हर पेज एक नई फ़ाइल में चित्र बन जाता है, इसलिए उस पर कुछ भी बदला नहीं जा सकता। खुला दस्तावेज़ जैसा है वैसा ही रहता है।</sys:String>
 </ResourceDictionary>

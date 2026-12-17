@@ -86,6 +86,16 @@ namespace KillerPDF.Screens
         internal static bool CanArrange(PdfDocument document) =>
             Allowed(document, p => p.AllowDocumentAssembly) && Certified(document) is null;
 
+        /// <summary>The document's own details may be changed. A certified file allows that no more than a page change.</summary>
+        internal static bool CanEdit(PdfDocument document) =>
+            Allowed(document, p => p.AllowDocumentModification) && Certified(document) is null;
+
+        /// <summary>Opened with a password that is bound by limits its author set, which only the owner's
+        /// password lifts.</summary>
+        internal static bool IsLimited(PdfDocument document) =>
+            document.PasswordAuthenticationRole == KillerPdf.Engine.Security.PdfPasswordAuthenticationRole.User
+            && document.DeclaredPermissions is not { DeclaresLimits: false };
+
         // Android's print service has no low quality, so a file that allows only that is printed as it is,
         // as most readers do.
         internal static bool CanPrint(PdfDocument document) =>

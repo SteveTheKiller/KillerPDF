@@ -20,4 +20,5 @@
     <sys:String x:Key="Str_Phone_ScanDiscard">Eldobja a(z) {0} beolvasott oldalt?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Húzza a sarkokat a papír széleire.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Húzza a keretet a helyére, a méretezéshez pedig a sarkát.</sys:String>
+    <sys:String x:Key="Str_Phone_FlattenHint">Minden oldal képpé válik egy új fájlban, így semmi sem módosítható rajta. A megnyitott dokumentum változatlan marad.</sys:String>
 </ResourceDictionary>

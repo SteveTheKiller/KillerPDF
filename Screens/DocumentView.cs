@@ -21,8 +21,9 @@ namespace KillerPDF.Screens
 
     internal sealed class Reading(PdfFile file, Picked source)
     {
-        // The file as it was before each change, and as it was after each one that was undone.
-        private readonly Stack<byte[]> _undo = [], _redo = [];
+        // The file as it was before each change, and as it was after each one that was undone, with the
+        // password that opens it: taking the password off changes that too.
+        private readonly Stack<(byte[] Bytes, string? Password)> _undo = [], _redo = [];
         private byte[]? _saved = file.Bytes;
 
         /// <summary>Made in the app, such as a scan, and in no file until it is saved.</summary>
@@ -60,7 +61,7 @@ namespace KillerPDF.Screens
         /// <summary>Takes the file a change made.</summary>
         internal void Take(PdfFile changed)
         {
-            _undo.Push(File.Bytes);
+            _undo.Push((File.Bytes, File.Password));
             _redo.Clear();
             Become(changed);
         }
@@ -68,15 +69,17 @@ namespace KillerPDF.Screens
         internal void Undo()
         {
             if (!CanUndo) return;
-            _redo.Push(File.Bytes);
-            Become(File.With(_undo.Pop()));
+            _redo.Push((File.Bytes, File.Password));
+            var (bytes, password) = _undo.Pop();
+            Become(PdfFile.Open(bytes, File.Name, password));
         }
 
         internal void Redo()
         {
             if (!CanRedo) return;
-            _undo.Push(File.Bytes);
-            Become(File.With(_redo.Pop()));
+            _undo.Push((File.Bytes, File.Password));
+            var (bytes, password) = _redo.Pop();
+            Become(PdfFile.Open(bytes, File.Name, password));
         }
 
         /// <summary>What Find Text looked for last, what it found, and which of them was gone to. A change to
@@ -682,16 +685,19 @@ namespace KillerPDF.Screens
 
         /// <summary>Makes a change on another thread and shows the file it made. A change that makes nothing,
         /// such as an eraser that touched no mark, changes nothing.</summary>
-        internal Task Change(Func<PdfFile, byte[]?> change) => Marking = Changed(Marking, change);
+        internal Task Change(Func<PdfFile, byte[]?> change) => Marking = Changed(Marking, file => change(file) is { } bytes ? file.With(bytes) : null);
+
+        /// <summary>A change that makes a file opened another way, such as one with its password taken off.</summary>
+        internal Task Replace(Func<PdfFile, PdfFile?> change) => Marking = Changed(Marking, change);
 
         // One change after the other, each on the file the one before made.
-        private async Task Changed(Task before, Func<PdfFile, byte[]?> change)
+        private async Task Changed(Task before, Func<PdfFile, PdfFile?> change)
         {
             await before;
             var file = File;
             try
             {
-                var made = await Task.Run(() => change(file) is { } bytes ? file.With(bytes) : null);
+                var made = await Task.Run(() => change(file));
                 if (made == null || _stopped || !ReferenceEquals(file, File)) return;
                 _reading.Take(made);
                 Again();
@@ -1063,7 +1069,15 @@ namespace KillerPDF.Screens
                 list.Children.Add(k.Row(k.W.Name("TT_Print"), () => { _view.ShowPanel(false); _app.Print(); }, "print"));
             if (_app.Host.Reader != null)
                 list.Children.Add(k.Row(k.W["Lbl_Ocr"], () => { _view.ShowPanel(false); _app.Show(new OcrPage(_app)); }, "ocr"));
-            if (_app.Host.Camera != null) list.Children.Add(k.Row(k.W["Scan_Start"], () => { _view.ShowPanel(false); _app.Scan(); }, "camera"));
+            list.Children.Add(k.Row(k.W["DocInfo_Suffix"], () => { _view.ShowPanel(false); _app.Show(new InfoPage(_app)); }, "info"));
+            // A file has one password or none: it is protected, or the password can be taken off.
+            if (_reading.File.Document.IsEncrypted)
+                list.Children.Add(k.Row(k.W["Menu_RemovePassword"], () => { _view.ShowPanel(false); _ = Unprotect.Run(_app); }, "unlock"));
+            else
+                list.Children.Add(k.Row(k.W.Short("Menu_ProtectDocument"), () => { _view.ShowPanel(false); _app.Show(new ProtectPage(_app)); }, "lock"));
+            list.Children.Add(k.Row(k.W.Short("Menu_ReduceSize"), () => { _view.ShowPanel(false); _app.Show(new ReducePage(_app)); }, "shrink"));
+            list.Children.Add(k.Row(k.W["Dlg_SaveFlattened"], () => { _view.ShowPanel(false); _app.Show(new FlattenPage(_app)); }, "flatten"));
+            if (_app.Host.Camera != null) list.Children.Add(k.Row(k.W["Scan_Start"],() => { _view.ShowPanel(false); _app.Scan(); }, "camera"));
             list.Children.Add(k.Row(k.W["Theme"], () => Dialogs.Theme(_app), "theme"));
             list.Children.Add(k.Row(k.W["Language"], () => Dialogs.Language(_app), "language"));
             list.Children.Add(k.Row(k.W.Name("TT_CloseFile"), _app.CloseDocument, "x"));

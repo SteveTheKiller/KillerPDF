@@ -87,6 +87,9 @@ namespace KillerPDF.Screens
         /// password it was opened with.</summary>
         internal PdfFile With(byte[] bytes) => Open(bytes, Name, _password);
 
+        /// <summary>The password it was opened with, kept so an earlier state of it opens again the same way.</summary>
+        internal string? Password => _password;
+
         /// <summary>Each page's place on its sheet and how it is turned.</summary>
         internal IReadOnlyList<PdfPageInformation> Info { get; }
 

@@ -20,4 +20,5 @@
     <sys:String x:Key="Str_Phone_ScanDiscard">スキャンした {0} ページを破棄しますか?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">角を紙の端までドラッグしてください。</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">枠を置きたい場所までドラッグし、角をドラッグしてサイズを変えてください。</sys:String>
+    <sys:String x:Key="Str_Phone_FlattenHint">各ページが新しいファイルの中で画像になるため、内容は一切変更できなくなります。開いている文書はそのままです。</sys:String>
 </ResourceDictionary>

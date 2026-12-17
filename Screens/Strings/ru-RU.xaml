@@ -20,4 +20,5 @@
     <sys:String x:Key="Str_Phone_ScanDiscard">Отказаться от отсканированных страниц ({0})?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Перетащите углы на края листа.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Перетащите рамку на место, а её угол, чтобы изменить размер.</sys:String>
+    <sys:String x:Key="Str_Phone_FlattenHint">Каждая страница становится картинкой в новом файле, так что на ней ничего нельзя изменить. Открытый документ остаётся как есть.</sys:String>
 </ResourceDictionary>

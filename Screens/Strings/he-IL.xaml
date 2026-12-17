@@ -20,4 +20,5 @@
     <sys:String x:Key="Str_Phone_ScanDiscard">לזרוק את {0} העמודים שנסרקו?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">גררו את הפינות אל שולי הנייר.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">גררו את המסגרת למקומה, וגררו את הפינה שלה כדי לשנות את גודלה.</sys:String>
+    <sys:String x:Key="Str_Phone_FlattenHint">כל עמוד הופך לתמונה בקובץ חדש, כך שאי אפשר לשנות בו דבר. המסמך הפתוח נשאר כמו שהוא.</sys:String>
 </ResourceDictionary>

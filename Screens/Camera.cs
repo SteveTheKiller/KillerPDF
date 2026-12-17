@@ -243,7 +243,7 @@ namespace KillerPDF.Screens
             return builder.Build();
         }
 
-        private static PdfImage Image(Picture page, ScanLook look, Func<byte[], int, int, byte[]>? jpeg)
+        internal static PdfImage Image(Picture page, ScanLook look, Func<byte[], int, int, byte[]>? jpeg)
         {
             if (look == ScanLook.BlackWhite) return PdfImage.FromBitonal(page.Width, page.Height, Gray(page, look));
             if (jpeg != null) return PdfImage.FromJpeg(jpeg(look == ScanLook.Gray ? Looked(page, look).Pixels : page.Pixels, page.Width, page.Height));
