@@ -74,6 +74,41 @@ namespace KillerPDF.Screens.Tests
         });
 
         [Fact]
+        public Task BookLayoutPutsTheCoverAloneAndThePanelFollows() => Phone.Run(async phone =>
+        {
+            var view = await Open(phone);
+            await Choose(phone, "View_BookMode");
+            phone.Picture("view-book");
+            Assert.Equal(PageView.SideBySide, phone.App.Reading!.View);
+            var s = view.Slots;
+            Assert.True(Top(s[1], view) > Top(s[0], view) + s[0].Bounds.Height);
+            Assert.Equal(Top(s[1], view), Top(s[2], view), 1);
+            view.ShowPanel(true);
+            await phone.Done();
+            var t = view.Panel.Thumbs;
+            Assert.True(Top(t[1], view) > Top(t[0], view) + t[0].Bounds.Height);
+            Assert.Equal(Top(t[1], view), Top(t[2], view), 1);
+        });
+
+        [Fact]
+        public Task ThePanelsPagesGoOneToARow() => Phone.Run(async phone =>
+        {
+            var view = await Open(phone);
+            view.ShowPanel(true);
+            await phone.Done();
+            var two = view.Panel.Thumbs;
+            Assert.Equal(Top(two[0], view), Top(two[1], view), 1);
+            double small = two[0].Bounds.Width;
+            phone.Tap(phone.App.Kit.W["Sidebar_TwoPageThumbnails"]);
+            await phone.Done();
+            phone.Picture("panel-thumbs-one");
+            var one = view.Panel.Thumbs;
+            Assert.True(Top(one[1], view) > Top(one[0], view) + one[0].Bounds.Height);
+            Assert.True(one[0].Bounds.Width > small);
+            Assert.False(phone.App.Reading!.TwoThumbs);
+        });
+
+        [Fact]
         public Task MarkingFromTheGridGoesBackToReading() => Phone.Run(async phone =>
         {
             var view = await Open(phone);

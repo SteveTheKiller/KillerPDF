@@ -10,14 +10,20 @@ namespace KillerPDF.Screens
         internal int Columns { get; set; } = 1;
         internal double Gap { get; set; }
 
+        /// <summary>As a book: the first page, the cover, has a row of its own, so the pages after it face
+        /// each other as they do in print.</summary>
+        internal bool Book { get; set; }
+
         private IEnumerable<List<Control>> Rows()
         {
             var row = new List<Control>();
+            bool first = true;
             foreach (var child in Children)
             {
                 if (!child.IsVisible) continue;
                 row.Add(child);
-                if (row.Count == Math.Max(1, Columns)) { yield return row; row = []; }
+                if (row.Count == Math.Max(1, Columns) || (first && Book && Columns > 1)) { yield return row; row = []; }
+                first = false;
             }
             if (row.Count > 0) yield return row;
         }

@@ -52,6 +52,12 @@ namespace KillerPDF.Screens
         /// picked there opens in.</summary>
         internal PageView View { get; set; }
         internal PageView ReadIn { get; set; }
+
+        /// <summary>Two pages side by side face each other as in a book, the cover alone.</summary>
+        internal bool Book { get; set; }
+
+        /// <summary>The panel's small pages two to a row, as they are unless one to a row was chosen.</summary>
+        internal bool TwoThumbs { get; set; } = true;
         internal bool PanelOpen { get; set; }
 
         /// <summary>The tool in use, and how it draws. They stay through a change of theme.</summary>
@@ -387,7 +393,14 @@ namespace KillerPDF.Screens
             var w = _app.Kit.W;
             Dialogs.List(_app, w.Name("TT_ViewMode"),
                 new[] { (PageView.Continuous, "View_Continuous"), (PageView.Single, "View_Single"), (PageView.SideBySide, "View_TwoPageContinuous"), (PageView.Grid, "View_Grid") }
-                    .Select(v => (w[v.Item2], (string?)ViewIcon(v.Item1), v.Item1 == _reading.View, (Action)(() => ShowView(v.Item1)))));
+                    .Select(v => (w[v.Item2], (string?)ViewIcon(v.Item1), v.Item1 == _reading.View, (Action)(() => ShowView(v.Item1))))
+                    // Book layout is a way of showing two pages, so it brings them side by side when turned on.
+                    .Append((w["View_BookMode"], "books", _reading.Book, () =>
+                    {
+                        _reading.Book = !_reading.Book;
+                        ShowView(_reading.Book ? PageView.SideBySide : _reading.View);
+                        _panel.Again(rebuild: true);
+                    })));
         }
 
         /// <summary>Gives every page its size for the width of the screen and the zoom.</summary>
@@ -398,6 +411,7 @@ namespace KillerPDF.Screens
             int page = _reading.Page;
             _sizing = true;
             _pages.Columns = Columns;
+            _pages.Book = _reading.Book && _reading.View == PageView.SideBySide;
             for (int i = 0; i < _slots.Count; i++)
             {
                 (_slots[i].Width, _slots[i].Height) = (Math.Round(File.Pages[i].Width * scale), Math.Round(File.Pages[i].Height * scale));
@@ -911,7 +925,8 @@ namespace KillerPDF.Screens
         private ScrollViewer? _thumbScroller;
         private readonly List<PageSlot> _thumbs = [];
         private readonly Drawing _drawing;
-        private const int ThumbWidth = 120;
+        private const int ThumbWidth = 120, WideThumbWidth = 220;
+        private readonly Tap _thumbsButton;
 
         internal SidePanel(AppView app, DocumentView view, Reading reading)
         {
@@ -931,7 +946,14 @@ namespace KillerPDF.Screens
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { Kit.AppIcon(32), k.Wordmark(20) } },
             };
-            var head = new Border { Height = 52, Margin = new(12, 0, 0, 0), Child = brand };
+            _thumbsButton = k.Button(new Panel(), k.W["Sidebar_TwoPageThumbnails"], () =>
+            {
+                _reading.TwoThumbs = !_reading.TwoThumbs;
+                Choose(PanelMode.Pages, slide: false);
+            }, 44);
+            _thumbsButton.VerticalAlignment = VerticalAlignment.Center;
+            DockPanel.SetDock(_thumbsButton, Dock.Right);
+            var head = new Border { Height = 52, Margin = new(12, 0, 0, 0), Child = new DockPanel { Children = { _thumbsButton, brand } } };
             _top = new Border { Child = new StackPanel { Children = { head, _title } } };
             _foot = new Border { Child = _modes, BorderBrush = k.P.Flat("MenuBorderBrush"), BorderThickness = new(0, 1, 0, 0) };
 
@@ -1013,10 +1035,20 @@ namespace KillerPDF.Screens
         internal void Stop() => _drawing.Stop();
 
         /// <summary>The document changed: the small pages are drawn again.</summary>
-        internal void Again()
+        internal void Again(bool rebuild = false)
         {
+            if (rebuild && _reading.Mode == PanelMode.Pages) { Choose(PanelMode.Pages, slide: false); return; }
             foreach (var thumb in _thumbs) thumb.Stale();
             DrawThumbs();
+        }
+
+        // Beside the wordmark while the small pages show: two to a row, or one bigger.
+        private void ShowThumbsButton()
+        {
+            var k = _app.Kit;
+            _thumbsButton.IsVisible = _reading.Mode == PanelMode.Pages;
+            _thumbsButton.Content = k.Icon(_reading.TwoThumbs ? "sidebyside" : "continuous", 20);
+            AutomationProperties.SetItemStatus(_thumbsButton, _reading.TwoThumbs ? k.W["Phone_Chosen"] : "");
         }
 
         /// <summary>Switches the panel to one of its four ways.</summary>
@@ -1046,6 +1078,7 @@ namespace KillerPDF.Screens
                 _modes.Children.Add(button);
             }
             _title.Text = Called(mode);
+            ShowThumbsButton();
             _drawing.Stop();
             _thumbs.Clear();
             _thumbScroller = null;
@@ -1097,14 +1130,17 @@ namespace KillerPDF.Screens
         private Control Pages()
         {
             var k = _app.Kit;
-            var grid = new WrapPanel { ItemSpacing = 10, LineSpacing = 12, HorizontalAlignment = HorizontalAlignment.Center };
+            // Two to a row face each other as the pages do when book layout is on.
+            bool two = _reading.TwoThumbs;
+            var grid = new PagesPanel { Columns = two ? 2 : 1, Gap = 10, Book = two && _reading.Book, HorizontalAlignment = HorizontalAlignment.Center };
+            int across = two ? ThumbWidth : WideThumbWidth;
             var file = _reading.File;
             double widest = file.Pages.Max(p => p.Width);
             for (int i = 0; i < file.Pages.Count; i++)
             {
                 int page = i;
-                var thumb = new PageSlot(i) { Width = Math.Round(ThumbWidth * file.Pages[i].Width / widest) };
-                thumb.Height = Math.Min(ThumbWidth * 1.6, file.HeightAt(i, (int)thumb.Width));
+                var thumb = new PageSlot(i) { Width = Math.Round(across * file.Pages[i].Width / widest) };
+                thumb.Height = Math.Min(across * 1.6, file.HeightAt(i, (int)thumb.Width));
                 bool current = i == _reading.Page;
                 var frame = new Border
                 {
