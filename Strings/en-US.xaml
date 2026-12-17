@@ -35,12 +35,12 @@
     <sys:String x:Key="Str_TT_ShapeTool">Shapes: rectangle, ellipse, or free-form polygon</sys:String>
     <sys:String x:Key="Str_TT_SignatureTool">Signature: create and place signatures (G)</sys:String>
     <sys:String x:Key="Str_TT_ImageTool">Image Tool: click to insert an image onto the page (I)</sys:String>
-    <sys:String x:Key="Str_TT_CropTool">Crop Tool: drag to set the crop area, then apply it to the page(s) (C)</sys:String>
+    <sys:String x:Key="Str_TT_CropTool">Crop Tool: drag to set the crop area, then apply it to the pages (C)</sys:String>
     <sys:String x:Key="Str_TT_MeasureTool">Measure distance, perimeter, area and angle</sys:String>
     <sys:String x:Key="Str_TT_RedactTool">Redact: permanently remove text and images under marked areas</sys:String>
     <sys:String x:Key="Str_Lbl_Redact">Redact</sys:String>
     <sys:String x:Key="Str_Redact_NoMarks">Drag over the page to mark areas</sys:String>
-    <sys:String x:Key="Str_Redact_Count">Marked areas: {0}, on {1} page(s)</sys:String>
+    <sys:String x:Key="Str_Redact_Count">Marked areas: {0}. Pages: {1}</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearch">Mark search results</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearchTip">Mark every match from the current search</sys:String>
     <sys:String x:Key="Str_Redact_MarkedSearch">Search results marked: {0}</sys:String>
@@ -56,9 +56,9 @@ The page can be replaced with an image of itself with the marked areas blacked o
     <sys:String x:Key="Str_Redact_ConvertAll">Replace all such pages</sys:String>
     <sys:String x:Key="Str_Redact_SkipPage">Skip this page</sys:String>
     <sys:String x:Key="Str_Redact_NothingApplied">Nothing was redacted</sys:String>
-    <sys:String x:Key="Str_Redacted">Redacted areas: {0}, on {1} page(s)</sys:String>
-    <sys:String x:Key="Str_RedactedRaster">Redacted areas: {0}, on {1} page(s). Pages replaced with images: {2}</sys:String>
-    <sys:String x:Key="Str_Redact_SkippedPages">Skipped page(s): {0}</sys:String>
+    <sys:String x:Key="Str_Redacted">Redacted areas: {0}. Pages: {1}</sys:String>
+    <sys:String x:Key="Str_RedactedRaster">Redacted areas: {0}. Pages: {1}. Pages replaced with images: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages">Pages skipped: {0}</sys:String>
     <sys:String x:Key="Str_Redact_Failed">Redaction failed: {0}</sys:String>
     <sys:String x:Key="Str_Redact_VerifyFailed">the result still exposed marked content, so nothing was changed</sys:String>
     <sys:String x:Key="Str_Redact_Find">Find text</sys:String>
@@ -111,7 +111,7 @@ Those parts will be missing once the pages are turned into images.</sys:String>
     <sys:String x:Key="Str_RedactFind_Query">Words or phrases, one per line</sys:String>
     <sys:String x:Key="Str_RedactFind_MatchCase">Match case</sys:String>
     <sys:String x:Key="Str_RedactFind_Search">Search</sys:String>
-    <sys:String x:Key="Str_RedactFind_Results">Results: {0}, on {1} page(s)</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results">Results: {0}. Pages: {1}</sys:String>
     <sys:String x:Key="Str_RedactFind_None">No matches found</sys:String>
     <sys:String x:Key="Str_RedactFind_Error">The search could not run: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_CheckAll">Check all</sys:String>
@@ -259,8 +259,8 @@ Those parts will be missing once the pages are turned into images.</sys:String>
     <sys:String x:Key="Str_InstallBtn">Install KillerPDF</sys:String>
 
     <!-- ── Status messages (format strings - use string.Format) ─────── -->
-    <sys:String x:Key="Str_Opened">Opened {0} ({1} page(s))</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnly">Opened {0} read-only because of owner restrictions ({1} page(s))</sys:String>
+    <sys:String x:Key="Str_Opened">Opened {0}. Pages: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly">Opened {0} read-only because of owner restrictions. Pages: {1}</sys:String>
     <sys:String x:Key="Str_Restricted_Notice">The owner of this PDF restricts editing, so it is open read-only.</sys:String>
     <sys:String x:Key="Str_Restricted_CertificateNotice">The certificate this PDF is encrypted for does not permit editing, so it is open read-only.</sys:String>
     <sys:String x:Key="Str_Restricted_EnterPassword">Enter Owner Password</sys:String>
@@ -282,14 +282,14 @@ Those parts will be missing once the pages are turned into images.</sys:String>
     <sys:String x:Key="Str_St_SavedProtected">Saved {0} with its protection</sys:String>
     <sys:String x:Key="Str_Form_TwinsKept">Fields that share a name could not all take the value, so they now differ: {0}</sys:String>
     <sys:String x:Key="Str_Restricted_OwnerRequired">“{0}” restricts editing, so KillerPDF needs its owner password to open it.</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnlyXRef">Opened {0} read-only because of a non-standard XRef table ({1} page(s))</sys:String>
-    <sys:String x:Key="Str_OpenedRepaired">Opened a repaired copy of {0}; save to keep changes ({1} page(s))</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef">Opened {0} read-only because of a non-standard XRef table. Pages: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired">Opened a repaired copy of {0}; save to keep changes. Pages: {1}</sys:String>
     <sys:String x:Key="Str_Save_ReferenceRepairs">Saved with repairs to broken references. Missing content was not recovered.</sys:String>
     <sys:String x:Key="Str_Save_DamagedEncrypted">This PDF is damaged and password protected, so KillerPDF cannot repair or save it. The original file has not been changed.</sys:String>
     <sys:String x:Key="Str_Save_DamagedSigned">This PDF is damaged and carries a digital signature. Saving would break the signature, so the file was not changed.</sys:String>
     <sys:String x:Key="Str_Save_DamagedCertified">This PDF is damaged and certified by its author. Saving would break the certification, so the file was not changed.</sys:String>
     <sys:String x:Key="Str_Save_DamagedUsageRights">This PDF is damaged and carries Reader usage rights. Saving would break them, so the file was not changed.</sys:String>
-    <sys:String x:Key="Str_OpenedRasterRepair">Opened a rasterized repair of {0}; save to keep changes ({1} page(s))</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair">Opened a rasterized repair of {0}; save to keep changes. Pages: {1}</sys:String>
     <sys:String x:Key="Str_PageOf">Page {0} of {1}</sys:String>
     <sys:String x:Key="Str_PagesOf">Pages {0}-{1} of {2}</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Pages {0} and {1} of {2}</sys:String>
@@ -297,14 +297,14 @@ Those parts will be missing once the pages are turned into images.</sys:String>
     <sys:String x:Key="Str_PageFormFields">Page {0} of {1} contains fillable form fields</sys:String>
     <sys:String x:Key="Str_PageRenderError">Page {0} could not be rendered</sys:String>
     <sys:String x:Key="Str_RenderError">Render error: {0}</sys:String>
-    <sys:String x:Key="Str_Rotated">Rotated {0} page(s)</sys:String>
-    <sys:String x:Key="Str_Cropped">Cropped {0} page(s)</sys:String>
+    <sys:String x:Key="Str_Rotated">Pages rotated: {0}</sys:String>
+    <sys:String x:Key="Str_Cropped">Pages cropped: {0}</sys:String>
     <sys:String x:Key="Str_CropFailed">Crop failed: {0}</sys:String>
-    <sys:String x:Key="Str_RemovedCrop">Removed CropBox from {0} page(s)</sys:String>
+    <sys:String x:Key="Str_RemovedCrop">CropBox removed from pages: {0}</sys:String>
     <sys:String x:Key="Str_RemoveCropFailed">Remove crop failed: {0}</sys:String>
-    <sys:String x:Key="Str_Extracted">Extracted {0} page(s) to {1}</sys:String>
-    <sys:String x:Key="Str_Deleted">Deleted {0} page(s), {1} remaining</sys:String>
-    <sys:String x:Key="Str_Printed">Sent {0} page(s) to printer</sys:String>
+    <sys:String x:Key="Str_Extracted">Pages extracted to {1}: {0}</sys:String>
+    <sys:String x:Key="Str_Deleted">Pages deleted: {0}. Pages left: {1}</sys:String>
+    <sys:String x:Key="Str_Printed">Pages sent to the printer: {0}</sys:String>
     <sys:String x:Key="Str_LinkRemoved">Link removed.</sys:String>
     <sys:String x:Key="Str_LinkRemoveFailed">Remove link failed:</sys:String>
     <sys:String x:Key="Str_LinkBlocked">Blocked link (unsupported type):</sys:String>
@@ -393,7 +393,7 @@ KillerPDF will not create two installed copies.</sys:String>
 This opens Default Apps in Windows Settings.</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedClose">This file has unsaved changes. Save them before closing it?</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedExit">You have unsaved changes. Save them before closing KillerPDF?</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">This document has {0} page(s) sized outside what Adobe Reader supports (3 to 14,400 points per side), and Adobe shows these as blank pages.
+    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Some pages in this document are sized outside what Adobe Reader supports (3 to 14,400 points per side), and Adobe shows them as blank pages. Pages affected: {0}.
 
 Scale them to a supported size? The pages keep their look and proportions.</sys:String>
     <sys:String x:Key="Str_Dlg_FailedOpen" xml:space="preserve">Failed to open PDF:
@@ -539,9 +539,9 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Pages_StraightenNone">No scanned page needed straightening.</sys:String>
     <sys:String x:Key="Str_Pages_TextLayerSkipped">Scans left as they were because they already have a text layer: {0}. Straighten scans before running OCR.</sys:String>
     <sys:String x:Key="Str_Pages_Failed">The pages could not be changed: {0}</sys:String>
-    <sys:String x:Key="Str_Ctx_ExtractPages">Extract Page(s)</sys:String>
+    <sys:String x:Key="Str_Ctx_ExtractPages">Extract Pages</sys:String>
     <sys:String x:Key="Str_Ctx_ExportPageImage">Export page as image</sys:String>
-    <sys:String x:Key="Str_Ctx_DeletePages">Delete Page(s)</sys:String>
+    <sys:String x:Key="Str_Ctx_DeletePages">Delete Pages</sys:String>
 
     <!-- ── Stamp Page Numbers dialog ──────────────────────────────────── -->
     <sys:String x:Key="Str_Stamp_Title">Stamp Page Numbers</sys:String>
@@ -566,12 +566,12 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Stamp_Angle">Angle</sys:String>
     <sys:String x:Key="Str_Stamp_Opacity">Opacity</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Mirror on facing pages (outer edge)</sys:String>
-    <sys:String x:Key="Str_Stamp_Applied">Stamped {0} page(s)</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied">Pages stamped: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SecClear">Remove Content in Area</sys:String>
     <sys:String x:Key="Str_Stamp_ClearHint">Text, pictures and drawings in this area come off the pages, with no box left behind, before the page numbers and watermark go on.</sys:String>
     <sys:String x:Key="Str_Stamp_AreaWidth">Width (%)</sys:String>
     <sys:String x:Key="Str_Stamp_AreaHeight">Height (%)</sys:String>
-    <sys:String x:Key="Str_Stamp_Cleared">Cleared the area on {0} page(s)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Area cleared on pages: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Couldn't clear the area: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Skip removal on this page</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Page {0} has a scanned image, gradient, or artwork under the area that can't be removed on its own.&#10;&#10;The page can be replaced with an image of itself with the area filled in with the color around it. Text outside the area stays searchable, but nothing else on that page can be edited afterward.</sys:String>
@@ -830,7 +830,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_DocumentTools_TocDepth">Maximum bookmark depth (1 to 6)</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocNeedsBookmarks">Add bookmarks before inserting a table of contents.</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocInvalid">Enter a title and a bookmark depth from 1 to 6.</sys:String>
-    <sys:String x:Key="Str_DocumentTools_TocInserted">Inserted {0} table-of-contents page(s)</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted">Table-of-contents pages inserted: {0}</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocFailed">Could not insert the table of contents:</sys:String>
     <sys:String x:Key="Str_DocumentTools_Copy">Copy report</sys:String>
     <sys:String x:Key="Str_DocumentTools_Close">Close</sys:String>
@@ -1389,7 +1389,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Split_EveryPage">Every page as its own PDF</sys:String>
     <sys:String x:Key="Str_Split_EveryN">A PDF for every {0} pages</sys:String>
     <sys:String x:Key="Str_Split_BaseName">File names start with</sys:String>
-    <sys:String x:Key="Str_Split_OneSummary">{0} page(s) in one PDF</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary">One PDF. Pages: {0}</sys:String>
     <sys:String x:Key="Str_Split_FilesSummary">{0} files, from {1} to {2}</sys:String>
     <sys:String x:Key="Str_Split_OneFileSummary">One file, {0}</sys:String>
     <sys:String x:Key="Str_Split_BadEvery">Enter a number of pages greater than zero.</sys:String>
@@ -1767,7 +1767,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Divide_All">All pages ({0})</sys:String>
     <sys:String x:Key="Str_Divide_Apply">Divide</sys:String>
     <sys:String x:Key="Str_Divide_MarkupWarn">Markup on the pages being divided will become part of those pages and can no longer be edited. Divide anyway?</sys:String>
-    <sys:String x:Key="Str_Divide_Done">Divided {0} page(s) into {1}</sys:String>
+    <sys:String x:Key="Str_Divide_Done">Pages divided: {0}. Pages now: {1}</sys:String>
     <sys:String x:Key="Str_Divide_Failed">Could not divide the pages: {0}</sys:String>
     <sys:String x:Key="Str_Pages_RasterizeRegion">Rasterize Region...</sys:String>
     <sys:String x:Key="Str_Raster_Title">Rasterize Region</sys:String>
@@ -1828,9 +1828,9 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Scan_Start">Scan</sys:String>
     <sys:String x:Key="Str_Scan_Scanning">Scanning...</sys:String>
     <sys:String x:Key="Str_Scan_NoPages">Nothing was scanned.</sys:String>
-    <sys:String x:Key="Str_Scan_Done">Scanned {0} page(s)</sys:String>
+    <sys:String x:Key="Str_Scan_Done">Pages scanned: {0}</sys:String>
     <sys:String x:Key="Str_Scan_Failed">Scanning failed:</sys:String>
-    <sys:String x:Key="Str_Scan_Partial">Scan incomplete. Recovered {0} page(s).</sys:String>
+    <sys:String x:Key="Str_Scan_Partial">Scan incomplete. Pages recovered: {0}.</sys:String>
     <sys:String x:Key="Str_Scan_RecoveryFiles">Scan recovery folder: {0}</sys:String>
     <sys:String x:Key="Str_Scan_NoScanners">No TWAIN scanners were found. Connect the scanner, install its TWAIN driver and try again.</sys:String>
     <sys:String x:Key="Str_Scan_NoManager">Scanning needs the 64-bit TWAIN manager (TWAINDSM.dll), which scanner drivers with TWAIN support install. Install your scanner's TWAIN driver and try again.</sys:String>
@@ -1929,7 +1929,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Macro_Canceled">Macro canceled</sys:String>
     <sys:String x:Key="Str_Macro_RedactPrompt">Enter the words or phrases to redact, one per line. Areas you marked with the Redact tool on this document are redacted too.</sys:String>
     <sys:String x:Key="Str_Macro_RedactNothing">Enter at least one word or phrase, or mark areas with the Redact tool first.</sys:String>
-    <sys:String x:Key="Str_Macro_Redacted">Redacted {0} area(s) on {1} page(s).</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted">Redacted areas: {0}. Pages: {1}.</sys:String>
     <sys:String x:Key="Str_Macro_RedactSkippedPages">Redaction stopped because the form fields or comments on these pages could not be read, so a term there might be missed: {0}</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Scroll up</sys:String>
     <sys:String x:Key="Str_Cal_PrevMonth">Previous month</sys:String>
