@@ -101,7 +101,7 @@ namespace KillerPDF.Screens
         /// <summary>True when any part of the slot is within this far of what the scroller shows.</summary>
         internal bool IsNear(ScrollViewer scroller, double margin)
         {
-            if (!this.IsAttachedToVisualTree() || this.TranslatePoint(default, scroller) is not { } at) return false;
+            if (!IsVisible || !this.IsAttachedToVisualTree() || this.TranslatePoint(default, scroller) is not { } at) return false;
             var shown = new Rect(scroller.Bounds.Size).Inflate(margin);
             return shown.Intersects(new Rect(at, Bounds.Size));
         }

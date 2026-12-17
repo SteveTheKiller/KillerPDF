@@ -13,6 +13,10 @@ namespace KillerPDF.Screens
 {
     internal enum PanelMode { Pages, Recent, Outline, Tools }
 
+    /// <summary>How the pages are laid out: one under the other, one at a time, two side by side, or small
+    /// in a grid.</summary>
+    internal enum PageView { Continuous, Single, SideBySide, Grid }
+
     /// <summary>What is kept of an open document while the screens are made again for a new theme or
     /// language: the file, where it is read, how near, and the panel.</summary>
     /// <summary>One place Find Text found: the page, the words around it, and its lines as parts of the page
@@ -43,6 +47,11 @@ namespace KillerPDF.Screens
         internal int Page { get; set; }
         internal double Zoom { get; set; } = 1;
         internal PanelMode Mode { get; set; } = PanelMode.Pages;
+
+        /// <summary>How the pages are laid out, and the way they were read before the grid, which a page
+        /// picked there opens in.</summary>
+        internal PageView View { get; set; }
+        internal PageView ReadIn { get; set; }
         internal bool PanelOpen { get; set; }
 
         /// <summary>The tool in use, and how it draws. They stay through a change of theme.</summary>
@@ -123,7 +132,7 @@ namespace KillerPDF.Screens
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden,
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden,
         };
-        private readonly StackPanel _pages = new() { Spacing = Gap, Margin = new(Gap), HorizontalAlignment = HorizontalAlignment.Center };
+        private readonly PagesPanel _pages = new() { Gap = Gap, Margin = new(Gap), HorizontalAlignment = HorizontalAlignment.Center };
         private readonly List<PageSlot> _slots = [];
         // The size of each page when the view was made.
         private readonly Size[] _sizes;
@@ -269,6 +278,7 @@ namespace KillerPDF.Screens
             {
                 end.Add(k.IconButton("x", k.W.Name("TT_CloseFile"), _app.CloseDocument));
                 if (File.CanMark) end.Add(k.IconButton("draw", MarkName(k.W), () => ShowBar(true)));
+                end.Add(k.IconButton(ViewIcon(_reading.View), k.W.Name("TT_ViewMode"), ChooseView));
             }
             foreach (var control in end)
             {
@@ -286,6 +296,8 @@ namespace KillerPDF.Screens
         internal void ShowBar(bool open)
         {
             open &= File.CanMark;
+            // Marks are made on pages big enough to read, so the grid goes back to how they were read.
+            if (open && _reading.View == PageView.Grid) { _reading.View = _reading.ReadIn; if (_ready) Size(keep: true); }
             _reading.BarOpen = open;
             if (open && _reading.Tool == Tool.None) _reading.Tool = Tool.Draw;
             if (_bar != null) _body.Children.Remove(_bar);
@@ -327,8 +339,56 @@ namespace KillerPDF.Screens
 
         // ---- Size, zoom and drawing ----
 
-        private double Scale => _scroller.Bounds.Width <= 0 ? 0
-            : Math.Max(1, _scroller.Bounds.Width - 2 * Gap - _app.Safe.Left - _app.Safe.Right) * _reading.Zoom / File.Pages.Max(p => p.Width);
+        /// <summary>How many pages a row has: two side by side, and in the grid three, or five held sideways.</summary>
+        private int Columns => _reading.View switch
+        {
+            PageView.SideBySide => 2,
+            PageView.Grid => _app.Bounds.Width > _app.Bounds.Height ? 5 : 3,
+            _ => 1,
+        };
+
+        // The pages of a row share the width. One page at a time fits the screen both ways.
+        private double Scale
+        {
+            get
+            {
+                if (_scroller.Bounds.Width <= 0) return 0;
+                int columns = Columns;
+                double room = Math.Max(1, _scroller.Bounds.Width - 2 * Gap - _app.Safe.Left - _app.Safe.Right - (columns - 1) * Gap) / columns;
+                double scale = room / File.Pages.Max(p => p.Width);
+                if (_reading.View == PageView.Single)
+                    scale = Math.Min(scale, Math.Max(1, _scroller.Bounds.Height - _pages.Margin.Top - _pages.Margin.Bottom) / File.Pages.Max(p => p.Height));
+                return scale * _reading.Zoom;
+            }
+        }
+
+        /// <summary>Lays the pages out another way, at the page being read.</summary>
+        internal void ShowView(PageView view)
+        {
+            if (view != PageView.Grid) _reading.ReadIn = view;
+            else if (_reading.BarOpen) ShowBar(false);
+            _reading.View = view;
+            _reading.Zoom = _pinchFrom = 1;
+            _scroller.Offset = default;
+            Size(keep: true);
+            ShowHead();
+        }
+
+        private static string ViewIcon(PageView view) => view switch
+        {
+            PageView.Single => "single",
+            PageView.SideBySide => "sidebyside",
+            PageView.Grid => "grid",
+            _ => "continuous",
+        };
+
+        private void ChooseView()
+        {
+            var w = _app.Kit.W;
+            Dialogs.List(_app, w.Name("TT_ViewMode"),
+                new[] { (PageView.Continuous, "View_Continuous"), (PageView.Single, "View_Single"), (PageView.SideBySide, "View_TwoPageContinuous"), (PageView.Grid, "View_Grid") }
+                    .Select(v => (w[v.Item2], (string?)ViewIcon(v.Item1), v.Item1 == _reading.View, (Action)(() => ShowView(v.Item1)))));
+        }
 
         /// <summary>Gives every page its size for the width of the screen and the zoom.</summary>
         private void Size(bool keep, bool draw = true)
@@ -337,8 +397,12 @@ namespace KillerPDF.Screens
             if (scale <= 0) return;
             int page = _reading.Page;
             _sizing = true;
+            _pages.Columns = Columns;
             for (int i = 0; i < _slots.Count; i++)
+            {
                 (_slots[i].Width, _slots[i].Height) = (Math.Round(File.Pages[i].Width * scale), Math.Round(File.Pages[i].Height * scale));
+                _slots[i].IsVisible = _reading.View != PageView.Single || i == page;
+            }
             _pages.UpdateLayout();
             _sizing = false;
             if (keep) GoTo(page);
@@ -384,6 +448,11 @@ namespace KillerPDF.Screens
             page = Math.Clamp(page, 0, _slots.Count - 1);
             _reading.Page = page;
             _going = true;
+            if (_reading.View == PageView.Single)
+            {
+                for (int i = 0; i < _slots.Count; i++) _slots[i].IsVisible = i == page;
+                _pages.UpdateLayout();
+            }
             double top = Top(_slots[page]);
             _scroller.Offset = new(_scroller.Offset.X, Math.Max(0, part is { } at ? top + at * _slots[page].Height - _scroller.Bounds.Height / 3 : top - Gap));
             _scroller.UpdateLayout();
@@ -398,6 +467,8 @@ namespace KillerPDF.Screens
             if (_sizing || _going || !_ready || _stopped) return;
             if (_wentTo is { } went && Math.Abs(_scroller.Offset.Y - went) < 1) { Draw(); return; }
             _wentTo = null;
+            // One page at a time: scrolling moves around that page.
+            if (_reading.View == PageView.Single) { Draw(); return; }
             // The page in the middle of the screen is the one being read.
             double middle = _scroller.Offset.Y + _scroller.Bounds.Height / 2;
             int page = _reading.Page;
@@ -461,6 +532,7 @@ namespace KillerPDF.Screens
             if (_reading.PanelOpen) ShowPanel(false);
             else if (_reading.BarOpen) ShowBar(false);
             else if (_reading.Found.Count > 0) { (_reading.Found, _reading.FoundAt) = ([], -1); MarkFound(); }
+            else if (_reading.View == PageView.Grid) ShowView(_reading.ReadIn);
             else return false;
             return true;
         }
@@ -576,6 +648,20 @@ namespace KillerPDF.Screens
                 return;
             }
             if (_down.Count == 0) _waitForAllUp = false;
+            // One page at a time turns with a swipe across, when the page is not zoomed in to move around.
+            if (_reading.View == PageView.Single && !ToolOn && _reading.Zoom < 1.01
+                && Math.Abs(at.X - down.From.X) > 60 && Math.Abs(at.X - down.From.X) > 2 * Math.Abs(at.Y - down.From.Y))
+            {
+                bool forward = (at.X < down.From.X) == (FlowDirection == FlowDirection.LeftToRight);
+                GoTo(_reading.Page + (forward ? 1 : -1));
+                return;
+            }
+            // A page picked in the grid opens in the way pages were read before.
+            if (_reading.View == PageView.Grid)
+            {
+                if (!Moved(down.From, at) && SlotAt(at) is { } picked) { _reading.Page = picked.Index; ShowView(_reading.ReadIn); }
+                return;
+            }
             // A touch that stayed where it went down opens what is there.
             if (!ToolOn && !Moved(down.From, at) && SlotAt(at) is { } slot) Touched(slot, Part(slot, at));
         }
