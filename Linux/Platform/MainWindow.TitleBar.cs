@@ -36,6 +36,10 @@ public sealed partial class MainWindow
             foreach (var button in caption.Children.Skip(caption.Children.IndexOf(ToolSearchHost) + 1)) button.IsVisible = false;
         ResizeGripDots.IsVisible = false;
         ComparePdfBtn.IsVisible = false;
+        // The footer is too narrow for the version, copyright and page size beside the page status; About shows the first two,
+        // and Document Properties the size.
+        FooterVersionCell.IsVisible = false;
+        PageSizeLabel.IsVisible = false;
 #endif
 
         var over = (Grid)RootBorder.Child!;
