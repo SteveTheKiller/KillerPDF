@@ -843,16 +843,37 @@ namespace KillerPDF.Screens
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { Kit.AppIcon(32), k.Wordmark(20) } },
             };
-            var close = k.IconButton("left", k.W.Name("TT_CollapseSidebar"), () => view.ShowPanel(false), 15);
-            DockPanel.SetDock(close, Dock.Right);
-            var head = new DockPanel { Height = 52, Margin = new(12, 0, 4, 0), Children = { close, brand } };
+            var head = new Border { Height = 52, Margin = new(12, 0, 0, 0), Child = brand };
             _top = new Border { Child = new StackPanel { Children = { head, _title } } };
-            DockPanel.SetDock(_top, Dock.Top);
             _foot = new Border { Child = _modes, BorderBrush = k.P.Flat("MenuBorderBrush"), BorderThickness = new(0, 1, 0, 0) };
-            DockPanel.SetDock(_foot, Dock.Bottom);
+
+            // The icon rail on the inner edge, as in KillerNotes: the chevron that puts the panel away at the
+            // top, the tools at the foot.
+            var close = k.IconButton("left", k.W.Name("TT_CollapseSidebar"), () => view.ShowPanel(false), 15);
+            close.VerticalAlignment = VerticalAlignment.Top;
+            close.Margin = new(0, 4, 0, 0);
+            void Then(Action action) { view.ShowPanel(false); action(); }
+            var tools = new List<(string Icon, string Name, Action Action)>
+            {
+                ("search", k.W.Name("TT_Search"), () => Then(() => app.Show(new FindPage(app)))),
+                ("page", k.W.Name("TT_GoToPage"), () => Then(() => app.Show(new GoToPage(app)))),
+            };
+            if (reading.File.CanMark) tools.Add(("draw", DocumentView.MarkName(k.W), () => Then(() => view.ShowBar(true))));
+            tools.Add(("language", k.W["Language"], () => Dialogs.Language(app)));
+            tools.Add(("theme", k.W["Theme"], () => Dialogs.Theme(app)));
+            var rail = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+            foreach (var (icon, name, action) in tools) rail.Children.Add(k.IconButton(icon, name, action, 21, 46));
+
+            var all = new Grid { ColumnDefinitions = new("*,50"), RowDefinitions = new("Auto,*,Auto") };
+            void Put(Control control, int row, int column, int rows = 1) { Grid.SetRow(control, row); Grid.SetColumn(control, column); Grid.SetRowSpan(control, rows); all.Children.Add(control); }
+            Put(_top, 0, 0);
+            Put(close, 0, 1);
+            Put(_content, 1, 0);
+            Put(_foot, 2, 0);
+            Put(new Scroller(rail) { VerticalAlignment = VerticalAlignment.Bottom }, 1, 1, 2);
             var sheet = new Surface
             {
-                Child = new DockPanel { Children = { _top, _foot, _content } },
+                Child = all,
                 Background = k.Ground("PaneBrush"),
                 BorderBrush = k.P.Flat("MenuBorderBrush"),
                 BorderThickness = new(0, 0, 1, 0),
