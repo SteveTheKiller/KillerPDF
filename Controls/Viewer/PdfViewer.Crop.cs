@@ -550,7 +550,7 @@ namespace KillerPDF.Controls
                 SetTool(EditTool.Select);
                 SaveTempAndReload(keepAnnotations: true, preserveZoom: true,
                     path => PdfEngineIntegration.ApplyCropBoxes(path, crops));
-                SetStatus(string.Format(Loc("Str_Cropped"), pageIndices.Length));
+                SetStatus(string.Format(Services.Counted.Loc("Str_Cropped", pageIndices.Length), pageIndices.Length));
             }
             catch (Exception ex)
             {
@@ -573,7 +573,7 @@ namespace KillerPDF.Controls
                 SetTool(EditTool.Select);
                 SaveTempAndReload(keepAnnotations: true,
                     finalizeSavedFile: path => PdfEngineIntegration.ApplyCropBoxes(path, crops));
-                SetStatus(string.Format(Loc("Str_RemovedCrop"), pageIndices.Length));
+                SetStatus(string.Format(Services.Counted.Loc("Str_RemovedCrop", pageIndices.Length), pageIndices.Length));
             }
             catch (Exception ex)
             {

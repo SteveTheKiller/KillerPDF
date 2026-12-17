@@ -184,7 +184,7 @@ namespace KillerPDF.Controls
             int pages = _redactMarks.Select(mark => mark.PageIndex).Distinct().Count();
             _redactCountText.Text = _redactMarks.Count == 0
                 ? Loc("Str_Redact_NoMarks")
-                : string.Format(Loc("Str_Redact_Count"), _redactMarks.Count, pages);
+                : string.Format(Services.Counted.Loc("Str_Redact_Count", pages), _redactMarks.Count, pages);
             ToolOptionsBar.RemeasureOwner(_redactCountText);   // a longer count must not push Apply off the row
         }
 
@@ -707,10 +707,10 @@ namespace KillerPDF.Controls
                 catch (Exception error) when (error is not OutOfMemoryException) { }
             }
             string status = approved.Count == 0
-                ? string.Format(Loc("Str_Redacted"), regions.Count, pages)
-                : string.Format(Loc("Str_RedactedRaster"), regions.Count, pages, approved.Count);
+                ? string.Format(Services.Counted.Loc("Str_Redacted", pages), regions.Count, pages)
+                : string.Format(Services.Counted.Loc("Str_RedactedRaster", pages), regions.Count, pages, approved.Count);
             if (skipped.Count > 0)
-                status += " " + string.Format(Loc("Str_Redact_SkippedPages"), string.Join(", ", skipped.Order().Select(page => page + 1)));
+                status += " " + string.Format(Services.Counted.Loc("Str_Redact_SkippedPages", skipped.Count), string.Join(", ", skipped.Order().Select(page => page + 1)));
             ReportResult(status);
             FinishRedaction();
         }

@@ -2759,4 +2759,45 @@ KillerPDF で修復を試みますか？修復済みコピーが作成されま�
     <sys:String x:Key="Str_St_TextStampPlaced">スタンプを配置しました。ドラッグで位置を変更できます</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">テキストスタンプを保存できませんでした。</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">保存済みのテキストスタンプを読み込めなかったため、一覧は空の状態で始まります。読み込めなかったファイルは {0} として保存されています。</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">マーク済み: {1} ページ上の {0} 範囲</sys:String>
+    <sys:String x:Key="Str_Redacted_One">{1} ページ上の {0} 範囲を墨消ししました</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">{1} ページ上の {0} 範囲を墨消ししました。{2} ページを画像に置き換えました</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">スキップしたページ: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">結果: {0} 件 ({1} ページ)</sys:String>
+    <sys:String x:Key="Str_Opened_One">{0} を開きました - {1} ページ</sys:String>
+    <sys:String x:Key="Str_Opened_Few">{0} を開きました - {1} ページ</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">{0} を開きました (読み取り専用 - 所有者制限) - {1} ページ</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">{0} を開きました (読み取り専用 - 所有者制限) - {1} ページ</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">{0} を開きました (読み取り専用 - 非標準 XRef テーブル) - {1} ページ</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">{0} を開きました (読み取り専用 - 非標準 XRef テーブル) - {1} ページ</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">{0} を開きました (修復済みコピー - 変更を保存するには保存が必要) - {1} ページ</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">{0} を開きました (修復済みコピー - 変更を保存するには保存が必要) - {1} ページ</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">{0} を開きました (ラスタライズ修復 - 変更を保存するには保存が必要) - {1} ページ</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">{0} を開きました (ラスタライズ修復 - 変更を保存するには保存が必要) - {1} ページ</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0} ページを回転しました</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">{0} ページを回転しました</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0} ページをトリミングしました</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">{0} ページをトリミングしました</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">{0} ページから CropBox を削除しました</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0} ページを {1} に抽出しました</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">{0} ページを {1} に抽出しました</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0} ページを削除しました - {1} ページ残っています</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0} ページをプリンターに送信しました</sys:String>
+    <sys:String x:Key="Str_Printed_Few">{0} ページをプリンターに送信しました</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">この文書には、Adobe Reader が対応する範囲 (1 辺あたり 3～14,400 ポイント) 外のサイズのページが {0} ページあります。Adobe ではこれらのページは白紙で表示されます。
+
+対応するサイズに拡大・縮小しますか？ページの見た目と縦横比は変わりません。</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">この文書には、Adobe Reader が対応する範囲 (1 辺あたり 3～14,400 ポイント) 外のサイズのページが {0} ページあります。Adobe ではこれらのページは白紙で表示されます。
+
+対応するサイズに拡大・縮小しますか？ページの見た目と縦横比は変わりません。</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">{0} ページにスタンプを適用しました</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">{0} ページにスタンプを適用しました</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">{0} ページの範囲を消去しました</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">目次を {0} ページ挿入しました</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">{0} ページを 1 つの PDF に</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0} ページを {1} ページに分割しました</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0} ページをスキャンしました</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">スキャンが完了していません。{0} ページを復元しました。</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">{1} ページ上の {0} 範囲を墨消ししました。</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">{1} ページ上の {0} 範囲を墨消ししました。</sys:String>
 </ResourceDictionary>

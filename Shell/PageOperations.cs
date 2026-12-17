@@ -76,7 +76,7 @@ namespace KillerPDF.Shell
                         if (_viewMode != ViewMode.Grid) FitToPage();
                     }));
                 }
-                SetStatus(string.Format(Loc("Str_Rotated"), indices.Count));
+                SetStatus(string.Format(Services.Counted.Loc("Str_Rotated", indices.Count), indices.Count));
             }
             catch (Exception ex)
             {
@@ -140,7 +140,7 @@ namespace KillerPDF.Shell
                     PdfEngineIntegration.ExtractPages(copy, dlg.FileName, ordered, turns);
                     return ordered.Length;
                 };
-                done = _ => string.Format(Loc("Str_Extracted"), ordered.Length, System.IO.Path.GetFileName(dlg.FileName));
+                done = _ => string.Format(Services.Counted.Loc("Str_Extracted", ordered.Length), ordered.Length, System.IO.Path.GetFileName(dlg.FileName));
             }
             // Both build from one saved copy of the document as it stands, with the pending page turns applied once.
             string? snapshot = null;
@@ -245,7 +245,7 @@ namespace KillerPDF.Shell
                     }
                     throw;
                 }
-                SetStatus(string.Format(Loc("Str_Deleted"), indices.Count, _doc?.PageCount));
+                SetStatus(string.Format(Services.Counted.Loc("Str_Deleted", indices.Count), indices.Count, _doc?.PageCount));
             }
             catch (Exception ex)
             {

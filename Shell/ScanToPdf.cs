@@ -55,9 +55,9 @@ namespace KillerPDF.Shell
 
             IReadOnlyList<string> pages = result.Pages;
             string completion = result.Errors.Count > 0
-                ? string.Format(Loc("Str_Scan_Partial"), pages.Count)
-                : result.Canceled ? Loc("Str_St_Canceled") + ": " + string.Format(Loc("Str_Scan_Done"), pages.Count)
-                : string.Format(Loc("Str_Scan_Done"), pages.Count);
+                ? string.Format(Services.Counted.Loc("Str_Scan_Partial", pages.Count), pages.Count)
+                : result.Canceled ? Loc("Str_St_Canceled") + ": " + string.Format(Services.Counted.Loc("Str_Scan_Done", pages.Count), pages.Count)
+                : string.Format(Services.Counted.Loc("Str_Scan_Done", pages.Count), pages.Count);
             if (!result.Completed)
             {
                 SetStatus(completion);

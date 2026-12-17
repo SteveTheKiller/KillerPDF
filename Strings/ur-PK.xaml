@@ -2836,4 +2836,45 @@ KillerPDF کو اسٹارٹ مینو سے کھولیں۔</sys:String>
     <sys:String x:Key="Str_St_TextStampPlaced">مہر لگ گئی۔ جگہ بدلنے کے لیے گھسیٹیں</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">آپ کی متنی مہریں محفوظ نہیں ہو سکیں۔</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">آپ کی محفوظ شدہ متنی مہریں نہیں پڑھی جا سکیں، اس لیے فہرست خالی سے شروع ہو رہی ہے۔ ناقابلِ مطالعہ فائل {0} کے نام سے رکھ لی گئی۔</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">نشان زد علاقے: {0}، {1} صفحات پر</sys:String>
+    <sys:String x:Key="Str_Redacted_One">سیاہ کیے گئے علاقے: {0}، {1} صفحات پر</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">سیاہ کیے گئے علاقے: {0}، {1} صفحات پر۔ تصاویر سے بدلے گئے صفحات: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">چھوڑا گیا صفحہ: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">نتائج: {0}، {1} صفحات پر</sys:String>
+    <sys:String x:Key="Str_Opened_One">{0} کھولی گئی ({1} صفحات)</sys:String>
+    <sys:String x:Key="Str_Opened_Few">{0} کھولی گئی ({1} صفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">{0} مالک کی پابندیوں کی وجہ سے صرف پڑھنے کے لیے کھولی گئی ({1} صفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">{0} مالک کی پابندیوں کی وجہ سے صرف پڑھنے کے لیے کھولی گئی ({1} صفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">{0} غیر معیاری XRef ٹیبل کی وجہ سے صرف پڑھنے کے لیے کھولی گئی ({1} صفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">{0} غیر معیاری XRef ٹیبل کی وجہ سے صرف پڑھنے کے لیے کھولی گئی ({1} صفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">{0} کی مرمت شدہ نقل کھولی گئی؛ تبدیلیاں رکھنے کے لیے محفوظ کریں ({1} صفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">{0} کی مرمت شدہ نقل کھولی گئی؛ تبدیلیاں رکھنے کے لیے محفوظ کریں ({1} صفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">{0} کی ریسٹرائزڈ مرمت کھولی گئی؛ تبدیلیاں رکھنے کے لیے محفوظ کریں ({1} صفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">{0} کی ریسٹرائزڈ مرمت کھولی گئی؛ تبدیلیاں رکھنے کے لیے محفوظ کریں ({1} صفحات)</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0} صفحات گھمائے گئے</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">{0} صفحات گھمائے گئے</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0} صفحات تراشے گئے</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">{0} صفحات تراشے گئے</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">{0} صفحات سے CropBox ہٹا دیا گیا</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0} صفحات {1} میں نکالے گئے</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">{0} صفحات {1} میں نکالے گئے</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0} صفحات حذف کیے گئے، {1} باقی ہیں</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0} صفحات پرنٹر کو بھیجے گئے</sys:String>
+    <sys:String x:Key="Str_Printed_Few">{0} صفحات پرنٹر کو بھیجے گئے</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">اس دستاویز کے {0} صفحات کا سائز اس حد سے باہر ہے جسے Adobe Reader سپورٹ کرتا ہے (ہر طرف 3 سے 14,400 پوائنٹس)، اور Adobe انہیں خالی صفحات کے طور پر دکھاتا ہے۔
+
+کیا انہیں سپورٹ شدہ سائز میں تبدیل کیا جائے؟ صفحات کی شکل اور تناسب برقرار رہتے ہیں۔</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">اس دستاویز کے {0} صفحات کا سائز اس حد سے باہر ہے جسے Adobe Reader سپورٹ کرتا ہے (ہر طرف 3 سے 14,400 پوائنٹس)، اور Adobe انہیں خالی صفحات کے طور پر دکھاتا ہے۔
+
+کیا انہیں سپورٹ شدہ سائز میں تبدیل کیا جائے؟ صفحات کی شکل اور تناسب برقرار رہتے ہیں۔</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">{0} صفحات پر مہر لگا دی گئی</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">{0} صفحات پر مہر لگا دی گئی</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">{0} صفحات پر علاقہ صاف کر دیا گیا</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">فہرستِ مضامین کے {0} صفحات داخل کر دیے گئے</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">ایک PDF میں {0} صفحات</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0} صفحات کو {1} میں تقسیم کیا گیا</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0} صفحات اسکین ہوئے</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">اسکین نامکمل ہے۔ {0} صفحات بازیاب ہوئے۔</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">{1} صفحات پر {0} حصے سیاہ کیے گئے۔</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">{1} صفحات پر {0} حصے سیاہ کیے گئے۔</sys:String>
 </ResourceDictionary>

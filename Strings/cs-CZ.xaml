@@ -2744,4 +2744,45 @@ Poznámka: opraveným souborům mohou chybět záložky, formuláře a další i
     <sys:String x:Key="Str_St_TextStampPlaced">Razítko umístěno. Tažením jej přemístíte</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">Textová razítka se nepodařilo uložit.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">Uložená textová razítka nebylo možné přečíst, proto seznam začíná prázdný. Nečitelný soubor byl ponechán jako {0}.</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">Označené oblasti: {0}, na {1} str.</sys:String>
+    <sys:String x:Key="Str_Redacted_One">Začerněné oblasti: {0}, na {1} str.</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">Začerněné oblasti: {0}, na {1} str. Stránky nahrazené obrázky: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">Přeskočená stránka: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">Výsledky: {0}, na {1} stránce</sys:String>
+    <sys:String x:Key="Str_Opened_One">Otevřeno {0} - stránek: {1}</sys:String>
+    <sys:String x:Key="Str_Opened_Few">Otevřeno {0} - stránek: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">Otevřeno {0} (jen pro čtení - omezení vlastníka) - stránek: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">Otevřeno {0} (jen pro čtení - omezení vlastníka) - stránek: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">Otevřeno {0} (jen pro čtení - nestandardní tabulka XRef) - stránek: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">Otevřeno {0} (jen pro čtení - nestandardní tabulka XRef) - stránek: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">Otevřeno {0} (opravená kopie - změny zachováte uložením) - stránek: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">Otevřeno {0} (opravená kopie - změny zachováte uložením) - stránek: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">Otevřeno {0} (rastrová oprava - změny zachováte uložením) - stránek: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">Otevřeno {0} (rastrová oprava - změny zachováte uložením) - stránek: {1}</sys:String>
+    <sys:String x:Key="Str_Rotated_One">Otočeno stránek: {0}</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">Otočeno stránek: {0}</sys:String>
+    <sys:String x:Key="Str_Cropped_One">Oříznuto stránek: {0}</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">Oříznuto stránek: {0}</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">CropBox odstraněn ze stránek: {0}</sys:String>
+    <sys:String x:Key="Str_Extracted_One">Extrahováno stránek: {0} do {1}</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">Extrahováno stránek: {0} do {1}</sys:String>
+    <sys:String x:Key="Str_Deleted_One">Smazáno stránek: {0} - zbývá stránek: {1}</sys:String>
+    <sys:String x:Key="Str_Printed_One">Na tiskárnu odesláno stránek: {0}</sys:String>
+    <sys:String x:Key="Str_Printed_Few">Na tiskárnu odesláno stránek: {0}</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">Tento dokument obsahuje stránky (počet: {0}) s rozměry mimo rozsah podporovaný aplikací Adobe Reader (3 až 14 400 bodů na stranu) - Adobe je zobrazuje jako prázdné.
+
+Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporce.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">Tento dokument obsahuje stránky (počet: {0}) s rozměry mimo rozsah podporovaný aplikací Adobe Reader (3 až 14 400 bodů na stranu) - Adobe je zobrazuje jako prázdné.
+
+Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporce.</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">Orazítkováno stránek: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">Orazítkováno stránek: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">Oblast vyčištěna na stránkách: {0}</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">Počet vložených stran obsahu: {0}</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">Stránek v jednom PDF: {0}</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">Rozdělena {0} strana na {1}</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">Naskenováno stran: {0}</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">Skenování není dokončeno. Počet zachráněných stran: {0}.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">Začerněno oblastí: {0}, na {1} str.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">Začerněno oblastí: {0}, na {1} str.</sys:String>
 </ResourceDictionary>

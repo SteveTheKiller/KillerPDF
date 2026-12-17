@@ -2752,4 +2752,45 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_St_TextStampPlaced">스탬프를 배치했습니다. 끌어서 위치를 바꿀 수 있습니다</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">텍스트 스탬프를 저장하지 못했습니다.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">저장된 텍스트 스탬프를 읽지 못해 목록이 비어 있는 상태로 시작합니다. 읽을 수 없는 파일은 {0}(으)로 보관했습니다.</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">표시된 영역: {0}개, {1}개 페이지</sys:String>
+    <sys:String x:Key="Str_Redacted_One">교정된 영역: {0}개, {1}개 페이지</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">교정된 영역: {0}개, {1}개 페이지. 이미지로 바뀐 페이지: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">건너뛴 페이지: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">결과: {0}개, {1}개 페이지</sys:String>
+    <sys:String x:Key="Str_Opened_One">{0}을(를) 열었습니다 ({1}페이지)</sys:String>
+    <sys:String x:Key="Str_Opened_Few">{0}을(를) 열었습니다 ({1}페이지)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">소유자 제한으로 인해 {0}을(를) 읽기 전용으로 열었습니다 ({1}페이지)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">소유자 제한으로 인해 {0}을(를) 읽기 전용으로 열었습니다 ({1}페이지)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">비표준 XRef 테이블로 인해 {0}을(를) 읽기 전용으로 열었습니다 ({1}페이지)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">비표준 XRef 테이블로 인해 {0}을(를) 읽기 전용으로 열었습니다 ({1}페이지)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">{0}의 복구된 사본을 열었습니다. 변경 내용을 유지하려면 저장하세요 ({1}페이지)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">{0}의 복구된 사본을 열었습니다. 변경 내용을 유지하려면 저장하세요 ({1}페이지)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">{0}의 래스터화된 복구본을 열었습니다. 변경 내용을 유지하려면 저장하세요 ({1}페이지)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">{0}의 래스터화된 복구본을 열었습니다. 변경 내용을 유지하려면 저장하세요 ({1}페이지)</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0}개 페이지를 회전했습니다</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">{0}개 페이지를 회전했습니다</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0}개 페이지를 잘랐습니다</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">{0}개 페이지를 잘랐습니다</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">{0}개 페이지에서 CropBox를 제거했습니다</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0}개 페이지를 {1}(으)로 추출했습니다</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">{0}개 페이지를 {1}(으)로 추출했습니다</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0}개 페이지를 삭제했습니다. {1}개 남음</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0}개 페이지를 프린터로 보냈습니다</sys:String>
+    <sys:String x:Key="Str_Printed_Few">{0}개 페이지를 프린터로 보냈습니다</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">이 문서에는 Adobe Reader가 지원하는 크기(한 변당 3~14,400포인트)를 벗어난 페이지가 {0}개 있으며, Adobe에서는 이 페이지를 빈 페이지로 표시합니다.
+
+지원되는 크기로 조정하시겠습니까? 페이지의 모양과 비율은 유지됩니다.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">이 문서에는 Adobe Reader가 지원하는 크기(한 변당 3~14,400포인트)를 벗어난 페이지가 {0}개 있으며, Adobe에서는 이 페이지를 빈 페이지로 표시합니다.
+
+지원되는 크기로 조정하시겠습니까? 페이지의 모양과 비율은 유지됩니다.</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">페이지 {0}개에 스탬프를 적용했습니다</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">페이지 {0}개에 스탬프를 적용했습니다</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">페이지 {0}개에서 영역을 지웠습니다</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">목차 페이지 {0}개를 삽입했습니다</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">PDF 하나에 {0}개 페이지</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0}개 페이지를 {1}개로 나눴습니다</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0}페이지를 스캔했습니다</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">스캔이 완료되지 않았습니다. {0}페이지를 복구했습니다.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">{1}개 페이지에서 {0}개 영역을 교정했습니다.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">{1}개 페이지에서 {0}개 영역을 교정했습니다.</sys:String>
 </ResourceDictionary>

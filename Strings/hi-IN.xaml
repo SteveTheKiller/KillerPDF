@@ -2752,4 +2752,45 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_St_TextStampPlaced">स्टैंप लगाया गया। स्थिति बदलने के लिए खींचें</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">आपके टेक्स्ट स्टैंप सहेजे नहीं जा सके।</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">आपके सहेजे हुए टेक्स्ट स्टैंप पढ़े नहीं जा सके, इसलिए सूची खाली से शुरू होती है। न पढ़ी जा सकने वाली फ़ाइल को {0} के रूप में रखा गया।</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">चिह्नित क्षेत्र: {0}, {1} पृष्ठ पर</sys:String>
+    <sys:String x:Key="Str_Redacted_One">रिडैक्ट किए गए क्षेत्र: {0}, {1} पृष्ठ पर</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">रिडैक्ट किए गए क्षेत्र: {0}, {1} पृष्ठ पर। छवि से बदले गए पृष्ठ: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">छोड़ा गया पृष्ठ: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">परिणाम: {0}, {1} पृष्ठ पर</sys:String>
+    <sys:String x:Key="Str_Opened_One">{0} खोला गया ({1} पृष्ठ)</sys:String>
+    <sys:String x:Key="Str_Opened_Few">{0} खोला गया ({1} पृष्ठ)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">स्वामी के प्रतिबंधों के कारण {0} केवल-पठन मोड में खोला गया ({1} पृष्ठ)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">स्वामी के प्रतिबंधों के कारण {0} केवल-पठन मोड में खोला गया ({1} पृष्ठ)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">गैर-मानक XRef तालिका के कारण {0} केवल-पठन मोड में खोला गया ({1} पृष्ठ)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">गैर-मानक XRef तालिका के कारण {0} केवल-पठन मोड में खोला गया ({1} पृष्ठ)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">{0} की मरम्मत की गई प्रति खोली गई; बदलाव रखने के लिए सहेजें ({1} पृष्ठ)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">{0} की मरम्मत की गई प्रति खोली गई; बदलाव रखने के लिए सहेजें ({1} पृष्ठ)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">{0} की रैस्टर की गई मरम्मत खोली गई; बदलाव रखने के लिए सहेजें ({1} पृष्ठ)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">{0} की रैस्टर की गई मरम्मत खोली गई; बदलाव रखने के लिए सहेजें ({1} पृष्ठ)</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0} पृष्ठ घुमाया गया</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">{0} पृष्ठ घुमाए गए</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0} पृष्ठ क्रॉप किया गया</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">{0} पृष्ठ क्रॉप किए गए</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">{0} पृष्ठ से CropBox हटाया गया</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0} पृष्ठ {1} में निकाला गया</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">{0} पृष्ठ {1} में निकाले गए</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0} पृष्ठ हटाया गया, {1} शेष</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0} पृष्ठ प्रिंटर को भेजा गया</sys:String>
+    <sys:String x:Key="Str_Printed_Few">{0} पृष्ठ प्रिंटर को भेजे गए</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">इस दस्तावेज़ के {0} पृष्ठ का आकार Adobe Reader की समर्थित सीमा (प्रति किनारा 3 से 14,400 पॉइंट) से बाहर है, और Adobe इसे खाली पृष्ठ के रूप में दिखाता है।
+
+इसे समर्थित आकार में स्केल करें? पृष्ठ का रूप और अनुपात वैसा ही रहता है।</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">इस दस्तावेज़ के {0} पृष्ठों का आकार Adobe Reader की समर्थित सीमा (प्रति किनारा 3 से 14,400 पॉइंट) से बाहर है, और Adobe इन्हें खाली पृष्ठों के रूप में दिखाता है।
+
+इन्हें समर्थित आकार में स्केल करें? पृष्ठों का रूप और अनुपात वैसा ही रहता है।</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">{0} पृष्ठ स्टैंप किया गया</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">{0} पृष्ठ स्टैंप किए गए</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">{0} पृष्ठ पर क्षेत्र साफ़ किया गया</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">विषय-सूची का {0} पृष्ठ डाला गया</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">एक PDF में {0} पृष्ठ</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0} पृष्ठ {1} में विभाजित किया गया</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0} पृष्ठ स्कैन किया गया</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">स्कैन अधूरा रहा। {0} पृष्ठ वापस मिला।</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">{1} पृष्ठ पर {0} क्षेत्र रिडैक्ट किए गए।</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">{1} पृष्ठ पर {0} क्षेत्र रिडैक्ट किया गया।</sys:String>
 </ResourceDictionary>

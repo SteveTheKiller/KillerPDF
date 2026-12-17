@@ -2836,4 +2836,45 @@ KillerPDF را از منوی Start باز کنید.</sys:String>
     <sys:String x:Key="Str_St_TextStampPlaced">مهر قرار گرفت. برای جابه‌جایی آن را بکشید</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">مهرهای متنی شما ذخیره نشدند.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">مهرهای متنی ذخیره‌شده شما خوانده نشدند، بنابراین فهرست خالی شروع می‌شود. فایل ناخوانا با نام {0} نگه داشته شد.</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">ناحیه‌های علامت‌گذاری‌شده: {0}، در {1} صفحه</sys:String>
+    <sys:String x:Key="Str_Redacted_One">ناحیه‌های پوشانده‌شده: {0}، در {1} صفحه</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">ناحیه‌های پوشانده‌شده: {0}، در {1} صفحه. صفحه‌های جایگزین‌شده با تصویر: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">صفحه ردشده: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">نتایج: {0}، در {1} صفحه</sys:String>
+    <sys:String x:Key="Str_Opened_One">{0} باز شد ({1} صفحه)</sys:String>
+    <sys:String x:Key="Str_Opened_Few">{0} باز شد ({1} صفحه)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">{0} به دلیل محدودیت‌های مالک فقط‌خواندنی باز شد ({1} صفحه)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">{0} به دلیل محدودیت‌های مالک فقط‌خواندنی باز شد ({1} صفحه)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">{0} به دلیل جدول XRef غیراستاندارد فقط‌خواندنی باز شد ({1} صفحه)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">{0} به دلیل جدول XRef غیراستاندارد فقط‌خواندنی باز شد ({1} صفحه)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">یک نسخه ترمیم‌شده از {0} باز شد؛ برای حفظ تغییرات ذخیره کنید ({1} صفحه)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">یک نسخه ترمیم‌شده از {0} باز شد؛ برای حفظ تغییرات ذخیره کنید ({1} صفحه)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">یک نسخه ترمیم‌شده تصویری از {0} باز شد؛ برای حفظ تغییرات ذخیره کنید ({1} صفحه)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">یک نسخه ترمیم‌شده تصویری از {0} باز شد؛ برای حفظ تغییرات ذخیره کنید ({1} صفحه)</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0} صفحه چرخانده شد</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">{0} صفحه چرخانده شد</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0} صفحه برش داده شد</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">{0} صفحه برش داده شد</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">CropBox از {0} صفحه حذف شد</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0} صفحه در {1} استخراج شد</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">{0} صفحه در {1} استخراج شد</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0} صفحه حذف شد، {1} صفحه باقی مانده است</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0} صفحه به چاپگر ارسال شد</sys:String>
+    <sys:String x:Key="Str_Printed_Few">{0} صفحه به چاپگر ارسال شد</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">این سند {0} صفحه با اندازه‌ای بیرون از محدوده پشتیبانی Adobe Reader دارد (3 تا 14,400 پوینت در هر ضلع) و Adobe آن را صفحه خالی نشان می‌دهد.
+
+به اندازه‌ای پشتیبانی‌شده مقیاس‌دهی شود؟ صفحه ظاهر و تناسب خود را حفظ می‌کند.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">این سند {0} صفحه با اندازه‌ای بیرون از محدوده پشتیبانی Adobe Reader دارد (3 تا 14,400 پوینت در هر ضلع) و Adobe آن‌ها را صفحه خالی نشان می‌دهد.
+
+آن‌ها به اندازه‌ای پشتیبانی‌شده مقیاس‌دهی شوند؟ صفحه‌ها ظاهر و تناسب خود را حفظ می‌کنند.</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">{0} صفحه مهر شد</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">{0} صفحه مهر شد</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">ناحیه در {0} صفحه پاک شد</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">{0} صفحه فهرست مطالب درج شد</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">{0} صفحه در یک PDF</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0} صفحه به {1} تقسیم شد</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0} صفحه اسکن شد</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">اسکن ناقص ماند. {0} صفحه بازیابی شد.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">{0} ناحیه در {1} صفحه پوشانده شد.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">{0} ناحیه در {1} صفحه پوشانده شد.</sys:String>
 </ResourceDictionary>

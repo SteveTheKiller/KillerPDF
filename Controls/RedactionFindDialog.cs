@@ -279,7 +279,7 @@ internal sealed class RedactionFindDialog : Window
         int pages = _rows.Select(row => row.Match.PageIndex).Distinct().Count();
         _summary.Text = _rows.Count == 0
             ? L("Str_RedactFind_None")
-            : string.Format(L("Str_RedactFind_Results"), _rows.Count, pages);
+            : string.Format(Services.Counted.Loc("Str_RedactFind_Results", pages), _rows.Count, pages);
         _mark.IsEnabled = _rows.Any(row => row.Include.IsChecked == true);
     }
 

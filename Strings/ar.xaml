@@ -2836,4 +2836,45 @@
     <sys:String x:Key="Str_St_TextStampPlaced">تم وضع الختم. اسحبه لتغيير موضعه</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">تعذر حفظ أختامك النصية.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">تعذرت قراءة أختامك النصية المحفوظة، لذلك تبدأ القائمة فارغة. تم الاحتفاظ بالملف غير القابل للقراءة باسم {0}.</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">المناطق المحددة: {0}، في {1} من الصفحات</sys:String>
+    <sys:String x:Key="Str_Redacted_One">المناطق المحجوبة: {0}، في {1} من الصفحات</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">المناطق المحجوبة: {0}، في {1} من الصفحات. الصفحات المستبدلة بصور: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">الصفحة المتخطاة: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">النتائج: {0}، في {1} من الصفحات</sys:String>
+    <sys:String x:Key="Str_Opened_One">تم فتح {0} ({1} من الصفحات)</sys:String>
+    <sys:String x:Key="Str_Opened_Few">تم فتح {0} ({1} من الصفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">تم فتح {0} للقراءة فقط بسبب قيود المالك ({1} من الصفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">تم فتح {0} للقراءة فقط بسبب قيود المالك ({1} من الصفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">تم فتح {0} للقراءة فقط بسبب جدول XRef غير قياسي ({1} من الصفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">تم فتح {0} للقراءة فقط بسبب جدول XRef غير قياسي ({1} من الصفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">تم فتح نسخة مُصلحة من {0}؛ احفظ للاحتفاظ بالتغييرات ({1} من الصفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">تم فتح نسخة مُصلحة من {0}؛ احفظ للاحتفاظ بالتغييرات ({1} من الصفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">تم فتح إصلاح نقطي لـ {0}؛ احفظ للاحتفاظ بالتغييرات ({1} من الصفحات)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">تم فتح إصلاح نقطي لـ {0}؛ احفظ للاحتفاظ بالتغييرات ({1} من الصفحات)</sys:String>
+    <sys:String x:Key="Str_Rotated_One">تم تدوير {0} من الصفحات</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">تم تدوير {0} من الصفحات</sys:String>
+    <sys:String x:Key="Str_Cropped_One">تم اقتصاص {0} من الصفحات</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">تم اقتصاص {0} من الصفحات</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">تمت إزالة CropBox من {0} من الصفحات</sys:String>
+    <sys:String x:Key="Str_Extracted_One">تم استخراج {0} من الصفحات إلى {1}</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">تم استخراج {0} من الصفحات إلى {1}</sys:String>
+    <sys:String x:Key="Str_Deleted_One">تم حذف {0} من الصفحات، وتبقى {1}</sys:String>
+    <sys:String x:Key="Str_Printed_One">تم إرسال {0} من الصفحات إلى الطابعة</sys:String>
+    <sys:String x:Key="Str_Printed_Few">تم إرسال {0} من الصفحات إلى الطابعة</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">يحتوي هذا المستند على {0} من الصفحات بأحجام خارج النطاق الذي يدعمه Adobe Reader (من 3 إلى 14,400 نقطة لكل جانب)، ويعرضها Adobe كصفحات فارغة.
+
+هل تريد تغيير حجمها إلى حجم مدعوم؟ تحتفظ الصفحات بمظهرها ونسبها.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">يحتوي هذا المستند على {0} من الصفحات بأحجام خارج النطاق الذي يدعمه Adobe Reader (من 3 إلى 14,400 نقطة لكل جانب)، ويعرضها Adobe كصفحات فارغة.
+
+هل تريد تغيير حجمها إلى حجم مدعوم؟ تحتفظ الصفحات بمظهرها ونسبها.</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">تم ختم {0} صفحة</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">تم ختم {0} صفحة</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">تم مسح المنطقة في {0} صفحة</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">تم إدراج {0} صفحة من جدول المحتويات</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">{0} صفحة في ملف PDF واحد</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">تم تقسيم {0} صفحة إلى {1}</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">تم مسح {0} صفحة ضوئيًا</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">المسح الضوئي غير مكتمل. تمت استعادة {0} صفحة.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">تم حجب {0} من المناطق في {1} صفحة.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">تم حجب {0} منطقة في {1} صفحة.</sys:String>
 </ResourceDictionary>

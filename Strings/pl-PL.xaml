@@ -280,14 +280,20 @@ Tych części zabraknie po zamianie stron na obrazy.</sys:String>
     <sys:String x:Key="Str_St_SavedProtected">Zapisano z ochroną - {0}</sys:String>
     <sys:String x:Key="Str_Form_TwinsKept">Nie wszystkie pola o tej samej nazwie przyjęły wartość, więc teraz się różnią: {0}</sys:String>
     <sys:String x:Key="Str_Restricted_OwnerRequired">Plik „{0}” ogranicza edycję, więc KillerPDF potrzebuje hasła właściciela, aby go otworzyć.</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnlyXRef">Otwarto {0} (tylko do odczytu - niestandardowa tabela XRef) - {1} stronę(y)</sys:String>
-    <sys:String x:Key="Str_OpenedRepaired">Otwarto naprawioną kopię {0} (zapisz, aby zachować zmiany) - {1} stronę(y)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef">Otwarto {0} (tylko do odczytu - niestandardowa tabela XRef) - {1} stron</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">Otwarto {0} (tylko do odczytu - niestandardowa tabela XRef) - {1} strona</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">Otwarto {0} (tylko do odczytu - niestandardowa tabela XRef) - {1} strony</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired">Otwarto naprawioną kopię {0} (zapisz, aby zachować zmiany) - {1} stron</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">Otwarto naprawioną kopię {0} (zapisz, aby zachować zmiany) - {1} strona</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">Otwarto naprawioną kopię {0} (zapisz, aby zachować zmiany) - {1} strony</sys:String>
     <sys:String x:Key="Str_Save_ReferenceRepairs">Zapisano z naprawionymi nieprawidłowymi odwołaniami. Brakująca zawartość nie została odzyskana.</sys:String>
     <sys:String x:Key="Str_Save_DamagedEncrypted">Ten plik PDF jest uszkodzony i chroniony hasłem, więc KillerPDF nie może go naprawić ani zapisać. Oryginalny plik nie został zmieniony.</sys:String>
     <sys:String x:Key="Str_Save_DamagedSigned">Ten plik PDF jest uszkodzony i zawiera podpis cyfrowy. Zapisanie naruszyłoby podpis, więc plik nie został zmieniony.</sys:String>
     <sys:String x:Key="Str_Save_DamagedCertified">Ten plik PDF jest uszkodzony i został certyfikowany przez autora. Zapisanie naruszyłoby certyfikację, więc plik nie został zmieniony.</sys:String>
     <sys:String x:Key="Str_Save_DamagedUsageRights">Ten plik PDF jest uszkodzony i zawiera prawa użytkowania programu Reader. Zapisanie naruszyłoby je, więc plik nie został zmieniony.</sys:String>
-    <sys:String x:Key="Str_OpenedRasterRepair">Otwarto rasteryzowaną naprawioną kopię {0} (zapisz, aby zachować zmiany) - {1} stronę(y)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair">Otwarto rasteryzowaną naprawioną kopię {0} (zapisz, aby zachować zmiany) - {1} stron</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">Otwarto rasteryzowaną naprawioną kopię {0} (zapisz, aby zachować zmiany) - {1} strona</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">Otwarto rasteryzowaną naprawioną kopię {0} (zapisz, aby zachować zmiany) - {1} strony</sys:String>
     <sys:String x:Key="Str_PageOf">Strona {0} z {1}</sys:String>
     <sys:String x:Key="Str_PagesOf">Strony {0}-{1} z {2}</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Strony {0} i {1} z {2}</sys:String>
@@ -295,8 +301,12 @@ Tych części zabraknie po zamianie stron na obrazy.</sys:String>
     <sys:String x:Key="Str_PageFormFields">Strona {0} z {1} - ta strona zawiera pola formularza do wypełnienia</sys:String>
     <sys:String x:Key="Str_PageRenderError">Nie można wyrenderować strony {0}</sys:String>
     <sys:String x:Key="Str_RenderError">Błąd renderowania: {0}</sys:String>
-    <sys:String x:Key="Str_Rotated">Obrócono {0} stronę(-y)</sys:String>
-    <sys:String x:Key="Str_Cropped">Przycięto {0} stronę(-y)</sys:String>
+    <sys:String x:Key="Str_Rotated">Obrócono {0} stron</sys:String>
+    <sys:String x:Key="Str_Rotated_One">Obrócono {0} stronę</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">Obrócono {0} strony</sys:String>
+    <sys:String x:Key="Str_Cropped">Przycięto {0} stron</sys:String>
+    <sys:String x:Key="Str_Cropped_One">Przycięto {0} stronę</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">Przycięto {0} strony</sys:String>
     <sys:String x:Key="Str_CropFailed">Przycinanie nie powiodło się: {0}</sys:String>
     <sys:String x:Key="Str_RemovedCrop">Usunięto CropBox ze stron: {0}</sys:String>
     <sys:String x:Key="Str_RemoveCropFailed">Usuwanie przycięcia nie powiodło się: {0}</sys:String>
@@ -392,6 +402,12 @@ Otwiera Ustawienia Windows - Aplikacje domyślne.</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedClose">Ten plik ma niezapisane zmiany. Zapisać je przed zamknięciem?</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedExit">Masz niezapisane zmiany. Zapisać je przed zamknięciem KillerPDF?</sys:String>
     <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Ten dokument zawiera {0} stron o rozmiarze przekraczającym rozmiar obsługiwany przez Adobe Reader (od 3 do 14 400 punktów na stronę) - Adobe wyświetla je jako puste strony.
+
+Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i proporcje.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">Ten dokument zawiera {0} stronę o rozmiarze przekraczającym rozmiar obsługiwany przez Adobe Reader (od 3 do 14 400 punktów na stronę) - Adobe wyświetla ją jako pustą stronę.
+
+Przeskalować ją do obsługiwanego rozmiaru? Strona zachowuje swój wygląd i proporcje.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">Ten dokument zawiera {0} strony o rozmiarze przekraczającym rozmiar obsługiwany przez Adobe Reader (od 3 do 14 400 punktów na stronę) - Adobe wyświetla je jako puste strony.
 
 Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i proporcje.</sys:String>
     <sys:String x:Key="Str_Dlg_FailedOpen" xml:space="preserve">Nie udało się otworzyć PDF:
@@ -554,12 +570,15 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Stamp_Angle">Kąt</sys:String>
     <sys:String x:Key="Str_Stamp_Opacity">Krycie</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Odbicie na sąsiadujących stronach (zewnętrzna krawędź)</sys:String>
-    <sys:String x:Key="Str_Stamp_Applied">Ostemplowano {0} stronę(-y)</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied">Ostemplowano {0} stron</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">Ostemplowano {0} stronę</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">Ostemplowano {0} strony</sys:String>
     <sys:String x:Key="Str_Stamp_SecClear">Usuń Zawartość z Obszaru</sys:String>
     <sys:String x:Key="Str_Stamp_ClearHint">Tekst, obrazy i rysunki z tego obszaru znikają ze stron, bez pozostawiania ramki, zanim zostaną dodane numery stron i znak wodny.</sys:String>
     <sys:String x:Key="Str_Stamp_AreaWidth">Szerokość (%)</sys:String>
     <sys:String x:Key="Str_Stamp_AreaHeight">Wysokość (%)</sys:String>
-    <sys:String x:Key="Str_Stamp_Cleared">Wyczyszczono obszar na {0} stronie(-ach)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Wyczyszczono obszar na {0} stronach</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">Wyczyszczono obszar na {0} stronie</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Nie udało się wyczyścić obszaru: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Pomiń usuwanie na tej stronie</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Strona {0} zawiera pod obszarem zeskanowany obraz, gradient lub grafikę, których nie da się usunąć osobno.&#10;&#10;Stronę można zastąpić jej obrazem z obszarem wypełnionym kolorem jego otoczenia. Tekst poza obszarem pozostanie możliwy do wyszukania, ale niczego innego na tej stronie nie będzie można później edytować.</sys:String>
@@ -2747,4 +2766,26 @@ Edytowanie, zapisywanie i niektóre inne funkcje mogą nie działać prawidłowo
     <sys:String x:Key="Str_St_TextStampPlaced">Pieczątka umieszczona. Przeciągnij, aby ją przesunąć</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">Nie udało się zapisać pieczątek tekstowych.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">Nie udało się odczytać zapisanych pieczątek tekstowych, więc lista zaczyna się pusta. Nieczytelny plik zachowano jako {0}.</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">Zaznaczone obszary: {0}, na {1} str.</sys:String>
+    <sys:String x:Key="Str_Redacted_One">Zaczernione obszary: {0}, na {1} str.</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">Zaczernione obszary: {0}, na {1} str. Strony zastąpione obrazami: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">Pominięta strona: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">Wyniki: {0}, na {1} stronie</sys:String>
+    <sys:String x:Key="Str_Opened_One">Otwarto {0} (stron: {1})</sys:String>
+    <sys:String x:Key="Str_Opened_Few">Otwarto {0} (stron: {1})</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">Otwarto {0} (tylko do odczytu - ograniczenia właściciela) - stron: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">Otwarto {0} (tylko do odczytu - ograniczenia właściciela) - stron: {1}</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">Usunięto CropBox ze stron: {0}</sys:String>
+    <sys:String x:Key="Str_Extracted_One">Wyodrębniono strony ({0}) do {1}</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">Wyodrębniono strony ({0}) do {1}</sys:String>
+    <sys:String x:Key="Str_Deleted_One">Usunięto stron: {0} - pozostało: {1}</sys:String>
+    <sys:String x:Key="Str_Printed_One">Wysłano do drukarki stron: {0}</sys:String>
+    <sys:String x:Key="Str_Printed_Few">Wysłano do drukarki stron: {0}</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">Wstawiono stron spisu treści: {0}</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">Strony w jednym PDF: {0}</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">Podzielono stron: {0} na {1}</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">Zeskanowano stron: {0}</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">Skanowanie niekompletne. Liczba odzyskanych stron: {0}.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">Zaczernione obszary: {0}, na {1} str.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">Zaczernione obszary: {0}, na {1} str.</sys:String>
 </ResourceDictionary>

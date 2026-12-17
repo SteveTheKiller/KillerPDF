@@ -51,7 +51,7 @@ public partial class MainWindow
 
     private string OpenedStatus(string fileName, NativeWorkingDocument book)
     {
-        string status = string.Format(Loc("Str_Opened"), fileName,
+        string status = string.Format(Services.Counted.Loc("Str_Opened", book.IsPaginating ? 5 : book.ShownPageCount), fileName,
             book.IsPaginating ? book.ShownPageCount + "+" : book.ShownPageCount.ToString());
         if (book.UnavailableChapterCount > 0)
             status += " " + string.Format(Loc("Str_Epub_ChaptersUnavailable"), book.UnavailableChapterCount);

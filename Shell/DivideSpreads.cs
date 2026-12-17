@@ -75,7 +75,7 @@ namespace KillerPDF.Shell
                         selectedPageAfterReload: pages[0],
                         documentUndo: documentUndo));
                 SetStatus(Services.PicturesSkippedNote.Append(
-                    string.Format(Loc("Str_Divide_Done"), pages.Length, pages.Length * 2),
+                    string.Format(Services.Counted.Loc("Str_Divide_Done", pages.Length), pages.Length, pages.Length * 2),
                     skippedPictures, Loc("Str_Save_PicturesSkipped")));
             }
             catch (Exception ex)

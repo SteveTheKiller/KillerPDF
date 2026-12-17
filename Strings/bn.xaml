@@ -2739,4 +2739,45 @@ KillerPDF কি মেরামতের চেষ্টা করবে? এ�
     <sys:String x:Key="Str_St_TextStampPlaced">স্ট্যাম্প বসানো হয়েছে। সরাতে টেনে আনুন</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">আপনার টেক্সট স্ট্যাম্পগুলো সংরক্ষণ করা যায়নি।</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">আপনার সংরক্ষিত টেক্সট স্ট্যাম্পগুলো পড়া যায়নি, তাই তালিকা খালি অবস্থায় শুরু হচ্ছে। অপাঠযোগ্য ফাইলটি {0} নামে রাখা হয়েছে।</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">চিহ্নিত: {1}টি পৃষ্ঠায় {0}টি এলাকা</sys:String>
+    <sys:String x:Key="Str_Redacted_One">{1}টি পৃষ্ঠায় {0}টি এলাকা রিড্যাক্ট করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">{1}টি পৃষ্ঠায় {0}টি এলাকা রিড্যাক্ট করা হয়েছে; {2}টি পৃষ্ঠা ছবি দিয়ে বদলানো হয়েছে</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">বাদ দেওয়া পৃষ্ঠা: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">ফলাফল: {0}, {1}টি পৃষ্ঠায়</sys:String>
+    <sys:String x:Key="Str_Opened_One">{0} খোলা হয়েছে - {1} পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_Opened_Few">{0} খোলা হয়েছে - {1} পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">{0} খোলা হয়েছে (শুধুমাত্র পঠনযোগ্য - মালিকের বিধিনিষেধ) - {1} পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">{0} খোলা হয়েছে (শুধুমাত্র পঠনযোগ্য - মালিকের বিধিনিষেধ) - {1} পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">{0} খোলা হয়েছে (শুধুমাত্র পঠনযোগ্য - অ-মানক XRef টেবিল) - {1} পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">{0} খোলা হয়েছে (শুধুমাত্র পঠনযোগ্য - অ-মানক XRef টেবিল) - {1} পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">{0} খোলা হয়েছে (মেরামত করা কপি - পরিবর্তন রাখতে সংরক্ষণ করুন) - {1} পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">{0} খোলা হয়েছে (মেরামত করা কপি - পরিবর্তন রাখতে সংরক্ষণ করুন) - {1} পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">{0} খোলা হয়েছে (রাস্টারাইজড মেরামত - পরিবর্তন রাখতে সংরক্ষণ করুন) - {1} পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">{0} খোলা হয়েছে (রাস্টারাইজড মেরামত - পরিবর্তন রাখতে সংরক্ষণ করুন) - {1} পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0}টি পৃষ্ঠা ঘোরানো হয়েছে</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">{0}টি পৃষ্ঠা ঘোরানো হয়েছে</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0}টি পৃষ্ঠা ক্রপ করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">{0}টি পৃষ্ঠা ক্রপ করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">{0}টি পৃষ্ঠা থেকে CropBox সরানো হয়েছে</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0}টি পৃষ্ঠা {1}-এ বের করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">{0}টি পৃষ্ঠা {1}-এ বের করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0}টি পৃষ্ঠা মুছে ফেলা হয়েছে - {1}টি অবশিষ্ট</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0}টি পৃষ্ঠা প্রিন্টারে পাঠানো হয়েছে</sys:String>
+    <sys:String x:Key="Str_Printed_Few">{0}টি পৃষ্ঠা প্রিন্টারে পাঠানো হয়েছে</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">এই ডকুমেন্টে {0}টি পৃষ্ঠার আকার Adobe Reader-এর সমর্থিত সীমার (প্রতি পাশে 3 থেকে 14,400 পয়েন্ট) বাইরে - Adobe এই পৃষ্ঠাটিকে ফাঁকা দেখায়।
+
+এটিকে সমর্থিত আকারে স্কেল করবেন? পৃষ্ঠার চেহারা ও অনুপাত একই থাকবে।</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">এই ডকুমেন্টে {0}টি পৃষ্ঠার আকার Adobe Reader-এর সমর্থিত সীমার (প্রতি পাশে 3 থেকে 14,400 পয়েন্ট) বাইরে - Adobe এই পৃষ্ঠাগুলিকে ফাঁকা দেখায়।
+
+এগুলিকে সমর্থিত আকারে স্কেল করবেন? পৃষ্ঠার চেহারা ও অনুপাত একই থাকবে।</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">{0}টি পৃষ্ঠা স্ট্যাম্প করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">{0}টি পৃষ্ঠা স্ট্যাম্প করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">{0}টি পৃষ্ঠায় এলাকাটি পরিষ্কার করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">{0}টি সূচিপত্রের পৃষ্ঠা সন্নিবেশ করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">একটি PDF-এ {0}টি পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0}টি পৃষ্ঠা ভাগ করে {1}টি করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0}টি পৃষ্ঠা স্ক্যান হয়েছে</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">স্ক্যান অসম্পূর্ণ। {0}টি পৃষ্ঠা উদ্ধার করা হয়েছে।</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">{1}টি পৃষ্ঠায় {0}টি এলাকা রিড্যাক্ট করা হয়েছে।</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">{1}টি পৃষ্ঠায় {0}টি এলাকা রিড্যাক্ট করা হয়েছে।</sys:String>
 </ResourceDictionary>

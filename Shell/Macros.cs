@@ -152,7 +152,8 @@ public partial class MainWindow
                 : Loc("Str_Macro_Failed"));
             string reportText = Services.LocalizedReports.MacroRun(report, MacroOperationName) + Environment.NewLine + writeReport;
             if (_macroRedaction.Areas > 0)
-                reportText += Environment.NewLine + string.Format(Loc("Str_Macro_Redacted"),
+                reportText += Environment.NewLine + string.Format(_macroRedaction.Areas == 1 ? Loc("Str_Macro_Redacted_OneArea")
+                    : Services.Counted.Loc("Str_Macro_Redacted", _macroRedaction.Pages),
                     _macroRedaction.Areas, _macroRedaction.Pages);
             if (result.Succeeded && result.Data is ReadOnlyMemory<byte> made && MacroSurvivorNote(made) is { } survivors)
                 reportText += Environment.NewLine + survivors;

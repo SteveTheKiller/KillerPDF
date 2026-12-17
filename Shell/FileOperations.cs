@@ -158,7 +158,7 @@ namespace KillerPDF.Shell
                     _currentFile = srcPath;
                     FinishOpenFile(path, srcPath);
                     RememberProtectionOfDamagedSource(srcPath);
-                    SetStatus(string.Format(Loc("Str_OpenedReadOnlyXRef"), System.IO.Path.GetFileName(path), _doc.PageCount));
+                    SetStatus(string.Format(Services.Counted.Loc("Str_OpenedReadOnlyXRef", _doc.PageCount), System.IO.Path.GetFileName(path), _doc.PageCount));
                     KillerDialog.Show(this,
                         string.Format(Loc("Str_Dlg_OpenedReadOnlyXRef"), System.IO.Path.GetFileName(path)),
                         Loc("Str_Dlg_AppTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -331,7 +331,7 @@ namespace KillerPDF.Shell
                 }
                 else BootstrapDocumentView(0, autoFit: true);
             }
-            string openedStatus = string.Format(Loc("Str_Opened"), System.IO.Path.GetFileName(displayPath), pageCount);
+            string openedStatus = string.Format(Services.Counted.Loc("Str_Opened", pageCount), System.IO.Path.GetFileName(displayPath), pageCount);
             SetStatus(ActiveViewer.ProofPreferenceNoticeKeyExt is { } notice ? openedStatus + " " + Loc(notice) : openedStatus);
             NoteDocumentOpenedForSession();   // #502: an open into the same tab changes no tab list
             SyncSidebarToDocState(hasDoc: true, startup: false);   // a document is up: open the rail, show page controls
@@ -480,7 +480,7 @@ namespace KillerPDF.Shell
                 FinishOpenFile(path, repairedPath);
                 RememberProtectionOfDamagedSource(path);
                 MarkDirty(true); // repaired copy lives in temp - user must Save As
-                SetStatus(string.Format(Loc(raster ? "Str_OpenedRasterRepair" : "Str_OpenedRepaired"),
+                SetStatus(string.Format(Services.Counted.Loc(raster ? "Str_OpenedRasterRepair" : "Str_OpenedRepaired", _doc.PageCount),
                                         System.IO.Path.GetFileName(path), _doc.PageCount));
                 HideBusyOverlay(busy);
                 FinalizeAsyncOpen();
@@ -702,7 +702,7 @@ namespace KillerPDF.Shell
                 // than parsed again on every save of a fill-allowed restricted form.
                 _protection = protection;
                 _restrictedFormFillable = _protection.AllowsRestrictedFill;
-                SetStatus(string.Format(Loc("Str_OpenedReadOnly"),
+                SetStatus(string.Format(Services.Counted.Loc("Str_OpenedReadOnly", _doc.PageCount),
                     System.IO.Path.GetFileName(displayPath), _doc.PageCount));
                 return true;
             }
@@ -739,7 +739,7 @@ namespace KillerPDF.Shell
                 _protection = protection;
                 _restrictedFormFillable = protection.AllowsRestrictedFill;
                 ActiveViewer.UpdateRestrictionNotice();
-                SetStatus(string.Format(Loc("Str_OpenedReadOnly"),
+                SetStatus(string.Format(Services.Counted.Loc("Str_OpenedReadOnly", _doc.PageCount),
                     System.IO.Path.GetFileName(displayPath), _doc.PageCount));
                 CompleteProtectedRecovery(displayPath);
             }
@@ -773,7 +773,7 @@ namespace KillerPDF.Shell
                 _openedFromProtected = true;
                 _restrictedFormFillable = protection.AllowsRestrictedFill;
                 ActiveViewer.UpdateRestrictionNotice();
-                SetStatus(string.Format(Loc("Str_OpenedReadOnly"),
+                SetStatus(string.Format(Services.Counted.Loc("Str_OpenedReadOnly", _doc.PageCount),
                     System.IO.Path.GetFileName(displayPath), _doc.PageCount));
                 CompleteProtectedRecovery(displayPath);
             }
@@ -1613,7 +1613,7 @@ namespace KillerPDF.Shell
             IReadOnlyList<int> pages = PdfPageDimensionNormalizer.FindPagesOutsideRange(
                 session.Document, PdfImport.MinAdobePageDim, PdfImport.MaxAdobePageDim);
             if (pages.Count == 0) return;
-            var res = KillerDialog.Show(this, string.Format(Loc("Str_Dlg_PageOutOfRange"), pages.Count),
+            var res = KillerDialog.Show(this, string.Format(Services.Counted.Loc("Str_Dlg_PageOutOfRange", pages.Count), pages.Count),
                 "KillerPDF", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (res != MessageBoxResult.Yes) return;
             // Every save calls this before its own try block, so a failed rescale must not escape it.
@@ -2733,7 +2733,7 @@ namespace KillerPDF.Shell
             {
                 if (preview.ShowDialog() == true)
                     SetStatus(Services.PicturesSkippedNote.Append(
-                        string.Format(Loc("Str_Printed"), preview.PrintedPageCount),
+                        string.Format(Services.Counted.Loc("Str_Printed", preview.PrintedPageCount), preview.PrintedPageCount),
                         printSkipped, Loc("Str_Save_PicturesSkipped")));
             }
             catch (Exception ex)

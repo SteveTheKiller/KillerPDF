@@ -2762,4 +2762,45 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_St_TextStampPlaced">Мөр қойылды. Жылжыту үшін сүйреңіз</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">Мәтіндік мөрлерді сақтау мүмкін болмады.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">Сақталған мәтіндік мөрлерді оқу мүмкін болмады, сондықтан тізім бос басталады. Оқылмайтын файл {0} ретінде сақталды.</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">Белгіленді: {1} беттегі {0} аймақ</sys:String>
+    <sys:String x:Key="Str_Redacted_One">{1} бетте {0} аймақ жасырылды</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">{1} бетте {0} аймақ жасырылды; {2} бет суретпен ауыстырылды</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">Өткізілген бет: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">Нәтижелер: {0}, {1} бетте</sys:String>
+    <sys:String x:Key="Str_Opened_One">{0} ашылды - {1} бет</sys:String>
+    <sys:String x:Key="Str_Opened_Few">{0} ашылды - {1} бет</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">{0} ашылды (тек оқу - иесінің шектеулері) - {1} бет</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">{0} ашылды (тек оқу - иесінің шектеулері) - {1} бет</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">{0} ашылды (тек оқу - стандартты емес XRef кестесі) - {1} бет</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">{0} ашылды (тек оқу - стандартты емес XRef кестесі) - {1} бет</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">{0} ашылды (жөнделген көшірме - өзгерістерді сақтаңыз) - {1} бет</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">{0} ашылды (жөнделген көшірме - өзгерістерді сақтаңыз) - {1} бет</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">{0} ашылды (растрленген жөндеу - өзгерістерді сақтаңыз) - {1} бет</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">{0} ашылды (растрленген жөндеу - өзгерістерді сақтаңыз) - {1} бет</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0} бет бұрылды</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">{0} бет бұрылды</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0} бет қиылды</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">{0} бет қиылды</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">{0} беттен CropBox жойылды</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0} бет {1} ішіне шығарылды</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">{0} бет {1} ішіне шығарылды</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0} бет жойылды - {1} қалды</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0} бет принтерге жіберілді</sys:String>
+    <sys:String x:Key="Str_Printed_Few">{0} бет принтерге жіберілді</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">Бұл құжатта Adobe Reader қолдайтын өлшемнен тыс (әр жағы 3-тен 14 400 нүктеге дейін) {0} бет бар - Adobe оны бос бет ретінде көрсетеді.
+
+Оны қолдау көрсетілетін өлшемге масштабтау керек пе? Бет түрі мен пропорцияларын сақтайды.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">Бұл құжатта Adobe Reader қолдайтын өлшемнен тыс (әр жағы 3-тен 14 400 нүктеге дейін) {0} бет бар - Adobe оларды бос бет ретінде көрсетеді.
+
+Оларды қолдау көрсетілетін өлшемге масштабтау керек пе? Беттер түрі мен пропорцияларын сақтайды.</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">{0} бетке мөр қойылды</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">{0} бетке мөр қойылды</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">{0} бетте аймақ тазартылды</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">Мазмұн кестесінің {0} беті кірістірілді</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">Бір PDF ішінде {0} бет</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0} бет {1} бетке бөлінді</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0} бет сканерленді</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">Сканерлеу аяқталмады. {0} бет қалпына келтірілді.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">{1} беттегі {0} аймақ жасырылды.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">{1} беттегі {0} аймақ жасырылды.</sys:String>
 </ResourceDictionary>

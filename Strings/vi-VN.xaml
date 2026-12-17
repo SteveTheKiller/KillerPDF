@@ -2759,4 +2759,45 @@ Chỉnh sửa, lưu và một số tính năng khác có thể không hoạt đ�
     <sys:String x:Key="Str_St_TextStampPlaced">Đã đặt dấu. Kéo để di chuyển</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">Không thể lưu các dấu văn bản của bạn.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">Không đọc được các dấu văn bản đã lưu nên danh sách bắt đầu trống. Tệp không đọc được đã được giữ lại dưới tên {0}.</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">Đã đánh dấu: {0} vùng trên {1} trang</sys:String>
+    <sys:String x:Key="Str_Redacted_One">Đã che {0} vùng trên {1} trang</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">Đã che {0} vùng trên {1} trang; {2} trang được thay bằng hình ảnh</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">Trang đã bỏ qua: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">Kết quả: {0}, trên {1} trang</sys:String>
+    <sys:String x:Key="Str_Opened_One">Đã mở {0} - {1} trang</sys:String>
+    <sys:String x:Key="Str_Opened_Few">Đã mở {0} - {1} trang</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">Đã mở {0} (chỉ đọc - hạn chế từ chủ sở hữu) - {1} trang</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">Đã mở {0} (chỉ đọc - hạn chế từ chủ sở hữu) - {1} trang</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">Đã mở {0} (chỉ đọc - bảng XRef không chuẩn) - {1} trang</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">Đã mở {0} (chỉ đọc - bảng XRef không chuẩn) - {1} trang</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">Đã mở {0} (bản sao đã sửa chữa - hãy lưu lại để giữ các thay đổi) - {1} trang</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">Đã mở {0} (bản sao đã sửa chữa - hãy lưu lại để giữ các thay đổi) - {1} trang</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">Đã mở {0} (đã sửa bằng cách rasterize - hãy lưu lại để giữ các thay đổi) - {1} trang</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">Đã mở {0} (đã sửa bằng cách rasterize - hãy lưu lại để giữ các thay đổi) - {1} trang</sys:String>
+    <sys:String x:Key="Str_Rotated_One">Đã xoay {0} trang</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">Đã xoay {0} trang</sys:String>
+    <sys:String x:Key="Str_Cropped_One">Đã cắt {0} trang</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">Đã cắt {0} trang</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">Đã xóa CropBox khỏi {0} trang</sys:String>
+    <sys:String x:Key="Str_Extracted_One">Đã trích xuất {0} trang tới {1}</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">Đã trích xuất {0} trang tới {1}</sys:String>
+    <sys:String x:Key="Str_Deleted_One">Đã xóa {0} trang - còn lại {1}</sys:String>
+    <sys:String x:Key="Str_Printed_One">Đã gửi {0} trang tới máy in</sys:String>
+    <sys:String x:Key="Str_Printed_Few">Đã gửi {0} trang tới máy in</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">Tài liệu này có {0} trang có kích thước nằm ngoài mức hỗ trợ của Adobe Reader (3 đến 14.400 điểm mỗi cạnh) - Adobe hiển thị trang này là trang trống.
+
+Thu phóng trang về kích thước được hỗ trợ? Trang vẫn giữ nguyên giao diện và tỷ lệ.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">Tài liệu này có {0} trang có kích thước nằm ngoài mức hỗ trợ của Adobe Reader (3 đến 14.400 điểm mỗi cạnh) - Adobe hiển thị các trang này là trang trống.
+
+Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn giữ nguyên giao diện và tỷ lệ.</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">Đã đóng dấu {0} trang</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">Đã đóng dấu {0} trang</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">Đã dọn vùng trên {0} trang</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">Đã chèn {0} trang mục lục</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">{0} trang trong một PDF</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">Đã chia {0} trang thành {1}</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">Đã quét {0} trang</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">Quét chưa hoàn tất. Đã khôi phục {0} trang.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">Đã che {0} vùng trên {1} trang.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">Đã che {0} vùng trên {1} trang.</sys:String>
 </ResourceDictionary>

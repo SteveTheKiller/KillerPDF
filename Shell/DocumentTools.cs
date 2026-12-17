@@ -472,7 +472,7 @@ public partial class MainWindow
                 throw;
             }
             LoadOutlines();   // every bookmark now points past the new pages
-            SetStatus(string.Format(Loc("Str_DocumentTools_TocInserted"), insertedPages));
+            SetStatus(string.Format(Services.Counted.Loc("Str_DocumentTools_TocInserted", insertedPages), insertedPages));
         }
         catch (Exception ex)
         {

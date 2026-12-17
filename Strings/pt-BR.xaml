@@ -40,7 +40,8 @@
     <sys:String x:Key="Str_TT_RedactTool">Tarjar: remover permanentemente texto e imagens sob as áreas marcadas</sys:String>
     <sys:String x:Key="Str_Lbl_Redact">Tarjar</sys:String>
     <sys:String x:Key="Str_Redact_NoMarks">Arraste sobre a página para marcar áreas</sys:String>
-    <sys:String x:Key="Str_Redact_Count">Áreas marcadas: {0}, em {1} página(s)</sys:String>
+    <sys:String x:Key="Str_Redact_Count">Áreas marcadas: {0}, em {1} páginas</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">Áreas marcadas: {0}, em {1} página</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearch">Marcar resultados da pesquisa</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearchTip">Marcar todas as ocorrências da pesquisa atual</sys:String>
     <sys:String x:Key="Str_Redact_MarkedSearch">Resultados da pesquisa marcados: {0}</sys:String>
@@ -56,9 +57,12 @@ A página pode ser substituída por uma imagem dela mesma com as áreas marcadas
     <sys:String x:Key="Str_Redact_ConvertAll">Substituir todas essas páginas</sys:String>
     <sys:String x:Key="Str_Redact_SkipPage">Pular esta página</sys:String>
     <sys:String x:Key="Str_Redact_NothingApplied">Nada foi tarjado</sys:String>
-    <sys:String x:Key="Str_Redacted">Áreas tarjadas: {0}, em {1} página(s)</sys:String>
-    <sys:String x:Key="Str_RedactedRaster">Áreas tarjadas: {0}, em {1} página(s). Páginas substituídas por imagens: {2}</sys:String>
-    <sys:String x:Key="Str_Redact_SkippedPages">Página(s) pulada(s): {0}</sys:String>
+    <sys:String x:Key="Str_Redacted">Áreas tarjadas: {0}, em {1} páginas</sys:String>
+    <sys:String x:Key="Str_Redacted_One">Áreas tarjadas: {0}, em {1} página</sys:String>
+    <sys:String x:Key="Str_RedactedRaster">Áreas tarjadas: {0}, em {1} páginas. Páginas substituídas por imagens: {2}</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">Áreas tarjadas: {0}, em {1} página. Páginas substituídas por imagens: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages">Páginas puladas: {0}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">Página pulada: {0}</sys:String>
     <sys:String x:Key="Str_Redact_Failed">Falha ao tarjar: {0}</sys:String>
     <sys:String x:Key="Str_Redact_VerifyFailed">o resultado ainda expunha conteúdo marcado, então nada foi alterado</sys:String>
     <sys:String x:Key="Str_Redact_Find">Localizar texto</sys:String>
@@ -111,7 +115,8 @@ Essas partes vão faltar quando as páginas forem convertidas em imagens.</sys:S
     <sys:String x:Key="Str_RedactFind_Query">Palavras ou frases, uma por linha</sys:String>
     <sys:String x:Key="Str_RedactFind_MatchCase">Diferenciar maiúsculas e minúsculas</sys:String>
     <sys:String x:Key="Str_RedactFind_Search">Procurar</sys:String>
-    <sys:String x:Key="Str_RedactFind_Results">Resultados: {0}, em {1} página(s)</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results">Resultados: {0}, em {1} páginas</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">Resultados: {0}, em {1} página</sys:String>
     <sys:String x:Key="Str_RedactFind_None">Nenhuma correspondência encontrada</sys:String>
     <sys:String x:Key="Str_RedactFind_Error">Não foi possível fazer a pesquisa: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_CheckAll">Marcar tudo</sys:String>
@@ -257,8 +262,10 @@ Essas partes vão faltar quando as páginas forem convertidas em imagens.</sys:S
     <sys:String x:Key="Str_InstallBtn">Instalar o KillerPDF</sys:String>
 
     <!-- ── Status messages (format strings - use string.Format) ─────── -->
-    <sys:String x:Key="Str_Opened">{0} aberto - {1} página(s)</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnly">{0} aberto (somente leitura - restrições do proprietário) - {1} página(s)</sys:String>
+    <sys:String x:Key="Str_Opened">{0} aberto - {1} páginas</sys:String>
+    <sys:String x:Key="Str_Opened_One">{0} aberto - {1} página</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly">{0} aberto (somente leitura - restrições do proprietário) - {1} páginas</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">{0} aberto (somente leitura - restrições do proprietário) - {1} página</sys:String>
     <sys:String x:Key="Str_Restricted_Notice">O proprietário deste PDF restringe a edição, então ele está aberto somente para leitura.</sys:String>
     <sys:String x:Key="Str_Restricted_CertificateNotice">O certificado para o qual este PDF está criptografado não permite a edição, então ele está aberto somente para leitura.</sys:String>
     <sys:String x:Key="Str_Restricted_EnterPassword">Inserir senha do proprietário</sys:String>
@@ -280,14 +287,17 @@ Essas partes vão faltar quando as páginas forem convertidas em imagens.</sys:S
     <sys:String x:Key="Str_St_SavedProtected">Salvo com sua proteção - {0}</sys:String>
     <sys:String x:Key="Str_Form_TwinsKept">Nem todos os campos com o mesmo nome aceitaram o valor, então agora são diferentes: {0}</sys:String>
     <sys:String x:Key="Str_Restricted_OwnerRequired">“{0}” restringe a edição, então o KillerPDF precisa da senha do proprietário para abri-lo.</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnlyXRef">{0} aberto (somente leitura - tabela XRef não padrão) - {1} página(s)</sys:String>
-    <sys:String x:Key="Str_OpenedRepaired">{0} aberto (cópia reparada - salve para manter as alterações) - {1} página(s)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef">{0} aberto (somente leitura - tabela XRef não padrão) - {1} páginas</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">{0} aberto (somente leitura - tabela XRef não padrão) - {1} página</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired">{0} aberto (cópia reparada - salve para manter as alterações) - {1} páginas</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">{0} aberto (cópia reparada - salve para manter as alterações) - {1} página</sys:String>
     <sys:String x:Key="Str_Save_ReferenceRepairs">Salvo com reparos nas referências inválidas. O conteúdo ausente não foi recuperado.</sys:String>
     <sys:String x:Key="Str_Save_DamagedEncrypted">Este PDF está danificado e protegido por senha, então o KillerPDF não pode repará-lo nem salvá-lo. O arquivo original não foi alterado.</sys:String>
     <sys:String x:Key="Str_Save_DamagedSigned">Este PDF está danificado e tem uma assinatura digital. Salvar invalidaria a assinatura, então o arquivo não foi alterado.</sys:String>
     <sys:String x:Key="Str_Save_DamagedCertified">Este PDF está danificado e certificado pelo autor. Salvar invalidaria a certificação, então o arquivo não foi alterado.</sys:String>
     <sys:String x:Key="Str_Save_DamagedUsageRights">Este PDF está danificado e tem direitos de uso do Reader. Salvar os invalidaria, então o arquivo não foi alterado.</sys:String>
-    <sys:String x:Key="Str_OpenedRasterRepair">{0} aberto (reparo rasterizado - salve para manter as alterações) - {1} página(s)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair">{0} aberto (reparo rasterizado - salve para manter as alterações) - {1} páginas</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">{0} aberto (reparo rasterizado - salve para manter as alterações) - {1} página</sys:String>
     <sys:String x:Key="Str_PageOf">Página {0} de {1}</sys:String>
     <sys:String x:Key="Str_PagesOf">Páginas {0}-{1} de {2}</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Páginas {0} e {1} de {2}</sys:String>
@@ -295,14 +305,20 @@ Essas partes vão faltar quando as páginas forem convertidas em imagens.</sys:S
     <sys:String x:Key="Str_PageFormFields">Página {0} de {1} - esta página contém campos de formulário preenchíveis</sys:String>
     <sys:String x:Key="Str_PageRenderError">Página {0} - não foi possível renderizar</sys:String>
     <sys:String x:Key="Str_RenderError">Erro de renderização: {0}</sys:String>
-    <sys:String x:Key="Str_Rotated">{0} página(s) girada(s)</sys:String>
-    <sys:String x:Key="Str_Cropped">{0} página(s) cortada(s)</sys:String>
+    <sys:String x:Key="Str_Rotated">{0} páginas giradas</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0} página girada</sys:String>
+    <sys:String x:Key="Str_Cropped">{0} páginas cortadas</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0} página cortada</sys:String>
     <sys:String x:Key="Str_CropFailed">Falha ao cortar: {0}</sys:String>
-    <sys:String x:Key="Str_RemovedCrop">CropBox removida de {0} página(s)</sys:String>
+    <sys:String x:Key="Str_RemovedCrop">CropBox removida de {0} páginas</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">CropBox removida de {0} página</sys:String>
     <sys:String x:Key="Str_RemoveCropFailed">Falha ao remover o corte: {0}</sys:String>
-    <sys:String x:Key="Str_Extracted">{0} página(s) extraída(s) para {1}</sys:String>
-    <sys:String x:Key="Str_Deleted">{0} página(s) excluída(s) - {1} restante(s)</sys:String>
-    <sys:String x:Key="Str_Printed">{0} página(s) enviada(s) para a impressora</sys:String>
+    <sys:String x:Key="Str_Extracted">{0} páginas extraídas para {1}</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0} página extraída para {1}</sys:String>
+    <sys:String x:Key="Str_Deleted">{0} páginas excluídas - páginas restantes: {1}</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0} página excluída - páginas restantes: {1}</sys:String>
+    <sys:String x:Key="Str_Printed">{0} páginas enviadas para a impressora</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0} página enviada para a impressora</sys:String>
     <sys:String x:Key="Str_LinkRemoved">Link removido.</sys:String>
     <sys:String x:Key="Str_LinkRemoveFailed">Falha ao remover o link:</sys:String>
     <sys:String x:Key="Str_LinkBlocked">Link bloqueado (tipo não compatível):</sys:String>
@@ -391,9 +407,12 @@ O KillerPDF não criará duas cópias instaladas.</sys:String>
 Abre as Configurações do Windows - Aplicativos padrão.</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedClose">Este arquivo tem alterações não salvas. Salvar antes de fechá-lo?</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedExit">Você tem alterações não salvas. Salvar antes de fechar o KillerPDF?</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Este documento tem {0} página(s) com tamanho fora do que o Adobe Reader aceita (3 a 14.400 pontos por lado) - o Adobe as exibe como páginas em branco.
+    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Este documento tem {0} páginas com tamanho fora do que o Adobe Reader aceita (3 a 14.400 pontos por lado) - o Adobe as exibe como páginas em branco.
 
 Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as proporções.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">Este documento tem {0} página com tamanho fora do que o Adobe Reader aceita (3 a 14.400 pontos por lado) - o Adobe a exibe como uma página em branco.
+
+Dimensioná-la para um tamanho aceito? A página mantém a aparência e as proporções.</sys:String>
     <sys:String x:Key="Str_Dlg_FailedOpen" xml:space="preserve">Falha ao abrir o PDF:
 {0}</sys:String>
     <sys:String x:Key="Str_Dlg_AppTitle">KillerPDF</sys:String>
@@ -564,12 +583,14 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_Stamp_Angle">Ângulo</sys:String>
     <sys:String x:Key="Str_Stamp_Opacity">Opacidade</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Espelhar em páginas opostas (borda externa)</sys:String>
-    <sys:String x:Key="Str_Stamp_Applied">{0} página(s) carimbada(s)</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied">{0} páginas carimbadas</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">{0} página carimbada</sys:String>
     <sys:String x:Key="Str_Stamp_SecClear">Remover conteúdo da área</sys:String>
     <sys:String x:Key="Str_Stamp_ClearHint">Texto, imagens e desenhos nesta área saem das páginas, sem deixar nenhuma caixa, antes de os números de página e a marca d'água serem aplicados.</sys:String>
     <sys:String x:Key="Str_Stamp_AreaWidth">Largura (%)</sys:String>
     <sys:String x:Key="Str_Stamp_AreaHeight">Altura (%)</sys:String>
-    <sys:String x:Key="Str_Stamp_Cleared">Área limpa em {0} página(s)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Área limpa em {0} páginas</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">Área limpa em {0} página</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Não foi possível limpar a área: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Pular a remoção nesta página</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">A página {0} tem uma imagem digitalizada, um degradê ou uma ilustração sob a área que não pode ser removida sozinha.&#10;&#10;A página pode ser substituída por uma imagem dela mesma com a área preenchida com a cor ao redor dela. O texto fora da área continua pesquisável, mas nada mais nessa página poderá ser editado depois.</sys:String>
@@ -828,7 +849,8 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_DocumentTools_TocDepth">Profundidade máxima dos marcadores (1 a 6)</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocNeedsBookmarks">Adicione marcadores antes de inserir um sumário.</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocInvalid">Digite um título e uma profundidade de marcador de 1 a 6.</sys:String>
-    <sys:String x:Key="Str_DocumentTools_TocInserted">{0} página(s) de sumário inserida(s)</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted">{0} páginas de sumário inseridas</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">{0} página de sumário inserida</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocFailed">Não foi possível inserir o sumário:</sys:String>
     <sys:String x:Key="Str_DocumentTools_Copy">Copiar relatório</sys:String>
     <sys:String x:Key="Str_DocumentTools_Close">Fechar</sys:String>
@@ -1381,7 +1403,8 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_Split_EveryPage">Cada página em seu próprio PDF</sys:String>
     <sys:String x:Key="Str_Split_EveryN">Um PDF a cada {0} páginas</sys:String>
     <sys:String x:Key="Str_Split_BaseName">Os nomes dos arquivos começam com</sys:String>
-    <sys:String x:Key="Str_Split_OneSummary">{0} página(s) em um único PDF</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary">{0} páginas em um único PDF</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">{0} página em um único PDF</sys:String>
     <sys:String x:Key="Str_Split_FilesSummary">{0} arquivos, de {1} a {2}</sys:String>
     <sys:String x:Key="Str_Split_OneFileSummary">Um arquivo: {0}</sys:String>
     <sys:String x:Key="Str_Split_BadEvery">Digite um número de páginas maior que zero.</sys:String>
@@ -1756,7 +1779,8 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_Divide_All">Todas as páginas ({0})</sys:String>
     <sys:String x:Key="Str_Divide_Apply">Dividir</sys:String>
     <sys:String x:Key="Str_Divide_MarkupWarn">As marcações nas páginas divididas passarão a fazer parte delas e não poderão mais ser editadas. Dividir mesmo assim?</sys:String>
-    <sys:String x:Key="Str_Divide_Done">{0} página(s) dividida(s) em {1}</sys:String>
+    <sys:String x:Key="Str_Divide_Done">{0} páginas divididas em {1}</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0} página dividida em {1}</sys:String>
     <sys:String x:Key="Str_Divide_Failed">Não foi possível dividir as páginas: {0}</sys:String>
     <sys:String x:Key="Str_Pages_RasterizeRegion">Rasterizar região...</sys:String>
     <sys:String x:Key="Str_Raster_Title">Rasterizar região</sys:String>
@@ -1817,9 +1841,11 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_Scan_Start">Digitalizar</sys:String>
     <sys:String x:Key="Str_Scan_Scanning">Digitalizando...</sys:String>
     <sys:String x:Key="Str_Scan_NoPages">Nada foi digitalizado.</sys:String>
-    <sys:String x:Key="Str_Scan_Done">{0} página(s) digitalizada(s)</sys:String>
+    <sys:String x:Key="Str_Scan_Done">{0} páginas digitalizadas</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0} página digitalizada</sys:String>
     <sys:String x:Key="Str_Scan_Failed">Falha ao digitalizar:</sys:String>
-    <sys:String x:Key="Str_Scan_Partial">Digitalização incompleta. {0} página(s) recuperada(s).</sys:String>
+    <sys:String x:Key="Str_Scan_Partial">Digitalização incompleta. {0} páginas recuperadas.</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">Digitalização incompleta. {0} página recuperada.</sys:String>
     <sys:String x:Key="Str_Scan_RecoveryFiles">Pasta de recuperação da digitalização: {0}</sys:String>
     <sys:String x:Key="Str_Scan_NoScanners">Nenhum scanner TWAIN foi encontrado. Conecte o scanner, instale o driver TWAIN dele e tente novamente.</sys:String>
     <sys:String x:Key="Str_Scan_NoManager">A digitalização precisa do gerenciador TWAIN de 64 bits (TWAINDSM.dll), que os drivers de scanner compatíveis com TWAIN instalam. Instale o driver TWAIN do seu scanner e tente novamente.</sys:String>
@@ -1917,7 +1943,9 @@ Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as pr
     <sys:String x:Key="Str_Macro_Canceled">Macro cancelada</sys:String>
     <sys:String x:Key="Str_Macro_RedactPrompt">Digite as palavras ou frases a tarjar, uma por linha. As áreas marcadas com a ferramenta Tarjar neste documento também são tarjadas.</sys:String>
     <sys:String x:Key="Str_Macro_RedactNothing">Digite pelo menos uma palavra ou frase, ou marque áreas com a ferramenta Tarjar primeiro.</sys:String>
-    <sys:String x:Key="Str_Macro_Redacted">{0} área(s) tarjada(s) em {1} página(s).</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted">{0} áreas tarjadas em {1} páginas.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">{0} áreas tarjadas em {1} página.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">{0} área tarjada em {1} página.</sys:String>
     <sys:String x:Key="Str_Macro_RedactSkippedPages">A tarja foi interrompida porque os campos de formulário ou os comentários destas páginas não puderam ser lidos, então um termo ali pode passar despercebido: {0}</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Rolar para cima</sys:String>
     <sys:String x:Key="Str_Cal_PrevMonth">Mês anterior</sys:String>
@@ -2759,4 +2787,17 @@ A edição, o salvamento e alguns outros recursos podem não funcionar corretame
     <sys:String x:Key="Str_St_TextStampPlaced">Carimbo posicionado. Arraste para movê-lo</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">Não foi possível salvar seus carimbos de texto.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">Não foi possível ler seus carimbos de texto salvos, então a lista começa vazia. O arquivo ilegível foi mantido como {0}.</sys:String>
+    <sys:String x:Key="Str_Opened_Few">{0} aberto - {1} páginas</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">{0} aberto (somente leitura - restrições do proprietário) - {1} páginas</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">{0} aberto (somente leitura - tabela XRef não padrão) - {1} páginas</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">{0} aberto (cópia reparada - salve para manter as alterações) - {1} páginas</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">{0} aberto (reparo rasterizado - salve para manter as alterações) - {1} páginas</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">{0} páginas giradas</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">{0} páginas cortadas</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">{0} páginas extraídas para {1}</sys:String>
+    <sys:String x:Key="Str_Printed_Few">{0} páginas enviadas para a impressora</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">Este documento tem {0} páginas com tamanho fora do que o Adobe Reader aceita (3 a 14.400 pontos por lado) - o Adobe as exibe como páginas em branco.
+
+Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as proporções.</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">{0} páginas carimbadas</sys:String>
 </ResourceDictionary>

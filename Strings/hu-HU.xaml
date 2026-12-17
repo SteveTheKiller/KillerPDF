@@ -2746,4 +2746,45 @@ A szerkesztés, a mentés és néhány más funkció esetleg nem működik megfe
     <sys:String x:Key="Str_St_TextStampPlaced">Bélyegző elhelyezve. Húzással áthelyezheti</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">A szövegbélyegzőket nem sikerült menteni.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">A mentett szövegbélyegzőket nem sikerült beolvasni, ezért a lista üresen indul. Az olvashatatlan fájlt {0} néven megőriztük.</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">Megjelölt területek: {0}, {1} oldalon</sys:String>
+    <sys:String x:Key="Str_Redacted_One">Kitakart területek: {0}, {1} oldalon</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">Kitakart területek: {0}, {1} oldalon. Képre cserélt oldalak: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">Kihagyott oldal: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">Találatok: {0}, {1} oldalon</sys:String>
+    <sys:String x:Key="Str_Opened_One">Megnyitva: {0} - {1} oldal</sys:String>
+    <sys:String x:Key="Str_Opened_Few">Megnyitva: {0} - {1} oldal</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">Megnyitva: {0} (csak olvasható - tulajdonosi korlátozások) - {1} oldal</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">Megnyitva: {0} (csak olvasható - tulajdonosi korlátozások) - {1} oldal</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">Megnyitva: {0} (csak olvasható - nem szabványos XRef tábla) - {1} oldal</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">Megnyitva: {0} (csak olvasható - nem szabványos XRef tábla) - {1} oldal</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">Megnyitva: {0} (javított másolat - mentse a változások megtartásához) - {1} oldal</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">Megnyitva: {0} (javított másolat - mentse a változások megtartásához) - {1} oldal</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">Megnyitva: {0} (raszterizált javítás - mentse a változások megtartásához) - {1} oldal</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">Megnyitva: {0} (raszterizált javítás - mentse a változások megtartásához) - {1} oldal</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0} oldal elforgatva</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">{0} oldal elforgatva</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0} oldal levágva</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">{0} oldal levágva</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">CropBox eltávolítva {0} oldalról</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0} oldal kinyerve ide: {1}</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">{0} oldal kinyerve ide: {1}</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0} oldal törölve - {1} maradt</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0} oldal elküldve a nyomtatóra</sys:String>
+    <sys:String x:Key="Str_Printed_Few">{0} oldal elküldve a nyomtatóra</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">Ebben a dokumentumban {0} oldal mérete kívül esik az Adobe Reader által támogatott tartományon (oldalanként 3-14 400 pont) - az Adobe üres oldalként jeleníti meg.
+
+Átméretezi támogatott méretre? Az oldal megtartja megjelenését és arányait.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">Ebben a dokumentumban {0} oldal mérete kívül esik az Adobe Reader által támogatott tartományon (oldalanként 3-14 400 pont) - az Adobe ezeket üres oldalként jeleníti meg.
+
+Átméretezi őket támogatott méretre? Az oldalak megtartják megjelenésüket és arányaikat.</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">{0} oldal bélyegezve</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">{0} oldal bélyegezve</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">A terület kiürítve {0} oldalon</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">{0} tartalomjegyzék-oldal beszúrva</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">{0} oldal egy PDF-ben</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0} oldal felosztva {1} oldalra</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0} oldal beolvasva</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">A beolvasás hiányos. Megmentett oldalak száma: {0}.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">Kitakarva: {0} terület, {1} oldalon.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">Kitakarva: {0} terület, {1} oldalon.</sys:String>
 </ResourceDictionary>

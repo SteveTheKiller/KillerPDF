@@ -2741,4 +2741,45 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_St_TextStampPlaced">已放置印章，拖曳即可移動</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">無法儲存您的文字印章。</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">無法讀取已儲存的文字印章，因此清單將從空白開始。無法讀取的檔案已保留為 {0}。</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">已標記: {1} 頁上的 {0} 個區域</sys:String>
+    <sys:String x:Key="Str_Redacted_One">已塗黑 {1} 頁上的 {0} 個區域</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">已塗黑 {1} 頁上的 {0} 個區域；{2} 頁已替換為影像</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">已略過的頁面: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">結果：{0} 個，位於 {1} 頁</sys:String>
+    <sys:String x:Key="Str_Opened_One">已開啟 {0} - {1} 頁</sys:String>
+    <sys:String x:Key="Str_Opened_Few">已開啟 {0} - {1} 頁</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">已開啟 {0}（唯讀 - 擁有者限制）- {1} 頁</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">已開啟 {0}（唯讀 - 擁有者限制）- {1} 頁</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">已開啟 {0}（唯讀 - 非標準 XRef 表）- {1} 頁</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">已開啟 {0}（唯讀 - 非標準 XRef 表）- {1} 頁</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">已開啟 {0}（已修復副本 - 請儲存以保留變更）- {1} 頁</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">已開啟 {0}（已修復副本 - 請儲存以保留變更）- {1} 頁</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">已開啟 {0}（點陣化修復 - 請儲存以保留變更）- {1} 頁</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">已開啟 {0}（點陣化修復 - 請儲存以保留變更）- {1} 頁</sys:String>
+    <sys:String x:Key="Str_Rotated_One">已旋轉 {0} 頁</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">已旋轉 {0} 頁</sys:String>
+    <sys:String x:Key="Str_Cropped_One">已裁切 {0} 頁</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">已裁切 {0} 頁</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">已從 {0} 頁移除 CropBox</sys:String>
+    <sys:String x:Key="Str_Extracted_One">已將 {0} 頁擷取至 {1}</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">已將 {0} 頁擷取至 {1}</sys:String>
+    <sys:String x:Key="Str_Deleted_One">已刪除 {0} 頁 - 剩餘 {1} 頁</sys:String>
+    <sys:String x:Key="Str_Printed_One">已將 {0} 頁傳送至印表機</sys:String>
+    <sys:String x:Key="Str_Printed_Few">已將 {0} 頁傳送至印表機</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">此文件有 {0} 個頁面的尺寸超出 Adobe Reader 支援的範圍（每邊 3 到 14400 點），Adobe 會將這些頁面顯示為空白。
+
+要將它們縮放至支援的尺寸嗎？頁面的外觀和比例保持不變。</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">此文件有 {0} 個頁面的尺寸超出 Adobe Reader 支援的範圍（每邊 3 到 14400 點），Adobe 會將這些頁面顯示為空白。
+
+要將它們縮放至支援的尺寸嗎？頁面的外觀和比例保持不變。</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">已蓋章 {0} 頁</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">已蓋章 {0} 頁</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">已清除 {0} 頁上的區域</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">已插入 {0} 頁目錄</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">{0} 頁，合為一個 PDF</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">已將 {0} 頁分割為 {1} 頁</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">已掃描 {0} 頁</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">掃描未完成。已復原 {0} 頁。</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">已塗黑 {1} 頁上的 {0} 個區域。</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">已塗黑 {1} 頁上的 {0} 個區域。</sys:String>
 </ResourceDictionary>

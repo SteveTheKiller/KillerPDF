@@ -2752,4 +2752,45 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_St_TextStampPlaced">Stempel ditempatkan. Seret untuk mengubah posisinya</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">Stempel teks Anda tidak dapat disimpan.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">Stempel teks tersimpan Anda tidak dapat dibaca, sehingga daftar dimulai dalam keadaan kosong. File yang tidak dapat dibaca disimpan sebagai {0}.</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">Area yang ditandai: {0}, di {1} halaman</sys:String>
+    <sys:String x:Key="Str_Redacted_One">Area yang diredaksi: {0}, di {1} halaman</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">Area yang diredaksi: {0}, di {1} halaman. Halaman yang diganti dengan gambar: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">Halaman yang dilewati: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">Hasil: {0}, di {1} halaman</sys:String>
+    <sys:String x:Key="Str_Opened_One">{0} dibuka ({1} halaman)</sys:String>
+    <sys:String x:Key="Str_Opened_Few">{0} dibuka ({1} halaman)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">{0} dibuka hanya-baca karena pembatasan pemilik ({1} halaman)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">{0} dibuka hanya-baca karena pembatasan pemilik ({1} halaman)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">{0} dibuka hanya-baca karena tabel XRef tidak standar ({1} halaman)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">{0} dibuka hanya-baca karena tabel XRef tidak standar ({1} halaman)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">Salinan {0} yang telah diperbaiki dibuka; simpan untuk mempertahankan perubahan ({1} halaman)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">Salinan {0} yang telah diperbaiki dibuka; simpan untuk mempertahankan perubahan ({1} halaman)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">Perbaikan hasil rasterisasi dari {0} dibuka; simpan untuk mempertahankan perubahan ({1} halaman)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">Perbaikan hasil rasterisasi dari {0} dibuka; simpan untuk mempertahankan perubahan ({1} halaman)</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0} halaman diputar</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">{0} halaman diputar</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0} halaman dipangkas</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">{0} halaman dipangkas</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">CropBox dihapus dari {0} halaman</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0} halaman diekstrak ke {1}</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">{0} halaman diekstrak ke {1}</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0} halaman dihapus, tersisa {1}</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0} halaman dikirim ke printer</sys:String>
+    <sys:String x:Key="Str_Printed_Few">{0} halaman dikirim ke printer</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">Dokumen ini memiliki {0} halaman dengan ukuran di luar yang didukung Adobe Reader (3 hingga 14.400 poin per sisi), dan Adobe menampilkannya sebagai halaman kosong.
+
+Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan proporsinya.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">Dokumen ini memiliki {0} halaman dengan ukuran di luar yang didukung Adobe Reader (3 hingga 14.400 poin per sisi), dan Adobe menampilkannya sebagai halaman kosong.
+
+Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan proporsinya.</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">{0} halaman distempel</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">{0} halaman distempel</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">Area dibersihkan di {0} halaman</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">{0} halaman daftar isi disisipkan</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">{0} halaman dalam satu PDF</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0} halaman dibagi menjadi {1}</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0} halaman dipindai</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">Pemindaian tidak lengkap. {0} halaman dipulihkan.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">{0} area diredaksi di {1} halaman.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">{0} area diredaksi di {1} halaman.</sys:String>
 </ResourceDictionary>

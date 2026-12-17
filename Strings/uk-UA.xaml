@@ -2759,4 +2759,45 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_St_TextStampPlaced">Штамп розміщено. Перетягніть, щоб перемістити його</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">Не вдалося зберегти текстові штампи.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">Не вдалося прочитати збережені текстові штампи, тому список починається порожнім. Нечитабельний файл збережено як {0}.</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">Позначено: {0} обл. на {1} стор.</sys:String>
+    <sys:String x:Key="Str_Redacted_One">Приховано областей: {0} на {1} стор.</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">Приховано областей: {0} на {1} стор.; замінено зображеннями: {2} стор.</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">Пропущена сторінка: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">Результати: {0}, на сторінках: {1}</sys:String>
+    <sys:String x:Key="Str_Opened_One">Відкрито {0} - сторінок: {1}</sys:String>
+    <sys:String x:Key="Str_Opened_Few">Відкрито {0} - сторінок: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">Відкрито {0} (лише для читання - обмеження власника) - сторінок: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">Відкрито {0} (лише для читання - обмеження власника) - сторінок: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">Відкрито {0} (лише для читання - нестандартна таблиця XRef) - сторінок: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">Відкрито {0} (лише для читання - нестандартна таблиця XRef) - сторінок: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">Відкрито {0} (відновлена копія - збережіть, щоб зберегти зміни) - сторінок: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">Відкрито {0} (відновлена копія - збережіть, щоб зберегти зміни) - сторінок: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">Відкрито {0} (растрове відновлення - збережіть, щоб зберегти зміни) - сторінок: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">Відкрито {0} (растрове відновлення - збережіть, щоб зберегти зміни) - сторінок: {1}</sys:String>
+    <sys:String x:Key="Str_Rotated_One">Повернуто сторінок: {0}</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">Повернуто сторінок: {0}</sys:String>
+    <sys:String x:Key="Str_Cropped_One">Обрізано сторінок: {0}</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">Обрізано сторінок: {0}</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">Видалено CropBox зі сторінок: {0}</sys:String>
+    <sys:String x:Key="Str_Extracted_One">Видобуто сторінок: {0} до {1}</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">Видобуто сторінок: {0} до {1}</sys:String>
+    <sys:String x:Key="Str_Deleted_One">Видалено сторінок: {0} - залишилось {1}</sys:String>
+    <sys:String x:Key="Str_Printed_One">Надіслано на друк сторінок: {0}</sys:String>
+    <sys:String x:Key="Str_Printed_Few">Надіслано на друк сторінок: {0}</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">У цьому документі є сторінки (кількість: {0}), розмір яких виходить за межі, що підтримує Adobe Reader (від 3 до 14 400 пунктів на сторону). Adobe показує їх як порожні.
+
+Змінити їх до підтримуваного розміру? Вигляд і пропорції сторінок збережуться.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">У цьому документі є сторінки (кількість: {0}), розмір яких виходить за межі, що підтримує Adobe Reader (від 3 до 14 400 пунктів на сторону). Adobe показує їх як порожні.
+
+Змінити їх до підтримуваного розміру? Вигляд і пропорції сторінок збережуться.</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">Штамп проставлено на сторінках: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">Штамп проставлено на сторінках: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">Область очищено на сторінках: {0}</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">Вставлено сторінок змісту: {0}</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">Сторінок в одному PDF: {0}</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">Розділено сторінок: {0}, отримано {1}</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">Відскановано сторінок: {0}</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">Сканування не завершено. Відновлено сторінок: {0}.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">Приховано: {0} обл. на {1} стор.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">Приховано: {0} обл. на {1} стор.</sys:String>
 </ResourceDictionary>

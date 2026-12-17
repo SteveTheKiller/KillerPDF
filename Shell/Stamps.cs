@@ -131,10 +131,10 @@ namespace KillerPDF.Shell
             MarkDirty();
             int pages = 0;
             foreach (var kv in _stamps) if (kv.Value.Count > 0) pages++;
-            string status = string.Format(Loc("Str_Stamp_Applied"), pages);
+            string status = string.Format(Services.Counted.Loc("Str_Stamp_Applied", pages), pages);
             if (cleared > 0)
-                status = _docStampSpec is null ? string.Format(Loc("Str_Stamp_Cleared"), cleared)
-                    : string.Format(Loc("Str_Stamp_Cleared"), cleared) + ". " + status;
+                status = _docStampSpec is null ? string.Format(Services.Counted.Loc("Str_Stamp_Cleared", cleared), cleared)
+                    : string.Format(Services.Counted.Loc("Str_Stamp_Cleared", cleared), cleared) + ". " + status;
             SetStatus(status);
         }
 

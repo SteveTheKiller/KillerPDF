@@ -211,7 +211,7 @@ internal sealed class SplitDialog : Window
         if (!severalFiles)
         {
             if (pages is null) problem = L("Str_InvalidRange");
-            else summary = string.Format(CultureInfo.CurrentCulture, L("Str_Split_OneSummary"), pages.Count);
+            else summary = string.Format(CultureInfo.CurrentCulture, Services.Counted.Loc("Str_Split_OneSummary", pages.Count), pages.Count);
         }
         else if (problem is null)
         {

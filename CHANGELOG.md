@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
+- Messages that count pages say "1 page" and "3 pages" instead of "page(s)".
 - Merge files takes a PDF with a dictionary that names the same key twice, like a tagged file listing `/body` twice. It used to stop with "Import failed" or leave the file out. The `--merge` command takes them too.
 - A PDF with a damaged object that still opens fine no longer stops other work on it. Extracting, splitting, rotating, moving, deleting and numbering pages, booklets, attachments, page labels, sanitizing, signing and the matching commands now mend their own copy and carry on. Signing asks first, since the signature covers the mended copy. When a page's whole list of comments, links and form fields can't be read, the commands that report or change those, and redaction, still stop and say so instead of guessing. Signed, certified and password-protected files are never mended this way.
 - Forms that use the same field names merge, and a page with form fields can be duplicated, instead of stopping with "Merged AcroForms must have unique field names". The incoming copy's fields get a number, so a second `price` becomes `price_2`, and both keep their own values. Totals and reset buttons in the copy follow the new names. A script that builds a field name while it runs can't be followed and keeps the old one.

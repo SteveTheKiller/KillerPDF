@@ -2739,4 +2739,45 @@ Düzenleme, kaydetme ve bazı diğer özellikler doğru çalışmayabilir.</sys:
     <sys:String x:Key="Str_St_TextStampPlaced">Damga yerleştirildi. Taşımak için sürükleyin</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">Metin damgalarınız kaydedilemedi.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">Kayıtlı metin damgalarınız okunamadı, bu yüzden liste boş başlıyor. Okunamayan dosya {0} olarak saklandı.</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">İşaretli alanlar: {0}, sayfa sayısı: {1}</sys:String>
+    <sys:String x:Key="Str_Redacted_One">Karartılan alanlar: {0}, sayfa sayısı: {1}</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">Karartılan alanlar: {0}, sayfa sayısı: {1}. Görüntüyle değiştirilen sayfalar: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages_One">Atlanan sayfa: {0}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">Sonuçlar: {0}, {1} sayfada</sys:String>
+    <sys:String x:Key="Str_Opened_One">Açıldı {0} - {1} sayfa</sys:String>
+    <sys:String x:Key="Str_Opened_Few">Açıldı {0} - {1} sayfa</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">Açıldı {0} (salt okunur - sahip kısıtlamaları) - {1} sayfa</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_Few">Açıldı {0} (salt okunur - sahip kısıtlamaları) - {1} sayfa</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">Açıldı {0} (salt okunur - standart dışı XRef tablosu) - {1} sayfa</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">Açıldı {0} (salt okunur - standart dışı XRef tablosu) - {1} sayfa</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">Açıldı {0} (onarılmış kopya - değişiklikleri korumak için kaydedin) - {1} sayfa</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_Few">Açıldı {0} (onarılmış kopya - değişiklikleri korumak için kaydedin) - {1} sayfa</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">Açıldı {0} (rasterize edilerek onarıldı - değişiklikleri korumak için kaydedin) - {1} sayfa</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_Few">Açıldı {0} (rasterize edilerek onarıldı - değişiklikleri korumak için kaydedin) - {1} sayfa</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0} sayfa döndürüldü</sys:String>
+    <sys:String x:Key="Str_Rotated_Few">{0} sayfa döndürüldü</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0} sayfa kırpıldı</sys:String>
+    <sys:String x:Key="Str_Cropped_Few">{0} sayfa kırpıldı</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">{0} sayfadan CropBox kaldırıldı</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0} sayfa {1} konumuna çıkarıldı</sys:String>
+    <sys:String x:Key="Str_Extracted_Few">{0} sayfa {1} konumuna çıkarıldı</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0} sayfa silindi - {1} kaldı</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0} sayfa yazıcıya gönderildi</sys:String>
+    <sys:String x:Key="Str_Printed_Few">{0} sayfa yazıcıya gönderildi</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">Bu belgede Adobe Reader'ın desteklediği aralığın (kenar başına 3 - 14.400 punto) dışında boyutlandırılmış {0} sayfa var - Adobe bu sayfayı boş gösterir.
+
+Desteklenen bir boyuta ölçeklensin mi? Sayfanın görünümü ve oranları korunur.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">Bu belgede Adobe Reader'ın desteklediği aralığın (kenar başına 3 - 14.400 punto) dışında boyutlandırılmış {0} sayfa var - Adobe bu sayfaları boş gösterir.
+
+Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları korunur.</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">{0} sayfa damgalandı</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_Few">{0} sayfa damgalandı</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">{0} sayfada alan temizlendi</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">{0} içindekiler tablosu sayfası eklendi</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">Tek PDF içinde {0} sayfa</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0} sayfa {1} sayfaya bölündü</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0} sayfa tarandı</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">Tarama tamamlanmadı. {0} sayfa kurtarıldı.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">Karartılan alanlar: {0}, sayfa sayısı: {1}.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">Karartılan alanlar: {0}, sayfa sayısı: {1}.</sys:String>
 </ResourceDictionary>
