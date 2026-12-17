@@ -11,7 +11,7 @@ namespace KillerPDF.Screens
     internal sealed class OcrPage : Page
     {
         // About 300 dpi on A4, as on Windows (Features/Ocr/OcrController.cs).
-        private const int Largest = 2600;
+        internal const int Largest = 2600;
 
         private readonly StackPanel _body = new();
         private readonly TextBlock _doing;

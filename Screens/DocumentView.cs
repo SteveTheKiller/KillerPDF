@@ -1195,6 +1195,7 @@ namespace KillerPDF.Screens
             Tool("DocumentTools_ProductionLayouts", "pages", () => ProductionPage.Card(_app));
             if (Marks.CanEdit(_reading.File.Document))
                 Tool("DocumentTools_DataMerge", "table", () => _ = DataMergePage.Start(_app));
+            Tool("DocumentTools_Macros", "settings", () => _app.Show(new MacroListPage(_app)));
             Tool("DocumentTools_FormData", "textbox", () => ToolCards.FormData(_app));
             Tool("DocumentTools_BookmarkData", "outline", () => ToolCards.BookmarkData(_app));
             if (_app.Host.Camera != null) list.Children.Add(k.Row(k.W["Scan_Start"],() => { _view.ShowPanel(false); _app.Scan(); }, "camera"));

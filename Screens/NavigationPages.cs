@@ -265,9 +265,24 @@ namespace KillerPDF.Screens
             internal PdfPageLabelStyle Style = PdfPageLabelStyle.Decimal;
         }
 
-        internal PageLabelsPage(AppView app) : base(app)
+        private Action<IReadOnlyList<PdfPageLabelMacroRange>>? _done;
+
+        /// <summary>The ranges of a macro's page labels step, for any number of pages as on the desktop, handed back
+        /// to <paramref name="done"/> instead of applied.</summary>
+        internal static PageLabelsPage ForStep(AppView app, IReadOnlyList<PdfPageLabelMacroRange>? ranges, Action<IReadOnlyList<PdfPageLabelMacroRange>> done)
         {
-            _pages = app.Reading!.File.Pages.Count;
+            var page = new PageLabelsPage(app, int.MaxValue) { _done = done };
+            var culture = CultureInfo.CurrentCulture;
+            foreach (var (range, at) in (ranges ?? []).Select((r, i) => (r, i)))
+                page.Set(at, (range.PageIndex + 1).ToString(culture), range.Style, range.Prefix ?? "", range.StartNumber.ToString(culture));
+            return page;
+        }
+
+        internal PageLabelsPage(AppView app) : this(app, app.Reading!.File.Pages.Count) { }
+
+        private PageLabelsPage(AppView app, int pages) : base(app)
+        {
+            _pages = pages;
             _wrong = Wrong();
             var help = K.Text(W["PageLabels_Help"], 14, "MutedTextBrush");
             help.Margin = new(0, 4, 0, 4);
@@ -353,6 +368,7 @@ namespace KillerPDF.Screens
                 _wrong.Say(string.Format(CultureInfo.CurrentCulture, W["PageLabels_Invalid"], _pages));
                 return Task.CompletedTask;
             }
+            if (_done != null) { App.Close(this); _done(ranges); return Task.CompletedTask; }
             if (App.Viewer is not { } viewer) return Task.CompletedTask;
             App.Close(this);
             return Changing = Run();

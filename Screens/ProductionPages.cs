@@ -40,6 +40,24 @@ namespace KillerPDF.Screens
             PdfMacroOperation.ImposePoster => "Poster", _ => "NUp",
         });
 
+        /// <summary>The layout page for a macro step, seeded from <paramref name="current"/> as the desktop's layout dialog
+        /// is, which hands the step made back to <paramref name="done"/> instead of making a file.</summary>
+        internal static ProductionPage ForStep(AppView app, PdfMacroOperation operation, PdfMacroStep? current, Action<PdfMacroStep> done)
+        {
+            var loaded = current?.Settings?.TryGetValue("preset", out string? json) == true ? PdfImpositionPreset.FromJson(json) : null;
+            var page = new ProductionPage(app, operation, loaded) { _done = done };
+            string? Setting(string key) => current?.Settings?.GetValueOrDefault(key);
+            if (Setting("signaturePages") is { } signature && page._fields.ContainsKey("signaturePages")) page.Set("signaturePages", signature);
+            if (Setting("sourcePage") is { } source && page._fields.ContainsKey("sourcePage"))
+                page.Set("sourcePage", (int.Parse(source, CultureInfo.InvariantCulture) + 1).ToString(CultureInfo.CurrentCulture));
+            if (Setting("copyCount") is { } copies && page._fields.ContainsKey("copyCount")) page.Set("copyCount", copies);
+            if (Setting("overlap") is { } overlap && page._fields.ContainsKey("overlap"))
+                page.Set("overlap", double.Parse(overlap, CultureInfo.InvariantCulture).ToString(CultureInfo.CurrentCulture));
+            return page;
+        }
+
+        private Action<PdfMacroStep>? _done;
+
         internal ProductionPage(AppView app, PdfMacroOperation operation, PdfImpositionPreset? loaded = null) : base(app)
         {
             _operation = operation;
@@ -57,11 +75,11 @@ namespace KillerPDF.Screens
             Add("gutter", "Production_Gutter", preset.Gutter, points: true);
             Add("creep", "Production_Creep", preset.CreepPerSheet, points: true);
             if (operation == PdfMacroOperation.ImposeBooklet) Add("signaturePages", "Production_Signature", 0);
-            if (operation is PdfMacroOperation.ImposeStepAndRepeat or PdfMacroOperation.ImposePoster) Add("sourcePage", "AutoBookmarks_Page", app.Reading!.Page + 1);
+            if (operation is PdfMacroOperation.ImposeStepAndRepeat or PdfMacroOperation.ImposePoster) Add("sourcePage", "AutoBookmarks_Page", (app.Reading?.Page ?? 0) + 1);
             if (operation == PdfMacroOperation.ImposeStepAndRepeat) Add("copyCount", "Print_Copies", 1);
             if (operation == PdfMacroOperation.ImposePoster) Add("overlap", "Production_Overlap", 0, points: true);
             if (operation == PdfMacroOperation.ImposeManualSequence)
-                Add("sequence", "Production_Sequence", string.Join(",", Enumerable.Range(1, app.Reading!.File.Pages.Count)));
+                Add("sequence", "Production_Sequence", string.Join(",", Enumerable.Range(1, app.Reading?.File.Pages.Count ?? 1)));
             _body.Children.Add(Heading(W["Print_SecOutput"]));
             Flag("duplex", "Print_TwoSided", preset.Duplex);
             Flag("short", "Production_BindingShort", preset.BindingEdge == PdfImpositionBindingEdge.Short);
@@ -165,6 +183,15 @@ namespace KillerPDF.Screens
 
         private async Task Run()
         {
+            if (_done != null)
+            {
+                try { var step = Step(); App.Close(this); _done(step); }
+                catch (Exception ex) when (ex is FormatException or OverflowException or ArgumentException or InvalidOperationException)
+                {
+                    _wrong.Say(W["DocumentTools_Failed"] + " " + ex.Message);
+                }
+                return;
+            }
             if (await Build() is not { } result) return;
             if (await ToolCards.Write(App, ToolCards.Stem(App) + "-layout.pdf", result)) App.Close(this);
         }
