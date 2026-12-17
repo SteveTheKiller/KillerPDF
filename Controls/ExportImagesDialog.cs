@@ -81,7 +81,8 @@ namespace KillerPDF
 
             body.Children.Add(UiKit.GroupLabel(L("Str_Stamp_Pages")));
             _range = UiKit.Field();
-            _range.ToolTip = L("Str_Crop_RangeTip");
+            // A blank range exports every page.
+            _range.ToolTip = L("Str_Print_PagesHint");
             _range.Margin = new Thickness(0, 0, 0, 8);
             body.Children.Add(_range);
 
