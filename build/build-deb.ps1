@@ -1,8 +1,9 @@
 #Requires -Version 5.1
 # Builds the Linux packages that hold the AppDir's files in /opt/KillerPDF, and checks them with Linux\test-packages.sh:
-#   killerpdf_<version>_amd64.deb              for Debian, Ubuntu and their relatives
-#   killerpdf-<version>-1.x86_64.rpm           for Fedora, openSUSE and their relatives
-#   killerpdf-<version>-linux-x86_64.tar.gz    a KillerPDF folder that runs where it is unpacked
+#   KillerPDF-linux-amd64.deb       for Debian, Ubuntu and their relatives
+#   KillerPDF-linux-x86_64.rpm      for Fedora, openSUSE and their relatives
+#   KillerPDF-linux-x86_64.tar.gz   a KillerPDF folder that runs where it is unpacked
+# The names carry no version, so links to releases/latest/download/<name> never go stale.
 # Needs WSL with dpkg, binutils, rpm (rpmbuild, rpm2cpio), cpio and gzip.
 param(
     [string]$Configuration = 'Release',
@@ -35,11 +36,13 @@ foreach ($tool in 'rpmbuild', 'rpm2cpio', 'cpio', 'gzip') {
 }
 # The package, the RPM and the tarball are made from the same files, and each name goes with its packer.
 $packages = [ordered]@{
-    "killerpdf_${version}_amd64.deb"            = 'Linux\Deb\pack.sh'
-    "killerpdf-${version}-1.x86_64.rpm"         = 'Linux\Rpm\pack.sh'
-    "killerpdf-${version}-linux-x86_64.tar.gz"  = 'Linux\Tarball\pack.sh'
+    'KillerPDF-linux-amd64.deb'      = 'Linux\Deb\pack.sh'
+    'KillerPDF-linux-x86_64.rpm'     = 'Linux\Rpm\pack.sh'
+    'KillerPDF-linux-x86_64.tar.gz'  = 'Linux\Tarball\pack.sh'
 }
-$deb = Join-Path $OutputDir "killerpdf_${version}_amd64.deb"
+$deb = Join-Path $OutputDir 'KillerPDF-linux-amd64.deb'
+# Names from older runs, which carried the version, must not ride along with this run's files.
+Get-ChildItem -LiteralPath $OutputDir -File | Where-Object { $_.Name -match '^killerpdf[_-].*\.(deb|rpm|tar\.gz)$' } | Remove-Item -Force
 foreach ($name in $packages.Keys) {
     $output = Join-Path $OutputDir $name
     # An older file must not stand in for one this run did not make.
@@ -48,7 +51,7 @@ foreach ($name in $packages.Keys) {
     $packer = Join-Path $WorkDir ('pack-' + ($packages[$name] -split '\\')[1] + '.sh')
     [IO.File]::WriteAllText($packer, [IO.File]::ReadAllText((Join-Path $projectDir $packages[$name])).Replace("`r", ''), (New-Object Text.UTF8Encoding $false))
     # The AppDir goes to the .deb's packer, and the .deb goes to the others.
-    $packed = if ($name -eq "killerpdf_${version}_amd64.deb") { $appDir } else { $deb }
+    $packed = if ($name -eq 'KillerPDF-linux-amd64.deb') { $appDir } else { $deb }
     & wsl.exe --exec bash (ConvertTo-WslPath $packer) (ConvertTo-WslPath $packed) $version (ConvertTo-WslPath $output)
     if ($LASTEXITCODE -ne 0) { throw "Packing $name failed." }
     if (-not [IO.File]::Exists($output)) { throw "Packing $name left no file." }

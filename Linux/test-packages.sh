@@ -4,9 +4,9 @@
 # Needs dpkg-deb, rpm, rpm2cpio, cpio and tar.
 set -euo pipefail
 folder=$(realpath "$1") version=$2
-package=$folder/killerpdf_${version}_amd64.deb
-rpmfile=$folder/killerpdf-${version}-1.x86_64.rpm
-tarball=$folder/killerpdf-${version}-linux-x86_64.tar.gz
+package=$folder/KillerPDF-linux-amd64.deb
+rpmfile=$folder/KillerPDF-linux-x86_64.rpm
+tarball=$folder/KillerPDF-linux-x86_64.tar.gz
 for f in "$package" "$rpmfile" "$tarball"; do [ -f "$f" ] || { echo "FAIL: $f was not built" >&2; exit 1; }; done
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

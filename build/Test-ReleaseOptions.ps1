@@ -39,8 +39,8 @@ $package=Join-Path $EvidenceRoot 'Package.dll'
 if($LASTEXITCODE -ne 0){throw 'Fixture compilation failed.'}
 foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe')){Copy-Item -LiteralPath $package -Destination (Join-Path $publish $name)}
 Copy-Item -LiteralPath $zip -Destination (Join-Path $publish 'KillerPDF-1.9.2-src.zip')
-foreach($name in @('killerpdf_1.9.2_amd64.deb','KillerPDF-x86_64.AppImage')){[IO.File]::WriteAllText((Join-Path $publish $name),'fixture '+$name)}
-$sums=foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','killerpdf_1.9.2_amd64.deb','KillerPDF-x86_64.AppImage','KillerPDF-1.9.2-src.zip')){
+foreach($name in @('KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage')){[IO.File]::WriteAllText((Join-Path $publish $name),'fixture '+$name)}
+$sums=foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF-1.9.2-src.zip')){
     $name+' '+(Get-FileHash -LiteralPath (Join-Path $publish $name)).Hash
 }
 [IO.File]::WriteAllLines((Join-Path $publish 'SHA256SUMS.txt'),[string[]]$sums)
@@ -108,7 +108,7 @@ if($RequireStore){
     if($failure){throw $failure}
     $created=@($events|Where-Object{$_ -like 'gh release create *'})
     if($created.Count -ne 1){throw 'Release did not reach the modeled GitHub publication boundary.'}
-    foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','killerpdf_1.9.2_amd64.deb','KillerPDF-x86_64.AppImage','KillerPDF-1.9.2-src.zip','SHA256SUMS.txt')){
+    foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF-1.9.2-src.zip','SHA256SUMS.txt')){
         if(!$created[0].Contains('\'+$name+' ')){throw "The GitHub release was created without $name."}
     }
     if(@($events|Where-Object{$_ -eq 'audit'}).Count -ne 3){throw 'Live dependency audits were not retained.'}

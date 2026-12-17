@@ -10,7 +10,7 @@
        and retries the timestamp across three TSA endpoints.
     4. Runs "signtool verify /pa /v" as a post-sign gate - aborts if either signature chain
        is not trusted to an accepted root.
-    5. Builds the GPL source archive, the Linux .deb and AppImage, checksums, and publish summary.
+    5. Builds the GPL source archive, the Linux .deb, .rpm, .tar.gz and AppImage, checksums, and publish summary.
        The Linux packages need Python, and WSL with squashfs-tools, dpkg and binutils. They carry no Authenticode
        signature; SHA256SUMS.txt covers them.
 
@@ -294,7 +294,10 @@ if (-not $ReuseDryRun) {
 # every push happen in the publish phase at the end (BF-A009).
 
 # The Linux packages go out from the same folder as the Windows ones.
-$linuxDeb      = Join-Path $publishDir "killerpdf_${Version}_amd64.deb"
+# Their names carry no version, so links to releases/latest/download/<name> never go stale.
+$linuxDeb      = Join-Path $publishDir 'KillerPDF-linux-amd64.deb'
+$linuxRpm      = Join-Path $publishDir 'KillerPDF-linux-x86_64.rpm'
+$linuxTgz      = Join-Path $publishDir 'KillerPDF-linux-x86_64.tar.gz'
 $linuxAppImage = Join-Path $publishDir 'KillerPDF-x86_64.AppImage'
 
 if (-not $PublishOnly) {
@@ -391,6 +394,27 @@ foreach ($patch in [regex]::Matches($siteI18nRaw, '(?s)Object\.assign\(I18N\["(?
     if (-not $target) { continue }
     foreach ($pair in [regex]::Matches($patch.Groups['body'].Value, '(?:"(?<k>[^"]+)"|(?<k>[A-Za-z_][A-Za-z0-9_]*))\s*:\s*"(?<v>(?:[^"\\]|\\.)*)"')) {
         $target.Value | Add-Member -NotePropertyName $pair.Groups['k'].Value -NotePropertyValue $pair.Groups['v'].Value -Force
+    }
+}
+# Side files such as kp-i18n-downloads.js add their keys to every language at load time, as one key list and
+# one list of texts per language, so the check counts them as the page does.
+foreach ($sideFile in Get-ChildItem $landingDir -Filter 'kp-i18n-*.js') {
+    $sideRaw = Get-Content -Path $sideFile.FullName -Raw
+    $sideKeys = [regex]::Match($sideRaw, '(?s)var keys = (?<json>\[.*?\]);')
+    $sideTexts = [regex]::Match($sideRaw, '(?s)var texts = (?<json>\{.*?\n  \});')
+    if (-not $sideKeys.Success) { continue }
+    if (-not $sideTexts.Success) { throw "$($sideFile.Name) has a key list but no texts the release can read." }
+    # Windows PowerShell hands a JSON array down the pipeline as one item, so it is assigned before it is wrapped.
+    $keyList = $sideKeys.Groups['json'].Value | ConvertFrom-Json
+    $keyList = @($keyList)
+    foreach ($entry in ($sideTexts.Groups['json'].Value | ConvertFrom-Json).PSObject.Properties) {
+        $target = $siteI18n.PSObject.Properties[$entry.Name]
+        if (-not $target) { continue }
+        $values = @($entry.Value)
+        if ($values.Count -ne $keyList.Count) { throw "$($sideFile.Name) has $($values.Count) texts for $($entry.Name), expected $($keyList.Count)." }
+        for ($i = 0; $i -lt $keyList.Count; $i++) {
+            $target.Value | Add-Member -NotePropertyName $keyList[$i] -NotePropertyValue $values[$i] -Force
+        }
     }
 }
 $siteLocales = @($siteI18n.PSObject.Properties)
@@ -548,6 +572,8 @@ Assert-ReleaseArtifactVersion $storeExe "$releaseBuildVersion.0"
 Write-Host "`n==> Building the Linux packages..." -ForegroundColor Cyan
 $linuxWork = Join-Path $PSScriptRoot 'bin\Release\linux-x64\package'
 if ([IO.Directory]::Exists($linuxWork)) { [IO.Directory]::Delete($linuxWork, $true) }
+# build-deb.ps1 makes the .rpm and .tar.gz from its .deb, so an older pair must not stand in either.
+foreach ($stale in @($linuxRpm, $linuxTgz)) { if ([IO.File]::Exists($stale)) { [IO.File]::Delete($stale) } }
 foreach ($package in @(
     @{ Script = 'build\build-deb.ps1'; Path = $linuxDeb },
     @{ Script = 'build\build-appimage.ps1'; Path = $linuxAppImage }
@@ -561,6 +587,9 @@ foreach ($package in @(
     $linuxVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $linuxWork 'AppDir\usr\lib\killerpdf\KillerPDF.dll')).FileVersion
     if ($linuxVersion -ne "$releaseBuildVersion.0") { throw "$($package.Script) packed version $linuxVersion, expected $releaseBuildVersion.0." }
 }
+foreach ($made in @($linuxRpm, $linuxTgz)) {
+    if (-not [IO.File]::Exists($made)) { throw "The Linux build did not produce $made." }
+}
 
 } else {
     # PublishOnly: the artifacts from the last full run are the release.
@@ -570,7 +599,7 @@ foreach ($package in @(
         Assert-ReleaseArtifactVersion $artifact $expectedAssemblyVersion
     }
     # A Linux package has no version Windows can read. SHA256SUMS.txt below ties both to the run that built them.
-    foreach ($package in @($linuxDeb, $linuxAppImage)) {
+    foreach ($package in @($linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage)) {
         if (-not [IO.File]::Exists($package)) { throw "Release artifact not found at: $package" }
     }
     # Without that file, nothing shows the AppImage, whose name has no version, came from this release and not an older run.
@@ -591,11 +620,15 @@ $portableHash  = (Get-FileHash $portableExe -Algorithm SHA256).Hash
 $installerHash = (Get-FileHash $installerExe -Algorithm SHA256).Hash
 $storeHash     = (Get-FileHash $storeExe -Algorithm SHA256).Hash
 $debHash       = (Get-FileHash $linuxDeb -Algorithm SHA256).Hash
+$rpmHash       = (Get-FileHash $linuxRpm -Algorithm SHA256).Hash
+$tgzHash       = (Get-FileHash $linuxTgz -Algorithm SHA256).Hash
 $appImageHash  = (Get-FileHash $linuxAppImage -Algorithm SHA256).Hash
 Write-Host "    KillerPDF-Portable.exe : $portableHash" -ForegroundColor Green
 Write-Host "    KillerPDF.exe          : $installerHash" -ForegroundColor Green
 Write-Host "    KillerPDF-Store.exe    : $storeHash" -ForegroundColor Green
 Write-Host "    Linux .deb             : $debHash" -ForegroundColor Green
+Write-Host "    Linux .rpm             : $rpmHash" -ForegroundColor Green
+Write-Host "    Linux .tar.gz          : $tgzHash" -ForegroundColor Green
 Write-Host "    Linux AppImage         : $appImageHash" -ForegroundColor Green
 
 # 5. Source zip
@@ -619,6 +652,8 @@ if ($PublishOnly -and (Test-Path $sumsPath)) {
         @{ Name = 'KillerPDF-Portable.exe'; Hash = $portableHash },
         @{ Name = 'KillerPDF-Store.exe'; Hash = $storeHash },
         @{ Name = [IO.Path]::GetFileName($linuxDeb); Hash = $debHash },
+        @{ Name = [IO.Path]::GetFileName($linuxRpm); Hash = $rpmHash },
+        @{ Name = [IO.Path]::GetFileName($linuxTgz); Hash = $tgzHash },
         @{ Name = [IO.Path]::GetFileName($linuxAppImage); Hash = $appImageHash },
         @{ Name = $srcZip.Name; Hash = $srcHash }
     )) {
@@ -634,6 +669,8 @@ $lines.Add("KillerPDF.exe           $installerHash")
 $lines.Add("KillerPDF-Portable.exe  $portableHash")
 $lines.Add("KillerPDF-Store.exe     $storeHash")
 $lines.Add("$([IO.Path]::GetFileName($linuxDeb))  $debHash")
+$lines.Add("$([IO.Path]::GetFileName($linuxRpm))  $rpmHash")
+$lines.Add("$([IO.Path]::GetFileName($linuxTgz))  $tgzHash")
 $lines.Add("$([IO.Path]::GetFileName($linuxAppImage))  $appImageHash")
 if ($srcZip) {
     $srcHash = (Get-FileHash $srcZip.FullName -Algorithm SHA256).Hash
@@ -649,6 +686,8 @@ Write-Host   "  KillerPDF release artifacts" -ForegroundColor White
 Write-Host   "  SETUP   : $installerExe"
 Write-Host   "  PORTABLE: $portableExe"
 Write-Host   "  DEB     : $linuxDeb"
+Write-Host   "  RPM     : $linuxRpm"
+Write-Host   "  TAR.GZ  : $linuxTgz"
 Write-Host   "  APPIMAGE: $linuxAppImage"
 if ($srcZip) { Write-Host "  SRC  : $($srcZip.FullName)" }
 Write-Host   ""
@@ -755,6 +794,8 @@ try {
         (Format-SumRow 'KillerPDF-Portable.exe' 'Windows portable' $portableExe $portableHash),
         (Format-SumRow 'KillerPDF-Store.exe' 'Windows Store installer' $storeExe $storeHash),
         (Format-SumRow ([IO.Path]::GetFileName($linuxDeb)) 'Linux x64 (.deb)' $linuxDeb $debHash),
+        (Format-SumRow ([IO.Path]::GetFileName($linuxRpm)) 'Linux x64 (.rpm)' $linuxRpm $rpmHash),
+        (Format-SumRow ([IO.Path]::GetFileName($linuxTgz)) 'Linux x64 (.tar.gz)' $linuxTgz $tgzHash),
         (Format-SumRow ([IO.Path]::GetFileName($linuxAppImage)) 'Linux x64 AppImage' $linuxAppImage $appImageHash),
         (Format-SumRow $srcZip.Name 'Source code (zip)' $srcZip.FullName $srcHash)
     ) -join "`n"
@@ -893,7 +934,7 @@ try {
             Write-Host "    Dry-run validation record: $(Join-Path $publishDir 'release-validation.json')"
         }
         Write-Host "`n==> DryRun: stopping before tag and release." -ForegroundColor Yellow
-        Write-Host "    Would tag $Tag, push it, and publish Setup, Portable, the Microsoft Store installer, the Linux .deb and AppImage, the source archive, and SHA256SUMS.txt."
+        Write-Host "    Would tag $Tag, push it, and publish Setup, Portable, the Microsoft Store installer, the Linux .deb, .rpm, .tar.gz and AppImage, the source archive, and SHA256SUMS.txt, then add the .deb and .rpm to packages.killertools.net."
         exit 0
     }
 
@@ -923,11 +964,22 @@ try {
 
     # 11. GitHub release
     Write-Host "`n==> Creating GitHub release..." -ForegroundColor Cyan
-    $assets = @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxAppImage)
+    $assets = @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage)
     if ($srcZip) { $assets += $srcZip.FullName }
     if (Test-Path $sumsPath) { $assets += $sumsPath }
     gh release create $Tag @assets --title "KillerPDF $Tag" --notes-file $notesFile --verify-tag
     if ($LASTEXITCODE -ne 0) { throw "gh release create failed. $Tag is pushed; create the release for it with the same assets and notes." }
+
+    # The shared Killer Tools package repository. Like the Store step, a failure here is reported with
+    # the retry command, because the release is already public.
+    Write-Host "`n==> Adding the Linux packages to packages.killertools.net..." -ForegroundColor Cyan
+    $packageRepo = Join-Path (Split-Path $PSScriptRoot -Parent) 'killertools-apt\Publish-Release.ps1'
+    try { & $packageRepo -Repo KillerPDF -Tag $Tag -Deb $linuxDeb -Rpm $linuxRpm }
+    catch {
+        Write-Warning "packages.killertools.net was not updated: $($_.Exception.Message)"
+        Write-Host "Retry only this step with:" -ForegroundColor Yellow
+        Write-Host "  & '$packageRepo' -Repo KillerPDF -Tag $Tag -Deb '$linuxDeb' -Rpm '$linuxRpm'" -ForegroundColor Yellow
+    }
 
     Write-Host "`n==> Refreshing thekiller.net software page..." -ForegroundColor Cyan
     gh workflow run deploy.yml --repo SteveTheKiller/thekiller-site
