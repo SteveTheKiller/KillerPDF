@@ -117,6 +117,10 @@ html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display
 /* Long commands wrap inside the box. The prompt hangs in the left gutter, so a wrapped line lines up under its command. */
 .lin-term code { display: block; padding-left: 2ch; font: 12.5px/1.75 Consolas, 'Courier New', monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .lin-term .p { display: inline-block; width: 2ch; margin-left: -2ch; color: var(--accent); user-select: none; }
+/* Light: the dark wash would leave the accent on mid-gray, so the box is the page's own light panel and the accent is darkened to read on it. */
+html[data-theme="light"] .lin-term, html[data-theme="light"] .lin-os button[aria-selected="true"] { background: var(--panel); }
+html[data-theme="light"] .lin-os button[aria-selected="true"], html[data-theme="light"] .lin-term .p, html[data-theme="light"] .lin-copy { color: color-mix(in srgb, var(--accent) 55%, #000); }
+html[data-theme="light"] .lin-copy { border-color: color-mix(in srgb, var(--accent) 55%, #000); }
 .lin-copy { position: absolute; bottom: calc(100% + 4px); right: 0; padding: 4px 12px; border: 1px solid var(--accent); border-radius: 4px; background: var(--panel); color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
 .lin-more { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--pane-border); }
 @media (max-width: 900px) { .lin { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
