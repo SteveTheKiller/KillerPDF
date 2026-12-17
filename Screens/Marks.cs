@@ -59,6 +59,11 @@ namespace KillerPDF.Screens
             return new Rect(a, b).Normalize();
         }
 
+        /// <summary>Where words, pictures and found text are shown. The page's content is measured from the corner
+        /// of its shown part, not from the corner of the sheet as marks are.</summary>
+        internal static Rect ContentToShown(PdfPageInformation page, PdfContentBounds bounds) =>
+            ToShown(page, new PdfContentBounds(bounds.Left + page.Left, bounds.Bottom + page.Bottom, bounds.Right + page.Left, bounds.Top + page.Bottom));
+
         // A box between two shown places, in the page's own places, with its lower left corner first.
         private static (double X, double Y, double Width, double Height) Box(PdfPageInformation page, Point a, Point b)
         {

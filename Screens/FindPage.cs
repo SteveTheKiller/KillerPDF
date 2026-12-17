@@ -91,7 +91,7 @@ namespace KillerPDF.Screens
             }
             var options = new PdfRedactionSearchOptions { Kind = PdfRedactionSearchKind.ExactText, Query = query, MatchCase = matchCase, Timeout = TimeSpan.FromSeconds(2) };
             return [.. PdfRedactionSearch.Find(pages, options, stop).Matches.Take(Most + 1).Select(m => new Hit(m.PageIndex, Around(pages[m.PageIndex]!, m),
-                [.. (m.Areas.Count > 0 ? m.Areas : [m.Bounds]).Select(b => Marks.ToShown(file.Info[m.PageIndex], b))]))];
+                [.. (m.Areas.Count > 0 ? m.Areas : [m.Bounds]).Select(b => Marks.ContentToShown(file.Info[m.PageIndex], b))]))];
         }
 
         // The words found, with a few on either side.
