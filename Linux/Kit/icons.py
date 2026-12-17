@@ -218,6 +218,54 @@ def languages(p):
 G.update({0xE787:calendar16,0xE713:gearline,0xE790:paletteline,0xF2B7:languages})
 # Marlett's four triangles, at its own characters: left, right, up, down.
 G.update({0x33:lambda p:poly(p,[(1312,1536),(800,1024),(1312,512)]),0x34:lambda p:poly(p,[(736,1536),(1248,1024),(736,512)]),0x35:lambda p:poly(p,[(512,736),(1024,1248),(1536,736)]),0x36:lambda p:poly(p,[(512,1312),(1024,800),(1536,1312)])})
+# KillerShot's capture, editor and library icons.
+def camera(p): box(p,128,320,1920,1600); rect(p,640,1600,1408,1792); ring(p,1024,960,420,120)
+def bars3(p,ws=(1792,1792,1792)): [rect(p,128,y-64,128+w,y+64) for y,w in zip((1560,1024,488),ws)]
+def savedlist(p): bars3(p,(1100,1100,1792)); poly(p,[(1600,1900),(1680,1690),(1900,1690),(1720,1560),(1790,1340),(1600,1470),(1410,1340),(1480,1560),(1300,1690),(1520,1690)])
+def corners(p,a=128,b=704,c=1920,w=128):
+    for x0,x1 in((a,b),(c-(b-a),c)):
+        for y0,y1 in((a,b),(c-(b-a),c)):
+            rect(p,x0,y0 if y0==a else c-w,x1,y0+w if y0==a else c); rect(p,x0 if x0==a else c-w,y0,x0+w if x0==a else c,y1)
+def keyboard(p): box(p,64,448,1984,1600); [rect(p,x,y,x+160,y+160) for x in(320,620,920,1220,1520) for y in(1180,880)]; rect(p,560,620,1488,740)
+def pause(p): rect(p,512,256,832,1792); rect(p,1216,256,1536,1792)
+def playtri(p): poly(p,[(448,1856),(1728,1024),(448,192)])
+def crop(p): line(p,(512,2000),(512,512),(2000,512)); line(p,(48,1536),(1536,1536),(1536,48))
+def flip(p): rect(p,960,128,1088,1920); poly(p,[(832,1600),(832,448),(128,448)]); poly(p,[(1216,1600),(1216,448),(1920,448)]); poly(p,[(1344,1260),(1344,690),(1690,690)],True)
+def moveto(p): G[0xE8B7](p); line(p,(820,940),(1280,940)); line(p,(1100,1180),(1340,940),(1100,700))
+def labelunder(p): box(p,512,768,1536,1792); rect(p,384,256,1664,400)
+def labelbeside(p): box(p,128,512,1152,1536); rect(p,1344,960,1920,1088)
+def pdf(p): G[0xE8A5](p); rect(p,640,700,1408,830); rect(p,640,1000,1408,1130)
+def fill(p): rect(p,256,256,1792,1792)
+def monitors2(p): box(p,64,768,1088,1600,110); box(p,960,448,1984,1280,110); rect(p,400,448,760,560)
+def wrench(p): stroke(p,(330,330),(1180,1180),240); arc(p,1450,1450,520,-100,190,200)
+def zoomout(p): lens(p); rect(p,960,1160,1480,1280)
+def scroll(p): box(p,512,128,1536,1920); stroke(p,(1024,1550),(1024,600)); line(p,(760,860),(1024,560),(1288,860))
+def qr(p):
+    for x,y in((128,1216),(1216,1216),(128,128)): box(p,x,y,x+704,y+704,128); rect(p,x+256,y+256,x+448,y+448)
+    [rect(p,x,y,x+192,y+192) for x,y in((1216,1216-300),(1600,128),(1216,512),(1600,900),(1408,700))]
+def widths(p): rect(p,128,1600,1920,1660); rect(p,128,1100,1920,1200); rect(p,128,448,1920,640)
+def tick(p): ring(p,1024,1024,860,120); line(p,(600,1040),(900,760),(1460,1320),w=130)
+def step(p): ring(p,1024,1024,860,120); rect(p,960,560,1088,1480); stroke(p,(1024,1480),(820,1300),120)
+def region(p):
+    for i in range(6):
+        t=128+i*300; rect(p,t,128,t+180,256); rect(p,t,1792,t+180,1920); rect(p,128,t,256,t+180); rect(p,1792,t,1920,t+180)
+def halfdot(p): ring(p,1024,1024,860,120); poly(p,circ(1024,1024,740,90,270))
+G.update({0xE722:camera,0xE728:savedlist,0xE740:corners,0xE765:keyboard,0xE768:playtri,0xE769:pause,0xE76F:lambda p:bars3(p),0xE771:G[0xE790],
+ 0xE792:lambda p:(G[0xE74E](p),stroke(p,(1300,300),(1900,900),150)),0xE7A8:crop,0xE8AB:flip,0xE8B9:G[0xE91B],0xE8DE:moveto,0xE8E3:labelunder,0xE8E4:labelbeside,
+ 0xE8ED:G[0xE72C],0xEA90:pdf,0xEB42:fill,0xEBC6:monitors2,0xEC87:wrench,0xECC8:G[0xE71E],0xECC9:zoomout,0xECE7:scroll,0xED14:qr,0xED61:G[0xE74D],0xEDA8:widths,
+ 0xF12B:tick,0xF146:step,0xF3B1:G[0xE7E8],0xF407:region,0xF413:G[0xE8C8],0xF570:halfdot,0xF7ED:G[0xE90E]})
+# KillerShot's editor tools, view and scene icons.
+def starfull(p): poly(p,[(1024+(960 if i%2==0 else 390)*math.cos(math.radians(90+36*i)),960+(960 if i%2==0 else 390)*math.sin(math.radians(90+36*i))) for i in range(10)])
+def redo(p): line(p,(1628,1850),(1628,1150),(928,1150)); stroke(p,(1608,1170),(1288,1500)); arc(p,898,1110,600,50,225); stroke(p,(518,730),(1148,130))
+def flow(p): box(p,640,320,1408,1728,110); poly(p,[(128,512),(512,640),(512,1408),(128,1536)]); poly(p,[(1920,512),(1536,640),(1536,1408),(1920,1536)])
+def pointer(p): poly(p,[(512,1920),(512,384),(860,720),(1100,200),(1340,320),(1100,830),(1560,830)])
+def marker(p): poly(p,[(1200,1900),(1800,1300),(1000,500),(400,1100)]); poly(p,[(1050,1700),(1600,1150),(1000,650),(450,1100)],True); poly(p,[(400,1100),(1000,500),(700,300),(300,300),(200,900)]); rect(p,128,64,1920,192)
+def letters(p): line(p,(200,256),(700,1792),(1200,256)); stroke(p,(400,860),(1000,860)); rect(p,1320,256,1900,370); rect(p,1320,700,1900,814); rect(p,1320,1144,1900,1258)
+def callout(p): poly(p,[(128,1856),(1920,1856),(1920,640),(900,640),(500,192),(560,640),(128,640)]); poly(p,[(256,1728),(1792,1728),(1792,768),(860,768),(660,520),(690,768),(256,768)],True)
+def webcam(p): ring(p,1024,1200,700,130); ring(p,1024,1200,260,110); line(p,(640,560),(500,128),(1548,128),(1408,560))
+G.update({0xE71F:G[0xECC9],0xE8A3:G[0xE71E],0xE72D:G[0xEDE1],0xE735:starfull,0xE739:lambda p:box(p,256,256,1792,1792),0xE73B:G[0xEB42],
+ 0xE777:G[0xF570],0xE7A6:redo,0xE7C5:flow,0xE7C8:G[0xEA3B],0xE7C9:pointer,0xE7E6:marker,0xE8C1:letters,0xE90A:callout,0xE975:G[0xEBC6],
+ 0xEA3A:lambda p:ring(p,1024,1024,860,128),0xE960:webcam,0xEF20:G[0xF407]})
 fb=FontBuilder(U,isTTF=True); order=['.notdef']+['u%X'%c for c in G]; fb.setupGlyphOrder(order); fb.setupCharacterMap({c:'u%X'%c for c in G})
 gl={'.notdef':TTGlyphPen(None).glyph()}
 for c,f in G.items(): p=TTGlyphPen(None); f(p); gl['u%X'%c]=p.glyph()
