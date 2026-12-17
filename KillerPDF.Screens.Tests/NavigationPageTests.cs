@@ -104,6 +104,7 @@ namespace KillerPDF.Screens.Tests
         [Theory]
         [InlineData("DocumentTools_PrintProduction")]
         [InlineData("DocumentTools_Separations")]
+        [InlineData("DocumentTools_Layers")]
         public Task EachReportShowsItsText(string key) => Phone.Run(async phone =>
         {
             await Open(phone, Fixtures.ThreePages());

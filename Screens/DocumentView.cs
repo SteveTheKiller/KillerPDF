@@ -1188,6 +1188,8 @@ namespace KillerPDF.Screens
             }
             Tool("DocumentTools_Preflight", "tick", () => ToolCards.Preflight(_app));
             Tool("DocumentTools_Accessibility", "eye", () => _app.Show(new AccessibilityPage(_app)));
+            Tool("DocumentTools_Layers", "layers", () => ReportPage.Show(_app, k.W["DocumentTools_Layers"],
+                (document, words) => Services.LocalizedReports.Layers(KillerPdf.Engine.Documents.PdfOptionalContentReader.Read(document), words)));
             Tool("DocumentTools_PrintProduction", "print", () => ReportPage.Show(_app, k.W["DocumentTools_PrintProduction"],
                 (document, words) => Services.LocalizedReports.PrintProduction(KillerPdf.Engine.Documents.PdfPrintProductionReport.Inspect(document), words)));
             Tool("DocumentTools_Separations", "theme", () => ReportPage.Show(_app, k.W["DocumentTools_Separations"],
