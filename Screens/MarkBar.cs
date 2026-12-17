@@ -36,7 +36,7 @@ namespace KillerPDF.Screens
         private readonly Reading _reading;
         private readonly UniformGrid _tools = new();
         private readonly Dictionary<Tool, Tap> _tool = [];
-        private readonly WrapPanel _colors = new();
+        private readonly UniformGrid _colors = new() { Rows = 1 };
         private readonly List<(Color Color, Border Face)> _swatches = [];
         private readonly Tap _width, _more;
         private readonly Dictionary<Tap, bool> _lit = [];
@@ -56,9 +56,8 @@ namespace KillerPDF.Screens
             _width = k.Button(new Panel(), k.W["Sign_Width"], NextWidth, Small);
             _more = k.Button(new Panel(), k.W.Short("Bar_MoreColors"), MoreColors, Small);
             ShowColors();
-            // The width, the colors and the picker in one run that takes a second line where it doesn't fit.
+            // The width, the colors and the picker share one line, so the picker never sits alone on a line of its own.
             _colors.Margin = new(6, 2);
-            _colors.HorizontalAlignment = HorizontalAlignment.Center;
             Child = new StackPanel { Children = { _tools, _colors } };
             Background = k.Ground("BackgroundBrush");
             BorderBrush = k.P.Flat("MenuBorderBrush");
@@ -116,6 +115,7 @@ namespace KillerPDF.Screens
                 _colors.Children.Add(k.Button(face, ColorPicker.Hex(color), () => { Ink = color; Follow(); }, Small));
             }
             _colors.Children.Add(_more);
+            foreach (var tap in _colors.Children) { tap.MinWidth = 0; tap.HorizontalAlignment = HorizontalAlignment.Stretch; tap.Margin = new(1); }
         }
 
         private Border Swatch(Color color) => new() { Width = 30, Height = 30, CornerRadius = _app.Kit.P.Corner(), Background = new SolidColorBrush(color) };
