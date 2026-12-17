@@ -1152,6 +1152,28 @@ namespace KillerPDF.Screens
                 list.Children.Add(k.Row(k.W.Short("Menu_ProtectDocument"), () => { _view.ShowPanel(false); _app.Show(new ProtectPage(_app)); }, "lock"));
             list.Children.Add(k.Row(k.W.Short("Menu_ReduceSize"), () => { _view.ShowPanel(false); _app.Show(new ReducePage(_app)); }, "shrink"));
             list.Children.Add(k.Row(k.W["Dlg_SaveFlattened"], () => { _view.ShowPanel(false); _app.Show(new FlattenPage(_app)); }, "flatten"));
+            // The desktop's Document tools: navigation, then the reports.
+            void Tool(string key, string icon, Action show) => list.Children.Add(k.Row(k.W[key], () => { _view.ShowPanel(false); show(); }, icon));
+            bool editable = Marks.CanEdit(_reading.File.Document);
+            Tool("DocumentTools_NavigationAudit", "outline", () => _app.Show(new NavigationAuditPage(_app)));
+            if (editable)
+            {
+                Tool("DocumentTools_AutoBookmarks", "outline", () => _app.Show(new AutoBookmarksPage(_app)));
+                Tool("DocumentTools_PageLabels", "numbers", () => _app.Show(new PageLabelsPage(_app)));
+                Tool("DocumentTools_InitialView", "document", () => _app.Show(new InitialViewPage(_app)));
+                if (_reading.File.CanArrange) Tool("DocumentTools_InsertToc", "outline", () => ContentsPage.Show(_app));
+            }
+            Tool("DocumentTools_Preflight", "tick", () => ReportPage.Show(_app, k.W["DocumentTools_Preflight"],
+                (document, words) => Services.LocalizedReports.Preflight(KillerPdf.Engine.Diagnostics.PdfPreflightRunner.Run(document, KillerPdf.Engine.Diagnostics.PdfPreflightProfile.PrintProduction), words)));
+            Tool("DocumentTools_Accessibility", "eye", () => ReportPage.Show(_app, k.W["DocumentTools_Accessibility"],
+                (document, words) => Services.LocalizedReports.Accessibility(KillerPdf.Engine.Diagnostics.PdfAccessibilityInspector.Inspect(document), words)));
+            Tool("DocumentTools_PrintProduction", "print", () => ReportPage.Show(_app, k.W["DocumentTools_PrintProduction"],
+                (document, words) => Services.LocalizedReports.PrintProduction(KillerPdf.Engine.Documents.PdfPrintProductionReport.Inspect(document), words)));
+            Tool("DocumentTools_Separations", "theme", () => ReportPage.Show(_app, k.W["DocumentTools_Separations"],
+                (document, words) => Services.LocalizedReports.SeparationPreview(KillerPdf.Engine.Documents.PdfSeparationPreview.Create(document,
+                    KillerPdf.Engine.Documents.PdfPrintProductionReport.Inspect(document).Colorants.Select(c => c.Name)), words)));
+            Tool("DocumentTools_Portfolio", "attach", () => ReportPage.Show(_app, k.W["DocumentTools_Portfolio"],
+                (document, words) => Services.LocalizedReports.Portfolio(KillerPdf.Engine.Documents.PdfCollectionReader.Read(document), words)));
             if (_app.Host.Camera != null) list.Children.Add(k.Row(k.W["Scan_Start"],() => { _view.ShowPanel(false); _app.Scan(); }, "camera"));
             list.Children.Add(k.Row(k.W["Theme"], () => Dialogs.Theme(_app), "theme"));
             list.Children.Add(k.Row(k.W["DocInvertSetting"], () => Viewing.Choose(_app), "invert"));

@@ -41,6 +41,8 @@
     <!-- Save Flattened's scanned look, the same pages as the Windows app makes. -->
     <Compile Include="..\Services\ScanLook.cs" LinkBase="Desktop" />
     <Compile Include="..\Services\PageTransformGeometry.cs;..\Services\AtomicFileOutput.cs;..\Services\MeasurementUnits.cs" LinkBase="Desktop" />
+    <!-- The document reports in the app's language, the same text the Windows report windows show. -->
+    <Compile Include="..\Services\LocalizedReports.cs" LinkBase="Desktop" />
     <Compile Include="..\Linux\Compat\Tesseract.cs" Link="Ocr\Tesseract.cs" />
   </ItemGroup>
 
