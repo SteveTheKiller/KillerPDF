@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.0] - Unreleased
 
-2.0.0 brings KillerPDF to Linux. It also moves a page's own text by dragging it, keeps working on PDFs with a damaged object, merges forms that use the same field names, copies labels in reading order on pages that are themselves turned, turns a link's right-click menu into a row of tiles and marks the document tab under the pointer.
+2.0.0 brings KillerPDF to Linux and Android. It also moves a page's own text by dragging it, keeps working on PDFs with a damaged object, merges forms that use the same field names, copies labels in reading order on pages that are themselves turned, turns a link's right-click menu into a row of tiles and marks the document tab under the pointer.
 
 ### Fixed
 
@@ -48,6 +48,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In the 98SE theme, a button that can't be used has a faded caption, so it no longer looks like one that can.
 - The Customize Shortcuts button changes with the language instead of keeping the old one until a restart.
 - A screen reader names the Find box and the fields in Document info.
+- A measurement saved on a turned page has its label upright in other PDF apps. It was drawn on its side.
 
 ### Changed
 
@@ -60,6 +61,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - KillerPDF runs on Linux, as a `.deb` for Ubuntu 22.04, Debian 12 and later, or an AppImage for 64-bit PCs. It has the Windows version's tools, themes, languages, shortcuts and command line.
 - On Linux, printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. Windows contrast themes and `--verify` are the Windows version's only.
+- KillerPDF runs on Android 10 and later, as an APK for 64-bit phones and tablets. It opens one PDF at a time and has the Windows version's tools except split view, tabs and comparison.
+- On Android, every tool has its own screen, and the side panel switches between thumbnails, recent documents, the outline and the tools. Save writes over the file it came from where Android allows it, and Save As otherwise.
+- On Android, the camera scans pages, printing goes through Android's print service, and signing uses a certificate from the phone or a `.pfx` file. OCR languages are a download in the app.
 - A page's own text can be moved. Click a line with the Select tool, then drag it. Click it a second time to take its whole paragraph, or to move it with the arrow keys. An outline shows where it will land, Esc puts it back, and Undo works. The text keeps its font, size and color, and it has to stay on its page. Links and highlights over the text stay where they were, and the text around it doesn't reflow (#565).
 - Holding Shift while you draw with the Line tool switches Level for that line, so a level line can slant and a free one can snap (#566).
 
