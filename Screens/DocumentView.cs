@@ -1170,8 +1170,7 @@ namespace KillerPDF.Screens
             Tool("DocumentTools_Separations", "theme", () => ReportPage.Show(_app, k.W["DocumentTools_Separations"],
                 (document, words) => Services.LocalizedReports.SeparationPreview(KillerPdf.Engine.Documents.PdfSeparationPreview.Create(document,
                     KillerPdf.Engine.Documents.PdfPrintProductionReport.Inspect(document).Colorants.Select(c => c.Name)), words)));
-            Tool("DocumentTools_Portfolio", "attach", () => ReportPage.Show(_app, k.W["DocumentTools_Portfolio"],
-                (document, words) => Services.LocalizedReports.Portfolio(KillerPdf.Engine.Documents.PdfCollectionReader.Read(document), words)));
+            Tool("DocumentTools_Portfolio", "attach", () => Portfolio.Card(_app));
             Tool("DocumentTools_Signatures", "fingerprint", () => ReportPage.Show(_app, k.W["DocumentTools_Signatures"],
                 (document, words) => Services.LocalizedReports.Signatures(CertificatesPage.Catalog(_app).Inspect(document), words)));
             Tool("CertCatalog_Title", "lock", () => _app.Show(new CertificatesPage(_app)));
