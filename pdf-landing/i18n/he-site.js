@@ -745,4 +745,26 @@ Object.assign(I18N["he"] = I18N["he"] || {}, {
 "pt_55": "הממשק היה בעבר מחלקה גדולה אחת, <b>MainWindow</b>, מפוזרת על כ-40 קובצי מקור. מאז הוא שוּנה מבנית לפריסת משפחת Killer Tools: תצוגת המסמך, כלומר עיבוד עמודים, זום, הערות, עריכת טקסט, חיתוך, טפסים, קישורים ובחירת טקסט, היא עכשיו פקד עצמאי (<b>PdfViewer</b>, כ-10,000 שורות ב-16 קבצים), שאר מסגרת החלון (סרגל כלים, סרגל צד, לשוניות, קיצורי מקלדת) נמצא במחלקות חלקיות תחת <code>Shell/</code>, לוגיקת המסמך נמצאת במחלקות שירות תחת <code>Services/</code>, והתכונות של מידע, CLI, OCR וחיפוש יושבות מאחורי בקרים ב-<code>Features/</code>. תיבות דו-שיח נשארות מחלקות נפרדות תחת <code>Controls/</code>. בסך הכול לאפליקציה יש כ-124 קובצי C# ו-37,500 שורות, בלי לספור את המזלג המוכלל (vendored) של PdfSharpCore תחת <code>third_party/</code>.",
 "pt_59": "כל מסמך פתוח הוא <b>DocumentSession</b> שזוכר את הזום, ההתאמה ומצב התצוגה, עמודות הרשת, הכלי הנוכחי, העמוד ומיקום הגלילה שלו, יחד עם הנתונים לכל מסמך (הערות, גדלי עמודים, סיבובים, ערכי טפסים והיסטוריית ביטולים). מעבר בין לשוניות פשוט מפנה את האפליקציה בחזרה אל ההפעלה הזו. כל הפעלה גם שומרת מטמון של תמונות עמודים שכבר צוירו, כך שחזרה ללשונית אחרונה היא מיידית ועוקפת את מנוע ההצגה לגמרי. כדי לשמור על זיכרון מוגבל, רק שלוש הלשוניות האחרונות שנעשה בהן שימוש שומרות את המטמון הזה."
 });
+Object.assign(I18N["he"] = I18N["he"] || {}, {
+"grp_linux": "Linux",
+"lin_get": "הורדה עבור Linux",
+"f_lin_native_t": "מקורי ב-Linux",
+"f_lin_native_d": "גרסת 64 סיביות שנושאת .NET משלה, עבור Ubuntu 22.04, Debian 12 ואילך כקובץ .deb, ועבור Fedora ו-openSUSE כקובץ .rpm. הורידו אחד מהם מ<a href=\"https://github.com/SteveTheKiller/KillerPDF/releases/latest\">הגרסה האחרונה</a>, ואז התקינו את ה-.deb באמצעות <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> או את ה-.rpm באמצעות <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code>. שניהם מותקנים ב-/opt/KillerPDF ומוסיפים את הפקודה killerpdf ופריט בתפריט.",
+"f_lin_other_t": "כל הפצה אחרת",
+"f_lin_other_d": "הורידו את <a href=\"https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage\">KillerPDF-x86_64.AppImage</a>, הפכו אותו לניתן להרצה באמצעות <code>chmod +x KillerPDF-x86_64.AppImage</code> והריצו אותו. או חלצו את ה-.tar.gz מ<a href=\"https://github.com/SteveTheKiller/KillerPDF/releases/latest\">הגרסה האחרונה</a> והריצו את KillerPDF מהתיקייה שלו. אף אחד מהם אינו דורש התקנה.",
+"f_lin_same_t": "אותה אפליקציה",
+"f_lin_same_d": "אותם כלים, ערכות נושא, שפות, קיצורי מקלדת ושורת פקודה כמו ב-Windows. ההדפסה עוברת דרך CUPS, הסריקה דרך SANE, וה-OCR משתמש ב-Tesseract שההפצה שלכם מתקינה. החתימה משתמשת באישורים ש-Firefox ו-Chrome שומרים. ערכות הנושא בניגודיות גבוהה של Windows ו-<code>--verify</code> קיימים רק בגרסת Windows.",
+"f_lin_update_t": "עדכונים והסרה",
+"f_lin_update_d": "גרסת Linux אינה בודקת עדכונים ואינה מעדכנת את עצמה. הורידו את החבילה החדשה יותר והתקינו אותה מעל הישנה באמצעות apt או dnf, או חלצו את ה-.tar.gz החדש יותר מעל התיקייה הישנה. להסרת חבילה השתמשו ב-<code>sudo apt remove killerpdf</code> או ב-<code>sudo dnf remove killerpdf</code>.",
+"tech_lin_ui_t": "ממשק ב-Linux",
+"tech_lin_ui_d": "Avalonia על גבי .NET 10, x64, עם סביבת הרצה של .NET משלו",
+"pt_lin_pkg_t": "אריזה ב-Linux",
+"pt_lin_pkg_d": "חבילות .deb ו-.rpm של 64 סיביות שמותקנות ב-/opt/KillerPDF, מקשרות את /usr/bin/killerpdf ומוסיפות פריט בתפריט וסמל, בלי להריץ סקריפטים בהתקנה או בהסרה; קובץ .tar.gz שרץ מכל תיקייה; וקובץ AppImage יחיד. כל אחד נושא סביבת הרצה של .NET משלו.",
+"pt_lin_update": "גרסת Linux אינה בודקת עדכונים ב-GitHub לעולם ואינה יכולה להתקין עדכון בעצמה. קובץ .deb, .rpm, .tar.gz או AppImage חדש יותר מותקן ידנית.",
+"ph_lin_head": "התקנה ב-Linux<span class=\"chev\">&#9656;</span>",
+"ph_lin_1": "ה-<b>.deb</b> מיועד ל-Ubuntu 22.04, Debian 12 ואילך, וה-<b>.rpm</b> מיועד ל-Fedora ול-openSUSE. התקינו את ה-.deb באמצעות <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> או את ה-.rpm באמצעות <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code>. שניהם מניחים את האפליקציה ב-/opt/KillerPDF ומוסיפים את הפקודה killerpdf ופריט בתפריט. להסרה השתמשו ב-<code>sudo apt remove killerpdf</code> או ב-<code>sudo dnf remove killerpdf</code>.",
+"ph_lin_2": "בכל מקום אחר, חלצו את ה-<b>.tar.gz</b> והריצו את KillerPDF מהתיקייה שלו, או הורידו את <b>KillerPDF-x86_64.AppImage</b>, הפכו אותו לניתן להרצה והריצו אותו. כל ארבעת הסוגים נושאים .NET משלהם.",
+"ph_lin_3": "גרסת Linux אינה בודקת עדכונים ואינה מעדכנת את עצמה. התקינו חבילה חדשה יותר מעל הישנה, או חלצו .tar.gz חדש יותר מעל התיקייה הישנה. כשחבילה מותקנת, הריצו <code>killerpdf</code> מכל מסוף כדי להשתמש בשורת הפקודה.",
+"pa_lin": "ב-Linux היא מותקנת מחבילת .deb או .rpm של 64 סיביות, או רצה מ-.tar.gz שחולץ או מ-AppImage."
+});
 /* end */

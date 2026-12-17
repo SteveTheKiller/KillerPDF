@@ -568,8 +568,8 @@
   routeClicks();
   loadDoc();
   loadDocsL10n();
-  loadSharedScript('../kp-i18n.js?v=33');
-  loadSharedScript('../kp-i18n-load.js?v=2');
+  loadSharedScript('../kp-i18n.js?v=35');
+  loadSharedScript('../kp-i18n-load.js?v=3');
   loadSharedScript('../trash-polka.js?v=1');
   loadSharedScript('../kp.js?v=25');
 })(window);

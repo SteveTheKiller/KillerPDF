@@ -747,4 +747,26 @@ Object.assign(I18N["ar"] = I18N["ar"] || {}, {
 "pt_55": "كانت الواجهة سابقًا فئة واحدة كبيرة هي <b>MainWindow</b> موزعة على نحو 40 ملفًا مصدريًا. ومنذ ذلك الحين أُعيدت هيكلتها وفق تخطيط عائلة Killer Tools: عرض المستند، أي عرض الصفحات والتكبير والتعليقات التوضيحية وتحرير النص والقص والنماذج والروابط وتحديد النص، أصبح الآن عنصر تحكم قائمًا بذاته (<b>PdfViewer</b>، نحو 10,000 سطر في 16 ملفًا)، وبقية إطار النافذة (شريط الأدوات والشريط الجانبي وعلامات التبويب واختصارات لوحة المفاتيح) في فئات جزئية تحت <code>Shell/</code>، ومنطق المستند في فئات الخدمات تحت <code>Services/</code>، وميزات حول وسطر الأوامر وOCR والبحث خلف متحكمات في <code>Features/</code>. وتبقى مربعات الحوار فئات مستقلة تحت <code>Controls/</code>. وفي المجموع يضم التطبيق نحو 124 ملف C# و37,500 سطر، دون احتساب النسخة المنسوخة (vendored) من PdfSharpCore تحت <code>third_party/</code>.",
 "pt_59": "كل مستند مفتوح هو <b>DocumentSession</b> يتذكر تكبيره الخاص ووضع الملاءمة والعرض وأعمدة الشبكة والأداة الحالية والصفحة وموضع التمرير، إضافةً إلى بياناته الخاصة بالمستند (التعليقات التوضيحية وأحجام الصفحات والتدويرات وقيم النماذج وسجل التراجع). وعند تبديل علامات التبويب يوجّه التطبيق نفسه من جديد إلى تلك الجلسة فقط. وتحتفظ كل جلسة أيضًا بذاكرة مؤقتة لصور الصفحات المرسومة سابقًا، فيكون الرجوع إلى علامة تبويب استُخدمت حديثًا فوريًا ويتخطى العارض تمامًا. ولإبقاء الذاكرة محدودة، لا تحتفظ بهذه الذاكرة المؤقتة إلا علامات التبويب الثلاث الأحدث استخدامًا."
 });
+Object.assign(I18N["ar"] = I18N["ar"] || {}, {
+"grp_linux": "Linux",
+"lin_get": "تنزيل لنظام Linux",
+"f_lin_native_t": "أصلي على Linux",
+"f_lin_native_d": "إصدار 64 بت يحمل .NET الخاص به، لنظام Ubuntu 22.04 وDebian 12 وما بعدهما بصيغة .deb، ولنظامي Fedora وopenSUSE بصيغة .rpm. نزّل أيًّا منهما من <a href=\"https://github.com/SteveTheKiller/KillerPDF/releases/latest\">أحدث إصدار</a>، ثم ثبّت ملف .deb بالأمر <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> أو ملف .rpm بالأمر <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code>. يُثبَّت كلاهما في /opt/KillerPDF ويضيف الأمر killerpdf وعنصرًا في القائمة.",
+"f_lin_other_t": "أي توزيعة أخرى",
+"f_lin_other_d": "نزّل <a href=\"https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage\">KillerPDF-x86_64.AppImage</a>، واجعله قابلًا للتنفيذ بالأمر <code>chmod +x KillerPDF-x86_64.AppImage</code> ثم شغّله. أو فُكّ ضغط ملف .tar.gz من <a href=\"https://github.com/SteveTheKiller/KillerPDF/releases/latest\">أحدث إصدار</a> وشغّل KillerPDF من مجلده. لا يحتاج أيٌّ منهما إلى تثبيت.",
+"f_lin_same_t": "التطبيق نفسه",
+"f_lin_same_d": "الأدوات والسمات واللغات واختصارات لوحة المفاتيح وسطر الأوامر نفسها كما في Windows. تمر الطباعة عبر CUPS والمسح الضوئي عبر SANE، ويستخدم التعرف الضوئي على الحروف Tesseract الذي تثبّته توزيعتك. يستخدم التوقيع الشهادات التي يحتفظ بها Firefox وChrome. سمات التباين في Windows و<code>--verify</code> خاصة بإصدار Windows فقط.",
+"f_lin_update_t": "التحديثات والإزالة",
+"f_lin_update_d": "لا يبحث إصدار Linux عن تحديثات ولا يحدّث نفسه. نزّل الحزمة الأحدث وثبّتها فوق القديمة باستخدام apt أو dnf، أو فُكّ ضغط ملف .tar.gz الأحدث فوق المجلد القديم. لإزالة حزمة استخدم <code>sudo apt remove killerpdf</code> أو <code>sudo dnf remove killerpdf</code>.",
+"tech_lin_ui_t": "الواجهة على Linux",
+"tech_lin_ui_d": "Avalonia على .NET 10، بمعمارية x64، مع بيئة تشغيل .NET الخاصة به",
+"pt_lin_pkg_t": "التحزيم على Linux",
+"pt_lin_pkg_d": "حزم .deb و.rpm بنظام 64 بت تُثبَّت في /opt/KillerPDF وتربط /usr/bin/killerpdf وتضيف عنصرًا في القائمة وأيقونة، دون تشغيل أي نصوص برمجية عند التثبيت أو الإزالة؛ وملف .tar.gz يعمل من أي مجلد؛ وAppImage في ملف واحد. وتحمل كل صيغة بيئة تشغيل .NET الخاصة بها.",
+"pt_lin_update": "لا يبحث إصدار Linux عن تحديثات على GitHub أبدًا ولا يستطيع تثبيت تحديث بنفسه. يُثبَّت ملف .deb أو .rpm أو .tar.gz أو AppImage أحدث يدويًا.",
+"ph_lin_head": "التثبيت على Linux<span class=\"chev\">&#9656;</span>",
+"ph_lin_1": "ملف <b>.deb</b> لنظام Ubuntu 22.04 وDebian 12 وما بعدهما، وملف <b>.rpm</b> لنظامي Fedora وopenSUSE. ثبّت .deb بالأمر <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> أو .rpm بالأمر <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code>. يضع كلاهما التطبيق في /opt/KillerPDF ويضيف الأمر killerpdf وعنصرًا في القائمة. للإزالة استخدم <code>sudo apt remove killerpdf</code> أو <code>sudo dnf remove killerpdf</code>.",
+"ph_lin_2": "في أي مكان آخر، فُكّ ضغط ملف <b>.tar.gz</b> وشغّل KillerPDF من مجلده، أو نزّل <b>KillerPDF-x86_64.AppImage</b> واجعله قابلًا للتنفيذ ثم شغّله. وتحمل الصيغ الأربع .NET الخاص بها.",
+"ph_lin_3": "لا يبحث إصدار Linux عن تحديثات ولا يحدّث نفسه. ثبّت حزمة أحدث فوق القديمة، أو فُكّ ضغط ملف .tar.gz أحدث فوق المجلد القديم. وعند تثبيت حزمة، شغّل <code>killerpdf</code> من أي طرفية لاستخدام سطر الأوامر.",
+"pa_lin": "على Linux يُثبَّت من حزمة .deb أو .rpm بنظام 64 بت، أو يعمل من ملف .tar.gz بعد فك ضغطه أو من AppImage."
+});
 /* end */

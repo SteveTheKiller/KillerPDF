@@ -229,6 +229,8 @@
 <tr><td data-i18n="tech_signing">Signing</td><td data-i18n="tech_signing_stack">The KillerPDF.Engine: byte-preserving detached CMS signatures, certification permissions, field locks and verification</td></tr>
 <tr><td data-i18n="pt_30">OCR</td><td data-i18n="pt_31">The KillerPDF.Engine; Tesseract 5.2</td></tr>
 <tr><td data-i18n="pt_32">Packaging</td><td data-i18n="pt_33">A compact framework-dependent installer and a self-contained portable launcher, each carrying a compressed, SHA-256-verified payload</td></tr>
+<tr><td data-i18n="tech_lin_ui_t">UI on Linux</td><td data-i18n="tech_lin_ui_d">Avalonia on .NET 10, x64, with its own .NET runtime</td></tr>
+<tr><td data-i18n="pt_lin_pkg_t">Packaging on Linux</td><td data-i18n="pt_lin_pkg_d">64-bit .deb and .rpm packages that install in /opt/KillerPDF, link /usr/bin/killerpdf and add a menu entry and an icon, with no scripts run when they are installed or removed; a .tar.gz that runs from any folder; and a one-file AppImage. Each carries its own .NET runtime.</td></tr>
 </table>
 <p data-i18n="pt195_jp2">JPEG 2000 images, common in scanned and archival PDFs, are decoded by OpenJPEG, the reference decoder for the format. The engine NuGet carries OpenJPEG for Windows x64, Linux x64 and macOS.</p>
 </div>
@@ -237,6 +239,7 @@
 <h2 data-i18n="pt_34">Install, folders &amp; data</h2>
 <p data-i18n="release_185_updates">KillerPDF checks GitHub for newer stable versions at startup by default and asks before installing an update. Always check on startup in the confirmation dialog shares the setting in App Settings and saves your choice even if you decline the update. There is no separate background service.</p>
 <p data-i18n="pt195_update">An update installs only when its signing certificate chains to the certificate authority that issues KillerPDF's own certificate, and a revoked certificate is refused. A certificate that only carries the right name does not pass.</p>
+<p data-i18n="pt_lin_update">The Linux build never checks GitHub for updates and cannot install one itself. A newer .deb, .rpm, .tar.gz or AppImage is installed by hand.</p>
 <p data-i18n="release_185_shortcuts">At the bottom of the shortcut list, you can turn off all application keyboard shortcuts. Ctrl+Shift+K always works to turn them on or off, even when the others are disabled.</p>
 <p data-i18n="release_185_rotation">Ctrl+R rotates selected pages 90° clockwise. Ctrl+L rotates them 90° counterclockwise.</p>
 <p data-i18n="pt_35">KillerPDF ships in two forms. The compact installer is the standard download and supports per-user or all-users installation. The larger portable edition contains its own runtime and runs from anywhere without installation.</p>
@@ -620,8 +623,8 @@
 </footer>
 <div class="egg-toast" id="eggToast"></div>
 <script src="kp-tabs.js?v=6"></script>
-<script src="kp-i18n.js?v=33"></script>
-<script src="kp-i18n-load.js?v=2"></script>
+<script src="kp-i18n.js?v=35"></script>
+<script src="kp-i18n-load.js?v=3"></script>
 <script src="engine/engine-site-facts.js?v=1.9.11"></script>
 <script src="kp-site-info.js?v=3"></script>
 <script src="trash-polka.js?v=1"></script>

@@ -4,7 +4,7 @@
 
 # KillerPDF 1.9
 
-KillerPDF is a free, open-source PDF editor for Windows. Read, annotate, edit, organize, sign, redact and convert documents in one app, locally and without an account. Version 1.9 runs on KillerPDF's own PDF engine for rendering, text extraction, editing and document processing.
+KillerPDF is a free, open-source PDF editor for Windows and Linux. Read, annotate, edit, organize, sign, redact and convert documents in one app, locally and without an account. Version 1.9 runs on KillerPDF's own PDF engine for rendering, text extraction, editing and document processing.
 
 <p>
   <a href="docs/readme-sidebar-top.png"><img src="docs/readme-sidebar-top.png" width="53.7%" align="right" alt="The page strip docked across the top of a portrait window with the Greed theme and a text-only toolbar"></a>
@@ -34,7 +34,29 @@ Source-text and paragraph editing work on supported layouts and fonts; scanned p
 
 ## Get KillerPDF
 
-Downloads and the [user guide](https://killerpdf.net/help) are at [killerpdf.net](https://killerpdf.net). Install it, run the portable package, or get it from the Microsoft Store, Chocolatey or WinGet. The [release assets](https://github.com/SteveTheKiller/KillerPDF/releases) include every package and the source archives. KillerPDF needs Windows 10 or later. OCR language models download separately from inside the app.
+Downloads and the [user guide](https://killerpdf.net/help) are at [killerpdf.net](https://killerpdf.net). Install it, run the portable package, or get it from the Microsoft Store, Chocolatey or WinGet. The [release assets](https://github.com/SteveTheKiller/KillerPDF/releases) include every package and the source archives. KillerPDF needs Windows 10 or later, or a 64-bit Linux distribution. OCR language models download separately from inside the app.
+
+### Linux
+
+The Linux build is a 64-bit app that carries its own .NET runtime. Download the package for your distribution from the [latest release](https://github.com/SteveTheKiller/KillerPDF/releases/latest) and install it from the folder you saved it in.
+
+On Ubuntu 22.04, Debian 12 and newer, use the .deb package:
+
+```sh
+sudo apt install ./KillerPDF-linux-amd64.deb
+```
+
+On Fedora and openSUSE, use the .rpm package:
+
+```sh
+sudo dnf install ./KillerPDF-linux-x86_64.rpm
+```
+
+Both packages put the app in /opt/KillerPDF, add a `killerpdf` command and add a menu entry and an icon. They run no scripts when they are installed or removed. Remove either one with `sudo apt remove killerpdf` or `sudo dnf remove killerpdf`.
+
+On any other distribution, unpack the .tar.gz and run `KillerPDF` from its folder, or download the one-file [AppImage](https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage), make it executable with `chmod +x KillerPDF-x86_64.AppImage` and run it. Neither one needs installing.
+
+The Linux build has the same tools, themes, languages, shortcuts and command line as the Windows one. Printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. The Windows contrast themes and the `--verify` command are Windows only. The Linux build never checks for updates and cannot install one itself, so install a newer package over the old one or unpack a newer .tar.gz over the old folder.
 
 ## Build and test
 

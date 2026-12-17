@@ -64,6 +64,7 @@
 .b-facts .k { flex: 0 0 8ch; color: var(--accent); }
 .b-facts .v { color: var(--text); }
 .b-facts .row:last-child { grid-column: 1 / -1; white-space: normal; }
+.b-facts .row:nth-child(3) { grid-column: 1 / -1; }
 .b-facts .hash { color: var(--muted); word-break: break-all; }
 /* The hash breaks at its middle, two even halves under each other. */
 .b-facts .hash br { display: inline; }
@@ -91,6 +92,7 @@ html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display
 .fx p { font-size: 13.5px; line-height: 1.6; color: var(--text2); }
 .fx p + p { margin-top: 6px; }
 .fx code { display: inline-block; margin-top: 6px; padding: 1px 6px; border-radius: 3px; background: var(--panel); font: 12px Consolas,monospace; color: var(--text); white-space: nowrap; }
+#grp-6 .fx code { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .feature-tab:focus-visible, .tab:focus-visible, .shotfade:focus-visible, .fx-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .feature-rail { display: flex; justify-content: center; gap: 8px; padding: 15px 8px 2px; }
 .feature-tab { width: 24px; height: 5px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb,var(--muted) 36%,transparent); font-size: 0; cursor: pointer; transition: width .16s,background .16s; }
@@ -262,6 +264,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="cta-row">
 <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF.exe" class="download-btn"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span data-i18n="download">Download for Windows</span></a>
 <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-Portable.exe" class="gh-btn"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="portable_download">Download portable version</span></a>
+<a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage" class="gh-btn"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="lin_get">Get it for Linux</span></a>
 </div>
 <div class="package-commands">
 <img class="terminal-icon" src="brand/killerterminal.png" alt="KillerTerminal" width="56" height="56">
@@ -276,7 +279,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="b-facts">
 <div class="row"><span class="k" data-i18n="ui_extra_11">version</span>&nbsp;<span class="v">KillerPDF v1.9.11</span></div>
 <div class="row"><span class="k" data-i18n="ui_extra_12">released</span>&nbsp;<span class="v">2026-12-10</span></div>
-<div class="row"><span class="k" data-i18n="ui_extra_14">platform</span>&nbsp;<span class="v">Windows 10/11 x64</span></div>
+<div class="row"><span class="k" data-i18n="ui_extra_14">platform</span>&nbsp;<span class="v">Windows 10/11, Linux x64</span></div>
 <div class="row"><span class="k" data-i18n="ui_checksums">checksums</span>&nbsp;<span class="v"><button class="sums-open" type="button" aria-haspopup="dialog" aria-controls="sums" data-i18n="sums_open">SHA-256 of every file</button></span></div>
 </div>
 </div>
@@ -309,6 +312,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <button class="tab" type="button" role="tab" id="grp-tab-3" aria-controls="grp-3" aria-selected="false" data-tab="3" data-i18n="grp_forms">Forms &amp; review</button>
 <button class="tab" type="button" role="tab" id="grp-tab-4" aria-controls="grp-4" aria-selected="false" data-tab="4" data-i18n="grp_convert">Convert &amp; OCR</button>
 <button class="tab" type="button" role="tab" id="grp-tab-5" aria-controls="grp-5" aria-selected="false" data-tab="5" data-i18n="grp_batch">Organize &amp; automate</button>
+<button class="tab" type="button" role="tab" id="grp-tab-6" aria-controls="grp-6" aria-selected="false" data-tab="6" data-i18n="grp_linux">Linux</button>
 </div>
 <div class="feature-stage first-on">
 <div class="tabpanel on" data-panel="0" id="grp-0" role="tabpanel" aria-labelledby="grp-tab-0">
@@ -365,6 +369,14 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="fx"><h3 data-i18n="pi19_f_production_t">Production tools</h3><p data-i18n="pi19_f_production_d">Headers, footers, page numbers and continuous Bates numbering across a batch of files; N-up, booklet, step and repeat, cut and stack, manual and poster layouts with printer's marks, previewed before they are saved.</p></div>
 <div class="fx"><h3 data-i18n="f_cli_t">Automation &amp; command line</h3><p data-i18n="pi193_f_cli_d">Seventy-three commands from PowerShell or cmd with no window: merge, split, redact, protect, sign, export, OCR, print, impose, data merge and more, each with a script-friendly exit code and JSON reports where it counts. Passwords can arrive on standard input.</p></div>
 <div class="fx"><h3 data-i18n="pi19_f_automate_t">Guided tasks &amp; macros</h3><p data-i18n="pi19_f_automate_d">Prepare a PDF for email, clean up a scan, remove sensitive information or create a fillable form through reviewed steps. Save compatible tasks as macros, run them on a stack of files or an automatic folder, and merge CSV, JSON or XLSX data into forms.</p></div>
+</div>
+</div>
+<div class="tabpanel" data-panel="6" id="grp-6" role="tabpanel" aria-labelledby="grp-tab-6">
+<div class="fx-list">
+<div class="fx"><h3 data-i18n="f_lin_native_t">Native on Linux</h3><p data-i18n="f_lin_native_d">A 64-bit build that carries its own .NET, for Ubuntu 22.04, Debian 12 and newer as a .deb, and for Fedora and openSUSE as an .rpm. Download either from the <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest">latest release</a>, then install the .deb with <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> or the .rpm with <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code>. Either one goes in /opt/KillerPDF and adds the killerpdf command and a menu entry.</p></div>
+<div class="fx"><h3 data-i18n="f_lin_other_t">Any other distribution</h3><p data-i18n="f_lin_other_d">Download <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage">KillerPDF-x86_64.AppImage</a>, make it executable with <code>chmod +x KillerPDF-x86_64.AppImage</code> and run it. Or unpack the .tar.gz from the <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest">latest release</a> and run KillerPDF from its folder. Neither one needs installing.</p></div>
+<div class="fx"><h3 data-i18n="f_lin_same_t">The same app</h3><p data-i18n="f_lin_same_d">The same tools, themes, languages, shortcuts and command line as on Windows. Printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. Windows contrast themes and <code>--verify</code> are the Windows version's only.</p></div>
+<div class="fx"><h3 data-i18n="f_lin_update_t">Updates and removal</h3><p data-i18n="f_lin_update_d">The Linux build does not check for updates or update itself. Download the newer package and install it over the old one with apt or dnf, or unpack the newer .tar.gz over the old folder. Remove a package with <code>sudo apt remove killerpdf</code> or <code>sudo dnf remove killerpdf</code>.</p></div>
 </div>
 </div>
 </div>
@@ -447,8 +459,8 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 </div>
 <div class="egg-toast" id="eggToast"></div>
 
-<script src="kp-i18n.js?v=33"></script>
-<script src="kp-i18n-load.js?v=2"></script>
+<script src="kp-i18n.js?v=35"></script>
+<script src="kp-i18n-load.js?v=3"></script>
 <script src="kp-i18n-downloads.js?v=1"></script>
 <script src="brand-layout.js?v=1"></script>
 <script src="engine/engine-site-facts.js?v=1.9.5"></script>

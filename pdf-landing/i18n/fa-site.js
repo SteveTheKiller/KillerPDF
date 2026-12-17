@@ -743,4 +743,26 @@ Object.assign(I18N["fa"] = I18N["fa"] || {}, {
 "pt_55": "رابط پیشتر یک کلاس بزرگ به نام <b>MainWindow</b> بود که روی حدود 40 فایل منبع پخش شده بود. از آن زمان به چیدمان خانواده Killer Tools بازساخته شده است: نمای سند، یعنی رندر صفحه، بزرگ‌نمایی، حاشیه‌نویسی‌ها، ویرایش متن، برش، فرم‌ها، پیوندها و انتخاب متن، اکنون یک کنترل مستقل است (<b>PdfViewer</b>، حدود 10,000 خط در 16 فایل)، بقیه قاب پنجره (نوار ابزار، نوار کناری، زبانه‌ها، میان‌برهای صفحه‌کلید) در کلاس‌های جزئی زیر <code>Shell/</code> است، منطق سند در کلاس‌های سرویس زیر <code>Services/</code> قرار دارد و قابلیت‌های اطلاعات، CLI، OCR و جست‌وجو پشت کنترل‌کننده‌ها در <code>Features/</code> نشسته‌اند. پنجره‌ها کلاس‌های جداگانه زیر <code>Controls/</code> باقی می‌مانند. در مجموع برنامه حدود 124 فایل C# و 37,500 خط دارد، بدون شمردن انشعاب درون‌گنجانده‌شده (vendored) PdfSharpCore زیر <code>third_party/</code>.",
 "pt_59": "هر سند باز یک <b>DocumentSession</b> است که بزرگ‌نمایی، تناسب و حالت نمایش، ستون‌های شبکه، ابزار فعلی، صفحه و موقعیت پیمایش خود را به خاطر می‌سپارد، همراه با داده‌های مخصوص هر سند (حاشیه‌نویسی‌ها، اندازه صفحه‌ها، چرخش‌ها، مقادیر فرم و تاریخچه واگرد). تعویض زبانه‌ها فقط برنامه را دوباره به همان نشست اشاره می‌دهد. هر نشست همچنین حافظه پنهانی از تصویر صفحه‌های ترسیم‌شده نگه می‌دارد، بنابراین بازگشت به یک زبانه اخیر آنی است و رندرکننده را کاملاً دور می‌زند. برای مهار مصرف حافظه، فقط سه زبانه‌ای که اخیراً استفاده شده‌اند این حافظه پنهان را نگه می‌دارند."
 });
+Object.assign(I18N["fa"] = I18N["fa"] || {}, {
+"grp_linux": "Linux",
+"lin_get": "دریافت برای Linux",
+"f_lin_native_t": "بومی در Linux",
+"f_lin_native_d": "نسخهٔ ۶۴ بیتی که .NET خودش را همراه دارد، برای Ubuntu 22.04، Debian 12 و جدیدتر به‌صورت .deb و برای Fedora و openSUSE به‌صورت .rpm. یکی از آن‌ها را از <a href=\"https://github.com/SteveTheKiller/KillerPDF/releases/latest\">آخرین نسخه</a> دانلود کنید، سپس .deb را با <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> یا .rpm را با <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code> نصب کنید. هر دو در /opt/KillerPDF نصب می‌شوند و فرمان killerpdf و یک گزینهٔ منو اضافه می‌کنند.",
+"f_lin_other_t": "هر توزیع دیگر",
+"f_lin_other_d": "<a href=\"https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage\">KillerPDF-x86_64.AppImage</a> را دانلود کنید، با <code>chmod +x KillerPDF-x86_64.AppImage</code> آن را اجرایی کنید و اجرا کنید. یا فایل .tar.gz را از <a href=\"https://github.com/SteveTheKiller/KillerPDF/releases/latest\">آخرین نسخه</a> باز کنید و KillerPDF را از پوشهٔ آن اجرا کنید. هیچ‌کدام نیازی به نصب ندارند.",
+"f_lin_same_t": "همان برنامه",
+"f_lin_same_d": "همان ابزارها، پوسته‌ها، زبان‌ها، میان‌برها و خط فرمان نسخهٔ Windows. چاپ از طریق CUPS، اسکن از طریق SANE انجام می‌شود و OCR از Tesseract‌ای استفاده می‌کند که توزیع شما نصب می‌کند. امضا از گواهی‌هایی استفاده می‌کند که Firefox و Chrome نگه می‌دارند. پوسته‌های کنتراست Windows و <code>--verify</code> فقط در نسخهٔ Windows هستند.",
+"f_lin_update_t": "به‌روزرسانی و حذف",
+"f_lin_update_d": "نسخهٔ Linux به‌روزرسانی را بررسی نمی‌کند و خودش را به‌روز نمی‌کند. بستهٔ جدیدتر را دانلود کنید و با apt یا dnf روی بستهٔ قدیمی نصب کنید، یا .tar.gz جدیدتر را روی پوشهٔ قدیمی باز کنید. برای حذف یک بسته از <code>sudo apt remove killerpdf</code> یا <code>sudo dnf remove killerpdf</code> استفاده کنید.",
+"tech_lin_ui_t": "رابط کاربری در Linux",
+"tech_lin_ui_d": "Avalonia روی .NET 10، x64، با محیط اجرای .NET خودش",
+"pt_lin_pkg_t": "بسته‌بندی در Linux",
+"pt_lin_pkg_d": "بسته‌های ۶۴ بیتی .deb و .rpm که در /opt/KillerPDF نصب می‌شوند، /usr/bin/killerpdf را پیوند می‌دهند و یک گزینهٔ منو و یک نماد اضافه می‌کنند، بدون اینکه هنگام نصب یا حذف اسکریپتی اجرا شود؛ یک .tar.gz که از هر پوشه‌ای اجرا می‌شود؛ و یک AppImage تک‌فایلی. هر کدام محیط اجرای .NET خودش را همراه دارد.",
+"pt_lin_update": "نسخهٔ Linux هرگز در GitHub به‌روزرسانی را بررسی نمی‌کند و خودش نمی‌تواند به‌روزرسانی نصب کند. .deb، .rpm، .tar.gz یا AppImage جدیدتر به‌صورت دستی نصب می‌شود.",
+"ph_lin_head": "نصب در Linux<span class=\"chev\">&#9656;</span>",
+"ph_lin_1": "<b>.deb</b> برای Ubuntu 22.04، Debian 12 و جدیدتر است و <b>.rpm</b> برای Fedora و openSUSE. .deb را با <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> یا .rpm را با <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code> نصب کنید. هر دو برنامه را در /opt/KillerPDF می‌گذارند و فرمان killerpdf و یک گزینهٔ منو اضافه می‌کنند. برای حذف از <code>sudo apt remove killerpdf</code> یا <code>sudo dnf remove killerpdf</code> استفاده کنید.",
+"ph_lin_2": "در هر جای دیگر، <b>.tar.gz</b> را باز کنید و KillerPDF را از پوشهٔ آن اجرا کنید، یا <b>KillerPDF-x86_64.AppImage</b> را دانلود کنید، اجرایی کنید و اجرا کنید. هر چهار مورد .NET خودشان را همراه دارند.",
+"ph_lin_3": "نسخهٔ Linux به‌روزرسانی را بررسی نمی‌کند و خودش را به‌روز نمی‌کند. بستهٔ جدیدتر را روی قدیمی نصب کنید، یا .tar.gz جدیدتر را روی پوشهٔ قدیمی باز کنید. وقتی یک بسته نصب است، برای خط فرمان <code>killerpdf</code> را در هر ترمینالی اجرا کنید.",
+"pa_lin": "در Linux از یک بستهٔ ۶۴ بیتی .deb یا .rpm نصب می‌شود، یا از .tar.gz بازشده یا AppImage اجرا می‌شود."
+});
 /* end */
