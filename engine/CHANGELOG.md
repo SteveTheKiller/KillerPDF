@@ -19,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Added
 
 - `PdfTextMover.Move` moves the line or, with `PdfTextMove.WholeArea`, all the text in an area of a page, as an incremental update. Each glyph is drawn again from its own code, so font, size, color, spacing, drawing order and tags stay the same, and a thin underline goes with its text. It throws `NotSupportedException` when the text can't be read or drawn visibly, or when the page would cover it or cut it off in its new place (#565).
+- `PdfAnnotationFlattener.Flatten` paints visible markup annotations into their pages from their normal appearances and takes them off, leaving form fields, links and pop-ups. Imposition and other steps that rebuild pages from content keep the marks that way.
 - `PdfDocumentWriteOptions.OmitNullEntries` leaves out a dictionary entry that refers to a null object. It is off by default.
 
 ## [1.9.11] - 2026-12-10

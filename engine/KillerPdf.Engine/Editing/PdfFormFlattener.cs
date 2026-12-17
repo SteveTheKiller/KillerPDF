@@ -212,7 +212,7 @@ public static class PdfFormFlattener
                 $"Form field '{fieldName}' has no selected appearance state.");
     }
 
-    private static (double Left, double Bottom, double Right, double Top) TransformedBounds(
+    internal static (double Left, double Bottom, double Right, double Top) TransformedBounds(
         PdfDocument document, PdfStream appearance, string fieldName)
     {
         PdfArray box = appearance.Dictionary.TryGetValue(BoundingBoxName, out PdfObject? value)
@@ -256,14 +256,14 @@ public static class PdfFormFlattener
         })];
     }
 
-    private static PdfDictionary EffectiveResources(
+    internal static PdfDictionary EffectiveResources(
         PdfDocument document, PdfPageTreeEntry page) =>
         page.InheritedValues.TryGetValue(ResourcesName, out PdfObject? value)
             ? Resolve(document, value) as PdfDictionary
                 ?? throw new InvalidOperationException("A page /Resources value is not a dictionary.")
             : new PdfDictionary([]);
 
-    private static PdfObject Resolve(PdfDocument document, PdfObject value)
+    internal static PdfObject Resolve(PdfDocument document, PdfObject value)
     {
         var visited = new HashSet<(int, int)>();
         while (value is PdfIndirectReference reference)
@@ -275,9 +275,9 @@ public static class PdfFormFlattener
         return value;
     }
 
-    private static string Number(double value) =>
+    internal static string Number(double value) =>
         value.ToString("R", CultureInfo.InvariantCulture);
 
-    private static PdfName Name(string value) =>
+    internal static PdfName Name(string value) =>
         new(Encoding.ASCII.GetBytes(value));
 }
