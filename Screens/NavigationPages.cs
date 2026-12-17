@@ -279,7 +279,7 @@ namespace KillerPDF.Screens
 
         internal Task Changing { get; private set; } = Task.CompletedTask;
 
-        private (string Name, PdfPageLabelStyle Style)[] Styles =>
+        private (string Name, PdfPageLabelStyle Style)[] LabelStyles =>
         [
             (W["PageLabels_Decimal"], PdfPageLabelStyle.Decimal), (W["PageLabels_UpperRoman"], PdfPageLabelStyle.UpperRoman),
             (W["PageLabels_LowerRoman"], PdfPageLabelStyle.LowerRoman), (W["PageLabels_UpperLetters"], PdfPageLabelStyle.UpperLetters),
@@ -306,8 +306,8 @@ namespace KillerPDF.Screens
                 }
                 Box("PageLabels_FirstPage", range.Page, v => range.Page = v);
                 card.Children.Add(Label("PageLabels_Style"));
-                var style = Choose(W["PageLabels_Style"], Styles.First(s => s.Style == range.Style).Name, () =>
-                    Dialogs.List(App, W["PageLabels_Style"], Styles.Select(s => (s.Name, (string?)null, s.Style == range.Style, (Action)(() => { range.Style = s.Style; Fill(); })))));
+                var style = Choose(W["PageLabels_Style"], LabelStyles.First(s => s.Style == range.Style).Name, () =>
+                    Dialogs.List(App, W["PageLabels_Style"], LabelStyles.Select(s => (s.Name, (string?)null, s.Style == range.Style, (Action)(() => { range.Style = s.Style; Fill(); })))));
                 style.Margin = new(0, 4, 0, 0);
                 card.Children.Add(style);
                 Box("PageLabels_Prefix", range.Prefix, v => range.Prefix = v);
@@ -385,14 +385,14 @@ namespace KillerPDF.Screens
             Zooming = CurrentZoom(_current);
             _wrong = Wrong();
             var body = new StackPanel();
-            body.Children.Add(Pick(W["InitialView_Layout"], Layouts, () => Layout, v => Name(Layouts(), v), v => Layout = v));
-            body.Children.Add(Pick(W["InitialView_Panel"], Modes, () => Mode, v => Name(Modes(), v), v => Mode = v));
+            body.Children.Add(Pick(W["InitialView_Layout"], Layouts, () => Layout, v => Called(Layouts(), v), v => Layout = v));
+            body.Children.Add(Pick(W["InitialView_Panel"], Modes, () => Mode, v => Called(Modes(), v), v => Mode = v));
             _page = K.Box("");
             _page.Text = _current.PageIndex is int page ? (page + 1).ToString(CultureInfo.CurrentCulture) : "";
             AutomationProperties.SetName(_page, W["InitialView_OpenPage"]);
             body.Children.Add(Label("InitialView_OpenPage"));
             body.Children.Add(K.Field(_page));
-            body.Children.Add(Pick(W["InitialView_Zoom"], Zooms, () => Zooming, v => Name(Zooms(), v), v => { Zooming = v; _percent!.IsEnabled = v == Zoom.Custom; }));
+            body.Children.Add(Pick(W["InitialView_Zoom"], Zooms, () => Zooming, v => Called(Zooms(), v), v => { Zooming = v; _percent!.IsEnabled = v == Zoom.Custom; }));
             _percent = K.Box("");
             _percent.Text = (Percent(_current) ?? 100).ToString("0.##", CultureInfo.CurrentCulture);
             _percent.IsEnabled = Zooming == Zoom.Custom;
@@ -417,7 +417,7 @@ namespace KillerPDF.Screens
         internal Zoom Zooming { get; set; }
         internal Task Changing { get; private set; } = Task.CompletedTask;
 
-        private static string Name<T>(IEnumerable<(string Name, T Value)> choices, T value) => choices.First(c => EqualityComparer<T>.Default.Equals(c.Value, value)).Name;
+        private static string Called<T>(IEnumerable<(string Name, T Value)> choices, T value) => choices.First(c => EqualityComparer<T>.Default.Equals(c.Value, value)).Name;
 
         private IEnumerable<(string, PdfPageLayout?)> Layouts() =>
         [

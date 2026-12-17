@@ -1163,8 +1163,7 @@ namespace KillerPDF.Screens
                 Tool("DocumentTools_InitialView", "document", () => _app.Show(new InitialViewPage(_app)));
                 if (_reading.File.CanArrange) Tool("DocumentTools_InsertToc", "outline", () => ContentsPage.Show(_app));
             }
-            Tool("DocumentTools_Preflight", "tick", () => ReportPage.Show(_app, k.W["DocumentTools_Preflight"],
-                (document, words) => Services.LocalizedReports.Preflight(KillerPdf.Engine.Diagnostics.PdfPreflightRunner.Run(document, KillerPdf.Engine.Diagnostics.PdfPreflightProfile.PrintProduction), words)));
+            Tool("DocumentTools_Preflight", "tick", () => ToolCards.Preflight(_app));
             Tool("DocumentTools_Accessibility", "eye", () => ReportPage.Show(_app, k.W["DocumentTools_Accessibility"],
                 (document, words) => Services.LocalizedReports.Accessibility(KillerPdf.Engine.Diagnostics.PdfAccessibilityInspector.Inspect(document), words)));
             Tool("DocumentTools_PrintProduction", "print", () => ReportPage.Show(_app, k.W["DocumentTools_PrintProduction"],
@@ -1174,6 +1173,8 @@ namespace KillerPDF.Screens
                     KillerPdf.Engine.Documents.PdfPrintProductionReport.Inspect(document).Colorants.Select(c => c.Name)), words)));
             Tool("DocumentTools_Portfolio", "attach", () => ReportPage.Show(_app, k.W["DocumentTools_Portfolio"],
                 (document, words) => Services.LocalizedReports.Portfolio(KillerPdf.Engine.Documents.PdfCollectionReader.Read(document), words)));
+            Tool("DocumentTools_FormData", "textbox", () => ToolCards.FormData(_app));
+            Tool("DocumentTools_BookmarkData", "outline", () => ToolCards.BookmarkData(_app));
             if (_app.Host.Camera != null) list.Children.Add(k.Row(k.W["Scan_Start"],() => { _view.ShowPanel(false); _app.Scan(); }, "camera"));
             list.Children.Add(k.Row(k.W["Theme"], () => Dialogs.Theme(_app), "theme"));
             list.Children.Add(k.Row(k.W["DocInvertSetting"], () => Viewing.Choose(_app), "invert"));
