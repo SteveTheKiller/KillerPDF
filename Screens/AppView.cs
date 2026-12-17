@@ -38,6 +38,7 @@ namespace KillerPDF.Screens
             PickSaveTarget = SaveWithSystem;
             PickFolder = FolderWithSystem;
             PickCertificate = CertificateWithSystem;
+            PickPicture = PictureWithSystem;
             OpenBookmark = OpenWithSystem;
             Build();
         }
@@ -65,6 +66,9 @@ namespace KillerPDF.Screens
 
         /// <summary>Asks the system for a document opened before, by the key it gave then. Null when it is gone.</summary>
         internal Func<string, Task<Picked?>> OpenBookmark { get; set; }
+
+        /// <summary>Asks the system for a picture to put on a page.</summary>
+        internal Func<Task<Picked?>> PickPicture { get; set; }
 
         /// <summary>Downloads a web address into a file: what was asked for, such as a language for reading pages.
         /// Progress gets what came and what is to come.</summary>
@@ -432,6 +436,17 @@ namespace KillerPDF.Screens
             {
                 AllowMultiple = false,
                 FileTypeFilter = [new FilePickerFileType(Kit.W["Filter_Cert"]) { Patterns = ["*.pfx", "*.p12"], MimeTypes = ["application/x-pkcs12"] }],
+            });
+            return picked.Count == 0 ? null : await Handed(picked[0]);
+        }
+
+        private async Task<Picked?> PictureWithSystem()
+        {
+            if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } files) return null;
+            var picked = await files.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                AllowMultiple = false,
+                FileTypeFilter = [new FilePickerFileType(Kit.W["Filter_Images"]) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif"], MimeTypes = ["image/*"] }],
             });
             return picked.Count == 0 ? null : await Handed(picked[0]);
         }

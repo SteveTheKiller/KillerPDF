@@ -63,7 +63,7 @@ namespace KillerPDF.Screens
 
         /// <summary>The title row with what the page is for at its end and, below it, whatever scrolls. What is
         /// under the title stays in sight.</summary>
-        protected Control Titled(string title, Control content, Control? action = null, Control? under = null)
+        protected Control Titled(string title, Control content, Control? action = null, Control? under = null, bool scrolls = true)
         {
             var top = new DockPanel { Height = 56, Margin = new(6, 0, 6, 0) };
             var back = K.IconButton("back", W["Kb_Back"], Leave, 18);
@@ -75,7 +75,8 @@ namespace KillerPDF.Screens
             _title = new Viewbox { StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Margin = new(TitleGap, 0, 0, 0), Child = heading };
             top.Children.Add(_title);
             DockPanel.SetDock(top, Dock.Top);
-            var scroll = Dialogs.Scroll(new Border { Child = content, MaxWidth = 640, Padding = new(18, 0, 18, 24) });
+            // A page that is dragged on fills what is left, and does not scroll under the finger.
+            Control scroll = scrolls ? Dialogs.Scroll(new Border { Child = content, MaxWidth = 640, Padding = new(18, 0, 18, 24) }) : content;
             if (under == null) return new DockPanel { Children = { top, scroll } };
             DockPanel.SetDock(under, Dock.Top);
             return new DockPanel { Children = { top, under, scroll } };

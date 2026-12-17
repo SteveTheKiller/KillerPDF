@@ -76,6 +76,37 @@ namespace KillerPDF.Phone
 
         internal override Func<byte[], int, int, byte[]>? Jpeg => PhoneCamera.Encode;
 
+        // The system's own decoder reads what the phone's cameras write, HEIC too, and turns a photo upright by
+        // what its camera recorded.
+        internal override Picture? Decode(byte[] file)
+        {
+            try
+            {
+                using var source = Android.Graphics.ImageDecoder.CreateSource(Java.Nio.ByteBuffer.Wrap(file)!);
+                using var bitmap = Android.Graphics.ImageDecoder.DecodeBitmap(source, new Sizing());
+                return PhoneCamera.Pixels(bitmap);
+            }
+            catch (Exception ex) when (ex is Java.Lang.Exception or ArgumentException)
+            {
+                Log(ex);
+                return null;
+            }
+        }
+
+        // No more than a page needs, in memory the app can read, with see-through parts kept as they are.
+        private sealed class Sizing : Java.Lang.Object, Android.Graphics.ImageDecoder.IOnHeaderDecodedListener
+        {
+            public void OnHeaderDecoded(Android.Graphics.ImageDecoder decoder, Android.Graphics.ImageDecoder.ImageInfo info, Android.Graphics.ImageDecoder.Source source)
+            {
+                decoder.Allocator = Android.Graphics.ImageDecoderAllocator.Software;
+                decoder.UnpremultipliedRequired = true;
+                int w = info.Size.Width, h = info.Size.Height, longest = Math.Max(w, h);
+                if (longest <= Host.Largest) return;
+                double scale = (double)Host.Largest / longest;
+                decoder.SetTargetSize(Math.Max(1, (int)Math.Round(w * scale)), Math.Max(1, (int)Math.Round(h * scale)));
+            }
+        }
+
         internal override Action<string, byte[]>? Print => (name, bytes) => Printing.Print(activity, name, bytes);
 
         internal override Func<Task<SigningKey?>>? KeyChain => () => KeyChainKey.Choose(activity);

@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Legg til i «{0}»</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Forkaste de {0} skannede sidene?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Dra hjørnene ut til kantene av arket.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">Dra rammen på plass, og dra i hjørnet for å endre størrelsen.</sys:String>
 </ResourceDictionary>

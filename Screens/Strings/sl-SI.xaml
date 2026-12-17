@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Dodaj v »{0}«</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Zavržem skenirane strani ({0})?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Povlecite vogale na robove papirja.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">Povlecite okvir na mesto, za spremembo velikosti pa povlecite njegov vogal.</sys:String>
 </ResourceDictionary>

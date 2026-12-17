@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">“{0}”에 추가</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">스캔한 {0}페이지를 버릴까요?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">모서리를 종이 가장자리로 끌어 놓으세요.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">상자를 원하는 위치로 끌고, 모서리를 끌어 크기를 조절하세요.</sys:String>
 </ResourceDictionary>

@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Přidat do „{0}“</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Zahodit naskenované stránky ({0})?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Přetáhněte rohy na okraje papíru.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">Přetáhněte rámeček na místo a tažením za roh změňte jeho velikost.</sys:String>
 </ResourceDictionary>

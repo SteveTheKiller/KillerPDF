@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">إضافة إلى ”&#x2068;{0}&#x2069;“</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">هل تريد التخلص من الصفحات الممسوحة ({0})؟</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">اسحب الزوايا إلى حواف الورقة.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">اسحب المربع إلى مكانه، واسحب زاويته لتغيير حجمه.</sys:String>
 </ResourceDictionary>

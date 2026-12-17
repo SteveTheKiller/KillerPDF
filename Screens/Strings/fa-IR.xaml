@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">افزودن به «&#x2068;{0}&#x2069;»</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">{0} صفحه اسکن‌شده دور ریخته شود؟</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">گوشه‌ها را روی لبه‌های کاغذ بکشید.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">کادر را به جای خودش بکشید و برای تغییر اندازه، گوشه‌اش را بکشید.</sys:String>
 </ResourceDictionary>

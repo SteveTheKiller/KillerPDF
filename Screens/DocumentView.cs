@@ -1053,6 +1053,11 @@ namespace KillerPDF.Screens
             };
             if (_reading.File.CanArrange)
                 list.Children.Add(k.Row(k.W["Phone_ArrangePages"], () => { _view.ShowPanel(false); _app.Show(new PagesPage(_app)); }, "pages"));
+            if (Marks.CanMark(_reading.File.Document))
+            {
+                list.Children.Add(k.Row(k.W["Lbl_Signature"], () => { _view.ShowPanel(false); _app.Show(new SignaturesPage(_app)); }, "signature"));
+                list.Children.Add(k.Row(k.W.Name("Lbl_Image"), () => { _view.ShowPanel(false); _ = PlacePage.Picture(_app); }, "image"));
+            }
             list.Children.Add(k.Row(k.W["Sign_Name"], () => { _view.ShowPanel(false); _app.Show(new SignPage(_app)); }, "fingerprint"));
             if (_app.Host.Print != null)
                 list.Children.Add(k.Row(k.W.Name("TT_Print"), () => { _view.ShowPanel(false); _app.Print(); }, "print"));

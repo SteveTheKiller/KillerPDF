@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Lägg till i ”{0}”</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Kasta de {0} skannade sidorna?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Dra hörnen till papperets kanter.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">Dra rutan på plats och dra i hörnet för att ändra storleken.</sys:String>
 </ResourceDictionary>

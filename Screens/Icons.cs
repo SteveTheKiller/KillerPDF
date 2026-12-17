@@ -81,6 +81,9 @@ namespace KillerPDF.Screens
             // Reading the words on a scan: lines of text inside the corners of a frame, and a lens.
             ["ocr"] = "M3.5,8 L3.5,3.5 L8,3.5 M16,3.5 L20.5,3.5 L20.5,8 M20.5,16 L20.5,20.5 L16,20.5 M8,20.5 L3.5,20.5 L3.5,16 M7.5,9 L16.5,9 M7.5,12 L16.5,12 M7.5,15 L13,15",
             ["search"] = "M10.5,4 A6.5,6.5 0 1 1 10.49,4 Z M15.2,15.2 L20.5,20.5",
+            ["signature"] = "M3,15.5 C5,9 7.5,5 8.5,6.5 C9.5,8 6,15 7.5,15.5 C9,16 10.5,11.5 12,12 C13,12.5 12,15 13.5,15 C15,15 16,13 17.5,13.2 M3,20 L21,20",
+            ["image"] = "M3.5,4.5 L20.5,4.5 L20.5,19.5 L3.5,19.5 Z M3.5,16.5 L9,11 L13.5,15.5 L16,13 L20.5,17.5 M15.5,8 A1.5,1.5 0 1 1 15.49,8 Z",
+            ["move"] = "M12,3 L12,21 M3,12 L21,12 M9,6 L12,3 L15,6 M9,18 L12,21 L15,18 M6,9 L3,12 L6,15 M18,9 L21,12 L18,15",
         };
 
         private static readonly Dictionary<string, StreamGeometry> Made = [];

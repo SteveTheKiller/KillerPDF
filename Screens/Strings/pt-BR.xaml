@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Adicionar a “{0}”</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Descartar as {0} páginas digitalizadas?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Arraste os cantos até as bordas do papel.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">Arraste a caixa até o lugar e arraste o canto dela para mudar o tamanho.</sys:String>
 </ResourceDictionary>

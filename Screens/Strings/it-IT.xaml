@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Aggiungi a «{0}»</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Scartare le {0} pagine scansionate?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Trascina gli angoli sui bordi del foglio.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">Trascina il riquadro al suo posto e trascina l'angolo per ridimensionarlo.</sys:String>
 </ResourceDictionary>

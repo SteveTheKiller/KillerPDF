@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">”&#x2068;{0}&#x2069;“ میں شامل کریں</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">اسکین کیے گئے {0} صفحات ضائع کر دیں؟</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">کونوں کو کاغذ کے کناروں تک گھسیٹیں۔</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">خانے کو اس کی جگہ پر گھسیٹیں، اور سائز بدلنے کے لیے اس کا کونا گھسیٹیں۔</sys:String>
 </ResourceDictionary>

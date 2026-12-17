@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">«{0}» файлына қосу</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Сканерленген {0} бетті тастау керек пе?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Бұрыштарды қағаздың шеттеріне сүйреңіз.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">Жақтауды орнына сүйреңіз, өлшемін өзгерту үшін бұрышын сүйреңіз.</sys:String>
 </ResourceDictionary>

@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">“{0}”-এ যোগ করুন</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">স্ক্যান করা {0}টি পৃষ্ঠা ফেলে দেবেন?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">কোণগুলি কাগজের প্রান্তে টেনে আনুন।</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">বাক্সটি তার জায়গায় টেনে আনুন, আর আকার বদলাতে এর কোণ টানুন।</sys:String>
 </ResourceDictionary>

@@ -162,13 +162,12 @@ namespace KillerPDF.Screens
             int x1 = Math.Min(x0 + 1, from.Width - 1), y1 = Math.Min(y0 + 1, from.Height - 1);
             double fx = Math.Clamp(x - x0, 0, 1), fy = Math.Clamp(y - y0, 0, 1);
             int i00 = (y0 * from.Width + x0) * 4, i10 = (y0 * from.Width + x1) * 4, i01 = (y1 * from.Width + x0) * 4, i11 = (y1 * from.Width + x1) * 4;
-            for (int k = 0; k < 3; k++)
+            for (int k = 0; k < 4; k++)
             {
                 double top = from.Pixels[i00 + k] * (1 - fx) + from.Pixels[i10 + k] * fx;
                 double bottom = from.Pixels[i01 + k] * (1 - fx) + from.Pixels[i11 + k] * fx;
                 into[at + k] = (byte)Math.Round(top * (1 - fy) + bottom * fy);
             }
-            into[at + 3] = 255;
         }
 
         /// <summary>Turned a quarter clockwise.</summary>

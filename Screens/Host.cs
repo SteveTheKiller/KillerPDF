@@ -31,6 +31,46 @@ namespace KillerPDF.Screens
         /// has no encoder; scanned pages then go into the PDF without loss, and larger.</summary>
         internal virtual Func<byte[], int, int, byte[]>? Jpeg => null;
 
+        /// <summary>The most pixels a picture put on a page keeps on its long side.</summary>
+        internal const int Largest = 3000;
+
+        /// <summary>A picture file as blue, green, red and alpha bytes, turned the way the camera that took it
+        /// says it is held. Null when it is no picture the system reads.</summary>
+        internal virtual Picture? Decode(byte[] file)
+        {
+            try
+            {
+                var bitmap = new Avalonia.Media.Imaging.Bitmap(new MemoryStream(file, writable: false));
+                // A camera's full size is more than a page needs, and more than a phone has room for.
+                if (Math.Max(bitmap.PixelSize.Width, bitmap.PixelSize.Height) > Largest)
+                {
+                    bool wide = bitmap.PixelSize.Width >= bitmap.PixelSize.Height;
+                    bitmap.Dispose();
+                    bitmap = wide ? Avalonia.Media.Imaging.Bitmap.DecodeToWidth(new MemoryStream(file, writable: false), Largest)
+                        : Avalonia.Media.Imaging.Bitmap.DecodeToHeight(new MemoryStream(file, writable: false), Largest);
+                }
+                using var kept = bitmap;
+                var size = bitmap.PixelSize;
+                // Drawn into blue, green, red and alpha, whatever the file kept, then the see-through parts undone
+                // from the screen's premultiplied form.
+                using var into = new Avalonia.Media.Imaging.RenderTargetBitmap(size, new(96, 96));
+                using (var context = into.CreateDrawingContext())
+                    context.DrawImage(bitmap, new Avalonia.Rect(0, 0, size.Width, size.Height));
+                var pixels = new byte[size.Width * size.Height * 4];
+                var pinned = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+                try { into.CopyPixels(new Avalonia.PixelRect(size), pinned.AddrOfPinnedObject(), pixels.Length, size.Width * 4); }
+                finally { pinned.Free(); }
+                for (int i = 0; i < pixels.Length; i += 4)
+                {
+                    int a = pixels[i + 3];
+                    if (a is 0 or 255) continue;
+                    for (int k = 0; k < 3; k++) pixels[i + k] = (byte)Math.Min(255, (pixels[i + k] * 255 + a / 2) / a);
+                }
+                return new(pixels, size.Width, size.Height);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
+        }
+
         /// <summary>False where a swipe from the edge would stop going back if the navigation bar were hidden.
         /// Full screen then hides only the status bar, which the host does itself.</summary>
         internal virtual bool CanHideNavigation => true;

@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Añadir a «{0}»</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">¿Descartar las {0} páginas escaneadas?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Arrastra las esquinas hasta los bordes del papel.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">Arrastra el recuadro a su sitio y arrastra su esquina para cambiar el tamaño.</sys:String>
 </ResourceDictionary>

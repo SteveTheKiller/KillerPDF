@@ -19,4 +19,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Додати до «{0}»</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Відкинути відскановані сторінки ({0})?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Перетягніть кути на краї аркуша.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">Перетягніть рамку на місце, а її кут, щоб змінити розмір.</sys:String>
 </ResourceDictionary>

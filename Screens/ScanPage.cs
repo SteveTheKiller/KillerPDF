@@ -384,7 +384,7 @@ namespace KillerPDF.Screens
 
         // ---- Pictures ----
 
-        private static WriteableBitmap Show(Picture picture)
+        internal static WriteableBitmap Show(Picture picture)
         {
             var bitmap = new WriteableBitmap(new(picture.Width, picture.Height), new(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
             Copy(picture, bitmap);

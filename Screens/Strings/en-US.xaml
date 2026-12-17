@@ -21,4 +21,5 @@
     <sys:String x:Key="Str_Phone_ScanAddTo">Add to “{0}”</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Throw away the {0} scanned page(s)?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Drag the corners onto the edges of the paper.</sys:String>
+    <sys:String x:Key="Str_Phone_PlaceHint">Drag the box into place, and drag its corner to resize it.</sys:String>
 </ResourceDictionary>
