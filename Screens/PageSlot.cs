@@ -13,13 +13,14 @@ namespace KillerPDF.Screens
     internal sealed class PageSlot : Border
     {
         private readonly Image _image = new() { Stretch = Stretch.Fill };
+        private readonly Hits _hits = new() { IsHitTestVisible = false };
         private WriteableBitmap? _bitmap;
 
         internal PageSlot(int index)
         {
             Index = index;
             Background = Brushes.White;
-            Child = _image;
+            Child = new Panel { Children = { _image, _hits } };
             // A page reads the way it was printed in every language, and a place on it is counted from its left.
             FlowDirection = FlowDirection.LeftToRight;
         }
@@ -42,6 +43,37 @@ namespace KillerPDF.Screens
             }
             Drop();
             (_bitmap, DrawnWidth, _image.Source) = (bitmap, picture.Width, bitmap);
+        }
+
+        /// <summary>Marks what Find Text found on this page, as parts of the page from its top left. The one
+        /// the person went to is outlined as well. Nothing marks none.</summary>
+        internal void Found(IReadOnlyList<(Rect Part, bool Current)> parts, IBrush fill, IBrush outline)
+        {
+            (_hits.Parts, _hits.Fill, _hits.Outline) = (parts, fill, outline);
+            _hits.InvalidateVisual();
+        }
+
+        /// <summary>What is marked found, for tests.</summary>
+        internal int FoundCount => _hits.Parts.Count;
+
+        private sealed class Hits : Control
+        {
+            internal IReadOnlyList<(Rect Part, bool Current)> Parts = [];
+            internal IBrush? Fill, Outline;
+
+            public override void Render(DrawingContext context)
+            {
+                double w = Bounds.Width, h = Bounds.Height;
+                foreach (var (p, current) in Parts)
+                {
+                    var shown = new Rect(p.X * w - 1, p.Y * h - 1, p.Width * w + 2, p.Height * h + 2);
+                    // The one gone to is tinted with the accent instead, with a thin edge, so the word still shows.
+                    if (current && Outline is ISolidColorBrush { Color: var accent })
+                        context.DrawRectangle(new Avalonia.Media.Immutable.ImmutableSolidColorBrush(accent, 0.3),
+                            new Avalonia.Media.Immutable.ImmutablePen(new Avalonia.Media.Immutable.ImmutableSolidColorBrush(accent), 1.5), shown.Inflate(1));
+                    else context.DrawRectangle(Fill, null, shown);
+                }
+            }
         }
 
         /// <summary>The page changed. What is shown stays until the new picture takes its place.</summary>

@@ -12,6 +12,21 @@ namespace KillerPDF.Screens.Tests
         /// <summary>Three pages: a letter page with a red square, a landscape A5 page, and a letter page
         /// turned on its side. The first page has a line of Helvetica that is not in the file, so the engine
         /// has to bring a face of its own.</summary>
+        /// <summary>Pages of plain words, each line saying which page it is on, for Find Text.</summary>
+        internal static byte[] Worded(int pages)
+        {
+            var builder = new PdfDocumentBuilder();
+            for (int page = 1; page <= pages; page++)
+            {
+                var content = new PdfContentStreamBuilder().SetFillRgb(0, 0, 0);
+                for (int line = 0; line < 12; line++)
+                    content.BeginText().SetFont(PdfStandardFont.Helvetica, 14).MoveText(72, 720 - line * 48)
+                        .ShowLatin1Text(line % 4 == 1 ? $"This is page {page}, where the words are found." : "Plain words fill the rest of the line here.").EndText();
+                builder.AddPage(612, 792, content);
+            }
+            return builder.Build();
+        }
+
         internal static byte[] ThreePages(bool outline = true, PdfPasswordEncryptionOptions? password = null)
         {
             var builder = new PdfDocumentBuilder();

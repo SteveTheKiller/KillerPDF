@@ -15,6 +15,10 @@ namespace KillerPDF.Screens
 
     /// <summary>What is kept of an open document while the screens are made again for a new theme or
     /// language: the file, where it is read, how near, and the panel.</summary>
+    /// <summary>One place Find Text found: the page, the words around it, and its lines as parts of the page
+    /// as it is shown, from its top left.</summary>
+    internal sealed record Hit(int Page, string Words, IReadOnlyList<Rect> Parts);
+
     internal sealed class Reading(PdfFile file, Picked source)
     {
         // The file as it was before each change, and as it was after each one that was undone.
@@ -75,9 +79,17 @@ namespace KillerPDF.Screens
             Become(File.With(_redo.Pop()));
         }
 
+        /// <summary>What Find Text looked for last, what it found, and which of them was gone to. A change to
+        /// the file can move the words, so it forgets them.</summary>
+        internal string Query { get; set; } = "";
+        internal bool MatchCase { get; set; }
+        internal IReadOnlyList<Hit> Found { get; set; } = [];
+        internal int FoundAt { get; set; } = -1;
+
         // Undone back to what was saved is no change.
         private void Become(PdfFile file)
         {
+            (Found, FoundAt) = ([], -1);
             file.Name = File.Name;
             File = file;
             Changed = !ReferenceEquals(file.Bytes, _saved);
@@ -214,6 +226,7 @@ namespace KillerPDF.Screens
             ShowPanel(reading.PanelOpen);
             ShowBar(reading.BarOpen && reading.File.CanMark);
             Place();
+            MarkFound();
         }
 
         /// <summary>The name of the button that brings the tools for marks.</summary>
@@ -331,13 +344,32 @@ namespace KillerPDF.Screens
 
         private double Top(PageSlot slot) => slot.TranslatePoint(default, _pages) is { } at ? at.Y + _pages.Margin.Top : 0;
 
-        internal void GoTo(int page)
+        /// <summary>Marks what Find Text found, and goes to the one that was chosen, a third of the way down
+        /// the screen.</summary>
+        internal void ShowFound()
+        {
+            MarkFound();
+            if (_reading.FoundAt >= 0 && _reading.FoundAt < _reading.Found.Count && _reading.Found[_reading.FoundAt] is { Parts.Count: > 0 } chosen)
+                GoTo(chosen.Page, chosen.Parts[0].Y);
+        }
+
+        private void MarkFound()
+        {
+            var fill = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(_reading.Marker, 0.45);
+            var outline = _app.Kit.P["PrimaryBrush"];
+            foreach (var slot in _slots)
+                slot.Found([.. _reading.Found.Select((hit, i) => (hit, i)).Where(h => h.hit.Page == slot.Index)
+                    .SelectMany(h => h.hit.Parts.Select(part => (part, h.i == _reading.FoundAt)))], fill, outline);
+        }
+
+        internal void GoTo(int page, double? part = null)
         {
             if (_slots.Count == 0) return;
             page = Math.Clamp(page, 0, _slots.Count - 1);
             _reading.Page = page;
             _going = true;
-            _scroller.Offset = new(_scroller.Offset.X, Math.Max(0, Top(_slots[page]) - Gap));
+            double top = Top(_slots[page]);
+            _scroller.Offset = new(_scroller.Offset.X, Math.Max(0, part is { } at ? top + at * _slots[page].Height - _scroller.Bounds.Height / 3 : top - Gap));
             _scroller.UpdateLayout();
             _going = false;
             _wentTo = _scroller.Offset.Y;
@@ -407,11 +439,12 @@ namespace KillerPDF.Screens
             _panel.Show(open);
         }
 
-        /// <summary>Back: the panel closes first, then the tools for marks.</summary>
+        /// <summary>Back: the panel closes first, then the tools for marks, then what Find Text marked.</summary>
         internal bool Back()
         {
             if (_reading.PanelOpen) ShowPanel(false);
             else if (_reading.BarOpen) ShowBar(false);
+            else if (_reading.Found.Count > 0) { (_reading.Found, _reading.FoundAt) = ([], -1); MarkFound(); }
             else return false;
             return true;
         }
@@ -692,6 +725,7 @@ namespace KillerPDF.Screens
                 return;
             }
             foreach (var slot in _slots) slot.Stale();
+            MarkFound();
             _panel.Again();
             ShowHead();
             Draw();
@@ -728,6 +762,8 @@ namespace KillerPDF.Screens
                 case Avalonia.Input.Key.W when control: _app.CloseDocument(); return true;
                 case Avalonia.Input.Key.S when control: _app.Save(); return true;
                 case Avalonia.Input.Key.P when control: _app.Print(); return true;
+                case Avalonia.Input.Key.F when control: _app.Show(new FindPage(_app)); return true;
+                case Avalonia.Input.Key.G when control: _app.Show(new GoToPage(_app)); return true;
                 case Avalonia.Input.Key.S when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift): _app.SaveAs(); return true;
                 case Avalonia.Input.Key.F9: ShowPanel(!_reading.PanelOpen); return true;
                 case Avalonia.Input.Key.PageDown: GoTo(_reading.Page + 1); return true;
@@ -1011,6 +1047,8 @@ namespace KillerPDF.Screens
                     k.Row(k.W.Name("TT_Open"), () => { _view.ShowPanel(false); _app.Open(); }, "open"),
                     k.Row(k.W.Name("TT_Save"), () => { _view.ShowPanel(false); _app.Save(); }, "save"),
                     k.Row(k.W.Name("TT_SaveAs"), () => { _view.ShowPanel(false); _app.SaveAs(); }, "saveas"),
+                    k.Row(k.W.Name("TT_Search"), () => { _view.ShowPanel(false); _app.Show(new FindPage(_app)); }, "search"),
+                    k.Row(k.W.Name("TT_GoToPage"), () => { _view.ShowPanel(false); _app.Show(new GoToPage(_app)); }, "page"),
                 },
             };
             if (_reading.File.CanArrange)
