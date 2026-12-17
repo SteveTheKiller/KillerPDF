@@ -112,10 +112,11 @@ html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display
 .lin-os button { padding: 6px 12px; border: 1px solid var(--pane-border); border-bottom: 0; border-radius: 6px 6px 0 0; background: transparent; color: var(--text2); font: inherit; font-size: 13px; cursor: pointer; }
 .lin-os button[aria-selected="true"] { background: rgba(0, 0, 0, 0.32); color: var(--accent); font-weight: 700; }
 .lin-term { position: relative; border: 1px solid var(--pane-border); border-radius: 0 6px 6px 6px; background: rgba(0, 0, 0, 0.32); }
-.lin-term pre { margin: 0; padding: 14px 16px; overflow-x: auto; }
+.lin-term pre { margin: 0; padding: 14px 16px; }
 .lin-term pre[hidden] { display: none; }
-.lin-term code { font: 12.5px/1.75 Consolas, 'Courier New', monospace; color: var(--text); white-space: pre; }
-.lin-term .p { color: var(--accent); user-select: none; }
+/* Long commands wrap inside the box. The prompt hangs in the left gutter, so a wrapped line lines up under its command. */
+.lin-term code { display: block; padding-left: 2ch; font: 12.5px/1.75 Consolas, 'Courier New', monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.lin-term .p { display: inline-block; width: 2ch; margin-left: -2ch; color: var(--accent); user-select: none; }
 .lin-copy { position: absolute; bottom: calc(100% + 4px); right: 0; padding: 4px 12px; border: 1px solid var(--accent); border-radius: 4px; background: var(--panel); color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
 .lin-more { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--pane-border); }
 @media (max-width: 900px) { .lin { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
