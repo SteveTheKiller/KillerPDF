@@ -71,11 +71,19 @@ namespace KillerFamily.Compat
         /// <summary>Other programs answer in their own time, so this waits up to two seconds, with the window still running.</summary>
         private static T? Wait<T>(Func<Avalonia.Input.Platform.IClipboard, Task<T>> ask) where T : class?
         {
+#if SINGLEVIEW
+            if (TopLevel.GetTopLevel(ViewHost.Root)?.Clipboard is not { } board) return null;
+#else
             if (Avalonia.Application.Current?.MainWindow?.Clipboard is not { } board) return null;
+#endif
             var asked = ask(board);
             var frame = new Avalonia.Threading.DispatcherFrame();
             _ = Task.WhenAny(asked, Task.Delay(2000)).ContinueWith(_ => frame.Continue = false);
+#if SINGLEVIEW
+            if (!asked.IsCompleted) ViewHost.WaitWhile(() => frame.Continue);
+#else
             if (!asked.IsCompleted) Avalonia.Threading.Dispatcher.UIThread.PushFrame(frame);
+#endif
             return asked.IsCompletedSuccessfully ? asked.Result : null;
         }
     }

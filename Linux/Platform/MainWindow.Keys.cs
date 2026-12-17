@@ -65,7 +65,7 @@ public sealed partial class MainWindow
             if (key == Key.M) { CycleMeasureMode(); return true; }
             if (key == Key.H) { ToggleHighlightKind(); return true; }
         }
-        if (mods != KeyModifiers.None || TopLevel.GetTopLevel(e.Source as Visual) != this || ToolOptionsBar.OwnsKey(e.Source, key, mods)) return false;
+        if (mods != KeyModifiers.None || Window.GetWindow(e.Source as Visual) != this || ToolOptionsBar.OwnsKey(e.Source, key, mods)) return false;
         return key switch
         {
             Key.Escape => Leave(),
