@@ -40,7 +40,7 @@
     <sys:String x:Key="Str_TT_RedactTool">Sladd: fjern tekst og bilder under markerte områder permanent</sys:String>
     <sys:String x:Key="Str_Lbl_Redact">Sladd</sys:String>
     <sys:String x:Key="Str_Redact_NoMarks">Dra over siden for å markere områder</sys:String>
-    <sys:String x:Key="Str_Redact_Count">Markerte områder: {0}. Sider: {1}</sys:String>
+    <sys:String x:Key="Str_Redact_Count">Markerte områder: {0}, på {1} side(r)</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearch">Merk søkeresultater</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearchTip">Merk alle treff fra gjeldende søk</sys:String>
     <sys:String x:Key="Str_Redact_MarkedSearch">Merkede søkeresultater: {0}</sys:String>
@@ -56,9 +56,9 @@ Siden kan erstattes med et bilde av seg selv der de markerte områdene er sverte
     <sys:String x:Key="Str_Redact_ConvertAll">Erstatt alle slike sider</sys:String>
     <sys:String x:Key="Str_Redact_SkipPage">Hopp over denne siden</sys:String>
     <sys:String x:Key="Str_Redact_NothingApplied">Ingenting ble sladdet</sys:String>
-    <sys:String x:Key="Str_Redacted">Sladdede områder: {0}. Sider: {1}</sys:String>
-    <sys:String x:Key="Str_RedactedRaster">Sladdede områder: {0}. Sider: {1}. Sider erstattet med bilder: {2}</sys:String>
-    <sys:String x:Key="Str_Redact_SkippedPages">Sider hoppet over: {0}</sys:String>
+    <sys:String x:Key="Str_Redacted">Sladdede områder: {0}, på {1} side(r)</sys:String>
+    <sys:String x:Key="Str_RedactedRaster">Sladdede områder: {0}, på {1} side(r). Sider erstattet med bilder: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages">Hoppet over side(r): {0}</sys:String>
     <sys:String x:Key="Str_Redact_Failed">Sladding mislyktes: {0}</sys:String>
     <sys:String x:Key="Str_Redact_VerifyFailed">resultatet viste fortsatt markert innhold, så ingenting ble endret</sys:String>
     <sys:String x:Key="Str_Redact_Find">Finn tekst</sys:String>
@@ -111,7 +111,7 @@ De delene mangler når sidene gjøres om til bilder.</sys:String>
     <sys:String x:Key="Str_RedactFind_Query">Ord eller uttrykk, ett per linje</sys:String>
     <sys:String x:Key="Str_RedactFind_MatchCase">Skill mellom store og små bokstaver</sys:String>
     <sys:String x:Key="Str_RedactFind_Search">Søk</sys:String>
-    <sys:String x:Key="Str_RedactFind_Results">Resultater: {0}. Sider: {1}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results">Resultater: {0}, på {1} side(r)</sys:String>
     <sys:String x:Key="Str_RedactFind_None">Fant ingen treff</sys:String>
     <sys:String x:Key="Str_RedactFind_Error">Søket kunne ikke kjøres: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_CheckAll">Merk av alle</sys:String>
@@ -257,8 +257,8 @@ De delene mangler når sidene gjøres om til bilder.</sys:String>
     <sys:String x:Key="Str_InstallBtn">Installer KillerPDF</sys:String>
 
     <!-- ── Status messages (format strings - use string.Format) ─────── -->
-    <sys:String x:Key="Str_Opened">Åpnet {0}. Sider: {1}</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnly">Åpnet {0} (skrivebeskyttet på grunn av eierbegrensninger). Sider: {1}</sys:String>
+    <sys:String x:Key="Str_Opened">Åpnet {0} - {1} side(r)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly">Åpnet {0} (skrivebeskyttet på grunn av eierbegrensninger) - {1} side(r)</sys:String>
     <sys:String x:Key="Str_Restricted_Notice">Eieren av denne PDF-en begrenser redigering, så den er åpnet skrivebeskyttet.</sys:String>
     <sys:String x:Key="Str_Restricted_CertificateNotice">Sertifikatet denne PDF-en er kryptert for, tillater ikke redigering, så den er åpnet skrivebeskyttet.</sys:String>
     <sys:String x:Key="Str_Restricted_EnterPassword">Skriv inn eierpassord</sys:String>
@@ -280,14 +280,14 @@ De delene mangler når sidene gjøres om til bilder.</sys:String>
     <sys:String x:Key="Str_St_SavedProtected">Lagret med beskyttelsen - {0}</sys:String>
     <sys:String x:Key="Str_Form_TwinsKept">Felt med samme navn kunne ikke alle ta verdien, så de er nå ulike: {0}</sys:String>
     <sys:String x:Key="Str_Restricted_OwnerRequired">«{0}» begrenser redigering, så KillerPDF trenger eierpassordet for å åpne den.</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnlyXRef">Åpnet {0} (skrivebeskyttet, ikke-standard XRef-tabell). Sider: {1}</sys:String>
-    <sys:String x:Key="Str_OpenedRepaired">Åpnet {0} (reparert kopi, lagre for å beholde endringer). Sider: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef">Åpnet {0} (skrivebeskyttet, ikke-standard XRef-tabell) - {1} side(r)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired">Åpnet {0} (reparert kopi, lagre for å beholde endringer) - {1} side(r)</sys:String>
     <sys:String x:Key="Str_Save_ReferenceRepairs">Lagret med reparasjoner av ugyldige referanser. Manglende innhold ble ikke gjenopprettet.</sys:String>
     <sys:String x:Key="Str_Save_DamagedEncrypted">Denne PDF-en er skadet og passordbeskyttet, så KillerPDF kan verken reparere eller lagre den. Den opprinnelige filen er ikke endret.</sys:String>
     <sys:String x:Key="Str_Save_DamagedSigned">Denne PDF-en er skadet og har en digital signatur. Lagring ville ødelagt signaturen, så filen er ikke endret.</sys:String>
     <sys:String x:Key="Str_Save_DamagedCertified">Denne PDF-en er skadet og sertifisert av forfatteren. Lagring ville ødelagt sertifiseringen, så filen er ikke endret.</sys:String>
     <sys:String x:Key="Str_Save_DamagedUsageRights">Denne PDF-en er skadet og har Reader-bruksrettigheter. Lagring ville ødelagt dem, så filen er ikke endret.</sys:String>
-    <sys:String x:Key="Str_OpenedRasterRepair">Åpnet {0} (rasterisert reparasjon, lagre for å beholde endringer). Sider: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair">Åpnet {0} (rasterisert reparasjon, lagre for å beholde endringer) - {1} side(r)</sys:String>
     <sys:String x:Key="Str_PageOf">Side {0} av {1}</sys:String>
     <sys:String x:Key="Str_PagesOf">Sider {0}-{1} av {2}</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Sidene {0} og {1} av {2}</sys:String>
@@ -295,14 +295,14 @@ De delene mangler når sidene gjøres om til bilder.</sys:String>
     <sys:String x:Key="Str_PageFormFields">Side {0} av {1} - denne siden har fyllbare skjemafelt</sys:String>
     <sys:String x:Key="Str_PageRenderError">Side {0} - kunne ikke gjengis</sys:String>
     <sys:String x:Key="Str_RenderError">Gjengivelsesfeil: {0}</sys:String>
-    <sys:String x:Key="Str_Rotated">Sider rotert: {0}</sys:String>
-    <sys:String x:Key="Str_Cropped">Sider beskåret: {0}</sys:String>
+    <sys:String x:Key="Str_Rotated">Roterte {0} side(r)</sys:String>
+    <sys:String x:Key="Str_Cropped">Beskar {0} side(r)</sys:String>
     <sys:String x:Key="Str_CropFailed">Beskjæring mislyktes: {0}</sys:String>
-    <sys:String x:Key="Str_RemovedCrop">Sider uten CropBox: {0}</sys:String>
+    <sys:String x:Key="Str_RemovedCrop">Fjernet CropBox fra {0} side(r)</sys:String>
     <sys:String x:Key="Str_RemoveCropFailed">Kunne ikke fjerne beskjæring: {0}</sys:String>
-    <sys:String x:Key="Str_Extracted">Sider trukket ut til {1}: {0}</sys:String>
-    <sys:String x:Key="Str_Deleted">Sider slettet: {0}. Sider igjen: {1}</sys:String>
-    <sys:String x:Key="Str_Printed">Sider sendt til skriveren: {0}</sys:String>
+    <sys:String x:Key="Str_Extracted">Trakk ut {0} side(r) til {1}</sys:String>
+    <sys:String x:Key="Str_Deleted">Slettet {0} side(r) - {1} gjenstår</sys:String>
+    <sys:String x:Key="Str_Printed">Sendte {0} side(r) til skriveren</sys:String>
     <sys:String x:Key="Str_LinkRemoved">Lenken er fjernet.</sys:String>
     <sys:String x:Key="Str_LinkRemoveFailed">Kunne ikke fjerne lenken:</sys:String>
     <sys:String x:Key="Str_LinkBlocked">Blokkert lenke (ikke støttet type):</sys:String>
@@ -391,7 +391,7 @@ KillerPDF oppretter ikke to installerte kopier.</sys:String>
 Åpner Windows-innstillinger, Standardapper.</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedClose">Denne filen har ulagrede endringer. Vil du lagre dem før du lukker den?</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedExit">Du har ulagrede endringer. Vil du lagre dem før du lukker KillerPDF?</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Noen sider i dette dokumentet har en størrelse utenfor det Adobe Reader støtter (3 til 14 400 punkter per side), og Adobe viser dem som tomme sider. Berørte sider: {0}.
+    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Dette dokumentet har {0} side(r) med størrelse utenfor det Adobe Reader støtter (3 til 14 400 punkter per side). Adobe viser disse som tomme sider.
 
 Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og proporsjoner.</sys:String>
     <sys:String x:Key="Str_Dlg_FailedOpen" xml:space="preserve">Kunne ikke åpne PDF:
@@ -537,9 +537,9 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_Pages_StraightenNone">Ingen skannede sider trengte å rettes opp.</sys:String>
     <sys:String x:Key="Str_Pages_TextLayerSkipped">Skanninger som ble latt være fordi de allerede har et tekstlag: {0}. Rett opp skanninger før OCR.</sys:String>
     <sys:String x:Key="Str_Pages_Failed">Sidene kunne ikke endres: {0}</sys:String>
-    <sys:String x:Key="Str_Ctx_ExtractPages">Trekk ut sider</sys:String>
+    <sys:String x:Key="Str_Ctx_ExtractPages">Trekk ut side(r)</sys:String>
     <sys:String x:Key="Str_Ctx_ExportPageImage">Eksporter side som bilde</sys:String>
-    <sys:String x:Key="Str_Ctx_DeletePages">Slett sider</sys:String>
+    <sys:String x:Key="Str_Ctx_DeletePages">Slett side(r)</sys:String>
 
     <!-- ── Stamp Page Numbers dialog ──────────────────────────────────── -->
     <sys:String x:Key="Str_Stamp_Title">Stempl sidetall</sys:String>
@@ -564,12 +564,12 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_Stamp_Angle">Vinkel</sys:String>
     <sys:String x:Key="Str_Stamp_Opacity">Ugjennomsiktighet</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Speil på motstående sider (ytterkant)</sys:String>
-    <sys:String x:Key="Str_Stamp_Applied">Sider stemplet: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied">Stemplet {0} side(r)</sys:String>
     <sys:String x:Key="Str_Stamp_SecClear">Fjern innhold i område</sys:String>
     <sys:String x:Key="Str_Stamp_ClearHint">Tekst, bilder og tegninger i dette området fjernes fra sidene, uten at noen boks blir igjen, før sidetall og vannmerke legges på.</sys:String>
     <sys:String x:Key="Str_Stamp_AreaWidth">Bredde (%)</sys:String>
     <sys:String x:Key="Str_Stamp_AreaHeight">Høyde (%)</sys:String>
-    <sys:String x:Key="Str_Stamp_Cleared">Området er tømt. Sider: {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Tømte området på {0} side(r)</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Kunne ikke tømme området: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Hopp over fjerning på denne siden</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Side {0} har et skannet bilde, en fargeovergang eller en illustrasjon under området som ikke kan fjernes for seg.&#10;&#10;Siden kan erstattes med et bilde av seg selv der området er fylt med fargen rundt det. Tekst utenfor området forblir søkbar, men ingenting annet på siden kan redigeres etterpå.</sys:String>
@@ -828,7 +828,7 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_DocumentTools_TocDepth">Maksimalt bokmerkedyp (1 til 6)</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocNeedsBookmarks">Legg til bokmerker før du setter inn en innholdsfortegnelse.</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocInvalid">Angi en tittel og et bokmerkedyp fra 1 til 6.</sys:String>
-    <sys:String x:Key="Str_DocumentTools_TocInserted">Innholdsfortegnelsessider satt inn: {0}</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted">Satte inn {0} innholdsfortegnelsesside(r)</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocFailed">Kunne ikke sette inn innholdsfortegnelsen:</sys:String>
     <sys:String x:Key="Str_DocumentTools_Copy">Kopier rapport</sys:String>
     <sys:String x:Key="Str_DocumentTools_Close">Lukk</sys:String>
@@ -1381,7 +1381,7 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_Split_EveryPage">Hver side som egen PDF</sys:String>
     <sys:String x:Key="Str_Split_EveryN">Én PDF per {0} sider</sys:String>
     <sys:String x:Key="Str_Split_BaseName">Filnavnene begynner med</sys:String>
-    <sys:String x:Key="Str_Split_OneSummary">Én PDF. Sider: {0}</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary">{0} side(r) i én PDF</sys:String>
     <sys:String x:Key="Str_Split_FilesSummary">{0} filer, fra {1} til {2}</sys:String>
     <sys:String x:Key="Str_Split_OneFileSummary">Én fil: {0}</sys:String>
     <sys:String x:Key="Str_Split_BadEvery">Skriv inn et antall sider større enn null.</sys:String>
@@ -1756,7 +1756,7 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_Divide_All">Alle sider ({0})</sys:String>
     <sys:String x:Key="Str_Divide_Apply">Del</sys:String>
     <sys:String x:Key="Str_Divide_MarkupWarn">Markering på sidene som deles, blir en del av sidene og kan ikke lenger redigeres. Vil du dele likevel?</sys:String>
-    <sys:String x:Key="Str_Divide_Done">Sider delt: {0}. Sider nå: {1}</sys:String>
+    <sys:String x:Key="Str_Divide_Done">Delte {0} side(r) til {1}</sys:String>
     <sys:String x:Key="Str_Divide_Failed">Kunne ikke dele sidene: {0}</sys:String>
     <sys:String x:Key="Str_Pages_RasterizeRegion">Rasteriser område...</sys:String>
     <sys:String x:Key="Str_Raster_Title">Rasteriser område</sys:String>
@@ -1817,9 +1817,9 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_Scan_Start">Skann</sys:String>
     <sys:String x:Key="Str_Scan_Scanning">Skanner...</sys:String>
     <sys:String x:Key="Str_Scan_NoPages">Ingenting ble skannet.</sys:String>
-    <sys:String x:Key="Str_Scan_Done">Sider skannet: {0}</sys:String>
+    <sys:String x:Key="Str_Scan_Done">Skannet {0} side(r)</sys:String>
     <sys:String x:Key="Str_Scan_Failed">Skanningen mislyktes:</sys:String>
-    <sys:String x:Key="Str_Scan_Partial">Skanningen er ufullstendig. Sider reddet: {0}.</sys:String>
+    <sys:String x:Key="Str_Scan_Partial">Skanningen er ufullstendig. {0} side(r) ble reddet.</sys:String>
     <sys:String x:Key="Str_Scan_RecoveryFiles">Gjenopprettingsmappe for skanningen: {0}</sys:String>
     <sys:String x:Key="Str_Scan_NoScanners">Fant ingen TWAIN-skannere. Koble til skanneren, installer TWAIN-driveren og prøv igjen.</sys:String>
     <sys:String x:Key="Str_Scan_NoManager">Skanning krever 64-biters TWAIN-behandleren (TWAINDSM.dll), som skannerdrivere med TWAIN-støtte installerer. Installer TWAIN-driveren til skanneren og prøv igjen.</sys:String>
@@ -1917,7 +1917,7 @@ Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og propo
     <sys:String x:Key="Str_Macro_Canceled">Makro avbrutt</sys:String>
     <sys:String x:Key="Str_Macro_RedactPrompt">Skriv inn ordene eller uttrykkene som skal sladdes, ett per linje. Områder du har markert med Sladd-verktøyet i dette dokumentet, sladdes også.</sys:String>
     <sys:String x:Key="Str_Macro_RedactNothing">Skriv inn minst ett ord eller uttrykk, eller marker først områder med Sladd-verktøyet.</sys:String>
-    <sys:String x:Key="Str_Macro_Redacted">Sladdede områder: {0}. Sider: {1}.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted">Sladdet {0} område(r) på {1} side(r).</sys:String>
     <sys:String x:Key="Str_Macro_RedactSkippedPages">Sladdingen stoppet fordi skjemafeltene eller kommentarene på disse sidene ikke kunne leses, så et uttrykk der kan bli oversett: {0}</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Rull opp</sys:String>
     <sys:String x:Key="Str_Cal_PrevMonth">Forrige måned</sys:String>

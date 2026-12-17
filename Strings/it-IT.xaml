@@ -40,7 +40,7 @@
     <sys:String x:Key="Str_TT_RedactTool">Oscura: rimuovi definitivamente testo e immagini sotto le aree contrassegnate</sys:String>
     <sys:String x:Key="Str_Lbl_Redact">Oscura</sys:String>
     <sys:String x:Key="Str_Redact_NoMarks">Trascina sulla pagina per contrassegnare le aree</sys:String>
-    <sys:String x:Key="Str_Redact_Count">Aree contrassegnate: {0}. Pagine: {1}</sys:String>
+    <sys:String x:Key="Str_Redact_Count">Aree contrassegnate: {0}, su {1} pagina/e</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearch">Contrassegna risultati di ricerca</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearchTip">Contrassegna tutte le corrispondenze della ricerca corrente</sys:String>
     <sys:String x:Key="Str_Redact_MarkedSearch">Risultati di ricerca contrassegnati: {0}</sys:String>
@@ -56,8 +56,8 @@ La pagina può essere sostituita da un'immagine di sé stessa con le aree contra
     <sys:String x:Key="Str_Redact_ConvertAll">Sostituisci tutte queste pagine</sys:String>
     <sys:String x:Key="Str_Redact_SkipPage">Salta questa pagina</sys:String>
     <sys:String x:Key="Str_Redact_NothingApplied">Non è stato oscurato nulla</sys:String>
-    <sys:String x:Key="Str_Redacted">Aree oscurate: {0}. Pagine: {1}</sys:String>
-    <sys:String x:Key="Str_RedactedRaster">Aree oscurate: {0}. Pagine: {1}. Pagine sostituite da immagini: {2}</sys:String>
+    <sys:String x:Key="Str_Redacted">Aree oscurate: {0}, su {1} pagina/e</sys:String>
+    <sys:String x:Key="Str_RedactedRaster">Aree oscurate: {0}, su {1} pagina/e. Pagine sostituite da immagini: {2}</sys:String>
     <sys:String x:Key="Str_Redact_SkippedPages">Pagine saltate: {0}</sys:String>
     <sys:String x:Key="Str_Redact_Failed">Oscuramento non riuscito: {0}</sys:String>
     <sys:String x:Key="Str_Redact_VerifyFailed">il risultato mostrava ancora contenuto contrassegnato, quindi non è stato modificato nulla</sys:String>
@@ -298,7 +298,7 @@ Quelle parti mancheranno una volta convertite le pagine in immagini.</sys:String
     <sys:String x:Key="Str_Rotated">{0} pagine ruotate</sys:String>
     <sys:String x:Key="Str_Cropped">{0} pagine ritagliate</sys:String>
     <sys:String x:Key="Str_CropFailed">Ritaglio fallito: {0}</sys:String>
-    <sys:String x:Key="Str_RemovedCrop">Pagine senza CropBox: {0}</sys:String>
+    <sys:String x:Key="Str_RemovedCrop">Rimosso CropBox da {0} pagina/e</sys:String>
     <sys:String x:Key="Str_RemoveCropFailed">Rimozione ritaglio fallita: {0}</sys:String>
     <sys:String x:Key="Str_Extracted">Estratte {0} pagine in {1}</sys:String>
     <sys:String x:Key="Str_Deleted">Eliminate {0} pagine - rimanenti {1}</sys:String>
@@ -828,7 +828,7 @@ Vuoi ridimensionare le pagine a una dimensione supportata? Le pagine manterranno
     <sys:String x:Key="Str_DocumentTools_TocDepth">Profondità massima dei segnalibri (da 1 a 6)</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocNeedsBookmarks">Aggiungere segnalibri prima di inserire un indice.</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocInvalid">Immettere un titolo e una profondità dei segnalibri da 1 a 6.</sys:String>
-    <sys:String x:Key="Str_DocumentTools_TocInserted">Pagine di indice inserite: {0}</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted">Inserite {0} pagina/e di indice</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocFailed">Impossibile inserire l'indice:</sys:String>
     <sys:String x:Key="Str_DocumentTools_Copy">Copia rapporto</sys:String>
     <sys:String x:Key="Str_DocumentTools_Close">Chiudi</sys:String>
@@ -1917,7 +1917,7 @@ Vuoi ridimensionare le pagine a una dimensione supportata? Le pagine manterranno
     <sys:String x:Key="Str_Macro_Canceled">Macro annullata</sys:String>
     <sys:String x:Key="Str_Macro_RedactPrompt">Inserisci le parole o frasi da oscurare, una per riga. Anche le aree contrassegnate con lo strumento Oscura in questo documento vengono oscurate.</sys:String>
     <sys:String x:Key="Str_Macro_RedactNothing">Inserisci almeno una parola o frase, oppure contrassegna prima delle aree con lo strumento Oscura.</sys:String>
-    <sys:String x:Key="Str_Macro_Redacted">Aree oscurate: {0}. Pagine: {1}.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted">Oscurate {0} aree su {1} pagina/e.</sys:String>
     <sys:String x:Key="Str_Macro_RedactSkippedPages">L’oscuramento si è interrotto perché non è stato possibile leggere i campi modulo o i commenti in queste pagine, quindi un termine presente potrebbe sfuggire: {0}</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Scorri verso l'alto</sys:String>
     <sys:String x:Key="Str_Cal_PrevMonth">Mese precedente</sys:String>

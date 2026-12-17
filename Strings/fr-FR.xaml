@@ -40,7 +40,7 @@
     <sys:String x:Key="Str_TT_RedactTool">Caviarder : supprimer définitivement le texte et les images sous les zones marquées</sys:String>
     <sys:String x:Key="Str_Lbl_Redact">Caviarder</sys:String>
     <sys:String x:Key="Str_Redact_NoMarks">Faites glisser sur la page pour marquer des zones</sys:String>
-    <sys:String x:Key="Str_Redact_Count">Zones marquées : {0}. Pages : {1}</sys:String>
+    <sys:String x:Key="Str_Redact_Count">Zones marquées : {0}, sur {1} page(s)</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearch">Marquer les résultats de recherche</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearchTip">Marquer toutes les occurrences de la recherche en cours</sys:String>
     <sys:String x:Key="Str_Redact_MarkedSearch">Résultats de recherche marqués : {0}</sys:String>
@@ -56,9 +56,9 @@ La page peut être remplacée par une image d'elle-même avec les zones marquée
     <sys:String x:Key="Str_Redact_ConvertAll">Remplacer toutes ces pages</sys:String>
     <sys:String x:Key="Str_Redact_SkipPage">Ignorer cette page</sys:String>
     <sys:String x:Key="Str_Redact_NothingApplied">Rien n'a été caviardé</sys:String>
-    <sys:String x:Key="Str_Redacted">Zones caviardées : {0}. Pages : {1}</sys:String>
-    <sys:String x:Key="Str_RedactedRaster">Zones caviardées : {0}. Pages : {1}. Pages remplacées par des images : {2}</sys:String>
-    <sys:String x:Key="Str_Redact_SkippedPages">Pages ignorées : {0}</sys:String>
+    <sys:String x:Key="Str_Redacted">Zones caviardées : {0}, sur {1} page(s)</sys:String>
+    <sys:String x:Key="Str_RedactedRaster">Zones caviardées : {0}, sur {1} page(s). Pages remplacées par des images : {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages">Page(s) ignorée(s) : {0}</sys:String>
     <sys:String x:Key="Str_Redact_Failed">Échec du caviardage : {0}</sys:String>
     <sys:String x:Key="Str_Redact_VerifyFailed">le résultat montrait encore du contenu marqué, rien n'a donc été modifié</sys:String>
     <sys:String x:Key="Str_Redact_Find">Rechercher du texte</sys:String>
@@ -111,7 +111,7 @@ Ces parties manqueront une fois les pages converties en images.</sys:String>
     <sys:String x:Key="Str_RedactFind_Query">Mots ou expressions, un par ligne</sys:String>
     <sys:String x:Key="Str_RedactFind_MatchCase">Respecter la casse</sys:String>
     <sys:String x:Key="Str_RedactFind_Search">Rechercher</sys:String>
-    <sys:String x:Key="Str_RedactFind_Results">Résultats : {0}. Pages : {1}</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results">Résultats : {0}, sur {1} page(s)</sys:String>
     <sys:String x:Key="Str_RedactFind_None">Aucune correspondance trouvée</sys:String>
     <sys:String x:Key="Str_RedactFind_Error">La recherche n'a pas pu être lancée : {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_CheckAll">Tout cocher</sys:String>
@@ -257,8 +257,8 @@ Ces parties manqueront une fois les pages converties en images.</sys:String>
     <sys:String x:Key="Str_InstallBtn">Installer KillerPDF</sys:String>
 
     <!-- ── Status messages (format strings - use string.Format) ─────── -->
-    <sys:String x:Key="Str_Opened">Ouvert : {0}. Pages : {1}</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnly">Ouvert : {0} (lecture seule - restrictions propriétaire). Pages : {1}</sys:String>
+    <sys:String x:Key="Str_Opened">Ouvert : {0} - {1} page(s)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly">Ouvert : {0} (lecture seule - restrictions propriétaire) - {1} page(s)</sys:String>
     <sys:String x:Key="Str_Restricted_Notice">Le propriétaire de ce PDF restreint la modification, il est donc ouvert en lecture seule.</sys:String>
     <sys:String x:Key="Str_Restricted_CertificateNotice">Le certificat pour lequel ce PDF est chiffré n'autorise pas la modification, il est donc ouvert en lecture seule.</sys:String>
     <sys:String x:Key="Str_Restricted_EnterPassword">Saisir le mot de passe propriétaire</sys:String>
@@ -280,14 +280,14 @@ Ces parties manqueront une fois les pages converties en images.</sys:String>
     <sys:String x:Key="Str_St_SavedProtected">Enregistré avec sa protection - {0}</sys:String>
     <sys:String x:Key="Str_Form_TwinsKept">Les champs de même nom n’ont pas tous pu prendre la valeur et diffèrent désormais : {0}</sys:String>
     <sys:String x:Key="Str_Restricted_OwnerRequired">« {0} » restreint la modification, KillerPDF a donc besoin du mot de passe propriétaire pour l’ouvrir.</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnlyXRef">Ouvert : {0} (lecture seule - table XRef non standard). Pages : {1}</sys:String>
-    <sys:String x:Key="Str_OpenedRepaired">Ouvert : {0} (copie réparée - enregistrer pour conserver les modifications). Pages : {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef">Ouvert : {0} (lecture seule - table XRef non standard) - {1} page(s)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired">Ouvert : {0} (copie réparée - enregistrer pour conserver les modifications) - {1} page(s)</sys:String>
     <sys:String x:Key="Str_Save_ReferenceRepairs">Enregistré après réparation des références défectueuses. Le contenu manquant n’a pas été récupéré.</sys:String>
     <sys:String x:Key="Str_Save_DamagedEncrypted">Ce PDF est endommagé et protégé par un mot de passe, donc KillerPDF ne peut ni le réparer ni l’enregistrer. Le fichier d’origine n’a pas été modifié.</sys:String>
     <sys:String x:Key="Str_Save_DamagedSigned">Ce PDF est endommagé et porte une signature numérique. L’enregistrement invaliderait la signature, le fichier n’a donc pas été modifié.</sys:String>
     <sys:String x:Key="Str_Save_DamagedCertified">Ce PDF est endommagé et certifié par son auteur. L’enregistrement romprait la certification, le fichier n’a donc pas été modifié.</sys:String>
     <sys:String x:Key="Str_Save_DamagedUsageRights">Ce PDF est endommagé et comporte des droits d’utilisation Reader. L’enregistrement les supprimerait, le fichier n’a donc pas été modifié.</sys:String>
-    <sys:String x:Key="Str_OpenedRasterRepair">Ouvert : {0} (réparation raster - enregistrer pour conserver les modifications). Pages : {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair">Ouvert : {0} (réparation raster - enregistrer pour conserver les modifications) - {1} page(s)</sys:String>
     <sys:String x:Key="Str_PageOf">Page {0} sur {1}</sys:String>
     <sys:String x:Key="Str_PagesOf">Pages {0}-{1} sur {2}</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Pages {0} et {1} sur {2}</sys:String>
@@ -295,14 +295,14 @@ Ces parties manqueront une fois les pages converties en images.</sys:String>
     <sys:String x:Key="Str_PageFormFields">Page {0} sur {1} - cette page contient des champs de formulaire</sys:String>
     <sys:String x:Key="Str_PageRenderError">Impossible d'afficher la page {0}</sys:String>
     <sys:String x:Key="Str_RenderError">Erreur d'affichage : {0}</sys:String>
-    <sys:String x:Key="Str_Rotated">Pages pivotées : {0}</sys:String>
-    <sys:String x:Key="Str_Cropped">Pages recadrées : {0}</sys:String>
+    <sys:String x:Key="Str_Rotated">{0} page(s) pivotée(s)</sys:String>
+    <sys:String x:Key="Str_Cropped">{0} page(s) recadrée(s)</sys:String>
     <sys:String x:Key="Str_CropFailed">Échec du recadrage : {0}</sys:String>
-    <sys:String x:Key="Str_RemovedCrop">Pages sans CropBox : {0}</sys:String>
+    <sys:String x:Key="Str_RemovedCrop">CropBox supprimée de {0} page(s)</sys:String>
     <sys:String x:Key="Str_RemoveCropFailed">Échec de la suppression du recadrage : {0}</sys:String>
-    <sys:String x:Key="Str_Extracted">Pages extraites vers {1} : {0}</sys:String>
-    <sys:String x:Key="Str_Deleted">Pages supprimées : {0}. Pages restantes : {1}</sys:String>
-    <sys:String x:Key="Str_Printed">Pages envoyées à l'imprimante : {0}</sys:String>
+    <sys:String x:Key="Str_Extracted">{0} page(s) extraite(s) vers {1}</sys:String>
+    <sys:String x:Key="Str_Deleted">{0} page(s) supprimée(s) - {1} restante(s)</sys:String>
+    <sys:String x:Key="Str_Printed">{0} page(s) envoyée(s) à l'imprimante</sys:String>
     <sys:String x:Key="Str_LinkRemoved">Lien supprimé.</sys:String>
     <sys:String x:Key="Str_LinkRemoveFailed">Échec de la suppression du lien :</sys:String>
     <sys:String x:Key="Str_LinkBlocked">Lien bloqué (type non pris en charge) :</sys:String>
@@ -391,7 +391,7 @@ KillerPDF ne créera pas deux copies installées.</sys:String>
 Ouvre les Paramètres Windows - Applications par défaut.</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedClose">Ce fichier contient des modifications non enregistrées. Les enregistrer avant de le fermer ?</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedExit">Des modifications non enregistrées sont présentes. Les enregistrer avant de quitter KillerPDF ?</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Certaines pages de ce document ont une taille hors des limites prises en charge par Adobe Reader (3 à 14 400 points par côté), et Adobe les affiche comme des pages vides. Pages concernées : {0}.
+    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Ce document contient {0} page(s) dont la taille sort des limites prises en charge par Adobe Reader (3 à 14 400 points par côté) - Adobe les affiche comme des pages vides.
 
 Les redimensionner à une taille prise en charge ? Les pages conservent leur apparence et leurs proportions.</sys:String>
     <sys:String x:Key="Str_Dlg_FailedOpen" xml:space="preserve">Impossible d'ouvrir le PDF :
@@ -564,12 +564,12 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_Stamp_Angle">Angle</sys:String>
     <sys:String x:Key="Str_Stamp_Opacity">Opacité</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Refléter sur les pages en vis-à-vis (bord extérieur)</sys:String>
-    <sys:String x:Key="Str_Stamp_Applied">Pages tamponnées : {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied">{0} page(s) tamponnée(s)</sys:String>
     <sys:String x:Key="Str_Stamp_SecClear">Supprimer le contenu d'une zone</sys:String>
     <sys:String x:Key="Str_Stamp_ClearHint">Le texte, les images et les dessins de cette zone sont retirés des pages, sans laisser de cadre, avant l'ajout des numéros de page et du filigrane.</sys:String>
     <sys:String x:Key="Str_Stamp_AreaWidth">Largeur (%)</sys:String>
     <sys:String x:Key="Str_Stamp_AreaHeight">Hauteur (%)</sys:String>
-    <sys:String x:Key="Str_Stamp_Cleared">Zone effacée. Pages : {0}</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Zone effacée sur {0} page(s)</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Impossible d'effacer la zone : {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Ignorer l'effacement sur cette page</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La page {0} contient, sous la zone, une image numérisée, un dégradé ou une illustration qui ne peut pas être supprimé séparément.&#10;&#10;La page peut être remplacée par une image d'elle-même avec la zone remplie de la couleur qui l'entoure. Le texte en dehors de la zone reste consultable par recherche, mais rien d'autre sur cette page ne pourra plus être modifié.</sys:String>
@@ -828,7 +828,7 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_DocumentTools_TocDepth">Profondeur maximale des signets (1 à 6)</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocNeedsBookmarks">Ajoutez des signets avant d'insérer une table des matières.</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocInvalid">Saisissez un titre et une profondeur de signets de 1 à 6.</sys:String>
-    <sys:String x:Key="Str_DocumentTools_TocInserted">Pages de table des matières insérées : {0}</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted">{0} page(s) de table des matières insérée(s)</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocFailed">Impossible d'insérer la table des matières :</sys:String>
     <sys:String x:Key="Str_DocumentTools_Copy">Copier le rapport</sys:String>
     <sys:String x:Key="Str_DocumentTools_Close">Fermer</sys:String>
@@ -1381,7 +1381,7 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_Split_EveryPage">Chaque page dans son propre PDF</sys:String>
     <sys:String x:Key="Str_Split_EveryN">Un PDF toutes les {0} pages</sys:String>
     <sys:String x:Key="Str_Split_BaseName">Les noms de fichier commencent par</sys:String>
-    <sys:String x:Key="Str_Split_OneSummary">Un seul PDF. Pages : {0}</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary">{0} page(s) dans un seul PDF</sys:String>
     <sys:String x:Key="Str_Split_FilesSummary">{0} fichiers, de {1} à {2}</sys:String>
     <sys:String x:Key="Str_Split_OneFileSummary">Un fichier : {0}</sys:String>
     <sys:String x:Key="Str_Split_BadEvery">Saisissez un nombre de pages supérieur à zéro.</sys:String>
@@ -1756,7 +1756,7 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_Divide_All">Toutes les pages ({0})</sys:String>
     <sys:String x:Key="Str_Divide_Apply">Diviser</sys:String>
     <sys:String x:Key="Str_Divide_MarkupWarn">Les annotations des pages divisées feront partie de ces pages et ne pourront plus être modifiées. Diviser quand même ?</sys:String>
-    <sys:String x:Key="Str_Divide_Done">Pages divisées : {0}. Pages maintenant : {1}</sys:String>
+    <sys:String x:Key="Str_Divide_Done">{0} page(s) divisée(s) en {1}</sys:String>
     <sys:String x:Key="Str_Divide_Failed">Impossible de diviser les pages : {0}</sys:String>
     <sys:String x:Key="Str_Pages_RasterizeRegion">Rastériser une zone...</sys:String>
     <sys:String x:Key="Str_Raster_Title">Rastériser une zone</sys:String>
@@ -1817,9 +1817,9 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_Scan_Start">Numériser</sys:String>
     <sys:String x:Key="Str_Scan_Scanning">Numérisation...</sys:String>
     <sys:String x:Key="Str_Scan_NoPages">Rien n'a été numérisé.</sys:String>
-    <sys:String x:Key="Str_Scan_Done">Pages numérisées : {0}</sys:String>
+    <sys:String x:Key="Str_Scan_Done">{0} page(s) numérisée(s)</sys:String>
     <sys:String x:Key="Str_Scan_Failed">Échec de la numérisation :</sys:String>
-    <sys:String x:Key="Str_Scan_Partial">Numérisation incomplète. Pages récupérées : {0}.</sys:String>
+    <sys:String x:Key="Str_Scan_Partial">Numérisation incomplète. {0} page(s) récupérée(s).</sys:String>
     <sys:String x:Key="Str_Scan_RecoveryFiles">Dossier de récupération de la numérisation : {0}</sys:String>
     <sys:String x:Key="Str_Scan_NoScanners">Aucun scanner TWAIN n'a été trouvé. Branchez le scanner, installez son pilote TWAIN et réessayez.</sys:String>
     <sys:String x:Key="Str_Scan_NoManager">La numérisation nécessite le gestionnaire TWAIN 64 bits (TWAINDSM.dll), installé par les pilotes de scanner compatibles TWAIN. Installez le pilote TWAIN de votre scanner et réessayez.</sys:String>
@@ -1917,7 +1917,7 @@ Les redimensionner à une taille prise en charge ? Les pages conservent leur app
     <sys:String x:Key="Str_Macro_Canceled">Macro annulée</sys:String>
     <sys:String x:Key="Str_Macro_RedactPrompt">Saisissez les mots ou expressions à caviarder, un par ligne. Les zones marquées avec l'outil Caviarder dans ce document sont aussi caviardées.</sys:String>
     <sys:String x:Key="Str_Macro_RedactNothing">Saisissez au moins un mot ou une expression, ou marquez d'abord des zones avec l'outil Caviarder.</sys:String>
-    <sys:String x:Key="Str_Macro_Redacted">Zones caviardées : {0}. Pages : {1}.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted">{0} zone(s) caviardée(s) sur {1} page(s).</sys:String>
     <sys:String x:Key="Str_Macro_RedactSkippedPages">Le caviardage s’est arrêté, car les champs de formulaire ou les commentaires de ces pages n’ont pas pu être lus, donc un terme qui s’y trouve pourrait être manqué : {0}</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Défiler vers le haut</sys:String>
     <sys:String x:Key="Str_Cal_PrevMonth">Mois précédent</sys:String>
