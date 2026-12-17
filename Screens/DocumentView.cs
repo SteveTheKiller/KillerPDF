@@ -1164,8 +1164,7 @@ namespace KillerPDF.Screens
                 if (_reading.File.CanArrange) Tool("DocumentTools_InsertToc", "outline", () => ContentsPage.Show(_app));
             }
             Tool("DocumentTools_Preflight", "tick", () => ToolCards.Preflight(_app));
-            Tool("DocumentTools_Accessibility", "eye", () => ReportPage.Show(_app, k.W["DocumentTools_Accessibility"],
-                (document, words) => Services.LocalizedReports.Accessibility(KillerPdf.Engine.Diagnostics.PdfAccessibilityInspector.Inspect(document), words)));
+            Tool("DocumentTools_Accessibility", "eye", () => _app.Show(new AccessibilityPage(_app)));
             Tool("DocumentTools_PrintProduction", "print", () => ReportPage.Show(_app, k.W["DocumentTools_PrintProduction"],
                 (document, words) => Services.LocalizedReports.PrintProduction(KillerPdf.Engine.Documents.PdfPrintProductionReport.Inspect(document), words)));
             Tool("DocumentTools_Separations", "theme", () => ReportPage.Show(_app, k.W["DocumentTools_Separations"],

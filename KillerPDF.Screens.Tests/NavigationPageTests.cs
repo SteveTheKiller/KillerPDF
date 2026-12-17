@@ -102,7 +102,6 @@ namespace KillerPDF.Screens.Tests
         });
 
         [Theory]
-        [InlineData("DocumentTools_Accessibility")]
         [InlineData("DocumentTools_PrintProduction")]
         [InlineData("DocumentTools_Separations")]
         [InlineData("DocumentTools_Portfolio")]
