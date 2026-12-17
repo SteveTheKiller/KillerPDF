@@ -2836,45 +2836,45 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_St_TextStampPlaced">החותמת הוצבה. גררו כדי למקם אותה מחדש</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">לא ניתן היה לשמור את חותמות הטקסט שלכם.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">לא ניתן היה לקרוא את חותמות הטקסט השמורות שלכם, ולכן הרשימה מתחילה ריקה. הקובץ שלא ניתן לקרוא נשמר בשם {0}.</sys:String>
-    <sys:String x:Key="Str_Redact_Count_One">אזורים מסומנים: {0}, ב-{1} עמודים</sys:String>
-    <sys:String x:Key="Str_Redacted_One">אזורים שהושחרו: {0}, ב-{1} עמודים</sys:String>
-    <sys:String x:Key="Str_RedactedRaster_One">אזורים שהושחרו: {0}, ב-{1} עמודים. עמודים שהוחלפו בתמונות: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_Count_One">אזורים מסומנים: {0}, ב-{1} עמוד</sys:String>
+    <sys:String x:Key="Str_Redacted_One">אזורים שהושחרו: {0}, ב-{1} עמוד</sys:String>
+    <sys:String x:Key="Str_RedactedRaster_One">אזורים שהושחרו: {0}, ב-{1} עמוד. עמודים שהוחלפו בתמונות: {2}</sys:String>
     <sys:String x:Key="Str_Redact_SkippedPages_One">עמוד שדולג: {0}</sys:String>
-    <sys:String x:Key="Str_RedactFind_Results_One">תוצאות: {0}, ב-{1} עמודים</sys:String>
-    <sys:String x:Key="Str_Opened_One">{0} נפתח ({1} עמודים)</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results_One">תוצאות: {0}, ב-{1} עמוד</sys:String>
+    <sys:String x:Key="Str_Opened_One">{0} נפתח ({1} עמוד)</sys:String>
     <sys:String x:Key="Str_Opened_Few">{0} נפתח ({1} עמודים)</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnly_One">{0} נפתח לקריאה בלבד עקב הגבלות של הבעלים ({1} עמודים)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly_One">{0} נפתח לקריאה בלבד עקב הגבלות של הבעלים ({1} עמוד)</sys:String>
     <sys:String x:Key="Str_OpenedReadOnly_Few">{0} נפתח לקריאה בלבד עקב הגבלות של הבעלים ({1} עמודים)</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">{0} נפתח לקריאה בלבד עקב טבלת XRef לא סטנדרטית ({1} עמודים)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef_One">{0} נפתח לקריאה בלבד עקב טבלת XRef לא סטנדרטית ({1} עמוד)</sys:String>
     <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">{0} נפתח לקריאה בלבד עקב טבלת XRef לא סטנדרטית ({1} עמודים)</sys:String>
-    <sys:String x:Key="Str_OpenedRepaired_One">נפתח עותק מתוקן של {0}; יש לשמור כדי לשמור את השינויים ({1} עמודים)</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired_One">נפתח עותק מתוקן של {0}; יש לשמור כדי לשמור את השינויים ({1} עמוד)</sys:String>
     <sys:String x:Key="Str_OpenedRepaired_Few">נפתח עותק מתוקן של {0}; יש לשמור כדי לשמור את השינויים ({1} עמודים)</sys:String>
-    <sys:String x:Key="Str_OpenedRasterRepair_One">נפתח תיקון מרוסטר של {0}; יש לשמור כדי לשמור את השינויים ({1} עמודים)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair_One">נפתח תיקון מרוסטר של {0}; יש לשמור כדי לשמור את השינויים ({1} עמוד)</sys:String>
     <sys:String x:Key="Str_OpenedRasterRepair_Few">נפתח תיקון מרוסטר של {0}; יש לשמור כדי לשמור את השינויים ({1} עמודים)</sys:String>
-    <sys:String x:Key="Str_Rotated_One">עמודים שסובבו: {0}</sys:String>
+    <sys:String x:Key="Str_Rotated_One">{0} עמוד סובב</sys:String>
     <sys:String x:Key="Str_Rotated_Few">עמודים שסובבו: {0}</sys:String>
-    <sys:String x:Key="Str_Cropped_One">עמודים שנחתכו: {0}</sys:String>
+    <sys:String x:Key="Str_Cropped_One">{0} עמוד נחתך</sys:String>
     <sys:String x:Key="Str_Cropped_Few">עמודים שנחתכו: {0}</sys:String>
-    <sys:String x:Key="Str_RemovedCrop_One">CropBox הוסר מ-{0} עמודים</sys:String>
-    <sys:String x:Key="Str_Extracted_One">{0} עמודים חולצו אל {1}</sys:String>
+    <sys:String x:Key="Str_RemovedCrop_One">CropBox הוסר מ-{0} עמוד</sys:String>
+    <sys:String x:Key="Str_Extracted_One">{0} עמוד חולץ אל {1}</sys:String>
     <sys:String x:Key="Str_Extracted_Few">{0} עמודים חולצו אל {1}</sys:String>
-    <sys:String x:Key="Str_Deleted_One">{0} עמודים נמחקו, נותרו {1}</sys:String>
-    <sys:String x:Key="Str_Printed_One">{0} עמודים נשלחו למדפסת</sys:String>
+    <sys:String x:Key="Str_Deleted_One">{0} עמוד נמחק, נותרו {1}</sys:String>
+    <sys:String x:Key="Str_Printed_One">{0} עמוד נשלח למדפסת</sys:String>
     <sys:String x:Key="Str_Printed_Few">{0} עמודים נשלחו למדפסת</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">במסמך זה יש {0} עמודים בגודל שאינו נתמך על ידי Adobe Reader (3 עד 14,400 נקודות לכל צד), ו-Adobe מציג אותם כעמודים ריקים.
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">במסמך זה יש {0} עמוד בגודל שאינו נתמך על ידי Adobe Reader (3 עד 14,400 נקודות לכל צד), ו-Adobe מציג אותו כעמוד ריק.
 
-לשנות את קנה המידה שלהם לגודל נתמך? מראה העמודים והיחסים ביניהם יישמרו.</sys:String>
+לשנות את קנה המידה שלו לגודל נתמך? מראה העמוד והפרופורציות שלו יישמרו.</sys:String>
     <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">במסמך זה יש {0} עמודים בגודל שאינו נתמך על ידי Adobe Reader (3 עד 14,400 נקודות לכל צד), ו-Adobe מציג אותם כעמודים ריקים.
 
 לשנות את קנה המידה שלהם לגודל נתמך? מראה העמודים והיחסים ביניהם יישמרו.</sys:String>
-    <sys:String x:Key="Str_Stamp_Applied_One">הוטבעה חותמת על {0} עמודים</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied_One">הוטבעה חותמת על {0} עמוד</sys:String>
     <sys:String x:Key="Str_Stamp_Applied_Few">הוטבעה חותמת על {0} עמודים</sys:String>
-    <sys:String x:Key="Str_Stamp_Cleared_One">האזור נוקה ב-{0} עמודים</sys:String>
-    <sys:String x:Key="Str_DocumentTools_TocInserted_One">נוספו {0} עמודי תוכן עניינים</sys:String>
-    <sys:String x:Key="Str_Split_OneSummary_One">{0} עמודים בקובץ PDF אחד</sys:String>
-    <sys:String x:Key="Str_Divide_Done_One">{0} עמודים פוצלו ל-{1}</sys:String>
-    <sys:String x:Key="Str_Scan_Done_One">{0} עמודים נסרקו</sys:String>
-    <sys:String x:Key="Str_Scan_Partial_One">הסריקה לא הושלמה. {0} עמודים שוחזרו.</sys:String>
-    <sys:String x:Key="Str_Macro_Redacted_One">הושחרו {0} אזורים ב-{1} עמודים.</sys:String>
-    <sys:String x:Key="Str_Macro_Redacted_OneArea">הושחרו {0} אזורים ב-{1} עמודים.</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared_One">האזור נוקה ב-{0} עמוד</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted_One">נוסף {0} עמוד תוכן עניינים</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary_One">{0} עמוד בקובץ PDF אחד</sys:String>
+    <sys:String x:Key="Str_Divide_Done_One">{0} עמוד פוצל ל-{1}</sys:String>
+    <sys:String x:Key="Str_Scan_Done_One">{0} עמוד נסרק</sys:String>
+    <sys:String x:Key="Str_Scan_Partial_One">הסריקה לא הושלמה. {0} עמוד שוחזר.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_One">הושחרו {0} אזורים ב-{1} עמוד.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted_OneArea">הושחר {0} אזור ב-{1} עמוד.</sys:String>
 </ResourceDictionary>
