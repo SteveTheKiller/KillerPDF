@@ -30,6 +30,7 @@ namespace KillerPDF.Screens
         internal AppView(Host host)
         {
             Host = host;
+            Proofing.Use(host);
             Kit = MakeKit();
             _root.Children.AddRange([_document, _front]);
             Content = new Panel { Children = { _grain, _root } };

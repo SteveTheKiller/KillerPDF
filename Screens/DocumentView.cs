@@ -94,6 +94,8 @@ namespace KillerPDF.Screens
         {
             (Found, FoundAt) = ([], -1);
             file.Name = File.Name;
+            // The proof is how the document is shown, not part of it, so a change or Undo keeps it.
+            file.Proof = File.Proof;
             File = file;
             Changed = !ReferenceEquals(file.Bytes, _saved);
         }
@@ -1195,6 +1197,7 @@ namespace KillerPDF.Screens
             Tool("DocumentTools_ProductionLayouts", "pages", () => ProductionPage.Card(_app));
             if (Marks.CanEdit(_reading.File.Document))
                 Tool("DocumentTools_DataMerge", "table", () => _ = DataMergePage.Start(_app));
+            Tool("CM_Title", "theme", () => _app.Show(new ColorManagementPage(_app)));
             Tool("DocumentTools_Macros", "settings", () => _app.Show(new MacroListPage(_app)));
             Tool("Guided_Title", "tick", () => GuidedPage.Open(_app));
             Tool("DocumentTools_FormData", "textbox", () => ToolCards.FormData(_app));

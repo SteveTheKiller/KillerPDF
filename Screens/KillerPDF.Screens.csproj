@@ -45,6 +45,7 @@
     <Compile Include="..\Services\LocalizedReports.cs" LinkBase="Desktop" />
     <Compile Include="..\Services\AppDataPaths.cs;..\Services\Signing\CertificateCatalog.cs" LinkBase="Desktop" />
     <Compile Include="..\Services\PdfMacroStore.cs;..\Services\PdfMacroExportFiles.cs" LinkBase="Desktop" />
+    <Compile Include="..\Services\ProofProfileLibrary.cs;..\Services\ProofPresetLibrary.cs" LinkBase="Desktop" />
     <Compile Include="..\Linux\Compat\Tesseract.cs" Link="Ocr\Tesseract.cs" />
   </ItemGroup>
 

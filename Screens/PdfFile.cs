@@ -46,6 +46,9 @@ namespace KillerPDF.Screens
         /// <summary>The file's name. Save As gives it the new one.</summary>
         internal string Name { get; set; }
 
+        /// <summary>The soft proof the pages are shown through, from Color management, or none.</summary>
+        internal KillerPdf.Engine.ColorManagement.PdfDocumentProofSettings? Proof { get; set; }
+
         /// <summary>The file as it is now, with every change in it. A change is added to the end of the file,
         /// so what was there before, signatures too, is kept, and a locked file stays locked. Without changes
         /// it is the file exactly as it came.</summary>
@@ -143,8 +146,20 @@ namespace KillerPDF.Screens
         {
             width = Math.Clamp(width, 1, PdfRenderOptions.MaximumDimension);
             int height = Math.Clamp(HeightAt(page, width), 1, PdfRenderOptions.MaximumDimension);
+            var options = Proofing.Apply(new PdfRenderOptions(width, height) { Proof = Proof });
+            if (Proof is { Enabled: true })
+            {
+                // A proof is drawn in full color precision and brought back to the screen's sRGB, as the desktop
+                // draws one, with its gamut warnings marked when they are asked for.
+                PdfRenderedFrame frame;
+                lock (_rendering)
+                {
+                    cancel.ThrowIfCancellationRequested();
+                    frame = _renderer.RenderFrame(page, options, cancel);
+                }
+                return new(frame.WithGamutWarningsMarked(cancel).ToSrgbBgra32(cancel), frame.Width, frame.Height);
+            }
             var pixels = new byte[checked(width * height * 4)];
-            var options = new PdfRenderOptions(width, height);
             lock (_rendering)
             {
                 cancel.ThrowIfCancellationRequested();
