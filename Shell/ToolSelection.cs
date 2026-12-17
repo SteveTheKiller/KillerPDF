@@ -433,7 +433,13 @@ namespace KillerPDF.Shell
             _sidebarAutoToggling = true;
             try
             {
-                if (hasDoc && _sidebarCollapsed && _sidebarAutoCollapsed)
+#if SINGLEVIEW
+                // A phone has no room beside the page, so the panel waits for the rail's arrow.
+                bool roomBeside = ActualWidth >= 600;
+#else
+                bool roomBeside = true;
+#endif
+                if (hasDoc && _sidebarCollapsed && _sidebarAutoCollapsed && roomBeside)
                 {
                     _sidebarAutoCollapsed = false;
                     SidebarToggle_Click(this, new RoutedEventArgs());          // open the rail for the document
