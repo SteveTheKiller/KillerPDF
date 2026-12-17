@@ -1,0 +1,91 @@
+#!/bin/bash
+# Check the killerpdf packages and run the command line from each, without installing anything.
+#   Linux/test-packages.sh <folder build\build-deb.ps1 wrote to> <version>
+# Needs dpkg-deb, rpm, rpm2cpio, cpio and tar.
+set -euo pipefail
+folder=$(realpath "$1") version=$2
+package=$folder/killerpdf_${version}_amd64.deb
+rpmfile=$folder/killerpdf-${version}-1.x86_64.rpm
+tarball=$folder/killerpdf-${version}-linux-x86_64.tar.gz
+for f in "$package" "$rpmfile" "$tarball"; do [ -f "$f" ] || { echo "FAIL: $f was not built" >&2; exit 1; }; done
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+fail() { echo "FAIL: $1" >&2; exit 1; }
+id=net.killerpdf.KillerPDF
+
+dpkg-deb --contents "$package" > "$work/contents"
+if awk '$2 != "root/root"' "$work/contents" | grep -q .; then fail "a packaged file does not belong to root"; fi
+if awk '$1 !~ /^l/ && (substr($1, 6, 1) == "w" || substr($1, 9, 1) == "w")' "$work/contents" | grep -q .; then fail "another account can change a packaged file"; fi
+if grep -E '\.(dbg|pdb|xml)$' "$work/contents" | grep -qv '/usr/share/metainfo/'; then fail "the package carries debug files"; fi
+[ "$(dpkg-deb --field "$package" Version)" = "$version" ] || fail "the package version is not $version"
+scripts=$(dpkg-deb --ctrl-tarfile "$package" | tar -t | grep -E '/(pre|post)(inst|rm)$' || true)
+[ -z "$scripts" ] || fail "the package runs scripts as root: $scripts"
+depends=$(dpkg-deb --field "$package" Depends)
+# Ubuntu 22.04 has glibc 2.35 and ICU 70, and Debian 12 has glibc 2.36 and ICU 72.
+needs=$(sed -n 's/.*libc6 (>= \([0-9.]*\)).*/\1/p' <<< "$depends")
+[ -n "$needs" ] && dpkg --compare-versions "$needs" le 2.35 || fail "the app needs glibc ${needs:-of an unknown version}, and Ubuntu 22.04 has 2.35"
+for icu in libicu70 libicu72; do grep -q "$icu\b" <<< "$depends" || fail "the package does not accept $icu"; done
+
+root=$work/root
+dpkg-deb --extract "$package" "$root"
+app=$root/opt/KillerPDF
+[ "$(readlink "$root/usr/bin/killerpdf")" = /opt/KillerPDF/KillerPDF ] || fail "killerpdf is not on the PATH"
+entry=$root/usr/share/applications/$id.desktop
+[ "$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$entry")" = killerpdf ] || fail "the menu entry does not start killerpdf"
+[ -x "$app/KillerPDF" ] || fail "the program is not in the package"
+[ -f "$root/usr/share/icons/hicolor/256x256/apps/$(sed -n 's/^Icon=//p' "$entry").png" ] || fail "the menu entry's icon is missing"
+for notice in copyright THIRD-PARTY-NOTICES.txt THIRD-PARTY-NOTICES-LINUX.txt; do
+    [ -s "$root/usr/share/doc/killerpdf/$notice" ] || fail "$notice is missing"
+done
+grep -q "GNU GENERAL PUBLIC LICENSE" "$root/usr/share/doc/killerpdf/copyright" || fail "the license is incomplete"
+
+# The command is started through a link, as it is from /usr/bin, with no display and a new account.
+ln -s "$app/KillerPDF" "$work/killerpdf"
+mkdir -p "$work/home" "$work/elsewhere"
+cd "$work/elsewhere"
+run() { env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$work/killerpdf" "$@"; }
+[ "$(run --version)" = "$version" ] || fail "the installed app is version $(run --version)"
+echo "PASS: the .deb is complete, belongs to root, runs no scripts, and its command line works."
+
+# The RPM holds the same files as the .deb, runs no scripts, and asks for glibc 2.35 at most and libraries by soname.
+# A Debian or Ubuntu builder has no RPM database, so queries use an empty one of their own.
+mkdir "$work/rpmdb"
+rpm() { command rpm --dbpath "$work/rpmdb" "$@"; }
+[ "$(rpm -qp --qf '%{VERSION}' "$rpmfile")" = "$version" ] || fail "the RPM version is not $version"
+[ -z "$(rpm -qp --scripts "$rpmfile")" ] || fail "the RPM runs scripts: $(rpm -qp --scripts "$rpmfile")"
+rpm -qp --qf '[%{FILEUSERNAME}:%{FILEGROUPNAME} %{FILEMODES:perms} %{FILENAMES}\n]' "$rpmfile" > "$work/rpm-files"
+if grep -v '^root:root ' "$work/rpm-files" | grep -q .; then fail "a file in the RPM does not belong to root"; fi
+if awk '$2 !~ /^l/ && (substr($2, 6, 1) == "w" || substr($2, 9, 1) == "w")' "$work/rpm-files" | grep -q .; then fail "another account can change a file in the RPM"; fi
+(cd "$root" && find opt usr ! -type d | sed 's:^:/:' | sort) > "$work/deb-list"
+awk '$2 !~ /^d/ { print $3 }' "$work/rpm-files" | sort > "$work/rpm-list"
+diff "$work/deb-list" "$work/rpm-list" > "$work/list-diff" || fail "the RPM and the .deb hold different files: $(head -20 "$work/list-diff")"
+rpm -qp --requires "$rpmfile" > "$work/rpm-requires"
+rneeds=$(grep -oP 'GLIBC_\K[0-9.]+' "$work/rpm-requires" | sort -V | tail -1)
+dpkg --compare-versions "${rneeds:-9}" le 2.35 || fail "the RPM needs glibc ${rneeds:-of an unknown version}"
+grep -q 'libicuuc.so.70' "$work/rpm-requires" && grep -q 'libicuuc.so.78' "$work/rpm-requires" || fail "the RPM does not accept ICU 70 to 78"
+# What the app carries itself is never asked of the system or offered to it.
+bundled=$(find "$app" -name '*.so*' -printf '%f\n' | sed 's/\.so.*//' | sort -u)
+for lib in $bundled; do
+    if grep -q "^$lib\.so" "$work/rpm-requires"; then fail "the RPM asks for $lib, which it carries itself"; fi
+done
+if rpm -qp --provides "$rpmfile" | grep -q '\.so'; then fail "the RPM offers libraries it carries: $(rpm -qp --provides "$rpmfile")"; fi
+mkdir "$work/rpmroot"
+(cd "$work/rpmroot" && rpm2cpio "$rpmfile" | cpio -idm --quiet)
+for f in $(cat "$work/deb-list"); do
+    [ -L "$root$f" ] || cmp -s "$root$f" "$work/rpmroot$f" || fail "$f differs between the RPM and the .deb"
+done
+echo "PASS: the RPM holds the .deb's files, belongs to root, runs no scripts, and its requirements are portable."
+
+# The tarball is one KillerPDF folder owned by root, and the app runs from wherever it is unpacked.
+tar -tvzf "$tarball" > "$work/tar-list"
+if awk '$2 != "root/root" && $2 != "0/0"' "$work/tar-list" | grep -q .; then fail "a file in the tarball does not belong to root"; fi
+if awk '$1 !~ /^l/ && (substr($1, 6, 1) == "w" || substr($1, 9, 1) == "w")' "$work/tar-list" | grep -q .; then fail "another account can change a file in the tarball"; fi
+if tar -tzf "$tarball" | grep -v '^KillerPDF/' | grep -q .; then fail "the tarball has files outside its KillerPDF folder"; fi
+mkdir "$work/untar"
+tar -xzf "$tarball" -C "$work/untar"
+for f in KillerPDF "$id.desktop" "$id.png" doc/copyright doc/THIRD-PARTY-NOTICES.txt; do [ -e "$work/untar/KillerPDF/$f" ] || fail "the tarball has no $f"; done
+(cd "$app" && find . ! -type d | sort) > "$work/app-list"
+(cd "$work/untar/KillerPDF" && find . ! -type d ! -path './doc/*' ! -name "$id.desktop" ! -name "$id.png" | sort) > "$work/tar-app-list"
+diff "$work/app-list" "$work/tar-app-list" > /dev/null || fail "the tarball's app files are not the package's"
+[ "$(env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$work/untar/KillerPDF/KillerPDF" --version)" = "$version" ] || fail "the unpacked app is not version $version"
+echo "PASS: the tarball is one root-owned KillerPDF folder and its command line works."

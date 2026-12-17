@@ -55,8 +55,9 @@ A completed full dry run writes `bin/Release/net10.0-windows/publish/release-val
 and retains the engine and desktop TRX files beside it. A dry run started with an older
 script has no reusable record. An unsigned dry run cannot authorize reuse.
 
-The same run builds the Linux `.deb` and AppImage into the publish folder. That needs Python on
-the PATH and WSL with `squashfs-tools`, `dpkg` and `binutils`; the script checks for them before
+The same run builds the Linux `.deb`, `.rpm`, `.tar.gz` and AppImage into the publish folder, and
+`Linux/test-packages.sh` checks the first three. That needs Python on the PATH and WSL with
+`squashfs-tools`, `dpkg`, `binutils`, `rpm` and `cpio`; the script checks for them before
 it builds or signs anything. The Linux packages carry no Authenticode signature. Their hashes
 are in `SHA256SUMS.txt` and in the dry-run record.
 

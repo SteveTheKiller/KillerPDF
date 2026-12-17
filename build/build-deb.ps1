@@ -1,5 +1,9 @@
 #Requires -Version 5.1
-# Builds killerpdf_<version>_amd64.deb for Debian, Ubuntu and their relatives. Needs WSL with dpkg and binutils.
+# Builds the Linux packages that hold the AppDir's files in /opt/KillerPDF, and checks them with Linux\test-packages.sh:
+#   killerpdf_<version>_amd64.deb              for Debian, Ubuntu and their relatives
+#   killerpdf-<version>-1.x86_64.rpm           for Fedora, openSUSE and their relatives
+#   killerpdf-<version>-linux-x86_64.tar.gz    a KillerPDF folder that runs where it is unpacked
+# Needs WSL with dpkg, binutils, rpm (rpmbuild, rpm2cpio), cpio and gzip.
 param(
     [string]$Configuration = 'Release',
     [string]$OutputDir,
@@ -25,12 +29,40 @@ $appDir = Join-Path $WorkDir 'AppDir'
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $appDir 'usr\lib\killerpdf\KillerPDF.dll')).ProductVersion
 
 New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
-$output = Join-Path $OutputDir "killerpdf_${version}_amd64.deb"
-# The shell that runs this one does not forgive a Windows line ending.
-$packer = Join-Path $WorkDir 'pack-deb.sh'
-[IO.File]::WriteAllText($packer, [IO.File]::ReadAllText((Join-Path $projectDir 'Linux\Deb\pack.sh')).Replace("`r", ''), (New-Object Text.UTF8Encoding $false))
-& wsl.exe --exec bash (ConvertTo-WslPath $packer) (ConvertTo-WslPath $appDir) $version (ConvertTo-WslPath $output)
-if ($LASTEXITCODE -ne 0) { throw 'Packing the .deb failed.' }
-$hash = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowerInvariant()
-Write-Host ("KillerPDF {0}: {1} ({2:N1} MB)" -f $version, $output, ((Get-Item -LiteralPath $output).Length / 1MB))
-Write-Host "SHA-256: $hash"
+foreach ($tool in 'rpmbuild', 'rpm2cpio', 'cpio', 'gzip') {
+    & wsl.exe --exec which $tool | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "WSL did not find $tool. The Linux packages need the rpm, cpio and gzip packages there." }
+}
+# The package, the RPM and the tarball are made from the same files, and each name goes with its packer.
+$packages = [ordered]@{
+    "killerpdf_${version}_amd64.deb"            = 'Linux\Deb\pack.sh'
+    "killerpdf-${version}-1.x86_64.rpm"         = 'Linux\Rpm\pack.sh'
+    "killerpdf-${version}-linux-x86_64.tar.gz"  = 'Linux\Tarball\pack.sh'
+}
+$deb = Join-Path $OutputDir "killerpdf_${version}_amd64.deb"
+foreach ($name in $packages.Keys) {
+    $output = Join-Path $OutputDir $name
+    # An older file must not stand in for one this run did not make.
+    if ([IO.File]::Exists($output)) { [IO.File]::Delete($output) }
+    # The shell that runs this one does not forgive a Windows line ending.
+    $packer = Join-Path $WorkDir ('pack-' + ($packages[$name] -split '\\')[1] + '.sh')
+    [IO.File]::WriteAllText($packer, [IO.File]::ReadAllText((Join-Path $projectDir $packages[$name])).Replace("`r", ''), (New-Object Text.UTF8Encoding $false))
+    # The AppDir goes to the .deb's packer, and the .deb goes to the others.
+    $packed = if ($name -eq "killerpdf_${version}_amd64.deb") { $appDir } else { $deb }
+    & wsl.exe --exec bash (ConvertTo-WslPath $packer) (ConvertTo-WslPath $packed) $version (ConvertTo-WslPath $output)
+    if ($LASTEXITCODE -ne 0) { throw "Packing $name failed." }
+    if (-not [IO.File]::Exists($output)) { throw "Packing $name left no file." }
+}
+
+# The checks run on Linux, from copies of the files, and install nothing.
+$tester = Join-Path $WorkDir 'test-packages.sh'
+[IO.File]::WriteAllText($tester, [IO.File]::ReadAllText((Join-Path $projectDir 'Linux\test-packages.sh')).Replace("`r", ''), (New-Object Text.UTF8Encoding $false))
+& wsl.exe --exec bash (ConvertTo-WslPath $tester) (ConvertTo-WslPath $OutputDir) $version
+if ($LASTEXITCODE -ne 0) { throw 'The Linux package checks failed. Their output is above.' }
+
+foreach ($name in $packages.Keys) {
+    $output = Join-Path $OutputDir $name
+    $hash = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowerInvariant()
+    Write-Host ("KillerPDF {0}: {1} ({2:N1} MB)" -f $version, $output, ((Get-Item -LiteralPath $output).Length / 1MB))
+    Write-Host "SHA-256: $hash"
+}
