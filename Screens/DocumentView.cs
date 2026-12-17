@@ -378,6 +378,7 @@ namespace KillerPDF.Screens
             _scroller.Offset = default;
             Size(keep: true);
             ShowHead();
+            Views.Keep(_reading);
         }
 
         private static string ViewIcon(PageView view) => view switch
@@ -949,6 +950,7 @@ namespace KillerPDF.Screens
             _thumbsButton = k.Button(new Panel(), k.W["Sidebar_TwoPageThumbnails"], () =>
             {
                 _reading.TwoThumbs = !_reading.TwoThumbs;
+                Views.Keep(_reading);
                 Choose(PanelMode.Pages, slide: false);
             }, 44);
             _thumbsButton.VerticalAlignment = VerticalAlignment.Center;

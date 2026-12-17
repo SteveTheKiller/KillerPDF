@@ -393,7 +393,7 @@ namespace KillerPDF.Screens
             Switch(W["NoRecentSetting"], null, Options.Is(NoRecent), on =>
             {
                 Options.Set(NoRecent, on);
-                if (on) Recents.Clear();
+                if (on) { Recents.Clear(); Views.Clear(); }
             });
 
             var clear = K.Button(K.Text(W["ClearAllData"], 16, "WarnBrush", TextWrapping.NoWrap), W["ClearAllData"], () => _ = ClearAll(), 48);

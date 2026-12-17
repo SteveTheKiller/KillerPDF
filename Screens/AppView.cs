@@ -292,6 +292,7 @@ namespace KillerPDF.Screens
         {
             CloseAll();
             Reading = reading;
+            Views.Apply(reading);
             if (reading.Source.Bookmark is { } bookmark) Recents.Add(reading.File.Name, bookmark);
             ShowReading();
         }

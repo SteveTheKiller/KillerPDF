@@ -109,6 +109,24 @@ namespace KillerPDF.Screens.Tests
         });
 
         [Fact]
+        public Task EachDocumentOpensTheWayItWasReadAndANewOneTheWayChosenLast() => Phone.Run(async phone =>
+        {
+            var first = new Disk("First.pdf", Fixtures.Sized(5), "key-first");
+            var second = new Disk("Second.pdf", Fixtures.Sized(4), "key-second");
+            await phone.Open(first.Picked);
+            await Choose(phone, "View_Single");
+            // The grid is for finding a page, so the way it was read is what is kept.
+            await Choose(phone, "View_Grid");
+            await phone.Open(second.Picked);
+            Assert.Equal(PageView.Single, phone.App.Reading!.View);
+            await Choose(phone, "View_TwoPageContinuous");
+            await phone.Open(first.Picked);
+            Assert.Equal(PageView.Single, phone.App.Reading!.View);
+            await phone.Open(second.Picked);
+            Assert.Equal(PageView.SideBySide, phone.App.Reading!.View);
+        });
+
+        [Fact]
         public Task MarkingFromTheGridGoesBackToReading() => Phone.Run(async phone =>
         {
             var view = await Open(phone);
