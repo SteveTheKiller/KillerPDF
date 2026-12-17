@@ -1084,7 +1084,11 @@ namespace KillerPDF.Screens
         private Control Outline()
         {
             var k = _app.Kit;
-            if (_reading.File.Outline.Count == 0) return Empty(k.W["Phone_NoOutline"]);
+            // As on the desktop, an outline can be edited where the file can.
+            bool editable = Marks.CanEdit(_reading.File.Document);
+            var adding = k.Row(k.W["Ctx_BmAdd"], () => _ = OutlineEditing.Add(_app, null), "plus");
+            if (_reading.File.Outline.Count == 0)
+                return editable ? List(new StackPanel { Children = { Empty(k.W["Phone_NoOutline"]), adding } }) : Empty(k.W["Phone_NoOutline"]);
             var list = new StackPanel();
             void Add(IReadOnlyList<PdfBookmarkInfo> items, int level)
             {
@@ -1092,13 +1096,26 @@ namespace KillerPDF.Screens
                 {
                     string title = string.IsNullOrWhiteSpace(item.Title) ? k.W["Outline_Untitled"] : item.Title;
                     var row = k.Row(title, () => { if (item.DestinationPageIndex is { } page) Go(page); });
-                    row.Margin = new(level * 16, 0, 0, 0);
                     row.IsEnabled = item.DestinationPageIndex != null;
-                    list.Children.Add(row);
+                    if (!editable) { row.Margin = new(level * 16, 0, 0, 0); list.Children.Add(row); }
+                    else
+                    {
+                        // The bookmark's menu beside it, so a tap on the row still goes to its page.
+                        var more = k.IconButton("more", title + ": " + k.W["CustomizeToolbar_More"], () => Dialogs.List(_app, title, OutlineEditing.Actions(_app, item)), 18);
+                        var line = new Grid { ColumnDefinitions = new("*,Auto"), Margin = new(level * 16, 0, 0, 0), Children = { row } };
+                        Grid.SetColumn(more, 1);
+                        line.Children.Add(more);
+                        list.Children.Add(line);
+                    }
                     Add(item.Children, level + 1);
                 }
             }
             Add(_reading.File.Outline, 0);
+            if (editable)
+            {
+                list.Children.Add(adding);
+                list.Children.Add(k.Row(k.W["Ctx_BmDeleteAll"], () => _ = OutlineEditing.DeleteAll(_app), "trash"));
+            }
             return List(list);
         }
 
