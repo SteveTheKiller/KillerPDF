@@ -15,7 +15,23 @@ namespace KillerFamily.Compat;
 public static class ViewHost
 {
     /// <summary>The view's content: the open windows, the last one on top.</summary>
-    public static Panel Root { get; } = new() { Background = null };
+    public static Panel Root { get; } = KeptClear(new() { Background = null });
+
+    // The phone's own bars and cutouts sit over the view's edges, so the windows keep out of them.
+    private static Panel KeptClear(Panel root)
+    {
+        root.AttachedToVisualTree += (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(root)?.InsetsManager is not { } insets) return;
+            // While the bars change, Avalonia reports them in screen pixels for a moment and then settles on the view's units
+            // without saying so again, so they are read again once the layout has run.
+            void Fit() { if (root.Margin != insets.SafeAreaPadding) root.Margin = insets.SafeAreaPadding; }
+            Fit();
+            insets.SafeAreaChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(Fit, Avalonia.Threading.DispatcherPriority.Background);
+            root.LayoutUpdated += (_, _) => Fit();
+        };
+        return root;
+    }
 
     /// <summary>The windows that are open, oldest first.</summary>
     public static IReadOnlyList<ViewWindow> Open => [.. Root.Children.OfType<ViewWindow>()];

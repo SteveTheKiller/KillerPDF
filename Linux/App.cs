@@ -211,6 +211,12 @@ public partial class App
         Visual.ClipToBoundsProperty.OverrideDefaultValue<Avalonia.Controls.Button>(false);
         Visual.ClipToBoundsProperty.OverrideDefaultValue<UserControl>(false);   // the viewer's pane shadow falls outside it
         if (!UriParser.IsKnownScheme("pack")) UriParser.Register(new GenericUriParser(GenericUriParserOptions.GenericAuthority), "pack", -1);
+        // The grain is a tile its own size, unstretched. Avalonia draws an unstretched picture at its pixel size, so on a
+        // scaled screen each tile covered only part of its place and the grain broke into squares. A tile that fills its place
+        // is the same picture at any scale.
+        Avalonia.Media.TileBrush.StretchProperty.OverrideMetadata<Avalonia.Media.ImageBrush>(new Avalonia.StyledPropertyMetadata<Avalonia.Media.Stretch>(
+            Avalonia.Media.Stretch.Uniform, coerce: (brush, stretch) => stretch == Avalonia.Media.Stretch.None && ((Avalonia.Media.ImageBrush)brush).TileMode == Avalonia.Media.TileMode.Tile ? Avalonia.Media.Stretch.Fill : stretch));
+        Avalonia.Media.TileBrush.TileModeProperty.Changed.AddClassHandler<Avalonia.Media.ImageBrush>((brush, _) => brush.CoerceValue(Avalonia.Media.TileBrush.StretchProperty));
     }
 
     internal static FontManagerOptions Fonts => new()
