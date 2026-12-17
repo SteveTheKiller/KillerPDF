@@ -583,7 +583,11 @@ def main():
     os.makedirs(out, exist_ok=True)
     wanted = set()
     for rel in open(listing, encoding='utf-8-sig').read().splitlines():
-        rel = rel.strip().replace('\\', '/').removeprefix('../')
+        rel = rel.strip()
+        # A whole path is the same file named from the repository, which the lists above use.
+        if os.path.isabs(rel):
+            rel = os.path.relpath(rel, ROOT)
+        rel = rel.replace('\\', '/').removeprefix('../')
         if not rel:
             continue
         path = os.path.join(ROOT, rel)

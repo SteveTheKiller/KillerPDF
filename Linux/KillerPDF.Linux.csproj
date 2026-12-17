@@ -36,95 +36,10 @@
     <!-- The engine picks its JPEG 2000 library by the machine that builds it, so a build made on Windows has to bring Linux's. -->
     <None Include="..\third_party\OpenJPEG\linux-x64\libopenjp2.so" Link="libopenjp2.so" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- The desktop's own start: the window, the command line and the scripted check. Everything else is KillerPDF.Avalonia.targets,
+       which the Android app imports too. -->
   <ItemGroup>
-    <Shared Include="..\Controls\Viewer\*.cs;..\Features\IShellServices.cs;..\Features\Viewer\*.cs;..\Features\Search\*.cs;..\Models\*.cs;..\Services\**\*.cs" />
-    <Shared Include="..\Controls\SafeCanvas.cs;..\Controls\TabFaceCache.cs;..\Controls\GlyphContentConverter.cs;..\Controls\FormToggleSurface.cs" />
-    <Shared Include="..\Controls\AccessibleControls.cs" />
-    <Shared Include="..\Controls\DragCursors.cs;..\Controls\ToolOptionsLayout.cs;..\Controls\NoticePlacement.cs;..\Controls\PreviewSpreads.cs;..\Controls\CardCorners.cs;..\Controls\CombTextBox.cs;..\Controls\SafeWrapPanel.cs;..\Controls\RetroTabBorder.cs;..\Controls\TrashPolkaInk.cs;..\Controls\GrainTexture.cs;..\Controls\LayoutRace.cs;..\Controls\ScaledDialogFit.cs;..\Controls\TooltipTextConverter.cs;..\Controls\TabTitleScroll.cs;..\Controls\CapCenterMargin.cs" />
-    <Shared Include="..\Controls\CardBuilder.cs;..\Controls\WheelScroll.cs;..\Controls\SidebarPageBinding.cs;..\Controls\ColumnFlowPanel.cs;..\Controls\PageThumbnailSpreadPanel.cs;..\Controls\GlyphInk.cs;..\Controls\SideArrow.cs" />
-    <!-- The window's own files, for the parts a reader uses: see KEEP in wpf2cs.py. -->
-    <Shared Include="..\Shell\SidebarSide.cs;..\Shell\RailOrder.cs;..\Shell\SidebarOutline.cs;..\Shell\OutlineDrag.cs;..\Shell\FieldPresetMenu.cs;..\Shell\SidebarPanels.cs;..\Shell\SidebarLayout.cs;..\Shell\PageListScrollBar.cs;..\Shell\ToolSelection.cs;..\Shell\PageOperations.cs;..\Shell\KeyboardShortcuts.cs;..\Shell\ShortcutGestures.cs;..\Shell\ShortcutsOverlay.cs;..\Shell\ShortcutCustomize.cs" />
-    <Shared Include="..\Shell\ToolMenuPlacement.cs;..\Shell\ToolMenuIcons.cs;..\Shell\ContextMenu.cs;..\Shell\ObjectCard.cs;..\Shell\PageCard.cs;..\Shell\PageArrangement.cs;..\Shell\ToolbarLayout.cs;..\Shell\AnnotationCard.cs;..\Shell\PictureCard.cs;..\Shell\Comments.cs;..\Shell\ParagraphEditing.cs" />
-    <Shared Include="..\Shell\MainWindow.xaml.cs;..\Shell\FullScreen.cs;..\Shell\FileOperations.cs;..\Shell\TempReload.cs;..\Shell\DirtyTracking.cs;..\Shell\ReduceSize.cs;..\Shell\WindowChrome.cs;..\Shell\Ocr.cs;..\Shell\CertifiedFormSave.cs;..\Shell\SaveAsFormats.cs;..\Shell\DocumentOperationOrigin.cs" />
-    <!-- Two documents side by side, dragging a tab between them, and comparing them. -->
-    <Shared Include="..\App.xaml.cs;..\App.SessionStore.cs;..\Shell\SessionRestore.cs;..\Shell\ExternalOpen.cs;..\Shell\TabTearOut.cs;..\Shell\WindowTeardown.cs;..\Shell\SplitPane.cs;..\Shell\PaneDrag.cs;..\Shell\WindowFloor.cs;..\Shell\TabPlacement.cs;..\Shell\PdfComparison.cs;..\Shell\ComparisonBarDock.cs" />
-    <Shared Include="..\Controls\FileDialog.xaml.cs;..\Controls\FileDialog.Listing.cs;..\Controls\FileDialog.NewFolder.cs;..\Controls\FileDialog.PinOrder.cs;..\Controls\FolderNameRule.cs;..\Controls\Picker.cs;..\Controls\PickerAcceptRule.cs;..\Controls\PickerListingWork.cs;..\Controls\FolderTree.cs;..\Controls\ComboDrop.cs;..\Controls\PickerBorder.cs;..\Controls\ConfirmDialog.xaml.cs;..\Controls\DialogChrome.cs;..\Controls\Anim.cs;..\Controls\FadeCompletion.cs" />
-    <!-- The frame and parts every dialog is made of, and the dialogs brought in so far. -->
-    <Shared Include="..\Controls\KillerDialog.cs;..\Controls\DialogFrame.cs;..\Controls\DialogParts.cs;..\Controls\DialogTitleText.cs;..\Controls\DialogScale.cs;..\Controls\UiKit.cs;..\Controls\WindowFx.cs;..\Controls\DeletePagesDialog.cs;..\Controls\BlankPageDialog.cs" />
-    <!-- The editing tools and the row of options each one shows. -->
-    <Shared Include="..\Shell\AnnotationBars.cs;..\Shell\Shapes.cs;..\Shell\TextSettingsBar.cs;..\Shell\MeasureBar.cs;..\Shell\ReplacementLayerBar.cs;..\Controls\ToolOptionsBar.cs;..\Controls\ToolOptionsControls.cs;..\Controls\MeasureScaleDialog.cs;..\Controls\MeasurementReportDialog.cs;..\Controls\ColorPickerDialog.cs" />
-    <Shared Include="..\Controls\RedactionPropertiesDialog.cs;..\Controls\RedactionFinishDialog.cs;..\Controls\RedactionFindDialog.cs;..\Controls\FieldBorderDialog.cs;..\Controls\TextFieldPresetsDialog.cs;..\Controls\CommentsDialog.cs;..\Controls\ImageAssetPickerDialog.cs;..\Controls\ParagraphEditDialog.cs;..\Controls\DocumentInfoDialog.cs" />
-    <!-- The toolbar, the find bar, the footer and the theme picker. -->
-    <Shared Include="..\Shell\ImportAndZip.cs;..\Shell\ToolbarStyle.cs;..\Shell\ToolbarStyle.Extras.cs;..\Shell\SettingsPanel.cs;..\Shell\Search.cs;..\Shell\ThemeFlyout.cs;..\Shell\FlyoutPlacement.cs;..\Controls\ThemePicker.cs;..\Controls\FilmGrainTip.cs;..\Controls\CustomizeToolbarDialog.cs;..\Controls\FooterCorner.cs;..\Controls\FooterLink.cs" />
-    <!-- The title bar: its buttons, the tool search, the window card and the Tools card. -->
-    <Shared Include="..\Shell\ToolSearch.cs;..\Shell\Chrome.cs;..\Shell\PageNavigation.cs;..\Shell\AppScale.cs;..\Shell\AppScale.Extras.cs;..\Shell\SystemMenu.cs;..\Shell\SystemMenu.Extras.cs;..\Shell\TitleBarToolbarCard.cs" />
-    <!-- Merging, inserting and extracting pages, and the copies a document is saved out as. -->
-    <Shared Include="..\Shell\DragDrop.cs;..\Shell\ThumbnailBoxSelection.cs;..\Shell\InsertPages.cs;..\Shell\TableExport.cs;..\Shell\RasterizeRegion.cs;..\Shell\ExportLossReview.cs" />
-    <Shared Include="..\Controls\MergeFilesDialog.cs;..\Controls\InsertPagesDialog.cs;..\Controls\TwinPageBoxes.cs;..\Controls\SplitDialog.cs;..\Controls\FlattenOptionsDialog.cs;..\Controls\BusyProgressPanel.cs;..\Controls\ReduceSizeDialog.cs" />
-    <Shared Include="..\Controls\ExportDocumentDialog.cs;..\Controls\ExportImagesDialog.cs;..\Controls\TableExportDialog.cs;..\Controls\ImportReviewDialog.cs;..\Controls\ProtectDocumentDialog.cs;..\Controls\SignDialogLayout.cs" />
-    <!-- Dividing spreads, turning part of a page into a picture, and lifting a picture off it. -->
-    <Shared Include="..\Shell\DivideSpreads.cs;..\Shell\ExtractImage.cs;..\Controls\SpreadDivideDialog.cs;..\Controls\RasterizeRegionDialog.cs;..\Controls\ExtractImageDialog.cs" />
-    <!-- Stamps and signatures. -->
-    <Shared Include="..\Shell\Signing.cs;..\Shell\SignaturePlacement.cs;..\Shell\SignatureEditor.cs;..\Shell\Stamps.cs;..\Shell\TextStamps.cs;..\Controls\StampWindow.cs;..\Controls\StampInput.cs;..\Controls\TextStampDialogs.cs;..\Controls\PageWindowLayout.cs;..\Controls\PageWindowSizing.cs;..\Controls\PageNavButtons.cs;..\Controls\SwatchRow.cs;..\Controls\SideArrow.cs;..\Shell\Rotate.cs;..\Controls\TransformWindow.cs" />
-    <!-- The sidebar's comments, attachments, layers and signatures, and the dialogs they open. -->
-    <Shared Include="..\Shell\DocumentTools.cs;..\Shell\Certificates.cs;..\Shell\ExpandedShortcuts.cs;..\Controls\AttachmentEditorDialog.cs;..\Controls\LayerEditorDialog.cs;..\Controls\DocumentReportDialog.cs;..\Controls\SignDocumentDialog.cs;..\Controls\CertificateCatalogDialog.cs" />
-    <!-- The Document tools panel's own dialogs. -->
-    <Shared Include="..\Shell\ToolBadge.cs;..\Controls\TableOfContentsDialog.cs;..\Controls\InitialViewDialog.cs;..\Controls\PortfolioEditorDialog.cs;..\Controls\PortfolioStructureDialog.cs;..\Controls\NavigationRepairDialog.cs;..\Controls\BookmarkDetectionDialog.cs;..\Controls\BookmarkReviewDialog.cs;..\Controls\PageLabelsDialog.cs" />
-    <Shared Include="..\Shell\ProductionTools.cs;..\Shell\DataExchange.cs;..\Shell\SeparationPreview.cs;..\Shell\AccessibilityReview.cs;..\Shell\AccessibilityRepairs.cs;..\Shell\ColorManagement.cs;..\Shell\DocumentRepairs.cs;..\Shell\FormTools.cs;..\Shell\GuidedTasks.cs;..\Shell\Macros.cs;..\Shell\MacroDataMerge.cs;..\Shell\BatchWorkflows.cs" />
-    <Shared Include="..\Controls\AccessibilityReviewDialog.cs;..\Controls\BatesBatchDialog.cs;..\Controls\ColorManagementDialog.cs;..\Controls\CommandLauncher.cs;..\Controls\DataMergeDialog.cs;..\Controls\DocumentCommandDialog.cs;..\Controls\DocumentListDialog.cs;..\Controls\DocumentValuesDialog.cs;..\Controls\FormRecognitionReviewDialog.cs;..\Controls\GuidedTasksDialog.cs;..\Controls\MacroDialog.cs;..\Controls\MacroStepEditor.cs;..\Controls\ProductionLayoutDialog.cs;..\Controls\ProductionPreviewDialog.cs;..\Controls\SeparationPreviewDialog.cs" />
-    <!-- The shortcuts card and its keyboard map, the language menu, App Settings and About. Kit/AppServices.cs answers for updates and signatures. -->
-    <Shared Include="..\Shell\KeyboardMapOverlay.cs;..\Shell\ShortcutToggle.cs;..\Controls\ShortcutCustomizeDialog.cs;..\Controls\OverlayFocus.cs;..\Shell\Language.cs;..\Shell\Language.Extras.cs;..\Controls\LanguageMenu.cs;..\Controls\LanguageFlags.cs" />
-    <Shared Include="..\Shell\AppSettings.cs;..\Controls\AppSettingsDialog.cs;..\Shell\About.cs;..\Shell\About.Extras.cs;..\Shell\WhatsNew.cs;..\Features\About\*.cs" />
-    <Shared Remove="..\Features\About\IUpdateRestartHandoff.cs;..\Features\About\InstalledUpdateCommand.cs" />
-    <Shared Remove="..\Services\CodeSignature.cs;..\Services\ReleaseIdentity.cs;..\Services\ExecutableDeployment.cs;..\Services\ShippedLanguages.cs" />
-    <!-- The print window. Compat/Printing.cs answers for the printers through CUPS. -->
-    <Shared Include="..\Controls\PrintPreviewWindow.cs" />
-    <!-- The command line. Platform/CommandLine.cs has the parts that differ here, and says what is not in yet. -->
-    <Shared Include="..\Features\Cli\*.cs" />
-    <Shared Remove="..\Features\Cli\ShellPrintFailure.Dialog.cs" />
-    <!-- Scanning, through SANE (Platform/Scanning.cs), and the folders a macro runs on by itself (Platform/WatchedFolders.cs). -->
-    <Shared Include="..\Shell\ScanToPdf.cs;..\Controls\ScanDialog.cs;..\App.WatchedFolders.cs;..\Shell\WatchedFolders.cs;..\Controls\WatchedFolderDialog.cs" />
-    <!-- EPUB and DjVu books, and Word and Excel files. -->
-    <Shared Include="..\Shell\NativeDocuments.cs;..\Shell\NativePagination.cs;..\Shell\NativeConversion.cs;..\Shell\ConvertDocument.cs;..\Controls\NativePdfConversionDialog.cs;..\Controls\NativeDiagnosticsDialog.cs" />
-    <!-- Windows only: the printer driver's own window, XPS pages, the Tesseract natives, the GPU page window. -->
-    <Shared Remove="..\Services\PrintRasterDocument.cs;..\Services\PrinterDriverProperties.cs" />
-    <Shared Remove="..\Services\OcrNativeBootstrap.cs;..\Services\Signing\WindowsCertificateStore.cs" />
-    <!-- Reading scanned pages. Compat/Tesseract.cs stands in for the Tesseract package, over the distribution's own library. -->
-    <Shared Include="..\Features\Ocr\*.cs;..\Controls\ScanTextReviewDialog.cs" />
-    <!-- Not needed to read a document; each comes in with the feature that uses it. -->
-    <Shared Remove="..\Services\ShellIcons.cs;..\Services\ImagesToPdfCommand.cs;..\Services\ImagesToPdfCommand.Run.cs;..\Services\PageDragCursor.cs;..\Services\StartupRegistration.cs;..\Services\UpdateService.cs;..\Services\UpdateService.Extras.cs;..\Services\UpdateTargetChoice.cs;..\Services\KeyLayout.cs;..\Services\TrustedUpdate.cs;..\Services\UpdateImagePublication.cs" />
-    <Shared Remove="..\Services\Presentation\ViewportOcclusion.cs;..\Services\Presentation\ViewportClipKey.cs;..\Services\Presentation\Windows*.cs;..\Controls\Viewer\PdfViewer.Presentation.cs;..\Controls\Viewer\HighlighterLook.cs;..\Features\Viewer\MainWindowViewerElements.cs" />
+    <Own Include="*.cs" />
   </ItemGroup>
-  <!-- Kit is KillerUI's Linux/Kit, copied whole and never edited. A file in Compat with the same name as one in Kit is the
-       fuller version this viewer needs, and takes its place. The other kit files come in with the features that use them. -->
-  <ItemGroup>
-    <Own Include="*.cs;Compat\*.cs;Platform\*.cs" />
-    <Own Include="Kit\FileDialog.Linux.cs;Kit\ShellIcons.cs;Kit\AppIcon.cs;Kit\AppServices.cs;Kit\KeptTrayIcon.cs;Kit\ThemeMotif.cs;Kit\Compat\Attached.cs;Kit\Compat\Grids.cs;Kit\Compat\Text.cs" />
-  </ItemGroup>
-  <!-- The WPF XAML is translated into gen before every build; nothing under gen is edited or committed. -->
-  <ItemGroup>
-    <AvaloniaXaml Include="App.axaml" />
-    <!-- What's new reads this version's notes from here. -->
-    <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="CHANGELOG.md" />
-    <AvaloniaResource Include="..\Fonts\*.ttf" Link="Fonts\%(Filename)%(Extension)" />
-    <!-- The kit's icons and this app's own in one font: see icons.py. -->
-    <AvaloniaResource Include="KillerIcons.ttf" Link="Fonts\KillerIcons.ttf" />
-    <AvaloniaResource Include="..\Resources\open_hand.cur;..\Resources\closed_hand.cur;..\Resources\kp-icon.png;..\Resources\kp-icon.ico;..\Resources\app-icon-master.png" Link="Resources\%(Filename)%(Extension)" />
-  </ItemGroup>
-  <Target Name="TranslateXaml" BeforeTargets="PrepareForBuild">
-    <Exec Command="&quot;$(PythonExe)&quot; &quot;$(MSBuildThisFileDirectory)wpf2ava.py&quot;" StandardOutputImportance="low" />
-    <ItemGroup>
-      <TranslatedXaml Include="$(MSBuildThisFileDirectory)gen\**\*.axaml" />
-      <AvaloniaXaml Include="@(TranslatedXaml)" Link="%(RecursiveDir)%(Filename).xaml" />
-      <Compile Include="$(MSBuildThisFileDirectory)gen\**\*.cs" />
-    </ItemGroup>
-  </Target>
-  <Target Name="TranslateShared" BeforeTargets="BeforeCompile;CoreCompile">
-    <WriteLinesToFile File="$(IntermediateOutputPath)shared.txt" Lines="@(Shared)" Overwrite="true" WriteOnlyWhenDifferent="true" />
-    <Exec Command="&quot;$(PythonExe)&quot; &quot;$(MSBuildThisFileDirectory)wpf2cs.py&quot; &quot;$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)'))shared.txt&quot; &quot;$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)'))cs&quot;" />
-    <ItemGroup>
-      <Compile Include="$(IntermediateOutputPath)cs\*.cs" />
-      <Compile Include="@(Own)" />
-    </ItemGroup>
-  </Target>
+  <Import Project="KillerPDF.Avalonia.targets" />
 </Project>

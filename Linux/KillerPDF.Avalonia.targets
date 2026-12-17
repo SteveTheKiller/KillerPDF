@@ -1,0 +1,99 @@
+<Project>
+  <!-- The Windows app's own code and XAML, translated for Avalonia. The Linux app and the Android app both import this, so the
+       two run the same KillerPDF and can never take a different list of files. KpRoot is the repository, so the paths hold
+       from any project that imports this. -->
+  <PropertyGroup>
+    <KpRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</KpRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Shared Include="$(KpRoot)Controls\Viewer\*.cs;$(KpRoot)Features\IShellServices.cs;$(KpRoot)Features\Viewer\*.cs;$(KpRoot)Features\Search\*.cs;$(KpRoot)Models\*.cs;$(KpRoot)Services\**\*.cs" />
+    <Shared Include="$(KpRoot)Controls\SafeCanvas.cs;$(KpRoot)Controls\TabFaceCache.cs;$(KpRoot)Controls\GlyphContentConverter.cs;$(KpRoot)Controls\FormToggleSurface.cs" />
+    <Shared Include="$(KpRoot)Controls\AccessibleControls.cs" />
+    <Shared Include="$(KpRoot)Controls\DragCursors.cs;$(KpRoot)Controls\ToolOptionsLayout.cs;$(KpRoot)Controls\NoticePlacement.cs;$(KpRoot)Controls\PreviewSpreads.cs;$(KpRoot)Controls\CardCorners.cs;$(KpRoot)Controls\CombTextBox.cs;$(KpRoot)Controls\SafeWrapPanel.cs;$(KpRoot)Controls\RetroTabBorder.cs;$(KpRoot)Controls\TrashPolkaInk.cs;$(KpRoot)Controls\GrainTexture.cs;$(KpRoot)Controls\LayoutRace.cs;$(KpRoot)Controls\ScaledDialogFit.cs;$(KpRoot)Controls\TooltipTextConverter.cs;$(KpRoot)Controls\TabTitleScroll.cs;$(KpRoot)Controls\CapCenterMargin.cs" />
+    <Shared Include="$(KpRoot)Controls\CardBuilder.cs;$(KpRoot)Controls\WheelScroll.cs;$(KpRoot)Controls\SidebarPageBinding.cs;$(KpRoot)Controls\ColumnFlowPanel.cs;$(KpRoot)Controls\PageThumbnailSpreadPanel.cs;$(KpRoot)Controls\GlyphInk.cs;$(KpRoot)Controls\SideArrow.cs" />
+    <!-- The window's own files, for the parts a reader uses: see KEEP in wpf2cs.py. -->
+    <Shared Include="$(KpRoot)Shell\SidebarSide.cs;$(KpRoot)Shell\RailOrder.cs;$(KpRoot)Shell\SidebarOutline.cs;$(KpRoot)Shell\OutlineDrag.cs;$(KpRoot)Shell\FieldPresetMenu.cs;$(KpRoot)Shell\SidebarPanels.cs;$(KpRoot)Shell\SidebarLayout.cs;$(KpRoot)Shell\PageListScrollBar.cs;$(KpRoot)Shell\ToolSelection.cs;$(KpRoot)Shell\PageOperations.cs;$(KpRoot)Shell\KeyboardShortcuts.cs;$(KpRoot)Shell\ShortcutGestures.cs;$(KpRoot)Shell\ShortcutsOverlay.cs;$(KpRoot)Shell\ShortcutCustomize.cs" />
+    <Shared Include="$(KpRoot)Shell\ToolMenuPlacement.cs;$(KpRoot)Shell\ToolMenuIcons.cs;$(KpRoot)Shell\ContextMenu.cs;$(KpRoot)Shell\ObjectCard.cs;$(KpRoot)Shell\PageCard.cs;$(KpRoot)Shell\PageArrangement.cs;$(KpRoot)Shell\ToolbarLayout.cs;$(KpRoot)Shell\AnnotationCard.cs;$(KpRoot)Shell\PictureCard.cs;$(KpRoot)Shell\Comments.cs;$(KpRoot)Shell\ParagraphEditing.cs" />
+    <Shared Include="$(KpRoot)Shell\MainWindow.xaml.cs;$(KpRoot)Shell\FullScreen.cs;$(KpRoot)Shell\FileOperations.cs;$(KpRoot)Shell\TempReload.cs;$(KpRoot)Shell\DirtyTracking.cs;$(KpRoot)Shell\ReduceSize.cs;$(KpRoot)Shell\WindowChrome.cs;$(KpRoot)Shell\Ocr.cs;$(KpRoot)Shell\CertifiedFormSave.cs;$(KpRoot)Shell\SaveAsFormats.cs;$(KpRoot)Shell\DocumentOperationOrigin.cs" />
+    <!-- Two documents side by side, dragging a tab between them, and comparing them. -->
+    <Shared Include="$(KpRoot)App.xaml.cs;$(KpRoot)App.SessionStore.cs;$(KpRoot)Shell\SessionRestore.cs;$(KpRoot)Shell\ExternalOpen.cs;$(KpRoot)Shell\TabTearOut.cs;$(KpRoot)Shell\WindowTeardown.cs;$(KpRoot)Shell\SplitPane.cs;$(KpRoot)Shell\PaneDrag.cs;$(KpRoot)Shell\WindowFloor.cs;$(KpRoot)Shell\TabPlacement.cs;$(KpRoot)Shell\PdfComparison.cs;$(KpRoot)Shell\ComparisonBarDock.cs" />
+    <Shared Include="$(KpRoot)Controls\FileDialog.xaml.cs;$(KpRoot)Controls\FileDialog.Listing.cs;$(KpRoot)Controls\FileDialog.NewFolder.cs;$(KpRoot)Controls\FileDialog.PinOrder.cs;$(KpRoot)Controls\FolderNameRule.cs;$(KpRoot)Controls\Picker.cs;$(KpRoot)Controls\PickerAcceptRule.cs;$(KpRoot)Controls\PickerListingWork.cs;$(KpRoot)Controls\FolderTree.cs;$(KpRoot)Controls\ComboDrop.cs;$(KpRoot)Controls\PickerBorder.cs;$(KpRoot)Controls\ConfirmDialog.xaml.cs;$(KpRoot)Controls\DialogChrome.cs;$(KpRoot)Controls\Anim.cs;$(KpRoot)Controls\FadeCompletion.cs" />
+    <!-- The frame and parts every dialog is made of, and the dialogs brought in so far. -->
+    <Shared Include="$(KpRoot)Controls\KillerDialog.cs;$(KpRoot)Controls\DialogFrame.cs;$(KpRoot)Controls\DialogParts.cs;$(KpRoot)Controls\DialogTitleText.cs;$(KpRoot)Controls\DialogScale.cs;$(KpRoot)Controls\UiKit.cs;$(KpRoot)Controls\WindowFx.cs;$(KpRoot)Controls\DeletePagesDialog.cs;$(KpRoot)Controls\BlankPageDialog.cs" />
+    <!-- The editing tools and the row of options each one shows. -->
+    <Shared Include="$(KpRoot)Shell\AnnotationBars.cs;$(KpRoot)Shell\Shapes.cs;$(KpRoot)Shell\TextSettingsBar.cs;$(KpRoot)Shell\MeasureBar.cs;$(KpRoot)Shell\ReplacementLayerBar.cs;$(KpRoot)Controls\ToolOptionsBar.cs;$(KpRoot)Controls\ToolOptionsControls.cs;$(KpRoot)Controls\MeasureScaleDialog.cs;$(KpRoot)Controls\MeasurementReportDialog.cs;$(KpRoot)Controls\ColorPickerDialog.cs" />
+    <Shared Include="$(KpRoot)Controls\RedactionPropertiesDialog.cs;$(KpRoot)Controls\RedactionFinishDialog.cs;$(KpRoot)Controls\RedactionFindDialog.cs;$(KpRoot)Controls\FieldBorderDialog.cs;$(KpRoot)Controls\TextFieldPresetsDialog.cs;$(KpRoot)Controls\CommentsDialog.cs;$(KpRoot)Controls\ImageAssetPickerDialog.cs;$(KpRoot)Controls\ParagraphEditDialog.cs;$(KpRoot)Controls\DocumentInfoDialog.cs" />
+    <!-- The toolbar, the find bar, the footer and the theme picker. -->
+    <Shared Include="$(KpRoot)Shell\ImportAndZip.cs;$(KpRoot)Shell\ToolbarStyle.cs;$(KpRoot)Shell\ToolbarStyle.Extras.cs;$(KpRoot)Shell\SettingsPanel.cs;$(KpRoot)Shell\Search.cs;$(KpRoot)Shell\ThemeFlyout.cs;$(KpRoot)Shell\FlyoutPlacement.cs;$(KpRoot)Controls\ThemePicker.cs;$(KpRoot)Controls\FilmGrainTip.cs;$(KpRoot)Controls\CustomizeToolbarDialog.cs;$(KpRoot)Controls\FooterCorner.cs;$(KpRoot)Controls\FooterLink.cs" />
+    <!-- The title bar: its buttons, the tool search, the window card and the Tools card. -->
+    <Shared Include="$(KpRoot)Shell\ToolSearch.cs;$(KpRoot)Shell\Chrome.cs;$(KpRoot)Shell\PageNavigation.cs;$(KpRoot)Shell\AppScale.cs;$(KpRoot)Shell\AppScale.Extras.cs;$(KpRoot)Shell\SystemMenu.cs;$(KpRoot)Shell\SystemMenu.Extras.cs;$(KpRoot)Shell\TitleBarToolbarCard.cs" />
+    <!-- Merging, inserting and extracting pages, and the copies a document is saved out as. -->
+    <Shared Include="$(KpRoot)Shell\DragDrop.cs;$(KpRoot)Shell\ThumbnailBoxSelection.cs;$(KpRoot)Shell\InsertPages.cs;$(KpRoot)Shell\TableExport.cs;$(KpRoot)Shell\RasterizeRegion.cs;$(KpRoot)Shell\ExportLossReview.cs" />
+    <Shared Include="$(KpRoot)Controls\MergeFilesDialog.cs;$(KpRoot)Controls\InsertPagesDialog.cs;$(KpRoot)Controls\TwinPageBoxes.cs;$(KpRoot)Controls\SplitDialog.cs;$(KpRoot)Controls\FlattenOptionsDialog.cs;$(KpRoot)Controls\BusyProgressPanel.cs;$(KpRoot)Controls\ReduceSizeDialog.cs" />
+    <Shared Include="$(KpRoot)Controls\ExportDocumentDialog.cs;$(KpRoot)Controls\ExportImagesDialog.cs;$(KpRoot)Controls\TableExportDialog.cs;$(KpRoot)Controls\ImportReviewDialog.cs;$(KpRoot)Controls\ProtectDocumentDialog.cs;$(KpRoot)Controls\SignDialogLayout.cs" />
+    <!-- Dividing spreads, turning part of a page into a picture, and lifting a picture off it. -->
+    <Shared Include="$(KpRoot)Shell\DivideSpreads.cs;$(KpRoot)Shell\ExtractImage.cs;$(KpRoot)Controls\SpreadDivideDialog.cs;$(KpRoot)Controls\RasterizeRegionDialog.cs;$(KpRoot)Controls\ExtractImageDialog.cs" />
+    <!-- Stamps and signatures. -->
+    <Shared Include="$(KpRoot)Shell\Signing.cs;$(KpRoot)Shell\SignaturePlacement.cs;$(KpRoot)Shell\SignatureEditor.cs;$(KpRoot)Shell\Stamps.cs;$(KpRoot)Shell\TextStamps.cs;$(KpRoot)Controls\StampWindow.cs;$(KpRoot)Controls\StampInput.cs;$(KpRoot)Controls\TextStampDialogs.cs;$(KpRoot)Controls\PageWindowLayout.cs;$(KpRoot)Controls\PageWindowSizing.cs;$(KpRoot)Controls\PageNavButtons.cs;$(KpRoot)Controls\SwatchRow.cs;$(KpRoot)Controls\SideArrow.cs;$(KpRoot)Shell\Rotate.cs;$(KpRoot)Controls\TransformWindow.cs" />
+    <!-- The sidebar's comments, attachments, layers and signatures, and the dialogs they open. -->
+    <Shared Include="$(KpRoot)Shell\DocumentTools.cs;$(KpRoot)Shell\Certificates.cs;$(KpRoot)Shell\ExpandedShortcuts.cs;$(KpRoot)Controls\AttachmentEditorDialog.cs;$(KpRoot)Controls\LayerEditorDialog.cs;$(KpRoot)Controls\DocumentReportDialog.cs;$(KpRoot)Controls\SignDocumentDialog.cs;$(KpRoot)Controls\CertificateCatalogDialog.cs" />
+    <!-- The Document tools panel's own dialogs. -->
+    <Shared Include="$(KpRoot)Shell\ToolBadge.cs;$(KpRoot)Controls\TableOfContentsDialog.cs;$(KpRoot)Controls\InitialViewDialog.cs;$(KpRoot)Controls\PortfolioEditorDialog.cs;$(KpRoot)Controls\PortfolioStructureDialog.cs;$(KpRoot)Controls\NavigationRepairDialog.cs;$(KpRoot)Controls\BookmarkDetectionDialog.cs;$(KpRoot)Controls\BookmarkReviewDialog.cs;$(KpRoot)Controls\PageLabelsDialog.cs" />
+    <Shared Include="$(KpRoot)Shell\ProductionTools.cs;$(KpRoot)Shell\DataExchange.cs;$(KpRoot)Shell\SeparationPreview.cs;$(KpRoot)Shell\AccessibilityReview.cs;$(KpRoot)Shell\AccessibilityRepairs.cs;$(KpRoot)Shell\ColorManagement.cs;$(KpRoot)Shell\DocumentRepairs.cs;$(KpRoot)Shell\FormTools.cs;$(KpRoot)Shell\GuidedTasks.cs;$(KpRoot)Shell\Macros.cs;$(KpRoot)Shell\MacroDataMerge.cs;$(KpRoot)Shell\BatchWorkflows.cs" />
+    <Shared Include="$(KpRoot)Controls\AccessibilityReviewDialog.cs;$(KpRoot)Controls\BatesBatchDialog.cs;$(KpRoot)Controls\ColorManagementDialog.cs;$(KpRoot)Controls\CommandLauncher.cs;$(KpRoot)Controls\DataMergeDialog.cs;$(KpRoot)Controls\DocumentCommandDialog.cs;$(KpRoot)Controls\DocumentListDialog.cs;$(KpRoot)Controls\DocumentValuesDialog.cs;$(KpRoot)Controls\FormRecognitionReviewDialog.cs;$(KpRoot)Controls\GuidedTasksDialog.cs;$(KpRoot)Controls\MacroDialog.cs;$(KpRoot)Controls\MacroStepEditor.cs;$(KpRoot)Controls\ProductionLayoutDialog.cs;$(KpRoot)Controls\ProductionPreviewDialog.cs;$(KpRoot)Controls\SeparationPreviewDialog.cs" />
+    <!-- The shortcuts card and its keyboard map, the language menu, App Settings and About. Kit/AppServices.cs answers for updates and signatures. -->
+    <Shared Include="$(KpRoot)Shell\KeyboardMapOverlay.cs;$(KpRoot)Shell\ShortcutToggle.cs;$(KpRoot)Controls\ShortcutCustomizeDialog.cs;$(KpRoot)Controls\OverlayFocus.cs;$(KpRoot)Shell\Language.cs;$(KpRoot)Shell\Language.Extras.cs;$(KpRoot)Controls\LanguageMenu.cs;$(KpRoot)Controls\LanguageFlags.cs" />
+    <Shared Include="$(KpRoot)Shell\AppSettings.cs;$(KpRoot)Controls\AppSettingsDialog.cs;$(KpRoot)Shell\About.cs;$(KpRoot)Shell\About.Extras.cs;$(KpRoot)Shell\WhatsNew.cs;$(KpRoot)Features\About\*.cs" />
+    <Shared Remove="$(KpRoot)Features\About\IUpdateRestartHandoff.cs;$(KpRoot)Features\About\InstalledUpdateCommand.cs" />
+    <Shared Remove="$(KpRoot)Services\CodeSignature.cs;$(KpRoot)Services\ReleaseIdentity.cs;$(KpRoot)Services\ExecutableDeployment.cs;$(KpRoot)Services\ShippedLanguages.cs" />
+    <!-- The print window. Compat/Printing.cs answers for the printers through CUPS. -->
+    <Shared Include="$(KpRoot)Controls\PrintPreviewWindow.cs" />
+    <!-- The command line. Platform/CommandLine.cs has the parts that differ here, and says what is not in yet. -->
+    <Shared Include="$(KpRoot)Features\Cli\*.cs" />
+    <Shared Remove="$(KpRoot)Features\Cli\ShellPrintFailure.Dialog.cs" />
+    <!-- Scanning, through SANE (Platform/Scanning.cs), and the folders a macro runs on by itself (Platform/WatchedFolders.cs). -->
+    <Shared Include="$(KpRoot)Shell\ScanToPdf.cs;$(KpRoot)Controls\ScanDialog.cs;$(KpRoot)App.WatchedFolders.cs;$(KpRoot)Shell\WatchedFolders.cs;$(KpRoot)Controls\WatchedFolderDialog.cs" />
+    <!-- EPUB and DjVu books, and Word and Excel files. -->
+    <Shared Include="$(KpRoot)Shell\NativeDocuments.cs;$(KpRoot)Shell\NativePagination.cs;$(KpRoot)Shell\NativeConversion.cs;$(KpRoot)Shell\ConvertDocument.cs;$(KpRoot)Controls\NativePdfConversionDialog.cs;$(KpRoot)Controls\NativeDiagnosticsDialog.cs" />
+    <!-- Windows only: the printer driver's own window, XPS pages, the Tesseract natives, the GPU page window. -->
+    <Shared Remove="$(KpRoot)Services\PrintRasterDocument.cs;$(KpRoot)Services\PrinterDriverProperties.cs" />
+    <Shared Remove="$(KpRoot)Services\OcrNativeBootstrap.cs;$(KpRoot)Services\Signing\WindowsCertificateStore.cs" />
+    <!-- Reading scanned pages. Compat/Tesseract.cs stands in for the Tesseract package, over the distribution's own library. -->
+    <Shared Include="$(KpRoot)Features\Ocr\*.cs;$(KpRoot)Controls\ScanTextReviewDialog.cs" />
+    <!-- Not needed to read a document; each comes in with the feature that uses it. -->
+    <Shared Remove="$(KpRoot)Services\ShellIcons.cs;$(KpRoot)Services\ImagesToPdfCommand.cs;$(KpRoot)Services\ImagesToPdfCommand.Run.cs;$(KpRoot)Services\PageDragCursor.cs;$(KpRoot)Services\StartupRegistration.cs;$(KpRoot)Services\UpdateService.cs;$(KpRoot)Services\UpdateService.Extras.cs;$(KpRoot)Services\UpdateTargetChoice.cs;$(KpRoot)Services\KeyLayout.cs;$(KpRoot)Services\TrustedUpdate.cs;$(KpRoot)Services\UpdateImagePublication.cs" />
+    <Shared Remove="$(KpRoot)Services\Presentation\ViewportOcclusion.cs;$(KpRoot)Services\Presentation\ViewportClipKey.cs;$(KpRoot)Services\Presentation\Windows*.cs;$(KpRoot)Controls\Viewer\PdfViewer.Presentation.cs;$(KpRoot)Controls\Viewer\HighlighterLook.cs;$(KpRoot)Features\Viewer\MainWindowViewerElements.cs" />
+  </ItemGroup>
+  <!-- Kit is KillerUI's Linux/Kit, copied whole and never edited. A file in Compat with the same name as one in Kit is the
+       fuller version this viewer needs, and takes its place. The other kit files come in with the features that use them. -->
+  <ItemGroup>
+    <Own Include="$(MSBuildThisFileDirectory)Compat\*.cs;$(MSBuildThisFileDirectory)Platform\*.cs" />
+    <Own Include="$(MSBuildThisFileDirectory)Kit\FileDialog.Linux.cs;$(MSBuildThisFileDirectory)Kit\ShellIcons.cs;$(MSBuildThisFileDirectory)Kit\AppIcon.cs;$(MSBuildThisFileDirectory)Kit\AppServices.cs;$(MSBuildThisFileDirectory)Kit\KeptTrayIcon.cs;$(MSBuildThisFileDirectory)Kit\ThemeMotif.cs;$(MSBuildThisFileDirectory)Kit\Compat\Attached.cs;$(MSBuildThisFileDirectory)Kit\Compat\Grids.cs;$(MSBuildThisFileDirectory)Kit\Compat\Text.cs" />
+  </ItemGroup>
+  <!-- The WPF XAML is translated into gen before every build; nothing under gen is edited or committed. -->
+  <ItemGroup>
+    <AvaloniaXaml Include="$(MSBuildThisFileDirectory)App.axaml" />
+    <!-- What's new reads this version's notes from here. -->
+    <EmbeddedResource Include="$(KpRoot)CHANGELOG.md" LogicalName="CHANGELOG.md" />
+    <AvaloniaResource Include="$(KpRoot)Fonts\*.ttf" Link="Fonts\%(Filename)%(Extension)" />
+    <!-- The kit's icons and this app's own in one font: see icons.py. -->
+    <AvaloniaResource Include="$(MSBuildThisFileDirectory)KillerIcons.ttf" Link="Fonts\KillerIcons.ttf" />
+    <AvaloniaResource Include="$(KpRoot)Resources\open_hand.cur;$(KpRoot)Resources\closed_hand.cur;$(KpRoot)Resources\kp-icon.png;$(KpRoot)Resources\kp-icon.ico;$(KpRoot)Resources\app-icon-master.png" Link="Resources\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="TranslateXaml" BeforeTargets="PrepareForBuild">
+    <Exec Command="&quot;$(PythonExe)&quot; &quot;$(MSBuildThisFileDirectory)wpf2ava.py&quot;" StandardOutputImportance="low" />
+    <ItemGroup>
+      <TranslatedXaml Include="$(MSBuildThisFileDirectory)gen\**\*.axaml" />
+      <AvaloniaXaml Include="@(TranslatedXaml)" Link="%(RecursiveDir)%(Filename).xaml" />
+      <Compile Include="$(MSBuildThisFileDirectory)gen\**\*.cs" />
+    </ItemGroup>
+  </Target>
+  <Target Name="TranslateShared" BeforeTargets="BeforeCompile;CoreCompile">
+    <WriteLinesToFile File="$(IntermediateOutputPath)shared.txt" Lines="@(Shared->'%(FullPath)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <Exec Command="&quot;$(PythonExe)&quot; &quot;$(MSBuildThisFileDirectory)wpf2cs.py&quot; &quot;$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)'))shared.txt&quot; &quot;$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)'))cs&quot;" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)cs\*.cs" />
+      <Compile Include="@(Own)" />
+    </ItemGroup>
+  </Target>
+</Project>
