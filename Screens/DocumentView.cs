@@ -722,6 +722,9 @@ namespace KillerPDF.Screens
         // Every page in sight is drawn again from the file as it is now. What is shown stays until then.
         // Pages that were added, taken out, moved or turned need places of other sizes, so the view is made
         // again around the page being read.
+        /// <summary>Draws every page again, as when the way pages are shown changed.</summary>
+        internal void Repaint() => Again();
+
         private void Again()
         {
             if (_slots.Count != File.Pages.Count || _slots.Any(s => _sizes[s.Index] != File.Pages[s.Index]))
@@ -1051,6 +1054,7 @@ namespace KillerPDF.Screens
                 Children =
                 {
                     k.Row(k.W.Name("TT_Open"), () => { _view.ShowPanel(false); _app.Open(); }, "open"),
+                    k.Row(k.W["KS_NewBlank"], () => { _view.ShowPanel(false); _app.Show(new BlankPage(_app)); }, "blank"),
                     k.Row(k.W.Name("TT_Save"), () => { _view.ShowPanel(false); _app.Save(); }, "save"),
                     k.Row(k.W.Name("TT_SaveAs"), () => { _view.ShowPanel(false); _app.SaveAs(); }, "saveas"),
                     k.Row(k.W.Name("TT_Search"), () => { _view.ShowPanel(false); _app.Show(new FindPage(_app)); }, "search"),
@@ -1064,6 +1068,7 @@ namespace KillerPDF.Screens
                 list.Children.Add(k.Row(k.W["Lbl_Signature"], () => { _view.ShowPanel(false); _app.Show(new SignaturesPage(_app)); }, "signature"));
                 list.Children.Add(k.Row(k.W.Name("Lbl_Image"), () => { _view.ShowPanel(false); _ = PlacePage.Picture(_app); }, "image"));
                 list.Children.Add(k.Row(k.W["TStamp_Section"], () => { _view.ShowPanel(false); _app.Show(new TextStampsPage(_app)); }, "stamp"));
+                list.Children.Add(k.Row(k.W["TT_ClearAnnotations"], () => { _view.ShowPanel(false); _ = Clearing.All(_app); }, "eraser"));
             }
             if (Marks.CanEdit(_reading.File.Document))
             {
@@ -1088,6 +1093,7 @@ namespace KillerPDF.Screens
             list.Children.Add(k.Row(k.W["Dlg_SaveFlattened"], () => { _view.ShowPanel(false); _app.Show(new FlattenPage(_app)); }, "flatten"));
             if (_app.Host.Camera != null) list.Children.Add(k.Row(k.W["Scan_Start"],() => { _view.ShowPanel(false); _app.Scan(); }, "camera"));
             list.Children.Add(k.Row(k.W["Theme"], () => Dialogs.Theme(_app), "theme"));
+            list.Children.Add(k.Row(k.W["DocInvertSetting"], () => Viewing.Choose(_app), "invert"));
             list.Children.Add(k.Row(k.W["Language"], () => Dialogs.Language(_app), "language"));
             list.Children.Add(k.Row(k.W.Name("TT_CloseFile"), _app.CloseDocument, "x"));
             return List(list);

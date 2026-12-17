@@ -31,6 +31,10 @@ namespace KillerPDF.Screens
                 camera.MinHeight = 50;
                 _actions.Children.Add(camera);
             }
+            var blank = K.Act("blank", W["KS_NewBlank"], () => App.Show(new BlankPage(App)), words: true);
+            blank.HorizontalAlignment = HorizontalAlignment.Stretch;
+            blank.MinHeight = 50;
+            _actions.Children.Add(blank);
             _all.Children.AddRange([_sign, _actions]);
             Arrange(sideways: false);
             Child = new DockPanel { Children = { Copyright(), Dialogs.Scroll(_all) } };

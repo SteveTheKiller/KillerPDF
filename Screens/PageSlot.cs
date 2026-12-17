@@ -134,7 +134,7 @@ namespace KillerPDF.Screens
                 try
                 {
                     var now = file();
-                    var picture = await Task.Run(() => now.Render(slot.Index, width, cancel), cancel);
+                    var picture = await Task.Run(() => Viewing.Shown(now, slot.Index, now.Render(slot.Index, width, cancel)), cancel);
                     if (!cancel.IsCancellationRequested) slot.Show(picture);
                 }
                 catch (OperationCanceledException) { return; }

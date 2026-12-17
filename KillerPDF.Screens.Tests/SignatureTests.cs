@@ -121,7 +121,7 @@ namespace KillerPDF.Screens.Tests
             using (var context = bitmap.CreateDrawingContext())
                 context.DrawEllipse(Brushes.Red, new Avalonia.Media.Pen(Brushes.Black, 6), new Point(width / 2.0, height / 2.0), width / 2.0 - 8, height / 2.0 - 8);
             using var into = new MemoryStream();
-            bitmap.Save(into);
+            bitmap.Save(into, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
             return into.ToArray();
         }
     }
