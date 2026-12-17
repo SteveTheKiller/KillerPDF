@@ -450,12 +450,14 @@
   }
 
   function highlightCommand(source) {
-    var pattern = /#[^\n]*|\/\/[^\n]*|'(?:''|[^'])*'|"(?:`.|[^"`])*"|\{(?:input|output)\}|\$[A-Za-z_][\w:]*(?:\.[A-Za-z_]\w*)?|--?[A-Za-z][\w-]*|(?:[A-Za-z]:\\|\.\\|\\\\)[^\s"']+|\b\d+(?:\.\d+)?\b|\b(?:powershell|pwsh|dotnet|winget|irm|Invoke-RestMethod|Set-ExecutionPolicy|PdfTool\.exe|benchmark_corpus\.ps1)\b|[=+*/<>]+/gi;
+    // A web address comes first, or its // would read as the start of a comment.
+    var pattern = /\bhttps?:\/\/[^\s"'|]+|#[^\n]*|\/\/[^\n]*|'(?:''|[^'])*'|"(?:`.|[^"`])*"|\{(?:input|output)\}|\$[A-Za-z_][\w:]*(?:\.[A-Za-z_]\w*)?|--?[A-Za-z][\w-]*|(?:[A-Za-z]:\\|\.\\|\\\\)[^\s"']+|\b\d+(?:\.\d+)?\b|\b(?:powershell|pwsh|dotnet|winget|irm|Invoke-RestMethod|Set-ExecutionPolicy|PdfTool\.exe|benchmark_corpus\.ps1)\b|[=+*/<>]+/gi;
     var output = '', last = 0, match;
     while ((match = pattern.exec(source))) {
       output += escapeCode(source.slice(last, match.index));
       var value = match[0], kind = 'command';
-      if (/^(?:#|\/\/)/.test(value)) kind = 'comment';
+      if (/^https?:/i.test(value)) kind = 'string';
+      else if (/^(?:#|\/\/)/.test(value)) kind = 'comment';
       else if (/^(?:'|")/.test(value)) kind = 'string';
       else if (/^(?:\{|\$)/.test(value)) kind = 'variable';
       else if (/^--?[A-Za-z]/.test(value)) kind = 'option';

@@ -38,25 +38,38 @@ Downloads and the [user guide](https://killerpdf.net/help) are at [killerpdf.net
 
 ### Linux
 
-The Linux build is a 64-bit app that carries its own .NET runtime. Download the package for your distribution from the [latest release](https://github.com/SteveTheKiller/KillerPDF/releases/latest) and install it from the folder you saved it in.
+The Linux build is a 64-bit app that carries its own .NET runtime. Add the Killer Tools repository once, and KillerPDF installs and updates with the rest of your system.
 
-On Ubuntu 22.04, Debian 12 and newer, use the .deb package:
-
-```sh
-sudo apt install ./KillerPDF-linux-amd64.deb
-```
-
-On Fedora and openSUSE, use the .rpm package:
+On Ubuntu and Debian, with apt:
 
 ```sh
-sudo dnf install ./KillerPDF-linux-x86_64.rpm
+curl -fsSL https://packages.killertools.net/killertools.gpg | sudo tee /usr/share/keyrings/killertools.gpg > /dev/null
+curl -fsSL https://packages.killertools.net/killertools.sources | sudo tee /etc/apt/sources.list.d/killertools.sources > /dev/null
+sudo apt update
+sudo apt install killerpdf
 ```
 
-Both packages put the app in /opt/KillerPDF, add a `killerpdf` command and add a menu entry and an icon. They run no scripts when they are installed or removed. Remove either one with `sudo apt remove killerpdf` or `sudo dnf remove killerpdf`.
+On Fedora, with dnf:
 
-On any other distribution, unpack the .tar.gz and run `KillerPDF` from its folder, or download the one-file [AppImage](https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage), make it executable with `chmod +x KillerPDF-x86_64.AppImage` and run it. Neither one needs installing.
+```sh
+sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo https://packages.killertools.net/killertools.repo
+sudo dnf install killerpdf
+```
 
-The Linux build has the same tools, themes, languages, shortcuts and command line as the Windows one. Printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. The Windows contrast themes and the `--verify` command are Windows only. The Linux build never checks for updates and cannot install one itself, so install a newer package over the old one or unpack a newer .tar.gz over the old folder.
+On openSUSE, with zypper:
+
+```sh
+sudo zypper addrepo https://packages.killertools.net/killertools.repo
+sudo zypper install killerpdf
+```
+
+You can also download a package from the [latest release](https://github.com/SteveTheKiller/KillerPDF/releases/latest) and install it from the folder you saved it in. Use the .deb on Ubuntu 22.04, Debian 12 and newer with `sudo apt install ./KillerPDF-linux-amd64.deb`, or the .rpm on Fedora and openSUSE with `sudo dnf install ./KillerPDF-linux-x86_64.rpm`. On any other distribution, unpack the .tar.gz and run `KillerPDF` from its folder, or download the one-file [AppImage](https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage), make it executable with `chmod +x KillerPDF-x86_64.AppImage` and run it. The AppImage and the .tar.gz need no installing.
+
+The packages put the app in /opt/KillerPDF, add a `killerpdf` command and add a menu entry and an icon. They run no scripts when they are installed or removed. Remove one with `sudo apt remove killerpdf`, `sudo dnf remove killerpdf` or `sudo zypper remove killerpdf`.
+
+The Linux build has the same tools, themes, languages, shortcuts and command line as the Windows one. Printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. The Windows contrast themes and the `--verify` command are Windows only.
+
+Installed from the Killer Tools repository, KillerPDF updates with the rest of the system. A .deb or .rpm installed by hand, the AppImage and the .tar.gz are updated by hand: install a newer package over the old one, replace the AppImage, or unpack a newer .tar.gz over the old folder. The app itself never checks GitHub for updates.
 
 ## Build and test
 
