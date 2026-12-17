@@ -31,7 +31,7 @@ namespace KillerPDF.Screens
             var titled = (DockPanel)Titled(W["Phone_ArrangePages"], _grid, _steps);
             _scroller = titled.Children.OfType<ScrollViewer>().Last();
             _scroller.ScrollChanged += (_, _) => DrawThumbs();
-            _foot = new Border
+            var foot = new Surface
             {
                 Child = _bar,
                 Background = K.Ground("BackgroundBrush"),
@@ -39,6 +39,8 @@ namespace KillerPDF.Screens
                 BorderThickness = new(0, 1, 0, 0),
                 Padding = new(4, 4),
             };
+            foot.Cover(K.P);
+            _foot = foot;
             Grid.SetRow(_foot, 1);
             Child = new Grid { RowDefinitions = new("*,Auto"), Children = { titled, _foot } };
             Build();

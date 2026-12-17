@@ -14,7 +14,7 @@ namespace KillerPDF.Screens
     /// (Screens/SketchPage.cs): a grid of tools, and under it how thick and in which color they draw. The
     /// chosen tool is solid. On a phone held sideways the tools are one row.
     /// </summary>
-    internal sealed class MarkBar : Border
+    internal sealed class MarkBar : Surface
     {
         private const double Small = 44;
         private static readonly double[] Widths = [1, 2, 4, 8];
@@ -63,6 +63,7 @@ namespace KillerPDF.Screens
             Background = k.Ground("BackgroundBrush");
             BorderBrush = k.P.Flat("MenuBorderBrush");
             BorderThickness = new(0, 1, 0, 0);
+            Cover(k.P);
             Follow();
         }
 

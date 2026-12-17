@@ -161,13 +161,14 @@ namespace KillerPDF.Screens
             _name.Margin = new(6, 0);
             AutomationProperties.SetHeadingLevel(_name, 1);
             ShowHead();
-            var top = new Border
+            var top = new Surface
             {
                 Child = _head,
                 Background = k.Ground("BackgroundBrush"),
                 BorderBrush = k.P.Flat("MenuBorderBrush"),
                 BorderThickness = new(0, 0, 0, 1),
             };
+            top.Cover(k.P);
             Children.Add(top);
 
             // The pages.
@@ -189,7 +190,7 @@ namespace KillerPDF.Screens
 
             _where = k.Text("", 13, "MenuTextBrush", TextWrapping.NoWrap);
             AutomationProperties.SetLiveSetting(_where, AutomationLiveSetting.Polite);
-            _wherePill = new Border
+            _wherePill = new Surface
             {
                 Child = _where,
                 Background = k.Ground("MenuBackgroundBrush"),
@@ -201,6 +202,7 @@ namespace KillerPDF.Screens
                 VerticalAlignment = VerticalAlignment.Bottom,
                 IsHitTestVisible = false,
             };
+            ((Surface)_wherePill).Cover(k.P);
 
             // A swipe in from the edge brings the panel, as the button does.
             var edge = new Border { Width = 18, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left };
@@ -830,7 +832,7 @@ namespace KillerPDF.Screens
             DockPanel.SetDock(_top, Dock.Top);
             _foot = new Border { Child = _modes, BorderBrush = k.P.Flat("MenuBorderBrush"), BorderThickness = new(0, 1, 0, 0) };
             DockPanel.SetDock(_foot, Dock.Bottom);
-            _sheet = new Border
+            var sheet = new Surface
             {
                 Child = new DockPanel { Children = { _top, _foot, _content } },
                 Background = k.Ground("PaneBrush"),
@@ -838,6 +840,8 @@ namespace KillerPDF.Screens
                 BorderThickness = new(0, 0, 1, 0),
                 HorizontalAlignment = HorizontalAlignment.Left,
             };
+            sheet.Cover(k.P);
+            _sheet = sheet;
             Children.AddRange([_veil, _sheet]);
             // A swipe back toward the edge puts it away.
             Point? from = null;
@@ -859,7 +863,8 @@ namespace KillerPDF.Screens
 
         internal void Place(Thickness safe)
         {
-            _top.Padding = new(safe.Left, safe.Top, 0, 0);
+            // The panel opens under the title line, which already keeps clear of the status bar.
+            _top.Padding = new(safe.Left, 0, 0, 0);
             _foot.Padding = new(safe.Left, 0, 0, safe.Bottom);
         }
 
