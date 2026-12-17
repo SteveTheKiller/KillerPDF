@@ -18,6 +18,7 @@
     <sys:String x:Key="Str_Phone_ScanNew">PDF mới</sys:String>
     <sys:String x:Key="Str_Phone_ScanAddTo">Thêm vào “{0}”</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Bỏ {0} trang đã quét?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscardOne">Bỏ trang đã quét?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Kéo các góc tới mép tờ giấy.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Kéo khung đến đúng chỗ, rồi kéo góc của nó để đổi kích thước.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Mỗi trang trở thành một hình ảnh trong tệp mới, nên không thể thay đổi gì trên đó. Tài liệu đang mở vẫn giữ nguyên.</sys:String>

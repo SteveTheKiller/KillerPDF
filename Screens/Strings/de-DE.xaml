@@ -18,6 +18,7 @@
     <sys:String x:Key="Str_Phone_ScanNew">Neues PDF</sys:String>
     <sys:String x:Key="Str_Phone_ScanAddTo">Zu „{0}“ hinzufügen</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Die {0} gescannten Seiten verwerfen?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscardOne">Die gescannte Seite verwerfen?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Ziehen Sie die Ecken auf die Ränder des Papiers.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Ziehen Sie den Rahmen an seine Stelle und an der Ecke, um die Größe zu ändern.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Jede Seite wird in einer neuen Datei zum Bild, sodass sich darauf nichts mehr ändern lässt. Das geöffnete Dokument bleibt, wie es ist.</sys:String>

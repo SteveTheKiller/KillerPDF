@@ -18,6 +18,7 @@
     <sys:String x:Key="Str_Phone_ScanNew">Nové PDF</sys:String>
     <sys:String x:Key="Str_Phone_ScanAddTo">Přidat do „{0}“</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Zahodit naskenované stránky ({0})?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscardOne">Zahodit naskenovanou stránku?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Přetáhněte rohy na okraje papíru.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Přetáhněte rámeček na místo a tažením za roh změňte jeho velikost.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Každá stránka se v novém souboru stane obrázkem, takže na ní nic nejde změnit. Otevřený dokument zůstane, jak je.</sys:String>

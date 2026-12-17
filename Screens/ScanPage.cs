@@ -380,7 +380,7 @@ namespace KillerPDF.Screens
 
         private async Task Discard()
         {
-            if (!await Dialogs.Ask(App, W["Scan_Title"], W.Of("Phone_ScanDiscard", _shots.Count), "trash", W["Btn_OK"])) return;
+            if (!await Dialogs.Ask(App, W["Scan_Title"], _shots.Count == 1 ? W["Phone_ScanDiscardOne"] : W.Of("Phone_ScanDiscard", _shots.Count), "trash", W["Btn_OK"])) return;
             Stop();
             App.Close(this);
         }

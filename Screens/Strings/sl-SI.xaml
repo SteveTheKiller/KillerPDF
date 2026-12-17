@@ -18,6 +18,7 @@
     <sys:String x:Key="Str_Phone_ScanNew">Nov PDF</sys:String>
     <sys:String x:Key="Str_Phone_ScanAddTo">Dodaj v »{0}«</sys:String>
     <sys:String x:Key="Str_Phone_ScanDiscard">Zavržem skenirane strani ({0})?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscardOne">Zavržem skenirano stran?</sys:String>
     <sys:String x:Key="Str_Phone_ScanEdgesHint">Povlecite vogale na robove papirja.</sys:String>
     <sys:String x:Key="Str_Phone_PlaceHint">Povlecite okvir na mesto, za spremembo velikosti pa povlecite njegov vogal.</sys:String>
     <sys:String x:Key="Str_Phone_FlattenHint">Vsaka stran postane slika v novi datoteki, zato na njej ni mogoče ničesar spremeniti. Odprti dokument ostane takšen, kot je.</sys:String>
