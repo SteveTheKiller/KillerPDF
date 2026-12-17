@@ -50,8 +50,31 @@ namespace KillerPDF.Screens.Tests
             phone.Settle();
             phone.Tap("Signature line is missing.");
             phone.Settle();
+            phone.Tap(w["Comments_GoTo"]);
+            phone.Settle();
             Assert.IsNotType<CommentsPage>(phone.App.Front);
         }, language: language);
+
+        [Fact]
+        public Task ACommentIsEditedRepliedToAndDeleted() => Phone.Run(async phone =>
+        {
+            await Open(phone, "Comments.pdf", WithComments());
+            FromRail(phone, phone.App.Kit.W["Rail_Comments"]);
+            var page = Assert.IsType<CommentsPage>(phone.App.Front);
+            PdfCommentInfo First() => page.Threads.Single(t => t.Comment.PageIndex == 0).Comment;
+            await page.Change(f => Marks.Comment(f, First(), "Totals checked."));
+            await phone.Done();
+            Assert.Equal("Totals checked.", First().Contents);
+            // The old words are gone from the file, not only hidden behind a newer revision.
+            Assert.DoesNotContain("Check the totals", System.Text.Encoding.Latin1.GetString(phone.App.Reading!.File.Bytes));
+            await page.Change(f => Marks.Reply(f, First(), "Thanks."));
+            await phone.Done();
+            var thread = page.Threads.Single(t => t.Comment.PageIndex == 0);
+            Assert.Equal("Thanks.", Assert.Single(thread.Replies).Comment.Contents);
+            await page.Change(f => Marks.Remove(f, [page.Threads.Single(t => t.Comment.PageIndex == 1).Comment]));
+            await phone.Done();
+            Assert.DoesNotContain(page.Threads, t => t.Comment.PageIndex == 1);
+        });
 
         [Fact]
         public Task NoCommentsSaysSo() => Phone.Run(async phone =>
@@ -78,9 +101,31 @@ namespace KillerPDF.Screens.Tests
             Assert.Single(page.Files);
             phone.Picture("attachments");
             phone.Tap("totals.csv");
+            phone.Settle();
+            phone.Tap(w.Name("TT_SaveAs"));
+            phone.Settle();
             await page.Saving;
             await phone.Done();
             Assert.Equal(data, target.Bytes);
+        });
+
+        [Fact]
+        public Task AttachmentsAreAddedRenamedAndRemoved() => Phone.Run(async phone =>
+        {
+            await Open(phone, "Plain.pdf", Fixtures.ThreePages());
+            FromRail(phone, phone.App.Kit.W["Rail_Attachments"]);
+            var page = Assert.IsType<AttachmentsPage>(phone.App.Front);
+            Assert.Empty(page.Files);
+            await page.Attach("notes.txt", "hello"u8.ToArray());
+            await phone.Done();
+            var added = Assert.Single(page.Files);
+            Assert.Equal("notes.txt", added.FileName);
+            await page.Change(f => new PdfIncrementalPageEditor(f.Document).RenameAttachmentByKey(added.AttachmentKey!, "readme.txt").Build());
+            await phone.Done();
+            Assert.Equal("readme.txt", Assert.Single(page.Files).FileName);
+            await page.Change(f => new PdfIncrementalPageEditor(f.Document).RemoveAttachmentByKey(page.Files[0].AttachmentKey!).Build());
+            await phone.Done();
+            Assert.Empty(page.Files);
         });
 
         [Fact]
@@ -99,6 +144,11 @@ namespace KillerPDF.Screens.Tests
             var read = PdfOptionalContentReader.Read(phone.App.Reading!.File.Document);
             Assert.DoesNotContain(dimensions.ObjectNumber, read.ViewVisibleGroupObjectNumbers);
             Assert.True(phone.App.Reading.Changed);
+            await page.Rename(page.Layers!.Groups.Single(g => g.Name == "Dimensions"), "Sizes");
+            await page.Lock(page.Layers!.Groups.Single(g => g.Name == "Sizes"), true);
+            await phone.Done();
+            var sizes = PdfOptionalContentReader.Read(phone.App.Reading.File.Document).Groups.Single(g => g.Name == "Sizes");
+            Assert.True(sizes.IsLocked);
         });
 
         [Fact]

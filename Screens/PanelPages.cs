@@ -7,32 +7,70 @@ using KillerPdf.Engine.Editing;
 namespace KillerPDF.Screens
 {
     /// <summary>The desktop sidebar's Comments and measurements panel as a phone screen: the comments with their
-    /// replies and the measurements, by page, with the desktop's All, Comments and Measurements filter. A tap goes
-    /// to the page.</summary>
+    /// replies and the measurements, by page, with the desktop's All, Comments and Measurements filter. A tap on a
+    /// comment offers Go to Page, Edit, Reply and Delete, as the desktop's comment editor does; a measurement goes to
+    /// its page.</summary>
     internal sealed class CommentsPage : Page
     {
         internal enum Showing { All, Comments, Measurements }
 
-        private readonly IReadOnlyList<PdfCommentThread> _threads = [];
-        private readonly IReadOnlyList<PdfMeasurementAnnotationInfo> _measurements = [];
+        private IReadOnlyList<PdfCommentThread> _threads = [];
+        private IReadOnlyList<PdfMeasurementAnnotationInfo> _measurements = [];
         private readonly StackPanel _list = new();
         private readonly WrapPanel _filter = Chips();
 
         internal CommentsPage(AppView app) : base(app)
         {
-            var file = app.Reading!.File;
+            _filter.Margin = new(0, 4, 0, 8);
+            Load();
+            Child = Titled(W["Rail_Comments"], _list, under: new Border { Child = _filter, Padding = new(18, 0) });
+        }
+
+        /// <summary>Done when the last change asked for is in the file and listed.</summary>
+        internal Task Changing { get; private set; } = Task.CompletedTask;
+
+        internal IReadOnlyList<PdfCommentThread> Threads => _threads;
+
+        private void Load()
+        {
+            var file = App.Reading!.File;
+            (_threads, _measurements) = ([], []);
             try
             {
                 _threads = PdfCommentReader.ReadThreads(file.Document);
                 _measurements = PdfMeasurementAnnotationReader.Read(file.Document);
             }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { app.Host.Log(ex); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { App.Host.Log(ex); }
             // Measurements are comments too to the reader, so they are listed once, as measurements.
             var measured = _measurements.Select(m => (m.PageIndex, m.AnnotationIndex)).ToHashSet();
             _threads = [.. _threads.Where(t => !measured.Contains((t.Comment.PageIndex, t.Comment.AnnotationIndex)))];
-            _filter.Margin = new(0, 4, 0, 8);
             Fill();
-            Child = Titled(W["Rail_Comments"], _list, under: new Border { Child = _filter, Padding = new(18, 0) });
+        }
+
+        internal Task Change(Func<PdfFile, byte[]?> change)
+        {
+            if (App.Viewer is not { } viewer) return Task.CompletedTask;
+            return Changing = Run();
+            async Task Run()
+            {
+                await viewer.Change(change);
+                Load();
+            }
+        }
+
+        private void Choose(PdfCommentInfo c)
+        {
+            var choices = new List<(string, string?, bool, Action)> { (W["Comments_GoTo"], "page", false, () => Go(c.PageIndex)) };
+            if (Marks.CanMark(App.Reading!.File.Document))
+            {
+                choices.Add((W["Ctx_Edit"], "draw", false, () => _ = MarkCards.Ask(App, MarkCards.Called(W, c.Subtype), W["Comments_Text"], c.Contents ?? "", true, 0,
+                    text => { if (text != c.Contents) _ = Change(f => Marks.Comment(f, c, text.Trim())); })));
+                if (!string.IsNullOrEmpty(c.Name))
+                    choices.Add((W["Comments_Reply"], "comments", false, () => _ = MarkCards.Ask(App, W["Comments_Reply"], W["Comments_Text"], "", true, 0,
+                        text => { if (text.Trim().Length > 0) _ = Change(f => Marks.Reply(f, c, text.Trim())); })));
+                choices.Add((W["Ctx_BmDelete"], "trash", false, () => _ = Change(f => Marks.Remove(f, [c]))));
+            }
+            Dialogs.List(App, MarkCards.Called(W, c.Subtype), choices);
         }
 
         internal Showing Filter { get; private set; } = Showing.All;
@@ -66,7 +104,7 @@ namespace KillerPDF.Screens
                 var c = thread.Comment;
                 string text = string.IsNullOrWhiteSpace(c.Contents) ? c.Subtype : Snippet(c.Contents);
                 string who = string.IsNullOrWhiteSpace(c.Author) ? c.Subtype : c.Author!;
-                var row = K.Row(text, () => Go(c.PageIndex), "comments", hint: who);
+                var row = K.Row(text, () => Choose(c), "comments", hint: who);
                 row.Margin = new(depth * 20, 0, 0, 0);
                 On(c.PageIndex).Add(row);
                 Rows++;
@@ -124,32 +162,100 @@ namespace KillerPDF.Screens
     }
 
     /// <summary>The desktop sidebar's Attachments panel as a phone screen: each file the PDF carries, with its size.
-    /// A tap saves a copy where the person picks. Nothing is opened or run.</summary>
+    /// A tap offers Save As, Rename and Remove, and the plus at the top attaches a file, as the desktop's attachment
+    /// editor does. Nothing is opened or run.</summary>
     internal sealed class AttachmentsPage : Page
     {
-        private readonly IReadOnlyList<PdfAttachmentInfo> _files = [];
+        private IReadOnlyList<PdfAttachmentInfo> _files = [];
+        private readonly StackPanel _list = new();
 
         internal AttachmentsPage(AppView app) : base(app)
         {
-            try { _files = PdfAttachmentReader.Read(app.Reading!.File.Document); }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { app.Host.Log(ex); }
-            var list = new StackPanel();
+            Fill();
+            var add = K.IconButton("plus", W["Attachment_Add"], () => Changing = Add(), 19);
+            add.IsVisible = Marks.CanEdit(app.Reading!.File.Document);
+            Child = Titled(W["Rail_Attachments"], _list, add);
+        }
+
+        internal IReadOnlyList<PdfAttachmentInfo> Files => _files;
+
+        /// <summary>Done when the last change asked for is in the file and listed.</summary>
+        internal Task Changing { get; private set; } = Task.CompletedTask;
+
+        private void Fill()
+        {
+            _files = [];
+            try { _files = PdfAttachmentReader.Read(App.Reading!.File.Document); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { App.Host.Log(ex); }
+            _list.Children.Clear();
             if (_files.Count == 0)
             {
                 var none = K.Text(W["Attachment_None"], 15, "MutedTextBrush");
                 none.Margin = new(0, 18, 0, 0);
-                list.Children.Add(none);
+                _list.Children.Add(none);
             }
             foreach (var file in _files)
             {
                 string size = Size(file.Data.Length);
                 string hint = string.IsNullOrWhiteSpace(file.Description) ? size : size + " · " + file.Description;
-                list.Children.Add(K.Row(file.FileName, () => Saving = Save(file), "attach", hint: hint));
+                _list.Children.Add(K.Row(file.FileName, () => Choose(file), "attach", hint: hint));
             }
-            Child = Titled(W["Rail_Attachments"], list);
         }
 
-        internal IReadOnlyList<PdfAttachmentInfo> Files => _files;
+        private void Choose(PdfAttachmentInfo file)
+        {
+            var choices = new List<(string, string?, bool, Action)> { (W.Name("TT_SaveAs"), "saveas", false, () => Saving = Save(file)) };
+            if (Marks.CanEdit(App.Reading!.File.Document) && file.AttachmentKey is { } key)
+            {
+                choices.Add((W["Ctx_BmRename"], "draw", false, () => _ = Rename(file, key)));
+                choices.Add((W["Attachment_Remove"], "trash", false, () => Changing = Change(f =>
+                    new PdfIncrementalPageEditor(f.Document).RemoveAttachmentByKey(key).Build())));
+            }
+            Dialogs.List(App, file.FileName, choices);
+        }
+
+        internal Task Change(Func<PdfFile, byte[]?> change)
+        {
+            if (App.Viewer is not { } viewer) return Task.CompletedTask;
+            return Changing = Run();
+            async Task Run()
+            {
+                await viewer.Change(change);
+                Fill();
+            }
+        }
+
+        private async Task Rename(PdfAttachmentInfo file, string key)
+        {
+            string? name = await Dialogs.Line(App, W["Ctx_BmRename"], file.FileName, W["Btn_OK"], text =>
+                text.Trim().Length == 0 || _files.Any(f => f.AttachmentKey != key && string.Equals(f.FileName, text.Trim(), StringComparison.OrdinalIgnoreCase))
+                    ? W["Attachment_Invalid"] : null);
+            if (name == null || name.Trim() == file.FileName) return;
+            await Change(f => new PdfIncrementalPageEditor(f.Document).RenameAttachmentByKey(key, name.Trim()).Build());
+        }
+
+        internal Task Attach(string name, byte[] data) =>
+            Change(f => new PdfIncrementalPageEditor(f.Document).AddAttachment(name, data, "application/octet-stream").Build());
+
+        private async Task Add()
+        {
+            if (await App.PickAnyFile() is not { } picked) return;
+            byte[] data;
+            try
+            {
+                await using var stream = await picked.Read();
+                using var copy = new MemoryStream();
+                await stream.CopyToAsync(copy);
+                data = copy.ToArray();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                App.Host.Log(ex);
+                App.Toast(W["Attachment_Failed"] + " " + ex.Message);
+                return;
+            }
+            await Attach(picked.Name, data);
+        }
 
         /// <summary>Done when the last copy asked for is written, or was not.</summary>
         internal Task Saving { get; private set; } = Task.CompletedTask;
@@ -221,22 +327,43 @@ namespace KillerPDF.Screens
                 bool on = layers.ViewVisibleGroupObjectNumbers.Contains(group.ObjectNumber);
                 var toggle = K.Switch(on, group.Name, visible => Set(group, visible));
                 toggle.IsEnabled = editable && !group.IsLocked;
-                _list.Children.Add(Line(group.Name, W[group.IsLocked ? "Panel_LayerLocked" : "Panel_LayerToggle"], toggle));
+                // A tap on the row renames or locks the layer, as the desktop's Edit layers does.
+                _list.Children.Add(Line(group.Name, W[group.IsLocked ? "Panel_LayerLocked" : "Panel_LayerToggle"], toggle,
+                    editable ? () => Choose(group) : null));
             }
         }
 
-        internal Task Set(PdfOptionalContentGroupInfo group, bool visible)
+        private void Choose(PdfOptionalContentGroupInfo group) => Dialogs.List(App, group.Name,
+        [
+            (W["Ctx_BmRename"], "draw", false, () => _ = Rename(group)),
+            (W["DocumentTools_LayerLocked"], group.IsLocked ? "lock" : "unlock", group.IsLocked, () => Lock(group, !group.IsLocked)),
+        ]);
+
+        internal Task Lock(PdfOptionalContentGroupInfo group, bool locked) =>
+            Change(file => PdfOptionalContentEditor.SetLocked(file.Document, group.ObjectNumber, locked));
+
+        internal Task Rename(PdfOptionalContentGroupInfo group, string name) =>
+            Change(file => PdfOptionalContentEditor.RenameGroup(file.Document, group.ObjectNumber, name));
+
+        private async Task Rename(PdfOptionalContentGroupInfo group)
         {
-            if (App.Viewer is not { } viewer) return Task.CompletedTask;
-            Changing = Apply(viewer, group, visible);
-            return Changing;
+            string? name = await Dialogs.Line(App, W["DocumentTools_LayerName"], group.Name, W["Btn_OK"], text => text.Trim().Length == 0 ? W["DocumentTools_LayerName"] : null);
+            if (name != null && name.Trim() != group.Name) await Rename(group, name.Trim());
         }
 
-        private async Task Apply(DocumentView viewer, PdfOptionalContentGroupInfo group, bool visible)
+        private Task Change(Func<PdfFile, byte[]?> change)
         {
-            await viewer.Change(file => PdfOptionalContentEditor.SetInitialVisibility(file.Document, group.ObjectNumber, visible));
-            Fill();
+            if (App.Viewer is not { } viewer) return Task.CompletedTask;
+            return Changing = Run();
+            async Task Run()
+            {
+                await viewer.Change(change);
+                Fill();
+            }
         }
+
+        internal Task Set(PdfOptionalContentGroupInfo group, bool visible) =>
+            Change(file => PdfOptionalContentEditor.SetInitialVisibility(file.Document, group.ObjectNumber, visible));
     }
 
     /// <summary>App Settings, as on Windows and laid out as KillerNotes' phone settings: what a phone has of the

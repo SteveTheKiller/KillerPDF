@@ -210,11 +210,23 @@ namespace KillerPDF.Screens
         {
             var editor = new PdfIncrementalAnnotationEditor(file.Document);
             foreach (var mark in marks) editor.RemoveAnnotationAt(mark.PageIndex, mark.AnnotationIndex);
-            return editor.Build();
+            // As on Windows: what was taken out must not stay readable in an earlier revision of the file.
+            return KillerPdf.Engine.Writing.PdfRevisionConsolidation.Consolidate(editor.Build());
         }
 
         internal static byte[] Comment(PdfFile file, PdfCommentInfo mark, string text) =>
-            new PdfIncrementalAnnotationEditor(file.Document).SetAnnotationContentsAt(mark.PageIndex, mark.AnnotationIndex, text.Length == 0 ? null : text).Build();
+            KillerPdf.Engine.Writing.PdfRevisionConsolidation.Consolidate(
+                new PdfIncrementalAnnotationEditor(file.Document).SetAnnotationContentsAt(mark.PageIndex, mark.AnnotationIndex, text.Length == 0 ? null : text).Build());
+
+        /// <summary>A reply to a comment, as a note on the same page that the PDF links to it.</summary>
+        internal static byte[] Reply(PdfFile file, PdfCommentInfo to, string text)
+        {
+            double height = file.Pages[to.PageIndex].Height;
+            var now = DateTimeOffset.Now;
+            return new PdfIncrementalAnnotationEditor(file.Document).AddTextNote(to.PageIndex, 24, Math.Max(0, height - 48), text,
+                annotationMetadata: new KillerPdf.Engine.Authoring.PdfAnnotationMetadata { CreationDate = now, ModificationDate = now },
+                name: "killerpdf-" + Guid.NewGuid().ToString("N"), inReplyTo: to.Name).Build();
+        }
 
         // ---- Fields ----
 

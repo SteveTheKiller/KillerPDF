@@ -39,6 +39,7 @@ namespace KillerPDF.Screens
             PickFolder = FolderWithSystem;
             PickCertificate = CertificateWithSystem;
             PickPicture = PictureWithSystem;
+            PickAnyFile = AnyWithSystem;
             OpenBookmark = OpenWithSystem;
             Build();
         }
@@ -69,6 +70,9 @@ namespace KillerPDF.Screens
 
         /// <summary>Asks the system for a picture to put on a page.</summary>
         internal Func<Task<Picked?>> PickPicture { get; set; }
+
+        /// <summary>Asks the system for any file at all, such as one to attach to the PDF.</summary>
+        internal Func<Task<Picked?>> PickAnyFile { get; set; }
 
         /// <summary>Downloads a web address into a file: what was asked for, such as a language for reading pages.
         /// Progress gets what came and what is to come.</summary>
@@ -419,12 +423,17 @@ namespace KillerPDF.Screens
         private async Task<Picked?> SaveWithSystem(string name)
         {
             if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanSave: true } files) return null;
+            // A copy of an attachment keeps its own kind; everything else is a PDF.
+            string kind = Path.GetExtension(name).TrimStart('.').ToLowerInvariant();
+            bool pdf = kind is "" or "pdf";
             var file = await files.SaveFilePickerAsync(new FilePickerSaveOptions
             {
                 SuggestedFileName = name,
-                DefaultExtension = "pdf",
+                DefaultExtension = pdf ? "pdf" : kind,
                 ShowOverwritePrompt = true,
-                FileTypeChoices = [new FilePickerFileType("PDF") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }],
+                FileTypeChoices = pdf
+                    ? [new FilePickerFileType("PDF") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] }]
+                    : [new FilePickerFileType(kind.ToUpperInvariant()) { Patterns = ["*." + kind], MimeTypes = ["*/*"] }],
             });
             return file == null ? null : await Handed(file);
         }
@@ -437,6 +446,13 @@ namespace KillerPDF.Screens
                 AllowMultiple = false,
                 FileTypeFilter = [new FilePickerFileType(Kit.W["Filter_Cert"]) { Patterns = ["*.pfx", "*.p12"], MimeTypes = ["application/x-pkcs12"] }],
             });
+            return picked.Count == 0 ? null : await Handed(picked[0]);
+        }
+
+        private async Task<Picked?> AnyWithSystem()
+        {
+            if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } files) return null;
+            var picked = await files.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = false });
             return picked.Count == 0 ? null : await Handed(picked[0]);
         }
 

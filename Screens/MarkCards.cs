@@ -13,7 +13,7 @@ namespace KillerPDF.Screens
     {
         /// <summary>A box for text on a card, with Cancel and OK. Done with what was typed, unless it was
         /// called off or left empty.</summary>
-        private static Task Ask(AppView app, string title, string name, string text, bool lines, int most, Action<string> done, params Control[] more)
+        internal static Task Ask(AppView app, string title, string name, string text, bool lines, int most, Action<string> done, params Control[] more)
         {
             var k = app.Kit;
             var finished = new TaskCompletionSource();
