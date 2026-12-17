@@ -1173,6 +1173,10 @@ namespace KillerPDF.Screens
                     KillerPdf.Engine.Documents.PdfPrintProductionReport.Inspect(document).Colorants.Select(c => c.Name)), words)));
             Tool("DocumentTools_Portfolio", "attach", () => ReportPage.Show(_app, k.W["DocumentTools_Portfolio"],
                 (document, words) => Services.LocalizedReports.Portfolio(KillerPdf.Engine.Documents.PdfCollectionReader.Read(document), words)));
+            Tool("DocumentTools_Signatures", "fingerprint", () => ReportPage.Show(_app, k.W["DocumentTools_Signatures"],
+                (document, words) => Services.LocalizedReports.Signatures(CertificatesPage.Catalog(_app).Inspect(document), words)));
+            Tool("CertCatalog_Title", "lock", () => _app.Show(new CertificatesPage(_app)));
+            Tool("DocumentTools_Measurements", "measure", () => _app.Show(new MeasurementsPage(_app)));
             Tool("DocumentTools_FormData", "textbox", () => ToolCards.FormData(_app));
             Tool("DocumentTools_BookmarkData", "outline", () => ToolCards.BookmarkData(_app));
             if (_app.Host.Camera != null) list.Children.Add(k.Row(k.W["Scan_Start"],() => { _view.ShowPanel(false); _app.Scan(); }, "camera"));
