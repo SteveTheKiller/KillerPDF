@@ -40,7 +40,7 @@
     <sys:String x:Key="Str_TT_RedactTool">Schwärzen: Text und Bilder unter markierten Bereichen dauerhaft entfernen</sys:String>
     <sys:String x:Key="Str_Lbl_Redact">Schwärzen</sys:String>
     <sys:String x:Key="Str_Redact_NoMarks">Ziehen Sie über die Seite, um Bereiche zu markieren</sys:String>
-    <sys:String x:Key="Str_Redact_Count">Markierte Bereiche: {0}, auf {1} Seite(n)</sys:String>
+    <sys:String x:Key="Str_Redact_Count">Markierte Bereiche: {0}. Seiten: {1}</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearch">Suchergebnisse markieren</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearchTip">Alle Treffer der aktuellen Suche markieren</sys:String>
     <sys:String x:Key="Str_Redact_MarkedSearch">Markierte Suchergebnisse: {0}</sys:String>
@@ -56,9 +56,9 @@ Die Seite kann durch ein Bild ihrer selbst ersetzt werden, in dem die markierten
     <sys:String x:Key="Str_Redact_ConvertAll">Alle solchen Seiten ersetzen</sys:String>
     <sys:String x:Key="Str_Redact_SkipPage">Diese Seite überspringen</sys:String>
     <sys:String x:Key="Str_Redact_NothingApplied">Es wurde nichts geschwärzt</sys:String>
-    <sys:String x:Key="Str_Redacted">Geschwärzte Bereiche: {0}, auf {1} Seite(n)</sys:String>
-    <sys:String x:Key="Str_RedactedRaster">Geschwärzte Bereiche: {0}, auf {1} Seite(n). Durch Bilder ersetzte Seiten: {2}</sys:String>
-    <sys:String x:Key="Str_Redact_SkippedPages">Übersprungene Seite(n): {0}</sys:String>
+    <sys:String x:Key="Str_Redacted">Geschwärzte Bereiche: {0}. Seiten: {1}</sys:String>
+    <sys:String x:Key="Str_RedactedRaster">Geschwärzte Bereiche: {0}. Seiten: {1}. Durch Bilder ersetzte Seiten: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages">Übersprungene Seiten: {0}</sys:String>
     <sys:String x:Key="Str_Redact_Failed">Schwärzen fehlgeschlagen: {0}</sys:String>
     <sys:String x:Key="Str_Redact_VerifyFailed">das Ergebnis zeigte noch markierte Inhalte, daher wurde nichts geändert</sys:String>
     <sys:String x:Key="Str_Redact_Find">Text suchen</sys:String>
@@ -111,7 +111,7 @@ Diese Teile fehlen, sobald die Seiten in Bilder umgewandelt sind.</sys:String>
     <sys:String x:Key="Str_RedactFind_Query">Wörter oder Ausdrücke, einer pro Zeile</sys:String>
     <sys:String x:Key="Str_RedactFind_MatchCase">Groß-/Kleinschreibung beachten</sys:String>
     <sys:String x:Key="Str_RedactFind_Search">Suchen</sys:String>
-    <sys:String x:Key="Str_RedactFind_Results">Ergebnisse: {0}, auf {1} Seite(n)</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results">Ergebnisse: {0}. Seiten: {1}</sys:String>
     <sys:String x:Key="Str_RedactFind_None">Keine Treffer gefunden</sys:String>
     <sys:String x:Key="Str_RedactFind_Error">Die Suche konnte nicht ausgeführt werden: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_CheckAll">Alle auswählen</sys:String>
@@ -239,8 +239,8 @@ Diese Teile fehlen, sobald die Seiten in Bilder umgewandelt sind.</sys:String>
     <sys:String x:Key="Str_InstallBtn">KillerPDF installieren</sys:String>
 
     <!-- ── Status messages (format strings - use string.Format) ─────── -->
-    <sys:String x:Key="Str_Opened">Geöffnet: {0} - {1} Seite(n)</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnly">Geöffnet: {0} (schreibgeschützt - Eigentümerbeschränkungen) - {1} Seite(n)</sys:String>
+    <sys:String x:Key="Str_Opened">Geöffnet: {0}. Seiten: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly">Geöffnet: {0} (schreibgeschützt - Eigentümerbeschränkungen). Seiten: {1}</sys:String>
     <sys:String x:Key="Str_Restricted_Notice">Der Eigentümer dieses PDFs schränkt die Bearbeitung ein, daher ist es schreibgeschützt geöffnet.</sys:String>
     <sys:String x:Key="Str_Restricted_CertificateNotice">Das Zertifikat, für das dieses PDF verschlüsselt ist, erlaubt keine Bearbeitung, daher ist es schreibgeschützt geöffnet.</sys:String>
     <sys:String x:Key="Str_Restricted_EnterPassword">Eigentümerpasswort eingeben</sys:String>
@@ -262,14 +262,14 @@ Diese Teile fehlen, sobald die Seiten in Bilder umgewandelt sind.</sys:String>
     <sys:String x:Key="Str_St_SavedProtected">Mit Schutz gespeichert - {0}</sys:String>
     <sys:String x:Key="Str_Form_TwinsKept">Gleichnamige Felder konnten den Wert nicht alle übernehmen und unterscheiden sich nun: {0}</sys:String>
     <sys:String x:Key="Str_Restricted_OwnerRequired">„{0}“ schränkt die Bearbeitung ein, daher benötigt KillerPDF zum Öffnen das Eigentümerpasswort.</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnlyXRef">Geöffnet: {0} (schreibgeschützt - nicht standardisierte XRef-Tabelle) - {1} Seite(n)</sys:String>
-    <sys:String x:Key="Str_OpenedRepaired">Geöffnet: {0} (reparierte Kopie - zum Beibehalten der Änderungen speichern) - {1} Seite(n)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef">Geöffnet: {0} (schreibgeschützt - nicht standardisierte XRef-Tabelle). Seiten: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired">Geöffnet: {0} (reparierte Kopie - zum Beibehalten der Änderungen speichern). Seiten: {1}</sys:String>
     <sys:String x:Key="Str_Save_ReferenceRepairs">Mit Reparaturen an fehlerhaften Referenzen gespeichert. Fehlende Inhalte wurden nicht wiederhergestellt.</sys:String>
     <sys:String x:Key="Str_Save_DamagedEncrypted">Dieses PDF ist beschädigt und passwortgeschützt, daher kann KillerPDF es weder reparieren noch speichern. Die Originaldatei wurde nicht geändert.</sys:String>
     <sys:String x:Key="Str_Save_DamagedSigned">Dieses PDF ist beschädigt und enthält eine digitale Signatur. Beim Speichern würde die Signatur ungültig, daher wurde die Datei nicht geändert.</sys:String>
     <sys:String x:Key="Str_Save_DamagedCertified">Dieses PDF ist beschädigt und vom Autor zertifiziert. Beim Speichern ginge die Zertifizierung verloren, daher wurde die Datei nicht geändert.</sys:String>
     <sys:String x:Key="Str_Save_DamagedUsageRights">Dieses PDF ist beschädigt und enthält Reader-Nutzungsrechte. Beim Speichern gingen diese verloren, daher wurde die Datei nicht geändert.</sys:String>
-    <sys:String x:Key="Str_OpenedRasterRepair">Geöffnet: {0} (Raster-Reparatur - zum Beibehalten der Änderungen speichern) - {1} Seite(n)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair">Geöffnet: {0} (Raster-Reparatur - zum Beibehalten der Änderungen speichern). Seiten: {1}</sys:String>
     <sys:String x:Key="Str_PageOf">Seite {0} von {1}</sys:String>
     <sys:String x:Key="Str_PagesOf">Seiten {0}-{1} von {2}</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Seiten {0} und {1} von {2}</sys:String>
@@ -277,14 +277,14 @@ Diese Teile fehlen, sobald die Seiten in Bilder umgewandelt sind.</sys:String>
     <sys:String x:Key="Str_PageFormFields">Seite {0} von {1} - diese Seite enthält ausfüllbare Formularfelder</sys:String>
     <sys:String x:Key="Str_PageRenderError">Seite {0} konnte nicht dargestellt werden</sys:String>
     <sys:String x:Key="Str_RenderError">Darstellungsfehler: {0}</sys:String>
-    <sys:String x:Key="Str_Rotated">{0} Seite(n) gedreht</sys:String>
-    <sys:String x:Key="Str_Cropped">{0} Seite(n) zugeschnitten</sys:String>
+    <sys:String x:Key="Str_Rotated">Gedrehte Seiten: {0}</sys:String>
+    <sys:String x:Key="Str_Cropped">Zugeschnittene Seiten: {0}</sys:String>
     <sys:String x:Key="Str_CropFailed">Zuschneiden fehlgeschlagen: {0}</sys:String>
-    <sys:String x:Key="Str_RemovedCrop">Zuschneidebereich von {0} Seite(n) entfernt</sys:String>
+    <sys:String x:Key="Str_RemovedCrop">Zuschneidebereich entfernt, Seiten: {0}</sys:String>
     <sys:String x:Key="Str_RemoveCropFailed">Entfernen des Zuschnitts fehlgeschlagen: {0}</sys:String>
-    <sys:String x:Key="Str_Extracted">{0} Seite(n) nach {1} extrahiert</sys:String>
-    <sys:String x:Key="Str_Deleted">{0} Seite(n) gelöscht - {1} verbleibend</sys:String>
-    <sys:String x:Key="Str_Printed">{0} Seite(n) an den Drucker gesendet</sys:String>
+    <sys:String x:Key="Str_Extracted">Nach {1} extrahierte Seiten: {0}</sys:String>
+    <sys:String x:Key="Str_Deleted">Gelöschte Seiten: {0}. Verbleibende Seiten: {1}</sys:String>
+    <sys:String x:Key="Str_Printed">An den Drucker gesendete Seiten: {0}</sys:String>
     <sys:String x:Key="Str_LinkRemoved">Link entfernt.</sys:String>
     <sys:String x:Key="Str_InvalidRange">Ungültiger Bereich - z. B. 1-3,5,7 verwenden</sys:String>
     <sys:String x:Key="Str_CropNoDoc">Zuschneiden: Kein Dokument geöffnet</sys:String>
@@ -326,7 +326,7 @@ KillerPDF legt keine zwei installierten Kopien an.</sys:String>
 Öffnet die Windows-Einstellungen - Standard-Apps.</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedClose">Diese Datei hat ungespeicherte Änderungen. Vor dem Schließen speichern?</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedExit">Es gibt ungespeicherte Änderungen. Vor dem Beenden von KillerPDF speichern?</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Dieses Dokument enthält {0} Seite(n) außerhalb des von Adobe Reader unterstützten Größenbereichs (3 bis 14.400 Punkte je Seite) - Adobe zeigt diese als leere Seiten an.
+    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Einige Seiten dieses Dokuments liegen außerhalb des von Adobe Reader unterstützten Größenbereichs (3 bis 14.400 Punkte je Seite), und Adobe zeigt sie als leere Seiten an. Betroffene Seiten: {0}.
 
 Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten bleiben erhalten.</sys:String>
     <sys:String x:Key="Str_Dlg_FailedOpen" xml:space="preserve">PDF konnte nicht geöffnet werden:
@@ -459,9 +459,9 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_Pages_StraightenNone">Keine gescannte Seite musste begradigt werden.</sys:String>
     <sys:String x:Key="Str_Pages_TextLayerSkipped">Unverändert gelassene Scans mit vorhandener Textebene: {0}. Begradigen Sie Scans vor der Texterkennung.</sys:String>
     <sys:String x:Key="Str_Pages_Failed">Die Seiten konnten nicht geändert werden: {0}</sys:String>
-    <sys:String x:Key="Str_Ctx_ExtractPages">Seite(n) extrahieren</sys:String>
+    <sys:String x:Key="Str_Ctx_ExtractPages">Seiten extrahieren</sys:String>
     <sys:String x:Key="Str_Ctx_ExportPageImage">Seite als Bild exportieren</sys:String>
-    <sys:String x:Key="Str_Ctx_DeletePages">Seite(n) löschen</sys:String>
+    <sys:String x:Key="Str_Ctx_DeletePages">Seiten löschen</sys:String>
 
     <!-- ── Stamp Page Numbers dialog ──────────────────────────────────── -->
     <sys:String x:Key="Str_Stamp_Title">Seitenzahlen einfügen</sys:String>
@@ -484,12 +484,12 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_Stamp_Angle">Winkel</sys:String>
     <sys:String x:Key="Str_Stamp_Opacity">Deckkraft</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Auf gegenüberliegenden Seiten spiegeln (Außenrand)</sys:String>
-    <sys:String x:Key="Str_Stamp_Applied">{0} Seite(n) gestempelt</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied">Gestempelte Seiten: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SecClear">Inhalt im Bereich entfernen</sys:String>
     <sys:String x:Key="Str_Stamp_ClearHint">Text, Bilder und Zeichnungen in diesem Bereich werden von den Seiten entfernt, ohne einen Kasten zu hinterlassen, bevor Seitenzahlen und Wasserzeichen hinzukommen.</sys:String>
     <sys:String x:Key="Str_Stamp_AreaWidth">Breite (%)</sys:String>
     <sys:String x:Key="Str_Stamp_AreaHeight">Höhe (%)</sys:String>
-    <sys:String x:Key="Str_Stamp_Cleared">Bereich auf {0} Seite(n) geleert</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Bereich geleert, Seiten: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Der Bereich konnte nicht geleert werden: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Entfernen auf dieser Seite überspringen</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Seite {0} enthält unter dem Bereich ein gescanntes Bild, einen Verlauf oder eine Grafik, die sich nicht einzeln entfernen lassen.&#10;&#10;Die Seite kann durch ein Bild ihrer selbst ersetzt werden, in dem der Bereich mit der Farbe seiner Umgebung gefüllt ist. Text außerhalb des Bereichs bleibt durchsuchbar, aber sonst lässt sich auf dieser Seite danach nichts mehr bearbeiten.</sys:String>
@@ -733,7 +733,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_DocumentTools_TocDepth">Maximale Lesezeichentiefe (1 bis 6)</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocNeedsBookmarks">Fügen Sie Lesezeichen hinzu, bevor Sie ein Inhaltsverzeichnis einfügen.</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocInvalid">Geben Sie einen Titel und eine Lesezeichentiefe von 1 bis 6 ein.</sys:String>
-    <sys:String x:Key="Str_DocumentTools_TocInserted">{0} Inhaltsverzeichnisseite(n) eingefügt</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted">Eingefügte Inhaltsverzeichnisseiten: {0}</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocFailed">Das Inhaltsverzeichnis konnte nicht eingefügt werden:</sys:String>
     <sys:String x:Key="Str_DocumentTools_Copy">Bericht kopieren</sys:String>
     <sys:String x:Key="Str_DocumentTools_Close">Schließen</sys:String>
@@ -1374,7 +1374,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_Split_EveryPage">Jede Seite als eigene PDF</sys:String>
     <sys:String x:Key="Str_Split_EveryN">Eine PDF für je {0} Seiten</sys:String>
     <sys:String x:Key="Str_Split_BaseName">Dateinamen beginnen mit</sys:String>
-    <sys:String x:Key="Str_Split_OneSummary">{0} Seite(n) in einer PDF</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary">Eine PDF. Seiten: {0}</sys:String>
     <sys:String x:Key="Str_Split_FilesSummary">{0} Dateien, von {1} bis {2}</sys:String>
     <sys:String x:Key="Str_Split_OneFileSummary">Eine Datei: {0}</sys:String>
     <sys:String x:Key="Str_Split_BadEvery">Geben Sie eine Seitenzahl größer als null ein.</sys:String>
@@ -1745,7 +1745,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_Divide_All">Alle Seiten ({0})</sys:String>
     <sys:String x:Key="Str_Divide_Apply">Teilen</sys:String>
     <sys:String x:Key="Str_Divide_MarkupWarn">Markierungen auf den geteilten Seiten werden Teil dieser Seiten und lassen sich nicht mehr bearbeiten. Trotzdem teilen?</sys:String>
-    <sys:String x:Key="Str_Divide_Done">{0} Seite(n) in {1} geteilt</sys:String>
+    <sys:String x:Key="Str_Divide_Done">Geteilte Seiten: {0}. Seiten jetzt: {1}</sys:String>
     <sys:String x:Key="Str_Divide_Failed">Die Seiten konnten nicht geteilt werden: {0}</sys:String>
     <sys:String x:Key="Str_Pages_RasterizeRegion">Bereich rastern...</sys:String>
     <sys:String x:Key="Str_Raster_Title">Bereich rastern</sys:String>
@@ -1806,9 +1806,9 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_Scan_Start">Scannen</sys:String>
     <sys:String x:Key="Str_Scan_Scanning">Scannen...</sys:String>
     <sys:String x:Key="Str_Scan_NoPages">Es wurde nichts gescannt.</sys:String>
-    <sys:String x:Key="Str_Scan_Done">{0} Seite(n) gescannt</sys:String>
+    <sys:String x:Key="Str_Scan_Done">Gescannte Seiten: {0}</sys:String>
     <sys:String x:Key="Str_Scan_Failed">Scannen fehlgeschlagen:</sys:String>
-    <sys:String x:Key="Str_Scan_Partial">Scan unvollständig. {0} Seite(n) wurden gerettet.</sys:String>
+    <sys:String x:Key="Str_Scan_Partial">Scan unvollständig. Gerettete Seiten: {0}.</sys:String>
     <sys:String x:Key="Str_Scan_RecoveryFiles">Ordner zur Scan-Wiederherstellung: {0}</sys:String>
     <sys:String x:Key="Str_Scan_NoScanners">Es wurden keine TWAIN-Scanner gefunden. Schließen Sie den Scanner an, installieren Sie seinen TWAIN-Treiber und versuchen Sie es erneut.</sys:String>
     <sys:String x:Key="Str_Scan_NoManager">Zum Scannen wird der 64-Bit-TWAIN-Manager (TWAINDSM.dll) benötigt, den Scannertreiber mit TWAIN-Unterstützung installieren. Installieren Sie den TWAIN-Treiber Ihres Scanners und versuchen Sie es erneut.</sys:String>
@@ -1906,7 +1906,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten b
     <sys:String x:Key="Str_Macro_Canceled">Makro abgebrochen</sys:String>
     <sys:String x:Key="Str_Macro_RedactPrompt">Geben Sie die zu schwärzenden Wörter oder Ausdrücke ein, einen pro Zeile. Mit dem Schwärzen-Werkzeug markierte Bereiche in diesem Dokument werden ebenfalls geschwärzt.</sys:String>
     <sys:String x:Key="Str_Macro_RedactNothing">Geben Sie mindestens ein Wort oder einen Ausdruck ein oder markieren Sie zuerst Bereiche mit dem Schwärzen-Werkzeug.</sys:String>
-    <sys:String x:Key="Str_Macro_Redacted">{0} Bereich(e) auf {1} Seite(n) geschwärzt.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted">Geschwärzte Bereiche: {0}. Seiten: {1}.</sys:String>
     <sys:String x:Key="Str_Macro_RedactSkippedPages">Das Schwärzen wurde angehalten, weil die Formularfelder oder Kommentare auf diesen Seiten nicht gelesen werden konnten und ein Begriff dort übersehen werden könnte: {0}</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Nach oben scrollen</sys:String>
     <sys:String x:Key="Str_Cal_PrevMonth">Vorheriger Monat</sys:String>

@@ -35,12 +35,12 @@
     <sys:String x:Key="Str_TT_ShapeTool">Former: rektangel, ellips eller fri polygon</sys:String>
     <sys:String x:Key="Str_TT_SignatureTool">Signatur: skapa och placera signaturer (G)</sys:String>
     <sys:String x:Key="Str_TT_ImageTool">Bildverktyg: klicka för att infoga en bild på sidan (I)</sys:String>
-    <sys:String x:Key="Str_TT_CropTool">Beskärningsverktyg: dra för att ange beskärningsområdet och verkställ det sedan på sidan/sidorna (C)</sys:String>
+    <sys:String x:Key="Str_TT_CropTool">Beskärningsverktyg: dra för att ange beskärningsområdet och verkställ det sedan på sidorna (C)</sys:String>
     <sys:String x:Key="Str_TT_MeasureTool">Mät avstånd, omkrets, area och vinkel</sys:String>
     <sys:String x:Key="Str_TT_RedactTool">Maskera: ta bort text och bilder under markerade områden permanent</sys:String>
     <sys:String x:Key="Str_Lbl_Redact">Maskera</sys:String>
     <sys:String x:Key="Str_Redact_NoMarks">Dra över sidan för att markera områden</sys:String>
-    <sys:String x:Key="Str_Redact_Count">Markerade områden: {0}, på {1} sida/sidor</sys:String>
+    <sys:String x:Key="Str_Redact_Count">Markerade områden: {0}. Sidor: {1}</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearch">Markera sökresultat</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearchTip">Markera alla träffar från den aktuella sökningen</sys:String>
     <sys:String x:Key="Str_Redact_MarkedSearch">Markerade sökresultat: {0}</sys:String>
@@ -56,8 +56,8 @@ Sidan kan ersättas med en bild av sig själv där de markerade områdena är sv
     <sys:String x:Key="Str_Redact_ConvertAll">Ersätt alla sådana sidor</sys:String>
     <sys:String x:Key="Str_Redact_SkipPage">Hoppa över den här sidan</sys:String>
     <sys:String x:Key="Str_Redact_NothingApplied">Inget maskerades</sys:String>
-    <sys:String x:Key="Str_Redacted">Maskerade områden: {0}, på {1} sida/sidor</sys:String>
-    <sys:String x:Key="Str_RedactedRaster">Maskerade områden: {0}, på {1} sida/sidor. Sidor ersatta med bilder: {2}</sys:String>
+    <sys:String x:Key="Str_Redacted">Maskerade områden: {0}. Sidor: {1}</sys:String>
+    <sys:String x:Key="Str_RedactedRaster">Maskerade områden: {0}. Sidor: {1}. Sidor ersatta med bilder: {2}</sys:String>
     <sys:String x:Key="Str_Redact_SkippedPages">Överhoppade sidor: {0}</sys:String>
     <sys:String x:Key="Str_Redact_Failed">Maskeringen misslyckades: {0}</sys:String>
     <sys:String x:Key="Str_Redact_VerifyFailed">resultatet visade fortfarande markerat innehåll, så inget ändrades</sys:String>
@@ -111,7 +111,7 @@ De delarna saknas när sidorna görs om till bilder.</sys:String>
     <sys:String x:Key="Str_RedactFind_Query">Ord eller fraser, en per rad</sys:String>
     <sys:String x:Key="Str_RedactFind_MatchCase">Matcha gemener/versaler</sys:String>
     <sys:String x:Key="Str_RedactFind_Search">Sök</sys:String>
-    <sys:String x:Key="Str_RedactFind_Results">Resultat: {0}, på {1} sida/sidor</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results">Resultat: {0}. Sidor: {1}</sys:String>
     <sys:String x:Key="Str_RedactFind_None">Inga träffar hittades</sys:String>
     <sys:String x:Key="Str_RedactFind_Error">Sökningen kunde inte köras: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_CheckAll">Markera alla</sys:String>
@@ -258,8 +258,8 @@ De delarna saknas när sidorna görs om till bilder.</sys:String>
     <sys:String x:Key="Str_InstallBtn">Installera KillerPDF</sys:String>
 
     <!-- ── Status messages (format strings - use string.Format) ─────── -->
-    <sys:String x:Key="Str_Opened">Öppnade {0} ({1} sida/sidor)</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnly">Öppnade {0} skrivskyddad på grund av ägarens begränsningar ({1} sida/sidor)</sys:String>
+    <sys:String x:Key="Str_Opened">Öppnade {0}. Sidor: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly">Öppnade {0} skrivskyddad på grund av ägarens begränsningar. Sidor: {1}</sys:String>
     <sys:String x:Key="Str_Restricted_Notice">Ägaren till den här PDF-filen begränsar redigering, så den är öppen som skrivskyddad.</sys:String>
     <sys:String x:Key="Str_Restricted_CertificateNotice">Certifikatet som den här PDF-filen är krypterad för tillåter inte redigering, så den är öppen som skrivskyddad.</sys:String>
     <sys:String x:Key="Str_Restricted_EnterPassword">Ange ägarlösenord</sys:String>
@@ -281,14 +281,14 @@ De delarna saknas när sidorna görs om till bilder.</sys:String>
     <sys:String x:Key="Str_St_SavedProtected">Sparade {0} med dess skydd</sys:String>
     <sys:String x:Key="Str_Form_TwinsKept">Fält med samma namn kunde inte alla få värdet, så de skiljer sig nu åt: {0}</sys:String>
     <sys:String x:Key="Str_Restricted_OwnerRequired">“{0}” begränsar redigering, så KillerPDF behöver ägarlösenordet för att öppna den.</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnlyXRef">Öppnade {0} skrivskyddad på grund av en XRef-tabell som inte följer standarden ({1} sida/sidor)</sys:String>
-    <sys:String x:Key="Str_OpenedRepaired">Öppnade en reparerad kopia av {0}; spara för att behålla ändringarna ({1} sida/sidor)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef">Öppnade {0} skrivskyddad på grund av en XRef-tabell som inte följer standarden. Sidor: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired">Öppnade en reparerad kopia av {0}; spara för att behålla ändringarna. Sidor: {1}</sys:String>
     <sys:String x:Key="Str_Save_ReferenceRepairs">Sparades med reparerade trasiga referenser. Saknat innehåll återställdes inte.</sys:String>
     <sys:String x:Key="Str_Save_DamagedEncrypted">Den här PDF-filen är skadad och lösenordsskyddad, så KillerPDF kan inte reparera eller spara den. Originalfilen har inte ändrats.</sys:String>
     <sys:String x:Key="Str_Save_DamagedSigned">Den här PDF-filen är skadad och har en digital signatur. Att spara skulle bryta signaturen, så filen ändrades inte.</sys:String>
     <sys:String x:Key="Str_Save_DamagedCertified">Den här PDF-filen är skadad och certifierad av sin upphovsperson. Att spara skulle bryta certifieringen, så filen ändrades inte.</sys:String>
     <sys:String x:Key="Str_Save_DamagedUsageRights">Den här PDF-filen är skadad och har användningsrättigheter för Reader. Att spara skulle bryta dem, så filen ändrades inte.</sys:String>
-    <sys:String x:Key="Str_OpenedRasterRepair">Öppnade en rastrerad reparation av {0}; spara för att behålla ändringarna ({1} sida/sidor)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair">Öppnade en rastrerad reparation av {0}; spara för att behålla ändringarna. Sidor: {1}</sys:String>
     <sys:String x:Key="Str_PageOf">Sida {0} av {1}</sys:String>
     <sys:String x:Key="Str_PagesOf">Sidor {0}-{1} av {2}</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Sidor {0} och {1} av {2}</sys:String>
@@ -296,14 +296,14 @@ De delarna saknas när sidorna görs om till bilder.</sys:String>
     <sys:String x:Key="Str_PageFormFields">Sida {0} av {1} innehåller ifyllbara formulärfält</sys:String>
     <sys:String x:Key="Str_PageRenderError">Sida {0} kunde inte återges</sys:String>
     <sys:String x:Key="Str_RenderError">Återgivningsfel: {0}</sys:String>
-    <sys:String x:Key="Str_Rotated">Roterade {0} sida/sidor</sys:String>
-    <sys:String x:Key="Str_Cropped">Beskar {0} sida/sidor</sys:String>
+    <sys:String x:Key="Str_Rotated">Roterade sidor: {0}</sys:String>
+    <sys:String x:Key="Str_Cropped">Beskurna sidor: {0}</sys:String>
     <sys:String x:Key="Str_CropFailed">Beskärningen misslyckades: {0}</sys:String>
-    <sys:String x:Key="Str_RemovedCrop">Tog bort CropBox från {0} sida/sidor</sys:String>
+    <sys:String x:Key="Str_RemovedCrop">Sidor utan CropBox: {0}</sys:String>
     <sys:String x:Key="Str_RemoveCropFailed">Det gick inte att ta bort beskärningen: {0}</sys:String>
-    <sys:String x:Key="Str_Extracted">Extraherade {0} sida/sidor till {1}</sys:String>
-    <sys:String x:Key="Str_Deleted">Tog bort {0} sida/sidor, {1} återstår</sys:String>
-    <sys:String x:Key="Str_Printed">Skickade {0} sida/sidor till skrivaren</sys:String>
+    <sys:String x:Key="Str_Extracted">Sidor extraherade till {1}: {0}</sys:String>
+    <sys:String x:Key="Str_Deleted">Borttagna sidor: {0}. Sidor kvar: {1}</sys:String>
+    <sys:String x:Key="Str_Printed">Sidor skickade till skrivaren: {0}</sys:String>
     <sys:String x:Key="Str_LinkRemoved">Länken togs bort.</sys:String>
     <sys:String x:Key="Str_LinkRemoveFailed">Det gick inte att ta bort länken:</sys:String>
     <sys:String x:Key="Str_LinkBlocked">Blockerad länk (typen stöds inte):</sys:String>
@@ -392,7 +392,7 @@ KillerPDF skapar inte två installerade kopior.</sys:String>
 Detta öppnar Standardappar i Inställningar i Windows.</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedClose">Filen har osparade ändringar. Vill du spara dem innan den stängs?</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedExit">Du har osparade ändringar. Vill du spara dem innan KillerPDF stängs?</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Dokumentet har {0} sida/sidor med en storlek utanför vad Adobe Reader stöder (3 till 14 400 punkter per sida), och Adobe visar dem som tomma sidor.
+    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Några sidor i dokumentet har en storlek utanför vad Adobe Reader stöder (3 till 14 400 punkter per sida), och Adobe visar dem som tomma sidor. Berörda sidor: {0}.
 
 Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende och sina proportioner.</sys:String>
     <sys:String x:Key="Str_Dlg_FailedOpen" xml:space="preserve">Det gick inte att öppna PDF-filen:
@@ -538,9 +538,9 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_Pages_StraightenNone">Ingen skannad sida behövde rätas upp.</sys:String>
     <sys:String x:Key="Str_Pages_TextLayerSkipped">Skanningar som lämnades orörda eftersom de redan har ett textlager: {0}. Räta upp skanningar innan du kör OCR.</sys:String>
     <sys:String x:Key="Str_Pages_Failed">Sidorna kunde inte ändras: {0}</sys:String>
-    <sys:String x:Key="Str_Ctx_ExtractPages">Extrahera sida/sidor</sys:String>
+    <sys:String x:Key="Str_Ctx_ExtractPages">Extrahera sidor</sys:String>
     <sys:String x:Key="Str_Ctx_ExportPageImage">Exportera sidan som bild</sys:String>
-    <sys:String x:Key="Str_Ctx_DeletePages">Ta bort sida/sidor</sys:String>
+    <sys:String x:Key="Str_Ctx_DeletePages">Ta bort sidor</sys:String>
 
     <!-- ── Stamp Page Numbers dialog ──────────────────────────────────── -->
     <sys:String x:Key="Str_Stamp_Title">Stämpla sidnummer</sys:String>
@@ -565,12 +565,12 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_Stamp_Angle">Vinkel</sys:String>
     <sys:String x:Key="Str_Stamp_Opacity">Opacitet</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Spegla på motstående sidor (ytterkant)</sys:String>
-    <sys:String x:Key="Str_Stamp_Applied">Stämplade {0} sida/sidor</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied">Stämplade sidor: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SecClear">Ta bort innehåll i område</sys:String>
     <sys:String x:Key="Str_Stamp_ClearHint">Text, bilder och teckningar i det här området tas bort från sidorna, utan att någon ruta lämnas kvar, innan sidnummer och vattenstämpel läggs på.</sys:String>
     <sys:String x:Key="Str_Stamp_AreaWidth">Bredd (%)</sys:String>
     <sys:String x:Key="Str_Stamp_AreaHeight">Höjd (%)</sys:String>
-    <sys:String x:Key="Str_Stamp_Cleared">Rensade området på {0} sida/sidor</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Området rensat. Sidor: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Det gick inte att rensa området: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Hoppa över borttagning på den här sidan</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Sidan {0} har en skannad bild, en toning eller grafik under området som inte kan tas bort separat.&#10;&#10;Sidan kan ersättas med en bild av sig själv där området är fyllt med färgen runt det. Text utanför området förblir sökbar, men inget annat på sidan kan redigeras efteråt.</sys:String>
@@ -829,7 +829,7 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_DocumentTools_TocDepth">Största bokmärkesdjup (1 till 6)</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocNeedsBookmarks">Lägg till bokmärken innan du infogar en innehållsförteckning.</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocInvalid">Ange en titel och ett bokmärkesdjup från 1 till 6.</sys:String>
-    <sys:String x:Key="Str_DocumentTools_TocInserted">Infogade {0} sida/sidor med innehållsförteckning</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted">Infogade innehållsförteckningssidor: {0}</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocFailed">Det gick inte att infoga innehållsförteckningen:</sys:String>
     <sys:String x:Key="Str_DocumentTools_Copy">Kopiera rapport</sys:String>
     <sys:String x:Key="Str_DocumentTools_Close">Stäng</sys:String>
@@ -1388,7 +1388,7 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_Split_EveryPage">Varje sida som en egen PDF</sys:String>
     <sys:String x:Key="Str_Split_EveryN">En PDF för var {0}:e sida</sys:String>
     <sys:String x:Key="Str_Split_BaseName">Filnamnen börjar med</sys:String>
-    <sys:String x:Key="Str_Split_OneSummary">{0} sida/sidor i en PDF</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary">En PDF. Sidor: {0}</sys:String>
     <sys:String x:Key="Str_Split_FilesSummary">{0} filer, från {1} till {2}</sys:String>
     <sys:String x:Key="Str_Split_OneFileSummary">En fil, {0}</sys:String>
     <sys:String x:Key="Str_Split_BadEvery">Ange ett antal sidor som är större än noll.</sys:String>
@@ -1766,7 +1766,7 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_Divide_All">Alla sidor ({0})</sys:String>
     <sys:String x:Key="Str_Divide_Apply">Dela</sys:String>
     <sys:String x:Key="Str_Divide_MarkupWarn">Anteckningar på sidorna som delas blir en del av sidorna och kan inte längre redigeras. Vill du dela ändå?</sys:String>
-    <sys:String x:Key="Str_Divide_Done">Delade {0} sida/sidor till {1}</sys:String>
+    <sys:String x:Key="Str_Divide_Done">Delade sidor: {0}. Sidor nu: {1}</sys:String>
     <sys:String x:Key="Str_Divide_Failed">Det gick inte att dela sidorna: {0}</sys:String>
     <sys:String x:Key="Str_Pages_RasterizeRegion">Rastrera område...</sys:String>
     <sys:String x:Key="Str_Raster_Title">Rastrera område</sys:String>
@@ -1827,9 +1827,9 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_Scan_Start">Skanna</sys:String>
     <sys:String x:Key="Str_Scan_Scanning">Skannar...</sys:String>
     <sys:String x:Key="Str_Scan_NoPages">Inget skannades.</sys:String>
-    <sys:String x:Key="Str_Scan_Done">Skannade {0} sida/sidor</sys:String>
+    <sys:String x:Key="Str_Scan_Done">Skannade sidor: {0}</sys:String>
     <sys:String x:Key="Str_Scan_Failed">Skanningen misslyckades:</sys:String>
-    <sys:String x:Key="Str_Scan_Partial">Skanningen är ofullständig. {0} sida/sidor återställdes.</sys:String>
+    <sys:String x:Key="Str_Scan_Partial">Skanningen är ofullständig. Återställda sidor: {0}.</sys:String>
     <sys:String x:Key="Str_Scan_RecoveryFiles">Återställningsmapp för skanning: {0}</sys:String>
     <sys:String x:Key="Str_Scan_NoScanners">Inga TWAIN-skannrar hittades. Anslut skannern, installera dess TWAIN-drivrutin och försök igen.</sys:String>
     <sys:String x:Key="Str_Scan_NoManager">Skanning kräver 64-bitars TWAIN-hanteraren (TWAINDSM.dll), som installeras av skannerdrivrutiner med TWAIN-stöd. Installera skannerns TWAIN-drivrutin och försök igen.</sys:String>
@@ -1928,7 +1928,7 @@ Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende oc
     <sys:String x:Key="Str_Macro_Canceled">Makrot avbröts</sys:String>
     <sys:String x:Key="Str_Macro_RedactPrompt">Ange de ord eller fraser som ska maskeras, en per rad. Områden som du har markerat med verktyget Maskera i det här dokumentet maskeras också.</sys:String>
     <sys:String x:Key="Str_Macro_RedactNothing">Ange minst ett ord eller en fras, eller markera först områden med verktyget Maskera.</sys:String>
-    <sys:String x:Key="Str_Macro_Redacted">Maskerade {0} område(n) på {1} sida/sidor.</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted">Maskerade områden: {0}. Sidor: {1}.</sys:String>
     <sys:String x:Key="Str_Macro_RedactSkippedPages">Maskeringen stoppades eftersom formulärfälten eller kommentarerna på de här sidorna inte kunde läsas, så en term där kan ha missats: {0}</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Rulla uppåt</sys:String>
     <sys:String x:Key="Str_Cal_PrevMonth">Föregående månad</sys:String>

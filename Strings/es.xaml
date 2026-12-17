@@ -35,12 +35,12 @@
     <sys:String x:Key="Str_TT_ShapeTool">Formas - rectángulo, elipse o polígono a mano alzada</sys:String>
     <sys:String x:Key="Str_TT_SignatureTool">Firma - crear y colocar firmas (G)</sys:String>
     <sys:String x:Key="Str_TT_ImageTool">Herramienta de imagen - clic para insertar una imagen en la página (I)</sys:String>
-    <sys:String x:Key="Str_TT_CropTool">Herramienta de recorte - arrastrar para definir el área, luego aplicar a la(s) página(s) (C)</sys:String>
+    <sys:String x:Key="Str_TT_CropTool">Herramienta de recorte - arrastrar para definir el área, luego aplicar a las páginas (C)</sys:String>
     <sys:String x:Key="Str_TT_MeasureTool">Medir distancia, perímetro, área y ángulo</sys:String>
     <sys:String x:Key="Str_TT_RedactTool">Censurar: eliminar de forma permanente el texto y las imágenes de las áreas marcadas</sys:String>
     <sys:String x:Key="Str_Lbl_Redact">Censurar</sys:String>
     <sys:String x:Key="Str_Redact_NoMarks">Arrastre sobre la página para marcar áreas</sys:String>
-    <sys:String x:Key="Str_Redact_Count">Áreas marcadas: {0}, en {1} página(s)</sys:String>
+    <sys:String x:Key="Str_Redact_Count">Áreas marcadas: {0}. Páginas: {1}</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearch">Marcar resultados de búsqueda</sys:String>
     <sys:String x:Key="Str_Redact_MarkSearchTip">Marcar todas las coincidencias de la búsqueda actual</sys:String>
     <sys:String x:Key="Str_Redact_MarkedSearch">Resultados de búsqueda marcados: {0}</sys:String>
@@ -56,9 +56,9 @@ La página se puede sustituir por una imagen de sí misma con las áreas marcada
     <sys:String x:Key="Str_Redact_ConvertAll">Sustituir todas esas páginas</sys:String>
     <sys:String x:Key="Str_Redact_SkipPage">Omitir esta página</sys:String>
     <sys:String x:Key="Str_Redact_NothingApplied">No se censuró nada</sys:String>
-    <sys:String x:Key="Str_Redacted">Áreas censuradas: {0}, en {1} página(s)</sys:String>
-    <sys:String x:Key="Str_RedactedRaster">Áreas censuradas: {0}, en {1} página(s). Páginas sustituidas por imágenes: {2}</sys:String>
-    <sys:String x:Key="Str_Redact_SkippedPages">Página(s) omitida(s): {0}</sys:String>
+    <sys:String x:Key="Str_Redacted">Áreas censuradas: {0}. Páginas: {1}</sys:String>
+    <sys:String x:Key="Str_RedactedRaster">Áreas censuradas: {0}. Páginas: {1}. Páginas sustituidas por imágenes: {2}</sys:String>
+    <sys:String x:Key="Str_Redact_SkippedPages">Páginas omitidas: {0}</sys:String>
     <sys:String x:Key="Str_Redact_Failed">Error al censurar: {0}</sys:String>
     <sys:String x:Key="Str_Redact_VerifyFailed">el resultado seguía mostrando contenido marcado, así que no se cambió nada</sys:String>
     <sys:String x:Key="Str_Redact_Find">Buscar texto</sys:String>
@@ -111,7 +111,7 @@ Esas partes faltarán cuando las páginas se conviertan en imágenes.</sys:Strin
     <sys:String x:Key="Str_RedactFind_Query">Palabras o frases, una por línea</sys:String>
     <sys:String x:Key="Str_RedactFind_MatchCase">Coincidir mayúsculas y minúsculas</sys:String>
     <sys:String x:Key="Str_RedactFind_Search">Buscar</sys:String>
-    <sys:String x:Key="Str_RedactFind_Results">Resultados: {0}, en {1} página(s)</sys:String>
+    <sys:String x:Key="Str_RedactFind_Results">Resultados: {0}. Páginas: {1}</sys:String>
     <sys:String x:Key="Str_RedactFind_None">No se encontraron coincidencias</sys:String>
     <sys:String x:Key="Str_RedactFind_Error">No se pudo realizar la búsqueda: {0}</sys:String>
     <sys:String x:Key="Str_RedactFind_CheckAll">Marcar todo</sys:String>
@@ -239,8 +239,8 @@ Esas partes faltarán cuando las páginas se conviertan en imágenes.</sys:Strin
     <sys:String x:Key="Str_InstallBtn">Instalar KillerPDF</sys:String>
 
     <!-- ── Status messages (format strings - use string.Format) ─────── -->
-    <sys:String x:Key="Str_Opened">Abierto {0} - {1} página(s)</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnly">Abierto {0} (solo lectura - restricciones del propietario) - {1} página(s)</sys:String>
+    <sys:String x:Key="Str_Opened">Abierto {0}. Páginas: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly">Abierto {0} (solo lectura - restricciones del propietario). Páginas: {1}</sys:String>
     <sys:String x:Key="Str_Restricted_Notice">El propietario de este PDF restringe la edición, por lo que está abierto en solo lectura.</sys:String>
     <sys:String x:Key="Str_Restricted_CertificateNotice">El certificado para el que está cifrado este PDF no permite la edición, por lo que está abierto en solo lectura.</sys:String>
     <sys:String x:Key="Str_Restricted_EnterPassword">Introducir contraseña de propietario</sys:String>
@@ -262,14 +262,14 @@ Esas partes faltarán cuando las páginas se conviertan en imágenes.</sys:Strin
     <sys:String x:Key="Str_St_SavedProtected">Guardado con su protección - {0}</sys:String>
     <sys:String x:Key="Str_Form_TwinsKept">No todos los campos con el mismo nombre aceptaron el valor, así que ahora difieren: {0}</sys:String>
     <sys:String x:Key="Str_Restricted_OwnerRequired">«{0}» restringe la edición, así que KillerPDF necesita la contraseña de propietario para abrirlo.</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnlyXRef">Abierto {0} (solo lectura - tabla XRef no estándar) - {1} página(s)</sys:String>
-    <sys:String x:Key="Str_OpenedRepaired">Abierto {0} (copia reparada - guarda para conservar cambios) - {1} página(s)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef">Abierto {0} (solo lectura - tabla XRef no estándar). Páginas: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired">Abierto {0} (copia reparada - guarda para conservar cambios). Páginas: {1}</sys:String>
     <sys:String x:Key="Str_Save_ReferenceRepairs">Guardado con reparaciones en las referencias dañadas. No se recuperó el contenido faltante.</sys:String>
     <sys:String x:Key="Str_Save_DamagedEncrypted">Este PDF está dañado y protegido con contraseña, por lo que KillerPDF no puede repararlo ni guardarlo. El archivo original no se ha modificado.</sys:String>
     <sys:String x:Key="Str_Save_DamagedSigned">Este PDF está dañado y lleva una firma digital. Al guardarlo se invalidaría la firma, por lo que el archivo no se modificó.</sys:String>
     <sys:String x:Key="Str_Save_DamagedCertified">Este PDF está dañado y certificado por su autor. Al guardarlo se perdería la certificación, por lo que el archivo no se modificó.</sys:String>
     <sys:String x:Key="Str_Save_DamagedUsageRights">Este PDF está dañado y tiene derechos de uso de Reader. Al guardarlo se perderían, por lo que el archivo no se modificó.</sys:String>
-    <sys:String x:Key="Str_OpenedRasterRepair">Abierto {0} (reparación rasterizada - guarda para conservar cambios) - {1} página(s)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair">Abierto {0} (reparación rasterizada - guarda para conservar cambios). Páginas: {1}</sys:String>
     <sys:String x:Key="Str_PageOf">Página {0} de {1}</sys:String>
     <sys:String x:Key="Str_PagesOf">Páginas {0}-{1} de {2}</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Páginas {0} y {1} de {2}</sys:String>
@@ -277,14 +277,14 @@ Esas partes faltarán cuando las páginas se conviertan en imágenes.</sys:Strin
     <sys:String x:Key="Str_PageFormFields">Página {0} de {1} - esta página contiene campos de formulario rellenables</sys:String>
     <sys:String x:Key="Str_PageRenderError">Página {0} - no se pudo renderizar</sys:String>
     <sys:String x:Key="Str_RenderError">Error de renderizado: {0}</sys:String>
-    <sys:String x:Key="Str_Rotated">Rotadas {0} página(s)</sys:String>
-    <sys:String x:Key="Str_Cropped">Recortadas {0} página(s)</sys:String>
+    <sys:String x:Key="Str_Rotated">Páginas rotadas: {0}</sys:String>
+    <sys:String x:Key="Str_Cropped">Páginas recortadas: {0}</sys:String>
     <sys:String x:Key="Str_CropFailed">Error al recortar: {0}</sys:String>
-    <sys:String x:Key="Str_RemovedCrop">CropBox eliminado de {0} página(s)</sys:String>
+    <sys:String x:Key="Str_RemovedCrop">Páginas sin CropBox: {0}</sys:String>
     <sys:String x:Key="Str_RemoveCropFailed">Error al eliminar recorte: {0}</sys:String>
-    <sys:String x:Key="Str_Extracted">Extraídas {0} página(s) a {1}</sys:String>
-    <sys:String x:Key="Str_Deleted">Eliminadas {0} página(s) - {1} restante(s)</sys:String>
-    <sys:String x:Key="Str_Printed">Enviadas {0} página(s) a la impresora</sys:String>
+    <sys:String x:Key="Str_Extracted">Páginas extraídas a {1}: {0}</sys:String>
+    <sys:String x:Key="Str_Deleted">Páginas eliminadas: {0}. Páginas restantes: {1}</sys:String>
+    <sys:String x:Key="Str_Printed">Páginas enviadas a la impresora: {0}</sys:String>
     <sys:String x:Key="Str_LinkRemoved">Enlace eliminado.</sys:String>
     <sys:String x:Key="Str_InvalidRange">Rango no válido - use ej. 1-3,5,7</sys:String>
     <sys:String x:Key="Str_CropNoDoc">Recorte: no hay documento abierto</sys:String>
@@ -326,7 +326,7 @@ KillerPDF no creará dos copias instaladas.</sys:String>
 Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedClose">Este archivo tiene cambios sin guardar. ¿Guardarlos antes de cerrarlo?</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedExit">Tiene cambios sin guardar. ¿Guardarlos antes de cerrar KillerPDF?</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Este documento tiene {0} página(s) con un tamaño fuera del rango que admite Adobe Reader (3 a 14.400 puntos por lado) - Adobe las muestra como páginas en blanco.
+    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Algunas páginas de este documento tienen un tamaño fuera del rango que admite Adobe Reader (3 a 14.400 puntos por lado), y Adobe las muestra como páginas en blanco. Páginas afectadas: {0}.
 
 ¿Escalarlas a un tamaño compatible? Las páginas conservan su aspecto y proporciones.</sys:String>
     <sys:String x:Key="Str_Dlg_FailedOpen" xml:space="preserve">Error al abrir PDF:
@@ -459,9 +459,9 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Pages_StraightenNone">Ninguna página escaneada necesitaba enderezarse.</sys:String>
     <sys:String x:Key="Str_Pages_TextLayerSkipped">Escaneos sin cambios porque ya tienen una capa de texto: {0}. Endereza los escaneos antes del OCR.</sys:String>
     <sys:String x:Key="Str_Pages_Failed">No se pudieron cambiar las páginas: {0}</sys:String>
-    <sys:String x:Key="Str_Ctx_ExtractPages">Extraer página(s)</sys:String>
+    <sys:String x:Key="Str_Ctx_ExtractPages">Extraer páginas</sys:String>
     <sys:String x:Key="Str_Ctx_ExportPageImage">Exportar página como imagen</sys:String>
-    <sys:String x:Key="Str_Ctx_DeletePages">Eliminar página(s)</sys:String>
+    <sys:String x:Key="Str_Ctx_DeletePages">Eliminar páginas</sys:String>
 
     <!-- ── Stamp Page Numbers dialog ──────────────────────────────────── -->
     <sys:String x:Key="Str_Stamp_Title">Numerar páginas</sys:String>
@@ -484,12 +484,12 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Stamp_Angle">Ángulo</sys:String>
     <sys:String x:Key="Str_Stamp_Opacity">Opacidad</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Reflejar en páginas enfrentadas (borde exterior)</sys:String>
-    <sys:String x:Key="Str_Stamp_Applied">{0} página(s) selladas</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied">Páginas selladas: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SecClear">Quitar contenido de un área</sys:String>
     <sys:String x:Key="Str_Stamp_ClearHint">El texto, las imágenes y los dibujos de esta área se quitan de las páginas, sin dejar ningún recuadro, antes de añadir los números de página y la marca de agua.</sys:String>
     <sys:String x:Key="Str_Stamp_AreaWidth">Anchura (%)</sys:String>
     <sys:String x:Key="Str_Stamp_AreaHeight">Altura (%)</sys:String>
-    <sys:String x:Key="Str_Stamp_Cleared">Área despejada en {0} página(s)</sys:String>
+    <sys:String x:Key="Str_Stamp_Cleared">Área despejada. Páginas: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">No se pudo despejar el área: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Omitir la eliminación en esta página</sys:String>
     <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La página {0} tiene una imagen escaneada, un degradado o una ilustración bajo el área que no se puede eliminar por separado.&#10;&#10;La página se puede sustituir por una imagen de sí misma con el área rellena del color que la rodea. El texto fuera del área sigue siendo buscable, pero nada más de esa página se podrá editar después.</sys:String>
@@ -733,7 +733,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocDepth">Profundidad máxima de marcadores (1 a 6)</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocNeedsBookmarks">Añada marcadores antes de insertar una tabla de contenido.</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocInvalid">Escriba un título y una profundidad de marcadores de 1 a 6.</sys:String>
-    <sys:String x:Key="Str_DocumentTools_TocInserted">Se insertaron {0} página(s) de tabla de contenido</sys:String>
+    <sys:String x:Key="Str_DocumentTools_TocInserted">Páginas de tabla de contenido insertadas: {0}</sys:String>
     <sys:String x:Key="Str_DocumentTools_TocFailed">No se pudo insertar la tabla de contenido:</sys:String>
     <sys:String x:Key="Str_DocumentTools_Copy">Copiar informe</sys:String>
     <sys:String x:Key="Str_DocumentTools_Close">Cerrar</sys:String>
@@ -1368,7 +1368,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Split_EveryPage">Cada página en su propio PDF</sys:String>
     <sys:String x:Key="Str_Split_EveryN">Un PDF cada {0} páginas</sys:String>
     <sys:String x:Key="Str_Split_BaseName">Los nombres de archivo empiezan por</sys:String>
-    <sys:String x:Key="Str_Split_OneSummary">{0} página(s) en un solo PDF</sys:String>
+    <sys:String x:Key="Str_Split_OneSummary">Un solo PDF. Páginas: {0}</sys:String>
     <sys:String x:Key="Str_Split_FilesSummary">{0} archivos, de {1} a {2}</sys:String>
     <sys:String x:Key="Str_Split_OneFileSummary">Un archivo: {0}</sys:String>
     <sys:String x:Key="Str_Split_BadEvery">Escriba un número de páginas mayor que cero.</sys:String>
@@ -1736,7 +1736,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Divide_All">Todas las páginas ({0})</sys:String>
     <sys:String x:Key="Str_Divide_Apply">Dividir</sys:String>
     <sys:String x:Key="Str_Divide_MarkupWarn">Las marcas de las páginas que se dividen pasarán a formar parte de ellas y ya no se podrán editar. ¿Dividir de todos modos?</sys:String>
-    <sys:String x:Key="Str_Divide_Done">{0} página(s) divididas en {1}</sys:String>
+    <sys:String x:Key="Str_Divide_Done">Páginas divididas: {0}. Páginas ahora: {1}</sys:String>
     <sys:String x:Key="Str_Divide_Failed">No se pudieron dividir las páginas: {0}</sys:String>
     <sys:String x:Key="Str_Pages_RasterizeRegion">Rasterizar región...</sys:String>
     <sys:String x:Key="Str_Raster_Title">Rasterizar región</sys:String>
@@ -1797,9 +1797,9 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Scan_Start">Escanear</sys:String>
     <sys:String x:Key="Str_Scan_Scanning">Escaneando...</sys:String>
     <sys:String x:Key="Str_Scan_NoPages">No se escaneó nada.</sys:String>
-    <sys:String x:Key="Str_Scan_Done">{0} página(s) escaneada(s)</sys:String>
+    <sys:String x:Key="Str_Scan_Done">Páginas escaneadas: {0}</sys:String>
     <sys:String x:Key="Str_Scan_Failed">Error al escanear:</sys:String>
-    <sys:String x:Key="Str_Scan_Partial">Escaneo incompleto. Se recuperaron {0} página(s).</sys:String>
+    <sys:String x:Key="Str_Scan_Partial">Escaneo incompleto. Páginas recuperadas: {0}.</sys:String>
     <sys:String x:Key="Str_Scan_RecoveryFiles">Carpeta de recuperación del escaneo: {0}</sys:String>
     <sys:String x:Key="Str_Scan_NoScanners">No se encontraron escáneres TWAIN. Conecte el escáner, instale su controlador TWAIN e inténtelo de nuevo.</sys:String>
     <sys:String x:Key="Str_Scan_NoManager">Para escanear se necesita el administrador TWAIN de 64 bits (TWAINDSM.dll), que instalan los controladores de escáner compatibles con TWAIN. Instale el controlador TWAIN de su escáner e inténtelo de nuevo.</sys:String>
@@ -1897,7 +1897,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Macro_Canceled">Macro cancelada</sys:String>
     <sys:String x:Key="Str_Macro_RedactPrompt">Escriba las palabras o frases que desea censurar, una por línea. Las áreas marcadas con la herramienta Censurar en este documento también se censuran.</sys:String>
     <sys:String x:Key="Str_Macro_RedactNothing">Escriba al menos una palabra o frase, o marque primero áreas con la herramienta Censurar.</sys:String>
-    <sys:String x:Key="Str_Macro_Redacted">Se censuraron {0} área(s) en {1} página(s).</sys:String>
+    <sys:String x:Key="Str_Macro_Redacted">Áreas censuradas: {0}. Páginas: {1}.</sys:String>
     <sys:String x:Key="Str_Macro_RedactSkippedPages">La censura se detuvo porque no se pudieron leer los campos de formulario o los comentarios de estas páginas, por lo que podría pasarse por alto un término allí: {0}</sys:String>
     <sys:String x:Key="Str_Scroll_Up">Desplazar hacia arriba</sys:String>
     <sys:String x:Key="Str_Cal_PrevMonth">Mes anterior</sys:String>

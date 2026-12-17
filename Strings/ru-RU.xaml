@@ -257,8 +257,8 @@
     <sys:String x:Key="Str_InstallBtn">Установить KillerPDF</sys:String>
 
     <!-- ── Status messages (format strings - use string.Format) ─────── -->
-    <sys:String x:Key="Str_Opened">Открыто {0} - {1} страниц(ы)</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnly">Открыто {0} (только-для-чтения - ограничено собственником) - {1} страница(ы)</sys:String>
+    <sys:String x:Key="Str_Opened">Открыто {0}. Страниц: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnly">Открыто {0} только для чтения из-за ограничений владельца. Страниц: {1}</sys:String>
     <sys:String x:Key="Str_Restricted_Notice">Владелец этого PDF ограничил редактирование, поэтому он открыт только для чтения.</sys:String>
     <sys:String x:Key="Str_Restricted_CertificateNotice">Сертификат, для которого зашифрован этот PDF, не разрешает редактирование, поэтому он открыт только для чтения.</sys:String>
     <sys:String x:Key="Str_Restricted_EnterPassword">Ввести пароль владельца</sys:String>
@@ -280,14 +280,14 @@
     <sys:String x:Key="Str_St_SavedProtected">Сохранено с защитой - {0}</sys:String>
     <sys:String x:Key="Str_Form_TwinsKept">Не все поля с одинаковым именем приняли значение, поэтому теперь они различаются: {0}</sys:String>
     <sys:String x:Key="Str_Restricted_OwnerRequired">«{0}» ограничивает редактирование, поэтому KillerPDF нужен пароль владельца, чтобы открыть его.</sys:String>
-    <sys:String x:Key="Str_OpenedReadOnlyXRef">Открыто {0} (только-для-чтения - не-стандартная XRef таблица) - {1} страница(ы)</sys:String>
-    <sys:String x:Key="Str_OpenedRepaired">Открыто {0} (восстановленная копия - сохраните, чтобы сохранить изменения) - {1} страница(ы)</sys:String>
+    <sys:String x:Key="Str_OpenedReadOnlyXRef">Открыто {0} только для чтения из-за нестандартной таблицы XRef. Страниц: {1}</sys:String>
+    <sys:String x:Key="Str_OpenedRepaired">Открыта восстановленная копия {0}; сохраните файл, чтобы не потерять изменения. Страниц: {1}</sys:String>
     <sys:String x:Key="Str_Save_ReferenceRepairs">Сохранено с исправлением некорректных ссылок на объекты. Отсутствующее содержимое не восстановлено.</sys:String>
     <sys:String x:Key="Str_Save_DamagedEncrypted">Этот PDF поврежден и защищен паролем, поэтому KillerPDF не может его восстановить или сохранить. Исходный файл не изменен.</sys:String>
     <sys:String x:Key="Str_Save_DamagedSigned">Этот PDF поврежден и содержит цифровую подпись. Сохранение нарушит подпись, поэтому файл не изменен.</sys:String>
     <sys:String x:Key="Str_Save_DamagedCertified">Этот PDF поврежден и сертифицирован автором. Сохранение нарушит сертификацию, поэтому файл не изменен.</sys:String>
     <sys:String x:Key="Str_Save_DamagedUsageRights">Этот PDF поврежден и содержит права на использование Reader. Сохранение нарушит их, поэтому файл не изменен.</sys:String>
-    <sys:String x:Key="Str_OpenedRasterRepair">Открыто {0} (растрированный ремонт - сохранить, чтобы сохранить изменения) - {1} страница(ы)</sys:String>
+    <sys:String x:Key="Str_OpenedRasterRepair">Открыта растрированная восстановленная копия {0}; сохраните файл, чтобы не потерять изменения. Страниц: {1}</sys:String>
     <sys:String x:Key="Str_PageOf">Страница {0} из {1}</sys:String>
     <sys:String x:Key="Str_PagesOf">Страницы {0}-{1} из {2}</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Страницы {0} и {1} из {2}</sys:String>
@@ -295,12 +295,12 @@
     <sys:String x:Key="Str_PageFormFields">Страница {0} из {1} - эта страница содержит поля формы, которые можно заполнить</sys:String>
     <sys:String x:Key="Str_PageRenderError">Страница {0} - не удалось отрендерить</sys:String>
     <sys:String x:Key="Str_RenderError">Ошибка рендеринга: {0}</sys:String>
-    <sys:String x:Key="Str_Rotated">Повернуто {0} страница(ы)</sys:String>
-    <sys:String x:Key="Str_Cropped">Обрезано {0} страница(ы)</sys:String>
+    <sys:String x:Key="Str_Rotated">Повернуто страниц: {0}</sys:String>
+    <sys:String x:Key="Str_Cropped">Обрезано страниц: {0}</sys:String>
     <sys:String x:Key="Str_CropFailed">Обрезать не удалось: {0}</sys:String>
     <sys:String x:Key="Str_RemovedCrop">Удалена зона обрезки из {0} страниц </sys:String>
     <sys:String x:Key="Str_RemoveCropFailed">Удалить обрезку не удалось: {0}</sys:String>
-    <sys:String x:Key="Str_Extracted">Извлечено {0} страниц(ы) в {1}</sys:String>
+    <sys:String x:Key="Str_Extracted">Извлечено страниц в {1}: {0}</sys:String>
     <sys:String x:Key="Str_Deleted">Удалено страниц: {0}, осталось: {1}</sys:String>
     <sys:String x:Key="Str_Printed">Отправлено {0} страниц на принтер</sys:String>
     <sys:String x:Key="Str_LinkRemoved">Ссылка удалена.</sys:String>
@@ -391,7 +391,7 @@ KillerPDF не будет создавать две установленные �
 Открывает настройки Windows - Приложения по умолчанию.</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedClose">В этом файле есть несохраненные изменения. Сохранить их перед закрытием?</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedExit">У вас есть несохраненные изменения. Сохранить их перед закрытием KillerPDF?</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Этот документ имеет {0} страниц(ы) с размером, отличным от того, который поддерживает Adobe Reader (от 3 до 14,400 точек на сторону) - Adobe отображает их как пустые.
+    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Размер некоторых страниц этого документа выходит за пределы, которые поддерживает Adobe Reader (от 3 до 14 400 точек на сторону), и Adobe показывает их пустыми. Таких страниц: {0}.
 
 Масштабируйте их до поддерживаемого размера? Страницы сохраняют свой внешний вид и пропорции.</sys:String>
     <sys:String x:Key="Str_Dlg_FailedOpen" xml:space="preserve">Не удалось открыть PDF-файл:
@@ -537,9 +537,9 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Pages_StraightenNone">Ни одну сканированную страницу не нужно выравнивать.</sys:String>
     <sys:String x:Key="Str_Pages_TextLayerSkipped">Сканов оставлено без изменений, так как у них уже есть текстовый слой: {0}. Выравнивайте сканы до распознавания текста.</sys:String>
     <sys:String x:Key="Str_Pages_Failed">Не удалось изменить страницы: {0}</sys:String>
-    <sys:String x:Key="Str_Ctx_ExtractPages">Извлечь страницу(ы)</sys:String>
+    <sys:String x:Key="Str_Ctx_ExtractPages">Извлечь страницы</sys:String>
     <sys:String x:Key="Str_Ctx_ExportPageImage">Экспорт страницы в изображение</sys:String>
-    <sys:String x:Key="Str_Ctx_DeletePages">Удалить страницу(ы)</sys:String>
+    <sys:String x:Key="Str_Ctx_DeletePages">Удалить страницы</sys:String>
 
     <!-- ── Stamp Page Numbers dialog ──────────────────────────────────── -->
     <sys:String x:Key="Str_Stamp_Title">Пронумеровать страницы</sys:String>
@@ -564,7 +564,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Stamp_Angle">Угол</sys:String>
     <sys:String x:Key="Str_Stamp_Opacity">Непрозрачность</sys:String>
     <sys:String x:Key="Str_Stamp_Mirror">Зеркальное отображение на разворотах (внешний край)</sys:String>
-    <sys:String x:Key="Str_Stamp_Applied">Проштамповано {0} страница(ы)</sys:String>
+    <sys:String x:Key="Str_Stamp_Applied">Проштамповано страниц: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SecClear">Удалить содержимое области</sys:String>
     <sys:String x:Key="Str_Stamp_ClearHint">Текст, изображения и рисунки в этой области удаляются со страниц, без рамки на их месте, до того как будут добавлены номера страниц и водяной знак.</sys:String>
     <sys:String x:Key="Str_Stamp_AreaWidth">Ширина (%)</sys:String>

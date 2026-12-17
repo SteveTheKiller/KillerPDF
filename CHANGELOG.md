@@ -52,6 +52,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Changed
 
+- Messages that count pages put the number after a label, like "Pages rotated: 3", instead of saying "3 page(s)". German, Spanish, French, Italian, Norwegian, Polish, Portuguese, Russian and Swedish lose their own versions of "(s)" too.
 - Right-clicking a link shows Open Link, Copy Link Address and Remove Link from PDF as one row of tiles instead of a list.
 - Pointing at a document tab that isn't open draws a faded gray line where the open tab's accent line goes.
 - In the Black theme, panes are lighter than the window behind them and menus are lighter than the panes, so each one stands out.
