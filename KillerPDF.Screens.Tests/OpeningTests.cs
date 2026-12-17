@@ -27,13 +27,13 @@ namespace KillerPDF.Screens.Tests
         public Task ScanStartsTheCamera() => Phone.Run(phone =>
         {
             phone.Tap("Scan");
-            Assert.Equal(1, phone.Host.Scans);
+            Assert.IsType<ScanPage>(phone.App.Front);
         });
 
         [Fact]
         public Task WithoutACameraThereIsNoScan() => Phone.Run(phone =>
         {
-            phone.Host.HasCamera = false;
+            phone.Host.Lens = null;
             phone.App.Restyle();
             phone.Settle();
             Assert.Null(phone.Named("Scan"));

@@ -13,4 +13,12 @@
     <sys:String x:Key="Str_Color_Hue">Hue</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Arrange pages</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">From this phone</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">Take picture</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">Scanning needs the camera. You can allow it in Android's settings for KillerPDF.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">Take again</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">Pages</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">New PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">Add to “{0}”</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">Throw away the {0} scanned page(s)?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">Drag the corners onto the edges of the paper.</sys:String>
 </ResourceDictionary>

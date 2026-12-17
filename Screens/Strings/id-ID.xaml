@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">Rona</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Atur halaman</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">Dari ponsel ini</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">Ambil foto</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">Pemindaian memerlukan kamera. Anda dapat mengizinkannya di setelan Android untuk KillerPDF.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">Ambil ulang</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">Halaman</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">PDF baru</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">Tambahkan ke “{0}”</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">Buang {0} halaman yang dipindai?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">Seret sudut-sudut ke tepi kertas.</sys:String>
 </ResourceDictionary>

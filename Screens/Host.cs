@@ -24,8 +24,12 @@ namespace KillerPDF.Screens
         /// <summary>The file the app was installed from.</summary>
         internal virtual string? AppFile => null;
 
-        /// <summary>Opens the camera to scan pages. Null where there is no camera.</summary>
-        internal virtual Action? Scan => null;
+        /// <summary>The back camera, for scanning pages. Null where there is none.</summary>
+        internal virtual ICamera? Camera => null;
+
+        /// <summary>Makes a JPEG of blue, green, red and alpha bytes, width and height. Null where the system
+        /// has no encoder; scanned pages then go into the PDF without loss, and larger.</summary>
+        internal virtual Func<byte[], int, int, byte[]>? Jpeg => null;
 
         /// <summary>False where a swipe from the edge would stop going back if the navigation bar were hidden.
         /// Full screen then hides only the status bar, which the host does itself.</summary>

@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">Түс реңкі</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Беттерді реттеу</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">Осы телефоннан</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">Суретке түсіру</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">Сканерлеу үшін камера керек. Оған Android параметрлерінде KillerPDF үшін рұқсат бере аласыз.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">Қайта түсіру</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">Беттер</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">Жаңа PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">«{0}» файлына қосу</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">Сканерленген {0} бетті тастау керек пе?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">Бұрыштарды қағаздың шеттеріне сүйреңіз.</sys:String>
 </ResourceDictionary>

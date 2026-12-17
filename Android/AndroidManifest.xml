@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="internalOnly">
-  <!-- Documents stay out of Google's backup and out of a move to another phone. The app has no permission
-       for the internet yet: the OCR language download brings it, and nothing else uses it. -->
+  <!-- The internet is only for the OCR language downloads, and the camera only for scanning pages. A phone
+       without a camera can still install the app; it just has no Scan. -->
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <!-- Documents stay out of Google's backup and out of a move to another phone. -->
   <application android:label="KillerPDF" android:icon="@mipmap/app_icon" android:supportsRtl="true"
                android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/no_backup">
   </application>

@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">বর্ণ</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">পৃষ্ঠা সাজান</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">এই ফোন থেকে</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">ছবি তুলুন</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">স্ক্যান করতে ক্যামেরা লাগে। Android-এর সেটিংসে KillerPDF-এর জন্য এটি অনুমতি দিতে পারেন।</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">আবার তুলুন</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">পৃষ্ঠা</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">নতুন PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">“{0}”-এ যোগ করুন</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">স্ক্যান করা {0}টি পৃষ্ঠা ফেলে দেবেন?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">কোণগুলি কাগজের প্রান্তে টেনে আনুন।</sys:String>
 </ResourceDictionary>

@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">Nyans</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Ordna sidor</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">Från den här telefonen</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">Ta bild</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">Skanning behöver kameran. Du kan tillåta den i Androids inställningar för KillerPDF.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">Ta om</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">Sidor</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">Ny PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">Lägg till i ”{0}”</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">Kasta de {0} skannade sidorna?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">Dra hörnen till papperets kanter.</sys:String>
 </ResourceDictionary>

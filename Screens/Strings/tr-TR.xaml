@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">Ton</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Sayfaları düzenle</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">Bu telefondan</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">Fotoğraf çek</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">Tarama için kamera gerekir. Android ayarlarından KillerPDF için izin verebilirsiniz.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">Yeniden çek</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">Sayfalar</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">Yeni PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">“{0}” dosyasına ekle</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">Taranan {0} sayfa atılsın mı?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">Köşeleri kâğıdın kenarlarına sürükleyin.</sys:String>
 </ResourceDictionary>

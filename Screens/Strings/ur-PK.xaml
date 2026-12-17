@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">ہیو</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">صفحات ترتیب دیں</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">اس فون سے</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">تصویر لیں</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">اسکین کرنے کے لیے کیمرا چاہیے۔ آپ Android کی ترتیبات میں KillerPDF کے لیے اس کی اجازت دے سکتے ہیں۔</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">دوبارہ لیں</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">صفحات</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">نئی PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">”&#x2068;{0}&#x2069;“ میں شامل کریں</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">اسکین کیے گئے {0} صفحات ضائع کر دیں؟</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">کونوں کو کاغذ کے کناروں تک گھسیٹیں۔</sys:String>
 </ResourceDictionary>

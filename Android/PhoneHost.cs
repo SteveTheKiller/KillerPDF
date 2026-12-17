@@ -70,6 +70,12 @@ namespace KillerPDF.Phone
             activity.Window?.DecorView.RootWindowInsets?.DisplayCutout?.BoundingRectTop is { IsEmpty: false } hole
                 ? new(hole.Left / scale, hole.Top / scale, hole.Width() / scale, hole.Height() / scale) : null;
 
+        internal override ICamera? Camera => _camera ??= activity is MainActivity main
+            && activity.PackageManager!.HasSystemFeature(PackageManager.FeatureCameraAny) ? new PhoneCamera(main) : null;
+        private ICamera? _camera;
+
+        internal override Func<byte[], int, int, byte[]>? Jpeg => PhoneCamera.Encode;
+
         internal override Action<string, byte[]>? Print => (name, bytes) => Printing.Print(activity, name, bytes);
 
         internal override Func<Task<SigningKey?>>? KeyChain => () => KeyChainKey.Choose(activity);

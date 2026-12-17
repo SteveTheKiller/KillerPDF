@@ -104,6 +104,15 @@ namespace KillerPDF.Phone
             if (hasFocus && Options.Is("FullScreen")) _app?.ApplyFullScreen();
         }
 
+        /// <summary>Hears Android's answer to a permission the app asked for: the request's number, and yes or no.</summary>
+        internal Action<int, bool>? Answered { get; set; }
+
+        public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
+        {
+            base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+            Answered?.Invoke(requestCode, grantResults.Length > 0 && grantResults[0] == Permission.Granted);
+        }
+
         protected override void OnDestroy()
         {
             _app = null;

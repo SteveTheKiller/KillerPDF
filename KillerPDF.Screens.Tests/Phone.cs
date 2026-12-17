@@ -30,9 +30,6 @@ namespace KillerPDF.Screens.Tests
         internal override string CacheFolder { get; } = Directory.CreateDirectory(Path.Combine(Root, "cache")).FullName;
         internal override string Version => "2.0.0";
         internal override CultureInfo Region => CultureInfo.GetCultureInfo("en-US");
-        internal bool HasCamera { get; set; } = true;
-        internal int Scans { get; private set; }
-        internal override Action? Scan => HasCamera ? () => Scans++ : null;
         internal int Picks { get; private set; }
         internal List<string> Browsed { get; } = [];
         internal List<Exception> Problems { get; } = [];
@@ -120,6 +117,58 @@ namespace KillerPDF.Screens.Tests
             }
 
             public void Dispose() => Interlocked.Decrement(ref host.ReadersLeft);
+        }
+
+        /// <summary>A camera looking down at a sheet of paper, turned a little, on a dark table.</summary>
+        internal ICamera? Lens { get; set; } = new FakeCamera();
+        internal override ICamera? Camera => Lens;
+
+        internal sealed class FakeCamera : ICamera
+        {
+            internal int Taken;
+            public Task<bool> Allowed() => Task.FromResult(true);
+
+            public Task Start(Action<Picture> seen)
+            {
+                seen(Paper(480, 640));
+                return Task.CompletedTask;
+            }
+
+            public Task<Picture> Take()
+            {
+                Taken++;
+                return Task.FromResult(Paper(900, 1200));
+            }
+
+            public void Stop() { }
+
+            internal static Picture Paper(int width, int height)
+            {
+                Avalonia.Point[] sheet = [new(0.18 * width, 0.14 * height), new(0.84 * width, 0.19 * height), new(0.80 * width, 0.88 * height), new(0.12 * width, 0.82 * height)];
+                var pixels = new byte[width * height * 4];
+                for (int y = 0; y < height; y++)
+                    for (int x = 0; x < width; x++)
+                    {
+                        bool paper = Inside(sheet, x, y);
+                        // Lines of "text" across the paper.
+                        bool ink = paper && y % (height / 24) < height / 96 && x % (width / 6) > width / 40;
+                        byte b = ink ? (byte)40 : paper ? (byte)228 : (byte)52, g = ink ? (byte)40 : paper ? (byte)232 : (byte)44, r = ink ? (byte)40 : paper ? (byte)236 : (byte)38;
+                        int at = (y * width + x) * 4;
+                        (pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]) = (b, g, r, 255);
+                    }
+                return new(pixels, width, height);
+            }
+
+            private static bool Inside(Avalonia.Point[] q, double x, double y)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    var a = q[i];
+                    var b = q[(i + 1) % 4];
+                    if ((b.X - a.X) * (y - a.Y) - (b.Y - a.Y) * (x - a.X) < 0) return false;
+                }
+                return true;
+            }
         }
 
         /// <summary>The web: what was downloaded, and how the next download goes.</summary>

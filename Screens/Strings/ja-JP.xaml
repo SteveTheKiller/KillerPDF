@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">色相</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">ページの整理</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">このスマートフォンから</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">撮影</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">スキャンにはカメラが必要です。Android の設定で KillerPDF に許可できます。</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">撮り直す</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">ページ</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">新しい PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">「{0}」に追加</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">スキャンした {0} ページを破棄しますか?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">角を紙の端までドラッグしてください。</sys:String>
 </ResourceDictionary>

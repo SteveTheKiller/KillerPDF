@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">Színárnyalat</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Oldalak rendezése</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">Erről a telefonról</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">Fénykép készítése</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">A szkenneléshez kamera kell. Az Android beállításaiban engedélyezheti a KillerPDF számára.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">Újra</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">Oldalak</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">Új PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">Hozzáadás ehhez: „{0}”</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">Eldobja a(z) {0} beolvasott oldalt?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">Húzza a sarkokat a papír széleire.</sys:String>
 </ResourceDictionary>

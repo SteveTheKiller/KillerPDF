@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">色相</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">整理頁面</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">來自此手機</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">拍照</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">掃描需要使用相機。你可以在 Android 設定中允許 KillerPDF 使用相機。</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">重拍</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">頁面</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">新增 PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">加入「{0}」</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">要捨棄已掃描的 {0} 頁嗎?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">將四個角拖到紙張邊緣。</sys:String>
 </ResourceDictionary>

@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">Odstín</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Uspořádat stránky</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">Z tohoto telefonu</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">Vyfotit</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">Skenování potřebuje fotoaparát. Můžete ho povolit v nastavení Androidu pro KillerPDF.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">Vyfotit znovu</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">Stránky</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">Nové PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">Přidat do „{0}“</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">Zahodit naskenované stránky ({0})?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">Přetáhněte rohy na okraje papíru.</sys:String>
 </ResourceDictionary>

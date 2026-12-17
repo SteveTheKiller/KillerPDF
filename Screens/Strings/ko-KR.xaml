@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">색상</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">페이지 정리</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">이 휴대폰에서</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">사진 찍기</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">스캔하려면 카메라가 필요합니다. Android 설정에서 KillerPDF에 허용할 수 있습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">다시 찍기</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">페이지</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">새 PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">“{0}”에 추가</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">스캔한 {0}페이지를 버릴까요?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">모서리를 종이 가장자리로 끌어 놓으세요.</sys:String>
 </ResourceDictionary>

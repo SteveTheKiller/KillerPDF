@@ -222,10 +222,21 @@ namespace KillerPDF.Screens
             return picked;
         });
 
+        /// <summary>Scans pages with the camera, into a new PDF or the open one.</summary>
+        internal void Scan()
+        {
+            if (Host.Camera is { } camera) Show(new ScanPage(this, camera));
+        }
+
+        /// <summary>Opens a PDF that was made in the app and is in no file yet, such as a scan. It counts as
+        /// changed, so it is not lost unasked, and saving it asks where it goes.</summary>
+        internal Task Made(string name, byte[] bytes) => Opening = Opened(() => Task.FromResult<Picked?>(
+            new Picked(name, () => Task.FromResult<Stream>(new MemoryStream(bytes, writable: false)), Bookmark: null)), changed: true);
+
         /// <summary>Opens what the system handed over, from another app or the picker.</summary>
         internal Task Load(Picked picked) => Opening = Opened(() => Task.FromResult<Picked?>(picked));
 
-        private async Task Opened(Func<Task<Picked?>> pick)
+        private async Task Opened(Func<Task<Picked?>> pick, bool changed = false)
         {
             Picked? picked = null;
             try
@@ -247,7 +258,7 @@ namespace KillerPDF.Screens
                     try
                     {
                         var file = await Task.Run(() => PdfFile.Open(bytes, picked.Name, password));
-                        Show(new Reading(file, picked));
+                        Show(new Reading(file, picked) { Unsaved = changed });
                         return;
                     }
                     catch (PasswordNeeded needed)

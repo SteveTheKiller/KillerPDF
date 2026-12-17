@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">Odtenek</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Razporedi strani</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">S tega telefona</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">Fotografiraj</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">Za skeniranje je potreben fotoaparat. Dovolite ga lahko v nastavitvah Androida za KillerPDF.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">Fotografiraj znova</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">Strani</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">Nov PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">Dodaj v »{0}«</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">Zavržem skenirane strani ({0})?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">Povlecite vogale na robove papirja.</sys:String>
 </ResourceDictionary>

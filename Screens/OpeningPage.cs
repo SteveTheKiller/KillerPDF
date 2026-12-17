@@ -24,9 +24,9 @@ namespace KillerPDF.Screens
             _sign.Children.Add(new Viewbox { Child = K.Wordmark(40), StretchDirection = StretchDirection.DownOnly });
             // The first screen keeps its words beside the icons: nobody has learned them yet.
             _actions.Children.Add(K.Primary("open", W.Name("TT_Open"), App.Open, words: true));
-            if (App.Host.Scan is { } scan)
+            if (App.Host.Camera != null)
             {
-                var camera = K.Act("camera", W["Scan_Start"], scan, words: true);
+                var camera = K.Act("camera", W["Scan_Start"], App.Scan, words: true);
                 camera.HorizontalAlignment = HorizontalAlignment.Stretch;
                 camera.MinHeight = 50;
                 _actions.Children.Add(camera);

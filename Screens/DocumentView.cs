@@ -19,7 +19,13 @@ namespace KillerPDF.Screens
     {
         // The file as it was before each change, and as it was after each one that was undone.
         private readonly Stack<byte[]> _undo = [], _redo = [];
-        private byte[] _saved = file.Bytes;
+        private byte[]? _saved = file.Bytes;
+
+        /// <summary>Made in the app, such as a scan, and in no file until it is saved.</summary>
+        internal bool Unsaved
+        {
+            init { if (value) (_saved, Changed) = (null, true); }
+        }
 
         /// <summary>The document as it is now. Each change opens it again with the change in it.</summary>
         internal PdfFile File { get; private set; } = file;
@@ -1014,7 +1020,7 @@ namespace KillerPDF.Screens
                 list.Children.Add(k.Row(k.W.Name("TT_Print"), () => { _view.ShowPanel(false); _app.Print(); }, "print"));
             if (_app.Host.Reader != null)
                 list.Children.Add(k.Row(k.W["Lbl_Ocr"], () => { _view.ShowPanel(false); _app.Show(new OcrPage(_app)); }, "ocr"));
-            if (_app.Host.Scan is { } scan) list.Children.Add(k.Row(k.W["Scan_Start"], () => { _view.ShowPanel(false); scan(); }, "camera"));
+            if (_app.Host.Camera != null) list.Children.Add(k.Row(k.W["Scan_Start"], () => { _view.ShowPanel(false); _app.Scan(); }, "camera"));
             list.Children.Add(k.Row(k.W["Theme"], () => Dialogs.Theme(_app), "theme"));
             list.Children.Add(k.Row(k.W["Language"], () => Dialogs.Language(_app), "language"));
             list.Children.Add(k.Row(k.W.Name("TT_CloseFile"), _app.CloseDocument, "x"));

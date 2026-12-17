@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">فام</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">مرتب‌سازی صفحه‌ها</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">از این تلفن</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">گرفتن عکس</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">اسکن به دوربین نیاز دارد. می‌توانید در تنظیمات Android برای KillerPDF اجازه آن را بدهید.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">گرفتن دوباره</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">صفحه‌ها</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">PDF جدید</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">افزودن به «&#x2068;{0}&#x2069;»</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">{0} صفحه اسکن‌شده دور ریخته شود؟</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">گوشه‌ها را روی لبه‌های کاغذ بکشید.</sys:String>
 </ResourceDictionary>

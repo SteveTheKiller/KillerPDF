@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">Teinte</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Organiser les pages</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">Depuis ce téléphone</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">Prendre une photo</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">La numérisation a besoin de l'appareil photo. Vous pouvez l'autoriser dans les paramètres Android de KillerPDF.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">Reprendre</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">Pages</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">Nouveau PDF</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">Ajouter à « {0} »</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">Abandonner les {0} pages numérisées ?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">Faites glisser les coins sur les bords du papier.</sys:String>
 </ResourceDictionary>

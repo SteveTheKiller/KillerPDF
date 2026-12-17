@@ -11,4 +11,12 @@
     <sys:String x:Key="Str_Color_Hue">גוון</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">סידור עמודים</sys:String>
     <sys:String x:Key="Str_Phone_SignFromPhone">מהטלפון הזה</sys:String>
+    <sys:String x:Key="Str_Phone_TakePicture">צילום</sys:String>
+    <sys:String x:Key="Str_Phone_CameraDenied">סריקה צריכה את המצלמה. אפשר להתיר אותה בהגדרות Android של KillerPDF.</sys:String>
+    <sys:String x:Key="Str_Phone_Retake">צילום מחדש</sys:String>
+    <sys:String x:Key="Str_Phone_ScanLook">עמודים</sys:String>
+    <sys:String x:Key="Str_Phone_ScanNew">PDF חדש</sys:String>
+    <sys:String x:Key="Str_Phone_ScanAddTo">הוספה ל־„&#x2068;{0}&#x2069;”</sys:String>
+    <sys:String x:Key="Str_Phone_ScanDiscard">לזרוק את {0} העמודים שנסרקו?</sys:String>
+    <sys:String x:Key="Str_Phone_ScanEdgesHint">גררו את הפינות אל שולי הנייר.</sys:String>
 </ResourceDictionary>
