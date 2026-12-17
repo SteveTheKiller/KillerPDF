@@ -40,7 +40,7 @@
     <Compile Include="..\Services\TesseractOcrFallback.cs;..\Services\OcrBackground.cs;..\Services\OcrRuleLines.cs;..\Services\OcrSparseWordMerge.cs;..\Services\OcrWordBoxRepair.cs;..\Services\OcrCatalog.cs" LinkBase="Ocr" />
     <!-- Save Flattened's scanned look, the same pages as the Windows app makes. -->
     <Compile Include="..\Services\ScanLook.cs" LinkBase="Desktop" />
-    <Compile Include="..\Services\PageTransformGeometry.cs;..\Services\AtomicFileOutput.cs" LinkBase="Desktop" />
+    <Compile Include="..\Services\PageTransformGeometry.cs;..\Services\AtomicFileOutput.cs;..\Services\MeasurementUnits.cs" LinkBase="Desktop" />
     <Compile Include="..\Linux\Compat\Tesseract.cs" Link="Ocr\Tesseract.cs" />
   </ItemGroup>
 

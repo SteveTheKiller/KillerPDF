@@ -1789,7 +1789,7 @@ internal static partial class PdfEngineIntegration
             PdfPoint[] points = [.. measurement.Points.Select(Absolute)];
             string? contents = string.IsNullOrWhiteSpace(measurement.Contents) ? null : measurement.Contents;
             PdfMeasurementCaption? caption = contents is not null && measurement.LabelCenter is { } center
-                ? new PdfMeasurementCaption(Absolute(center), Math.Clamp(measurement.LabelSize ?? 10, 1, 144))
+                ? new PdfMeasurementCaption(Absolute(center), Math.Clamp(measurement.LabelSize ?? 10, 1, 144)) { Turn = page.Rotation }
                 : null;
             PdfMeasurementProfile profile = measurement.Profile ?? ActualSizeProfile;
             double width = double.IsFinite(measurement.LineWidth) && measurement.LineWidth > 0

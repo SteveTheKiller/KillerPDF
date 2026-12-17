@@ -41,6 +41,37 @@ public sealed class PdfMeasurementAnnotationReaderTests
         Assert.Equal(9, info.CaptionFontSize);
     }
 
+    [Theory]
+    [InlineData(90, "0 1 -1 0 ")]
+    [InlineData(180, "-1 0 0 -1 ")]
+    [InlineData(270, "0 -1 1 0 ")]
+    public void ACaptionOnATurnedPageIsDrawnTurnedBackSoItReadsUpright(int turn, string matrix)
+    {
+        var profile = new PdfMeasurementProfile("1 in = 1 in", 1.0 / 72, "in", 2);
+        PdfDocument document = PdfDocument.Open(new PdfIncrementalAnnotationEditor(
+                PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage().Build()))
+            .AddDistanceMeasurement(0, new PdfPoint(300, 100), new PdfPoint(300, 400), profile, contents: "4.17 in",
+                caption: new PdfMeasurementCaption(new PdfPoint(300, 250), 20) { Turn = turn })
+            .Build());
+        PdfDictionary annotation = Annotation(document, 0);
+        PdfStream appearance = Assert.IsType<PdfStream>(document.Resolve(
+            Assert.IsType<PdfIndirectReference>(
+                Assert.IsType<PdfDictionary>(annotation[Name("AP")])[Name("N")])));
+        string content = Encoding.ASCII.GetString(appearance.EncodedData.Span);
+        Assert.Contains(matrix, content);
+        Assert.Contains("(4.17 in) Tj", content);
+        // The white box behind the label stands on its end where the page is turned a quarter.
+        int fill = content.IndexOf(" re\nf", StringComparison.Ordinal);
+        string[] box = content[..fill].Split('\n')[^1].Split(' ');
+        double width = double.Parse(box[2], System.Globalization.CultureInfo.InvariantCulture);
+        double height = double.Parse(box[3], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(turn != 180, height > width);
+    }
+
+    [Fact]
+    public void ACaptionTurnIsAQuarterTurn() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new PdfMeasurementCaption(new PdfPoint(0, 0)) { Turn = 45 });
+
     [Fact]
     public void LineCaptionCarriesTheStandardOffsetAndIsDrawnInTheAppearance()
     {

@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">מספרי Bates יכולים להכיל רק אותיות לטיניות, ספרות וסימנים.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">אפור</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">סימון אזור</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">הקישו על הדף כדי להוסיף נקודות.</sys:String>
 </ResourceDictionary>

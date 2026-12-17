@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">Bates 编号只能使用拉丁字母、数字和符号。</sys:String>
     <sys:String x:Key="Str_Phone_Gray">灰色</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">标记区域</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">点按页面以添加点。</sys:String>
 </ResourceDictionary>

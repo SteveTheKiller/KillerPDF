@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">Bates нөмірлерінде тек латын әріптері, цифрлар мен таңбалар болуы мүмкін.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Сұр</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">Аймақты белгілеу</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">Нүкте қосу үшін бетті түртіңіз.</sys:String>
 </ResourceDictionary>

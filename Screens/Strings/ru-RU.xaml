@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">В номерах Bates могут быть только латинские буквы, цифры и символы.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Серый</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">Отметить область</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">Коснитесь страницы, чтобы добавить точки.</sys:String>
 </ResourceDictionary>

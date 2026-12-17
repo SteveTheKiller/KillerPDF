@@ -1075,6 +1075,7 @@ namespace KillerPDF.Screens
                 list.Children.Add(k.Row(k.W["Lbl_Signature"], () => { _view.ShowPanel(false); _app.Show(new SignaturesPage(_app)); }, "signature"));
                 list.Children.Add(k.Row(k.W.Name("Lbl_Image"), () => { _view.ShowPanel(false); _ = PlacePage.Picture(_app); }, "image"));
                 list.Children.Add(k.Row(k.W["TStamp_Section"], () => { _view.ShowPanel(false); _app.Show(new TextStampsPage(_app)); }, "stamp"));
+                list.Children.Add(k.Row(k.W["Lbl_Measure"], () => { _view.ShowPanel(false); _app.Show(new MeasurePage(_app)); }, "measure"));
                 list.Children.Add(k.Row(k.W["TT_ClearAnnotations"], () => { _view.ShowPanel(false); _ = Clearing.All(_app); }, "eraser"));
             }
             if (Marks.CanEdit(_reading.File.Document))

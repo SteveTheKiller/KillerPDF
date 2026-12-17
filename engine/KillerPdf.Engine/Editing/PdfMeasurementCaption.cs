@@ -22,4 +22,18 @@ public sealed record PdfMeasurementCaption
     public PdfPoint Center { get; }
     /// <summary>Gets the label's font size in points.</summary>
     public double FontSize { get; }
+
+    private readonly int _turn;
+
+    /// <summary>
+    /// Gets or initializes the page's /Rotate, so the label is drawn turned against it and reads upright
+    /// where the page is shown turned. A multiple of 90 degrees.
+    /// </summary>
+    public int Turn
+    {
+        get => _turn;
+        init => _turn = value % 90 == 0
+            ? ((value % 360) + 360) % 360
+            : throw new ArgumentOutOfRangeException(nameof(value), "A page turn must be a multiple of 90 degrees.");
+    }
 }

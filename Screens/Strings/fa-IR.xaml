@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">شماره‌های Bates فقط می‌توانند حروف لاتین، رقم و نماد داشته باشند.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">خاکستری</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">علامت‌گذاری یک ناحیه</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">برای افزودن نقطه روی صفحه ضربه بزنید.</sys:String>
 </ResourceDictionary>

@@ -3415,19 +3415,39 @@ public sealed class PdfIncrementalAnnotationEditor
     private static PdfArray CaptionArray(PdfMeasurementCaption caption) =>
         new([Number(caption.Center.X), Number(caption.Center.Y), Number(caption.FontSize)]);
 
-    // The label box, centered on the caption point, sized from Helvetica's widths.
+    // The label box, centered on the caption point, sized from Helvetica's widths. On a page turned
+    // a quarter the box stands on its end, so the label inside it reads across where it is shown.
+    // The text starts at the corner that is its lower left as shown.
     private static (double Left, double Bottom, double Right, double Top, double TextX,
         double TextY) CaptionBox(string text, PdfMeasurementCaption caption)
     {
         double size = caption.FontSize;
         double width = PdfWinAnsiText.Width("Helvetica", PdfWinAnsiText.Encode(text)) * size;
         double padding = size * 0.3;
-        double left = caption.Center.X - width / 2 - padding;
-        double bottom = caption.Center.Y - size / 2 - padding;
-        return (left, bottom, caption.Center.X + width / 2 + padding,
-            caption.Center.Y + size / 2 + padding,
-            caption.Center.X - width / 2, caption.Center.Y - size * 0.36);
+        double across = width / 2 + padding, up = size / 2 + padding;
+        bool onEnd = caption.Turn is 90 or 270;
+        double halfX = onEnd ? up : across, halfY = onEnd ? across : up;
+        // From the middle to the start of the text's baseline, as shown, turned into the page.
+        (double x, double y) = (-width / 2, -size * 0.36);
+        (double textX, double textY) = caption.Turn switch
+        {
+            90 => (-y, x),
+            180 => (-x, -y),
+            270 => (y, -x),
+            _ => (x, y),
+        };
+        return (caption.Center.X - halfX, caption.Center.Y - halfY, caption.Center.X + halfX,
+            caption.Center.Y + halfY, caption.Center.X + textX, caption.Center.Y + textY);
     }
+
+    // The text matrix's turn: against the page's, so the label reads upright where it is shown.
+    private static string CaptionTurn(PdfMeasurementCaption caption) => caption.Turn switch
+    {
+        90 => "0 1 -1 0",
+        180 => "-1 0 0 -1",
+        270 => "0 -1 1 0",
+        _ => "1 0 0 1",
+    };
 
     private static IEnumerable<PdfPoint> CaptionCorners(string? text, PdfMeasurementCaption? caption)
     {
@@ -3450,7 +3470,7 @@ public sealed class PdfIncrementalAnnotationEditor
             $"1 1 1 rg\n{Format(box.Left - bounds.X)} {Format(box.Bottom - bounds.Y)} " +
             $"{Format(box.Right - box.Left)} {Format(box.Top - box.Bottom)} re\nf\n" +
             $"BT\n/Helv {Format(caption.FontSize)} Tf\n{ColorOperands(color)} rg\n" +
-            $"1 0 0 1 {Format(box.TextX - bounds.X)} {Format(box.TextY - bounds.Y)} Tm\n");
+            $"{CaptionTurn(caption)} {Format(box.TextX - bounds.X)} {Format(box.TextY - bounds.Y)} Tm\n");
         output.Write(PdfObjectWriter.Write(new PdfString(
             PdfWinAnsiText.Encode(text), PdfStringForm.Literal)));
         output.Write(" Tj\nET\n"u8);

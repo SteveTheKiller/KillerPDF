@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">Bates 番号に使えるのはラテン文字、数字、記号だけです。</sys:String>
     <sys:String x:Key="Str_Phone_Gray">グレー</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">範囲を指定</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">ページをタップして点を追加します。</sys:String>
 </ResourceDictionary>

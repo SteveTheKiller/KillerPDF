@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">A Bates-számok csak latin betűket, számjegyeket és jeleket tartalmazhatnak.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Szürke</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">Terület megjelölése</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">Koppintson az oldalra pontok hozzáadásához.</sys:String>
 </ResourceDictionary>

@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">Bates नंबरों में सिर्फ़ लैटिन अक्षर, अंक और चिह्न हो सकते हैं।</sys:String>
     <sys:String x:Key="Str_Phone_Gray">धूसर</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">क्षेत्र चिह्नित करें</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">बिंदु जोड़ने के लिए पृष्ठ पर टैप करें।</sys:String>
 </ResourceDictionary>

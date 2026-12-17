@@ -27,4 +27,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">Bates numbers can only use Latin letters, digits and symbols.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Gray</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">Mark an Area</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">Tap the page to add points.</sys:String>
 </ResourceDictionary>

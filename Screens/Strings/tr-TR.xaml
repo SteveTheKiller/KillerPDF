@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">Bates numaralarında yalnızca Latin harfleri, rakamlar ve simgeler olabilir.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Gri</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">Alan işaretle</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">Nokta eklemek için sayfaya dokunun.</sys:String>
 </ResourceDictionary>

@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">Bates نمبروں میں صرف لاطینی حروف، ہندسے اور علامات ہو سکتی ہیں۔</sys:String>
     <sys:String x:Key="Str_Phone_Gray">سرمئی</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">علاقہ نشان زد کریں</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">نقاط شامل کرنے کے لیے صفحے پر ٹیپ کریں۔</sys:String>
 </ResourceDictionary>

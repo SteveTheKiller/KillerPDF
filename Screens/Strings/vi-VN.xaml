@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">Số Bates chỉ được dùng chữ Latinh, chữ số và ký hiệu.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Xám</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">Đánh dấu vùng</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">Chạm vào trang để thêm điểm.</sys:String>
 </ResourceDictionary>

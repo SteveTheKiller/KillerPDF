@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">Numery Bates mogą zawierać tylko litery łacińskie, cyfry i symbole.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">Szary</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">Zaznacz obszar</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">Dotknij strony, aby dodać punkty.</sys:String>
 </ResourceDictionary>

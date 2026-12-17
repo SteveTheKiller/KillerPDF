@@ -25,4 +25,5 @@
     <sys:String x:Key="Str_Phone_BatesLetters">لا يمكن أن تحتوي أرقام Bates إلا على حروف لاتينية وأرقام ورموز.</sys:String>
     <sys:String x:Key="Str_Phone_Gray">رمادي</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">تحديد منطقة</sys:String>
+    <sys:String x:Key="Str_Phone_MeasureHint">انقر على الصفحة لإضافة نقاط.</sys:String>
 </ResourceDictionary>
