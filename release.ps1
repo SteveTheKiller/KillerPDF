@@ -316,6 +316,10 @@ foreach ($tool in @(
     & wsl.exe --exec which $tool.Name
     if ($LASTEXITCODE -ne 0) { throw "WSL did not find $($tool.Name). The Linux packages need the $($tool.Package) package there." }
 }
+# The package repository is published after the release is public, so its login and signing key are
+# checked here, where -DryRun sees them, instead of failing after the tag.
+try { & (Join-Path (Split-Path $PSScriptRoot -Parent) 'killertools-apt\Test-PublishReady.ps1') }
+catch { throw "packages.killertools.net could not be published: $($_.Exception.Message)" }
 
 # 0. SimplySign preflight
 if (-not $SkipSign) {
