@@ -56,10 +56,49 @@ public sealed class PdfToUnicodeMap
     // "endbfcharendcmap" (issue 572). Recovery puts a space back after such a word and before one.
     private static ReadOnlyMemory<byte> SeparateKeywords(ReadOnlyMemory<byte> source)
     {
+        // Nearly every table has its words apart, and the expression is slow over a large one, so it runs
+        // only when a keyword touches the byte before it or a count after it.
+        if (!HasGluedKeyword(source.Span)) return source;
         string text = System.Text.Encoding.Latin1.GetString(source.Span);
         string separated = GluedKeyword.Replace(text, match => match.Groups[1].Success ? match.Value + " " : " ");
         return ReferenceEquals(separated, text) || separated == text ? source : System.Text.Encoding.Latin1.GetBytes(separated);
     }
+
+    // Each keyword the expression above separates, with whether it is checked for a byte glued before it
+    // and for a count glued after it.
+    private static readonly (byte[] Word, bool Before, bool CountAfter)[] Keywords =
+    [
+        (System.Text.Encoding.ASCII.GetBytes("def"), false, true),
+        (System.Text.Encoding.ASCII.GetBytes("begincodespacerange"), true, false),
+        (System.Text.Encoding.ASCII.GetBytes("beginbfchar"), true, false),
+        (System.Text.Encoding.ASCII.GetBytes("beginbfrange"), true, false),
+        (System.Text.Encoding.ASCII.GetBytes("endcodespacerange"), true, true),
+        (System.Text.Encoding.ASCII.GetBytes("endbfchar"), true, true),
+        (System.Text.Encoding.ASCII.GetBytes("endbfrange"), true, true),
+        (System.Text.Encoding.ASCII.GetBytes("endcmap"), true, false),
+    ];
+
+    private static bool HasGluedKeyword(ReadOnlySpan<byte> source)
+    {
+        foreach (var (keyword, spaceBefore, countAfter) in Keywords)
+        {
+            for (int start = 0; ;)
+            {
+                int found = source[start..].IndexOf(keyword);
+                if (found < 0) break;
+                int at = start + found, end = at + keyword.Length;
+                byte before = at > 0 ? source[at - 1] : (byte)' ';
+                if (spaceBefore && !IsWhite(before) && before != (byte)'/') return true;
+                if (countAfter && end < source.Length && char.IsAsciiDigit((char)source[end])
+                    && before != (byte)'/' && !char.IsAsciiLetterOrDigit((char)before) && before != (byte)'_')
+                    return true;
+                start = at + 1;
+            }
+        }
+        return false;
+    }
+
+    private static bool IsWhite(byte value) => value is (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n' or (byte)'\f' or 0;
 
     internal static PdfToUnicodeMap ParseSimpleFont(ReadOnlyMemory<byte> source)
         => ParseFont(source, true);

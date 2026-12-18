@@ -35,6 +35,41 @@ public sealed class PdfToUnicodeMapTests
         Assert.Equal("Su", string.Concat(map.Decode([0x00, 0x36, 0x00, 0x58]).Select(item => item.Text)));
     }
 
+    // Looking for words run together must not slow down the tables that have none, which is nearly all of
+    // them: a page of many fonts reads each one's table this way.
+    [Fact]
+    public void ParseFont_CompatibilityRecoveryIsNoSlowerOnAWellFormedTable()
+    {
+        var text = new StringBuilder("/CMapName /Big def\n/CMapType 2 def\n1 begincodespacerange <0000> <FFFF> endcodespacerange\n");
+        for (int block = 0; block < 400; block++)
+        {
+            text.Append("100 beginbfchar\n");
+            for (int i = 0; i < 100; i++)
+            {
+                int code = block * 100 + i;
+                text.Append($"<{code:X4}> <{0x4E00 + code % 0x5000:X4}>\n");
+            }
+            text.Append("endbfchar\n");
+        }
+        text.Append("endcmap CMapName currentdict /CMap defineresource pop end end");
+        byte[] source = Encoding.ASCII.GetBytes(text.ToString());
+        PdfToUnicodeMap.Parse(source);
+        PdfToUnicodeMap.ParseWithCompatibilityRecovery(source);
+
+        double strict = double.MaxValue, recovery = double.MaxValue;
+        for (int pass = 0; pass < 5; pass++)
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            PdfToUnicodeMap.Parse(source);
+            strict = Math.Min(strict, watch.Elapsed.TotalMilliseconds);
+            watch.Restart();
+            PdfToUnicodeMap.ParseWithCompatibilityRecovery(source);
+            recovery = Math.Min(recovery, watch.Elapsed.TotalMilliseconds);
+        }
+
+        Assert.True(recovery <= strict * 1.5 + 2, $"recovery {recovery:F1} ms against strict {strict:F1} ms");
+    }
+
     [Fact]
     public void ParseFont_ReusesTheCanonicalReplacementCharacter()
     {
