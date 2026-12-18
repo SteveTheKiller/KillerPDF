@@ -16,6 +16,37 @@ mkdir -p "$tree"
 cp -a "$root/opt/KillerPDF/." "$tree/"
 cp -a "$root/usr/share/applications/$id.desktop" "$root/usr/share/icons/hicolor/256x256/apps/$id.png" "$tree/"
 cp -a "$root/usr/share/doc/killerpdf" "$tree/doc"
+# The .deb's menu entry starts a command only the .deb installs, so this script puts it in the menu with the folder's own path.
+# It is written here because the build hands this file to Linux on its own.
+cat > "$tree/install-menu-entry.sh" << 'SCRIPT'
+#!/bin/sh
+# Puts KillerPDF in this user's app menu, started from the folder this script is in. Run it again after moving the folder.
+# ./install-menu-entry.sh --remove takes it out again.
+set -eu
+id=net.killerpdf.KillerPDF
+here=$(cd "$(dirname "$0")" && pwd -P)
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+entry=$data/applications/$id.desktop
+icon=$data/icons/hicolor/256x256/apps/$id.png
+if [ "${1:-}" = --remove ]; then
+    rm -f "$entry" "$icon"
+    echo "KillerPDF is out of the app menu."
+    exit 0
+fi
+[ -x "$here/KillerPDF" ] || { echo "KillerPDF is not next to this script." >&2; exit 1; }
+# Inside the quotes of an Exec line these four are escaped, and the file format takes each backslash twice; % starts a field.
+program=$(printf '%s' "$here/KillerPDF" | sed -e 's/\\/\\\\\\\\/g' -e 's/["`$]/\\\\&/g' -e 's/%/%%/g')
+mkdir -p "$(dirname "$entry")" "$(dirname "$icon")"
+cp "$here/$id.png" "$icon"
+# awk reads the path from the environment, where no character in it means anything.
+P=$program awk '/^TryExec=/ { next } /^Exec=[^ ]* / { sub(/^Exec=[^ ]* /, ""); print "Exec=\"" ENVIRON["P"] "\" " $0; next } { print }' \
+    "$here/$id.desktop" > "$entry.new"
+grep -q '^Exec="' "$entry.new" || { rm -f "$entry.new"; echo "The menu entry has no Exec line to change." >&2; exit 1; }
+mv "$entry.new" "$entry"
+command -v update-desktop-database > /dev/null && update-desktop-database "$data/applications" 2> /dev/null || true
+echo "KillerPDF is in the app menu, started from $here."
+SCRIPT
+chmod 755 "$tree/install-menu-entry.sh"
 mkdir -p "$(dirname "$out")"
 tar --owner=0 --group=0 --numeric-owner --sort=name -C "$work/tar" -cf - KillerPDF | gzip -9n > "$work/out"
 cp --no-preserve=all "$work/out" "$out"

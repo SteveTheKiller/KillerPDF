@@ -83,9 +83,20 @@ if awk '$1 !~ /^l/ && (substr($1, 6, 1) == "w" || substr($1, 9, 1) == "w")' "$wo
 if tar -tzf "$tarball" | grep -v '^KillerPDF/' | grep -q .; then fail "the tarball has files outside its KillerPDF folder"; fi
 mkdir "$work/untar"
 tar -xzf "$tarball" -C "$work/untar"
-for f in KillerPDF "$id.desktop" "$id.png" doc/copyright doc/THIRD-PARTY-NOTICES.txt; do [ -e "$work/untar/KillerPDF/$f" ] || fail "the tarball has no $f"; done
+for f in KillerPDF "$id.desktop" "$id.png" install-menu-entry.sh doc/copyright doc/THIRD-PARTY-NOTICES.txt; do [ -e "$work/untar/KillerPDF/$f" ] || fail "the tarball has no $f"; done
 (cd "$app" && find . ! -type d | sort) > "$work/app-list"
-(cd "$work/untar/KillerPDF" && find . ! -type d ! -path './doc/*' ! -name "$id.desktop" ! -name "$id.png" | sort) > "$work/tar-app-list"
+(cd "$work/untar/KillerPDF" && find . ! -type d ! -path './doc/*' ! -name "$id.desktop" ! -name "$id.png" ! -name install-menu-entry.sh | sort) > "$work/tar-app-list"
+# The menu entry the script writes starts the app where it was unpacked, even from a folder whose name needs quoting.
+odd="$work/odd \$folder \"100%\""
+cp -a "$work/untar/KillerPDF" "$odd"
+XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" > /dev/null || fail "the menu script failed"
+menu=$work/menu/applications/$id.desktop
+[ -f "$work/menu/icons/hicolor/256x256/apps/$id.png" ] || fail "the menu script put no icon"
+command -v desktop-file-validate > /dev/null && { desktop-file-validate "$menu" || fail "the menu entry the script wrote is not valid"; }
+started=$(sed -n 's/^Exec="\(.*\)" .*/\1/p' "$menu" | head -n 1 | sed -e 's/%%/%/g' -e 's/\\\\/\\/g' -e 's/\\\(.\)/\1/g')
+[ "$started" = "$odd/KillerPDF" ] || fail "the menu entry starts $started, not the unpacked app"
+XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" --remove > /dev/null && [ ! -e "$menu" ] || fail "the menu script did not take the entry out"
+rm -rf "$odd"
 diff "$work/app-list" "$work/tar-app-list" > /dev/null || fail "the tarball's app files are not the package's"
 [ "$(env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$work/untar/KillerPDF/KillerPDF" --version)" = "$version" ] || fail "the unpacked app is not version $version"
 echo "PASS: the tarball is one root-owned KillerPDF folder and its command line works."
