@@ -35,6 +35,19 @@ namespace KillerFamily.Deployment
     internal static class StartupRegistration
     {
         internal const string MinimizedArgument = "--minimized";
+        /// <summary>The icon the app's packages install, such as net.killerpdf.KillerPDF. Without one the entry names the app in lower case.</summary>
+        internal static string? IconName { get; set; }
+        // An AppImage runs from a folder that is made for each launch and gone after it, so the entry has to start the AppImage
+        // file itself, whose path its starter leaves in APPIMAGE. Both variables pass on to what it starts, so this copy has to be inside APPDIR.
+        private static string Program()
+        {
+            string exe = Environment.ProcessPath!;
+            if (Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image && Path.IsPathRooted(image) && File.Exists(image)
+                && Environment.GetEnvironmentVariable("APPDIR") is { Length: > 0 } folder
+                && exe.StartsWith(Path.TrimEndingDirectorySeparator(folder) + "/", StringComparison.Ordinal))
+                return image;
+            return exe;
+        }
         private static string Entry(string appName) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "autostart", appName.ToLowerInvariant() + ".desktop");
         /// <summary>False as well when the desktop's own startup settings switched the entry off.</summary>
         internal static bool IsEnabled(string appName)
@@ -49,9 +62,9 @@ namespace KillerFamily.Deployment
                 string entry = Entry(appName);
                 if (!enabled) { File.Delete(entry); return true; }
                 // Inside the quotes of an Exec line these four are escaped, and the file format takes each backslash twice; % starts a field.
-                string exe = string.Concat(Environment.ProcessPath!.Select(c => c switch { '\\' => @"\\\\", '"' or '`' or '$' => @"\\" + c, '%' => "%%", _ => c.ToString() }));
+                string exe = string.Concat(Program().Select(c => c switch { '\\' => @"\\\\", '"' or '`' or '$' => @"\\" + c, '%' => "%%", _ => c.ToString() }));
                 Directory.CreateDirectory(Path.GetDirectoryName(entry)!);
-                File.WriteAllText(entry, $"[Desktop Entry]\nType=Application\nName={appName}\nExec=\"{exe}\" {arguments}\nIcon={appName.ToLowerInvariant()}\nTerminal=false\n");
+                File.WriteAllText(entry, $"[Desktop Entry]\nType=Application\nName={appName}\nExec=\"{exe}\" {arguments}\nIcon={IconName ?? appName.ToLowerInvariant()}\nTerminal=false\n");
                 return true;
             }
             catch { return false; }

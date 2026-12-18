@@ -225,6 +225,7 @@ static class Program
     public static int Main(string[] args)
     {
         App.Args = args;
+        KillerFamily.Deployment.StartupRegistration.IconName = "net.killerpdf.KillerPDF";   // the name every package installs the icon under
         Visual.ClipToBoundsProperty.OverrideDefaultValue<Avalonia.Controls.Button>(false);
         Visual.ClipToBoundsProperty.OverrideDefaultValue<UserControl>(false);   // the viewer's pane shadow falls outside it
         if (!UriParser.IsKnownScheme("pack")) UriParser.Register(new GenericUriParser(GenericUriParserOptions.GenericAuthority), "pack", -1);
