@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="internalOnly">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" android:installLocation="internalOnly">
   <!-- The internet is only for the OCR language downloads, and the camera only for scanning pages. A phone
        without a camera can still install the app; it just has no Scan. -->
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.CAMERA" />
   <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <!-- ONNX Runtime, which reads text off pages, brings its own usage reporting that starts with the app and
+       asks about the network. The app sends nothing about the person, so both are taken out. -->
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
   <!-- Documents stay out of Google's backup and out of a move to another phone. -->
   <application android:label="KillerPDF" android:icon="@mipmap/app_icon" android:supportsRtl="true"
                android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/no_backup">
+    <provider android:name="ai.onnxruntime.TelemetryInitializer" tools:node="remove" />
   </application>
 </manifest>
