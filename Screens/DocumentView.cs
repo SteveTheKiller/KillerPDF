@@ -183,6 +183,7 @@ namespace KillerPDF.Screens
             DockPanel.SetDock(_panelButton, Dock.Left);
             _name = k.Text(reading.File.Name, 17, wrap: TextWrapping.NoWrap);
             _name.Margin = new(6, 0);
+            (_name.TextTrimming, _name.HorizontalAlignment) = (TextTrimming.CharacterEllipsis, HorizontalAlignment.Left);
             AutomationProperties.SetHeadingLevel(_name, 1);
             ShowHead();
             var top = new Surface
@@ -336,7 +337,12 @@ namespace KillerPDF.Screens
             var safe = _app.Safe;
             // The bar keeps clear of the navigation bar itself, and the pages end above it.
             double bottom = _bar == null ? safe.Bottom : 0;
-            _head.Margin = new(6 + safe.Left, safe.Top, 6 + safe.Right, 0);
+            // In full screen the line goes up beside the camera, as in KillerNotes. The buttons fill the room
+            // behind the camera, so the name stays before it and loses its end where it is too long.
+            _head.Margin = new(6 + safe.Left, _app.HeadTop, 6 + safe.Right, 0);
+            _head.Height = Math.Max(56, _app.Hole?.Bottom ?? 0);
+            const double start = 6 + 42 + 6;
+            _name.MaxWidth = _app.Hole is { } hole ? Math.Max(0, hole.Left - 6 - start - safe.Left) : double.PositiveInfinity;
             _wherePill.Margin = new(0, 0, 0, 14 + bottom);
             _pages.Margin = new(Gap + safe.Left, Gap, Gap + safe.Right, Gap + bottom + 40);
             _bar?.Place(safe, wide: _app.Bounds.Width > _app.Bounds.Height);

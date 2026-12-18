@@ -35,6 +35,12 @@ namespace KillerPDF.Screens.Tests
         internal List<Exception> Problems { get; } = [];
         internal override void Log(Exception problem) => Problems.Add(problem);
 
+        /// <summary>What the system still counts as covered in full screen, and the camera in the top edge.</summary>
+        internal Avalonia.Thickness? Edges { get; set; }
+        internal Avalonia.Rect? Hole { get; set; }
+        internal override Avalonia.Thickness? FullScreenEdges(double scale) => Edges;
+        internal override Avalonia.Rect? CameraHole(double scale) => Hole;
+
         // Arial has Hebrew. Whatever Windows has, as Android lists its own.
         internal override IReadOnlyList<string> FontFiles { get; } =
             [.. new[] { "arial.ttf", "segoeui.ttf" }.Select(f => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), f)).Where(File.Exists)];
