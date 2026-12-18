@@ -43,5 +43,28 @@ namespace KillerPDF.Screens.Tests
             await phone.Done();
             Assert.Null(phone.App.Hole);
         });
+
+        [Fact]
+        public Task TheSidePanelsHeadGoesUpBesideTheCamera() => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Panel.pdf", Fixtures.Sized(2), "key-full-panel").Picked);
+            (phone.Host.Edges, phone.Host.Hole) = (new Thickness(0, Camera.Bottom, 0, 0), Camera);
+            Options.Set("FullScreen", true);
+            phone.App.ApplyFullScreen();
+            phone.App.Viewer!.ShowPanel(true);
+            await phone.Done();
+            phone.Picture("fullscreen-panel");
+            var k = phone.App.Kit;
+            // The wordmark and the panel's own buttons go up into the strip, on either side of the camera.
+            var about = Place(phone, phone.Find(k.W.Name("TT_About")));
+            Assert.True(about.Top < Camera.Bottom, $"the head stays below the camera: {about}");
+            foreach (var name in new[] { k.W.Name("TT_About"), k.W["Sidebar_TwoPageThumbnails"], k.W["View_BookMode"], k.W.Name("TT_CollapseSidebar") })
+            {
+                var control = phone.Find(name);
+                if (!control.IsEffectivelyVisible) continue;
+                var place = Place(phone, control);
+                Assert.False(place.Intersects(Camera.Deflate(new Thickness(2, 0))), $"{name} is under the camera: {place}");
+            }
+        });
     }
 }

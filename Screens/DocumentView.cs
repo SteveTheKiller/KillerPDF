@@ -940,7 +940,9 @@ namespace KillerPDF.Screens
         private readonly List<PageSlot> _thumbs = [];
         private readonly Drawing _drawing;
         private const int ThumbWidth = 120, WideThumbWidth = 220;
-        private readonly Tap _thumbsButton, _bookButton;
+        private readonly Tap _thumbsButton, _bookButton, _about, _close;
+        private readonly Border _head;
+        private const double RailWidth = 50, HeadButton = 44;
 
         internal SidePanel(AppView app, DocumentView view, Reading reading)
         {
@@ -961,7 +963,7 @@ namespace KillerPDF.Screens
                 Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { Kit.AppIcon(32), k.Wordmark(20) } },
             };
             // Tapping it opens About, as in KillerNotes.
-            var about = k.Button(brand, k.W.Name("TT_About"), () => app.Show(new AboutPage(app)));
+            var about = _about = k.Button(brand, k.W.Name("TT_About"), () => app.Show(new AboutPage(app)));
             about.HorizontalContentAlignment = HorizontalAlignment.Left;
             (about.Padding, about.Margin) = (new(2, 0), new(0, 0, 6, 0));
             _thumbsButton = k.Button(new Panel(), k.W["Sidebar_TwoPageThumbnails"], () =>
@@ -982,15 +984,14 @@ namespace KillerPDF.Screens
             }, 44);
             _bookButton.VerticalAlignment = VerticalAlignment.Center;
             DockPanel.SetDock(_bookButton, Dock.Right);
-            var head = new Border { Height = 52, Margin = new(12, 0, 0, 0), Child = new DockPanel { Children = { _thumbsButton, _bookButton, about } } };
+            var head = _head = new Border { Height = 52, Margin = new(12, 0, 0, 0), Child = new DockPanel { Children = { _thumbsButton, _bookButton, about } } };
             _top = new Border { Child = new StackPanel { Children = { head, _title } } };
             _foot = new Border { Child = _modes, BorderBrush = k.P.Flat("MenuBorderBrush"), BorderThickness = new(0, 1, 0, 0) };
 
             // The icon rail on the inner edge, as in KillerNotes: the chevron that puts the panel away at the
             // top, the tools at the foot.
-            var close = k.IconButton("left", k.W.Name("TT_CollapseSidebar"), () => view.ShowPanel(false), 15);
+            var close = _close = k.IconButton("left", k.W.Name("TT_CollapseSidebar"), () => view.ShowPanel(false), 15);
             close.VerticalAlignment = VerticalAlignment.Top;
-            close.Margin = new(0, 4, 0, 0);
             void Then(Action action) { view.ShowPanel(false); action(); }
             // The desktop sidebar rail's icons, in its order (Shell/MainWindow.xaml, SidebarRailStack), without
             // the split pane and the keyboard shortcuts, which a phone has no use for.
@@ -1011,7 +1012,7 @@ namespace KillerPDF.Screens
             var rail = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
             foreach (var (icon, name, action) in tools) rail.Children.Add(k.IconButton(icon, name, action, 21, 46));
 
-            var all = new Grid { ColumnDefinitions = new("*,50"), RowDefinitions = new("Auto,*,Auto") };
+            var all = new Grid { ColumnDefinitions = new($"*,{RailWidth}"), RowDefinitions = new("Auto,*,Auto") };
             void Put(Control control, int row, int column, int rows = 1) { Grid.SetRow(control, row); Grid.SetColumn(control, column); Grid.SetRowSpan(control, rows); all.Children.Add(control); }
             Put(_top, 0, 0);
             Put(close, 0, 1);
@@ -1050,7 +1051,27 @@ namespace KillerPDF.Screens
         internal void Place(Thickness safe)
         {
             // The panel covers the whole screen, the title line too, so it keeps clear of the status bar itself.
-            _top.Padding = new(safe.Left, safe.Top, 0, 0);
+            // In full screen its head goes up beside the camera, as in KillerNotes: the wordmark gets smaller to
+            // end before it and the buttons stand after it. A camera over the chevron leaves no room, so the
+            // head stays down.
+            double end = Math.Min(340, Math.Max(0, _app.Bounds.Width * 0.86)) - 1 - RailWidth, top = _app.HeadTop;
+            double room = double.PositiveInfinity, thumbsGap = 0, bookGap = 0;
+            if (_app.Hole is { } hole && hole.Left < end + RailWidth)
+            {
+                if (hole.Right > end) top = safe.Top;
+                else
+                {
+                    room = Math.Max(0, hole.Left - safe.Left - 12 - 4);
+                    if (hole.Right > end - HeadButton) thumbsGap = end - hole.Left;
+                    else if (hole.Right > end - 2 * HeadButton) bookGap = Math.Max(0, end - HeadButton - hole.Left);
+                }
+            }
+            _top.Padding = new(safe.Left, top, 0, 0);
+            _head.Height = Math.Max(52, top == safe.Top ? 0 : _app.Hole?.Bottom ?? 0);
+            _close.Margin = new(0, top + 4, 0, 0);
+            _about.MaxWidth = room;
+            _thumbsButton.Margin = new(0, 0, thumbsGap, 0);
+            _bookButton.Margin = new(0, 0, bookGap, 0);
             _foot.Padding = new(safe.Left, 0, 0, safe.Bottom);
         }
 
