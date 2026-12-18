@@ -946,7 +946,9 @@ internal static class PdfEngineBurn
             : spec.WmPosV == 0 ? my + height / 2 : spec.WmPosV == 1 ? pageHeight / 2 : pageHeight - my - height / 2;
         double radians = -spec.WmAngle * Math.PI / 180;
         content.SaveState().Transform(Math.Cos(radians), Math.Sin(radians), -Math.Sin(radians), Math.Cos(radians), cx, cy);
-        if (image is not null) content.SetOpacity(spec.WmOpacity).DrawImage(image, -width / 2, -height / 2, width, height);
+        // The stamp layer runs top-down, so the picture is drawn from its bottom edge with a negative height to
+        // keep its top at the top, as its text is kept upright by its text matrix.
+        if (image is not null) content.SetOpacity(spec.WmOpacity).DrawImage(image, -width / 2, height / 2, width, -height);
         else DrawSingleLine(content, font!, Math.Max(1, spec.WmFontPt), spec.WmText,
             -width / 2, Math.Max(1, spec.WmFontPt) / 2, spec.WmColor.R, spec.WmColor.G, spec.WmColor.B,
             (byte)Math.Clamp(spec.WmOpacity * 255, 0, 255));

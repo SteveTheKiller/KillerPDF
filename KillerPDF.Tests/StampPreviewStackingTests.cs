@@ -228,6 +228,50 @@ public sealed class StampPreviewStackingTests
         return preview;
     }
 
+    // An image watermark comes out of Apply the way it looks: its top stays at the top. It was drawn upside
+    // down, because the stamp layer runs top-down and the picture was not turned back as its text is.
+    [Fact]
+    public void AnImageWatermarkKeepsItsTopAtTheTop()
+    {
+        RunSta(() =>
+        {
+            string folder = Path.Combine(Path.GetTempPath(), $"killerpdf-wm-upright-{Guid.NewGuid():N}");
+            Directory.CreateDirectory(folder);
+            try
+            {
+                // 200 x 150 pt at 72 DPI, red over blue, centered: it covers the middle half of the page.
+                string image = Path.Combine(folder, "seal.png");
+                File.WriteAllBytes(image, TwoTonePng(200, 150, Colors.Red, Colors.Blue));
+                string applied = Path.Combine(folder, "applied.pdf");
+                File.WriteAllBytes(applied, new PdfDocumentBuilder().AddBlankPage(PageWidth, PageHeight).Build());
+                PdfEngineBurn.Burn(applied, new Dictionary<int, List<PageAnnotation>>(), new Dictionary<int, (int w, int h)>(),
+                    new StampSpec { WmEnabled = true, WmIsImage = true, WmImagePath = image, WmScale = 1.0,
+                        WmAngle = 0, WmOpacity = 1, WmPosH = 1, WmPosV = 1, WmRange = "" });
+                BitmapSource page = RenderPage(applied);
+                Color top = Pixel(page, 0.5, 0.35), bottom = Pixel(page, 0.5, 0.65);
+                Assert.True(IsRed(top), $"the picture's top half should stay on top, got {top}");
+                Assert.True(IsBlue(bottom), $"the picture's bottom half should stay below, got {bottom}");
+            }
+            finally { Directory.Delete(folder, recursive: true); }
+        });
+    }
+
+    private static byte[] TwoTonePng(int width, int height, Color upper, Color lower)
+    {
+        byte[] pixels = new byte[width * height * 4];
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            Color color = i / 4 / width < height / 2 ? upper : lower;
+            pixels[i] = color.B; pixels[i + 1] = color.G; pixels[i + 2] = color.R; pixels[i + 3] = 255;
+        }
+        var source = BitmapSource.Create(width, height, 72, 72, PixelFormats.Bgra32, null, pixels, width * 4);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(source));
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        return stream.ToArray();
+    }
+
     private static BitmapSource RenderPage(string path)
     {
         using var session = PdfPageRenderSession.OpenEngineFirst(path, 1100, 1100, null);
