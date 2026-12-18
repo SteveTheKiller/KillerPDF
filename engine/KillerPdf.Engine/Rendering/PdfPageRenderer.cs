@@ -14,6 +14,8 @@ namespace KillerPdf.Engine.Rendering;
 public sealed partial class PdfPageRenderer
 {
     private const int MaximumTilingCells = 100_000;
+    // Above this many cells in a pattern's box, the cells under painted pixels are found first.
+    private const int CoveredTilingCellsFrom = 1_024;
     private const long MaximumDecodedImageCacheBytes = 64L * 1024 * 1024;
     private const long MaximumInRenderImageCacheBytes = 96L * 1024 * 1024;
     private const long MaximumFlattenedGlyphCacheBytes = 16L * 1024 * 1024;
@@ -1543,26 +1545,25 @@ public sealed partial class PdfPageRenderer
                 if (cellsX <= 0 || cellsY <= 0) return;
                 IReadOnlyList<ClipRegion> paintClips = AddClip(parentState.Clips, paintClip.Mask);
                 if (paintClips[0].Mask.IsEmpty) return;
-                List<(int X, int Y)> cells;
-                if (cellsX * cellsY <= MaximumTilingCells && Math.Abs(firstCellX) <= int.MaxValue / 2
+                List<(int X, int Y)>? cells = null;
+                bool fitsLimit = cellsX * cellsY <= MaximumTilingCells && Math.Abs(firstCellX) <= int.MaxValue / 2
                     && Math.Abs(firstCellY) <= int.MaxValue / 2 && Math.Abs(lastCellX) <= int.MaxValue / 2
-                    && Math.Abs(lastCellY) <= int.MaxValue / 2)
+                    && Math.Abs(lastCellY) <= int.MaxValue / 2;
+                // A box of many cells may be painted only along a thin frame or outline (issues 558
+                // and 570), so only the cells under painted pixels are visited, the empty inside never.
+                if (cellsX * cellsY > CoveredTilingCellsFrom)
+                    cells = CoveredTilingCells(paintClips[0].Mask, pageToPattern,
+                        Math.Min(left, right), Math.Min(bottom, top), Math.Max(left, right), Math.Max(bottom, top),
+                        stepX, stepY, cancellationToken);
+                if (cells is null && fitsLimit)
                 {
                     cells = new List<(int X, int Y)>((int)(cellsX * cellsY));
                     for (int cellY = (int)firstCellY; cellY <= (int)lastCellY; cellY++)
                         for (int cellX = (int)firstCellX; cellX <= (int)lastCellX; cellX++)
                             cells.Add((cellX, cellY));
                 }
-                else
-                {
-                    // The painted area's bounding box spans too many cells, but a thin frame or
-                    // outline only touches the cells along it (issue 558). Count the cells under
-                    // painted pixels instead, so only an area truly filled with too many cells fails.
-                    cells = CoveredTilingCells(paintClips[0].Mask, pageToPattern,
-                        Math.Min(left, right), Math.Min(bottom, top), Math.Max(left, right), Math.Max(bottom, top),
-                        stepX, stepY, cancellationToken)
-                        ?? throw new FormatException("A tiling pattern requires too many cells.");
-                }
+                // Only an area truly filled with too many cells fails.
+                if (cells is null) throw new FormatException("A tiling pattern requires too many cells.");
                 PdfDictionary patternResources = pattern.Dictionary.TryGetValue(Name("Resources"),
                     out PdfObject? resourcesValue)
                     ? Resolve(resourcesValue) as PdfDictionary

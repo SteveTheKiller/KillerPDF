@@ -41,6 +41,38 @@ public sealed class PdfTilingPatternLimitTests
         Assert.False(IsRed(frame, 60, 60), "The middle inside the frame should stay unpainted.");
     }
 
+    // Issue 570: a frame whose box holds fewer cells than the limit visited every cell of the box,
+    // the empty inside too, so it drew far slower than the bigger frame of issue 558. It only
+    // visits the cells along the frame now, so the smaller frame is no slower than the bigger one.
+    [Fact]
+    public void AThinFrameUnderTheCellLimitIsNoSlowerThanOneOverIt()
+    {
+        PdfDocument small = PdfDocument.Open(Pdf("1", "1", "0 0 1 1",
+            "/Pattern cs /P1 scn 0 0 290 290 re 4 4 282 282 re f*", "0 0 290 290"));
+        PdfDocument big = PdfDocument.Open(Pdf("1", "1", "0 0 1 1",
+            "/Pattern cs /P1 scn 0 0 600 600 re 4 4 592 592 re f*", "0 0 600 600"));
+        double smallTime = Fastest(small), bigTime = Fastest(big);
+
+        Assert.True(smallTime <= bigTime * 1.5,
+            $"The frame under the limit took {smallTime:0} ms and the one over it {bigTime:0} ms.");
+        PdfRenderedPage frame = new PdfPageRenderer(small).Render(0, new PdfRenderOptions(290, 290));
+        Assert.True(IsRed(frame, 1, 145), "The frame's left edge should be painted.");
+        Assert.True(IsRed(frame, 145, 288), "The frame's bottom edge should be painted.");
+        Assert.False(IsRed(frame, 145, 145), "The middle inside the frame should stay unpainted.");
+
+        static double Fastest(PdfDocument document)
+        {
+            double best = double.MaxValue;
+            for (int run = 0; run < 3; run++)
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                new PdfPageRenderer(document).Render(0, new PdfRenderOptions(120, 120));
+                best = Math.Min(best, clock.Elapsed.TotalMilliseconds);
+            }
+            return best;
+        }
+    }
+
     [Fact]
     public void AFilledAreaOverTooManyCellsIsStillRefused()
     {
