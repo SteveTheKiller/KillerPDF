@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">선택됨</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">“{0}”을(를) 열 수 없습니다.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">이 문서에는 개요가 없습니다.</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">무료 PDF 편집기: 편집, 주석, 결합, 분할, 비교, 가리기, 서명, 양식 작성, OCR, 변환, 압축, 인쇄까지 문서 작업을 모두 지원합니다. {0}에서 만든 오픈 소스 GPLv3 유틸리티입니다.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">채도 및 밝기</sys:String>
     <sys:String x:Key="Str_Color_Hue">색상</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">페이지 정리</sys:String>

@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">Sélectionné</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">Impossible d’ouvrir « {0} ».</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Ce document n’a pas de plan.</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">Éditeur PDF gratuit : édition, notes, fusion, découpe, comparaison, masquage, signature, formulaires, OCR, conversion, compression et impression. Outil GPLv3 de {0}.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Saturation et luminosité</sys:String>
     <sys:String x:Key="Str_Color_Hue">Teinte</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Organiser les pages</sys:String>

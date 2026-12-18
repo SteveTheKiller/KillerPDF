@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">Izbrano</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">Datoteke »{0}« ni bilo mogoče odpreti.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Ta dokument nima orisa.</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">Brezplačen urejevalnik PDF: urejanje, pripombe, združevanje, deljenje, primerjava, zakrivanje, podpis, obrazci, OCR, pretvorba in tiskanje. Pripomoček GPLv3 avtorja {0}.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Nasičenost in svetlost</sys:String>
     <sys:String x:Key="Str_Color_Hue">Odtenek</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Razporedi strani</sys:String>

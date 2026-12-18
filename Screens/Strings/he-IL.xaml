@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">נבחר</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">לא ניתן לפתוח את “{0}”.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">למסמך הזה אין מתאר.</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">עורך PDF חינמי: עריכה, הוספת הערות, מיזוג, פיצול, השוואה, השחרה, חתימה, מילוי טפסים, הפעלת OCR, המרה, דחיסה והדפסה של המסמכים שלך. כלי GPLv3 מבית {0}.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">רוויה ובהירות</sys:String>
     <sys:String x:Key="Str_Color_Hue">גוון</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">סידור עמודים</sys:String>

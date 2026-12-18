@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">محدد</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">تعذّر فتح “{0}”.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">لا يحتوي هذا المستند على مخطط.</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">محرر PDF مجاني: حرّر مستنداتك وأضف تعليقات توضيحية عليها ودمجها وقسّمها وقارنها واحجب أجزاء منها ووقّعها واملأ النماذج وشغّل OCR وحوّلها واضغطها واطبعها. أداة بترخيص GPLv3 من {0}.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">التشبع والسطوع</sys:String>
     <sys:String x:Key="Str_Color_Hue">تدرج اللون</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">ترتيب الصفحات</sys:String>

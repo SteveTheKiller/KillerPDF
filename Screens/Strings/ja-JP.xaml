@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">選択済み</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">「{0}」を開けませんでした。</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">このドキュメントにはアウトラインがありません。</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">無料の PDF エディター。編集、注釈、結合、分割、比較、墨消し、署名、フォーム入力、OCR、変換、圧縮、印刷に対応しています。{0} が提供する GPLv3 ツールです。</sys:String>
     <sys:String x:Key="Str_Color_SatValue">彩度と明るさ</sys:String>
     <sys:String x:Key="Str_Color_Hue">色相</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">ページの整理</sys:String>

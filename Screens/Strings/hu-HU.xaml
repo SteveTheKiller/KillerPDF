@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">Kiválasztva</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">A(z) „{0}” nem nyitható meg.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Ennek a dokumentumnak nincs vázlata.</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">Ingyenes PDF-szerkesztő: szerkesztés, jegyzet, egyesítés, felosztás, összevetés, takarás, aláírás, űrlap, OCR, konvertálás, tömörítés és nyomtatás. A {0} GPLv3 eszköze.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Telítettség és fényerő</sys:String>
     <sys:String x:Key="Str_Color_Hue">Színárnyalat</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Oldalak rendezése</sys:String>

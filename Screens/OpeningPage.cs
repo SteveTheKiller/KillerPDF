@@ -21,7 +21,10 @@ namespace KillerPDF.Screens
             icon.HorizontalAlignment = HorizontalAlignment.Center;
             _sign.Children.Add(icon);
             // The sign shrinks to fit a narrow screen and is never cut off.
-            _sign.Children.Add(new Viewbox { Child = K.Wordmark(40), StretchDirection = StretchDirection.DownOnly });
+            // It opens About, which has no other way in before a document is open.
+            var about = K.Button(new Viewbox { Child = K.Wordmark(40), StretchDirection = StretchDirection.DownOnly }, W.Name("TT_About"), () => App.Show(new AboutPage(App)), 0);
+            about.Padding = default;
+            _sign.Children.Add(about);
             // The first screen keeps its words beside the icons: nobody has learned them yet.
             _actions.Children.Add(K.Primary("open", W.Name("TT_Open"), App.Open, words: true));
             if (App.Host.Camera != null)

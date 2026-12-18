@@ -381,6 +381,13 @@ namespace KillerPDF.Screens
             Views.Keep(_reading);
         }
 
+        /// <summary>Book layout was turned on or off in the side panel: the pages are laid out again where they are.</summary>
+        internal void BookChanged()
+        {
+            Size(keep: true);
+            Views.Keep(_reading);
+        }
+
         private static string ViewIcon(PageView view) => view switch
         {
             PageView.Single => "single",
@@ -927,7 +934,7 @@ namespace KillerPDF.Screens
         private readonly List<PageSlot> _thumbs = [];
         private readonly Drawing _drawing;
         private const int ThumbWidth = 120, WideThumbWidth = 220;
-        private readonly Tap _thumbsButton;
+        private readonly Tap _thumbsButton, _bookButton;
 
         internal SidePanel(AppView app, DocumentView view, Reading reading)
         {
@@ -947,6 +954,10 @@ namespace KillerPDF.Screens
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 9, Children = { Kit.AppIcon(32), k.Wordmark(20) } },
             };
+            // Tapping it opens About, as in KillerNotes.
+            var about = k.Button(brand, k.W.Name("TT_About"), () => app.Show(new AboutPage(app)));
+            about.HorizontalContentAlignment = HorizontalAlignment.Left;
+            (about.Padding, about.Margin) = (new(2, 0), new(0, 0, 6, 0));
             _thumbsButton = k.Button(new Panel(), k.W["Sidebar_TwoPageThumbnails"], () =>
             {
                 _reading.TwoThumbs = !_reading.TwoThumbs;
@@ -955,7 +966,17 @@ namespace KillerPDF.Screens
             }, 44);
             _thumbsButton.VerticalAlignment = VerticalAlignment.Center;
             DockPanel.SetDock(_thumbsButton, Dock.Right);
-            var head = new Border { Height = 52, Margin = new(12, 0, 0, 0), Child = new DockPanel { Children = { _thumbsButton, brand } } };
+            // Book layout beside it, as on the desktop's card for the small pages. It lays out the pages being read
+            // too, and leaves the way they are read alone.
+            _bookButton = k.Button(new Panel(), k.W["View_BookMode"], () =>
+            {
+                _reading.Book = !_reading.Book;
+                view.BookChanged();
+                Choose(PanelMode.Pages, slide: false);
+            }, 44);
+            _bookButton.VerticalAlignment = VerticalAlignment.Center;
+            DockPanel.SetDock(_bookButton, Dock.Right);
+            var head = new Border { Height = 52, Margin = new(12, 0, 0, 0), Child = new DockPanel { Children = { _thumbsButton, _bookButton, about } } };
             _top = new Border { Child = new StackPanel { Children = { head, _title } } };
             _foot = new Border { Child = _modes, BorderBrush = k.P.Flat("MenuBorderBrush"), BorderThickness = new(0, 1, 0, 0) };
 
@@ -1051,6 +1072,13 @@ namespace KillerPDF.Screens
             _thumbsButton.IsVisible = _reading.Mode == PanelMode.Pages;
             _thumbsButton.Content = k.Icon(_reading.TwoThumbs ? "sidebyside" : "continuous", 20);
             AutomationProperties.SetItemStatus(_thumbsButton, _reading.TwoThumbs ? k.W["Phone_Chosen"] : "");
+            // One page to a row has nothing to face, so book layout shows only with two. It is solid while on.
+            bool on = _reading.Book;
+            _bookButton.IsVisible = _thumbsButton.IsVisible && _reading.TwoThumbs;
+            _bookButton.Content = k.Icon("books", 20, on ? k.OnPrimary : "TextBrush");
+            if (on) _bookButton.Colors(k.P["PrimaryBrush"], k.P["PrimaryBrush"]);
+            else _bookButton.Colors(null, k.Veil(0.14));
+            AutomationProperties.SetItemStatus(_bookButton, on ? k.W["Phone_Chosen"] : "");
         }
 
         /// <summary>Switches the panel to one of its four ways.</summary>

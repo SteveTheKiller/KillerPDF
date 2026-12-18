@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">Dipilih</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">Tidak dapat membuka “{0}”.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Dokumen ini tidak memiliki kerangka.</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">Editor PDF gratis: edit, anotasi, gabungkan, pisahkan, bandingkan, redaksi, tanda tangani, isi formulir, jalankan OCR, konversi, kompres, dan cetak dokumen Anda. Utilitas GPLv3 dari {0}.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Saturasi dan kecerahan</sys:String>
     <sys:String x:Key="Str_Color_Hue">Rona</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Atur halaman</sys:String>

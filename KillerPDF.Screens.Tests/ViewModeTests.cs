@@ -91,6 +91,24 @@ namespace KillerPDF.Screens.Tests
         });
 
         [Fact]
+        public Task BookLayoutIsBesideThePanelsPagesButton() => Phone.Run(async phone =>
+        {
+            var view = await Open(phone);
+            view.ShowPanel(true);
+            await phone.Done();
+            Assert.False(phone.App.Reading!.Book);
+            phone.Tap(phone.App.Kit.W["View_BookMode"]);
+            await phone.Done();
+            phone.Picture("panel-book");
+            Assert.True(phone.App.Reading!.Book);
+            var t = view.Panel.Thumbs;
+            Assert.True(Top(t[1], view) > Top(t[0], view) + t[0].Bounds.Height);
+            Assert.Equal(Top(t[1], view), Top(t[2], view), 1);
+            // As on the desktop, it leaves the way the pages are read alone.
+            Assert.Equal(PageView.Continuous, phone.App.Reading!.View);
+        });
+
+        [Fact]
         public Task ThePanelsPagesGoOneToARow() => Phone.Run(async phone =>
         {
             var view = await Open(phone);

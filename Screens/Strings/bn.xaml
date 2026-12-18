@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">নির্বাচিত</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">“{0}” খোলা যায়নি।</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">এই নথিতে কোনো আউটলাইন নেই।</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">একটি বিনামূল্যের PDF এডিটর: সম্পাদনা, টীকা, মার্জ, বিভাজন, তুলনা, রিড্যাক্ট, স্বাক্ষর, ফর্ম পূরণ, OCR, রূপান্তর, সংকোচন ও আপনার ডকুমেন্ট প্রিন্ট। {0}-এর একটি GPLv3 টুল।</sys:String>
     <sys:String x:Key="Str_Color_SatValue">স্যাচুরেশন ও উজ্জ্বলতা</sys:String>
     <sys:String x:Key="Str_Color_Hue">বর্ণ</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">পৃষ্ঠা সাজান</sys:String>

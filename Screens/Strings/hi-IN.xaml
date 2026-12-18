@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">चयनित</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">“{0}” नहीं खोला जा सका।</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">इस दस्तावेज़ में कोई रूपरेखा नहीं है।</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">एक निःशुल्क PDF संपादक: अपने दस्तावेज़ संपादित करें, उन पर एनोटेशन जोड़ें, उन्हें मर्ज करें, विभाजित करें, उनकी तुलना करें, रिडैक्ट करें, हस्ताक्षर करें, फ़ॉर्म भरें, OCR चलाएँ, रूपांतरित करें, संपीड़ित करें और प्रिंट करें। {0} की ओर से एक GPLv3 उपयोगिता।</sys:String>
     <sys:String x:Key="Str_Color_SatValue">संतृप्ति और चमक</sys:String>
     <sys:String x:Key="Str_Color_Hue">रंगत</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">पेज व्यवस्थित करें</sys:String>

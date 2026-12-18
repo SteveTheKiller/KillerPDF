@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">Ausgewählt</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">„{0}“ konnte nicht geöffnet werden.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Dieses Dokument hat keine Gliederung.</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">Kostenloser PDF-Editor: bearbeiten, kommentieren, zusammenführen, teilen, vergleichen, schwärzen, signieren, Formulare, OCR und konvertieren. GPLv3-Tool von {0}.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Sättigung und Helligkeit</sys:String>
     <sys:String x:Key="Str_Color_Hue">Farbton</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Seiten anordnen</sys:String>

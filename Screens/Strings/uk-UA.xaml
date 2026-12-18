@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">Вибрано</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">Не вдалося відкрити «{0}».</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">У цьому документі немає змісту.</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">Безкоштовний PDF-редактор: редагування, анотації, об'єднання, поділ, порівняння, приховування, підпис, форми, OCR, конвертація, стиснення і друк. Утиліта GPLv3 від {0}.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Насиченість і яскравість</sys:String>
     <sys:String x:Key="Str_Color_Hue">Відтінок</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Упорядкувати сторінки</sys:String>

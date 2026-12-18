@@ -7,6 +7,7 @@
     <sys:String x:Key="Str_Phone_Chosen">Vybráno</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">Soubor „{0}“ nelze otevřít.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">Tento dokument nemá osnovu.</sys:String>
+    <sys:String x:Key="Str_Phone_Tagline">Bezplatný editor PDF: úpravy, anotace, slučování, dělení, porovnání, začernění, podpisy, formuláře, OCR, převod, komprese a tisk dokumentů. Nástroj s licencí GPLv3 od {0}.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Sytost a jas</sys:String>
     <sys:String x:Key="Str_Color_Hue">Odstín</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Uspořádat stránky</sys:String>

@@ -9,6 +9,8 @@
     <sys:String x:Key="Str_Phone_Chosen">Chosen</sys:String>
     <sys:String x:Key="Str_Phone_OpenFailed">Could not open “{0}”.</sys:String>
     <sys:String x:Key="Str_Phone_NoOutline">This document has no outline.</sys:String>
+    <!-- The Windows app's About sentence, without "for Windows". -->
+    <sys:String x:Key="Str_Phone_Tagline">A free PDF editor: edit, annotate, merge, split, compare, redact, sign, fill in forms, run OCR, convert, compress and print your documents. A GPLv3 utility from {0}.</sys:String>
     <sys:String x:Key="Str_Color_SatValue">Saturation and brightness</sys:String>
     <sys:String x:Key="Str_Color_Hue">Hue</sys:String>
     <sys:String x:Key="Str_Phone_ArrangePages">Arrange pages</sys:String>
