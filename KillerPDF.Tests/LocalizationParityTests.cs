@@ -116,7 +116,9 @@ public sealed class LocalizationParityTests
             "PNG", "JPEG", "Aa", "ab", "*.pdf",
             // The kit ConfirmDialog's wordmark placeholder (its code writes the app name over it)
             // and its notice-ring glyph.
-            "App", "i"
+            "App", "i",
+            // The phone app's icon names and brush keys, picked in a ternary after Content = or Fill =.
+            "continuous", "eye", "TextBrush"
         };
 
         foreach (string file in Directory.GetFiles(root, "*.xaml", SearchOption.AllDirectories)
@@ -222,6 +224,7 @@ public sealed class LocalizationParityTests
         return relative.StartsWith("Strings/", StringComparison.OrdinalIgnoreCase)
             || relative.StartsWith("Packaging/", StringComparison.OrdinalIgnoreCase)
             || relative.StartsWith("KillerPDF.Tests/", StringComparison.OrdinalIgnoreCase)
+            || relative.StartsWith("KillerPDF.Screens.Tests/", StringComparison.OrdinalIgnoreCase)
             || relative.StartsWith("tests/", StringComparison.OrdinalIgnoreCase)
             || relative.StartsWith("engine/", StringComparison.OrdinalIgnoreCase)
             || relative.Contains("/bin/", StringComparison.OrdinalIgnoreCase)
