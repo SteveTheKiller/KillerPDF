@@ -244,6 +244,24 @@ namespace KillerPDF.Screens.Tests
         });
 
         [Fact]
+        public Task ACalledOffOpenLeavesASlowOneOpening() => Phone.Run(async phone =>
+        {
+            var held = new TaskCompletionSource();
+            var slow = phone.App.Load(new Picked("Slow.pdf", async () =>
+            {
+                await held.Task;
+                return new MemoryStream(Fixtures.Many(2), writable: false);
+            }, null));
+            phone.App.PickDocument = () => Task.FromResult<Picked?>(null);
+            phone.App.Open();
+            await phone.App.Opening;
+            held.SetResult();
+            await slow;
+            await phone.Done();
+            Assert.Equal("Slow.pdf", phone.App.Reading?.File.Name);
+        });
+
+        [Fact]
         public Task TheQuestionIsInHebrewToo() => Phone.Run(async phone =>
         {
             await phone.Open(Fixtures.Hand("ספר.pdf", Three));

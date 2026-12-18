@@ -264,6 +264,13 @@ namespace KillerPDF.Screens
         // Counts the documents asked for, so one that arrives late does not replace one asked for after it.
         private int _opens;
 
+        // An open that was called off before any document was picked asked for nothing, so one still on its
+        // way stays the newest.
+        private void CalledOff(int open)
+        {
+            if (open == _opens) _opens--;
+        }
+
         private async Task Opened(Func<Task<Picked?>> pick, bool changed = false)
         {
             int open = ++_opens;
@@ -271,9 +278,17 @@ namespace KillerPDF.Screens
             try
             {
                 // Only one document is open, so a new one takes the place of the one with changes.
-                if (!await Leave() || open != _opens) return;
+                if (!await Leave() || open != _opens)
+                {
+                    CalledOff(open);
+                    return;
+                }
                 picked = await pick();
-                if (picked == null) return;
+                if (picked == null)
+                {
+                    CalledOff(open);
+                    return;
+                }
                 byte[] bytes = await ReadAll(picked);
                 if (open != _opens) return;
                 string? password = null;
