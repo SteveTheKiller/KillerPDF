@@ -23,6 +23,7 @@ internal sealed class SingleInstance : IDisposable
         string path;
         try { path = SocketPath(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return Alone(e); }
+        int delivered = 0;
         for (long end = Environment.TickCount64 + (long)Patience.TotalMilliseconds; ;)
         {
             FileStream? mine = null;
@@ -49,7 +50,7 @@ internal sealed class SingleInstance : IDisposable
                 return first;
             }
             // Tried again for a while: the other copy may be just starting, or just leaving and about to let go of the lock.
-            if (Send(path, messages)) return null;
+            if (Send(path, messages, ref delivered)) return null;
             if (Environment.TickCount64 >= end) { failed = true; return null; }
             Thread.Sleep(50);
         }
@@ -82,15 +83,18 @@ internal sealed class SingleInstance : IDisposable
         }) { IsBackground = true, Name = "KillerPDF-IPC" }.Start();
     }
 
-    private static bool Send(string path, IReadOnlyList<string> messages)
+    // Counts in <paramref name="delivered"/> the messages the other copy took, so a try after a failure sends only the rest and
+    // no file opens twice.
+    private static bool Send(string path, IReadOnlyList<string> messages, ref int delivered)
     {
         try
         {
             using var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified) { ReceiveTimeout = (int)Patience.TotalMilliseconds };
             socket.Connect(new UnixDomainSocketEndPoint(path));
-            foreach (string message in messages.Count == 0 ? [""] : messages)
+            IReadOnlyList<string> all = messages.Count == 0 ? [""] : messages;
+            for (; delivered < all.Count; delivered++)
             {
-                socket.Send(Encoding.UTF8.GetBytes(message + "\n"));
+                socket.Send(Encoding.UTF8.GetBytes(all[delivered] + "\n"));
                 if (socket.Receive(new byte[1]) == 0) return false;
             }
             return true;
