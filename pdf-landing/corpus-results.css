@@ -21,6 +21,15 @@
 .baseline-group+.baseline-group{padding-top:30px;border-top:1px solid var(--pane-border)}
 .baseline-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:8px}
 .baseline-head h2{margin:0}
+.foldable>.baseline-head{cursor:pointer;border-radius:6px}
+.foldable>.baseline-head:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.foldable>.baseline-head h2::before{content:"";display:inline-block;width:0;height:0;border-inline-start:8px solid var(--accent);border-top:6px solid transparent;border-bottom:6px solid transparent;margin-inline-end:12px;vertical-align:middle;transform:rotate(90deg);transition:transform .15s}
+.foldable.folded>.baseline-head h2::before{transform:none}
+.foldable>.baseline-head:hover h2{color:var(--accent)}
+.baseline-group.folded>:not(.baseline-head){display:none}
+.baseline-group.folded{margin-bottom:14px}
+.baseline-group+.baseline-group.folded{padding-top:14px}
+.baseline-group.folded>.baseline-head{margin-bottom:0}
 .baseline-meta{color:var(--muted);font:12px "Courier New",monospace}
 .baseline-note{color:var(--text2);font-size:15px;margin:0 0 12px}
 @media(max-width:900px){.result-grid{grid-template-columns:1fr}}
