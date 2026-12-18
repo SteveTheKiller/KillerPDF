@@ -47,6 +47,20 @@ public sealed class PdfToUnicodeMap
         ReadOnlyMemory<byte> source, int maximumMappings = 65536)
         => ParseCore(source, maximumMappings, false, compatibilityRecovery: true);
 
+    private static readonly System.Text.RegularExpressions.Regex GluedKeyword = new(
+        @"(?<![/\w])(def|endcodespacerange|endbfchar|endbfrange)(?=\d)"
+        + @"|(?<=[^\s/])(?=(?:begincodespacerange|beginbfchar|beginbfrange|endcodespacerange|endbfchar|endbfrange|endcmap)(?![A-Za-z]))",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    // Some writers leave out the space between words, as in "def1 begincodespacerange" or
+    // "endbfcharendcmap" (issue 572). Recovery puts a space back after such a word and before one.
+    private static ReadOnlyMemory<byte> SeparateKeywords(ReadOnlyMemory<byte> source)
+    {
+        string text = System.Text.Encoding.Latin1.GetString(source.Span);
+        string separated = GluedKeyword.Replace(text, match => match.Groups[1].Success ? match.Value + " " : " ");
+        return ReferenceEquals(separated, text) || separated == text ? source : System.Text.Encoding.Latin1.GetBytes(separated);
+    }
+
     internal static PdfToUnicodeMap ParseSimpleFont(ReadOnlyMemory<byte> source)
         => ParseFont(source, true);
 
@@ -60,6 +74,7 @@ public sealed class PdfToUnicodeMap
         bool identityFont = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumMappings);
+        if (compatibilityRecovery) source = SeparateKeywords(source);
         var map = new PdfToUnicodeMap();
         if (inherited is not null)
         {
@@ -262,9 +277,18 @@ public sealed class PdfToUnicodeMap
 
     private void IncludeMappedCodeSpaces()
     {
-        var additions = _characters.Keys
+        var outside = _characters.Keys
             .Where(key => !_spaces.Any(s => s.Length == key.Length
-                && key.Code >= s.Low && key.Code <= s.High))
+                && key.Code >= s.Low && key.Code <= s.High)).ToList();
+        // A code of a length no declared space has, which a declared space already starts, can never
+        // be read, like <ffffffff> under a <0000> <FFFF> space (issue 572), so its mapping is dropped.
+        foreach (var key in outside.Where(key => _spaces.All(s => s.Length != key.Length)
+            && _spaces.Any(s => Overlaps(s, (key.Code, key.Code, key.Length)))).ToList())
+        {
+            _characters.Remove(key);
+            outside.Remove(key);
+        }
+        var additions = outside
             .GroupBy(key => key.Length)
             .Select(group => (Low: group.Min(key => key.Code),
                 High: group.Max(key => key.Code), Length: group.Key)).ToArray();
@@ -286,17 +310,20 @@ public sealed class PdfToUnicodeMap
         ValidateSpaces();
     }
 
+    private static bool Overlaps((uint Low, uint High, int Length) a, (uint Low, uint High, int Length) b)
+    {
+        int length = Math.Min(a.Length, b.Length);
+        uint al = a.Low >> (8 * (a.Length - length)), ah = a.High >> (8 * (a.Length - length));
+        uint bl = b.Low >> (8 * (b.Length - length)), bh = b.High >> (8 * (b.Length - length));
+        return al <= bh && bl <= ah;
+    }
+
     private void ValidateSpaces()
     {
         for (int i = 0; i < _spaces.Count; i++)
         for (int j = i + 1; j < _spaces.Count; j++)
         {
-            var (Low, High, Length) = _spaces[i];
-            var b = _spaces[j];
-            int length = Math.Min(Length, b.Length);
-            uint al = Low >> (8 * (Length - length)), ah = High >> (8 * (Length - length));
-            uint bl = b.Low >> (8 * (b.Length - length)), bh = b.High >> (8 * (b.Length - length));
-            if (al <= bh && bl <= ah) throw new FormatException("Overlapping or ambiguous ToUnicode code spaces.");
+            if (Overlaps(_spaces[i], _spaces[j])) throw new FormatException("Overlapping or ambiguous ToUnicode code spaces.");
         }
     }
 

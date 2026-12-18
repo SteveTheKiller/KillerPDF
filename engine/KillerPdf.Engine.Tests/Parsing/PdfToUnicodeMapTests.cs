@@ -19,6 +19,22 @@ public sealed class PdfToUnicodeMapTests
         Assert.Equal("\uFFFD", Assert.Single(map.Decode([0x41])).Text);
     }
 
+    // Issue 572: an Audio Precision report's map runs its words together, as in "def1 begincodespacerange",
+    // "endcodespacerange70 beginbfchar" and "endbfcharendcmap", and lists two codes longer than its code
+    // space. The whole font was dropped for Helvetica, so the labels drew as the wrong letters.
+    [Fact]
+    public void ParseFont_CompatibilityRecoveryReadsKeywordsRunTogether()
+    {
+        byte[] source = Encoding.ASCII.GetBytes(
+            "/CMapName /DDACTR+F1+0 def\n/CMapType 2 def1 begincodespacerange <0000> <FFFF> endcodespacerange3 beginbfchar"
+            + "<0036> <0053>\n<ffffffff> <4e0b>\n<0058> <0075>\nendbfcharendcmap CMapName currentdict /CMap defineresource pop end end");
+
+        Assert.Throws<FormatException>(() => PdfToUnicodeMap.Parse(source));
+        PdfToUnicodeMap map = PdfToUnicodeMap.ParseWithCompatibilityRecovery(source);
+
+        Assert.Equal("Su", string.Concat(map.Decode([0x00, 0x36, 0x00, 0x58]).Select(item => item.Text)));
+    }
+
     [Fact]
     public void ParseFont_ReusesTheCanonicalReplacementCharacter()
     {
