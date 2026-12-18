@@ -42,6 +42,8 @@
 /* The pitch column below the tagline is one width: buttons, package commands, links and facts all
    start and end on the same edges. Each button takes the full width of that column. */
 .hero2 { --cta-w: 400px; }
+/* Side by side, the pitch column never gets narrower than its buttons, so no label wraps to two lines. */
+@media (min-width: 901px) { .hero2 { grid-template-columns: minmax(min(var(--cta-w), 100%), .95fr) minmax(0, 1.2fr); } }
 .hero2 .cta-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; max-width: var(--cta-w); }
 .hero2 .cta-row .download-btn, .hero2 .cta-row .gh-btn { display: flex; box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 10px 14px; font-size: 15px; }
 /* Flat buttons: no shadow and no lift. */
@@ -173,6 +175,10 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
   .content-inner { padding: 0 16px 42px; }
   .hero2 { grid-template-columns: minmax(0,1fr); gap: 26px; padding-top: 26px; }
   .hero2 .hero2-shots { margin-top: 0; }
+  /* Stacked, the pitch column sits in the middle instead of hugging the left edge with a bare band beside it. */
+  .hero2 .hero2-copy { justify-self: center; width: 100%; max-width: var(--cta-w); }
+  /* The screenshot under it stays a picture, not a wall: capped and centered. */
+  .hero2 .hero2-shots { justify-self: center; width: 100%; max-width: 640px; }
   html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { padding: 20px; }
   .fx-shot { float: none; width: 100%; margin: 0 0 20px; }
   .getit { grid-template-columns: minmax(0,1fr); gap: 14px; }
@@ -349,12 +355,12 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <h2 class="sec-h" id="features-title" data-i18n="features_h">What it does</h2>
 <div class="tabs" role="tablist">
 <button class="tab on" type="button" role="tab" id="grp-tab-0" aria-controls="grp-0" aria-selected="true" data-tab="0" data-i18n="grp_view">View &amp; read</button>
+<button class="tab" type="button" role="tab" id="grp-tab-6" aria-controls="grp-6" aria-selected="false" data-tab="6" data-i18n="grp_linux">Linux</button>
 <button class="tab" type="button" role="tab" id="grp-tab-1" aria-controls="grp-1" aria-selected="false" data-tab="1" data-i18n="grp_edit">Edit &amp; mark up</button>
 <button class="tab" type="button" role="tab" id="grp-tab-2" aria-controls="grp-2" aria-selected="false" data-tab="2" data-i18n="grp_protect">Redact &amp; protect</button>
 <button class="tab" type="button" role="tab" id="grp-tab-3" aria-controls="grp-3" aria-selected="false" data-tab="3" data-i18n="grp_forms">Forms &amp; review</button>
 <button class="tab" type="button" role="tab" id="grp-tab-4" aria-controls="grp-4" aria-selected="false" data-tab="4" data-i18n="grp_convert">Convert &amp; OCR</button>
 <button class="tab" type="button" role="tab" id="grp-tab-5" aria-controls="grp-5" aria-selected="false" data-tab="5" data-i18n="grp_batch">Organize &amp; automate</button>
-<button class="tab" type="button" role="tab" id="grp-tab-6" aria-controls="grp-6" aria-selected="false" data-tab="6" data-i18n="grp_linux">Linux</button>
 </div>
 <div class="feature-stage first-on">
 <div class="tabpanel on" data-panel="0" id="grp-0" role="tabpanel" aria-labelledby="grp-tab-0">
@@ -368,6 +374,42 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="fx"><h3 data-i18n="pi193_f_color_t">Color management</h3><p data-i18n="pi193_f_color_d">Pages are color-managed on standard monitors that have a color profile, and CMYK colors follow one working profile everywhere a page is shown, printed or exported. A printer proof previews a document on a given printer and paper, with paper and black ink simulation, overprint and gamut warnings. HDR output is still in progress.</p></div>
 <div class="fx"><h3 data-i18n="f_themes_t">Themes &amp; languages</h3><p data-i18n="f_themes_d_172">Fourteen themes - Dark, Light, Black, 98SE, Trash Polka, Blood, Greed, Cyanotic, Ectoplasm, Decay, Malaise, Sepulchre, Delirium and Mourning - all switchable live. Five of them - Dark, Light, Black, 98SE and Trash Polka - each take one of eight accent colors, so 49 looks in all. UI localized in twenty-eight languages, including Arabic, Hindi, Vietnamese, Kazakh, Polish, Hungarian and Russian.</p></div>
 </div>
+</div>
+<div class="tabpanel" data-panel="6" id="grp-6" role="tabpanel" aria-labelledby="grp-tab-6">
+<div class="lin">
+<div>
+<h3 data-i18n="lin_dl_t">Download</h3>
+<div class="lin-dl">
+<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-amd64.deb"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.deb</b><span>Ubuntu, Debian</span></a>
+<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-x86_64.rpm"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.rpm</b><span>Fedora, openSUSE Leap 16</span></a>
+<a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>AppImage</b><span data-i18n="lin_any">Any distribution</span></a>
+<a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-x86_64.tar.gz"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.tar.gz</b><span data-i18n="lin_any">Any distribution</span></a>
+</div>
+<p class="lin-note" data-i18n="lin_dl_note">64-bit, for Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16 and newer. Each one carries its own .NET. The .deb and .rpm install in /opt/KillerPDF with a menu entry and the <code>killerpdf</code> command; the AppImage and .tar.gz run from wherever you put them.</p>
+</div>
+<div>
+<h3 data-i18n="lin_repo_t">Install from the repository</h3>
+<p class="lin-lead" data-i18n="lin_repo_d">Add the Killer Tools repository once, and KillerPDF updates with the rest of your system.</p>
+<div class="lin-os" role="tablist">
+<button type="button" role="tab" aria-selected="true" data-os="0">Ubuntu, Debian</button>
+<button type="button" role="tab" aria-selected="false" data-os="1">Fedora</button>
+<button type="button" role="tab" aria-selected="false" data-os="2">openSUSE</button>
+</div>
+<div class="lin-term">
+<button class="lin-copy" type="button" data-i18n="lin_copy">Copy</button>
+<pre><code><span class="p">$ </span>curl -fsSL https://packages.killertools.net/killertools.gpg | sudo tee /usr/share/keyrings/killertools.gpg &gt; /dev/null
+<span class="p">$ </span>curl -fsSL https://packages.killertools.net/killertools.sources | sudo tee /etc/apt/sources.list.d/killertools.sources &gt; /dev/null
+<span class="p">$ </span>sudo apt update
+<span class="p">$ </span>sudo apt install killerpdf</code></pre>
+<pre hidden><code><span class="p">$ </span>sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo https://packages.killertools.net/killertools.repo
+<span class="p">$ </span>sudo dnf install killerpdf</code></pre>
+<pre hidden><code><span class="p">$ </span>sudo zypper addrepo https://packages.killertools.net/killertools.repo
+<span class="p">$ </span>sudo zypper install killerpdf</code></pre>
+</div>
+</div>
+</div>
+<div class="fx-list lin-more">
+<div class="fx"><h3 data-i18n="f_lin_same_t">The same app</h3><p data-i18n="f_lin_same_d">The same tools, themes, languages, shortcuts and command line as on Windows. Printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. Windows contrast themes and <code>--verify</code> are the Windows version's only.</p></div></div>
 </div>
 <div class="tabpanel" data-panel="1" id="grp-1" role="tabpanel" aria-labelledby="grp-tab-1">
 <button class="fx-shot" type="button" data-shot-key="shot_19_02"><img src="screenshots/11.png" alt="" width="1036" height="933" loading="lazy"></button>
@@ -412,42 +454,6 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="fx"><h3 data-i18n="f_cli_t">Automation &amp; command line</h3><p data-i18n="pi193_f_cli_d">Seventy-three commands from PowerShell or cmd with no window: merge, split, redact, protect, sign, export, OCR, print, impose, data merge and more, each with a script-friendly exit code and JSON reports where it counts. Passwords can arrive on standard input.</p></div>
 <div class="fx"><h3 data-i18n="pi19_f_automate_t">Guided tasks &amp; macros</h3><p data-i18n="pi19_f_automate_d">Prepare a PDF for email, clean up a scan, remove sensitive information or create a fillable form through reviewed steps. Save compatible tasks as macros, run them on a stack of files or an automatic folder, and merge CSV, JSON or XLSX data into forms.</p></div>
 </div>
-</div>
-<div class="tabpanel" data-panel="6" id="grp-6" role="tabpanel" aria-labelledby="grp-tab-6">
-<div class="lin">
-<div>
-<h3 data-i18n="lin_dl_t">Download</h3>
-<div class="lin-dl">
-<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-amd64.deb"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.deb</b><span>Ubuntu, Debian</span></a>
-<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-x86_64.rpm"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.rpm</b><span>Fedora, openSUSE Leap 16</span></a>
-<a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>AppImage</b><span data-i18n="lin_any">Any distribution</span></a>
-<a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-x86_64.tar.gz"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.tar.gz</b><span data-i18n="lin_any">Any distribution</span></a>
-</div>
-<p class="lin-note" data-i18n="lin_dl_note">64-bit, for Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16 and newer. Each one carries its own .NET. The .deb and .rpm install in /opt/KillerPDF with a menu entry and the <code>killerpdf</code> command; the AppImage and .tar.gz run from wherever you put them.</p>
-</div>
-<div>
-<h3 data-i18n="lin_repo_t">Install from the repository</h3>
-<p class="lin-lead" data-i18n="lin_repo_d">Add the Killer Tools repository once, and KillerPDF updates with the rest of your system.</p>
-<div class="lin-os" role="tablist">
-<button type="button" role="tab" aria-selected="true" data-os="0">Ubuntu, Debian</button>
-<button type="button" role="tab" aria-selected="false" data-os="1">Fedora</button>
-<button type="button" role="tab" aria-selected="false" data-os="2">openSUSE</button>
-</div>
-<div class="lin-term">
-<button class="lin-copy" type="button" data-i18n="lin_copy">Copy</button>
-<pre><code><span class="p">$ </span>curl -fsSL https://packages.killertools.net/killertools.gpg | sudo tee /usr/share/keyrings/killertools.gpg &gt; /dev/null
-<span class="p">$ </span>curl -fsSL https://packages.killertools.net/killertools.sources | sudo tee /etc/apt/sources.list.d/killertools.sources &gt; /dev/null
-<span class="p">$ </span>sudo apt update
-<span class="p">$ </span>sudo apt install killerpdf</code></pre>
-<pre hidden><code><span class="p">$ </span>sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo https://packages.killertools.net/killertools.repo
-<span class="p">$ </span>sudo dnf install killerpdf</code></pre>
-<pre hidden><code><span class="p">$ </span>sudo zypper addrepo https://packages.killertools.net/killertools.repo
-<span class="p">$ </span>sudo zypper install killerpdf</code></pre>
-</div>
-</div>
-</div>
-<div class="fx-list lin-more">
-<div class="fx"><h3 data-i18n="f_lin_same_t">The same app</h3><p data-i18n="f_lin_same_d">The same tools, themes, languages, shortcuts and command line as on Windows. Printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. Windows contrast themes and <code>--verify</code> are the Windows version's only.</p></div></div>
 </div>
 </div>
 </section>
