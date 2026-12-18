@@ -249,28 +249,28 @@ namespace KillerPDF.Screens
         /// <summary>Opens what the system handed over, from another app or the picker.</summary>
         internal Task Load(Picked picked) => Opening = Opened(() => Task.FromResult<Picked?>(picked));
 
+        // Counts the documents asked for, so one that arrives late does not replace one asked for after it.
+        private int _opens;
+
         private async Task Opened(Func<Task<Picked?>> pick, bool changed = false)
         {
+            int open = ++_opens;
             Picked? picked = null;
             try
             {
                 // Only one document is open, so a new one takes the place of the one with changes.
-                if (!await Leave()) return;
+                if (!await Leave() || open != _opens) return;
                 picked = await pick();
                 if (picked == null) return;
-                byte[] bytes;
-                await using (var from = await picked.Read())
-                {
-                    using var copy = new MemoryStream();
-                    await from.CopyToAsync(copy);
-                    bytes = copy.ToArray();
-                }
+                byte[] bytes = await ReadAll(picked);
+                if (open != _opens) return;
                 string? password = null;
                 while (true)
                 {
                     try
                     {
                         var file = await Task.Run(() => PdfFile.Open(bytes, picked.Name, password));
+                        if (open != _opens) return;
                         Show(new Reading(file, picked) { Unsaved = changed });
                         return;
                     }
@@ -286,6 +286,28 @@ namespace KillerPDF.Screens
             {
                 Toast(Kit.W.Of("Phone_OpenFailed", picked?.Name ?? ""));
             }
+            // A file too big for the phone's memory fails at the copy, before anything else is held, so the
+            // app can say so and go on.
+            catch (OutOfMemoryException ex)
+            {
+                Host.Log(ex);
+                Toast(Kit.W.Of("Phone_OpenFailed", picked?.Name ?? ""));
+            }
+        }
+
+        // One copy of the file. Its length is known when it can be measured, so it is not copied twice.
+        private static async Task<byte[]> ReadAll(Picked picked)
+        {
+            await using var from = await picked.Read();
+            if (from.CanSeek && from.Length - from.Position is var left && left >= 0 && left <= Array.MaxLength)
+            {
+                var bytes = new byte[left];
+                await from.ReadExactlyAsync(bytes);
+                return bytes;
+            }
+            using var copy = new MemoryStream();
+            await from.CopyToAsync(copy);
+            return copy.ToArray();
         }
 
         private void Show(Reading reading)
@@ -376,7 +398,13 @@ namespace KillerPDF.Screens
                     Kept(reading, bytes, null);
                     return true;
                 }
-                catch (Exception ex) when (ex is not OutOfMemoryException) { }
+                // The other app may have cut the file short before it failed, so the person hears about it
+                // before choosing where the copy goes.
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    Host.Log(ex);
+                    Toast(Kit.W["Err_SaveFailed"] + " " + ex.Message);
+                }
             }
             if (await PickSaveTarget(reading.File.Name) is not { Write: { } into } target) return false;
             try { await WriteTo(into, bytes); }

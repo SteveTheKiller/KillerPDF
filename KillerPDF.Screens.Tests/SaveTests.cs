@@ -79,6 +79,9 @@ namespace KillerPDF.Screens.Tests
             await phone.App.Save();
             Assert.Equal(1, phone.Host.SaveAsks);
             Assert.Equal(Three, copy.Bytes);
+            // The failed write over the original is not swallowed: it is kept for the log.
+            Assert.IsType<UnauthorizedAccessException>(Assert.Single(phone.Host.Problems));
+            phone.Host.Problems.Clear();
         });
 
         [Fact]

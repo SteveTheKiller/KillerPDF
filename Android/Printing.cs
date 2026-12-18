@@ -36,17 +36,26 @@ namespace KillerPDF.Phone
             public override void OnWrite(PageRange[]? pages, ParcelFileDescriptor? destination, CancellationSignal? cancellationSignal,
                 WriteResultCallback? callback)
             {
-                try
+                // Android asks on the screen's thread, and a big file to a slow print service would freeze it.
+                _ = Task.Run(() =>
                 {
-                    using (var output = new Java.IO.FileOutputStream(destination!.FileDescriptor))
-                        output.Write(bytes);
-                    if (cancellationSignal?.IsCanceled == true) callback?.OnWriteCancelled();
-                    else callback?.OnWriteFinished([PageRange.AllPages!]);
-                }
-                catch (Exception ex) when (ex is Java.IO.IOException or IOException)
-                {
-                    callback?.OnWriteFailed(ex.Message);
-                }
+                    try
+                    {
+                        if (cancellationSignal?.IsCanceled == true)
+                        {
+                            callback?.OnWriteCancelled();
+                            return;
+                        }
+                        using (var output = new Java.IO.FileOutputStream(destination!.FileDescriptor))
+                            output.Write(bytes);
+                        if (cancellationSignal?.IsCanceled == true) callback?.OnWriteCancelled();
+                        else callback?.OnWriteFinished([PageRange.AllPages!]);
+                    }
+                    catch (Exception ex) when (ex is Java.IO.IOException or IOException)
+                    {
+                        callback?.OnWriteFailed(ex.Message);
+                    }
+                });
             }
         }
     }

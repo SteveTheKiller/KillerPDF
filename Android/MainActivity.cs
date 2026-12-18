@@ -47,8 +47,9 @@ namespace KillerPDF.Phone
             base.OnCreate(savedInstanceState);
             _app = new AppView(new PhoneHost(this));
             Content = _app;
-            // Not again after Android made the window again, which hands over the same request.
-            if (savedInstanceState == null) Handed(Intent);
+            // Also when Android made the window again after it stopped the app in the background: the new
+            // window has no document, and the request still holds the other app's permission to read it.
+            Handed(Intent);
         }
 
         // The app is open already: one window, so the document comes into it.
@@ -76,7 +77,9 @@ namespace KillerPDF.Phone
                     : (Android.Net.Uri?)intent.GetParcelableExtra(Intent.ExtraStream),
                 _ => null,
             };
-            if (uri == null) return null;
+            // Only a content address carries the other app's permission. A file address would be read and
+            // written as this app, which could hand over the app's own private files.
+            if (uri == null || uri.Scheme != Android.Content.ContentResolver.SchemeContent) return null;
             bool writable = intent!.Flags.HasFlag(ActivityFlags.GrantWriteUriPermission);
             return new Picked(NameOf(uri, resolver),
                 () => Task.FromResult(resolver.OpenInputStream(uri) ?? throw new IOException("Nothing to read.")),
