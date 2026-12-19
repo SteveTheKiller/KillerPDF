@@ -497,6 +497,7 @@ namespace KillerPDF.Screens
                     Child = new Ellipse { Width = 12, Height = 12, Fill = colors.Flat("PrimaryBrush") },
                 };
                 var row = k.Row(w["Theme_" + theme], () => Again(theme, null), isChosen: theme == k.P.Theme, before: sample);
+                row.Padding = new(8, 4, 28, 4);   // a little room between the names and the accents
                 if (theme == k.P.Theme) row.Loaded += (_, _) => row.BringIntoView();
                 all.Children.Add(row);
             }
