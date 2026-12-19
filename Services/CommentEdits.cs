@@ -30,4 +30,15 @@ internal sealed record CommentAddition(int PageIndex, string Contents, string Na
 }
 
 /// <summary>Text selected on one page for a comment, in the page's own points.</summary>
-internal sealed record CommentTarget(int PageIndex, IReadOnlyList<PdfContentBounds> Lines, PdfRgbColor Color, double Opacity);
+internal sealed record CommentTarget(int PageIndex, IReadOnlyList<PdfContentBounds> Lines, PdfRgbColor Color, double Opacity)
+{
+    /// <summary>A comment on the text. Text that runs over a page break is highlighted on each page, and every
+    /// highlight carries the comment, because one without text could not be found or removed again. The first
+    /// has the name that replies answer to.</summary>
+    internal static IEnumerable<CommentAddition> Comment(IReadOnlyList<CommentTarget> text, string contents, string name) =>
+        text.Select((target, index) => new CommentAddition(target.PageIndex, contents,
+            index == 0 ? name : $"{name}-{index + 1}", null)
+        {
+            Lines = target.Lines, Color = target.Color, Opacity = target.Opacity
+        });
+}

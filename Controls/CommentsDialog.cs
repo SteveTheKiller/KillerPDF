@@ -319,13 +319,8 @@ internal sealed class CommentsDialog : Window
                 else
                 {
                     if (string.IsNullOrWhiteSpace(node.Contents)) return;
-                    // Text that runs over a page break is highlighted on each page, and the first one has the comment.
                     if (node.Text is { } text)
-                        edits.AddRange(text.Select((target, index) => new CommentAddition(target.PageIndex,
-                            index == 0 ? node.Contents : "", index == 0 ? node.Name! : NewName(), null)
-                        {
-                            Lines = target.Lines, Color = target.Color, Opacity = target.Opacity
-                        }));
+                        edits.AddRange(CommentTarget.Comment(text, node.Contents, node.Name!));
                     else
                         edits.Add(new CommentAddition(node.PageIndex, node.Contents, node.Name!,
                             node.Parent?.Name, node.X, node.Y));

@@ -45,6 +45,39 @@ public sealed class CommentEditsTests
         finally { if (File.Exists(path)) File.Delete(path); }
     }
 
+    // Text that runs over a page break leaves a highlight on each page, and every one can be found and removed.
+    [Fact]
+    public void ACommentOnTextOverAPageBreakLeavesNothingBehindWhenRemoved()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"killerpdf-comments-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            File.WriteAllBytes(path, new PdfDocumentBuilder().AddBlankPage(612, 792).AddBlankPage(612, 792).Build());
+            var yellow = new PdfRgbColor(1, 1, 0);
+
+            PdfEngineIntegration.ApplyCommentEdits(path,
+            [
+                .. CommentTarget.Comment(
+                [
+                    new CommentTarget(0, [new PdfContentBounds(72, 60, 200, 74)], yellow, 0.35),
+                    new CommentTarget(1, [new PdfContentBounds(72, 700, 200, 714)], yellow, 0.35)
+                ], "Is this still right?", "c1"),
+                new CommentAddition(0, "Yes", "c2", "c1")
+            ], "Reviewer");
+
+            IReadOnlyList<PdfCommentThread> threads = PdfEngineIntegration.ReadCommentThreads(path, null);
+            Assert.Equal([0, 1], threads.Select(thread => thread.Comment.PageIndex).Order());
+            Assert.All(threads, thread => Assert.Equal("Highlight", thread.Comment.Subtype));
+            Assert.All(threads, thread => Assert.Equal("Is this still right?", thread.Comment.Contents));
+            Assert.Equal("Yes", Assert.Single(threads.Single(thread => thread.Comment.PageIndex == 0).Replies).Comment.Contents);
+
+            PdfEngineIntegration.ApplyCommentEdits(path, [.. threads.SelectMany(thread =>
+                thread.Replies.Select(reply => reply.Comment).Append(thread.Comment)).Select(comment => new CommentRemoval(comment))], null);
+            Assert.Empty(PdfCommentReader.Read(PdfDocument.Open(File.ReadAllBytes(path)), includeMarkupWithoutText: true));
+        }
+        finally { if (File.Exists(path)) File.Delete(path); }
+    }
+
     [Fact]
     public void ApplyCommentEdits_AddsRepliesEditsTextAndRemovesThreads()
     {
