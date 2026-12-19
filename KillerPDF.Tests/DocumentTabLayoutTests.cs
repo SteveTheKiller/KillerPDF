@@ -300,7 +300,7 @@ public sealed class DocumentTabLayoutTests
         string inactiveClose = source[start..focus];
 
         Assert.Contains("if (!ReferenceEquals(s, _active))", inactiveClose, StringComparison.Ordinal);
-        Assert.Contains("if (!ReferenceEquals(s, _active) && s.IsDirty)", inactiveClose, StringComparison.Ordinal);
+        Assert.Contains("if (!ReferenceEquals(s, _active) && s.AsksBeforeClosing)", inactiveClose, StringComparison.Ordinal);
         Assert.Contains("if (res == MessageBoxResult.Cancel) return;", inactiveClose, StringComparison.Ordinal);
         // Save is the one answer that brings the tab forward, because a save works on the live
         // document; Don't Save closes it in the background like a clean tab.

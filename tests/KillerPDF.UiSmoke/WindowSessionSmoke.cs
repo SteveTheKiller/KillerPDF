@@ -67,10 +67,10 @@ internal static class WindowSessionSmoke
                         ContextMenu menu = PresentationSource.CurrentSources.Cast<PresentationSource>()
                             .Select(source => source.RootVisual).OfType<DependencyObject>()
                             .SelectMany(Descendants).OfType<ContextMenu>().Single(candidate => candidate.IsOpen);
-                        MenuItem action = menu.Items.OfType<MenuItem>().Single(item =>
-                            item.InputGestureText.Contains("Ctrl", StringComparison.Ordinal)
-                            && item.InputGestureText.EndsWith("Q", StringComparison.Ordinal));
-                        action.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                        string closeAllName = (string)Application.Current.FindResource("Str_Ctx_CloseAllTabs");
+                        Button action = Descendants(menu).OfType<Button>().First(button =>
+                            System.Windows.Automation.AutomationProperties.GetName(button) == closeAllName);
+                        action.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         menu.IsOpen = false;
                     }
                     else Descendants(tab).OfType<Button>().Single(button => button.Name == "tabClose")

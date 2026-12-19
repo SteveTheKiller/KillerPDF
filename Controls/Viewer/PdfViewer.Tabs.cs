@@ -70,6 +70,8 @@ namespace KillerPDF.Controls
             public int PageIndex;
             public int? LaunchPage;                    // #555: page a launch asked for, counted from 1, until the first layout shows it
             public bool IsDirty;
+            public bool CopyHoldsEdits;                // #499: a copy saved under a new name has every change made here so far
+            public bool AsksBeforeClosing => IsDirty && !CopyHoldsEdits;
             public string? SavedStateIdentity;
             public StampSpec? StampSpec;
             public bool ProtectedSource;               // #149: source file had a password/encryption when opened
@@ -739,7 +741,9 @@ namespace KillerPDF.Controls
 
             FileNameLabel.Text = System.IO.Path.GetFileName(_active.OriginalFile ?? "");
             _annotationCanvas.Children.Clear();
+            bool copyHoldsEdits = session.CopyHoldsEdits;
             MarkDirty(_isDirty);   // sync the Save button color to this tab's dirty state
+            session.CopyHoldsEdits = copyHoldsEdits;   // showing the tab again is not an edit
             // A Fit Page tab fits the viewport it returns to: opening another tab adds the tab strip,
             // so the zoom it was fitted at no longer shows the whole page.
             BootstrapDocumentView(session.PageIndex, autoFit: false, restoreFitMode: session.Fit == FitMode.Page,
@@ -1125,7 +1129,7 @@ namespace KillerPDF.Controls
             // An inactive session already owns its saved state. Closing it must not replace
             // the live document or render a deferred tab as the empty state.
             bool saveFirst = false;
-            if (!ReferenceEquals(s, _active) && s.IsDirty)
+            if (!ReferenceEquals(s, _active) && s.AsksBeforeClosing)
             {
                 var res = AskToSaveBeforeClose(Loc("Str_Dlg_UnsavedClose"));
                 if (res == MessageBoxResult.Cancel) return;
@@ -1170,7 +1174,7 @@ namespace KillerPDF.Controls
             CommitActiveTextBox();
             CaptureSessionState(s);
 
-            if (_isDirty)
+            if (s.AsksBeforeClosing)
             {
                 var res = saveFirst ? MessageBoxResult.Yes : AskToSaveBeforeClose(Loc("Str_Dlg_UnsavedClose"));
                 if (res == MessageBoxResult.Cancel) { RebuildTabStrip(); return; }
@@ -1253,13 +1257,13 @@ namespace KillerPDF.Controls
             var docTabs = _sessions.Where(t => t.HasReadDocument || t.DeferredPath != null).ToList();
             if (docTabs.Count == 0) return;
 
-            if (docTabs.Any(t => t.IsDirty))
+            if (docTabs.Any(t => t.AsksBeforeClosing))
             {
                 var res = AskToSaveBeforeClose(Loc("Str_Dlg_UnsavedCloseAll"));
                 if (res == MessageBoxResult.Cancel) { RebuildTabStrip(); return; }
                 if (res == MessageBoxResult.Yes)
                 {
-                    foreach (var dirty in docTabs.Where(t => t.IsDirty).ToList())
+                    foreach (var dirty in docTabs.Where(t => t.AsksBeforeClosing).ToList())
                     {
                         if (!SaveSessionForClose(dirty)) { RebuildTabStrip(); return; }
                     }

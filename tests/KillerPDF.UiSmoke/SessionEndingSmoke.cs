@@ -135,7 +135,8 @@ internal static class SessionEndingSmoke
             .OfType<ContextMenu>().SingleOrDefault(item => item.IsOpen)
             ?? throw new InvalidOperationException("The thumbnail right-click did not expose an open context menu.");
         string rotateName = (string)Application.Current.FindResource("Str_Ctx_RotateCWShort");
-        Button rotate = Children(menu).OfType<Button>().SingleOrDefault(button =>
+        // The card can hold the same tile twice, and either one turns the page.
+        Button rotate = Children(menu).OfType<Button>().FirstOrDefault(button =>
             System.Windows.Automation.AutomationProperties.GetName(button) == rotateName)
             ?? throw new InvalidOperationException("Rotate card button is missing. Actual="
                 + string.Join("|", Children(menu).OfType<Button>().Select(button => System.Windows.Automation.AutomationProperties.GetName(button))));

@@ -383,6 +383,32 @@ internal static class ScrollOverlaySmoke
         var sessions = (System.Collections.ICollection)paneType.GetProperty("SessionsRef", Members)!.GetValue(paneB)!;
         if (sessions.Count != 2 || !ReferenceEquals(type.GetProperty("ActiveViewer", Members)!.GetValue(window), paneB))
         { report.Add("FAIL occupied second pane must use a new tab"); failures++; }
+        // Issue 499: a redacted copy saved under a new name holds every edit, so closing the tab it came from has
+        // nothing left to ask about. An edit made after the copy is only in the tab, so that one still asks.
+        new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();   // a question needs an owner with a handle
+        focus.Invoke(window, [paneA]);
+        MethodInfo markDirty = type.GetMethod("MarkDirty", Members)!;
+        MethodInfo switchTo = paneType.GetMethod("SwitchToTab", Members)!;
+        MethodInfo closeTab = paneType.GetMethod("CloseTab", Members)!;
+        PropertyInfo activeSession = paneType.GetProperty("ActiveSessionExt", Members)!;
+        foreach ((string name, bool comeBack, bool editedAfterCopy) in new[]
+            { ("closed behind its copy", false, false), ("closed after coming back", true, false), ("edited after the copy", true, true) })
+        {
+            string editedPath = Path.Combine(folder, name + ".pdf");
+            File.WriteAllBytes(editedPath, sourceBytes);
+            openTab.Invoke(paneA, [editedPath, .. openTab.GetParameters().Skip(1).Select(_ => Type.Missing)]);
+            object edited = activeSession.GetValue(paneA)!;
+            markDirty.Invoke(window, [true]);
+            type.GetMethod("SaveCopyAndOpen", Members)!.Invoke(window, [Path.Combine(folder, name + " copy.pdf")]);
+            if (comeBack) switchTo.Invoke(paneA, [edited]);
+            if (editedAfterCopy) markDirty.Invoke(window, [true]);
+            bool asked = ClosingAsks(() => closeTab.Invoke(paneA, [edited]));
+            bool open = ((System.Collections.IEnumerable)paneType.GetProperty("SessionsRef", Members)!.GetValue(paneA)!)
+                .Cast<object>().Contains(edited);
+            if (asked != editedAfterCopy || open != editedAfterCopy)
+            { report.Add($"FAIL closing a tab whose copy was saved, {name}: asked={asked}, still open={open}"); failures++; }
+        }
+        focus.Invoke(window, [paneB]);
         report.Add("Pane availability transitions, rail right-click, and saved-copy routing checked");
         var panelField = type.GetField("_sidebarPanel", Members)!;
         object previousPanel = panelField.GetValue(window)!;
@@ -399,10 +425,11 @@ internal static class ScrollOverlaySmoke
             panelField.SetValue(window, Enum.Parse(panelField.FieldType, panelName));
             var menu = new ContextMenu();
             type.GetMethod("FillSidebarPanelMenu", Members)!.Invoke(window, [menu, null, null]);
-            string[] headers = menu.Items.OfType<MenuItem>().Select(item => item.Header.ToString()!).ToArray();
+            string[] headers = menu.Items.OfType<DependencyObject>().SelectMany(ActionNames).ToArray();
             string[] expected = keys.Select(key => (string)window.FindResource(key)).ToArray();
-            if (!headers.SequenceEqual(expected))
-            { report.Add("FAIL context menu contains unrelated actions: " + panelName); failures++; }
+            // A strip button's name ends with its shortcut and leaves out the dots of "Digital Signature...".
+            if (headers.Length != expected.Length || headers.Zip(expected).Any(pair => !pair.First.StartsWith(pair.Second.TrimEnd('.'), StringComparison.Ordinal)))
+            { report.Add($"FAIL context menu contains unrelated actions: {panelName}: {string.Join(" | ", headers)}; expected {string.Join(" | ", expected)}"); failures++; }
         }
         panelField.SetValue(window, previousPanel);
         report.Add("Attachments, Comments, Layers, and Signatures menus checked");
@@ -419,11 +446,14 @@ internal static class ScrollOverlaySmoke
         double originalBrightness = Brightness((BitmapSource)renderPage.Invoke(window, [0, 100, null])!);
         Type settingsType = type.Assembly.GetType("KillerPDF.Services.ColorCorrectionSettings", true)!;
         object settings = Activator.CreateInstance(settingsType, -1d, 1d, 0d, 0d)!;
+        // The page-becomes-a-picture warning is already answered, or it would wait for a click.
+        type.Assembly.GetType("KillerPDF.App", true)!.GetMethod("SetSetting", Members, [typeof(string), typeof(string)])!
+            .Invoke(null, ["RotateWarnAck", "1"]);
         var applyTask = (Task<bool>)type.GetMethod("ApplyPageTransformsAsync", Members)!.Invoke(window,
             [new[] { 0 }, 0d, 1d, false, false, false,
                 new Point[] { new(0, 0), new(1, 0), new(1, 1), new(0, 1) }, 0, 255, 1d,
                 Enum.Parse(type.Assembly.GetType("KillerPDF.Services.PageColorMode", true)!, "Color"),
-                160, 72, false, 85, settings])!;
+                160, 72, false, 85, settings, null])!;
         var frame = new DispatcherFrame();
         DateTime deadline = DateTime.UtcNow.AddSeconds(15);
         var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(10) };
@@ -444,6 +474,35 @@ internal static class ScrollOverlaySmoke
         report.Add($"failures={failures}");
         File.WriteAllLines(Path.Combine(folder, "report.txt"), report);
         return failures == 0 ? 0 : 1;
+    }
+
+    // Whether closing brings up a question. The question is canceled, which leaves the tab open.
+    private static bool ClosingAsks(Action close)
+    {
+        bool asked = false;
+        var before = Application.Current.Windows.Cast<Window>().ToHashSet();
+        var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(20) };
+        timer.Tick += (_, _) =>
+        {
+            foreach (Window dialog in Application.Current.Windows.Cast<Window>().Where(w => !before.Contains(w)).ToArray())
+            {
+                asked = true;
+                dialog.Close();
+            }
+        };
+        timer.Start();
+        try { close(); }
+        finally { timer.Stop(); }
+        return asked;
+    }
+
+    // The actions a menu item offers: its own row, the rows under it, or the buttons of an icon strip.
+    private static IEnumerable<string> ActionNames(DependencyObject item)
+    {
+        if (item is Button button) return [System.Windows.Automation.AutomationProperties.GetName(button)];
+        if (item is MenuItem { HasItems: false, Header: string header }) return [header];
+        if (item is MenuItem { HasItems: true } parent) return parent.Items.OfType<DependencyObject>().SelectMany(ActionNames);
+        return LogicalTreeHelper.GetChildren(item).OfType<DependencyObject>().SelectMany(ActionNames);
     }
 
     private static Func<int, T?> Constant<T>(T value) where T : class => _ => value;

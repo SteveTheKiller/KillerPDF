@@ -42,6 +42,7 @@ namespace KillerPDF.Shell
             if (viewer.ActiveSessionExt is { } session)
             {
                 session.IsDirty = dirty;
+                session.CopyHoldsEdits = false;   // this change came after the copy
                 session.RefreshTabLabel();
             }
             ScheduleToolbarAvailabilityRefresh();

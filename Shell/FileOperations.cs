@@ -2179,6 +2179,9 @@ namespace KillerPDF.Shell
             string snapshot = copy.Path;
             int skippedPictures = copy.SkippedPictures;
             ProtectedDocumentFiles.Publish(snapshot, outputPath, _protection);
+            // This tab keeps its unsaved changes, but closing it would lose none of them: the copy has them all (#499).
+            // A copy that had to leave pictures out does not.
+            if (skippedPictures == 0 && source.ActiveSessionExt is { } copied) copied.CopyHoldsEdits = true;
             var other = ReferenceEquals(source, Viewer) ? ViewerB : Viewer;
             bool otherEmpty = !other.SessionsRef.Any(session => session.Doc is not null
                 || session.DeferredPath is not null || session.OriginalFile is not null);

@@ -494,7 +494,7 @@ namespace KillerPDF.Shell
         private bool SaveAllDirtyDocuments()
         {
             foreach (var pane in new[] { Viewer, ViewerB })
-                foreach (var session in pane.SessionsRef.Where(s => s.IsDirty).ToList())
+                foreach (var session in pane.SessionsRef.Where(s => s.AsksBeforeClosing).ToList())
                 {
                     // Closing the split keeps pane B's tabs. Saving one makes that pane active, so
                     // the split opens first: the document being saved is on screen, and a cancelled
@@ -514,10 +514,15 @@ namespace KillerPDF.Shell
             }
         }
 
+        // Whether closing now would lose changes. CommitEditorsForClose has put both panes' live state in their tabs.
+        private bool AsksBeforeClosing()
+            => AllSessions().Any(session => session.AsksBeforeClosing)
+                || (_isDirty && ActiveViewer.ActiveSessionExt is null);
+
         internal bool ConfirmSessionEnding(out long revision)
         {
             revision = SessionEndingEditRevision;
-            if (_isDirty || AllSessions().Any(session => session.IsDirty))
+            if (AsksBeforeClosing())
             {
                 var result = KillerDialog.AskToSave(this, Loc("Str_Dlg_UnsavedExit"),
                     Loc("Str_Btn_Save"), Loc("Str_Btn_DontSave"), Loc("Str_Btn_CancelDlg"), fadeClose: false);
@@ -564,7 +569,7 @@ namespace KillerPDF.Shell
             // pane, so testing it alone quits without a word while the other pane holds unsaved
             // edits - a data-loss bug.
             CommitEditorsForClose();
-            bool anyDirty = _isDirty || AllSessions().Any(s => s.IsDirty);
+            bool anyDirty = AsksBeforeClosing();
             bool anyOpenDoc = AllSessions().Any(s =>
                 s.Doc != null || !string.IsNullOrEmpty(s.CurrentFile) || !string.IsNullOrEmpty(s.DeferredPath));
             bool askOpenTabs = anyOpenDoc && App.GetSetting("RememberChoiceLocked") != "1";
