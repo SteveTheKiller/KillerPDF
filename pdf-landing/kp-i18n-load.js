@@ -3,7 +3,7 @@
    synchronously here, before kp-site-info.js and kp.js run, and kp.js loads the files on a later switch. */
 (function () {
   'use strict';
-  var VERSION = '4';
+  var VERSION = '5';
   var SEPARATE = ['ar', 'he', 'fa', 'ur', 'hi', 'id'];
   var RTL = ['ar', 'he', 'fa', 'ur'];
   /* The engine guide pages sit one folder down, so the files are found next to this script, not the page. */
