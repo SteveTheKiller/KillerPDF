@@ -712,7 +712,8 @@ namespace KillerPDF.Controls
                 FontSize = boxFontCanvas,
                 MinWidth = Math.Max(cWidth + 20, 80),
                 MinHeight = 24,
-                Padding = new Thickness(0),   // the text view keeps 2 of its own each side, which the placement counts
+                // The text view keeps 2 of its own each side, all the room a right-aligned box's placement counts.
+                Padding = keepRight ? new Thickness(0) : new Thickness(2, 0, 2, 0),
                 AcceptsReturn = true,
                 TextWrapping = TextWrapping.NoWrap,   // a line keeps its breaks; it does not reflow
                 Tag = pageIdx
