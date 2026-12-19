@@ -618,7 +618,7 @@ namespace KillerPDF.Controls
         // A line of the page's own text being edited in place: where it is, what it said and how it
         // looked when the edit began, so the commit changes only what the user changed.
         internal sealed record DirectTextEdit(int PageIndex, EngineDocs.PdfContentBounds Region, string Original,
-            string FontName, bool Bold, bool Italic, double FontSize, Color Ink);
+            string FontName, bool Bold, bool Italic, double FontSize, Color Ink, bool KeepRightEdge = false);
 
         private DirectTextEdit? _pendingDirectEdit;
 
@@ -689,8 +689,10 @@ namespace KillerPDF.Controls
             _textItalic = italic;
             _textStrike = _textUnderline = false;
             _textLetterSpacing = 0;
+            // An amount in a right-aligned column ends where the old one did, whatever its length (#571).
+            bool keepRight = SelectionPageRuns(pageIdx) is { } runs && SourceTextAlignment.KeepsRightEdge(runs, region);
             _pendingDirectEdit = new DirectTextEdit(pageIdx, region, text, _textFontName, bold, italic,
-                _textFontSize, inkColor);
+                _textFontSize, inkColor, keepRight);
 
             var tb = new TextBox
             {
@@ -715,6 +717,14 @@ namespace KillerPDF.Controls
             {
                 Canvas.SetLeft(tb, editorLeft ?? cLeft);
                 Canvas.SetTop(tb, editorTop ?? cTop);
+                if (keepRight)
+                {
+                    // The box grows to the left from where the old text ends, past its border and padding.
+                    tb.TextAlignment = TextAlignment.Right;
+                    double right = cLeft + cWidth + 3;
+                    Canvas.SetLeft(tb, right - tb.MinWidth);
+                    tb.SizeChanged += (_, e) => Canvas.SetLeft(tb, right - e.NewSize.Width);
+                }
             }
             else PlaceTurnedEditBox(tb, TextTurn.FromReading(new Point(editorLeft ?? cLeft, editorTop ?? cTop), turn), turn);
             TextEditorLayerFor(_activeCanvas).Children.Add(tb);
@@ -772,7 +782,8 @@ namespace KillerPDF.Controls
                     ? new KillerPdf.Engine.Authoring.PdfRgbColor(color.R / 255d, color.G / 255d, color.B / 255d) : null,
                 CharacterSpacing = spaced ? letterSpacing : null,
                 Underline = underline,
-                Strike = strike
+                Strike = strike,
+                KeepRightEdge = edit.KeepRightEdge
             };
             return (request, restyled, substitute?.Family);
         }

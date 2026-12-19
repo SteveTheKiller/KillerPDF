@@ -2330,7 +2330,7 @@ public static partial class PdfContentRedaction
                     if (covered)
                     {
                         if (state.Size == 0) Reasons.Add("ZeroSizeText");
-                        insertion?.Observe(state, text, BarredFromParagraphs(), bounds);
+                        insertion?.Observe(state, text, BarredFromParagraphs(), bounds, marks ? width : 0);
                         Flush();
                         if (marks) relocation?.Take(state, bounds);
                         items.Add(Gap());

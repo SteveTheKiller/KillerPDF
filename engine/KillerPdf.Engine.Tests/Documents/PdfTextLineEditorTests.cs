@@ -43,6 +43,44 @@ public sealed class PdfTextLineEditorTests
         Assert.Single(content, instruction => instruction.Operator == "rg");
     }
 
+    // Issue 571: an amount in a right-aligned column ends where the old one did, whatever its length.
+    [Theory]
+    [InlineData("50,000.00", null)]
+    [InlineData("12,34,567.00", null)]
+    [InlineData("50,000.00", 18d)]
+    public void KeepsTheRightEdgeWhenAsked(string text, double? size)
+    {
+        PdfDocument document = PdfDocument.Open(SinglePage(
+            "BT /F1 12 Tf 300 700 Td (1,87,000.00) Tj ET BT /F1 12 Tf 72 600 Td (Below) Tj ET"));
+        PdfContentBounds region = Region(document, "1,87,000.00");
+        double end = new PdfPageContentReader(document).Read(0).Letters.Last(letter => letter.Value == "0").EndBaseLine.X;
+
+        PdfDocument output = PdfDocument.Open(PdfTextLineEditor.Replace(document,
+            new PdfTextLineEdit(0, region, text) { KeepRightEdge = true, FontSize = size }).Document);
+
+        Assert.Contains(text, Letters(output));
+        PdfExtractedLetter last = new PdfPageContentReader(output).Read(0).Letters.Last(letter => letter.Value == "0");
+        Assert.Equal(end, last.EndBaseLine.X, 2);
+        Assert.Equal(700, last.EndBaseLine.Y, 3);
+        AssertOthersUnmoved(document, output, region, text);
+    }
+
+    [Fact]
+    public void KeepsTheRightEdgeOfEachLineItBreaksInto()
+    {
+        PdfDocument document = PdfDocument.Open(SinglePage("BT /F1 10 Tf 300 700 Td (1,87,000.00) Tj ET"));
+        PdfContentBounds region = Region(document, "1,87,000.00");
+        double end = new PdfPageContentReader(document).Read(0).Letters[^1].EndBaseLine.X;
+
+        PdfDocument output = PdfDocument.Open(PdfTextLineEditor.Replace(document,
+            new PdfTextLineEdit(0, region, "500\n2,500") { KeepRightEdge = true }).Document);
+
+        PdfExtractedLetter[] letters = [.. new PdfPageContentReader(output).Read(0).Letters];
+        foreach (var row in letters.GroupBy(letter => Math.Round(letter.StartBaseLine.Y)))
+            Assert.Equal(end, row.Max(letter => letter.EndBaseLine.X), 2);
+        Assert.Equal(2, letters.Select(letter => Math.Round(letter.StartBaseLine.Y)).Distinct().Count());
+    }
+
     [Fact]
     public void ChangesSizeColorAndUnderlineOnlyForTheNewText()
     {

@@ -197,6 +197,7 @@
     <Compile Include="..\Services\AnnotationRotate.cs" Link="Services\AnnotationRotate.cs" />
     <Compile Include="..\Services\AnnotationNudge.cs" Link="Services\AnnotationNudge.cs" />
     <Compile Include="..\Services\SourceTextMove.cs" Link="Services\SourceTextMove.cs" />
+    <Compile Include="..\Services\SourceTextAlignment.cs" Link="Services\SourceTextAlignment.cs" />
     <Compile Include="..\Services\AnnotationArrange.cs" Link="Services\AnnotationArrange.cs" />
     <Compile Include="..\Services\WheelPageFlipGate.cs" Link="Services\WheelPageFlipGate.cs" />
     <Compile Include="..\Services\PinchZoomMath.cs" Link="Services\PinchZoomMath.cs" />

@@ -62,6 +62,9 @@ public sealed record PdfTextLineEdit(int PageIndex, PdfContentBounds Region, str
     public bool Underline { get; init; }
     /// <summary>Draws a line through the new text.</summary>
     public bool Strike { get; init; }
+    /// <summary>Ends each new line where the old text ended instead of starting it where the old text
+    /// started, as a right-aligned amount needs. Vertical text ignores it.</summary>
+    public bool KeepRightEdge { get; init; }
     internal IReadOnlyList<PdfParagraphLine>? ParagraphLines { get; init; }
     // The ink of a paragraph replacement, which later page content must not cover.
     internal PdfContentBounds? ParagraphBox { get; init; }
@@ -217,15 +220,30 @@ public static partial class PdfContentRedaction
 
         double newSize = first.Size * (sizeFactor ?? 1);
         double leading = first.Leading > 0 ? first.Leading * (sizeFactor ?? 1) : Math.Abs(newSize) * 1.2;
+        // Where each new line starts, along the line from where the old text started.
+        double[] starts = new double[encoded.Count];
+        if (edit.KeepRightEdge && edit.ParagraphLines is null && !font.IsVertical)
+        {
+            Matrix back = Inverse(device);
+            double end = probe.Held.Where(glyph => glyph.Advance != 0).Select(glyph =>
+            {
+                PdfPoint pen = glyph.Glyph.Then(glyph.State.Ctm).Point(glyph.Advance, 0);
+                return back.Point(pen.X, pen.Y).X;
+            }).DefaultIfEmpty(0).Max();
+            double tracked = characterSpacing ?? first.CharacterSpacing;
+            for (int index = 0; index < starts.Length; index++)
+                if (encoded[index].Glyphs > 0)
+                    starts[index] = end - (LineWidth(encoded[index], newSize, tracked, first) - tracked * first.Scale);
+        }
         var writer = new LineWriter(encoded, substituteReference, sizeFactor, edit.FillColor, characterSpacing,
             edit.Underline, edit.Strike, edit.ParagraphLines,
-            edit.ParagraphLines is null ? null : probe.Insertion.DominantFill, leading);
+            edit.ParagraphLines is null ? null : probe.Insertion.DominantFill, leading, starts);
         PdfContentBounds? newBox = edit.ParagraphBox;
         double emOnPage = Math.Abs(newSize) * vertical;
         bool outgrowsClip = false;
         if (edit.ParagraphLines is null)
         {
-            newBox = NewLineBox(encoded, device, first, newSize, leading, characterSpacing, probe.Insertion.SourceBox);
+            newBox = NewLineBox(encoded, device, first, newSize, leading, characterSpacing, starts, probe.Insertion.SourceBox);
             // A line drawn wholly outside its clip never showed, so the edit cuts nothing off.
             outgrowsClip = newBox is { } measured && Overlaps(probe.Insertion.SourceBox, probe.Insertion.LastClip)
                 && !LetterClipHolds(probe.Insertion.LastClip, measured, emOnPage);
@@ -374,10 +392,13 @@ public static partial class PdfContentRedaction
         return values;
     }
 
+    private static double LineWidth(EncodedLine line, double size, double spacing, TextState first) =>
+        (line.Units / 1000 * size + line.Glyphs * spacing + line.Spaces * first.WordSpacing) * first.Scale;
+
     // Where the new text lands on the page, measured from its encoded widths. Vertical text has no
     // widths to go by, so its old place stands for it.
     private static PdfContentBounds? NewLineBox(List<EncodedLine> lines, Matrix device, TextState first, double size,
-        double leading, double? characterSpacing, PdfContentBounds source)
+        double leading, double? characterSpacing, double[] starts, PdfContentBounds source)
     {
         if (first.Font?.IsVertical == true) return source;
         double em = Math.Abs(size), spacing = characterSpacing ?? first.CharacterSpacing;
@@ -385,11 +406,11 @@ public static partial class PdfContentRedaction
         for (int index = 0; index < lines.Count; index++)
         {
             EncodedLine line = lines[index];
-            double width = (line.Units / 1000 * size + line.Glyphs * spacing + line.Spaces * first.WordSpacing) * first.Scale;
+            double width = LineWidth(line, size, spacing, first);
             if (width == 0) continue;
-            double baseline = first.Rise - index * leading;
-            PdfPoint[] corners = [device.Point(0, baseline - em * LineInkDescent), device.Point(width, baseline - em * LineInkDescent),
-                device.Point(0, baseline + em * LineInkAscent), device.Point(width, baseline + em * LineInkAscent)];
+            double baseline = first.Rise - index * leading, start = starts[index], end = start + width;
+            PdfPoint[] corners = [device.Point(start, baseline - em * LineInkDescent), device.Point(end, baseline - em * LineInkDescent),
+                device.Point(start, baseline + em * LineInkAscent), device.Point(end, baseline + em * LineInkAscent)];
             rows.Add(new PdfContentBounds(corners.Min(point => point.X), corners.Min(point => point.Y),
                 corners.Max(point => point.X), corners.Max(point => point.Y)));
         }
@@ -662,7 +683,8 @@ public static partial class PdfContentRedaction
             ? Resolve(document, value) as PdfDictionary : null;
     }
 
-    private sealed record ParagraphGlyph(PdfContentBounds Bounds, TextState State, Matrix Glyph, bool Barred);
+    // Advance is how far a glyph that leaves a mark moves the pen, in its own text space, without the spacing after it.
+    private sealed record ParagraphGlyph(PdfContentBounds Bounds, TextState State, Matrix Glyph, bool Barred, double Advance);
 
     /// <summary>One pass over a page's text, so a page with hundreds of paragraphs is walked once
     /// instead of once per paragraph.</summary>
@@ -862,7 +884,8 @@ public static partial class PdfContentRedaction
 
     private sealed record LineWriter(IReadOnlyList<EncodedLine> Lines, PdfIndirectReference? Substitute,
         double? SizeFactor, PdfRgbColor? Fill, double? CharacterSpacing, bool Underline, bool Strike,
-        IReadOnlyList<PdfParagraphLine>? ParagraphLines, PdfContentInstruction[]? ParagraphFill, double Leading);
+        IReadOnlyList<PdfParagraphLine>? ParagraphLines, PdfContentInstruction[]? ParagraphFill, double Leading,
+        double[] Starts);
 
     /// <summary>
     /// Follows the glyphs of an edited line through the content. The first one gives the new text
@@ -929,11 +952,11 @@ public static partial class PdfContentRedaction
         private static string FillKey(PdfContentInstruction[] fill) =>
             Convert.ToHexString(PdfContentStreamWriter.Write(fill.Length > 0 ? fill : [new PdfContentInstruction("g", 0, [new PdfInteger(0)])]));
 
-        internal void Observe(TextState state, Matrix glyph, bool barredFromParagraphs, PdfContentBounds bounds)
+        internal void Observe(TextState state, Matrix glyph, bool barredFromParagraphs, PdfContentBounds bounds, double advance = 0)
         {
             if (Recording is { } recording)
             {
-                recording.Add(new ParagraphGlyph(bounds, state, glyph, barredFromParagraphs));
+                recording.Add(new ParagraphGlyph(bounds, state, glyph, barredFromParagraphs, advance));
                 return;
             }
             Glyphs++;
@@ -1060,7 +1083,8 @@ public static partial class PdfContentRedaction
                 if (writer.ParagraphLines is { } positions && index < positions.Count)
                     target.Add(Op("Tm", positions[index].Scale * Glyph.D * state.Ctm.D / state.Ctm.A, 0, 0, Glyph.D, (positions[index].X - state.Ctm.E) / state.Ctm.A,
                         (positions[index].Baseline - state.Ctm.F) / state.Ctm.D));
-                else if (index > 0) target.Add(Op("Td", 0, -writer.Leading));
+                else if (index > 0) target.Add(Op("Td", writer.Starts[index] - writer.Starts[index - 1], -writer.Leading));
+                else if (writer.Starts[0] != 0) target.Add(Op("Td", writer.Starts[0], 0));
                 if (writer.Lines[index].Items.Count > 0)
                     target.Add(new PdfContentInstruction("TJ", 0, [new PdfArray(writer.Lines[index].Items)]));
             }
@@ -1106,8 +1130,8 @@ public static partial class PdfContentRedaction
                 foreach (double offset in new[] { writer.Underline ? -0.12 : double.NaN, writer.Strike ? 0.3 : double.NaN })
                 {
                     if (double.IsNaN(offset)) continue;
-                    PdfPoint start = place.Point(0, baseline + offset * size);
-                    PdfPoint end = place.Point(width, baseline + offset * size);
+                    PdfPoint start = place.Point(writer.Starts[index], baseline + offset * size);
+                    PdfPoint end = place.Point(writer.Starts[index] + width, baseline + offset * size);
                     rules.Add(Op("m", start.X, start.Y));
                     rules.Add(Op("l", end.X, end.Y));
                 }
