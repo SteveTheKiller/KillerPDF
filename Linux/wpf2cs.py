@@ -17,6 +17,8 @@ PEER = 'protected override AutomationPeer OnCreateAutomationPeer()'
 # Avalonia's Rect, Point and Vector never change in place: their methods hand back a new value, so a bare call would
 # compile and do nothing. Each is put back into the variable it was called on.
 IN_PLACE = re.compile(r'(^\s*|[;){]\s*|\belse\s+)([A-Za-z_][\w.]*)\.(Inflate|Offset|Union|Intersect|Normalize)\(')
+# WPF's Rect made from two corners puts them in order. Avalonia's keeps a negative size until it is asked.
+CORNERS = re.compile(r'\bnew Rect\((?:a, b|_start, end|_redactDrawStart, end|(Map|ToReading|FromReading)\([^()]*\), \1\([^()]*\))\)')
 SET_PART = re.compile(r'^(\s*)(\w+)\.([XY]) = (Math\..*);\s*$')
 GRADIENT = re.compile(r'\bnew LinearGradientBrush\s*\{[^;]*?\};?', re.S)
 TEXT_FAMILY = re.compile(r'\bnew FontFamily\((fontName|family|_textFontName|scanFit\.Family|style\?\.FontFamily \?\? Services\.FormTextStyle\.DefaultFamily|string\.IsNullOrEmpty\((\w+)\.FontName\) \? "[^"]+" : \2\.FontName)\)')
@@ -557,6 +559,7 @@ def translate(text, rel=''):
             line = line.replace('.ItemContainerGenerator.ContainerFromItem(', '.ContainerFromItem(')
             line = re.sub(r'\bnew MatrixTransform\((?=[^()]*,)', 'GradientPoint.Matrix(', line)
             line = IN_PLACE.sub(lambda m: m[0] if m[2] in ('Rect', 'Vector') else '%s%s = %s.Wpf%s(' % (m[1], m[2], m[2], m[3]), line)
+            line = CORNERS.sub(r'\g<0>.Normalize()', line)
             line = SET_PART.sub(r'\1\2 = \2.With\3(\4);', line)
             line = re.sub(r'\bRect\.(Intersect|Offset|Transform)\(', r'GradientPoint.\1(', line)
             # The app's table gives only its own entries here, without the theme's files under it.

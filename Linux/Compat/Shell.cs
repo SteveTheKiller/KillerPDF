@@ -160,9 +160,10 @@ public static class ShellExtensions
         public void ReleaseMouseCapture() { if (PointerCapture.Last?.Pointer is { } p && p.Captured == e) p.Capture(null); }
         public Transform? LayoutTransform
         {
-            get => e is Canvas c ? c.LayoutTransform : e is Grid g ? g.LayoutTransform : e is ScaledStack s ? s.LayoutTransform : e is Border { Child: ScaledBody b } ? b.LayoutTransform : (e as UserControl)?.LayoutTransform ?? new MatrixTransform(Matrix.Identity);
+            get => e is Canvas c ? c.LayoutTransform : e is Grid g ? g.LayoutTransform : e is ScaledStack s ? s.LayoutTransform : e is Border { Child: ScaledBody b } ? b.LayoutTransform : (e as UserControl)?.LayoutTransform ?? (Transform?)QuarterTurn.Of(e) ?? new MatrixTransform(Matrix.Identity);
             set { if (e is Canvas c) c.LayoutTransform = value; else if (e is Grid g) g.LayoutTransform = value; else if (e is UserControl u) u.LayoutTransform = value; else if (e is ScaledStack s) s.LayoutTransform = value;
                 else if (e is Border { Child: ScaledBody inside }) inside.LayoutTransform = value;
+                else if (value is RotateTransform turn) QuarterTurn.Set(e, turn);
                 else if (e is Avalonia.Controls.Shapes.Shape) { e.RenderTransformOrigin = RelativePoint.TopLeft; e.RenderTransform = value; } }   // a shape is only ever placed by its corner
         }
         public bool IsMouseOver => e.IsPointerOver;
@@ -273,6 +274,28 @@ public static class ShellExtensions
 
 public sealed class FontFamilyMap { public string Target => ""; public string Unicode => ""; public double Scale => 1; }
 public sealed class ThicknessConverter { public object ConvertFromInvariantString(string text) => Thickness.Parse(text); }
+
+/// <summary>WPF's LayoutTransform by quarter turns, for a control on a canvas: it keeps its own size and shows turned,
+/// with the corner of what is shown where the canvas put it.</summary>
+internal static class QuarterTurn
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.Control, RotateTransform> Turns = new();
+    internal static RotateTransform? Of(Avalonia.Controls.Control e) => Turns.TryGetValue(e, out var turn) ? turn : null;
+    internal static void Set(Avalonia.Controls.Control e, RotateTransform turn)
+    {
+        if (!Turns.Remove(e)) e.SizeChanged += (_, a) => Place(e, a.NewSize);
+        Turns.Add(e, turn);
+        e.RenderTransformOrigin = RelativePoint.TopLeft;
+        Place(e, e.Bounds.Size);
+    }
+    private static void Place(Avalonia.Controls.Control e, Size size)
+    {
+        if (Of(e) is not { } turn) return;
+        var turned = Matrix.CreateRotation(turn.Angle * Math.PI / 180);
+        var shown = new Rect(size).TransformToAABB(turned);
+        e.RenderTransform = new MatrixTransform(turned * Matrix.CreateTranslation(-shown.X, -shown.Y));
+    }
+}
 
 // ---- Containers ----
 /// <summary>A grid with WPF's LayoutTransform: its content is laid out in the scaled-down space and drawn back up.</summary>
