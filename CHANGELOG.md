@@ -11,7 +11,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - Editing an amount in a right-aligned column keeps it lined up with the rest. A shorter or longer number used to start where the old one did, so it ended short of the column or stuck out past it, and only spaces could move it (#571).
-- The Comments window is ready to type in when it opens on a new comment or a reply. You had to click the text box first.
 - Messages that count pages say "1 page" and "3 pages" instead of "page(s)".
 - A page with a smaller frame drawn in a fine repeating pattern, such as more order confirmations from Amyuni PDF Converter, draws right away instead of staying blank for several seconds. Only the pattern cells along the frame are drawn, as for the bigger frames fixed in 1.9.10 (#570).
 - Text in reports whose font's Unicode table runs its words together, such as Audio Precision sequence reports, draws in its own font and copies as the right words. It used to fall back to Helvetica and show the wrong letters (#572).
