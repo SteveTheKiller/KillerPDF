@@ -77,8 +77,7 @@ namespace KillerPDF
 
         protected override void OnStartup(StartupEventArgs e)
         {
-            // #513: read first, while the Shift of a Shift+Enter in Explorer may still be down.
-            StartedWithShift = Services.ShiftLaunch.ShiftHeld();
+            StartedWithShift = Program.StartedWithShift;   // #513: read before WPF loaded
             // The elevated machine-update helper (Services/TrustedUpdate.cs) runs headless and exits.
             if (e.Args.Length > 0 && string.Equals(e.Args[0], Services.TrustedUpdate.HelperArgument, StringComparison.OrdinalIgnoreCase))
             {

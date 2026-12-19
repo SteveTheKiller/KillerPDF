@@ -86,9 +86,14 @@ public sealed class ShiftLaunchTests
     [Fact]
     public void ShiftIsReadBeforeAnythingElseAtStartup()
     {
+        // Before WPF loads: App is a WPF type, so Main names it only in the method it calls afterward.
+        Assert.Contains("<StartupObject>KillerPDF.Program</StartupObject>", ShellSource.Read("KillerPDF.csproj"));
+        string main = ShellSource.Between(ShellSource.Read("Program.cs"), "private static void Main()", "[MethodImpl");
+        Assert.Contains("StartedWithShift = Services.ShiftLaunch.ShiftHeld();", main);
+        Assert.DoesNotContain("App.", main);
         string app = ShellSource.Read("App.xaml.cs");
         string startup = ShellSource.Between(app, "protected override void OnStartup(", "if (e.Args.Length > 0");
-        Assert.Contains("ShiftLaunch.ShiftHeld()", startup);
+        Assert.Contains("StartedWithShift = Program.StartedWithShift;", startup);
         string secondary = ShellSource.Between(app, "if (!isPrimary)", "StartPipeServer();");
         Assert.Contains("ShiftLaunch.Mark(", secondary);
     }
