@@ -964,7 +964,8 @@ namespace KillerPDF.Screens
             };
             // Tapping it opens About, as in KillerNotes.
             var about = _about = k.Button(brand, k.W.Name("TT_About"), () => app.Show(new AboutPage(app)));
-            about.HorizontalContentAlignment = HorizontalAlignment.Left;
+            // At the edge, also where a camera limits its width.
+            (about.HorizontalAlignment, about.HorizontalContentAlignment) = (HorizontalAlignment.Left, HorizontalAlignment.Left);
             (about.Padding, about.Margin) = (new(2, 0), new(0, 0, 6, 0));
             _thumbsButton = k.Button(new Panel(), k.W["Sidebar_TwoPageThumbnails"], () =>
             {

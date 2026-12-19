@@ -66,5 +66,28 @@ namespace KillerPDF.Screens.Tests
                 Assert.False(place.Intersects(Camera.Deflate(new Thickness(2, 0))), $"{name} is under the camera: {place}");
             }
         });
+
+        // On a Pixel 8a the wordmark stood at the edge over the pages, and moved to the camera in the other modes.
+        [Fact]
+        public Task TheWordmarkStaysAtTheEdgeInEveryMode() => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Modes.pdf", Fixtures.Sized(2), "key-full-modes").Picked);
+            var camera = new Rect(218, 0, 50, 54);
+            (phone.Host.Edges, phone.Host.Hole) = (new Thickness(0, camera.Bottom, 0, 0), camera);
+            Options.Set("FullScreen", true);
+            phone.App.ApplyFullScreen();
+            phone.App.Viewer!.ShowPanel(true);
+            var edges = new List<double>();
+            foreach (var mode in Enum.GetValues<PanelMode>())
+            {
+                phone.App.Viewer.Panel.Choose(mode, slide: false);
+                await phone.Done();
+                phone.Picture("fullscreen-panel-" + mode);
+                var about = Place(phone, phone.Find(phone.App.Kit.W.Name("TT_About")));
+                Assert.True(about.Right <= camera.Left, $"{mode}: the wordmark is under the camera: {about}");
+                edges.Add(about.Left);
+            }
+            Assert.All(edges, e => Assert.Equal(edges[0], e, 0.5));
+        }, width: 485, height: 1078);
     }
 }
