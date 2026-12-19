@@ -134,9 +134,17 @@ html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display
 .lin-term code { display: block; padding-left: 2ch; font: 12.5px/1.75 Consolas, 'Courier New', monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .lin-term .p { display: inline-block; width: 2ch; margin-left: -2ch; color: var(--accent); user-select: none; }
 .lin-copy { position: absolute; bottom: calc(100% + 4px); right: 0; padding: 4px 12px; border: 1px solid var(--accent); border-radius: 4px; background: transparent; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
+/* In a right-to-left language the tabs start at the right, so Copy and the square corner change sides, and a file
+   type keeps its dot in front. */
+html[dir="rtl"] .lin-copy { right: auto; left: 0; }
+html[dir="rtl"] .lin-os:has(> button:first-child[aria-selected="true"]) + .lin-term { border-top-left-radius: 7px; border-top-right-radius: 0; }
+html[dir="rtl"] .lin-os button[aria-selected="true"]:first-child::before, html[dir="rtl"] .lin-os button[aria-selected="true"]:last-child::after { content: ""; }
+html[dir="rtl"] .lin-os button[aria-selected="true"]:first-child::after, html[dir="rtl"] .lin-os button[aria-selected="true"]:last-child::before { content: none; }
+html[dir="rtl"] .lin-os button:not([aria-selected="true"]):not(:last-child):not(:has(+ [aria-selected="true"]))::after { right: auto; left: 0; }
+html[dir="rtl"] .lin-pkg b { direction: ltr; unicode-bidi: isolate; text-align: right; }
 .lin-more { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--pane-border); }
 @media (max-width: 900px) { .lin { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
-@media (max-width: 520px) { .lin-os { padding-inline-end: 0; } .lin-os button { padding-inline: 11px; } .lin-copy { bottom: 8px; right: 8px; } }
+@media (max-width: 520px) { .lin-os { padding-inline-end: 0; } .lin-os button { padding-inline: 11px; } .lin-copy, html[dir="rtl"] .lin-copy { bottom: 8px; right: 8px; left: auto; } }
 @media (max-width: 420px) { .lin-dl { grid-template-columns: minmax(0, 1fr); } }
 .feature-tab:focus-visible, .tab:focus-visible, .shotfade:focus-visible, .fx-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .feature-rail { display: flex; justify-content: center; gap: 8px; padding: 15px 8px 2px; }
@@ -398,7 +406,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="fx"><h3 data-i18n="f_search_t">Search &amp; select text</h3><p data-i18n="f_search_d">Search the whole document with every result highlighted as you scroll. Text selection follows columns and reading order, so copying one column no longer pulls in the next.</p></div>
 <div class="fx"><h3 data-i18n="f_split_t">Split pane</h3><p data-i18n="f_split_d_172">F10 shows two documents side by side in one window, sharing the same toolbar and sidebar while keeping independent view and invert settings. Drag a tab from one pane to the other, and F10 again closes the split.</p></div>
 <div class="fx"><h3 data-i18n="pi19_f_toolsearch_t">Search Tools</h3><p data-i18n="pi19_f_toolsearch_d">Press Ctrl+K and type what you want to do. Every tool and command is listed by name with its shortcut, in English and in the interface language, and Enter runs it. Shortcuts are customizable and every tool is one letter.</p></div>
-<div class="fx"><h3 data-i18n="pi193_f_color_t">Color management</h3><p data-i18n="pi193_f_color_d">Pages are color-managed on standard monitors that have a color profile, and CMYK colors follow one working profile everywhere a page is shown, printed or exported. A printer proof previews a document on a given printer and paper, with paper and black ink simulation, overprint and gamut warnings. HDR output is still in progress.</p></div>
+<div class="fx"><h3 data-i18n="pi193_f_color_t">Color management</h3><p data-i18n="pi193_f_color_d">Pages are color-managed on standard monitors that have a color profile, and CMYK colors follow one working profile everywhere a page is shown, printed or exported. A printer proof previews a document on a given printer and paper, with paper and black ink simulation, overprint and gamut warnings. On HDR and Advanced Color monitors, they are drawn in the display's real color range.</p></div>
 <div class="fx"><h3 data-i18n="f_themes_t">Themes &amp; languages</h3><p data-i18n="f_themes_d_172">Fourteen themes - Dark, Light, Black, 98SE, Trash Polka, Blood, Greed, Cyanotic, Ectoplasm, Decay, Malaise, Sepulchre, Delirium and Mourning - all switchable live. Five of them - Dark, Light, Black, 98SE and Trash Polka - each take one of eight accent colors, so 49 looks in all. UI localized in twenty-eight languages, including Arabic, Hindi, Vietnamese, Kazakh, Polish, Hungarian and Russian.</p></div>
 </div>
 </div>

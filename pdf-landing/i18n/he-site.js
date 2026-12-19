@@ -755,7 +755,7 @@ Object.assign(I18N["he"] = I18N["he"] || {}, {
 "lin_get": "הורדה עבור Linux",
 "lin_dl_t": "הורדה",
 "lin_any": "כל הפצה",
-"lin_dl_note": "64 סיביות, עבור Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16 ואילך. כל אחד נושא .NET משלו. ה-.deb וה-.rpm מותקנים ב-/opt/KillerPDF עם פריט בתפריט והפקודה <code>killerpdf</code>, ואילו ה-AppImage וה-.tar.gz רצים מהמקום שבו תניחו אותם.",
+"lin_dl_note": "64 סיביות, עבור Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16 ואילך. כל אחד נושא &lrm;.NET משלו. ה-&lrm;.deb וה-&lrm;.rpm מותקנים ב-&lrm;/opt/KillerPDF עם פריט בתפריט והפקודה <code>killerpdf</code>, ואילו ה-AppImage וה-&lrm;.tar.gz רצים מהמקום שבו תניחו אותם.",
 "lin_repo_d": "הוסיפו את מאגר Killer Tools פעם אחת, ו-KillerPDF יתעדכן יחד עם שאר המערכת.",
 "f_lin_same_t": "אותה אפליקציה",
 "f_lin_same_d": "אותם כלים, ערכות נושא, שפות, קיצורי מקלדת ושורת פקודה כמו ב-Windows. ההדפסה עוברת דרך CUPS, הסריקה דרך SANE, וה-OCR משתמש ב-Tesseract שההפצה שלכם מתקינה. החתימה משתמשת באישורים ש-Firefox ו-Chrome שומרים. ערכות הנושא בניגודיות גבוהה של Windows ו-<code>--verify</code> קיימים רק בגרסת Windows.",

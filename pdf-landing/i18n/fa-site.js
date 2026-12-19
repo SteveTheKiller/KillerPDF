@@ -753,7 +753,7 @@ Object.assign(I18N["fa"] = I18N["fa"] || {}, {
 "lin_get": "دریافت برای Linux",
 "lin_dl_t": "دریافت",
 "lin_any": "هر توزیع",
-"lin_dl_note": "۶۴ بیتی، برای Ubuntu 22.04، Debian 12، Fedora، openSUSE Leap 16 و جدیدتر. هر کدام .NET خودش را همراه دارد. فایل‌های .deb و .rpm در /opt/KillerPDF نصب می‌شوند و یک گزینهٔ منو و فرمان <code>killerpdf</code> اضافه می‌کنند؛ AppImage و .tar.gz از هر جایی که بگذارید اجرا می‌شوند.",
+"lin_dl_note": "۶۴ بیتی، برای Ubuntu 22.04، Debian 12، Fedora، openSUSE Leap 16 و جدیدتر. هر کدام &lrm;.NET خودش را همراه دارد. فایل‌های &lrm;.deb و &lrm;.rpm در &lrm;/opt/KillerPDF نصب می‌شوند و یک گزینهٔ منو و فرمان <code>killerpdf</code> اضافه می‌کنند؛ AppImage و &lrm;.tar.gz از هر جایی که بگذارید اجرا می‌شوند.",
 "lin_repo_d": "مخزن Killer Tools را یک بار اضافه کنید تا KillerPDF همراه با بقیهٔ سیستم به‌روز شود.",
 "f_lin_same_t": "همان برنامه",
 "f_lin_same_d": "همان ابزارها، پوسته‌ها، زبان‌ها، میان‌برها و خط فرمان نسخهٔ Windows. چاپ از طریق CUPS، اسکن از طریق SANE انجام می‌شود و OCR از Tesseract‌ای استفاده می‌کند که توزیع شما نصب می‌کند. امضا از گواهی‌هایی استفاده می‌کند که Firefox و Chrome نگه می‌دارند. پوسته‌های کنتراست Windows و <code>--verify</code> فقط در نسخهٔ Windows هستند.",
