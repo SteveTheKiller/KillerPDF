@@ -1,10 +1,10 @@
 <p align="center">
-  <a href="https://killerpdf.net"><img src="docs/wordmark.png" height="180" alt="KillerPDF wordmark: a free, open-source PDF editor for Windows"></a>
+  <a href="https://killerpdf.net"><img src="docs/wordmark.png" height="180" alt="KillerPDF wordmark: a free, open-source PDF editor for Windows, Linux and Android"></a>
 </p>
 
-# KillerPDF 1.9
+# KillerPDF 2.0
 
-KillerPDF is a free, open-source PDF editor for Windows and Linux. Read, annotate, edit, organize, sign, redact and convert documents in one app, locally and without an account. Version 1.9 runs on KillerPDF's own PDF engine for rendering, text extraction, editing and document processing.
+KillerPDF is a free, open-source PDF editor for Windows, Linux and Android. Read, annotate, edit, organize, sign, redact and convert documents in one app, locally and without an account. Version 2.0 runs on KillerPDF's own PDF engine for rendering, text extraction, editing and document processing.
 
 <p>
   <a href="docs/readme-sidebar-top.png"><img src="docs/readme-sidebar-top.png" width="53.7%" align="right" alt="The page strip docked across the top of a portrait window with the Greed theme and a text-only toolbar"></a>
@@ -34,7 +34,7 @@ Source-text and paragraph editing work on supported layouts and fonts; scanned p
 
 ## Get KillerPDF
 
-Downloads and the [user guide](https://killerpdf.net/help) are at [killerpdf.net](https://killerpdf.net). Install it, run the portable package, or get it from the Microsoft Store, Chocolatey or WinGet. The [release assets](https://github.com/SteveTheKiller/KillerPDF/releases) include every package and the source archives. KillerPDF needs Windows 10 or later, or a 64-bit Linux distribution. OCR language models download separately from inside the app.
+Downloads and the [user guide](https://killerpdf.net/help) are at [killerpdf.net](https://killerpdf.net). Install it, run the portable package, or get it from the Microsoft Store, Chocolatey or WinGet. The [release assets](https://github.com/SteveTheKiller/KillerPDF/releases) include every package and the source archives. KillerPDF needs Windows 10 or later, a 64-bit Linux distribution, or a 64-bit phone or tablet with Android 10 or later. OCR language models download separately from inside the app.
 
 ### Linux
 
@@ -70,6 +70,12 @@ The packages put the app in /opt/KillerPDF, add a `killerpdf` command and add a 
 The Linux build has the same tools, themes, languages, shortcuts and command line as the Windows one. Printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. The Windows contrast themes and the `--verify` command are Windows only.
 
 Installed from the Killer Tools repository, KillerPDF updates with the rest of the system. A .deb or .rpm installed by hand, the AppImage and the .tar.gz are updated by hand: install a newer package over the old one, replace the AppImage, or unpack a newer .tar.gz over the old folder. The app itself never checks GitHub for updates.
+
+### Android
+
+Download [KillerPDF.apk](https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF.apk) on the phone and open it. Android asks once to allow installs from the app you downloaded it with. The app doesn't check for updates, so install a newer .apk over the old one.
+
+The Android version opens one PDF at a time and has the same tools as the Windows one except split view, tabs and comparison. The camera scans pages, printing goes through Android's print service, and signing uses a certificate from the phone or a `.pfx` file. Save writes over the file it came from where Android allows it, and Save As makes a copy where it doesn't.
 
 ## Build and test
 
