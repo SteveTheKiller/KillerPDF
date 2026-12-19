@@ -8,7 +8,7 @@ namespace KillerPDF.Services
     /// (points, bottom-left origin), matching SearchService and ExtractTextFromRegion.</summary>
     internal readonly struct RunChar(string value, double left, double right, int word, int line,
         int? markedContentId = null, double bottom = double.NaN, double top = double.NaN,
-        int sourceStart = -1, int sourceLength = 0)
+        int sourceStart = -1, int sourceLength = 0, KillerPdf.Engine.Authoring.PdfPoint? penEnd = null)
     {
         public readonly string Value = value;   // engine letters can be multi-char (ligatures)
         public readonly int SourceStart = sourceStart;
@@ -20,6 +20,7 @@ namespace KillerPDF.Services
         public readonly int Word = word;       // ordinal of the word this char belongs to (for word counts / spacing)
         public readonly int Line = line;       // ordinal of the line this char belongs to
         public readonly int? MarkedContentId = markedContentId;   // its tagged-content MCID, for structure reading order
+        public readonly KillerPdf.Engine.Authoring.PdfPoint? PenEnd = penEnd;   // where it ends on its baseline, past the ink
     }
 
     /// <summary>A visual line of text: a contiguous slice of the page's flattened char list plus its
@@ -655,7 +656,7 @@ namespace KillerPDF.Services
                     {
                         var g = letter.BoundingBox;
                         result.Chars.Add(new RunChar(letter.Value, g.Left, g.Right, wordOrdinal, li,
-                            letter.MarkedContentId, g.Bottom, g.Top));
+                            letter.MarkedContentId, g.Bottom, g.Top, penEnd: letter.EndBaseLine));
                     }
                 }
                 if (previousWord is not null) wordOrdinal++;

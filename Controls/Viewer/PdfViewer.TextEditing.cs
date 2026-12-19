@@ -723,8 +723,21 @@ namespace KillerPDF.Controls
                     tb.TextAlignment = TextAlignment.Right;
                     double right = cLeft + cWidth + 3;
                     Canvas.SetLeft(tb, right - tb.MinWidth);
-                    tb.SizeChanged += (_, e) => Canvas.SetLeft(tb, right - e.NewSize.Width);
+                    // A box sized by its corner handles stays where it was put.
+                    tb.SizeChanged += (_, e) => { if (double.IsNaN(tb.Width)) Canvas.SetLeft(tb, right - e.NewSize.Width); };
                 }
+            }
+            else if (keepRight)
+            {
+                // The same for a turned box, which is placed from where its first line starts.
+                tb.TextAlignment = TextAlignment.Right;
+                Point placed = TextTurn.FromReading(new Point(cLeft + cWidth + 3 - tb.MinWidth, editorTop ?? cTop), turn);
+                tb.SizeChanged += (_, e) =>
+                {
+                    if (double.IsNaN(tb.Width) && _turnedEditOrigins.TryGetValue(tb, out var origin))
+                        origin.Value = TextTurn.KeepEnd(placed, turn, tb.MinWidth, e.NewSize.Width);
+                };
+                PlaceTurnedEditBox(tb, placed, turn);
             }
             else PlaceTurnedEditBox(tb, TextTurn.FromReading(new Point(editorLeft ?? cLeft, editorTop ?? cTop), turn), turn);
             TextEditorLayerFor(_activeCanvas).Children.Add(tb);

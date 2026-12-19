@@ -225,11 +225,13 @@ public static partial class PdfContentRedaction
         if (edit.KeepRightEdge && edit.ParagraphLines is null && !font.IsVertical)
         {
             Matrix back = Inverse(device);
-            double end = probe.Held.Where(glyph => glyph.Advance != 0).Select(glyph =>
+            double[] ends = [.. probe.Held.Where(glyph => glyph.Advance != 0).Select(glyph =>
             {
                 PdfPoint pen = glyph.Glyph.Then(glyph.State.Ctm).Point(glyph.Advance, 0);
                 return back.Point(pen.X, pen.Y).X;
-            }).DefaultIfEmpty(0).Max();
+            }).DefaultIfEmpty(0)];
+            // A negative size or scale advances backward, so the line ends at its lowest point.
+            double end = first.Size * first.Scale < 0 ? ends.Min() : ends.Max();
             double tracked = characterSpacing ?? first.CharacterSpacing;
             for (int index = 0; index < starts.Length; index++)
                 if (encoded[index].Glyphs > 0)

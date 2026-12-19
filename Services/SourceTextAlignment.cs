@@ -7,7 +7,9 @@ namespace KillerPDF.Services;
 /// edit that changes its length keeps the edge the column lines up on (#571).</summary>
 internal static class SourceTextAlignment
 {
-    private sealed record Cell(double Left, double Right, double Bottom, double Top, string Text)
+    // Left and Right are where the ink lies. End is where the last letter ends, which is what a column lines up
+    // on: the ink of a 1 stops well short of it.
+    private sealed record Cell(double Left, double Right, double Bottom, double Top, double End, string Text)
     {
         public double Height => Top - Bottom;
     }
@@ -18,9 +20,16 @@ internal static class SourceTextAlignment
     internal static bool KeepsRightEdge(PageTextRuns runs, PdfContentBounds region)
     {
         if (runs.NativeSourceText is not null) return false;
-        List<Cell> cells = Cells(runs);
         // The area has a little room around its glyphs, so its own cell is the one its middle falls on.
         double x = (region.Left + region.Right) / 2, y = (region.Bottom + region.Top) / 2;
+        if (runs.Lines.FirstOrDefault(line => ReadsForward(line) && x >= line.Left && x <= line.Right
+            && y >= line.Bottom && y <= line.Top) is not { } under) return false;
+        // Turned text is compared as its reader sees it, with the lines that read the same way.
+        PdfWritingDirection direction = under.WritingDirection;
+        List<Cell> cells = Cells(runs, direction);
+        region = ToReading(region, direction);
+        x = (region.Left + region.Right) / 2;
+        y = (region.Bottom + region.Top) / 2;
         Cell? edited = cells.FirstOrDefault(cell => x >= cell.Left && x <= cell.Right && y >= cell.Bottom && y <= cell.Top);
         if (edited is null || edited.Height <= 0) return false;
         double same = Math.Max(1, edited.Height * 0.12), apart = Math.Max(2, edited.Height * 0.3);
@@ -33,7 +42,7 @@ internal static class SourceTextAlignment
         foreach (Cell other in Neighbors(cells, edited))
         {
             if (IsAmount(other.Text) != amount) continue;
-            double left = Math.Abs(other.Left - edited.Left), right = Math.Abs(other.Right - edited.Right);
+            double left = Math.Abs(other.Left - edited.Left), right = Math.Abs(other.End - edited.End);
             if (right <= same && left > apart) rightOnly.Add(other.Left);
             else if (left <= same && right > apart) leftOnly++;
             else if (left <= same && right <= same) both++;
@@ -64,31 +73,55 @@ internal static class SourceTextAlignment
     }
 
     // A row of a table can be one line of the page, so a wide gap starts a new cell.
-    private static List<Cell> Cells(PageTextRuns runs)
+    private static List<Cell> Cells(PageTextRuns runs, PdfWritingDirection direction)
     {
         var cells = new List<Cell>();
         foreach (RunLine line in runs.Lines)
         {
-            if (line.Vertical || line.RightToLeft) continue;
+            if (line.WritingDirection != direction || !ReadsForward(line)) continue;
+            PdfContentBounds band = ToReading(new PdfContentBounds(line.Left, line.Bottom, line.Right, line.Top), direction);
             var text = new StringBuilder();
-            double left = 0, right = 0, gap = line.Top - line.Bottom;
-            foreach (RunChar character in runs.Chars.Skip(line.Start).Take(line.Count).OrderBy(character => character.Left))
+            double left = 0, right = 0, end = 0, gap = band.Top - band.Bottom;
+            foreach (var (character, box) in runs.Chars.Skip(line.Start).Take(line.Count)
+                .Where(character => !string.IsNullOrWhiteSpace(character.Value))
+                .Select(character => (character, ToReading(TextRunService.CharacterBounds(character, line), direction)))
+                .OrderBy(item => item.Item2.Left))
             {
-                if (string.IsNullOrWhiteSpace(character.Value)) continue;
-                if (text.Length > 0 && character.Left - right > gap) Close();
-                if (text.Length == 0) left = character.Left;
+                if (text.Length > 0 && box.Left - right > gap) Close();
+                if (text.Length == 0) left = box.Left;
                 text.Append(character.Value);
-                right = character.Right;
+                right = box.Right;
+                end = character.PenEnd is { } pen ? ToReading(pen.X, pen.Y, direction).X : right;
             }
             Close();
 
             void Close()
             {
-                if (text.Length > 0) cells.Add(new Cell(left, right, line.Bottom, line.Top, text.ToString()));
+                if (text.Length > 0) cells.Add(new Cell(left, right, band.Bottom, band.Top, end, text.ToString()));
                 text.Clear();
             }
         }
         return cells;
+    }
+
+    // Upside-down text runs leftward across the page too, but only a right-to-left script does so for its reader.
+    private static bool ReadsForward(RunLine line) =>
+        line.RightToLeft == (line.WritingDirection == PdfWritingDirection.RightToLeft);
+
+    // The page turned so that text of this direction reads from left to right.
+    private static (double X, double Y) ToReading(double x, double y, PdfWritingDirection direction) => direction switch
+    {
+        PdfWritingDirection.BottomToTop => (y, -x),
+        PdfWritingDirection.TopToBottom => (-y, x),
+        PdfWritingDirection.RightToLeft => (-x, -y),
+        _ => (x, y)
+    };
+
+    private static PdfContentBounds ToReading(PdfContentBounds bounds, PdfWritingDirection direction)
+    {
+        var (x1, y1) = ToReading(bounds.Left, bounds.Bottom, direction);
+        var (x2, y2) = ToReading(bounds.Right, bounds.Top, direction);
+        return new PdfContentBounds(Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2), Math.Max(y1, y2));
     }
 
     // A number with its separators, sign and at most a short currency or CR after or before it.

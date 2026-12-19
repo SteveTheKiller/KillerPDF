@@ -65,6 +65,25 @@ public sealed class PdfTextLineEditorTests
         AssertOthersUnmoved(document, output, region, text);
     }
 
+    // A negative font size or scale under a text matrix that turns it back reads level, though its letters
+    // advance backward.
+    [Theory]
+    [InlineData("50,000.00", "/F1 -12 Tf -1 0 0 -1 300 700 Tm")]
+    [InlineData("12,34,567.00", "/F1 -12 Tf -1 0 0 -1 300 700 Tm")]
+    [InlineData("50,000.00", "/F1 12 Tf -100 Tz -1 0 0 1 300 700 Tm")]
+    public void KeepsTheRightEdgeOfTextThatAdvancesBackward(string text, string setup)
+    {
+        PdfDocument document = PdfDocument.Open(SinglePage($"BT {setup} (1,87,000.00) Tj ET"));
+        PdfContentBounds region = Region(document, "1,87,000.00");
+        double end = new PdfPageContentReader(document).Read(0).Letters[^1].EndBaseLine.X;
+
+        PdfDocument output = PdfDocument.Open(PdfTextLineEditor.Replace(document,
+            new PdfTextLineEdit(0, region, text) { KeepRightEdge = true }).Document);
+
+        Assert.Contains(text, Letters(output));
+        Assert.Equal(end, new PdfPageContentReader(output).Read(0).Letters[^1].EndBaseLine.X, 2);
+    }
+
     [Fact]
     public void KeepsTheRightEdgeOfEachLineItBreaksInto()
     {

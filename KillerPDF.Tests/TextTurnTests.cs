@@ -35,6 +35,22 @@ public sealed class TextTurnTests
         Assert.Equal(rect, backRect);
     }
 
+    // A box for right-aligned text grows toward where its line starts, whichever way it is turned.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(90)]
+    [InlineData(180)]
+    [InlineData(270)]
+    public void ABoxThatKeepsItsEndGrowsTowardItsStart(int turn)
+    {
+        Point before = new(300, 200);   // where the first line of an 80 wide box starts
+        Point after = TextTurn.KeepEnd(before, turn, 80, 130);
+
+        Point from = TextTurn.ToReading(before, turn), to = TextTurn.ToReading(after, turn);
+        Assert.Equal(from.X + 80, to.X + 130, 9);
+        Assert.Equal(from.Y, to.Y, 9);
+    }
+
     [Theory]
     [InlineData(10, 0, 0)]
     [InlineData(0, 10, 90)]

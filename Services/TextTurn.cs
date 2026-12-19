@@ -62,6 +62,13 @@ internal static class TextTurn
         _ => new Vector(0, 0)
     };
 
+    /// <summary>The frame origin of a box whose lines keep their end while its width along them changes.</summary>
+    internal static Point KeepEnd(Point origin, int turn, double oldWidth, double newWidth)
+    {
+        Point reading = ToReading(origin, turn);
+        return FromReading(new Point(reading.X + oldWidth - newWidth, reading.Y), turn);
+    }
+
     /// <summary>The clockwise rotation of the reading frame as a PDF matrix (a, b, c, d) in a
     /// y-down drawing frame, for placing turned text at its frame origin.</summary>
     internal static (double A, double B, double C, double D) Matrix(int turn) => Normalize(turn) switch
