@@ -10,7 +10,7 @@ if(Test-Path -LiteralPath $EvidenceRoot){throw 'Use a fresh evidence directory.'
 $publish=Join-Path $EvidenceRoot 'publish'
 [IO.Directory]::CreateDirectory((Join-Path $publish 'release-validation'))|Out-Null
 $head='1111111111111111111111111111111111111111'
-foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF-1.9.2-src.zip','SHA256SUMS.txt')){
+foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF.apk','KillerPDF-1.9.2-src.zip','SHA256SUMS.txt')){
     [IO.File]::WriteAllText((Join-Path $publish $name),'original '+$name)
 }
 foreach($suite in @('engine','desktop')){
@@ -31,7 +31,7 @@ $receipt=Join-Path $publish 'release-validation.json'
 $receiptBytes=[IO.File]::ReadAllBytes($receipt)
 Reject {Read-ReleaseDryRun $publish '1.9.2' ('2'*40)} 'source/version changed'
 Reject {Read-ReleaseDryRun $publish '1.9.3' $head} 'source/version changed'
-foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF-1.9.2-src.zip','SHA256SUMS.txt','release-validation/engine.trx','release-validation/desktop.trx')){
+foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF.apk','KillerPDF-1.9.2-src.zip','SHA256SUMS.txt','release-validation/engine.trx','release-validation/desktop.trx')){
     $file=Join-Path $publish $name
     $bytes=[IO.File]::ReadAllBytes($file)
     try{
@@ -39,7 +39,7 @@ foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe
         Reject {Read-ReleaseDryRun $publish '1.9.2' $head} 'Dry-run file changed'
     }finally{[IO.File]::WriteAllBytes($file,$bytes)}
 }
-Write-Output 'PASS changed commit/version, three Windows packages, two Linux packages, source archive, checksums and both test receipts are rejected.'
+Write-Output 'PASS changed commit/version, three Windows packages, four Linux packages, the Android app, source archive, checksums and both test receipts are rejected.'
 
 Save-ReleaseDryRun $publish '1.9.2' $head $false
 Reject {Read-ReleaseDryRun $publish '1.9.2' $head} 'unsigned dry run'

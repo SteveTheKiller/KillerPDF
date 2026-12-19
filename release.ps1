@@ -10,9 +10,10 @@
        and retries the timestamp across three TSA endpoints.
     4. Runs "signtool verify /pa /v" as a post-sign gate - aborts if either signature chain
        is not trusted to an accepted root.
-    5. Builds the GPL source archive, the Linux .deb, .rpm, .tar.gz and AppImage, checksums, and publish summary.
-       The Linux packages need Python, and WSL with squashfs-tools, dpkg and binutils. They carry no Authenticode
-       signature; SHA256SUMS.txt covers them.
+    5. Builds the GPL source archive, the Linux .deb, .rpm, .tar.gz and AppImage, the Android app, checksums,
+       and publish summary. The Linux packages need Python, and WSL with squashfs-tools, dpkg and binutils. They
+       carry no Authenticode signature; SHA256SUMS.txt covers them. The Android app needs the Android SDK and the
+       key file KILLER_ANDROID_KEY names, and asks for the key's password unless KILLER_ANDROID_KEY_PASS is set.
 
 .PARAMETER CertThumbprint
     Preferred. SHA1 thumbprint of your code-signing certificate (40 hex chars, no spaces).
@@ -299,6 +300,7 @@ $linuxDeb      = Join-Path $publishDir 'KillerPDF-linux-amd64.deb'
 $linuxRpm      = Join-Path $publishDir 'KillerPDF-linux-x86_64.rpm'
 $linuxTgz      = Join-Path $publishDir 'KillerPDF-linux-x86_64.tar.gz'
 $linuxAppImage = Join-Path $publishDir 'KillerPDF-x86_64.AppImage'
+$androidApk    = Join-Path $publishDir 'KillerPDF.apk'
 
 if (-not $PublishOnly) {
 
@@ -316,6 +318,8 @@ foreach ($tool in @(
     & wsl.exe --exec which $tool.Name
     if ($LASTEXITCODE -ne 0) { throw "WSL did not find $($tool.Name). The Linux packages need the $($tool.Package) package there." }
 }
+$androidKey = if ($env:KILLER_ANDROID_KEY) { $env:KILLER_ANDROID_KEY } else { [Environment]::GetEnvironmentVariable('KILLER_ANDROID_KEY', 'User') }
+if (-not $androidKey -or -not (Test-Path $androidKey)) { throw 'KILLER_ANDROID_KEY has to name the Android signing key file.' }
 # The package repository is published after the release is public, so its login and signing key are
 # checked here, where -DryRun sees them, instead of failing after the tag.
 try { & (Join-Path (Split-Path $PSScriptRoot -Parent) 'killertools-apt\Test-PublishReady.ps1') }
@@ -595,6 +599,12 @@ foreach ($made in @($linuxRpm, $linuxTgz)) {
     if (-not [IO.File]::Exists($made)) { throw "The Linux build did not produce $made." }
 }
 
+# 3d. Android app, signed with the Killer Tools Android key
+Write-Host "`n==> Building the Android app..." -ForegroundColor Cyan
+if ([IO.File]::Exists($androidApk)) { [IO.File]::Delete($androidApk) }
+& (Join-Path $PSScriptRoot 'build\package-android.ps1') -Version $releaseBuildVersion -OutputDir $publishDir
+if (-not [IO.File]::Exists($androidApk)) { throw "The Android build did not produce $androidApk." }
+
 } else {
     # PublishOnly: the artifacts from the last full run are the release.
     Write-Host "`n==> PublishOnly: skipping build and sign, using existing artifacts." -ForegroundColor Yellow
@@ -602,8 +612,8 @@ foreach ($made in @($linuxRpm, $linuxTgz)) {
     foreach ($artifact in @($portableExe, $installerExe, $storeExe)) {
         Assert-ReleaseArtifactVersion $artifact $expectedAssemblyVersion
     }
-    # A Linux package has no version Windows can read. SHA256SUMS.txt below ties both to the run that built them.
-    foreach ($package in @($linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage)) {
+    # The Linux and Android packages have no version Windows can read. SHA256SUMS.txt below ties them to the run that built them.
+    foreach ($package in @($linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk)) {
         if (-not [IO.File]::Exists($package)) { throw "Release artifact not found at: $package" }
     }
     # Without that file, nothing shows the AppImage, whose name has no version, came from this release and not an older run.
@@ -627,6 +637,7 @@ $debHash       = (Get-FileHash $linuxDeb -Algorithm SHA256).Hash
 $rpmHash       = (Get-FileHash $linuxRpm -Algorithm SHA256).Hash
 $tgzHash       = (Get-FileHash $linuxTgz -Algorithm SHA256).Hash
 $appImageHash  = (Get-FileHash $linuxAppImage -Algorithm SHA256).Hash
+$apkHash       = (Get-FileHash $androidApk -Algorithm SHA256).Hash
 Write-Host "    KillerPDF-Portable.exe : $portableHash" -ForegroundColor Green
 Write-Host "    KillerPDF.exe          : $installerHash" -ForegroundColor Green
 Write-Host "    KillerPDF-Store.exe    : $storeHash" -ForegroundColor Green
@@ -634,6 +645,7 @@ Write-Host "    Linux .deb             : $debHash" -ForegroundColor Green
 Write-Host "    Linux .rpm             : $rpmHash" -ForegroundColor Green
 Write-Host "    Linux .tar.gz          : $tgzHash" -ForegroundColor Green
 Write-Host "    Linux AppImage         : $appImageHash" -ForegroundColor Green
+Write-Host "    KillerPDF.apk          : $apkHash" -ForegroundColor Green
 
 # 5. Source zip
 $srcZipPath = Join-Path $publishDir "KillerPDF-$Version-src.zip"
@@ -659,6 +671,7 @@ if ($PublishOnly -and (Test-Path $sumsPath)) {
         @{ Name = [IO.Path]::GetFileName($linuxRpm); Hash = $rpmHash },
         @{ Name = [IO.Path]::GetFileName($linuxTgz); Hash = $tgzHash },
         @{ Name = [IO.Path]::GetFileName($linuxAppImage); Hash = $appImageHash },
+        @{ Name = [IO.Path]::GetFileName($androidApk); Hash = $apkHash },
         @{ Name = $srcZip.Name; Hash = $srcHash }
     )) {
         $pattern = '(?im)^' + [regex]::Escape($expected.Name) + '\s+' + [regex]::Escape($expected.Hash) + '\s*$'
@@ -676,6 +689,7 @@ $lines.Add("$([IO.Path]::GetFileName($linuxDeb))  $debHash")
 $lines.Add("$([IO.Path]::GetFileName($linuxRpm))  $rpmHash")
 $lines.Add("$([IO.Path]::GetFileName($linuxTgz))  $tgzHash")
 $lines.Add("$([IO.Path]::GetFileName($linuxAppImage))  $appImageHash")
+$lines.Add("$([IO.Path]::GetFileName($androidApk).PadRight(23)) $apkHash")
 if ($srcZip) {
     $srcHash = (Get-FileHash $srcZip.FullName -Algorithm SHA256).Hash
     $lines.Add("$($srcZip.Name.PadRight(23)) $srcHash")
@@ -693,6 +707,7 @@ Write-Host   "  DEB     : $linuxDeb"
 Write-Host   "  RPM     : $linuxRpm"
 Write-Host   "  TAR.GZ  : $linuxTgz"
 Write-Host   "  APPIMAGE: $linuxAppImage"
+Write-Host   "  ANDROID : $androidApk"
 if ($srcZip) { Write-Host "  SRC  : $($srcZip.FullName)" }
 Write-Host   ""
 Write-Host   "  SHA256 (Setup)      : $installerHash" -ForegroundColor Green
@@ -801,6 +816,7 @@ try {
         (Format-SumRow ([IO.Path]::GetFileName($linuxRpm)) 'Linux x64 (.rpm)' $linuxRpm $rpmHash),
         (Format-SumRow ([IO.Path]::GetFileName($linuxTgz)) 'Linux x64 (.tar.gz)' $linuxTgz $tgzHash),
         (Format-SumRow ([IO.Path]::GetFileName($linuxAppImage)) 'Linux x64 AppImage' $linuxAppImage $appImageHash),
+        (Format-SumRow ([IO.Path]::GetFileName($androidApk)) 'Android 10 or newer' $androidApk $apkHash),
         (Format-SumRow $srcZip.Name 'Source code (zip)' $srcZip.FullName $srcHash)
     ) -join "`n"
     $sumsPattern = '(?s)(<!-- sums: release\.ps1 writes this list -->\r?\n).*?(\r?\n<!-- /sums -->)'
@@ -938,7 +954,7 @@ try {
             Write-Host "    Dry-run validation record: $(Join-Path $publishDir 'release-validation.json')"
         }
         Write-Host "`n==> DryRun: stopping before tag and release." -ForegroundColor Yellow
-        Write-Host "    Would tag $Tag, push it, and publish Setup, Portable, the Microsoft Store installer, the Linux .deb, .rpm, .tar.gz and AppImage, the source archive, and SHA256SUMS.txt, then add the .deb and .rpm to packages.killertools.net."
+        Write-Host "    Would tag $Tag, push it, and publish Setup, Portable, the Microsoft Store installer, the Linux .deb, .rpm, .tar.gz and AppImage, the Android app, the source archive, and SHA256SUMS.txt, then add the .deb and .rpm to packages.killertools.net."
         exit 0
     }
 
@@ -968,7 +984,7 @@ try {
 
     # 11. GitHub release
     Write-Host "`n==> Creating GitHub release..." -ForegroundColor Cyan
-    $assets = @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage)
+    $assets = @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk)
     if ($srcZip) { $assets += $srcZip.FullName }
     if (Test-Path $sumsPath) { $assets += $sumsPath }
     gh release create $Tag @assets --title "KillerPDF $Tag" --notes-file $notesFile --verify-tag

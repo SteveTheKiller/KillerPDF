@@ -61,7 +61,7 @@ function Assert-ReleaseTestResult([string]$Path,[string]$AssemblyName) {
 
 function Get-ReleaseValidationFiles([string]$PublishDirectory,[string]$Version) {
     foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe',
-        'KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage',
+        'KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF.apk',
         ('KillerPDF-'+$Version+'-src.zip'),'SHA256SUMS.txt','release-validation/engine.trx','release-validation/desktop.trx')){
         $path=Join-Path $PublishDirectory $name
         if(![IO.File]::Exists($path)){throw "Dry-run input is missing: $path. Run a full signed -DryRun first."}

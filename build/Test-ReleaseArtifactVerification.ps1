@@ -109,11 +109,12 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
     $linuxRpm = Join-Path $fixtureRoot 'KillerPDF-linux-x86_64.rpm'
     $linuxTgz = Join-Path $fixtureRoot 'KillerPDF-linux-x86_64.tar.gz'
     $linuxAppImage = Join-Path $fixtureRoot 'KillerPDF-x86_64.AppImage'
-    foreach ($file in @($linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage)) { [IO.File]::WriteAllText($file, 'fixture ' + $file) }
+    $androidApk = Join-Path $fixtureRoot 'KillerPDF.apk'
+    foreach ($file in @($linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk)) { [IO.File]::WriteAllText($file, 'fixture ' + $file) }
     $sumsFile = Join-Path $fixtureRoot 'SHA256SUMS.txt'
     $PublishOnly = $Mode -ne 'checksum-create'
     if ($PublishOnly) {
-        $seed = foreach ($file in @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $srcPath)) {
+        $seed = foreach ($file in @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk, $srcPath)) {
             if ($Mode -eq 'checksum-missing-store' -and $file -eq $storeExe) { continue }
             if ($Mode -eq 'checksum-missing-linux' -and $file -eq $linuxDeb) { continue }
             [IO.Path]::GetFileName($file) + '  ' + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
@@ -132,7 +133,7 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
     }
     $assignments = @($ast.FindAll({ param($node)
         $node -is [Management.Automation.Language.AssignmentStatementAst] -and
-        $node.Left.Extent.Text -in @('$portableHash', '$installerHash', '$storeHash', '$debHash', '$rpmHash', '$tgzHash', '$appImageHash', '$sumsPath')
+        $node.Left.Extent.Text -in @('$portableHash', '$installerHash', '$storeHash', '$debHash', '$rpmHash', '$tgzHash', '$appImageHash', '$apkHash', '$sumsPath')
     }, $true) | Sort-Object { $_.Extent.StartOffset })
     foreach ($assignment in $assignments) { . ([scriptblock]::Create($assignment.Extent.Text)) }
     $checksum = $ast.Find({ param($node)
@@ -165,7 +166,7 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
         if ([IO.File]::ReadAllText($sumsFile) -notmatch ('(?m)^KillerPDF-Store\.exe\s+' + $expectedHash + '\s*$')) {
             throw 'WIRE-003: newly created checksums omit the exact Store artifact.'
         }
-        foreach ($file in @($linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage)) {
+        foreach ($file in @($linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk)) {
             $line = [regex]::Escape([IO.Path]::GetFileName($file)) + '\s+' + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
             if ([IO.File]::ReadAllText($sumsFile) -notmatch ('(?m)^' + $line + '\s*$')) { throw "Newly created checksums omit $file." }
         }
