@@ -557,8 +557,8 @@ namespace KillerPDF.Shell
             }
 
             if (_commentsFilter != CommentsFilter.Measurements)
-                foreach (PdfCommentThread thread in threads)
-                    Group(thread.Comment.PageIndex).Items.Add(CommentRow(thread));
+                foreach (CommentParts comment in CommentParts.Join(threads))
+                    Group(comment.Thread.Comment.PageIndex).Items.Add(CommentRow(comment.Thread));
             if (_commentsFilter != CommentsFilter.Comments)
                 foreach (MeasurementAnnotation measurement in ActiveViewer.MeasurementsInOrderExt())
                     Group(measurement.PageIndex).Items.Add(PanelRow("\uED5E",

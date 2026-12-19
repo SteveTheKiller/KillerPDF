@@ -22,6 +22,22 @@ public sealed class PdfTextEditPlacementTests
             sourceOrigin, borderInset, paddingLeft, 40));
     }
 
+    // Right-aligned text in the box ends inside its border and padding, so the box reaches past the line's end.
+    [Fact]
+    public void RightFromEnd_AccountsForEditorInsets()
+    {
+        Assert.Equal(156.38, PdfTextEditPlacement.RightFromEnd(153.38, 1, 2, 151.01), 6);
+    }
+
+    [Theory]
+    [InlineData(double.NaN, 1, 2)]
+    [InlineData(100, -1, 2)]
+    [InlineData(100, 1, -2)]
+    public void RightFromEnd_UsesTheInkForInvalidMetrics(double sourceEnd, double borderInset, double paddingRight)
+    {
+        Assert.Equal(40, PdfTextEditPlacement.RightFromEnd(sourceEnd, borderInset, paddingRight, 40));
+    }
+
     [Fact]
     public void TopFromBaseline_AlignsTheEditorBaseline()
     {

@@ -12,7 +12,8 @@ internal sealed class CommentsDialog : Window
 {
     private sealed class Node
     {
-        public PdfCommentInfo? Source;
+        // The marks that carry the comment in the PDF: one a page for text that runs over a page break, none for a new one.
+        public IReadOnlyList<PdfCommentInfo> Sources = [];
         public string? Name;
         public int PageIndex;
         public string Contents = "";
@@ -25,6 +26,9 @@ internal sealed class CommentsDialog : Window
         public IReadOnlyList<CommentTarget>? Text;
         public Node? Parent;
         public readonly List<Node> Replies = [];
+        // "3", or "3, 4" for a comment on text that runs over a page break.
+        public string Pages => string.Join(", ", (Sources.Count > 0 ? Sources.Select(source => source.PageIndex)
+            : Text?.Select(target => target.PageIndex) ?? [PageIndex]).Select(page => page + 1));
     }
 
     private readonly List<Node> _roots = [];
@@ -48,8 +52,12 @@ internal sealed class CommentsDialog : Window
         _currentPage = currentPage;
         _author = author;
         _navigate = navigate;
-        foreach (PdfCommentThread thread in threads)
-            if (Build(thread, null) is Node node) _roots.Add(node);
+        foreach (CommentParts comment in CommentParts.Join(threads))
+        {
+            if (Build(comment.Thread, null) is not Node node) continue;
+            node.Sources = comment.Parts;
+            _roots.Add(node);
+        }
 
         Title = "KillerPDF - " + L("Str_DocumentTools_Comments");
         Width = 640;
@@ -133,7 +141,7 @@ internal sealed class CommentsDialog : Window
         if (comment.Subtype == "Popup") return null;
         var node = new Node
         {
-            Source = comment,
+            Sources = [comment],
             Name = comment.Name,
             PageIndex = comment.PageIndex,
             Contents = comment.Contents,
@@ -164,7 +172,7 @@ internal sealed class CommentsDialog : Window
     {
         var header = new TextBlock
         {
-            Text = string.Format(L("Str_Comments_Header"), node.PageIndex + 1,
+            Text = string.Format(L("Str_Comments_Header"), node.Pages,
                 string.IsNullOrWhiteSpace(node.Author) ? L("Str_Comments_NoAuthor") : node.Author,
                 Kind(node.Subtype)),
             FontFamily = UiKit.UiFont,
@@ -254,9 +262,10 @@ internal sealed class CommentsDialog : Window
     internal bool Select(PdfCommentInfo comment)
     {
         foreach (ListBoxItem item in _list.Items)
-            if (item.Tag is Node { Source: { } source } && source.PageIndex == comment.PageIndex
-                && source.AnnotationIndex == comment.AnnotationIndex)
+            if (item.Tag is Node node && node.Sources.FirstOrDefault(source => CommentParts.Same(source, comment)) is { } mark)
             {
+                // A reply goes on the page its comment was opened from, and Go to page returns there.
+                (node.Name, node.PageIndex, node.X, node.Y) = (mark.Name, mark.PageIndex, mark.Bounds?.Left, mark.Bounds?.Top);
                 _list.SelectedItem = item;
                 _list.ScrollIntoView(item);
                 FocusText();
@@ -291,7 +300,7 @@ internal sealed class CommentsDialog : Window
         int index = _list.SelectedIndex;
         void Forget(Node gone)
         {
-            if (gone.Source is not null) _removed.Add(gone.Source);
+            _removed.AddRange(gone.Sources);
             foreach (Node reply in gone.Replies) Forget(reply);
         }
         Forget(node);
@@ -311,10 +320,10 @@ internal sealed class CommentsDialog : Window
             var edits = new List<CommentEdit>();
             void Walk(Node node)
             {
-                if (node.Source is not null)
+                if (node.Sources.Count > 0)
                 {
                     if (node.Contents != node.Original)
-                        edits.Add(new CommentTextEdit(node.Source, node.Contents));
+                        edits.AddRange(node.Sources.Select(source => new CommentTextEdit(source, node.Contents)));
                 }
                 else
                 {

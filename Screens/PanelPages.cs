@@ -37,7 +37,7 @@ namespace KillerPDF.Screens
             (_threads, _measurements) = ([], []);
             try
             {
-                _threads = PdfCommentReader.ReadThreads(file.Document);
+                _threads = [.. Services.CommentParts.Join(PdfCommentReader.ReadThreads(file.Document)).Select(c => c.Thread)];
                 _measurements = PdfMeasurementAnnotationReader.Read(file.Document);
             }
             catch (Exception ex) when (ex is not OutOfMemoryException) { App.Host.Log(ex); }
@@ -68,7 +68,7 @@ namespace KillerPDF.Screens
                 if (!string.IsNullOrEmpty(c.Name))
                     choices.Add((W["Comments_Reply"], "comments", false, () => _ = MarkCards.Ask(App, W["Comments_Reply"], W["Comments_Text"], "", true, 0,
                         text => { if (text.Trim().Length > 0) _ = Change(f => Marks.Reply(f, c, text.Trim())); })));
-                choices.Add((W["Ctx_BmDelete"], "trash", false, () => _ = Change(f => Marks.Remove(f, [c]))));
+                choices.Add((W["Ctx_BmDelete"], "trash", false, () => _ = Change(f => Marks.RemoveComment(f, c))));
             }
             Dialogs.List(App, MarkCards.Called(W, c.Subtype), choices);
         }

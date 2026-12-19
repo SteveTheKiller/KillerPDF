@@ -37,6 +37,9 @@ public sealed record PdfTextLineInspection(int Glyphs, PdfTextLineBlocker Blocke
 {
     /// <summary>True when the line can be rewritten in the page content.</summary>
     public bool CanEdit => Blocker == PdfTextLineBlocker.None;
+    /// <summary>True when the line starts in a vertical font. Its new text always starts where the old text did, so
+    /// <see cref="PdfTextLineEdit.KeepRightEdge"/> changes nothing for it.</summary>
+    public bool Vertical { get; init; }
 }
 
 /// <summary>A replacement for the text drawn in one area of a page.</summary>
@@ -656,7 +659,7 @@ public static partial class PdfContentRedaction
         }
         (bool bold, bool italic) = Weight(document, insertion.State?.FontObject);
         return new LineProbe(new PdfTextLineInspection(insertion.Glyphs, blocker, fontName, size, bold, italic,
-                insertion.State?.Font?.ProgramName ?? string.Empty),
+                insertion.State?.Font?.ProgramName ?? string.Empty) { Vertical = insertion.State?.Font?.IsVertical == true },
             insertion, tree, geometry, line);
     }
 

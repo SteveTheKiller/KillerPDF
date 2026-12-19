@@ -808,7 +808,7 @@ namespace KillerPDF.Screens
             if (file.CanMark && Marks.At(file, page, at, Slop(slot)) is { } mark)
                 MarkCards.Mark(_app, mark,
                     text => Change(f => Marks.Comment(f, mark, text)),
-                    () => Change(f => Marks.Remove(f, [mark])));
+                    () => Change(f => Marks.RemoveComment(f, mark)));
         }
 
         private async Task Deleted(string name)

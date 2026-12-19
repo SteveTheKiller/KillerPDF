@@ -245,6 +245,25 @@ public sealed class PdfTextLineEditorTests
         Assert.True(heavy.Italic);
     }
 
+    // Vertical writing and level writing on a turned page both run down the page. Only the font tells them apart.
+    [Fact]
+    public void InspectionTellsVerticalWritingFromTurnedText()
+    {
+        PdfDocument document = PdfDocument.Open(CreatePdf([
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 6 0 R >> >> /Contents 5 0 R >>",
+            Helvetica,
+            Stream("BT /F1 12 Tf 0 -1 1 0 100 700 Tm (Turned) Tj ET BT /F2 12 Tf 300 700 Td <00410041> Tj ET"),
+            "<< /Type /Font /Subtype /Type0 /BaseFont /Vertical /Encoding /Identity-V /DescendantFonts [7 0 R] /ToUnicode 8 0 R >>",
+            "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Vertical /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /DW 1000 /DW2 [880 -1000] >>",
+            Stream("1 begincodespacerange <0000> <FFFF> endcodespacerange 1 beginbfchar <0041> <0041> endbfchar")
+        ]));
+
+        Assert.False(PdfTextLineEditor.Inspect(document, 0, Region(document, "Turned")).Vertical);
+        Assert.True(PdfTextLineEditor.Inspect(document, 0, Region(document, "AA")).Vertical);
+    }
+
     // #431: the embedded program still names the face (Arial-BoldMT) when the resource name does not.
     [Fact]
     public void InspectionReportsTheNameTheEmbeddedProgramGivesItself()

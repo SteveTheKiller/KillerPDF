@@ -109,27 +109,7 @@ namespace KillerPDF.Shell
         private void DeleteComment(PdfCommentInfo comment)
         {
             if (_currentFile is null || ReadCommentThreads() is not { } threads) return;
-            var gone = new List<CommentEdit>();
-            void Forget(PdfCommentThread thread)
-            {
-                gone.Add(new CommentRemoval(thread.Comment));
-                foreach (PdfCommentThread reply in thread.Replies) Forget(reply);
-            }
-            bool Find(IEnumerable<PdfCommentThread> level)
-            {
-                foreach (PdfCommentThread thread in level)
-                {
-                    if (thread.Comment.PageIndex == comment.PageIndex && thread.Comment.AnnotationIndex == comment.AnnotationIndex)
-                    {
-                        Forget(thread);
-                        return true;
-                    }
-                    if (Find(thread.Replies)) return true;
-                }
-                return false;
-            }
-            if (!Find(threads)) return;
-            SaveCommentEdits(gone, Environment.UserName);
+            SaveCommentEdits(CommentRemoval.Whole(threads, comment), Environment.UserName);
         }
     }
 }

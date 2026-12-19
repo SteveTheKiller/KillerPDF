@@ -76,6 +76,31 @@ namespace KillerPDF.Screens.Tests
             Assert.DoesNotContain(page.Threads, t => t.Comment.PageIndex == 1);
         });
 
+        // A comment made on Windows or Linux on text that runs over a page break is a highlight on each page.
+        [Fact]
+        public Task ACommentOverAPageBreakIsOneComment() => Phone.Run(async phone =>
+        {
+            string name = "killerpdf-" + Guid.NewGuid().ToString("N");
+            static PdfTextQuad Line(double bottom) => new(new(72, bottom + 14), new(200, bottom + 14), new(72, bottom), new(200, bottom));
+            byte[] bytes = new PdfIncrementalAnnotationEditor(PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage().AddBlankPage().Build()))
+                .AddHighlight(0, [Line(60)], "Is this right?", name: name)
+                .AddHighlight(1, [Line(700)], "Is this right?", name: name + "-2").Build();
+            await Open(phone, "Break.pdf", bytes);
+            FromRail(phone, phone.App.Kit.W["Rail_Comments"]);
+            var page = Assert.IsType<CommentsPage>(phone.App.Front);
+            Assert.Equal(1, page.Rows);
+
+            IReadOnlyList<PdfCommentInfo> All() => PdfCommentReader.Read(phone.App.Reading!.File.Document, includeMarkupWithoutText: true);
+            // From the second page, as a tap on its highlight does.
+            await page.Change(f => Marks.Comment(f, All().Single(c => c.PageIndex == 1), "Checked."));
+            await phone.Done();
+            Assert.Equal(["Checked.", "Checked."], All().Select(c => c.Contents));
+            Assert.Equal(1, page.Rows);
+            await page.Change(f => Marks.RemoveComment(f, All().Single(c => c.PageIndex == 1)));
+            await phone.Done();
+            Assert.Empty(All());
+        });
+
         [Fact]
         public Task NoCommentsSaysSo() => Phone.Run(async phone =>
         {

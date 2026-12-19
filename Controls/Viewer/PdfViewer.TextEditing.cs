@@ -457,7 +457,10 @@ namespace KillerPDF.Controls
                 if (inspection is { CanEdit: true })
                 {
                     StartDirectTextEdit(pageIdx, new Rect(cLeft, cTop, cWidth, cHeight), prefill,
-                        boxFontCanvas, fontName, syInv, fontBold, fontItalic, editorLeft, editorTop, turn, region);
+                        boxFontCanvas, fontName, syInv, fontBold, fontItalic, editorLeft, editorTop, turn, region,
+                        PdfTextEditPlacement.RightFromEnd(lineWords.SelectMany(w => w.Word.Letters)
+                            .Select(end => TextTurn.ToReading(ToCanvas(end.EndBaseLine.X, end.EndBaseLine.Y), turn).X)
+                            .DefaultIfEmpty(double.NaN).Max(), 1, 2, cRight + 3), inspection.Vertical);
                     SetStatus(string.Format(Loc("Str_St_TextEditInPage"), _textFontSize.ToString("0.##")));
                     return;
                 }
@@ -671,11 +674,12 @@ namespace KillerPDF.Controls
         // Opens the editor for a line that the commit rewrites in the page content. Nothing is added to
         // the page while typing: the box takes the page color so the old line does not show through,
         // and committing replaces the line's glyphs in the content stream. lineRect and the editor
-        // origin are in the reading frame of 'turn', as for StartCoverTextEdit.
+        // origin are in the reading frame of 'turn', as for StartCoverTextEdit. editorRight is where the
+        // box ends when its text has to end where the line does.
         private void StartDirectTextEdit(int pageIdx, Rect lineRect, string text, double boxFontCanvas,
                                          string fontName, double syInv, bool bold, bool italic,
                                          double? editorLeft, double? editorTop, int turn,
-                                         EngineDocs.PdfContentBounds region)
+                                         EngineDocs.PdfContentBounds region, double editorRight, bool verticalFont)
         {
             double cLeft = lineRect.X, cTop = lineRect.Y, cWidth = lineRect.Width;
             Rect canvasLine = TextTurn.FromReading(lineRect, turn);
@@ -690,7 +694,7 @@ namespace KillerPDF.Controls
             _textStrike = _textUnderline = false;
             _textLetterSpacing = 0;
             // An amount in a right-aligned column ends where the old one did, whatever its length (#571).
-            bool keepRight = SelectionPageRuns(pageIdx) is { } runs && SourceTextAlignment.KeepsRightEdge(runs, region);
+            bool keepRight = SelectionPageRuns(pageIdx) is { } runs && SourceTextAlignment.KeepsRightEdge(runs, region, verticalFont);
             _pendingDirectEdit = new DirectTextEdit(pageIdx, region, text, _textFontName, bold, italic,
                 _textFontSize, inkColor, keepRight);
 
@@ -708,7 +712,7 @@ namespace KillerPDF.Controls
                 FontSize = boxFontCanvas,
                 MinWidth = Math.Max(cWidth + 20, 80),
                 MinHeight = 24,
-                Padding = new Thickness(2, 0, 2, 0),
+                Padding = new Thickness(0),   // the text view keeps 2 of its own each side, which the placement counts
                 AcceptsReturn = true,
                 TextWrapping = TextWrapping.NoWrap,   // a line keeps its breaks; it does not reflow
                 Tag = pageIdx
@@ -721,17 +725,16 @@ namespace KillerPDF.Controls
                 {
                     // The box grows to the left from where the old text ends, past its border and padding.
                     tb.TextAlignment = TextAlignment.Right;
-                    double right = cLeft + cWidth + 3;
-                    Canvas.SetLeft(tb, right - tb.MinWidth);
+                    Canvas.SetLeft(tb, editorRight - tb.MinWidth);
                     // A box sized by its corner handles stays where it was put.
-                    tb.SizeChanged += (_, e) => { if (double.IsNaN(tb.Width)) Canvas.SetLeft(tb, right - e.NewSize.Width); };
+                    tb.SizeChanged += (_, e) => { if (double.IsNaN(tb.Width)) Canvas.SetLeft(tb, editorRight - e.NewSize.Width); };
                 }
             }
             else if (keepRight)
             {
                 // The same for a turned box, which is placed from where its first line starts.
                 tb.TextAlignment = TextAlignment.Right;
-                Point placed = TextTurn.FromReading(new Point(cLeft + cWidth + 3 - tb.MinWidth, editorTop ?? cTop), turn);
+                Point placed = TextTurn.FromReading(new Point(editorRight - tb.MinWidth, editorTop ?? cTop), turn);
                 tb.SizeChanged += (_, e) =>
                 {
                     if (double.IsNaN(tb.Width) && _turnedEditOrigins.TryGetValue(tb, out var origin))

@@ -214,9 +214,19 @@ namespace KillerPDF.Screens
             return KillerPdf.Engine.Writing.PdfRevisionConsolidation.Consolidate(editor.Build());
         }
 
-        internal static byte[] Comment(PdfFile file, PdfCommentInfo mark, string text) =>
-            KillerPdf.Engine.Writing.PdfRevisionConsolidation.Consolidate(
-                new PdfIncrementalAnnotationEditor(file.Document).SetAnnotationContentsAt(mark.PageIndex, mark.AnnotationIndex, text.Length == 0 ? null : text).Build());
+        /// <summary>Takes out the comment a mark belongs to, with its marks on other pages.</summary>
+        internal static byte[] RemoveComment(PdfFile file, PdfCommentInfo mark) => Remove(file, Whole(file, mark));
+
+        /// <summary>Gives the comment a mark belongs to a new text, on every page it is on.</summary>
+        internal static byte[] Comment(PdfFile file, PdfCommentInfo mark, string text)
+        {
+            var editor = new PdfIncrementalAnnotationEditor(file.Document);
+            foreach (var part in Whole(file, mark)) editor.SetAnnotationContentsAt(part.PageIndex, part.AnnotationIndex, text.Length == 0 ? null : text);
+            return KillerPdf.Engine.Writing.PdfRevisionConsolidation.Consolidate(editor.Build());
+        }
+
+        private static IReadOnlyList<PdfCommentInfo> Whole(PdfFile file, PdfCommentInfo mark) =>
+            Services.CommentParts.Of(PdfCommentReader.ReadThreads(file.Document), mark);
 
         /// <summary>A reply to a comment, as a note on the same page that the PDF links to it.</summary>
         internal static byte[] Reply(PdfFile file, PdfCommentInfo to, string text)

@@ -16,21 +16,28 @@ internal static class SourceTextAlignment
 
     private const int Reach = 4;   // rows looked at each way
 
-    /// <summary>Whether new text in the area should end where the old text ended.</summary>
-    internal static bool KeepsRightEdge(PageTextRuns runs, PdfContentBounds region)
+    /// <summary>Whether new text in the area should end where the old text ended. Text in a vertical font, as the
+    /// engine's inspection reports it, is always rewritten from where it starts.</summary>
+    internal static bool KeepsRightEdge(PageTextRuns runs, PdfContentBounds region, bool verticalFont = false)
     {
-        if (runs.NativeSourceText is not null) return false;
+        if (verticalFont || runs.NativeSourceText is not null) return false;
         // The area has a little room around its glyphs, so its own cell is the one its middle falls on.
         double x = (region.Left + region.Right) / 2, y = (region.Bottom + region.Top) / 2;
-        if (runs.Lines.FirstOrDefault(line => ReadsForward(line) && x >= line.Left && x <= line.Right
-            && y >= line.Bottom && y <= line.Top) is not { } under) return false;
-        // Turned text is compared as its reader sees it, with the lines that read the same way.
-        PdfWritingDirection direction = under.WritingDirection;
-        List<Cell> cells = Cells(runs, direction);
-        region = ToReading(region, direction);
-        x = (region.Left + region.Right) / 2;
-        y = (region.Bottom + region.Top) / 2;
-        Cell? edited = cells.FirstOrDefault(cell => x >= cell.Left && x <= cell.Right && y >= cell.Bottom && y <= cell.Top);
+        List<Cell> cells = [];
+        Cell? edited = null;
+        // Turned text is compared as its reader sees it, with the lines that read the same way. A line with a wide
+        // gap can span text that reads another way, so the direction is one with a cell there, not only a line.
+        foreach (PdfWritingDirection direction in runs.Lines.Where(line => ReadsForward(line) && x >= line.Left
+            && x <= line.Right && y >= line.Bottom && y <= line.Top).Select(line => line.WritingDirection).Distinct())
+        {
+            cells = Cells(runs, direction);
+            PdfContentBounds turned = ToReading(region, direction);
+            double along = (turned.Left + turned.Right) / 2, up = (turned.Bottom + turned.Top) / 2;
+            edited = cells.FirstOrDefault(cell => along >= cell.Left && along <= cell.Right && up >= cell.Bottom && up <= cell.Top);
+            if (edited is null) continue;
+            region = turned;
+            break;
+        }
         if (edited is null || edited.Height <= 0) return false;
         double same = Math.Max(1, edited.Height * 0.12), apart = Math.Max(2, edited.Height * 0.3);
         // An area that takes in more or less than its cell has no column to follow.

@@ -10,7 +10,26 @@ internal abstract record CommentEdit;
 internal sealed record CommentTextEdit(PdfCommentInfo Comment, string Contents) : CommentEdit;
 
 /// <summary>Removes a comment already in the PDF, with the annotation that carries it.</summary>
-internal sealed record CommentRemoval(PdfCommentInfo Comment) : CommentEdit;
+internal sealed record CommentRemoval(PdfCommentInfo Comment) : CommentEdit
+{
+    /// <summary>Removes the comment or reply a mark belongs to: every part of it, with the replies.</summary>
+    internal static IReadOnlyList<CommentEdit> Whole(IReadOnlyList<PdfCommentThread> threads, PdfCommentInfo mark)
+    {
+        foreach (CommentParts comment in CommentParts.Join(threads))
+        {
+            if (comment.Has(mark))
+                return [.. comment.Parts.Concat(comment.Thread.Replies.SelectMany(All)).Select(part => new CommentRemoval(part))];
+            if (comment.Thread.Replies.Select(Find).FirstOrDefault(found => found is not null) is { } reply)
+                return [.. All(reply).Select(part => new CommentRemoval(part))];
+        }
+        return [];
+
+        PdfCommentThread? Find(PdfCommentThread thread) => CommentParts.Same(thread.Comment, mark) ? thread
+            : thread.Replies.Select(Find).FirstOrDefault(found => found is not null);
+        static IEnumerable<PdfCommentInfo> All(PdfCommentThread thread) =>
+            thread.Replies.SelectMany(All).Prepend(thread.Comment);
+    }
+}
 
 /// <summary>
 /// A new note. <paramref name="ReplyTo"/> is the /NM name of the comment it answers, which may be

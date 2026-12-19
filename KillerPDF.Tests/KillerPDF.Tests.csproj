@@ -111,6 +111,7 @@
     <Compile Include="..\Services\TextFieldPresetStore.cs" Link="Services\TextFieldPresetStore.cs" />
     <Compile Include="..\Services\TextFieldPresetCapture.cs" Link="Services\TextFieldPresetCapture.cs" />
     <Compile Include="..\Services\CommentEdits.cs" Link="Services\CommentEdits.cs" />
+    <Compile Include="..\Services\CommentParts.cs" Link="Services\CommentParts.cs" />
     <Compile Include="..\Services\PdfMacroStore.cs" Link="Services\PdfMacroStore.cs" />
     <Compile Include="..\Services\WatchedFolderModels.cs" Link="Services\WatchedFolderModels.cs" />
     <Compile Include="..\Services\WatchedFolderService.cs" Link="Services\WatchedFolderService.cs" />

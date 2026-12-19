@@ -38,11 +38,32 @@ internal static class SizeResetKeySmoke
         Raise(owner, Keyboard.PreviewKeyUpEvent, shift: true);
         Expect(1.2, "The key-up after a key-down that did arrive");
 
+        // Shift or Ctrl can come up a moment before 0 does.
+        void ShiftUpFirst()
+        {
+            Raise(owner, Keyboard.PreviewKeyDownEvent, shift: true, Key.LeftShift);
+            Raise(owner, Keyboard.PreviewKeyUpEvent, shift: false);
+        }
+        ShiftUpFirst();
+        Expect(1, "Ctrl+Shift+0 with Shift let go first");
+        Enlarge();
+        Raise(owner, Keyboard.PreviewKeyUpEvent, shift: false);
+        Expect(1.2, "A key-up of Ctrl+0 after that");
+
+        // The key-up of a 0 pressed here can go to another window.
+        Raise(owner, Keyboard.PreviewKeyDownEvent, shift: false);
+        shell.GetMethod("OnDeactivated", Any)!.Invoke(owner, [EventArgs.Empty]);
+        Raise(owner, Keyboard.PreviewKeyUpEvent, shift: true);
+        Expect(1, "Ctrl+Shift+0 after a 0 that was let go in another window");
+        Enlarge();
+
         try
         {
             enable.Invoke(owner, [false]);
             Raise(owner, Keyboard.PreviewKeyUpEvent, shift: true);
             Expect(1.2, "Ctrl+Shift+0 with shortcuts off");
+            ShiftUpFirst();
+            Expect(1.2, "Ctrl+Shift+0 with shortcuts off and Shift let go first");
         }
         finally { enable.Invoke(owner, [true]); }
         try
@@ -50,14 +71,16 @@ internal static class SizeResetKeySmoke
             Remap("CtrlShift:D0=CtrlShift:D9");
             Raise(owner, Keyboard.PreviewKeyUpEvent, shift: true);
             Expect(1.2, "Ctrl+Shift+0 with the reset moved to another key");
+            ShiftUpFirst();
+            Expect(1.2, "Ctrl+Shift+0 with the reset moved to another key and Shift let go first");
         }
         finally { Remap(""); }
         apply.Invoke(owner, [1.0, false]);
-        Console.WriteLine("PASS size reset key: Ctrl+Shift+0 works from its key-up, once, and follows the shortcuts switch and a moved shortcut.");
+        Console.WriteLine("PASS size reset key: Ctrl+Shift+0 works from its key-up, once, in either release order, and follows the shortcuts switch and a moved shortcut.");
         return 0;
     }
 
-    private static void Raise(Window owner, RoutedEvent routed, bool shift)
+    private static void Raise(Window owner, RoutedEvent routed, bool shift, Key key = Key.D0)
     {
         var original = new byte[256];
         GetKeyboardState(original);
@@ -67,7 +90,7 @@ internal static class SizeResetKeySmoke
         try
         {
             SetKeyboardState(held);
-            owner.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(owner)!, 0, Key.D0) { RoutedEvent = routed });
+            owner.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(owner)!, 0, key) { RoutedEvent = routed });
         }
         finally { SetKeyboardState(original); }
     }

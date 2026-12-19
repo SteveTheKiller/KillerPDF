@@ -983,22 +983,46 @@ namespace KillerPDF.Shell
             }
         }
 
-        private bool _zeroKeyDown;
+        private bool _zeroKeyDown, _ctrlShiftDown;
 
         // Windows keeps Ctrl+Shift+0 for switching the input language and takes its key-down, so only the
         // key-up arrives. The missing press is raised then, and goes where a press would: a moved shortcut
-        // (#190) and the shortcuts switch still apply.
+        // (#190) and the shortcuts switch still apply. Ctrl or Shift can come up before the 0, so the last
+        // key-down tells whether both were held.
         private void InitSizeResetKey()
         {
-            AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler((_, e) => _zeroKeyDown |= e.Key == Key.D0), handledEventsToo: true);
+            const ModifierKeys both = ModifierKeys.Control | ModifierKeys.Shift;
+            AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler((_, e) =>
+            {
+                _zeroKeyDown |= e.Key == Key.D0;
+                _ctrlShiftDown = Keyboard.Modifiers == both;
+            }), handledEventsToo: true);
             AddHandler(Keyboard.PreviewKeyUpEvent, new KeyEventHandler((_, e) =>
             {
                 if (e.Key != Key.D0) return;
-                if (!_zeroKeyDown && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
-                    (e.OriginalSource as IInputElement ?? this).RaiseEvent(
-                        new KeyEventArgs(e.KeyboardDevice, e.InputSource, e.Timestamp, Key.D0) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                bool arrived = _zeroKeyDown, held = Keyboard.Modifiers == both, wasHeld = _ctrlShiftDown;
+                _zeroKeyDown = false;
+                _ctrlShiftDown = held;
+                if (arrived) return;
+                var press = new KeyEventArgs(e.KeyboardDevice, e.InputSource, e.Timestamp, Key.D0) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+                if (held) (e.OriginalSource as IInputElement ?? this).RaiseEvent(press);
+                else if (wasHeld) PressWith(press, both);
                 _zeroKeyDown = false;
             }), handledEventsToo: true);
+            // The key-up of a key held while another window comes up goes to that window.
+            Deactivated += (_, _) => _zeroKeyDown = _ctrlShiftDown = false;
+        }
+
+        // A press whose modifiers are no longer down. The handler reads the keyboard, which would make it another
+        // shortcut, so it is handed over as the command it stands for, as the title bar search does.
+        private void PressWith(KeyEventArgs press, ModifierKeys modifiers)
+        {
+            if (!KeyboardShortcutsEnabled || WhatsNewOwnsKey(press)) return;
+            var (key, mods, systemKey, swallow) = TranslateShortcut(press.Key, modifiers, Key.None);
+            if (swallow) return;
+            _syntheticShortcut = (key, mods, systemKey);
+            try { OnPreviewKeyDown(press); }
+            finally { _syntheticShortcut = null; }
         }
 
         // Maps a bare key to an editing tool. Returns false for any other key so the caller's

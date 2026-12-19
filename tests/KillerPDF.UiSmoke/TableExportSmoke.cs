@@ -294,6 +294,10 @@ internal static class TableExportSmoke
                 return DocumentScrollbarSmoke.RunVariants(owner, folder);
             if (windowSessionCase == "--verify-page-navigation-size-reset-key")
                 return SizeResetKeySmoke.Run(owner);
+            if (windowSessionCase == "--verify-page-navigation-amount-edit")
+                return AmountEditSmoke.Run(owner, folder);
+            if (windowSessionCase == "--verify-page-navigation-comment-pages")
+                return CommentPagesSmoke.Run(owner, folder);
             if (windowSessionCase == "--verify-page-navigation-tooltip-cursor")
                 return TooltipCursorSmoke.Run(owner, folder);
             if (windowSessionCase == "--verify-page-navigation-tooltip-matrix")

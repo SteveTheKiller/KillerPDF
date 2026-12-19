@@ -26,6 +26,21 @@ internal static class PdfTextEditPlacement
         return sourceOrigin - borderInset - paddingLeft;
     }
 
+    /// <summary>The right edge of a box whose text is right-aligned and ends where the line ends. That is where the
+    /// last letter ends, not its ink: the ink of a 1 stops well short of it.</summary>
+    public static double RightFromEnd(
+        double sourceEnd, double borderInset, double paddingRight, double fallbackRight)
+    {
+        if (!double.IsFinite(sourceEnd)
+            || !double.IsFinite(borderInset) || borderInset < 0
+            || !double.IsFinite(paddingRight) || paddingRight < 0)
+        {
+            return fallbackRight;
+        }
+
+        return sourceEnd + borderInset + paddingRight;
+    }
+
     public static double TopFromBaseline(
         double sourceBaseline, double normalizedFontBaseline, double fontSize,
         double borderInset, double fallbackTop)

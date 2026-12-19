@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using KillerPdf.Engine.Authoring;
 using KillerPdf.Engine.Documents;
 using KillerPDF.Services;
@@ -82,6 +83,83 @@ public sealed class SourceTextAlignmentTests : IDisposable
             Assert.True(AlignedOnTurnedPage(rotation, right: true, amounts, row));
             Assert.False(AlignedOnTurnedPage(rotation, right: false, amounts, row));
         }
+    }
+
+    // A level line with words on both sides of a turned column spans it without any text there.
+    [Fact]
+    public void ATurnedColumnInTheGapOfALevelLineKeepsItsRightEdge()
+    {
+        string[] amounts = ["1,87,000.00", "50,000.00", "1,87,000.00", "12,000.00"];
+
+        for (int row = 0; row < amounts.Length; row++)
+        {
+            Assert.True(Crossed(right: true, row));
+            Assert.False(Crossed(right: false, row));
+        }
+
+        bool Crossed(bool right, int row)
+        {
+            double Start(int index) => right ? 400 - Width(amounts[index]) : 340;
+            // The level line is as high on the page as the middle of every amount.
+            string path = Page(content =>
+            {
+                Show(content, 40, 365, "Page");
+                Show(content, 560, 365, "of 9");
+                for (int index = 0; index < amounts.Length; index++)
+                    content.BeginText().SetFont(PdfStandardFont.Helvetica, 12)
+                        .SetTextMatrix(0, 1, -1, 0, 250 + index * 30, Start(index)).ShowLatin1Text(amounts[index]).EndText();
+            });
+            double baseline = 250 + row * 30;
+            return SourceTextAlignment.KeepsRightEdge(Runs(path), new PdfContentBounds(
+                baseline - 9.5, Start(row) - 0.5, baseline + 2, Start(row) + Width(amounts[row]) + 0.5));
+        }
+    }
+
+    // The engine rewrites vertical text from where it starts, so the edit box may not hold its other end.
+    [Fact]
+    public void AColumnOfVerticalWritingKeepsItsStart()
+    {
+        int[] lengths = [9, 5, 7, 4];
+        var content = new StringBuilder();
+        for (int column = 0; column < lengths.Length; column++)
+            content.Append($"BT /F1 12 Tf {300 + column * 30} {500 + lengths[column] * 12} Td <{string.Concat(Enumerable.Repeat("0041", lengths[column]))}> Tj ET ");
+        string path = Path.Combine(_folder, "vertical.pdf");
+        File.WriteAllBytes(path, VerticalPage(content.ToString()));
+        PageTextRuns runs = Runs(path);
+        PdfContentBounds region = Assert.IsType<SourceTextPick>(SourceTextMove.LineAt(runs, 330, 530)).Region;
+
+        bool vertical = Assert.IsType<PdfTextLineInspection>(PdfEngineIntegration.InspectTextLine(path, 0, region)).Vertical;
+
+        Assert.True(vertical);
+        Assert.True(SourceTextAlignment.KeepsRightEdge(runs, region));   // the page looks like a right-aligned column
+        Assert.False(SourceTextAlignment.KeepsRightEdge(runs, region, vertical));
+    }
+
+    private static byte[] VerticalPage(string content)
+    {
+        static string Stream(string text) => $"<< /Length {text.Length} >>\nstream\n{text}\nendstream";
+        string[] objects =
+        [
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 7 0 R >>",
+            "<< /Type /Font /Subtype /Type0 /BaseFont /Vertical /Encoding /Identity-V /DescendantFonts [5 0 R] /ToUnicode 6 0 R >>",
+            "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Vertical /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /DW 1000 /DW2 [880 -1000] >>",
+            Stream("1 begincodespacerange <0000> <FFFF> endcodespacerange 1 beginbfchar <0041> <0041> endbfchar"),
+            Stream(content)
+        ];
+        var pdf = new StringBuilder("%PDF-1.7\n");
+        var offsets = new List<int>();
+        for (int index = 0; index < objects.Length; index++)
+        {
+            offsets.Add(pdf.Length);
+            pdf.Append($"{index + 1} 0 obj\n{objects[index]}\nendobj\n");
+        }
+        int xref = pdf.Length;
+        pdf.Append($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (int offset in offsets) pdf.Append($"{offset:0000000000} 00000 n \n");
+        pdf.Append($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        return Encoding.Latin1.GetBytes(pdf.ToString());
     }
 
     // Rows under a first row that starts further left can end together without being right-aligned.

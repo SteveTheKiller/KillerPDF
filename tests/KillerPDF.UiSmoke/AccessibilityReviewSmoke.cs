@@ -262,7 +262,7 @@ internal static class AccessibilityReviewSmoke
         Console.WriteLine("PASS 14 themes, 20 locales, 70/100/150/250 percent scales and small-window reachability.");
     }
 
-    private static void Capture(Window window, string path)
+    internal static void Capture(Window window, string path)
     {
         window.UpdateLayout();
         var rendered = new RenderTargetBitmap((int)Math.Ceiling(window.ActualWidth), (int)Math.Ceiling(window.ActualHeight), 96, 96, PixelFormats.Pbgra32);
