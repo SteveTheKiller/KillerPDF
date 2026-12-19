@@ -70,7 +70,8 @@ public partial class MainWindow
         if (_pageBoxViewport is not { } viewport) return;
         double x = _pageBoxScroller?.HorizontalOffset ?? 0, y = _pageBoxScroller?.VerticalOffset ?? 0;
         point = new Point(Math.Clamp(point.X, 0, viewport.ActualWidth), Math.Clamp(point.Y, 0, viewport.ActualHeight));
-        Rect region = new(_pageBoxStart, new Point(point.X + x, point.Y + y));
+        var end = new Point(point.X + x, point.Y + y);
+        var region = new Rect(_pageBoxStart, end);
         Rect visible = region;
         visible.Offset(-x, -y);
         visible.Intersect(new Rect(0, 0, viewport.ActualWidth, viewport.ActualHeight));

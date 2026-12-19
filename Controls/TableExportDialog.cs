@@ -100,11 +100,17 @@ internal sealed class TableExportDialog : Window
             _start = Clamp(e.GetPosition(_overlay)); _overlay.CaptureMouse();
             InvalidateTable(); Draw(new Rect(_start, _start)); e.Handled = true;
         };
-        _overlay.MouseMove += (_, e) => { if (_overlay.IsMouseCaptured) Draw(new Rect(_start, Clamp(e.GetPosition(_overlay)))); };
+        _overlay.MouseMove += (_, e) =>
+        {
+            if (!_overlay.IsMouseCaptured) return;
+            Point end = Clamp(e.GetPosition(_overlay));
+            Draw(new Rect(_start, end));
+        };
         _overlay.MouseLeftButtonUp += (_, e) =>
         {
             if (!_overlay.IsMouseCaptured) return;
-            Rect rect = new(_start, Clamp(e.GetPosition(_overlay)));
+            Point end = Clamp(e.GetPosition(_overlay));
+            var rect = new Rect(_start, end);
             _overlay.ReleaseMouseCapture(); SetArea(rect); e.Handled = true;
         };
 

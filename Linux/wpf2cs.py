@@ -18,7 +18,7 @@ PEER = 'protected override AutomationPeer OnCreateAutomationPeer()'
 # compile and do nothing. Each is put back into the variable it was called on.
 IN_PLACE = re.compile(r'(^\s*|[;){]\s*|\belse\s+)([A-Za-z_][\w.]*)\.(Inflate|Offset|Union|Intersect|Normalize)\(')
 # WPF's Rect made from two corners puts them in order. Avalonia's keeps a negative size until it is asked.
-CORNERS = re.compile(r'\bnew Rect\((?:a, b|_start, end|_redactDrawStart, end|(Map|ToReading|FromReading)\([^()]*\), \1\([^()]*\))\)')
+CORNERS = re.compile(r'\bnew Rect\((?:a, b|(?:_start|_redactDrawStart|_pageBoxStart), end|(Map|ToReading|FromReading)\([^()]*\), \1\([^()]*\))\)')
 SET_PART = re.compile(r'^(\s*)(\w+)\.([XY]) = (Math\..*);\s*$')
 GRADIENT = re.compile(r'\bnew LinearGradientBrush\s*\{[^;]*?\};?', re.S)
 TEXT_FAMILY = re.compile(r'\bnew FontFamily\((fontName|family|_textFontName|scanFit\.Family|style\?\.FontFamily \?\? Services\.FormTextStyle\.DefaultFamily|string\.IsNullOrEmpty\((\w+)\.FontName\) \? "[^"]+" : \2\.FontName)\)')
