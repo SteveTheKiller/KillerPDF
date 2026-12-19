@@ -1,0 +1,45 @@
+/* The Android app on the front page of a Killer Tools landing site. Nothing in here names the app, so
+   another site can take the file as it is. Load it after landing-tabs.css. */
+.android { margin-top: 26px; --card-line: color-mix(in srgb, var(--text) 18%, var(--modal)); --phone-gap: 16px; }
+html[data-theme] body.kp-tabbed .content .android > .feature-stage,
+html[data-theme] body.kp-tabbed .content .android > .feature-stage:hover {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px 40px; align-items: center;
+  min-height: 0; padding: 30px 28px; border: 1px solid var(--card-line); border-radius: 7px; box-shadow: 0 12px 26px rgba(0, 0, 0, .26); transform: none; }
+.android-copy { min-width: 0; text-align: start; }
+.android-copy > .android-lead { margin: 0 0 18px; font-size: 16px; line-height: 1.6; color: var(--text2); }
+html .android .fx-list .feature-card,
+html .android .fx-list .feature-card:hover { display: block; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; animation: none; }
+html .android .fx-list .feature-card + .feature-card { margin-top: 14px; }
+.android-get { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 22px; }
+/* Flat, like the button in the hero. */
+.android-get .download-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 48px; max-width: 100%; margin: 0; padding: 10px 20px; border: 0; box-shadow: none; transform: none; transition: filter .15s; }
+.android-get .download-btn:hover, .android-get .download-btn:active { filter: brightness(1.25); box-shadow: none; transform: none; }
+.android-req { font-size: 13px; color: var(--muted); }
+.android-sync { margin: 16px 0 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--accent); font-size: 13.5px; line-height: 1.6; color: var(--text2); }
+.android .b-facts { grid-template-columns: minmax(0, 1fr); }
+.android .b-facts[hidden] { display: none; }
+
+/* Three phones side by side, the middle one a little higher. */
+.android-phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--phone-gap); align-items: start; padding-top: 22px; }
+.android-phones .fx-shot { float: none; width: 100%; margin: 0; }
+.android-phones .fx-shot:nth-child(2) { transform: translateY(-22px); }
+.android-phones .fx-shot img { box-sizing: border-box; border: 3px solid #0b0b0b; border-radius: 18px; outline: 1px solid var(--card-line); box-shadow: 0 12px 22px rgba(0, 0, 0, .34); }
+.android-phones .fx-shot:focus-visible { outline: none; }
+.android-phones .fx-shot:focus-visible img { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  html[data-theme] body.kp-tabbed .content .android > .feature-stage,
+  html[data-theme] body.kp-tabbed .content .android > .feature-stage:hover { grid-template-columns: minmax(0, 1fr); padding: 22px 20px; }
+  .android-phones { order: -1; }
+  /* Stacked, the phones stay phone-sized instead of filling the whole card. */
+  .android-phones { max-width: 640px; margin-inline: auto; }
+}
+/* On a phone the pictures would be too small to read side by side, so they slide. */
+@media (max-width: 560px) {
+  html[data-theme] body.kp-tabbed .content .android > .feature-stage,
+  html[data-theme] body.kp-tabbed .content .android > .feature-stage:hover { padding: 18px 16px 20px; }
+  .android-phones { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 58%; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -16px; padding: 4px 16px 18px; }
+  .android-phones .fx-shot { scroll-snap-align: center; }
+  .android-phones .fx-shot:nth-child(2) { transform: none; }
+  .android-get .download-btn { width: 100%; }
+}

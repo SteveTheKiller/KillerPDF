@@ -6,24 +6,25 @@
 <link rel="preload" href="brand/KillerSans-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="brand/Punktype.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="brand/Lacquer-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="darkreader-lock">
-<title>KillerPDF - Free, open-source PDF editor for Windows</title>
+<title>KillerPDF - Free, open-source PDF editor for Windows, Linux and Android</title>
 <link rel="canonical" href="https://killerpdf.net/">
-<meta name="description" content="Free, open-source PDF editor for Windows that also reads EPUB books and DjVu scans. Installer or portable edition. No account, subscription, or telemetry. GPLv3.">
+<meta name="description" content="Free, open-source PDF editor for Windows, Linux and Android that also reads EPUB books and DjVu scans. Installer or portable edition. No account, subscription, or telemetry. GPLv3.">
 <link rel="icon" type="image/x-icon" href="kp-icon.ico">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://killerpdf.net/">
-<meta property="og:title" content="KillerPDF - Free, open-source PDF editor for Windows">
-<meta property="og:description" content="Free, open-source PDF editor for Windows that also reads EPUB books and DjVu scans. Installer or portable edition. No account, subscription, or telemetry. GPLv3.">
+<meta property="og:title" content="KillerPDF - Free, open-source PDF editor for Windows, Linux and Android">
+<meta property="og:description" content="Free, open-source PDF editor for Windows, Linux and Android that also reads EPUB books and DjVu scans. Installer or portable edition. No account, subscription, or telemetry. GPLv3.">
 <meta property="og:image" content="https://killerpdf.net/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="KillerPDF - Free, open-source PDF editor for Windows">
-<meta name="twitter:description" content="Free, open-source PDF editor for Windows that also reads EPUB books and DjVu scans. Installer or portable edition. No account, subscription, or telemetry. GPLv3.">
+<meta name="twitter:title" content="KillerPDF - Free, open-source PDF editor for Windows, Linux and Android">
+<meta name="twitter:description" content="Free, open-source PDF editor for Windows, Linux and Android that also reads EPUB books and DjVu scans. Installer or portable edition. No account, subscription, or telemetry. GPLv3.">
 <meta name="twitter:image" content="https://killerpdf.net/og-image.jpg">
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="4036b11d-f6c0-4254-b448-933d3e38b0cb"></script>
 <link rel="stylesheet" href="kp.css?v=45">
+<link rel="stylesheet" href="landing-android.css?v=2">
 <link rel="stylesheet" href="sums.css?v=4">
 <style>
 /* ---- Page-specific (landing) ---- */
@@ -135,7 +136,7 @@ html[data-theme] body.kp-tabbed .content .feature-stage > .tabpanel.on { display
 .lin-copy { position: absolute; bottom: calc(100% + 4px); right: 0; padding: 4px 12px; border: 1px solid var(--accent); border-radius: 4px; background: transparent; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
 .lin-more { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--pane-border); }
 @media (max-width: 900px) { .lin { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
-@media (max-width: 520px) { .lin-copy { bottom: 8px; right: 8px; } }
+@media (max-width: 520px) { .lin-os { padding-inline-end: 0; } .lin-os button { padding-inline: 11px; } .lin-copy { bottom: 8px; right: 8px; } }
 @media (max-width: 420px) { .lin-dl { grid-template-columns: minmax(0, 1fr); } }
 .feature-tab:focus-visible, .tab:focus-visible, .shotfade:focus-visible, .fx-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .feature-rail { display: flex; justify-content: center; gap: 8px; padding: 15px 8px 2px; }
@@ -313,6 +314,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF.exe" class="download-btn"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span data-i18n="download">Download for Windows</span></a>
 <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-Portable.exe" class="gh-btn"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="portable_download">Download portable version</span></a>
 <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage" class="gh-btn"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="lin_get">Get it for Linux</span></a>
+<a href="#android" class="gh-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span data-i18n="and_get">Get it for Android</span></a>
 </div>
 <div class="package-commands">
 <img class="terminal-icon" src="brand/killerterminal.png" alt="KillerTerminal" width="56" height="56">
@@ -327,7 +329,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="b-facts">
 <div class="row"><span class="k" data-i18n="ui_extra_11">version</span>&nbsp;<span class="v">KillerPDF v1.9.11</span></div>
 <div class="row"><span class="k" data-i18n="ui_extra_12">released</span>&nbsp;<span class="v">2026-12-10</span></div>
-<div class="row"><span class="k" data-i18n="ui_extra_14">platform</span>&nbsp;<span class="v">Windows 10/11, Linux x64</span></div>
+<div class="row"><span class="k" data-i18n="ui_extra_14">platform</span>&nbsp;<span class="v">Windows 10/11, Linux x64, Android 10+</span></div>
 <div class="row"><span class="k" data-i18n="ui_checksums">checksums</span>&nbsp;<span class="v"><button class="sums-open" type="button" aria-haspopup="dialog" aria-controls="sums" data-i18n="sums_open">SHA-256 of every file</button></span></div>
 </div>
 </div>
@@ -347,6 +349,31 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <button class="feature-tab" type="button" role="tab" aria-selected="false">4</button>
 <button class="feature-tab" type="button" role="tab" aria-selected="false">5</button>
 <button class="feature-tab" type="button" role="tab" aria-selected="false">6</button>
+</div>
+</div>
+</section>
+
+<section class="android" id="android" aria-labelledby="android-title">
+<h2 class="sec-h" id="android-title" data-i18n="and_h">The whole toolbox, on your phone</h2>
+<div class="feature-stage">
+<div class="android-copy">
+<p class="android-lead" data-i18n="and_p">KillerPDF for Android is an editor, not just a viewer. Mark up, fill, sign and rearrange PDFs wherever you are.</p>
+<div class="fx-list">
+<div class="fx feature-card"><h3 data-i18n="and_tools_t">The tools from Windows</h3><p data-i18n="and_tools_d">Redact, stamp, measure, protect and export, each on its own screen made for a finger. The phone opens one PDF at a time; split view, tabs and comparison are on the desktop only.</p></div>
+<div class="fx feature-card"><h3 data-i18n="and_scan_t">Scan with the camera</h3><p data-i18n="and_scan_d">Photograph paper pages and turn them into a PDF. The text in a scan is read on the phone itself, after you download its language once.</p></div>
+<div class="fx feature-card"><h3 data-i18n="and_sign_t">Print and sign</h3><p data-i18n="and_sign_d">Printing goes through Android's print service. Draw your signature with a finger, or sign with a certificate from the phone or a .pfx file.</p></div>
+<div class="fx feature-card"><h3 data-i18n="and_look_t">Looks like yours</h3><p data-i18n="and_look_d">The same 14 themes and 28 languages as on Windows.</p></div>
+</div>
+<div class="android-get">
+<a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF.apk" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span data-i18n="and_dl">Download for Android</span></a>
+<span class="android-req" data-i18n="and_req">Android 10 or newer, 64-bit</span>
+</div>
+<p class="android-sync" data-i18n="and_save">Save writes over the file it came from where Android allows it, and Save As makes a copy where it doesn't.</p>
+</div>
+<div class="android-phones">
+<button class="fx-shot" type="button" data-shot-key="shot_and_marks"><img src="screenshots/android-1.jpg" alt="" width="780" height="1688" loading="lazy"></button>
+<button class="fx-shot" type="button" data-shot-key="shot_and_tools"><img src="screenshots/android-2.jpg" alt="" width="780" height="1688" loading="lazy"></button>
+<button class="fx-shot" type="button" data-shot-key="shot_and_form"><img src="screenshots/android-3.jpg" alt="" width="780" height="1688" loading="lazy"></button>
 </div>
 </div>
 </section>
@@ -535,9 +562,10 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 </div>
 <div class="egg-toast" id="eggToast"></div>
 
-<script src="kp-i18n.js?v=37"></script>
-<script src="kp-i18n-load.js?v=4"></script>
+<script src="kp-i18n.js?v=38"></script>
+<script src="kp-i18n-load.js?v=5"></script>
 <script src="kp-i18n-downloads.js?v=1"></script>
+<script src="kp-i18n-android.js?v=1"></script>
 <script src="brand-layout.js?v=1"></script>
 <script src="engine/engine-site-facts.js?v=1.9.5"></script>
 <script src="kp-site-info.js?v=3"></script>
@@ -654,7 +682,10 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
     { key: 'shot_198_redact', src: 'screenshots/22.png', desc: 'Three areas marked for redaction with the Purple accent on Light' },
     { key: 'shot_198_ocr', src: 'screenshots/23.png', desc: 'The OCR menu open on a scanned letter in the 98SE theme' },
     { key: 'shot_198_pagecard', src: 'screenshots/24.png', desc: 'The page card, opened by right-clicking a thumbnail, in the Ectoplasm theme' },
-    { key: 'shot_1910_rtl', src: 'screenshots/25.png', desc: 'The Arabic interface, which reads right to left' }
+    { key: 'shot_1910_rtl', src: 'screenshots/25.png', desc: 'The Arabic interface, which reads right to left' },
+    { key: 'shot_and_marks', src: 'screenshots/android-1.jpg', desc: 'Black on a phone: highlights and an ellipse drawn on a page, with the markup tools open' },
+    { key: 'shot_and_tools', src: 'screenshots/android-2.jpg', desc: 'Trash Polka on a phone: the side panel with the document tools' },
+    { key: 'shot_and_form', src: 'screenshots/android-3.jpg', desc: 'Cyanotic on a phone: a form filled in on the page itself' }
   ];
   // Every screenshot the page shows needs its caption key in the list above: an img or .fx-shot
   // with a data-shot-key not listed here gets no alt text and no lightbox.
