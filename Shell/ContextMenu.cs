@@ -171,8 +171,8 @@ namespace KillerPDF.Shell
             AddNavRow(_ctxMenu, pageIdx);
 
             // A flowing text selection can be copied, marked up or redacted right here, the way the Highlight
-            // tools would mark it, without switching tools first: Copy and Redact (what to do with the text), then the
-            // three text marks as one row.
+            // tools would mark it, without switching tools first: Copy, Redact and Comment (what to do with the text),
+            // then the three text marks as one row.
             bool hasTextRange = ActiveViewer.HasTextSelectionRangeExt;
             var take = new List<CardTile>();
             var marks = new List<CardTile>();
@@ -180,6 +180,7 @@ namespace KillerPDF.Shell
             if (hasTextRange)
             {
                 take.Add(new("\uED1A", Loc("Str_Lbl_Redact"), null, ActiveViewer.MarkTextSelectionForRedaction, false, true));
+                take.Add(new("\uE90A", Loc("Str_Annot_Comment"), null, CommentOnSelectedText, false, true));
                 marks.Add(new("\uE7E6", Loc("Str_Lbl_Highlight"), null, () => ActiveViewer.AnnotateTextSelectionExt(EditTool.Highlight), false, true));
                 marks.Add(new("\uE8DC", Loc("Str_Lbl_Underline"), null, () => ActiveViewer.AnnotateTextSelectionExt(EditTool.Underline), false, true));
                 marks.Add(new("\uEDE0", Loc("Str_Lbl_Strike"), null, () => ActiveViewer.AnnotateTextSelectionExt(EditTool.Strikethrough), false, true));

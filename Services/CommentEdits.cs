@@ -1,3 +1,4 @@
+using KillerPdf.Engine.Authoring;
 using KillerPdf.Engine.Documents;
 
 namespace KillerPDF.Services;
@@ -17,4 +18,16 @@ internal sealed record CommentRemoval(PdfCommentInfo Comment) : CommentEdit;
 /// are PDF points; null puts the note at the page's top left.
 /// </summary>
 internal sealed record CommentAddition(int PageIndex, string Contents, string Name, string? ReplyTo,
-    double? X = null, double? Y = null) : CommentEdit;
+    double? X = null, double? Y = null) : CommentEdit
+{
+    /// <summary>The lines of text the comment is about (#573), in the page's own points. The comment is then a
+    /// highlight over them instead of a note.</summary>
+    public IReadOnlyList<PdfContentBounds>? Lines { get; init; }
+    /// <summary>The highlight's color, or null for yellow.</summary>
+    public PdfRgbColor? Color { get; init; }
+    /// <summary>The highlight's opacity.</summary>
+    public double Opacity { get; init; } = 0.35;
+}
+
+/// <summary>Text selected on one page for a comment, in the page's own points.</summary>
+internal sealed record CommentTarget(int PageIndex, IReadOnlyList<PdfContentBounds> Lines, PdfRgbColor Color, double Opacity);

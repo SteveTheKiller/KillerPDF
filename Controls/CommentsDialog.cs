@@ -21,6 +21,8 @@ internal sealed class CommentsDialog : Window
         public string Subtype = "Text";
         public double? X;
         public double? Y;
+        // The selected text a new comment is about (#573), one entry a page.
+        public IReadOnlyList<CommentTarget>? Text;
         public Node? Parent;
         public readonly List<Node> Replies = [];
     }
@@ -224,12 +226,28 @@ internal sealed class CommentsDialog : Window
         _reply.ToolTip = node is not null && !canReply ? L("Str_Comments_NoReply") : L("Str_Comments_Reply");
     }
 
-    internal void AddComment()
+    internal void AddComment() =>
+        AddComment(new Node { Name = NewName(), PageIndex = _currentPage, Author = _author });
+
+    /// <summary>Starts a comment on selected text (#573). Saving highlights the text with the comment on it.</summary>
+    internal void AddComment(IReadOnlyList<CommentTarget> text) => AddComment(new Node
     {
-        var node = new Node { Name = NewName(), PageIndex = _currentPage, Author = _author };
+        Name = NewName(), PageIndex = text[0].PageIndex, Author = _author, Subtype = "Highlight", Text = text
+    });
+
+    private void AddComment(Node node)
+    {
         _roots.Add(node);
         Reload(node);
-        _text.Focus();
+        _list.ScrollIntoView(_list.SelectedItem);
+        FocusText();
+    }
+
+    // A comment can be started or picked before the window is on screen, where nothing takes the keyboard yet.
+    private void FocusText()
+    {
+        if (IsLoaded) _text.Focus();
+        else Loaded += (_, _) => _text.Focus();
     }
 
     /// <summary>Selects the comment a right-click card was opened on; false when the list does not hold it.</summary>
@@ -241,7 +259,7 @@ internal sealed class CommentsDialog : Window
             {
                 _list.SelectedItem = item;
                 _list.ScrollIntoView(item);
-                _text.Focus();
+                FocusText();
                 return true;
             }
         return false;
@@ -264,7 +282,7 @@ internal sealed class CommentsDialog : Window
         };
         parent.Replies.Add(node);
         Reload(node);
-        _text.Focus();
+        FocusText();
     }
 
     private void DeleteSelected()
@@ -301,8 +319,16 @@ internal sealed class CommentsDialog : Window
                 else
                 {
                     if (string.IsNullOrWhiteSpace(node.Contents)) return;
-                    edits.Add(new CommentAddition(node.PageIndex, node.Contents, node.Name!,
-                        node.Parent?.Name, node.X, node.Y));
+                    // Text that runs over a page break is highlighted on each page, and the first one has the comment.
+                    if (node.Text is { } text)
+                        edits.AddRange(text.Select((target, index) => new CommentAddition(target.PageIndex,
+                            index == 0 ? node.Contents : "", index == 0 ? node.Name! : NewName(), null)
+                        {
+                            Lines = target.Lines, Color = target.Color, Opacity = target.Opacity
+                        }));
+                    else
+                        edits.Add(new CommentAddition(node.PageIndex, node.Contents, node.Name!,
+                            node.Parent?.Name, node.X, node.Y));
                 }
                 foreach (Node reply in node.Replies) Walk(reply);
             }

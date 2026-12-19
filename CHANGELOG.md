@@ -10,6 +10,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
+- Editing an amount in a right-aligned column keeps it lined up with the rest. A shorter or longer number used to start where the old one did, so it ended short of the column or stuck out past it, and only spaces could move it (#571).
+- The Comments window is ready to type in when it opens on a new comment or a reply. You had to click the text box first.
 - Messages that count pages say "1 page" and "3 pages" instead of "page(s)".
 - A page with a smaller frame drawn in a fine repeating pattern, such as more order confirmations from Amyuni PDF Converter, draws right away instead of staying blank for several seconds. Only the pattern cells along the frame are drawn, as for the bigger frames fixed in 1.9.10 (#570).
 - Text in reports whose font's Unicode table runs its words together, such as Audio Precision sequence reports, draws in its own font and copies as the right words. It used to fall back to Helvetica and show the wrong letters (#572).
@@ -71,6 +73,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Android, every tool has its own screen, and the side panel switches between thumbnails, recent documents, the outline and the tools. Save writes over the file it came from where Android allows it, and Save As otherwise.
 - On Android, the camera scans pages, printing goes through Android's print service, and signing uses a certificate from the phone or a `.pfx` file. OCR languages are a download in the app.
 - A page's own text can be moved. Click a line with the Select tool, then drag it. Click it a second time to take its whole paragraph, or to move it with the arrow keys. An outline shows where it will land, Esc puts it back, and Undo works. The text keeps its font, size and color, and it has to stay on its page. Links and highlights over the text stay where they were, and the text around it doesn't reflow (#565).
+- A comment can be about a word or a few lines. Select the text with the Select tool, right-click it and choose Comment. The text is highlighted in the current highlight color with the comment attached, so other PDF apps show it too, and right-clicking the highlight edits it or replies (#573).
 - Holding Shift while you draw with the Line tool switches Level for that line, so a level line can slant and a free one can snap (#566).
 
 ## [1.9.11] - 2026-12-10

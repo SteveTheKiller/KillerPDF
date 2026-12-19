@@ -11,7 +11,9 @@ namespace KillerPDF.Shell
         private void EditComments() => EditComments(addNew: false);
 
         // focus: the comment a right-click card was opened on, selected when the window opens; reply starts an answer to it.
-        private void EditComments(bool addNew, PdfCommentInfo? focus = null, bool reply = false)
+        // text: the selected text a new comment is about.
+        private void EditComments(bool addNew, PdfCommentInfo? focus = null, bool reply = false,
+            IReadOnlyList<CommentTarget>? text = null)
         {
             if (_doc is null || string.IsNullOrWhiteSpace(_currentFile))
             {
@@ -25,11 +27,22 @@ namespace KillerPDF.Shell
             string author = Environment.UserName;
             var dialog = new Controls.CommentsDialog(this, threads, _currentPage, author,
                 page => ActiveViewer.NavigateToPageExt(page));
-            if (addNew) dialog.AddComment();
+            if (text is not null) dialog.AddComment(text);
+            else if (addNew) dialog.AddComment();
             else if (focus is not null && dialog.Select(focus) && reply) dialog.Reply();
             dialog.ShowDialog();
             if (!dialog.Saved) return;
-            SaveCommentEdits(dialog.Edits, author);
+            IReadOnlyList<CommentEdit> edits = dialog.Edits;
+            // As with Highlight, the mark takes the selection's place. Left empty, the comment was not made.
+            if (edits.OfType<CommentAddition>().Any(edit => edit.Lines is not null)) ActiveViewer.ClearTextSelection();
+            SaveCommentEdits(edits, author);
+        }
+
+        // The selected-text Comment tile (#573). The selection is read first, since unlocking the PDF reloads it.
+        private void CommentOnSelectedText()
+        {
+            IReadOnlyList<CommentTarget> text = ActiveViewer.SelectedTextForCommentExt();
+            if (text.Count > 0 && EnsureEditable()) EditComments(addNew: true, text: text);
         }
 
         private IReadOnlyList<PdfCommentThread>? ReadCommentThreads()

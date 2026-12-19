@@ -8,6 +8,43 @@ namespace KillerPDF.Tests;
 
 public sealed class CommentEditsTests
 {
+    // Issue 573: a comment on selected words is a highlight over them that carries the text.
+    [Fact]
+    public void ACommentOnSelectedTextIsAHighlightOverThoseLinesThatTakesRepliesAndEdits()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"killerpdf-comments-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            File.WriteAllBytes(path, new PdfDocumentBuilder().AddBlankPage(612, 792).Build());
+
+            PdfEngineIntegration.ApplyCommentEdits(path,
+            [
+                new CommentAddition(0, "Is this still right?", "c1", null)
+                {
+                    Lines = [new PdfContentBounds(72, 700, 200, 714), new PdfContentBounds(60, 684, 120, 698)]
+                },
+                new CommentAddition(0, "Yes", "c2", "c1")
+            ], "Reviewer");
+
+            PdfCommentThread thread = Assert.Single(PdfEngineIntegration.ReadCommentThreads(path, null));
+            Assert.Equal("Highlight", thread.Comment.Subtype);
+            Assert.Equal("Is this still right?", thread.Comment.Contents);
+            Assert.Equal("Reviewer", thread.Comment.Author);
+            PdfContentBounds area = Assert.IsType<PdfContentBounds>(thread.Comment.Bounds);
+            Assert.InRange(area.Left, 55, 60);
+            Assert.InRange(area.Right, 200, 205);
+            Assert.InRange(area.Bottom, 679, 684);
+            Assert.InRange(area.Top, 714, 719);
+            Assert.Equal("Yes", Assert.Single(thread.Replies).Comment.Contents);
+
+            PdfEngineIntegration.ApplyCommentEdits(path, [new CommentTextEdit(thread.Comment, "Checked")], "Reviewer");
+            thread = Assert.Single(PdfEngineIntegration.ReadCommentThreads(path, null));
+            Assert.Equal("Highlight", thread.Comment.Subtype);
+            Assert.Equal("Checked", thread.Comment.Contents);
+        }
+        finally { if (File.Exists(path)) File.Delete(path); }
+    }
+
     [Fact]
     public void ApplyCommentEdits_AddsRepliesEditsTextAndRemovesThreads()
     {

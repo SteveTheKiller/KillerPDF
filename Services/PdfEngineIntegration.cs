@@ -703,6 +703,16 @@ internal static partial class PdfEngineIntegration
             };
             foreach (CommentAddition addition in additions)
             {
+                if (addition.Lines is { Count: > 0 } lines)
+                {
+                    PdfTextQuad[] quads = [.. lines.Select(line => new PdfTextQuad(
+                        new PdfPoint(line.Left, line.Top), new PdfPoint(line.Right, line.Top),
+                        new PdfPoint(line.Left, line.Bottom), new PdfPoint(line.Right, line.Bottom)))];
+                    editor.AddHighlight(addition.PageIndex, quads,
+                        string.IsNullOrWhiteSpace(addition.Contents) ? null : addition.Contents,
+                        addition.Color, addition.Opacity, metadata, addition.Name, addition.ReplyTo);
+                    continue;
+                }
                 PdfPageInformation page = pages[addition.PageIndex];
                 double x = addition.X ?? 24;
                 double y = addition.Y ?? Math.Max(0, page.Height - 48);
