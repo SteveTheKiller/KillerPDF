@@ -292,6 +292,8 @@ internal static class TableExportSmoke
                 return PickerNavigationSmoke.Run(owner, folder);
             if (windowSessionCase == "--verify-page-navigation-document-scrollbar-variants")
                 return DocumentScrollbarSmoke.RunVariants(owner, folder);
+            if (windowSessionCase == "--verify-page-navigation-size-reset-key")
+                return SizeResetKeySmoke.Run(owner);
             if (windowSessionCase == "--verify-page-navigation-tooltip-cursor")
                 return TooltipCursorSmoke.Run(owner, folder);
             if (windowSessionCase == "--verify-page-navigation-tooltip-matrix")

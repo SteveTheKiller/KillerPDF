@@ -391,6 +391,9 @@ Navigation probes use `MODE APP_DLL APP_XAML OUTPUT_DIRECTORY DATA_DIRECTORY
 checks a long document's actual hovered thumb, off-center native drag and page77
 entry. The `-variants` suffix adds Light, classic98SE and maximum-scale Dark.
 Classic scrollbar geometry is measured independently of modern hover widening.
+`--verify-page-navigation-size-reset-key` checks that Ctrl+Shift+0 resets the app size
+from its key-up, the only part Windows delivers, and still follows a moved shortcut
+and the shortcuts switch.
 `--verify-page-navigation-tooltip-cursor` compares actual tooltip glyph pixels with
 the current native cursor resource and work area. `--verify-page-navigation-tooltip-matrix`
 adds the More chevron, sidebar help, classic Open and maximum-scale Open, with exact

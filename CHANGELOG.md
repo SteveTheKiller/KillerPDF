@@ -56,6 +56,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A measurement saved on a turned page has its label upright in other PDF apps. It was drawn on its side.
 - Shift+Enter on PDFs in File Explorer opens them in a new window with a normal key press when KillerPDF is installed for one user. You had to hold Shift until KillerPDF had started. A very quick tap can still be missed there, but not with an all-users install (#513).
 - After you save a redacted copy under a new name, closing the original tab no longer asks to save changes the copy already has. It still asks if you changed something after saving the copy (#499).
+- Ctrl+Shift+0 puts the app back to 100% size. Windows kept the key for switching keyboard languages, so it did nothing.
 
 ### Changed
 

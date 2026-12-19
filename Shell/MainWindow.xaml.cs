@@ -474,6 +474,7 @@ namespace KillerPDF.Shell
                 _viewMode = savedVm;
             InitToolbarStyle();   // two-axis toolbar appearance (+ migration from the old five-way key)
             InitAppScale();   // AppScale.cs: restore the app-wide size (scroll the logo to change it)
+            InitSizeResetKey();   // KeyboardShortcuts.cs
             // #135: document dark mode. Per PANE now; the saved setting seeds the primary pane
             // (a split's second pane starts normal - inverting it is a per-pane choice).
             Viewer.DocInvert = App.GetSetting("DocInvert") == "1";
