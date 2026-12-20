@@ -99,4 +99,4 @@ A few app tests open WPF windows. Run them on an unlocked desktop and follow the
 
 ## License
 
-KillerPDF is licensed under GPLv3. See [LICENSE](LICENSE) and the [corresponding-source archive](https://github.com/SteveTheKiller/KillerPDF/releases/download/v1.9.11/KillerPDF-1.9.11-src.zip). Third-party licenses and notices ship in the application payload.
+KillerPDF is licensed under GPLv3. See [LICENSE](LICENSE) and the [corresponding-source archive](https://github.com/SteveTheKiller/KillerPDF/releases/download/v2.0.0/KillerPDF-2.0.0-src.zip). Third-party licenses and notices ship in the application payload.
