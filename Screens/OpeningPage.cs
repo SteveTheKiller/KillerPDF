@@ -22,7 +22,9 @@ namespace KillerPDF.Screens
             _sign.Children.Add(icon);
             // The sign shrinks to fit a narrow screen and is never cut off.
             // It opens About, which has no other way in before a document is open.
-            var about = K.Button(new Viewbox { Child = K.Wordmark(40), StretchDirection = StretchDirection.DownOnly }, W.Name("TT_About"), () => App.Show(new AboutPage(App)), 0);
+            var name = K.Wordmark(40);
+            name.Margin = new(0, 0, 0, 12);   // room for the drip, which the button would cut off
+            var about = K.Button(new Viewbox { Child = name, StretchDirection = StretchDirection.DownOnly }, W.Name("TT_About"), () => App.Show(new AboutPage(App)), 0);
             about.Padding = default;
             _sign.Children.Add(about);
             // The first screen keeps its words beside the icons: nobody has learned them yet.
