@@ -3010,8 +3010,10 @@
                     <Border Width="1" Height="14" Background="{DynamicResource CardBorderBrush}" Margin="5,0"/>
                     <Button x:Name="ZoomOutBtn" Content="&#xECC9;" Style="{StaticResource FooterNavButton}"
                             Click="ZoomOut_Click" ToolTip="{DynamicResource Str_TT_ZoomOut}"/>
+                    <!-- The margin holds the keyboard outline, which sits outside the short text field,
+                         so the footer grows to fit it instead of cutting it off. -->
                     <ComboBox x:Name="ZoomBox" Width="78" MinWidth="70"
-                              Height="20" VerticalAlignment="Center" Margin="1,0"
+                              Height="20" VerticalAlignment="Center" Margin="{DynamicResource FooterZoomMargin}"
                               IsEditable="True" IsReadOnly="True"
                               Style="{StaticResource FooterZoomCombo}"
                               SelectionChanged="ZoomBox_SelectionChanged"

@@ -648,6 +648,10 @@ namespace KillerPDF.Services
             SetIfAbsent("FooterCellPadding", new Thickness(0));
             SetIfAbsent("FooterCornerPadding", new Thickness(0));   // 98SE: 4,0,-2,0 keeps the copyright 8px from the grip
             SetIfAbsent("FooterPadding", new Thickness(0));
+            // Room above and below the zoom box for its keyboard outline, plus the footer cell's bevel, which is
+            // drawn over the box's edges (98SE has one).
+            double bevel = combined["FooterCellLightThickness"] is Thickness edge ? edge.Top : 0;
+            SetIfAbsent("FooterZoomMargin", new Thickness(1, 2 + bevel, 1, 2 + bevel));
             SetIfAbsent("FrameInnerDarkBrush", Transparent);
             SetIfAbsent("FrameInnerDarkThickness", new Thickness(0));
             SetIfAbsent("FrameInnerLightBrush", Transparent);
