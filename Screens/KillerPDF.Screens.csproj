@@ -52,6 +52,8 @@
     <Compile Include="..\Services\CommentParts.cs" LinkBase="Desktop" />
     <!-- "1 page" and "2 pages" in every language, by the same rules as the Windows app. -->
     <Compile Include="..\Services\Counted.Forms.cs" LinkBase="Desktop" />
+    <!-- Which fields ask for a signature or initials. -->
+    <Compile Include="..\Services\FormFillRoles.cs" LinkBase="Desktop" />
     <!-- Which links of a PDF may leave the app, the same on every system. -->
     <Compile Include="..\Services\ExternalLink.cs" LinkBase="Desktop" />
     <Compile Include="..\Linux\Compat\Tesseract.cs" Link="Ocr\Tesseract.cs" />

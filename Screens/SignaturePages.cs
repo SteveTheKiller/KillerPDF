@@ -19,8 +19,14 @@ namespace KillerPDF.Screens
         private readonly SignatureStore _store;
         private readonly StackPanel _list = new();
 
-        internal SignaturesPage(AppView app) : base(app)
+        private readonly KillerPdf.Engine.Documents.PdfFormWidgetInfo? _field;
+        private readonly int _kind;
+
+        /// <param name="field">The field that asks for it. The signature then goes straight into it.</param>
+        internal SignaturesPage(AppView app, KillerPdf.Engine.Documents.PdfFormWidgetInfo? field = null) : base(app)
         {
+            _field = field;
+            _kind = field != null && Marks.ToSign(app.Reading!.File, field) == Services.FormFillRole.Initials ? 1 : 0;
             _store = new SignatureStore(app.Host);
             Child = Titled(W["Sig_Title"], _list);
             Fill();
@@ -29,7 +35,7 @@ namespace KillerPDF.Screens
         private void Fill()
         {
             _list.Children.Clear();
-            _list.Children.Add(K.Row(W["Sig_Create"], () => App.Show(new DrawPage(App, Chosen)), "plus"));
+            _list.Children.Add(K.Row(W["Sig_Create"], () => App.Show(new DrawPage(App, Chosen, _kind)), "plus"));
             var all = _store.All();
             if (all.Count == 0)
             {
@@ -37,7 +43,7 @@ namespace KillerPDF.Screens
                 none.Margin = new(0, 16, 0, 0);
                 _list.Children.Add(none);
             }
-            foreach (int kind in new[] { 0, 1 })
+            foreach (int kind in new[] { _kind, 1 - _kind })
             {
                 var some = all.Where(s => s.Kind == kind).ToList();
                 if (some.Count == 0) continue;
@@ -76,9 +82,19 @@ namespace KillerPDF.Screens
         private void Chosen(Signature signature)
         {
             App.Close(this);
+            if (_field is { } field) { _ = Into(field, signature); return; }
             App.Show(new PlacePage(App, W[signature.Kind == 0 ? "Lbl_Signature" : "Sig_Initials"], StrokesView.Of(signature),
                 signature.CanvasWidth / signature.CanvasHeight, signature.Kind == 0 ? 0.4 : 0.16,
                 (file, page, part) => Placing.Stamp(file, page, part, (content, w, h) => Placing.Strokes(content, signature, w, h), "Signature")));
+        }
+
+        private async Task Into(KillerPdf.Engine.Documents.PdfFormWidgetInfo field, Signature signature)
+        {
+            if (App.Viewer is not { } viewer || App.Reading is not { } reading) return;
+            var before = reading.File;
+            await viewer.Change(file => Placing.Stamp(file, field.PageIndex, Marks.InField(file, field, signature.CanvasWidth, signature.CanvasHeight),
+                (content, w, h) => Placing.Strokes(content, signature, w, h), "Signature"));
+            if (!ReferenceEquals(before, reading.File)) App.Toast(W["St_FieldSigned"]);
         }
 
         /// <summary>A new signature, drawn with a finger, kept on the phone and then put on the page.</summary>
@@ -93,9 +109,10 @@ namespace KillerPDF.Screens
             private int _kind;
             private Color _ink = Color.FromUInt32(Inks[0]);
 
-            internal DrawPage(AppView app, Action<Signature> made) : base(app)
+            internal DrawPage(AppView app, Action<Signature> made, int kind = 0) : base(app)
             {
                 _made = made;
+                _kind = kind;
                 _hint = K.Text(W["Sig_DrawHere"], 15, wrap: Avalonia.Media.TextWrapping.Wrap);
                 (_hint.Foreground, _hint.HorizontalAlignment, _hint.VerticalAlignment, _hint.IsHitTestVisible) = (new SolidColorBrush(Color.FromRgb(0x80, 0x80, 0x80)), HorizontalAlignment.Center, VerticalAlignment.Center, false);
                 var baseline = new Rectangle { Height = 1, Fill = new SolidColorBrush(Color.FromRgb(0xB0, 0xB0, 0xB0)), VerticalAlignment = VerticalAlignment.Bottom, Margin = new(18, 0, 18, 34), IsHitTestVisible = false };
@@ -113,7 +130,7 @@ namespace KillerPDF.Screens
                     _pad.Ink = color;
                     _pad.InvalidateVisual();
                 });
-                var initials = Line(W["Sig_Initials"], null, K.Switch(false, W["Sig_Initials"], on => _kind = on ? 1 : 0));
+                var initials = Line(W["Sig_Initials"], null, K.Switch(kind == 1, W["Sig_Initials"], on => _kind = on ? 1 : 0));
                 initials.Margin = new(0, 12, 0, 0);
                 var body = new StackPanel { Children = { paper, Label("Sig_InkColor"), inks, initials } };
                 var tools = new StackPanel

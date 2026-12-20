@@ -1371,12 +1371,10 @@ namespace KillerPDF.Controls
         }
 
         // Guided AcroForm signing -------------------------------------------------------------------
-        private enum FormFillRole { None, Signature, Initials, Date }
 
         // Classifies a fillable field into a guided-signing role. A true PDF signature field
-        // (/FT /Sig) is authoritative. Otherwise the name is matched on WHOLE WORDS, so labels
-        // like "Computer Assigned" (contains the letters "sign") or "candidate"/"update" (contain
-        // "date") are not mistaken for sign/date zones. Checkboxes, radios, dropdowns are never roles.
+        // (/FT /Sig) is authoritative. Otherwise the name decides (Services/FormFillRoles.cs).
+        // Checkboxes, radios, dropdowns are never roles.
         private static FormFillRole ClassifyFormField(FormFieldInfo f)
         {
             if (f.IsCheckBox || f.IsRadio || f.FieldType == "/Ch") return FormFillRole.None;
@@ -1384,13 +1382,7 @@ namespace KillerPDF.Controls
             // A real signature field declares /FT /Sig - trust it regardless of name.
             if (f.FieldType.Contains("Sig")) return FormFillRole.Signature;
 
-            string n = (f.FieldName ?? string.Empty).ToLowerInvariant();
-            bool Word(string pattern) => System.Text.RegularExpressions.Regex.IsMatch(n, pattern);
-
-            if (Word(@"\binitials?\b"))               return FormFillRole.Initials;
-            if (Word(@"\b(signature|signed|sign)\b")) return FormFillRole.Signature;
-            if (Word(@"\bdated?\b"))                   return FormFillRole.Date;
-            return FormFillRole.None;
+            return FormFillRoles.OfName(f.FieldName);
         }
 
         // The signature fields that already hold a signature, read once per engine document.

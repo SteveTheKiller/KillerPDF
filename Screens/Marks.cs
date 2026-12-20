@@ -262,10 +262,38 @@ namespace KillerPDF.Screens
             {
                 var page = file.Info[index];
                 return PdfFormWidgetReader.ReadPage(file.Document, index).LastOrDefault(w =>
-                    w.FieldKind != PdfFormFieldKind.Signature
-                    && ToShown(page, new PdfContentBounds(w.Left, w.Bottom, w.Right, w.Top)).Contains(at));
+                    ToShown(page, new PdfContentBounds(w.Left, w.Bottom, w.Right, w.Top)).Contains(at));
             }
             catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
+        }
+
+        /// <summary>Whether a field is there to be signed: a signature field, or a text field whose name says
+        /// so. One that a certificate already signed is not signed again.</summary>
+        internal static Services.FormFillRole ToSign(PdfFile file, PdfFormWidgetInfo field)
+        {
+            if (field.FieldKind == PdfFormFieldKind.Signature)
+            {
+                try
+                {
+                    return KillerPdf.Engine.Signing.PdfSignatureReader.Read(file.Document).Any(s => s.IsSigned && s.FieldName == field.FieldName)
+                        ? Services.FormFillRole.None : Services.FormFillRole.Signature;
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { return Services.FormFillRole.None; }
+            }
+            return field.FieldKind == PdfFormFieldKind.Text && Services.FormFillRoles.OfName(field.FieldName) is var role
+                && role is Services.FormFillRole.Signature or Services.FormFillRole.Initials ? role : Services.FormFillRole.None;
+        }
+
+        /// <summary>The largest box of a shape in the middle of a field, with two points left free around it.</summary>
+        internal static Rect InField(PdfFile file, PdfFormWidgetInfo field, double across, double down)
+        {
+            var page = file.Pages[field.PageIndex];
+            var box = ToShown(file.Info[field.PageIndex], new PdfContentBounds(field.Left, field.Bottom, field.Right, field.Top));
+            double w = box.Width * page.Width, h = box.Height * page.Height;
+            double scale = Math.Min((w - 4) / across, (h - 4) / down);
+            if (scale <= 0) scale = Math.Min(w / across, h / down);
+            (w, h) = (across * scale / page.Width, down * scale / page.Height);
+            return new Rect(box.Center.X - w / 2, box.Center.Y - h / 2, w, h);
         }
 
         /// <summary>A field that only shows what is in it.</summary>

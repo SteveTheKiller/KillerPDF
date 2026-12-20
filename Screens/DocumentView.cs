@@ -798,7 +798,15 @@ namespace KillerPDF.Screens
         {
             var file = File;
             int page = slot.Index;
-            if (file.CanFill && Marks.FieldAt(file, page, at) is { } field && !Marks.IsReadOnly(field) && !Marks.IsPushButton(field))
+            var field = Marks.FieldAt(file, page, at);
+            var role = field != null && file.CanMark && !Marks.IsReadOnly(field) ? Marks.ToSign(file, field) : Services.FormFillRole.None;
+            if (role != Services.FormFillRole.None)
+            {
+                // What it was signed with lies on the field and answers first.
+                if (Marks.At(file, page, at, 0) == null) { _app.Show(new SignaturesPage(_app, field)); return; }
+            }
+            else if (file.CanFill && field != null && field.FieldKind != KillerPdf.Engine.Documents.PdfFormFieldKind.Signature
+                && !Marks.IsReadOnly(field) && !Marks.IsPushButton(field))
             {
                 if (field.FieldKind == KillerPdf.Engine.Documents.PdfFormFieldKind.Button) Change(f => Marks.Tick(f, field));
                 else if (field.FieldKind == KillerPdf.Engine.Documents.PdfFormFieldKind.Choice && field.Options.Count > 0)
