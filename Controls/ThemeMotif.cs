@@ -340,8 +340,103 @@ namespace KillerPDF.Controls
             }
             UnwatchBackground(element);
             UnwatchHighContrast(element);
+            UnwatchMoves(element);
             Live.Remove(element);
         }
+
+        // The piece is pinned to the window, so a surface that moves needs a new stretch of it, also when its size stays
+        // the same: a tab docked to the bottom as the window grows, a row as its list scrolls. WPF raises nothing for a
+        // move, only LayoutUpdated after every layout pass, so the painted surfaces compare their places then. No other
+        // theme paints, so none of them pays for this.
+        // One listener serves them all. A new background starts another layout pass, and every listener hears each one, so
+        // with a listener apiece 40 rows scrolling ran hundreds of checks for a single step.
+        private static readonly HashSet<FrameworkElement> Pinned = [];
+        private static UIElement? _layout;
+
+        private static void WatchMoves(FrameworkElement element)
+        {
+            if (!Live.Contains(element) || !Pinned.Add(element) || Pinned.Count > 1) return;
+            _layout = new UIElement();
+            _layout.LayoutUpdated += RepaintMoved;
+        }
+
+        private static void UnwatchMoves(FrameworkElement element)
+        {
+            Sliding.Remove(element);
+            if (!Pinned.Remove(element) || Pinned.Count > 0 || _layout is null) return;
+            _layout.LayoutUpdated -= RepaintMoved;
+            _layout = null;
+        }
+
+        private static void RepaintMoved(object? sender, EventArgs e)
+        {
+            List<Action>? moved = null;
+            foreach (var element in Pinned)
+            {
+                if (Moved(element) is not var (pane, cover)) continue;
+                if (IsSliding(element)) AwaitRest(element, pane);
+                else { Sliding.Remove(element); (moved ??= []).Add(cover); }
+            }
+            if (moved is not null) foreach (var cover in moved) cover();
+        }
+
+        /// <summary>Where the element is now, and the repaint for that place, when its picture belongs to another one.</summary>
+        private static (Rect Pane, Action Cover)? Moved(FrameworkElement element)
+        {
+            // A popup's piece starts at its own corner wherever the popup is.
+            if (!element.IsVisible || element.GetValue(PaintedProperty) is not PaintKey painted || painted.Part == MotifPart.Popup) return null;
+            if (Window.GetWindow(element) is not { Content: FrameworkElement root } || !root.IsAncestorOf(element)) return null;
+            var (pane, unflip) = MotifPlacement.PlaceInWindow(element, root);
+            // A new size comes through SizeChanged.
+            if (pane == painted.Pane || pane.Size != painted.Pane.Size || element.RenderSize != painted.Local) return null;
+            return (pane, () => Cover(element, painted with { Pane = pane }, new Size(root.ActualWidth, root.ActualHeight), unflip));
+        }
+
+        // Surfaces caught partway through a slide, with the place each was last seen in and for how many frames. An
+        // animated transform moves what it draws without a layout pass, so nothing says when it comes to rest: the
+        // surface carries its picture along and gets the new one once it has stood still for three frames.
+        private static readonly Dictionary<FrameworkElement, (Rect Pane, int Frames)> Sliding = [];
+        private static TimeSpan _frame;
+        private static bool _awaitingRest;
+
+        private static void AwaitRest(FrameworkElement element, Rect pane)
+        {
+            if (!Sliding.ContainsKey(element)) Sliding[element] = (pane, 0);
+            if (_awaitingRest) return;
+            _awaitingRest = true;
+            CompositionTarget.Rendering += OnFrame;
+        }
+
+        private static void OnFrame(object? sender, EventArgs e)
+        {
+            // WPF can raise this more than once for one frame.
+            if (e is RenderingEventArgs { RenderingTime: var time })
+            {
+                if (time == _frame) return;
+                _frame = time;
+            }
+            foreach (var element in Sliding.Keys.ToArray())
+            {
+                if (Moved(element) is not var (pane, cover)) { Sliding.Remove(element); continue; }
+                var (last, frames) = Sliding[element];
+                if (pane != last) Sliding[element] = (pane, 0);
+                else if (frames < 2) Sliding[element] = (pane, frames + 1);
+                else { Sliding.Remove(element); cover(); }
+            }
+            if (Sliding.Count > 0) return;
+            CompositionTarget.Rendering -= OnFrame;
+            _awaitingRest = false;
+        }
+
+        private static bool IsSliding(DependencyObject element)
+        {
+            for (DependencyObject? at = element; at is not null; at = VisualTreeHelper.GetParent(at))
+                if (at is UIElement { RenderTransform: { } transform } && IsAnimated(transform)) return true;
+            return false;
+        }
+
+        private static bool IsAnimated(Transform transform) =>
+            transform.HasAnimatedProperties || transform is TransformGroup group && group.Children.Any(IsAnimated);
 
         // High contrast swaps every palette brush for a system brush; the motif steps aside so the element shows it, and
         // comes back when high contrast turns off.
@@ -770,7 +865,14 @@ namespace KillerPDF.Controls
             // The element's own size is in the stamp too: under a new app size an element that fills its window keeps the
             // same place in root units but not in its own, and its old brush would stay at the old scale.
             var stamp = new PaintKey(part, accent.Color, baseBrush.Color, pane, element.RenderSize, opacity, piece);
+            WatchMoves(element);
             if (element.GetValue(PaintedProperty) is PaintKey painted && painted == stamp) return;
+            Cover(element, stamp, window, unflip);
+        }
+
+        private static void Cover(FrameworkElement element, PaintKey stamp, Size window, Transform? unflip)
+        {
+            var pane = stamp.Pane;
             // The brush is drawn in the element's own units, but its place in the window is in the root's. Under the app
             // size (ScaleHost's LayoutTransform) one element unit covers several root units, so the place and the piece's
             // scale are taken back into element units; read in root units, every element showed its own shifted stretch
@@ -778,7 +880,7 @@ namespace KillerPDF.Controls
             double units = element.ActualWidth > 0 ? pane.Width / element.ActualWidth : 1;
             var local = Math.Abs(units - 1) < 1e-9 ? pane
                 : new Rect(pane.X / units, pane.Y / units, element.ActualWidth, element.ActualHeight);
-            var brush = TrashPolkaMotif.Compose(baseBrush.Color, piece, local, window, scale: TrashPolkaInk.Scale / units, opacity: opacity);
+            var brush = TrashPolkaMotif.Compose(stamp.Base, stamp.Piece, local, window, scale: TrashPolkaInk.Scale / units, opacity: stamp.Opacity);
             if (unflip is not null)
             {
                 if (brush.IsFrozen) brush = brush.Clone();
@@ -794,6 +896,7 @@ namespace KillerPDF.Controls
 
         private static void Restore(FrameworkElement element)
         {
+            UnwatchMoves(element);
             if (element.GetValue(PaintedProperty) is null) return;
             element.ClearValue(PaintedProperty);
             element.ClearValue(PaintedBrushProperty);

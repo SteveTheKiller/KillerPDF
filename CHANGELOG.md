@@ -37,6 +37,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Page thumbnails show highlights the way the page does, and a measurement saved on a turned page has its label upright in other PDF apps.
 - Toolbar buttons no longer overlap when the window is slightly too narrow for all of them, and the app icon in title bars no longer sits a pixel low.
 - In the 98SE theme, the open tab's name can be read under a dark Windows contrast theme, and a line marks the pane you are in.
+- In the Trash Polka theme, a tab you drag and the footer of a window you make taller or shorter line up with the artwork around them.
 - Close and Find Text on the toolbar work with EPUB and DjVu books, and a word found in an EPUB is highlighted as one box.
 - The file picker ends a long name in "..." in every view instead of cutting it off, keeps names and dates in order in right-to-left languages, and no longer locks a picture it can't preview.
 - Picking a language changes every open window, toolbar spacing included, and restoring a session shows which files were moved or deleted.

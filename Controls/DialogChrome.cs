@@ -121,7 +121,13 @@ namespace KillerPDF.Controls
                 VerticalAlignment = VerticalAlignment.Center,
             };
             markRow.SetResourceReference(UIElement.VisibilityProperty, "WordmarkVisibility");
-            if (TitleIcon(icon) is AppIcon markIcon) markRow.Children.Add(markIcon);
+            if (TitleIcon(icon) is AppIcon markIcon)
+            {
+                // TitleIconMargin's 2 pins an icon to the top of a band. This row is centered in its band instead, so the
+                // same 2 is split above and below: the icon sits in the middle and the words stay where they are.
+                markIcon.Margin = new Thickness(0, 1, 7, 1);
+                markRow.Children.Add(markIcon);
+            }
 
             // Main title bar geometry: the negative margins keep Lacquer's deep descent out of
             // the layout so the caption band never clips the drips, and the 5px lift matches the
