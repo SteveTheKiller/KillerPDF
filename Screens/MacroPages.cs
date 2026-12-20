@@ -687,8 +687,15 @@ namespace KillerPDF.Screens
                 if (!await Write(files)) return;
                 App.Toast(W.Of("Macro_Complete", files.Count == 1 ? files[0].OutputFileName! : files.Count.ToString(CultureInfo.CurrentCulture)));
             }
-            App.Show(new ReportPage(App, W["DocumentTools_Macros"], LocalizedReports.MacroRun(report, o => W[Macros.TitleKey(o)], ReportPage.Words(W))));
+            string told = LocalizedReports.MacroRun(report, o => W[Macros.TitleKey(o)], ReportPage.Words(W));
+            if (Survivors(result, terms) is { } left) told += Environment.NewLine + left;
+            App.Show(new ReportPage(App, W["DocumentTools_Macros"], told));
         }
+
+        // As on the desktop, the words a Redact step took out that what the whole macro made still holds, such as in a bookmark.
+        private string? Survivors(PdfMacroFileResult result, string[]? terms) =>
+            terms != null && result.Succeeded && result.Data is { } made && Services.PdfEngineIntegration.SurvivingWords(made, terms) is { Length: > 0 } left
+                ? W.Of("Redact_TextSurvives", left) : null;
 
         /// <summary>Runs the macro over several picked PDFs, each result into one picked folder, as the desktop's
         /// Run on selected PDFs does. A merge reads its own records, so it runs on the open document only.</summary>
@@ -754,6 +761,7 @@ namespace KillerPDF.Screens
                         await stream.WriteAsync(file.Data!.Value);
                         report.AppendLine(W.Of("Macro_Complete", file.OutputFileName!));
                     }
+                    if (Survivors(result, terms) is { } left) report.AppendLine(left);
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)
                 {

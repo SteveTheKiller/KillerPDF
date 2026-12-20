@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 2.0.1 fixes the mouse wheel on Linux, and the Find bar hiding behind a tool's options.
 
+### Security
+
+- On Android, a redaction now offers to remove comments, attached files, form data, hidden layers, scripts, links and bookmarks, as on Windows. It saves the result as a new file and warns when a redacted word is still somewhere in it.
+
 ### Fixed
 
 - Scrolling over a page on Linux no longer opens an error window (#575).

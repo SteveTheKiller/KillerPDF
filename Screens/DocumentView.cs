@@ -97,6 +97,9 @@ namespace KillerPDF.Screens
             Become(PdfFile.Open(bytes, File.Name, password));
         }
 
+        /// <summary>The words Find Text to Redact marked, checked for in the finished file.</summary>
+        internal HashSet<string> RedactWords { get; } = new(StringComparer.OrdinalIgnoreCase);
+
         /// <summary>What Find Text looked for last, what it found, and which of them was gone to. A change to
         /// the file can move the words, so it forgets them.</summary>
         internal string Query { get; set; } = "";

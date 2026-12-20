@@ -286,6 +286,17 @@ namespace KillerPDF.Screens
             return done.Task;
         }
 
+        /// <summary>Something the person has to read, until it is closed.</summary>
+        internal static Task Tell(AppView app, string title, string body)
+        {
+            var done = new TaskCompletionSource();
+            var content = Head(app.Kit, title, body);
+            var dialog = new Dialog(app, content);
+            content.Children.Add(Answers(app.Kit.Act("tick", app.Kit.W["Btn_OK"], () => app.Close(dialog))));
+            app.Show(dialog, () => done.TrySetResult());
+            return done.Task;
+        }
+
         /// <summary>Asks for a line of text. Null when it was called off. Check returns what is wrong with
         /// an answer, or null.</summary>
         internal static Task<string?> Line(AppView app, string title, string text, string yes, Func<string, string?>? check = null)

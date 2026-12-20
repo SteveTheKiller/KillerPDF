@@ -218,6 +218,7 @@
     <Compile Include="..\Services\PdfEngineIntegration.cs" Link="Services\PdfEngineIntegration.cs" />
     <Compile Include="..\Services\LocalizedReports.cs" Link="Services\LocalizedReports.cs" />
     <Compile Include="..\Services\PdfEngineIntegration.DamagedSave.cs" Link="Services\PdfEngineIntegration.DamagedSave.cs" />
+    <Compile Include="..\Services\PdfEngineIntegration.Sanitize.cs" Link="Services\PdfEngineIntegration.Sanitize.cs" />
     <Compile Include="..\Services\PrintJobTicket.cs" Link="Services\PrintJobTicket.cs" />
     <Compile Include="..\Services\PrinterDriverProperties.cs" Link="Services\PrinterDriverProperties.cs" />
     <Compile Include="..\Services\RedactionGeometry.cs" Link="Services\RedactionGeometry.cs" />

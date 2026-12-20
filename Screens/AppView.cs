@@ -396,7 +396,7 @@ namespace KillerPDF.Screens
         }
 
         /// <summary>Asks where to put a copy, which is then the file that is open.</summary>
-        internal Task<bool> SaveAs() => Saving = Stored(copy: true);
+        internal Task<bool> SaveAs(string? name = null) => Saving = Stored(copy: true, name);
 
         // True when the document may go: it had no changes, they were saved, or the person let them go.
         private async Task<bool> Leave()
@@ -410,7 +410,7 @@ namespace KillerPDF.Screens
             }
         }
 
-        private async Task<bool> Stored(bool copy)
+        private async Task<bool> Stored(bool copy, string? name = null)
         {
             if (Reading is not { } reading) return false;
             // Every change is in the file already.
@@ -433,7 +433,7 @@ namespace KillerPDF.Screens
                     Toast(Kit.W["Err_SaveFailed"] + " " + ex.Message);
                 }
             }
-            if (await PickSaveTarget(reading.File.Name) is not { Write: { } into } target) return false;
+            if (await PickSaveTarget(name ?? reading.File.Name) is not { Write: { } into } target) return false;
             try { await WriteTo(into, bytes); }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {

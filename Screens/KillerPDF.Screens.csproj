@@ -43,6 +43,8 @@
     <Compile Include="..\Services\PageTransformGeometry.cs;..\Services\AtomicFileOutput.cs;..\Services\MeasurementUnits.cs" LinkBase="Desktop" />
     <!-- The document reports in the app's language, the same text the Windows report windows show. -->
     <Compile Include="..\Services\LocalizedReports.cs" LinkBase="Desktop" />
+    <!-- What a finished redaction cleans out of the file, the same on every system. -->
+    <Compile Include="..\Services\PdfEngineIntegration.Sanitize.cs" LinkBase="Desktop" />
     <Compile Include="..\Services\AppDataPaths.cs;..\Services\Signing\CertificateCatalog.cs" LinkBase="Desktop" />
     <Compile Include="..\Services\PdfMacroStore.cs;..\Services\PdfMacroExportFiles.cs" LinkBase="Desktop" />
     <Compile Include="..\Services\ProofProfileLibrary.cs;..\Services\ProofPresetLibrary.cs" LinkBase="Desktop" />

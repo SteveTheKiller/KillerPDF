@@ -8,6 +8,7 @@ using KillerPdf.Engine.Documents;
 using KillerPdf.Engine.Editing;
 using KillerPdf.Engine.Security;
 using KillerPdf.Engine.Writing;
+using KillerPDF.Services;
 
 namespace KillerPDF.Screens
 {
@@ -103,14 +104,31 @@ namespace KillerPDF.Screens
             return (key == null ? bytes : PdfDocumentEncryptionWriter.EncryptUnder(PdfDocument.Open(bytes), key), result);
         }
 
+        /// <summary>The file without the hidden information chosen, encrypted again under its own key if it was.</summary>
+        internal static byte[] Clean(PdfFile file, PdfEngineIntegration.SanitizeChoices choices)
+        {
+            byte[] bytes = PdfEngineIntegration.Sanitize(PlainBytes(file, out var key), choices).Data.ToArray();
+            return key == null ? bytes : PdfDocumentEncryptionWriter.EncryptUnder(PdfDocument.Open(bytes), key);
+        }
+
+        /// <summary>The words searched for and redacted that are still somewhere in the file, or an empty string.</summary>
+        internal static string Surviving(PdfFile file, IReadOnlyCollection<string> terms) =>
+            terms.Count == 0 ? "" : PdfEngineIntegration.SurvivingWords(PlainBytes(file, out _), terms);
+
         /// <summary>The file's document read plain, with the key that encrypts it again, or null when it is not
         /// encrypted.</summary>
         internal static PdfDocument Plain(PdfFile file, out PdfEncryptionSnapshot? key)
         {
+            byte[] bytes = PlainBytes(file, out key);
+            return key == null ? file.Document : PdfDocument.Open(bytes);
+        }
+
+        private static byte[] PlainBytes(PdfFile file, out PdfEncryptionSnapshot? key)
+        {
             var document = file.Document;
             key = document.IsEncrypted ? document.CaptureEncryption() : null;
-            return key == null ? document
-                : PdfDocument.Open(PdfDocumentWriter.Write(document, new PdfDocumentWriteOptions { RemoveEncryption = true, ForRestrictedViewing = true, AllowSignatureInvalidation = true }));
+            return key == null ? file.Bytes
+                : PdfDocumentWriter.Write(document, new PdfDocumentWriteOptions { RemoveEncryption = true, ForRestrictedViewing = true, AllowSignatureInvalidation = true });
         }
     }
 
@@ -200,6 +218,7 @@ namespace KillerPDF.Screens
         private void Clear()
         {
             if (App.Viewer is not { } viewer) return;
+            App.Reading?.RedactWords.Clear();
             Working = viewer.Change(Redacting.Clear);
             Changed();
         }
@@ -229,12 +248,97 @@ namespace KillerPDF.Screens
                 int areas = regions.Count, pages = regions.Select(r => r.PageIndex).Distinct().Count();
                 App.Toast(pictures.Count == 0 ? W.Of("Redacted", areas, pages) : W.Of("RedactedRaster", areas, pages, pictures.Count));
                 App.Close(this);
+                if (!ReferenceEquals(reading.File, file)) App.Show(new RedactFinishPage(App));
             }
             catch (Exception ex) when (ex is FormatException or InvalidOperationException or NotSupportedException or ArgumentException)
             {
                 App.Host.Log(ex);
                 _wrong.Say(ex is PdfRedactionVerificationException ? W.Of("Redact_Failed", W["Redact_VerifyFailed"]) : W.Of("Redact_Failed", ex.Message));
             }
+        }
+    }
+
+    /// <summary>Finish redaction, after the marks are applied: what else goes that cannot be seen, all of it unless
+    /// something is turned off, and whether the result is a file of its own. Back leaves the file as it is.</summary>
+    internal sealed class RedactFinishPage : Page
+    {
+        private static readonly string[] Kinds = ["Comments", "Attachments", "Forms", "Layers", "Scripts", "Links", "Bookmarks"];
+        private readonly bool[] _goes = [.. Kinds.Select(_ => true)];
+        private readonly string _name;
+        private readonly TextBlock _wrong;
+        private bool _copy = true;
+
+        internal RedactFinishPage(AppView app) : base(app)
+        {
+            string stem = System.IO.Path.GetFileNameWithoutExtension(app.Reading!.File.Name);
+            _name = (stem.EndsWith("_Redacted", StringComparison.OrdinalIgnoreCase) ? stem : stem + "_Redacted") + ".pdf";
+            _wrong = Dialogs.Wrong(K);
+            var body = new StackPanel();
+            body.Children.Add(K.Text(W["RedactFinish_Message"], 15));
+            for (int i = 0; i < Kinds.Length; i++)
+            {
+                int at = i;
+                string name = W["RedactFinish_" + Kinds[i]];
+                body.Children.Add(Line(name, null, K.Switch(true, name, on => _goes[at] = on)));
+            }
+            var note = K.Text(W["RedactFinish_Note"], 13, "DimTextBrush");
+            note.Margin = new(0, 10, 0, 6);
+            body.Children.Add(note);
+            string copy = W.Of("RedactFinish_SaveCopy", _name);
+            body.Children.Add(Line(copy, null, K.Switch(true, copy, on => _copy = on)));
+            body.Children.Add(_wrong);
+            // In words, as the desktop has them: an icon alone would not say which one leaves the rest in the file.
+            var go = K.Primary("tick", W["RedactFinish_Continue"], () => Working = Clean(), words: true);
+            go.Margin = new(0, 16, 0, 0);
+            var skip = K.Act("x", W["RedactFinish_Skip"], Leave, "MutedTextBrush", words: true);
+            skip.Margin = new(0, 6, 0, 0);
+            skip.HorizontalAlignment = HorizontalAlignment.Center;
+            body.Children.Add(go);
+            body.Children.Add(skip);
+            Child = Titled(W["RedactFinish_Title"], body);
+        }
+
+        /// <summary>Done when the cleanup asked for is in the file and the copy is written.</summary>
+        internal Task Working { get; private set; } = Task.CompletedTask;
+
+        // The words may still sit in a bookmark or a form field, so the file is checked when this is skipped too.
+        internal override void Leave()
+        {
+            if (!Working.IsCompleted) return;
+            App.Close(this);
+            Working = Check();
+        }
+
+        private async Task Clean()
+        {
+            if (!Working.IsCompleted || App.Viewer is not { } viewer || App.Reading is not { } reading) return;
+            _wrong.IsVisible = false;
+            var file = reading.File;
+            var choices = new PdfEngineIntegration.SanitizeChoices(_goes[0], _goes[1], _goes[2], _goes[3], _goes[4], _goes[5], _goes[6]);
+            byte[] bytes;
+            try { bytes = await Task.Run(() => Redacting.Clean(file, choices)); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                App.Host.Log(ex);
+                _wrong.Say(W.Of("RedactFinish_Failed", ex.Message));
+                return;
+            }
+            await viewer.Change(now => ReferenceEquals(now, file) ? bytes : null);
+            App.Close(this);
+            if (ReferenceEquals(reading.File, file) || !ReferenceEquals(App.Reading, reading)) return;
+            App.Toast(W["RedactFinish_Done"]);
+            await Check();
+            if (_copy && ReferenceEquals(App.Reading, reading)) await App.SaveAs(_name);
+        }
+
+        private async Task Check()
+        {
+            if (App.Reading is not { } reading || reading.RedactWords.Count == 0) return;
+            var file = reading.File;
+            string[] words = [.. reading.RedactWords];
+            if (Redacting.Marks(file).Count == 0) reading.RedactWords.Clear();
+            string left = await Task.Run(() => Redacting.Surviving(file, words));
+            if (left.Length > 0) await Dialogs.Tell(App, W["Lbl_Redact"], W.Of("Redact_TextSurvives", left));
         }
     }
 
@@ -372,6 +476,7 @@ namespace KillerPDF.Screens
             if (App.Viewer is not { } viewer) return;
             var kept = _found.Where(m => !_left.Contains(m.Id)).ToList();
             if (kept.Count == 0) return;
+            App.Reading?.RedactWords.UnionWith(kept.Select(m => m.Text.Trim()).Where(text => text.Length > 0));
             App.Close(this);
             viewer.Change(file => Redacting.Mark(file, kept.SelectMany(m =>
             {

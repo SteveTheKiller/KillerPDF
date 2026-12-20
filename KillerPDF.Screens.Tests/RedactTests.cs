@@ -149,6 +149,87 @@ namespace KillerPDF.Screens.Tests
             Assert.Contains("Plain words", Text(file, 2));
         });
 
+        // Which of the words in hidden places are still in a file.
+        private static string[] Left(byte[] bytes) =>
+            [.. HidingFixture.Words.Where(word => !PdfContentRedaction.FindSurvivingText(bytes, [word]).Succeeded)];
+
+        private static async Task MarkWords(Phone phone, string words)
+        {
+            var w = phone.App.Kit.W;
+            Redact(phone);
+            phone.Tap(w.Short("Redact_Find"));
+            phone.Settle();
+            var find = Assert.IsType<RedactFindPage>(phone.App.Front);
+            Box(phone, w["RedactFind_Query"]).Text = words;
+            Press(phone, w["RedactFind_Search"]);
+            await find.Searching;
+            phone.Settle();
+            Press(phone, w["RedactFind_Mark"]);
+            await phone.Done();
+            await Until(phone, () => Shows(phone, w.Of("Redact_Count", 1, 1)));
+        }
+
+        [Theory]
+        [InlineData("Dark", null)]
+        [InlineData("98SE", "HeIL")]
+        public Task WhatIsHiddenGoesTooAndTheOriginalStays(string theme, string? language) => Phone.Run(async phone =>
+        {
+            Settings.Set("Theme", theme);
+            phone.App.Restyle();
+            byte[] original = HidingFixture.Build();
+            Assert.Equal(HidingFixture.Words, Left(original));
+            var source = new Disk("Secrets.pdf", original, "key-hiding");
+            var copy = phone.Host.SaveTo = new Disk("Secrets_Redacted.pdf", [], "key-copy");
+            await phone.Open(source.Picked);
+            await MarkWords(phone, "Jordan");
+            await Apply(phone, phone.App.Reading!.File);
+            var finish = Assert.IsType<RedactFinishPage>(phone.App.Front);
+            phone.Picture($"redact-finish-{theme}");
+            Press(phone, phone.App.Kit.W["RedactFinish_Continue"]);
+            await finish.Working;
+            await phone.Done();
+            Assert.Equal("Secrets_Redacted.pdf", phone.Host.Suggested);
+            Assert.Empty(Left(copy.Bytes));
+            string text = new PdfPageContentReader(PdfDocument.Open(copy.Bytes)).Read(0).Text;
+            Assert.DoesNotContain("Jordan", text);
+            Assert.Contains("These words stay", text);
+            Assert.Equal(original, source.Bytes);
+        }, language: language);
+
+        [Fact]
+        public Task OnlyWhatIsChosenGoes() => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Secrets.pdf", HidingFixture.Build(), "key-hiding").Picked);
+            var w = phone.App.Kit.W;
+            await MarkWords(phone, "Jordan");
+            await Apply(phone, phone.App.Reading!.File);
+            var finish = Assert.IsType<RedactFinishPage>(phone.App.Front);
+            foreach (string name in new[] { w["RedactFinish_Comments"], w["RedactFinish_Links"], w["RedactFinish_Bookmarks"], w.Of("RedactFinish_SaveCopy", "Secrets_Redacted.pdf") })
+            {
+                phone.Named(name)!.BringIntoView();
+                phone.Settle();
+                phone.Tap(name);
+            }
+            Press(phone, w["RedactFinish_Continue"]);
+            await finish.Working;
+            await phone.Done();
+            Assert.Equal(0, phone.Host.SaveAsks);
+            Assert.Equal(["SECRETCOMMENT", "SECRETLINK", "SECRETBOOKMARK"], Left(phone.App.Reading!.File.Bytes));
+        });
+
+        [Fact]
+        public Task SkippingTheCleanupNamesTheWordsThatAreLeft() => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Secrets.pdf", HidingFixture.Build("About Jordan"), "key-hiding").Picked);
+            var w = phone.App.Kit.W;
+            await MarkWords(phone, "Jordan");
+            await Apply(phone, phone.App.Reading!.File);
+            Assert.IsType<RedactFinishPage>(phone.App.Front);
+            Press(phone, w["Kb_Back"]);
+            await Until(phone, () => Shows(phone, w.Of("Redact_TextSurvives", "\u201cJordan\u201d")));
+            phone.Picture("redact-left");
+        });
+
         [Fact]
         public Task ALockedFileKeepsItsPassword() => Phone.Run(async phone =>
         {
@@ -170,7 +251,12 @@ namespace KillerPDF.Screens.Tests
             await phone.Done();
             await Until(phone, () => Shows(phone, w.Of("Redact_Count", 1, 1)));
             await Apply(phone, phone.App.Reading!.File);
-            byte[] bytes = phone.App.Reading!.File.Bytes;
+            phone.Host.SaveTo = new Disk("Locked_Redacted.pdf", [], "key-copy");
+            var finish = Assert.IsType<RedactFinishPage>(phone.App.Front);
+            Press(phone, w["RedactFinish_Continue"]);
+            await finish.Working;
+            await phone.Done();
+            byte[] bytes = phone.Host.SaveTo.Bytes;
             Assert.True(PdfDocument.Open(bytes).IsEncrypted);
             var opened = PdfFile.Open(bytes, "x", "hunter2");
             Assert.Equal(3, opened.Pages.Count);
