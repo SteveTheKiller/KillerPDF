@@ -90,7 +90,7 @@ public partial class App : Application
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { System.Diagnostics.Trace.WriteLine(e.Message); }
     }
 
-    /// <summary>Clear all Data: every setting, and the copies a crashed run left. This run's own copies stay, because an open document
+    /// <summary>Clear all Data: every setting, the downloaded OCR models, and the copies a crashed run left. This run's own copies stay, because an open document
     /// is one of them and nothing here stops a file in use from being deleted.</summary>
     internal static bool ClearAllData()
     {
@@ -106,6 +106,8 @@ public partial class App : Application
         _sessionSaveTimer?.Stop();
         ForgetClosedSessionWindows();
         SessionStore.Delete(SessionStore.DefaultFile);
+        try { if (Directory.Exists(AppDataPaths.TessDataDirectory)) Directory.Delete(AppDataPaths.TessDataDirectory, recursive: true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { System.Diagnostics.Trace.WriteLine(e.Message); }
         TempFiles.Value.CleanupStale();
         return true;
     }
@@ -193,20 +195,29 @@ public partial class App : Application
 
 static class Program
 {
-    internal static FontManagerOptions Fonts => new()
+    internal static FontManagerOptions Fonts
     {
-        DefaultFamilyName = "avares://KillerPDF/Fonts/#Killer Sans UI",
-        // The Windows faces the themes name, as their closest faces here.
-        FontFamilyMappings = new Dictionary<string, FontFamily>
+        get
         {
-            ["Segoe MDL2 Assets"] = new("avares://KillerPDF/Fonts/#Killer Icons"),
-            ["Marlett"] = new("avares://KillerPDF/Fonts/#Killer Icons"),
-            ["Segoe UI"] = new("avares://KillerPDF/Fonts/#Killer Sans UI"),
-            ["Liberation Sans"] = BuiltInFonts.Family("Liberation Sans"), ["Liberation Serif"] = BuiltInFonts.Family("Liberation Serif"), ["Liberation Mono"] = BuiltInFonts.Family("Liberation Mono"),
-            ["Microsoft Sans Serif"] = BuiltInFonts.Family("Liberation Sans"), ["Arial"] = BuiltInFonts.Family("Liberation Sans"),
-            ["Consolas"] = BuiltInFonts.Family("Liberation Mono"), ["Courier New"] = BuiltInFonts.Family("Liberation Mono"),
-        },
-    };
+            var faces = new Dictionary<string, FontFamily>
+            {
+                ["Segoe MDL2 Assets"] = new("avares://KillerPDF/Fonts/#Killer Icons"),
+                ["Marlett"] = new("avares://KillerPDF/Fonts/#Killer Icons"),
+                ["Liberation Sans"] = BuiltInFonts.Family("Liberation Sans"), ["Liberation Serif"] = BuiltInFonts.Family("Liberation Serif"), ["Liberation Mono"] = BuiltInFonts.Family("Liberation Mono"),
+            };
+            // The Windows faces the themes name, as their closest faces here. One that is installed keeps its name: the system also
+            // picks it for scripts the app's own faces lack, and a stand-in without those letters would leave the text blank.
+            var installed = SkiaSharp.SKFontManager.Default.GetFontFamilies().ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var (name, face) in new (string, FontFamily)[]
+            {
+                ("Segoe UI", new("avares://KillerPDF/Fonts/#Killer Sans UI")),
+                ("Microsoft Sans Serif", BuiltInFonts.Family("Liberation Sans")), ("Arial", BuiltInFonts.Family("Liberation Sans")),
+                ("Consolas", BuiltInFonts.Family("Liberation Mono")), ("Courier New", BuiltInFonts.Family("Liberation Mono")),
+            })
+                if (!installed.Contains(name)) faces[name] = face;
+            return new() { DefaultFamilyName = "avares://KillerPDF/Fonts/#Killer Sans UI", FontFamilyMappings = faces };
+        }
+    }
 
     /// <summary>The toolkit's drawing and the app's words for a command, with no window, theme or screen.</summary>
     internal static void ReadyWithoutWindow() =>
@@ -221,9 +232,22 @@ static class Program
         }
     }
 
+    [System.Runtime.InteropServices.DllImport("libc.so.6", EntryPoint = "dlopen")]
+    private static extern nint OpenLibrary(string path, int flags);
+
+    /// <summary>Ties the text shaper that ships with the app to its own code. FreeType 2.14 loads the system's HarfBuzz for the whole process
+    /// while fontconfig reads a font that isn't in its cache yet. A shaper still looking for its functions after that finds the system's, and the app crashes.</summary>
+    private static void BindTextShaper()
+    {
+        const int now = 2;
+        try { OpenLibrary(Path.Combine(AppContext.BaseDirectory, "libHarfBuzzSharp.so"), now); }
+        catch (EntryPointNotFoundException) { }   // a C library from before 2.34, older than any FreeType that does this
+    }
+
     [STAThread]
     public static int Main(string[] args)
     {
+        BindTextShaper();   // before anything looks for a font
         App.Args = args;
         KillerFamily.Deployment.StartupRegistration.IconName = "net.killerpdf.KillerPDF";   // the name every package installs the icon under
         Visual.ClipToBoundsProperty.OverrideDefaultValue<Avalonia.Controls.Button>(false);
