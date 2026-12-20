@@ -1950,6 +1950,9 @@ internal static partial class PdfEngineIntegration
         if (paths.Count == 0)
             throw new ArgumentException("At least one input file is required.", nameof(paths));
         warnings = [];
+        // One PDF has nothing to be appended to it, so the result is that PDF as it is.
+        if (paths.Count == 1 && string.Equals(Path.GetExtension(paths[0]), ".pdf", StringComparison.OrdinalIgnoreCase))
+            return File.ReadAllBytes(paths[0]);
 
         var fallback = new MergeBookmarkFallback(index => $"\"{paths[index]}\"");
         // PDFs whose damage the strict open missed, each with the failure that showed it. The next attempt reads

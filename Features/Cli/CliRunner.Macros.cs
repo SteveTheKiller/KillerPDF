@@ -201,10 +201,10 @@ namespace KillerPDF.Features
         private static bool CliWriteMacroOutputs(IReadOnlyList<PdfMacroOutput> generated,
             IReadOnlyList<string> planned, TextWriter con)
         {
-            var targets = planned.ToDictionary(path => Path.GetFileName(path), path => path, StringComparer.OrdinalIgnoreCase);
+            var targets = planned.ToDictionary(path => Path.GetFileName(path), path => path, PathCase.Comparer);
             PdfMacroOutput[] successful = [.. generated.Where(result => result.Succeeded).SelectMany(PdfMacroExportFiles.Expand)];
             if (successful.Any(result => result.OutputFileName is null || !targets.ContainsKey(result.OutputFileName))
-                || successful.Select(result => result.OutputFileName).Distinct(StringComparer.OrdinalIgnoreCase).Count() != successful.Length)
+                || successful.Select(result => result.OutputFileName).Distinct(PathCase.Comparer).Count() != successful.Length)
             {
                 con.WriteLine("The macro output names differ from their planned targets.");
                 return false;

@@ -230,13 +230,13 @@ namespace KillerPDF.Features
                     return (Page: page, Name: item.Plate.Name, Path: path);
                 })).ToArray();
             string[] paths = [.. outputs.Select(output => output.Path)];
-            if (paths.Distinct(StringComparer.OrdinalIgnoreCase).Count() != paths.Length)
+            if (paths.Distinct(PathCase.Comparer).Count() != paths.Length)
             {
                 con.WriteLine("Separation output filenames must be unique.");
                 return 2;
             }
             HashSet<string>? approved = options.ContainsKey("--overwrite")
-                ? paths.ToHashSet(StringComparer.OrdinalIgnoreCase) : null;
+                ? paths.ToHashSet(PathCase.Comparer) : null;
             try { PdfRasterize.ValidateImageOutputs(paths, approved); }
             catch (IOException error) { con.WriteLine(error.Message + " Use --overwrite to replace existing plates."); return 2; }
             int written = 0;

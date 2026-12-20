@@ -704,7 +704,7 @@ namespace KillerPDF.Features
             foreach (var f in inputs)
             {
                 if (!File.Exists(f)) { con.WriteLine($"Input not found: {f}"); return 2; }
-                if (string.Equals(f, outPath, StringComparison.OrdinalIgnoreCase))
+                if (PathCase.Same(f, outPath))
                 { con.WriteLine("Output file cannot also be an input."); return 2; }
             }
 
@@ -797,8 +797,8 @@ namespace KillerPDF.Features
             }
 
             string[] outputPaths = [.. outputs.Select(output => output.Path)];
-            if (outputPaths.Any(path => string.Equals(path, inPath, StringComparison.OrdinalIgnoreCase))
-                || outputPaths.Distinct(StringComparer.OrdinalIgnoreCase).Count() != outputPaths.Length)
+            if (outputPaths.Any(path => PathCase.Same(path, inPath))
+                || outputPaths.Distinct(PathCase.Comparer).Count() != outputPaths.Length)
             {
                 con.WriteLine("Split output filenames must be unique and cannot replace the source file.");
                 return 2;
@@ -1554,8 +1554,8 @@ namespace KillerPDF.Features
 
             string[] outputPaths = [.. inputs.Select(input =>
                 Path.GetFullPath(Path.Combine(outDir, Path.GetFileName(input))))];
-            var sourcePaths = new HashSet<string>(inputs, StringComparer.OrdinalIgnoreCase);
-            if (outputPaths.Distinct(StringComparer.OrdinalIgnoreCase).Count() != outputPaths.Length
+            var sourcePaths = new HashSet<string>(inputs, PathCase.Comparer);
+            if (outputPaths.Distinct(PathCase.Comparer).Count() != outputPaths.Length
                 || outputPaths.Any(sourcePaths.Contains))
             {
                 con.WriteLine("Bates output filenames must be unique and cannot replace an input file.");
@@ -1836,7 +1836,7 @@ namespace KillerPDF.Features
             int digits = Math.Max(3, pageCount.ToString().Length);
             string[] paths = PdfRasterize.PlanPageImagePaths(inPath, selected, outDir, baseName, digits, fmt == "jpg");
             HashSet<string>? approved = options.ContainsKey("--overwrite")
-                ? paths.ToHashSet(StringComparer.OrdinalIgnoreCase) : null;
+                ? paths.ToHashSet(PathCase.Comparer) : null;
             try { PdfRasterize.ValidateImageOutputs(paths, approved); }
             catch (IOException error) { con.WriteLine(error.Message + " Use --overwrite to replace existing images."); return 2; }
             int written = 0;
@@ -2443,7 +2443,7 @@ namespace KillerPDF.Features
         // failure part way leaves either the old file or none, never a truncated one.
         private static bool CliPublishOutput(string inPath, string outPath, byte[] data, TextWriter con)
         {
-            if (string.Equals(Path.GetFullPath(inPath), Path.GetFullPath(outPath), StringComparison.OrdinalIgnoreCase))
+            if (PathCase.Same(Path.GetFullPath(inPath), Path.GetFullPath(outPath)))
             {
                 con.WriteLine("Output file cannot also be the input.");
                 return false;

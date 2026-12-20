@@ -306,6 +306,16 @@ public sealed class MergeRepairFlowTests : IDisposable
         Assert.False(PdfEngineIntegration.IsBookmarkGraphFailure(failure));
     }
 
+    [Fact]
+    public void MergingOnePdfGivesThatPdf()
+    {
+        byte[] plain = Plain();
+
+        byte[] merged = PdfEngineIntegration.MergeFiles([Write("only.pdf", plain)]);
+
+        Assert.Equal(plain, merged);
+    }
+
     // ---- R3C-022: an attachment edit costs one copy of the payload per change, not a copy per step ----
 
     [Fact]

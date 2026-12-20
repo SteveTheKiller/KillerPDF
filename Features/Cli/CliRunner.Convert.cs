@@ -48,7 +48,7 @@ namespace KillerPDF.Features
             if (epub && !CliBookLayout(options, con, out width, out height, out margin)) return 2;
 
             // Checked before the book is read, so a refused destination costs no layout work.
-            if (string.Equals(inPath, outPath, StringComparison.OrdinalIgnoreCase))
+            if (PathCase.Same(inPath, outPath))
             { con.WriteLine(CliText("Str_Convert_SameAsSource")); return 2; }
             if (!Path.GetExtension(outPath).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
             { con.WriteLine(CliText("Str_Convert_NeedsPdfName")); return 2; }
