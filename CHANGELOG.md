@@ -15,6 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - Scrolling over a page on Linux no longer opens an error window (#575).
+- On Linux, logging out or ending the app with a plain kill asks about unsaved changes, as a Windows logout does, instead of losing them.
 - On Linux, Ctrl with the wheel zooms. Shift with the wheel, a wheel tilted sideways and a sideways touchpad swipe move the page across.
 - The Find bar moves below a tool's options instead of hiding behind them, and stays whole when the window gets narrower.
 - On Linux, the open tab joins the page area without a line or a dark edge, the tab bar and sidebar have the theme's grain, dialogs have round corners, and Trash Polka's artwork shows in every dialog and menu. Text boxes in dialogs center their text, and dim while their option is off.

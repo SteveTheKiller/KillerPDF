@@ -183,6 +183,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             if (!Check.Running) CatchCrashes();
+            WatchForSessionEnd(desktop);
             desktop.MainWindow = new Shell.MainWindow(Launches());
             Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() => DeliverExternalOpen(AppPackage.LocalPath(message))));
             StartFolderAutomationIfConfigured();

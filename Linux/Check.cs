@@ -103,6 +103,7 @@ static class Check
                 else if (verb == "type") window.KeyTextInput(rest);
                 else if (verb == "menu") { Settle(30); answer = MenuShot(rest); }
                 else if (verb == "focus") answer = Focused(window);
+                else if (verb == "signal") { SendSignal(Environment.ProcessId, rest == "HUP" ? 1 : 15); Settle(300); }   // what a logout or a plain kill sends
                 else if (verb == "leftover") { Settle(30); answer = Leftover(window); if (answer != "none") failed++; }
                 else if (verb == "box") { Settle(30); answer = Boxes(window, rest); }
                 else if (verb == "colors") { Settle(30); answer = Colors(window, rest); }
@@ -125,6 +126,9 @@ static class Check
         App.DeleteTempFiles();
         return failed;
     }
+    [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "kill")]
+    private static extern int SendSignal(int pid, int signal);
+
     /// <summary>One answer to a dialog. Nothing here waits, because the dialog's own loop is what is running.</summary>
     private static string Answer(Avalonia.Controls.Window dialog, string line)
     {

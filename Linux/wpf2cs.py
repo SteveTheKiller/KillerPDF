@@ -140,8 +140,7 @@ KEEP = {
         ('        private static void DeliverExternalOpen(', '        // Release the single-instance mutex')],
     'Features/Viewer/MainWindowViewerBridge.cs': [('        internal Controls.PdfViewer.DocumentSession? ActiveSession', '        // Live gesture state, shared'), ('        private System.Threading.Tasks.Task RenderContinuousPages(', '    }\n}')],
     'Features/Viewer/MainWindowViewerStubs.cs': [('        private void RenderAllAnnotations(', '        private void PageJumpBox_KeyDown('), ('        private void ShortcutHelp_Click(', '    }\n}')],
-    'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '        internal long SessionEndingEditRevision'),
-        ('        // Whether closing now would lose changes.', '        internal bool ConfirmSessionEnding('), ('        private void CommitEditorsForClose(', '    }\n}')],
+    'Shell/WindowChrome.cs': [('        private bool SaveAllDirtyDocuments()', '    }\n}')],
     # The caption buttons and the window card's tiles. Dragging, sizing and the card's place are in Platform/MainWindow.TitleBar.cs.
     'Shell/Chrome.cs': [('        private static void SetMaximizeGlyph(', '        private bool RoundedCornersWanted()'), ('        private void MinimizeBtn_Click(', '        private void Hyperlink_RequestNavigate(')],
     'Shell/SystemMenu.cs': [('        private const int SC_SIZE ', '#if NET48 || WINDOWS\n        /// <summary>\n        /// Call from WndProc.'), ('        partial void UseSystemMenuAccessKeys(', '#if NET48 || WINDOWS\n        private void SendSysCommand(')],
@@ -198,8 +197,10 @@ CUT['Shell/ToolSearch.cs'] = [('        // Runs a command from the shortcut tabl
 LINES['Shell/ToolSearch.cs'] = [(re.compile(r'FindResource\("ChromeButton"\)'), '_windowFrame.FindResource("ChromeButton")'), (re.compile(r'^\s*LocationChanged \+='), '            PositionChanged +='),
     (re.compile(r'Reference\(VisibilityProperty'), 'Reference(UIElement.VisibilityProperty'), (re.compile(r'^\s*PreviewMouseDown \+='), '            this.PreviewMouseDown +='),
     (re.compile(r'e\.Key == Key\.System \? e\.SystemKey : e\.Key'), 'e.Key'), (re.compile(r'^\s*private \(Key Key, ModifierKeys Modifiers, Key SystemKey\)\? _syntheticShortcut;'), '')]
-# Closing asks what it asks on Windows. There is no update restart or fade here: the desktop closes the window its own way.
-CUT['Shell/WindowChrome.cs'] = CUT.get('Shell/WindowChrome.cs', []) + [('            if (App.UpdateRestartPrepared)', '            if (_tray.HideInstead(e)) return;'),('            // Fade the whole app out before it really closes', '        }\n    }\n}')]
+# Closing asks what it asks on Windows, and nothing more once a logout was answered (Platform/SessionEnd.cs). There is no update
+# restart or fade here: the desktop closes the window its own way.
+CUT['Shell/WindowChrome.cs'] = CUT.get('Shell/WindowChrome.cs', []) + [('            if (App.UpdateRestartPrepared)', '            if (Application.Current is App { SessionEndingConfirmed: true })'),
+    ('            // Second pass (our own Close after the fade)', '            if (_tray.HideInstead(e)) return;'),('            // Fade the whole app out before it really closes', '        }\n    }\n}')]
 # What another launch hands over (Platform/SingleInstance.cs). Nothing here uninstalls the app, and bringing the window forward is in Platform/MainWindow.Startup.cs.
 CUT['App.xaml.cs'] = CUT.get('App.xaml.cs', []) + [('                if (string.Equals(path, UninstallCloseCommand', '                mw.RestoreAndActivate();\n                if (!string.IsNullOrEmpty(path))')]
 CUT['Shell/ExternalOpen.cs'] = [('        public void RestoreAndActivate()', '    }\n}')]
