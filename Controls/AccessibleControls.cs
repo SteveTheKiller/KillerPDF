@@ -393,7 +393,41 @@ namespace KillerFamily.Accessibility
             UseLayoutRounding = true;
             IsHitTestVisible = false;
             Loaded += (_, _) => Apply();
+#if NET48 || WINDOWS
+            // WPF takes a focus ring away only when focus moves, so a click on the control that already has it
+            // would leave it behind. Any mouse, pen or touch press on that control hides it, and the next
+            // keyboard move brings a new one.
+            Loaded += (_, _) => HookPresses(true);
+            Unloaded += (_, _) => HookPresses(false);
+#endif
         }
+
+#if NET48 || WINDOWS
+        private UIElement? _pressed;
+
+        private void HookPresses(bool on)
+        {
+            if (_pressed != null)
+            {
+                _pressed.PreviewMouseDown -= HideOnPress;
+                _pressed.PreviewStylusDown -= HideOnPress;
+                _pressed.PreviewTouchDown -= HideOnPress;
+                _pressed = null;
+            }
+            if (!on) return;
+            for (DependencyObject? d = this; d != null; d = VisualTreeHelper.GetParent(d))
+            {
+                if (d is not System.Windows.Documents.Adorner adorner) continue;
+                _pressed = adorner.AdornedElement;
+                _pressed.PreviewMouseDown += HideOnPress;
+                _pressed.PreviewStylusDown += HideOnPress;
+                _pressed.PreviewTouchDown += HideOnPress;
+                return;
+            }
+        }
+
+        private void HideOnPress(object sender, System.Windows.Input.InputEventArgs e) => Visibility = Visibility.Hidden;
+#endif
 
         internal double Inset
         {
@@ -404,14 +438,21 @@ namespace KillerFamily.Accessibility
         /// <summary>The ring's color, chosen when it loads.</summary>
         internal Brush? Stroke { get; private set; }
 
+        /// <summary>98SE keeps the dotted outline of Windows 98, and High Contrast the system's own look.</summary>
+        internal bool Dotted { get; private set; }
+
         internal double StrokeThickness => 1;
 
-        /// <summary>One pixel on, one pixel off.</summary>
+        /// <summary>One pixel on, one pixel off, for the dotted ring.</summary>
         internal DoubleCollection DashArray { get; } = new DoubleCollection { 1, 1 };
 
         private void Apply()
         {
             Stroke = RingBrush();
+            Dotted = TryFindResource("RetroTabJoinVisibility") is Visibility.Visible;
+#if NET48 || WINDOWS
+            Dotted |= SystemParameters.HighContrast;
+#endif
             double radius = TryFindResource("ControlCornerRadius") is CornerRadius corner ? corner.TopLeft : 0;
             // An outline inside the control sits on a smaller curve, one outside it on a larger one.
             _radius = radius <= 0 ? 0 : Math.Max(0, radius - Inset);
@@ -425,21 +466,75 @@ namespace KillerFamily.Accessibility
         {
             if (Stroke == null) return;
             var dpi = VisualTreeHelper.GetDpi(this);
-            double px = StrokeThickness / dpi.DpiScaleX, py = StrokeThickness / dpi.DpiScaleY;
-            int w = (int)Math.Round(ActualWidth / px), h = (int)Math.Round(ActualHeight / py);
+            // The ring's size in device pixels. A field on a zoomed page, or a control under the app's own
+            // scale, sits inside a scale transform, so it is measured through the whole transform. Dividing
+            // the ring by its own whole pixel count puts the far edges exactly on the bounds; a pixel size
+            // taken from a small sample drifts over a long edge into a gray half-tone or broken dots.
+            double deviceWidth = ActualWidth * dpi.DpiScaleX, deviceHeight = ActualHeight * dpi.DpiScaleY;
+            double ox = 0, oy = 0, startX = 0, startY = 0;
+#if NET48 || WINDOWS
+            if (PresentationSource.FromVisual(this)?.RootVisual is Visual root && !ReferenceEquals(root, this) && root.IsAncestorOf(this))
+            {
+                var bounds = TransformToAncestor(root).TransformBounds(new Rect(RenderSize));
+                if (bounds.Width > 0) deviceWidth = bounds.Width * dpi.DpiScaleX;
+                if (bounds.Height > 0) deviceHeight = bounds.Height * dpi.DpiScaleY;
+            }
+#else
+            if (Avalonia.Controls.TopLevel.GetTopLevel(this) is { } top && Avalonia.VisualExtensions.TransformToVisual(this, top) is { } toTop)
+            {
+                deviceWidth = ActualWidth * Math.Abs(toTop.M11) * dpi.DpiScaleX;
+                deviceHeight = ActualHeight * Math.Abs(toTop.M22) * dpi.DpiScaleY;
+                var origin = toTop.Transform(new Point(0, 0));
+                startX = origin.X * dpi.DpiScaleX;
+                startY = origin.Y * dpi.DpiScaleY;
+            }
+#endif
+            int w = (int)Math.Round(deviceWidth), h = (int)Math.Round(deviceHeight);
             if (w < 3 || h < 3) return;
+            double px = ActualWidth / w * StrokeThickness, py = ActualHeight / h * StrokeThickness;
+#if !(NET48 || WINDOWS)
+            // Avalonia does not snap a control to whole device pixels, so a field on a zoomed page can start
+            // partway into one. Here the ring starts on the nearest whole pixel and steps exactly one pixel at a
+            // time; otherwise every line would be split across two pixels as a pair of half-tones.
+            px = ActualWidth / deviceWidth * StrokeThickness;
+            py = ActualHeight / deviceHeight * StrokeThickness;
+            ox = (Math.Round(startX) - startX) * px;
+            oy = (Math.Round(startY) - startY) * py;
+#endif
             int skip = _radius > 0 ? 1 : 0;
+            if (!Dotted && w >= 7 && h >= 7)
+            {
+                // As Windows 11 draws it: black on the outer pixel, the ring two pixels deep, white on the inner
+                // pixel, so it reads on a white page, a dark page and every theme. The black pixel sits one
+                // pixel outside the ring's bounds, in the gap the outline leaves to the control's edge, so the
+                // whole ring reaches no further in than three pixels and covers no text. Each line is a closed
+                // rectangle, corners included, so the black never reads as a shadow along two sides.
+                Frame(dc, Brushes.Black, -1, px, py, ox, oy, w, h);
+                Frame(dc, Stroke, 0, px, py, ox, oy, w, h);
+                Frame(dc, Stroke, 1, px, py, ox, oy, w, h);
+                Frame(dc, Brushes.White, 2, px, py, ox, oy, w, h);
+                return;
+            }
             int step = (int)(DashArray[0] + DashArray[1]);
             for (int x = skip; x < w - skip; x += step)
             {
-                dc.DrawRectangle(Stroke, null, new Rect(x * px, 0, px, py));
-                dc.DrawRectangle(Stroke, null, new Rect(x * px, (h - 1) * py, px, py));
+                dc.DrawRectangle(Stroke, null, new Rect(ox + x * px, oy, px, py));
+                dc.DrawRectangle(Stroke, null, new Rect(ox + x * px, oy + (h - 1) * py, px, py));
             }
             for (int y = 1 + skip + 1; y < h - 1 - skip; y += step)
             {
-                dc.DrawRectangle(Stroke, null, new Rect(0, y * py, px, py));
-                dc.DrawRectangle(Stroke, null, new Rect((w - 1) * px, y * py, px, py));
+                dc.DrawRectangle(Stroke, null, new Rect(ox, oy + y * py, px, py));
+                dc.DrawRectangle(Stroke, null, new Rect(ox + (w - 1) * px, oy + y * py, px, py));
             }
+        }
+
+        // One whole-pixel rectangle outline, so many device pixels in from the ring's bounds.
+        private static void Frame(DrawingContext dc, Brush brush, int i, double px, double py, double ox, double oy, int w, int h)
+        {
+            dc.DrawRectangle(brush, null, new Rect(ox + i * px, oy + i * py, (w - 2 * i) * px, py));
+            dc.DrawRectangle(brush, null, new Rect(ox + i * px, oy + (h - 1 - i) * py, (w - 2 * i) * px, py));
+            dc.DrawRectangle(brush, null, new Rect(ox + i * px, oy + (i + 1) * py, px, (h - 2 * i - 2) * py));
+            dc.DrawRectangle(brush, null, new Rect(ox + (w - 1 - i) * px, oy + (i + 1) * py, px, (h - 2 * i - 2) * py));
         }
 
         private Brush RingBrush()

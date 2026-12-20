@@ -24,6 +24,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Android, messages appear above the page counter instead of covering it.
 - On Android, a form's totals update when a field they count changes, as on Windows.
 
+### Changed
+
+- The keyboard focus outline is easier to see: an accent ring with a black edge outside and a white edge inside, like Windows 11, crisp on white paper, a dark page and every theme. 98SE keeps its dotted outline. A click hides it, and it now shows on Linux too.
+
 ### Added
 
 - Buttons in a form work on Windows, Linux and Android: one that opens a web or mail address, goes to a page or resets the form does so when it is clicked, tapped or pressed with Enter or Space. A reset clears only the fields the button names and can be undone. A button that runs a script, sends or imports form data or starts a program only says that it was not run.

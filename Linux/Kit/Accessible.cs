@@ -16,13 +16,23 @@ internal static class AccessibleControls
     {
         if (_initialized) return;
         _initialized = true;
-        Avalonia.Controls.Control.FocusAdornerProperty.OverrideDefaultValue<TemplatedControl>(new FuncTemplate<Avalonia.Controls.Control>(Ring));
+        Avalonia.Controls.Control.FocusAdornerProperty.OverrideDefaultValue<TemplatedControl>(RingTemplate);
+        // A control that sets no FocusAdorner of its own takes its adorner layer's default, not the property's
+        // default value, so the family ring replaces the theme's default there. A control that sets its own keeps it.
+        // The layer is made on the first keyboard focus, and the theme fills in its default as it arrives, so the
+        // ring goes in at that moment, before the focused control asks for it.
+        AdornerLayer.DefaultFocusAdornerProperty.Changed.AddClassHandler<AdornerLayer>((layer, _) =>
+        {
+            if (!ReferenceEquals(layer.DefaultFocusAdorner, RingTemplate)) layer.DefaultFocusAdorner = RingTemplate;
+        });
         // The same rule as on Windows: an icon button reads as its tooltip.
         Avalonia.Controls.Control.LoadedEvent.AddClassHandler<ContentControl>((control, _) => Name(control));
         Avalonia.Controls.ToolTip.TipProperty.Changed.AddClassHandler<ContentControl>((control, _) => Name(control));
     }
 
     internal static Style? FocusStyleFor(Avalonia.Controls.Control control) => null;
+
+    private static readonly FuncTemplate<Avalonia.Controls.Control> RingTemplate = new(Ring);
 
     private static Avalonia.Controls.Control Ring()
     {
