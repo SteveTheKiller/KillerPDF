@@ -260,7 +260,8 @@ static class Program
         System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.TextWriterTraceListener(Console.Error));
         if (args.Length > 1 && args[0] == "--check") return Check.Run(args[1]);
         if (args.Length > 1 && args[0] == "--check-live") return Check.Run(args[1], live: true);
-        if (Features.CliRunner.TryRunCli(args, out int result)) return result;
+        // A leading -- says that everything after it is a file to open, even a name that starts with a dash.
+        if (!(args.Length > 0 && args[0] == "--") && Features.CliRunner.TryRunCli(args, out int result)) return result;
         App.Instance = SingleInstance.Claim([.. App.Launches().Select(App.Forwarded)], out bool failed);
         if (App.Instance is null)
         {

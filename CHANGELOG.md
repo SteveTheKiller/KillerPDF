@@ -17,6 +17,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - Scrolling over a page on Linux no longer opens an error window (#575).
 - On Linux, Chinese, Japanese and Korean text in a PDF that doesn't include its font is drawn with the system's own CJK fonts, such as Noto CJK, instead of the page failing to render, and typed text uses the face for its own language.
+- On Linux, `killerpdf -- file.pdf` opens the file instead of printing the help.
 - On Linux, Ctrl+Shift+X opens Guided tasks and Ctrl+Shift+M opens Macros, instead of doing nothing or cutting a selected picture.
 - On Linux, logging out or ending the app with a plain kill asks about unsaved changes, as a Windows logout does, instead of losing them.
 - On Linux, Ctrl with the wheel zooms. Shift with the wheel, a wheel tilted sideways and a sideways touchpad swipe move the page across.
