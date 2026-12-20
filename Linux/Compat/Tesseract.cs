@@ -11,15 +11,17 @@ public readonly record struct Rect(int X1, int Y1, int X2, int Y2);
 
 public sealed class TesseractException(string message) : Exception(message);
 
-/// <summary>Finds the distribution's Tesseract 5. Its file is named after the major version, or after the minor one too. The
-/// Android app (Screens) brings its own, built as libtesseract.so (third_party/Tesseract).</summary>
+/// <summary>Finds Tesseract 5. Both apps bring their own, built as libtesseract.so (third_party/Tesseract): the desktop one
+/// sits beside the app. A desktop build without it falls back to the distribution's, named after the major version or the
+/// minor one too.</summary>
 internal static partial class Library
 {
     internal const string Name = "killerpdf-tesseract";
     private static readonly Lazy<IntPtr> Handle = new(() =>
     {
         string[] names = OperatingSystem.IsAndroid() ? ["libtesseract.so"]
-            : ["libtesseract.so.5", .. Enumerable.Range(0, 10).Reverse().Select(minor => $"libtesseract.so.5.{minor}")];
+            : [Path.Combine(AppContext.BaseDirectory, "libtesseract.so"), "libtesseract.so.5",
+               .. Enumerable.Range(0, 10).Reverse().Select(minor => $"libtesseract.so.5.{minor}")];
         foreach (string name in names)
             if (NativeLibrary.TryLoad(name, out IntPtr handle)) return handle;
         return IntPtr.Zero;

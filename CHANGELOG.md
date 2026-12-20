@@ -31,6 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Changed
 
+- On Linux, reading scanned pages works out of the box: every package brings its own Tesseract instead of needing the distribution's.
 - The keyboard focus outline is easier to see: an accent ring with a black edge outside and a white edge inside, like Windows 11, crisp on white paper, a dark page and every theme. 98SE keeps its dotted outline. A click hides it, it now shows on Linux too, and the footer makes room for it around the zoom box.
 
 ### Added

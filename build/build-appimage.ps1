@@ -43,7 +43,7 @@ foreach ($name in 'openjp2.dll', 'KillerPdf.Engine.xml', 'createdump', 'libmscor
     $path = Join-Path $app $name
     if ([IO.File]::Exists($path)) { [IO.File]::Delete($path) }
 }
-foreach ($name in 'KillerPDF', 'KillerPDF.dll', 'KillerPdf.Engine.dll', 'libopenjp2.so', 'libSkiaSharp.so', 'libHarfBuzzSharp.so', 'libonnxruntime.so', 'libcoreclr.so') {
+foreach ($name in 'KillerPDF', 'KillerPDF.dll', 'KillerPdf.Engine.dll', 'libopenjp2.so', 'libtesseract.so', 'libSkiaSharp.so', 'libHarfBuzzSharp.so', 'libonnxruntime.so', 'libcoreclr.so') {
     if (-not [IO.File]::Exists((Join-Path $app $name))) { throw "The publish left out $name." }
 }
 
@@ -52,6 +52,7 @@ $licenses = Join-Path $appDir 'usr\share\doc\killerpdf'
 New-Item -ItemType Directory -Force -Path $licenses | Out-Null
 Copy-Item (Join-Path $projectDir 'LICENSE'), (Join-Path $projectDir 'engine\THIRD-PARTY-NOTICES.txt'), (Join-Path $source 'THIRD-PARTY-NOTICES-LINUX.txt') $licenses
 Copy-Item (Join-Path $projectDir 'third_party\AppImage\LICENSE.txt') (Join-Path $licenses 'appimage-runtime-LICENSE.txt')
+Copy-Item (Join-Path $projectDir 'third_party\Tesseract\LICENSE-tesseract.txt'), (Join-Path $projectDir 'third_party\Tesseract\LICENSE-leptonica.txt') $licenses
 $packages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget\packages' }
 $deps = [IO.File]::ReadAllText((Join-Path $app 'KillerPDF.deps.json')) | ConvertFrom-Json
 foreach ($library in $deps.libraries.PSObject.Properties) {

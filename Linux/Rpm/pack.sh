@@ -39,7 +39,7 @@ Requires: (@ICU@)
 Requires: libssl.so.3()(64bit), libfontconfig.so.1()(64bit), libX11.so.6()(64bit), libICE.so.6()(64bit), libSM.so.6()(64bit)
 Requires: libXcursor.so.1()(64bit), libXext.so.6()(64bit), libXfixes.so.3()(64bit), libXi.so.6()(64bit), libXrandr.so.2()(64bit)
 Recommends: cups-client, sane-backends, xdg-utils, liberation-fonts
-Recommends: libtesseract.so.5()(64bit), libnss3.so()(64bit)
+Recommends: libnss3.so()(64bit)
 Recommends: (google-noto-sans-fonts or noto-sans-fonts)
 Recommends: (google-noto-sans-cjk-fonts or noto-sans-cjk-fonts)
 

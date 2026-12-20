@@ -27,7 +27,7 @@ glibc=$(objdump -T "$app/KillerPDF" "$app"/*.so | grep -oP 'GLIBC_\K[0-9.]+' | s
 # Ubuntu 22.04 has 2.35 and Debian 12 has 2.36.
 dpkg --compare-versions "$glibc" le 2.35 || { echo "The app needs glibc $glibc, which Ubuntu 22.04 does not have." >&2; exit 1; }
 # Most of these are opened by name while the app runs, so nothing in the files lists them. Recommended are printing, scanning,
-# OCR, the certificates Firefox and Chrome keep, and fonts for the scripts the app's own fonts do not have.
+# the certificates Firefox and Chrome keep, and fonts for the scripts the app's own fonts do not have. OCR brings its own.
 cat > "$root/DEBIAN/control" <<EOF
 Package: killerpdf
 Version: $version
@@ -38,7 +38,7 @@ Priority: optional
 Homepage: https://killerpdf.net
 Installed-Size: $(du -sk "$root/opt" "$root/usr" | awk '{ total += $1 } END { print total }')
 Depends: libc6 (>= $glibc), libgcc-s1, libstdc++6, ca-certificates, tzdata, libfontconfig1, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu70, libssl3t64 | libssl3, libx11-6, libice6, libsm6, libxcursor1, libxext6, libxfixes3, libxi6, libxrandr2
-Recommends: cups-client, sane-utils, libtesseract5, libnss3, xdg-utils, fonts-liberation, fonts-noto-core, fonts-noto-cjk
+Recommends: cups-client, sane-utils, libnss3, xdg-utils, fonts-liberation, fonts-noto-core, fonts-noto-cjk
 Description: PDF editor
  KillerPDF views, edits, annotates, merges, splits, compares, redacts and
  signs PDF files, fills in forms, reads text from scans, and compresses,

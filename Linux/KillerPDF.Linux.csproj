@@ -35,6 +35,8 @@
     <ProjectReference Include="..\engine\KillerPdf.Engine\KillerPdf.Engine.csproj" />
     <!-- The engine picks its JPEG 2000 library by the machine that builds it, so a build made on Windows has to bring Linux's. -->
     <None Include="..\third_party\OpenJPEG\linux-x64\libopenjp2.so" Link="libopenjp2.so" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Our own Tesseract with Leptonica in it, for reading scanned pages (third_party\Tesseract\VENDORING.md). -->
+    <None Include="..\third_party\Tesseract\linux-x64\libtesseract.so" Link="libtesseract.so" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- The desktop's own start: the window, the command line and the scripted check. Everything else is KillerPDF.Avalonia.targets,
        which the Android app imports too. -->

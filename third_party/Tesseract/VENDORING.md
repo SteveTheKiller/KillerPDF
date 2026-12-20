@@ -1,10 +1,10 @@
 # Tesseract
 
-The Android app reads scanned pages with Tesseract, called through its C interface
-(`Linux/Compat/Tesseract.cs`). Upstream has no Android build, so both libraries are built from the
-release sources. Each `libtesseract.so` is one library with Leptonica and the C++ runtime linked in.
-Neither ships in the Windows or Linux app: Windows uses the Tesseract NuGet package and Linux the
-distribution's own library.
+The Android and Linux apps read scanned pages with Tesseract, called through its C interface
+(`Linux/Compat/Tesseract.cs`). Upstream has no Android build and the distributions' own differ by
+version, so all three libraries are built from the release sources. Each `libtesseract.so` is one
+library with Leptonica and the C++ runtime linked in. Windows uses the Tesseract NuGet package
+instead.
 
 | Source | Archive SHA-256 |
 |---|---|
@@ -14,6 +14,8 @@ distribution's own library.
 - Licenses: Tesseract is Apache-2.0 (`LICENSE-tesseract.txt`), Leptonica is BSD-2-Clause
   (`LICENSE-leptonica.txt`). Both texts are from the release archives.
 - Toolchain: NDK 29.0.14206865 and CMake 4.1.2 with Ninja, for `arm64-v8a` and `x86_64`.
+
+## Android
 
 Both builds share `-G Ninja -DCMAKE_TOOLCHAIN_FILE=<ndk>/build/cmake/android.toolchain.cmake
 -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release
@@ -47,3 +49,48 @@ is aligned to `0x4000`). All twenty C functions the binding imports are exported
 |---|---|---|---|
 | `android-arm64/libtesseract.so` | `arm64-v8a` | 5,468,768 | `CE20E3A604CA5D2B4AF02BF68BD188F313E0C1DF877B06FE0D5E53411FA3DCA0` |
 | `android-x64/libtesseract.so` | `x86_64` | 5,675,928 | `86DFC0CEE05843963138AEE21A08435AA6166918469F2A545DA8B2CFE0650D65` |
+
+## Linux
+
+The Linux library has to load on the oldest system the packages support, Ubuntu 22.04 with
+glibc 2.35, so it is built there: a WSL `Ubuntu-22.04` used only for this, with
+`apt-get install build-essential cmake ninja-build` (GCC 11.4.0, CMake 3.22.1, Ninja 1.10.1). The
+deb package's own check refuses any bundled library that needs a newer glibc.
+
+Check both archives against the hashes above first, then, from the folder they were unpacked in:
+
+```bash
+cmake -S leptonica-1.87.0 -B build-leptonica -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_SHARED_LIBS=OFF -DBUILD_PROG=OFF -DSW_BUILD=OFF \
+  -DENABLE_ZLIB=OFF -DENABLE_PNG=OFF -DENABLE_GIF=OFF -DENABLE_JPEG=OFF -DENABLE_TIFF=OFF \
+  -DENABLE_WEBP=OFF -DENABLE_OPENJPEG=OFF -DCMAKE_INSTALL_PREFIX="$PWD/leptonica-prefix"
+cmake --build build-leptonica && cmake --install build-leptonica
+cmake -S tesseract-5.5.5 -B build-tesseract -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_SHARED_LIBS=ON -DBUILD_TRAINING_TOOLS=OFF \
+  -DBUILD_TESTS=OFF -DGRAPHICS_DISABLED=ON -DDISABLED_LEGACY_ENGINE=ON -DDISABLE_TIFF=ON \
+  -DLEPT_TIFF_RESULT=1 -DDISABLE_ARCHIVE=ON -DDISABLE_CURL=ON -DOPENMP_BUILD=OFF -DSW_BUILD=OFF \
+  -DENABLE_CCACHE=OFF -DENABLE_PRECOMPILED_HEADERS=OFF -DINSTALL_CONFIGS=OFF \
+  -DLeptonica_DIR="$PWD/leptonica-prefix/lib/cmake/leptonica" \
+  -DCMAKE_CXX_FLAGS=-DTESSERACT_IMAGEDATA_AS_PIX \
+  "-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL"
+cmake --build build-tesseract --target libtesseract
+cp build-tesseract/libtesseract.so.5.5.5 libtesseract.so
+strip --strip-unneeded libtesseract.so
+```
+
+- Leptonica and Tesseract take the same options as on Android, without the NDK's.
+- `-static-libstdc++ -static-libgcc` link the C++ runtime in, as `c++_static` does on Android, and
+  `--exclude-libs,ALL` keeps its symbols and Leptonica's private, so only Tesseract's C interface
+  is exported.
+- `TESSERACT_IMAGEDATA_AS_PIX` keeps each text line as a picture in memory. Without it, Tesseract
+  encodes every line as a PNG, which this Leptonica cannot do, and prints a warning before it falls
+  back to another format.
+
+The library needs only `libc` and `libm`, its newest glibc symbol is `GLIBC_2.34`, and its soname
+is `libtesseract.so.5.5`; the app loads it by path, so the name does not matter. All twenty C functions the binding imports are exported. The Linux csproj
+copies it beside the app, where `Linux/Compat/Tesseract.cs` looks first, and `build/build-appimage.ps1`
+puts both license texts in `usr/share/doc/killerpdf`, from where every package takes them.
+
+| File | ABI | Size | Library SHA-256 |
+|---|---|---|---|
+| `linux-x64/libtesseract.so` | `x86_64` | 6,068,664 | `D4B99102066F0BEE6B48013E63DB4B1937675F51D9B66F7F215242A8BC7F0A15` |
