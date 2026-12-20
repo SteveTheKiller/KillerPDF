@@ -24,6 +24,9 @@
 
   <ItemGroup>
     <Compile Include="..\Controls\MotifPlacement.cs" Link="Controls\MotifPlacement.cs" />
+    <Compile Include="..\Controls\TabTitleScroll.cs" Link="Controls\TabTitleScroll.cs" />
+    <Compile Include="..\Services\BidiText.cs" Link="Services\BidiText.cs" />
+    <Compile Include="..\Services\GradientPoint.cs" Link="Services\GradientPoint.cs" />
     <Compile Include="..\Services\LayoutDirection.cs" Link="Services\LayoutDirection.cs" />
     <Compile Include="..\Services\LineEnd.cs" Link="Services\LineEnd.cs" />
     <Compile Include="..\Services\PageCardLayout.cs" Link="Services\PageCardLayout.cs" />

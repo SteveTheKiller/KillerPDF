@@ -26,7 +26,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Printing several two-sided copies with `--print` starts each copy on a fresh sheet.
 - Copying a label on a page that is itself turned gives the text in reading order instead of backwards (#560).
 - A saved text field preset keeps its colors instead of turning them black. If you saved more than one preset before this version, set the older ones' colors again.
-- Hebrew typed into a form field is no longer drawn backward. In right-to-left languages, arrows point the way they go and the footer's page size reads in the right order.
+- Hebrew typed into a form field is no longer drawn backward. In right-to-left languages, arrows point the way they go, the footer's page size reads in the right order, and a tab title too long for its tab shows its beginning.
 - Shift+Enter on PDFs in File Explorer opens them in a new window without holding Shift until KillerPDF starts (#513). A very quick tap can still be missed when KillerPDF is installed for one user.
 - Split view opens with equal panes and stays sharp when resized, and the title, sidebar and footer follow the document you are in.
 - In a comparison, next and previous scroll to the difference, and ending it returns to the page you were on.

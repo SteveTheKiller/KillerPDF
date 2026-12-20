@@ -53,13 +53,13 @@ LINES = {
     'Controls/GrainTexture.cs': [(re.compile(r'nameof\(ImageBrush\.ImageSource\)'), 'nameof(ImageBrush.Source)')],
     'Controls/RetroTabBorder.cs': [(re.compile(r'linear\.RelativeTransform\.Value\.IsIdentity && linear\.Transform\.Value\.IsIdentity'), 'linear.Transform == null'),
         (re.compile(r'linear\.(Start|End)Point\b(?!\.)'), r'linear.\1Point.Point')],
+    'Controls/TabTitleScroll.cs': [(re.compile(r'KillerPDF\.Services\.GradientPoint\.'), 'GradientPoint.')],
     'Controls/TrashPolkaInk.cs': [(re.compile(r'var dir = b - a;'), 'Vector dir = b - a;'), (re.compile(r'PushOpacityMask\(fade\)'), 'PushOpacityMask(fade, r)')],
     'Controls/Viewer/PdfViewer.Annotations.cs': [(re.compile(r'to\.PointFromScreen\(from\.PointToScreen\((r\.\w+)\)\)'), r'GradientPoint.Across(from, to, \1)')],
     'Controls/Viewer/PdfViewer.Forms.cs': [(re.compile(r'new Style\(typeof\(ComboBoxItem\), TryFindResource\("DarkComboItem"\) as Style\)'), 'new Avalonia.Styling.ControlTheme(typeof(ComboBoxItem)) { BasedOn = TryFindResource("DarkComboItem") as Avalonia.Styling.ControlTheme }')],
 }
 # Parts a file carries for screens this build does not have yet. The lines stay, empty, so every line number still matches.
-CUT = {'Controls/TabTitleScroll.cs': [('        public static void PlayWhenShown(', '        private static void OnLeave(')],
-       # The app-wide wheel hook is WPF's; only the size of a step is shared.
+CUT = {# The app-wide wheel hook is WPF's; only the size of a step is shared.
        'Controls/WheelScroll.cs': [('        private static bool _registered;', '        /// <summary>Pixels one wheel movement scrolls.'), ('        private static void OnWheel(', '    }\n}')]}
 # A picture made from raw pixels: no GDI+ here, the toolkit takes them as they are.
 CUT['Models/PageThumbnailVm.cs'] = [('        private static BitmapFrame? EncodeToBitmapSource(', '    }\n}')]

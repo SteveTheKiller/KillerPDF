@@ -69,13 +69,27 @@ namespace KillerPDF.Controls
         private static void OnClipSizeChanged(object sender, SizeChangedEventArgs e)
         {
             if (sender is not Border clip || TitleIn(clip) is not TextBlock title) return;
+            FollowText(clip, title);
             UpdateFade(clip, title);
             if (GetHoverSource(clip) is not { IsMouseOver: true }) Reset(title, animate: false);
         }
 
         /// <summary>
-        /// Fades the title's cut-off end: the right edge at rest, the left edge while it is scrolled
-        /// to its end, so the last letters show in full and the hidden start fades instead.
+        /// A cut-off title runs the way its own text reads, whatever the window's direction. In a right-to-left
+        /// window the clip holds on to the title's right end, which is where an English title finishes, so its
+        /// beginning was the part cut off. One that fits keeps the window's direction and its place in the tab.
+        /// </summary>
+        private static void FollowText(Border clip, TextBlock title)
+        {
+            if (Overflow(clip, title) > 0 && KillerPDF.Services.BidiText.ReadsRightToLeft(title.Text) is { } rightToLeft)
+                clip.FlowDirection = rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            else
+                clip.ClearValue(FrameworkElement.FlowDirectionProperty);
+        }
+
+        /// <summary>
+        /// Fades the title's cut-off end, which is the right edge for a title that reads left to right. While it is
+        /// scrolled to its end the other edge fades, so the last letters show in full and the hidden start fades instead.
         /// </summary>
         private static void UpdateFade(Border clip, TextBlock title, bool scrolled = false)
         {
@@ -86,7 +100,7 @@ namespace KillerPDF.Controls
                 return;
             }
             double edge = FadeWidth / width;
-            var mask = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+            var mask = new LinearGradientBrush { StartPoint = KillerPDF.Services.GradientPoint.At(0, 0), EndPoint = KillerPDF.Services.GradientPoint.At(1, 0) };
             mask.GradientStops.Add(new GradientStop(scrolled ? Colors.Transparent : Colors.Black, 0));
             mask.GradientStops.Add(new GradientStop(Colors.Black, scrolled ? edge : 1 - edge));
             mask.GradientStops.Add(new GradientStop(scrolled ? Colors.Black : Colors.Transparent, 1));
@@ -114,6 +128,7 @@ namespace KillerPDF.Controls
             Shift(title).BeginAnimation(TranslateTransform.XProperty, slide);
         }
 
+#if NET48 || WINDOWS
         /// <summary>
         /// For a card header line (CardBuilder.LineScroll): a second after the clip is shown, a cut-off line
         /// scrolls to its end, holds there, and slides back, so the whole line is read without hovering
@@ -127,6 +142,9 @@ namespace KillerPDF.Controls
                 wait.Tick += (_, _) =>
                 {
                     wait.Stop();
+                    // The run starts on its own, so it honors Windows' animation effects switch; a
+                    // hover still scrolls the line, because the user asked for that motion.
+                    if (!SystemParameters.ClientAreaAnimation) return;
                     if (!clip.IsVisible || TitleIn(clip) is not TextBlock title || GetHoverSource(clip) is { IsMouseOver: true }) return;
                     double overflow = Overflow(clip, title);
                     if (overflow <= 0) return;
@@ -151,6 +169,25 @@ namespace KillerPDF.Controls
                 wait.Start();
             };
         }
+#else
+        /// <summary>The same trip to the end and back, as three timed steps: Avalonia has no key-framed clock to ask.</summary>
+        public static void PlayWhenShown(Border clip) => clip.Loaded += async (_, _) =>
+        {
+            await System.Threading.Tasks.Task.Delay(1000);
+            if (!clip.IsVisible || TitleIn(clip) is not TextBlock title || GetHoverSource(clip) is { IsMouseOver: true }) return;
+            double overflow = Overflow(clip, title);
+            if (overflow <= 0) return;
+            var there = TimeSpan.FromSeconds(overflow / PixelsPerSecond);
+            Shift(title).BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-overflow, there) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+            await System.Threading.Tasks.Task.Delay(there);
+            if (GetHoverSource(clip) is { IsMouseOver: true }) return;
+            UpdateFade(clip, title, scrolled: true);
+            await System.Threading.Tasks.Task.Delay(1500);
+            if (GetHoverSource(clip) is { IsMouseOver: true }) return;
+            UpdateFade(clip, title);
+            Reset(title, animate: true);
+        };
+#endif
 
         private static void OnLeave(object sender, MouseEventArgs e)
         {

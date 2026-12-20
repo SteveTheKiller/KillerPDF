@@ -46,6 +46,8 @@
     <Shared Include="$(KpRoot)Shell\AppSettings.cs;$(KpRoot)Controls\AppSettingsDialog.cs;$(KpRoot)Shell\About.cs;$(KpRoot)Shell\About.Extras.cs;$(KpRoot)Shell\WhatsNew.cs;$(KpRoot)Features\About\*.cs" />
     <Shared Remove="$(KpRoot)Features\About\IUpdateRestartHandoff.cs;$(KpRoot)Features\About\InstalledUpdateCommand.cs" />
     <Shared Remove="$(KpRoot)Services\CodeSignature.cs;$(KpRoot)Services\ReleaseIdentity.cs;$(KpRoot)Services\ExecutableDeployment.cs;$(KpRoot)Services\ShippedLanguages.cs" />
+    <!-- Compat/Missing.cs has this build's GradientPoint. -->
+    <Shared Remove="$(KpRoot)Services\GradientPoint.cs" />
     <!-- The print window. Compat/Printing.cs answers for the printers through CUPS. -->
     <Shared Include="$(KpRoot)Controls\PrintPreviewWindow.cs" />
     <!-- The command line. Platform/CommandLine.cs has the parts that differ here, and says what is not in yet. -->
