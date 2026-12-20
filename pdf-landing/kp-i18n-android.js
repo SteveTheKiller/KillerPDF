@@ -2,11 +2,13 @@
 // Arabic, Hebrew, Persian, Urdu, Hindi and Indonesian arrive in their own files the first time they are
 // picked (kp-i18n-load.js), so their strings are added right after that file loads, not before.
 (function () {
-  var keys = ["and_h", "and_get", "and_p", "and_tools_t", "and_tools_d", "and_scan_t", "and_scan_d", "and_sign_t", "and_sign_d",
+  // and_get is the hero button and and_dl the section's own button. Only their English differs.
+  var keys = ["and_h", "and_get", "and_dl", "and_p", "and_tools_t", "and_tools_d", "and_scan_t", "and_scan_d", "and_sign_t", "and_sign_d",
     "and_look_t", "and_look_d", "and_req", "and_save", "shot_and_marks", "shot_and_tools", "shot_and_form"];
   var texts = {
   "es": [
     "Todas las herramientas, en tu teléfono",
+    "Descargar para Android",
     "Descargar para Android",
     "KillerPDF para Android es un editor, no solo un visor. Anota, rellena, firma y reordena PDF estés donde estés.",
     "Las herramientas de Windows",
@@ -26,6 +28,7 @@
   "fr": [
     "Tous les outils, sur votre téléphone",
     "Télécharger pour Android",
+    "Télécharger pour Android",
     "KillerPDF pour Android est un éditeur, pas seulement une visionneuse. Annotez, remplissez, signez et réorganisez vos PDF où que vous soyez.",
     "Les outils de Windows",
     "Caviardez, tamponnez, mesurez, protégez et exportez, chaque outil sur son propre écran pensé pour le doigt. Le téléphone ouvre un PDF à la fois ; la vue partagée, les onglets et la comparaison restent réservés à l'ordinateur.",
@@ -43,6 +46,7 @@
   ],
   "de": [
     "Alle Werkzeuge, auf Ihrem Handy",
+    "Für Android herunterladen",
     "Für Android herunterladen",
     "KillerPDF für Android ist ein Editor, nicht nur ein Betrachter. Markieren, ausfüllen, unterschreiben und neu anordnen: Sie bearbeiten PDFs, wo immer Sie sind.",
     "Die Werkzeuge aus Windows",
@@ -62,6 +66,7 @@
   "it": [
     "Tutti gli strumenti, sul telefono",
     "Scarica per Android",
+    "Scarica per Android",
     "KillerPDF per Android è un editor, non solo un visualizzatore. Annota, compila, firma e riordina i PDF ovunque ti trovi.",
     "Gli strumenti di Windows",
     "Oscura, timbra, misura, proteggi ed esporta, ognuno nella propria schermata pensata per il dito. Il telefono apre un PDF alla volta; vista divisa, schede e confronto restano solo sul computer.",
@@ -79,6 +84,7 @@
   ],
   "pt": [
     "Todas as ferramentas, no seu celular",
+    "Baixar para Android",
     "Baixar para Android",
     "O KillerPDF para Android é um editor, não só um visualizador. Anote, preencha, assine e reorganize PDFs onde você estiver.",
     "As ferramentas do Windows",
@@ -98,6 +104,7 @@
   "pl": [
     "Wszystkie narzędzia w telefonie",
     "Pobierz na Androida",
+    "Pobierz na Androida",
     "KillerPDF na Androida to edytor, a nie tylko przeglądarka. Zaznaczaj, wypełniaj, podpisuj i porządkuj pliki PDF, gdziekolwiek jesteś.",
     "Narzędzia z Windows",
     "Redaguj poufne treści, stempluj, mierz, zabezpieczaj i eksportuj, każde na osobnym ekranie wygodnym dla palca. Telefon otwiera jeden PDF naraz; widok podzielony, karty i porównywanie są tylko na komputerze.",
@@ -115,6 +122,7 @@
   ],
   "cs": [
     "Všechny nástroje v telefonu",
+    "Stáhnout pro Android",
     "Stáhnout pro Android",
     "KillerPDF pro Android je editor, ne jen prohlížeč. Označujte, vyplňujte, podepisujte a přeskupujte PDF, ať jste kdekoli.",
     "Nástroje z Windows",
@@ -134,6 +142,7 @@
   "sl": [
     "Vsa orodja na telefonu",
     "Prenesi za Android",
+    "Prenesi za Android",
     "KillerPDF za Android je urejevalnik, ne le pregledovalnik. Označujte, izpolnjujte, podpisujte in preurejajte PDF-je, kjer koli ste.",
     "Orodja iz sistema Windows",
     "Zakrivanje, žigi, merjenje, zaščita in izvoz, vsako orodje na svojem zaslonu, prilagojenem prstu. Telefon odpre en PDF naenkrat; razdeljeni pogled, zavihki in primerjava ostajajo samo na računalniku.",
@@ -151,6 +160,7 @@
   ],
   "hu": [
     "Minden eszköz a telefonodon",
+    "Letöltés Androidra",
     "Letöltés Androidra",
     "Az androidos KillerPDF szerkesztő, nem csak megjelenítő. Jelölj, tölts ki, írj alá és rendezz át PDF-eket, bárhol is vagy.",
     "A windowsos eszközök",
@@ -170,6 +180,7 @@
   "ru": [
     "Все инструменты в телефоне",
     "Скачать для Android",
+    "Скачать для Android",
     "KillerPDF для Android это редактор, а не просто просмотрщик. Размечайте, заполняйте, подписывайте и перестраивайте PDF, где бы вы ни были.",
     "Инструменты из Windows",
     "Вымарывание, штампы, измерения, защита и экспорт, каждый инструмент на своём экране, удобном для пальца. Телефон открывает один PDF за раз; разделённый вид, вкладки и сравнение есть только на компьютере.",
@@ -187,6 +198,7 @@
   ],
   "uk": [
     "Усі інструменти в телефоні",
+    "Завантажити для Android",
     "Завантажити для Android",
     "KillerPDF для Android це редактор, а не просто переглядач. Позначайте, заповнюйте, підписуйте та впорядковуйте PDF, де б ви не були.",
     "Інструменти з Windows",
@@ -206,6 +218,7 @@
   "kk": [
     "Барлық құрал телефоныңызда",
     "Android үшін жүктеу",
+    "Android үшін жүктеу",
     "Android үшін KillerPDF тек қарау құралы емес, редактор. Қайда жүрсеңіз де PDF файлдарын белгілеңіз, толтырыңыз, қол қойыңыз және беттерін реттеңіз.",
     "Windows құралдары",
     "Мәтінді жасыру, мөртабан, өлшеу, қорғау және экспорттау, әрқайсысы саусаққа ыңғайлы өз экранында. Телефон бір уақытта бір PDF ашады; бөлінген көрініс, қойындылар және салыстыру тек компьютерде бар.",
@@ -223,6 +236,7 @@
   ],
   "tr": [
     "Tüm araçlar telefonunuzda",
+    "Android için İndir",
     "Android için İndir",
     "Android için KillerPDF yalnızca bir görüntüleyici değil, bir düzenleyicidir. Nerede olursanız olun PDF'leri işaretleyin, doldurun, imzalayın ve yeniden sıralayın.",
     "Windows'taki araçlar",
@@ -242,6 +256,7 @@
   "vi": [
     "Đủ mọi công cụ, trên điện thoại",
     "Tải về cho Android",
+    "Tải về cho Android",
     "KillerPDF cho Android là trình chỉnh sửa, không chỉ là trình xem. Đánh dấu, điền, ký và sắp xếp lại PDF ở bất cứ đâu.",
     "Các công cụ trên Windows",
     "Che nội dung, đóng dấu, đo, bảo vệ và xuất, mỗi công cụ có màn hình riêng dành cho ngón tay. Điện thoại mở mỗi lần một PDF; chế độ chia đôi, thẻ và so sánh chỉ có trên máy tính.",
@@ -259,6 +274,7 @@
   ],
   "nb": [
     "Alle verktøyene, på telefonen",
+    "Last ned for Android",
     "Last ned for Android",
     "KillerPDF for Android er et redigeringsprogram, ikke bare en visning. Marker, fyll ut, signer og omorganiser PDF-er der du er.",
     "Verktøyene fra Windows",
@@ -278,6 +294,7 @@
   "sv": [
     "Alla verktyg, i telefonen",
     "Ladda ned för Android",
+    "Ladda ned för Android",
     "KillerPDF för Android är en redigerare, inte bara en visare. Markera, fyll i, signera och ordna om PDF-filer var du än är.",
     "Verktygen från Windows",
     "Maska, stämpla, mät, skydda och exportera, varje verktyg på en egen skärm gjord för fingret. Telefonen öppnar en PDF i taget; delad vy, flikar och jämförelse finns bara på datorn.",
@@ -295,6 +312,7 @@
   ],
   "ja": [
     "すべてのツールをスマートフォンに",
+    "Android版をダウンロード",
     "Android版をダウンロード",
     "Android 版 KillerPDF は、ただのビューアーではなくエディターです。どこにいても、PDF への書き込み、入力、署名、ページの並べ替えができます。",
     "Windows 版のツール",
@@ -314,6 +332,7 @@
   "ko": [
     "모든 도구를 휴대폰에서",
     "Android용 다운로드",
+    "Android용 다운로드",
     "Android용 KillerPDF는 단순한 뷰어가 아니라 편집기입니다. 어디서든 PDF에 표시하고, 양식을 채우고, 서명하고, 페이지를 다시 정리하세요.",
     "Windows의 도구 그대로",
     "내용 가리기, 스탬프, 측정, 보호, 내보내기가 각각 손가락에 맞춘 화면으로 제공됩니다. 휴대폰에서는 PDF를 한 번에 하나씩 열며, 분할 보기, 탭, 비교는 데스크톱에서만 쓸 수 있습니다.",
@@ -331,6 +350,7 @@
   ],
   "zh": [
     "所有工具，都在您的手機上",
+    "下載 Android 版",
     "下載 Android 版",
     "Android 版 KillerPDF 是編輯器，不只是檢視器。無論身在何處，都能標註、填寫、簽署及重新排列 PDF。",
     "Windows 上的工具",
@@ -350,6 +370,7 @@
   "zh-cn": [
     "所有工具，都在您的手机上",
     "下载 Android 版",
+    "下载 Android 版",
     "Android 版 KillerPDF 是编辑器，不只是查看器。无论身在何处，都能标注、填写、签署和重新排列 PDF。",
     "Windows 上的工具",
     "涂黑、图章、测量、保护和导出，每项工具都有适合手指操作的专属界面。手机一次打开一份 PDF；拆分视图、标签页和比较仅限桌面版。",
@@ -367,6 +388,7 @@
   ],
   "bn": [
     "সব টুল, আপনার ফোনে",
+    "Android-এর জন্য ডাউনলোড করুন",
     "Android-এর জন্য ডাউনলোড করুন",
     "Android-এর জন্য KillerPDF শুধু ভিউয়ার নয়, একটি এডিটর। যেখানেই থাকুন, PDF-এ দাগ দিন, পূরণ করুন, সই করুন ও পৃষ্ঠা সাজান।",
     "Windows-এর টুলগুলো",
@@ -386,6 +408,7 @@
   "ar": [
     "كل الأدوات على هاتفك",
     "تنزيل لنظام Android",
+    "تنزيل لنظام Android",
     "‏KillerPDF لنظام Android محرر وليس مجرد عارض. علّق على ملفات PDF واملأها ووقّعها وأعد ترتيبها أينما كنت.",
     "أدوات Windows نفسها",
     "الحجب والأختام والقياس والحماية والتصدير، كل أداة في شاشة خاصة بها مصممة للإصبع. يفتح الهاتف ملف PDF واحدًا في كل مرة، أما العرض المقسّم والألسنة والمقارنة فهي على الحاسوب فقط.",
@@ -403,6 +426,7 @@
   ],
   "he": [
     "כל הכלים, בטלפון שלך",
+    "הורדה ל-Android",
     "הורדה ל-Android",
     "‏KillerPDF ל-Android הוא עורך, לא רק מציג. סמנו, מלאו, חתמו וסדרו מחדש קובצי PDF בכל מקום.",
     "הכלים מ-Windows",
@@ -422,6 +446,7 @@
   "fa": [
     "همهٔ ابزارها روی گوشی شما",
     "دانلود برای Android",
+    "دانلود برای Android",
     "‏KillerPDF برای Android یک ویرایشگر است، نه فقط یک نمایشگر. هر جا که هستید فایل‌های PDF را نشانه‌گذاری، پر، امضا و مرتب کنید.",
     "ابزارهای نسخهٔ Windows",
     "سیاه کردن متن، مهر، اندازه‌گیری، محافظت و خروجی گرفتن، هر کدام در صفحهٔ خودش که برای انگشت ساخته شده است. گوشی هر بار یک PDF باز می‌کند؛ نمای دوبخشی، زبانه‌ها و مقایسه فقط روی رایانه هستند.",
@@ -439,6 +464,7 @@
   ],
   "ur": [
     "تمام ٹولز، آپ کے فون پر",
+    "Android کے لیے ڈاؤن لوڈ کریں",
     "Android کے لیے ڈاؤن لوڈ کریں",
     "‏Android کے لیے KillerPDF صرف ویوور نہیں، ایڈیٹر ہے۔ آپ جہاں بھی ہوں، PDF پر نشان لگائیں، انہیں پُر کریں، دستخط کریں اور صفحات ترتیب دیں۔",
     "‏Windows والے ٹولز",
@@ -458,6 +484,7 @@
   "hi": [
     "सारे टूल, आपके फ़ोन पर",
     "Android के लिए डाउनलोड करें",
+    "Android के लिए डाउनलोड करें",
     "Android के लिए KillerPDF सिर्फ़ व्यूअर नहीं, एडिटर है। आप जहाँ भी हों, PDF पर निशान लगाएँ, उन्हें भरें, हस्ताक्षर करें और पेज दोबारा जमाएँ।",
     "Windows वाले टूल",
     "जानकारी छिपाना, स्टैम्प, माप, सुरक्षा और एक्सपोर्ट, हर एक अपनी अलग स्क्रीन पर, जो उँगली के लिए बनी है। फ़ोन एक बार में एक PDF खोलता है; स्प्लिट व्यू, टैब और तुलना सिर्फ़ डेस्कटॉप पर हैं।",
@@ -475,6 +502,7 @@
   ],
   "id": [
     "Semua alat, di ponsel Anda",
+    "Unduh untuk Android",
     "Unduh untuk Android",
     "KillerPDF untuk Android adalah editor, bukan sekadar penampil. Tandai, isi, tanda tangani, dan susun ulang PDF di mana pun Anda berada.",
     "Alat dari Windows",
@@ -527,8 +555,6 @@
     keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
     I18N[locale].shot_and_trio = captions[locale][0];
     I18N[locale].shot_lin_find = captions[locale][1];
-    // The hero button and the section's own button say the same thing.
-    I18N[locale].and_dl = I18N[locale].and_get;
   }
   Object.keys(texts).forEach(merge);
   // A language that loads later gets its strings once its own file is in, before the page is translated.
