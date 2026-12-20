@@ -82,12 +82,4 @@
     <AndroidNativeLibrary Include="..\third_party\Tesseract\android-x64\libtesseract.so" Abi="x86_64" />
   </ItemGroup>
 
-  <!-- The Windows app's icon, under a name that Android accepts. -->
-  <ItemGroup>
-    <AndroidResource Include="obj\icon\kp_icon.png" Link="Resources\drawable-nodpi\kp_icon.png" />
-  </ItemGroup>
-  <Target Name="TakeIcon" BeforeTargets="BeforeBuild;PrepareForBuild">
-    <Copy SourceFiles="..\Resources\kp-icon.png" DestinationFiles="obj\icon\kp_icon.png" SkipUnchangedFiles="true" />
-  </Target>
-
 </Project>

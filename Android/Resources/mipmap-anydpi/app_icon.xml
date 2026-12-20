@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
   <background android:drawable="@color/icon_ground" />
-  <foreground>
-    <inset android:drawable="@drawable/kp_icon" android:inset="25%" />
-  </foreground>
+  <!-- Made by icon.py, with its margins in it. -->
+  <foreground android:drawable="@drawable/app_icon_art" />
 </adaptive-icon>
