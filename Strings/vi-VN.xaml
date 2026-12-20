@@ -166,6 +166,9 @@ Các phần đó sẽ bị thiếu sau khi các trang được chuyển thành �
     <sys:String x:Key="Str_Toolbar_Show">Hiện thanh công cụ</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Menu tùy chọn công cụ được gắn</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Menu tùy chọn công cụ nổi</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Thu nhỏ hoặc khôi phục menu tùy chọn công cụ nổi</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Chọn một dòng văn bản của trang để di chuyển</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Đã chọn dòng. Di chuyển bằng các phím mũi tên, nhấn Enter để chọn cả đoạn văn hoặc {0} để sang dòng tiếp theo.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Gắn hoặc thả nổi menu tùy chọn công cụ</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Tùy chỉnh thanh công cụ...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Tùy chỉnh thanh công cụ</sys:String>

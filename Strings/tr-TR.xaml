@@ -162,6 +162,9 @@ Sayfalar görüntüye dönüştürüldüğünde bu bölümler eksik olacak.</sys
     <sys:String x:Key="Str_Toolbar_Show">Araç çubuğunu göster</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Sabitlenmiş araç menüsü</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Yüzen araç menüsü</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Yüzen araç menüsünü küçült veya geri yükle</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Taşımak için sayfa metninden bir satır seç</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Satır seçildi. Ok tuşlarıyla taşıyın, paragrafın tamamı için Enter tuşuna, sonraki satır için {0} tuşlarına basın.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Araç menüsünü sabitle veya yüzdür</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Araç çubuğunu özelleştir...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Araç çubuğunu özelleştir</sys:String>

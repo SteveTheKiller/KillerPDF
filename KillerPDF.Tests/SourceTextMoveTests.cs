@@ -34,6 +34,24 @@ public sealed class SourceTextMoveTests : IDisposable
         Assert.Null(SourceTextMove.LineAt(after, 90, 703));
     }
 
+    // Alt+T picks a line with no mouse: the first one in view, then the one after it, and around again.
+    [Fact]
+    public void TheKeyboardStepsThroughTheLinesInView()
+    {
+        PageTextRuns runs = Runs(Write(TwoLines));
+
+        SourceTextPick first = Assert.IsType<SourceTextPick>(SourceTextMove.NextLine(runs, null, _ => true));
+        Assert.Equal("Firstlinehere", first.Text);
+        SourceTextPick second = Assert.IsType<SourceTextPick>(SourceTextMove.NextLine(runs, first, _ => true));
+        Assert.Equal("Secondlinehere", second.Text);
+        Assert.Equal(first, SourceTextMove.NextLine(runs, second, _ => true));
+
+        // Scrolled down, the first line in view is the second one. With none in view, the page's first line will do.
+        Assert.Equal(second, SourceTextMove.NextLine(runs, null, region => region.Top < 650));
+        Assert.Equal(first, SourceTextMove.NextLine(runs, null, _ => false));
+        Assert.Null(SourceTextMove.NextLine(Runs(Write("0 0 10 10 re f", "empty.pdf")), null, _ => true));
+    }
+
     [Fact]
     public void APressBesideTheTextPicksNothing()
     {

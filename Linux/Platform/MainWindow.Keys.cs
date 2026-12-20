@@ -70,7 +70,8 @@ public sealed partial class MainWindow
         {
             Key.Escape => Leave(),
             Key.Back => ActiveViewer.RemoveLastMeasurePoint() || Placing(1, ShapePolyBackspace),
-            Key.Enter => ActiveViewer.FinishMeasurePlacement() || Placing(3, CommitShapePolygon) || Cropping(() => ActiveViewer.ApplyCropExt([CurrentPageIndex])),
+            Key.Enter => ActiveViewer.FinishMeasurePlacement() || Placing(3, CommitShapePolygon) || Cropping(() => ActiveViewer.ApplyCropExt([CurrentPageIndex]))
+                || ActiveViewer.SwitchSourceTextScopeByKey(),
             Key.Left or Key.Right or Key.Up or Key.Down => Arrow(key),
             _ => false,
         };

@@ -42,6 +42,54 @@ public partial class PdfViewer
         SetStatus(Loc("Str_St_TextLineSelected"));
     }
 
+    /// <summary>True once the arrow keys move the framed text instead of the view or the reading position.</summary>
+    internal bool SourceTextTakesArrows => HasSourceText && _sourceTextArrows;
+
+    /// <summary>Frames a line of the current page with no mouse, ready for the arrow keys: the first one in view, then
+    /// the one after it on every press.</summary>
+    internal void SelectNextSourceText(string status)
+    {
+        if (_currentTool != EditTool.Select || _nativeDoc is not null || _doc is not { IsReadOnly: false } document) return;
+        int page = _currentPage;
+        SourceTextPick? current = HasSourceText && _sourceText is { } framed && framed.Page == page ? framed.Line : null;
+        if (VisibleCanvasForPage(page) is not { } canvas || !_renderDims.ContainsKey(page) || SelectionPageRuns(page) is not { } runs
+            || SourceTextMove.NextLine(runs, current, InView) is not { } line)
+        {
+            SetStatus(Loc("Str_St_NoTextOnPage"));
+            return;
+        }
+        ClearTextSelection();
+        ClearSelection();
+        var text = new SourceTextSelection(document, page, line, line);
+        _sourceText = text;
+        _sourceTextArrows = true;
+        DrawSourceTextFrame();
+        if (SourceTextRect(text) is { } frame)
+        {
+            frame.Inflate(8, 8);
+            frame.Intersect(new Rect(0, 0, canvas.ActualWidth, canvas.ActualHeight));
+            if (!frame.IsEmpty) canvas.BringIntoView(frame);
+        }
+        FocusReadingSurfaceExt();
+        SetStatus(status);
+
+        bool InView(PdfContentBounds region)
+        {
+            if (SourceTextRect(new SourceTextSelection(document, page, new SourceTextPick(region, "", false), new SourceTextPick(region, "", false)))
+                is not { } at) return false;
+            double y = canvas.TranslatePoint(new Point(at.Left, (at.Top + at.Bottom) / 2), PagePreviewPanel).Y;
+            return y >= 0 && y <= PagePreviewPanel.ActualHeight;
+        }
+    }
+
+    /// <summary>Enter on the page: the framed line takes in its paragraph, or goes back to the line.</summary>
+    internal bool SwitchSourceTextScopeByKey()
+    {
+        if (!SourceTextTakesArrows || IsMovingSourceText || !PagePreviewPanel.IsKeyboardFocusWithin) return false;
+        SwitchSourceTextScope();
+        return true;
+    }
+
     private void ClearSourceText()
     {
         _sourceTextNudgeTimer?.Stop();

@@ -162,6 +162,9 @@
     <sys:String x:Key="Str_Toolbar_Show">显示工具栏</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">停靠的工具选项菜单</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">浮动的工具选项菜单</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">最小化或还原浮动的工具选项菜单</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">选择一行页面文字以移动</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">已选择此行。使用方向键移动它，按 Enter 选择整个段落，或按 {0} 选择下一行。</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">停靠或浮动工具选项菜单</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">自定义工具栏...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">自定义工具栏</sys:String>

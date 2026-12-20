@@ -171,6 +171,9 @@ Ces parties manqueront une fois les pages converties en images.</sys:String>
     <sys:String x:Key="Str_Toolbar_Show">Afficher la barre d'outils</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Menu d'outil ancré</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Menu d'outil flottant</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Réduire ou restaurer le menu d'outil flottant</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Choisir une ligne de texte de la page à déplacer</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Ligne sélectionnée. Déplacez-la avec les touches fléchées, appuyez sur Entrée pour tout le paragraphe ou sur {0} pour la ligne suivante.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Ancrer ou détacher le menu d'outil</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Personnaliser la barre d'outils...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Personnaliser la barre d'outils</sys:String>

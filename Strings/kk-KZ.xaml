@@ -83,6 +83,9 @@
     <sys:String x:Key="Str_Toolbar_Show">Құралдар тақтасын көрсету</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Бекітілген құрал мәзірі</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Қалқымалы құрал мәзірі</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Қалқымалы құрал мәзірін кішірейту немесе қалпына келтіру</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Жылжыту үшін бет мәтінінің жолын таңдау</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Жол таңдалды. Оны көрсеткі пернелерімен жылжытыңыз, бүкіл абзац үшін Enter, келесі жол үшін {0} басыңыз.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Құрал мәзірін бекіту немесе қалқытып қою</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Құралдар тақтасын баптау...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Құралдар тақтасын баптау</sys:String>

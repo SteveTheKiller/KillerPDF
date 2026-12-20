@@ -171,6 +171,9 @@ Essas partes vão faltar quando as páginas forem convertidas em imagens.</sys:S
     <sys:String x:Key="Str_Toolbar_Show">Mostrar barra de ferramentas</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Menu da ferramenta acoplado</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Menu da ferramenta flutuante</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Minimizar ou restaurar o menu da ferramenta flutuante</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Escolher uma linha de texto da página para mover</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Linha selecionada. Mova-a com as teclas de seta, pressione Enter para o parágrafo inteiro ou {0} para a próxima linha.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Acoplar ou destacar o menu da ferramenta</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Personalizar barra de ferramentas...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Personalizar barra de ferramentas</sys:String>

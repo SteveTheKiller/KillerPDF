@@ -167,6 +167,9 @@ Diese Teile fehlen, sobald die Seiten in Bilder umgewandelt sind.</sys:String>
     <sys:String x:Key="Str_Toolbar_Show">Symbolleiste einblenden</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Angedocktes Werkzeugmenü</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Schwebendes Werkzeugmenü</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Schwebendes Werkzeugmenü minimieren oder wiederherstellen</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Eine Textzeile der Seite zum Verschieben auswählen</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Zeile ausgewählt. Verschieben Sie sie mit den Pfeiltasten, drücken Sie Enter für den ganzen Absatz oder {0} für die nächste Zeile.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Werkzeugmenü andocken oder schweben lassen</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Symbolleiste anpassen...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Symbolleiste anpassen</sys:String>

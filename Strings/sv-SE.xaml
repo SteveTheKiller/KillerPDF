@@ -172,6 +172,9 @@ De delarna saknas när sidorna görs om till bilder.</sys:String>
     <sys:String x:Key="Str_Toolbar_Show">Visa verktygsfältet</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Dockad verktygsmeny</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Flytande verktygsmeny</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Minimera eller återställ den flytande verktygsmenyn</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Välj en textrad på sidan att flytta</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Raden är markerad. Flytta den med piltangenterna, tryck på Enter för hela stycket eller {0} för nästa rad.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Docka eller frigör verktygsmenyn</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Anpassa verktygsfältet...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Anpassa verktygsfältet</sys:String>

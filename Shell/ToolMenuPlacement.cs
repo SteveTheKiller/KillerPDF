@@ -84,6 +84,25 @@ namespace KillerPDF.Shell
             return row;
         }
 
+        /// <summary>The keyboard's double-click on the floating tool menu.</summary>
+        internal void ToggleToolMenuMinimized()
+        {
+            ToolOptionsDock dock = ActiveViewer.ToolOptionsDockRef;
+            if (dock.Bar is not { } bar || bar.Visibility != Visibility.Visible) return;
+            bool hadFocus = bar.IsKeyboardFocusWithin;
+            dock.ToggleMinimized();
+            // The strip hides the controls, so the keyboard cannot stay on one of them.
+            if (dock.Minimized && hadFocus) ActiveViewer.FocusReadingSurfaceExt();
+        }
+
+        /// <summary>Frames a line of the page's own text for the arrow keys, and the next line on every press (#565).</summary>
+        internal void SelectPageTextToMove()
+        {
+            if (_doc is null || IsOwnerRestricted && !UnlockOwnerRestrictions()) return;
+            if (_currentTool != EditTool.Select) SetTool(EditTool.Select);
+            ActiveViewer.SelectNextSourceText(string.Format(Loc("Str_St_TextLineKeys"), GestureFor("Alt:T")));
+        }
+
         internal void ToggleToolMenuFloating()
         {
             App.SetSetting(ToolMenuFloatingSetting, ToolMenuFloating ? "0" : "1");

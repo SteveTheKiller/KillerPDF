@@ -167,6 +167,9 @@
     <sys:String x:Key="Str_Toolbar_Show">הצגת סרגל הכלים</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">תפריט כלים מעוגן</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">תפריט כלים צף</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">מזעור או שחזור של תפריט הכלים הצף</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">בחירת שורת טקסט בעמוד להזזה</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">השורה נבחרה. הזז אותה במקשי החצים, הקש Enter לבחירת הפסקה כולה, או {0} לשורה הבאה.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">עיגון או ציפה של תפריט הכלים</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">התאמה אישית של סרגל הכלים...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">התאמה אישית של סרגל הכלים</sys:String>

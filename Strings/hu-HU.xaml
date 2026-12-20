@@ -166,6 +166,9 @@ Ezek a részek hiányozni fognak, miután az oldalak képpé alakulnak.</sys:Str
     <sys:String x:Key="Str_Toolbar_Show">Eszköztár megjelenítése</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Rögzített eszközmenü</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Lebegő eszközmenü</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Lebegő eszközmenü kis méretre állítása vagy visszaállítása</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Az oldal egy szövegsorának kijelölése áthelyezéshez</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Sor kijelölve. Helyezze át a nyílbillentyűkkel, nyomja meg az Enter billentyűt a teljes bekezdéshez, vagy a következőt a következő sorhoz: {0}.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Eszközmenü rögzítése vagy lebegtetése</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Eszköztár testreszabása...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Eszköztár testreszabása</sys:String>

@@ -92,7 +92,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         if (WhatsNewOwnsKey(e) || HandleSignaturePickerKey(e) ||HandleToolSearchKey(e) || HandleDocumentToolsKey(e)) return;
         // The document's text takes these while it has the keyboard, but a selected mark moves with the arrow keys.
         if (DocumentSurface.Reading(e.Source) is not null && DocumentSurface.IsReadingNavigation(e.Key, e.KeyModifiers)
-            && !(SelectionCount() > 0 && e.Key is Key.Left or Key.Right or Key.Up or Key.Down)) return;
+            && !((SelectionCount() > 0 || ActiveViewer.SourceTextTakesArrows) && e.Key is Key.Left or Key.Right or Key.Up or Key.Down)) return;
         if (AsShortcut(e) is not { } shortcut) return;
         RunKey(shortcut);
         if (shortcut.Handled) e.Handled = true;

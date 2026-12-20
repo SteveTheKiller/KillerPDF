@@ -166,6 +166,9 @@
     <sys:String x:Key="Str_Toolbar_Show">Показать панель инструментов</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Закреплённое меню инструмента</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Плавающее меню инструмента</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Свернуть или восстановить плавающее меню инструмента</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Выбрать строку текста страницы для перемещения</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Строка выделена. Переместите её клавишами со стрелками, нажмите Enter для всего абзаца или {0} для следующей строки.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Закрепить или открепить меню инструмента</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Настроить панель инструментов...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Настройка панели инструментов</sys:String>

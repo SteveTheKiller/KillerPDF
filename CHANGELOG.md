@@ -46,9 +46,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - KillerPDF runs on Linux as a `.deb`, `.rpm`, `.tar.gz` or AppImage for 64-bit PCs, with the Windows version's tools, themes, languages, shortcuts and command line, except contrast themes and `--verify`. The packages are for Ubuntu 22.04, Debian 12 and later, Fedora and openSUSE Leap 16.
 - KillerPDF runs on 64-bit phones and tablets with Android 10 or later. It has the Windows version's tools except split view, tabs and comparison, and scans pages with the camera.
-- A page's own text can be moved. Click a line with the Select tool and drag it, or click it again to take the whole paragraph or use the arrow keys (#565).
+- A page's own text can be moved. Click a line with the Select tool and drag it, or click it again to take the whole paragraph or use the arrow keys. Alt+T picks a line without the mouse (#565).
 - A comment can be about a word or a few lines. Select the text, right-click it and choose Comment, and it is highlighted with the comment attached (#573).
 - Holding Shift while you draw with the Line tool switches Level for that line, so a level line can slant and a free one can snap (#566).
+- Alt+Shift+M minimizes the floating tool menu to its strip and brings it back.
 
 ## [1.9.11] - 2026-12-10
 

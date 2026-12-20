@@ -167,6 +167,9 @@ Bagian-bagian itu akan hilang setelah halaman-halaman tersebut diubah menjadi ga
     <sys:String x:Key="Str_Toolbar_Show">Tampilkan bilah alat</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Menu Alat Tertambat</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Menu Alat Mengambang</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Kecilkan atau pulihkan menu alat mengambang</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Pilih satu baris teks halaman untuk dipindahkan</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Baris dipilih. Pindahkan dengan tombol panah, tekan Enter untuk seluruh paragraf, atau {0} untuk baris berikutnya.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Tambatkan atau lepas menu alat</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Sesuaikan bilah alat...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Sesuaikan Bilah Alat</sys:String>

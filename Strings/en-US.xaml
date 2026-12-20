@@ -173,6 +173,9 @@ Those parts will be missing once the pages are turned into images.</sys:String>
     <sys:String x:Key="Str_Toolbar_Show">Show toolbar</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Docked Tool Menu</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Floating Tool Menu</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Minimize or restore the floating tool menu</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Pick a line of page text to move</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Line selected. Move it with the arrow keys, press Enter for the whole paragraph, or {0} for the next line.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Dock or float the tool menu</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Customize toolbar...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Customize Toolbar</sys:String>

@@ -270,6 +270,7 @@ namespace KillerPDF
             B("%ctrl%+B / I / U", "Str_KS_TextStyle",   "Edit", Cap("Ctrl:B", "Str_Lbl_Bold"),
                                                                 Cap("Ctrl:I", "Str_Lbl_Italic"),
                                                                 Cap("Ctrl:U", "Str_Lbl_Underline")),
+            B("%alt%+T",          "Str_KS_MoveText",    "Edit", Cap("Alt:T")),
             B("%del%",            "Str_KS_DeleteAnnot", "Edit", Cap("Del")),
             // Enter adds a line in a text box, so the box is saved with Ctrl+Enter. The text bar can
             // make Enter save instead (#486); CommitTextRow and Rows give the overlay that row.
@@ -325,6 +326,7 @@ namespace KillerPDF
             B("F11 / %esc%",   "Str_KS_FullScreen",   "View", Cap("F11")),
             B("%alt%+M",       "Str_Toolbar_Hide",    "View", Cap("Alt:M")),
             B("%alt%+B",       "Str_KS_ToolMenu",     "View", Cap("Alt:B")),
+            B("%alt%+%shift%+M", "Str_KS_ToolMenuMinimize", "View", Cap("AltShift:M")),
             B("N",             "Str_DocInvertSetting","View", Cap("N")),
             B("%shift%+N",     "Str_InvertImagesToo", "View", Cap("Shift:N")),
             B("%ctrl%+%shift%+%zin% / %zout% / 0", "Str_KS_AppSize", "View", Cap("CtrlShift:Equals"),

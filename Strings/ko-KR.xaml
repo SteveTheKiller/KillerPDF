@@ -167,6 +167,9 @@
     <sys:String x:Key="Str_Toolbar_Show">도구 모음 표시</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">고정된 도구 메뉴</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">떠 있는 도구 메뉴</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">떠 있는 도구 메뉴 최소화 또는 복원</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">이동할 페이지 텍스트 줄 선택</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">줄을 선택했습니다. 화살표 키로 이동하고, 단락 전체는 Enter, 다음 줄은 {0} 키를 누르세요.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">도구 메뉴 고정 또는 띄우기</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">도구 모음 사용자 지정...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">도구 모음 사용자 지정</sys:String>

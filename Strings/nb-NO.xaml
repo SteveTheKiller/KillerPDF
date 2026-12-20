@@ -171,6 +171,9 @@ De delene mangler når sidene gjøres om til bilder.</sys:String>
     <sys:String x:Key="Str_Toolbar_Show">Vis verktøylinjen</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Forankret verktøymeny</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Flytende verktøymeny</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Minimer eller gjenopprett den flytende verktøymenyen</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Velg en tekstlinje på siden som skal flyttes</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Linjen er valgt. Flytt den med piltastene, trykk Enter for hele avsnittet eller {0} for neste linje.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Forankre eller frigjør verktøymenyen</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Tilpass verktøylinjen...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Tilpass verktøylinjen</sys:String>

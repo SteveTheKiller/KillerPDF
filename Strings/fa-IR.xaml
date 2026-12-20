@@ -167,6 +167,9 @@
     <sys:String x:Key="Str_Toolbar_Show">نمایش نوار ابزار</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">منوی ابزار ثابت</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">منوی ابزار شناور</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">کوچک کردن یا بازگرداندن منوی ابزار شناور</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">انتخاب یک خط از متن صفحه برای جابه‌جایی</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">خط انتخاب شد. آن را با کلیدهای جهت‌نما جابه‌جا کنید، برای کل پاراگراف Enter را بزنید، یا برای خط بعدی {0} را بزنید.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">ثابت یا شناور کردن منوی ابزار</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">سفارشی‌سازی نوار ابزار...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">سفارشی‌سازی نوار ابزار</sys:String>

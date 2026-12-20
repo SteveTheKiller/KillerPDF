@@ -120,6 +120,8 @@ public sealed partial class MainWindow
         (KeyModifiers.Control | KeyModifiers.Shift, Key.D) => ShowDocumentToolsPanel,
         (KeyModifiers.Alt, Key.M) => ToggleToolbarHidden,
         (KeyModifiers.Alt, Key.B) => ToggleToolMenuFloating,
+        (KeyModifiers.Alt | KeyModifiers.Shift, Key.M) => ToggleToolMenuMinimized,
+        (KeyModifiers.Alt, Key.T) => SelectPageTextToMove,
         (KeyModifiers.Alt | KeyModifiers.Shift, Key.G) => _themePicker.ToggleFilmGrain,
         (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Shift, Key.Left) when !_fullScreen => () => SelectSidebarSide(SidebarSide.Left),
         (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Shift, Key.Right) when !_fullScreen => () => SelectSidebarSide(SidebarSide.Right),

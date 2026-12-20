@@ -24,12 +24,28 @@ internal static class SourceTextMove
     {
         if (runs.NativeSourceText is not null) return null;
         RunLine? line = runs.Lines.FirstOrDefault(line => Holds(line, 0)) ?? runs.Lines.FirstOrDefault(line => Holds(line, 2));
-        if (line is null) return null;
-        var region = new PdfContentBounds(line.Left - Padding, line.Bottom - Padding, line.Right + Padding, line.Top + Padding);
-        return new SourceTextPick(region, TextIn(runs, region), Paragraph: false);
+        return line is null ? null : PickOf(runs, line);
 
         bool Holds(RunLine line, double slop) => x >= line.Left - slop && x <= line.Right + slop
             && y >= line.Bottom - slop && y <= line.Top + slop;
+    }
+
+    /// <summary>The line the keyboard picks after <paramref name="current"/>, going around at the end of the page. With
+    /// none picked yet it is the first one in view, or the page's first when no line is. Null on a page without text.</summary>
+    internal static SourceTextPick? NextLine(PageTextRuns runs, SourceTextPick? current, Func<PdfContentBounds, bool> inView)
+    {
+        if (runs.NativeSourceText is not null) return null;
+        SourceTextPick[] lines = [.. runs.Lines.Select(line => PickOf(runs, line)).Where(pick => pick.Text.Length > 0)];
+        if (lines.Length == 0) return null;
+        if (current is null) return lines.FirstOrDefault(pick => inView(pick.Region)) ?? lines[0];
+        double x = (current.Region.Left + current.Region.Right) / 2, y = (current.Region.Bottom + current.Region.Top) / 2;
+        return lines[(Array.FindIndex(lines, pick => Contains(pick.Region, x, y)) + 1) % lines.Length];
+    }
+
+    private static SourceTextPick PickOf(PageTextRuns runs, RunLine line)
+    {
+        var region = new PdfContentBounds(line.Left - Padding, line.Bottom - Padding, line.Right + Padding, line.Top + Padding);
+        return new SourceTextPick(region, TextIn(runs, region), Paragraph: false);
     }
 
     /// <summary>The paragraph a line belongs to, or null when it is on its own.</summary>

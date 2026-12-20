@@ -167,6 +167,9 @@
     <sys:String x:Key="Str_Toolbar_Show">टूलबार दिखाएँ</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">डॉक किया गया टूल मेनू</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">फ़्लोटिंग टूल मेनू</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">फ़्लोटिंग टूल मेनू को छोटा करें या वापस लाएँ</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">ले जाने के लिए पृष्ठ के टेक्स्ट की एक पंक्ति चुनें</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">पंक्ति चुनी गई। इसे तीर कुंजियों से ले जाएँ, पूरे अनुच्छेद के लिए Enter दबाएँ, या अगली पंक्ति के लिए {0} दबाएँ।</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">टूल मेनू को डॉक या फ़्लोट करें</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">टूलबार कस्टमाइज़ करें...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">टूलबार कस्टमाइज़ करें</sys:String>

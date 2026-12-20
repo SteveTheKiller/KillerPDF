@@ -166,6 +166,9 @@ Po převodu stránek na obrázky budou tyto části chybět.</sys:String>
     <sys:String x:Key="Str_Toolbar_Show">Zobrazit panel nástrojů</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Ukotvená nabídka nástroje</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Plovoucí nabídka nástroje</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Minimalizovat nebo obnovit plovoucí nabídku nástroje</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Vybrat řádek textu stránky k přesunutí</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Řádek je vybrán. Přesuňte ho klávesami se šipkami, stiskněte Enter pro celý odstavec nebo {0} pro další řádek.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Ukotvit nebo uvolnit nabídku nástroje</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Přizpůsobit panel nástrojů...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Přizpůsobit panel nástrojů</sys:String>

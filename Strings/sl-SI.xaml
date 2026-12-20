@@ -152,6 +152,9 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Toolbar_Show">Pokaži orodno vrstico</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Zasidran meni orodja</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Plavajoči meni orodja</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Minimiraj ali obnovi plavajoči meni orodja</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Izberi vrstico besedila strani za premik</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Vrstica je izbrana. Premaknite jo s smernimi tipkami, pritisnite Enter za cel odstavek ali {0} za naslednjo vrstico.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Zasidraj ali odspni meni orodja</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Prilagodi orodno vrstico...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Prilagodi orodno vrstico</sys:String>

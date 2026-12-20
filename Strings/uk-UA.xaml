@@ -166,6 +166,9 @@
     <sys:String x:Key="Str_Toolbar_Show">Показати панель інструментів</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Закріплене меню інструмента</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Плаваюче меню інструмента</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Згорнути або відновити плаваюче меню інструмента</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Вибрати рядок тексту сторінки для переміщення</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Рядок вибрано. Перемістіть його клавішами зі стрілками, натисніть Enter для всього абзацу або {0} для наступного рядка.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Закріпити або відкріпити меню інструмента</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Налаштувати панель інструментів...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Налаштування панелі інструментів</sys:String>

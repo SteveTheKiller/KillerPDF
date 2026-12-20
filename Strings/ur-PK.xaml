@@ -167,6 +167,9 @@
     <sys:String x:Key="Str_Toolbar_Show">ٹول بار دکھائیں</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">ڈاک شدہ ٹول مینو</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">تیرتا ہوا ٹول مینو</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">تیرتے ہوئے ٹول مینو کو چھوٹا کریں یا بحال کریں</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">منتقل کرنے کے لیے صفحے کے متن کی ایک سطر چنیں</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">سطر منتخب ہو گئی۔ اسے تیر والی کلیدوں سے منتقل کریں، پورے پیراگراف کے لیے Enter دبائیں، یا اگلی سطر کے لیے {0} دبائیں۔</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">ٹول مینو کو ڈاک کریں یا تیرتا رکھیں</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">ٹول بار حسبِ ضرورت بنائیں...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">ٹول بار حسبِ ضرورت بنائیں</sys:String>

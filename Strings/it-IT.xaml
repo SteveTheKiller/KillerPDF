@@ -171,6 +171,9 @@ Quelle parti mancheranno una volta convertite le pagine in immagini.</sys:String
     <sys:String x:Key="Str_Toolbar_Show">Mostra barra strumenti</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">Menu dello strumento ancorato</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">Menu dello strumento mobile</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">Riduci o ripristina il menu dello strumento mobile</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">Scegli una riga di testo della pagina da spostare</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">Riga selezionata. Spostala con i tasti freccia, premi Invio per l'intero paragrafo o {0} per la riga successiva.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">Ancora o sgancia il menu dello strumento</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">Personalizza barra degli strumenti...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">Personalizza barra degli strumenti</sys:String>

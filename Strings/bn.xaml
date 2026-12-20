@@ -162,6 +162,9 @@
     <sys:String x:Key="Str_Toolbar_Show">টুলবার দেখান</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">ডক করা টুল মেনু</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">ভাসমান টুল মেনু</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">ভাসমান টুল মেনু ছোট করুন বা ফিরিয়ে আনুন</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">সরানোর জন্য পৃষ্ঠার লেখার একটি লাইন বেছে নিন</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">লাইন নির্বাচিত। তীর কী দিয়ে সরান, পুরো অনুচ্ছেদের জন্য Enter চাপুন, অথবা পরের লাইনের জন্য {0} চাপুন।</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">টুল মেনু ডক বা ভাসমান করুন</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">টুলবার কাস্টমাইজ করুন...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">টুলবার কাস্টমাইজ করুন</sys:String>

@@ -167,6 +167,9 @@
     <sys:String x:Key="Str_Toolbar_Show">إظهار شريط الأدوات</sys:String>
     <sys:String x:Key="Str_ToolMenu_Docked">قائمة أدوات مثبتة</sys:String>
     <sys:String x:Key="Str_ToolMenu_Floating">قائمة أدوات عائمة</sys:String>
+    <sys:String x:Key="Str_KS_ToolMenuMinimize">تصغير قائمة الأدوات العائمة أو استعادتها</sys:String>
+    <sys:String x:Key="Str_KS_MoveText">اختيار سطر من نص الصفحة لنقله</sys:String>
+    <sys:String x:Key="Str_St_TextLineKeys">تم تحديد السطر. انقله بمفاتيح الأسهم، أو اضغط Enter لتحديد الفقرة كاملة، أو {0} للانتقال إلى السطر التالي.</sys:String>
     <sys:String x:Key="Str_KS_ToolMenu">تثبيت قائمة الأدوات أو تعويمها</sys:String>
     <sys:String x:Key="Str_Toolbar_Customize">تخصيص شريط الأدوات...</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Title">تخصيص شريط الأدوات</sys:String>

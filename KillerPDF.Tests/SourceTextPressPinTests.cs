@@ -26,7 +26,7 @@ public sealed class SourceTextPressPinTests
     {
         string source = Viewer("PdfViewer.SourceText.cs");
 
-        Assert.DoesNotContain("_sourceTextArrows = true", Between(source, "private void SelectSourceTextAt(", "private void ClearSourceText()"));
+        Assert.DoesNotContain("_sourceTextArrows = true", Between(source, "private void SelectSourceTextAt(", "internal bool SourceTextTakesArrows"));
         Assert.Contains("!_sourceTextArrows", Between(source, "private bool NudgeSourceText(", "internal bool CommitSourceTextNudge()"));
     }
 
