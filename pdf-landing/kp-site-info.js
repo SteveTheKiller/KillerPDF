@@ -443,7 +443,7 @@
       });
       strings.pt_23 = 'The KillerPDF.Engine';
       strings.pt_25 = 'The KillerPDF.Engine';
-      strings.pt_31 = 'The KillerPDF.Engine; Tesseract 5.2';
+      strings.pt_31 = 'The KillerPDF.Engine; Tesseract 5';
     }
   }
   window.KPDF_SITE_INFO.prepare = prepare;

@@ -1283,7 +1283,8 @@ html[dir="rtl"] :is(pre, code, kbd, .kbd, .kbd-row .k, .codeblock, .code-block, 
 }
 html[dir="rtl"] :is(pre, .codeblock, .code-block) { text-align: left; }
 /* Names built from several pieces keep their order. */
-html[dir="rtl"] :is(.tb-mcp-wordmark, .page-title) { direction: ltr; }
+html[dir="rtl"] :is(.tb-mcp-wordmark, .page-title, .engine-lockup) { direction: ltr; }
+html[dir="rtl"] .engine-lockup { justify-content: flex-end; }
 /* The corner dots stay at the right, where the left-hand text now starts. */
 @media (min-width: 761px) {
   html[dir="rtl"] .statusbar .left { padding-right: 10px; }
