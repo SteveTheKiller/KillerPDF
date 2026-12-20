@@ -689,7 +689,7 @@ namespace KillerPDF.Controls
             List<(string? Label, string Path, bool Pinned, bool Check)> candidates, Func<string, bool> exists, TimeSpan timeout)
         {
             var checkedPaths = await ExistingFoldersAsync(candidates.Where(c => c.Check).Select(c => c.Path), exists, timeout);
-            var keep = new HashSet<string>(checkedPaths, StringComparer.OrdinalIgnoreCase);
+            var keep = new HashSet<string>(checkedPaths, PathNames.Comparer);
             return candidates.Where(c => !c.Check || keep.Contains(c.Path))
                              .Select(c => (c.Label, c.Path, c.Pinned)).ToList();
         }
@@ -699,7 +699,7 @@ namespace KillerPDF.Controls
         private static List<(string? Label, string Path, bool Pinned, bool Check)> CollectPlaces(List<string> pinnedPaths, string localDisk)
         {
             var found = new List<(string? Label, string Path, bool Pinned, bool Check)>();
-            var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var added = new HashSet<string>(PathNames.Comparer);
 
             foreach (var p in pinnedPaths)
                 if (added.Add(p.TrimEnd('\\'))) found.Add((null, p, true, true));
@@ -881,7 +881,7 @@ namespace KillerPDF.Controls
         {
             string p = path.TrimEnd('\\');
             bool Is(string other) => other.Length > 0 &&
-                p.Equals(other.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+                p.Equals(other.TrimEnd('\\'), PathNames.Comparison);
 
             if (Is(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)))  return Loc("Str_QA_Home");
             if (Is(Environment.GetFolderPath(Environment.SpecialFolder.Desktop)))      return Loc("Str_QA_Desktop");
@@ -897,7 +897,7 @@ namespace KillerPDF.Controls
         private void PinPlace(string path)
         {
             var list = PinnedPaths();
-            if (list.Any(p => p.TrimEnd('\\').Equals(path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))
+            if (list.Any(p => p.TrimEnd('\\').Equals(path.TrimEnd('\\'), PathNames.Comparison)))
                 return;
             list.Add(path);
             Services.ThemeManager.SetSetting(PinnedKey, string.Join("|", list));
@@ -918,7 +918,7 @@ namespace KillerPDF.Controls
         {
             if (_placesMenuPlace is not { Pinned: true } pl) return;
             var list = PinnedPaths()
-                .Where(p => !p.TrimEnd('\\').Equals(pl.Path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                .Where(p => !p.TrimEnd('\\').Equals(pl.Path.TrimEnd('\\'), PathNames.Comparison))
                 .ToList();
             Services.ThemeManager.SetSetting(PinnedKey, string.Join("|", list));
             BuildPlaces();
@@ -944,7 +944,7 @@ namespace KillerPDF.Controls
             bool was = _navigating;
             _navigating = true;
             PlacesList.SelectedItem = _currentDir.Length == 0 ? null : Places.FirstOrDefault(p =>
-                p.Path.TrimEnd('\\').Equals(_currentDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
+                p.Path.TrimEnd('\\').Equals(_currentDir.TrimEnd('\\'), PathNames.Comparison));
             _navigating = was;
         }
 
@@ -1292,7 +1292,7 @@ namespace KillerPDF.Controls
         private static void RecordRecent(string dir)
         {
             var list = LoadRecents();
-            list.RemoveAll(p => p.TrimEnd('\\').Equals(dir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
+            list.RemoveAll(p => p.TrimEnd('\\').Equals(dir.TrimEnd('\\'), PathNames.Comparison));
             list.Insert(0, dir);
             if (list.Count > RecentsMax) list.RemoveRange(RecentsMax, list.Count - RecentsMax);
             Services.ThemeManager.SetSetting(RecentsKey, string.Join("|", list));

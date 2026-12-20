@@ -14,6 +14,18 @@ using System.Windows.Threading;
 
 namespace KillerPDF.Controls
 {
+    /// <summary>When two names in the file dialog are the same folder. docs and Docs are one folder on Windows and two on Linux.</summary>
+    internal static class PathNames
+    {
+#if NET48 || WINDOWS
+        internal const StringComparison Comparison = StringComparison.OrdinalIgnoreCase;
+        internal static readonly StringComparer Comparer = StringComparer.OrdinalIgnoreCase;
+#else
+        internal const StringComparison Comparison = StringComparison.Ordinal;
+        internal static readonly StringComparer Comparer = StringComparer.Ordinal;
+#endif
+    }
+
     // ═══════════════════════════════════════════════════════════
     //  FOLDER TREE  -  the file dialog's left pane, above places
     // ═══════════════════════════════════════════════════════════
@@ -163,13 +175,13 @@ namespace KillerPDF.Controls
                 string path = Path;
                 var fresh = await Task.Run(() => ChildEnumerator(path)).ConfigureAwait(true);
 
-                var byName = new Dictionary<string, FolderNode>(StringComparer.OrdinalIgnoreCase);
+                var byName = new Dictionary<string, FolderNode>(PathNames.Comparer);
                 foreach (var n in fresh) byName[n.Name] = n;
 
                 for (int i = Children.Count - 1; i >= 0; i--)
                     if (!byName.ContainsKey(Children[i].Name)) Children.RemoveAt(i);
 
-                var have = new Dictionary<string, FolderNode>(StringComparer.OrdinalIgnoreCase);
+                var have = new Dictionary<string, FolderNode>(PathNames.Comparer);
                 foreach (var c in Children) have[c.Name] = c;
 
                 for (int i = 0; i < fresh.Count; i++)

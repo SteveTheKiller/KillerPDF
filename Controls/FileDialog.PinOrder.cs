@@ -92,7 +92,7 @@ namespace KillerPDF.Controls
         {
             var shown = Places.Where(p => p.Pinned).Select(p => p.Path).ToList();
             var hidden = PinnedPaths().Where(p => !shown.Any(s =>
-                s.TrimEnd('\\').Equals(p.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)));
+                s.TrimEnd('\\').Equals(p.TrimEnd('\\'), PathNames.Comparison)));
             Services.ThemeManager.SetSetting(PinnedKey, string.Join("|", shown.Concat(hidden)));
         }
     }

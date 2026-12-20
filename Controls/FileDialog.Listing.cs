@@ -113,7 +113,7 @@ namespace KillerPDF.Controls
                 else SettleListingError(failed);
                 return;
             }
-            bool sameFolder = string.Equals(_currentDir, failed, StringComparison.OrdinalIgnoreCase);
+            bool sameFolder = string.Equals(_currentDir, failed, PathNames.Comparison);
             string? target = null;
             if (attempt < MaxRecoveries)
             {
