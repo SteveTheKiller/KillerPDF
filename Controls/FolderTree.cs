@@ -68,12 +68,15 @@ namespace KillerPDF.Controls
                 // VolumeLabel throws on a drive that is not ready (empty optical, disconnected
                 // share), which is exactly when we still want to show the letter.
                 if (d.IsReady && !string.IsNullOrWhiteSpace(d.VolumeLabel))
-                    return d.VolumeLabel + " (" + letter + ")";
+                    return DriveLabel(letter, d.VolumeLabel);
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
             return letter;
         }
+
+        // The marks keep the colon after the letter inside a right-to-left name.
+        internal static string DriveLabel(string letter, string volume) => volume + " (" + Services.BidiText.LeftToRight(letter) + ")";
 
         public bool IsLoaded { get; private set; }
 

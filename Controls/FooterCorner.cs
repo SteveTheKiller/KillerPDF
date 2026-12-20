@@ -86,6 +86,7 @@ namespace KillerFamily.Controls
             // The whole line is the link, so the pointer, the underline and the click all agree.
             Copyright = Text(CornerGap);
             Copyright.Text = "© 2026 Steve the Killer";
+            Copyright.FlowDirection = FlowDirection.LeftToRight;
             FooterLink.SetNavigateUri(Copyright, CopyrightUri);
             row.Children.Add(Copyright);
 

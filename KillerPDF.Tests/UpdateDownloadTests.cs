@@ -205,6 +205,13 @@ public sealed class UpdateDownloadTests
         Assert.Contains("Str_About_UpdateNotVerified", extras, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void TheAboutCardKeepsAQuoteAtEachEndOfTheAuthorsName()
+    {
+        string source = File.ReadAllText(Path.Combine(RepositoryRoot(), "Features", "About", "AboutController.cs"));
+        Assert.Contains("_host.Alias        = BidiText.LeftToRight((char)0x201C + AppInfo.AkaName + (char)0x201D)", source, StringComparison.Ordinal);
+    }
+
     private static string NewFolder()
     {
         string folder = Path.Combine(Path.GetTempPath(), "killerpdf-update-download-" + Guid.NewGuid().ToString("N"));

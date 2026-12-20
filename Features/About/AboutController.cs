@@ -153,8 +153,8 @@ namespace KillerPDF.Features.About
 
             // Only the quoted alias goes here; the prefix and the surrounding hyperlink live in the
             // XAML. 0x201C / 0x201D are the curly quotes, built from codepoints so this line adds no
-            // non-ASCII bytes to the source.
-            _host.Alias        = (char)0x201C + AppInfo.AkaName + (char)0x201D;
+            // non-ASCII bytes to the source. Marked, so a right-to-left window keeps a quote at each end.
+            _host.Alias        = BidiText.LeftToRight((char)0x201C + AppInfo.AkaName + (char)0x201D)!;
             _host.AliasVisible = signedByPublisher;
             string shownThumb  = thumb;
             ShownValue(ref shownThumb);
