@@ -43,7 +43,9 @@ The public API is organized by PDF responsibility. Start with high-level documen
 | Open a DjVu document | `DjvuDocument.Open` and `PdfReadSnapshot.OpenDjvu` |
 | Convert EPUB or DjVu to PDF | `EpubDocument.ConvertToPdf` and `DjvuDocument.ConvertToPdf` |
 | Write a PDF as an EPUB 3 book | `PdfEpubExport.Write` |
-| Check PDF/UA-1 | `PdfUaValidator.Validate` |
+| Check PDF/UA | `PdfUaValidator.Validate` |
+| Move text on a page | `PdfTextMover.Move` |
+| Flatten annotations | `PdfAnnotationFlattener.Flatten` |
 | Redact content | `PdfRedactionSearch` and `PdfContentRedaction` |
 | Optimize a file | `PdfOptimizer` |
 | Export to Office, HTML, Markdown, or JSON | `PdfStructuredExport` |

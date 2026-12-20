@@ -101,4 +101,4 @@ The replacement must be a CMYK profile with a perceptual or relative colorimetri
 
 ## Know the color limits
 
-HDR output and physical color accuracy are still in progress. The engine does not claim either. A float frame is relative to document white, and its numbers are not measured luminance. `ToPremultipliedLinearHalfRgba` copies a linear frame to half-precision values for a host that presents them. It does not make a render HDR.
+Physical color accuracy is still in progress, and the engine does not claim it. A float frame is relative to document white, and its numbers are not measured luminance. `ToPremultipliedLinearHalfRgba` copies a linear frame to half-precision values for a host that presents them. It does not make a render HDR.

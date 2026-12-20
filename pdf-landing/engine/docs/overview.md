@@ -29,7 +29,7 @@ Use the task guides in the tabs above when you already know what you need to do.
 - AcroForm editing, FDF and XFDF interchange, XFA inspection and conversion, and data merge
 - Export to plain text, HTML, Markdown, JSON, Word, Excel, and PowerPoint formats, and to reflowable EPUB 3 books
 - Native EPUB and DjVu reading (in development): metadata, text, outlines, page and region rendering, explicit conversion to PDF, and link regions for EPUB
-- ICC color management: float32 page rendering, monitor-profile output, a bundled working CMYK profile, and printer proofing with all four rendering intents, black-point compensation, paper and black simulation, overprint simulation, and gamut warnings. HDR output and physical color accuracy are still in progress
+- ICC color management: float32 page rendering, monitor-profile output, a bundled working CMYK profile, and printer proofing with all four rendering intents, black-point compensation, paper and black simulation, overprint simulation, and gamut warnings
 - Picture editing: move, resize, and remove placed images, detached image assets, and rectangle or color-area pixel selection and extraction
 - Repair and lossless optimization plans, preflight, accessibility, and print-production reports
 - PDF/UA-1 checks against the 31 Matterhorn Protocol checkpoints, with each failure named by its condition ID

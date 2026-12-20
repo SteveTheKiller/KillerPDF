@@ -60,7 +60,7 @@ foreach (PdfUaFailure failure in report.Failures)
 
 `PdfUaValidator` checks a document against PDF/UA-1 (ISO 14289-1) and returns one result for each of the 31 Matterhorn Protocol 1.1 checkpoints. A checkpoint is `Passed`, `Failed`, `Incomplete`, or `NeedsHumanReview`. Each failure carries its Matterhorn condition ID, such as 06-003 for a missing title, the ISO clause, and the page and object when they apply. Conditions a person must judge, and machine conditions the validator does not check yet, are listed by ID on each checkpoint.
 
-The verdict is `Failed`, `Incomplete`, or `PassedMachineChecks`. It never claims full conformance, because part of the protocol needs a person. A PDF/UA-2 document is checked against the same checkpoints, and `DeclaredPart` records which part it claims. `ToText` and `ToJson` give the same report shapes as the accessibility inspector. Preflight runs this validator on any document whose XMP metadata declares PDF/UA-1.
+The verdict is `Failed`, `Incomplete`, or `PassedMachineChecks`. It never claims full conformance, because part of the protocol needs a person. A PDF/UA-2 document is checked against the machine rules of ISO 14289-2 instead, named by their veraPDF rule IDs, and `DeclaredPart` records which part it claims. `ToText` and `ToJson` give the same report shapes as the accessibility inspector. Preflight runs this validator on any document whose XMP metadata declares PDF/UA-1.
 
 ## Understand what this proves
 
