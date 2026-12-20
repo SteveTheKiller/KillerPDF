@@ -24,6 +24,16 @@ public partial class PdfViewer
         });
     }
 
+    /// <summary>A wheel tilted sideways, or two fingers moving across a touchpad, moves the page across. The shared handler knows only
+    /// up and down, so it gets what is left of a slanted swipe and never a wheel that went nowhere.</summary>
+    internal void FollowTilt() => PagePreviewPanel.AddHandler(PointerWheelChangedEvent, (_, e) =>
+    {
+        if (e.Delta.X == 0) return;
+        int right = (int)Math.Round(-e.Delta.X * 120);
+        if (!e.KeyModifiers.HasFlag(KeyModifiers.Control)) ScrollHorizontalExt(right != 0 ? right : -Math.Sign(e.Delta.X));
+        if (e.Delta.Y == 0) e.Handled = true;
+    }, RoutingStrategies.Tunnel);
+
     /// <summary>The press started a stroke or a shape, or took hold of something on the page, so the finger finishes that instead of scrolling.</summary>
     private bool HoldsSomething => _isDrawing || _redactDrawing || _isDraggingAnnot || _isResizingSig || _draggingTextEditHandle
         || _activeCropHandleTag is not null || _sourceImageDrag is not null || _sourceTextDrag is not null

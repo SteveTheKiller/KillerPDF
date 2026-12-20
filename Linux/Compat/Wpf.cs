@@ -12,8 +12,12 @@ namespace KillerFamily.Compat;
 /// <summary>Stands for an x:Null in a theme file: the theme states "nothing" and no default may replace it.</summary>
 public sealed class NullResource;
 
+/// <summary>An event WPF has and this toolkit doesn't. Nothing raises it, so a handler for it hooks to nothing.</summary>
+public sealed class NeverRaised;
+
 public static class WpfExtensions
 {
+    public static void AddHandler(this Interactive element, NeverRaised never, Delegate handler, bool handledToo = false) { }
     extension(Visual element)
     {
         public Visibility Visibility
@@ -172,7 +176,7 @@ public class UserControl : Avalonia.Controls.UserControl
     protected static readonly MouseRoute PreviewMouseDownEvent = new("down", true);
     protected EventHook<MouseButtonEventArgs> PreviewMouseLeftButtonDown { get => ((Avalonia.Controls.Control)this).PreviewMouseLeftButtonDown; set { } }
     // Nothing raises these: the toolkit's own gesture calls what they are hooked to (Platform/PdfViewer.Pinch.cs).
-    protected static readonly MouseRoute ManipulationStartingEvent = new("", false), ManipulationDeltaEvent = ManipulationStartingEvent, ManipulationCompletedEvent = ManipulationStartingEvent;
+    protected static readonly NeverRaised ManipulationStartingEvent = new(), ManipulationDeltaEvent = ManipulationStartingEvent, ManipulationCompletedEvent = ManipulationStartingEvent;
     /// <summary>WPF tells a control when its monitor's scaling changes.</summary>
     protected virtual void OnDpiChanged(DpiScale before, DpiScale after) { }
     private double _scaling = 1;

@@ -47,6 +47,47 @@ run() { env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$w
 [ "$(run --version)" = "$version" ] || fail "the installed app is version $(run --version)"
 echo "PASS: the .deb is complete, belongs to root, runs no scripts, and its command line works."
 
+# The real window opens a PDF and takes the mouse wheel over its page, drawn with no display. The wheel moves the page
+# 48 a notch and a touchpad's part of a notch moves it that part. Ctrl zooms, and Shift or a wheel tilted sideways goes
+# across, 144 a notch. The keys are the wheel's own: one the app missed counts, and one let go elsewhere does not.
+pdf=$work/elsewhere/wheel.pdf
+printf '%%PDF-1.4\n' > "$pdf"
+offsets=()
+part() { offsets+=("$(wc -c < "$pdf")"); printf '%s 0 obj\n%s\nendobj\n' "${#offsets[@]}" "$1" >> "$pdf"; }
+part '<</Type/Catalog/Pages 2 0 R>>'
+part '<</Type/Pages/Kids[3 0 R 4 0 R 5 0 R]/Count 3/MediaBox[0 0 612 792]>>'
+for _ in 1 2 3; do part '<</Type/Page/Parent 2 0 R/Resources<<>>>>'; done
+table=$(wc -c < "$pdf")
+{ printf 'xref\n0 6\n0000000000 65535 f \n'; printf '%010d 00000 n \n' "${offsets[@]}"; printf 'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n%s\n%%%%EOF\n' "$table"; } >> "$pdf"
+cat > "$work/elsewhere/wheel.txt" <<'SCRIPT'
+size 1200 900
+open wheel.pdf
+wait 1000
+wheel 700 450 -2
+wheel 700 450 -0.25
+down LeftCtrl
+wheel 700 450 -1
+up LeftCtrl
+wheel 700 450 1 Control
+zoom 3
+wait 1000
+state
+wheel 700 450 -1 Shift
+tilt 700 450 1
+tilt 700 450 -0.25
+SCRIPT
+run --check wheel.txt > "$work/wheel-log" 2>&1 || fail "the wheel over a page stops with an error: $(grep -m 1 FAILED "$work/wheel-log" || tail -n 5 "$work/wheel-log")"
+after() { grep -F " ms  $1  " "$work/wheel-log" | sed -n "s/.* $2 \([0-9.]*\) .*/\1/p"; }
+[ "$(after 'wheel 700 450 -2' offset)" = 96 ] || fail "two notches of the wheel move the page to $(after 'wheel 700 450 -2' offset), not 96"
+[ "$(after 'wheel 700 450 -0.25' offset)" = 108 ] || fail "a quarter notch more moves the page to $(after 'wheel 700 450 -0.25' offset), not 108"
+[ "$(after 'wheel 700 450 -1' offset)" = 156 ] || fail "a notch without Ctrl, after a Ctrl let go elsewhere, moves the page to $(after 'wheel 700 450 -1' offset), not 156"
+awk -v a="$(after 'wheel 700 450 -1' zoom)" -v b="$(after 'wheel 700 450 1 Control' zoom)" 'BEGIN { exit !(a > 0 && b > a) }' || fail "Ctrl and the wheel do not zoom in"
+across() { echo $(($(after "$2" across) - $(after "$1" across))); }
+[ "$(across state 'wheel 700 450 -1 Shift')" = 144 ] || fail "Shift and a notch move the page $(across state 'wheel 700 450 -1 Shift') to the right, not 144"
+[ "$(across 'wheel 700 450 -1 Shift' 'tilt 700 450 1')" = 144 ] || fail "a notch to the right moves the page $(across 'wheel 700 450 -1 Shift' 'tilt 700 450 1'), not 144"
+[ "$(across 'tilt 700 450 1' 'tilt 700 450 -0.25')" = -36 ] || fail "a quarter notch to the left moves the page $(across 'tilt 700 450 1' 'tilt 700 450 -0.25'), not -36"
+echo "PASS: the wheel scrolls a page both ways and zooms it in the real window."
+
 # The RPM holds the same files as the .deb, runs no scripts, and asks for glibc 2.35 at most and libraries by soname.
 # A Debian or Ubuntu builder has no RPM database, so queries use an empty one of their own.
 mkdir "$work/rpmdb"

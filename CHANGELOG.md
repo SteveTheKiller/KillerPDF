@@ -4,6 +4,15 @@ All notable changes to KillerPDF are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-20
+
+2.0.1 fixes the mouse wheel on Linux. Nothing changes on Windows or Android.
+
+### Fixed
+
+- Scrolling over a page on Linux no longer opens an error window (#575).
+- On Linux, Ctrl with the wheel zooms. Shift with the wheel, a wheel tilted sideways and a sideways touchpad swipe move the page across.
+
 ## [2.0.0] - 2026-12-20
 
 2.0.0 brings KillerPDF to Linux and Android, lets you drag a page's own text, and keeps working on damaged PDFs.

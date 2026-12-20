@@ -41,7 +41,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         StartToolbar();
         InitAppScale();
         AltDrag.Register();
-        foreach (var pane in Panes) pane.FollowPinch();
+        foreach (var pane in Panes) { pane.FollowPinch(); pane.FollowTilt(); }
         Deactivated += (_, _) =>
         {
             foreach (var pane in Panes) { pane.EndPanExt(); pane.SyncPanCursorExt(); }   // a lost mouse-up must not leave the page stuck to the cursor
@@ -246,6 +246,6 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             default: throw new ArgumentException("Unknown check step: " + verb);
         }
         string panes = !_isSplit ? "" : $"split {(ReferenceEquals(ActiveViewer, ViewerB) ? "B" : "A")} [{string.Join(" | ", Panes.Select(p => $"{p.Bounds.Width:0}: {string.Join(", ", p.SessionsRef.Select(s => (s.IsDirty ? "*" : "") + Path.GetFileName(s.OriginalFile ?? "-")))}"))}] in {Bounds.Width:0} min {MinWidth:0} {(_comparisonActive ? $"comparing '{ComparisonResultText.Text}' {ComparisonRegionText.Text} " : "")}";
-        return $"{panes}{WindowState} {(_isDirty ? "UNSAVED " : "")}undo {_undoStack.Count} redo {_redoStack.Count} file '{Path.GetFileName(_originalFile)}' page {CurrentPageIndex + 1}/{ActiveViewer.PageCountExt} zoom {ActiveViewer.TrueZoomLevelExt:0.###} {ActiveViewer.State.Mode} offset {ActiveViewer.PreviewScroller.Offset.Y:0} of {ActiveViewer.PreviewScroller.Extent.Height:0} tabs {ActiveViewer.SessionsRef.Count} sidebar {_sidebarCol.ActualWidth:0} {_sidebarPanel} picked {PageList.SelectedIndex + 1} rows {PageList.GetRealizedContainers().Count()} pictures {PageList.GetRealizedContainers().Count(row => row.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null))} more {_toolbarUnits.Count(u => u.Overflow.IsVisible)} matches '{_searchStatus?.Text}' status '{StatusText.Text}'";
+        return $"{panes}{WindowState} {(_isDirty ? "UNSAVED " : "")}undo {_undoStack.Count} redo {_redoStack.Count} file '{Path.GetFileName(_originalFile)}' page {CurrentPageIndex + 1}/{ActiveViewer.PageCountExt} zoom {ActiveViewer.TrueZoomLevelExt:0.###} {ActiveViewer.State.Mode} offset {ActiveViewer.PreviewScroller.Offset.Y:0} of {ActiveViewer.PreviewScroller.Extent.Height:0} across {ActiveViewer.PreviewScroller.Offset.X:0} tabs {ActiveViewer.SessionsRef.Count} sidebar {_sidebarCol.ActualWidth:0} {_sidebarPanel} picked {PageList.SelectedIndex + 1} rows {PageList.GetRealizedContainers().Count()} pictures {PageList.GetRealizedContainers().Count(row => row.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null))} more {_toolbarUnits.Count(u => u.Overflow.IsVisible)} matches '{_searchStatus?.Text}' status '{StatusText.Text}'";
     }
 }

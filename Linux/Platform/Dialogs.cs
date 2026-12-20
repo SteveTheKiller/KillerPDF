@@ -14,7 +14,7 @@ namespace KillerPDF.Presentation
     /// <summary>The wheel comes straight from the toolkit, so it has no replayed native message to look up.</summary>
     internal static class WindowsPdfViewportHost
     {
-        internal static ModifierKeys GetWheelModifiers(MouseWheelEventArgs _) => Keyboard.Modifiers;
+        internal static ModifierKeys GetWheelModifiers(MouseWheelEventArgs e) => e.Inner.KeyModifiers;
         internal static Point GetWheelPosition(MouseWheelEventArgs e, Avalonia.Controls.Control relativeTo) => e.GetPosition(relativeTo);
         internal static Action? CaptureWheelAnchor(MouseWheelEventArgs e, ScrollViewer viewport) => null;
     }
