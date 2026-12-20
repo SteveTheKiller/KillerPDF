@@ -1406,7 +1406,6 @@ namespace KillerPDF
         {
             try
             {
-                using var installLease = KillerFamily.Deployment.InstallerExitCodes.Acquire(AppName);
                 string src = Environment.ProcessPath
                     ?? throw new InvalidOperationException("The current executable path is unavailable.");
 
@@ -1435,6 +1434,7 @@ namespace KillerPDF
                 string installDir = machine ? MachineInstallDir : InstallDir;
                 string installExe = machine ? MachineInstallExe : InstallExe;
 
+                using var installLease = KillerFamily.Deployment.InstallerExitCodes.Acquire(AppName, installDir);
                 Directory.CreateDirectory(installDir);
                 if (File.Exists(installExe))
                 {

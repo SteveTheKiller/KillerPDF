@@ -45,6 +45,8 @@
 
   <ItemGroup>
     <Compile Include="..\..\Services\UiFontStack.cs" Link="Services\UiFontStack.cs" />
+    <!-- The app and its installer take the same install lock, so they compile the same file. -->
+    <Compile Include="..\..\Services\InstallerExitCodes.cs" Link="Services\InstallerExitCodes.cs" />
   </ItemGroup>
 
   <ItemGroup>

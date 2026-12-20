@@ -3,6 +3,7 @@ using System;
 using System.ComponentModel;
 using System.IO;
 using System.Security;
+using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Threading;
 
@@ -66,6 +67,13 @@ namespace KillerFamily.Deployment
         /// install serialize per directory instead of blocking each other. The folder is hashed to
         /// keep the mutex name short and free of path characters.</summary>
         internal static IDisposable Acquire(string product, string directory)
+            => Acquire(ScopedProduct(product, directory));
+
+        /// <summary>The name <see cref="Acquire(string, string)"/> locks, for a helper script that waits on it.</summary>
+        internal static string MutexName(string product, string directory)
+            => @"Global\KillerTools-Install-" + ScopedProduct(product, directory);
+
+        private static string ScopedProduct(string product, string directory)
         {
             string scope = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).ToUpperInvariant();
             byte[] scopeBytes = System.Text.Encoding.UTF8.GetBytes(scope);
@@ -76,14 +84,35 @@ namespace KillerFamily.Deployment
             using (var sha = System.Security.Cryptography.SHA256.Create())
                 token = BitConverter.ToString(sha.ComputeHash(scopeBytes)).Replace("-", "");
 #endif
-            return Acquire(product + "-" + token);
+            return product + "-" + token;
         }
 
-        internal static IDisposable Acquire(string product)
+        private static MutexSecurity InstallMutexSecurity()
+        {
+            var security = new MutexSecurity();
+            foreach (var sid in new[]
+            {
+                WindowsIdentity.GetCurrent().User!,
+                new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null),
+                new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null),
+            })
+                security.AddAccessRule(new MutexAccessRule(sid, MutexRights.FullControl, AccessControlType.Allow));
+            security.SetAccessRuleProtection(true, false);
+            return security;
+        }
+
+        private static IDisposable Acquire(string product)
         {
             if (string.IsNullOrWhiteSpace(product) || ContainsPathSeparator(product))
                 throw new ArgumentException("A product name is required.", nameof(product));
-            var mutex = new Mutex(false, @"Global\KillerTools-Install-" + product);
+            // With the default access list any other local user could open the machine-wide lock and
+            // hold it to block installs, so only this account, administrators and SYSTEM may.
+            var security = InstallMutexSecurity();
+#if NET8_0_OR_GREATER
+            var mutex = MutexAcl.Create(false, @"Global\KillerTools-Install-" + product, out _, security);
+#else
+            var mutex = new Mutex(false, @"Global\KillerTools-Install-" + product, out _, security);
+#endif
             bool owned;
             try
             {

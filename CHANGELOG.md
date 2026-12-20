@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 2.0.0 brings KillerPDF to Linux and Android, lets you drag a page's own text, and keeps working on damaged PDFs.
 
+### Security
+
+- An update must carry the publisher's whole certificate name, not just part of it, and another account on the PC can no longer hold the install lock to block an install or update.
+
 ### Fixed
 
 - A PDF with a damaged object no longer stops page edits, splitting, signing and most other work on it. KillerPDF mends its own copy, asks first when signing, and never does this to a signed, certified or password-protected file.

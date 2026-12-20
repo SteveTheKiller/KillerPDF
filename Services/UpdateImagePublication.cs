@@ -60,7 +60,7 @@ namespace KillerPDF.Services
             Value(script, "Releases", releasesUrl); Value(script, "DisplayName", displayName);
             Value(script, "Version", version ?? ""); Value(script, "Hive", hive ?? "");
             Value(script, "Reopen", reopen ?? "");
-            Value(script, "Signer", AppInfo.SignerName); Value(script, "Thumb", verified.Signer);
+            Value(script, "Signer", ReleaseIdentity.PublisherCommonName); Value(script, "Thumb", verified.Signer);
             Value(script, "OriginalHash", originalHash ?? ""); Value(script, "OriginalThumb", originalSigner ?? "");
             script.AppendLine("IsInstaller = $false");
             script.AppendLine("Elevated = " + (elevated ? "$true" : "$false"));
@@ -102,7 +102,7 @@ namespace KillerPDF.Services
             var script = new StringBuilder(InstallerFunction);
             script.AppendLine("$plan = [pscustomobject]@{");
             Value(script, "Download", download); Value(script, "Hash", verified.Hash.ToUpperInvariant());
-            Value(script, "Signer", AppInfo.SignerName); Value(script, "Thumb", verified.Signer);
+            Value(script, "Signer", ReleaseIdentity.PublisherCommonName); Value(script, "Thumb", verified.Signer);
             Value(script, "Arguments", arguments); Value(script, "Setup", AppInfo.DisplayName + "-Setup.exe");
             Value(script, "Target", Path.GetFullPath(relaunch)); Value(script, "Reopen", UpdateService.RelaunchArgument);
             Value(script, "StageRoot", Path.GetFullPath(stageRoot));
@@ -599,12 +599,12 @@ public static class KillerUpdateGuard {
         } catch { handle.Dispose(); throw; }
     }
     // True when the file's embedded Authenticode signature validates (cache-only retrieval, no
-    // network), its certificate has the expected thumbprint, and its subject names the publisher.
+    // network), its certificate has the expected thumbprint, and its common name is exactly the publisher's.
     public static bool Publisher(string path, string thumbprint, string signer) {
         string thumb, subject;
         if (!Signature(path, out thumb, out subject)) return false;
         return string.Equals(thumb, thumbprint, StringComparison.OrdinalIgnoreCase)
-            && subject.IndexOf(signer, StringComparison.OrdinalIgnoreCase) >= 0;
+            && subject.Length > 0 && string.Equals(subject, signer, StringComparison.OrdinalIgnoreCase);
     }
     public static bool Signature(string path, out string thumbprint, out string subject) {
         thumbprint = ""; subject = "";
@@ -613,7 +613,7 @@ public static class KillerUpdateGuard {
             using (var source = X509Certificate.CreateFromSignedFile(path))
             using (var certificate = new X509Certificate2(source)) {
                 thumbprint = certificate.Thumbprint ?? "";
-                subject = certificate.Subject ?? "";
+                subject = certificate.GetNameInfo(X509NameType.SimpleName, false) ?? "";
             }
             name = Marshal.StringToHGlobalUni(path);
             file = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(TrustFile)));

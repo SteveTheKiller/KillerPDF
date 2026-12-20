@@ -176,7 +176,6 @@ namespace KillerLauncher
 
         internal static int Install(bool machine, bool desktop, string? destinationOverride = null, bool? preview = null)
         {
-            using var installLease = KillerFamily.Deployment.InstallerExitCodes.Acquire(ProductName);
             // The Store package leaves out the preview handler because it needs the shared .NET runtime.
             if (IsStorePackage && preview == true) preview = false;
             if (!IsTrustedForInstall(CurrentExecutablePath()))
@@ -193,6 +192,12 @@ namespace KillerLauncher
             string destination = ValidateInstallDestination(!string.IsNullOrWhiteSpace(testRoot)
                 ? testRoot
                 : destinationOverride ?? DefaultInstallDirectory(machine));
+            // One install at a time per folder. An all-users install also removes this account's own
+            // copy, so it holds that folder too.
+            using var installLease = KillerFamily.Deployment.InstallerExitCodes.Acquire(ProductName, destination);
+            using var userLease = machine && string.IsNullOrWhiteSpace(testRoot)
+                ? KillerFamily.Deployment.InstallerExitCodes.Acquire(ProductName, UserInstallDirectory)
+                : null;
             if (string.IsNullOrWhiteSpace(testRoot))
                 CloseInstalledCopies(machine
                     ? new[] { destination, UserInstallDirectory }

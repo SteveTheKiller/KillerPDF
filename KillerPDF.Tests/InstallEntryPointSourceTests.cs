@@ -49,6 +49,17 @@ public sealed class InstallEntryPointSourceTests
     }
 
     [Fact]
+    public void AnAllUsersInstallLocksTheFolderOfTheCopyItRemovesToo()
+    {
+        string source = File.ReadAllText(Path.Combine(RepositoryRoot(), "Packaging", "KillerLauncher", "Program.cs"));
+        string body = source[source.IndexOf("internal static int Install(bool machine", StringComparison.Ordinal)..];
+        int target = body.IndexOf("InstallerExitCodes.Acquire(ProductName, destination)", StringComparison.Ordinal);
+        int user = body.IndexOf("InstallerExitCodes.Acquire(ProductName, UserInstallDirectory)", StringComparison.Ordinal);
+        int firstChange = body.IndexOf("CloseInstalledCopies(", StringComparison.Ordinal);
+        Assert.True(target > 0 && user > target && user < firstChange, "Both locks come before the install changes anything.");
+    }
+
+    [Fact]
     public void TheAppWiresTheWatermarkMacroToItsSessionTempFolder()
     {
         string source = File.ReadAllText(Path.Combine(RepositoryRoot(), "App.xaml.cs"));

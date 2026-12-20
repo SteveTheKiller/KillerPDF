@@ -64,6 +64,26 @@ function Start-Process {
         }
     }
 
+    [Fact]
+    public async System.Threading.Tasks.Task TheHelperTakesTheWholePublisherNameAndNothingLess()
+    {
+        // The .NET host is signed in the file itself, so it stands in for a signed release.
+        string signed = Path.Combine(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "coreclr.dll");
+        var (valid, name, thumbprint) = CodeSignature.GetSignerInfo(signed);
+        Assert.True(valid && name.Length > 2, signed);
+        string Ask(string publisher) => "[Console]::Out.WriteLine([KillerUpdateGuard]::Publisher('" + signed.Replace("'", "''") + "','"
+            + thumbprint + "','" + publisher.Replace("'", "''") + "'))\n";
+        string script = UpdateImagePublication.Guard + "\n" + Ask(name) + Ask(name[1..]) + Ask("CN=" + name);
+        var start = new System.Diagnostics.ProcessStartInfo(
+            Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"), ImmutablePowerShell.Arguments(script))
+        { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true };
+        using var process = System.Diagnostics.Process.Start(start)!;
+        var errors = process.StandardError.ReadToEndAsync();
+        var output = process.StandardOutput.ReadToEndAsync();
+        if (!process.WaitForExit(60_000)) { process.Kill(true); Assert.Fail("The guard check did not finish."); }
+        Assert.True(await output == string.Join(Environment.NewLine, "True", "False", "False", ""), await output + await errors);
+    }
+
     private static string HelperScript(bool elevated)
     {
         string path = Path.Combine(Path.GetTempPath(), "KillerPDF.Tests", "guard", Guid.NewGuid().ToString("N") + ".exe");

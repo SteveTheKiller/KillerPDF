@@ -12,7 +12,7 @@ namespace KillerPDF.Services
     /// elevated helper on the held-open download and again on the protected staged copy.
     ///
     /// Trust rule: the incoming file needs a valid Authenticode signature with a trusted chain, and its
-    /// certificate subject must name AppInfo.SignerName. When the running copy is signed, the incoming
+    /// certificate subject must be exactly PublisherCommonName. When the running copy is signed, the incoming
     /// subject must also name the running copy's publisher (CodeSignature.SamePublisher), and a running
     /// copy whose own signature is present but fails refuses every update. Thumbprints are never
     /// compared with the installed copy: a renewed certificate has a new thumbprint for the same
@@ -21,6 +21,10 @@ namespace KillerPDF.Services
     /// </summary>
     internal static class ReleaseIdentity
     {
+        /// <summary>The whole common name on the release certificate, which stays the same when the
+        /// certificate is renewed. AppInfo.SignerName is only the part of it the About card looks for.</summary>
+        internal const string PublisherCommonName = "Open Source Developer Stephen Riley";
+
         /// <summary>Throws <see cref="SecurityException"/> unless <paramref name="exe"/> is a validly
         /// signed <paramref name="version"/> that is newer than the running copy and, when
         /// the running copy is signed, signed by the same publisher (any certificate of it). An unsigned running copy is a
@@ -107,7 +111,7 @@ namespace KillerPDF.Services
                 throw new SecurityException("The update's product or release version does not match a newer " + AppInfo.DisplayName + " release.");
         }
 
-        /// <summary>Throws unless the incoming signature is valid, its subject names AppInfo.SignerName
+        /// <summary>Throws unless the incoming signature is valid, its subject is PublisherCommonName
         /// and, when the running copy is signed, it names the running copy's publisher. Never compares
         /// thumbprints, so a renewed certificate of the same publisher is accepted.</summary>
         internal static void VerifySigner((bool valid, string subject) installedSigner,
@@ -117,7 +121,7 @@ namespace KillerPDF.Services
                 throw new SecurityException("The installed update helper has no valid signature.");
             if (!incomingSigner.valid)
                 throw new SecurityException("The update has no valid Authenticode signature.");
-            if ((incomingSigner.subject ?? string.Empty).IndexOf(AppInfo.SignerName, StringComparison.OrdinalIgnoreCase) < 0)
+            if (!CodeSignature.SamePublisher(incomingSigner.subject, PublisherCommonName))
                 throw new SecurityException("The update is not signed by the publisher.");
             if (installedSigner.valid && !CodeSignature.SamePublisher(installedSigner.subject, incomingSigner.subject))
                 throw new SecurityException("The update is not signed by the publisher of the installed copy.");

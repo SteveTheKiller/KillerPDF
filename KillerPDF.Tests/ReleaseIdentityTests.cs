@@ -33,6 +33,14 @@ public sealed class ReleaseIdentityTests
         Assert.Throws<SecurityException>(() => Verify((false, "(not signed)"), (true, "Someone Else")));
     }
 
+    [Theory]
+    [InlineData("Stephen Riley")]
+    [InlineData("Stephen Riley Imitations Ltd")]
+    [InlineData("Open Source Developer Stephen Riley Ltd")]
+    [InlineData("")]
+    public void ANameThatOnlyContainsThePublisherIsRefused(string subject)
+        => Assert.Throws<SecurityException>(() => Verify((false, "(not signed)"), (true, subject)));
+
     [Fact]
     public void InvalidSignatureIsRefused()
     {
