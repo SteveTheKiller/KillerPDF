@@ -304,7 +304,7 @@ namespace KillerPDF.Features
                     }
                 }
             }
-            string turnedNote = skippedTurned > 0 ? $" {skippedTurned} matches in turned text were left as they were." : string.Empty;
+            string turnedNote = skippedTurned > 0 ? $" {Plural(skippedTurned, "match", "matches")} in turned text {(skippedTurned == 1 ? "was" : "were")} left as {(skippedTurned == 1 ? "it was" : "they were")}." : string.Empty;
             if (edits.Count == 0)
             {
                 CliEnsureParentDir(output);
@@ -317,7 +317,7 @@ namespace KillerPDF.Features
             occurrences -= failed.Sum(index => matchCounts[index]);
             con.WriteLine($"Replaced {Plural(occurrences, "match", "matches")} on {Plural(edits.Count - failed.Count, "line", "lines")}.{turnedNote}"
                 + (failed.Count > 0 ? $" {Plural(failed.Count, "line", "lines")} could not be rewritten in the page content (on pages "
-                    + string.Join(", ", failed.Select(index => edits[index].PageIndex + 1).Distinct()) + ") and were left as they were." : string.Empty)
+                    + string.Join(", ", failed.Select(index => edits[index].PageIndex + 1).Distinct()) + (failed.Count == 1 ? ") and was left as it was." : ") and were left as they were.") : string.Empty)
                 + $" -> {output}");
             return failed.Count == edits.Count ? 1 : failed.Count > 0 || skippedTurned > 0 ? 3 : 0;
         }
@@ -347,7 +347,7 @@ namespace KillerPDF.Features
                     new System.Text.Json.JsonSerializerOptions { WriteIndented = true })),
             };
             if (!CliPublishOutput(inPath, outPath, bytes, con)) return 2;
-            con.WriteLine($"Exported {data.Fields.Count} fields and {data.Annotations.Count} comments -> {outPath}");
+            con.WriteLine($"Exported {Plural(data.Fields.Count, "field", "fields")} and {Plural(data.Annotations.Count, "comment", "comments")} -> {outPath}");
             return 0;
         }
 
@@ -456,7 +456,7 @@ namespace KillerPDF.Features
                 }
                 if (added > 0) File.WriteAllBytes(path, editor.Build());
             });
-            con.WriteLine($"Added {added} fields" + (skipped.Count == 0 ? string.Empty
+            con.WriteLine($"Added {Plural(added, "field", "fields")}" + (skipped.Count == 0 ? string.Empty
                 : " (left for the Forms tool: " + string.Join(", ", skipped.Select(pair => $"{pair.Value} {pair.Key}")) + ")")
                 + $" -> {output}");
             return 0;

@@ -29,8 +29,17 @@ public sealed class BatchRenderTallyTests
         Assert.Equal((2, 0, 0, 1), (tally.Ok, tally.Skipped, tally.Failed, tally.Incomplete));
         Assert.Equal(0, tally.ExitCode(files: 1));
         Assert.Equal("INCOMPLETE", BatchRenderTally.ConsoleStatus("OK", incomplete: true));
-        Assert.Equal("Done. 1 files, 2 pages OK (1 incomplete, kept by --allow-incomplete), 0 skipped, 0 failed, "
+        Assert.Equal("Done. 1 file, 2 pages OK (1 incomplete, kept by --allow-incomplete), 0 skipped, 0 failed, "
             + "40 ms summed page rendering, 90 ms elapsed.", tally.Summary(files: 1, 40, 90));
+    }
+
+    [Fact]
+    public void ASingleFileOrPageIsCountedInTheSingular()
+    {
+        var tally = new BatchRenderTally();
+        tally.Add("OK", incomplete: false);
+        Assert.Equal("Done. 1 file, 1 page OK, 0 skipped, 0 failed, 3 ms summed page rendering, 5 ms elapsed.",
+            tally.Summary(files: 1, 3, 5));
     }
 
     // A page whose diagnostics were classified before its PNG write failed is a failure, not a
@@ -44,7 +53,7 @@ public sealed class BatchRenderTallyTests
         Assert.Equal((0, 0, 1, 0), (tally.Ok, tally.Skipped, tally.Failed, tally.Incomplete));
         Assert.Equal(1, tally.ExitCode(files: 1));
         Assert.Equal("FAIL", BatchRenderTally.ConsoleStatus("FAIL", incomplete: true));
-        Assert.Equal("Done. 1 files, 0 pages OK, 0 skipped, 1 failed, 0 ms summed page rendering, 5 ms elapsed.",
+        Assert.Equal("Done. 1 file, 0 pages OK, 0 skipped, 1 failed, 0 ms summed page rendering, 5 ms elapsed.",
             tally.Summary(files: 1, 0, 5));
     }
 

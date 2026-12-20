@@ -295,7 +295,7 @@ namespace KillerPDF.Features
                 }
                 File.WriteAllBytes(path, editor.Build());
             });
-            con.WriteLine($"Attached {files.Length} files -> {output}");
+            con.WriteLine($"Attached {Plural(files.Length, "file", "files")} -> {output}");
             return 0;
         }
 

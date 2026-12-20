@@ -31,7 +31,7 @@ namespace KillerPDF.Features
             if (pages.Count < 2) { con.WriteLine("Reversing needs at least two pages."); return 2; }
             IReadOnlyList<int> order = PdfEngineIntegration.PageOrderAfterReverse(pageCount, pages);
             CliWriteEditedCopy(source, output, path => PdfEngineIntegration.ReorderPages(path, order));
-            con.WriteLine($"Reversed the order of {pages.Count} pages -> {output}");
+            con.WriteLine($"Reversed the order of {Plural(pages.Count, "page", "pages")} -> {output}");
             return 0;
         }
 
@@ -87,10 +87,11 @@ namespace KillerPDF.Features
                 foreach (var group in turns.GroupBy(pair => pair.Value))
                     PdfEngineIntegration.RotatePages(path, [.. group.Select(pair => pair.Key)], group.Key, password);
             });
-            string skipped = unread > 0 ? $" ({unread} pages could not be read and were left as they were)" : "";
+            string skipped = unread > 0 ? $" ({Plural(unread, "page", "pages")} could not be read and "
+                + (unread == 1 ? "was left as it was)" : "were left as they were)") : "";
             con.WriteLine(turns.Count == 0
                 ? $"Every page already reads upright{skipped} -> {output}"
-                : $"Turned {turns.Count} pages upright{skipped} -> {output}");
+                : $"Turned {Plural(turns.Count, "page", "pages")} upright{skipped} -> {output}");
             return 0;
         }
 
@@ -204,7 +205,7 @@ namespace KillerPDF.Features
             }
             PdfSpreadDivisionRequest[] requests = [.. pages.Select(page => new PdfSpreadDivisionRequest(page, direction, position))];
             CliWriteEditedCopy(source, output, path => PdfEngineIntegration.DivideSpreads(path, requests));
-            con.WriteLine($"Divided {pages.Count} pages into {pages.Count * 2} -> {output}");
+            con.WriteLine($"Divided {Plural(pages.Count, "page", "pages")} into {pages.Count * 2} -> {output}");
             return 0;
         }
 

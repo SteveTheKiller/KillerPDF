@@ -678,7 +678,7 @@ namespace KillerPDF.Features
                 }
                 if (a > b) (a, b) = (b, a);
                 if (a < 1 || b > pageCount)
-                { error = $"Pages {part} out of range - the document has {pageCount} pages"; return null; }
+                { error = $"Pages {part} out of range - the document has {Plural(pageCount, "page", "pages")}"; return null; }
                 for (int p = a; p <= b; p++) pages.Add(p - 1);
             }
             if (pages.Count == 0) { error = "Empty page range"; return null; }
@@ -714,7 +714,7 @@ namespace KillerPDF.Features
             int pageCount = KillerPdf.Engine.Documents.PdfDocumentInformation
                 .Read(PdfEngineIntegration.OpenForReading(merged)).PageCount;
             foreach (string warning in warnings) con.WriteLine("Warning: " + warning);
-            con.WriteLine($"Merged {inputs.Count} files ({pageCount} pages) -> {outPath}");
+            con.WriteLine($"Merged {Plural(inputs.Count, "file", "files")} ({Plural(pageCount, "page", "pages")}) -> {outPath}");
             return 0;
         }
 
@@ -740,7 +740,7 @@ namespace KillerPDF.Features
             if (indices is null) { con.WriteLine(err); return 2; }
 
             if (!CliPublishOutput(inPath, outPath, PdfEngineIntegration.ExtractPages(source, indices), con)) return 2;
-            con.WriteLine($"Extracted {indices.Count} pages -> {outPath}");
+            con.WriteLine($"Extracted {Plural(indices.Count, "page", "pages")} -> {outPath}");
             return 0;
         }
 
@@ -777,7 +777,7 @@ namespace KillerPDF.Features
                     outputs.Add((
                         Path.Combine(outDir, $"{baseName}-page-{(i + 1).ToString().PadLeft(digits, '0')}.pdf"),
                         pages[i]));
-                success = $"Split {pages.Count} pages into {outDir}";
+                success = $"Split {Plural(pages.Count, "page", "pages")} into {outDir}";
             }
             else
             {
@@ -793,7 +793,7 @@ namespace KillerPDF.Features
                 }
                 outputs.AddRange(parts.Select(part =>
                     (Path.GetFullPath(Path.Combine(outDir, part.Name + ".pdf")), part.Document)));
-                success = $"Split into {parts.Count} files in {outDir}";
+                success = $"Split into {Plural(parts.Count, "file", "files")} in {outDir}";
             }
 
             string[] outputPaths = [.. outputs.Select(output => output.Path)];
@@ -1002,7 +1002,7 @@ namespace KillerPDF.Features
                     if (images.ImagesResampled > 0)
                     {
                         document = PdfEngineIntegration.OpenForReading(images.Data);
-                        con.WriteLine($"Resampled {images.ImagesResampled} images from "
+                        con.WriteLine($"Resampled {Plural(images.ImagesResampled, "image", "images")} from "
                             + $"{images.ImageBytesBefore} to {images.ImageBytesAfter} bytes");
                     }
                 }
@@ -1219,7 +1219,7 @@ namespace KillerPDF.Features
                         Decision = PdfBookmarkProposalDecision.Accepted
                     }));
                 if (!CliPublishOutput(inPath, outPath, output, con)) return 2;
-                con.WriteLine($"Added {proposals.Count} bookmarks -> {outPath}");
+                con.WriteLine($"Added {Plural(proposals.Count, "bookmark", "bookmarks")} -> {outPath}");
                 return 0;
             }
             catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException
@@ -1602,7 +1602,7 @@ namespace KillerPDF.Features
             }
             for (int index = 0; index < stamped.Count; index++)
                 AtomicFileOutput.Write(outputPaths[index], stamped[index]);   // each file whole or untouched; the batch is not one transaction
-            con.WriteLine($"Stamped {stamped.Count} files into {outDir}");
+            con.WriteLine($"Stamped {Plural(stamped.Count, "file", "files")} into {outDir}");
             return 0;
         }
 
@@ -1859,11 +1859,11 @@ namespace KillerPDF.Features
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
-                con.WriteLine($"Image export stopped after {written} of {selected.Count} images in {outDir}. " + error.Message);
+                con.WriteLine($"Image export stopped after {written} of {Plural(selected.Count, "image", "images")} in {outDir}. " + error.Message);
                 return 1;
             }
             CliReportIncomplete(incomplete, con);
-            con.WriteLine($"Rendered {selected.Count} pages at {dpi:0} dpi ({fmt}) into {outDir}");
+            con.WriteLine($"Rendered {Plural(selected.Count, "page", "pages")} at {dpi:0} dpi ({fmt}) into {outDir}");
             return 0;
         }
 
@@ -1995,7 +1995,7 @@ namespace KillerPDF.Features
             }
             if (!CliPublishOutput(inPath, outPath, PdfEngineIntegration.CreateRasterDocument(pages), con)) return 2;
             CliReportIncomplete(incomplete, con);
-            con.WriteLine($"Flattened {pageCount} pages at {dpi:0} dpi -> {outPath}");
+            con.WriteLine($"Flattened {Plural(pageCount, "page", "pages")} at {dpi:0} dpi -> {outPath}");
             return 0;
         }
 
@@ -2129,7 +2129,7 @@ namespace KillerPDF.Features
             var writer = PrintQueue.CreateXpsDocumentWriter(queue);
             writer.Write(document, ticket);
             CliReportIncomplete(incomplete, con);
-            con.WriteLine($"Sent {selected.Count} pages x{copies} to \"{queue.FullName}\".");
+            con.WriteLine($"Sent {Plural(selected.Count, "page", "pages")} x{copies} to \"{queue.FullName}\".");
             return 0;
         }
 
@@ -2174,7 +2174,7 @@ namespace KillerPDF.Features
                 PdfEngineIntegration.ApplyPageRotations(outPath, restoredRotations);
             }
 
-            con.WriteLine($"OCR complete: {pages} pages, {words} words -> {outPath}");
+            con.WriteLine($"OCR complete: {Plural(pages, "page", "pages")}, {Plural(words, "word", "words")} -> {outPath}");
             return 0;
         }
 
@@ -2241,8 +2241,9 @@ namespace KillerPDF.Features
                 return 1;
             }
 
-            if (reviewFolder is not null) con.WriteLine($"Wrote {reviewed} word comparisons -> {reviewFolder}");
-            con.WriteLine($"Converted {summary.ScannedPages} scanned pages: {summary.ConvertedWords} words are now text, "
+            if (reviewFolder is not null) con.WriteLine($"Wrote {Plural(reviewed, "word comparison", "word comparisons")} -> {reviewFolder}");
+            con.WriteLine($"Converted {Plural(summary.ScannedPages, "scanned page", "scanned pages")}: "
+                + $"{Plural(summary.ConvertedWords, "word", "words")} {(summary.ConvertedWords == 1 ? "is" : "are")} now text, "
                 + $"{summary.KeptWords} kept as scanned -> {outPath}");
             return 0;
         }
@@ -2288,7 +2289,7 @@ namespace KillerPDF.Features
             List<int>? pages = CliParsePageRange(pos[1], pageCount, out string error);
             if (pages is null) { con.WriteLine(error); return 2; }
             CliWriteEditedCopy(source, output, path => PdfEngineIntegration.RotatePages(path, pages, degrees));
-            con.WriteLine($"Rotated {pages.Count} pages by {degrees} degrees -> {output}");
+            con.WriteLine($"Rotated {Plural(pages.Count, "page", "pages")} by {degrees} degrees -> {output}");
             return 0;
         }
 
@@ -2307,7 +2308,7 @@ namespace KillerPDF.Features
                 return 2;
             }
             CliWriteEditedCopy(source, output, path => PdfEngineIntegration.RemovePages(path, pages));
-            con.WriteLine($"Deleted {pages.Count} pages -> {output}");
+            con.WriteLine($"Deleted {Plural(pages.Count, "page", "pages")} -> {output}");
             return 0;
         }
 
@@ -2326,7 +2327,7 @@ namespace KillerPDF.Features
                 return 2;
             }
             CliWriteEditedCopy(source, output, path => PdfEngineIntegration.MovePages(path, pages, position - 1));
-            con.WriteLine($"Moved {pages.Count} pages before position {position} -> {output}");
+            con.WriteLine($"Moved {Plural(pages.Count, "page", "pages")} before position {position} -> {output}");
             return 0;
         }
 

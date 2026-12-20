@@ -29,7 +29,7 @@ namespace KillerPDF.Features
         internal string Summary(int files, long renderMilliseconds, long elapsedMilliseconds)
         {
             string kept = Incomplete > 0 ? $" ({Incomplete} incomplete, kept by --allow-incomplete)" : string.Empty;
-            return $"Done. {files} files, {Ok} pages OK{kept}, {Skipped} skipped, {Failed} failed, {renderMilliseconds} ms summed page rendering, {elapsedMilliseconds} ms elapsed.";
+            return $"Done. {CountText.Of(files, "file", "files")}, {CountText.Of(Ok, "page", "pages")} OK{kept}, {Skipped} skipped, {Failed} failed, {renderMilliseconds} ms summed page rendering, {elapsedMilliseconds} ms elapsed.";
         }
 
         // 0 when every selected file rendered; 1 when a file could not render or the input held no PDFs.

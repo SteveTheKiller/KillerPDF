@@ -22,7 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, the open tab joins the page area without a line or a dark edge, the tab bar and sidebar have the theme's grain, dialogs have round corners, and Trash Polka's artwork shows in every dialog and menu. Text boxes in dialogs center their text, and dim while their option is off.
 - On Android, a touch on a link opens it: a web or mail address in its own app, a link to a page in the document. The eraser and the comment list leave links alone.
 - On Android, a touch on a signature or initials field lets you choose or draw a signature and puts it in the field.
-- Counts say "1 match on 1 page" instead of "1 matches on 1 pages": search results on Windows, Linux and Android, page counts on Android, in every language that makes the difference, and redaction and text replacement on the command line.
+- Counts say "1 match on 1 page" instead of "1 matches on 1 pages": search results on Windows, Linux and Android, page counts on Android, in every language that makes the difference, and every count the command line prints.
 - On Android, messages appear above the page counter instead of covering it.
 - On Android, a form's totals update when a field they count changes, as on Windows.
 

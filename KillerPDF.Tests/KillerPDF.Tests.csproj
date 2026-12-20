@@ -215,6 +215,7 @@
     <Compile Include="..\Services\BidiLine.cs" Link="Services\BidiLine.cs" />
     <Compile Include="..\Features\Cli\CommandLineCrash.cs" Link="Features\Cli\CommandLineCrash.cs" />
     <Compile Include="..\Features\Cli\BatchRenderTally.cs" Link="Features\Cli\BatchRenderTally.cs" />
+    <Compile Include="..\Features\Cli\CountText.cs" Link="Features\Cli\CountText.cs" />
     <Compile Include="..\Services\PdfFonts.cs" Link="Services\PdfFonts.cs" />
     <Compile Include="..\Services\PdfEngineIntegration.cs" Link="Services\PdfEngineIntegration.cs" />
     <Compile Include="..\Services\LocalizedReports.cs" Link="Services\LocalizedReports.cs" />

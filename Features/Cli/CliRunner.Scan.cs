@@ -85,7 +85,7 @@ namespace KillerPDF.Features
 
                 CliEnsureParentDir(output);
                 AtomicFileOutput.Write(output, PdfEngineIntegration.MergeFiles(pages));
-                con.WriteLine($"Scanned {pages.Count} pages -> {output}");
+                con.WriteLine($"Scanned {Plural(pages.Count, "page", "pages")} -> {output}");
                 publishedCompleteScan = result.Completed;
                 return result.Completed ? 0 : 1;
             }

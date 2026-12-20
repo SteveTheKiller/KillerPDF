@@ -257,7 +257,7 @@ namespace KillerPDF.Features
                 con.WriteLine($"Separation export stopped after {written} of {outputs.Length} plate images. " + error.Message);
                 return 1;
             }
-            con.WriteLine($"Wrote {written} plate images for {pages.Count} pages at {dpi:0} dpi into {outDir}");
+            con.WriteLine($"Wrote {Plural(written, "plate image", "plate images")} for {Plural(pages.Count, "page", "pages")} at {dpi:0} dpi into {outDir}");
             return 0;
         }
     }

@@ -105,7 +105,7 @@ namespace KillerPDF.Features
             {
                 if (removals.Length > 0) PdfEngineIntegration.ApplyCommentEdits(path, removals, null);
             });
-            con.WriteLine($"Deleted {removals.Length} comments -> {output}");
+            con.WriteLine($"Deleted {Plural(removals.Length, "comment", "comments")} -> {output}");
             return 0;
         }
 

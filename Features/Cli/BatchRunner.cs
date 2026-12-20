@@ -168,7 +168,7 @@ namespace KillerPDF.Features
                 log.Add($"{BatchCsvField(Rel)},{status},{BatchCsvField(detail)}");
             }
 
-            con.WriteLine($"Done. {work.Count} files: {ok} OK, {skip} skipped, {fail} failed.");
+            con.WriteLine($"Done. {CountText.Of(work.Count, "file", "files")}: {ok} OK, {skip} skipped, {fail} failed.");
 
             if (!string.IsNullOrWhiteSpace(logPath))
             {

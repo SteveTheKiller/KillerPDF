@@ -15,8 +15,7 @@ namespace KillerPDF.Features
     // under them with the same verified engine pass, and optionally strip hidden information.
     internal static partial class CliRunner
     {
-        /// <summary>A number with its noun in the right form, for the English console: "1 page", "2 pages".</summary>
-        private static string Plural(long count, string one, string many) => $"{count} {(count == 1 ? one : many)}";
+        private static string Plural(long count, string one, string many) => CountText.Of(count, one, many);
 
         private const string RedactUsage =
             "Usage: KillerPDF.exe --redact <in.pdf> <out.pdf> [what] [how] [--dry-run]\n"
