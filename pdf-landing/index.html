@@ -442,7 +442,8 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <span class="p">$ </span>sudo apt install killerpdf</code></pre>
 <pre hidden><code><span class="p">$ </span>sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo https://packages.killertools.net/killertools.repo
 <span class="p">$ </span>sudo dnf install killerpdf</code></pre>
-<pre hidden><code><span class="p">$ </span>sudo zypper addrepo https://packages.killertools.net/killertools.repo
+<pre hidden><code><span class="p">$ </span>sudo zypper addrepo -f https://packages.killertools.net/killertools.repo
+<span class="p">$ </span>sudo zypper --gpg-auto-import-keys refresh killertools
 <span class="p">$ </span>sudo zypper install killerpdf</code></pre>
 </div>
 </div>
