@@ -55,11 +55,9 @@ namespace KillerPDF.Screens
     /// fields and links are part of the document, not marks, and stay.</summary>
     internal static class Clearing
     {
-        private static bool IsMark(PdfCommentInfo mark) => mark.Subtype is not ("Widget" or "Link" or "Popup");
-
         internal static IReadOnlyList<PdfCommentInfo> Marks(PdfFile file)
         {
-            try { return [.. PdfCommentReader.Read(file.Document, includeMarkupWithoutText: true).Where(IsMark)]; }
+            try { return [.. PdfCommentReader.Read(file.Document, includeMarkupWithoutText: true).Where(Screens.Marks.IsMark)]; }
             catch (Exception ex) when (ex is not OutOfMemoryException) { return []; }
         }
 

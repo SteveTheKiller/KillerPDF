@@ -187,6 +187,21 @@ namespace KillerPDF.Screens
 
         // ---- Marks that are there ----
 
+        /// <summary>Form fields and links are part of the document, and a mark's popup belongs to the mark.</summary>
+        internal static bool IsMark(PdfCommentInfo mark) => mark.Subtype is not ("Widget" or "Link" or "Popup");
+
+        /// <summary>The link under a place, or null. It is as easy to hit as a thin mark.</summary>
+        internal static PdfLinkInfo? LinkAt(PdfFile file, int index, Point at, double slop)
+        {
+            try
+            {
+                var page = file.Info[index];
+                return PdfLinkReader.ReadPage(file.Document, index).FirstOrDefault(l => (l.DestinationPageIndex.HasValue || l.Uri != null)
+                    && ToShown(page, new PdfContentBounds(l.Left, l.Bottom, l.Right, l.Top)).Inflate(slop).Contains(at));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
+        }
+
         /// <summary>The marks on a page, the last drawn first, as they are shown.</summary>
         internal static IReadOnlyList<(PdfCommentInfo Mark, Rect Shown)> On(PdfFile file, int index)
         {
@@ -194,7 +209,7 @@ namespace KillerPDF.Screens
             {
                 var page = file.Info[index];
                 return [.. PdfCommentReader.Read(file.Document, includeMarkupWithoutText: true)
-                    .Where(m => m.PageIndex == index && m.Bounds is { } && m.Subtype != "Popup")
+                    .Where(m => m.PageIndex == index && m.Bounds is { } && IsMark(m))
                     .Select(m => (m, ToShown(page, m.Bounds!.Value)))
                     .Reverse()];
             }

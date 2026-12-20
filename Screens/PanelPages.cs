@@ -43,7 +43,7 @@ namespace KillerPDF.Screens
             catch (Exception ex) when (ex is not OutOfMemoryException) { App.Host.Log(ex); }
             // Measurements are comments too to the reader, so they are listed once, as measurements.
             var measured = _measurements.Select(m => (m.PageIndex, m.AnnotationIndex)).ToHashSet();
-            _threads = [.. _threads.Where(t => !measured.Contains((t.Comment.PageIndex, t.Comment.AnnotationIndex)))];
+            _threads = [.. _threads.Where(t => Marks.IsMark(t.Comment) && !measured.Contains((t.Comment.PageIndex, t.Comment.AnnotationIndex)))];
             Fill();
         }
 

@@ -812,6 +812,29 @@ namespace KillerPDF.Screens
                 MarkCards.Mark(_app, mark,
                     text => Change(f => Marks.Comment(f, mark, text)),
                     () => Change(f => Marks.RemoveComment(f, mark)));
+            // As on Windows, a mark that lies on a link comes first.
+            else if (Marks.LinkAt(file, page, at, Slop(slot)) is { } link)
+            {
+                if (link.DestinationPageIndex is { } to) GoTo(to);
+                else Following = Follow(link.Uri!);
+            }
+        }
+
+        /// <summary>Done when the system has taken the last link, or turned it down.</summary>
+        internal Task Following { get; private set; } = Task.CompletedTask;
+
+        // Only web and mail addresses leave the app, by the desktop's rule. A PDF can hold any address, also
+        // one that starts a program.
+        private async Task Follow(string address)
+        {
+            var w = _app.Kit.W;
+            if (Services.ExternalLink.LaunchTarget(address) is not { } target) { _app.Toast(w["LinkBlocked"] + " " + address); return; }
+            try
+            {
+                if (await _app.Visit(new Uri(target))) return;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { _app.Host.Log(ex); }
+            _app.Toast(w["LinkOpenFailed"]);
         }
 
         private async Task Deleted(string name)

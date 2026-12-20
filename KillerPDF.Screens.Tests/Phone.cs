@@ -32,6 +32,12 @@ namespace KillerPDF.Screens.Tests
         internal override CultureInfo Region => CultureInfo.GetCultureInfo("en-US");
         internal int Picks { get; private set; }
         internal List<string> Browsed { get; } = [];
+
+        /// <summary>The links of a document that went to the system, and whether it has an app for them.</summary>
+        internal List<string> Visited { get; } = [];
+        internal bool CanVisit { get; set; } = true;
+        internal Task<bool> Visit(Uri link) { Visited.Add(link.AbsoluteUri); return Task.FromResult(CanVisit); }
+
         internal List<Exception> Problems { get; } = [];
         internal override void Log(Exception problem) => Problems.Add(problem);
 
@@ -205,7 +211,7 @@ namespace KillerPDF.Screens.Tests
             Settings.Use(Host.DataFolder);
             if (language != null) Settings.Set("Locale", language);
             AppView.Moves = false;
-            App = new AppView(Host) { PickDocument = Host.Pick, PickSaveTarget = Host.PickSave, PickFolder = Host.PickFolder, PickCertificate = Host.PickCertificate, OpenBookmark = Host.Bookmark, Browse = Host.Browsed.Add, Download = Host.Download };
+            App = new AppView(Host) { PickDocument = Host.Pick, PickSaveTarget = Host.PickSave, PickFolder = Host.PickFolder, PickCertificate = Host.PickCertificate, OpenBookmark = Host.Bookmark, Browse = Host.Browsed.Add, Visit = Host.Visit, Download = Host.Download };
             Window = new Window { Width = width, Height = height, Content = App };
             Window.Show();
             Settle();

@@ -35,6 +35,7 @@ namespace KillerPDF.Screens
             _root.Children.AddRange([_document, _front]);
             Content = new Panel { Children = { _grain, _root } };
             Browse = address => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri("https://" + address));
+            Visit = link => TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(link) ?? Task.FromResult(false);
             PickDocument = PickWithSystem;
             PickDocuments = DocumentsWithSystem;
             PickSaveTarget = SaveWithSystem;
@@ -55,6 +56,9 @@ namespace KillerPDF.Screens
 
         /// <summary>Opens a web address in the phone's browser.</summary>
         internal Action<string> Browse { get; set; }
+
+        /// <summary>Hands a link of a document to the system. False when no app there opens it.</summary>
+        internal Func<Uri, Task<bool>> Visit { get; set; }
 
         /// <summary>Asks the system for a PDF. Null when the person called it off.</summary>
         internal Func<Task<Picked?>> PickDocument { get; set; }
