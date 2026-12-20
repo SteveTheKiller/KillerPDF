@@ -177,6 +177,8 @@ public partial class App : Application
         KillerFamily.Accessibility.AccessibleControls.Initialize();
         foreach (string part in new[] { "Controls/Controls.xaml", "Controls/Picker.xaml", "AppStyles.xaml", "AppShared.xaml" }) Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerPDF/" + part)));
         Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary { Source = new Uri("pack://application:,,,/Strings/en-US.xaml") });
+        // Translator test mode, as App.xaml.cs has it: an outside translation file wins over the saved language.
+        if (Option("lang-file") is string langFile) { try { LocaleManager.ExternalFile = Path.GetFullPath(langFile); } catch { /* bad path: normal locale */ } }
         LocaleManager.Initialize();
         LayoutDirection.Install();
         Controls.GrainTexture.Publish();
