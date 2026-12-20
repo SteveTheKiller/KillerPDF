@@ -445,9 +445,9 @@ namespace KillerPDF
             field.Height = PageWindowLayout.ControlHeight;
             field.VerticalContentAlignment = VerticalAlignment.Center;
             field.Padding = new Thickness(6, 0, 6, 0);
-            // The field template has no disabled look; dim it like the checkboxes and radios while
-            // its section is off.
-            field.IsEnabledChanged += (_, _) => field.Opacity = field.IsEnabled ? 1 : 0.4;
+            // Dim it like the checkboxes and radios while its section is off. The event's value counts the section;
+            // on Linux the field's own IsEnabled doesn't.
+            field.IsEnabledChanged += (_, e) => field.Opacity = (bool)e.NewValue! ? 1 : 0.4;
             return field;
         }
 

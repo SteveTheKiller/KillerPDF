@@ -641,7 +641,7 @@ namespace KillerPDF
 
         // The fields read as unavailable while their option is off, as they always have.
         private static void DimWhenDisabled(Control control)
-            => control.IsEnabledChanged += (_, _) => control.Opacity = control.IsEnabled ? 1 : 0.4;
+            => control.IsEnabledChanged += (_, e) => control.Opacity = (bool)e.NewValue! ? 1 : 0.4;
 
         private static Button MakeButton(string label, bool accent) => Kit.Make(label, accent);
     }

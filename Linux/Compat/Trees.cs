@@ -77,6 +77,7 @@ public sealed class FrameworkElementFactory(Type type, string? name = null)
             (Avalonia.Controls.Presenters.TextPresenter.SelectionForegroundBrushProperty, Avalonia.Controls.TextBox.SelectionForegroundBrushProperty),
             (Avalonia.Controls.Presenters.TextPresenter.PasswordCharProperty, Avalonia.Controls.TextBox.PasswordCharProperty), (Avalonia.Controls.Presenters.TextPresenter.RevealPasswordProperty, Avalonia.Controls.TextBox.RevealPasswordProperty)];
         foreach (var (to, from) in same) text.Bind(to, new Avalonia.Data.TemplateBinding(from));
+        text.Bind(Avalonia.Layout.Layoutable.VerticalAlignmentProperty, new Avalonia.Data.TemplateBinding(Avalonia.Controls.TextBox.VerticalContentAlignmentProperty));
         if (host is KillerFamily.Controls.InputContentHost field) field.Hold(text, owner);
         else
         {
