@@ -41,18 +41,22 @@ namespace KillerFamily.Layout
                 return margin;
 
             double raw = Offset(family, size);
-            double shift = raw;
+            // A line box an odd number of pixels tall centers in the 16px indicator row half a pixel
+            // high (Killer Sans UI at 11px and 98SE's Microsoft Sans Serif at 12px are 15px), so the
+            // capitals already sit that half pixel nearer the ring and only the rest is left to move.
+            double half = HalfPixel(family, size);
+            double shift = raw - half;
             if (_sign < 0)
             {
-                // A line box an odd number of pixels tall centers in the 16px indicator row half a pixel
-                // high (98SE's Microsoft Sans Serif is 15px), so the capitals already sit that half pixel
-                // nearer the ring. The margin carries the half pixel too, which puts the label's final
-                // offset on a whole pixel: left on the midpoint, layout rounding rounds it to even and
-                // took the label a pixel too high or too low depending on the lift.
-                double half = HalfPixel(family, size);
-                // A lifted label snaps to whole pixels, so lift it the whole way: rounding down left the capitals a pixel low.
+                // The margin carries the half pixel too, which puts the label's final offset on a whole
+                // pixel: left on the midpoint, layout rounding rounds it to even and took the label a
+                // pixel too high or too low depending on the lift. What is left to lift goes to the
+                // nearest pixel: at 11px it is a third of one, and lifting it a whole one sat the label too high.
+                // With no half pixel a lifted label goes the whole way: rounding down left the capitals a pixel low.
                 // The measured offset carries float noise: Killer Sans UI at 12px reads 1.0002, and a bare Ceiling made that 2 and lifted every label a pixel too high.
-                shift = -Math.Ceiling(raw - half - 0.05) - half;
+                shift = half > 0
+                    ? -Math.Round(raw - half, MidpointRounding.AwayFromZero) - half
+                    : -Math.Ceiling(raw - 0.05);
             }
             return new Thickness(margin.Left, margin.Top + shift, margin.Right, margin.Bottom - shift);
         }
