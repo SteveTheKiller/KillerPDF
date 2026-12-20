@@ -636,6 +636,9 @@ namespace KillerPDF.Screens
                 IsHitTestVisible = false,
             };
             toast.Cover(Kit.P);
+            // The page counter has the same spot under an open document, so a message goes above it.
+            if (Viewer?.CounterPill is { IsEffectivelyVisible: true } pill && pill.TranslatePoint(default, _root) is { } top)
+                toast.Margin = new(24, 0, 24, Math.Max(toast.Margin.Bottom, _root.Bounds.Height - top.Y + 8));
             _toast = toast;
             AutomationProperties.SetLiveSetting(_toast, AutomationLiveSetting.Polite);
             AutomationProperties.SetName(_toast, text);
@@ -645,6 +648,7 @@ namespace KillerPDF.Screens
         }
 
         internal bool IsTelling => _toast != null;
+        internal Control? ToastShown => _toast;
 
         /// <summary>Takes a message away before its time, for a page that it would cover.</summary>
         internal void EndToast()

@@ -93,6 +93,22 @@ namespace KillerPDF.Screens.Tests
             Assert.Equal("Alex", Name(phone));
         });
 
+        // Every message goes through one toast, so one is enough to show it never lies on the page counter.
+        [Fact]
+        public Task AMessageNeverCoversThePageCounter() => Phone.Run(async phone =>
+        {
+            await Open(phone);
+            phone.TapAt(On(phone, 380));
+            await phone.App.Viewer!.Marking;
+            await phone.Done();
+            var toast = phone.App.ToastShown!;
+            var pill = phone.App.Viewer!.CounterPill;
+            var root = (Avalonia.Visual)phone.App;
+            var a = toast.Bounds.WithX(0).WithY(0).TransformToAABB(toast.TransformToVisual(root)!.Value);
+            var b = pill.Bounds.WithX(0).WithY(0).TransformToAABB(pill.TransformToVisual(root)!.Value);
+            Assert.False(a.Intersects(b), $"message {a} lies on the counter {b}");
+        });
+
         [Fact]
         public Task AScriptButtonOnlySaysItWasNotRun() => Phone.Run(async phone =>
         {

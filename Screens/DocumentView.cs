@@ -519,6 +519,8 @@ namespace KillerPDF.Screens
             $"page {_reading.Page}, offset {_scroller.Offset.Y:0}, extent {_scroller.Extent.Height:0}, viewport {_scroller.Viewport.Height:0}, went to {_wentTo?.ToString("0") ?? "-"}, tops "
             + string.Join(",", _slots.Select(s => Top(s).ToString("0")));
 
+        internal Control CounterPill => _wherePill;
+
         private void ShowWhere() => _where.Text = _app.Kit.W.Of("PageOf", _reading.Page + 1, _slots.Count);
 
         /// <summary>Draws what is in sight and next to it, and lets go of what is far away.</summary>
