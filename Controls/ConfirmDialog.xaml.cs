@@ -130,11 +130,12 @@ namespace KillerPDF.Controls
             {
                 Content = label,
                 Style = (Style)FindResource("SurfaceButton"),
-                Height = 28,
                 MinWidth = 80,
-                Padding = new Thickness(12, 2, 12, 2),
-                Margin = new Thickness(0, 0, 8, 0),
+                Padding = new Thickness(14, 2, 14, 2),
+                FontSize = 12,
             };
+            button.SetResourceReference(HeightProperty, "DialogButtonHeight");
+            button.SetResourceReference(MarginProperty, "ConfirmButtonGap");
             button.Click += (_, _) => { Choice = id; Confirmed = false; Close(); };
             ButtonRow.Children.Insert(ButtonRow.Children.IndexOf(OkButton), button);
         }

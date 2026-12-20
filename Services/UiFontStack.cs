@@ -13,15 +13,20 @@ namespace KillerPDF.Services
     /// </summary>
     internal static class UiFontStack
     {
-        /// <summary>A stack as a font. Avalonia takes one embedded face and lets the system fill in what it lacks, so
-        /// there the stack is its first real face; the composite faces and their CJK scale are Windows only.</summary>
+        /// <summary>A stack as a font. Avalonia takes the embedded faces in order, so a heading Lacquer cannot draw
+        /// (Cyrillic, Greek, some Polish and Vietnamese letters) goes to Killer Sans UI, and the system fills in what
+        /// they all lack. Each face names its own file, because for a missing letter Avalonia tries every font in a named
+        /// folder and would draw it in the smaller Killer Sans. The composite faces and their CJK scale are Windows
+        /// only.</summary>
         internal static FontFamily Family(Uri fontBase, string stack)
         {
 #if NET48 || WINDOWS
             return new FontFamily(fontBase, stack);
 #else
-            string face = stack.Split(", ").First(f => !(f.EndsWith(" SC") || f.EndsWith(" JP") || f.EndsWith(" KR") || f.EndsWith(" CJK")));
-            return new FontFamily("avares://KillerPDF/" + face[face.IndexOf("Fonts/", StringComparison.Ordinal)..]);
+            var faces = stack.Split(", ").Where(f => f.Contains("Fonts/#") &&
+                !(f.EndsWith(" SC") || f.EndsWith(" JP") || f.EndsWith(" KR") || f.EndsWith(" CJK")))
+                .Select(f => f[(f.IndexOf('#') + 1)..]);
+            return new FontFamily(string.Join(", ", faces.Select(f => $"avares://KillerPDF/Fonts/{f.Replace(" ", "")}-Regular.ttf#{f}")));
 #endif
         }
 

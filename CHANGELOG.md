@@ -37,7 +37,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Page thumbnails show highlights the way the page does, and a measurement saved on a turned page has its label upright in other PDF apps.
 - Close and Find Text on the toolbar work with EPUB and DjVu books, and a word found in an EPUB is highlighted as one box.
 - The file picker ends a long name in "..." in every view instead of cutting it off, keeps names and dates in order in right-to-left languages, and no longer locks a picture it can't preview.
-- Picking a language changes every open window, and restoring a session shows which files were moved or deleted.
+- Picking a language changes every open window, toolbar spacing included, and restoring a session shows which files were moved or deleted.
 - Ctrl+Shift+0 puts the app back to 100% size, and the keyboard map stays lit after you change a shortcut.
 - A screen reader names the Find box and the fields in Document info.
 

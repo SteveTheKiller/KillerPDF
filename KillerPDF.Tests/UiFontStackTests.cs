@@ -155,7 +155,7 @@ public sealed class UiFontStackTests
     public void SmallInterfaceTextKeepsCjkAtFullSize()
     {
         string theme = File.ReadAllText(Path.Combine(RepoRoot(), "Services", "ThemeManager.cs"));
-        Assert.Contains("new(new Uri($\"pack://application:,,,/{AssemblyName};component/\"), UiFontStack.For(language));", theme);
+        Assert.Contains("UiFontStack.Family(new Uri($\"pack://application:,,,/{AssemblyName};component/\"), UiFontStack.For(language));", theme);
         Assert.Contains("combined[fontKey] = new FontFamily(UiFontStack.WithFallbacks(stated.Source, UiLanguage));", theme);
         Assert.Contains("flat ? new FontFamily(UiFontStack.WithFallbacks(\"Microsoft Sans Serif\", UiLanguage)) : KillerSansUiStack", theme);
     }
