@@ -4,7 +4,7 @@ All notable changes to The KillerPDF.Engine are documented here. Application cha
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] - 2026-12-19
+## [2.0.0] - 2026-12-20
 
 2.0.0 moves text inside a page's content, imports forms whose field names are already in use, and reads a null catalog, page or resource entry as no entry, which ISO 32000-2 says it is.
 
