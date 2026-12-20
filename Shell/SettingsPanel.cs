@@ -552,6 +552,8 @@ namespace KillerPDF.Shell
                     unit.Bar.Visibility = inMenu ? Visibility.Collapsed : Visibility.Visible;
                     unit.Overflow.Visibility = inMenu ? Visibility.Visible : Visibility.Collapsed;
                 }
+                // The More button takes room too, so it is in place before anything is measured.
+                OverflowChevron.Visibility = chosen.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
                 SyncToolbarSeparators();
                 MeasureToolbarBars();
 

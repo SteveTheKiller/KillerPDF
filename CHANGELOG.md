@@ -35,6 +35,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Split view opens with equal panes and stays sharp when resized, and the title, sidebar and footer follow the document you are in.
 - In a comparison, next and previous scroll to the difference, and ending it returns to the page you were on.
 - Page thumbnails show highlights the way the page does, and a measurement saved on a turned page has its label upright in other PDF apps.
+- Toolbar buttons no longer overlap when the window is slightly too narrow for all of them.
 - Close and Find Text on the toolbar work with EPUB and DjVu books, and a word found in an EPUB is highlighted as one box.
 - The file picker ends a long name in "..." in every view instead of cutting it off, keeps names and dates in order in right-to-left languages, and no longer locks a picture it can't preview.
 - Picking a language changes every open window, toolbar spacing included, and restoring a session shows which files were moved or deleted.
@@ -44,7 +45,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - Right-clicking a link shows its commands as a row of tiles, and tile menus no longer leave blank spots.
-- The Black theme sets panes and menus apart from what is behind them, and the document tab under the pointer gets a faded gray line. Scroll shadows are softer in the Light theme.
+- The Black theme sets panes and menus apart from what is behind them, and pointing at a document tab other than the open one gives it a faded gray line. Scroll shadows are softer in the Light theme.
 
 ### Added
 
