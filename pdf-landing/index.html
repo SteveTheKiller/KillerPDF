@@ -142,8 +142,10 @@ html[dir="rtl"] .lin-os button[aria-selected="true"]:first-child::before, html[d
 html[dir="rtl"] .lin-os button[aria-selected="true"]:first-child::after, html[dir="rtl"] .lin-os button[aria-selected="true"]:last-child::before { content: none; }
 html[dir="rtl"] .lin-os button:not([aria-selected="true"]):not(:last-child):not(:has(+ [aria-selected="true"]))::after { right: auto; left: 0; }
 html[dir="rtl"] .lin-pkg b { direction: ltr; unicode-bidi: isolate; text-align: right; }
-.lin-more { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--pane-border); }
-@media (max-width: 900px) { .lin { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
+/* One feature is shorter than its picture, so it centers beside it instead of floating at the top. */
+.lin-more .fx-shot { float: none; width: auto; margin: 0; }
+.lin-more { display: grid; grid-template-columns: 54fr 46fr; align-items: center; gap: 20px 30px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--pane-border); }
+@media (max-width: 900px) { .lin, .lin-more { grid-template-columns: minmax(0, 1fr); } .lin { gap: 22px; } }
 @media (max-width: 520px) { .lin-os { padding-inline-end: 0; } .lin-os button { padding-inline: 11px; } .lin-copy, html[dir="rtl"] .lin-copy { bottom: 8px; right: 8px; left: auto; } }
 @media (max-width: 420px) { .lin-dl { grid-template-columns: minmax(0, 1fr); } }
 .feature-tab:focus-visible, .tab:focus-visible, .shotfade:focus-visible, .fx-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -349,6 +351,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <img src="screenshots/16.png" data-shot-key="shot_19_10" alt="" width="1236" height="933">
 <img src="screenshots/04.png" data-shot-key="shot_197_doctools" alt="" width="1236" height="933">
 <img src="screenshots/15.png" data-shot-key="shot_183_02" alt="" width="1236" height="933">
+<img src="screenshots/android-trio.webp" data-shot-key="shot_and_trio" alt="" width="1236" height="933">
 </button>
 <div class="feature-rail" role="tablist">
 <button class="feature-tab" type="button" role="tab" aria-selected="true">1</button>
@@ -357,6 +360,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <button class="feature-tab" type="button" role="tab" aria-selected="false">4</button>
 <button class="feature-tab" type="button" role="tab" aria-selected="false">5</button>
 <button class="feature-tab" type="button" role="tab" aria-selected="false">6</button>
+<button class="feature-tab" type="button" role="tab" aria-selected="false">7</button>
 </div>
 </div>
 </section>
@@ -443,7 +447,8 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 </div>
 </div>
 </div>
-<div class="fx-list lin-more">
+<div class="lin-more">
+<button class="fx-shot" type="button" data-shot-key="shot_lin_find"><img src="screenshots/linux-1.png" alt="" width="1036" height="933" loading="lazy"></button>
 <div class="fx"><h3 data-i18n="f_lin_same_t">The same app</h3><p data-i18n="f_lin_same_d">The same tools, themes, languages, shortcuts and command line as on Windows. Printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. Windows contrast themes and <code>--verify</code> are the Windows version's only.</p></div></div>
 </div>
 <div class="tabpanel" data-panel="1" id="grp-1" role="tabpanel" aria-labelledby="grp-tab-1">
@@ -573,7 +578,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <script src="kp-i18n.js?v=38"></script>
 <script src="kp-i18n-load.js?v=5"></script>
 <script src="kp-i18n-downloads.js?v=1"></script>
-<script src="kp-i18n-android.js?v=1"></script>
+<script src="kp-i18n-android.js?v=2"></script>
 <script src="brand-layout.js?v=1"></script>
 <script src="engine/engine-site-facts.js?v=1.9.5"></script>
 <script src="kp-site-info.js?v=3"></script>
@@ -693,7 +698,9 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
     { key: 'shot_1910_rtl', src: 'screenshots/25.png', desc: 'The Arabic interface, which reads right to left' },
     { key: 'shot_and_marks', src: 'screenshots/android-1.jpg', desc: 'Black on a phone: highlights and an ellipse drawn on a page, with the markup tools open' },
     { key: 'shot_and_tools', src: 'screenshots/android-2.jpg', desc: 'Trash Polka on a phone: the side panel with the document tools' },
-    { key: 'shot_and_form', src: 'screenshots/android-3.jpg', desc: 'Cyanotic on a phone: a form filled in on the page itself' }
+    { key: 'shot_and_form', src: 'screenshots/android-3.jpg', desc: 'Cyanotic on a phone: a form filled in on the page itself' },
+    { key: 'shot_and_trio', src: 'screenshots/android-trio.webp', desc: 'Blood, Ectoplasm and Greed on three phones: two open documents and the page panel' },
+    { key: 'shot_lin_find', src: 'screenshots/linux-1.png', desc: 'Sepulchre on Linux: every match for a word highlighted, with the find bar open' }
   ];
   // Every screenshot the page shows needs its caption key in the list above: an img or .fx-shot
   // with a data-shot-key not listed here gets no alt text and no lightbox.

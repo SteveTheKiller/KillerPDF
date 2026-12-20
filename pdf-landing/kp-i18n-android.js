@@ -492,9 +492,41 @@
     "Cyanotic di ponsel: formulir yang diisi langsung pada halaman."
   ]
   };
+  // Captions: the three phones in the slideshow, then the Linux tab's picture.
+  var captions = {
+  "es": ["Blood, Ectoplasm y Greed en tres teléfonos: dos documentos abiertos y el panel de páginas.", "Sepulchre en Linux: todas las coincidencias de una palabra resaltadas, con la barra de búsqueda abierta."],
+  "fr": ["Blood, Ectoplasm et Greed sur trois téléphones : deux documents ouverts et le panneau des pages.", "Sepulchre sous Linux : toutes les occurrences d'un mot surlignées, avec la barre de recherche ouverte."],
+  "de": ["Blood, Ectoplasm und Greed auf drei Handys: zwei geöffnete Dokumente und die Seitenübersicht.", "Sepulchre unter Linux: alle Treffer für ein Wort hervorgehoben, mit geöffneter Suchleiste."],
+  "it": ["Blood, Ectoplasm e Greed su tre telefoni: due documenti aperti e il pannello delle pagine.", "Sepulchre su Linux: tutte le occorrenze di una parola evidenziate, con la barra di ricerca aperta."],
+  "pt": ["Blood, Ectoplasm e Greed em três celulares: dois documentos abertos e o painel de páginas.", "Sepulchre no Linux: todas as ocorrências de uma palavra destacadas, com a barra de pesquisa aberta."],
+  "pl": ["Blood, Ectoplasm i Greed na trzech telefonach: dwa otwarte dokumenty i panel stron.", "Sepulchre w systemie Linux: wyróżnione wszystkie wystąpienia słowa, z otwartym paskiem wyszukiwania."],
+  "cs": ["Blood, Ectoplasm a Greed na třech telefonech: dva otevřené dokumenty a panel stránek.", "Sepulchre v Linuxu: zvýrazněné všechny výskyty slova, s otevřeným panelem hledání."],
+  "sl": ["Blood, Ectoplasm in Greed na treh telefonih: dva odprta dokumenta in plošča s stranmi.", "Sepulchre v Linuxu: označeni vsi zadetki besede, z odprto iskalno vrstico."],
+  "hu": ["Blood, Ectoplasm és Greed három telefonon: két megnyitott dokumentum és az oldalak panelje.", "Sepulchre Linuxon: egy szó minden találata kiemelve, nyitott keresősávval."],
+  "ru": ["Blood, Ectoplasm и Greed на трёх телефонах: два открытых документа и панель страниц.", "Sepulchre в Linux: выделены все совпадения слова, открыта панель поиска."],
+  "uk": ["Blood, Ectoplasm і Greed на трьох телефонах: два відкриті документи та панель сторінок.", "Sepulchre у Linux: виділено всі збіги слова, відкрито панель пошуку."],
+  "kk": ["Үш телефондағы Blood, Ectoplasm және Greed: ашық екі құжат пен беттер панелі.", "Linux жүйесіндегі Sepulchre: сөздің барлық сәйкестігі бөлектелген, іздеу жолағы ашық."],
+  "tr": ["Üç telefonda Blood, Ectoplasm ve Greed: açık iki belge ve sayfa paneli.", "Linux'ta Sepulchre: bir sözcüğün tüm eşleşmeleri vurgulanmış, arama çubuğu açık."],
+  "vi": ["Blood, Ectoplasm và Greed trên ba điện thoại: hai tài liệu đang mở và bảng trang.", "Sepulchre trên Linux: mọi kết quả của một từ được tô sáng, với thanh tìm kiếm đang mở."],
+  "nb": ["Blood, Ectoplasm og Greed på tre telefoner: to åpne dokumenter og sidepanelet med sider.", "Sepulchre på Linux: alle treff på et ord uthevet, med søkelinjen åpen."],
+  "sv": ["Blood, Ectoplasm och Greed i tre telefoner: två öppna dokument och panelen med sidor.", "Sepulchre i Linux: alla träffar på ett ord markerade, med sökfältet öppet."],
+  "ja": ["3 台のスマートフォンの Blood、Ectoplasm、Greed：開いた 2 つのドキュメントとページパネル。", "Linux の Sepulchre：検索バーを開き、単語の一致箇所をすべてハイライト。"],
+  "ko": ["휴대폰 세 대의 Blood, Ectoplasm, Greed: 열려 있는 문서 두 개와 페이지 패널.", "Linux의 Sepulchre: 검색 막대가 열려 있고 단어의 모든 일치 항목이 강조 표시된 모습."],
+  "zh": ["三支手機上的 Blood、Ectoplasm 和 Greed：兩份開啟的文件和頁面面板。", "Linux 上的 Sepulchre：醒目標示某個字詞的所有相符項目，搜尋列已開啟。"],
+  "zh-cn": ["三部手机上的 Blood、Ectoplasm 和 Greed：两个打开的文档和页面面板。", "Linux 上的 Sepulchre：高亮显示某个词的所有匹配项，搜索栏已打开。"],
+  "bn": ["তিনটি ফোনে Blood, Ectoplasm ও Greed: দুটি খোলা ডকুমেন্ট এবং পৃষ্ঠার প্যানেল।", "Linux-এ Sepulchre: একটি শব্দের সব মিল হাইলাইট করা, খোঁজার বার খোলা।"],
+  "ar": ["‏Blood وEctoplasm وGreed على ثلاثة هواتف: مستندان مفتوحان ولوحة الصفحات.", "‏Sepulchre على Linux: كل نتائج البحث عن كلمة مميزة، مع فتح شريط البحث."],
+  "he": ["‏Blood, Ectoplasm ו-Greed בשלושה טלפונים: שני מסמכים פתוחים וחלונית העמודים.", "‏Sepulchre ב-Linux: כל המופעים של מילה מודגשים, וסרגל החיפוש פתוח."],
+  "fa": ["‏Blood، Ectoplasm و Greed روی سه گوشی: دو سند باز و پنل صفحه‌ها.", "‏Sepulchre در Linux: همهٔ موارد یافت‌شدهٔ یک واژه هایلایت شده و نوار جستجو باز است."],
+  "ur": ["تین فونز پر Blood، Ectoplasm اور Greed: دو کھلی دستاویزات اور صفحات کا پینل۔", "Linux پر Sepulchre: ایک لفظ کے تمام نتائج ہائی لائٹ، تلاش کی بار کھلی ہوئی۔"],
+  "hi": ["तीन फ़ोन पर Blood, Ectoplasm और Greed: दो खुले दस्तावेज़ और पेज पैनल।", "Linux पर Sepulchre: एक शब्द के सभी मिलान हाइलाइट किए हुए, खोज बार खुला हुआ।"],
+  "id": ["Blood, Ectoplasm, dan Greed di tiga ponsel: dua dokumen terbuka dan panel halaman.", "Sepulchre di Linux: semua kecocokan sebuah kata disorot, dengan bilah pencarian terbuka."]
+  };
   function merge(locale) {
     if (!window.I18N || !I18N[locale] || !texts[locale]) return;
     keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
+    I18N[locale].shot_and_trio = captions[locale][0];
+    I18N[locale].shot_lin_find = captions[locale][1];
     // The hero button and the section's own button say the same thing.
     I18N[locale].and_dl = I18N[locale].and_get;
   }
