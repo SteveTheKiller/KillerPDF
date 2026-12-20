@@ -6,12 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.1] - 2026-12-20
 
-2.0.1 fixes the mouse wheel on Linux. Nothing changes on Windows or Android.
+2.0.1 fixes the mouse wheel on Linux, and the Find bar hiding behind a tool's options.
 
 ### Fixed
 
 - Scrolling over a page on Linux no longer opens an error window (#575).
 - On Linux, Ctrl with the wheel zooms. Shift with the wheel, a wheel tilted sideways and a sideways touchpad swipe move the page across.
+- The Find bar moves below a tool's options instead of hiding behind them, and stays whole when the window gets narrower.
 
 ## [2.0.0] - 2026-12-20
 

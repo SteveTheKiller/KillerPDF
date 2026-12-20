@@ -311,23 +311,14 @@ namespace KillerPDF.Shell
                 var previewGrid = PagePreviewPanel.Parent as Grid;
                 if (previewGrid is not null)
                 {
-                    // Above the annotate settings bars (ZIndex 100) so Ctrl+F is never hidden under
-                    // the highlight/draw/text toolbar when both are open.
                     Panel.SetZIndex(_searchBar, 200);
                     KillerPDF.Presentation.ViewportOcclusion.SetOccludes(_searchBar, true);
                     previewGrid.Children.Add(_searchBar);
                     // Keep the whole bar on screen: when the preview area is resized, shrink the text box
-                    // (not the buttons) so it never overflows, and re-clamp the floating bar back inside.
-                    previewGrid.SizeChanged += (_, _) =>
-                    {
-                        FitSearchBox();
-                        if (_searchBar is { Visibility: Visibility.Visible })
-                        {
-                            double cl = _searchBar.Margin.Left, ct = _searchBar.Margin.Top;
-                            ClampPanelToBounds(_searchBar, previewGrid, ref cl, ref ct);
-                            _searchBar.Margin = new Thickness(cl, ct, 0, 0);
-                        }
-                    };
+                    // (not the buttons) so it never overflows. Its place is kept inside the pane, and off the
+                    // tool options bar, on every layout (Features/Search/SearchController.cs).
+                    previewGrid.SizeChanged += (_, _) => FitSearchBox();
+                    SearchBarPlace.Follow(_searchBar, previewGrid, ActiveViewer.ToolOptionsDockRef);
                     // Place it (saved spot, or default near the old top-right position) and wire the grip
                     // for dragging once it's laid out and has a real width - mirrors the Signatures popup.
                     var bar = _searchBar;

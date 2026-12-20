@@ -485,6 +485,9 @@ namespace KillerPDF.Features
 
 namespace KillerPDF.Features
 {
+    using System.Windows;
+    using System.Windows.Controls;
+
     /// <summary>
     /// Sizes the find bar's text boxes to the room the bar has. The bar measures its other controls itself, so the
     /// box takes whatever the pane leaves instead of a fixed allowance that drifts when a control changes. A pane too
@@ -524,6 +527,49 @@ namespace KillerPDF.Features
             double width = Math.Clamp(room, MinimumBox, MaximumBox);
             Apply(width, statusWidth);
             return width;
+        }
+    }
+
+    /// <summary>
+    /// Keeps the find bar inside its pane and clear of the floating tool options bar. That bar is drawn over the whole
+    /// document area, so nothing in the area can be put in front of it: the find bar stands below it while the two would
+    /// overlap, and goes back when they no longer do.
+    /// </summary>
+    internal static class SearchBarPlace
+    {
+        internal const double Gap = 4;
+
+        internal static void Follow(Border find, FrameworkElement area, Controls.ToolOptionsDock dock)
+        {
+            // Where it was put, and where it stands now. They differ only while it keeps clear of the options bar, so
+            // a margin that is not the last one set here is a new place: the saved one, or a drag.
+            var put = find.Margin;
+            var shown = put;
+            dock.LayoutUpdated += (_, _) =>
+            {
+                if (find.Visibility != Visibility.Visible || find.ActualWidth <= 0 || area.ActualWidth <= 0) return;
+                if (find.Margin != shown) put = find.Margin;
+                double width = find.ActualWidth;
+                if (find.Margin.Left > 0 && find.Margin.Left + width > area.ActualWidth - 1 && find.Child is { } content)
+                {
+                    // Against the pane's far edge the width can be only the part that fits, so the content says the rest.
+                    content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                    width = Math.Max(width, content.DesiredSize.Width + find.Padding.Left + find.Padding.Right
+                        + find.BorderThickness.Left + find.BorderThickness.Right);
+                }
+                double left = Math.Clamp(put.Left, 0, Math.Max(0, area.ActualWidth - width));
+                double lowest = Math.Max(0, area.ActualHeight - find.ActualHeight), top = Math.Clamp(put.Top, 0, lowest);
+                put = new Thickness(left, top, 0, 0);
+                if (dock.Floating && dock.Bar is FrameworkElement options)
+                {
+                    var at = options.TranslatePoint(new Point(0, 0), area);
+                    double bottom = at.Y + (dock.Minimized ? Controls.ToolOptionsDock.MinimizedHeight : options.ActualHeight);
+                    if (left < at.X + options.ActualWidth && at.X < left + width && top < bottom + Gap)
+                        top = Math.Min(bottom + Gap, lowest);
+                }
+                shown = new Thickness(left, top, 0, 0);
+                if (find.Margin != shown) find.Margin = shown;
+            };
         }
     }
 }
