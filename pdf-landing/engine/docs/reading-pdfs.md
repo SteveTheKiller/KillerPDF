@@ -114,4 +114,4 @@ Extraction returns words, text runs, lines, glyph bounds, fonts, images, paths, 
 
 ## Know the boundary
 
-KillerPDF 1.9 uses The KillerPDF.Engine for rendering, text extraction, and OCR. Tesseract remains available in the desktop app as a fallback OCR provider. See the developer guide for current engine APIs.
+KillerPDF uses The KillerPDF.Engine for rendering, text extraction, and OCR. Tesseract remains available in the desktop app as a fallback OCR provider. See the developer guide for current engine APIs.

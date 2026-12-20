@@ -1,6 +1,6 @@
 # EPUB and DjVu
 
-EPUB and DjVu support is in development. The engine reads both formats with its own readers and does not convert them to PDF unless you ask. `PdfReadSnapshot` presents either format through one surface for page count, page geometry, text, outline, and rendering.
+The engine reads EPUB and DjVu with its own readers and does not convert them to PDF unless you ask. `PdfReadSnapshot` presents either format through one surface for page count, page geometry, text, outline, and rendering.
 
 ## Read EPUB and DjVu documents
 
@@ -162,7 +162,7 @@ DjVu conversion handles bitonal, grayscale, color photo, and compound pages. It 
 - During conversion, page text that cannot be placed is left out with a `TextNotConverted` notice and the page image is kept. Characters the text layer cannot represent are written as replacement characters with a `TextCharactersReplaced` notice. A bookmark that names no page is left out with a `BookmarkNotConverted` notice, and its children move up a level.
 - A container with no local pages, such as an indirect multi-file document, makes `PdfReadSnapshot.OpenDjvu` throw `NotSupportedException`. A file that is not a DjVu container, or whose structure is invalid, throws `InvalidDataException`.
 
-Full format coverage remains in progress for both readers. Treat each diagnostic as a statement about the source file, and check the diagnostics before you rely on a conversion.
+Treat each diagnostic as a statement about the source file, and check the diagnostics before you rely on a conversion.
 
 ## Native format limits
 

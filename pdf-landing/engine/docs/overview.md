@@ -28,7 +28,7 @@ Use the task guides in the tabs above when you already know what you need to do.
 - Content-level redaction with sensitive-data search and read-back verification
 - AcroForm editing, FDF and XFDF interchange, XFA inspection and conversion, and data merge
 - Export to plain text, HTML, Markdown, JSON, Word, Excel, and PowerPoint formats, and to reflowable EPUB 3 books
-- Native EPUB and DjVu reading (in development): metadata, text, outlines, page and region rendering, explicit conversion to PDF, and link regions for EPUB
+- Native EPUB and DjVu reading: metadata, text, outlines, page and region rendering, explicit conversion to PDF, and link regions for EPUB
 - ICC color management: float32 page rendering, monitor-profile output, a bundled working CMYK profile, and printer proofing with all four rendering intents, black-point compensation, paper and black simulation, overprint simulation, and gamut warnings
 - Picture editing: move, resize, and remove placed images, detached image assets, and rectangle or color-area pixel selection and extraction
 - Repair and lossless optimization plans, preflight, accessibility, and print-production reports
@@ -47,7 +47,7 @@ Use the task guides in the tabs above when you already know what you need to do.
 
 ## A real library boundary
 
-KillerPDF 1.9 uses The KillerPDF.Engine for rendering, text extraction, and OCR. Tesseract remains available in the desktop app as a fallback OCR provider. See the developer guide for current engine APIs.
+KillerPDF uses The KillerPDF.Engine for rendering, text extraction, and OCR. Tesseract remains available in the desktop app as a fallback OCR provider. See the developer guide for current engine APIs.
 
 The monorepo keeps the engine, application integration, tests, and corpus gates in one reviewable change. The project boundary still enforces a reusable library that other .NET applications can reference through NuGet.
 
