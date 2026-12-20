@@ -25,5 +25,19 @@ namespace KillerPDF.Screens.Tests
             await phone.Done();
             Assert.IsType<AboutPage>(phone.App.Front);
         });
+
+        public static TheoryData<string> Themes => [.. Palette.Themes];
+
+        [Theory, MemberData(nameof(Themes))]
+        public Task AboutOpensInEveryTheme(string theme) => Phone.Run(phone =>
+        {
+            Settings.Set("Theme", theme);
+            phone.App.Restyle();
+            phone.Settle();
+            phone.Tap(phone.App.Kit.W.Name("TT_About"));
+            phone.Settle();
+            Assert.IsType<AboutPage>(phone.App.Front);
+            phone.Picture("about-" + theme);
+        });
     }
 }

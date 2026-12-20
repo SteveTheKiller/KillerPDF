@@ -38,6 +38,8 @@ namespace KillerPDF.Screens
         {
             void Set(string name, Color color) => _brushes[name] = new ImmutableSolidColorBrush(color);
             if (!_brushes.ContainsKey("InputFieldBrush") && _brushes.ContainsKey("SurfaceBrush")) Set("InputFieldBrush", Color("SurfaceBrush"));
+            // Plain, also where the window behind it has a gradient (Services/ThemeManager.cs).
+            if (!_brushes.ContainsKey("TextFieldBrush")) Set("TextFieldBrush", Color("BackgroundBrush"));
         }
 
         /// <summary>Whether the theme has a brush by this name.</summary>

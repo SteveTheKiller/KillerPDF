@@ -9,7 +9,7 @@ namespace KillerPDF.Screens.Tests
     {
         private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-        private static string Repository()
+        internal static string Repository()
         {
             var folder = new DirectoryInfo(AppContext.BaseDirectory);
             while (folder != null && !Directory.Exists(Path.Combine(folder.FullName, "Screens", "Strings"))) folder = folder.Parent;
