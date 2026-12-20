@@ -2799,4 +2799,8 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Scan_Partial_One">Pemindaian tidak lengkap. {0} halaman dipulihkan.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">{0} area diredaksi di {1} halaman.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">{0} area diredaksi di {1} halaman.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} kecocokan di {1} halaman</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} kecocokan di {1} halaman</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Tombol ini memakai tindakan yang tidak dijalankan KillerPDF, misalnya skrip. Tidak ada yang dilakukan.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Formulir telah diatur ulang.</sys:String>
 </ResourceDictionary>

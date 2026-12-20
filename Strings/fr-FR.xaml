@@ -2806,4 +2806,8 @@ La modification, l'enregistrement et certaines autres fonctions peuvent ne pas f
 
 Les redimensionner à une taille prise en charge ? Les pages conservent leur apparence et leurs proportions.</sys:String>
     <sys:String x:Key="Str_Stamp_Applied_Few">{0} pages tamponnées</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} résultats sur {1} page</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} résultat sur {1} page</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Ce bouton utilise une action que KillerPDF n'exécute pas, comme un script. Rien n'a été fait.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Le formulaire a été réinitialisé.</sys:String>
 </ResourceDictionary>

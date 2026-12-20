@@ -1639,7 +1639,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Search_Error">Błąd wyszukiwania</sys:String>
     <sys:String x:Key="Str_Search_TooMany">Zbyt wiele wyników</sys:String>
     <sys:String x:Key="Str_Search_TooManyTT">Wyników jest więcej, niż można wyświetlić na liście. Użyj dłuższej frazy wyszukiwania.</sys:String>
-    <sys:String x:Key="Str_Search_Summary">{0} wyników na {1} stronach</sys:String>
+    <sys:String x:Key="Str_Search_Summary">Liczba wyników: {0}, liczba stron: {1}</sys:String>
     <sys:String x:Key="Str_Search_PagesSkipped">Nieczytelne strony, nieprzeszukane: {0}</sys:String>
     <sys:String x:Key="Str_Search_NoMatchesPartial">Brak wyników na czytelnych stronach. Liczba stron, których nie udało się odczytać: {0}.</sys:String>
     <sys:String x:Key="Str_Search_WaitingForPages">Oczekiwanie na strony, rozdział {0} z {1}</sys:String>
@@ -2794,4 +2794,8 @@ Edytowanie, zapisywanie i niektóre inne funkcje mogą nie działać prawidłowo
     <sys:String x:Key="Str_Scan_Partial_One">Skanowanie niekompletne. Liczba odzyskanych stron: {0}.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">Zaczernione obszary: {0}, na {1} str.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">Zaczernione obszary: {0}, na {1} str.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">Liczba wyników: {0}, liczba stron: {1}</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">Liczba wyników: {0}, liczba stron: {1}</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Ten przycisk używa akcji, której KillerPDF nie uruchamia, na przykład skryptu. Nic nie zostało wykonane.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Formularz został zresetowany.</sys:String>
 </ResourceDictionary>

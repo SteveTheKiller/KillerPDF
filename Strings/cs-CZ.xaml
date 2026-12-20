@@ -1617,7 +1617,7 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Search_Error">Chyba hledání</sys:String>
     <sys:String x:Key="Str_Search_TooMany">Příliš shod</sys:String>
     <sys:String x:Key="Str_Search_TooManyTT">Shod je více, než lze zobrazit v seznamu. Použijte delší hledaný výraz.</sys:String>
-    <sys:String x:Key="Str_Search_Summary">{0} shod na {1} stránkách</sys:String>
+    <sys:String x:Key="Str_Search_Summary">Počet shod: {0}, počet stránek: {1}</sys:String>
     <sys:String x:Key="Str_Search_PagesSkipped">Nečitelné stránky, nehledáno: {0}</sys:String>
     <sys:String x:Key="Str_Search_NoMatchesPartial">Na čitelných stránkách nejsou žádné shody. Počet stránek, které se nepodařilo přečíst: {0}.</sys:String>
     <sys:String x:Key="Str_Search_WaitingForPages">Čeká se na stránky, kapitola {0} z {1}</sys:String>
@@ -2791,4 +2791,8 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Scan_Partial_One">Skenování není dokončeno. Počet zachráněných stran: {0}.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">Začerněno oblastí: {0}, na {1} str.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">Začerněno oblastí: {0}, na {1} str.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">Počet shod: {0}, počet stránek: {1}</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">Počet shod: {0}, počet stránek: {1}</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Toto tlačítko používá akci, kterou KillerPDF nespouští, například skript. Nic se neprovedlo.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Formulář byl obnoven.</sys:String>
 </ResourceDictionary>

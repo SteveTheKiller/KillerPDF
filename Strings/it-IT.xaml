@@ -2807,4 +2807,8 @@ Modifica, salvataggio e alcune altre funzionalità potrebbero non funzionare cor
 
 Vuoi ridimensionare le pagine a una dimensione supportata? Le pagine manterranno il loro aspetto e le loro proporzioni.</sys:String>
     <sys:String x:Key="Str_Stamp_Applied_Few">Timbrate {0} pagine</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} corrispondenze in {1} pagina</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} corrispondenza in {1} pagina</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Questo pulsante usa un'azione che KillerPDF non esegue, come uno script. Non è stato fatto nulla.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Il modulo è stato ripristinato.</sys:String>
 </ResourceDictionary>

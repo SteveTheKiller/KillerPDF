@@ -2883,4 +2883,8 @@ KillerPDF را از منوی Start باز کنید.</sys:String>
     <sys:String x:Key="Str_Scan_Partial_One">اسکن ناقص ماند. {0} صفحه بازیابی شد.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">{0} ناحیه در {1} صفحه پوشانده شد.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">{0} ناحیه در {1} صفحه پوشانده شد.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} مورد در {1} صفحه</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} مورد در {1} صفحه</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">این دکمه از عملی استفاده می‌کند که KillerPDF اجرا نمی‌کند، مانند اسکریپت. هیچ کاری انجام نشد.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">فرم بازنشانی شد.</sys:String>
 </ResourceDictionary>

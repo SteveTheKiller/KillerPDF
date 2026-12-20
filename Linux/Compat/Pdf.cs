@@ -49,6 +49,12 @@ namespace KillerFamily.Compat
             base.OnPointerPressed(e);
             if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) OnMouseLeftButtonDown(new(e, MouseButton.Left, e.ClickCount));
         }
+        protected virtual void OnMouseLeftButtonUp(MouseButtonEventArgs e) { }
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
+        {
+            base.OnPointerReleased(e);
+            if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Left) OnMouseLeftButtonUp(new(e, MouseButton.Left, 1));
+        }
     }
     /// <summary>A text box that hides what is typed, under WPF's name.</summary>
     public class PasswordBox : Avalonia.Controls.TextBox

@@ -24,6 +24,18 @@ internal sealed class PdfEngineDocumentSession
     internal PdfDocument Document { get; }
     internal IReadOnlyList<PdfPageInformation> Pages { get; }
     internal PdfLinkReader LinkReader => _linkReader.Value;
+    /// <summary>What pressing a push button asks for. A page is drawn again with every mark, so each is read once.</summary>
+    internal IReadOnlyList<PdfFormButtonStep> ReadButtonSteps(int pageIndex, int annotationIndex) =>
+        _buttonSteps.GetOrAdd((pageIndex, annotationIndex), key =>
+        {
+            try { return LinkReader.ReadButtonSteps(key.Page, key.Annotation); }
+            // An action that cannot be read is one that cannot be carried out.
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                return [new PdfFormButtonStep(PdfFormButtonStepKind.Unsupported, "Unknown")];
+            }
+        });
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(int Page, int Annotation), IReadOnlyList<PdfFormButtonStep>> _buttonSteps = new();
     internal int PageCount => Pages.Count;
     internal IReadOnlyList<PdfFormWidgetInfo> ReadFormWidgets(int pageIndex, bool forDisplay = false)
     {

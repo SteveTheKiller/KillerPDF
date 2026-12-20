@@ -4,7 +4,7 @@ using KillerPdf.Engine.Objects;
 namespace KillerPdf.Engine.Documents;
 
 /// <summary>Reads native link annotations and resolves their local targets.</summary>
-public sealed class PdfLinkReader
+public sealed partial class PdfLinkReader
 {
     private static readonly PdfName AnnotsName = Name("Annots");
     private static readonly PdfName SubtypeName = Name("Subtype");

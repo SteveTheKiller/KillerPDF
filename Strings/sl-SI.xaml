@@ -2691,4 +2691,8 @@ Urejanje, shranjevanje in nekatere druge funkcije morda ne delujejo pravilno.</s
     <sys:String x:Key="Str_Scan_Partial_One">Optično branje ni dokončano. Obnovljene strani: {0}.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">Prekrita območja: {0}, na straneh: {1}.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">Prekrita območja: {0}, na straneh: {1}.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">Ujemanja: {0}, na straneh: {1}</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">Ujemanja: {0}, na straneh: {1}</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Ta gumb uporablja dejanje, ki ga KillerPDF ne izvaja, na primer skript. Nič ni bilo storjeno.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Obrazec je ponastavljen.</sys:String>
 </ResourceDictionary>

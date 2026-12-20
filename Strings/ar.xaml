@@ -2883,4 +2883,8 @@
     <sys:String x:Key="Str_Scan_Partial_One">المسح الضوئي غير مكتمل. تمت استعادة {0} صفحة.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">تم حجب {0} من المناطق في {1} صفحة.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">تم حجب {0} منطقة في {1} صفحة.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} نتيجة مطابقة في {1} صفحة</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} نتيجة مطابقة في {1} صفحة</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">يستخدم هذا الزر إجراءً لا يشغّله KillerPDF، مثل برنامج نصي. لم يتم تنفيذ أي شيء.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">تمت إعادة تعيين النموذج.</sys:String>
 </ResourceDictionary>

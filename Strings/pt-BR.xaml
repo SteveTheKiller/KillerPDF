@@ -2806,4 +2806,8 @@ A edição, o salvamento e alguns outros recursos podem não funcionar corretame
 
 Dimensioná-las para um tamanho aceito? As páginas mantêm a aparência e as proporções.</sys:String>
     <sys:String x:Key="Str_Stamp_Applied_Few">{0} páginas carimbadas</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} correspondências em {1} página</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} correspondência em {1} página</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Este botão usa uma ação que o KillerPDF não executa, como um script. Nada foi feito.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">O formulário foi redefinido.</sys:String>
 </ResourceDictionary>

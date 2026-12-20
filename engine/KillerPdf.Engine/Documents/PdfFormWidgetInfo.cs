@@ -41,6 +41,8 @@ public sealed record PdfFormWidgetInfo
     public required string FieldName { get; init; }
     /// <summary>Gets the effective user-facing field description.</summary>
     public string Tooltip { get; init; } = string.Empty;
+    /// <summary>Gets the words drawn on a push button, from the widget's /MK, or an empty string.</summary>
+    public string Caption { get; init; } = string.Empty;
     /// <summary>Gets the effective export mapping name.</summary>
     public string MappingName { get; init; } = string.Empty;
     /// <summary>Gets the effective field type.</summary>

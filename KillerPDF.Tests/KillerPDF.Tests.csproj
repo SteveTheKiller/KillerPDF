@@ -219,6 +219,8 @@
     <Compile Include="..\Services\LocalizedReports.cs" Link="Services\LocalizedReports.cs" />
     <Compile Include="..\Services\PdfEngineIntegration.DamagedSave.cs" Link="Services\PdfEngineIntegration.DamagedSave.cs" />
     <Compile Include="..\Services\PdfEngineIntegration.Sanitize.cs" Link="Services\PdfEngineIntegration.Sanitize.cs" />
+    <Compile Include="..\Services\PdfEngineIntegration.FormReset.cs" Link="Services\PdfEngineIntegration.FormReset.cs" />
+    <Compile Include="..\Services\FormButtons.cs" Link="Services\FormButtons.cs" />
     <Compile Include="..\Services\PrintJobTicket.cs" Link="Services\PrintJobTicket.cs" />
     <Compile Include="..\Services\PrinterDriverProperties.cs" Link="Services\PrinterDriverProperties.cs" />
     <Compile Include="..\Services\RedactionGeometry.cs" Link="Services\RedactionGeometry.cs" />
@@ -267,6 +269,7 @@
     <Compile Include="..\Controls\TooltipTextConverter.cs" Link="Controls\TooltipTextConverter.cs" />
     <Compile Include="..\Controls\PickerAcceptRule.cs" Link="Controls\PickerAcceptRule.cs" />
     <Compile Include="..\Controls\FormToggleSurface.cs" Link="Controls\FormToggleSurface.cs" />
+    <Compile Include="..\Controls\FormPushButton.cs" Link="Controls\FormPushButton.cs" />
     <Compile Include="..\Controls\CombTextBox.cs" Link="Controls\CombTextBox.cs" />
     <Compile Include="..\Controls\DocumentSurface.cs" Link="Controls\DocumentSurface.cs" />
     <Compile Include="..\Controls\LinkOverlay.cs" Link="Controls\LinkOverlay.cs" />

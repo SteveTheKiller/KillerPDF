@@ -2793,4 +2793,8 @@ A szerkesztés, a mentés és néhány más funkció esetleg nem működik megfe
     <sys:String x:Key="Str_Scan_Partial_One">A beolvasás hiányos. Megmentett oldalak száma: {0}.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">Kitakarva: {0} terület, {1} oldalon.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">Kitakarva: {0} terület, {1} oldalon.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} találat {1} oldalon</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} találat {1} oldalon</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Ez a gomb olyan műveletet használ, amelyet a KillerPDF nem futtat, például szkriptet. Nem történt semmi.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Az űrlap visszaállítva.</sys:String>
 </ResourceDictionary>

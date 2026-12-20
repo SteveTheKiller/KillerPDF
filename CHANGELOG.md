@@ -22,6 +22,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Android, a touch on a signature or initials field lets you choose or draw a signature and puts it in the field.
 - On Android, messages that count pages say "1 page" instead of "1 pages", in every language that makes the difference.
 
+### Added
+
+- Buttons in a form work on Windows, Linux and Android: one that opens a web or mail address, goes to a page or resets the form does so when it is clicked, tapped or pressed with Enter or Space. A reset clears only the fields the button names and can be undone. A button that runs a script, sends or imports form data or starts a program only says that it was not run.
+
 ## [2.0.0] - 2026-12-20
 
 2.0.0 brings KillerPDF to Linux and Android, lets you drag a page's own text, and keeps working on damaged PDFs.

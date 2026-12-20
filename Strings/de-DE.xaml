@@ -2795,4 +2795,8 @@ Bearbeiten, Speichern und einige andere Funktionen funktionieren möglicherweise
 
 Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten bleiben erhalten.</sys:String>
     <sys:String x:Key="Str_Stamp_Applied_Few">{0} Seiten gestempelt</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} Treffer auf {1} Seite</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} Treffer auf {1} Seite</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Diese Schaltfläche verwendet eine Aktion, die KillerPDF nicht ausführt, zum Beispiel ein Skript. Es wurde nichts ausgeführt.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Das Formular wurde zurückgesetzt.</sys:String>
 </ResourceDictionary>

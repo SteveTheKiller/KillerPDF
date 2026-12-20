@@ -816,6 +816,12 @@ namespace KillerPDF.Screens
                         Marks.CanEdit(file.Document) ? () => _ = Deleted(field.FieldName) : null);
                 return;
             }
+            // A button acts on a touch, never by itself. A mark that lies on it answers first.
+            if (field != null && Marks.IsPushButton(field) && !Marks.IsReadOnly(field) && Marks.At(file, page, at, 0) == null)
+            {
+                Press(file, field, page);
+                return;
+            }
             if (file.CanMark && Marks.At(file, page, at, Slop(slot)) is { } mark)
                 MarkCards.Mark(_app, mark,
                     text => Change(f => Marks.Comment(f, mark, text)),
@@ -825,6 +831,34 @@ namespace KillerPDF.Screens
             {
                 if (link.DestinationPageIndex is { } to) GoTo(to);
                 else Following = Follow(link.Uri!);
+            }
+        }
+
+        // What a form button asks for, by the desktop's rules: an address goes the way of a link, a page is shown,
+        // and a reset clears the fields it names in one change, which Undo takes back. Anything else, such as a
+        // script or sending the form, is not run, and the button only says so.
+        private void Press(PdfFile file, KillerPdf.Engine.Documents.PdfFormWidgetInfo field, int page)
+        {
+            IReadOnlyList<KillerPdf.Engine.Documents.PdfFormButtonStep> steps;
+            try { steps = new KillerPdf.Engine.Documents.PdfLinkReader(file.Document).ReadButtonSteps(page, field.AnnotationIndex); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { steps = []; }
+            if (steps.Count == 0) return;
+            if (Services.FormButtons.ToRun(steps) is not { } run) { _app.Toast(_app.Kit.W["FormButton_Unsupported"]); return; }
+            foreach (var step in run)
+            {
+                if (step.Kind == KillerPdf.Engine.Documents.PdfFormButtonStepKind.OpenUri) Following = Follow(step.Uri!);
+                else if (step.Kind == KillerPdf.Engine.Documents.PdfFormButtonStepKind.ResetForm)
+                {
+                    if (!file.CanFill || step.Fields.Count == 0) continue;
+                    Change(f =>
+                    {
+                        var editor = new KillerPdf.Engine.Editing.PdfIncrementalPageEditor(f.Document);
+                        foreach (string name in step.Fields) editor.ResetFormField(name);
+                        return editor.Build();
+                    });
+                    _app.Toast(_app.Kit.W["FormButton_Reset"]);
+                }
+                else if (Services.FormButtons.PageAfter(step, page, file.Pages.Count) is int to) GoTo(to);
             }
         }
 

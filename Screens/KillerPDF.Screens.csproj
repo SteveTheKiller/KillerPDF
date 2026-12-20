@@ -56,6 +56,8 @@
     <Compile Include="..\Services\FormFillRoles.cs" LinkBase="Desktop" />
     <!-- Which links of a PDF may leave the app, the same on every system. -->
     <Compile Include="..\Services\ExternalLink.cs" LinkBase="Desktop" />
+    <!-- Which form button actions are carried out, the same on every system. -->
+    <Compile Include="..\Services\FormButtons.cs" LinkBase="Desktop" />
     <Compile Include="..\Linux\Compat\Tesseract.cs" Link="Ocr\Tesseract.cs" />
   </ItemGroup>
 

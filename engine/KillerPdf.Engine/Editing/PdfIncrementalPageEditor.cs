@@ -456,6 +456,14 @@ public sealed class PdfIncrementalPageEditor
         return this;
     }
 
+    /// <summary>Leaves an existing combo box or list box with nothing selected.</summary>
+    public PdfIncrementalPageEditor ClearChoiceFieldValue(string fieldName)
+    {
+        SetChoiceFieldValues(fieldName, []);
+        _choiceFieldValues[fieldName] = new PendingChoiceFieldValue([], null, AllowEmptySingle: true);
+        return this;
+    }
+
     /// <summary>Restores an existing field to its default value and matching appearance.</summary>
     public PdfIncrementalPageEditor ResetFormField(
         string fieldName, TrueTypeFont? embeddedFont = null)

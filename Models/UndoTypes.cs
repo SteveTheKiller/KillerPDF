@@ -14,7 +14,7 @@ namespace KillerPDF
     // had to be internal for the render cache, its UndoStack field is Stack<UndoEntry>, and a field
     // cannot be more accessible than its type.
 
-    internal enum UndoKind { Annotation, Document, StampBatch, ClearAnnotations, AnnotationGroup, PageSnapshot, StampSpecification }
+    internal enum UndoKind { Annotation, Document, StampBatch, ClearAnnotations, AnnotationGroup, PageSnapshot, StampSpecification, FormValues }
 
     internal readonly record struct UndoEntry(
         UndoKind Kind,
@@ -28,5 +28,7 @@ namespace KillerPDF
         Dictionary<int, int>? PageRotations = null,
         Controls.RedactionMarkSnapshot? RedactionSnapshot = null,
         StampSpec? StampSnapshot = null,
-        Services.PdfEngineIntegration.FormEdits? FormSnapshot = null);
+        Services.PdfEngineIntegration.FormEdits? FormSnapshot = null,
+        // The fields a form reset cleared. Undo puts back these alone, so what was typed in others since stays.
+        IReadOnlyList<string>? FormFields = null);
 }

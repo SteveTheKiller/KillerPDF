@@ -2806,4 +2806,8 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Scan_Partial_One">Quét chưa hoàn tất. Đã khôi phục {0} trang.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">Đã che {0} vùng trên {1} trang.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">Đã che {0} vùng trên {1} trang.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} kết quả phù hợp trên {1} trang</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} kết quả phù hợp trên {1} trang</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Nút này sử dụng một hành động mà KillerPDF không chạy, chẳng hạn như tập lệnh. Không có gì được thực hiện.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Đã đặt lại biểu mẫu.</sys:String>
 </ResourceDictionary>

@@ -2809,4 +2809,8 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Scan_Partial_One">Сканерлеу аяқталмады. {0} бет қалпына келтірілді.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">{1} беттегі {0} аймақ жасырылды.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">{1} беттегі {0} аймақ жасырылды.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{1} бетте {0} сәйкестік</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{1} бетте {0} сәйкестік</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Бұл түйме KillerPDF орындамайтын әрекетті, мысалы сценарийді пайдаланады. Ештеңе орындалмады.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Пішін қалпына келтірілді.</sys:String>
 </ResourceDictionary>

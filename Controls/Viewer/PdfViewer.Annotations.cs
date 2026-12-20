@@ -1345,7 +1345,8 @@ namespace KillerPDF.Controls
             if (IsInRedactionBar(e.OriginalSource)) return;
             // Don't intercept clicks on form field overlay controls (TextBox, CheckBox, etc.)
             // - WPF must handle those natively so focus, toggling, and text entry work.
-            if (e.OriginalSource is DependencyObject formSrc && IsFormFieldElement(formSrc))
+            if (e.OriginalSource is DependencyObject formSrc && IsFormFieldElement(formSrc)
+                && !IsMarkOverFormButton(formSrc, e.GetPosition(_activeCanvas), _activeCanvas.Tag is int formPage ? formPage : _currentPage))
                 return;
             // Check if click lands inside a PDF link overlay.
             // We do an explicit bounds check rather than relying on WPF hit-testing through
@@ -3269,6 +3270,8 @@ namespace KillerPDF.Controls
             {
                 if (entry.Kind == UndoKind.StampSpecification)
                     return new UndoEntry(UndoKind.StampSpecification, StampSnapshot: _docStampSpec?.Clone());
+                if (entry.Kind == UndoKind.FormValues)
+                    return entry with { WasDirty = _isDirty, FormSnapshot = SnapshotFormValuesForPrint() };
                 if (entry.Kind == UndoKind.Document)
                 {
                     if (_doc is null) return null;
@@ -3301,6 +3304,13 @@ namespace KillerPDF.Controls
                 _docStampSpec = entry.StampSnapshot?.Clone();
                 RebuildStampInstancesExt();
                 RenderAnnotationsOnAllVisiblePages();
+                Host!.ReconcileHistoryDirty(this);
+                SetStatus(Loc("Str_St_Undone"));
+            }
+            else if (entry.Kind == UndoKind.FormValues)
+            {
+                if (entry.FormSnapshot is not { } held || entry.FormFields is not { } names) return false;
+                PutFormValues(held, names);
                 Host!.ReconcileHistoryDirty(this);
                 SetStatus(Loc("Str_St_Undone"));
             }

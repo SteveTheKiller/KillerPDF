@@ -2883,4 +2883,8 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Scan_Partial_One">הסריקה לא הושלמה. {0} עמוד שוחזר.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">הושחרו {0} אזורים ב-{1} עמוד.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">הושחר {0} אזור ב-{1} עמוד.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} התאמות ב-{1} עמוד</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} התאמה ב-{1} עמוד</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">לחצן זה משתמש בפעולה ש-KillerPDF אינו מפעיל, כגון סקריפט. לא בוצע דבר.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">הטופס אופס.</sys:String>
 </ResourceDictionary>

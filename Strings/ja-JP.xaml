@@ -2806,4 +2806,8 @@ KillerPDF で修復を試みますか？修復済みコピーが作成されま�
     <sys:String x:Key="Str_Scan_Partial_One">スキャンが完了していません。{0} ページを復元しました。</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">{1} ページ上の {0} 範囲を墨消ししました。</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">{1} ページ上の {0} 範囲を墨消ししました。</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{1} ページに {0} 件の一致</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{1} ページに {0} 件の一致</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">このボタンは、スクリプトなど KillerPDF が実行しない操作を使用しています。何も実行されませんでした。</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">フォームをリセットしました。</sys:String>
 </ResourceDictionary>

@@ -2786,4 +2786,8 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Scan_Partial_One">Tarama tamamlanmadı. {0} sayfa kurtarıldı.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">Karartılan alanlar: {0}, sayfa sayısı: {1}.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">Karartılan alanlar: {0}, sayfa sayısı: {1}.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} eşleşme, {1} sayfa</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} eşleşme, {1} sayfa</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Bu düğme, KillerPDF'in çalıştırmadığı bir eylem kullanıyor, örneğin bir betik. Hiçbir şey yapılmadı.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Form sıfırlandı.</sys:String>
 </ResourceDictionary>

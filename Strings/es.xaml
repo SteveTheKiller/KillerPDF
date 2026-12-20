@@ -2786,4 +2786,8 @@ Es posible que la edición, el guardado y algunas otras funciones no funcionen c
 
 ¿Escalarlas a un tamaño compatible? Las páginas conservan su aspecto y proporciones.</sys:String>
     <sys:String x:Key="Str_Stamp_Applied_Few">{0} páginas selladas</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} coincidencias en {1} página</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} coincidencia en {1} página</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Este botón usa una acción que KillerPDF no ejecuta, como un script. No se ha hecho nada.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Se restableció el formulario.</sys:String>
 </ResourceDictionary>

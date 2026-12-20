@@ -1143,12 +1143,19 @@ internal static partial class PdfEngineIntegration
         }
         foreach ((string name, string value) in edits.ChoiceValues.OrderBy(item => item.Key))
         {
-            string appearanceText = widgets.FirstOrDefault(widget =>
+            string? option = widgets.FirstOrDefault(widget =>
                     widget.FieldKind == PdfFormFieldKind.Choice
                     && string.Equals(widget.FieldName, name, StringComparison.Ordinal))?
                 .Options.FirstOrDefault(option =>
                     string.Equals(option.ExportValue, value, StringComparison.Ordinal))?
-                .DisplayValue ?? value;
+                .DisplayValue;
+            // A form that was reset leaves a list without a default on nothing at all.
+            if (value.Length == 0 && option is null)
+            {
+                editor.ClearChoiceFieldValue(name);
+                continue;
+            }
+            string appearanceText = option ?? value;
             editor.SetChoiceFieldValue(name, value, EmbeddedFormFont(appearanceText, fonts));
         }
         foreach ((string name, IReadOnlyList<string> values) in
@@ -1165,7 +1172,7 @@ internal static partial class PdfEngineIntegration
         foreach ((string name, bool value) in edits.CheckBoxValues.OrderBy(item => item.Key))
             editor.SetCheckBoxValue(name, value);
         foreach ((string name, string value) in edits.RadioValues.OrderBy(item => item.Key))
-            editor.SetRadioButtonValue(name, value.TrimStart('/'));
+            editor.SetRadioButtonValue(name, value == RadioOff ? null : value.TrimStart('/'));
         byte[] built = editor.Build();
         kept = editor.FieldsThatKeptTheirValue;
         return built;

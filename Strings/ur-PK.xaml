@@ -2883,4 +2883,8 @@ KillerPDF کو اسٹارٹ مینو سے کھولیں۔</sys:String>
     <sys:String x:Key="Str_Scan_Partial_One">اسکین نامکمل ہے۔ {0} صفحہ بازیاب ہوا۔</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">{1} صفحے پر {0} حصے سیاہ کیے گئے۔</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">{1} صفحے پر {0} حصہ سیاہ کیا گیا۔</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{1} صفحے پر {0} مماثلتیں</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{1} صفحے پر {0} مماثلت</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">یہ بٹن ایسا عمل استعمال کرتا ہے جو KillerPDF نہیں چلاتا، جیسے اسکرپٹ۔ کچھ نہیں کیا گیا۔</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">فارم ری سیٹ کر دیا گیا۔</sys:String>
 </ResourceDictionary>

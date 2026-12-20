@@ -2799,4 +2799,8 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
 
 Vill du skala dem till en storlek som stöds? Sidorna behåller sitt utseende och sina proportioner.</sys:String>
     <sys:String x:Key="Str_Stamp_Applied_Few">Stämplade {0} sidor</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} träffar på {1} sida</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} träff på {1} sida</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Den här knappen använder en åtgärd som KillerPDF inte kör, till exempel ett skript. Ingenting gjordes.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Formuläret återställdes.</sys:String>
 </ResourceDictionary>

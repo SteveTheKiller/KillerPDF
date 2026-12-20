@@ -21,6 +21,9 @@ public sealed partial class MainWindow
         // A check box or option on the page is pressed with these, and the arrows go through a set of options.
         if (e.KeyModifiers == KeyModifiers.None && e.Source is Visual on && Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<FormToggleSurface>(on, includeSelf: true) is { } toggle
             && (e.Key is Key.Space or Key.Enter || toggle.Kind == FormToggleSurface.ToggleKind.Radio && e.Key is Key.Left or Key.Right or Key.Up or Key.Down)) return null;
+        // So is a button in a form.
+        if (e.KeyModifiers == KeyModifiers.None && e.Key is Key.Space or Key.Enter && e.Source is Visual pressed
+            && Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<FormPushButton>(pressed, includeSelf: true) is not null) return null;
         // One click only selects a text field. A character typed then goes into it, as the text that follows this key.
         if (e.Source is MainWindow or ScrollViewer or DocumentSurface && _doc is not null && !ShortcutsOverlay.IsVisible && !AboutOverlay.IsVisible
             && ActiveViewer.CanTypeIntoSelectedFormFieldExt && FormFieldTypeAhead.StartsEditing(e.Key, e.KeyModifiers, e.KeySymbol is [var typed] ? typed : '\0')

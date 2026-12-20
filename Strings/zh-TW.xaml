@@ -2788,4 +2788,8 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Scan_Partial_One">掃描未完成。已復原 {0} 頁。</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">已塗黑 {1} 頁上的 {0} 個區域。</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">已塗黑 {1} 頁上的 {0} 個區域。</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">在 {1} 頁中找到 {0} 個相符項目</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">在 {1} 頁中找到 {0} 個相符項目</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">此按鈕使用了 KillerPDF 不執行的動作，例如指令碼。未執行任何動作。</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">表單已重設。</sys:String>
 </ResourceDictionary>

@@ -2799,4 +2799,8 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Scan_Partial_One">स्कैन अधूरा रहा। {0} पृष्ठ वापस मिला।</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">{1} पृष्ठ पर {0} क्षेत्र रिडैक्ट किए गए।</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">{1} पृष्ठ पर {0} क्षेत्र रिडैक्ट किया गया।</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{1} पृष्ठ पर {0} मिलान</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{1} पृष्ठ पर {0} मिलान</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">यह बटन ऐसी कार्रवाई का उपयोग करता है जिसे KillerPDF नहीं चलाता, जैसे स्क्रिप्ट। कुछ भी नहीं किया गया।</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">फ़ॉर्म रीसेट किया गया।</sys:String>
 </ResourceDictionary>

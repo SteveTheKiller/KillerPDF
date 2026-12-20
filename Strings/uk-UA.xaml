@@ -2806,4 +2806,8 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Scan_Partial_One">Сканування не завершено. Відновлено сторінок: {0}.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">Приховано: {0} обл. на {1} стор.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">Приховано: {0} обл. на {1} стор.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">Збігів: {0} на сторінках: {1}</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">Збігів: {0} на сторінках: {1}</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Ця кнопка використовує дію, яку KillerPDF не виконує, наприклад сценарій. Нічого не було зроблено.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Форму скинуто.</sys:String>
 </ResourceDictionary>

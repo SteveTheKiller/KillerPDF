@@ -2806,4 +2806,8 @@ Redigering, lagring og enkelte andre funksjoner fungerer kanskje ikke som de ska
 
 Vil du skalere dem til en støttet størrelse? Sidene beholder utseende og proporsjoner.</sys:String>
     <sys:String x:Key="Str_Stamp_Applied_Few">Stemplet {0} sider</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} treff på {1} side</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} treff på {1} side</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">Denne knappen bruker en handling KillerPDF ikke kjører, for eksempel et skript. Ingenting ble gjort.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">Skjemaet ble tilbakestilt.</sys:String>
 </ResourceDictionary>

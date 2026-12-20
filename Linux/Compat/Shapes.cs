@@ -76,7 +76,13 @@ namespace KillerFamily.Compat
         protected override bool IsKeyboardFocusableCore() => peer.Focusable;
         internal static Avalonia.Automation.Peers.AutomationPeer For(Avalonia.Controls.Control owner, FrameworkElementAutomationPeer peer) =>
             peer.GetPattern(PatternInterface.SelectionItem) is ISelectionItemProvider item ? new Selectable(owner, peer, item)
-            : peer.GetPattern(PatternInterface.Toggle) is IToggleProvider toggle ? new Checkable(owner, peer, toggle) : new PeerBridge(owner, peer);
+            : peer.GetPattern(PatternInterface.Toggle) is IToggleProvider toggle ? new Checkable(owner, peer, toggle)
+            : peer.GetPattern(PatternInterface.Invoke) is IInvokeProvider press ? new Pressable(owner, peer, press) : new PeerBridge(owner, peer);
+        // A button a screen reader can press, such as one in a form.
+        private sealed class Pressable(Avalonia.Controls.Control owner, FrameworkElementAutomationPeer peer, IInvokeProvider press) : PeerBridge(owner, peer), IInvokeProvider
+        {
+            public void Invoke() => press.Invoke();
+        }
         private sealed class Selectable(Avalonia.Controls.Control owner, FrameworkElementAutomationPeer peer, ISelectionItemProvider item) : PeerBridge(owner, peer), Avalonia.Automation.Provider.ISelectionItemProvider
         {
             public bool IsSelected => item.IsSelected;

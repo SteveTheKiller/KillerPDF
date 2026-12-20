@@ -2800,4 +2800,8 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_St_TextStampPlaced">Stamp placed. Drag to reposition it</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">Your text stamps could not be saved.</sys:String>
     <sys:String x:Key="Str_Warn_TextStampsDamaged">Your saved text stamps could not be read, so the list starts empty. The unreadable file was kept as {0}.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{0} matches on {1} page</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{0} match on {1} page</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">This button uses an action KillerPDF does not run, such as a script. Nothing was done.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">The form was reset.</sys:String>
 </ResourceDictionary>

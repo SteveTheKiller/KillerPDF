@@ -2799,4 +2799,8 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Scan_Partial_One">스캔이 완료되지 않았습니다. {0}페이지를 복구했습니다.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_One">{1}개 페이지에서 {0}개 영역을 교정했습니다.</sys:String>
     <sys:String x:Key="Str_Macro_Redacted_OneArea">{1}개 페이지에서 {0}개 영역을 교정했습니다.</sys:String>
+    <sys:String x:Key="Str_Search_Summary_One">{1}개 페이지에서 {0}개 일치</sys:String>
+    <sys:String x:Key="Str_Search_Summary_OneMatch">{1}개 페이지에서 {0}개 일치</sys:String>
+    <sys:String x:Key="Str_FormButton_Unsupported">이 단추는 스크립트처럼 KillerPDF에서 실행하지 않는 동작을 사용합니다. 아무 작업도 하지 않았습니다.</sys:String>
+    <sys:String x:Key="Str_FormButton_Reset">양식을 초기화했습니다.</sys:String>
 </ResourceDictionary>

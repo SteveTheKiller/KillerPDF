@@ -7,7 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Shared Include="$(KpRoot)Controls\Viewer\*.cs;$(KpRoot)Features\IShellServices.cs;$(KpRoot)Features\Viewer\*.cs;$(KpRoot)Features\Search\*.cs;$(KpRoot)Models\*.cs;$(KpRoot)Services\**\*.cs" />
-    <Shared Include="$(KpRoot)Controls\SafeCanvas.cs;$(KpRoot)Controls\TabFaceCache.cs;$(KpRoot)Controls\GlyphContentConverter.cs;$(KpRoot)Controls\FormToggleSurface.cs" />
+    <Shared Include="$(KpRoot)Controls\SafeCanvas.cs;$(KpRoot)Controls\TabFaceCache.cs;$(KpRoot)Controls\GlyphContentConverter.cs;$(KpRoot)Controls\FormToggleSurface.cs;$(KpRoot)Controls\FormPushButton.cs" />
     <Shared Include="$(KpRoot)Controls\AccessibleControls.cs" />
     <Shared Include="$(KpRoot)Controls\DragCursors.cs;$(KpRoot)Controls\ToolOptionsLayout.cs;$(KpRoot)Controls\NoticePlacement.cs;$(KpRoot)Controls\PreviewSpreads.cs;$(KpRoot)Controls\CardCorners.cs;$(KpRoot)Controls\CombTextBox.cs;$(KpRoot)Controls\SafeWrapPanel.cs;$(KpRoot)Controls\RetroTabBorder.cs;$(KpRoot)Controls\TrashPolkaInk.cs;$(KpRoot)Controls\GrainTexture.cs;$(KpRoot)Controls\LayoutRace.cs;$(KpRoot)Controls\ScaledDialogFit.cs;$(KpRoot)Controls\TooltipTextConverter.cs;$(KpRoot)Controls\TabTitleScroll.cs;$(KpRoot)Controls\CapCenterMargin.cs" />
     <Shared Include="$(KpRoot)Controls\CardBuilder.cs;$(KpRoot)Controls\WheelScroll.cs;$(KpRoot)Controls\SidebarPageBinding.cs;$(KpRoot)Controls\ColumnFlowPanel.cs;$(KpRoot)Controls\PageThumbnailSpreadPanel.cs;$(KpRoot)Controls\GlyphInk.cs;$(KpRoot)Controls\SideArrow.cs" />

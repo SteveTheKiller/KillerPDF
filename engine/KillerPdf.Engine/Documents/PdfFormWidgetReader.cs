@@ -43,6 +43,7 @@ public sealed class PdfFormWidgetReader
     private static readonly PdfName AppearanceStateName = Name("AS");
     private static readonly PdfName NormalAppearanceName = Name("N");
     private static readonly PdfName AppearanceCharacteristicsName = Name("MK");
+    private static readonly PdfName CaptionName = Name("CA");
     private static readonly PdfName BackgroundColorName = Name("BG");
     private static readonly PdfName BorderColorName = Name("BC");
     private static readonly PdfName BorderStyleName = Name("BS");
@@ -206,6 +207,7 @@ public sealed class PdfFormWidgetReader
                 Generation = generation,
                 FieldName = string.Join('.', nameParts),
                 Tooltip = tooltip,
+                Caption = ButtonCaption(document, widget),
                 MappingName = mappingName,
                 FieldKind = FieldKind(fieldType),
                 Flags = flags,
@@ -295,6 +297,20 @@ public sealed class PdfFormWidgetReader
                 && Resolve(document, colorValue, "A widget background color") is PdfArray { Count: 0 };
         }
         catch (Exception error) when (error is not OutOfMemoryException) { return false; }
+    }
+
+    // The words a button shows. Any that cannot be read leave it without a caption.
+    private static string ButtonCaption(PdfDocument document, PdfDictionary widget)
+    {
+        try
+        {
+            return widget.TryGetValue(AppearanceCharacteristicsName, out PdfObject? characteristicsValue)
+                && Resolve(document, characteristicsValue, "A widget /MK value") is PdfDictionary characteristics
+                && characteristics.TryGetValue(CaptionName, out PdfObject? captionValue)
+                && Resolve(document, captionValue, "A widget caption") is PdfString caption
+                ? PdfUnicodeEncoding.DecodeTextString(caption.Bytes.Span, "A widget caption") : string.Empty;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException) { return string.Empty; }
     }
 
     // The widget's /BS width and style, or the width in a legacy /Border array. A value the reader cannot

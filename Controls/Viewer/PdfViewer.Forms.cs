@@ -64,6 +64,7 @@ namespace KillerPDF.Controls
                         ? panCursor
                         : (Cursor?)element.GetValue(FormFillCursorProperty);
                 element.ForceCursor = designMode || panMode;
+                if (element is FormPushButton) element.IsHitTestVisible = FormButtonsTakeThePointer;
             }
         }
 
@@ -117,7 +118,8 @@ namespace KillerPDF.Controls
             element.PreviewMouseRightButtonDown += (_, e) =>
             {
                 // A field being typed in keeps its own edit menu (cut, copy, paste) outside the Form Field tool.
-                if (_currentTool != EditTool.FormField && element.IsKeyboardFocusWithin) return;
+                if (_currentTool != EditTool.FormField && element.IsKeyboardFocusWithin && element is not FormPushButton) return;
+                if (IsMarkOverFormButton(element, e.GetPosition(canvas), pageIndex)) return;
                 e.Handled = true;
                 ShowFormFieldCard(field, pageIndex, element);
             };
@@ -385,7 +387,9 @@ namespace KillerPDF.Controls
             bool   StrikeThrough = false,
             bool   MarkedTransparent = false,   // /MK /BG is empty: the field is clear on purpose
             double BorderWidth = 1,             // /BS /W in points
-            KillerPdf.Engine.Authoring.PdfFormFieldBorderStyle BorderStyle = default)
+            KillerPdf.Engine.Authoring.PdfFormFieldBorderStyle BorderStyle = default,
+            bool   IsPushButton = false,
+            int    AnnotationIndex = -1)        // the widget's place in the page's annotations
         {
             // What a person reads and a screen reader announces: the /TU description when the
             // form has one, else the internal field name. Storage and export keep FieldName.
@@ -450,7 +454,11 @@ namespace KillerPDF.Controls
                 // page. A Sign box over it would hide the signature (#425).
                 if (f.FieldType == "/Sig" && SignedFieldNames().Contains(f.FieldName))
                     continue;
-                if (fillRole == FormFillRole.Signature || fillRole == FormFillRole.Initials)
+                if (f.IsPushButton)
+                {
+                    ctrl = BuildFormPushButton(f, pageIndex);
+                }
+                else if (fillRole == FormFillRole.Signature || fillRole == FormFillRole.Initials)
                 {
                     ctrl = BuildSignZone(f, fillRole == FormFillRole.Initials, pageIndex);
                 }
@@ -919,7 +927,7 @@ namespace KillerPDF.Controls
                     bool isRadio = fieldType == "/Btn" && !isPushButton
                         && (flags & (1 << 15)) != 0;
                     bool isCheckBox = fieldType == "/Btn" && !isPushButton && !isRadio;
-                    if (fieldType == "/Btn" && (isPushButton || widget.HasAction
+                    if (fieldType == "/Btn" && !isPushButton && (widget.HasAction
                         || !widget.HasAppearanceState)) continue;
                     int objectNumber = widget.ObjectNumber > 0
                         ? widget.ObjectNumber : -(pageIndex * 10000 + widget.AnnotationIndex);
@@ -945,12 +953,14 @@ namespace KillerPDF.Controls
                                 (byte)Math.Round(border.Blue * 255))
                             : null,
                         IsPassword: fieldType == "/Tx" && !isMultiLine && (flags & (1 << 13)) != 0,
-                        Description: widget.Tooltip ?? string.Empty,
+                        // A button without a description is named by the words on it.
+                        Description: isPushButton && string.IsNullOrWhiteSpace(widget.Tooltip) ? widget.Caption : widget.Tooltip ?? string.Empty,
                         AppearanceFont: widget.AppearanceFontName,
                         DaColor: ParseDaColor(widget.DefaultAppearance),
                         Underline: widget.Underline, StrikeThrough: widget.StrikeThrough,
                         MarkedTransparent: widget.MarkedTransparent,
-                        BorderWidth: widget.BorderWidth, BorderStyle: widget.BorderStyle));
+                        BorderWidth: widget.BorderWidth, BorderStyle: widget.BorderStyle,
+                        IsPushButton: isPushButton, AnnotationIndex: widget.AnnotationIndex));
                 }
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"GetPageFormFields (engine): {ex}"); }
