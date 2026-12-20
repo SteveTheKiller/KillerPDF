@@ -38,7 +38,7 @@ Use the task guides in the tabs above when you already know what you need to do.
 
 ## Project scale
 
-| Measure | Current 1.9.0 development tree |
+| Measure | Version 1.9.0 |
 | --- | --- |
 | Engine source files | 386 |
 | Physical C# lines | 130,218 |

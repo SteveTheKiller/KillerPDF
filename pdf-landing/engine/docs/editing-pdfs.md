@@ -45,7 +45,7 @@ byte[] updated = new PdfIncrementalPageEditor(destination)
 File.WriteAllBytes("combined.pdf", updated);
 ```
 
-Page indexes are zero-based. Duplicate fully qualified form field names throw an exception instead of being renamed automatically.
+Page indexes are zero-based. An imported form field whose name is already in use gets the next free number, so `price` becomes `price_2`. Adding an authored field under a taken name still throws.
 
 ## Insert an image at a page position
 
@@ -174,14 +174,16 @@ The annotation editor supports text notes, text markup, free text, lines, shapes
 
 ## Remove, rewrite, and optimize
 
-Some edits change content rather than add a revision on top of it:
+Some edits change the page content itself:
 
 | Task | Start with |
 | --- | --- |
 | Permanently remove text, images, annotations, and fields under reviewed areas, then verify the result | `PdfRedactionSearch` and `PdfContentRedaction` |
 | Rewrite a line of page text in place | `PdfTextLineEditor` |
+| Move a line or an area of text | `PdfTextMover` |
 | Preview and apply lossless optimization or selective removal | `PdfOptimizer` |
 | Flatten form fields | `PdfFormFlattener` |
+| Paint annotations into the page | `PdfAnnotationFlattener` |
 | Export to HTML, Markdown, JSON, Word, Excel, or PowerPoint formats | `PdfStructuredExport` |
 
 Redaction and optimization write a new full rewrite, so they invalidate existing signatures unless you plan for that. Incremental edits keep earlier revisions in the file, so they are not a way to erase data.
