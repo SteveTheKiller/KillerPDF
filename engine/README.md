@@ -69,7 +69,7 @@ It also does a few things the others don't:
 
 - OCR with its own recognition models, with results in PDF coordinates
 - Export to plain text, HTML, Markdown, JSON, Word, Excel, PowerPoint and EPUB, with a report of anything that couldn't carry over
-- EPUB and DjVu reading, rendering, text, outlines and conversion to PDF (in development)
+- EPUB and DjVu reading, rendering, text, outlines and conversion to PDF
 - Preflight, accessibility and print-production reports with previewed fixes
 - Repair plans, lossless optimization and recovery of damaged files
 
@@ -290,7 +290,7 @@ using KillerPdf.Engine.Formats.Djvu;
 byte[] pdf = DjvuDocument.Open(File.ReadAllBytes("scan.djvu")).ConvertToPdf();
 ```
 
-EPUB works the same way through `EpubDocument`. Both formats can also be rendered and read directly without converting. This support is still in development.
+EPUB works the same way through `EpubDocument`. Both formats can also be rendered and read directly without converting.
 
 ## Documentation
 
