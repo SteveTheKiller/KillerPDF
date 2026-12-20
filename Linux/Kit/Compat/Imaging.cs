@@ -105,7 +105,7 @@ namespace KillerFamily.Compat
     /// <summary>A drawing being recorded: the shared calls go through the compat context, and Dispose ends the recording.</summary>
     public sealed class DrawingScope(Avalonia.Media.DrawingContext dc) : IDisposable
     {
-        private readonly DrawingContext _dc = new(dc);
+        private readonly DrawingContext _dc = new(dc) { Recorded = true };
         public static implicit operator DrawingContext(DrawingScope scope) => scope._dc;
         public void DrawDrawing(Drawing drawing) => drawing.Draw(dc);
         public void DrawRectangle(IBrush? fill, Pen? pen, Rect area) => _dc.DrawRectangle(fill, pen, area);
@@ -122,6 +122,23 @@ namespace KillerFamily.Compat
         /// <summary>Like WPF's close, this ends whatever is still pushed before the drawing is done.</summary>
         public void Dispose() => _dc.Dispose();
     }
+    /// <summary>A picture that ships inside the app, as a translated page's resources name it.</summary>
+    public sealed class PackagedPicture : IImage
+    {
+        private Avalonia.Media.Imaging.Bitmap? _bitmap;
+        public Uri? UriSource { get; set; }
+        private Avalonia.Media.Imaging.Bitmap Bitmap
+        {
+            get
+            {
+                if (_bitmap != null) return _bitmap;
+                using var file = Avalonia.Platform.AssetLoader.Open(UriSource!);
+                return _bitmap = new(file);
+            }
+        }
+        public Size Size => Bitmap.Size;
+        public void Draw(Avalonia.Media.DrawingContext context, Rect source, Rect target) => ((IImage)Bitmap).Draw(context, source, target);
+    }
     public static class ImagingExtensions
     {
         extension(Avalonia.Media.DrawingGroup group)
@@ -132,7 +149,7 @@ namespace KillerFamily.Compat
             {
                 var added = new Avalonia.Media.DrawingGroup();
                 group.Children.Add(added);
-                return new DrawingContext(added.Open());
+                return new DrawingContext(added.Open()) { Recorded = true };
             }
         }
         extension(Avalonia.Media.Imaging.Bitmap)

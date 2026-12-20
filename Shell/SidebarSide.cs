@@ -79,6 +79,7 @@ namespace KillerPDF.Shell
 
         internal static bool FlipsTileGlyph(this SidebarSide side) => side == SidebarSide.Top;
 
+#if NET48 || WINDOWS
         /// <summary>The side menu's icon for this side (PaneSideIcon).</summary>
         internal static FrameworkElement MenuIcon(this SidebarSide side)
             => PaneSideIcon(side == SidebarSide.Left ? Dock.Left : side == SidebarSide.Right ? Dock.Right
@@ -115,6 +116,7 @@ namespace KillerPDF.Shell
             Path = new PropertyPath(System.Windows.Documents.TextElement.ForegroundProperty),
             RelativeSource = System.Windows.Data.RelativeSource.Self,
         };
+#endif
     }
 
     /// <summary>

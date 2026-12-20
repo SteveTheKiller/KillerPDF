@@ -48,6 +48,10 @@ namespace KillerPDF.Shell
 
         void IAboutHost.ShowCard()
         {
+#if !NET48 && !WINDOWS
+            // A Linux program has no certificate inside it; the checksum is what there is to compare.
+            if (AboutThumbprintBlock.Parent is Avalonia.Controls.Panel row) row.IsVisible = false;
+#endif
             bool handled = false;
             ShowingCard(ref handled);
             if (!handled) FadeOverlayIn(AboutOverlay);

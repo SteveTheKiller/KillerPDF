@@ -22,7 +22,7 @@ public static class GridExtensions
         public DataGridColumn? Column => header.Content is { } shown ? header.FindAncestorOfType<DataGrid>()?.Columns.FirstOrDefault(c => Equals(c.Header, shown)) : null;
     }
     extension(DataGrid grid) { public void ScrollIntoView(object item) => grid.ScrollIntoView(item, null); }
-    extension(ScrollViewer viewer) { public bool CanContentScroll => false; }
+    extension(ScrollViewer viewer) { public bool CanContentScroll { get => false; set { } } }
     /// <summary>Lists here always scroll by the pixel, which is what turning content scrolling off asks WPF for.</summary>
     extension(ScrollViewer) { public static void SetCanContentScroll(AvaloniaObject e, bool on) { } }
     /// <summary>WPF sets the rows' content alignment on the list; here each row has its own, so the list hands it down by style.</summary>

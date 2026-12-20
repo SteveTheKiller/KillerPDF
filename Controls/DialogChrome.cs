@@ -7,6 +7,9 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
+#if !(NET48 || WINDOWS)
+using Image = KillerPDF.Controls.AppIcon;   // the Linux icon draws itself and is not an Image
+#endif
 
 // Shared title-bar chrome for floating dialogs (sketch pads, dictation bars, database pickers -
 // anything that is its own Window rather than an overlay on the main one).

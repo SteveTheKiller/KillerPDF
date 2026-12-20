@@ -7,10 +7,13 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+#if NET48 || WINDOWS
 using System.Windows.Media.Effects;
+#endif
 
 namespace KillerFamily.Theming
 {
+#if NET48 || WINDOWS
     /// <summary>Uses the logo color for headings, raised with the family bevel.</summary>
     public static class HeadingAccent
     {
@@ -60,6 +63,24 @@ namespace KillerFamily.Theming
         }
     }
 
+#else
+    /// <summary>Uses the logo color for headings. Linux draws it flat: the raised bevel is a WPF effect.</summary>
+    public static class HeadingAccent
+    {
+        public static readonly Avalonia.AttachedProperty<bool> EnabledProperty =
+            Avalonia.AvaloniaProperty.RegisterAttached<Avalonia.Controls.TextBlock, bool>("Enabled", typeof(HeadingAccent));
+
+        static HeadingAccent() => EnabledProperty.Changed.AddClassHandler<Avalonia.Controls.TextBlock>((text, args) =>
+        {
+            if (args.NewValue is true) text.SetResourceReference(Avalonia.Controls.TextBlock.ForegroundProperty, "AccentLogo");
+            else text.ClearValue(Avalonia.Controls.TextBlock.ForegroundProperty);
+        });
+
+        public static bool GetEnabled(Avalonia.AvaloniaObject element) => element.GetValue(EnabledProperty);
+        public static void SetEnabled(Avalonia.AvaloniaObject element, bool value) => element.SetValue(EnabledProperty, value);
+    }
+#endif
+
     /// <summary>
     /// Light with the Yellow accent keeps its accent yellow and draws a thin gray outline around every
     /// yellow text and glyph so it reads on the light surfaces. A theme turns it on by giving
@@ -67,7 +88,7 @@ namespace KillerFamily.Theming
     /// changes. Text that already draws its own effect, such as a wordmark halo copy, keeps it.
     /// Call Initialize once at startup, and Refresh after every theme change.
     /// </summary>
-    internal static class AccentShadow
+    internal static partial class AccentShadow
     {
         /// <summary>The outline color, a medium gray that rims the yellow without going black.</summary>
         internal static readonly Color RimColor = Color.FromRgb(0x5A, 0x5A, 0x5A);
@@ -76,13 +97,16 @@ namespace KillerFamily.Theming
         internal const double RimWidth = 1.0;
 
         private static bool _initialized;
+#if NET48 || WINDOWS
         private static readonly IValueConverter Converter = new OutlineConverter();
         private static readonly DependencyProperty TrackedProperty = DependencyProperty.RegisterAttached(
             "Tracked", typeof(bool), typeof(AccentShadow), new PropertyMetadata(false));
+#endif
         private static readonly string[] AccentKeys =
             { "PrimaryBrush", "PrimaryHoverBrush", "PrimaryPressedBrush", "AccentLogo", "OutlineBtnBrush",
               "HeaderLineBrush", "SelectionAccent", "RadioAccent" };
 
+#if NET48 || WINDOWS
         internal static void Initialize()
         {
             if (_initialized) return;
@@ -97,6 +121,7 @@ namespace KillerFamily.Theming
         private static readonly List<WeakReference<TextBlock>> Waiting = new List<WeakReference<TextBlock>>();
         private static int _pruneAt = 256;
 
+#endif
         /// <summary>True when the current theme turns the outline on.</summary>
         internal static bool ThemeWantsOutline()
         {
@@ -104,6 +129,7 @@ namespace KillerFamily.Theming
             return app != null && app.TryFindResource("WordmarkAccentShadowOpacity") is double opacity && opacity > 0;
         }
 
+#if NET48 || WINDOWS
         /// <summary>Call after a theme change. Binds the outline on text that was set aside while the
         /// previous theme wanted none.</summary>
         internal static void Refresh()
@@ -159,6 +185,7 @@ namespace KillerFamily.Theming
             });
         }
 
+#endif
         /// <summary>True when the theme asks for the outline and the color is one of its accent colors.</summary>
         internal static bool Applies(Brush? brush)
         {
@@ -171,6 +198,7 @@ namespace KillerFamily.Theming
             return false;
         }
 
+#if NET48 || WINDOWS
         private sealed class OutlineConverter : IValueConverter
         {
             private readonly Dictionary<double, Outline> _byScale = new Dictionary<double, Outline>();
@@ -316,5 +344,6 @@ namespace KillerFamily.Theming
                 return shader;
             }
         }
+#endif
     }
 }

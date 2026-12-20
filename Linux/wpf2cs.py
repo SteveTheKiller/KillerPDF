@@ -22,6 +22,8 @@ CORNERS = re.compile(r'\bnew Rect\((?:a, b|(?:_start|_redactDrawStart|_pageBoxSt
 SET_PART = re.compile(r'^(\s*)(\w+)\.([XY]) = (Math\..*);\s*$')
 GRADIENT = re.compile(r'\bnew LinearGradientBrush\s*\{[^;]*?\};?', re.S)
 TEXT_FAMILY = re.compile(r'\bnew FontFamily\((fontName|family|_textFontName|scanFit\.Family|style\?\.FontFamily \?\? Services\.FormTextStyle\.DefaultFamily|string\.IsNullOrEmpty\((\w+)\.FontName\) \? "[^"]+" : \2\.FontName)\)')
+# KillerUI marks what only its Windows apps compile. This takes such a part in, where this build translates it.
+WINDOWS_PART = (re.compile(r'^#if NET48 \|\| WINDOWS$'), '#if true')
 # One-off lines, by file: the WPF spelling and what it becomes here.
 LINES = {
     # Fonts come from Linux's folders, with the engine's own faces behind them (Platform/TextFonts.cs).
@@ -42,10 +44,9 @@ LINES = {
         # The toolkit keeps the grid's whole height in the first row's offset, where WPF answers 0.
         (re.compile(r'RowDefinitions\[row\]\.Offset'), '(row == 0 ? 0 : RowDefinitions[row].Offset)'),
         # A menu row has its own bridge to the toolkit's peer (Compat/Menus.cs), so it keeps the WPF signature.
-        (re.compile(r'private protected override FrameworkElementAutomationPeer\? WpfPeer\(\)'), PEER),
-        (re.compile(r'KillerPDF\.Services\.GradientPoint\.'), 'GradientPoint.')],
+        (re.compile(r'private protected override FrameworkElementAutomationPeer\? WpfPeer\(\)'), PEER)],
     'Controls/GlyphInk.cs': [(re.compile(r'BindingOperations\.ClearBinding\(text, (\S+)\);'), r'text.ClearValue(\1);'), (re.compile(r'new\[\] \{ TextBlock'), 'new AvaloniaProperty[] { TextBlock'),
-        (re.compile(r'new Binding \{ Path = new PropertyPath\(dp\), '), 'new Binding(dp.Name) { ')],
+        (re.compile(r'new Binding \{ Path = new PropertyPath\(dp\), '), 'new Binding(dp.Name) { '), WINDOWS_PART],
     'Controls/CapCenterMargin.cs': [(re.compile(r'null, TextFormattingMode\.Display, 1\.0'), '1.0')],
     'Controls/GrainTexture.cs': [(re.compile(r'new Binding\("ImageSource"\)'), 'new Binding(nameof(ImageBrush.Source))')],
     'Controls/RetroTabBorder.cs': [(re.compile(r'linear\.RelativeTransform\.Value\.IsIdentity && linear\.Transform\.Value\.IsIdentity'), 'linear.Transform == null'),
@@ -53,23 +54,20 @@ LINES = {
     # A link's peer is the toolkit's own, where this app's peer names stand for the WPF ones.
     'Controls/FooterLink.cs': [(re.compile(r'^using LinkPeer(?:Kind)? = .*'), ''), (re.compile(r'\bLinkPeerKind\b'), 'Avalonia.Automation.Peers.AutomationControlType'),
         (re.compile(r'\bLinkPeer\b'), 'Avalonia.Automation.Peers.AutomationPeer')],
-    'Controls/TabTitleScroll.cs': [(re.compile(r'KillerPDF\.Services\.GradientPoint\.'), 'GradientPoint.')],
-    'Controls/TrashPolkaInk.cs': [(re.compile(r'var dir = b - a;'), 'Vector dir = b - a;'), (re.compile(r'PushOpacityMask\(fade\)'), 'PushOpacityMask(fade, r)')],
     'Controls/Viewer/PdfViewer.Annotations.cs': [(re.compile(r'to\.PointFromScreen\(from\.PointToScreen\((r\.\w+)\)\)'), r'GradientPoint.Across(from, to, \1)')],
     'Controls/Viewer/PdfViewer.Forms.cs': [(re.compile(r'new Style\(typeof\(ComboBoxItem\), TryFindResource\("DarkComboItem"\) as Style\)'), 'new Avalonia.Styling.ControlTheme(typeof(ComboBoxItem)) { BasedOn = TryFindResource("DarkComboItem") as Avalonia.Styling.ControlTheme }')],
 }
 # Parts a file carries for screens this build does not have yet. The lines stay, empty, so every line number still matches.
-CUT = {# The app-wide wheel hook is WPF's; only the size of a step is shared.
-       'Controls/WheelScroll.cs': [('        private static bool _registered;', '        /// <summary>Pixels one wheel movement scrolls.'), ('        private static void OnWheel(', '    }\n}')]}
+CUT = {}
 # A picture made from raw pixels: no GDI+ here, the toolkit takes them as they are.
 CUT['Models/PageThumbnailVm.cs'] = [('        private static BitmapFrame? EncodeToBitmapSource(', '    }\n}')]
 # The composite families that scale Chinese, Japanese and Korean text are a WPF file format, so each stack starts at its plain face.
 LINES['Services/UiFontStack.cs'] = [(re.compile(r'"\./Fonts/#Killer Sans(?: UI)? " \+ CompositeTag\(cultureName \?\? ""\) \+ ", " \+ '), '')]
 LINES['Models/PageThumbnailVm.cs'] = [(re.compile(r'\bEncodeToBitmapSource\('), 'Pixels.Picture(')]
-CUT['Shell/SidebarSide.cs'] = [('        private static System.Windows.Data.Binding InheritedForeground', '    }\n\n    /// <summary>\n    /// The grid track')]
+CUT['Shell/SidebarSide.cs'] = [('        private static System.Windows.Data.Binding InheritedForeground', '#endif\n    }\n\n    /// <summary>\n    /// The grid track')]
 CUT['Shell/ToolMenuIcons.cs'] = [('        private static Binding InheritedForeground', '    }\n}')]
 LINES['Shell/SidebarSide.cs'] = LINES['Shell/ToolMenuIcons.cs'] = [(re.compile(r'(\w+)\.SetBinding\(Border\.(\w+), InheritedForeground\(\)\);'),
-    r'\1.Bind(Border.\2, \1.GetObservable(Avalonia.Controls.Documents.TextElement.ForegroundProperty));')]
+    r'\1.Bind(Border.\2, \1.GetObservable(Avalonia.Controls.Documents.TextElement.ForegroundProperty));'), WINDOWS_PART]
 LINES['Shell/ToolSelection.cs'] = [(re.compile(r'\b(From|To)( +)= new GridLength\((.*)\),'), r'\1\2= \3,'), (re.compile(r'= TimeSpan\.FromMilliseconds\(280\)'), '= new Duration(TimeSpan.FromMilliseconds(280))'), (re.compile(r'\bEasing( +)='), r'EasingFunction\1=')]
 CUT['Shell/SidebarLayout.cs'] = [('            _pageColumnTemplate ??= PageList.ItemTemplate;', '            ApplyPageThumbnailLayout();\n            ScrollViewer.SetVertical')]
 LINES['Shell/SidebarLayout.cs'] = [(re.compile(r'FindName\("(Sidebar|Doc|Sb)'), r'SidebarPart("\1'), (re.compile(r'is not Grid sbOuter'), 'is not Sidebar sbOuter'),
@@ -146,7 +144,7 @@ KEEP = {
         ('        // Whether closing now would lose changes.', '        internal bool ConfirmSessionEnding('), ('        private void CommitEditorsForClose(', '    }\n}')],
     # The caption buttons and the window card's tiles. Dragging, sizing and the card's place are in Platform/MainWindow.TitleBar.cs.
     'Shell/Chrome.cs': [('        private static void SetMaximizeGlyph(', '        private bool RoundedCornersWanted()'), ('        private void MinimizeBtn_Click(', '        private void Hyperlink_RequestNavigate(')],
-    'Shell/SystemMenu.cs': [('        private const int SC_SIZE ', '        /// <summary>\n        /// Call from WndProc.'), ('        partial void UseSystemMenuAccessKeys(', '        private void SendSysCommand(')],
+    'Shell/SystemMenu.cs': [('        private const int SC_SIZE ', '#if NET48 || WINDOWS\n        /// <summary>\n        /// Call from WndProc.'), ('        partial void UseSystemMenuAccessKeys(', '#if NET48 || WINDOWS\n        private void SendSysCommand(')],
     # Opening, saving, merging, exporting and printing.
     'Shell/FileOperations.cs': [('        private bool _asyncOpenPending', '        // ============================================================\n        // File toolbar handlers'),
         ('        private void New_Click(', '    }\n}')],
@@ -182,16 +180,12 @@ LINES['Services/OfficeConversion.cs'] = [(re.compile(r'return InstalledOffice\(p
 LINES['Features/Cli/CliRunner.Content.cs'] += [(re.compile(r'\$"Converting this file needs \{ex\.Application\} installed\."'), '"The older .doc and .xls formats need Microsoft Office, which Linux does not have. Save the file as .docx or .xlsx first."')]
 LINES['Features/Cli/CliProtectionGate.cs'] = [(re.compile(r'"--startup-smoke", '), r'\g<0>"--theme", ')]
 # The toolkit mirrors a menu's place itself when the window reads right to left.
-LINES['Shell/FlyoutPlacement.cs'] = [(re.compile(r'=> target is FrameworkElement \{ FlowDirection: FlowDirection\.RightToLeft \} \? -x - popupWidth : x;'), '=> x;'),
-    # Its rectangles are fixed once made.
-    (re.compile(r'bounds\.Height = bounds\.Bottom - y;'), 'bounds = new Rect(bounds.X, y, bounds.Width, bounds.Bottom - y);'), (re.compile(r'^\s*bounds\.Y = y;'), ''),
-    (re.compile(r'bounds\.Height = y - bounds\.Top;'), 'bounds = bounds.WithHeight(y - bounds.Top);'), (re.compile(r'position\.X -= faceWidth;'), 'position = position.WithX(position.X - faceWidth);')]
+LINES['Shell/FlyoutPlacement.cs'] = [(re.compile(r'=> target is FrameworkElement \{ FlowDirection: FlowDirection\.RightToLeft \} \? -x - popupWidth : x;'), '=> x;')]
 LINES['Controls/FooterCorner.cs'] = [(re.compile(r'^(\s*)SetResourceReference\(MarginProperty'), r'\1this.SetResourceReference(MarginProperty'),
     (re.compile(r'\(VisibilityProperty'), '(UIElement.VisibilityProperty'), (re.compile(r'\(ToolTipProperty'), '(Avalonia.Controls.ToolTip.TipProperty')]
 # The app's size. The wordmark drags the window from Platform/MainWindow.TitleBar.cs.
 CUT['Shell/AppScale.cs'] = [('        // The wordmark is a client hit (for the wheel above)', '        /// <summary>Optional app hook: scale the app')]
 LINES['Shell/AppScale.Extras.cs'] = [(re.compile(r'^(\s*)FitRailToColumn\(\);'), r'\1SizeTabBands(); FitRailToColumn();')]
-LINES['Controls/ThemePicker.cs'] = [(re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At(')]
 LINES['Shell/ThemeFlyout.cs'] = [(re.compile(r'^\s*Controls\.ThemeMotif\.FinishComposes\(\);'), '')]   # the kit's ink is drawn with the window here
 LINES['Shell/ToolbarLayout.cs'] = [(re.compile(r'new TextChangedEventHandler\('), 'new EventHandler<TextChangedEventArgs>('), (re.compile(r'Keyboard\.LostKeyboardFocusEvent'), 'InputElement.LostFocusEvent'),
     (re.compile(r'new KeyboardFocusChangedEventHandler\('), 'new EventHandler<FocusChangedEventArgs>('), (re.compile(r'button\.Click \+= click;'), 'button.Click += (s, e) => click(s!, e);')]
@@ -381,7 +375,8 @@ LINES['Controls/KillerDialog.cs'] = [(re.compile(r'private static Image TitleIco
 LINES['Controls/DeletePagesDialog.cs'] = [(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = vm \}'), 'vm, () => vm.Thumbnail')]
 LINES['Controls/DialogParts.cs'] = [(re.compile(r'button\.Click \+= click;'), 'button.Click += (s, e) => click(s!, e);')]
 # The icon draws itself here (Kit/AppIcon.cs).
-LINES['Controls/DialogChrome.cs'] = [(re.compile(r'SetTitleIcon\(Image icon\)'), 'SetTitleIcon(AppIcon icon)'), (re.compile(r'BitmapDecoder\.Create\(.*\)\.Frames;'), 'new[] { AppIcon.Main };')]
+# Image already has a meaning in every file here (Compat/Missing.cs), so the one place that wants the app's icon says so.
+LINES['Controls/DialogChrome.cs'] = [(re.compile(r'^using Image = KillerPDF\.Controls\.AppIcon;.*'), ''), (re.compile(r'SetTitleIcon\(Image icon\)'), 'SetTitleIcon(AppIcon icon)'), (re.compile(r'BitmapDecoder\.Create\(.*\)\.Frames;'), 'new[] { AppIcon.Main };')]
 # The tool options rows.
 LINES['Shell/AnnotationBars.cs'] = [(re.compile(r'where T : Freezable'), 'where T : Avalonia.Media.Brush')]
 LINES['Controls/ToolOptionsBar.cs'] = [(re.compile(r'OnPropertyChanged\(DependencyPropertyChangedEventArgs e\)'), 'OnPropertyChanged(AvaloniaPropertyChangedEventArgs e)'),
@@ -405,7 +400,7 @@ LINES['Services/SavedSignatureButton.cs'] = [(re.compile(r'^(\s*)(public SavedSi
 LINES['Controls/PageNavButtons.cs'] = [(re.compile(r'^(\s*)(internal PageNavButton\()'), r'\1' + BUTTON_LOOK + r'\2'), (re.compile(r'(?<![.\w])(SetResourceReference|IsMouseOver|IsPressed)\b(?! ?=>)'), r'this.\1'),
     (re.compile(r'OnPropertyChanged\(DependencyPropertyChangedEventArgs e\)'), 'OnPropertyChanged(AvaloniaPropertyChangedEventArgs e)'),
     (re.compile(r'\(StyleProperty,'), '(ThemeProperty,'), (re.compile(r'== IsMouseOverProperty'), '== IsPointerOverProperty')]
-LINES['Controls/SwatchRow.cs'] = [(re.compile(r'\(StyleProperty,'), '(ThemeProperty,')]
+LINES['Controls/SwatchRow.cs'] = [(re.compile(r'\(FrameworkElement\.StyleProperty,'), '(ThemeProperty,')]
 # The rows of a page window's size that the toolkit keeps its own way (Platform/DialogFrame.Linux.cs).
 CUT['Controls/PageWindowSizing.cs'] = [('        /// <summary>Restores the saved placement', '        /// <summary>The top-left corner'), ("        /// <summary>Saves this window type's size", '    }\n}')]
 LINES['Controls/StampWindow.cs'] = [GRAIN_BRUSH, CENTERED]
@@ -482,11 +477,6 @@ KEEP['App.xaml.cs'] += [('        private static string CrashText(', '        pr
     ('        private static Button MakeCrashButton(', '        // ============================================================\n        // Public surface used by MainWindow')]
 LINES.setdefault('App.xaml.cs', []).extend([(re.compile(r'as System\.Windows\.Media\.Effects\.Effect;'), 'as Avalonia.Media.DropShadowDirectionEffect;'),
     (re.compile(r'\bServices\.CrashTextScrub\.Paths\('), 'ScrubPaths(')])
-# The focus ring is drawn the same. Which controls get one, and the names of icon buttons, are in Compat/Accessible.cs.
-CUT['Controls/AccessibleControls.cs'] = [('    internal static class AccessibleControls\n', '    /// <summary>\n    /// The keyboard focus outline'),
-    ('    /// <summary>\n    /// An icon drawn from a symbol font.', '}')]
-LINES['Controls/AccessibleControls.cs'] = [(re.compile(r'class FocusRing : FrameworkElement'), 'class FocusRing : DrawnElement'),
-    (re.compile(r'^\s*SnapsToDevicePixels = true;'), ''), (re.compile(r'SystemColors\.WindowTextBrush'), 'Brushes.Gray')]
 # A key pressed with Alt arrives as itself here, not as a system key.
 LINES.setdefault('Shell/Search.cs', []).extend([(re.compile(r' \|\| e\.Key != Key\.System\) return false;'), ') return false;'),
     (re.compile(r'\(e\.Key == Key\.Enter \|\| \(e\.Key == Key\.System && e\.SystemKey == Key\.Enter\)\)'), '(e.Key == Key.Enter)')])
@@ -531,6 +521,8 @@ def translate(text, rel=''):
                 line = re.sub(r'(?<![.\w"])Path\b(?=\s*[>{(?,\[]|\s+\w|\.\w+Property)', 'ShapePath', line)
             line = DRAWN.sub(r'\1DrawnBorder', line)
             line = FULL.sub('', line).replace(PEER, 'private protected override FrameworkElementAutomationPeer? WpfPeer()')
+            # Compat/Missing.cs has this build's GradientPoint.
+            line = line.replace('KillerPDF.Services.GradientPoint.', 'GradientPoint.')
             line = re.sub(r'\.Format == PixelFormats\b', '.PixelLayout == PixelFormats', line)
             line = line.replace('.ItemContainerGenerator.ContainerFromItem(', '.ContainerFromItem(')
             line = re.sub(r'\bnew MatrixTransform\((?=[^()]*,)', 'GradientPoint.Matrix(', line)

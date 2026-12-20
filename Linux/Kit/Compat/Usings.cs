@@ -15,6 +15,7 @@ global using Control = Avalonia.Controls.Primitives.TemplatedControl;
 global using DependencyObject = Avalonia.AvaloniaObject;
 global using DependencyProperty = Avalonia.AvaloniaProperty;
 global using Dispatcher = Avalonia.Threading.Dispatcher;
+global using DispatcherOperation = Avalonia.Threading.DispatcherOperation;
 global using DispatcherTimer = System.Windows.Threading.DispatcherTimer;
 global using DrawingContext = KillerFamily.Compat.DrawingContext;
 global using DropShadowEffect = Avalonia.Media.DropShadowDirectionEffect;

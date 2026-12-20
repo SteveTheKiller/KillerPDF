@@ -36,7 +36,7 @@ namespace KillerPDF.Controls
 
         /// <summary>
         /// A pane's brush: its base color with the motif placed over it as if the motif covered the whole
-        /// <paramref name="window"/>, so each pane shows only its own part and neighbouring panes join up. One scale
+        /// <paramref name="window"/>, so each pane shows only its own part and neighboring panes join up. One scale
         /// both ways, so hexagons never stretch; <paramref name="anchorRight"/> pins the motif to the window's right
         /// edge instead of its left; <paramref name="opacity"/> draws it faint (the chrome panes).
         /// </summary>
@@ -172,7 +172,7 @@ namespace KillerPDF.Controls
 
             internal void Hexes(double ox, double oy, int cols, int rows, double r, double skip)
             {
-                // Traces run over the neighbouring cells, as on the arm, so they are drawn after the whole block.
+                // Traces run over the neighboring cells, as on the arm, so they are drawn after the whole block.
                 var traces = new List<(Geometry Path, Point Node)>();
                 double w = r * Math.Sqrt(3);
                 for (int row = 0; row < rows; row++)

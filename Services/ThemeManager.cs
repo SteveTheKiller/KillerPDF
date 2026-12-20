@@ -626,6 +626,8 @@ namespace KillerPDF.Services
             combined["DialogCaptionPadding16"] = dialogCaptionBand ? bandPadding : new Thickness(16, 0, 16, 0);
             combined["DialogCaptionPadding14"] = dialogCaptionBand ? bandPadding : new Thickness(14, 0, 14, 0);
             SetIfAbsent("EdgeFadeOpacity", 1.0);
+            // The scroll shadow over that fade. A theme with no fade has no shadow either.
+            SetIfAbsent("EdgeShadowOpacity", combined["EdgeFadeOpacity"]);
             // The EDITOR's selection strength (Editing/EditorControl.cs), distinct from
             // TextSelectionOpacity which is the plain TextBox one. 98SE states 0.75 with
             // EditorSelectionOverlay true - a solid Win98 navy block with white text - where

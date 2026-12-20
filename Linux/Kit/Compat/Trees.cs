@@ -118,6 +118,31 @@ public static class TreeExtensions
         }
         public static AvaloniaProperty VisibilityProperty => Wpf.VisibilityProperty;
     }
+    extension(Avalonia.Controls.Primitives.RangeBase range)
+    {
+        /// <summary>WPF's ValueChanged, with the old and the new value. Avalonia's event of that name hands out other arguments.</summary>
+        public EventHook<RoutedPropertyChangedEventArgs<double>> ValueMoved
+        {
+            get => new(range, "value", handler =>
+            {
+                void On(object? s, Avalonia.Controls.Primitives.RangeBaseValueChangedEventArgs a) => handler(s!, new(a.OldValue, a.NewValue));
+                range.ValueChanged += On; return () => range.ValueChanged -= On;
+            });
+            set { }
+        }
+    }
+    extension(Avalonia.Controls.TreeView tree)
+    {
+        public EventHook<RoutedPropertyChangedEventArgs<object>> SelectedItemChanged
+        {
+            get => new(tree, "treeitem", handler =>
+            {
+                void On(object? s, SelectionChangedEventArgs a) => handler(s!, new(a.RemovedItems.Count > 0 ? a.RemovedItems[0]! : null!, tree.SelectedItem!));
+                tree.SelectionChanged += On; return () => tree.SelectionChanged -= On;
+            });
+            set { }
+        }
+    }
     extension(Avalonia.Controls.ToolTip tip)
     {
         public EventHook<EventArgs> Opened { get => Open(tip, "tipopen", true); set { } }
@@ -136,5 +161,7 @@ public static class TreeExtensions
         InputElement.KeyDownEvent.AddClassHandler<TopLevel>((top, e) => { Keyboard.Repeating = !Keyboard.Down.Add(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true; Keyboard.Root = top; }, RoutingStrategies.Tunnel, true);
         InputElement.KeyUpEvent.AddClassHandler<TopLevel>((_, e) => { Keyboard.Down.Remove(e.Key); Keyboard.Modifiers = e.KeyModifiers; }, RoutingStrategies.Tunnel, true);
         InputElement.PointerPressedEvent.AddClassHandler<TopLevel>((top, e) => { Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = false; Keyboard.Root = top; PointerCapture.Remember(e); }, RoutingStrategies.Tunnel, true);
+        // Ctrl can go down while another window has the keyboard, so the wheel brings its own.
+        InputElement.PointerWheelChangedEvent.AddClassHandler<TopLevel>((_, e) => Keyboard.Modifiers = e.KeyModifiers, RoutingStrategies.Tunnel, true);
     }
 }

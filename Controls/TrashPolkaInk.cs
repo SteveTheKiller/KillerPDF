@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Media;
+using KillerPDF.Services;
 
 namespace KillerPDF.Controls
 {
@@ -265,7 +266,7 @@ namespace KillerPDF.Controls
 
             /// <summary>
             /// The tattoo itself: a gauge ring at the top, then a diagonal band of solid ink hexes with thin gaps, cell
-            /// variants (nested bone ring with a black core, accent dot, hollow), circuit traces between cell centres that
+            /// variants (nested bone ring with a black core, accent dot, hollow), circuit traces between cell centers that
             /// end in ring nodes, and parallel circuit lines fanning out of the band.
             /// </summary>
             private void TattooPiece(Point at, double r)
@@ -295,7 +296,7 @@ namespace KillerPDF.Controls
                         default: break;                                                                        // solid
                     }
                 }
-                // Traces inside the band: centre to centre with a ring node at each end.
+                // Traces inside the band: center to center with a ring node at each end.
                 var trace = new Pen(bone, Math.Max(2, r * 0.1));
                 for (int i = 0; i < 4; i++)
                 {
@@ -549,7 +550,7 @@ namespace KillerPDF.Controls
 
             private void DryBrush(Point a, Point b, double width, Color col)
             {
-                var dir = b - a; double len = dir.Length; dir.Normalize();
+                Vector dir = b - a; double len = dir.Length; dir /= len;
                 var nrm = new Vector(-dir.Y, dir.X);
                 var core = new StreamGeometry();
                 using (var ctx = core.Open())
@@ -597,12 +598,12 @@ namespace KillerPDF.Controls
 
             private void SmearBar(Rect r, bool vertical, Color col)
             {
-                var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = vertical ? new Point(0, 1) : new Point(1, 0) };
+                var fade = new LinearGradientBrush { StartPoint = GradientPoint.At(0, 0), EndPoint = vertical ? GradientPoint.At(0, 1) : GradientPoint.At(1, 0) };
                 fade.GradientStops.Add(new GradientStop(Color.FromArgb(255, 0, 0, 0), 0));
                 fade.GradientStops.Add(new GradientStop(Color.FromArgb(255, 0, 0, 0), 0.62));
                 fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 1));
                 fade.Freeze();
-                dc.PushOpacityMask(fade);
+                dc.PushOpacityMask(fade, r);
                 dc.DrawRectangle(B(col, 0.55), null, r);
                 double across = vertical ? r.Width : r.Height;
                 for (double o = 0; o < across; o += R(0.8, 2.2))

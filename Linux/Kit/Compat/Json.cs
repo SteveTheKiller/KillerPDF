@@ -24,6 +24,9 @@ internal static class JsonSerializer
     public static string Serialize<T>(T value, JsonSerializerOptions? options = null) =>
         Plain.TryGetTypeInfo(typeof(T), out _) ? System.Text.Json.JsonSerializer.Serialize(value, Info<T>(options)) : Report(value, options?.WriteIndented == true);
     public static void Serialize<T>(Stream json, T value, JsonSerializerOptions? options = null) => System.Text.Json.JsonSerializer.Serialize(json, value, Info<T>(options));
+    // A caller that names its own type info already works in a native build, so it is passed straight through.
+    public static T? Deserialize<T>(string json, JsonTypeInfo<T> info) => System.Text.Json.JsonSerializer.Deserialize(json, info);
+    public static string Serialize<T>(T value, JsonTypeInfo<T> info) => System.Text.Json.JsonSerializer.Serialize(value, info);
 
     /// <summary>The command line prints unnamed types, which no list can name. They are only ever written, so a missing saved type still throws when it is read back.</summary>
     private static string Report(object? value, bool indented)

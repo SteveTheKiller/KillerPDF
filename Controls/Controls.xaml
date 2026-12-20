@@ -3008,9 +3008,11 @@
         </Setter>
     </Style>
 
-    <!-- Row container: hover + the shared selection gradient. -->
+    <!-- Row container: hover + the shared selection gradient. It sits at the top of its slot, so
+         an icon tile with a short name does not stretch to match a taller one beside it. -->
     <Style x:Key="PickerRow" TargetType="ListBoxItem">
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
@@ -3177,19 +3179,20 @@
             <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
                    Margin="0,0,8,0" SnapsToDevicePixels="True"
                    RenderOptions.BitmapScalingMode="NearestNeighbor"/>
-            <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" Style="{StaticResource PickerName}"/>
+            <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" svc:BidiText.Name="{Binding Name}" Style="{StaticResource PickerName}" HorizontalAlignment="Left"/>
         </DockPanel>
     </DataTemplate>
 
     <!-- ICONS view: 32px icon above a centered, wrapping name. Genuinely different from the
          list view - previously both used RowTemplate and only the panel differed, which read
-         as two list modes. -->
+         as two list modes. The tile sets the width: a width of its own cut the name off at the
+         tile's edge. MaxHeight holds two lines, also of a taller script, and never three. -->
 <DataTemplate x:Key="IconTemplate">
-        <StackPanel Style="{StaticResource PickerRowContent}" Width="{DynamicResource PickerIconContentWidth}">
+        <StackPanel Style="{StaticResource PickerRowContent}">
             <Image Source="{Binding IconLarge}" Width="{DynamicResource PickerIconSize}" Height="{DynamicResource PickerIconSize}"
                    HorizontalAlignment="Center" Margin="0,2,0,4" SnapsToDevicePixels="True"/>
-            <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" Style="{StaticResource PickerName}"
-                       TextWrapping="Wrap" TextAlignment="Center" MaxHeight="30"
+            <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" svc:BidiText.Name="{Binding Name}" Style="{StaticResource PickerName}"
+                       TextWrapping="Wrap" TextAlignment="Center" MaxHeight="36"
                        HorizontalAlignment="Center"/>
         </StackPanel>
     </DataTemplate>
@@ -3206,7 +3209,7 @@
                 <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
                        Margin="0,0,8,0" SnapsToDevicePixels="True"
                        RenderOptions.BitmapScalingMode="NearestNeighbor"/>
-                <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" Style="{StaticResource PickerName}"/>
+                <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" svc:BidiText.Name="{Binding Name}" Style="{StaticResource PickerName}" HorizontalAlignment="Left"/>
             </DockPanel>
             <!-- The marks keep "78 KB" and the date before its time in a right-to-left window. -->
             <TextBlock Grid.Column="1" Text="{Binding SizeLabel, Converter={x:Static svc:BidiText.NumberConverter}}" Style="{StaticResource PickerMeta}" TextAlignment="Right" Margin="0,0,10,0"/>
@@ -3227,9 +3230,10 @@
         <WrapPanel Orientation="Vertical" ItemHeight="28"/>
     </ItemsPanelTemplate>
 
-    <!-- ICONS view: left-to-right, wrapping down, scrolls vertically. -->
+    <!-- ICONS view: left-to-right, wrapping down, scrolls vertically. A row is as tall as its
+         tallest tile, so names of one line and of two both fit. -->
 <ItemsPanelTemplate x:Key="PanelIconGrid">
-        <WrapPanel Orientation="Horizontal" ItemWidth="{DynamicResource PickerIconTileWidth}" ItemHeight="{DynamicResource PickerIconTileHeight}"/>
+        <WrapPanel Orientation="Horizontal" ItemWidth="{DynamicResource PickerIconTileWidth}"/>
     </ItemsPanelTemplate>
 
     <!-- ═══════════════════════════════════════════════════════════

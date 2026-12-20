@@ -91,6 +91,24 @@ public sealed class Wpf : AvaloniaObject
         ContentControl.ContentProperty.Changed.AddClassHandler<Avalonia.Controls.Button>((e, c) =>
             e.Classes.Set("glyph", Glyph.Convert(c.NewValue!, typeof(bool), null!, System.Globalization.CultureInfo.InvariantCulture) is true));
         OnProperty.Changed.AddClassHandler<StyledElement>((e, c) => e.Classes.Set("t-on", c.NewValue is true));
+        // A style can't compare a Tag itself: it would turn the word into the Tag's type, and throw when that is a number.
+        Avalonia.Controls.Control.TagProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((e, c) =>
+        {
+            if (Word(c.OldValue) is { } old) e.Classes.Remove(old);
+            if (Word(c.NewValue) is { } now) e.Classes.Add(now);
+        });
+        // WPF's list stays where it is when code selects a row. Avalonia's goes to the row, at a place worked out from
+        // the average height, which leaves a gap above lists whose rows differ.
+        Avalonia.Controls.Primitives.SelectingItemsControl.AutoScrollToSelectedItemProperty.OverrideDefaultValue<Avalonia.Controls.ListBox>(false);
+        // A list hides a row to use it again for another item, and one hidden under the pointer keeps its hover look.
+        Visual.IsVisibleProperty.Changed.AddClassHandler<Avalonia.Controls.ListBoxItem>((row, _) =>
+        {
+            if (row.IsVisible || !row.IsPointerOver) return;
+            foreach (var part in Avalonia.VisualTree.VisualExtensions.GetSelfAndVisualDescendants(row).OfType<InputElement>()) PointerOver(part, false);
+        });
     }
+    [System.Runtime.CompilerServices.UnsafeAccessor(System.Runtime.CompilerServices.UnsafeAccessorKind.Method, Name = "set_IsPointerOver")]
+    private static extern void PointerOver(InputElement element, bool over);
+    private static string? Word(object? tag) => tag is string { Length: > 0 } word && word.All(char.IsAsciiLetterOrDigit) ? "tag-" + word : null;
     private static string? Class(object? value) => value switch { null => null, string { Length: 0 } => "v-empty", _ => "v-" + string.Concat(value.ToString()!.Where(char.IsAsciiLetterOrDigit)) };
 }

@@ -69,6 +69,19 @@ namespace KillerPDF.Controls
         private static void OnClipSizeChanged(object sender, SizeChangedEventArgs e)
         {
             if (sender is not Border clip || TitleIn(clip) is not TextBlock title) return;
+            // A title that is renamed changes its own length, and the clip stays as wide as it was.
+            title.SizeChanged -= OnTitleSizeChanged;
+            title.SizeChanged += OnTitleSizeChanged;
+            Fit(clip, title);
+        }
+
+        private static void OnTitleSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (sender is TextBlock title && (title.Parent as Border ?? (title.Parent as Panel)?.Parent as Border) is Border clip) Fit(clip, title);
+        }
+
+        private static void Fit(Border clip, TextBlock title)
+        {
             FollowText(clip, title);
             UpdateFade(clip, title);
             if (GetHoverSource(clip) is not { IsMouseOver: true }) Reset(title, animate: false);

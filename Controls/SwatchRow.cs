@@ -64,7 +64,7 @@ namespace KillerFamily.Controls
                 Width = 24, Height = 24, Padding = new Thickness(0), Margin = new Thickness(1, 0, 0, 0),
                 HorizontalContentAlignment = HorizontalAlignment.Center, ToolTip = PickerName,
             };
-            picker.SetResourceReference(StyleProperty, "MenuRowButton");
+            picker.SetResourceReference(FrameworkElement.StyleProperty, "MenuRowButton");
             AutomationProperties.SetName(picker, PickerName);
             picker.Click += (_, _) => PickRequested?.Invoke();
             Children.Add(picker);
@@ -75,7 +75,7 @@ namespace KillerFamily.Controls
         private Button Swatch(string hex, Brush fill, string name, bool on)
         {
             var b = new Button { Background = fill, ToolTip = name, Tag = on ? "on" : null };
-            b.SetResourceReference(StyleProperty, "CardSwatch");
+            b.SetResourceReference(FrameworkElement.StyleProperty, "CardSwatch");
             // The no-color outline has no fill to show it, so it takes the dim text color instead
             // of the faint menu border the filled swatches use.
             if (hex.Length == 0) b.SetResourceReference(Control.BorderBrushProperty, "DimTextBrush");

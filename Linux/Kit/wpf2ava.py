@@ -8,13 +8,14 @@ KIT=os.path.dirname(os.path.abspath(__file__)); SRC=os.path.dirname(os.path.dirn
 auto=collections.Counter(); dropped=collections.Counter(); hand=collections.Counter()
 HEAD='xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:KillerFamily.Compat" xmlns:s="using:System.Windows" xmlns:controls="using:KillerPDF.Controls" xmlns:svc="using:KillerPDF.Services" xmlns:local="using:KillerPDF.Shell" xmlns:kfc="using:KillerFamily.Controls" xmlns:icons="using:KillerPDF.Controls" xmlns:theme="using:KillerFamily.Theming" xmlns:kl="using:KillerFamily.Layout" xmlns:a11y="using:KillerFamily.Accessibility"'
 TYPES={**{'sys:'+t:'x:'+t for t in('Int32','Single','Byte','Char','Int64','Decimal','TimeSpan','Uri','Object')},'sys:Double':'x:Double','sys:Boolean':'x:Boolean','sys:String':'x:String','Visibility':'s:Visibility','BooleanToVisibilityConverter':'c:BooleanToVisibilityConverter','x:Null':'c:NullResource',
- 'DropShadowEffect':'DropShadowDirectionEffect','a11y:Glyph':'TextBlock','ContextMenu':'c:ContextMenu','MenuItem':'c:MenuItem','Popup':'c:Popup','Control':'TemplatedControl','Grid':'c:Grid','kl:UnclippedGrid':'c:Grid','controls:PickerBorder':'controls:PickerBorder','icons:AppIcon':'controls:AppIcon'}
+ 'DropShadowEffect':'DropShadowDirectionEffect','a11y:Glyph':'TextBlock','ContextMenu':'c:ContextMenu','MenuItem':'c:MenuItem','Popup':'c:Popup','Control':'TemplatedControl','Grid':'c:Grid','kl:UnclippedGrid':'c:Grid','controls:PickerBorder':'controls:PickerBorder','icons:AppIcon':'controls:AppIcon','BitmapImage':'c:PackagedPicture'}
 DROP_ATTR={'HasDropShadow','OverridesDefaultStyle','PopupAnimation','RenderOptions.EdgeMode','RecognizesAccessKey','po:Freeze','ColorInterpolationMode','SnapsToDevicePixels','AlternationCount','VirtualizingPanel.ScrollUnit','TextOptions.TextFormattingMode','TextOptions.TextRenderingMode',
  'ToolTipService.ShowDuration','SelectionOpacity','CanContentScroll','ScrollViewer.CanContentScroll','KeyboardNavigation.DirectionalNavigation','FocusVisualStyle',
- 'Stretch@ImageBrush','ViewportUnits','ViewboxUnits','KeyboardNavigation.TabIndex','WindowStyle','ResizeMode','mc:Ignorable','RenderOptions.BitmapScalingMode','HorizontalContentAlignment@ListBox','LineStackingStrategy','QueryCursor','AutomationProperties.LiveSetting','RenderingBias','RenderOptions.ClearTypeHint','PanningMode',
- 'VirtualizingPanel.IsVirtualizing','VirtualizingPanel.VirtualizationMode','KeyboardNavigation.ControlTabNavigation'}
+ 'Stretch@ImageBrush','ViewportUnits','ViewboxUnits','KeyboardNavigation.TabIndex','WindowStyle','ResizeMode','mc:Ignorable','RenderOptions.BitmapScalingMode','HorizontalContentAlignment@ListBox','HorizontalContentAlignment@TreeViewItem','VerticalContentAlignment@TreeViewItem','LineStackingStrategy','QueryCursor','AutomationProperties.LiveSetting','RenderingBias','RenderOptions.ClearTypeHint','PanningMode',
+ 'VirtualizingPanel.IsVirtualizing','VirtualizingPanel.VirtualizationMode','KeyboardNavigation.ControlTabNavigation',
+ 'VirtualizingStackPanel.IsVirtualizing','IsMoveToPointEnabled'}   # Avalonia's lists virtualize and its slider moves to the click on their own
 # WPF events Avalonia has no match for: hooked up in a generated C# file, so the handlers keep their signatures.
-EVENTS={'MouseWheel','MouseLeftButtonDown','MouseLeftButtonUp','ToolTipOpening','MouseDoubleClick','PreviewKeyDown','DragDelta','DragCompleted','ContextMenuOpening','PreviewMouseRightButtonDown','PreviewMouseLeftButtonDown','PreviewMouseWheel','MouseRightButtonDown','Checked','Unchecked','MouseMove','PreviewMouseMove','PreviewMouseLeftButtonUp','LostMouseCapture','PreviewMouseDown','MouseRightButtonUp','GotKeyboardFocus','LostKeyboardFocus','PreviewKeyUp','MouseDown','MouseUp','Drop','DragOver','DragEnter','DragLeave'}
+EVENTS={'MouseWheel','MouseLeftButtonDown','MouseLeftButtonUp','ToolTipOpening','MouseDoubleClick','PreviewKeyDown','DragDelta','DragCompleted','ContextMenuOpening','PreviewMouseRightButtonDown','PreviewMouseLeftButtonDown','PreviewMouseWheel','MouseRightButtonDown','Checked','Unchecked','MouseMove','PreviewMouseMove','PreviewMouseLeftButtonUp','LostMouseCapture','PreviewMouseDown','MouseRightButtonUp','GotKeyboardFocus','LostKeyboardFocus','PreviewKeyUp','MouseDown','MouseUp','Drop','DragOver','DragEnter','DragLeave','SelectedItemChanged','ValueMoved'}
 events=[]; ROW='x:Object'; rowtype=[ROW]; LATE_BOUND=set(); OWN_HINTS=set()   # configure() fills these in
 REN={'Panel.ZIndex':'ZIndex','ToolTip':'ToolTip.Tip','SelectionTextBrush':'SelectionForegroundBrush','Viewport':'DestinationRect','ToolTipService.InitialShowDelay':'ToolTip.ShowDelay',
  'ColumnHeaderStyle':'ColumnHeaderTheme','RowStyle':'RowTheme','CellStyle':'CellTheme','Style':'Theme','ItemContainerStyle':'ItemContainerTheme','ContentTemplate':'ContentTemplate','Viewbox':'SourceRect','MappingMode':None,'WindowChrome.IsHitTestVisibleInChrome':'c:Wpf.InChrome','StrokeLineJoin':'StrokeJoin','AllowDrop':'DragDrop.AllowDrop','StrokeStartLineCap':'StrokeLineCap','StrokeEndLineCap':None,'ButtonBase.Click':'Button.Click'}
@@ -42,6 +43,31 @@ class El:
 def ttype(t):
     t=re.sub(r'\{x:Type (.*)\}',r'\1',t).strip().replace('a11y:Glyph','TextBlock')
     return {'ContextMenu':'c:ContextMenu','MenuItem':'c:MenuItem','PasswordBox':'c:PasswordBox','Control':'TemplatedControl','Hyperlink':'c:Hyperlink'}.get(t,t)
+def pseudo(p,v):
+    """The selector for a property having a value, or for it not having the opposite one; None when there is none."""
+    if (p,v) in PSEUDO: return PSEUDO[p,v]
+    if p=='Tag' and v.isalnum(): return '.tag-'+v   # Wpf keeps a class for a Tag that is one word
+    other=PSEUDO.get((p,{'True':'False','False':'True'}.get(v)))
+    return ':not(%s)'%other if other else None
+def watched(b,v):
+    """One thing a data trigger compares -> the style class that stands for it and the binding that sets the class."""
+    b=b.replace('Binding IsMouseOver','Binding IsPointerOver')
+    if 'Binding Visibility' in b and v in('Visible','Collapsed'): b,v=b.replace('Binding Visibility','Binding IsVisible'),str(v=='Visible')
+    path=re.match(r'\{Binding ([\w.]+)((?:, .*)?)\}$',b)   # the path, then anything else the binding names
+    rest=path.group(2) if path else ''
+    bound=path and ({'True':'{Binding %s%s}','False':'{Binding !%s%s}','{x:Null}':'{Binding %s%s, Converter={x:Static ObjectConverters.IsNull}}',
+                     '':'{Binding %s%s, Converter={x:Static StringConverters.IsNullOrEmpty}}'}.get(v)
+                    or ('{Binding %s%s, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='+(v if re.fullmatch(r'\w+',v) else "'%s'"%v)+'}' if re.fullmatch(r'[\w /]+',v) else None))
+    if not bound: raise SystemExit('wpf2ava: no rule for the data trigger on %s = %s'%(b,v))
+    of=re.search(r'(?:ElementName=|AncestorType=)([\w:]+)',rest)   # the same path on two elements is two things
+    return 'dt-'+re.sub(r'[^A-Za-z0-9]','',path.group(1)+(v or 'Empty')+(of.group(1) if of else '')),bound%(path.group(1),rest)
+def conditions(t): return [t] if t.tagName in('Trigger','DataTrigger') else [c for g in kids(t) if g.tagName.endswith('.Conditions') for c in kids(g)]
+def needs_classes(s):
+    """Whether a style's data triggers watch more than the one thing c:Wpf.On or c:Wpf.Switch can carry."""
+    trigs=[t for g in kids(s) if g.tagName=='Style.Triggers' for t in kids(g) if t.tagName in('DataTrigger','MultiDataTrigger')]
+    conds=[c for t in trigs for c in conditions(t)]
+    return len({c.getAttribute('Binding') for c in conds})>1 or any(t.tagName=='MultiDataTrigger' for t in trigs) or any(c.getAttribute('Value')=='{x:Null}' for c in conds)
+watching={}   # a page's own keyed styles: the classes an element that uses one has to carry
 def point(v): return ','.join(f'{float(x)*100:g}%' for x in v.split(','))
 def val(v):
     v=v.replace('pack://application:,,,/KillerPDF;component/','avares://KillerPDF/').replace('/KillerPDF;component/','avares://KillerPDF/').replace('pack://application:,,,/','avares://KillerPDF/')
@@ -58,8 +84,12 @@ def attr(tag,k,v):
     auto['attributes']+=1
     v=val(v)
     if k=='x:Name' and (tag.startswith('DataGrid') and tag.endswith('Column') or tag.endswith(('Transform','Definition'))): return None
-    if v.startswith('{Binding'): v=v.replace('Binding IsMouseOver','Binding IsPointerOver').replace('Binding ActualWidth','Binding Bounds.Width').replace('Binding ViewportWidth','Binding Viewport.Width').replace('Binding ViewportHeight','Binding Viewport.Height')
+    if v.startswith('{Binding'): v=v.replace('Binding IsMouseOver','Binding IsPointerOver').replace('Binding ActualWidth','Binding Bounds.Width').replace('Binding ActualHeight','Binding Bounds.Height').replace('Binding ViewportWidth','Binding Viewport.Width').replace('Binding ViewportHeight','Binding Viewport.Height').replace('Path=ToolTip}','Path=(ToolTip.Tip)}')
+    if k=='RenderTransformOrigin' and '%' not in v: v=point(v)
+    if k=='SelectedValuePath': return 'SelectedValueBinding','{ReflectionBinding %s}'%v
     if k=='Visibility':
+        # A model's own property holds WPF's three states, which IsVisible can't read: it would stay true.
+        if re.match(r'\{Binding (?!Visibility\b)[\w.]+\}$',v): return 'c:Wpf.Visibility',v
         if v.startswith('{Binding'): return 'IsVisible',v.replace('Binding Visibility','Binding IsVisible')
         return ('c:Wpf.Visibility',v) if v.startswith('{') else ('IsVisible',str(v=='Visible'))
     if v=='{TemplateBinding ActualWidth}': v='{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}'
@@ -76,9 +106,9 @@ def attr(tag,k,v):
     k2=REN.get(k,k)
     if k2 is None: return None
     return k2,v
-def setter(s):
+def setter(s,of=''):
     p=s.getAttribute('Property')
-    if p in DROP_ATTR or p=='ContextMenu' or s.getAttribute('Value')=='{Binding}' or p.startswith(('kl:','snap:','a11y:')): dropped['setter '+p]+=1; return None
+    if p in DROP_ATTR or f'{p}@{of}' in DROP_ATTR or p=='ContextMenu' or s.getAttribute('Value')=='{Binding}' or p.startswith(('kl:','snap:','a11y:')): dropped['setter '+p]+=1; return None
     if 'kl:ComboDrop.' in s.getAttribute('Value'): return El('Setter',{'Property':'c:Wpf.Square','Value':'Top' if 'SquareTop' in s.getAttribute('Value') else 'Bottom'})
     if p=='AutomationProperties.Name' and 'ToolTip' in s.getAttribute('Value'): dropped['name read from tooltip']+=1; return None
     if s.hasAttribute('Value'):
@@ -87,21 +117,23 @@ def setter(s):
         if r[0]=='IsVisible' or not r[0].startswith('c:'): return El('Setter',{'Property':r[0],'Value':r[1]})
         return El('Setter',{'Property':r[0],'Value':r[1]})
     body=kids(kids(s)[0]); auto['elements']+=1
-    return El('Setter',{'Property':REN.get(p,p) or p},[conv(b) for b in body])
+    return El('Setter',{'Property':REN.get(p,p) or p},[style(b,'inline') if b.tagName=='Style' else conv(b) for b in body])
 def names(e,m):
     for k in kids(e):
         n=k.getAttribute('x:Name')
         if n: m[n]=TYPES.get(k.tagName,k.tagName)
         names(k,m)
     return m
-def trigger(t,root,nm):
-    """A WPF trigger -> nested Avalonia styles. root is '^' in a theme."""
+def trigger(t,root,nm,classes=None):
+    """A WPF trigger -> nested Avalonia styles. root is '^' in a theme. With classes, each thing a data trigger compares
+    gets a style class of its own, and the bindings that set them are added there for the element to carry."""
     sel=''
-    if t.tagName in('Trigger','DataTrigger'): conds=[t]
-    else: conds=[c for g in kids(t) if g.tagName.endswith('.Conditions') for c in kids(g)]
+    conds=conditions(t)
     if any('ShortcutHints' in c.getAttribute('Binding') or c.getAttribute('Property')=='AutomationProperties.AcceleratorKey' for c in conds): hand['shortcut line shown or not']+=1; return []
     for c in conds:
         b=c.getAttribute('Binding')
+        if classes is not None and b:
+            k,bound=watched(b,c.getAttribute('Value')); classes['Classes.'+k]=bound; sel+='.'+k; continue
         if 'IsGlyphContent' in b: sel+='.glyph'; continue   # Wpf marks every button whose content is one icon
         if b.startswith('{Binding Visibility,'): sel+='.t-on'; continue   # On is bound to IsVisible
         own=re.match(r'\{Binding (IsMouseOver|IsPressed), RelativeSource=\{RelativeSource Self\}\}$',b)
@@ -112,14 +144,16 @@ def trigger(t,root,nm):
         key=(c.getAttribute('Property'),c.getAttribute('Value'))
         if key[0].startswith('snap:'): dropped['Windows snap layout state']+=1; return []
         if key[0]=='kl:ComboDrop.OpensUp': dropped['list above its box']+=1; return []
-        sel+=PSEUDO.get(key) or f'[{key[0]}={key[1]}]'
+        sel+=pseudo(*key) or f'[{key[0]}={key[1]}]'
     groups=collections.OrderedDict()
     for s in kids(t):
         if s.tagName!='Setter': continue
         x=setter(s)
         if x is None: continue
-        tn=s.getAttribute('TargetName')
-        groups.setdefault(f'{root}{sel}'+(f' /template/ {nm[tn].replace(":","|")}#{tn}' if tn else ''),[]).append(x)
+        tn=s.getAttribute('TargetName'); part=f' /template/ {nm[tn].replace(":","|")}#{tn}' if tn else ''
+        # A trigger that watches the part it changes: a row of a tree holds its children, so its own hover is not theirs.
+        own=tn and t.getAttribute('SourceName')==tn
+        groups.setdefault(root+(part+sel if own else sel+part),[]).append(x)
     auto['triggers']+=1
     return [El('Style',{'Selector':k},v) for k,v in groups.items()]
 def data_triggers(trigs,root):
@@ -135,17 +169,12 @@ def data_triggers(trigs,root):
     walk(root)
     def typed(n): return types[n].replace(':','|')+'#'+n   # a setter needs its element's type to find the property
     for t in trigs:
-        conds=[t] if t.tagName=='DataTrigger' else [c for g in kids(t) if g.tagName.endswith('.Conditions') for c in kids(g)]
         sel=typed(name)
-        for c in conds:
+        for c in conditions(t):
             b=c.getAttribute('Binding'); v=c.getAttribute('Value')
             over=re.match(r'\{Binding (IsMouseOver|IsPointerOver), ElementName=(\w+)\}$',b)
             if over and over.group(2)==name and v=='True': sel+=':pointerover'; continue
-            path=re.match(r'\{Binding ([\w.]+)\}$',b)
-            bound=path and {'True':'{Binding %s}','False':'{Binding !%s}','{x:Null}':'{Binding %s, Converter={x:Static ObjectConverters.IsNull}}'}.get(v)
-            if not bound: raise SystemExit('wpf2ava: no rule for the data trigger on %s = %s'%(b,v))
-            k='dt-'+re.sub(r'[^A-Za-z0-9]','',path.group(1)+v)
-            root.a['Classes.'+k]=bound%path.group(1); sel+='.'+k
+            k,bound=watched(b,v); root.a['Classes.'+k]=bound; sel+='.'+k
         groups=collections.OrderedDict()
         for s in kids(t):
             if s.tagName!='Setter': continue
@@ -156,9 +185,29 @@ def data_triggers(trigs,root):
         auto['triggers']+=1
         st+=[El('Style',{'Selector':k},v) for k,v in groups.items()]
     themed_visibility([root],st)
+    start_values(root,st,lambda n: typed(n) if n==name else typed(name)+' '+typed(n))
     own=[k for k in root.ch if isinstance(k,El) and k.tag==root.tag+'.Styles']
     if own: own[0].ch+=st
     else: root.ch.append(El(root.tag+'.Styles',{},st))
+def start_values(root,st,place):
+    """In WPF a data template's triggers win over what its elements say themselves; here an element's own value would win
+    over every style. So a property a trigger changes starts out in a style too, ahead of the triggers."""
+    parts={}
+    def walk(x):
+        if not isinstance(x,El): return
+        if x.a.get('x:Name'): parts[x.a['x:Name']]=x
+        for k in x.ch: walk(k)
+    walk(root)
+    def part(s): return re.search(r'#(\w+)[^#]*$',s.a['Selector']).group(1)
+    first=collections.OrderedDict()
+    for s in st:
+        for k in s.ch:
+            n,p=part(s),k.a.get('Property')
+            if p in parts[n].a and (n,p) not in first: first[n,p]=parts[n].a.pop(p)
+    starts=collections.OrderedDict()
+    for (n,p),v in first.items(): starts.setdefault(place(n),[]).append(El('Setter',{'Property':p,'Value':v}))
+    auto['start values']+=len(first)
+    st[:0]=[El('Style',{'Selector':k},v) for k,v in starts.items()]
 def themed_visibility(ch,st):
     """A part whose visibility one trigger takes from the theme uses c:Wpf.Visibility for its start value and in every
     other trigger too. With IsVisible in some of them the part would stay as the first trigger left it."""
@@ -182,7 +231,7 @@ def template(e,root='^'):
         else: ch.append(conv(k,intemplate=True))
     themed_visibility(ch,st)
     return El('ControlTemplate',{'TargetType':ttype(e.getAttribute('TargetType'))} if e.hasAttribute('TargetType') else {},ch),st
-def style(e,key=None):
+def style(e,key=None,classes=None):
     t=ttype(e.getAttribute('TargetType')); a={}
     if e.hasAttribute('x:Key'): a['x:Key']=e.getAttribute('x:Key')
     elif key is None: a['x:Key']='{x:Type %s}'%t
@@ -194,20 +243,24 @@ def style(e,key=None):
     ch=[];st=[]
     if t=='DataGrid': a['TargetType']='DataGrid'; a['BasedOn']='{StaticResource {x:Type DataGrid}}'
     if t=='DataGridCell' and 'BasedOn' not in a: ch.append(El('Setter',{'Property':'c:Wpf.On','Value':'{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}'})); hand['cell follows row selection']+=1
-    if t=='ListBox' and 'BasedOn' not in a: a['BasedOn']='{StaticResource {x:Type ListBox}}'   # no template of its own: the toolkit's stays
+    if t in('ListBox','ItemsControl') and 'BasedOn' not in a: a['BasedOn']='{StaticResource {x:Type %s}}'%t   # no template of its own: the toolkit's stays
     for k in kids(e):
         if k.tagName=='Setter':
             if t=='DataGrid' and k.getAttribute('Property') in('Template','CanUserAddRows','CanUserDeleteRows','SelectionUnit'): dropped['setter '+k.getAttribute('Property')]+=1; continue
+            if k.getAttribute('Property')=='Template' and k.getAttribute('Value'):   # a template the dictionary keeps under a key
+                ch.append(El('Setter',{'Property':'Template','Value':k.getAttribute('Value')})); continue
             if k.getAttribute('Property')=='Template':
                 tm,s2=template(kids(kids(k)[0])[0]); st+=s2; ch.append(El('Setter',{'Property':'Template'},[tm])); continue
-            x=setter(k)
+            x=setter(k,t)
             if x: ch.append(x)
         elif k.tagName=='Style.Triggers':
             for tr in kids(k):
                 if tr.tagName=='DataTrigger' and t=='DataGridCell': dropped['cell name for screen readers']+=1; continue
-                st+=[El('Style',{'Selector':x.a['Selector'].replace(':selected','.t-on') if t=='DataGridCell' else x.a['Selector']},x.ch) for x in trigger(tr,'^',{})]
+                st+=[El('Style',{'Selector':x.a['Selector'].replace(':selected','.t-on') if t=='DataGridCell' else x.a['Selector']},x.ch) for x in trigger(tr,'^',{},classes)]
         elif k.tagName=='EventSetter': dropped['EventSetter '+k.getAttribute('Event')]+=1
         elif k.tagName=='Style.Resources': hand['Style.Resources']+=1
+    # A trigger whose binding is written out as an element watches the styled element itself, so the style sets the class.
+    for b in e.getElementsByTagName('DataTrigger.Binding'): ch.append(El('Setter',{'Property':'c:Wpf.On'},[conv(x) for x in kids(b)]))
     hk=a.get('x:Key')
     if t=='ComboBoxItem':
         for x in st:
@@ -243,20 +296,35 @@ def textcolumn(e):
     out['SortMemberPath']=path; auto['elements']+=1
     dt={'x:DataType':ROW} if es else {}
     return El('DataGridTemplateColumn',out,[El('DataGridTemplateColumn.CellTemplate',{},[El('DataTemplate',dt,[El('TextBlock',tb,inner)])])])
-def in_slider(e):
-    """Inside a Slider's control template."""
+def template_of(e):
+    """The type whose control template this is inside, or nothing."""
     while e.parentNode.nodeType==e.ELEMENT_NODE:
         e=e.parentNode
-        if e.tagName=='ControlTemplate': return ttype(e.getAttribute('TargetType'))=='Slider'
-    return False
+        if e.tagName=='ControlTemplate': return ttype(e.getAttribute('TargetType'))
+    return ''
+def in_slider(e): return template_of(e)=='Slider'
 unnamed=[0]; tevents=[]   # events inside data templates: (name, type, event, handler)
 def in_data_template(e):
     """Inside a data template, and not in a control template or style within it."""
     while e.parentNode.nodeType==e.ELEMENT_NODE:
         e=e.parentNode
         if e.tagName in('ControlTemplate','Style'): return False
-        if e.tagName=='DataTemplate': return True
+        if e.tagName in('DataTemplate','HierarchicalDataTemplate'): return True
     return False
+def named_type(v):
+    """{x:Type models:Note} -> models:Note, when the translated files have that prefix."""
+    t=re.sub(r'\{x:Type (.*)\}',r'\1',v).strip()
+    return t if f'xmlns:{t.partition(":")[0]}="using:' in HEAD else None
+def rows_of(e):
+    """What a list's rows are: what configure() says, or the type its item template names."""
+    for k in(e.getAttribute('x:Name'),e.getAttribute('ItemsSource')):
+        if k in ROWS: return ROWS[k]
+    for k in kids(e):
+        if k.tagName.endswith('.ItemTemplate') and kids(k): return named_type(kids(k)[0].getAttribute('DataType'))
+    return None
+def typed_templates(k):
+    """The templates in a list's resources that WPF picks by the row's type."""
+    return [t for t in kids(k) if t.tagName=='DataTemplate' and t.getAttribute('DataType') and not t.getAttribute('x:Key')] if k.tagName.endswith('.Resources') else []
 def inner(e):
     """Inside a template or a style, where code cannot reach an element by name."""
     while e.parentNode.nodeType==e.ELEMENT_NODE:
@@ -268,6 +336,9 @@ def conv(e,intemplate=False):
     if tag=='DataTemplate' and e.getAttribute('x:Key') in ROWS: hk=e.getAttribute('x:Key')
     if tag=='TextBlock' and any(h in e.getAttribute('Text') for h in OWN_HINTS): hand['filter hint']+=1; return None
     if hk in HAND_EL and (hk!='HintText' or intemplate): hand['lines in '+hk]+=HAND_EL[hk].count('\n') or 1; return HAND_EL[hk]
+    # A page's own keyed style: the elements that use it carry the classes. A dictionary's are in WATCH.
+    if tag=='Style' and e.ownerDocument.documentElement.tagName!='ResourceDictionary' and e.getAttribute('x:Key') not in WATCH and any(g.tagName=='Style.Triggers' and 'DataTrigger' in g.toxml() for g in kids(e)) and COMPACT not in e.toxml():
+        own=watching[e.getAttribute('x:Key')]={}; return style(e,None,own)
     if tag=='Style': return style(e)
     if tag=='DataGridTextColumn': return textcolumn(e)
     if tag=='ControlTemplate':
@@ -277,8 +348,9 @@ def conv(e,intemplate=False):
     auto['elements']+=1
     a={}
     for k,v in e.attributes.items():
+        if k=='ValueChanged' and tag=='Slider': k='ValueMoved'   # the kit's hook, with WPF's old and new value
         if k in EVENTS and in_data_template(e):   # each copy is hooked as it joins the page
-            n=e.getAttribute('x:Name')
+            n=e.getAttribute('x:Name') or a.get('x:Name')
             if not n: unnamed[0]+=1; n=a['x:Name']=f'Unnamed{unnamed[0]}'
             a['c:Wpf.Hook']=n; tevents.append((n,TYPES.get(tag,tag),k,v)); auto['events']+=1; continue
         if k in EVENTS and not e.getAttribute('x:Name') and e.parentNode.nodeType==e.ELEMENT_NODE:
@@ -286,37 +358,60 @@ def conv(e,intemplate=False):
             if 'x:Name' not in a: unnamed[0]+=1; a['x:Name']=f'Unnamed{unnamed[0]}'
             events.append((a['x:Name'],k,v)); auto['events']+=1; continue
         if k in EVENTS: events.append((e.getAttribute('x:Name') or 'this',k,v)); auto['events']+=1; continue
+        # Hooked in code, where it is the kit's event, raised at once. In the page it would be Avalonia's own, which comes late.
+        if k=='TextChanged' and tag=='TextBox' and e.getAttribute('x:Name') and not inner(e): events.append((e.getAttribute('x:Name'),k,v)); auto['events']+=1; continue
+        if v=='{TemplateBinding HorizontalContentAlignment}' and template_of(e)=='TreeViewItem': v='Left'   # Avalonia's has no such property
         r=attr(tag,k,v)
         if r: a[r[0]]=r[1]
     used=re.match(r'\{StaticResource (\w+)\}',e.getAttribute('Style'))
     if used and used.group(1) in WATCH: a.update(WATCH[used.group(1)])
+    if used and used.group(1) in watching: a.update(watching[used.group(1)])
     if used and used.group(1)=='PickerRowContent': a.pop('Theme')   # an empty style
+    # Avalonia keeps the space a line wrapped at, which pushes a full right-to-left line up to 3px past the name. The tile has room.
+    if used and used.group(1)=='PickerName' and a.get('TextWrapping')=='Wrap': a['ClipToBounds']='False'
     if tag=='Popup':
         if a.get('Placement')=='Bottom': a['Placement']='BottomEdgeAlignedLeft'
         # WPF lines up the card, not the shadow room around it.
     if tag=='Line': a={'StartPoint':a.pop('X1')+','+a.pop('Y1'),'EndPoint':a.pop('X2')+','+a.pop('Y2'),'StrokeThickness':'1',**a}
-    if 'RenderTransform' in a or any(k.tagName.endswith('.RenderTransform') for k in kids(e)): a['RenderTransformOrigin']='0%,0%'
+    if 'RenderTransform' in a or any(k.tagName.endswith('.RenderTransform') for k in kids(e)): a.setdefault('RenderTransformOrigin','0%,0%')
     if tag=='ItemsPresenter': a.setdefault('Name','PART_ItemsPresenter'); a.setdefault('ItemsPanel','{TemplateBinding ItemsPanel}')
     # WPF's TextBlock.Text starts empty and Avalonia's starts null; code that reads a named one keeps WPF's.
-    if tag=='TextBlock' and e.getAttribute('x:Name') and 'Text' not in a and not ''.join(n.toxml() for n in e.childNodes).strip():
+    # A style or a tooltip of its own is not text, unless the style sets the text.
+    own=''.join(n.toxml() for n in e.childNodes if n.nodeType!=n.COMMENT_NODE and not (getattr(n,'tagName','').startswith('TextBlock.') and n.tagName not in('TextBlock.Text','TextBlock.Inlines') and not re.search(r'<Setter [^>]*Property="Text"',n.toxml())))
+    if tag=='TextBlock' and e.getAttribute('x:Name') and 'Text' not in a and not own.strip():
         a['Text']=''; auto['empty text']+=1
     if tag=='Track' and 'Value' not in a and in_slider(e):   # WPF's Track follows its slider by itself
         a.update({'Minimum':'{TemplateBinding Minimum}','Maximum':'{TemplateBinding Maximum}','Value':'{TemplateBinding Value, Mode=TwoWay}'})
+        a.setdefault('Orientation','Horizontal')   # its default there, and Vertical here
     if hk=='ResizeGripDots': a['Cursor']='BottomRightCorner'
     outer=rowtype[0]
     if hk in ROWS: rowtype[0]=ROWS[hk]
     if e.getAttribute('ItemsSource') in ROWS: rowtype[0]=ROWS[e.getAttribute('ItemsSource')]
-    ch=[]; own=tag.split('.')[0].replace('a11y:Glyph','TextBlock').replace('Hyperlink','c:Hyperlink'); dtrig=[]
+    ch=[]; own=tag.split('.')[0].replace('a11y:Glyph','TextBlock').replace('Hyperlink','c:Hyperlink'); dtrig=[]; shared=[]
     for k in kids(e):
         n=k.tagName
-        if n=='DataTemplate.Triggers': dtrig=kids(k); continue
+        if n in('DataTemplate.Triggers','HierarchicalDataTemplate.Triggers'): dtrig=kids(k); continue
+        if n=='DataTemplate.Resources': shared=[conv(x) for x in kids(k)]; continue
+        if typed_templates(k): ch.append(El(own+'.DataTemplates',{},[conv(x) for x in typed_templates(k)])); hand['templates by type']+=1
         if n=='Thumb' and 'HeaderGripper' in k.getAttribute('x:Name'): dropped['header gripper (built in)']+=1; continue
         if n in('DataGrid.Template','DataGrid.Resources','ListBox.Resources','ContentPresenter.Resources','Canvas.Resources','WindowChrome.WindowChrome'): dropped[n]+=1; continue
-        if n.endswith('.ItemContainerStyle'): ch.append(El(own+'.ItemContainerTheme',{},[style(kids(k)[0],key='inline')])); continue
+        if n.endswith('.ItemContainerStyle'):
+            one=style(kids(k)[0],key='inline')
+            # The list makes the row, so the theme itself has to set what its triggers watch.
+            conds=[c for g in kids(kids(k)[0]) if g.tagName=='Style.Triggers' for t in kids(g) if t.tagName in('DataTrigger','MultiDataTrigger') for c in conditions(t)]
+            for p,seen in(('c:Wpf.On',{c.getAttribute('Binding') for c in conds if c.getAttribute('Value')=='True'}),('c:Wpf.Switch',{c.getAttribute('Binding') for c in conds if c.getAttribute('Value')!='True'})):
+                if len(seen)>1: raise SystemExit('wpf2ava: a row style watches more than it can carry: '+', '.join(sorted(seen)))
+                for b in seen: one.ch.insert(0,El('Setter',{'Property':p,'Value':b}))
+            # What its bindings read: the rows' type, or whatever row it turns out to be when they are of several types.
+            if '{Binding' in kids(k)[0].toxml(): one.a.update({'x:DataType':rows_of(e)} if rows_of(e) else {'x:CompileBindings':'False'})
+            ch.append(El(own+'.ItemContainerTheme',{},[one])); continue
         if n.endswith('.Template'):
             tm,st=template(kids(k)[0],own); ch.append(El(n,{},[tm])); ch.append(El(own+'.Styles',{},st)); continue
         if n.endswith('.Style') and kids(k)[0].tagName=='Style':
-            s=kids(k)[0]
+            s=kids(k)[0]; on=re.match(r'\{StaticResource (\w+)\}',s.getAttribute('BasedOn'))
+            if on and on.group(1) in watching: a.update(watching[on.group(1)])
+            if needs_classes(s):
+                own_classes={}; ch.append(El(own+'.Theme',{},[style(s,'inline',own_classes)])); a.update(own_classes); continue
             # One attached binding per thing the triggers watch, rather than one per value they compare.
             for t in s.getElementsByTagName('DataTrigger'):
                 a['c:Wpf.On' if t.getAttribute('Value') in('True','Visible') else 'c:Wpf.Switch']=t.getAttribute('Binding').replace('Binding IsMouseOver','Binding IsPointerOver').replace('Binding Visibility','Binding IsVisible')
@@ -331,13 +426,21 @@ def conv(e,intemplate=False):
         if r: ch.append(r)
     if tag=='Track':
         for c in ch:
-            if isinstance(c,El) and c.tag in('Track.DecreaseRepeatButton','Track.IncreaseRepeatButton'): c.tag=c.tag.replace('RepeatButton','Button')
+            if isinstance(c,El) and c.tag in('Track.DecreaseRepeatButton','Track.IncreaseRepeatButton'):
+                c.tag=c.tag.replace('RepeatButton','Button')
+                if in_slider(e):   # Avalonia's slider finds its track by these names, and without them a click on it does nothing
+                    for b in c.ch:
+                        if isinstance(b,El) and 'x:Name' not in b.a: b.a.setdefault('Name','PART_'+c.tag[6:])
     if a.pop('ContentSource',None)=='Header': a['Content']='{TemplateBinding Header}'; a['ContentTemplate']='{TemplateBinding HeaderTemplate}'
     if tag=='ContentPresenter' and intemplate:
         a.setdefault('Content','{TemplateBinding Content}'); a.setdefault('ContentTemplate','{TemplateBinding ContentTemplate}')
     if tag=='a11y:Glyph': a['AutomationProperties.AccessibilityView']='Raw'
     if dtrig: data_triggers(dtrig,next(c for c in ch if isinstance(c,El)))
-    if tag=='DataTemplate': a.pop('DataType',None); a.setdefault('x:DataType',rowtype[0])
+    if shared: top=next(c for c in ch if isinstance(c,El)); top.ch.insert(0,El(TYPES.get(top.tag,top.tag)+'.Resources',{},shared))
+    if tag in('DataTemplate','HierarchicalDataTemplate'):
+        said=named_type(a.pop('DataType',''))
+        a.setdefault('x:DataType',said if said and rowtype[0]=='x:Object' else rowtype[0])
+    if tag=='HierarchicalDataTemplate': tag='TreeDataTemplate'; a['DataType']=a.pop('x:DataType')
     rowtype[0]=outer
     if a.get('x:Name') in LATE_BOUND: a['x:CompileBindings']='False'
     # The page's own members: compiled, the binding would look on Avalonia's UserControl instead of the page.
@@ -462,7 +565,7 @@ def hooks(p,ns,cls,init=False):
     write(p+'.Events.cs',f'// Generated from {p}.xaml by wpf2ava.py.\nnamespace {ns};\npublic partial class {cls}\n{{\n    private void HookEvents()\n    {{\n'+named+held+'    }\n'+('    private void InitializeComponent() { InitializeComponent(true); HookEvents(); }\n' if init else '')+'}\n')
 def begin(p):
     """Reads one page or window and starts its own list of events."""
-    events.clear(); tevents.clear(); unnamed[0]=0
+    events.clear(); tevents.clear(); watching.clear(); unnamed[0]=0
     return load(p+'.xaml')
 def control(e):
     """A translated page's text, under the compat layer's UserControl."""

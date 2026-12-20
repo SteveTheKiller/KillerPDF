@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Windows;
 using System.Windows.Data;
 
 namespace KillerPDF.Services
@@ -25,6 +26,27 @@ namespace KillerPDF.Services
 
         /// <summary>For dates and numbers written the same way whatever Windows is set to, such as 2026-12-13 18:45.</summary>
         public static readonly IValueConverter NumberConverter = new MarkConverter(LeftToRight);
+
+        /// <summary>
+        /// The name a label shows. The marks order a name's letters but not its "...", which a cut-off line puts at
+        /// the end of the label's own direction: in a right-to-left window "Quarterly report" became "...Quarterly re".
+        /// So a label whose name reads left to right reads that way too. Any other name keeps the window's direction,
+        /// and so does one that mixes both ways, whose parts would change places.
+        /// Give a label that fills its room HorizontalAlignment="Left", so it still starts where its neighbors do.
+        /// </summary>
+        public static readonly DependencyProperty NameProperty = DependencyProperty.RegisterAttached(
+            "Name", typeof(string), typeof(BidiText), new PropertyMetadata(null, OnNameChanged));
+
+        public static string? GetName(DependencyObject element) => (string?)element.GetValue(NameProperty);
+        public static void SetName(DependencyObject element, string? value) => element.SetValue(NameProperty, value);
+
+        private static void OnNameChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is not FrameworkElement label) return;
+            string name = e.NewValue as string ?? "";
+            if (ReadsRightToLeft(name) == false && !Array.Exists(name.ToCharArray(), InRightToLeftBlock)) label.FlowDirection = FlowDirection.LeftToRight;
+            else label.ClearValue(FrameworkElement.FlowDirectionProperty);
+        }
 
         internal static string? Isolate(string? text)
         {

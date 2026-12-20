@@ -20,9 +20,14 @@ namespace KillerFamily.Controls
         {
             // TextBox assigns its padding directly to the content host. Coercion keeps the
             // compact theme inset effective without changing the field's original padding.
+#if NET48 || WINDOWS
             PaddingProperty.OverrideMetadata(typeof(InputContentHost),
                 new FrameworkPropertyMetadata(default(Thickness), null,
                     (host, padding) => Compact(((InputContentHost)host).CompactPadding, (Thickness)padding)));
+#else
+            PaddingProperty.OverrideMetadata<InputContentHost>(new Avalonia.StyledPropertyMetadata<Thickness>(
+                coerce: (host, padding) => (Thickness)Compact(((InputContentHost)host).CompactPadding, padding)));
+#endif
         }
 
         /// <summary>

@@ -20,6 +20,26 @@ namespace System.Windows.Shapes
     public class Path : Avalonia.Controls.Shapes.Path;
     public class Rectangle : Avalonia.Controls.Shapes.Rectangle;
     public class Ellipse : Avalonia.Controls.Shapes.Ellipse;
+    /// <summary>A line through points, drawn again when one is added or taken away, as WPF's is.</summary>
+    public class Polyline : Avalonia.Controls.Shapes.Polyline
+    {
+        public Polyline()
+        {
+            var points = new Avalonia.Collections.AvaloniaList<Point>();
+            points.CollectionChanged += (_, _) => InvalidateGeometry();
+            Points = points;
+        }
+    }
+    /// <inheritdoc cref="Polyline"/>
+    public class Polygon : Avalonia.Controls.Shapes.Polygon
+    {
+        public Polygon()
+        {
+            var points = new Avalonia.Collections.AvaloniaList<Point>();
+            points.CollectionChanged += (_, _) => InvalidateGeometry();
+            Points = points;
+        }
+    }
 }
 namespace System.Windows.Automation.Provider
 {

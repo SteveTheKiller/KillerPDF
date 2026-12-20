@@ -35,8 +35,25 @@ public sealed class TabTitleScrollTests
         else Assert.Equal(clip.Left, title.Left, 0.5);
     }
 
+    // Save As renames an open tab: the title's own length changes while its clip stays as wide as it was.
+    [Fact]
+    public void ATitleRenamedToALongerOneShowsItsBeginning()
+    {
+        (Rect title, Rect clip) = Place("a.pdf", FlowDirection.RightToLeft,
+            renamed: "Quarterly maintenance report for the whole building.pdf");
+        Assert.True(title.Width > clip.Width, $"the title is {title.Width} wide and fits");
+        Assert.Equal(clip.Left, title.Left, 0.5);
+    }
+
+    [Fact]
+    public void ATitleRenamedToAShorterOneTakesItsPlaceInTheTabAgain()
+    {
+        (Rect title, Rect clip) = Place("Quarterly maintenance report for the whole building.pdf", FlowDirection.RightToLeft, renamed: "a.pdf");
+        Assert.Equal(clip.Right, title.Right, 0.5);
+    }
+
     /// <summary>Where the title and its clip land on screen, measured from the left whatever the window's direction.</summary>
-    private static (Rect Title, Rect Clip) Place(string text, FlowDirection window)
+    private static (Rect Title, Rect Clip) Place(string text, FlowDirection window, string? renamed = null)
     {
         Rect titleAt = default, clipAt = default;
         Exception? failure = null;
@@ -55,6 +72,11 @@ public sealed class TabTitleScrollTests
                 screen.Measure(new Size(400, 40));
                 screen.Arrange(new Rect(0, 0, 400, 40));
                 screen.UpdateLayout();
+                if (renamed != null)
+                {
+                    title.Text = renamed;
+                    screen.UpdateLayout();
+                }
                 titleAt = title.TransformToAncestor(screen).TransformBounds(new Rect(title.RenderSize));
                 clipAt = clip.TransformToAncestor(screen).TransformBounds(new Rect(clip.RenderSize));
             }

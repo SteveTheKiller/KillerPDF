@@ -27,7 +27,7 @@ namespace KillerPDF.Controls
 
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is not DependencyObject d) return false;
+            if (value is not FrameworkElement d) return false;
 
             var parent = ItemsControl.ItemsControlFromItemContainer(d);
             if (parent == null) return false;

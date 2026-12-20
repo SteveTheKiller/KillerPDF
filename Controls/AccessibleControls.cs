@@ -5,8 +5,10 @@ using System.Globalization;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
+#if NET48 || WINDOWS
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
+#endif
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
@@ -15,6 +17,7 @@ using System.Windows.Media;
 
 namespace KillerFamily.Accessibility
 {
+#if NET48 || WINDOWS
     internal static class AccessibleControls
     {
         private static bool _initialized;
@@ -361,6 +364,8 @@ namespace KillerFamily.Accessibility
         }
     }
 
+#endif
+
     /// <summary>
     /// The keyboard focus outline: a thin dotted ring in the theme accent, one pixel on and one
     /// off, rounded like the controls. When the accent is too faint against the window surfaces
@@ -368,7 +373,11 @@ namespace KillerFamily.Accessibility
     /// system highlight. WPF builds a new outline each time focus moves, so it follows theme
     /// changes.
     /// </summary>
+#if NET48 || WINDOWS
     internal sealed class FocusRing : FrameworkElement
+#else
+    internal sealed class FocusRing : DrawnElement
+#endif
     {
         internal static readonly DependencyProperty InsetProperty = DependencyProperty.Register(
             nameof(Inset), typeof(double), typeof(FocusRing), new PropertyMetadata(0.0));
@@ -378,7 +387,9 @@ namespace KillerFamily.Accessibility
 
         public FocusRing()
         {
+#if NET48 || WINDOWS
             SnapsToDevicePixels = true;
+#endif
             UseLayoutRounding = true;
             IsHitTestVisible = false;
             Loaded += (_, _) => Apply();
@@ -433,7 +444,9 @@ namespace KillerFamily.Accessibility
 
         private Brush RingBrush()
         {
+#if NET48 || WINDOWS
             if (SystemParameters.HighContrast) return SystemColors.HighlightBrush;
+#endif
             Brush? text = TryFindResource("TextBrush") as Brush;
             if (TryFindResource("PrimaryBrush") is SolidColorBrush accent)
             {
@@ -442,7 +455,11 @@ namespace KillerFamily.Accessibility
                 if (surfaces.All(surface => Contrast(Over(accent.Color, surface), surface) >= MinimumContrast))
                     return accent;
             }
+#if NET48 || WINDOWS
             return text ?? SystemColors.WindowTextBrush;
+#else
+            return text ?? Brushes.Gray;
+#endif
         }
 
         private static IEnumerable<Color> SurfaceColors(Brush? brush) => brush switch
@@ -476,6 +493,7 @@ namespace KillerFamily.Accessibility
         }
     }
 
+#if NET48 || WINDOWS
     /// <summary>
     /// An icon drawn from a symbol font. The control it decorates carries the name, so the
     /// glyph stays out of the automation tree instead of being read as a private-use character.
@@ -503,4 +521,5 @@ namespace KillerFamily.Accessibility
             protected override bool IsContentElementCore() => false;
         }
     }
+#endif
 }

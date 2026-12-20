@@ -182,7 +182,10 @@ internal static class CustomPlacement
 }
 
 // ---- Routed mouse events named in code: element.AddHandler(UIElement.PreviewMouseDownEvent, handler, true) ----
-public sealed record MouseRoute(string Name, bool Tunnel, bool LeftOnly = false);
+public sealed record MouseRoute(string Name, bool Tunnel, bool LeftOnly = false, bool RightOnly = false)
+{
+    internal bool Takes(System.Windows.Input.MouseButton button) => (!LeftOnly || button == System.Windows.Input.MouseButton.Left) && (!RightOnly || button == System.Windows.Input.MouseButton.Right);
+}
 public static class MouseRoutes
 {
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Interactive, List<(MouseRoute Route, Delegate Handler, Action Attach, Action Detach)>> Hooked = new();
@@ -190,6 +193,7 @@ public static class MouseRoutes
     {
         public static MouseRoute PreviewMouseDownEvent => new("down", true);
         public static MouseRoute PreviewMouseUpEvent => new("up", true);
+        public static MouseRoute PreviewMouseRightButtonUpEvent => new("up", true, RightOnly: true);
         public static MouseRoute PreviewMouseMoveEvent => new("move", true);
         public static MouseRoute PreviewMouseWheelEvent => new("wheel", true);
         public static MouseRoute MouseWheelEvent => new("wheel", false);
@@ -207,9 +211,9 @@ public static class MouseRoutes
         Action attach, detach;
         switch (route.Name)
         {
-            case "down": { void On(object? s, PointerPressedEventArgs a) { if (ShellExtensions.Changed(a) is { } b && (!route.LeftOnly || b == System.Windows.Input.MouseButton.Left)) { ((MouseButtonEventHandler)handler)(s!, new(a, b, a.ClickCount)); if (route.Tunnel && a.Handled && s is Avalonia.Controls.Control { IsVisible: true } surface && TopLevel.GetTopLevel(surface) != null) a.Pointer.Capture(surface); } }   // it goes on seeing the pointer, even when the pressed element is rebuilt
+            case "down": { void On(object? s, PointerPressedEventArgs a) { if (ShellExtensions.Changed(a) is { } b && route.Takes(b)) { ((MouseButtonEventHandler)handler)(s!, new(a, b, a.ClickCount)); if (route.Tunnel && a.Handled && s is Avalonia.Controls.Control { IsVisible: true } surface && TopLevel.GetTopLevel(surface) != null) a.Pointer.Capture(surface); } }   // it goes on seeing the pointer, even when the pressed element is rebuilt
                 attach = () => e.AddHandler(InputElement.PointerPressedEvent, On, way, handledEventsToo); detach = () => e.RemoveHandler(InputElement.PointerPressedEvent, On); break; }
-            case "up": { void On(object? s, PointerReleasedEventArgs a) { if (ShellExtensions.Changed(a) is { } b && (!route.LeftOnly || b == System.Windows.Input.MouseButton.Left)) ((MouseButtonEventHandler)handler)(s!, new(a, b, 1)); }
+            case "up": { void On(object? s, PointerReleasedEventArgs a) { if (ShellExtensions.Changed(a) is { } b && route.Takes(b)) ((MouseButtonEventHandler)handler)(s!, new(a, b, 1)); }
                 attach = () => e.AddHandler(InputElement.PointerReleasedEvent, On, way, handledEventsToo); detach = () => e.RemoveHandler(InputElement.PointerReleasedEvent, On); break; }
             case "move": { void On(object? s, PointerEventArgs a) => ((MouseEventHandler)handler)(s!, new(a));
                 attach = () => e.AddHandler(InputElement.PointerMovedEvent, On, way, handledEventsToo); detach = () => e.RemoveHandler(InputElement.PointerMovedEvent, On); break; }

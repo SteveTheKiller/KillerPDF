@@ -266,6 +266,38 @@ def webcam(p): ring(p,1024,1200,700,130); ring(p,1024,1200,260,110); line(p,(640
 G.update({0xE71F:G[0xECC9],0xE8A3:G[0xE71E],0xE72D:G[0xEDE1],0xE735:starfull,0xE739:lambda p:box(p,256,256,1792,1792),0xE73B:G[0xEB42],
  0xE777:G[0xF570],0xE7A6:redo,0xE7C5:flow,0xE7C8:G[0xEA3B],0xE7C9:pointer,0xE7E6:marker,0xE8C1:letters,0xE90A:callout,0xE975:G[0xEBC6],
  0xEA3A:lambda p:ring(p,1024,1024,860,128),0xE960:webcam,0xEF20:G[0xF407]})
+# KillerNotes' editor, dictation and tool icons.
+def calc(p): box(p,256,64,1792,1984); box(p,512,1380,1536,1728,110); [rect(p,x,y,x+140,y+140) for x in(512,954,1396) for y in(1020,680,340)]
+def capsule(p,x0,y0,x1,y1,w=128):
+    c,r=(x0+x1)/2,(x1-x0)/2; shape=lambda r:circ(c,y1-(x1-x0)/2,r,0,180)+circ(c,y0+(x1-x0)/2,r,180,360)
+    poly(p,shape(r)); poly(p,shape(r-w),True)
+def mic(p): capsule(p,660,640,1388,1984); arc(p,1024,880,650,180,360); rect(p,374,870,502,1080); rect(p,1546,870,1674,1080); rect(p,960,120,1088,260); rect(p,680,40,1368,168)
+def clip(p):
+    arc(p,1117,450,410,180,360); rect(p,707,450,835,1700); arc(p,1007,1690,300,0,180); rect(p,1179,500,1307,1690)
+    arc(p,1104,500,203,180,360); rect(p,901,500,1029,1480); rect(p,1399,450,1527,1640)
+def enter(p): line(p,(1790,1700),(1790,980),(300,980)); line(p,(880,1560),(300,980),(880,400))
+def eraser(p): line(p,(1250,1900),(1930,1190),(980,240),(500,240),(110,650),(1250,1900)); stroke(p,(500,1100),(1130,400)); stroke(p,(500,240),(1560,240))
+def speaker(p,waves): line(p,(100,1350),(360,1350),(700,1700),(700,350),(360,700),(100,700),(100,1350)); [arc(p,700,1024,480+320*i,-42,42) for i in range(waves)]
+def searchall(p):
+    line(p,(340,940),(90,940),(90,1950),(1540,1950),(1540,1780)); line(p,(1180,690),(340,690),(340,1700),(1740,1700),(1740,1290)); ring(p,1660,770,370); stroke(p,(1390,500),(970,90),150)
+def wrong(p): ring(p,1024,1024,920); rect(p,960,840,1088,1560); rect(p,960,500,1088,640)
+def warning(p): poly(p,[(1024,2000),(1980,130),(68,130)]); poly(p,[(1024,1720),(1770,258),(278,258)],True); rect(p,960,740,1088,1260); rect(p,960,420,1088,560)
+def target(p): ring(p,1024,1024,880); poly(p,circ(1024,1024,370))
+def sync(p): arc(p,1024,1024,960,20,160); line(p,(1930,1780),(1930,1340),(1490,1340)); arc(p,1024,1024,960,200,340); line(p,(118,268),(118,708),(558,708))
+def facing(p):
+    for f in(lambda x:x,lambda x:2048-x): line(p,(f(1150),1590),(f(1540),1590),(f(1930),1200),(f(1930),450),(f(1150),450),(f(1150),1590)); line(p,(f(1540),1590),(f(1540),1200),(f(1930),1200))
+def paneopen(p): box(p,64,500,1984,1600); rect(p,1400,500,1528,1600); stroke(p,(680,1050),(1200,1050)); line(p,(920,1310),(660,1050),(920,790))
+def lettercolor(p): line(p,(560,340),(1024,1860),(1488,340)); stroke(p,(720,800),(1328,800)); rect(p,256,20,1792,150)
+def italic(p): stroke(p,(840,1840),(1560,1840)); stroke(p,(500,220),(1200,220)); stroke(p,(1190,1840),(860,220))
+def bold(p):
+    d=lambda x,y0,y1,c,h=False:poly(p,[(x,y1)]+circ(c,(y0+y1)/2,(y1-y0)/2,90,-90)+[(x,y0)],h)
+    poly(p,[(500,256),(500,1860),(830,1860),(830,256)]); d(780,1080,1860,1130); d(830,1300,1640,1080,True); d(780,256,1120,1180); d(830,490,890,1120,True)
+def handwriting(p): line(p,(900,1600),(110,1600),(110,560),(1938,560),(1938,1600),(1760,1600)); line(p,(420,720),(500,1030),(1400,1930),(1660,1670),(740,770),(420,720),w=110)
+def strike(p): ring(p,500,680,390); stroke(p,(850,360),(850,1010)); stroke(p,(1200,360),(1200,1780)); ring(p,1550,680,390); rect(p,40,800,2008,920)
+def spelling(p):
+    ring(p,390,1430,240,100); stroke(p,(600,1240),(600,1630),100); stroke(p,(860,1240),(860,1940),100); ring(p,1070,1430,240,100); arc(p,1660,1430,240,50,310,100); line(p,(560,600),(960,200),(1660,900),w=140)
+G.update({0xE1D0:calc,0xE720:mic,0xE723:clip,0xE751:enter,0xE75C:eraser,0xE767:lambda p:speaker(p,3),0xE773:searchall,0xE783:wrong,0xE7BA:warning,0xE81D:target,0xE895:sync,0xE89A:facing,
+ 0xE8A0:paneopen,0xE8D3:lettercolor,0xE8DB:italic,0xE8DD:bold,0xE929:handwriting,0xE993:lambda p:speaker(p,1),0xE995:lambda p:speaker(p,3),0xEA37:lambda p:bars3(p,(1500,1792,1150)),0xEDE0:strike,0xF87B:spelling})
 fb=FontBuilder(U,isTTF=True); order=['.notdef']+['u%X'%c for c in G]; fb.setupGlyphOrder(order); fb.setupCharacterMap({c:'u%X'%c for c in G})
 gl={'.notdef':TTGlyphPen(None).glyph()}
 for c,f in G.items(): p=TTGlyphPen(None); f(p); gl['u%X'%c]=p.glyph()

@@ -99,7 +99,7 @@ namespace KillerPDF.Controls
                 IsHitTestVisible = false,
                 OpacityMask = new LinearGradientBrush
                 {
-                    StartPoint = new Point(0, 0), EndPoint = new Point(0, 1),
+                    StartPoint = KillerPDF.Services.GradientPoint.At(0, 0), EndPoint = KillerPDF.Services.GradientPoint.At(0, 1),
                     GradientStops =
                     {
                         new GradientStop(Colors.Transparent, 0),

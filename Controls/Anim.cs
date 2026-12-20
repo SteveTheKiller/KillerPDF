@@ -44,15 +44,80 @@ namespace KillerPDF.Controls
         /// <summary>Standard fade duration in milliseconds, shared by all surfaces.</summary>
         public const int FadeMs = 150;
 
+        /// <summary>False turns every animation here into an instant change: the user chose no motion, or Windows'
+        /// own "Animation effects" is off. An app sets it from its settings; the kit default is on.</summary>
+        public static bool Enabled = true;
+
+        /// <summary>How fast motion runs: 2 is twice as fast, 0.5 half. An app sets it from its settings.</summary>
+        public static double Speed = 1;
+
+        /// <summary>How far things glide, as a share of their full distance. 0 keeps the fades and drops the
+        /// glides, for a subtler feel.</summary>
+        public static double Travel = 1;
+
+        /// <summary>A motion's length at the current speed, or none at all while motion is off.</summary>
+        public static Duration Length(double ms = FadeMs)
+            => new(TimeSpan.FromMilliseconds(Enabled && Speed > 0 ? ms / Speed : 0));
+
         /// <summary>Fades an element's opacity from 0 to 1 over FadeMs with an ease-out curve.</summary>
         public static void FadeIn(UIElement element)
         {
             element.BeginAnimation(UIElement.OpacityProperty,
-                new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(FadeMs)))
+                new DoubleAnimation(0, 1, Length())
                 {
                     EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
                 });
         }
+
+        /// <summary>Fade plus a vertical glide from dy px to rest (positive dy = up from below). For a card or a
+        /// menu rising out of whatever opened it.</summary>
+        public static void SlideInY(UIElement element, double dy)
+        {
+            FadeIn(element);
+            dy *= Travel;
+            if (dy == 0 || !Enabled) return;
+            var tt = new TranslateTransform(0, dy);
+            element.RenderTransform = tt;
+            var a = new DoubleAnimation(dy, 0, Length(FadeMs + 30))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            a.Completed += (_, _) => EndSlide(element, tt);
+            tt.BeginAnimation(TranslateTransform.YProperty, a);
+        }
+
+#if NET48 || WINDOWS
+        // WPF only: class handlers and the menu template do not exist on Linux, whose menus carry their own fade.
+        private static bool _menusFollowed;
+
+        /// <summary>
+        /// Every context menu and card the app opens glides a few pixels out of where it was opened while it fades
+        /// in, at the app's motion settings. Call once at startup. The menu template's own fade (Controls.xaml, the
+        /// MenuRoot storyboard) is what runs for an app that never calls this.
+        /// </summary>
+        public static void FollowMenus()
+        {
+            if (_menusFollowed) return;
+            _menusFollowed = true;
+            EventManager.RegisterClassHandler(typeof(System.Windows.Controls.ContextMenu), FrameworkElement.LoadedEvent,
+                new RoutedEventHandler((sender, _) =>
+                {
+                    var menu = (System.Windows.Controls.ContextMenu)sender;
+                    if (menu.Template?.FindName("MenuRoot", menu) is not UIElement root) return;
+                    // Above the pointer it rises; below it, it drops.
+                    double rise = 6;
+                    try
+                    {
+                        var pointer = System.Windows.Input.Mouse.GetPosition(menu);
+                        if (pointer.Y < menu.ActualHeight / 2) rise = -6;
+                    }
+                    catch (InvalidOperationException) { }
+                    // After the template's own fade has started on this Loaded, so this one replaces it, and ahead of
+                    // the next frame: at a priority below rendering the menu showed in place, then jumped back to glide.
+                    root.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, new Action(() => SlideInY(root, rise)));
+                }));
+        }
+#endif
 
         /// <summary>Fades an element out to 0 and calls <paramref name="done"/> when it lands.
         /// EaseIn mirrors FadeIn's EaseOut, so the surface accelerates away as smoothly as it
@@ -60,7 +125,7 @@ namespace KillerPDF.Controls
         /// fades in vanishes instantly, which reads as a glitch.</summary>
         public static void FadeOut(UIElement element, Action done)
         {
-            var a = new DoubleAnimation(element.Opacity, 0, new Duration(TimeSpan.FromMilliseconds(FadeMs)))
+            var a = new DoubleAnimation(element.Opacity, 0, Length())
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
             };
@@ -82,7 +147,8 @@ namespace KillerPDF.Controls
         /// </summary>
         public static bool FadeOutAndClose(Window window, ref bool alreadyFaded)
         {
-            if (alreadyFaded || !window.IsLoaded || window.Opacity <= 0.01) return false;
+            if (alreadyFaded || !window.IsLoaded || window.Opacity <= 0.01 || !Enabled) return false;
+            double length = Length().TimeSpan.TotalMilliseconds;
             alreadyFaded = true;
 
             // Release FadeIn's animation FIRST. It is a DoubleAnimation with the default
@@ -96,7 +162,7 @@ namespace KillerPDF.Controls
             double from = window.Opacity;
             void Tick(object? sender, EventArgs e)
             {
-                double t = clock.Elapsed.TotalMilliseconds / FadeMs;
+                double t = clock.Elapsed.TotalMilliseconds / length;
                 if (t >= 1)
                 {
                     CompositionTarget.Rendering -= Tick;
@@ -150,10 +216,12 @@ namespace KillerPDF.Controls
         /// the left). Used by the rail flyouts so they read as sliding out of the rail.</summary>
         public static void SlideInX(UIElement element, double dx)
         {
+            FadeIn(element);
+            dx *= Travel;
+            if (dx == 0 || !Enabled) return;
             var tt = new TranslateTransform(dx, 0);
             element.RenderTransform = tt;
-            FadeIn(element);
-            var a = new DoubleAnimation(dx, 0, new Duration(TimeSpan.FromMilliseconds(FadeMs)))
+            var a = new DoubleAnimation(dx, 0, Length())
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
             };

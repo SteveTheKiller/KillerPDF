@@ -146,7 +146,7 @@ namespace KillerPDF.Controls
                 IsHitTestVisible = false,
                 OpacityMask = new LinearGradientBrush
                 {
-                    StartPoint = new Point(0, 0), EndPoint = new Point(1, 0),
+                    StartPoint = KillerPDF.Services.GradientPoint.At(0, 0), EndPoint = KillerPDF.Services.GradientPoint.At(1, 0),
                     GradientStops =
                     {
                         new GradientStop(Colors.Transparent, 0),
@@ -263,7 +263,7 @@ namespace KillerPDF.Controls
                     Height = double.NaN,
                     VerticalAlignment = VerticalAlignment.Stretch,
                     Background = AccentStripBrush(family, accent, hex),
-                    RenderTransformOrigin = new Point(0.5, 0.5),
+                    RenderTransformOrigin = KillerPDF.Services.GradientPoint.At(0.5, 0.5),
                     RenderTransform = new ScaleTransform(),
                 };
                 if (ThemeManager.AccentChoiceFor(family) == accent)
