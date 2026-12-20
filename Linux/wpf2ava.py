@@ -238,7 +238,13 @@ def conv(e,intemplate=False):
         n=k.tagName
         if n=='Thumb' and 'HeaderGripper' in k.getAttribute('x:Name'): dropped['header gripper (built in)']+=1; continue
         if n in('DataGrid.Template','DataGrid.Resources','ListBox.Resources','ContentPresenter.Resources','Canvas.Resources','WindowChrome.WindowChrome'): dropped[n]+=1; continue
-        if n.endswith('.ItemContainerStyle'): ch.append(El(own+'.ItemContainerTheme',{},[style(kids(k)[0],key='inline')])); continue
+        if n.endswith('.ItemContainerStyle'):
+            th=style(kids(k)[0],key='inline')
+            # The list makes the container, so what its triggers watch is bound by the theme itself.
+            watch={'c:Wpf.On' if t.getAttribute('Value')=='True' else 'c:Wpf.Switch':t.getAttribute('Binding') for t in kids(k)[0].getElementsByTagName('DataTrigger')}
+            th.ch[:0]=[El('Setter',{'Property':p,'Value':b}) for p,b in watch.items()]
+            if watch: th.a['x:CompileBindings']='False'
+            ch.append(El(own+'.ItemContainerTheme',{},[th])); continue
         if n.endswith('.Template'):
             tm,st=template(kids(k)[0],own); ch.append(El(n,{},[tm])); ch.append(El(own+'.Styles',{},st)); continue
         if n.endswith('.Style') and kids(k)[0].tagName=='Style':
