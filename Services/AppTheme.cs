@@ -89,6 +89,11 @@ namespace KillerPDF.Services
             // KillerPDF's tabs have no icon, so the kit's 2px tab padding put the title against the
             // tab's left edge. 98SE already pads its tabs 8px and needs nothing more.
             d["TabLabelInset"] = theme == Theme.SE98 ? new Thickness(0) : new Thickness(7, 0, 0, 0);
+            // The kit's TitleIconMargin has a top of 2 (1 on 98SE) for dialogs that pin their icon to the
+            // top. Where the icon is centered, that top pushed it 1px low. The main bar's margins add up to
+            // the same height as the kit's, because a shorter row moves the wordmark off the file name's baseline.
+            d["MainTitleIconMargin"] = theme == Theme.SE98 ? new Thickness(0, 0, 4, 1) : new Thickness(0, 1, 7, 1);
+            d["DialogTitleIconMargin"] = new Thickness(0, 0, theme == Theme.SE98 ? 4 : 7, 0);
 
             var app = Application.Current;
             if (app == null) return;

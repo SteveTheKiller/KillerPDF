@@ -43,13 +43,13 @@ namespace KillerPDF
             {
                 Width = Value(owner, "TitleIconSize", 27.0),
                 Height = Value(owner, "TitleIconSize", 27.0),
-                Margin = Value(owner, "TitleIconMargin", new Thickness(0, 0, 7, 0)),
+                Margin = Value(owner, "DialogTitleIconMargin", new Thickness(0, 0, 7, 0)),
                 VerticalAlignment = VerticalAlignment.Center,
                 Source = frames[0]
             };
             icon.SetResourceReference(FrameworkElement.WidthProperty, "TitleIconSize");
             icon.SetResourceReference(FrameworkElement.HeightProperty, "TitleIconSize");
-            icon.SetResourceReference(FrameworkElement.MarginProperty, "TitleIconMargin");
+            icon.SetResourceReference(FrameworkElement.MarginProperty, "DialogTitleIconMargin");
             RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.NearestNeighbor);
             return icon;
         }

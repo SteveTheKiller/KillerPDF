@@ -88,9 +88,29 @@ public sealed class WhatsNewTests
         int start = xaml.IndexOf("x:Name=\"WhatsNewOverlay\"", StringComparison.Ordinal);
         string card = xaml[start..xaml.IndexOf("x:Name=\"WhatsNewNotesClip\"", start, StringComparison.Ordinal)];
         Assert.Contains("x:Name=\"WhatsNewHeader\" Grid.Row=\"1\" Height=\"{DynamicResource TitleBarHeight}\"", card, StringComparison.Ordinal);
-        Assert.Contains("Width=\"{DynamicResource TitleIconSize}\" Height=\"{DynamicResource TitleIconSize}\" Margin=\"{DynamicResource TitleIconMargin}\"", card, StringComparison.Ordinal);
+        Assert.Contains("Width=\"{DynamicResource TitleIconSize}\" Height=\"{DynamicResource TitleIconSize}\" Margin=\"{DynamicResource MainTitleIconMargin}\"", card, StringComparison.Ordinal);
         Assert.Contains("FontSize=\"{DynamicResource TitleWordmarkSize}\"", card, StringComparison.Ordinal);
         Assert.DoesNotContain("Width=\"40\" Height=\"40\"", card, StringComparison.Ordinal);
+    }
+
+    // TitleIconMargin has a top of 2 for the dialogs that pin their icon to the top. On a centered icon that
+    // is a 1px drop, so the title bar, this card's header and the page dialogs' bar have margins of their own.
+    [Fact]
+    public void CenteredTitleIconsDoNotUseThePinnedIconsMargin()
+    {
+        string root = RepositoryRoot();
+        string xaml = File.ReadAllText(Path.Combine(root, "Shell", "MainWindow.xaml"));
+        Assert.Equal(2, Regex.Count(xaml, "Margin=\"\\{DynamicResource MainTitleIconMargin\\}\" VerticalAlignment=\"Center\""));
+        Assert.DoesNotContain("{DynamicResource TitleIconMargin}", xaml, StringComparison.Ordinal);
+
+        string frame = File.ReadAllText(Path.Combine(root, "Controls", "DialogFrame.cs"));
+        Assert.Contains("SetResourceReference(FrameworkElement.MarginProperty, \"DialogTitleIconMargin\")", frame, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"TitleIconMargin\"", frame, StringComparison.Ordinal);
+
+        string theme = File.ReadAllText(Path.Combine(root, "Services", "AppTheme.cs"));
+        // The main bar's top and bottom add up to the pinned margin's top, so the wordmark beside the icon stays put.
+        Assert.Contains("d[\"MainTitleIconMargin\"] = theme == Theme.SE98 ? new Thickness(0, 0, 4, 1) : new Thickness(0, 1, 7, 1);", theme, StringComparison.Ordinal);
+        Assert.Contains("d[\"DialogTitleIconMargin\"] = new Thickness(0, 0, theme == Theme.SE98 ? 4 : 7, 0);", theme, StringComparison.Ordinal);
     }
 
     private static string RepositoryRoot()

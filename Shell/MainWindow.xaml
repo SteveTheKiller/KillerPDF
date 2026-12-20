@@ -1703,7 +1703,7 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="{DynamicResource TitleLogoMargin}"
                             RenderTransform="{DynamicResource TitleLogoTransform}">
                     <icons:AppIcon x:Name="TitleIcon"
-                           Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}" Margin="{DynamicResource TitleIconMargin}" VerticalAlignment="Center"
+                           Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}" Margin="{DynamicResource MainTitleIconMargin}" VerticalAlignment="Center"
                            RenderOptions.BitmapScalingMode="NearestNeighbor">
                         <icons:AppIcon.Effect>
                             <DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="2" Direction="270" Opacity="{DynamicResource IconShadowOpacity}"/>
@@ -3496,7 +3496,7 @@
                     <StackPanel x:Name="WhatsNewLogo" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="{DynamicResource TitleLogoMargin}"
                                 RenderTransform="{DynamicResource TitleLogoTransform}" IsHitTestVisible="False">
                         <icons:AppIcon Source="pack://application:,,,/Resources/kp-icon.ico"
-                               Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}" Margin="{DynamicResource TitleIconMargin}" VerticalAlignment="Center"
+                               Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}" Margin="{DynamicResource MainTitleIconMargin}" VerticalAlignment="Center"
                                RenderOptions.BitmapScalingMode="NearestNeighbor">
                             <icons:AppIcon.Effect>
                                 <DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="2" Direction="270" Opacity="{DynamicResource IconShadowOpacity}"/>
