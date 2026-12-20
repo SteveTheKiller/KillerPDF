@@ -38,7 +38,7 @@ namespace KillerPDF.Services
         /// <summary>The interface language the font stacks are built for, a culture name such as "zh-CN".</summary>
         internal static string UiLanguage { get; private set; } = "en-US";
         internal static FontFamily KillerSansUiStack { get; private set; } = UiStack(UiLanguage);
-        internal static readonly FontFamily KillerSansFont = new(new Uri("pack://application:,,,/"), "./Fonts/#Killer Sans");
+        internal static readonly FontFamily KillerSansFont = UiFontStack.Family(new Uri("pack://application:,,,/"), "./Fonts/#Killer Sans");
         internal static FontFamily LacquerHeadingStack { get; private set; } = HeadingStack(UiLanguage);
         // The title bar's file name: Killer Sans over the language's fallbacks, so a CJK name is not left to the
         // system default face.
@@ -47,11 +47,11 @@ namespace KillerPDF.Services
         // The title and heading stacks draw CJK characters at UiFontStack.CjkScale against their Latin text (#490).
         // The UI stack keeps CJK at full size: menus, dialogs and buttons draw at 10 to 13, where 90% clogs the strokes.
         private static FontFamily UiStack(string language) =>
-            new(new Uri($"pack://application:,,,/{AssemblyName};component/"), UiFontStack.For(language));
+            UiFontStack.Family(new Uri($"pack://application:,,,/{AssemblyName};component/"), UiFontStack.For(language));
         private static FontFamily TitleStack(string language) =>
-            new(new Uri("pack://application:,,,/"), UiFontStack.ScaledTitle(language));
+            UiFontStack.Family(new Uri("pack://application:,,,/"), UiFontStack.ScaledTitle(language));
         private static FontFamily HeadingStack(string language) =>
-            new(new Uri("pack://application:,,,/"), UiFontStack.ScaledHeading(language));
+            UiFontStack.Family(new Uri("pack://application:,,,/"), UiFontStack.ScaledHeading(language));
 
         /// <summary>
         /// Builds the font stacks for an interface language and republishes the theme when they

@@ -538,9 +538,7 @@ if __name__=='__main__':
         spec=importlib.util.spec_from_file_location('kit',os.path.join(SRC,'Linux','Kit','wpf2ava.py')); kit=importlib.util.module_from_spec(spec); spec.loader.exec_module(kit); kit.OUT=OUT
         keys={'DialogPickerTextBox','PickerPlaceRow','PickerRow','PickerName','PickerMeta','PickerViewBtn','PickerColBtn','RowTemplate','IconTemplate','DetailsTemplate','PanelStack','PanelListCols','PanelIconGrid'}
         styles=[kit.conv(k) for k in kit.kids(kit.load('Controls/Controls.xaml')) if k.getAttribute('x:Key') in keys]
-        # A size sits under its heading in a window read from right to left too, as attr() has it.
-        rows=''.join(s if isinstance(s,str) else s.out(1) for s in styles).replace('TextAlignment="Right"','TextAlignment="End"')
-        kit.write('Controls/Picker.axaml',f'<ResourceDictionary {kit.HEAD}>\n'+rows+'</ResourceDictionary>\n')
+        kit.write('Controls/Picker.axaml',f'<ResourceDictionary {kit.HEAD}>\n'+''.join(s if isinstance(s,str) else s.out(1) for s in styles)+'</ResourceDictionary>\n')
         for name in('FileDialog','ConfirmDialog'):
             kit.dialog('Controls/'+name)
             # This toolkit centers the caption's tall line higher than WPF does; this puts it on the line the other windows' captions have.

@@ -29,9 +29,10 @@ namespace KillerPDF.Services
 
         /// <summary>
         /// The name a label shows. The marks order a name's letters but not its "...", which a cut-off line puts at
-        /// the end of the label's own direction: in a right-to-left window "Quarterly report" became "...Quarterly re".
-        /// So a label whose name reads left to right reads that way too. Any other name keeps the window's direction,
-        /// and so does one that mixes both ways, whose parts would change places.
+        /// the end of the label's own direction: in a right-to-left window "Quarterly report" became "...Quarterly re",
+        /// and in a left-to-right one a long Arabic name had its dots beside its first word.
+        /// So a label reads the way its name does. A name that mixes both ways keeps the window's direction, because
+        /// its parts would change places, and so does one with no letters.
         /// Give a label that fills its room HorizontalAlignment="Left", so it still starts where its neighbors do.
         /// </summary>
         public static readonly DependencyProperty NameProperty = DependencyProperty.RegisterAttached(
@@ -44,7 +45,9 @@ namespace KillerPDF.Services
         {
             if (d is not FrameworkElement label) return;
             string name = e.NewValue as string ?? "";
-            if (ReadsRightToLeft(name) == false && !Array.Exists(name.ToCharArray(), InRightToLeftBlock)) label.FlowDirection = FlowDirection.LeftToRight;
+            bool? rightToLeft = ReadsRightToLeft(name);
+            if (rightToLeft == false && !Array.Exists(name.ToCharArray(), InRightToLeftBlock)) label.FlowDirection = FlowDirection.LeftToRight;
+            else if (rightToLeft == true && !Array.Exists(name.ToCharArray(), c => char.IsLetter(c) && !InRightToLeftBlock(c))) label.FlowDirection = FlowDirection.RightToLeft;
             else label.ClearValue(FrameworkElement.FlowDirectionProperty);
         }
 

@@ -369,6 +369,8 @@ def conv(e,intemplate=False):
     if used and used.group(1)=='PickerRowContent': a.pop('Theme')   # an empty style
     # Avalonia keeps the space a line wrapped at, which pushes a full right-to-left line up to 3px past the name. The tile has room.
     if used and used.group(1)=='PickerName' and a.get('TextWrapping')=='Wrap': a['ClipToBounds']='False'
+    # WPF turns Right around in a right-to-left window. Avalonia only does that with End.
+    if used and used.group(1)=='PickerMeta' and a.get('TextAlignment')=='Right': a['TextAlignment']='End'
     if tag=='Popup':
         if a.get('Placement')=='Bottom': a['Placement']='BottomEdgeAlignedLeft'
         # WPF lines up the card, not the shadow room around it.
