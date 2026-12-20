@@ -399,7 +399,7 @@ namespace KillerPDF.Screens
                     if (await App.PickSaveTarget(suggested) is not { } target) return;
                     if (target.Write is not { } write) throw new IOException(target.Name);
                     await AppView.WriteTo(write, bytes);
-                    App.Toast(W.Of("Extracted", _pages.Count, target.Name));
+                    App.Toast(W.Counted("Extracted", _pages.Count, _pages.Count, target.Name));
                 }
                 else
                 {

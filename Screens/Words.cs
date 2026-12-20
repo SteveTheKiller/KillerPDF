@@ -57,6 +57,13 @@ namespace KillerPDF.Screens
 
         internal string Of(string key, params object[] values) => string.Format(CultureInfo.InvariantCulture, this[key], values);
 
+        /// <summary>The same for a text with a number in it, in the form the language has for <paramref name="count"/>: "1 page", "2 pages".</summary>
+        internal string Counted(string key, long count, params object[] values)
+        {
+            string form = key + Services.Counted.FormFor(Tag, count);
+            return Of(Find("Str_" + form) != null ? form : key, values);
+        }
+
         /// <summary>A tool's name without the desktop's shortcut and whatever explains the mouse after it:
         /// "Duplicate (Ctrl+D)" is "Duplicate".</summary>
         internal string Name(string key) => Regex.Replace(this[key], @"\s*[(（].*$", "", RegexOptions.Singleline);

@@ -324,7 +324,7 @@ namespace KillerPDF.Screens
                             W.Of(unread.Count == 1 ? "Redact_UnreadImage" : "Redact_UnreadImages", string.Join(", ", unread.Select(p => (p + 1).ToString(App.Host.Region)))), "redact", W["Btn_OK"]))
                         return;
                     await viewer.Change(now => ReferenceEquals(now, file) ? bytes : null);
-                    said = W.Of("Stamp_Cleared", cleared.Count);
+                    said = W.Counted("Stamp_Cleared", cleared.Count, cleared.Count);
                 }
                 catch (Exception ex) when (ex is FormatException or InvalidOperationException or NotSupportedException or ArgumentException)
                 {
@@ -336,7 +336,8 @@ namespace KillerPDF.Screens
             if (change != null)
             {
                 await viewer.Change(change);
-                said = said.Length == 0 ? W.Of("Stamp_Applied", pages) : said + ". " + W.Of("Stamp_Applied", pages);
+                string stamped = W.Counted("Stamp_Applied", pages, pages);
+                said = said.Length == 0 ? stamped : said + ". " + stamped;
             }
             App.Toast(said);
         }
@@ -513,7 +514,8 @@ namespace KillerPDF.Screens
             });
             if (failed != null) { _wrong.Say(W.Of("Stamp_Failed", failed)); return; }
             App.Close(this);
-            App.Toast(W.Of("Stamp_Applied", App.Reading?.File.Pages.Count ?? 0));
+            int pages = App.Reading?.File.Pages.Count ?? 0;
+            App.Toast(W.Counted("Stamp_Applied", pages, pages));
         }
 
         /// <summary>The file with its Bates numbers. One that is encrypted is numbered plain and encrypted again under

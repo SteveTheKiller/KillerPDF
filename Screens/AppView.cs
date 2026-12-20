@@ -616,8 +616,7 @@ namespace KillerPDF.Screens
         /// <summary>A line that says what happened and goes away by itself.</summary>
         internal void Toast(string text)
         {
-            if (_toast != null) _root.Children.Remove(_toast);
-            _toastEnds?.Stop();
+            EndToast();
             var toast = new Surface
             {
                 Child = Kit.Text(text, 14.5, "MenuTextBrush"),
@@ -637,13 +636,18 @@ namespace KillerPDF.Screens
             AutomationProperties.SetLiveSetting(_toast, AutomationLiveSetting.Polite);
             AutomationProperties.SetName(_toast, text);
             _root.Children.Add(_toast);
-            _toastEnds = new DispatcherTimer(TimeSpan.FromSeconds(Math.Clamp(text.Length / 14.0, 3, 9)), DispatcherPriority.Background, (timer, _) =>
-            {
-                ((DispatcherTimer)timer!).Stop();
-                if (_toast != null) _root.Children.Remove(_toast);
-                _toast = null;
-            });
+            _toastEnds = new DispatcherTimer(TimeSpan.FromSeconds(Math.Clamp(text.Length / 14.0, 3, 9)), DispatcherPriority.Background, (_, _) => EndToast());
             _toastEnds.Start();
+        }
+
+        internal bool IsTelling => _toast != null;
+
+        /// <summary>Takes a message away before its time, for a page that it would cover.</summary>
+        internal void EndToast()
+        {
+            _toastEnds?.Stop();
+            if (_toast != null) _root.Children.Remove(_toast);
+            _toast = null;
         }
 
         // ---- Keys of a real keyboard ----

@@ -188,7 +188,7 @@ namespace KillerPDF.Screens
             if (App.Reading is not { } reading) return;
             var marks = Redacting.Marks(reading.File);
             int areas = marks.Sum(m => m.Areas.Count), pages = marks.Select(m => m.PageIndex).Distinct().Count();
-            _count.Text = areas == 0 ? W["Redact_NoMarks"] : W.Of("Redact_Count", areas, pages);
+            _count.Text = areas == 0 ? W["Redact_NoMarks"] : W.Counted("Redact_Count", pages, areas, pages);
             _clear.IsVisible = areas > 0;
         }
 
@@ -246,9 +246,11 @@ namespace KillerPDF.Screens
                 Working = viewer.Change(now => ReferenceEquals(now, file) ? bytes : null);
                 await Working;
                 int areas = regions.Count, pages = regions.Select(r => r.PageIndex).Distinct().Count();
-                App.Toast(pictures.Count == 0 ? W.Of("Redacted", areas, pages) : W.Of("RedactedRaster", areas, pages, pictures.Count));
+                string done = pictures.Count == 0 ? W.Counted("Redacted", pages, areas, pages) : W.Counted("RedactedRaster", pages, areas, pages, pictures.Count);
                 App.Close(this);
-                if (!ReferenceEquals(reading.File, file)) App.Show(new RedactFinishPage(App));
+                if (ReferenceEquals(reading.File, file)) { App.Toast(W["Redact_NothingApplied"]); return; }
+                App.EndToast();
+                App.Show(new RedactFinishPage(App, done));
             }
             catch (Exception ex) when (ex is FormatException or InvalidOperationException or NotSupportedException or ArgumentException)
             {
@@ -268,12 +270,19 @@ namespace KillerPDF.Screens
         private readonly TextBlock _wrong;
         private bool _copy = true;
 
-        internal RedactFinishPage(AppView app) : base(app)
+        /// <param name="app">The app it is shown in.</param>
+        /// <param name="done">What was redacted. It stands on the page, because a message over the page would cover it.</param>
+        internal RedactFinishPage(AppView app, string done) : base(app)
         {
             string stem = System.IO.Path.GetFileNameWithoutExtension(app.Reading!.File.Name);
             _name = (stem.EndsWith("_Redacted", StringComparison.OrdinalIgnoreCase) ? stem : stem + "_Redacted") + ".pdf";
             _wrong = Dialogs.Wrong(K);
             var body = new StackPanel();
+            var said = K.Text(done, 15);
+            said.FontWeight = FontWeight.SemiBold;
+            said.Margin = new(0, 0, 0, 10);
+            Avalonia.Automation.AutomationProperties.SetLiveSetting(said, Avalonia.Automation.AutomationLiveSetting.Polite);
+            body.Children.Add(said);
             body.Children.Add(K.Text(W["RedactFinish_Message"], 15));
             for (int i = 0; i < Kinds.Length; i++)
             {
@@ -449,7 +458,8 @@ namespace KillerPDF.Screens
             _results.Children.Clear();
             _mark.IsVisible = _found.Count > 0;
             if (_found.Count == 0) { _status.Text = W["RedactFind_None"]; return; }
-            _status.Text = W.Of("RedactFind_Results", _found.Count, _found.Select(m => m.PageIndex).Distinct().Count());
+            int pages = _found.Select(m => m.PageIndex).Distinct().Count();
+            _status.Text = W.Counted("RedactFind_Results", pages, _found.Count, pages);
             var all = new StackPanel
             {
                 Orientation = Avalonia.Layout.Orientation.Horizontal, Margin = new(0, 6, 0, 0),

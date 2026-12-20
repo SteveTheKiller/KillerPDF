@@ -118,7 +118,7 @@ namespace KillerPDF.Screens.Tests
             await phone.Done();
             phone.Settle();
             Assert.Same(redact, phone.App.Front);
-            await Until(phone, () => Shows(phone, w.Of("Redact_Count", 1, 1)));
+            await Until(phone, () => Shows(phone, w.Of("Redact_Count_One", 1, 1)));
             var mark = Assert.Single(Redacting.Marks(phone.App.Reading!.File));
             var area = Assert.Single(mark.Areas);
             Assert.True(area.Height > 40, $"{area}");
@@ -140,7 +140,7 @@ namespace KillerPDF.Screens.Tests
             phone.Picture("redact-pages");
             Press(phone, w["Redact_MarkPagesConfirm"]);
             await phone.Done();
-            await Until(phone, () => Shows(phone, w.Of("Redact_Count", 1, 1)));
+            await Until(phone, () => Shows(phone, w.Of("Redact_Count_One", 1, 1)));
             await Apply(phone, phone.App.Reading!.File);
             var file = phone.App.Reading!.File;
             Assert.Equal(3, file.Pages.Count);
@@ -166,7 +166,7 @@ namespace KillerPDF.Screens.Tests
             phone.Settle();
             Press(phone, w["RedactFind_Mark"]);
             await phone.Done();
-            await Until(phone, () => Shows(phone, w.Of("Redact_Count", 1, 1)));
+            await Until(phone, () => Shows(phone, w.Of("Redact_Count_One", 1, 1)));
         }
 
         [Theory]
@@ -184,6 +184,12 @@ namespace KillerPDF.Screens.Tests
             await MarkWords(phone, "Jordan");
             await Apply(phone, phone.App.Reading!.File);
             var finish = Assert.IsType<RedactFinishPage>(phone.App.Front);
+            // What was redacted stands on the page itself, in the singular. Nothing lies over the page or goes away by itself.
+            string done = phone.App.Kit.W.Of("Redacted_One", 1, 1);
+            if (language == null) Assert.Equal("Redacted areas: 1, on 1 page", done);
+            var said = Assert.Single(phone.App.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == done);
+            Assert.Contains(finish, said.GetVisualAncestors());
+            Assert.False(phone.App.IsTelling);
             phone.Picture($"redact-finish-{theme}");
             Press(phone, phone.App.Kit.W["RedactFinish_Continue"]);
             await finish.Working;
@@ -249,7 +255,7 @@ namespace KillerPDF.Screens.Tests
             Box(phone, w["Redact_MarkPages"]).Text = "1";
             Press(phone, w["Redact_MarkPagesConfirm"]);
             await phone.Done();
-            await Until(phone, () => Shows(phone, w.Of("Redact_Count", 1, 1)));
+            await Until(phone, () => Shows(phone, w.Of("Redact_Count_One", 1, 1)));
             await Apply(phone, phone.App.Reading!.File);
             phone.Host.SaveTo = new Disk("Locked_Redacted.pdf", [], "key-copy");
             var finish = Assert.IsType<RedactFinishPage>(phone.App.Front);

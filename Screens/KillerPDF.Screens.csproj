@@ -50,6 +50,8 @@
     <Compile Include="..\Services\ProofProfileLibrary.cs;..\Services\ProofPresetLibrary.cs" LinkBase="Desktop" />
     <!-- A comment on text that runs over a page break is one comment, as in the Windows app. -->
     <Compile Include="..\Services\CommentParts.cs" LinkBase="Desktop" />
+    <!-- "1 page" and "2 pages" in every language, by the same rules as the Windows app. -->
+    <Compile Include="..\Services\Counted.Forms.cs" LinkBase="Desktop" />
     <Compile Include="..\Linux\Compat\Tesseract.cs" Link="Ocr\Tesseract.cs" />
   </ItemGroup>
 

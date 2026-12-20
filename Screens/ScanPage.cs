@@ -358,7 +358,7 @@ namespace KillerPDF.Screens
             if (add && App.Viewer is { } viewer)
             {
                 await viewer.Change(f => new PdfIncrementalPageEditor(f.Document).InsertImportedDocument(f.Pages.Count, PdfDocument.Open(bytes)).Build());
-                App.Toast(W.Of("Scan_Done", shots.Count));
+                App.Toast(W.Counted("Scan_Done", shots.Count, shots.Count));
                 return;
             }
             string name = $"{W["Scan_Start"]} {DateTime.Now:yyyy-MM-dd HHmm}.pdf";
