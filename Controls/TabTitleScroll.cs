@@ -94,10 +94,28 @@ namespace KillerPDF.Controls
         /// </summary>
         private static void FollowText(Border clip, TextBlock title)
         {
-            if (Overflow(clip, title) > 0 && KillerPDF.Services.BidiText.ReadsRightToLeft(title.Text) is { } rightToLeft)
+            if (Overflow(clip, title) > 0 && (KillerPDF.Services.BidiText.ReadsRightToLeft(title.Text) ?? DigitsStartAtRight(title.Text)) is { } rightToLeft)
                 clip.FlowDirection = rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             else
                 clip.ClearValue(FrameworkElement.FlowDirectionProperty);
+        }
+
+        /// <summary>
+        /// Where a title with digits and no letters begins, such as a scan named 2026-12-19 14-30-22, or null when it has
+        /// no digits either. Digits run left to right. Only the Arabic ones (U+0660 to U+0669) set each number after the
+        /// last from right to left, and a single dot, comma, colon or slash between two digits keeps them one number.
+        /// </summary>
+        private static bool? DigitsStartAtRight(string? text)
+        {
+            string name = text ?? "";
+            int first = 0, last = name.Length - 1;
+            while (first <= last && !char.IsDigit(name[first])) first++;
+            while (last > first && !char.IsDigit(name[last])) last--;
+            if (first > last) return null;
+            if (name[first] < 0x0660 || name[first] > 0x0669) return false;
+            for (int i = first; i < last; i++)
+                if (!char.IsDigit(name[i]) && !(".,:/".IndexOf(name[i]) >= 0 && char.IsDigit(name[i + 1]))) return true;
+            return false;
         }
 
         /// <summary>
