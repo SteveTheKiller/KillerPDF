@@ -411,6 +411,7 @@ if __name__=='__main__':
         rest={}; whens=[]
         for tr in kids(trig):
             conds=[tr] if tr.tagName=='DataTrigger' else [c for g in kids(tr) if g.tagName.endswith('.Conditions') for c in kids(g)]
+            if any('HighContrastResources' in c.getAttribute('Binding') for c in conds): dropped['Windows contrast theme trigger']+=1; continue
             sets=[]
             for s in kids(tr):
                 if s.tagName!='Setter': continue
