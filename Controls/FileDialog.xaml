@@ -444,7 +444,8 @@
                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Converter={x:Static svc:BidiText.Converter}}" svc:BidiText.Name="{Binding}"
+                                                       HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
@@ -553,8 +554,8 @@
                                     <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
                                            Margin="0,0,8,0" SnapsToDevicePixels="True"
                                            RenderOptions.BitmapScalingMode="NearestNeighbor"/>
-                                    <TextBlock Text="{Binding Label, Converter={x:Static svc:BidiText.Converter}}" FontFamily="{DynamicResource UiFont}" FontSize="12" VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Label, Converter={x:Static svc:BidiText.Converter}}" svc:BidiText.Name="{Binding Label}" FontFamily="{DynamicResource UiFont}" FontSize="12"
+                                               HorizontalAlignment="Left" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -610,7 +611,7 @@
                                     <Image Source="{Binding Icon}" Width="16" Height="16"
                                            VerticalAlignment="Center" Margin="0,0,6,0" SnapsToDevicePixels="True"
                                            RenderOptions.BitmapScalingMode="NearestNeighbor"/>
-                                    <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" Style="{StaticResource TreeName}"
+                                    <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" svc:BidiText.Name="{Binding Name}" Style="{StaticResource TreeName}"
                                                ToolTip="{Binding Path}"/>
                                 </StackPanel>
                             </HierarchicalDataTemplate>
@@ -807,7 +808,14 @@
                 <ComboBox x:Name="FilterCombo" Grid.Column="3" Width="220"
                           AutomationProperties.Name="{DynamicResource Str_Dlg_FileType}"
                           Style="{StaticResource PickerFilterCombo}"
-                          SelectionChanged="Filter_SelectionChanged"/>
+                          SelectionChanged="Filter_SelectionChanged">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={x:Static svc:BidiText.Converter}}" svc:BidiText.Name="{Binding}"
+                                       HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
             </Grid>
 
             <!-- Footer: selection details on the left, actions on the right, 16 from the sides and
@@ -818,10 +826,11 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                    <TextBlock x:Name="SelName" FontFamily="{DynamicResource UiFont}" FontSize="12" Foreground="{DynamicResource TextBrush}"
-                               TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="SelMeta" FontFamily="{DynamicResource UiFont}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}"
-                               TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                    <!-- The code sets these in many places, so each follows whatever text it holds. -->
+                    <TextBlock x:Name="SelName" svc:BidiText.Name="{Binding Text, RelativeSource={RelativeSource Self}}" FontFamily="{DynamicResource UiFont}" FontSize="12" Foreground="{DynamicResource TextBrush}"
+                               HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="SelMeta" svc:BidiText.Name="{Binding Text, RelativeSource={RelativeSource Self}}" FontFamily="{DynamicResource UiFont}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}"
+                               HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="{DynamicResource Str_Btn_Cancel}" Style="{StaticResource PickerCancelButton}" MinWidth="90" Margin="0,0,8,0" Click="Cancel_Click"/>

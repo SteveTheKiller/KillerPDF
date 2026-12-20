@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 
 namespace KillerPDF.Services
@@ -16,7 +17,7 @@ namespace KillerPDF.Services
     // Public so XAML's x:Static resolves it from BAML.
     public static class BidiText
     {
-        private const char LeftToRightMark = (char)0x200E, RightToLeftMark = (char)0x200F;
+        private const char LeftToRightMark = (char)0x200E, RightToLeftMark = (char)0x200F, Ellipsis = (char)0x2026;
 
         /// <summary>For names and sizes: the first letter decides.</summary>
         public static readonly IValueConverter Converter = new MarkConverter(Isolate);
@@ -31,8 +32,9 @@ namespace KillerPDF.Services
         /// The name a label shows. The marks order a name's letters but not its "...", which a cut-off line puts at
         /// the end of the label's own direction: in a right-to-left window "Quarterly report" became "...Quarterly re",
         /// and in a left-to-right one a long Arabic name had its dots beside its first word.
-        /// So a label reads the way its name does. A name that mixes both ways keeps the window's direction, because
-        /// its parts would change places, and so does one with no letters.
+        /// So a label reads the way its name does. A name that mixes both ways, such as an Arabic one ending in
+        /// ".pdf", does that only while it is cut off in a part that reads the way it starts. One that fits keeps the
+        /// window's direction, because turning it would move its parts around.
         /// Give a label that fills its room HorizontalAlignment="Left", so it still starts where its neighbors do.
         /// </summary>
         public static readonly DependencyProperty NameProperty = DependencyProperty.RegisterAttached(
@@ -44,11 +46,105 @@ namespace KillerPDF.Services
         private static void OnNameChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is not FrameworkElement label) return;
-            string name = e.NewValue as string ?? "";
-            bool? rightToLeft = ReadsRightToLeft(name);
-            if (rightToLeft == false && !Array.Exists(name.ToCharArray(), InRightToLeftBlock)) label.FlowDirection = FlowDirection.LeftToRight;
-            else if (rightToLeft == true && !Array.Exists(name.ToCharArray(), c => char.IsLetter(c) && !InRightToLeftBlock(c))) label.FlowDirection = FlowDirection.RightToLeft;
-            else label.ClearValue(FrameworkElement.FlowDirectionProperty);
+            label.SizeChanged -= OnSizeChanged;
+            var (leftToRight, rightToLeft) = Directions(e.NewValue as string);
+            if (leftToRight != rightToLeft)
+            {
+                label.FlowDirection = rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+                return;
+            }
+            if (!leftToRight || label is not TextBlock text) { label.ClearValue(FrameworkElement.FlowDirectionProperty); return; }
+            // A long name is most likely cut off, so it starts out turned. Guessing right saves laying it out twice.
+            Turn(text, GetName(text)!.Length > 30);
+            // Only a name that mixes both ways depends on its room, so no other name is ever measured here.
+            text.SizeChanged += OnSizeChanged;
+            // A label that already shows another name may keep its size, so this one is looked at after the next layout too.
+            if (text.ActualWidth > 0) FollowAfterLayout(text);
+        }
+
+        private static void OnSizeChanged(object sender, SizeChangedEventArgs e) { if (sender is TextBlock text) FollowAfterLayout(text); }
+
+#if NET48 || WINDOWS
+        [ThreadStatic] private static System.Collections.Generic.List<TextBlock>? _waiting;
+#endif
+
+        private static void FollowAfterLayout(TextBlock label)
+        {
+            EventHandler? settled = null;
+#if NET48 || WINDOWS
+            // WPF lays everything out again after each handler that changes something, so a folder's names turn together.
+            if (_waiting != null) { _waiting.Add(label); return; }
+            var names = _waiting = new() { label };
+            settled = (_, _) => { label.LayoutUpdated -= settled; _waiting = null; foreach (var name in names) FollowRoom(name); };
+#else
+            settled = (_, _) => { label.LayoutUpdated -= settled; FollowRoom(label); };
+#endif
+            label.LayoutUpdated += settled;
+        }
+
+        // Turning a label leaves its text as long as it was and its room as wide, so this never sets off another turn.
+        private static void FollowRoom(TextBlock label)
+        {
+            if (Directions(GetName(label)) is (true, true)) Turn(label, IsCutOffInItsOwnDirection(label));   // or it has been given another name since
+        }
+
+        private static void Turn(TextBlock label, bool itsOwnWay)
+        {
+            var before = label.FlowDirection;
+            var direction = ReadsRightToLeft(GetName(label)) == true ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            if (!itsOwnWay) label.ClearValue(FrameworkElement.FlowDirectionProperty);
+#if NET48 || WINDOWS
+            // Giving a label the direction it already has would still make WPF lay it out again.
+            else if (label.ReadLocalValue(FrameworkElement.FlowDirectionProperty) is FlowDirection now && now == direction) return;
+#endif
+            else label.FlowDirection = direction;
+            // A label that keeps its place would otherwise keep the mirroring of its last direction and show backwards.
+            if (label.FlowDirection != before) label.InvalidateArrange();
+        }
+
+        // Whether a name is cut off in a part that reads the way the name starts. Cut off in a part that reads the other
+        // way, such as the Arabic in "Report" and a long Arabic title, the window's own order already has it right: the
+        // dots stand beside the last letter shown. What a label shows is counted, because nothing reports a cut-off text.
+        private static bool IsCutOffInItsOwnDirection(TextBlock label)
+        {
+            int shown = 0, dots = 0, letters = 0;
+#if NET48 || WINDOWS
+            if (System.Windows.Media.VisualTreeHelper.GetDrawing(label) is not { } picture) return false;
+            Look(picture);
+            void Look(System.Windows.Media.Drawing drawing)
+            {
+                if (drawing is System.Windows.Media.DrawingGroup group) foreach (var part in group.Children) Look(part);
+                else if (drawing is System.Windows.Media.GlyphRunDrawing { GlyphRun.Characters: { } drawn }) foreach (char c in drawn) Count(c);
+            }
+#else
+            foreach (var line in label.TextLayout.TextLines)
+                foreach (var run in line.TextRuns)
+                    foreach (char c in run.Text.Span) Count(c);
+#endif
+            void Count(char c) { if (char.IsLetterOrDigit(c)) shown++; else if (c == Ellipsis) dots++; }
+
+            bool? starts = null, ends = null;
+            foreach (char c in label.Text ?? "")
+            {
+                if (c == Ellipsis) dots--;
+                if (!char.IsLetterOrDigit(c)) continue;
+                letters++;
+                if (!char.IsLetter(c)) continue;
+                starts ??= InRightToLeftBlock(c);
+                if (letters <= shown) ends = InRightToLeftBlock(c);
+            }
+            return (shown < letters || dots > 0) && (ends ?? starts) == starts;
+        }
+
+        // Which ways a name's parts read: one of them, both, or neither for one such as "---". Digits read left to
+        // right, and Arabic ones are set from right to left. Beside letters they follow the letters.
+        private static (bool LeftToRight, bool RightToLeft) Directions(string? name)
+        {
+            bool left = false, right = false, digits = false, arabicDigits = false;
+            foreach (char c in name ?? "")
+                if (char.IsLetter(c)) { if (InRightToLeftBlock(c)) right = true; else left = true; }
+                else if (char.IsDigit(c)) { if (InRightToLeftBlock(c)) arabicDigits = true; else digits = true; }
+            return left || right ? (left, right) : arabicDigits ? (false, true) : (digits, false);
         }
 
         internal static string? Isolate(string? text)
