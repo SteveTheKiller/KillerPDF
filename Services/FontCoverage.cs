@@ -26,10 +26,16 @@ namespace KillerPDF.Services
         // Per-script preference, first match wins. Sans-first throughout, mirroring what Windows
         // itself falls back to, so a saved file looks like the editor did. Every entry is a family
         // that ships with Windows; missing ones are skipped harmlessly at lookup time.
-        private static readonly string[] ChainJapanese  = ["Yu Gothic UI", "Yu Gothic", "Meiryo", "MS Gothic", "Yu Mincho"];
-        private static readonly string[] ChainSimplified = ["Microsoft YaHei", "DengXian", "SimSun"];
-        private static readonly string[] ChainTraditional = ["Microsoft JhengHei", "MingLiU", "PMingLiU"];
-        private static readonly string[] ChainKorean    = ["Malgun Gothic", "Gulim"];
+        // The CJK chains then name the faces Linux systems carry, so text there lands on its own language's face and not on
+        // whichever installed font comes first by name.
+        private static readonly string[] ChainJapanese  = ["Yu Gothic UI", "Yu Gothic", "Meiryo", "MS Gothic", "Yu Mincho",
+            "Noto Sans CJK JP", "Source Han Sans JP", "IPAexGothic", "IPAGothic", "TakaoGothic", "VL Gothic", "Droid Sans Fallback"];
+        private static readonly string[] ChainSimplified = ["Microsoft YaHei", "DengXian", "SimSun",
+            "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Zen Hei", "WenQuanYi Micro Hei", "Droid Sans Fallback"];
+        private static readonly string[] ChainTraditional = ["Microsoft JhengHei", "MingLiU", "PMingLiU",
+            "Noto Sans CJK TC", "Source Han Sans TC", "AR PL UMing TW", "WenQuanYi Zen Hei", "Droid Sans Fallback"];
+        private static readonly string[] ChainKorean    = ["Malgun Gothic", "Gulim",
+            "Noto Sans CJK KR", "Source Han Sans K", "NanumGothic", "UnDotum", "Droid Sans Fallback"];
         private static readonly string[] ChainIndic     = ["Nirmala UI"];
         private static readonly string[] ChainThai      = ["Leelawadee UI", "Tahoma"];
         private static readonly string[] ChainArabic    = ["Segoe UI", "Tahoma", "Traditional Arabic"];

@@ -87,7 +87,8 @@ Check("Distinct Courier families do not use the standard-font alias", () =>
 {
     InstalledFontCatalog.Faces["Courier New"] = [3];
     Require(new InstalledPdfFontResolver().Resolve(Request("CourierCustom")) is null);
-    Require(InstalledFontCatalog.Calls.SequenceEqual(["CourierCustom"]));
+    // The name is also tried split at its capitals, never as Courier New.
+    Require(InstalledFontCatalog.Calls.SequenceEqual(["CourierCustom", "Courier Custom"]));
 });
 Check("Installed requested font takes precedence", () =>
 {
@@ -100,13 +101,13 @@ Check("Missing emoji font uses installed fallback", () =>
 {
     InstalledFontCatalog.Faces["Segoe UI Emoji"] = [2];
     Require(new InstalledPdfFontResolver().Resolve(Request("NotoColorEmoji"))?[0] == 2);
-    Require(InstalledFontCatalog.Calls.SequenceEqual(["NotoColorEmoji", "Segoe UI Emoji"]));
+    Require(InstalledFontCatalog.Calls.SequenceEqual(["NotoColorEmoji", "Noto Color Emoji", "Segoe UI Emoji"]));
 });
 Check("Unrelated fonts do not use emoji fallback", () =>
 {
     InstalledFontCatalog.Faces["Segoe UI Emoji"] = [2];
     Require(new InstalledPdfFontResolver().Resolve(Request("MissingSans")) is null);
-    Require(InstalledFontCatalog.Calls.SequenceEqual(["MissingSans"]));
+    Require(InstalledFontCatalog.Calls.SequenceEqual(["MissingSans", "Missing Sans"]));
 });
 Check("Unavailable fallback remains unavailable", () =>
 {
@@ -119,7 +120,34 @@ Check("Resolved fallback is cached", () =>
     byte[]? first = resolver.Resolve(Request("NotoColorEmoji"));
     Require(first is not null);
     Require(ReferenceEquals(first, resolver.Resolve(Request("NotoColorEmoji"))));
-    Require(InstalledFontCatalog.Calls.Count == 2);
+    Require(InstalledFontCatalog.Calls.Count == 3);   // the name, the name split at its capitals, the fallback; nothing on the second call
+});
+foreach (var (name, ordering, face) in new[]
+{
+    ("MS-Gothic", "Japan1", "Noto Sans CJK JP"), ("MS-Mincho", "Japan1", "Noto Serif CJK JP"),
+    ("SimSun", "GB1", "Noto Serif CJK SC"), ("MicrosoftYaHei", "GB1", "Noto Sans CJK SC"),
+    ("MingLiU", "CNS1", "Noto Serif CJK TC"), ("MalgunGothic", "Korea1", "Noto Sans CJK KR"),
+})
+    Check($"Missing {name} ({ordering}) uses the Linux face {face}", () =>
+    {
+        InstalledFontCatalog.Faces[face] = [5];
+        Require(new InstalledPdfFontResolver().Resolve(new(name, "Adobe", ordering, false))?[0] == 5);
+    });
+Check("A Linux system with only Droid Sans Fallback still draws Japanese", () =>
+{
+    InstalledFontCatalog.Faces["Droid Sans Fallback"] = [6];
+    Require(new InstalledPdfFontResolver().Resolve(new("MS-Gothic", "Adobe", "Japan1", false))?[0] == 6);
+});
+Check("A Windows CJK name without an ordering still gets a CJK face", () =>
+{
+    InstalledFontCatalog.Faces["Noto Sans CJK KR"] = [5];
+    Require(new InstalledPdfFontResolver().Resolve(Request("Gulim"))?[0] == 5);
+});
+Check("A Windows face still comes before a Linux one", () =>
+{
+    InstalledFontCatalog.Faces["Yu Gothic"] = [4];
+    InstalledFontCatalog.Faces["Noto Sans CJK JP"] = [5];
+    Require(new InstalledPdfFontResolver().Resolve(new("MS-Gothic", "Adobe", "Japan1", false))?[0] == 4);
 });
 return failures == 0 ? 0 : 1;
 

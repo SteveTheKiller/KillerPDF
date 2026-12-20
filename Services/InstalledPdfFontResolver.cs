@@ -116,21 +116,43 @@ internal sealed class InstalledPdfFontResolver : IPdfFontResolver
             yield return "Segoe UI Emoji";
 
         bool serif = Contains(name, "min") || Contains(name, "ming")
-            || Contains(name, "song") || Contains(name, "serif");
-        string[] fallbacks = request.Ordering switch
+            || Contains(name, "song") || Contains(name, "serif") || Contains(name, "batang") || Contains(name, "simsun");
+        // The Windows faces first, then the ones Linux systems carry: Noto CJK (Source Han), then the
+        // older families, then Droid Sans Fallback, which covers all four scripts in one face.
+        string[] fallbacks = (request.Ordering is "Japan1" or "GB1" or "CNS1" or "Korea1" ? request.Ordering : CjkOrdering(name)) switch
         {
-            "Japan1" when serif => ["Yu Mincho", "MS Mincho", "Meiryo", "Yu Gothic", "MS Gothic"],
-            "Japan1" => ["Yu Gothic", "Meiryo", "MS Gothic"],
-            "GB1" when serif => ["SimSun", "Microsoft YaHei"],
-            "GB1" => ["Microsoft YaHei", "SimSun"],
-            "CNS1" when serif => ["PMingLiU", "Microsoft JhengHei"],
-            "CNS1" => ["Microsoft JhengHei", "PMingLiU"],
-            "Korea1" when serif => ["Batang", "Malgun Gothic"],
-            "Korea1" => ["Malgun Gothic", "Batang"],
+            "Japan1" when serif => ["Yu Mincho", "MS Mincho", "Meiryo", "Yu Gothic", "MS Gothic",
+                "Noto Serif CJK JP", "Source Han Serif JP", "IPAexMincho", "IPAMincho", "Noto Sans CJK JP", "Droid Sans Fallback"],
+            "Japan1" => ["Yu Gothic", "Meiryo", "MS Gothic",
+                "Noto Sans CJK JP", "Source Han Sans JP", "IPAexGothic", "IPAGothic", "TakaoGothic", "VL Gothic", "Droid Sans Fallback"],
+            "GB1" when serif => ["SimSun", "Microsoft YaHei",
+                "Noto Serif CJK SC", "Source Han Serif SC", "AR PL UMing CN", "Noto Sans CJK SC", "WenQuanYi Zen Hei", "Droid Sans Fallback"],
+            "GB1" => ["Microsoft YaHei", "SimSun",
+                "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Zen Hei", "WenQuanYi Micro Hei", "Droid Sans Fallback"],
+            "CNS1" when serif => ["PMingLiU", "Microsoft JhengHei",
+                "Noto Serif CJK TC", "Source Han Serif TC", "AR PL UMing TW", "Noto Sans CJK TC", "WenQuanYi Zen Hei", "Droid Sans Fallback"],
+            "CNS1" => ["Microsoft JhengHei", "PMingLiU",
+                "Noto Sans CJK TC", "Source Han Sans TC", "WenQuanYi Zen Hei", "WenQuanYi Micro Hei", "Droid Sans Fallback"],
+            "Korea1" when serif => ["Batang", "Malgun Gothic",
+                "Noto Serif CJK KR", "Source Han Serif K", "UnBatang", "NanumMyeongjo", "Noto Sans CJK KR", "Droid Sans Fallback"],
+            "Korea1" => ["Malgun Gothic", "Batang",
+                "Noto Sans CJK KR", "Source Han Sans K", "NanumGothic", "UnDotum", "Droid Sans Fallback"],
             _ => []
         };
         foreach (string family in fallbacks)
             if (!family.Equals(name, StringComparison.OrdinalIgnoreCase)) yield return family;
+    }
+
+    // The script a Windows CJK face is for, when a font names one without saying its character collection.
+    private static string? CjkOrdering(string name)
+    {
+        string flat = name.Replace(" ", "", StringComparison.Ordinal);
+        bool Any(params string[] parts) => parts.Any(part => flat.Contains(part, StringComparison.OrdinalIgnoreCase));
+        if (Any("MSGothic", "MSPGothic", "MSUIGothic", "MSMincho", "MSPMincho", "YuGothic", "YuMincho", "Meiryo", "BIZUD")) return "Japan1";
+        if (Any("MalgunGothic", "Batang", "Gulim", "Dotum", "Gungsuh")) return "Korea1";
+        if (Any("MingLiU", "JhengHei", "DFKai")) return "CNS1";
+        if (Any("SimSun", "SimHei", "YaHei", "KaiTi", "FangSong", "DengXian", "NSimSun")) return "GB1";
+        return null;
     }
 
     private static string NormalizeFamily(string value)

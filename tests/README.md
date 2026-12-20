@@ -37,6 +37,9 @@ dotnet run --project Check.csproj -c Release -p:RepositoryRoot="C:\path\to\Kille
 
 Every check must print `PASS`, and the process must exit with code zero.
 
+Run it on Linux (WSL is fine). On Windows the Helvetica, Times and Courier checks read the real faces from
+the Windows font folder instead of the substitute catalog, so they fail there.
+
 ## Crash report dialog
 
 After a normal Debug build, use PowerShell 7 on .NET 10 with STA enabled:
