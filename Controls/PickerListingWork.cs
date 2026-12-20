@@ -31,8 +31,13 @@ namespace KillerPDF.Controls
         private async Task CompleteAsync<T>(CancellationTokenSource request, Func<CancellationToken, T> read,
             Func<T, CancellationToken, Task> publish, Action<Exception> failed)
         {
+            // Two clocks, kept apart. The request token ends only when a newer request replaces this
+            // one; the deadline also ends when the read itself runs past RequestTimeout. The deadline
+            // starts when the read starts, so time spent waiting for a slot or a thread on a busy
+            // machine is not charged to it, and a read that finished always wins, even when the
+            // deadline lapses before its result is collected.
             var token = request.Token;
-            request.CancelAfter(RequestTimeout);
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
             try
             {
                 await _workers.WaitAsync(token);
@@ -45,22 +50,32 @@ namespace KillerPDF.Controls
                 {
                     reading = Task.Run(() =>
                     {
-                        try { token.ThrowIfCancellationRequested(); return read(token); }
+                        try
+                        {
+                            deadline.CancelAfter(RequestTimeout);
+                            deadline.Token.ThrowIfCancellationRequested();
+                            return read(deadline.Token);
+                        }
                         finally { ReleaseSlot(); }
                     });
                 }
                 catch { ReleaseSlot(); throw; }
-                var finished = await Task.WhenAny(reading, Task.Delay(Timeout.Infinite, token));
-                if (!ReferenceEquals(finished, reading)) ReleaseSlot();
-                token.ThrowIfCancellationRequested();
+                await Task.WhenAny(reading, Task.Delay(Timeout.Infinite, deadline.Token));
+                if (!reading.IsCompleted)
+                {
+                    ReleaseSlot();
+                    throw new OperationCanceledException(deadline.Token);
+                }
                 T result = await reading;
-                // The deadline is for the read; the listing is in, so showing it is no longer on the clock.
-                request.CancelAfter(Timeout.InfiniteTimeSpan);
+                // Showing a listing that is in is never on the read's clock; only a newer request stops it.
                 if (!_closed && ReferenceEquals(_pending, request)) await publish(result, token);
             }
             catch (OperationCanceledException)
             {
-                if (!_closed && ReferenceEquals(_pending, request)) failed(new TimeoutException(new Win32Exception(1460).Message));
+                // A newer request or Cancel() replaced this one: nothing to report. Otherwise the read
+                // outlasted its deadline.
+                if (!_closed && !token.IsCancellationRequested && ReferenceEquals(_pending, request))
+                    failed(new TimeoutException(new Win32Exception(1460).Message));
             }
             catch (Exception error)
             {

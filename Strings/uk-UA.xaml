@@ -1268,6 +1268,9 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_QA_Documents">Документи</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Завантаження</sys:String>
     <sys:String x:Key="Str_QA_Home">Домашня папка</sys:String>
+    <sys:String x:Key="Str_QA_Music">Музика</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Відео</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Локальний диск</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Зображення</sys:String>
     <sys:String x:Key="Str_Sum_Counts">Папок: {0}, файлів: {1}</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Нещодавні розташування</sys:String>

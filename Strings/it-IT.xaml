@@ -1290,6 +1290,9 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_QA_Documents">Documenti</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Download</sys:String>
     <sys:String x:Key="Str_QA_Home">Home</sys:String>
+    <sys:String x:Key="Str_QA_Music">Musica</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Video</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Disco locale</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Immagini</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} cartella/e, {1} file</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Posizioni recenti</sys:String>

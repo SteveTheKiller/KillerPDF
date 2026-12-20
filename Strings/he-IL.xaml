@@ -1279,6 +1279,9 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_QA_Documents">מסמכים</sys:String>
     <sys:String x:Key="Str_QA_Downloads">הורדות</sys:String>
     <sys:String x:Key="Str_QA_Home">בית</sys:String>
+    <sys:String x:Key="Str_QA_Music">מוזיקה</sys:String>
+    <sys:String x:Key="Str_QA_Videos">סרטונים</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">דיסק מקומי</sys:String>
     <sys:String x:Key="Str_QA_Pictures">תמונות</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} תיקיות, {1} קבצים</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">מיקומים אחרונים</sys:String>

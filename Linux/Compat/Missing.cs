@@ -22,6 +22,8 @@ global using RelativeSource = System.Windows.Data.RelativeSource;
 global using RelativeSourceMode = System.Windows.Data.RelativeSourceMode;
 global using RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior;
 global using Setter = KillerFamily.Compat.Setter;
+global using TextBlockAutomationPeer = KillerFamily.Compat.ElementPeer;
+global using IInvokeProvider = Avalonia.Automation.Provider.IInvokeProvider;
 global using Visual3D = System.Windows.Media.Media3D.Visual3D;
 using System.Windows;
 using Avalonia.VisualTree;
@@ -38,6 +40,12 @@ namespace System.Windows.Automation
 }
 namespace KillerFamily.Compat
 {
+    /// <summary>WPF's element peer as one of Avalonia's own (Kit/Compat/Elements.cs).</summary>
+    public class ElementPeer(Avalonia.Controls.Control owner) : Avalonia.Automation.Peers.ControlAutomationPeer(owner)
+    {
+        /// <summary>Avalonia finds a pattern by the interfaces a peer implements; this one is only asked by the peers themselves.</summary>
+        public virtual object? GetPattern(System.Windows.Automation.Peers.PatternInterface pattern) => null;
+    }
     public enum KernelType { Gaussian, Box }
     public enum RenderingBias { Performance, Quality }
     public static class DataFormats { public const string UnicodeText = "UnicodeText"; }

@@ -1256,6 +1256,9 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_QA_Documents">Dokumente</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Downloads</sys:String>
     <sys:String x:Key="Str_QA_Home">Start</sys:String>
+    <sys:String x:Key="Str_QA_Music">Musik</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Videos</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Lokaler Datenträger</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Bilder</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} Ordner, {1} Datei(en)</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Zuletzt besuchte Orte</sys:String>

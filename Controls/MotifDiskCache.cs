@@ -32,7 +32,7 @@ namespace KillerPDF.Controls
                 if (_rootSet) return _root;
                 string app = DialogChrome.AppName;
                 return string.IsNullOrWhiteSpace(app) ? null
-                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), app, "Motif");
+                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify), app, "Motif");
             }
             set { _root = value; _rootSet = true; }
         }
@@ -42,24 +42,35 @@ namespace KillerPDF.Controls
         internal static bool Exists(string version, string key, string layer)
             => Folder(version) is { } folder && File.Exists(Path.Combine(folder, $"{key}.{layer}.png"));
 
-        /// <summary>Reads one layer into a new array of width*height*bytesPerPixel, or null on any miss.</summary>
+        /// <summary>Reads one layer into a new array of width*height*bytesPerPixel, or null on any miss. A file that opens
+        /// but is not that picture is deleted, because <see cref="Write"/> never replaces a file that is there and the
+        /// layer would be rendered again on every run. A file that will not open is left alone.</summary>
         internal static byte[]? TryRead(string version, string key, string layer, int width, int height, int bytesPerPixel)
         {
+            string? damaged = null;
             try
             {
                 if (Folder(version) is not { } folder) return null;
                 string path = Path.Combine(folder, $"{key}.{layer}.png");
                 if (!File.Exists(path)) return null;
                 using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                damaged = path;   // until it proves to be the picture asked for
                 var decoder = new PngBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad);
                 var frame = decoder.Frames[0];
                 var expected = bytesPerPixel == 4 ? PixelFormats.Bgra32 : PixelFormats.Gray8;
                 if (frame.PixelWidth != width || frame.PixelHeight != height || frame.Format != expected) return null;
                 var pixels = new byte[width * height * bytesPerPixel];
                 frame.CopyPixels(pixels, width * bytesPerPixel, 0);
+                damaged = null;
                 return pixels;
             }
+            // A failed read or too little memory says nothing about the file itself.
+            catch (Exception ex) when (ex is IOException or OutOfMemoryException) { damaged = null; return null; }
             catch (Exception) { return null; }
+            finally
+            {
+                if (damaged is not null) try { File.Delete(damaged); } catch (Exception) { }
+            }
         }
 
         /// <summary>Saves one layer; failures are ignored (the next run renders again).</summary>

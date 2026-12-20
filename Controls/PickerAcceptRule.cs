@@ -32,6 +32,9 @@ namespace KillerPDF.Controls
         // Path.IsPathFullyQualified does not exist on .NET Framework, which the apps target.
         private static bool IsFullyQualified(string path)
         {
+#if !(NET48 || WINDOWS)
+            return Path.IsPathFullyQualified(path);
+#else
             if (path.StartsWith(@"\\") || path.StartsWith("//"))
             {
                 // \\server\share at least: a bare \\ or \\server names no place to resolve.
@@ -39,6 +42,7 @@ namespace KillerPDF.Controls
                 return parts.Length >= 2 && parts[0].Length > 0 && parts[1].Length > 0;
             }
             return path.Length >= 3 && char.IsLetter(path[0]) && path[1] == ':' && (path[2] == '\\' || path[2] == '/');
+#endif
         }
     }
 }

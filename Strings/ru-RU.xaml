@@ -1295,6 +1295,9 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_QA_Documents">Документы</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Загрузки</sys:String>
     <sys:String x:Key="Str_QA_Home">Домашняя папка</sys:String>
+    <sys:String x:Key="Str_QA_Music">Музыка</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Видео</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Локальный диск</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Изображения</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} папка(и), {1} файл(ы)</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Недавние места</sys:String>

@@ -317,6 +317,7 @@ namespace KillerPDF
             StartupTrace.Mark("Stale temporary-file cleanup complete");
             AppTheme.Configure();
             ThemeManager.Initialize();
+            ThemeFollowUp.Initialize();
             FilmGrain.Initialize();   // Services/FilmGrain.cs - after the theme, before any window
             Controls.AltDrag.Register();   // Alt+left-drag moves any window, Alt+right-drag resizes it (family)
             StartupTrace.Mark("Theme initialized");

@@ -1269,6 +1269,9 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_QA_Documents">दस्तावेज़</sys:String>
     <sys:String x:Key="Str_QA_Downloads">डाउनलोड</sys:String>
     <sys:String x:Key="Str_QA_Home">होम</sys:String>
+    <sys:String x:Key="Str_QA_Music">संगीत</sys:String>
+    <sys:String x:Key="Str_QA_Videos">वीडियो</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">स्थानीय डिस्क</sys:String>
     <sys:String x:Key="Str_QA_Pictures">चित्र</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} फ़ोल्डर, {1} फ़ाइलें</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">हाल के स्थान</sys:String>

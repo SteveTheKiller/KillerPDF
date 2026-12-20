@@ -9,6 +9,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:a11y="clr-namespace:KillerFamily.Accessibility"
         xmlns:kui="clr-namespace:KillerPDF.Controls"
+        xmlns:svc="clr-namespace:KillerPDF.Services"
         xmlns:theme="clr-namespace:KillerFamily.Theming"
         Title="KillerPDF"
         Width="720" Height="520" MinWidth="560" MinHeight="420"
@@ -548,13 +549,13 @@
                         </ListBox.ContextMenu>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal" Style="{StaticResource PickerRowContent}">
-                                    <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
+                                <DockPanel Style="{StaticResource PickerRowContent}">
+                                    <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
                                            Margin="0,0,8,0" SnapsToDevicePixels="True"
                                            RenderOptions.BitmapScalingMode="NearestNeighbor"/>
-                                    <TextBlock Text="{Binding Label}" FontFamily="{DynamicResource UiFont}" FontSize="12" VerticalAlignment="Center"
+                                    <TextBlock Text="{Binding Label, Converter={x:Static svc:BidiText.Converter}}" FontFamily="{DynamicResource UiFont}" FontSize="12" VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
+                                </DockPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
@@ -609,7 +610,7 @@
                                     <Image Source="{Binding Icon}" Width="16" Height="16"
                                            VerticalAlignment="Center" Margin="0,0,6,0" SnapsToDevicePixels="True"
                                            RenderOptions.BitmapScalingMode="NearestNeighbor"/>
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TreeName}"
+                                    <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" Style="{StaticResource TreeName}"
                                                ToolTip="{Binding Path}"/>
                                 </StackPanel>
                             </HierarchicalDataTemplate>

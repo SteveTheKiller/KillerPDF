@@ -10,6 +10,7 @@
                     xmlns:a11y="clr-namespace:KillerFamily.Accessibility"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:kui="clr-namespace:KillerPDF.Controls"
+                    xmlns:svc="clr-namespace:KillerPDF.Services"
                     xmlns:snap="clr-namespace:KillerFamily.Windowing"
                     xmlns:cm="clr-namespace:System.ComponentModel;assembly=System"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
@@ -2721,11 +2722,12 @@
          span the scrollbar column and row and the bars draw above them, so the shadow runs
          underneath the scrollbars out to the pane edges. List spacing belongs in the
          ScrollViewer's Padding, inside the scrolling content, so the shadow is not inset by it.
-         EdgeFadeOpacity is 0 on 98SE, which has no shadows. -->
+         EdgeShadowOpacity is the shadow's strength: full by default, less on Light, whose pale
+         page the same black turned mid-gray, and 0 on 98SE, which has no shadows. -->
     <kui:ScrollEdgeVisibilityConverter x:Key="ScrollEdgeVisibility"/>
     <Style x:Key="ScrollCueBase" TargetType="Border">
         <Setter Property="IsHitTestVisible" Value="False"/>
-        <Setter Property="Opacity" Value="{DynamicResource EdgeFadeOpacity}"/>
+        <Setter Property="Opacity" Value="{DynamicResource EdgeShadowOpacity}"/>
         <Setter Property="Panel.ZIndex" Value="99"/>
     </Style>
     <!-- The top cue draws no rule of its own: under a content border, a 1px rule along the
@@ -3167,14 +3169,16 @@
 
     <!-- LIST view row: real 16px shell icon + name, sized so columns line up when the panel
          wraps vertically. Fixed Width is what makes the columns even; without it every column
-         is as wide as its longest name and the grid looks ragged. -->
+         is as wide as its longest name and the grid looks ragged. The name gets the width that
+         is left, so a long one ends in "..." instead of being cut off mid-letter, or losing its
+         beginning when it reads against the window's direction. -->
     <DataTemplate x:Key="RowTemplate">
-        <StackPanel Orientation="Horizontal" Style="{StaticResource PickerRowContent}" Width="210">
-            <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
+        <DockPanel Style="{StaticResource PickerRowContent}" Width="210">
+            <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
                    Margin="0,0,8,0" SnapsToDevicePixels="True"
                    RenderOptions.BitmapScalingMode="NearestNeighbor"/>
-            <TextBlock Text="{Binding Name}" Style="{StaticResource PickerName}"/>
-        </StackPanel>
+            <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" Style="{StaticResource PickerName}"/>
+        </DockPanel>
     </DataTemplate>
 
     <!-- ICONS view: 32px icon above a centered, wrapping name. Genuinely different from the
@@ -3184,7 +3188,7 @@
         <StackPanel Style="{StaticResource PickerRowContent}" Width="{DynamicResource PickerIconContentWidth}">
             <Image Source="{Binding IconLarge}" Width="{DynamicResource PickerIconSize}" Height="{DynamicResource PickerIconSize}"
                    HorizontalAlignment="Center" Margin="0,2,0,4" SnapsToDevicePixels="True"/>
-            <TextBlock Text="{Binding Name}" Style="{StaticResource PickerName}"
+            <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" Style="{StaticResource PickerName}"
                        TextWrapping="Wrap" TextAlignment="Center" MaxHeight="30"
                        HorizontalAlignment="Center"/>
         </StackPanel>
@@ -3198,14 +3202,15 @@
                 <ColumnDefinition Width="80"/>
                 <ColumnDefinition Width="150"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
+            <DockPanel Grid.Column="0">
+                <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
                        Margin="0,0,8,0" SnapsToDevicePixels="True"
                        RenderOptions.BitmapScalingMode="NearestNeighbor"/>
-                <TextBlock Text="{Binding Name}" Style="{StaticResource PickerName}"/>
-            </StackPanel>
-            <TextBlock Grid.Column="1" Text="{Binding SizeLabel}" Style="{StaticResource PickerMeta}" TextAlignment="Right" Margin="0,0,10,0"/>
-            <TextBlock Grid.Column="2" Text="{Binding ModifiedLabel}" Style="{StaticResource PickerMeta}" Margin="10,0,0,0"/>
+                <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" Style="{StaticResource PickerName}"/>
+            </DockPanel>
+            <!-- The marks keep "78 KB" and the date before its time in a right-to-left window. -->
+            <TextBlock Grid.Column="1" Text="{Binding SizeLabel, Converter={x:Static svc:BidiText.NumberConverter}}" Style="{StaticResource PickerMeta}" TextAlignment="Right" Margin="0,0,10,0"/>
+            <TextBlock Grid.Column="2" Text="{Binding ModifiedLabel, Converter={x:Static svc:BidiText.NumberConverter}}" Style="{StaticResource PickerMeta}" Margin="10,0,0,0"/>
         </Grid>
     </DataTemplate>
 
@@ -3216,9 +3221,10 @@
          the pane scrolls HORIZONTALLY - Explorer's List view. Vertical
          orientation is what makes it wrap downward-then-across; the ListBox must also have
          VerticalScrollBarVisibility="Disabled" or the panel gets infinite height and never
-         wraps at all. ItemHeight keeps the columns aligned. -->
+         wraps at all. ItemHeight keeps the columns aligned: 16 for the icon and the text line
+         plus PickerRow's 12 of padding and margin. At 26 the tails of g and j were cut off. -->
     <ItemsPanelTemplate x:Key="PanelListCols">
-        <WrapPanel Orientation="Vertical" ItemHeight="26"/>
+        <WrapPanel Orientation="Vertical" ItemHeight="28"/>
     </ItemsPanelTemplate>
 
     <!-- ICONS view: left-to-right, wrapping down, scrolls vertically. -->

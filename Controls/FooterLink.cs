@@ -2,8 +2,18 @@
 using System;
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Automation.Provider;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+#if NET48 || WINDOWS
+using LinkPeer = System.Windows.Automation.Peers.AutomationPeer;
+using LinkPeerKind = System.Windows.Automation.Peers.AutomationControlType;
+#else
+using LinkPeer = Avalonia.Automation.Peers.AutomationPeer;
+using LinkPeerKind = Avalonia.Automation.Peers.AutomationControlType;
+#endif
 
 namespace KillerFamily.Controls
 {
@@ -39,8 +49,8 @@ namespace KillerFamily.Controls
 
         /// <summary>The resource a pressed link takes its color from, and the color when no theme has it.</summary>
         public const string PressedBrushKey = "DangerRed";
-        private static readonly System.Windows.Media.Brush PressedFallback =
-            (System.Windows.Media.Brush)new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xE0, 0x44, 0x44)).GetAsFrozen();
+        private static readonly Brush PressedFallback =
+            (Brush)new SolidColorBrush(Color.FromRgb(0xE0, 0x44, 0x44)).GetAsFrozen();
 
         public static readonly DependencyProperty IsLinkProperty = DependencyProperty.RegisterAttached(
             "IsLink", typeof(bool), typeof(FooterLink), new PropertyMetadata(false, OnIsLinkChanged));
@@ -94,7 +104,7 @@ namespace KillerFamily.Controls
             el.PreviewMouseLeftButtonDown -= OnDown;
             el.PreviewMouseLeftButtonUp -= OnUp;
             el.KeyDown -= OnKey;
-            if (!(bool)e.NewValue) { el.ClearValue(UIElement.FocusableProperty); return; }
+            if (!(bool)e.NewValue) { el.ClearValue(UIElement.FocusableProperty); el.ClearValue(FrameworkElement.CursorProperty); return; }
             el.Cursor = Cursors.Hand;
             el.Focusable = true;
             el.MouseEnter += OnEnter;
@@ -109,8 +119,7 @@ namespace KillerFamily.Controls
         {
             if (e.Key is not (Key.Enter or Key.Space) || Keyboard.Modifiers != ModifierKeys.None) return;
             e.Handled = true;
-            var el = (FrameworkElement)sender;
-            el.RaiseEvent(new RoutedEventArgs(ClickEvent, el));
+            Click((FrameworkElement)sender);
         }
 
         private static void OnNavigateUriChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -164,14 +173,18 @@ namespace KillerFamily.Controls
             // own value and clears it again.
             bool inherits = ReferenceEquals(text.ReadLocalValue(TextBlock.ForegroundProperty), DependencyProperty.UnsetValue)
                 || (bool)text.GetValue(RedIsLocalProperty);
-            var color = pressed ? el.TryFindResource(PressedBrushKey) as System.Windows.Media.Brush ?? PressedFallback
-                : over ? el.TryFindResource(HoverBrushKey) as System.Windows.Media.Brush
+            var color = pressed ? el.TryFindResource(PressedBrushKey) as Brush ?? PressedFallback
+                : over ? el.TryFindResource(HoverBrushKey) as Brush
                 : null;
             if (color != null && inherits) { text.SetValue(RedIsLocalProperty, true); text.Foreground = color; }
             else if (color != null) text.SetCurrentValue(TextBlock.ForegroundProperty, color);
             else if (inherits) { text.ClearValue(RedIsLocalProperty); text.ClearValue(TextBlock.ForegroundProperty); }
             else text.InvalidateProperty(TextBlock.ForegroundProperty);
         }
+
+        /// <summary>Raises <see cref="ClickEvent"/> as a click would: what Enter, Space and UI Automation's
+        /// Invoke do on a link.</summary>
+        internal static void Click(UIElement el) => el.RaiseEvent(new RoutedEventArgs(ClickEvent, el));
 
         // No registered handler or a failed shell launch must not take the window down.
         private static void Navigate(object sender, RoutedEventArgs e)
@@ -180,6 +193,39 @@ namespace KillerFamily.Controls
             try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true }); }
             catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException) { }
             e.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// The TextBlock a footer link is written with. It draws exactly as a TextBlock; the difference is
+    /// what UI Automation sees: a hyperlink named by its text that Invoke clicks, where a plain
+    /// TextBlock reads as text a screen reader can't act on. Set <see cref="FooterLink.IsLink"/> on it
+    /// as on any TextBlock.
+    /// </summary>
+    public class LinkText : TextBlock
+    {
+        protected override LinkPeer OnCreateAutomationPeer() => new LinkTextPeer(this);
+
+        private sealed class LinkTextPeer : TextBlockAutomationPeer, IInvokeProvider
+        {
+            public LinkTextPeer(LinkText owner) : base(owner) { }
+
+            protected override LinkPeerKind GetAutomationControlTypeCore()
+                => LinkPeerKind.Hyperlink;
+
+            protected override string GetClassNameCore() => nameof(LinkText);
+
+            // A link is a control a screen reader stops on, unlike body text.
+            protected override bool IsControlElementCore() => true;
+
+            public override object? GetPattern(PatternInterface patternInterface)
+                => patternInterface == PatternInterface.Invoke ? this : base.GetPattern(patternInterface);
+
+            void IInvokeProvider.Invoke()
+            {
+                if (!IsEnabled()) throw new System.Windows.Automation.ElementNotEnabledException();
+                FooterLink.Click((UIElement)Owner);
+            }
         }
     }
 }

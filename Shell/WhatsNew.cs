@@ -88,8 +88,14 @@ namespace KillerPDF.Shell
         {
             WhatsNewTitle.Text = string.Format(CultureInfo.CurrentCulture, WhatsNewText("Str_WhatsNew_Title","What's new in {0}"), notes.Version);
             WhatsNewList.Children.Clear();
+            // The notes are English in every language, so they read left to right even in a window a
+            // right-to-left language has turned. The translated headings keep the window's direction.
             if (notes.Summary.Length > 0)
-                WhatsNewList.Children.Add(NoteText(notes.Summary, "TextBrush", new Thickness(0, 0, 0, 10)));
+            {
+                var summary = NoteText(notes.Summary, "TextBrush", new Thickness(0, 0, 0, 10));
+                summary.FlowDirection = FlowDirection.LeftToRight;
+                WhatsNewList.Children.Add(summary);
+            }
             bool first = notes.Summary.Length == 0;
             foreach (ReleaseNotes.Section section in notes.Sections)
             {
@@ -105,7 +111,7 @@ namespace KillerPDF.Shell
                 first = false;
                 foreach (string item in section.Items)
                 {
-                    var row = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+                    var row = new Grid { Margin = new Thickness(0, 0, 0, 5), FlowDirection = FlowDirection.LeftToRight };
                     row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(14) });
                     row.ColumnDefinitions.Add(new ColumnDefinition());
                     row.Children.Add(NoteText("•", "PrimaryBrush", new Thickness(0)));
@@ -138,7 +144,8 @@ namespace KillerPDF.Shell
         /// stay off behind it. Esc closes it; Tab, Space and the scroll keys reach the card.</summary>
         private bool WhatsNewOwnsKey(KeyEventArgs e)
         {
-            if (WhatsNewOverlay.Visibility != Visibility.Visible) return false;
+            // Once the card is fading out it is closed, so keys go back to the app during the fade.
+            if (WhatsNewOverlay.Visibility != Visibility.Visible || _overlayFadesOut.ContainsKey(WhatsNewOverlay)) return false;
             if (e.Key == Key.Escape) { CloseWhatsNew(); e.Handled = true; }
             return true;
         }

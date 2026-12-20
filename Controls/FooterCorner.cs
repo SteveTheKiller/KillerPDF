@@ -63,8 +63,10 @@ namespace KillerFamily.Controls
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             row.SetResourceReference(MarginProperty, "FooterCornerPadding");
 
-            var divider = new Border { Width = 1, Height = 14, Margin = new Thickness(5, 0, 8, 0), IsHitTestVisible = false };
-            divider.SetResourceReference(Border.BackgroundProperty, "CardBorderBrush");
+            // The footer's own text color, dimmed. The card and pane edge colors are picked against a card, and
+            // each one disappears into some theme's footer (Light, Malaise, Decay, Sepulchre).
+            var divider = new Border { Width = 1, Height = 14, Margin = new Thickness(5, 0, 8, 0), Opacity = 0.4, IsHitTestVisible = false };
+            divider.SetResourceReference(Border.BackgroundProperty, "TextFooter");
             divider.SetResourceReference(VisibilityProperty, "FooterVersionDividerVisibility");
             row.Children.Add(divider);
 
@@ -92,7 +94,7 @@ namespace KillerFamily.Controls
 
         private static TextBlock Text(double gap)
         {
-            var text = new TextBlock { Opacity = 0.75, FontSize = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, gap, 0) };
+            var text = new LinkText { Opacity = 0.75, FontSize = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, gap, 0) };
             TextOptions.SetTextFormattingMode(text, TextFormattingMode.Ideal);
             text.SetResourceReference(TextBlock.ForegroundProperty, "TextFooter");
             text.SetResourceReference(TextBlock.FontFamilyProperty, "BrandSansFont");

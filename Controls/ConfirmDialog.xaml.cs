@@ -1,5 +1,8 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 
 
 namespace KillerPDF.Controls
@@ -76,13 +79,13 @@ namespace KillerPDF.Controls
 
             if (!string.IsNullOrEmpty(check1Label))
             {
-                Check1.Content = new System.Windows.Controls.TextBlock { Text = check1Label, TextWrapping = TextWrapping.Wrap };
+                Check1.Content = new TextBlock { Text = check1Label, TextWrapping = TextWrapping.Wrap };
                 Check1.IsChecked = check1Initial;
                 Check1.Visibility = Visibility.Visible;
             }
             if (!string.IsNullOrEmpty(check2Label))
             {
-                Check2.Content = new System.Windows.Controls.TextBlock { Text = check2Label, TextWrapping = TextWrapping.Wrap };
+                Check2.Content = new TextBlock { Text = check2Label, TextWrapping = TextWrapping.Wrap };
                 Check2.IsChecked = check2Initial;
                 Check2.Visibility = Visibility.Visible;
             }
@@ -123,7 +126,7 @@ namespace KillerPDF.Controls
         /// the dialog unconfirmed with <see cref="Choice"/> set to <paramref name="id"/>.</summary>
         public void AddChoice(string id, string label)
         {
-            var button = new System.Windows.Controls.Button
+            var button = new Button
             {
                 Content = label,
                 Style = (Style)FindResource("SurfaceButton"),
@@ -152,10 +155,12 @@ namespace KillerPDF.Controls
         // and red words over the theme's button face; on hover and press it fills with the red and the words take
         // whichever of white or near-black reads on it. 98SE's beveled gray button keeps its face and edge, and the
         // red is the words alone. OutlineButton's template reads its brushes by key, so the button's own resources
-        // answer those keys. The dialog is modal, so the theme can't change under it.
-        private static void PaintDanger(System.Windows.Controls.Button button)
+        // answer those keys. The dialog is modal, so the theme can't change under it. A Windows contrast theme keeps
+        // its own colors: no red, and the button stays the plain outline one.
+        private static void PaintDanger(Button button)
         {
-            if (button.TryFindResource("DangerRed") is not System.Windows.Media.SolidColorBrush red) return;
+            if (KillerFamily.Accessibility.HighContrastResources.GetIsActive(button) || SystemParameters.HighContrast) return;
+            if (button.TryFindResource("DangerRed") is not SolidColorBrush red) return;
             var words = OnRed(red.Color);
             if (button.TryFindResource("UseDialogCaption") is true)
             {
@@ -163,11 +168,11 @@ namespace KillerPDF.Controls
                 button.Resources["OutlineHoverTextBrush"] = red;
                 return;
             }
-            System.Windows.Media.Color c = red.Color;
-            var pressed = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(c.A,
+            Color c = red.Color;
+            var pressed = new SolidColorBrush(Color.FromArgb(c.A,
                 (byte)(c.R * 0.72), (byte)(c.G * 0.72), (byte)(c.B * 0.72)));
             pressed.Freeze();
-            if (button.TryFindResource("ButtonFaceBrush") is System.Windows.Media.Brush face)
+            if (button.TryFindResource("ButtonFaceBrush") is Brush face)
                 button.Resources["OutlineFaceBrush"] = face;
             button.Resources["OutlineRestBrush"] = red;
             button.Resources["OutlineTextBrush"] = red;
@@ -177,14 +182,14 @@ namespace KillerPDF.Controls
         }
 
         // White or near-black, whichever has the higher contrast on the danger red.
-        private static System.Windows.Media.Brush OnRed(System.Windows.Media.Color c)
+        private static Brush OnRed(Color c)
         {
             static double Channel(byte v) { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : System.Math.Pow((s + 0.055) / 1.055, 2.4); }
             double l = 0.2126 * Channel(c.R) + 0.7152 * Channel(c.G) + 0.0722 * Channel(c.B);
-            var dark = System.Windows.Media.Color.FromRgb(0x14, 0x14, 0x14);
+            var dark = Color.FromRgb(0x14, 0x14, 0x14);
             double darkL = 0.2126 * Channel(dark.R) + 0.7152 * Channel(dark.G) + 0.0722 * Channel(dark.B);
-            if (1.05 / (l + 0.05) >= (l + 0.05) / (darkL + 0.05)) return System.Windows.Media.Brushes.White;
-            var onRed = new System.Windows.Media.SolidColorBrush(dark);
+            if (1.05 / (l + 0.05) >= (l + 0.05) / (darkL + 0.05)) return Brushes.White;
+            var onRed = new SolidColorBrush(dark);
             onRed.Freeze();
             return onRed;
         }
@@ -210,18 +215,18 @@ namespace KillerPDF.Controls
             FitHeading();
             FitCheckLabels();
             bool confirmation = CancelButton.Visibility == Visibility.Visible;
-            System.Windows.Media.Brush brush;
+            Brush brush;
             if (confirmation)
             {
-                var card = TryFindResource("BackgroundBrush") as System.Windows.Media.SolidColorBrush;
+                var card = TryFindResource("BackgroundBrush") as SolidColorBrush;
                 bool light = card != null && card.Color.R * 0.299 + card.Color.G * 0.587 + card.Color.B * 0.114 > 140;
-                brush = new System.Windows.Media.SolidColorBrush(light
-                    ? System.Windows.Media.Color.FromRgb(176, 112, 0)
-                    : System.Windows.Media.Color.FromRgb(255, 190, 80));
+                brush = new SolidColorBrush(light
+                    ? Color.FromRgb(176, 112, 0)
+                    : Color.FromRgb(255, 190, 80));
             }
             else
             {
-                brush = TryFindResource("PrimaryBrush") as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Gray;
+                brush = TryFindResource("PrimaryBrush") as Brush ?? Brushes.Gray;
             }
             NoticeGlyph.Text = confirmation ? "!" : "i";
             NoticeGlyph.Foreground = brush;
@@ -234,7 +239,7 @@ namespace KillerPDF.Controls
         private void FitCheckLabels()
         {
             foreach (var box in new[] { Check1, Check2 })
-                if (box.Content is System.Windows.Controls.TextBlock label && box.Parent is FrameworkElement body)
+                if (box.Content is TextBlock label && box.Parent is FrameworkElement body)
                 {
                     double room = double.IsInfinity(body.MaxWidth) ? body.ActualWidth : body.MaxWidth;
                     if (room > 0) label.MaxWidth = System.Math.Max(80, room - box.Margin.Left - box.Margin.Right - 40);
@@ -261,8 +266,8 @@ namespace KillerPDF.Controls
             string line = HeadingText.Text ?? "";
             if (line.Length > 90)
             {
-                HeadingText.ClearValue(System.Windows.Controls.TextBlock.FontFamilyProperty);
-                HeadingText.ClearValue(System.Windows.Media.TextOptions.TextFormattingModeProperty);
+                HeadingText.ClearValue(TextBlock.FontFamilyProperty);
+                HeadingText.ClearValue(TextOptions.TextFormattingModeProperty);
                 HeadingText.FontSize = 13;
             }
             else if (NamesAFile(line) || !LacquerCovers(line))
@@ -271,9 +276,9 @@ namespace KillerPDF.Controls
                 // Cyrillic) goes whole into the interface font instead of mixing two faces.
                 // The 18 px size and the 4 px lift are tuned for Lacquer's small, low-sitting letters;
                 // in the interface font they make a line that is too big and rides above the ring.
-                // 14 px with the first line centred on the 28 px ring.
-                HeadingText.ClearValue(System.Windows.Controls.TextBlock.FontFamilyProperty);
-                HeadingText.ClearValue(System.Windows.Media.TextOptions.TextFormattingModeProperty);
+                // 14 px with the first line centered on the 28 px ring.
+                HeadingText.ClearValue(TextBlock.FontFamilyProperty);
+                HeadingText.ClearValue(TextOptions.TextFormattingModeProperty);
                 HeadingText.FontSize = 14;
                 HeadingText.Margin = new Thickness(0, 4, 0, 4);
             }
@@ -287,9 +292,9 @@ namespace KillerPDF.Controls
 
         private bool LacquerCovers(string text)
         {
-            if (TryFindResource("WordmarkAccentFont") is not System.Windows.Media.FontFamily lacquer
-                || !new System.Windows.Media.Typeface(lacquer, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal)
-                    .TryGetGlyphTypeface(out System.Windows.Media.GlyphTypeface face)) return false;
+            if (TryFindResource("WordmarkAccentFont") is not FontFamily lacquer
+                || !new Typeface(lacquer, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal)
+                    .TryGetGlyphTypeface(out GlyphTypeface face)) return false;
             foreach (char c in text)
                 if (!char.IsWhiteSpace(c) && !face.CharacterToGlyphMap.ContainsKey(c)) return false;
             return true;

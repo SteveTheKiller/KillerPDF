@@ -1290,6 +1290,9 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_QA_Documents">Documentos</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Downloads</sys:String>
     <sys:String x:Key="Str_QA_Home">Início</sys:String>
+    <sys:String x:Key="Str_QA_Music">Música</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Vídeos</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Disco Local</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Imagens</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} pasta(s), {1} arquivo(s)</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Locais recentes</sys:String>

@@ -1290,6 +1290,9 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_QA_Documents">Dokumenter</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Nedlastinger</sys:String>
     <sys:String x:Key="Str_QA_Home">Hjem</sys:String>
+    <sys:String x:Key="Str_QA_Music">Musikk</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Videoer</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Lokal disk</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Bilder</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} mappe(r), {1} fil(er)</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Nylige steder</sys:String>

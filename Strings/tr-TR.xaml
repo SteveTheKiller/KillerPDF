@@ -1228,6 +1228,9 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_QA_Documents">Belgeler</sys:String>
     <sys:String x:Key="Str_QA_Downloads">İndirilenler</sys:String>
     <sys:String x:Key="Str_QA_Home">Ana klasör</sys:String>
+    <sys:String x:Key="Str_QA_Music">Müzik</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Videolar</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Yerel Disk</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Resimler</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} klasör, {1} dosya</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Son konumlar</sys:String>

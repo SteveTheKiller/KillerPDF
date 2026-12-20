@@ -1269,6 +1269,9 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_QA_Documents">Dokumen</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Unduhan</sys:String>
     <sys:String x:Key="Str_QA_Home">Beranda</sys:String>
+    <sys:String x:Key="Str_QA_Music">Musik</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Video</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Disk Lokal</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Gambar</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} folder, {1} file</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Lokasi terbaru</sys:String>

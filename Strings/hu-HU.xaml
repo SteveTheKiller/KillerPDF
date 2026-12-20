@@ -1266,6 +1266,9 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_QA_Documents">Dokumentumok</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Letöltések</sys:String>
     <sys:String x:Key="Str_QA_Home">Kezdőmappa</sys:String>
+    <sys:String x:Key="Str_QA_Music">Zene</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Videók</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Helyi lemez</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Képek</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} mappa, {1} fájl</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Legutóbbi helyek</sys:String>

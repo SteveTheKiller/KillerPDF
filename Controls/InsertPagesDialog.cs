@@ -177,7 +177,7 @@ internal sealed class InsertPagesDialog : Window
 
     // The app's own document icon on every open PDF, as the tab and compare lists show it.
     private static FrameworkElement Document() =>
-        ShellIcons.KillerPdfDocument() is { } icon
+        DocumentIcons.KillerPdfDocument() is { } icon
             ? new Image { Source = icon, Width = 18, Height = 18, Stretch = Stretch.Uniform }
             : DialogParts.Glyph(0xE8A5, 16);
 

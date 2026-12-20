@@ -1279,6 +1279,9 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_QA_Documents">اسناد</sys:String>
     <sys:String x:Key="Str_QA_Downloads">بارگیری‌ها</sys:String>
     <sys:String x:Key="Str_QA_Home">خانه</sys:String>
+    <sys:String x:Key="Str_QA_Music">موسیقی</sys:String>
+    <sys:String x:Key="Str_QA_Videos">ویدیوها</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">دیسک محلی</sys:String>
     <sys:String x:Key="Str_QA_Pictures">تصاویر</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} پوشه، {1} فایل</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">مکان‌های اخیر</sys:String>

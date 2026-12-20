@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using KillerPDF.Services;
@@ -167,7 +168,11 @@ namespace KillerPDF.Controls
         {
             if (string.IsNullOrEmpty(path)) return (Presence.No, "");
             try { return (await OnStaWorker(() => probe(path), ProbeTimeout, ProbeKey(probe, path)) ? Presence.Yes : Presence.No, ""); }
+#if NET48 || WINDOWS
             catch (TimeoutException) { return (Presence.Unknown, new System.ComponentModel.Win32Exception(1460).Message); }
+#else
+            catch (TimeoutException error) { return (Presence.Unknown, error.Message); }
+#endif
             catch (Exception error) { return (Presence.Unknown, error.Message); }
         }
 
@@ -186,6 +191,10 @@ namespace KillerPDF.Controls
         {
             // Written by hand: .NET Framework apps share this file and lack the two-argument GetFullPath.
             if (typed.Length == 0 || _currentDir.Length == 0) return typed;
+#if !(NET48 || WINDOWS)
+            return Path.GetFullPath(typed == "~" || typed.StartsWith("~/")
+                ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + typed[1..] : typed, _currentDir);
+#else
             if (typed.StartsWith(@"\\") || typed.StartsWith("//")) return typed;
             string combined = typed;
             try
@@ -205,6 +214,7 @@ namespace KillerPDF.Controls
             }
             catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException)
             { return combined; }
+#endif
         }
 
         /// <summary>Whether typed text holds a character or a name length no path can carry. The
@@ -212,6 +222,10 @@ namespace KillerPDF.Controls
         /// these on .NET Framework.</summary>
         internal static bool IsMalformedTyped(string typed)
         {
+#if !(NET48 || WINDOWS)
+            // Every character but the zero one is allowed in a name here, and the limit counts bytes.
+            return typed.Contains('\0') || typed.Split('/').Any(part => System.Text.Encoding.UTF8.GetByteCount(part) > 255);
+#else
             string rest = typed.StartsWith(@"\\?\") ? typed.Substring(4) : typed;
             for (int index = 0; index < rest.Length; index++)
             {
@@ -222,6 +236,7 @@ namespace KillerPDF.Controls
             foreach (string part in rest.Split('\\', '/'))
                 if (part.Length > 255) return true;
             return false;
+#endif
         }
 
         /// <summary>The names in quoted multiselect text such as "a.txt" "b.txt", or null when the
@@ -249,8 +264,12 @@ namespace KillerPDF.Controls
 
         private static bool IsFullyQualified(string path)
         {
+#if !(NET48 || WINDOWS)
+            return Path.IsPathFullyQualified(path);
+#else
             if (path.StartsWith(@"\\") || path.StartsWith("//")) return true;
             return path.Length >= 3 && char.IsLetter(path[0]) && path[1] == ':' && (path[2] == '\\' || path[2] == '/');
+#endif
         }
 
         private void RejectTyped()
@@ -285,7 +304,6 @@ namespace KillerPDF.Controls
         private const string ShowHiddenKey = "FileDlgShowHidden";
         private const string RecentsKey    = "FileDlgRecents";
         private const string PinnedKey     = "FileDlgPinned";
-        private const string PlacesHKey    = "FileDlgPlacesH";
         private const string LastOpenKey   = "FileDlgLastOpenDir";
         private const string LastSaveKey   = "FileDlgLastSaveDir";
         private const string SortKeyKey    = "FileDlgSortKey";
@@ -392,9 +410,6 @@ namespace KillerPDF.Controls
                         Top  = y;
                     }
                 }
-                if (double.TryParse(Services.ThemeManager.GetSetting(PlacesHKey),
-                        System.Globalization.NumberStyles.Float, ci, out double ph) && ph >= 56)
-                    PlacesRow.Height = new GridLength(Math.Min(ph, 600));
             }
             catch { /* registry unavailable - defaults are fine */ }
 
@@ -416,7 +431,6 @@ namespace KillerPDF.Controls
                     Services.ThemeManager.SetSetting("FileDlgH", ActualHeight.ToString(ci));
                     Services.ThemeManager.SetSetting("FileDlgX", Left.ToString(ci));
                     Services.ThemeManager.SetSetting("FileDlgY", Top.ToString(ci));
-                    Services.ThemeManager.SetSetting(PlacesHKey, PlacesRow.ActualHeight.ToString(ci));
                 }
                 catch { /* not worth failing the close */ }
             };
@@ -497,6 +511,10 @@ namespace KillerPDF.Controls
             // visible. Open: caret at the end. Folder: there is no name box, so the button.
             if (_mode == FileDialogMode.Folder) AcceptButton.Focus();
             else FileNameBox.Focus();
+#if !(NET48 || WINDOWS)
+            // Avalonia drops a focus request made before the window is up.
+            Opened += (_, _) => { if (_mode == FileDialogMode.Folder) AcceptButton.Focus(); else FileNameBox.Focus(); };
+#endif
             if (_mode == FileDialogMode.Save && seedName.Length > 0)
             {
                 int dot = seedName.LastIndexOf('.');
@@ -651,15 +669,17 @@ namespace KillerPDF.Controls
             {
                 // Collecting the names touches no pinned folder. Each folder's existence is then
                 // checked on its own worker under its own timeout, so one dead share drops only itself.
-                var candidates = await OnStaWorker(() => CollectPlaces(pinnedPaths), ProbeTimeout, "places");
+                string localDisk = Loc("Str_QA_LocalDisk");
+                var candidates = await OnStaWorker(() => CollectPlaces(pinnedPaths, localDisk), ProbeTimeout, "places");
                 found = await KeepExistingPlacesAsync(candidates, PlaceExists, ProbeTimeout);
             }
             catch { found = pinnedPaths.Select(path => ((string?)null, path, true)).ToList(); }
             if (build != _placesBuild) return;
 
+            // Quick Access names its folders in the Windows language, so the standard ones are named here instead.
             Places.Clear();
             foreach (var place in found)
-                Places.Add(new PickerPlace(place.Label ?? LabelFor(place.Path), place.Path, place.Pinned));
+                Places.Add(new PickerPlace(StandardLabel(place.Path) ?? place.Label ?? LabelFor(place.Path), place.Path, place.Pinned));
             SyncPlacesSelection();
         }
 
@@ -676,7 +696,7 @@ namespace KillerPDF.Controls
 
         /// <summary>Runs on a worker, so it touches no WPF state; a null label means "name it from the path".
         /// Pinned folders and drive roots come back marked for an existence check, which the caller does.</summary>
-        private static List<(string? Label, string Path, bool Pinned, bool Check)> CollectPlaces(List<string> pinnedPaths)
+        private static List<(string? Label, string Path, bool Pinned, bool Check)> CollectPlaces(List<string> pinnedPaths, string localDisk)
         {
             var found = new List<(string? Label, string Path, bool Pinned, bool Check)>();
             var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -687,15 +707,20 @@ namespace KillerPDF.Controls
             foreach (var place in ExplorerQuickAccessPlaces())
                 if (added.Add(place.Path.TrimEnd('\\'))) found.Add((place.Label.Length > 0 ? place.Label : null, place.Path, false, false));
 
+#if !(NET48 || WINDOWS)
+            foreach (var (label, path) in MountedPlaces())
+                if (added.Add(path)) found.Add((label, path, false, true));
+            return found;
+#else
             try
             {
                 foreach (var d in DriveInfo.GetDrives().Where(d => d.IsReady))
                 {
-                    string label;
-                    try { label = string.IsNullOrWhiteSpace(d.VolumeLabel) ? d.DriveType.ToString() : d.VolumeLabel.Trim(); }
-                    catch { label = d.DriveType.ToString(); }
+                    string? volume = null;
+                    try { volume = d.VolumeLabel; }
+                    catch { /* a drive that won't give its name is listed without one */ }
                     if (added.Add(d.RootDirectory.FullName.TrimEnd('\\')))
-                        found.Add(($"{d.Name.TrimEnd('\\')}  {label}", d.RootDirectory.FullName, false, true));
+                        found.Add((PickerPlace.DriveLabel(d.Name, volume, d.DriveType, localDisk), d.RootDirectory.FullName, false, true));
                 }
             }
             catch (IOException) { }
@@ -718,6 +743,7 @@ namespace KillerPDF.Controls
                 found.Insert(at++, (null, folder, false, true));
             }
             return found;
+#endif
         }
 
         private static bool PlaceExists(string path) => !string.IsNullOrEmpty(path) && Directory.Exists(path);
@@ -755,7 +781,9 @@ namespace KillerPDF.Controls
                 if (slot != null) lock (InFlight) InFlight.Remove(slot);
                 if (failure != null) done.SetException(failure); else done.SetResult(result);
             }) { IsBackground = true };
+#if NET48 || WINDOWS
             thread.SetApartmentState(System.Threading.ApartmentState.STA);
+#endif
             thread.Start();
             return WithTimeout(done.Task, timeout);
         }
@@ -766,6 +794,7 @@ namespace KillerPDF.Controls
             return await work;
         }
 
+#if NET48 || WINDOWS
         /// <summary>
         /// Explorer's Quick Access entries, read through the Shell.Application COM object.
         ///
@@ -817,6 +846,7 @@ namespace KillerPDF.Controls
             }
             return places;
         }
+#endif
 
         /// <summary>
         /// The persisted pin list. First run (key absent, null) seeds the five standard folders;
@@ -838,8 +868,16 @@ namespace KillerPDF.Controls
             }.Where(p => !string.IsNullOrEmpty(p))];
         }
 
-        /// <summary>Localized label for the five standard folders, plain folder name otherwise.</summary>
+        /// <summary>Localized label for a standard folder, plain folder name otherwise.</summary>
         private static string LabelFor(string path)
+        {
+            string p = path.TrimEnd('\\');
+            var name = Path.GetFileName(p);
+            return StandardLabel(path) ?? (name.Length == 0 ? p : name);
+        }
+
+        /// <summary>The standard folders' names in the app's language, or null for any other folder.</summary>
+        private static string? StandardLabel(string path)
         {
             string p = path.TrimEnd('\\');
             bool Is(string other) => other.Length > 0 &&
@@ -851,9 +889,9 @@ namespace KillerPDF.Controls
             if (Is(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")))
                                                                                        return Loc("Str_QA_Downloads");
             if (Is(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)))   return Loc("Str_QA_Pictures");
-
-            var name = Path.GetFileName(p);
-            return name.Length == 0 ? p : name;
+            if (Is(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic)))      return Loc("Str_QA_Music");
+            if (Is(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos)))     return Loc("Str_QA_Videos");
+            return null;
         }
 
         private void PinPlace(string path)
@@ -916,9 +954,13 @@ namespace KillerPDF.Controls
             while (d != null)
             {
                 if (d is ListBoxItem lbi) return lbi.DataContext as T;
+#if NET48 || WINDOWS
                 d = d is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
                     ? System.Windows.Media.VisualTreeHelper.GetParent(d)
                     : LogicalTreeHelper.GetParent(d);
+#else
+                d = System.Windows.Media.VisualTreeHelper.GetParent(d) ?? LogicalTreeHelper.GetParent(d);
+#endif
             }
             return null;
         }
@@ -1116,13 +1158,13 @@ namespace KillerPDF.Controls
 
         // FindDescendant takes the FIRST match of a type, and a ScrollViewer has two scrollbars,
         // so the orientation has to be checked rather than assumed.
-        private static System.Windows.Controls.Primitives.ScrollBar? FindHorizontalBar(DependencyObject root)
+        private static ScrollBar? FindHorizontalBar(DependencyObject root)
         {
             int n = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
             for (int i = 0; i < n; i++)
             {
                 var c = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
-                if (c is System.Windows.Controls.Primitives.ScrollBar sb &&
+                if (c is ScrollBar sb &&
                     sb.Orientation == Orientation.Horizontal) return sb;
                 var deeper = FindHorizontalBar(c);
                 if (deeper != null) return deeper;
@@ -1176,9 +1218,13 @@ namespace KillerPDF.Controls
             while (d != null)
             {
                 if (d is TreeViewItem tvi) return tvi.DataContext as FolderNode;
+#if NET48 || WINDOWS
                 d = d is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
                     ? System.Windows.Media.VisualTreeHelper.GetParent(d)
                     : LogicalTreeHelper.GetParent(d);
+#else
+                d = System.Windows.Media.VisualTreeHelper.GetParent(d) ?? LogicalTreeHelper.GetParent(d);
+#endif
             }
             return null;
         }
@@ -1403,8 +1449,8 @@ namespace KillerPDF.Controls
                     _selectionText = en.Name;
                     FileNameBox.Text = en.Name;
                 }
-                SelName.Text = en.Name;
-                SelMeta.Text = en.IsFolder ? en.ModifiedLabel : $"{en.SizeLabel}  |  {en.ModifiedLabel}";
+                SelName.Text = BidiText.Isolate(en.Name);
+                SelMeta.Text = BidiText.LeftToRight(en.IsFolder ? en.ModifiedLabel : $"{en.SizeLabel}  |  {en.ModifiedLabel}");
                 UpdateImagePreview(en);
             }
             else
@@ -1487,7 +1533,7 @@ namespace KillerPDF.Controls
         {
             // F4 or Alt+Down drops the recent locations, as in Explorer's address bar, since the
             // chevron is not a tab stop.
-            if (e.Key == Key.F4 || (e.Key == Key.System && e.SystemKey == Key.Down))
+            if (e.Key == Key.F4 || (e.SystemKey == Key.Down && Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)))
             {
                 e.Handled = true;
                 OpenRecentsFromKeyboard();
@@ -1572,7 +1618,7 @@ namespace KillerPDF.Controls
             int folders = _raw.Count(x => x.IsFolder);
             int shown   = Entries.Count(x => !x.IsFolder);
             var leaf    = Path.GetFileName(_currentDir.TrimEnd('\\'));
-            SelName.Text = leaf.Length == 0 ? _currentDir : leaf;
+            SelName.Text = BidiText.Isolate(leaf.Length == 0 ? _currentDir : leaf);
             SelMeta.Text = string.Format(Loc("Str_Sum_Counts"), folders, shown);
             if (!IsDirectoryListingComplete && !string.IsNullOrWhiteSpace(_listingError)) SelMeta.Text += " | " + _listingError;
         }
@@ -2005,7 +2051,9 @@ namespace KillerPDF.Controls
         /// whole shadow halo outside the card.</summary>
         private const double ResizeGrabInside = 4;
 
-        /// <summary>Which edge the pointer is in, or 0 for none.</summary>
+        /// <summary>Which edge the pointer is in, or 0 for none, as the screen side Windows sizes. A
+        /// position measured on the window itself runs left to right on screen in every language (only
+        /// the content inside is mirrored), so left here is already the screen's left.</summary>
         private int HitTestEdge(Point p)
         {
             // An 8 band from the window's edge sat wholly in the 10 halo, so a drag had to start
@@ -2050,11 +2098,20 @@ namespace KillerPDF.Controls
             int ht = HitTestEdge(e.GetPosition(this));
             if (ht == 0) return;
             e.Handled = true;
+#if NET48 || WINDOWS
             SendMessage(new System.Windows.Interop.WindowInteropHelper(this).Handle,
                         WM_NCLBUTTONDOWN, new IntPtr(ht), IntPtr.Zero);
         }
 
         [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessageW")]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+#else
+            DragEdge(ht switch
+            {
+                HTLEFT => WindowEdge.West, HTRIGHT => WindowEdge.East, HTTOP => WindowEdge.North, HTBOTTOM => WindowEdge.South,
+                HTTOPLEFT => WindowEdge.NorthWest, HTTOPRIGHT => WindowEdge.NorthEast, HTBOTTOMLEFT => WindowEdge.SouthWest, _ => WindowEdge.SouthEast,
+            });
+        }
+#endif
     }
 }

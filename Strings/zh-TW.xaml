@@ -1230,6 +1230,9 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_QA_Documents">文件</sys:String>
     <sys:String x:Key="Str_QA_Downloads">下載</sys:String>
     <sys:String x:Key="Str_QA_Home">主目錄</sys:String>
+    <sys:String x:Key="Str_QA_Music">音樂</sys:String>
+    <sys:String x:Key="Str_QA_Videos">影片</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">本機磁碟</sys:String>
     <sys:String x:Key="Str_QA_Pictures">圖片</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} 個資料夾，{1} 個檔案</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">最近的位置</sys:String>

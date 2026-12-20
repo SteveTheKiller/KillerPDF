@@ -1159,6 +1159,9 @@ Windows параметрлері - Әдепкі қолданбалар ашыл�
     <sys:String x:Key="Str_QA_Documents">Құжаттар</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Жүктемелер</sys:String>
     <sys:String x:Key="Str_QA_Home">Басты бет</sys:String>
+    <sys:String x:Key="Str_QA_Music">Музыка</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Бейнелер</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Жергілікті диск</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Суреттер</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} қалта, {1} файл</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Соңғы орындар</sys:String>

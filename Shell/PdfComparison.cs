@@ -142,7 +142,7 @@ public partial class MainWindow
                 var item = new MenuItem { Header = tab.Title.Replace("_", "__") };
                 item.Click += (_, _) => BeginComparison(source, tab);
                 // Each open document shows KillerPDF's document icon in the icon column, which was left empty.
-                item.Icon = Services.ShellIcons.MenuIcon(Services.ShellIcons.DocumentIcon(tab.OriginalPath), this);
+                item.Icon = Services.DocumentIcons.MenuIcon(Services.DocumentIcons.DocumentIcon(tab.OriginalPath), this);
                 items.Add(item);
             }
 

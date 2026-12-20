@@ -1279,6 +1279,9 @@
     <sys:String x:Key="Str_QA_Documents">المستندات</sys:String>
     <sys:String x:Key="Str_QA_Downloads">التنزيلات</sys:String>
     <sys:String x:Key="Str_QA_Home">الرئيسي</sys:String>
+    <sys:String x:Key="Str_QA_Music">الموسيقى</sys:String>
+    <sys:String x:Key="Str_QA_Videos">مقاطع الفيديو</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">القرص المحلي</sys:String>
     <sys:String x:Key="Str_QA_Pictures">الصور</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} مجلد، {1} ملف</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">المواقع الأخيرة</sys:String>

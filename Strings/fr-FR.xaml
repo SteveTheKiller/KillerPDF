@@ -1290,6 +1290,9 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_QA_Documents">Documents</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Téléchargements</sys:String>
     <sys:String x:Key="Str_QA_Home">Accueil</sys:String>
+    <sys:String x:Key="Str_QA_Music">Musique</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Vidéos</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Disque local</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Images</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} dossier(s), {1} fichier(s)</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Emplacements récents</sys:String>

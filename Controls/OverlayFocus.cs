@@ -2,9 +2,17 @@
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+#if NET48 || WINDOWS
+using FocusArgs = System.Windows.Input.KeyboardFocusChangedEventArgs;
+#else
+// An app's Linux build may alias this name to Avalonia's plain RoutedEventArgs, which XAML-wired
+// focus handlers get; the kit's type carries the element taking focus, which this needs.
+using FocusArgs = KillerFamily.Compat.KeyboardFocusChangedEventArgs;
+#endif
 
 namespace KillerFamily.Accessibility
 {
@@ -97,7 +105,7 @@ namespace KillerFamily.Accessibility
             }));
         }
 
-        private void OnPreviewGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        private void OnPreviewGotKeyboardFocus(object sender, FocusArgs e)
         {
             if (Top is not { } top || !top.Overlay.IsVisible || e.NewFocus is not DependencyObject target) return;
             // An overlay hosted in another window is that window's business.
@@ -154,7 +162,7 @@ namespace KillerFamily.Accessibility
                 if (node == overlay) return true;
                 if (node is ContextMenu menu) { node = menu.PlacementTarget; continue; }
                 var logical = LogicalTreeHelper.GetParent(node);
-                if (logical is System.Windows.Controls.Primitives.Popup popup) { node = popup; continue; }
+                if (logical is Popup popup) { node = popup; continue; }
                 node = node is Visual ? VisualTreeHelper.GetParent(node) ?? logical : logical;
             }
             return false;

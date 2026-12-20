@@ -1176,6 +1176,9 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_QA_Documents">Dokumenti</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Prenosi</sys:String>
     <sys:String x:Key="Str_QA_Home">Domov</sys:String>
+    <sys:String x:Key="Str_QA_Music">Glasba</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Videoposnetki</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Lokalni disk</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Slike</sys:String>
     <sys:String x:Key="Str_Sum_Counts">Mape: {0}, datoteke: {1}</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Nedavne lokacije</sys:String>

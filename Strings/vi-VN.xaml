@@ -1268,6 +1268,9 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_QA_Documents">Tài liệu</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Tải xuống</sys:String>
     <sys:String x:Key="Str_QA_Home">Trang chủ</sys:String>
+    <sys:String x:Key="Str_QA_Music">Nhạc</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Video</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Ổ đĩa cục bộ</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Hình ảnh</sys:String>
     <sys:String x:Key="Str_Sum_Counts">{0} thư mục, {1} tệp</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Vị trí gần đây</sys:String>

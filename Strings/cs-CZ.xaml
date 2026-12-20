@@ -1233,6 +1233,9 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_QA_Documents">Dokumenty</sys:String>
     <sys:String x:Key="Str_QA_Downloads">Stažené</sys:String>
     <sys:String x:Key="Str_QA_Home">Domů</sys:String>
+    <sys:String x:Key="Str_QA_Music">Hudba</sys:String>
+    <sys:String x:Key="Str_QA_Videos">Videa</sys:String>
+    <sys:String x:Key="Str_QA_LocalDisk">Místní disk</sys:String>
     <sys:String x:Key="Str_QA_Pictures">Obrázky</sys:String>
     <sys:String x:Key="Str_Sum_Counts">Složek: {0}, souborů: {1}</sys:String>
     <sys:String x:Key="Str_TT_RecentLocations">Nedávná umístění</sys:String>

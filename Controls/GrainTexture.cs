@@ -13,7 +13,7 @@ namespace KillerPDF.Controls
     /// surface getting its own noise.
     ///
     /// Every pixel is a speck of a continuous gray shade with distinct dark and bright highlights,
-    /// lightly blended with its neighbours for a fine sandpaper texture. A share of the specks
+    /// lightly blended with its neighbors for a fine sandpaper texture. A share of the specks
     /// leans toward the theme's secondary color: the complement of the accent hue (a green accent
     /// leans purple, a blue one leans orange-brown, and reds lean orange-brown too instead of
     /// blue), or of the background hue when the accent has no hue of its own. The tile is
@@ -26,7 +26,7 @@ namespace KillerPDF.Controls
         private const int Seed = 1337;
         private const byte Alpha = 70;
         private const double ShadeSpread = 150;  // standard deviation of a speck's gray around 128
-        private const double Soften = 0.10;      // share of each speck taken from its four neighbours
+        private const double Soften = 0.10;      // share of each speck taken from its four neighbors
         private const double Contrast = 1.35;    // keeps dark and bright specks distinct after blending
         private const double LeanShare = 0.40;   // share of specks that lean toward the secondary color
         private const double LeanMix = 0.80;     // how far a leaning speck moves toward it
@@ -74,7 +74,7 @@ namespace KillerPDF.Controls
             {
                 for (int x = 0; x < Size; x++)
                 {
-                    // Wrapping neighbours keep the tile seamless.
+                    // Wrapping neighbors keep the tile seamless.
                     double around = (raw[((y + Size - 1) % Size) * Size + x] + raw[((y + 1) % Size) * Size + x]
                                    + raw[y * Size + (x + Size - 1) % Size] + raw[y * Size + (x + 1) % Size]) / 4;
                     double soft = raw[y * Size + x] * (1 - Soften) + around * Soften;
@@ -144,7 +144,7 @@ namespace KillerPDF.Controls
             Publish();
             if (BindingOperations.IsDataBound(brush, ImageBrush.ImageSourceProperty)) return;
             BindingOperations.SetBinding(brush, ImageBrush.ImageSourceProperty,
-                new Binding(nameof(ImageBrush.ImageSource)) { Source = TileSource, Mode = BindingMode.OneWay });
+                new Binding("ImageSource") { Source = TileSource, Mode = BindingMode.OneWay });
         }
 
         /// <summary>
@@ -180,7 +180,7 @@ namespace KillerPDF.Controls
                 TileMode = TileMode.Tile,
                 ViewportUnits = BrushMappingMode.Absolute,
                 Viewport = new Rect(0, 0, Size, Size),
-                Stretch = Stretch.None
+                Stretch = Stretch.Fill   // the same size in WPF; Avalonia leaves gaps above 100% with None
             };
             tile.Freeze();
             if (Application.Current != null) Application.Current.Resources["GrainTileBrush"] = tile;

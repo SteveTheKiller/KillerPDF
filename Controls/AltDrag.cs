@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 
 namespace KillerPDF.Controls
 {
@@ -15,7 +16,7 @@ namespace KillerPDF.Controls
     /// </summary>
     /// <remarks>
     /// The move is the system's own (DragMove, the same SC_MOVE loop a title-bar drag starts), so
-    /// snapping and multi-monitor behaviour are Windows'. A maximized window restores first and
+    /// snapping and multi-monitor behavior are Windows'. A maximized window restores first and
     /// keeps the cursor at the same relative spot across its width, as Windows' title-bar drag
     /// does. Letting go of Alt after a drag would normally open the window menu (SC_KEYMENU) or
     /// put WPF into access-key mode; both are swallowed for that one release. A window that must
@@ -38,8 +39,9 @@ namespace KillerPDF.Controls
 
         private static Window? _sizing;
         private static ResizeEdges _edges;
-        private static Point _sizeStart;
-        private static Rect _sizeStartRect;
+        private static Point _sizeStart;            // the pointer at the press, in device pixels
+        private static Rect _sizeStartRect;         // the window at the press, in its DIPs then
+        private static Matrix _sizeToDevice;   // that DIP scale, held for the whole drag
 
         public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
             "IsEnabled", typeof(bool), typeof(AltDrag), new PropertyMetadata(true));
@@ -142,13 +144,15 @@ namespace KillerPDF.Controls
         private static void OnPreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (sender is not Window window || !ShouldHandle(window) || Keyboard.Modifiers != ModifierKeys.Alt
-                || !CanResize(window) || _sizing != null) return;
+                || !CanResize(window) || _sizing != null
+                || PresentationSource.FromVisual(window)?.CompositionTarget is not { } target) return;
             e.Handled = true;
             _swallowAltRelease = true;
             Point inside = e.GetPosition(window);
             _edges = EdgesAt(inside, new Size(window.ActualWidth, window.ActualHeight));
-            _sizeStart = ScreenDip(window, inside);
+            _sizeStart = window.PointToScreen(inside);
             _sizeStartRect = new Rect(window.Left, window.Top, window.ActualWidth, window.ActualHeight);
+            _sizeToDevice = target.TransformToDevice;
             _sizing = window;
             if (!window.CaptureMouse()) _sizing = null;
         }
@@ -159,20 +163,29 @@ namespace KillerPDF.Controls
             Window window = _sizing;
             if (e.RightButton != MouseButtonState.Pressed) { EndResize(); return; }
             e.Handled = true;
-            Vector delta = ScreenDip(window, e.GetPosition(window)) - _sizeStart;
             var min = new Size(Math.Max(window.MinWidth, SystemParameters.MinimumWindowWidth),
                                Math.Max(window.MinHeight, SystemParameters.MinimumWindowHeight));
-            Rect bounds = Resized(_sizeStartRect, delta, _edges, min, new Size(window.MaxWidth, window.MaxHeight));
-            if (PresentationSource.FromVisual(window) is HwndSource { CompositionTarget: { } target } source)
-            {
-                // One SetWindowPos, so a left or top edge moves and resizes in the same step instead
-                // of jittering between a move and a resize.
-                Point topLeft = target.TransformToDevice.Transform(bounds.TopLeft);
-                Point bottomRight = target.TransformToDevice.Transform(bounds.BottomRight);
-                SetWindowPos(source.Handle, IntPtr.Zero, (int)Math.Round(topLeft.X), (int)Math.Round(topLeft.Y),
-                    (int)Math.Round(bottomRight.X - topLeft.X), (int)Math.Round(bottomRight.Y - topLeft.Y),
-                    SWP_NOZORDER | SWP_NOACTIVATE);
-            }
+            Int32Rect bounds = DeviceBounds(_sizeStartRect, _sizeStart, window.PointToScreen(e.GetPosition(window)),
+                _sizeToDevice, _edges, min, new Size(window.MaxWidth, window.MaxHeight));
+            // One SetWindowPos, so a left or top edge moves and resizes in the same step instead
+            // of jittering between a move and a resize.
+            if (PresentationSource.FromVisual(window) is HwndSource source)
+                SetWindowPos(source.Handle, IntPtr.Zero, bounds.X, bounds.Y, bounds.Width, bounds.Height, SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+
+        /// <summary>The window's new bounds in device pixels, worked out entirely in the DIP scale the
+        /// drag started in (<paramref name="toDevice"/>). A window pulled onto a monitor with another
+        /// scale changes its own DIPs mid-drag; holding the starting scale keeps the edge on the pointer.</summary>
+        internal static Int32Rect DeviceBounds(Rect startDip, Point startPx, Point nowPx, Matrix toDevice,
+            ResizeEdges edges, Size min, Size max)
+        {
+            var fromDevice = toDevice;
+            fromDevice.Invert();
+            Rect bounds = Resized(startDip, fromDevice.Transform(nowPx - startPx), edges, min, max);
+            Point topLeft = toDevice.Transform(bounds.TopLeft);
+            Point bottomRight = toDevice.Transform(bounds.BottomRight);
+            return new Int32Rect((int)Math.Round(topLeft.X), (int)Math.Round(topLeft.Y),
+                (int)Math.Round(bottomRight.X - topLeft.X), (int)Math.Round(bottomRight.Y - topLeft.Y));
         }
 
         private static void OnPreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
@@ -192,14 +205,6 @@ namespace KillerPDF.Controls
             Window? window = _sizing;
             _sizing = null;
             if (window?.IsMouseCaptured == true) window.ReleaseMouseCapture();
-        }
-
-        /// <summary>A point in <paramref name="window"/> as screen DIPs.</summary>
-        private static Point ScreenDip(Window window, Point inside)
-        {
-            Point screen = window.PointToScreen(inside);
-            var source = PresentationSource.FromVisual(window);
-            return source?.CompositionTarget != null ? source.CompositionTarget.TransformFromDevice.Transform(screen) : screen;
         }
 
         [DllImport("user32.dll", SetLastError = true)]

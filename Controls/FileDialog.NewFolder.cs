@@ -82,22 +82,48 @@ namespace KillerPDF.Controls
             int request = _newFolderRequest;
             _newFolderBusy = true;
             NewFolderBox.IsReadOnly = true;
-            var outcome = await CreateNewFolderAsync(dir, NewFolderBox.Text);
-            // The box closed or the dialog moved on while the folder was being made, so there is nothing left to show.
-            if (request != _newFolderRequest || dir != _currentDir || !NewFolderPopup.IsOpen) return;
+            var outcome = await CreateNewFolderAsync(dir, NewFolderBox.Text, created => OpenLateFolder(request, dir, created));
+            // A closed box was already reset by its Closed handler, and a reopened one belongs to a newer request.
+            if (request != _newFolderRequest) return;
             _newFolderBusy = false;
             NewFolderBox.IsReadOnly = false;
+            // The dialog moved on while the folder was being made, so there is nothing left to show.
+            if (dir != _currentDir || !NewFolderPopup.IsOpen) return;
             if (!ShowNewFolderOutcome(outcome)) return;
             NewFolderPopup.IsOpen = false;
             NavigateTo(outcome.Created!);
         }
 
-        // Checks the name against what is on disk, then makes the folder, all on the worker.
-        internal async Task<(FolderNameProblem Problem, string? Created, string? Failure)> CreateNewFolderAsync(string dir, string typed)
+        // A folder that timed out and was made after all: open it if the box is still waiting on it,
+        // or show it in the list if the dialog is still in that folder.
+        private void OpenLateFolder(int request, string dir, string created)
+        {
+            if (!IsVisible || dir != _currentDir) return;
+            if (request == _newFolderRequest && NewFolderPopup.IsOpen)
+            {
+                NewFolderPopup.IsOpen = false;
+                NavigateTo(created);
+            }
+            else NavigateTo(dir);
+        }
+
+        // Checks the name against what is on disk, then makes the folder, all on the worker. A share that
+        // stops answering is reported after the timeout, but the worker keeps going, so a folder it makes
+        // later is handed to <paramref name="lateCreated"/> on the dialog's thread.
+        internal async Task<(FolderNameProblem Problem, string? Created, string? Failure)> CreateNewFolderAsync(string dir, string typed, Action<string>? lateCreated = null)
         {
             var probe = NewFolderProbe;
-            try { return await OnStaWorker(() => CreateNewFolder(dir, typed, probe), NewFolderTimeout); }
-            catch (TimeoutException) { return (FolderNameProblem.None, null, new System.ComponentModel.Win32Exception(1460).Message); }
+            var work = OnStaWorker(() => CreateNewFolder(dir, typed, probe), System.Threading.Timeout.InfiniteTimeSpan);
+            try { return await WithTimeout(work, NewFolderTimeout); }
+            catch (TimeoutException)
+            {
+                if (lateCreated != null)
+                    _ = work.ContinueWith(t =>
+                    {
+                        if (t.Status == TaskStatus.RanToCompletion && t.Result.Created is { } created) lateCreated(created);
+                    }, TaskScheduler.FromCurrentSynchronizationContext());
+                return (FolderNameProblem.None, null, new System.ComponentModel.Win32Exception(1460).Message);
+            }
         }
 
         private static (FolderNameProblem Problem, string? Created, string? Failure) CreateNewFolder(string dir, string typed, Func<string, string, bool> probe)

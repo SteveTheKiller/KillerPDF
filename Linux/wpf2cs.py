@@ -43,16 +43,16 @@ LINES = {
         (re.compile(r'RowDefinitions\[row\]\.Offset'), '(row == 0 ? 0 : RowDefinitions[row].Offset)'),
         # A menu row has its own bridge to the toolkit's peer (Compat/Menus.cs), so it keeps the WPF signature.
         (re.compile(r'private protected override FrameworkElementAutomationPeer\? WpfPeer\(\)'), PEER),
-        # The chevron that turns with the reading direction: no style triggers here, so it watches the direction itself.
-        (re.compile(r'var arrow = new Style\(typeof\(TextBlock\)\);'), 'void Aim() => chevron.Text = char.ConvertFromUtf32(chevron.FlowDirection == FlowDirection.RightToLeft ? 0xE76B : 0xE76C);'),
-        (re.compile(r'^\s*(?:(?:arrow|mirrored)\.Setters\.Add\(|var mirrored = |arrow\.Triggers\.).*'), ''),
-        (re.compile(r'chevron\.Style = arrow;'), 'chevron.PropertyChanged += (_, e) => { if (e.Property == FrameworkElement.FlowDirectionProperty) Aim(); }; Aim();')],
+        (re.compile(r'KillerPDF\.Services\.GradientPoint\.'), 'GradientPoint.')],
     'Controls/GlyphInk.cs': [(re.compile(r'BindingOperations\.ClearBinding\(text, (\S+)\);'), r'text.ClearValue(\1);'), (re.compile(r'new\[\] \{ TextBlock'), 'new AvaloniaProperty[] { TextBlock'),
         (re.compile(r'new Binding \{ Path = new PropertyPath\(dp\), '), 'new Binding(dp.Name) { ')],
     'Controls/CapCenterMargin.cs': [(re.compile(r'null, TextFormattingMode\.Display, 1\.0'), '1.0')],
-    'Controls/GrainTexture.cs': [(re.compile(r'nameof\(ImageBrush\.ImageSource\)'), 'nameof(ImageBrush.Source)')],
+    'Controls/GrainTexture.cs': [(re.compile(r'new Binding\("ImageSource"\)'), 'new Binding(nameof(ImageBrush.Source))')],
     'Controls/RetroTabBorder.cs': [(re.compile(r'linear\.RelativeTransform\.Value\.IsIdentity && linear\.Transform\.Value\.IsIdentity'), 'linear.Transform == null'),
         (re.compile(r'linear\.(Start|End)Point\b(?!\.)'), r'linear.\1Point.Point')],
+    # A link's peer is the toolkit's own, where this app's peer names stand for the WPF ones.
+    'Controls/FooterLink.cs': [(re.compile(r'^using LinkPeer(?:Kind)? = .*'), ''), (re.compile(r'\bLinkPeerKind\b'), 'Avalonia.Automation.Peers.AutomationControlType'),
+        (re.compile(r'\bLinkPeer\b'), 'Avalonia.Automation.Peers.AutomationPeer')],
     'Controls/TabTitleScroll.cs': [(re.compile(r'KillerPDF\.Services\.GradientPoint\.'), 'GradientPoint.')],
     'Controls/TrashPolkaInk.cs': [(re.compile(r'var dir = b - a;'), 'Vector dir = b - a;'), (re.compile(r'PushOpacityMask\(fade\)'), 'PushOpacityMask(fade, r)')],
     'Controls/Viewer/PdfViewer.Annotations.cs': [(re.compile(r'to\.PointFromScreen\(from\.PointToScreen\((r\.\w+)\)\)'), r'GradientPoint.Across(from, to, \1)')],
@@ -229,7 +229,7 @@ CUT['Shell/SplitPane.cs'] = [('        /// <summary>How far the window can grow 
 LINES['Shell/SplitPane.cs'] = [(re.compile(r'\bAddHandler\(Keyboard\.GotKeyboardFocusEvent,'), 'AddHandler(InputElement.GotFocusEvent,'),
     (re.compile(r'new KeyboardFocusChangedEventHandler\(\(_, _\) => FocusPane\((\w+)\)\)'), r'(_, _) => FocusPane(\1)')]
 # The open documents' rows in the Compare menu, with the picture any other file row has here.
-LINES['Shell/PdfComparison.cs'] = [(re.compile(r'Services\.ShellIcons\.MenuIcon\(Services\.ShellIcons\.DocumentIcon\((.+?)\), this\)'), r'DocumentRowIcon(\1)')]
+LINES['Shell/PdfComparison.cs'] = [(re.compile(r'Services\.DocumentIcons\.MenuIcon\(Services\.DocumentIcons\.DocumentIcon\((.+?)\), this\)'), r'DocumentRowIcon(\1)')]
 # Tooltips of buttons that come in with their own panels, app scaling or a second window.
 LINES['Shell/ShortcutGestures.cs'] = [(re.compile(r'^\s*(?:LogoBar\.ToolTip|\+ " / " \+ GestureFor\("CtrlShift:Minus"\)).*'), '')]
 # Text here has no hyphenation of its own, so the card breaks its words itself (Platform/MainWindow.TitleBar.cs).
@@ -252,6 +252,7 @@ LINES['Shell/FileOperations.cs'] = [(re.compile(r'WindowsCertificateStore\.ListE
     (re.compile(r'if \(Content is Grid rootGrid\)'), 'if (RootGrid is { } rootGrid)'), (re.compile(r'rootGrid\.Children\.Add\(overlay\);'), 'CoverWindow(overlay);'),
     # The printers are asked for while the print copy is made, and a preview page is its pixels as they are.
     (re.compile(r'if \(!TryAllowPrinting\(out double printDpi\)\) return;'), r'\g<0> System.Printing.LocalPrintServer.Warm();'),
+    (re.compile(r'finally \{ DeletePrintTemp\(tempClean\); \}'), r'\g<0> await System.Printing.LocalPrintServer.Ready();'),
     (re.compile(r'^\s*(?:byte\[\] png = BitmapHelpers\.RenderToPng\(raw, w, h\);.*|using \(var ms = new MemoryStream\(png\)\))$'), ''), (re.compile(r'src = BitmapFrame\.Create\(ms, .*'), 'src = Pixels.Picture(raw, w, h);'),
     # The sidebar opens before the page is built: see OpenSidebarForDocument and SettleForFirstFit.
     (re.compile(r'^(\s*)(_viewMode = Enum\.TryParse<ViewMode>)'), r'\1OpenSidebarForDocument(); ActiveViewer.SettleForFirstFit(); \2')]
@@ -261,7 +262,7 @@ CUT['Controls/MergeFilesDialog.cs'] = [('    // A tile dragged past the system d
 LINES['Controls/MergeFilesDialog.cs'] = [(re.compile(r'sealed class MergeFilesDialog'), 'sealed partial class MergeFilesDialog'), (re.compile(r'^(\s*)DragOver \+= OnDragOver;'), r'\1WireDrops();'),
     (re.compile(r'^\s*(?:DragLeave \+=|Drop \+= OnDrop|AllowDrop = true;|var tiles = new FrameworkElementFactory).*'), ''), (re.compile(r'AllowDrop = true, '), ''), (re.compile(r'\blayer\.Add\('), 'layer.Children.Add('),
     (re.compile(r'new ItemsPanelTemplate\(tiles\)'), 'new Avalonia.Controls.Templates.FuncTemplate<Avalonia.Controls.Panel?>(() => new WrapPanel())')]
-LINES['Controls/InsertPagesDialog.cs'] = [(re.compile(r'ShellIcons\.KillerPdfDocument\(\)'), 'ShellIcons.Large("document.pdf", isFolder: false)')]
+LINES['Controls/InsertPagesDialog.cs'] = [(re.compile(r'DocumentIcons\.KillerPdfDocument\(\)'), 'ShellIcons.Large("document.pdf", isFolder: false)')]
 # The selected text's opacity is part of its brush here.
 LINES['Controls/ProtectDocumentDialog.cs'] = [(re.compile(r'SelectionTextBrushProperty'), 'SelectionForegroundBrushProperty'), (re.compile(r'^\s*tb\.SetResourceReference\(TextBox\.SelectionOpacityProperty.*'), ''),
     # A choice's ring stands 3 px out to the left of its row, past the scroll area's edge.
@@ -357,32 +358,8 @@ for name in ('Shell/Comments.cs', 'Controls/NativeDiagnosticsDialog.cs'):
 CUT['Shell/TabTearOut.cs'] = [('        internal bool TryMoveTabToWindowUnderCursor(', '    }\n}')]
 LINES['Shell/TabTearOut.cs'] = [(re.compile(r'else viewer\.RenderActiveSessionExt\(\);'), 'else { OpenSidebarForDocument(); viewer.RenderActiveSessionExt(); }')]   # the sidebar opens before the page is built
 CUT['Controls/Viewer/PdfViewer.TabStrip.cs'] = [('        private static void OpenContainingFolder(', '        private void CloseTab_Click(')]   # Platform/PdfViewer.Folder.cs
-# The file picker: paths read the Linux way, the places come from Kit/FileDialog.Linux.cs, and the toolkit runs the edge drag.
-CUT['Controls/FileDialog.xaml.cs'] = [
-    ('            if (typed.StartsWith(@"\\\\") || typed.StartsWith("//")) return typed;\n            string combined', '        }\n\n        /// <summary>Whether typed text holds'),
-    ('            string rest = typed.StartsWith(@"\\\\?\\")', '        }\n\n        /// <summary>The names in quoted'),
-    ('            return path.Length >= 3 && char.IsLetter(path[0])', '        }\n\n        private void RejectTyped()'),
-    ('            try\n            {\n                foreach (var d in DriveInfo', '            return found;\n        }\n\n        private static bool PlaceExists'),
-    ("        /// <summary>\n        /// Explorer's Quick Access entries", '        /// <summary>\n        /// The persisted pin list.'),
-    ('        [System.Runtime.InteropServices.DllImport("user32.dll"', '    }\n}')]
-LINES['Controls/FileDialog.xaml.cs'] = [
-    (re.compile(r'^(\s*)(if \(typed\.Length == 0 \|\| _currentDir\.Length == 0\) return typed;)'), r'\1\2 return Path.GetFullPath(typed == "~" || typed.StartsWith("~/") ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + typed[1..] : typed, _currentDir);'),
-    # Every character but the zero one is allowed in a name here, and the limit counts bytes.
-    (re.compile(r'^(\s*)(internal static bool IsMalformedTyped\(string typed\))'), r"\1\2 => typed.Contains('\\0') || typed.Split('/').Any(part => System.Text.Encoding.UTF8.GetByteCount(part) > 255);\n        private static void MalformedOnWindows()"),
-    (re.compile(r'if \(path\.StartsWith\(@"\\\\"\) \|\| path\.StartsWith\("//"\)\) return true;'),'return Path.IsPathFullyQualified(path);'),
-    (re.compile(r'^\s*thread\.SetApartmentState\(.*'), ''),
-    (re.compile(r'new System\.ComponentModel\.Win32Exception\(1460\)\.Message'), 'new TimeoutException().Message'),
-    (re.compile(r'^(\s*)d = d is (?:System\.Windows\.Media\.)?Visual or .*'), r'\1d = VisualTreeHelper.GetParent(d) ?? LogicalTreeHelper.GetParent(d);'),
-    (re.compile(r'^\s*(?:\?|:) (?:System\.Windows\.Media\.)?(?:VisualTreeHelper|LogicalTreeHelper)\.GetParent\(d\);?$'), ''),
-    (re.compile(r'^(\s*)SendMessage\(new .*'), r'\1DragEdge(ht switch { HTLEFT => WindowEdge.West, HTRIGHT => WindowEdge.East, HTTOP => WindowEdge.North, HTBOTTOM => WindowEdge.South, HTTOPLEFT => WindowEdge.NorthWest, HTTOPRIGHT => WindowEdge.NorthEast, HTBOTTOMLEFT => WindowEdge.SouthWest, _ => WindowEdge.SouthEast });'),
-    (re.compile(r'^\s*WM_NCLBUTTONDOWN, new IntPtr\(ht\).*'), ''),
-    # The toolkit drops a focus request made before the window is up.
-    (re.compile(r'^(\s*)if \(_mode == FileDialogMode\.Folder\) AcceptButton\.Focus\(\);$'), r'\1Opened += (_, _) => { if (_mode == FileDialogMode.Folder) AcceptButton.Focus(); else FileNameBox.Focus(); };'),
-    (re.compile(r'^(\s*)else FileNameBox\.Focus\(\);$'), '')]
+# The file picker carries its own Linux branches; only this message still needs Windows.
 LINES['Controls/FileDialog.NewFolder.cs'] = [(re.compile(r'new System\.ComponentModel\.Win32Exception\(1460\)\.Message'), 'new TimeoutException().Message')]
-LINES['Controls/PickerAcceptRule.cs'] = [(re.compile(r'(private static bool IsFullyQualified\(string path\))'), r'\1 => Path.IsPathFullyQualified(path);\n        private static bool OnWindows(string path)')]
-LINES['Controls/PickerBorder.cs'] = [(re.compile(r'&& IsDescendantOf\('), '&& this.IsDescendantOf('), (re.compile(r'&& TransformToAncestor\('), '&& this.TransformToAncestor('),
-    (re.compile(r'(first|second)\.(Width|Height) = (\w) \* ratio;'), lambda m: '%s = new Size(%s);' % (m[1], '%s * ratio, %s.Height' % (m[3], m[1]) if m[2] == 'Width' else '%s.Width, %s * ratio' % (m[1], m[3])))]
 CUT['Controls/UiKit.cs'] = [('    // WPF has no built-in animation for GridLength', '    // Design tokens (fonts, radii, shadows)')]   # Compat/SystemWindows.cs
 CUT['Services/AnnotationRotate.cs'] = [('            var path = System.Windows.Media.PathGeometry.CreateFromGeometry(', '        }\n    }\n}')]
 LINES['Services/AnnotationRotate.cs'] = [(re.compile(r'^(\s*private static string TurnPath\(.*\))$'), r'\1 => OutlineTurn.Apply(data, matrix); private static void Turned()')]   # Platform/OutlineTurn.cs
@@ -513,7 +490,6 @@ LINES['Controls/AccessibleControls.cs'] = [(re.compile(r'class FocusRing : Frame
 # A key pressed with Alt arrives as itself here, not as a system key.
 LINES.setdefault('Shell/Search.cs', []).extend([(re.compile(r' \|\| e\.Key != Key\.System\) return false;'), ') return false;'),
     (re.compile(r'\(e\.Key == Key\.Enter \|\| \(e\.Key == Key\.System && e\.SystemKey == Key\.Enter\)\)'), '(e.Key == Key.Enter)')])
-LINES['Controls/FileDialog.xaml.cs'].append((re.compile(r'\(e\.Key == Key\.System && e\.SystemKey == Key\.Down\)'), '(Keyboard.Modifiers == ModifierKeys.Alt && e.Key == Key.Down)'))
 SKIP = re.compile(r'\s*(?:using\s+(?:static\s+)?[\w.]+;|namespace |//)')
 
 

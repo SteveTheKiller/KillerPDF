@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Navigation;
@@ -42,7 +43,9 @@ namespace KillerPDF.Shell
             WorkAreaFit.Fit(this);
             DwmChrome.SetRoundedCorners(this, rounded: RoundedCornersWanted());
             DwmChrome.SetThemeBorder(this);
-            if (FindName("ResizeGripDots") is FrameworkElement grip) grip.QueryCursor += ResizeGrip_QueryCursor;
+            // Both grips: the dots, and the lines the 98SE theme shows instead.
+            foreach (string name in new[] { "ResizeGripDots", "ResizeGripLines" })
+                if (FindName(name) is FrameworkElement grip) grip.QueryCursor += ResizeGrip_QueryCursor;
         }
 
         private void ApplyGrainTexture() => GrainTexture.Apply(this, GrainBrushNames);
@@ -86,7 +89,7 @@ namespace KillerPDF.Shell
             AfterWindowStateChanged();
         }
 
-        private static void SetMaximizeGlyph(System.Windows.Controls.Button button, string glyph)
+        private static void SetMaximizeGlyph(Button button, string glyph)
         {
             if (button.Content is null or string) { button.Content = glyph; return; }
             if (button.Content is DependencyObject root) SetGlyphText(root, glyph);

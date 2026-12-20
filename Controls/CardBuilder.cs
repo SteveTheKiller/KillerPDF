@@ -236,7 +236,7 @@ namespace KillerFamily.Controls
 
         private static Brush MakeDividerFade()
         {
-            var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+            var fade = new LinearGradientBrush { StartPoint = KillerPDF.Services.GradientPoint.At(0, 0), EndPoint = KillerPDF.Services.GradientPoint.At(1, 0) };
             fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0));
             fade.GradientStops.Add(new GradientStop(Colors.Black, 0.15));
             fade.GradientStops.Add(new GradientStop(Colors.Black, 0.85));
@@ -363,6 +363,14 @@ namespace KillerFamily.Controls
                 lists = [lists.SelectMany(l => l).ToList()];
                 columns = count;
             }
+            else if (columns == CardColumns && lists.Count > 1 && lists.All(l => l.Count == 2))
+            {
+                // Pairs only: two across, each tile as wide as on a three-across card, never stretched over three.
+                if (card.MaxWidth is > 44 and < double.PositiveInfinity)
+                    card.MinWidth = card.MaxWidth = (card.MaxWidth - 44) / CardColumns * 2 + 44;
+                columns = 2;
+            }
+            card.Resources["CardColumnsShown"] = columns;   // a flyout takes its tile width from this
             return GroupGrid(card, name, lists, columns);
         }
 
@@ -1534,7 +1542,7 @@ namespace KillerFamily.Controls
                     {
                         if (button.Template?.FindName("Glyph", button) is TextBlock g)
                         {
-                            g.RenderTransformOrigin = new Point(0.5, 0.5);
+                            g.RenderTransformOrigin = KillerPDF.Services.GradientPoint.At(0.5, 0.5);
                             g.RenderTransform = new ScaleTransform(-1, 1);
                         }
                     };
@@ -1625,12 +1633,18 @@ namespace KillerFamily.Controls
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(30, 12, 0, 0)
             };
             // It points the way the flyout opens, which is left in a right-to-left card.
+#if NET48 || WINDOWS
             var arrow = new Style(typeof(TextBlock));
             arrow.Setters.Add(new Setter(TextBlock.TextProperty, char.ConvertFromUtf32(0xE76C)));
             var mirrored = new Trigger { Property = FrameworkElement.FlowDirectionProperty, Value = FlowDirection.RightToLeft };
             mirrored.Setters.Add(new Setter(TextBlock.TextProperty, char.ConvertFromUtf32(0xE76B)));
             arrow.Triggers.Add(mirrored);
             chevron.Style = arrow;
+#else
+            void Point() => chevron.Text = char.ConvertFromUtf32(chevron.FlowDirection == FlowDirection.RightToLeft ? 0xE76B : 0xE76C);
+            chevron.PropertyChanged += (_, e) => { if (e.Property == FrameworkElement.FlowDirectionProperty) Point(); };
+            Point();
+#endif
             // The chevron takes the tile's own foreground, so it is as bright as the label and dims with it.
             chevron.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(Control.Foreground)) { Source = button });
             var cell = new Grid();
@@ -1727,7 +1741,8 @@ namespace KillerFamily.Controls
                 // Tiles exactly as wide as the card's: three across is the card's width, two across is two tiles of it.
                 if (card.ActualWidth > 0)
                 {
-                    double width = columns == CardColumns ? card.ActualWidth : (card.ActualWidth - 44) / CardColumns * columns + 44;
+                    int across = card.Resources["CardColumnsShown"] is int shown ? shown : CardColumns;
+                    double width = columns == across ? card.ActualWidth : (card.ActualWidth - 44) / across * columns + 44;
                     // A long row (a URL) widens the flyout instead of being cut off.
                     // The CardMenu style's 280px floor would hold a two-across flyout at the card's width, so the floor
                     // drops to the flyout's own width too.

@@ -8,12 +8,22 @@ namespace KillerPDF.Controls
 {
     // Row and place models for FileDialog.
     public sealed class PickerPlace(string label, string path, bool pinned = false,
-                                    System.Windows.Media.ImageSource? icon = null) : INotifyPropertyChanged
+                                    ImageSource? icon = null) : INotifyPropertyChanged
     {
         public string Label { get; } = label;
         public string Path  { get; } = path;
 
         public override string ToString() => Label;
+
+        /// <summary>A drive's name in the places list: "D:  Data", or "Local Disk (C:)" for a hard drive
+        /// nobody named. Any other drive without a name shows its letter.</summary>
+        internal static string DriveLabel(string drive, string? volume, System.IO.DriveType type, string localDisk)
+        {
+            string letter = drive.TrimEnd('\\');
+            if (!string.IsNullOrWhiteSpace(volume)) return letter + "  " + volume!.Trim();
+            // The marks keep the colon after the letter inside a right-to-left name.
+            return type == System.IO.DriveType.Fixed ? localDisk + " (" + Services.BidiText.LeftToRight(letter) + ")" : letter;
+        }
 
         /// <summary>True for a user-pinned (removable) entry; drives are dynamic and never pinned.</summary>
         public bool Pinned { get; } = pinned;
@@ -68,7 +78,7 @@ namespace KillerPDF.Controls
 
         /// <summary>Shell icon, 16px, for the list and details rows. Cached by extension, so
         /// binding it per row is cheap.</summary>
-        public System.Windows.Media.ImageSource? Icon
+        public ImageSource? Icon
             => Services.ShellIcons.Small(FullPath, IsFolder);
 
         /// <summary>Shell icon, 32px, for the icon grid - or a real thumbnail when the file is an
