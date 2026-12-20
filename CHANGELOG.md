@@ -6,74 +6,47 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.0] - 2026-12-19
 
-2.0.0 brings KillerPDF to Linux and Android. It also moves a page's own text by dragging it, keeps working on PDFs with a damaged object, merges forms that use the same field names, copies labels in reading order on pages that are themselves turned, turns a link's right-click menu into a row of tiles and marks the document tab under the pointer.
+2.0.0 brings KillerPDF to Linux and Android, lets you drag a page's own text, and keeps working on damaged PDFs.
 
 ### Fixed
 
-- Editing an amount in a right-aligned column keeps it lined up with the rest. A shorter or longer number used to start where the old one did, so it ended short of the column or stuck out past it, and only spaces could move it (#571).
-- Messages that count pages say "1 page" and "3 pages" instead of "page(s)".
-- A page with a smaller frame drawn in a fine repeating pattern, such as more order confirmations from Amyuni PDF Converter, draws right away instead of staying blank for several seconds. Only the pattern cells along the frame are drawn, as for the bigger frames fixed in 1.9.10 (#570).
-- Text in reports whose font's Unicode table runs its words together, such as Audio Precision sequence reports, draws in its own font and copies as the right words. It used to fall back to Helvetica and show the wrong letters (#572).
-- An image watermark from Stamp, such as a company seal, stays upright in the saved, exported and printed file. It used to come out upside down, though the preview showed it the right way up.
-- Merge files takes a PDF with a dictionary that names the same key twice, like a tagged file listing `/body` twice. It used to stop with "Import failed" or leave the file out. The `--merge` command takes them too.
-- A PDF with a damaged object that still opens fine no longer stops other work on it. Extracting, splitting, rotating, moving, deleting and numbering pages, booklets, attachments, page labels, sanitizing, signing and the matching commands now mend their own copy and carry on. Signing asks first, since the signature covers the mended copy. When a page's whole list of comments, links and form fields can't be read, the commands that report or change those, and redaction, still stop and say so instead of guessing. Signed, certified and password-protected files are never mended this way.
-- Forms that use the same field names merge, and a page with form fields can be duplicated, instead of stopping with "Merged AcroForms must have unique field names". The incoming copy's fields get a number, so a second `price` becomes `price_2`, and both keep their own values. Totals and reset buttons in the copy follow the new names. A script that builds a field name while it runs can't be followed and keeps the old one.
-- Dividing a spread that has form fields works, and each field goes to the half that shows more of it under its own name.
-- A tagged form keeps its fields' fonts when it's merged into another PDF.
-- A PDF that lists its comments, form, tags or layers as empty with `null`, which the format allows, works like any other instead of failing to extract, merge, optimize, export or take a comment.
-- Copying a label on a page that is itself turned, such as a schematic sheet stored sideways, gives the text in reading order instead of backwards, and no longer runs it into the text beside it. Dragging a box around a turned label does too (#560).
-- Changing something on a page, such as a line of text, a crop, a redaction or a comment, keeps your zoom and your place, and so do undo and redo. In Continuous view each one used to jump out to Fit Page at the top of the page. Adding, deleting or moving pages keeps your zoom there too.
-- Redoing an annotation on the first page in Grid, or the left page in Two-Page view, shows it right away. It came back but stayed invisible until the page was drawn again.
-- A saved text field preset keeps its background, border and text colors. All three came back black when the preset was used, and saving another preset wrote them to disk that way, so a preset that was already there when you saved another needs its colors set again. A color in a page numbering or Bates macro file is kept too.
-- Insert table of contents prints the right page numbers. In a PDF without its own page labels they were too low by the number of contents pages added. The `--toc` command gets this too.
-- Printing several two-sided copies with `--print` starts each copy on a fresh sheet. With an odd number of pages, the next copy began on the back of the last one.
-- `--page N` and `file.pdf#page=N` go to that page the first time KillerPDF opens a file, and when the file is already open in another tab. Both stayed on the page the file was last at, or page 1 (#555).
-- Color Correction and Transform keep a scanned page at its own resolution when no DPI is set, so turning a small scan gray or black and white makes the file smaller instead of bigger. The page used to be enlarged to 2200 pixels first, which could double the saved size (#568).
+- A PDF with a damaged object no longer stops page edits, splitting, signing and most other work on it. KillerPDF mends its own copy, asks first when signing, and never does this to a signed, certified or password-protected file.
+- Forms that use the same field names merge, and pages with form fields can be duplicated or divided as spreads. A repeated name gets a number, so a second `price` becomes `price_2`, and both keep their values.
+- Merging takes a PDF that names the same key twice, and a tagged form keeps its fonts. A PDF that marks its comments, form, tags or layers as empty with `null` works like any other.
+- An image watermark from Stamp stays upright in the saved, exported and printed file instead of coming out upside down.
+- Text in some reports, such as Audio Precision sequence reports, draws in its own font and copies correctly instead of showing the wrong letters (#572).
+- Editing an amount in a right-aligned column keeps it lined up with the rest (#571).
+- Editing a page, undo and redo keep your zoom and your place in Continuous view, and the zoom box shows the real zoom. Grid keeps its pages in order, and a redone annotation shows right away.
 - Edit page labels and Accessibility review open again. Both have stopped with an error since 1.9.8.
-- The Outline panel shows new bookmarks right after Create bookmarks from headings, and points at the right pages after Insert table of contents.
-- Grid keeps its pages in order after a page edit. One could end up at the end, so page 3 followed page 1.
-- Close and Find Text on the toolbar work with an EPUB or DjVu book open. They stayed gray, though Ctrl+W and Ctrl+F worked.
-- A word found in an EPUB book is highlighted as one box instead of one for each letter.
-- The zoom box and the footer show the real zoom after a page edit. In Single Page and Two-Page view they could show about half of it until you zoomed again.
-- Next and previous difference in a comparison scroll to the difference. The counter moved, but one further down the page stayed out of sight.
-- Ending a comparison goes back to the page you were on before it.
-- Opening a file at the page you left it on no longer overwrites that saved place with the top of the document. If KillerPDF then ended without closing, the next opening showed page 1 while the footer named the other page.
-- Split view opens with two equal panes when the window has no room to double. The second pane took everything the window grew and could be twice as wide as the first.
-- Dragging a tab to the other pane shows that document's title, pages and outline. They stayed on the document left behind.
-- Moving a tab into a window with nothing open brings that window's sidebar back. It stayed shut until you opened it yourself.
-- Picking a language changes every open window. The others kept their toolbar, page names and menus in the old one.
-- Restoring the last session names any file that was moved or deleted long enough to read it. The page number replaced the message right away.
-- In split view, the footer names the page of the pane you are in, and a page is sharp after you resize the other pane or the window.
-- Page thumbnails show highlights the way the page does. A strong highlight hid the text under it, and the parts you erased stayed colored.
-- In Arabic, Hebrew, Persian and Urdu, the arrows on the sidebar, menus, page buttons, comparison bar and footer point the way they go.
-- The page size in the footer reads in the right order in those languages. An 8.33 x 10.42 in page was shown as "x 10.42 in 8.33".
-- Hebrew typed into a form field reads the right way on the page. It was drawn backward, letter by letter, though it copied correctly.
-- The keyboard map in the shortcuts list stays lit after you save a changed shortcut. Every key went dark until you picked a layer.
-- In Guided tasks, Cancel and Run no longer grow taller when Open appears beside them.
-- In the 98SE theme, a button that can't be used has a faded caption, so it no longer looks like one that can.
-- The Customize Shortcuts button changes with the language instead of keeping the old one until a restart.
+- Insert table of contents prints the right page numbers, and the Outline panel updates right after it or Create bookmarks from headings.
+- More pages with a finely patterned frame, such as order confirmations from Amyuni PDF Converter, draw right away instead of staying blank for several seconds (#570).
+- Color Correction and Transform keep a scan at its own resolution when no DPI is set, so a gray or black and white copy comes out smaller instead of bigger (#568).
+- Closing the original after you save a redacted copy no longer asks to save changes the copy already has (#499).
+- `--page N` and `file.pdf#page=N` go to that page every time (#555), and opening a file no longer overwrites the place you left it at.
+- Printing several two-sided copies with `--print` starts each copy on a fresh sheet.
+- Copying a label on a page that is itself turned gives the text in reading order instead of backwards (#560).
+- A saved text field preset keeps its colors instead of turning them black. If you saved more than one preset before this version, set the older ones' colors again.
+- Hebrew typed into a form field is no longer drawn backward. In right-to-left languages, arrows point the way they go and the footer's page size reads in the right order.
+- Shift+Enter on PDFs in File Explorer opens them in a new window without holding Shift until KillerPDF starts (#513). A very quick tap can still be missed when KillerPDF is installed for one user.
+- Split view opens with equal panes and stays sharp when resized, and the title, sidebar and footer follow the document you are in.
+- In a comparison, next and previous scroll to the difference, and ending it returns to the page you were on.
+- Page thumbnails show highlights the way the page does, and a measurement saved on a turned page has its label upright in other PDF apps.
+- Close and Find Text on the toolbar work with EPUB and DjVu books, and a word found in an EPUB is highlighted as one box.
+- Picking a language changes every open window, and restoring a session shows which files were moved or deleted.
+- Ctrl+Shift+0 puts the app back to 100% size, and the keyboard map stays lit after you change a shortcut.
 - A screen reader names the Find box and the fields in Document info.
-- A measurement saved on a turned page has its label upright in other PDF apps. It was drawn on its side.
-- Shift+Enter on PDFs in File Explorer opens them in a new window with a normal key press when KillerPDF is installed for one user. You had to hold Shift until KillerPDF had started. A very quick tap can still be missed there, but not with an all-users install (#513).
-- After you save a redacted copy under a new name, closing the original tab no longer asks to save changes the copy already has. It still asks if you changed something after saving the copy (#499).
-- Ctrl+Shift+0 puts the app back to 100% size. Windows kept the key for switching keyboard languages, so it did nothing.
 
 ### Changed
 
-- Right-clicking a link shows Open Link, Copy Link Address and Remove Link from PDF as one row of tiles instead of a list.
-- Pointing at a document tab that isn't open draws a faded gray line where the open tab's accent line goes.
-- In the Black theme, panes are lighter than the window behind them and menus are lighter than the panes, so each one stands out.
-- On a right-click menu with five tiles, the last two spread across the card instead of leaving a blank spot, and a menu of one or two tiles is only as wide as they are.
+- Right-clicking a link shows its commands as a row of tiles, and tile menus no longer leave blank spots.
+- The Black theme sets panes and menus apart from what is behind them, and the document tab under the pointer gets a faded gray line.
 
 ### Added
 
-- KillerPDF runs on Linux, as a `.deb` for Ubuntu 22.04, Debian 12 and later, an `.rpm` for Fedora and openSUSE Leap 16, a `.tar.gz` that runs from any folder, or an AppImage for 64-bit PCs. It has the Windows version's tools, themes, languages, shortcuts and command line.
-- On Linux, printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. Windows contrast themes and `--verify` are the Windows version's only.
-- KillerPDF runs on Android 10 and later, as an APK for 64-bit phones and tablets. It opens one PDF at a time and has the Windows version's tools except split view, tabs and comparison.
-- On Android, every tool has its own screen, and the side panel switches between thumbnails, recent documents, the outline and the tools. Save writes over the file it came from where Android allows it, and Save As otherwise.
-- On Android, the camera scans pages, printing goes through Android's print service, and signing uses a certificate from the phone or a `.pfx` file. OCR languages are a download in the app.
-- A page's own text can be moved. Click a line with the Select tool, then drag it. Click it a second time to take its whole paragraph, or to move it with the arrow keys. An outline shows where it will land, Esc puts it back, and Undo works. The text keeps its font, size and color, and it has to stay on its page. Links and highlights over the text stay where they were, and the text around it doesn't reflow (#565).
-- A comment can be about a word or a few lines. Select the text with the Select tool, right-click it and choose Comment. The text is highlighted in the current highlight color with the comment attached, so other PDF apps show it too, and right-clicking the highlight edits it or replies. Text that runs over a page break gets one comment, highlighted on each page (#573).
+- KillerPDF runs on Linux as a `.deb`, `.rpm`, `.tar.gz` or AppImage for 64-bit PCs, with the Windows version's tools, themes, languages, shortcuts and command line, except contrast themes and `--verify`. The packages are for Ubuntu 22.04, Debian 12 and later, Fedora and openSUSE Leap 16.
+- KillerPDF runs on 64-bit phones and tablets with Android 10 or later. It has the Windows version's tools except split view, tabs and comparison, and scans pages with the camera.
+- A page's own text can be moved. Click a line with the Select tool and drag it, or click it again to take the whole paragraph or use the arrow keys (#565).
+- A comment can be about a word or a few lines. Select the text, right-click it and choose Comment, and it is highlighted with the comment attached (#573).
 - Holding Shift while you draw with the Line tool switches Level for that line, so a level line can slant and a free one can snap (#566).
 
 ## [1.9.11] - 2026-12-10
