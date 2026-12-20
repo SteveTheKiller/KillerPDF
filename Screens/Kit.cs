@@ -312,17 +312,16 @@ namespace KillerPDF.Screens
             return mark;
         }
 
-        /// <summary>The icon with the name beside it, the middle of its letters level with the middle of the icon.
-        /// Both typefaces keep more room above their letters than below, so a centered line looks low.</summary>
+        /// <summary>The icon with the name beside it. The word "Killer", from the top of its K to its baseline, is
+        /// level with the middle of the icon, so the icon hangs below the baseline. The taller "PDF" and the
+        /// drip of its D hang free, or the name would look low.</summary>
         internal Control Brand(double icon, double size, double gap)
         {
-            var line = new FormattedText("KillerPDF", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(Punktype), size, Brushes.Black);   // without a brush there is no outline
-            line.SetFontFamily(Lacquer, 6, 3);
-            line.SetFontSize(size * 1.5, 6, 3);
+            var line = new FormattedText("K", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(Punktype), size, Brushes.Black);   // without a brush there is no outline
             var mark = Wordmark(size);
             mark.Measure(Size.Infinity);
             var shown = mark.TextLayout.TextLines[0];
-            double low = line.BuildGeometry(default)!.Bounds.Center.Y - line.Baseline + shown.Baseline - shown.Height / 2;
+            double low = (line.BuildGeometry(default)!.Bounds.Top - line.Baseline) / 2 + shown.Baseline - shown.Height / 2;
             low += icon * 3 / 256;   // kp-icon.png is drawn 3 of its 256 pixels above its own middle
             mark.Margin = new(0, -low, 0, low);
             return new StackPanel { Orientation = Orientation.Horizontal, Spacing = gap, Children = { AppIcon(icon), mark } };

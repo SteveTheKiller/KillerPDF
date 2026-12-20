@@ -32,7 +32,7 @@ namespace KillerPDF.Screens
                     new Viewbox
                     {
                         StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left,
-                        Child = K.Brand(58, 26, 15),
+                        Child = K.Brand(64, 26, 13),
                     },
                     Description(),
                     new StackPanel { Children = { Link("killerpdf.net"), Link("github.com/SteveTheKiller/KillerPDF") } },

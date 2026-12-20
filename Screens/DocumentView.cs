@@ -960,7 +960,7 @@ namespace KillerPDF.Screens
             {
                 StretchDirection = StretchDirection.DownOnly,
                 HorizontalAlignment = HorizontalAlignment.Left,
-                Child = k.Brand(40, 20, 9),
+                Child = k.Brand(48, 20, 9),
             };
             // Tapping it opens About, as in KillerNotes.
             var about = _about = k.Button(brand, k.W.Name("TT_About"), () => app.Show(new AboutPage(app)));

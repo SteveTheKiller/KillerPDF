@@ -48,11 +48,15 @@ namespace KillerPDF.Screens.Tests
             int edge = (int)((icon.Bounds.Right + name.Bounds.Left) / 2 * Scale);
             var (iconTop, iconBottom) = Rows(0, edge);
             var (nameTop, nameBottom) = Rows(edge, size.Width);
-            string measured = $"icon {iconTop:0.##} to {iconBottom:0.##}, name {nameTop:0.##} to {nameBottom:0.##}";
-            Assert.True(Math.Abs((iconTop + iconBottom) - (nameTop + nameBottom)) / 2 <= 0.75, "the middles differ: " + measured);
+            double letter = name.Inlines![0].FontSize;
+            int left = (int)(name.Bounds.Left * Scale);
+            var (killTop, baseline) = Rows(left, left + (int)(letter * 0.45 * Scale));   // the K alone
+            string measured = $"icon {iconTop:0.##} to {iconBottom:0.##}, K {killTop:0.##} to {baseline:0.##}, name {nameTop:0.##} to {nameBottom:0.##}";
+            Assert.True(Math.Abs((iconTop + iconBottom) - (killTop + baseline)) / 2 <= 0.75, "the middles differ: " + measured);
+            Assert.True(iconBottom - baseline >= letter * 0.5, "the icon does not hang below the name: " + measured);
             Assert.True(iconBottom - iconTop >= nameBottom - nameTop, "the icon is smaller than the name: " + measured);
             // From the top of the F to the end of the D's drip, 34 units at a name of 20.
-            Assert.True(nameBottom - nameTop >= name.Inlines![0].FontSize * 1.65, "the name is cut off: " + measured);
+            Assert.True(nameBottom - nameTop >= letter * 1.65, "the name is cut off: " + measured);
 
             (double Top, double Bottom) Rows(int from, int to)
             {
