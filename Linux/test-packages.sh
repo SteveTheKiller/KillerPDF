@@ -63,6 +63,8 @@ rpm -qp --requires "$rpmfile" > "$work/rpm-requires"
 rneeds=$(grep -oP 'GLIBC_\K[0-9.]+' "$work/rpm-requires" | sort -V | tail -1)
 dpkg --compare-versions "${rneeds:-9}" le 2.35 || fail "the RPM needs glibc ${rneeds:-of an unknown version}"
 grep -q 'libicuuc.so.70' "$work/rpm-requires" && grep -q 'libicuuc.so.78' "$work/rpm-requires" || fail "the RPM does not accept ICU 70 to 78"
+# Fedora calls the time zones tzdata and openSUSE calls them timezone. zypper refuses a package that asks for the wrong name.
+grep -qxF '(tzdata or timezone)' "$work/rpm-requires" || fail "the RPM does not accept both tzdata and timezone"
 # What the app carries itself is never asked of the system or offered to it.
 bundled=$(find "$app" -name '*.so*' -printf '%f\n' | sed 's/\.so.*//' | sort -u)
 for lib in $bundled; do

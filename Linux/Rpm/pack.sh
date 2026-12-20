@@ -34,7 +34,7 @@ AutoReqProv: yes
 %global __brp_strip /bin/true
 %global __os_install_post %{nil}
 %global _binary_payload w7.xzdio
-Requires: ca-certificates, tzdata
+Requires: ca-certificates, (tzdata or timezone)
 Requires: (@ICU@)
 Requires: libssl.so.3()(64bit), libfontconfig.so.1()(64bit), libX11.so.6()(64bit), libICE.so.6()(64bit), libSM.so.6()(64bit)
 Requires: libXcursor.so.1()(64bit), libXext.so.6()(64bit), libXfixes.so.3()(64bit), libXi.so.6()(64bit), libXrandr.so.2()(64bit)
