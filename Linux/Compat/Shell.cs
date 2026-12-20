@@ -399,13 +399,36 @@ public class DrawnBorder : PeeredDecorator, Avalonia.Rendering.ICustomHitTest
     bool Avalonia.Rendering.ICustomHitTest.HitTest(Point point) => HitTestCore(new(point)) != null;
     protected virtual void OnRender(DrawingContext dc)
     {
-        Thickness b = BorderThickness; var all = new Rect(RenderSize);
+        Thickness b = BorderThickness; var all = new Rect(RenderSize); CornerRadius r = CornerRadius;
+        if (r != default && b.IsUniform)
+        {
+            // One stroke around, its radius down the middle of it, as WPF's Border draws round corners.
+            if (Background != null) dc.DrawRounded(Background, null, Round(all.Deflate(b), -b.Left / 2));
+            if (BorderBrush != null && b.Left > 0) dc.DrawRounded(null, new Pen(BorderBrush, b.Left), Round(all.Deflate(b.Left / 2), 0));
+            return;
+        }
+        all = OnWholeRows(all, _rowsAt = ToDevice());
+        RoundedRect Round(Rect area, double by) => new(area, Math.Max(0, r.TopLeft + by), Math.Max(0, r.TopRight + by), Math.Max(0, r.BottomRight + by), Math.Max(0, r.BottomLeft + by));
         if (Background != null) dc.DrawRectangle(Background, null, all.Deflate(b));
         if (BorderBrush == null) return;
-        if (b.Left > 0) dc.DrawRectangle(BorderBrush, null, new Rect(0, 0, b.Left, all.Height));
-        if (b.Right > 0) dc.DrawRectangle(BorderBrush, null, new Rect(all.Width - b.Right, 0, b.Right, all.Height));
-        if (b.Top > 0) dc.DrawRectangle(BorderBrush, null, new Rect(0, 0, all.Width, b.Top));
-        if (b.Bottom > 0) dc.DrawRectangle(BorderBrush, null, new Rect(0, all.Height - b.Bottom, all.Width, b.Bottom));
+        if (b.Left > 0) dc.DrawRectangle(BorderBrush, null, new Rect(0, all.Y, b.Left, all.Height));
+        if (b.Right > 0) dc.DrawRectangle(BorderBrush, null, new Rect(all.Width - b.Right, all.Y, b.Right, all.Height));
+        if (b.Top > 0) dc.DrawRectangle(BorderBrush, null, new Rect(0, all.Y, all.Width, b.Top));
+        if (b.Bottom > 0) dc.DrawRectangle(BorderBrush, null, new Rect(0, all.Bottom - b.Bottom, all.Width, b.Bottom));
+    }
+
+    // SnapsToDevicePixels, for the rows. Off 100% a tab ended partway down a pixel row, and what lies under it showed
+    // through there as a faint line. The scale can change without this being laid out again, so each pass looks.
+    private Matrix _rowsAt = Matrix.Identity;
+    public DrawnBorder() => LayoutUpdated += (_, _) => { if (CornerRadius == default && ToDevice() is var now && (now.M22 != _rowsAt.M22 || now.M32 != _rowsAt.M32)) InvalidateVisual(); };
+    private Matrix ToDevice() => TopLevel.GetTopLevel(this) is { } top && Avalonia.VisualExtensions.TransformToVisual(this, top) is { } map
+        ? map * Matrix.CreateScale(top.RenderScaling, top.RenderScaling) : Matrix.Identity;
+    private static Rect OnWholeRows(Rect area, Matrix to)
+    {
+        if (to.M12 != 0 || to.M21 != 0 || to.M22 == 0) return area;
+        double Row(double y) => (Math.Floor(y * to.M22 + to.M32 + 0.5) - to.M32) / to.M22;
+        double top = Row(area.Top), bottom = Row(area.Bottom);
+        return bottom > top ? new(area.X, top, area.Width, bottom - top) : area;
     }
 }
 

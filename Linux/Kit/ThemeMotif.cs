@@ -9,48 +9,98 @@ public enum MotifPart { None, Window, Chrome, Split, Popup }
 /// Each surface's picture is drawn once at screen size; a resize only moves the part of it that shows.</summary>
 public sealed class ThemeMotif : AvaloniaObject
 {
-    public static readonly AttachedProperty<MotifPart> PartProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, MotifPart>("Part");
-    public static readonly AttachedProperty<string> BaseBrushProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, string>("BaseBrush", "BackgroundBrush");
-    public static readonly AttachedProperty<bool> ScreenProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, bool>("Screen");
+    public static readonly AttachedProperty<MotifPart> PartProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Avalonia.Controls.Control, MotifPart>("Part");
+    public static readonly AttachedProperty<string> BaseBrushProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Avalonia.Controls.Control, string>("BaseBrush", "BackgroundBrush");
+    public static readonly AttachedProperty<bool> ScreenProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Avalonia.Controls.Control, bool>("Screen");
     /// <summary>The page a document is written on, and the rendered view of one. Each has an ink strength of its own,
     /// which wins over the part's.</summary>
-    public static readonly AttachedProperty<bool> PageProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, bool>("Page");
-    public static readonly AttachedProperty<bool> PreviewProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Decorator, bool>("Preview");
-    public static void SetPage(Decorator e, bool v) => e.SetValue(PageProperty, v);
-    public static bool GetPage(Decorator e) => e.GetValue(PageProperty);
-    public static void SetPreview(Decorator e, bool v) => e.SetValue(PreviewProperty, v);
-    public static bool GetPreview(Decorator e) => e.GetValue(PreviewProperty);
-    public static void SetPart(Decorator e, MotifPart v) => e.SetValue(PartProperty, v);
-    public static MotifPart GetPart(Decorator e) => e.GetValue(PartProperty);
-    public static void SetBaseBrush(Decorator e, string v) => e.SetValue(BaseBrushProperty, v);
-    public static string GetBaseBrush(Decorator e) => e.GetValue(BaseBrushProperty);
-    public static void SetScreen(Decorator e, bool v) => e.SetValue(ScreenProperty, v);
-    public static bool GetScreen(Decorator e) => e.GetValue(ScreenProperty);
+    public static readonly AttachedProperty<bool> PageProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Avalonia.Controls.Control, bool>("Page");
+    public static readonly AttachedProperty<bool> PreviewProperty = AvaloniaProperty.RegisterAttached<ThemeMotif, Avalonia.Controls.Control, bool>("Preview");
+    public static void SetPage(Avalonia.Controls.Control e, bool v) => e.SetValue(PageProperty, v);
+    public static bool GetPage(Avalonia.Controls.Control e) => e.GetValue(PageProperty);
+    public static void SetPreview(Avalonia.Controls.Control e, bool v) => e.SetValue(PreviewProperty, v);
+    public static bool GetPreview(Avalonia.Controls.Control e) => e.GetValue(PreviewProperty);
+    public static void SetPart(Avalonia.Controls.Control e, MotifPart v) => e.SetValue(PartProperty, v);
+    public static MotifPart GetPart(Avalonia.Controls.Control e) => e.GetValue(PartProperty);
+    public static void SetBaseBrush(Avalonia.Controls.Control e, string v) => e.SetValue(BaseBrushProperty, v);
+    public static string GetBaseBrush(Avalonia.Controls.Control e) => e.GetValue(BaseBrushProperty);
+    public static void SetScreen(Avalonia.Controls.Control e, bool v) => e.SetValue(ScreenProperty, v);
+    public static bool GetScreen(Avalonia.Controls.Control e) => e.GetValue(ScreenProperty);
 
     private static readonly Dictionary<(int Seed, Color Accent, Color Base, double Opacity, Size Size, double Dpi), RenderTargetBitmap> Pieces = [];
-    internal static void EnableForAllWindows() { }
+    private static bool _allWindows;
+    /// <summary>Gives every window the app opens, and every card and menu, the ink behind its plain surfaces, the way the
+    /// Windows half does, so no dialog marks its own. A window whose outermost surface is already marked is left alone.
+    /// Call once at startup.</summary>
+    internal static void EnableForAllWindows()
+    {
+        if (_allWindows) return;
+        _allWindows = true;
+        Avalonia.Controls.Control.LoadedEvent.AddClassHandler<Avalonia.Controls.Control>((e, _) =>
+        {
+            if (e is Avalonia.Controls.Window window) MarkWindow(window);
+            else if (e is Avalonia.Controls.Primitives.PopupRoot or Avalonia.Controls.Primitives.OverlayPopupHost) MarkTree(e);
+            // Bars built while the window is up paint the menu brush: marked as they load.
+            else if (SurfaceOf(e) is { Part: MotifPart.Popup } s) Mark(e, s);
+        });
+    }
+
+    private static void MarkWindow(Avalonia.Controls.Window window)
+    {
+        var root = window.Content as Avalonia.Controls.Control;
+        while (root is Avalonia.Controls.UserControl { Content: Avalonia.Controls.Control inside }) root = inside;
+        if (root != null && GetPart(root) == MotifPart.None) MarkTree(root);
+    }
+
+    // Which part a surface painting a palette brush becomes: the same list as the Windows half's SurfaceParts.
+    private static readonly (string Key, MotifPart Part)[] SurfaceParts =
+    [
+        ("BackgroundBrush", MotifPart.Chrome), ("TitleBarBrush", MotifPart.Chrome),
+        ("BgCanvas", MotifPart.Window), ("ContentPaneBrush", MotifPart.Window),
+        ("MenuBackgroundBrush", MotifPart.Popup), ("AnnotationBarBrush", MotifPart.Popup), ("ComboPopupBrush", MotifPart.Popup),
+    ];
+
+    private static (string Key, MotifPart Part)? SurfaceOf(Avalonia.Controls.Control e)
+    {
+        if (e is not (Border or KillerFamily.Compat.DrawnBorder or Avalonia.Controls.Panel or Avalonia.Controls.Primitives.TemplatedControl)
+            || !e.IsHitTestVisible || GetPart(e) != MotifPart.None
+            || e.GetValue(Border.BackgroundProperty) is not SolidColorBrush { Color.A: 255 } brush) return null;
+        foreach (var s in SurfaceParts)
+            if (ReferenceEquals(e.TryFindResource(s.Key), brush)) return s;
+        return null;
+    }
+
+    private static void Mark(Avalonia.Controls.Control e, (string Key, MotifPart Part) s) { SetBaseBrush(e, s.Key); SetPart(e, s.Part); }
+
+    /// <summary>Every plain surface in a tree. Stacked ones all paint the same pinned picture, and the top one hides the rest.</summary>
+    private static void MarkTree(Avalonia.Controls.Control root)
+    {
+        foreach (var e in Avalonia.VisualTree.VisualExtensions.GetSelfAndVisualDescendants(root).OfType<Avalonia.Controls.Control>().Take(6000).ToList())
+            if (SurfaceOf(e) is { } s) Mark(e, s);
+    }
+
     internal static void FinishComposes() { }
     private static event Action? Retuned;
     internal static void Retune() => Retuned?.Invoke();
 
     /// <summary>What a border was last painted with. Each border gets one, however often its part changes.</summary>
     private sealed class State { public Rect Last; public bool Painted, HadBackground, Waiting; public IBrush? Ink; }
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Decorator, State> States = [];
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.Control, State> States = [];
 
     static ThemeMotif()
     {
-        PartProperty.Changed.AddClassHandler<Decorator>((e, _) =>
+        PartProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((e, _) =>
         {
             if (!States.TryGetValue(e, out var state)) Watch(e, state = States.GetOrCreateValue(e));
             Repaint(e, state);
         });
         // A tab changes its base and strength along with its part.
-        BaseBrushProperty.Changed.AddClassHandler<Decorator>((e, _) => { if (States.TryGetValue(e, out var state)) Repaint(e, state); });
+        BaseBrushProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((e, _) => { if (States.TryGetValue(e, out var state)) Repaint(e, state); });
         foreach (var strength in new[] { ScreenProperty, PageProperty, PreviewProperty })
-            strength.Changed.AddClassHandler<Decorator>((e, _) => { if (States.TryGetValue(e, out var state)) Repaint(e, state); });
+            strength.Changed.AddClassHandler<Avalonia.Controls.Control>((e, _) => { if (States.TryGetValue(e, out var state)) Repaint(e, state); });
     }
 
-    private static void Watch(Decorator e, State state)
+    private static void Watch(Avalonia.Controls.Control e, State state)
     {
         void Again() => Repaint(e, state);
         void Follow() { ThemeManager.ThemeChanged -= Again; Retuned -= Again; ThemeManager.ThemeChanged += Again; Retuned += Again; }
@@ -68,10 +118,10 @@ public sealed class ThemeMotif : AvaloniaObject
         if (e.IsLoaded) Follow();
     }
 
-    private static void Repaint(Decorator e, State state) { state.Last = default; Paint(e, state); }
+    private static void Repaint(Avalonia.Controls.Control e, State state) { state.Last = default; Paint(e, state); }
 
     /// <summary>Gives back the background the ink covered. A border the ink never touched keeps its own.</summary>
-    private static void Restore(Decorator e, State state)
+    private static void Restore(Avalonia.Controls.Control e, State state)
     {
         if (!state.Painted) return;
         state.Painted = false;
@@ -79,7 +129,7 @@ public sealed class ThemeMotif : AvaloniaObject
         else e.ClearValue(Border.BackgroundProperty);
     }
 
-    private static void Paint(Decorator e, State state)
+    private static void Paint(Avalonia.Controls.Control e, State state)
     {
         if (GetPart(e) == MotifPart.None) { Restore(e, state); return; }
         if (!e.IsLoaded || TopLevel.GetTopLevel(e) is not { } top || e.Bounds.Width <= 0) return;
@@ -106,7 +156,9 @@ public sealed class ThemeMotif : AvaloniaObject
         state.Ink = new ImageBrush(picture)
         {
             // The place is measured in the window, the border in its own units. The two differ when the app is scaled.
-            Stretch = Stretch.Fill,
+            // Tiled, because an untiled picture is cut to the size of the shape it fills: a tab's face starts a pixel inside
+            // the tab, so its last row and columns stayed empty and the pane's line showed through under the open tab.
+            Stretch = Stretch.Fill, TileMode = TileMode.FlipXY,
             SourceRect = new RelativeRect(place, RelativeUnit.Absolute), DestinationRect = new RelativeRect(new Rect(e.Bounds.Size), RelativeUnit.Absolute),
             // A right-to-left window draws everything in it mirrored; the ink is turned back so it stays the same picture.
             Transform = map.M11 < 0 ? new ScaleTransform(-1, 1) : null, TransformOrigin = RelativePoint.Center,

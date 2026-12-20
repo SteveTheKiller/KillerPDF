@@ -88,6 +88,35 @@ across() { echo $(($(after "$2" across) - $(after "$1" across))); }
 [ "$(across 'tilt 700 450 1' 'tilt 700 450 -0.25')" = -36 ] || fail "a quarter notch to the left moves the page $(across 'tilt 700 450 1' 'tilt 700 450 -0.25'), not -36"
 echo "PASS: the wheel scrolls a page both ways and zooms it in the real window."
 
+# At 110%, where parts end partway down a pixel: the tab bar has the theme's grain, the open tab runs into the page area
+# with no line between them, and a dialog's card has round corners. 98SE has no grain and square corners.
+mkdir -p "$work/look/.config/KillerPDF"
+echo '{"AppScale":"1.1","Theme":"Dark"}' > "$work/look/.config/KillerPDF/settings.json"
+cp wheel.pdf second.pdf
+cat > look.txt <<'SCRIPT'
+size 1280 760
+theme Dark
+open wheel.pdf
+open second.pdf
+wait 1500
+colors 700 92 60 14
+> colors 10 10 1 1
+> colors 80 10 1 1
+> key Escape
+delete 2
+theme 98SE
+wait 800
+colors 700 92 60 14
+colors 394 106 6 27
+SCRIPT
+env -i HOME="$work/look" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$work/killerpdf" --check look.txt > "$work/look-log" 2>&1 || fail "the look check stops with an error: $(grep -m 1 FAILED "$work/look-log" || tail -n 5 "$work/look-log")"
+colors() { grep -F "colors $1  " "$work/look-log" | sed -n "${2:-1}s/.*  \([0-9]*\) from \(.*\)/\1 \2/p"; }
+[ "$(colors '700 92 60 14' | cut -d' ' -f1)" -gt 8 ] || fail "the tab bar has no grain in the Dark theme"
+[ "$(colors '700 92 60 14' 2 | cut -d' ' -f1)" = 1 ] || fail "the tab bar has grain in the 98SE theme"
+[ "$(colors '394 106 6 27' | cut -d' ' -f1)" = 1 ] || fail "a line shows between the open tab and the page area"
+[ "$(colors '10 10 1 1')" != "$(colors '80 10 1 1')" ] || fail "a dialog has square corners"
+echo "PASS: the tabs, their grain and the dialogs' round corners are drawn as on Windows."
+
 # The RPM holds the same files as the .deb, runs no scripts, and asks for glibc 2.35 at most and libraries by soname.
 # A Debian or Ubuntu builder has no RPM database, so queries use an empty one of their own.
 mkdir "$work/rpmdb"

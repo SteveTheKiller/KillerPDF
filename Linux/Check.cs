@@ -8,9 +8,9 @@ namespace KillerPDF;
 
 /// <summary>Drives the real window with no display: --check script.txt. One command a line; every result is printed.
 /// open file | page n | zoom x | fit width|page | view name | theme name | search text | next | scroll dy | glide frames dy | drawn | wait ms | shot file | state
-/// click x y modifier | wheel x y notches modifier (a touchpad's step is part of a notch) | tilt x y notches (the wheel sideways, to the right) | dclick|rclick|move x y | drag x y x y | hold x y x y (a drag that keeps the button down) | drop x y | key Name modifiers | down|up Name (a key held, and let go) | language name | menu file (a picture of the open menu)
+/// click x y modifier | wheel x y notches modifier (a touchpad's step is part of a notch) | tilt x y notches (the wheel sideways, to the right) | dclick|rclick|move x y | drag x y x y | hold x y x y (a drag that keeps the button down) | drop x y | key Name modifiers | down|up Name (a key held, and let go) | language name | menu file (a picture of the open menu) | box Name (where a part lies) | colors x y width height (how many are drawn there)
 /// A dialog holds up the step that opened it, so its answers go on the lines above that step, each after "> ":
-/// say (its words and buttons) | press Button | key Name modifiers | type text | click x y | shot file | wait.</summary>
+/// say (its words and buttons) | press Button | key Name modifiers | type text | click x y | shot file | colors x y width height | wait.</summary>
 static class Check
 {
     private static bool _live;
@@ -104,11 +104,13 @@ static class Check
                 else if (verb == "menu") { Settle(30); answer = MenuShot(rest); }
                 else if (verb == "focus") answer = Focused(window);
                 else if (verb == "leftover") { Settle(30); answer = Leftover(window); if (answer != "none") failed++; }
+                else if (verb == "box") { Settle(30); answer = Boxes(window, rest); }
+                else if (verb == "colors") { Settle(30); answer = Colors(window, rest); }
                 else if (verb == "drawn") answer = Drawn(window);
                 else if (verb == "glide") answer = Glide(window, rest.Split(' '));
                 else answer = window.Drive(verb, rest);
                 if (!window.IsVisible) answer = app.Windows.Contains(window) ? "the window is hidden" : "the window has closed";
-                else if (!timed && verb is not ("wait" or "shot" or "state" or "focus" or "leftover" or "drawn" or "glide"))
+                else if (!timed && verb is not ("wait" or "shot" or "state" or "focus" or "leftover" or "box" or "colors" or "drawn" or "glide"))
                 {
                     Quiet(window);
                     if (verb is not ("click" or "dclick" or "rclick" or "move" or "drag" or "key" or "menu")) answer = window.Drive("state", "");
@@ -147,6 +149,7 @@ static class Check
                 return "";
             }
             case "shot": { using var frame = dialog.CaptureRenderedFrame(); frame!.Save(rest); return $"{frame.PixelSize}"; }
+            case "colors": return Colors(dialog, rest);
             default: throw new ArgumentException("Unknown answer: " + verb);
         }
     }
@@ -170,6 +173,21 @@ static class Check
             if (Old(Avalonia.Automation.AutomationProperties.GetName(part))) found.Add("name '" + Avalonia.Automation.AutomationProperties.GetName(part) + "'");
         }
         return found.Count == 0 ? "none" : $"{found.Count}: " + string.Join(" | ", found.Select(f => f.Replace('\n', ' ')));
+    }
+    /// <summary>Where each part with this name lies in the window, and what cuts it on the way up.</summary>
+    private static string Boxes(TopLevel on, string name) => string.Join("", Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(on).OfType<Avalonia.Controls.Control>().Where(c => c.Name == name && c.IsEffectivelyVisible)
+        .Select(c => "\n           " + string.Join(" < ", c.GetSelfAndVisualAncestors().OfType<Avalonia.Controls.Control>().Where(p => p == c || p.ClipToBounds || p.Clip != null).Take(6)
+            .Select(p => $"{p.GetType().Name}#{p.Name} {(Avalonia.VisualExtensions.TransformToVisual(p, on) is { } at ? new Rect(p.Bounds.Size).TransformToAABB(at) : default)}{(p.Clip is { } cut ? " cut " + cut.Bounds : "")}"))));
+    /// <summary>How many colors a rectangle of the drawn window has, and its first one.</summary>
+    private static string Colors(TopLevel on, string area)
+    {
+        int[] a = [.. area.Split(' ').Select(int.Parse)];
+        using var frame = on.CaptureRenderedFrame();
+        using var pixels = frame!.Lock();
+        var all = new List<int>();
+        for (int y = a[1]; y < a[1] + a[3]; y++)
+            for (int x = a[0]; x < a[0] + a[2]; x++) all.Add(System.Runtime.InteropServices.Marshal.ReadInt32(pixels.Address, y * pixels.RowBytes + x * 4));
+        return $"{all.Distinct().Count()} from {all[0]:X8}";
     }
     private static string Focused(TopLevel on) => string.Join(" < ", (on.FocusManager!.GetFocusedElement() as Visual)?.GetSelfAndVisualAncestors().OfType<Avalonia.Controls.Control>()
         .Take(6).Select(c => $"{c.GetType().Name}#{c.Name} {c.Bounds.Width:0}x{c.Bounds.Height:0}{(Avalonia.Automation.AutomationProperties.GetName(c) is { } name ? $" '{name}'" : "")}") ?? ["nothing"]);

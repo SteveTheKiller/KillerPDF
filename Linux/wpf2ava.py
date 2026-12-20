@@ -267,6 +267,7 @@ def conv(e,intemplate=False):
     rowtype[0]=outer
     if a.get('x:Name')=='ServicesGrid': a['x:CompileBindings']='False'
     if a.get('x:Name')=='SidebarRailStack': tag='c:ScaledStack'   # its icons shrink to the room they have
+    if a.get('x:Name')=='TabStrip': a['ClipToBounds']='False'   # the open tab's foot curves out past the last tab; WPF does not cut a list at its own edge
     if a.get('x:Name') in('TabStripBorder','ToolbarRowBorder'):   # what is in it grows with the app's size, see ScaledBody
         inside=[c for c in ch if not(isinstance(c,El) and c.tag.startswith('Border.'))]
         ch=[c for c in ch if c not in inside]+[El('c:ScaledBody',{},inside)]

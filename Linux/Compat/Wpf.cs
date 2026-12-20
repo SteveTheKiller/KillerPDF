@@ -416,6 +416,7 @@ public sealed class DrawingContext(Avalonia.Media.DrawingContext dc, bool record
     public void DrawLine(Pen pen, Point a, Point b) => dc.DrawLine((Avalonia.Media.Pen?)pen!, a, b);
     public void DrawRectangle(IBrush? fill, Pen? pen, Rect area) => dc.DrawRectangle(fill, (Avalonia.Media.Pen?)pen, area);
     public void DrawRoundedRectangle(IBrush? fill, Pen? pen, Rect area, double rx, double ry) => dc.DrawRectangle(fill, (Avalonia.Media.Pen?)pen, area, rx, ry);
+    internal void DrawRounded(IBrush? fill, Pen? pen, RoundedRect area) => dc.DrawRectangle(fill, (Avalonia.Media.Pen?)pen, area);
     /// <summary>WPF fades everything drawn under this as one picture. Avalonia's PushOpacity fades each stroke on its
     /// own, so overlaps build up; a mask makes it one layer.</summary>
     public void PushOpacity(double opacity) => _pushed.Push(PushLayer(dc, opacity));

@@ -45,6 +45,12 @@ public sealed partial class MainWindow
         MainContentGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         _sidebarCol = new SidebarTrack(MainContentGrid.ColumnDefinitions[0]);
         _sidebarPages = new SidebarPageBinding(PageList, PageTotalLabel);
+        // The film grain behind the sidebar, the tab strip and its inactive tabs. First, so everything else paints over it.
+        var grain = new Border { IsHitTestVisible = false };
+        grain.SetResourceReference(Border.BackgroundProperty, "GrainBrushShared");
+        grain.SetResourceReference(OpacityProperty, "GrainOpacity");
+        Grid.SetColumnSpan(grain, 3); Grid.SetRowSpan(grain, 2);
+        MainContentGrid.Children.Add(grain);
         MainContentGrid.Children.Add(_sidebar);
         MainContentGrid.Children.Add(content);
         WirePageList();
