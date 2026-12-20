@@ -128,6 +128,11 @@ dictionaries. The perimeter and area helpers calculate their default labels.
 `AddAngleMeasurement` writes a calculated degree label and dimension intent,
 but it does not store a calibrated measurement profile.
 
+Each of these methods takes an optional `PdfMeasurementCaption` that places the
+label and sets its size. Set its `Turn` to the page's `/Rotate` so the label reads
+upright on a turned page. Other viewers show the profile's `Name` as the scale
+ratio, so a name such as `1 in = 10 ft` reads best.
+
 Annotations do not change the underlying page artwork. Viewers may display or
 print annotations differently, and a later flattening step changes editability
 and signature behavior. Validate the saved output in the viewers required by

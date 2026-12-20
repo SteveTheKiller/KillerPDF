@@ -11,17 +11,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - Importing a form whose field name is already in use renames the incoming field instead of throwing `NotSupportedException`. The first part of the name takes the next free number, names are compared as text rather than bytes, and a name one form repeats itself stays shared within that form. Whole field names in `getField`, `removeField`, `resetForm`, `submitForm` and `AFSimple_Calculate`, reset, submit and hide actions, and signature locks are updated with it. Adding an authored field under a name that is taken still throws.
-- `PdfSpreadDivider.Divide` keeps one form across both halves: each widget moves to the half that shows more of it instead of being copied.
+- `PdfSpreadDivider.Divide` keeps one form across both halves: each widget, with the tag that holds it, moves to the half that shows more of it instead of being copied.
 - Importing a tagged form applies its renamed `/DR` fonts and its `/DA` and `/Q` defaults to fields the structure tree reaches first.
+- `PdfIncrementalPageEditor.FailedImportSource` also names the imported document when merging its tags, forms, layers or names fails, not only one of its pages.
 - Parsing leaves out an optional catalog, page or resource entry whose value is `null`, such as `/Annots null`, instead of failing in whatever reads it next. Other dictionaries keep their nulls.
 - Importing a page accepts a `null` inside its `/ProcSet` list, which readers ignore.
+- Compatibility recovery reads a `ToUnicode` map whose keywords run together and leaves out a code that no code space can reach, so the font keeps its own outlines instead of Helvetica (#572).
+- A tiling pattern whose box holds more than 1,024 cells draws only the cells under painted pixels, so a finely patterned frame renders right away (#570).
+- Hebrew in form field values and free text is drawn in reading order with its brackets mirrored, and still copies as typed.
+- `PdfTableOfContentsWriter` counts the contents pages in the page numbers it prints when the document has no page labels.
+- A `PdfRgbColor` saved as JSON reads back with its color instead of black.
+
+### Changed
+
+- `AddFreeText` accepts a `borderWidth` of 0, which draws no frame. A callout still needs a border.
 
 ### Added
 
 - `PdfTextMover.Move` moves the line or, with `PdfTextMove.WholeArea`, all the text in an area of a page, as an incremental update. Each glyph is drawn again from its own code, so font, size, color, spacing, drawing order and tags stay the same, and a thin underline goes with its text. It throws `NotSupportedException` when the text can't be read or drawn visibly, or when the page would cover it or cut it off in its new place (#565).
-- `PdfTextLineInspection.Vertical` says that a line starts in a vertical font, whose new text always starts where the old text did.
-- `PdfAnnotationFlattener.Flatten` paints visible markup annotations into their pages from their normal appearances and takes them off, leaving form fields, links and pop-ups. Imposition and other steps that rebuild pages from content keep the marks that way.
-- `PdfDocumentWriteOptions.OmitNullEntries` leaves out a dictionary entry that refers to a null object. It is off by default.
+- `PdfTextLineEdit.KeepRightEdge` ends each new line where the old text ended, as a right-aligned amount needs (#571). `PdfTextLineInspection.Vertical` says that a line starts in a vertical font, whose new text always starts where the old text did.
+- `PdfAnnotationFlattener.Flatten` paints visible markup annotations into their pages from their normal appearances and takes them off, leaving form fields, links and pop-ups. Call it before imposition or another step that rebuilds pages from content, so the marks are kept.
+- `PdfMeasurementCaption.Turn` takes the page's `/Rotate`, so a measurement label reads upright on a turned page.
+- `PdfBidiText` gives the visual order of a line that mixes Hebrew with numbers and Latin text, and the mirror image of a bracket.
+- `PdfDocumentWriteOptions.OmitNullEntries`, with `ReplaceDanglingReferences`, also leaves out a dictionary entry that refers to a null object. It is off by default.
 
 ## [1.9.11] - 2026-12-10
 

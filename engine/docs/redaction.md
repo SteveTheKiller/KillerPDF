@@ -120,6 +120,13 @@ edited safely, and `RasterReasons` explains why. `Apply` throws
 `InvalidOperationException` until every raster page is listed in
 `ApprovedRasterPages`. A replaced page becomes a sanitized image at
 `RasterDpi`, with the remaining text kept searchable.
+`PagesWithUnreadImages` in the result lists the replaced pages whose image leaves
+out a picture that could not be read or a gradient that could not be drawn, and
+`FontResolver` supplies fonts for that rendering.
+
+Set `RemoveOnly` to clear an area rather than redact it. No box or overlay text is
+drawn, a covered part of a picture takes the color around the area, and
+annotations, form fields, and the XFA packet stay.
 
 The result is a new, single-revision PDF. It drops source revision history and,
 by default, document information and XMP metadata (`ClearDocumentMetadata`).

@@ -1,6 +1,6 @@
 # Opening documents and extracting page content
 
-This guide describes the 1.9 API. Use the repository project reference
+This guide describes the current API. Use the repository project reference
 shown in the [engine README](../README.md) when testing this branch. The library
 targets .NET 10 and does not require a UI toolkit for these operations.
 
@@ -55,11 +55,15 @@ in recovery mode while retaining valid siblings. Extraction and rendering report
 `A cyclic page-tree reference was omitted.` Editors and other tree consumers keep
 cycle rejection. Repeated-node, nesting-depth, and maximum-page limits still apply.
 
-If the declared root resolves to a dictionary with neither a catalog declaration
-nor a page tree, page-tree readers can select one unambiguous uncompressed catalog.
-This fallback inspects only documents with at most 4,096 cross-reference entries;
-larger documents and multiple candidates retain the failure. The original trailer
-is unchanged, so strict readers and writer root validation still reject the damage.
+When the page tree cannot be read or holds no pages, recovery can rebuild it from
+one unambiguous catalog and page-tree root. This applies to unencrypted documents
+of at most 16 MiB with at most 4,096 cross-reference entries; larger documents and
+multiple candidates retain the failure. The original trailer is unchanged, so
+strict readers and writer root validation still reject the damage.
+
+An optional catalog, page, or resource entry whose value is `null`, such as
+`/Annots null`, reads as if it were absent, in strict parsing as well. Other
+dictionaries keep their nulls.
 
 For compressed objects, recovery can match the requested object number to its
 validated object-stream header when the cross-reference index is incorrect or

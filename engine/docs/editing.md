@@ -5,7 +5,7 @@ revisions while preserving the original byte prefix. Use `PdfDocumentWriter`
 when the intended output is a full rewrite. Both return new bytes; the host owns
 file selection, validation, and replacement of a saved file.
 
-Examples target the 1.9 source. Authenticate encrypted inputs first and
+Examples target the current source. Authenticate encrypted inputs first and
 check the operation's permission and signature requirements described in the
 [security guide](security.md).
 
@@ -109,6 +109,12 @@ in a tagged destination. It does not reconstruct missing accessibility data.
 `AppendImportedPageContent` imports a page as transformed drawing content and
 does not copy its annotations.
 
+An imported form field whose name is already in use gets the next free number on
+the first part of its name, so `price` becomes `price_2`. A name that one form
+repeats stays shared within that form. Scripts, actions, and signature locks that
+name the field follow the change. Adding an authored field under a taken name
+still throws.
+
 ## Edit a simple paragraph
 
 `PdfParagraphEditor.FindParagraphs` identifies conservative paragraph candidates.
@@ -156,14 +162,42 @@ static byte[] ReplaceLine(PdfDocument document, PdfContentBounds region)
 ```
 
 A `PdfTextLineEdit` can also set a new size, fill color, character spacing,
-underline, or strike-through. When the original font cannot show the new text, or
+underline, or strike-through. `KeepRightEdge` ends each new line where the old
+text ended, as a right-aligned amount needs. It changes nothing for a line whose
+`PdfTextLineInspection.Vertical` is true, because text in a vertical font always
+starts where the old text did.
+
+When the original font cannot show the new text, or
 when `UseSubstitute` asks for it, the edit writes the text in the embeddable
 `Substitute` font and embeds it. `Replace` throws `NotSupportedException` when the
-line cannot be rewritten or a needed substitute font was not supplied. The
+line cannot be rewritten, when a needed substitute font was not supplied or cannot
+be used, or when the page would hide or cut off the new text. The
 result reports which font was used and how many old glyphs were removed.
 
 The edit is incremental, so earlier revisions still contain the old text. Use
 redaction for sensitive content.
+
+## Move text on the page
+
+`PdfTextMover.Move` moves the line that fills an area, or everything in the area
+when `WholeArea` is true. Each glyph is drawn again from its own code, so font,
+size, color, spacing, and tags stay the same, and a thin underline goes with its
+text. Offsets are PDF points.
+
+```csharp
+using KillerPdf.Engine.Documents;
+
+static byte[] MoveLineUp(PdfDocument document, PdfContentBounds region)
+{
+    var move = new PdfTextMove(0, region, 0, 12);
+    return PdfTextMover.Move(document, move).Document;
+}
+```
+
+`PdfTextMoveResult` also counts the moved glyphs. `Move` throws
+`NotSupportedException` when the text cannot be read or drawn visibly, or when the
+page would cover it or cut it off in its new place. The move is an incremental
+edit, so earlier revisions still show the text where it was.
 
 ## Replace a region with raster pixels
 
@@ -177,7 +211,8 @@ revision. Several non-overlapping regions can be applied together.
 
 `PdfSpreadDivider.Divide` splits each selected page at a displayed position from
 the left or top edge, accounting for page rotation. Each selected page is
-followed by its second half, and unselected pages keep their order.
+followed by its second half, and unselected pages keep their order. A form on a
+divided page stays one form: each widget moves to the half that shows more of it.
 
 ## Choose the appropriate editor
 
@@ -185,6 +220,8 @@ followed by its second half, and unselected pages keep their order.
 | --- | --- |
 | Preview and replace a simple paragraph | `PdfParagraphEditor` |
 | Rewrite one line of text in place | `PdfTextLineEditor` |
+| Move a line or an area of text | `PdfTextMover` |
+| Paint markup annotations into the pages | `PdfAnnotationFlattener` |
 | Replace a region with raster pixels | `PdfPartialRasterization` |
 | Split scanned two-page spreads | `PdfSpreadDivider` |
 | Pages, boxes, form values, metadata, and typed overlays | `PdfIncrementalPageEditor` |
@@ -219,6 +256,9 @@ Use the engine's dedicated removal and verification workflows for sensitive data
 
 A full rewrite can prune unreachable objects or compress streams according to
 `PdfDocumentWriteOptions`, but these options alone are not a redaction guarantee.
+`ReplaceDanglingReferences` writes a reference to a missing object as null, and
+`OmitNullEntries`, off by default, then also leaves out dictionary entries that
+refer to a null object.
 Encryption and signature preservation require separate policy choices. Reopen
 each saved result as a new `PdfDocument` and create readers and renderers for that
 instance so cached state continues to describe the correct bytes.

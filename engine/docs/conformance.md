@@ -2,7 +2,7 @@
 
 Preflight runs a selected set of checks without changing the source bytes.
 It reports findings with stable codes, severity, and available page or object
-locations. The current 1.9 implementation checks supported boundaries; successful
+locations. The current implementation checks supported boundaries; successful
 opening, rendering, or preflight does not certify full PDF-standard conformance.
 
 ## Run a profile
@@ -75,8 +75,10 @@ does not establish compliance or automatically select a target standard.
 
 For a PDF/A-4 declaration, this check examines encryption and output-intent
 boundaries. For PDF/UA-1, it runs `PdfUaValidator` and reports each failure as
-`Conformance.PdfUa1.<condition>`. A PDF/UA-2 declaration adds no findings of its
-own; call `PdfUaValidator.Validate` for the PDF/UA-2 rules. Other declared PDF/A or PDF/UA parts produce unsupported findings.
+`Conformance.PdfUa1.<condition>`. For PDF/UA-2, it reports the findings of
+`PdfAccessibilityInspector.Inspect` as `Conformance.PdfUa.<code>`; call
+`PdfUaValidator.Validate` for the PDF/UA-2 rules. Other declared PDF/A or PDF/UA
+parts produce unsupported findings.
 These implemented checks are not exhaustive validators for either standard.
 
 ## Validate PDF/UA

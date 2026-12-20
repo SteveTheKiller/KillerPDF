@@ -4,7 +4,7 @@ Use `PdfSaveSanitizer` for its small set of incremental structural repairs.
 Use `PdfOptimizer` to preview a full rewrite with explicit compression and
 removal choices. Neither API writes a file; the host receives output bytes.
 
-The examples target current 1.9 source and unencrypted, unsigned documents.
+The examples target the current source and unencrypted, unsigned documents.
 For protected input, first establish authentication, modification permissions,
 and the intended output protection policy using the [security guide](security.md).
 The optimizer's internal reopen steps do not accept a password callback; these
@@ -42,6 +42,9 @@ other options default to false. Output is not guaranteed to be smaller.
 The optimizer exposes no target-version option. For older PDFs that cannot
 use object or cross-reference streams, disable both packing and structural
 compression or use a deliberate writer version policy separately.
+`PdfOptimizationOptions.ForDocument(document)` does this for you: it turns on
+lossless compression and pruning, and packs objects and compresses the structure
+only when the document is PDF 1.5 or later.
 
 `PruneUnusedPageResources` is a separate opt-in for unused resources and
 equivalent resource aliases. Content and structure guards still apply. Do not

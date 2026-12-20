@@ -49,7 +49,8 @@ calculated from those bounds.
 
 `HasExplicitCropBox`, `HasExplicitBleedBox`, `HasExplicitTrimBox`, and
 `HasExplicitArtBox` mean the box appears directly in that page dictionary. A
-false value can mean an inherited value or the documented fallback. It does not
+false crop value can mean an inherited box or the fallback. Bleed, trim, and art
+boxes are never inherited, so a false value there means the fallback. It does not
 mean the effective box is missing.
 
 The report exposes geometry. It does not by itself decide whether bleed and trim

@@ -46,7 +46,7 @@ It also does a few things the others don't:
 
 - Incremental updates that keep the original bytes, or clean deterministic rewrites
 - Insert, import, remove, reorder, rotate, crop and resize pages, and set page boxes and labels
-- Edit paragraphs and lines of text in place
+- Edit and move paragraphs and lines of text in place
 - Move, resize, delete and extract placed images, and select and extract pixels from a rendered page
 - Headers, footers, Bates numbering, n-up and booklet imposition, measurements, macros and structural comparison
 
@@ -54,7 +54,7 @@ It also does a few things the others don't:
 
 - Notes, replies, popups, text markup, shapes, stamps, free text and file attachments
 - AcroForm text fields, check boxes, radio buttons, choice lists, buttons and signature fields
-- Field detection, data merge and flattening
+- Field detection, data merge, and flattening of forms and annotations
 - FDF and XFDF import and export
 - XFA inspection, editing, calculation, validation and conversion to AcroForm
 

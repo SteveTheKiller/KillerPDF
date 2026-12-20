@@ -177,6 +177,8 @@ Other `PdfRenderOptions` members:
 | `IncludePushButtonFields` | Paints push buttons while `IncludeFormFields` is off. |
 | `SeparationPlate` | Renders one ink plate as gray instead of the composite page. |
 | `MaximumParallelism` | Allows bounded parallel work on large row-independent operations. The output is identical, and the default of 1 stays single-threaded. |
+| `Jpeg2000PaintParallelism` | Caps the row workers for large reduced JPEG 2000 images separately. The default is 1. |
+| `Proof` | Requests printer proofing. Use it with `RenderFrame` or `RenderFrameRegion`, because `Render` refuses it. |
 
 The last two field options are for viewers that draw other fields as live
 controls but still need signed fields and push buttons in the raster.
@@ -438,7 +440,8 @@ cycle or deep nesting still stops. Exceeding it raises a `FormatException` with
 the message `Nested content work limit exceeded.` A tiling pattern that paints with itself,
 directly or through another pattern, is skipped at the repeated use with the
 diagnostic `Cyclic tiling pattern skipped.`, and the rest of the page still
-draws.
+draws. When the area a pattern fills spans more than 1,024 cells, only the cells
+under painted pixels are drawn, so a finely patterned frame or outline stays cheap.
 
 Invalid options, inaccessible encrypted content, malformed structures, and
 implementation limits can reject a request. Cancellation can interrupt a render.

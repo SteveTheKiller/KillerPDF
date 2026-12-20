@@ -155,11 +155,17 @@ string. Verify glyph coverage and page fit before authoring long or multilingual
 text. `EmbeddingAllowed` and `SubsettingAllowed` describe font flags; they do not
 replace the font's license terms.
 
+`PdfBidiText.VisualRuns` gives the visual order of a line that mixes Hebrew with
+numbers and Latin text, and `PdfBidiText.Mirrored` gives the mirror image of a
+bracket. Form values and free text annotations use both.
+
 ## Limits and failure behavior
 
 Malformed font tables, unsupported programs, invalid encodings, or incomplete
 Unicode maps can fail strict reading. Compatibility recovery handles supported
 malformations and reports diagnostics; it does not manufacture missing glyphs.
+For a `ToUnicode` map, it separates keywords that run together and leaves out a
+code that no declared code space can reach, so the font keeps its own outlines.
 Type 3 fonts use PDF drawing procedures and must be evaluated through page
 rendering for their appearance.
 

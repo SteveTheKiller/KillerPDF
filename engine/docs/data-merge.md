@@ -160,11 +160,11 @@ whole-job memory ceiling.
 `CombineSuccessful(results)` sorts successful records by `RecordIndex`, combines
 their PDFs, and returns `Document` and `IncludedRecordIndices`. It rejects a
 batch with no successes and uses the normal document-import rules. Editable
-outputs from the same form template normally have duplicate field names and
-cannot be combined directly. Use reviewed flattened outputs when editability
-is not required, or supply documents with distinct valid field identities.
-The combiner does not rename fields or turn failed or skipped records into
-blank pages. Combining, flattening, text
+outputs from the same form template share their field names, so combining them
+gives each later copy's fields the next free number: `recipient` becomes
+`recipient_2`, and every page keeps its own values. Use reviewed flattened
+outputs when editability is not required. The combiner does not turn failed or
+skipped records into blank pages. Combining, flattening, text
 replacement, and image placement can reopen PDFs without a password callback;
 these are not general encrypted-template workflows.
 

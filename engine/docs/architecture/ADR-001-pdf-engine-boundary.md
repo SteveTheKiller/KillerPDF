@@ -6,6 +6,8 @@
 
 **Implementation:** Completed and released on `main` in KillerPDF 1.8.0 on 2026-08-28. The branch policy below records the development process used before release.
 
+**Later change:** [ADR-005](ADR-005-remove-legacy-pdf-dependencies.md) supersedes the statements below that leave rendering to PDFium. The engine renders pages and extracts text itself.
+
 ## Context
 
 KillerPDF 1.7.x uses PDFium for rendering, PdfPig for text extraction, and a vendored PdfSharpCore writer. That combination is proven for the current Windows application and its preservation-focused save pipeline, but it cannot provide complete PDF 2.0 authoring.

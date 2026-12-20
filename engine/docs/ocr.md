@@ -3,7 +3,7 @@
 The engine can render PDF pages, preprocess pixels, recognize words with local
 models, and return reviewable text and bounds. Recognition is separate from
 writing searchable text. The host selects models, languages, rendering settings,
-review policy, and output destinations. These examples target the 1.9 source.
+review policy, and output destinations. These examples target the current source.
 
 ## Load models and recognize a page
 

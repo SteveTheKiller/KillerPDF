@@ -4,6 +4,8 @@
 **Date:** 2026-08-24
 **Decider:** Steve the Killer
 
+**Later change:** [ADR-005](ADR-005-remove-legacy-pdf-dependencies.md) supersedes the statements below that leave rendering to PDFium and text extraction to PdfPig. The engine does both itself.
+
 ## Context
 
 KillerPdf.Engine targets .NET 10 so it can use current cross-platform runtime APIs and expose a reusable library without inheriting the desktop application's historical constraints. The KillerPDF Windows application still targets .NET Framework 4.8 and therefore cannot reference the engine directly.

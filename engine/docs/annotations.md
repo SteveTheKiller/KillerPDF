@@ -71,7 +71,9 @@ against an unrelated file.
 parent has no returned review text appears as a root. Invalid relationships,
 duplicate identities, or cyclic reply graphs can throw; they are not silently
 flattened into a successful report. The reader also rejects malformed annotation
-dictionaries, text values, and rectangles. These APIs have no cancellation-token
+dictionaries, text values, and rectangles. The `Read` overload with an
+`unreadablePages` collection skips a malformed annotation and records its page
+instead, and `includeMarkupWithoutText` also returns markup without review text. These APIs have no cancellation-token
 overload, so isolate large or untrusted batch work at the host process boundary.
 
 ## Export and edit a selected comment
@@ -130,8 +132,14 @@ associated appearance where that annotation type supports one.
 The annotation editor also offers highlights, underline/strikeout/squiggly
 markup, free text, lines, shapes, ink, image stamps, carets, redaction marks,
 attachments, and links. Quadrilateral markup overloads support nonrectangular
-text regions. See [navigation](navigation.md) for link targets and
+text regions. Free text added with a border width of 0 has no frame; a callout
+still needs a positive width. See [navigation](navigation.md) for link targets and
 [attachments](attachments.md) for embedded-file relationships.
+
+`PdfAnnotationFlattener.Flatten(document)` paints visible markup annotations into
+their pages from their normal appearances and takes them off the pages. Form
+fields, links, and pop-ups stay. It returns the document's own bytes when there
+is nothing to paint.
 
 A redaction mark is proposed markup, not removal of underlying content.
 `PdfRedactionMarkReader.Read` lists the marks saved in a document, and the

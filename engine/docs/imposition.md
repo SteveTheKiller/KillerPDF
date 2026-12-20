@@ -64,7 +64,9 @@ static byte[] BuildTwoUp(PdfDocument source)
 page content and resources into newly authored sheet pages. Source annotations
 are not copied, including interactive widgets and links. This is a new sheet
 document, not an incremental revision of the source. Do not infer that source
-metadata, tags, signatures, or interactive behavior are preserved.
+metadata, tags, signatures, or interactive behavior are preserved. To keep
+highlights, notes, stamps, and other markup visible on the sheets, pass the
+source through `PdfAnnotationFlattener.Flatten` first.
 
 `SourceBox` selects Crop, Bleed, Trim, or Art bounds through
 `PdfPageBoxInformation`. Nonzero box origins participate in the placement

@@ -3,7 +3,7 @@
 KillerPDF.Engine exposes authentication, encryption, permission, and signature
 APIs independently of the desktop app. The host supplies passwords, certificates,
 signing services, trust policy, and the user's choice of output file.
-These examples describe the 1.9 source.
+These examples describe the current source.
 
 Password-authenticated compatibility recovery treats an AES-256-CBC stream
 containing only its 16-byte initialization vector as empty. This accommodates
@@ -187,9 +187,13 @@ invalid outcomes as well as successful checks. `ToText()` and
 `ToJson(indented: true)` export the report.
 
 `ExtraCertificates` supplies intermediates; nonempty `CustomTrustRoots` selects
-explicit trust anchors instead of the system store. `VerificationTime` defaults
-to the current local time. `RevocationMode` defaults to `NoCheck`, and certificate
-downloads are allowed unless disabled. Select these settings explicitly when a
+explicit trust anchors instead of the system store. `AdditionalTrustRoots` adds
+local anchors that are tried after system trust, unless custom roots are set.
+`VerificationTime` defaults to the current local time, and
+`UseTrustedSignatureTimestamp` lets a trusted signature timestamp choose an
+earlier one. `RevocationMode` defaults to `NoCheck`, `UrlRetrievalTimeout` limits
+an online revocation check to 15 seconds, and certificate downloads are allowed
+unless disabled. Select these settings explicitly when a
 host requires reproducible or offline validation.
 
 ## Signing and retained validation evidence

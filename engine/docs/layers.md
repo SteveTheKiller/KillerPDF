@@ -1,6 +1,6 @@
 # PDF layers and optional content
 
-This guide covers the 1.9 API for optional-content groups (OCGs),
+This guide covers the API for optional-content groups (OCGs),
 their saved configuration, content assignment, and bounded flattening. Use the
 project reference in the [engine README](../README.md). These APIs require .NET 10
 and do not require the Windows app.

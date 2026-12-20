@@ -1,6 +1,6 @@
 # Attachments and PDF portfolios
 
-This guide covers the 1.9 API for embedded files, page attachment
+This guide covers the API for embedded files, page attachment
 icons, extraction, editing, comparison, and portfolio metadata. Use the project
 reference in the [engine README](../README.md).
 

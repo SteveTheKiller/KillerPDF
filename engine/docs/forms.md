@@ -1,6 +1,6 @@
 # AcroForm values and interchange
 
-This guide covers the 1.9 API for reading widgets and exchanging
+This guide covers the API for reading widgets and exchanging
 field values. The engine supplies PDF data and editing operations; the host owns
 the form UI, file selection, review, and save destination.
 
@@ -128,7 +128,8 @@ A comb text field keeps its `/MaxLen` and `/Rect` when its value changes. A valu
 longer than `/MaxLen` is refused, so a shorter field that repeats the name keeps
 its own value. Underline and strikethrough already in a field's `/DS` survive a
 new value, and an empty `/MK /BG` array, which marks a field as deliberately
-clear, survives appearance regeneration.
+clear, survives appearance regeneration. Hebrew in a new value is drawn in reading
+order, with brackets mirrored, and still copies as it was typed.
 
 The editor also reaches widgets that sit on the pages but that a stale AcroForm
 `/Fields` list no longer reaches. It names them the way `PdfFormWidgetReader`
@@ -143,9 +144,12 @@ rejects duplicate or null values. Empty selections and defaults are subject to
 the field's type and reset rules.
 
 The setters queue changes, so validation is not finished when a setter returns.
-`Build()` checks the document and field constraints, enforces password
-permissions, and currently rejects documents with a certification permission.
-It also rejects an empty update. Handle failures before writing the destination
+`Build()` checks the document and field constraints and enforces password
+permissions, certification permissions, and signed field locks. A certified
+document that allows form filling accepts new field values, but no change to a
+field's background, border, or text style and none to its pages. A certification
+that allows no changes, a read-only certified field, and a locked field are refused.
+`Build()` also rejects an empty update. Handle failures before writing the destination
 file. After a successful build, reopen the returned bytes and inspect both field
 values and rendered appearances. The original `PdfDocument` still represents
 the original input.
@@ -187,6 +191,10 @@ the page and removes the editable fields. It generates a missing text
 appearance, keeps hidden fields hidden, and retains print-only appearances as
 annotations. It handles checkboxes with an omitted unchecked appearance. A
 flattened form can no longer be edited, so keep the original.
+
+Importing a page or document whose field names are already in use renames the
+incoming fields. The [editing guide](editing.md#import-a-page-from-another-document)
+describes the names they get.
 
 `PdfFormActionInspector.Inspect` lists the actions attached to fields without
 running them, and `PdfFormCalculation.Evaluate` evaluates supported calculation,
