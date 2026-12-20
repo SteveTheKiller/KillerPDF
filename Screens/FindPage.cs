@@ -107,7 +107,7 @@ namespace KillerPDF.Screens
             var hits = reading.Found;
             _summary.Text = hits.Count == 0 ? W["Search_NoMatches"]
                 : hits.Count > Most ? W["Search_TooManyTT"]
-                : W.Of("Search_Summary", hits.Count, hits.Select(h => h.Page).Distinct().Count());
+                : W.Matches(hits.Count, hits.Select(h => h.Page).Distinct().Count());
             _results.Children.Clear();
             int pages = reading.File.Pages.Count;
             for (int i = 0; i < Math.Min(hits.Count, Most); i++)

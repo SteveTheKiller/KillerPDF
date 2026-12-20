@@ -182,8 +182,8 @@ namespace KillerPDF.Features
 
             con.WriteLine(options.ContainsKey("--json") ? report.ToJson(indented: true) : report.ToText());
             if (redacts && result?.Succeeded == true && redaction.Areas > 0)
-                con.WriteLine($"Redacted {redaction.Areas} areas on {redaction.Pages} pages"
-                    + (redaction.Rasterized > 0 ? $", turning {redaction.Rasterized} pages into images." : "."));
+                con.WriteLine($"Redacted {Plural(redaction.Areas, "area", "areas")} on {Plural(redaction.Pages, "page", "pages")}"
+                    + (redaction.Rasterized > 0 ? $", turning {Plural(redaction.Rasterized, "page", "pages")} into images." : "."));
             else if (redacts && result?.Succeeded == true && redaction.Blocked.Count == 0)
                 con.WriteLine("The Redact step found nothing to remove.");
             if (redacts && result?.Succeeded == true)

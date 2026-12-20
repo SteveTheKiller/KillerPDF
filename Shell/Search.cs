@@ -34,6 +34,7 @@ namespace KillerPDF.Shell
 
         string? ISearchHost.CurrentFile => _currentFile;
         long ISearchHost.SearchRevision => _documentEditRevision;
+        string ISearchHost.LanguageTag => LocaleManager.LanguageTag;
         Guid? ISearchHost.NativeSearchRevisionId => ActiveViewer.NativeDocumentRef?.CaptureReadRevision().Id;
         CurrentSearchSnapshot ISearchHost.CaptureSearchSnapshot() => ActiveViewer.CaptureCurrentSearchSnapshot();
         int ISearchHost.CurrentPageIndex => PageList.SelectedIndex;

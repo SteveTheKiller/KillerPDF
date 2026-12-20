@@ -315,8 +315,8 @@ namespace KillerPDF.Features
             IReadOnlyList<int> failed = [];
             CliWriteEditedCopy(source, output, path => failed = PdfEngineIntegration.ReplaceTextLines(path, edits));
             occurrences -= failed.Sum(index => matchCounts[index]);
-            con.WriteLine($"Replaced {occurrences} matches on {edits.Count - failed.Count} lines.{turnedNote}"
-                + (failed.Count > 0 ? $" {failed.Count} lines could not be rewritten in the page content (on pages "
+            con.WriteLine($"Replaced {Plural(occurrences, "match", "matches")} on {Plural(edits.Count - failed.Count, "line", "lines")}.{turnedNote}"
+                + (failed.Count > 0 ? $" {Plural(failed.Count, "line", "lines")} could not be rewritten in the page content (on pages "
                     + string.Join(", ", failed.Select(index => edits[index].PageIndex + 1).Distinct()) + ") and were left as they were." : string.Empty)
                 + $" -> {output}");
             return failed.Count == edits.Count ? 1 : failed.Count > 0 || skippedTurned > 0 ? 3 : 0;

@@ -80,7 +80,7 @@ public sealed class CliRedactProofTests : IDisposable
 
         Assert.True(Run("--macro", source, RedactMacro(), Path.Combine(folder, "out.pdf"), "--text", "SECRET") == 0, lastConsole);
 
-        Assert.Contains("Redacted 1 areas on 1 pages", lastConsole, StringComparison.Ordinal);
+        Assert.Contains("Redacted 1 area on 1 page.", lastConsole, StringComparison.Ordinal);
         Assert.DoesNotContain("found nothing to remove", lastConsole, StringComparison.Ordinal);
     }
 

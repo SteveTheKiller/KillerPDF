@@ -15,6 +15,9 @@ namespace KillerPDF.Features
     // under them with the same verified engine pass, and optionally strip hidden information.
     internal static partial class CliRunner
     {
+        /// <summary>A number with its noun in the right form, for the English console: "1 page", "2 pages".</summary>
+        private static string Plural(long count, string one, string many) => $"{count} {(count == 1 ? one : many)}";
+
         private const string RedactUsage =
             "Usage: KillerPDF.exe --redact <in.pdf> <out.pdf> [what] [how] [--dry-run]\n"
             + "  what (any mix): --text <phrase>  --terms <file with one phrase per line>  --regex <pattern>\n"
@@ -196,7 +199,7 @@ namespace KillerPDF.Features
 
             if (options.ContainsKey("--dry-run"))
             {
-                con.WriteLine($"Would redact {areas.Count} areas on {areas.Select(area => area.Page).Distinct().Count()} pages:");
+                con.WriteLine($"Would redact {Plural(areas.Count, "area", "areas")} on {Plural(areas.Select(area => area.Page).Distinct().Count(), "page", "pages")}:");
                 foreach (var area in areas)
                     con.WriteLine($"  Page {area.Page + 1}: {area.Label}");
                 return 0;
@@ -260,8 +263,8 @@ namespace KillerPDF.Features
                 return 1;
             }
             int pagesTouched = regions.Select(region => region.PageIndex).Distinct().Count();
-            con.WriteLine($"Redacted {regions.Count} areas on {pagesTouched} pages"
-                + (approved.Count > 0 ? $", turning {approved.Count} pages into images" : string.Empty)
+            con.WriteLine($"Redacted {Plural(regions.Count, "area", "areas")} on {Plural(pagesTouched, "page", "pages")}"
+                + (approved.Count > 0 ? $", turning {Plural(approved.Count, "page", "pages")} into images" : string.Empty)
                 + (sanitize is not null ? ", and removed hidden information" : string.Empty)
                 + $". Verification {(result?.Verification.Succeeded == true ? "passed" : "reported findings")}. -> {output}");
             if (result is { PagesWithUnreadImages.Count: > 0 })

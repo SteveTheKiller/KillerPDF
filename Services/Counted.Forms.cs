@@ -21,5 +21,9 @@ namespace KillerPDF.Services
                 _ => n == 1 ? "_One" : "",
             };
         }
+
+        /// <summary>The form of a "{0} matches on {1} pages" message: "_OneMatch" for a single match, which is on a
+        /// single page, otherwise the form the page count takes.</summary>
+        internal static string SummaryForm(string tag, long matches, long pages) => matches == 1 ? "_OneMatch" : FormFor(tag, pages);
     }
 }

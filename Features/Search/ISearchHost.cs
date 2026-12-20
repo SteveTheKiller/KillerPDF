@@ -11,6 +11,9 @@ namespace KillerPDF.Features
         string? CurrentFile { get; }
         long SearchRevision { get; }
         Guid? NativeSearchRevisionId => null;
+
+        /// <summary>The interface language, such as de-DE, which decides "1 page" or "2 pages".</summary>
+        string LanguageTag => "en-US";
         Services.CurrentSearchSnapshot CaptureSearchSnapshot();
 
         /// <summary>The page currently selected in the sidebar/page list.</summary>

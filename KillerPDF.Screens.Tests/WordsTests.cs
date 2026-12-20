@@ -36,6 +36,13 @@ namespace KillerPDF.Screens.Tests
             }
         }
 
+        [Theory]
+        [InlineData(1, 1, "1 match on 1 page")]
+        [InlineData(3, 1, "3 matches on 1 page")]
+        [InlineData(3, 2, "3 matches on 2 pages")]
+        public void ASearchSummarySaysOneMatchAndOnePage(int matches, int pages, string expected) =>
+            Assert.Equal(expected, new Words("EnUS").Matches(matches, pages));
+
         [Fact]
         public void ACountThePhoneShowsHasNoBracketedPlural()
         {

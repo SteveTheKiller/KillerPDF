@@ -469,7 +469,9 @@ namespace KillerPDF.Features
                 return;
             }
             int pages = ResultPages.Count;
-            string summary = string.Format(_host.Loc("Str_Search_Summary"), _matches.Count, pages);
+            string key = "Str_Search_Summary" + Services.Counted.SummaryForm(_host.LanguageTag, _matches.Count, pages);
+            string form = _host.Loc(key);
+            string summary = string.Format(form == key ? _host.Loc("Str_Search_Summary") : form, _matches.Count, pages);
             if (UnreadablePages.Count > 0) summary += "\n" + SkippedPagesText();
             _host.SetResultCount($"{_matchCursor + 1} / {_matches.Count}", summary);
         }

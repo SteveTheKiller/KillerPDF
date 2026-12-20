@@ -64,6 +64,13 @@ namespace KillerPDF.Screens
             return Of(Find("Str_" + form) != null ? form : key, values);
         }
 
+        /// <summary>How many search matches there are and on how many pages: "1 match on 1 page", "3 matches on 2 pages".</summary>
+        internal string Matches(long matches, long pages)
+        {
+            string form = "Search_Summary" + Services.Counted.SummaryForm(Tag, matches, pages);
+            return Of(Find("Str_" + form) != null ? form : "Search_Summary", matches, pages);
+        }
+
         /// <summary>A tool's name without the desktop's shortcut and whatever explains the mouse after it:
         /// "Duplicate (Ctrl+D)" is "Duplicate".</summary>
         internal string Name(string key) => Regex.Replace(this[key], @"\s*[(（].*$", "", RegexOptions.Singleline);
