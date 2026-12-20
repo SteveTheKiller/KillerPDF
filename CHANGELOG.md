@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Android, a touch on a signature or initials field lets you choose or draw a signature and puts it in the field.
 - On Android, messages that count pages say "1 page" instead of "1 pages", in every language that makes the difference.
 - On Android, messages appear above the page counter instead of covering it.
+- On Android, a form's totals update when a field they count changes, as on Windows.
 
 ### Added
 

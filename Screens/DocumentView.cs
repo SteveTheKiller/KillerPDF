@@ -856,7 +856,7 @@ namespace KillerPDF.Screens
                     {
                         var editor = new KillerPdf.Engine.Editing.PdfIncrementalPageEditor(f.Document);
                         foreach (string name in step.Fields) editor.ResetFormField(name);
-                        return editor.Build();
+                        return Marks.Totals(editor.Build());
                     });
                     _app.Toast(_app.Kit.W["FormButton_Reset"]);
                 }

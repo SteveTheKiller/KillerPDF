@@ -306,7 +306,29 @@ namespace KillerPDF.Screens
             var face = value.Any(c => c > 0xFF) ? font(value) ?? throw new InvalidOperationException("No font has these letters.") : null;
             if (field.FieldKind == PdfFormFieldKind.Choice) editor.SetChoiceFieldValue(field.FieldName, value, face);
             else editor.SetTextFieldValue(field.FieldName, value, face);
-            return editor.Build();
+            return Totals(editor.Build());
+        }
+
+        /// <summary>The file with its calculated fields worked out again, as the desktop does when a value changes.
+        /// Only the engine's own safe set of calculations runs. A form it cannot work out keeps what it holds.</summary>
+        internal static byte[] Totals(byte[] bytes)
+        {
+            try
+            {
+                var document = PdfDocument.Open(bytes);
+                if (PdfFormCalculation.ReadScripts(document).Count == 0) return bytes;
+                var values = PdfFormCalculation.ReadValues(document);
+                var editor = new PdfIncrementalPageEditor(document);
+                bool changed = false;
+                foreach (var entry in PdfFormCalculation.Evaluate(document, values).Fields)
+                {
+                    if (entry.Status != PdfFormScriptStatus.Evaluated || !values.TryGetValue(entry.FieldName, out string? was) || was == entry.Value) continue;
+                    editor.SetTextFieldValue(entry.FieldName, entry.Value);
+                    changed = true;
+                }
+                return changed ? editor.Build() : bytes;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return bytes; }
         }
 
         internal static byte[] Tick(PdfFile file, PdfFormWidgetInfo field)
@@ -316,7 +338,7 @@ namespace KillerPDF.Screens
             // A radio button is turned on by touching it. Only another one of its group turns it off.
             if (IsRadio(field)) editor.SetRadioButtonValue(field.FieldName, field.OnValue);
             else editor.SetCheckBoxValue(field.FieldName, !isOn);
-            return editor.Build();
+            return Totals(editor.Build());
         }
 
         // The field flags of ISO 32000-1, table 226.
