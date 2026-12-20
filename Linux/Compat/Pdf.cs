@@ -58,6 +58,16 @@ namespace KillerFamily.Compat
         public string Password { get => Text ?? ""; set => Text = value; }
         public event EventHandler<RoutedEventArgs>? PasswordChanged;
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs e) { base.OnPropertyChanged(e); if (e.Property == TextProperty) PasswordChanged?.Invoke(this, new()); }
+        protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new Hidden(this);
+
+        // The toolkit's text box hands its text to any program that asks. This one only says that something is typed.
+        private sealed class Hidden(PasswordBox box) : Avalonia.Automation.Peers.ControlAutomationPeer(box), Avalonia.Automation.Provider.IValueProvider
+        {
+            protected override Avalonia.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() => Avalonia.Automation.Peers.AutomationControlType.Edit;
+            public bool IsReadOnly => box.IsReadOnly;
+            public string? Value => new(box.PasswordChar, box.Password.Length);
+            public void SetValue(string? value) => box.Password = value ?? "";
+        }
     }
 }
 namespace KillerFamily.Compat

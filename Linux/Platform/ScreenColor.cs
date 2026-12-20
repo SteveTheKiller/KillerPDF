@@ -18,7 +18,7 @@ internal static partial class ScreenColor
         {
             bool x11 = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY"));
             if (x11) return await Task.Run(FromX11);
-            KillerDialog.Show(owner, "This desktop offers no color picker. xdg-desktop-portal provides one.", "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Warning);
+            KillerDialog.Show(owner, LinuxText.NeedsPackage("xdg-desktop-portal", "xdg-desktop-portal", "xdg-desktop-portal", "xdg-desktop-portal"), "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Warning);
             return null;
         }
     }

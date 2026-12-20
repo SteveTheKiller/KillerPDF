@@ -168,6 +168,12 @@ public sealed class LocalPrintServer : IDisposable
         (all.FirstOrDefault(q => q.FullName == kept) ?? first ?? all.FirstOrDefault())?.GetPrintCapabilities();
         return (all, first);
     });
+    /// <summary>Waits for the first answer with the app still running. CUPS can take several seconds for a printer that is off.</summary>
+    internal static async Task Ready()
+    {
+        if (_known == null) Warm();
+        if (_last == null) await Task.WhenAny(_known!);
+    }
     private static (List<PrintQueue> All, PrintQueue? Default)? _last;
     // Only the first print of a run waits for CUPS. After that the window opens on the last answer while a fresh one is asked for.
     private static (List<PrintQueue> All, PrintQueue? Default) Known

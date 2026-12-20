@@ -437,7 +437,11 @@ public class Window : Avalonia.Controls.Window
     public EventHook<KeyEventArgs> PreviewKeyUp { get => ((Avalonia.Controls.Control)this).PreviewKeyUp; set { } }
     /// <summary>Keys on their way down to the focused control.</summary>
     protected virtual void OnPreviewKeyDown(KeyEventArgs e) { }
-    public Window() => AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = e.KeyModifiers; OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
+    public Window()
+    {
+        AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = e.KeyModifiers; OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
+        PositionChanged += (_, _) => KeepNormalBounds();
+    }
     protected void DragEdge(WindowEdge edge) { if (PointerCapture.Last is PointerPressedEventArgs press) BeginResizeDrag(edge, press); }
     public void DragMove() { if (PointerCapture.Last is PointerPressedEventArgs press) BeginMoveDrag(press); }
     public object FindResource(object key) => TryFindResource(key) ?? throw new KeyNotFoundException(key.ToString());
@@ -447,7 +451,18 @@ public class Window : Avalonia.Controls.Window
     public double ActualHeight => Bounds.Height;
     public double Left { get => Position.X; set => Position = new((int)value, Position.Y); }
     public double Top { get => Position.Y; set => Position = new(Position.X, (int)value); }
-    public Rect RestoreBounds => new(Left, Top, Width, Height);
+    /// <summary>Where the window is when it is not maximized, minimized or full screen. Avalonia writes the maximized size
+    /// into Width and Height, so the normal one is kept here.</summary>
+    public Rect RestoreBounds => WindowState == WindowState.Normal ? BoundsNow : _normalBounds ?? BoundsNow;
+    private Rect BoundsNow => new(Left, Top, Width, Height);
+    private Rect? _normalBounds;
+    private void KeepNormalBounds()
+    {
+        if (WindowState != WindowState.Normal) return;
+        if (!IsVisible) { _normalBounds = BoundsNow; return; }
+        // A desktop can report the size of a window it maximizes just before it says that it did.
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (WindowState == WindowState.Normal) _normalBounds = BoundsNow; }, Avalonia.Threading.DispatcherPriority.Background);
+    }
     public IEnumerable<Avalonia.Controls.Window> OwnedWindowList => OwnedWindows;
     public object? TryFindResource(object key) => WpfExtensions.TryFindResource(this, key);
     public object? FindName(string name) => WpfExtensions.FindName(this, name);
@@ -468,7 +483,12 @@ public class Window : Avalonia.Controls.Window
     {
         base.OnPropertyChanged(change);
         OnPropertyChanged(new DependencyPropertyChangedEventArgs(change.Property, change.OldValue, change.NewValue));
-        if (change.Property == WindowStateProperty) { OnStateChanged(EventArgs.Empty); StateChanged?.Invoke(this, EventArgs.Empty); }
+        if (change.Property == WidthProperty || change.Property == HeightProperty) KeepNormalBounds();
+        if (change.Property != WindowStateProperty) return;
+        if (!IsVisible && change.OldValue is WindowState.Normal) _normalBounds = BoundsNow;   // restored maximized, before it is shown
+        KeepNormalBounds();
+        OnStateChanged(EventArgs.Empty);
+        StateChanged?.Invoke(this, EventArgs.Empty);
     }
     public event EventHandler? StateChanged;
     // A window drawn by the app itself: no system frame, and the card's corners and shadow over whatever is behind.
