@@ -949,7 +949,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Bar_Opacity">دھندلاپن:</sys:String>
     <sys:String x:Key="Str_Bar_FillOpacity">بھراؤ کا دھندلاپن:</sys:String>
     <sys:String x:Key="Str_Bar_Font">فونٹ:</sys:String>
-    <sys:String x:Key="Str_Bar_Level">سطح</sys:String>
+    <sys:String x:Key="Str_Bar_Level">ہموار</sys:String>
     <sys:String x:Key="Str_Bar_Eraser">ربڑ</sys:String>
     <sys:String x:Key="Str_Bar_AnnotationEraser">حاشیہ نوٹ کا ربڑ</sys:String>
     <sys:String x:Key="Str_Bar_MoreColors">مزید رنگ...</sys:String>

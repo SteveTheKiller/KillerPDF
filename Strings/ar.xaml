@@ -949,7 +949,7 @@
     <sys:String x:Key="Str_Bar_Opacity">العتامة:</sys:String>
     <sys:String x:Key="Str_Bar_FillOpacity">عتامة التعبئة:</sys:String>
     <sys:String x:Key="Str_Bar_Font">الخط:</sys:String>
-    <sys:String x:Key="Str_Bar_Level">المستوى</sys:String>
+    <sys:String x:Key="Str_Bar_Level">التسوية</sys:String>
     <sys:String x:Key="Str_Bar_Eraser">الممحاة</sys:String>
     <sys:String x:Key="Str_Bar_AnnotationEraser">ممحاة التعليقات التوضيحية</sys:String>
     <sys:String x:Key="Str_Bar_MoreColors">مزيد من الألوان...</sys:String>

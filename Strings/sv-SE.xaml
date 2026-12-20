@@ -965,7 +965,7 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Bar_Opacity">Opacitet:</sys:String>
     <sys:String x:Key="Str_Bar_FillOpacity">Fyllningsopacitet:</sys:String>
     <sys:String x:Key="Str_Bar_Font">Teckensnitt:</sys:String>
-    <sys:String x:Key="Str_Bar_Level">Nivå</sys:String>
+    <sys:String x:Key="Str_Bar_Level">Vattenpass</sys:String>
     <sys:String x:Key="Str_Bar_Eraser">Suddgummi</sys:String>
     <sys:String x:Key="Str_Bar_AnnotationEraser">Suddgummi för anteckningar</sys:String>
     <sys:String x:Key="Str_Bar_MoreColors">Fler färger...</sys:String>

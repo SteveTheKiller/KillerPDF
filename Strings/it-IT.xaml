@@ -964,7 +964,7 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Bar_Opacity">Opacità:</sys:String>
     <sys:String x:Key="Str_Bar_FillOpacity">Opacità riempimento:</sys:String>
     <sys:String x:Key="Str_Bar_Font">Font:</sys:String>
-    <sys:String x:Key="Str_Bar_Level">Livello</sys:String>
+    <sys:String x:Key="Str_Bar_Level">Livella</sys:String>
     <sys:String x:Key="Str_Bar_Eraser">Gomma</sys:String>
     <sys:String x:Key="Str_Bar_AnnotationEraser">Gomma per annotazioni</sys:String>
     <sys:String x:Key="Str_Bar_MoreColors">Altri colori...</sys:String>

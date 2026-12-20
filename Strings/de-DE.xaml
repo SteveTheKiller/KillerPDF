@@ -869,7 +869,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Bar_Opacity">Deckkraft:</sys:String>
     <sys:String x:Key="Str_Bar_FillOpacity">Füll-Deckkraft:</sys:String>
     <sys:String x:Key="Str_Bar_Font">Schriftart:</sys:String>
-    <sys:String x:Key="Str_Bar_Level">Stufe</sys:String>
+    <sys:String x:Key="Str_Bar_Level">Gerade</sys:String>
     <sys:String x:Key="Str_Bar_Eraser">Radierer</sys:String>
     <sys:String x:Key="Str_Bar_AnnotationEraser">Anmerkungen löschen</sys:String>
     <sys:String x:Key="Str_Bar_MoreColors">Weitere Farben...</sys:String>

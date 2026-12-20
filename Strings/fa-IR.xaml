@@ -949,7 +949,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Bar_Opacity">تیرگی:</sys:String>
     <sys:String x:Key="Str_Bar_FillOpacity">تیرگی پرشدگی:</sys:String>
     <sys:String x:Key="Str_Bar_Font">قلم:</sys:String>
-    <sys:String x:Key="Str_Bar_Level">سطح</sys:String>
+    <sys:String x:Key="Str_Bar_Level">تراز</sys:String>
     <sys:String x:Key="Str_Bar_Eraser">پاک‌کن</sys:String>
     <sys:String x:Key="Str_Bar_AnnotationEraser">پاک‌کن حاشیه‌نویسی</sys:String>
     <sys:String x:Key="Str_Bar_MoreColors">رنگ‌های بیشتر...</sys:String>

@@ -964,7 +964,7 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Bar_Opacity">Ugjennomsiktighet:</sys:String>
     <sys:String x:Key="Str_Bar_FillOpacity">Fyllets ugjennomsiktighet:</sys:String>
     <sys:String x:Key="Str_Bar_Font">Skrifttype:</sys:String>
-    <sys:String x:Key="Str_Bar_Level">Nivå</sys:String>
+    <sys:String x:Key="Str_Bar_Level">Vater</sys:String>
     <sys:String x:Key="Str_Bar_Eraser">Viskelær</sys:String>
     <sys:String x:Key="Str_Bar_AnnotationEraser">Merknadsviskelær</sys:String>
     <sys:String x:Key="Str_Bar_MoreColors">Flere farger...</sys:String>

@@ -943,7 +943,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Bar_Opacity">अपारदर्शिता:</sys:String>
     <sys:String x:Key="Str_Bar_FillOpacity">भराव की अपारदर्शिता:</sys:String>
     <sys:String x:Key="Str_Bar_Font">फ़ॉन्ट:</sys:String>
-    <sys:String x:Key="Str_Bar_Level">स्तर</sys:String>
+    <sys:String x:Key="Str_Bar_Level">लेवल</sys:String>
     <sys:String x:Key="Str_Bar_Eraser">रबर</sys:String>
     <sys:String x:Key="Str_Bar_AnnotationEraser">एनोटेशन रबर</sys:String>
     <sys:String x:Key="Str_Bar_MoreColors">और रंग...</sys:String>

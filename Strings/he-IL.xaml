@@ -949,7 +949,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Bar_Opacity">אטימות:</sys:String>
     <sys:String x:Key="Str_Bar_FillOpacity">אטימות מילוי:</sys:String>
     <sys:String x:Key="Str_Bar_Font">גופן:</sys:String>
-    <sys:String x:Key="Str_Bar_Level">רמה</sys:String>
+    <sys:String x:Key="Str_Bar_Level">יישור</sys:String>
     <sys:String x:Key="Str_Bar_Eraser">מחק</sys:String>
     <sys:String x:Key="Str_Bar_AnnotationEraser">מחק הערות</sys:String>
     <sys:String x:Key="Str_Bar_MoreColors">צבעים נוספים...</sys:String>

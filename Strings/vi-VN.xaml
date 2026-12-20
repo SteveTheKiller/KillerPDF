@@ -942,7 +942,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Bar_Opacity">Độ mờ:</sys:String>
     <sys:String x:Key="Str_Bar_FillOpacity">Độ mờ màu tô:</sys:String>
     <sys:String x:Key="Str_Bar_Font">Phông chữ:</sys:String>
-    <sys:String x:Key="Str_Bar_Level">Mức</sys:String>
+    <sys:String x:Key="Str_Bar_Level">Giữ thẳng</sys:String>
     <sys:String x:Key="Str_Bar_Eraser">Cục tẩy</sys:String>
     <sys:String x:Key="Str_Bar_AnnotationEraser">Cục tẩy chú thích</sys:String>
     <sys:String x:Key="Str_Bar_MoreColors">Thêm màu...</sys:String>

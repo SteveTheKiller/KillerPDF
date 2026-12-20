@@ -942,7 +942,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Bar_Opacity">Átlátszatlanság:</sys:String>
     <sys:String x:Key="Str_Bar_FillOpacity">Kitöltés átlátszatlansága:</sys:String>
     <sys:String x:Key="Str_Bar_Font">Betűtípus:</sys:String>
-    <sys:String x:Key="Str_Bar_Level">Szint</sys:String>
+    <sys:String x:Key="Str_Bar_Level">Igazítás</sys:String>
     <sys:String x:Key="Str_Bar_Eraser">Radír</sys:String>
     <sys:String x:Key="Str_Bar_AnnotationEraser">Jegyzettörlő</sys:String>
     <sys:String x:Key="Str_Bar_MoreColors">További színek...</sys:String>
