@@ -77,6 +77,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             pane.RefreshSelectionAccentExt();
             pane.RebuildTabStripExt();   // 98SE has its own face for the pane and its active tab
         }
+        // A new font can need more room than the old one, and a label inside a box that keeps its size would stay as wide as before.
+        foreach (var part in this.GetVisualDescendants().OfType<Avalonia.Layout.Layoutable>()) part.InvalidateMeasure();
         if (!_kbBuilt) return;
         KbLayer layer = _kbLayer;   // the drawn keyboard takes its colors as it is built
         BuildKeyboardView();
