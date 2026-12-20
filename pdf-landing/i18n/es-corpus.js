@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Todas las ejecuciones medidas devolvieron totales de resultados idénticos, sin ningún cierre inesperado de la aplicación ni tiempo de espera agotado.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Fuente: <a>resúmenes de resultados legibles por máquina y ejecuciones medidas</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "{1} % rechazados u omitidos sin riesgo, {2} % produjeron un fallo al guardar determinista",
-  "KillerPDF Corpus release results": "Resultados de las versiones de KillerPDF Corpus"
+  "KillerPDF Corpus release results": "Resultados de las versiones de KillerPDF Corpus",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "La versión candidata {1} de KillerPDF guardó {2} PDF en las tres colecciones principales, dos más que la versión {3} en la misma sesión, y no falló ninguna entrada que la versión {4} hubiera guardado.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "Dos archivos del conjunto de estrés de PDFBox que la versión {1} no pudo guardar ahora se guardan.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "La versión {1} volvió a guardar el conjunto de regresión en {2}m {3}s frente a los {5}m {6}s de la versión {4}, y los tiempos de renderizado y el pico de memoria están dentro del rango medido para la versión {7} o por debajo de él, tras volver a comprobarlos.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "Frente a la versión {1}, ahora se guardan dos archivos del conjunto de estrés de PDFBox que la versión {2} no pudo guardar, y ninguna otra entrada cambió de resultado."
 };

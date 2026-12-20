@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Ölçülen tüm çalıştırmalar aynı sonuç toplamlarını verdi; uygulama çökmesi veya zaman aşımı sıfırdı.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Kaynak: <a>makine tarafından okunabilir sonuç özetleri ve ölçülen çalıştırmalar</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "yüzde {1} güvenli biçimde reddedildi veya atlandı, yüzde {2} belirlenimci bir kaydetme hatası verdi",
-  "KillerPDF Corpus release results": "KillerPDF Corpus sürüm sonuçları"
+  "KillerPDF Corpus release results": "KillerPDF Corpus sürüm sonuçları",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "KillerPDF {1} sürüm adayı, üç ana koleksiyonda {2} PDF kaydetti; bu sayı aynı oturumda {3} sürümünden iki fazladır ve {4} sürümünün kaydettiği hiçbir girdi başarısız olmadı.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "PDFBox stres setindeki, {1} sürümünün kaydedemediği iki dosya artık kaydediliyor.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "{1} sürümü regresyon setini {2}m {3}s içinde yeniden kaydetti; {4} sürümünde bu süre {5}m {6}s idi. Yeniden denetimlerden sonra görüntü oluşturma süreleri ve tepe bellek kullanımı {7} sürümünün ölçülen aralığı içinde veya altındadır.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "{1} sürümüne göre, PDFBox stres setindeki {2} sürümünün kaydedemediği iki dosya artık kaydediliyor ve başka hiçbir girdinin sonucu değişmedi."
 };

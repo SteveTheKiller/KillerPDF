@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "सभी मापे गए रन में नतीजों के कुल योग एक जैसे रहे, और ऐप्लिकेशन में शून्य क्रैश या टाइमआउट हुए।",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "स्रोत: <a>मशीन-पठनीय नतीजा सारांश और मापे गए रन</a>।",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "{1} प्रतिशत सुरक्षित रूप से अस्वीकृत या छोड़े गए, {2} प्रतिशत में निर्धारित रूप से सहेजना विफल रहा",
-  "KillerPDF Corpus release results": "KillerPDF Corpus के रिलीज़ नतीजे"
+  "KillerPDF Corpus release results": "KillerPDF Corpus के रिलीज़ नतीजे",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "KillerPDF वर्ज़न {1} के रिलीज़ कैंडिडेट ने तीन मुख्य संग्रहों में {2} PDF सहेजे, जो उसी सत्र में वर्ज़न {3} से दो ज़्यादा हैं, और वर्ज़न {4} का सहेजा कोई भी इनपुट विफल नहीं हुआ।",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "PDFBox स्ट्रेस सेट की जो दो फ़ाइलें वर्ज़न {1} सहेज नहीं पाया था, वे अब सहेजी जाती हैं।",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "वर्ज़न {1} ने रिग्रेशन सेट को {2}m {3}s में फिर से सहेजा, जबकि वर्ज़न {4} को {5}m {6}s लगे, और रीचेक के बाद रेंडर करने के समय और पीक मेमोरी वर्ज़न {7} की मापी गई सीमा के भीतर या उससे कम हैं।",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "वर्ज़न {1} की तुलना में, PDFBox स्ट्रेस सेट की जो दो फ़ाइलें वर्ज़न {2} सहेज नहीं पाया था, वे अब सहेजी जाती हैं, और किसी दूसरे इनपुट का नतीजा नहीं बदला।"
 };

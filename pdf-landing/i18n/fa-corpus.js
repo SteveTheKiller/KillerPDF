@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "همه اجراهای اندازه‌گیری‌شده مجموع نتایج یکسانی دادند، بدون هیچ خرابی برنامه یا پایان مهلتی.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "منبع: <a>خلاصه‌های ماشین‌خوان نتایج و اجراهای اندازه‌گیری‌شده</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "{1} درصد به‌طور ایمن رد یا نادیده گرفته شد و {2} درصد به ذخیره ناموفق قطعی انجامید",
-  "KillerPDF Corpus release results": "نتایج انتشارهای KillerPDF Corpus"
+  "KillerPDF Corpus release results": "نتایج انتشارهای KillerPDF Corpus",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "نامزد انتشار KillerPDF {1} در سه مجموعه اصلی {2} PDF را ذخیره کرد، دو تا بیشتر از نسخه {3} در همان جلسه، و هیچ ورودی‌ای که نسخه {4} ذخیره کرده بود ناموفق نشد.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "دو فایل از مجموعه فشار PDFBox که نسخه {1} نتوانسته بود ذخیره کند، اکنون ذخیره می‌شوند.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "نسخه {1} مجموعه پسرفت را در {2}m {3}s دوباره ذخیره کرد، در برابر {5}m {6}s در نسخه {4}، و زمان‌های رندر و اوج حافظه پس از بررسی دوباره در محدوده اندازه‌گیری‌شده نسخه {7} یا کمتر از آن است.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "در مقایسه با نسخه {1}، دو فایل از مجموعه فشار PDFBox که نسخه {2} نتوانسته بود ذخیره کند اکنون ذخیره می‌شوند و نتیجه هیچ ورودی دیگری تغییر نکرد."
 };

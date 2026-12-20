@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Wszystkie mierzone przebiegi dały identyczne sumy wyników, bez awarii aplikacji i przekroczeń czasu.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Źródło: <a>podsumowania wyników do odczytu maszynowego i mierzone przebiegi</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "Bezpiecznie odrzucone lub pominięte: {1}%, deterministyczny błąd zapisu: {2}%",
-  "KillerPDF Corpus release results": "Wyniki wydań KillerPDF Corpus"
+  "KillerPDF Corpus release results": "Wyniki wydań KillerPDF Corpus",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "Kandydat do wydania KillerPDF {1} zapisał PDF-y w trzech głównych kolekcjach: {2}, czyli o dwa więcej niż wersja {3} w tej samej sesji, a żaden plik zapisany przez wersję {4} nie zakończył się błędem.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "Dwa pliki z zestawu obciążeniowego PDFBox, których wersja {1} nie potrafiła zapisać, teraz się zapisują.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "Wersja {1} ponownie zapisała zestaw regresyjny w {2}m {3}s wobec {5}m {6}s w wersji {4}, a czasy renderowania i szczytowe zużycie pamięci po ponownych pomiarach mieszczą się w zakresie zmierzonym dla wersji {7} lub są od niego niższe.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "W porównaniu z wersją {1} zapisują się teraz dwa pliki z zestawu obciążeniowego PDFBox, których wersja {2} nie potrafiła zapisać, a wynik żadnego innego pliku się nie zmienił."
 };

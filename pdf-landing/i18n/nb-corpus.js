@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Alle målte kjøringer ga identiske resultatsummer, uten programkrasj eller tidsavbrudd.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Kilde: <a>maskinlesbare resultatsammendrag og målte kjøringer</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "Trygt avvist eller hoppet over: {1} prosent, deterministisk mislykket lagring: {2} prosent",
-  "KillerPDF Corpus release results": "KillerPDF Corpus: resultater per utgivelse"
+  "KillerPDF Corpus release results": "KillerPDF Corpus: resultater per utgivelse",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "Utgivelseskandidaten KillerPDF {1} lagret {2} PDF-er fra de tre hovedsamlingene, to flere enn {3} i samme økt, og ingen inndatafil som {4} lagret, mislyktes.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "To filer fra PDFBox-stresssettet som {1} ikke klarte å lagre, blir nå lagret.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "{1} lagret regresjonssettet på nytt på {2}m {3}s mot {5}m {6}s for {4}, og gjengivelsestider og toppminnebruk ligger etter kontrollmålinger innenfor eller under det målte området for {7}.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "Sammenlignet med {1} blir to filer fra PDFBox-stresssettet som {2} ikke klarte å lagre, nå lagret, og ingen annen inndatafil endret resultat."
 };

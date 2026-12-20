@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Toutes les exécutions mesurées ont renvoyé des totaux de résultats identiques, sans aucun plantage de l'application ni dépassement de délai.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Source : <a>synthèses de résultats lisibles par machine et exécutions mesurées</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "{1} % rejetés ou ignorés en toute sécurité, {2} % ont produit un échec d'enregistrement déterministe",
-  "KillerPDF Corpus release results": "Résultats des versions de KillerPDF Corpus"
+  "KillerPDF Corpus release results": "Résultats des versions de KillerPDF Corpus",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "La version candidate {1} de KillerPDF a enregistré {2} PDF dans les trois collections principales, deux de plus que la version {3} dans la même session, et aucune entrée enregistrée par la version {4} n'a échoué.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "Deux fichiers du jeu de stress PDFBox que la version {1} n'arrivait pas à enregistrer s'enregistrent désormais.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "La version {1} a réenregistré le jeu de régression en {2}m {3}s, contre {5}m {6}s pour la version {4}, et les temps de rendu et le pic de mémoire sont dans la plage mesurée pour la version {7} ou en dessous, après nouvelles vérifications.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "Par rapport à la version {1}, deux fichiers du jeu de stress PDFBox que la version {2} n'arrivait pas à enregistrer s'enregistrent désormais, et aucune autre entrée n'a changé de résultat."
 };

@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "পরিমাপ করা সব রানে ফলাফলের মোট সংখ্যা অভিন্ন ছিল, অ্যাপ্লিকেশনের ক্র্যাশ বা সময়সীমা অতিক্রম শূন্য।",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "সূত্র: <a>মেশিন-পাঠযোগ্য ফলাফল সারাংশ ও পরিমাপ করা রান</a>।",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "{1} শতাংশ নিরাপদে প্রত্যাখ্যাত বা বাদ, {2} শতাংশে নির্ধারিতভাবে সংরক্ষণ ব্যর্থতা",
-  "KillerPDF Corpus release results": "KillerPDF Corpus রিলিজ ফলাফল"
+  "KillerPDF Corpus release results": "KillerPDF Corpus রিলিজ ফলাফল",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "KillerPDF {1} সংস্করণের রিলিজ ক্যান্ডিডেট তিনটি প্রধান সংগ্রহে {2}টি PDF সংরক্ষণ করেছে, যা একই সেশনে {3} সংস্করণের চেয়ে দুটি বেশি, এবং {4} সংস্করণ যা সংরক্ষণ করেছিল তার কোনোটিই ব্যর্থ হয়নি।",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "PDFBox স্ট্রেস সেটের যে দুটি ফাইল {1} সংস্করণ সংরক্ষণ করতে পারেনি, সেগুলো এখন সংরক্ষিত হয়।",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "{1} সংস্করণ রিগ্রেশন সেট {2}m {3}s সময়ে আবার সংরক্ষণ করেছে, যেখানে {4} সংস্করণের লেগেছে {5}m {6}s, এবং পুনরায় যাচাইয়ের পরে রেন্ডারের সময় ও পিক মেমরি {7} সংস্করণের পরিমাপ করা সীমার ভেতরে বা তার চেয়ে কম।",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "{1} সংস্করণের তুলনায়, PDFBox স্ট্রেস সেটের যে দুটি ফাইল {2} সংস্করণ সংরক্ষণ করতে পারেনি, সেগুলো এখন সংরক্ষিত হয়, আর কোনো ইনপুটের ফলাফল বদলায়নি।"
 };

@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Všechny měřené průchody vrátily shodné součty výsledků, bez pádů aplikace i překročení časového limitu.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Zdroj: <a>strojově čitelná shrnutí výsledků a měřené průchody</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "Bezpečně odmítnuto nebo přeskočeno: {1} %, deterministické selhání uložení: {2} %",
-  "KillerPDF Corpus release results": "Výsledky vydání KillerPDF Corpus"
+  "KillerPDF Corpus release results": "Výsledky vydání KillerPDF Corpus",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "Kandidát na vydání KillerPDF {1} uložil PDF ve třech hlavních sbírkách: {2}, tedy o dvě více než verze {3} ve stejné relaci, a žádný vstup, který verze {4} uložila, neselhal.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "Dva soubory ze zátěžové sady PDFBox, které verze {1} neuložila, se nyní uloží.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "Verze {1} znovu uložila regresní sadu za {2}m {3}s oproti {5}m {6}s u verze {4} a časy vykreslování i špičková paměť jsou po opakovaném ověření v rozsahu naměřeném u verze {7} nebo pod ním.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "Oproti verzi {1} se nyní uloží dva soubory ze zátěžové sady PDFBox, které verze {2} neuložila, a výsledek žádného jiného vstupu se nezměnil."
 };

@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Mọi lần chạy đo đều cho tổng số theo kết quả giống hệt nhau, không có sự cố ứng dụng hay hết thời gian chờ nào.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Nguồn: <a>bản tóm tắt kết quả máy đọc được và các lần chạy đo</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "{1}% bị từ chối hoặc bỏ qua một cách an toàn, {2}% gây lỗi lưu có tính xác định",
-  "KillerPDF Corpus release results": "Kết quả phát hành của KillerPDF Corpus"
+  "KillerPDF Corpus release results": "Kết quả phát hành của KillerPDF Corpus",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "Bản phát hành ứng viên KillerPDF {1} đã lưu {2} tệp PDF trên ba bộ sưu tập chính, nhiều hơn phiên bản {3} hai tệp trong cùng một phiên, và không tệp nào phiên bản {4} đã lưu bị lỗi.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "Hai tệp trong bộ chịu tải PDFBox mà phiên bản {1} không lưu được nay đã lưu được.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "Phiên bản {1} lưu lại bộ hồi quy trong {2}m {3}s so với {5}m {6}s của phiên bản {4}, còn thời gian hiển thị và bộ nhớ đỉnh nằm trong hoặc thấp hơn khoảng đo của phiên bản {7} sau khi kiểm tra lại.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "So với phiên bản {1}, hai tệp trong bộ chịu tải PDFBox mà phiên bản {2} không lưu được nay đã lưu được, và không tệp đầu vào nào khác thay đổi kết quả."
 };

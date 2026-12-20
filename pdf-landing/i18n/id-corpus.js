@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Semua proses terukur menghasilkan total hasil yang identik, tanpa aplikasi mogok atau kehabisan waktu sama sekali.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Sumber: <a>ringkasan hasil yang dapat dibaca mesin dan proses terukur</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "{1}% ditolak atau dilewati dengan aman, {2}% menghasilkan kegagalan penyimpanan yang deterministik",
-  "KillerPDF Corpus release results": "Hasil rilis KillerPDF Corpus"
+  "KillerPDF Corpus release results": "Hasil rilis KillerPDF Corpus",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "Kandidat rilis KillerPDF {1} menyimpan {2} PDF di tiga koleksi utama, dua lebih banyak daripada versi {3} dalam sesi yang sama, dan tidak ada masukan yang disimpan versi {4} yang gagal.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "Dua file dari set stres PDFBox yang gagal disimpan versi {1} kini tersimpan.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "Versi {1} menyimpan ulang set regresi dalam {2}m {3}s, dibandingkan {5}m {6}s pada versi {4}, dan waktu rendering serta memori puncak berada dalam atau di bawah rentang terukur versi {7} setelah pemeriksaan ulang.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "Dibandingkan versi {1}, dua file dari set stres PDFBox yang gagal disimpan versi {2} kini tersimpan, dan tidak ada masukan lain yang hasilnya berubah."
 };

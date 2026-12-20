@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Tutte le esecuzioni misurate hanno restituito totali dei risultati identici, senza alcun arresto anomalo o timeout dell'applicazione.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Fonte: <a>riepiloghi dei risultati leggibili da macchina ed esecuzioni misurate</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "{1}% rifiutati o saltati in sicurezza, {2}% con un salvataggio non riuscito deterministico",
-  "KillerPDF Corpus release results": "Risultati delle release del KillerPDF Corpus"
+  "KillerPDF Corpus release results": "Risultati delle release del KillerPDF Corpus",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "La release candidate di KillerPDF {1} ha salvato {2} PDF nelle tre raccolte principali, due in più della versione {3} nella stessa sessione, e nessun file salvato dalla versione {4} ha dato errore.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "Due file del set di stress PDFBox che la versione {1} non riusciva a salvare ora vengono salvati.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "La versione {1} ha risalvato il set di regressione in {2}m {3}s contro i {5}m {6}s della versione {4}, e i tempi di rendering e il picco di memoria rientrano nell'intervallo misurato per la versione {7}, o sono inferiori, dopo le verifiche ripetute.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "Rispetto alla versione {1}, due file del set di stress PDFBox che la versione {2} non riusciva a salvare ora vengono salvati, e nessun altro file di input ha cambiato risultato."
 };

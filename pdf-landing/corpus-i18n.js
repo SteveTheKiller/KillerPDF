@@ -6,7 +6,7 @@
    Load after kp-tabs.js and before kp.js. */
 (function () {
   'use strict';
-  var VERSION = '1';
+  var VERSION = '2';
   var me = document.currentScript.getAttribute('src');
   function file(lang) { return me.replace(/[^\/]*$/, '') + 'i18n/' + lang + '-corpus.js?v=' + VERSION; }
   var tables = window.KPDF_CORPUS_L10N = window.KPDF_CORPUS_L10N || {};

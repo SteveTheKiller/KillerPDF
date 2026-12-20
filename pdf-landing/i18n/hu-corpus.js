@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Minden mért futtatás azonos eredményösszesítést adott, nulla alkalmazás-összeomlással és időtúllépéssel.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Forrás: <a>a géppel olvasható eredményösszesítők és a mért futtatások</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "biztonságosan elutasítva vagy kihagyva: {1}%, determinisztikus sikertelen mentés: {2}%",
-  "KillerPDF Corpus release results": "KillerPDF Corpus kiadási eredmények"
+  "KillerPDF Corpus release results": "KillerPDF Corpus kiadási eredmények",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "A KillerPDF {1} kiadásjelöltje a három fő gyűjteményben {2} PDF-et mentett, kettővel többet, mint ugyanabban a munkamenetben az összehasonlított {3} verzió, és egyetlen olyan bemenet sem hibázott, amelyet a(z) {4} verzió mentett.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "A PDFBox terhelési gyűjteményének két fájlja, amelyet a(z) {1} verzió nem tudott menteni, most már menthető.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "A(z) {1} verzió {2}m {3}s alatt mentette újra a regressziós gyűjteményt, szemben a(z) {4} verzió {5}m {6}s idejével, a megjelenítési idők és a csúcsmemória pedig az újraellenőrzések után a(z) {7} verzió mért tartományán belül vagy az alatt vannak.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "A(z) {1} verzióhoz képest a PDFBox terhelési gyűjteményének két fájlja, amelyet a(z) {2} verzió nem tudott menteni, most már menthető, és egyetlen más bemenet eredménye sem változott."
 };

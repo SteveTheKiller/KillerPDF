@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "すべての測定実行で結果の合計が同一で、アプリケーションのクラッシュもタイムアウトも 0 件でした。",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "出典：<a>機械可読の結果サマリーと測定実行</a>。",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "安全に拒否またはスキップ {1}%、決定的な保存失敗 {2}%",
-  "KillerPDF Corpus release results": "KillerPDF Corpus のリリース結果"
+  "KillerPDF Corpus release results": "KillerPDF Corpus のリリース結果",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "KillerPDF {1} のリリース候補は、主要な 3 つのコレクション全体で {2} 件の PDF を保存しました。これは同じセッションでの {3} より 2 件多く、{4} が保存できた入力で失敗したものはありません。",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "{1} が保存に失敗した PDFBox ストレスセットの 2 ファイルを、保存できるようになりました。",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "{1} は回帰セットを {2}m {3}sで再保存し、{4} は {5}m {6}sでした。レンダリング時間とピークメモリは、再確認の結果、{7} の測定範囲内かそれ以下でした。",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "{1} と比べると、{2} が保存に失敗した PDFBox ストレスセットの 2 ファイルを保存できるようになり、ほかの入力の結果は変わっていません。"
 };

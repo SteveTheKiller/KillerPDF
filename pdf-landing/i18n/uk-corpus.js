@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Усі вимірювані прогони повернули однакові підсумкові числа результатів, без збоїв застосунку та тайм-аутів.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Джерело: <a>машиночитні зведення результатів і виміряні прогони</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "Безпечно відхилено або пропущено: {1} %, детермінована помилка збереження: {2} %",
-  "KillerPDF Corpus release results": "Результати релізів KillerPDF Corpus"
+  "KillerPDF Corpus release results": "Результати релізів KillerPDF Corpus",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "Реліз-кандидат KillerPDF {1} зберіг {2} PDF у трьох основних колекціях, на два більше, ніж версія {3} у тому самому сеансі, і жоден файл, збережений версією {4}, не завершився помилкою.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "Два файли зі стрес-набору PDFBox, які версія {1} не змогла зберегти, тепер зберігаються.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "Версія {1} повторно зберегла регресійний набір за {2}m {3}s проти {5}m {6}s у версії {4}, а час відтворення й пікова пам'ять після перевірок перебувають у виміряному діапазоні версії {7} або нижче за нього.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "Порівняно з версією {1} тепер зберігаються два файли зі стрес-набору PDFBox, які версія {2} не змогла зберегти, і результат жодного іншого файлу не змінився."
 };

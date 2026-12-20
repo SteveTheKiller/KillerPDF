@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "모든 측정 실행에서 결과 합계가 동일했으며, 애플리케이션 충돌과 시간 초과는 없었습니다.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "출처: <a>기계가 읽을 수 있는 결과 요약과 측정 실행</a>",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "{1}%는 안전하게 거부되거나 건너뛰었고, {2}%는 결정적인 저장 실패가 발생했습니다",
-  "KillerPDF Corpus release results": "KillerPDF Corpus 릴리스 결과"
+  "KillerPDF Corpus release results": "KillerPDF Corpus 릴리스 결과",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "KillerPDF {1} 릴리스 후보는 세 가지 주요 컬렉션에서 PDF {2}개를 저장했으며, 이는 같은 세션의 {3} 버전보다 두 개 많습니다. {4} 버전이 저장한 입력 중 실패한 것은 없습니다.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "{1} 버전이 저장하지 못한 PDFBox 스트레스 세트의 파일 두 개가 이제 저장됩니다.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "{1} 버전은 회귀 세트를 {2}m {3}s 만에 다시 저장했고 {4} 버전은 {5}m {6}s 걸렸습니다. 재확인 후 렌더링 시간과 최대 메모리는 {7} 버전의 측정 범위 이내이거나 그보다 낮습니다.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "{1} 버전과 비교하면 {2} 버전이 저장하지 못한 PDFBox 스트레스 세트의 파일 두 개가 이제 저장되며, 다른 입력의 결과는 바뀌지 않았습니다."
 };

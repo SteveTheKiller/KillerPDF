@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "Барлық өлшенген іске қосулар нәтиже қорытындыларын бірдей қайтарды, қолданбаның істен шығуынсыз және күту уақытының асуынсыз.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "Дереккөз: <a>машина оқитын нәтиже қорытындылары және өлшенген іске қосулар</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "Қауіпсіз қабылданбады немесе өткізіп жіберілді: {1} %, детерминделген сақтау қатесі: {2} %",
-  "KillerPDF Corpus release results": "KillerPDF Corpus шығарылым нәтижелері"
+  "KillerPDF Corpus release results": "KillerPDF Corpus шығарылым нәтижелері",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "KillerPDF {1} шығарылым кандидаты үш негізгі жинақта {2} PDF сақтады, бұл сол сеанстағы {3} нұсқасынан екеуге көп, ал {4} нұсқасы сақтаған бірде-бір кіріс файлы сәтсіз болған жоқ.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "PDFBox стресс жинағындағы {1} нұсқасы сақтай алмаған екі файл енді сақталады.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "{1} нұсқасы регрессия жинағын {2}m {3}s ішінде қайта сақтады, ал {4} нұсқасына {5}m {6}s қажет болды. Көрсету уақыты мен шың жады қайта тексеруден кейін {7} нұсқасының өлшенген ауқымында немесе одан төмен.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "{1} нұсқасымен салыстырғанда, PDFBox стресс жинағындағы {2} нұсқасы сақтай алмаған екі файл енді сақталады, ал басқа бірде-бір кіріс файлының нәтижесі өзгерген жоқ."
 };

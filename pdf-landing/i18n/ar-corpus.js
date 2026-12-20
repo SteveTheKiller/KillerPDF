@@ -202,5 +202,9 @@
   "All measured runs returned identical outcome totals, with zero application crashes or timeouts.": "أعطت جميع التشغيلات المقيسة إجماليات نتائج متطابقة، دون أي انهيار في التطبيق أو انتهاء مهلة.",
   "Source: <a>machine-readable result summaries and measured runs</a>.": "المصدر: <a>ملخصات النتائج المقروءة آليًا والتشغيلات المقيسة</a>.",
   "{1} percent safely rejected or skipped, {2} percent produced a deterministic save failure": "تم رفض أو تخطي {1} في المئة بأمان، وأدى {2} في المئة إلى فشل حفظ حتمي",
-  "KillerPDF Corpus release results": "نتائج إصدارات KillerPDF Corpus"
+  "KillerPDF Corpus release results": "نتائج إصدارات KillerPDF Corpus",
+  "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "عدد ملفات PDF التي حفظها الإصدار المرشح KillerPDF {1} في المجموعات الرئيسية الثلاث هو {2}، أي بزيادة ملفين عن الإصدار {3} ضمن الجلسة نفسها، ولم يفشل أي مدخل حفظه الإصدار {4}.",
+  "Two files from the PDFBox stress set that {1} failed to save now save.": "أصبح حفظ ملفين من مجموعة الإجهاد PDFBox ينجح بعد أن فشل الإصدار {1} في حفظهما.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "أعاد الإصدار {1} حفظ مجموعة التراجع في {2}m {3}s مقابل {5}m {6}s للإصدار {4}، وأزمنة العرض وذروة الذاكرة ضمن النطاق المقيس للإصدار {7} أو دونه بعد إعادة الفحص.",
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "مقارنة بالإصدار {1}، أصبح حفظ ملفين من مجموعة الإجهاد PDFBox ينجح بعد أن فشل الإصدار {2} في حفظهما، ولم تتغير نتيجة أي مدخل آخر."
 };
