@@ -184,6 +184,9 @@ public partial class App : Application
         {
             if (!Check.Running) CatchCrashes();
             WatchForSessionEnd(desktop);
+            // Copies a crashed run left, some of them decrypted, go now instead of at the next clean exit, as on Windows. A copy
+            // that a running KillerPDF still holds stays.
+            TempFiles.Value.CleanupStale();
             desktop.MainWindow = new Shell.MainWindow(Launches());
             Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() => DeliverExternalOpen(AppPackage.LocalPath(message))));
             StartFolderAutomationIfConfigured();
