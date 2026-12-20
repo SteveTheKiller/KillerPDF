@@ -133,7 +133,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (false, Key.Delete) when !typing && HasSelectedMark => DeleteSelected,
             (true, Key.C) when !typing && HasSelectedMark => CopySelectedAnnotations,
             (true, Key.C) when !typing && HasSelectedText => ActiveViewer.CopySelectedTextExt,
-            (true, Key.X) when !typing && ActiveViewer.HasSelectedSourceImageExt => CutSelectedSourceImage,
+            (true, Key.X) when !typing && !shift && ActiveViewer.HasSelectedSourceImageExt => CutSelectedSourceImage,
             (true, Key.V) when !typing && _doc is not null => () => PasteInView(page),
             (true, Key.A) when !typing => PageList.IsKeyboardFocusWithin ? PageList.SelectAll : SelectAllInView,
             (true, Key.W) when shift => () => ActiveViewer.CloseOtherTabsExt(),

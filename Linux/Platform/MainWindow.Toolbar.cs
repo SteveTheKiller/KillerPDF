@@ -118,6 +118,9 @@ public sealed partial class MainWindow
         (KeyModifiers.Control, Key.P) => () => Print_Click(this, e),
         (KeyModifiers.Control | KeyModifiers.Shift, Key.G) => OpenSidebarSigning,
         (KeyModifiers.Control | KeyModifiers.Shift, Key.D) => ShowDocumentToolsPanel,
+        // Guided tasks (X) and Macros (M), the document tools with a key of their own (Shell/ExpandedShortcuts.cs).
+        (KeyModifiers.Control | KeyModifiers.Shift, _) when ShortcutTable.DocumentToolForDirectKey(e.Key.ToString()) is string tool
+            => () => RunDocumentTool(ShortcutTable.DocumentToolKey(tool)),
         (KeyModifiers.Alt, Key.M) => ToggleToolbarHidden,
         (KeyModifiers.Alt, Key.B) => ToggleToolMenuFloating,
         (KeyModifiers.Alt | KeyModifiers.Shift, Key.M) => ToggleToolMenuMinimized,
