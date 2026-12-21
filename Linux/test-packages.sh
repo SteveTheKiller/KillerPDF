@@ -225,8 +225,10 @@ for f in KillerPDF "$id.desktop" "$id.png" install-menu-entry.sh doc/copyright d
 # The menu entry the script writes starts the app where it was unpacked, even from a folder whose name needs quoting.
 odd="$work/odd \$folder \"100%\""
 cp -a "$work/untar/KillerPDF" "$odd"
-XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" > /dev/null || fail "the menu script failed"
+HOME="$work/menu-home" XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" > /dev/null || fail "the menu script failed"
 menu=$work/menu/applications/$id.desktop
+# The killerpdf command the packages put in /usr/bin, in this user's own ~/.local/bin, started from the unpacked folder.
+[ "$(readlink "$work/menu-home/.local/bin/killerpdf")" = "$odd/KillerPDF" ] || fail "the menu script put no killerpdf command in ~/.local/bin"
 [ -f "$work/menu/icons/hicolor/256x256/apps/$id.png" ] || fail "the menu script put no icon"
 command -v desktop-file-validate > /dev/null && { desktop-file-validate "$menu" || fail "the menu entry the script wrote is not valid"; }
 started=$(sed -n 's/^Exec="\(.*\)" .*/\1/p' "$menu" | head -n 1 | sed -e 's/%%/%/g' -e 's/\\\\/\\/g' -e 's/\\\(.\)/\1/g')
@@ -246,10 +248,16 @@ done
 thumbs=$work/menu/thumbnailers/$id.thumbnailer
 [ -e "$thumbs" ] && fail "the tarball's menu script installs a thumbnailer the file manager's sandbox cannot run"
 mkdir -p "$(dirname "$thumbs")"; : > "$thumbs"
-XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" > /dev/null || fail "the menu script failed a second time"
+HOME="$work/menu-home" XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" > /dev/null || fail "the menu script failed a second time"
 [ -e "$thumbs" ] && fail "the menu script leaves the thumbnailer an earlier one installed"
-XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" --remove > /dev/null && [ ! -e "$menu" ] || fail "the menu script did not take the entry out"
-[ -z "$(find "$work/menu" -type f)" ] || fail "the menu script left $(find "$work/menu" -type f | head -n 1)"
+HOME="$work/menu-home" XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" --remove > /dev/null && [ ! -e "$menu" ] || fail "the menu script did not take the entry out"
+[ -z "$(find "$work/menu" "$work/menu-home" ! -type d)" ] || fail "the menu script left $(find "$work/menu" "$work/menu-home" ! -type d | head -n 1)"
+# A killerpdf command that is not this script's link, such as another copy's, is left alone.
+mkdir -p "$work/menu-home/.local/bin"; echo other > "$work/menu-home/.local/bin/killerpdf"
+HOME="$work/menu-home" XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" > /dev/null || fail "the menu script failed beside another killerpdf"
+HOME="$work/menu-home" XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" --remove > /dev/null || fail "the menu script failed to remove beside another killerpdf"
+[ "$(cat "$work/menu-home/.local/bin/killerpdf")" = other ] || fail "the menu script replaced or removed a killerpdf command it did not make"
+rm -rf "$work/menu-home"
 rm -rf "$odd"
 diff "$work/app-list" "$work/tar-app-list" > /dev/null || fail "the tarball's app files are not the package's"
 [ "$(env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$work/untar/KillerPDF/KillerPDF" --version)" = "$version" ] || fail "the unpacked app is not version $version"

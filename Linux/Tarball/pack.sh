@@ -33,12 +33,17 @@ icon=$data/icons/hicolor/256x256/apps/$id.png
 # Save as KillerPDF and Print with KillerPDF in the right-click menus of Dolphin, Nemo and Caja.
 menus="kio/servicemenus/$id.SaveAs.desktop kio/servicemenus/$id.Print.desktop nemo/actions/$id.SaveAs.nemo_action
     nemo/actions/$id.Print.nemo_action file-manager/actions/$id.SaveAs.desktop file-manager/actions/$id.Print.desktop"
+# The killerpdf command the packages put in /usr/bin goes in this user's ~/.local/bin, as a link to this folder's app. A
+# killerpdf there that is not such a link, such as another install's, is left alone.
+command=$HOME/.local/bin/killerpdf
+ours() { [ -L "$command" ] && case $(readlink "$command") in */KillerPDF) true ;; *) false ;; esac; }
 # No thumbnailer: the file managers run one in a sandbox that shows only /usr, where an unpacked copy is not, and one in this
 # folder would hide the system's own PDF thumbnails. An earlier version of this script installed one, so it goes either way.
 rm -f "$data/thumbnailers/$id.thumbnailer"
 if [ "${1:-}" = --remove ]; then
     rm -f "$entry" "$icon"
     for menu in $menus; do rm -f "$data/$menu"; done
+    if ours; then rm -f "$command"; fi
     echo "KillerPDF is out of the app menu."
     exit 0
 fi
@@ -66,6 +71,14 @@ for menu in $menus; do
 done
 command -v update-desktop-database > /dev/null && update-desktop-database "$data/applications" 2> /dev/null || true
 echo "KillerPDF is in the app menu, started from $here."
+if [ -e "$command" ] && ! ours; then
+    echo "$command is another program, so it was left as it is."
+else
+    mkdir -p "$(dirname "$command")"
+    ln -sfn "$here/KillerPDF" "$command"
+    case ":$PATH:" in *":$(dirname "$command"):"*) echo "The killerpdf command starts it from a terminal." ;;
+        *) echo "The killerpdf command is in $(dirname "$command"), which is not on your PATH yet; it is after you sign in again." ;; esac
+fi
 SCRIPT
 chmod 755 "$tree/install-menu-entry.sh"
 # The .deb's list leaves out what this folder adds, so killerpdf --verify gets a new one over the whole folder.
