@@ -153,6 +153,35 @@ public sealed class CliThumbnailTests : IDisposable
         Assert.Equal(bytes, File.ReadAllBytes(pdf));
     }
 
+    [Fact]
+    public void AHardLinkToTheInputIsBadUsageAndLeavesTheFile()
+    {
+        byte[] bytes = Pdf(200, 300);
+        string pdf = Write("linked.pdf", bytes);
+        string link = Path.Combine(Path.GetDirectoryName(pdf)!, "linked-too.png");
+        Assert.True(CreateHardLink(link, pdf, IntPtr.Zero), "CreateHardLink failed");
+
+        var (exit, output) = Run("--thumbnail", pdf, link);
+
+        Assert.True(exit == 2, output);
+        Assert.Equal(bytes, File.ReadAllBytes(pdf));
+    }
+
+    [Fact]
+    public void AnExistingOtherFileIsWrittenOver()
+    {
+        string pdf = Write("source.pdf", Pdf(200, 300));
+        string png = Write("existing.png", [1, 2, 3]);
+
+        var (exit, output) = Run("--thumbnail", pdf, png);
+
+        Assert.True(exit == 0, output);
+        Assert.True(PngSize(png).Width > 0, "the other file was not replaced by a thumbnail");
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern bool CreateHardLink(string fileName, string existingFileName, IntPtr securityAttributes);
+
     private static (int Width, int Height) PngSize(string png)
     {
         byte[] bytes = File.ReadAllBytes(png);

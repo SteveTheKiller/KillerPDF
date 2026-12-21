@@ -34,11 +34,13 @@ internal static partial class PathCase
         return GetFileInformationByHandle(handle, out var info) ? (info.VolumeSerialNumber, ((ulong)info.FileIndexHigh << 32) | info.FileIndexLow) : null;
     }
 
+    // BY_HANDLE_FILE_INFORMATION: each FILETIME is two DWORDs with 4-byte alignment, so they are uint pairs here.
+    // A long would be 8-byte aligned and shift every later field by 4 bytes.
     [StructLayout(LayoutKind.Sequential)]
     private struct FileInformation
     {
         public uint FileAttributes;
-        public long CreationTime, LastAccessTime, LastWriteTime;
+        public uint CreationLow, CreationHigh, LastAccessLow, LastAccessHigh, LastWriteLow, LastWriteHigh;
         public uint VolumeSerialNumber, FileSizeHigh, FileSizeLow, NumberOfLinks, FileIndexHigh, FileIndexLow;
     }
 
