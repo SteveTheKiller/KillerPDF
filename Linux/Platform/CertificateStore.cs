@@ -102,6 +102,41 @@ internal static unsafe partial class Nss
         }
     }
 
+    /// <summary>The authorities someone trusted in Chrome's, Firefox's or Thunderbird's store, such as a company's own root,
+    /// for checking signatures the way Windows uses its added roots. The library's built-in roots are not loaded, and the
+    /// system's are .NET's own already.</summary>
+    internal static IReadOnlyList<X509Certificate2> TrustedAuthorities()
+    {
+        lock (Gate)
+        {
+            if (!Ready()) return [];
+            const int AuthoritiesOnce = 4;
+            const uint TrustedAuthority = 0x10;   // CERTDB_TRUSTED_CA
+            nint list = PK11_ListCerts(AuthoritiesOnce, 0);
+            if (list == 0) return [];
+            var found = new Dictionary<string, X509Certificate2>();
+            for (nint node = *(nint*)list; node != list; node = *(nint*)node)
+            {
+                nint held = ((nint*)node)[2];
+                Trust trust = default;
+                if (CERT_GetCertTrust(held, &trust) != 0 || ((trust.Ssl | trust.Email | trust.ObjectSigning) & TrustedAuthority) == 0) continue;
+                Item der = default;
+                if (CERT_GetCertificateDer(held, &der) != 0) continue;
+                try
+                {
+                    var cert = X509CertificateLoader.LoadCertificate(der.Bytes);
+                    if (!found.TryAdd(cert.Thumbprint, cert)) cert.Dispose();
+                }
+                catch (CryptographicException) { }
+            }
+            CERT_DestroyCertList(list);
+            return [.. found.Values];
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Trust { public uint Ssl, Email, ObjectSigning; }
+
     internal static AsymmetricAlgorithm? SigningKey(X509Certificate2 cert)
     {
         nint key = FindKey(cert);
@@ -258,6 +293,7 @@ internal static unsafe partial class Nss
     [LibraryImport(Library)] private static partial nint PK11_ListCerts(int kind, nint context);
     [LibraryImport(Library)] private static partial void CERT_DestroyCertList(nint list);
     [LibraryImport(Library)] private static partial int CERT_GetCertificateDer(nint cert, Item* der);
+    [LibraryImport(Library)] private static partial int CERT_GetCertTrust(nint cert, Trust* trust);
     [LibraryImport(Library)] private static partial nint CERT_DupCertificate(nint cert);
     [LibraryImport(Library)] private static partial nint PK11_FindKeyByAnyCert(nint cert, nint context);
     [LibraryImport(Library)] private static partial int PK11_SignatureLen(nint key);

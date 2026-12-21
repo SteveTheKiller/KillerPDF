@@ -467,6 +467,9 @@ LINES['Controls/CertificateCatalogDialog.cs'] = [(re.compile(r'detail\.Style = s
 # A store certificate signs inside the store (Platform/CertificateStore.cs), so its key travels beside it and not in it.
 LINES['Services/Signing/KillerCmsSigner.cs'] = [(re.compile(r'new CmsSigner\(cert\)'), 'new CmsSigner(SubjectIdentifierType.IssuerAndSerialNumber, cert, StoreKeys.For(cert))')]
 LINES['Services/Signing/PdfSigner.cs'] = [(re.compile(r'if \(!cert\.HasPrivateKey\)'), 'if (!cert.HasPrivateKey && StoreKeys.For(cert) is null)')]
+# Roots added to the desktop's NSS stores count as Windows' added roots do: tried after the system's.
+LINES['Services/Signing/CertificateCatalog.cs'] = [(re.compile(r'^(\s*)var policy = new PdfSignatureTrustOptions$'),
+    r'\1foreach (X509Certificate2 nss in Nss.TrustedAuthorities()) { certificates.Add(nss); roots.Add(nss); }\n\g<0>')]
 LINES['Features/Cli/CliRunner.Sign.cs'] += [(re.compile(r'if \(!certificate\.HasPrivateKey\)'), 'if (!certificate.HasPrivateKey && StoreKeys.For(certificate) is null)'),
     # Here the certificates are NSS's (~/.pki/nssdb, which Chrome shares) and any smart card's.
     (re.compile(r'from your Windows personal store by thumbprint or name\.'), 'from your NSS store (~/.pki/nssdb) or smart card by thumbprint or name.\\\\n"\n            + "  A locked store or card reads its password or PIN from the next line of standard input.')]
