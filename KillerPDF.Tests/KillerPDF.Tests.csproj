@@ -386,6 +386,7 @@
     <Compile Include="..\Features\About\InstalledUpdateCommand.cs" Link="Features\InstalledUpdateCommand.cs" />
     <Compile Include="..\Packaging\KillerLauncher\PortableDirectoryCleanup.cs" Link="Packaging\PortableDirectoryCleanup.cs" />
     <Compile Include="..\Packaging\KillerLauncher\LauncherFonts.cs" Link="Packaging\LauncherFonts.cs" />
+    <Compile Include="..\Packaging\KillerLauncher\InstallFolderPolicy.cs" Link="Packaging\InstallFolderPolicy.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.1] - 2026-12-21
 
-2.0.1 fixes the mouse wheel on Linux, and the Find bar hiding behind a tool's options.
+2.0.1 fixes updating from inside the app on Windows, the mouse wheel on Linux, and the Find bar hiding behind a tool's options.
 
 ### Security
 
@@ -15,6 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
+- Updating from inside KillerPDF no longer stops with "The requested installation folder is invalid" when a virus scanner is still checking the small test file the app makes in its folder just before the update starts (#577).
 - Scrolling over a page on Linux no longer opens an error window (#575).
 - On Linux, Chinese, Japanese and Korean text in a PDF that doesn't include its font is drawn with the system's own CJK fonts, such as Noto CJK, instead of the page failing to render, and typed text uses the face for its own language.
 - On Linux, command line tools treat Report.pdf and report.pdf as the two files they are, so one can be written beside the other.

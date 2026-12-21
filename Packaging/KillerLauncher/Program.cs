@@ -557,7 +557,7 @@ namespace KillerLauncher
                         pending.Push(entry);
                     }
                     else if (!string.Equals(relative, ManifestName, StringComparison.OrdinalIgnoreCase) &&
-                        !manifest.ContainsKey(relative))
+                        !manifest.ContainsKey(relative) && !InstallFolderPolicy.IsUpdateWriteProbe(relative))
                     {
                         // Registration creates this wrapper beside the verified payload.
                         if (!string.Equals(relative, "KillerPDF.cmd", StringComparison.OrdinalIgnoreCase) ||
