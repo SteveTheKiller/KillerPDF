@@ -355,7 +355,8 @@ public sealed class UiFontStackTests
         string kit = File.ReadAllText(Path.Combine(root, "Services", "ThemeManager.cs"));
         Match setter = Regex.Match(kit, @"internal static void SetUiLanguage\(string language\)\s*\{(?<body>[^}]*)\}");
         Assert.True(setter.Success, "ThemeManager has no SetUiLanguage.");
-        Assert.Contains("LoadDict(_current);", setter.Groups["body"].Value);
+        // The theme on screen, which is a Linux high contrast stand-in when there is one (5b73d16).
+        Assert.Contains("LoadDict(Current);", setter.Groups["body"].Value);
         Assert.Contains("SetIfAbsent(\"ChromeFontFamily\", KillerSansUiStack);", kit);
         Assert.Contains("SetIfAbsent(\"SearchTitleFont\", LacquerHeadingStack);", kit);
         string theme = File.ReadAllText(Path.Combine(root, "Services", "AppTheme.cs"));
