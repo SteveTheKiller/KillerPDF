@@ -31,6 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, Print on both sides works on printers whose driver gives it another name, and on driverless printers.
 - On Linux, Page Up and Page Down move a whole spread in Two-Page view, as on Windows.
 - On Linux, holding Ctrl+Z, Ctrl+Y, a rotate shortcut or Ctrl+Shift+T no longer repeats it.
+- On Linux, F3 with Find closed opens it, as on Windows.
 - On Linux, the color-managed printing note says CUPS already skips its own color correction, and only asks you to turn off a printer driver's own correction.
 - On Linux, the scan window offers paper size, brightness and contrast when the scanner has them, as the Windows scanner window does.
 - On Linux, a bookmark title too long for its column in a top or bottom sidebar ends in an ellipsis and scrolls into view while you hover it, as on Windows, instead of running into the next column.

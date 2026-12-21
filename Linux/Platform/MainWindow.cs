@@ -161,7 +161,9 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (true, Key.D0 or Key.NumPad0 or Key.D1) => () => ActiveViewer.SetTrueZoom(1),
             (true, Key.D2 or Key.NumPad2) => () => { App.SetSetting("DefaultFitMode", nameof(FitMode.Width)); ActiveViewer.FitToWidth(); },
             (true, Key.D3) => () => { App.SetSetting("DefaultFitMode", nameof(FitMode.Page)); ActiveViewer.FitToPage(); },
-            (false, Key.F3) => shift ? SearchPrevResult : SearchNextResult,
+            // With Find closed, F3 opens it like Ctrl+F; open, it goes to the next or previous match, as on Windows.
+            (false, Key.F3) when _searchBar is not { IsVisible: true } => ToggleSearchBar,
+            (false, Key.F3) => () => { if (Search.HasResults) (shift ? (Action)SearchPrevResult : SearchNextResult)(); },
             (false, Key.F5) => () => SetViewMode(ViewMode.Continuous),
             (false, Key.F6) => () => SetViewMode(ViewMode.Single),
             (false, Key.F7) => () => SetViewMode(ViewMode.TwoPage),
