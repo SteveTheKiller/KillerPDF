@@ -8,17 +8,10 @@ namespace KillerPDF;
 
 internal static class AppPackage
 {
-    /// <summary>The AppImage this copy runs from, or null when it runs from a folder.</summary>
-    internal static string? AppImage
-    {
-        get
-        {
-            string? file = Environment.GetEnvironmentVariable("APPIMAGE"), folder = Environment.GetEnvironmentVariable("APPDIR");
-            // Both are inherited by whatever an AppImage starts, so this copy has to be inside the one they name.
-            return file is { Length: > 0 } && folder is { Length: > 0 } && File.Exists(file)
-                && AppContext.BaseDirectory.StartsWith(folder.TrimEnd('/') + "/", StringComparison.Ordinal) ? file : null;
-        }
-    }
+    /// <summary>The AppImage this copy runs from, or null when it runs from a folder. The updater asks the same rule
+    /// (Kit/LinuxUpdateRules.cs), so the two can't disagree about which file this copy is.</summary>
+    internal static string? AppImage => LinuxUpdateRules.RunningAppImage(
+        Environment.GetEnvironmentVariable("APPIMAGE"), Environment.GetEnvironmentVariable("APPDIR"), Environment.ProcessPath);
 
     /// <summary>The program another program starts to open KillerPDF: the AppImage itself when this runs from one, as its
     /// inside moves on every start.</summary>

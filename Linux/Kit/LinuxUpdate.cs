@@ -26,11 +26,8 @@ namespace KillerPDF.Services
 
         /// <summary>The AppImage file this copy runs from, or null. Its starter leaves the path in APPIMAGE, and this program
         /// has to be inside the folder it mounted (APPDIR), or the variable came from somewhere else.</summary>
-        internal static Func<string?> AppImage { get; set; } = () =>
-            Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image && Path.IsPathRooted(image) && File.Exists(image)
-            && Environment.GetEnvironmentVariable("APPDIR") is { Length: > 0 } folder
-            && Environment.ProcessPath is { } exe && exe.StartsWith(Path.TrimEndingDirectorySeparator(folder) + "/", StringComparison.Ordinal)
-                ? image : null;
+        internal static Func<string?> AppImage { get; set; } = () => LinuxUpdateRules.RunningAppImage(
+            Environment.GetEnvironmentVariable("APPIMAGE"), Environment.GetEnvironmentVariable("APPDIR"), Environment.ProcessPath);
 
         /// <summary>Starts the swap. Tests keep what would start.</summary>
         internal static Func<ProcessStartInfo, bool> Start { get; set; } = info => Process.Start(info) != null;
@@ -41,7 +38,7 @@ namespace KillerPDF.Services
             if (AppImage() != null) return (LinuxInstall.AppImage, null);
             string exe = Environment.ProcessPath ?? "";
             // "killerapp: /opt/KillerApp/KillerApp" when a package owns the file.
-            if (LinuxUpdateRules.DebPackage(Ask("dpkg-query", ["-S", exe])) is { } deb) return (LinuxInstall.Deb, deb);
+            if (LinuxUpdateRules.DebPackage(Ask("dpkg-query", ["-S", LinuxUpdateRules.DpkgPath(exe)])) is { } deb) return (LinuxInstall.Deb, deb);
             if (LinuxUpdateRules.RpmPackage(Ask("rpm", ["-qf", "--qf", "%{NAME}", exe])) is { } rpm) return (LinuxInstall.Rpm, rpm);
             return (LinuxInstall.Tarball, null);
         }
@@ -91,6 +88,8 @@ namespace KillerPDF.Services
             byte[] signature = await Fetch(http, new Uri(release + "SHA256SUMS.txt.sig"));
             if (!ReleaseSignature.Verify(list, signature)) throw new UpdateVerificationException("checksum list signature not valid");
             string sums = System.Text.Encoding.UTF8.GetString(list);
+            Version running = typeof(LinuxUpdate).Assembly.GetName().Version ?? new Version(0, 0);
+            if (!LinuxUpdateRules.SignedReleaseIsNewer(sums, tag, running)) throw new UpdateVerificationException("checksum list is not for a newer release");
             if (UpdateService.ChecksumFor(sums, asset) is not { Length: > 0 } expected) throw new UpdateVerificationException("checksum entry not found");
             string path = Path.Combine(Path.GetDirectoryName(image)!, $".{Path.GetFileName(image)}.update-{Guid.NewGuid():N}");
             string actual = await UpdateService.DownloadToFileAsync(http, new Uri(release + asset), path, UpdateService.MaximumDownloadBytes, UpdateService.DownloadDeadline);

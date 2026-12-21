@@ -1,5 +1,7 @@
 // The parts of updating on Linux that are only text: reading the package manager's answer about which package owns the app,
 // and the shell helper that swaps an AppImage. Kept apart from LinuxUpdate.cs so they can be checked without a window.
+using System.IO;   // apps link this file into Windows test projects, which have no implicit System.IO
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace KillerPDF.Services
@@ -56,5 +58,40 @@ namespace KillerPDF.Services
             return namesBeside.Where(name => name.StartsWith(prefix, StringComparison.Ordinal) && name.Length == prefix.Length + 32
                 && name[prefix.Length..].All(Uri.IsHexDigit));
         }
+
+        /// <summary>Whether the signed checksum list names the offered release and that release is newer than this copy. The
+        /// release writes one "Version  2.0.1" line into SHA256SUMS.txt before signing it, so an older signed list and its
+        /// older download, served under a newer tag, can't take this copy back to a version with known faults.</summary>
+        internal static bool SignedReleaseIsNewer(string sums, string tag, Version running)
+        {
+            var named = sums.Split('\n').Select(line => line.Trim())
+                .Where(line => line.StartsWith("Version ", StringComparison.Ordinal))
+                .Select(line => line["Version ".Length..].Trim()).ToList();
+            if (named.Count != 1 || !Version.TryParse(named[0], out Version? signed)) return false;
+            if (!Version.TryParse(tag.TrimStart('v', 'V'), out Version? offered) || Normal(offered) != Normal(signed)) return false;
+            return Normal(signed) > Normal(running);
+        }
+
+        /// <summary>The AppImage file this copy runs from, or null: <paramref name="image"/> (APPIMAGE) has to be a rooted, existing
+        /// file and <paramref name="program"/> has to be inside <paramref name="mount"/> (APPDIR). An AppImage passes both
+        /// variables to every program it starts, so either alone may have come from somewhere else.</summary>
+        internal static string? RunningAppImage(string? image, string? mount, string? program) =>
+            image is { Length: > 0 } && Path.IsPathRooted(image) && File.Exists(image) && mount is { Length: > 0 }
+            && program is { } && program.StartsWith(mount.TrimEnd('/') + "/", StringComparison.Ordinal) ? image : null;
+
+        /// <summary><paramref name="path"/> as a dpkg-query -S pattern that matches only itself.</summary>
+        internal static string DpkgPath(string path)
+        {
+            var escaped = new System.Text.StringBuilder(path.Length);
+            foreach (char c in path)
+            {
+                if (c is '\\' or '*' or '?' or '[' or ']') escaped.Append('\\');
+                escaped.Append(c);
+            }
+            return escaped.ToString();
+        }
+
+        // 2.0.1 and 2.0.1.0 are one version.
+        private static Version Normal(Version v) => new(v.Major, v.Minor, Math.Max(v.Build, 0), Math.Max(v.Revision, 0));
     }
 }

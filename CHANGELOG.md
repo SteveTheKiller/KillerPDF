@@ -12,7 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - On Android, a redaction now offers to remove comments, attached files, form data, hidden layers, scripts, links and bookmarks, as on Windows. It saves the result as a new file and warns when a redacted word is still somewhere in it.
 - On Linux, working copies a crash left behind, some of them decrypted, are deleted when KillerPDF next starts, as on Windows, instead of waiting for a clean exit.
-- On Linux, the AppImage updates itself only when the release's checksum list carries the Killer Tools package key's signature, the key that signs packages.killertools.net, as the Windows app checks its publisher's signature.
+- On Linux, the AppImage updates itself only when the release's checksum list carries the Killer Tools package key's signature, the key that signs packages.killertools.net, as the Windows app checks its publisher's signature. The signed list names its release, so an older one can't take the AppImage back a version.
 
 ### Fixed
 
