@@ -1419,6 +1419,8 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Del_RunCount">{0} trang</sys:String>
     <sys:String x:Key="Str_Del_More">+ {0} nữa</sys:String>
     <sys:String x:Key="Str_Card_Actions">Thao tác</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Hoàn tác</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Làm lại</sys:String>
     <sys:String x:Key="Str_Card_Edit">Tùy chỉnh thẻ này</sys:String>
     <sys:String x:Key="Str_Card_EditDone">Xong</sys:String>
     <sys:String x:Key="Str_Card_EditReset">Đặt lại mặc định</sys:String>

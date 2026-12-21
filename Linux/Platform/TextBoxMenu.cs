@@ -1,4 +1,4 @@
-// The right-click menu of a text box: Cut, Copy, Paste and Select All as tiles on the family card (CardBuilder), the
+// The right-click menu of a text box: Cut, Copy, Paste, Undo, Redo and Select All as tiles on the family card (CardBuilder), the
 // look of every other right-click menu in the app. No header: the card acts on the box just right-clicked, and a title
 // would only repeat it (Controls.xaml's TextInputContextMenu). The toolkit's text boxes have no menu, so a right-click fell
 // through to the menu of whatever sat under the box, such as the page list's.
@@ -61,9 +61,8 @@ internal static class TextBoxMenu
     /// <summary>A read-only box, a password box and an empty selection each rule some tiles out, as in WPF.</summary>
     private static ContextMenu Build(Avalonia.Controls.TextBox box, bool clipboardHasText)
     {
-        // Two by two, as the tray card puts four tiles (CloseToTray.cs): two columns as wide as the page card's three are, so
-        // the tiles keep their size and the card fits the grid.
-        var card = CardBuilder.Menu((CardWidth - CardPadding) / CardBuilder.CardColumns * 2 + CardPadding);
+        // Three across and two down, the page card's width and columns (Controls/TextInputMenu.cs on Windows).
+        var card = CardBuilder.Menu(CardWidth);
         // A card inherits text settings from the box it opens on, and the page number box centers its text.
         card.SetValue(Avalonia.Controls.TextBlock.TextAlignmentProperty, Avalonia.Media.TextAlignment.Left);
         CardTile[] tiles =
@@ -71,16 +70,17 @@ internal static class TextBoxMenu
             new("\uE8C6", Loc("Str_Ctx_Cut"), "Ctrl+X", box.Cut, Enabled: box.CanCut),
             new("\uE8C8", Loc("Str_Ctx_Copy"), "Ctrl+C", box.Copy, Enabled: box.CanCopy),
             new("\uE77F", Loc("Str_Ctx_Paste"), "Ctrl+V", box.Paste, Enabled: box.CanPaste && clipboardHasText),
+            new("\uE7A7", Loc("Str_Kb_Undo"), "Ctrl+Z", box.Undo, Enabled: box.CanUndo),
+            new("\uE7A6", Loc("Str_Kb_Redo"), "Ctrl+Y", box.Redo, Enabled: box.CanRedo),
             new("\uE8B3", Loc("Str_Ctx_SelectAll"), "Ctrl+A", box.SelectAll, Enabled: !string.IsNullOrEmpty(box.Text)),
         ];
-        card.Items.Add(CardBuilder.Slot(CardBuilder.TileGroups(card, Loc("Str_Card_Actions"), [tiles], columns: 2), new Avalonia.Thickness(0)));
+        card.Items.Add(CardBuilder.Slot(CardBuilder.TileGroups(card, Loc("Str_Card_Actions"), [tiles]), new Avalonia.Thickness(0)));
         Made.Add(card, box);
         return card;
     }
 
-    /// <summary>The width the page card and the tray card give CardBuilder.Menu (PageCard.cs: 320 with the 44 of halo), and the
-    /// CardMenu theme's padding on both sides inside it.</summary>
-    private const double CardWidth = 276, CardPadding = 14;
+    /// <summary>The width the page card gives CardBuilder.Menu (PageCard.cs: 320 with the 44 of halo).</summary>
+    private const double CardWidth = 276;
 
     private static string Loc(string key) => Avalonia.Application.Current!.TryGetResource(key, null, out var value) && value is string text ? text : key;
 }

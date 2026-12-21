@@ -1419,6 +1419,8 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Del_RunCount">Сторінок: {0}</sys:String>
     <sys:String x:Key="Str_Del_More">+ ще {0}</sys:String>
     <sys:String x:Key="Str_Card_Actions">Дії</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Скасувати</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Повторити</sys:String>
     <sys:String x:Key="Str_Card_Edit">Налаштувати цю картку</sys:String>
     <sys:String x:Key="Str_Card_EditDone">Готово</sys:String>
     <sys:String x:Key="Str_Card_EditReset">Скинути до типових</sys:String>

@@ -37,7 +37,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Changed
 
-- Right-clicking a text box, or pressing the Menu key or Shift+F10 in one, opens a card of Cut and Copy over Paste and Select All with their shortcuts, like the app's other menus, instead of a plain list. Password boxes and read-only boxes use it too, and Paste dims while there is no text to paste.
+- Right-clicking a text box, or pressing the Menu key or Shift+F10 in one, opens a card of Cut, Copy and Paste over Undo, Redo and Select All with their shortcuts, like the app's other menus, instead of a plain list. Password boxes and read-only boxes use it too, and each tile dims while it has nothing to do.
 - `killerpdf verify` works on Linux: every package lists its files, and the command names any that changed, went missing or were added.
 - On Linux, reading scanned pages works out of the box: every package brings its own Tesseract instead of needing the distribution's.
 - The keyboard focus outline is easier to see: an accent ring with a black edge outside and a white edge inside, like Windows 11, crisp on white paper, a dark page and every theme. 98SE keeps its dotted outline. A click hides it, it now shows on Linux too, and the footer makes room for it around the zoom box.

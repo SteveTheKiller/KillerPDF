@@ -1410,6 +1410,8 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Del_RunCount">{0} 页</sys:String>
     <sys:String x:Key="Str_Del_More">+ 另外 {0} 项</sys:String>
     <sys:String x:Key="Str_Card_Actions">操作</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">撤销</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">重做</sys:String>
     <sys:String x:Key="Str_Card_Edit">自定义此卡片</sys:String>
     <sys:String x:Key="Str_Card_EditDone">完成</sys:String>
     <sys:String x:Key="Str_Card_EditReset">恢复默认</sys:String>

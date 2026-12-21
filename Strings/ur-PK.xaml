@@ -1438,6 +1438,8 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Del_RunCount">{0} صفحات</sys:String>
     <sys:String x:Key="Str_Del_More">+ {0} مزید</sys:String>
     <sys:String x:Key="Str_Card_Actions">کارروائیاں</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">کالعدم</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">دوبارہ کریں</sys:String>
     <sys:String x:Key="Str_Card_Edit">اس کارڈ کو حسبِ ضرورت بنائیں</sys:String>
     <sys:String x:Key="Str_Card_EditDone">ہو گیا</sys:String>
     <sys:String x:Key="Str_Card_EditReset">ڈیفالٹ پر بحال کریں</sys:String>

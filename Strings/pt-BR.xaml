@@ -1442,6 +1442,8 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Del_RunCount">{0} páginas</sys:String>
     <sys:String x:Key="Str_Del_More">+ {0} mais</sys:String>
     <sys:String x:Key="Str_Card_Actions">Ações</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Desfazer</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Refazer</sys:String>
     <sys:String x:Key="Str_Card_Edit">Personalizar este cartão</sys:String>
     <sys:String x:Key="Str_Card_EditDone">Concluído</sys:String>
     <sys:String x:Key="Str_Card_EditReset">Restaurar padrão</sys:String>

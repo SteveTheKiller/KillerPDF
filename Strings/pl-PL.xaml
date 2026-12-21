@@ -1433,6 +1433,8 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Del_RunCount">Stron: {0}</sys:String>
     <sys:String x:Key="Str_Del_More">+ jeszcze: {0}</sys:String>
     <sys:String x:Key="Str_Card_Actions">Akcje</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Cofnij</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Ponów</sys:String>
     <sys:String x:Key="Str_Card_Edit">Dostosuj tę kartę</sys:String>
     <sys:String x:Key="Str_Card_EditDone">Gotowe</sys:String>
     <sys:String x:Key="Str_Card_EditReset">Przywróć domyślne</sys:String>

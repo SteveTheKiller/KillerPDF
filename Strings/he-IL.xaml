@@ -1438,6 +1438,8 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Del_RunCount">{0} עמודים</sys:String>
     <sys:String x:Key="Str_Del_More">+ עוד {0}</sys:String>
     <sys:String x:Key="Str_Card_Actions">פעולות</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">ביטול פעולה</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">ביצוע חוזר</sys:String>
     <sys:String x:Key="Str_Card_Edit">התאמה אישית של הכרטיס הזה</sys:String>
     <sys:String x:Key="Str_Card_EditDone">סיום</sys:String>
     <sys:String x:Key="Str_Card_EditReset">איפוס לברירת מחדל</sys:String>

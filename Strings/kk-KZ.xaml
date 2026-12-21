@@ -1310,6 +1310,8 @@ Windows параметрлері - Әдепкі қолданбалар ашыл�
     <sys:String x:Key="Str_Del_RunCount">{0} бет</sys:String>
     <sys:String x:Key="Str_Del_More">+ тағы {0}</sys:String>
     <sys:String x:Key="Str_Card_Actions">Әрекеттер</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Кері қайтару</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Қайталау</sys:String>
     <sys:String x:Key="Str_Card_Edit">Бұл картаны баптау</sys:String>
     <sys:String x:Key="Str_Card_EditDone">Дайын</sys:String>
     <sys:String x:Key="Str_Card_EditReset">Әдепкіге қайтару</sys:String>

@@ -1413,6 +1413,8 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Del_RunCount">{0} oldal</sys:String>
     <sys:String x:Key="Str_Del_More">+ {0} további</sys:String>
     <sys:String x:Key="Str_Card_Actions">Műveletek</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Visszavonás</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Újra</sys:String>
     <sys:String x:Key="Str_Card_Edit">Kártya testreszabása</sys:String>
     <sys:String x:Key="Str_Card_EditDone">Kész</sys:String>
     <sys:String x:Key="Str_Card_EditReset">Alapértelmezés visszaállítása</sys:String>

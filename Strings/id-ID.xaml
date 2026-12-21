@@ -1426,6 +1426,8 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Del_RunCount">{0} halaman</sys:String>
     <sys:String x:Key="Str_Del_More">+ {0} lagi</sys:String>
     <sys:String x:Key="Str_Card_Actions">Tindakan</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Urungkan</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Ulangi</sys:String>
     <sys:String x:Key="Str_Card_Edit">Sesuaikan kartu ini</sys:String>
     <sys:String x:Key="Str_Card_EditDone">Selesai</sys:String>
     <sys:String x:Key="Str_Card_EditReset">Kembalikan ke default</sys:String>

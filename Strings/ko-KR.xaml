@@ -1426,6 +1426,8 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Del_RunCount">{0}개 페이지</sys:String>
     <sys:String x:Key="Str_Del_More">+ {0}개 더</sys:String>
     <sys:String x:Key="Str_Card_Actions">작업</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">실행 취소</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">다시 실행</sys:String>
     <sys:String x:Key="Str_Card_Edit">이 카드 사용자 지정</sys:String>
     <sys:String x:Key="Str_Card_EditDone">완료</sys:String>
     <sys:String x:Key="Str_Card_EditReset">기본값으로 초기화</sys:String>

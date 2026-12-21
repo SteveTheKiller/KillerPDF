@@ -1411,6 +1411,8 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Del_RunCount">Stránek: {0}</sys:String>
     <sys:String x:Key="Str_Del_More">+ další: {0}</sys:String>
     <sys:String x:Key="Str_Card_Actions">Akce</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Zpět</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Znovu</sys:String>
     <sys:String x:Key="Str_Card_Edit">Přizpůsobit tuto kartu</sys:String>
     <sys:String x:Key="Str_Card_EditDone">Hotovo</sys:String>
     <sys:String x:Key="Str_Card_EditReset">Obnovit výchozí</sys:String>
