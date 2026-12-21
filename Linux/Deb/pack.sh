@@ -22,6 +22,11 @@ ln -s /opt/KillerPDF/KillerPDF "$root/usr/bin/killerpdf"
 find "$root" -type d -exec chmod 755 {} +
 find "$root" -type f -exec chmod 644 {} +
 chmod 755 "$app/KillerPDF"
+# killerpdf --verify checks the app's files against this list: SHA-256, size and path, as the Windows payload has it.
+manifest() { (cd "$1" && find . -type f ! -name payload.manifest -printf '%P\n' | LC_ALL=C sort | while IFS= read -r f; do
+    printf '%s\t%s\t%s\n' "$(sha256sum "$f" | cut -c1-64)" "$(stat -c %s "$f")" "$f"; done) > "$1/payload.manifest"; }
+manifest "$app"
+chmod 644 "$app/payload.manifest"
 
 glibc=$(objdump -T "$app/KillerPDF" "$app"/*.so | grep -oP 'GLIBC_\K[0-9.]+' | sort -V | tail -1)
 # Ubuntu 22.04 has 2.35 and Debian 12 has 2.36.

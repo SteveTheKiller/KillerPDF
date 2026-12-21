@@ -47,6 +47,10 @@ command -v update-desktop-database > /dev/null && update-desktop-database "$data
 echo "KillerPDF is in the app menu, started from $here."
 SCRIPT
 chmod 755 "$tree/install-menu-entry.sh"
+# The .deb's list leaves out what this folder adds, so killerpdf --verify gets a new one over the whole folder.
+manifest() { (cd "$1" && find . -type f ! -name payload.manifest -printf '%P\n' | LC_ALL=C sort | while IFS= read -r f; do
+    printf '%s\t%s\t%s\n' "$(sha256sum "$f" | cut -c1-64)" "$(stat -c %s "$f")" "$f"; done) > "$1/payload.manifest"; }
+manifest "$tree"
 mkdir -p "$(dirname "$out")"
 tar --owner=0 --group=0 --numeric-owner --sort=name -C "$work/tar" -cf - KillerPDF | gzip -9n > "$work/out"
 cp --no-preserve=all "$work/out" "$out"

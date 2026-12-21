@@ -14,7 +14,6 @@ namespace KillerPDF.Features
         /// <summary>Why a command cannot run here, or null when it can.</summary>
         private static string? NotHereYet(string command) => command.TrimStart('-', '/').ToLowerInvariant() switch
         {
-            "verify" => "The Linux version has no installed payload to verify.",
             _ => null,
         };
 
