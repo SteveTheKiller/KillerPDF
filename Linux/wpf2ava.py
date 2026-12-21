@@ -319,8 +319,10 @@ HAND_EL={
 'FolderTreeCtl':'''<TreeView x:Name="FolderTreeCtl" IsVisible="False"/>
 ''',
 'GridSplitter':'',
-# A bookmark's title. Windows wraps it in a ticker that only moves in a top or bottom sidebar.
-'HeaderTicker':'''<ContentPresenter Name="PART_Header" Grid.Column="1" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+# A bookmark's title, in the ticker that cuts it short and scrolls it on hover in a top or bottom sidebar (Controls/HoverTicker.cs).
+'HeaderTicker':'''<local:HoverTicker Name="HeaderTicker" Grid.Column="1" HoverSource="{Binding #Bd}" HorizontalAlignment="Left" VerticalAlignment="Center">
+<ContentPresenter Name="PART_Header" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+</local:HoverTicker>
 ''',
 'ToggleButton':'',   # the toolkit's combo opens itself
 'HintText':'''<TextBlock Name="HintText" Text="{TemplateBinding PlaceholderText}" Margin="{TemplateBinding Padding}" Padding="2,0" IsHitTestVisible="False" FontStyle="Italic" Foreground="{DynamicResource DimTextBrush}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>

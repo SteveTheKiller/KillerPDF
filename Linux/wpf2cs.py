@@ -92,6 +92,30 @@ LINES['Shell/DragDrop.cs'] = [(re.compile(r'(_pageDragCursor = PageDragCursor\.C
     (re.compile(r'_doc is null \|\| !e\.Data\.GetDataPresent\(typeof\(int\[\]\)\)'), '_doc is null'), (re.compile(r'^\s*int\[\] fromIndices = .*'), '')]
 LINES['Shell/ThumbnailBoxSelection.cs'] = [(re.compile(r'\bSelector\.SelectionChangedEvent'), 'Avalonia.Controls.Primitives.SelectingItemsControl.SelectionChangedEvent')]
 LINES['Controls/ColumnFlowPanel.cs'] = [(re.compile(r'\bInternalChildren\b'), 'Children')]
+# The bookmark ticker (a KillerUI file). Avalonia has no key-framed clock, so the same trip runs as timed steps: rest,
+# scroll to the end, rest, scroll back, until the hover ends.
+TICKER_STEPS = ('ScrollInSteps(overflow, travel); }\n'
+    '        private int _run;   // a newer hover, or its end, stops the steps of an older one\n'
+    '        private async void ScrollInSteps(double overflow, double travel)\n'
+    '        {\n'
+    '            int run = ++_run;\n'
+    '            var pause = TimeSpan.FromSeconds(PauseSeconds);\n'
+    '            var length = TimeSpan.FromSeconds(travel);\n'
+    '            while (run == _run)\n'
+    '            {\n'
+    '                await System.Threading.Tasks.Task.Delay(pause);\n'
+    '                if (run != _run) return;\n'
+    '                _shift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, -overflow, length));\n'
+    '                await System.Threading.Tasks.Task.Delay(length + pause);\n'
+    '                if (run != _run) return;\n'
+    '                _shift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-overflow, 0, length));\n'
+    '                await System.Threading.Tasks.Task.Delay(length);\n'
+    '            }')
+LINES['Controls/HoverTicker.cs'] = [(re.compile(r'_natural - ActualWidth'), '_natural - Bounds.Width'),
+    (re.compile(r'^\s*var scroll = new DoubleAnimationUsingKeyFrames.*$'), ''),
+    (re.compile(r'^\s*scroll\.KeyFrames\.Add\(.*$'), ''),
+    (re.compile(r'_shift\.BeginAnimation\(TranslateTransform\.XProperty, scroll\);'), lambda _: TICKER_STEPS),
+    (re.compile(r'(_scrolling = false;)'), r'\1 _run++;')]
 # Which page goes in which row, and the guessed heights. The rest is Platform/PageThumbnailSpreadPanel.cs.
 CUT['Controls/PageThumbnailSpreadPanel.cs'] = [('    public static readonly DependencyProperty FirstPageAloneProperty', '    private const double EstimatedRowHeight'),
     ('    private readonly Dictionary<UIElement, int> _indices', '    private double _width;'), ('    private int? _bringIndex;', '    /// <summary>Counted work for tests'),
