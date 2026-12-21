@@ -201,7 +201,12 @@ public partial class App : Application
             // Copies a crashed run left, some of them decrypted, go now instead of at the next clean exit, as on Windows. A copy
             // that a running KillerPDF still holds stays.
             TempFiles.Value.CleanupStale();
-            desktop.MainWindow = new Shell.MainWindow(Launches());
+            var first = new Shell.MainWindow(Launches());
+            desktop.MainWindow = first;
+            // The installer's offer to become the default PDF app, made once after the first window shows. A check run
+            // asks for it by name instead (MainWindow's "defaultoffer").
+            if (!Check.Running)
+                first.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => DefaultPdfApp.OfferOnce(first), Avalonia.Threading.DispatcherPriority.Background);
             Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() => DeliverExternalOpen(AppPackage.LocalPath(message))));
             StartFolderAutomationIfConfigured();
             // The place is given up first, so a launch from here on opens a window of its own instead of one that is going away.

@@ -242,6 +242,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
                 MoveTabToWindow(ActiveViewer, ActiveViewer.ActiveSessionExt!, System.Windows.Application.Current.Windows.OfType<MainWindow>().ElementAt(int.Parse(rest) - 1)); break;
             case "crash": App.CatchCrashes(); Avalonia.Threading.Dispatcher.UIThread.Post(() => throw new InvalidOperationException(rest)); break;
             case "crashthread": App.CatchCrashes(); new Thread(() => throw new InvalidOperationException(rest)).Start(); break;   // ends the app
+            case "defaultoffer": DefaultPdfApp.OfferOnce(this); break;   // the first start's offer, which a check run skips
             case "state": break;
             default: throw new ArgumentException("Unknown check step: " + verb);
         }
