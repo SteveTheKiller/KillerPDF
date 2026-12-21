@@ -153,8 +153,9 @@ KEEP = {
         ('        bool IViewerHost.IsViewerFocused(', '        bool IViewerHost.IsViewportLayoutReady'), ('        void IViewerHost.FocusViewer(', '        bool IViewerHost.IsOutsideWindow('),
         ('        void IViewerHost.RunWithViewerContext(', '    }\n}')],
     'Shell/ContextMenu.cs': [('        private void AddOwnerPasswordItem(', '        // Rebuild the shared context menu for a right-click'),('        internal void PopulateContextMenu(', "        // The row's host item draws only"),
-        ('        private List<CardTile> ViewTiles()', '        // Deep-copies page pageIdx'), ('        private void DuplicatePage(', '        /// <summary>The Menu key or Shift+F10 in the page list'),   # the page's own menu is above
-        ('        private void OpenSidebarMenu(', '        private MenuItem MakeTransformMenuItem(')],
+        ('        private List<CardTile> ViewTiles()', '        // Deep-copies page pageIdx'),   # the page's own menu is above
+        # Through the Menu key's thumbnail card and the sidebar menu placement.
+        ('        private void DuplicatePage(', '        private MenuItem MakeTransformMenuItem(')],
     # The window's names for what the viewer holds, so the files below read the same here.
     'Shell/MainWindow.xaml.cs': [('        private PdfWorkingDocument? _doc', '        private Point _dragStartPoint;'), ('        private double _zoomLevel', '        // internal: the viewer control aliases'),
         ('        private FitMode _fitMode', '        private readonly Button _toolCropBtn'), ('        private List<Rectangle> _cropHandles', '        // PDF link overlays'),
@@ -567,7 +568,7 @@ def translate(text, rel=''):
             # Compat/Missing.cs has this build's GradientPoint.
             line = line.replace('KillerPDF.Services.GradientPoint.', 'GradientPoint.')
             line = re.sub(r'\.Format == PixelFormats\b', '.PixelLayout == PixelFormats', line)
-            line = line.replace('.ItemContainerGenerator.ContainerFromItem(', '.ContainerFromItem(')
+            line = line.replace('.ItemContainerGenerator.ContainerFromItem(', '.ContainerFromItem(').replace('.ItemContainerGenerator.ContainerFromIndex(', '.ContainerFromIndex(')
             line = re.sub(r'\bnew MatrixTransform\((?=[^()]*,)', 'GradientPoint.Matrix(', line)
             line = IN_PLACE.sub(lambda m: m[0] if m[2] in ('Rect', 'Vector') else '%s%s = %s.Wpf%s(' % (m[1], m[2], m[2], m[3]), line)
             line = CORNERS.sub(r'\g<0>.Normalize()', line)

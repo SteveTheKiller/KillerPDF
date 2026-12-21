@@ -55,7 +55,9 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         AddHandler(KeyUpEvent, (_, e) =>
         {
             if (e.Key != Key.Apps || e.Source is Avalonia.Controls.TextBox || _ctxMenu.IsOpen) return;
-            OpenPageMenuFromKeyboard(); e.Handled = true;
+            // In the page list, the focused thumbnail's card, as on Windows.
+            if (!OpenPageCardFromKeyboard()) OpenPageMenuFromKeyboard();
+            e.Handled = true;
         }, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, (_, e) => ReleaseKey(e.Key), RoutingStrategies.Tunnel, handledEventsToo: true);
         ThemeManager.ThemeChanged += OnThemeChanged;
