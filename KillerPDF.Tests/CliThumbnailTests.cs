@@ -140,6 +140,19 @@ public sealed class CliThumbnailTests : IDisposable
         Assert.Equal(bytes, File.ReadAllBytes(pdf));
     }
 
+    [Fact]
+    public void AnOutputThatNamesTheInputAnotherWayIsBadUsageAndLeavesTheFile()
+    {
+        byte[] bytes = Pdf(200, 300);
+        string pdf = Write("other-name.pdf", bytes);
+
+        // The same file, spelled with the long-path prefix, which a full path keeps.
+        var (exit, output) = Run("--thumbnail", pdf, @"\\?\" + pdf);
+
+        Assert.True(exit == 2, output);
+        Assert.Equal(bytes, File.ReadAllBytes(pdf));
+    }
+
     private static (int Width, int Height) PngSize(string png)
     {
         byte[] bytes = File.ReadAllBytes(png);
