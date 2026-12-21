@@ -12,11 +12,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - On Android, a redaction now offers to remove comments, attached files, form data, hidden layers, scripts, links and bookmarks, as on Windows. It saves the result as a new file and warns when a redacted word is still somewhere in it.
 - On Linux, working copies a crash left behind, some of them decrypted, are deleted when KillerPDF next starts, as on Windows, instead of waiting for a clean exit.
+- On Linux, the AppImage updates itself only when the release's checksum list carries the Killer Tools package key's signature, the key that signs packages.killertools.net, as the Windows app checks its publisher's signature.
 
 ### Fixed
 
 - Updating from inside KillerPDF no longer stops with "The requested installation folder is invalid" when a virus scanner is still checking the small test file the app makes in its folder just before the update starts (#577).
 - Scrolling over a page on Linux no longer opens an error window (#575).
+- On Linux, an AppImage whose update can't take its place reopens as it was and offers the release page, instead of staying closed and leaving the download hidden beside it.
 - On Linux, Chinese, Japanese and Korean text in a PDF that doesn't include its font is drawn with the system's own CJK fonts, such as Noto CJK, instead of the page failing to render, and typed text uses the face for its own language.
 - On Linux, command line tools treat Report.pdf and report.pdf as the two files they are, so one can be written beside the other.
 - Redacting next to text drawn as outlines, as some PDF printers do with fonts they can't embed, no longer asks to turn the page into an image: letters beside the box are measured by their real shape, and outlined letters inside the box are removed on their own (#576). The command line says "Page 1 requires" for one page.
