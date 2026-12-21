@@ -1282,7 +1282,7 @@ namespace KillerPDF.Controls
                 var pp = e.GetPosition(_annotationCanvas);
                 if (pp.X >= 0 && pp.X <= _annotationCanvas.ActualWidth &&
                     pp.Y >= 0 && pp.Y <= _annotationCanvas.ActualHeight)
-                    return (_viewMode == ViewMode.Grid ? 0 : _currentPage, _annotationCanvas);
+                    return (AnnotationCanvasPage, _annotationCanvas);
             }
             return null;
         }
@@ -1950,7 +1950,10 @@ namespace KillerPDF.Controls
             if (MoveSourceImageDrag(e) || MoveSourceTextDrag(e)) { e.Handled = true; return; }
             // Don't interfere with mouse interaction inside form field overlays.
             if (e.OriginalSource is DependencyObject moveSrc && IsFormFieldElement(moveSrc))
+            {
+                HideCommentTip();   // a field is not a comment, whatever lies under it
                 return;
+            }
             if (sender is Canvas commentCanvas) ShowCommentTip(commentCanvas, e);
             if (_currentTool == EditTool.Redact && RedactionMouseMove(e)) return;
             if (_currentTool == EditTool.Signature && _pendingSignature is not null && sender is Canvas ghostPage)
