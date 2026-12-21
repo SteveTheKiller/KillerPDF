@@ -760,18 +760,18 @@ Object.assign(I18N["ar"] = I18N["ar"] || {}, {
 "lin_dl_note": "إصدار 64 بت، لنظام Ubuntu 22.04 وDebian 12 وFedora وopenSUSE Leap 16 وما بعدها. يحمل كل منها &lrm;.NET الخاص به. يُثبَّت ملف &lrm;.deb وملف &lrm;.rpm في &lrm;/usr/lib/killerpdf مع عنصر في القائمة والأمر <code>killerpdf</code>، بينما يعمل ملف AppImage وملف &lrm;.tar.gz من المكان الذي تضعهما فيه.",
 "lin_repo_d": "أضف مستودع Killer Tools مرة واحدة، فيتحدّث KillerPDF مع بقية النظام.",
 "f_lin_same_t": "التطبيق نفسه",
-"f_lin_same_d": "الأدوات والسمات واللغات واختصارات لوحة المفاتيح وسطر الأوامر نفسها كما في Windows. تمر الطباعة عبر CUPS والمسح الضوئي عبر SANE، ويستخدم التعرف الضوئي على الحروف Tesseract الذي تثبّته توزيعتك. يستخدم التوقيع الشهادات التي يحتفظ بها Firefox وChrome. سمات التباين في Windows و<code>--verify</code> خاصة بإصدار Windows فقط.",
+"f_lin_same_d": "الأدوات والسمات واللغات واختصارات لوحة المفاتيح وسطر الأوامر نفسها كما في Windows. تمر الطباعة عبر CUPS والمسح الضوئي عبر SANE، ويستخدم التعرف الضوئي على الحروف Tesseract الذي يأتي مع كل حزمة. يستخدم التوقيع الشهادات التي يحتفظ بها Firefox وChrome وThunderbird، أو بطاقة ذكية. وعند تفعيل إعداد التباين العالي في سطح المكتب تحل سمة Black محله دون حبيبات. سمات التباين في Windows خاصة بإصدار Windows فقط.",
 "lin_repo_t": "التثبيت من المستودع",
 "lin_copy": "نسخ",
 "tech_lin_ui_t": "الواجهة على Linux",
 "tech_lin_ui_d": "Avalonia على .NET 10، بمعمارية x64، مع بيئة تشغيل .NET الخاصة به",
 "pt_lin_pkg_t": "التحزيم على Linux",
 "pt_lin_pkg_d": "حزم .deb و.rpm بنظام 64 بت تُثبَّت في /usr/lib/killerpdf وتربط /usr/bin/killerpdf وتضيف عنصرًا في القائمة وأيقونة، دون تشغيل أي نصوص برمجية عند التثبيت أو الإزالة؛ وملف .tar.gz يعمل من أي مجلد؛ وAppImage في ملف واحد. وتحمل كل صيغة بيئة تشغيل .NET الخاصة بها.",
-"pt_lin_update": "عند تثبيته من مستودع Killer Tools، يتحدّث إصدار Linux مع بقية النظام. أما ملف .deb أو .rpm المثبّت يدويًا وملف AppImage وملف .tar.gz فتُحدَّث يدويًا. والتطبيق نفسه لا يبحث عن تحديثات على GitHub أبدًا.",
+"pt_lin_update": "عند تثبيته من مستودع Killer Tools، يتحدّث إصدار Linux مع بقية النظام. أما النسخة التي نزّلتها بنفسك فتتحقق من وجود إصدار جديد بنفسها: يُنزّله AppImage ويتحقق منه مقابل ملف SHA256SUMS.txt الموقّع الخاص بالإصدار ثم يستبدل نفسه، ويعرض ملف .deb أو .rpm أمر الترقية لتنسخه، ويفتح ملف .tar.gz صفحة الإصدار.",
 "ph_lin_head": "التثبيت على Linux<span class=\"chev\">&#9656;</span>",
 "ph_lin_1": "أضف مستودع Killer Tools مرة واحدة، فيُثبَّت KillerPDF ويتحدّث مع بقية النظام. شغّل الأوامر الخاصة بتوزيعتك:",
 "ph_lin_2": "يمكنك أيضًا تنزيل حزمة من صفحة الإصدارات: ثبّت ملف <b>.deb</b> بالأمر <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> أو ملف <b>.rpm</b> بالأمر <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code> (Fedora), <code>sudo zypper install --allow-unsigned-rpm ./KillerPDF-linux-x86_64.rpm</code> (openSUSE)، أو فُكّ ضغط ملف <b>.tar.gz</b> وشغّل KillerPDF من مجلده، أو اجعل <b>KillerPDF-x86_64.AppImage</b> قابلًا للتنفيذ ثم شغّله. وتحمل الصيغ الأربع .NET الخاص بها. وتضع الحزمتان التطبيق في /usr/lib/killerpdf وتضيفان الأمر killerpdf وعنصرًا في القائمة.",
-"ph_lin_3": "عند التثبيت من المستودع يتحدّث KillerPDF مع بقية النظام. أما ملف .deb أو .rpm المثبّت يدويًا وملف AppImage وملف .tar.gz فتُحدَّث يدويًا: ثبّت حزمة أحدث فوق القديمة، أو استبدل ملف AppImage، أو فُكّ ضغط ملف .tar.gz أحدث فوق المجلد القديم. والتطبيق نفسه لا يبحث عن تحديثات على GitHub أبدًا. لإزالة حزمة استخدم <code>sudo apt remove killerpdf</code> أو <code>sudo dnf remove killerpdf</code> أو <code>sudo zypper remove killerpdf</code>. وعند تثبيت حزمة، شغّل <code>killerpdf</code> من أي طرفية لاستخدام سطر الأوامر.",
+"ph_lin_3": "عند التثبيت من المستودع يتحدّث KillerPDF مع بقية النظام. أما النسخة التي نزّلتها بنفسك فتتحقق من وجود إصدار جديد بنفسها: يُنزّله AppImage ويتحقق منه مقابل ملف SHA256SUMS.txt الموقّع الخاص بالإصدار ثم يستبدل نفسه، ويعرض ملف .deb أو .rpm أمر الترقية لتنسخه، ويفتح ملف .tar.gz صفحة الإصدار. لإزالة حزمة استخدم <code>sudo apt remove killerpdf</code> أو <code>sudo dnf remove killerpdf</code> أو <code>sudo zypper remove killerpdf</code>. وعند تثبيت حزمة، شغّل <code>killerpdf</code> من أي طرفية لاستخدام سطر الأوامر.",
 "pa_lin": "على Linux يُثبَّت من حزمة .deb أو .rpm بنظام 64 بت، أو يعمل من ملف .tar.gz بعد فك ضغطه أو من AppImage."
 });
 /* end */
