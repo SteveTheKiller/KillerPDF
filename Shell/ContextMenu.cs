@@ -77,6 +77,7 @@ namespace KillerPDF.Shell
         // the page-level menu (tools, rotate, stamp, undo, clear) is shown.
         internal void PopulateContextMenu(Point pt, int pageIdx, PageAnnotation? target = null)
         {
+            ActiveViewer.HideCommentTip();   // a comment's tooltip makes way for its card
             _ctxMenu.Items.Clear();
             // One menu serves every right-click on the page: markup gets the card, everything else the plain menu.
             if (TryFindResource(typeof(ContextMenu)) is Style plain) _ctxMenu.Style = plain;

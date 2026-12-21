@@ -1,5 +1,7 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using KillerPdf.Engine.Documents;
 using KillerPDF.Services;
 
@@ -10,7 +12,76 @@ namespace KillerPDF.Controls
     // version of the file and kept until the file changes.
     public partial class PdfViewer
     {
-        private (string Path, DateTime Written, long Length, IReadOnlyList<PdfCommentInfo> Comments)? _commentHits;
+        private (string Path, DateTime Written, long Length, IReadOnlyList<PdfCommentInfo> Comments, IReadOnlyList<PdfCommentThread> Threads)? _commentHits;
+
+        private Canvas? _commentTipCanvas;
+        private string? _commentTipText;
+        private System.Windows.Threading.DispatcherTimer? _commentTipDelay;
+#if !LINUX
+        private ToolTip? _commentTip;
+#endif
+
+        /// <summary>
+        /// A comment's tooltip follows the pointer (#573): resting on a commented highlight or a note shows what it says,
+        /// as a link shows where it goes. The page is one element, so the tip is opened here after the usual pause and
+        /// closed when the pointer reaches another comment, leaves it or presses a button. Nothing is looked up while a
+        /// button is down, so drags stay light.
+        /// </summary>
+        private void ShowCommentTip(Canvas canvas, MouseEventArgs e)
+        {
+            int page = canvas.Tag is int tagged ? tagged : ReferenceEquals(canvas, _annotationCanvas) ? Math.Max(0, _currentPage) : -1;
+            string? text = page >= 0 && e.LeftButton == MouseButtonState.Released
+                ? CommentHoverTextExt(page, e.GetPosition(canvas)) : null;
+            if (ReferenceEquals(canvas, _commentTipCanvas) && text == _commentTipText) return;
+            HideCommentTip();
+            if (text is null) return;
+            _commentTipCanvas = canvas;
+            _commentTipText = text;
+            if (_commentTipDelay is null)
+            {
+                _commentTipDelay = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+                _commentTipDelay.Tick += (_, _) => { _commentTipDelay.Stop(); OpenCommentTip(); };
+            }
+            _commentTipDelay.Start();
+        }
+
+        private void OpenCommentTip()
+        {
+            if (_commentTipCanvas is not { } canvas || _commentTipText is not { } text) return;
+            // The words go in as a run, so the family tooltip shows them as written: a comment that ends in something
+            // like "(Ctrl+S)" is not taken for a shortcut hint and moved or dropped.
+            var words = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = 300 };
+            words.Inlines.Add(new System.Windows.Documents.Run(text));
+#if LINUX
+            Avalonia.Controls.ToolTip.SetTip(canvas, words);
+            Avalonia.Controls.ToolTip.SetIsOpen(canvas, true);
+#else
+            _commentTip = new ToolTip { Content = words, PlacementTarget = canvas, Placement = System.Windows.Controls.Primitives.PlacementMode.Mouse };
+            _commentTip.IsOpen = true;
+#endif
+        }
+
+        /// <summary>Puts a comment's tooltip away, open or still waiting to open.</summary>
+        internal void HideCommentTip()
+        {
+            _commentTipDelay?.Stop();
+#if LINUX
+            if (_commentTipCanvas is { } canvas)
+            {
+                Avalonia.Controls.ToolTip.SetIsOpen(canvas, false);
+                Avalonia.Controls.ToolTip.SetTip(canvas, null);
+            }
+#else
+            if (_commentTip is { } tip) tip.IsOpen = false;
+            _commentTip = null;
+#endif
+            _commentTipCanvas = null;
+            _commentTipText = null;
+        }
+
+        /// <summary>What the comment under a canvas point says, for its tooltip (#573), or null.</summary>
+        internal string? CommentHoverTextExt(int pageIndex, Point point) =>
+            CommentAtExt(pageIndex, point) is { } hit && _commentHits is { } cached ? CommentHover.Text(cached.Threads, hit) : null;
 
         /// <summary>The topmost review comment from the file under a canvas point, or null.</summary>
         internal PdfCommentInfo? CommentAtExt(int pageIndex, Point point)
@@ -66,6 +137,7 @@ namespace KillerPDF.Controls
                 || cached.Written != file.LastWriteTimeUtc || cached.Length != file.Length)
             {
                 var all = new List<PdfCommentInfo>();
+                IReadOnlyList<PdfCommentThread> threads = [];
                 void Walk(PdfCommentThread thread)
                 {
                     all.Add(thread.Comment);
@@ -73,14 +145,16 @@ namespace KillerPDF.Controls
                 }
                 try
                 {
-                    foreach (PdfCommentThread thread in PdfEngineIntegration.ReadCommentThreads(path, _protection)) Walk(thread);
+                    threads = PdfEngineIntegration.ReadCommentThreads(path, _protection);
+                    foreach (PdfCommentThread thread in threads) Walk(thread);
                 }
                 catch (Exception error) when (error is not OutOfMemoryException)
                 {
                     // A file whose comments cannot be read still gets the page card.
                     all.Clear();
+                    threads = [];
                 }
-                cached = (path, file.LastWriteTimeUtc, file.Length, all);
+                cached = (path, file.LastWriteTimeUtc, file.Length, all, threads);
                 _commentHits = cached;
             }
             return cached.Comments.Where(comment => comment.PageIndex == pageIndex

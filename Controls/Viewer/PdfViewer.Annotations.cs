@@ -1289,6 +1289,7 @@ namespace KillerPDF.Controls
 
         internal void Canvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            HideCommentTip();
             if (_currentTool == EditTool.Pan) return;
             if (_doc is null)
             {
@@ -1941,6 +1942,7 @@ namespace KillerPDF.Controls
         {
             HideBrushPreview();
             ShowLinkHoverStatus(null);   // restore the status bar when the pointer leaves the page
+            HideCommentTip();
         }
 
         internal void Canvas_MouseMove(object sender, MouseEventArgs e)
@@ -1949,6 +1951,7 @@ namespace KillerPDF.Controls
             // Don't interfere with mouse interaction inside form field overlays.
             if (e.OriginalSource is DependencyObject moveSrc && IsFormFieldElement(moveSrc))
                 return;
+            if (sender is Canvas commentCanvas) ShowCommentTip(commentCanvas, e);
             if (_currentTool == EditTool.Redact && RedactionMouseMove(e)) return;
             if (_currentTool == EditTool.Signature && _pendingSignature is not null && sender is Canvas ghostPage)
                 MoveSignatureGhost(ghostPage, e.GetPosition(ghostPage));
