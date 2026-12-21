@@ -21,6 +21,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, an AppImage whose update can't take its place reopens as it was and offers the release page, instead of staying closed and leaving the download hidden beside it.
 - On Linux, Chinese, Japanese and Korean text in a PDF that doesn't include its font is drawn with the system's own CJK fonts, such as Noto CJK, instead of the page failing to render, and typed text uses the face for its own language.
 - On Linux, command line tools treat Report.pdf and report.pdf as the two files they are, so one can be written beside the other.
+- Command line tools refuse an output that is one of their inputs under another name, such as a hard link or a path through a folder link, instead of writing over the file they are reading.
 - Redacting next to text drawn as outlines, as some PDF printers do with fonts they can't embed, no longer asks to turn the page into an image: letters beside the box are measured by their real shape, and outlined letters inside the box are removed on their own (#576). The command line says "Page 1 requires" for one page.
 - `merge` with a single PDF writes a copy of it instead of failing with an internal error.
 - On Linux, `--lang-file` loads a translation file for testing, as on Windows, instead of being ignored.

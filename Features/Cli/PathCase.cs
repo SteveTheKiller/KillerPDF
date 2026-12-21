@@ -26,7 +26,21 @@ internal static partial class PathCase
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
-    private static string Final(string path) => Path.GetFullPath(File.ResolveLinkTarget(path, returnFinalTarget: true)?.FullName ?? path);
+    /// <summary>The path with every link in it followed, folders included, as realpath gives it: a folder link anywhere
+    /// in the path can name the same file as a plain path.</summary>
+    private static string Final(string path, int depth = 0)
+    {
+        if (depth > 40) throw new IOException("Too many links: " + path);
+        string full = Path.GetFullPath(path);
+        string current = Path.GetPathRoot(full)!;
+        foreach (string part in full[current.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string next = Path.Combine(current, part);
+            FileSystemInfo info = Directory.Exists(next) ? new DirectoryInfo(next) : new FileInfo(next);
+            current = info.LinkTarget is { } target ? Final(Path.GetFullPath(target, current), depth + 1) : next;
+        }
+        return current;
+    }
 
     private static (uint Volume, ulong Index)? Identity(string path)
     {

@@ -709,7 +709,7 @@ namespace KillerPDF.Features
             foreach (var f in inputs)
             {
                 if (!File.Exists(f)) { con.WriteLine($"Input not found: {f}"); return 2; }
-                if (PathCase.Same(f, outPath))
+                if (PathCase.SameFile(f, outPath))
                 { con.WriteLine("Output file cannot also be an input."); return 2; }
             }
 
@@ -802,7 +802,7 @@ namespace KillerPDF.Features
             }
 
             string[] outputPaths = [.. outputs.Select(output => output.Path)];
-            if (outputPaths.Any(path => PathCase.Same(path, inPath))
+            if (outputPaths.Any(path => PathCase.SameFile(path, inPath))
                 || outputPaths.Distinct(PathCase.Comparer).Count() != outputPaths.Length)
             {
                 con.WriteLine("Split output filenames must be unique and cannot replace the source file.");
@@ -2448,7 +2448,7 @@ namespace KillerPDF.Features
         // failure part way leaves either the old file or none, never a truncated one.
         private static bool CliPublishOutput(string inPath, string outPath, byte[] data, TextWriter con)
         {
-            if (PathCase.Same(Path.GetFullPath(inPath), Path.GetFullPath(outPath)))
+            if (PathCase.SameFile(Path.GetFullPath(inPath), Path.GetFullPath(outPath)))
             {
                 con.WriteLine("Output file cannot also be the input.");
                 return false;

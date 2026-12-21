@@ -223,7 +223,7 @@ namespace KillerPDF.Features
             Directory.CreateDirectory(outDir);
             // Existing outputs are kept unless --overwrite names them all, matching --split.
             if (plan.OutputFileNames.Select(name => Path.GetFullPath(Path.Combine(outDir, name)))
-                .Any(path => PathCase.Same(path, template) || PathCase.Same(path, data)))
+                .Any(path => PathCase.SameFile(path, template) || PathCase.SameFile(path, data)))
             {
                 con.WriteLine("Data-merge output cannot replace an input template or data file.");
                 return 2;
