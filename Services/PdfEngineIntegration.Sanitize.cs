@@ -70,8 +70,8 @@ internal static partial class PdfEngineIntegration
             left = [.. terms.Where(term => report.Findings.Any(finding =>
                 finding.Message.Contains("'" + term + "'", StringComparison.OrdinalIgnoreCase)))];
         }
-        catch (Exception error) when (error is FormatException or InvalidOperationException or NotSupportedException
-            or ArgumentException or OverflowException or IOException) { }
+        // Any failure, such as InvalidDataException from a damaged file, means the check did not run.
+        catch (Exception error) when (error is not OutOfMemoryException) { }
         return string.Join(", ", (left.Length > 0 ? left : terms).Select(term => "\u201c" + term + "\u201d"));
     }
 }
