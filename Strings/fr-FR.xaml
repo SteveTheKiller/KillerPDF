@@ -1599,6 +1599,10 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_About_StartupUpdateDetail">Voulez-vous le télécharger et l'installer maintenant ? L'application se fermera et rouvrira automatiquement.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Mettre à jour</sys:String>
     <sys:String x:Key="Str_About_NotNow">Pas maintenant</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Pour mettre à jour, exécutez ceci dans un terminal :</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Copier la commande</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Téléchargez la nouvelle version depuis sa page de publication.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Ouvrir la page</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Toujours rechercher les mises à jour au démarrage</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">La mise à jour n'a pas pu être préparée. Vos fichiers PDF enregistrés sont inchangés. Veuillez réessayer.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF n'a pas pu rouvrir votre session précédente. Vos fichiers PDF enregistrés sont inchangés.</sys:String>

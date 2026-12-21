@@ -1589,6 +1589,10 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_About_StartupUpdateDetail">Möchten Sie diese Version jetzt herunterladen und installieren? Die App wird geschlossen und automatisch neu geöffnet.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Aktualisieren</sys:String>
     <sys:String x:Key="Str_About_NotNow">Nicht jetzt</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Führen Sie zum Aktualisieren dies in einem Terminal aus:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Befehl kopieren</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Laden Sie die neue Version von ihrer Release-Seite herunter.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Seite öffnen</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Beim Start immer nach Updates suchen</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Das Update konnte nicht vorbereitet werden. Ihre gespeicherten PDF-Dateien sind unverändert. Bitte versuchen Sie es erneut.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF konnte Ihre vorherige Sitzung nicht wieder öffnen. Ihre gespeicherten PDF-Dateien sind unverändert.</sys:String>

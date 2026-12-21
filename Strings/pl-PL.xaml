@@ -1584,6 +1584,10 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_About_StartupUpdateDetail">Czy chcesz go teraz pobrać i zainstalować? Aplikacja zamknie się i otworzy ponownie automatycznie.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Aktualizuj</sys:String>
     <sys:String x:Key="Str_About_NotNow">Nie teraz</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Aby zaktualizować, uruchom to w terminalu:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Kopiuj polecenie</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Pobierz nową wersję z jej strony wydania.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Otwórz stronę</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Zawsze sprawdzaj aktualizacje przy uruchamianiu</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Nie udało się przygotować aktualizacji. Twoje zapisane pliki PDF pozostają bez zmian. Spróbuj ponownie.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF nie mógł ponownie otworzyć poprzedniej sesji. Twoje zapisane pliki PDF pozostają bez zmian.</sys:String>

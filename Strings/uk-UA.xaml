@@ -1576,6 +1576,10 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_About_StartupUpdateDetail">Завантажити та встановити зараз? Програма закриється та відкриється знову автоматично.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Оновити</sys:String>
     <sys:String x:Key="Str_About_NotNow">Не зараз</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Щоб оновити, виконайте це в терміналі:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Копіювати команду</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Завантажте нову версію зі сторінки її випуску.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Відкрити сторінку</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Завжди перевіряти під час запуску</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Не вдалося підготувати оновлення. Ваші збережені PDF-файли не змінено. Спробуйте ще раз.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF не вдалося знову відкрити попередній сеанс роботи. Ваші збережені PDF-файли не змінено.</sys:String>

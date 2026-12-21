@@ -45,6 +45,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Added
 
 - On Linux, older .doc and .xls files convert to PDF through LibreOffice, as Windows converts them through Word or Excel. LibreOffice works out of sight and leaves your own settings alone, and a message names LibreOffice Writer or Calc when it is not installed.
+- On Linux, KillerPDF checks for a new version as on Windows. The AppImage downloads it, checks it against the release's SHA256SUMS.txt and swaps itself, a .deb or .rpm shows the upgrade command to copy, and a .tar.gz opens the release page.
 - On Linux, the "..." button beside the printer opens the printer's own options, such as resolution or toner saving, as the driver's window does on Windows. What you pick goes with that print job.
 - On Linux, pages are shown in the monitor's color profile when the desktop's color settings set one, as on Windows, and change with it right away when it changes or the window moves to another monitor.
 - On Linux, the desktop's high contrast setting switches the app to Black without grain while it is on, and your own theme comes back when it is off, without a restart. Nothing is saved.

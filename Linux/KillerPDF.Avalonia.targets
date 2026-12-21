@@ -65,14 +65,14 @@
     <!-- Reading scanned pages. Compat/Tesseract.cs stands in for the Tesseract package, over the distribution's own library. -->
     <Shared Include="$(KpRoot)Features\Ocr\*.cs;$(KpRoot)Controls\ScanTextReviewDialog.cs" />
     <!-- Not needed to read a document; each comes in with the feature that uses it. -->
-    <Shared Remove="$(KpRoot)Services\ShellIcons.cs;$(KpRoot)Services\DocumentIcons.cs;$(KpRoot)Services\ThemeFollowUp.cs;$(KpRoot)Services\ImagesToPdfCommand.cs;$(KpRoot)Services\ImagesToPdfCommand.Run.cs;$(KpRoot)Services\PageDragCursor.cs;$(KpRoot)Services\StartupRegistration.cs;$(KpRoot)Services\UpdateService.cs;$(KpRoot)Services\UpdateService.Extras.cs;$(KpRoot)Services\UpdateTargetChoice.cs;$(KpRoot)Services\KeyLayout.cs;$(KpRoot)Services\TrustedUpdate.cs;$(KpRoot)Services\UpdateImagePublication.cs" />
+    <Shared Remove="$(KpRoot)Services\ShellIcons.cs;$(KpRoot)Services\DocumentIcons.cs;$(KpRoot)Services\ThemeFollowUp.cs;$(KpRoot)Services\ImagesToPdfCommand.cs;$(KpRoot)Services\ImagesToPdfCommand.Run.cs;$(KpRoot)Services\PageDragCursor.cs;$(KpRoot)Services\StartupRegistration.cs;$(KpRoot)Services\UpdateService.Extras.cs;$(KpRoot)Services\UpdateTargetChoice.cs;$(KpRoot)Services\KeyLayout.cs;$(KpRoot)Services\TrustedUpdate.cs;$(KpRoot)Services\UpdateImagePublication.cs" />
     <Shared Remove="$(KpRoot)Services\Presentation\ViewportOcclusion.cs;$(KpRoot)Services\Presentation\ViewportClipKey.cs;$(KpRoot)Services\Presentation\Windows*.cs;$(KpRoot)Controls\Viewer\PdfViewer.Presentation.cs;$(KpRoot)Controls\Viewer\PdfViewer.Contrast.cs;$(KpRoot)Controls\RetroContrastFace.cs;$(KpRoot)Controls\Viewer\HighlighterLook.cs;$(KpRoot)Features\Viewer\MainWindowViewerElements.cs" />
   </ItemGroup>
   <!-- Kit is KillerUI's Linux/Kit, copied whole and never edited. A file in Compat with the same name as one in Kit is the
        fuller version this viewer needs, and takes its place. The other kit files come in with the features that use them. -->
   <ItemGroup>
     <Own Include="$(MSBuildThisFileDirectory)Compat\*.cs;$(MSBuildThisFileDirectory)Platform\*.cs" />
-    <Own Include="$(MSBuildThisFileDirectory)Kit\FileDialog.Linux.cs;$(MSBuildThisFileDirectory)Kit\ShellIcons.cs;$(MSBuildThisFileDirectory)Kit\AppIcon.cs;$(MSBuildThisFileDirectory)Kit\AppServices.cs;$(MSBuildThisFileDirectory)Kit\KeptTrayIcon.cs;$(MSBuildThisFileDirectory)Kit\DesktopContrast.cs;$(MSBuildThisFileDirectory)Kit\ThemeMotif.cs;$(MSBuildThisFileDirectory)Kit\Compat\Attached.cs;$(MSBuildThisFileDirectory)Kit\Compat\Grids.cs;$(MSBuildThisFileDirectory)Kit\Compat\Text.cs" />
+    <Own Include="$(MSBuildThisFileDirectory)Kit\FileDialog.Linux.cs;$(MSBuildThisFileDirectory)Kit\ShellIcons.cs;$(MSBuildThisFileDirectory)Kit\AppIcon.cs;$(MSBuildThisFileDirectory)Kit\AppServices.cs;$(MSBuildThisFileDirectory)Kit\LinuxUpdate.cs;$(MSBuildThisFileDirectory)Kit\KeptTrayIcon.cs;$(MSBuildThisFileDirectory)Kit\DesktopContrast.cs;$(MSBuildThisFileDirectory)Kit\ThemeMotif.cs;$(MSBuildThisFileDirectory)Kit\Compat\Attached.cs;$(MSBuildThisFileDirectory)Kit\Compat\Grids.cs;$(MSBuildThisFileDirectory)Kit\Compat\Text.cs" />
   </ItemGroup>
   <!-- The WPF XAML is translated into gen before every build; nothing under gen is edited or committed. -->
   <ItemGroup>

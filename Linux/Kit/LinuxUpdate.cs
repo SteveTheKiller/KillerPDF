@@ -1,0 +1,165 @@
+// Updating on Linux. Services/UpdateService.cs finds the newer release, as on Windows; how this copy gets it depends on how
+// it was installed. An AppImage downloads the new one, checks it against the release's SHA256SUMS.txt and swaps itself, as the
+// Windows exe does. A .deb or .rpm is the package manager's, so the app gives the command that upgrades it. A copy unpacked
+// from the .tar.gz opens the release page.
+using System.Diagnostics;
+using KillerPDF.Controls;
+using KillerPDF.Services;
+
+namespace KillerPDF.Services
+{
+    internal enum LinuxInstall { Tarball, AppImage, Deb, Rpm }
+
+    internal static class LinuxUpdate
+    {
+        private const string Repo = "https://packages.killertools.net";
+
+        /// <summary>The release asset an AppImage copy updates to, such as "KillerApp-x86_64.AppImage". Null when the app
+        /// ships no AppImage: an AppImage copy then opens the release page like a tarball.</summary>
+        internal static string? AppImageAsset { get; set; }
+
+        /// <summary>A program's output, or null when it is missing or fails. Tests stand in for the package manager.</summary>
+        internal static Func<string, string[], string?> Ask { get; set; } = Run;
+
+        /// <summary>Tests stand in for the files that say a repo is set up.</summary>
+        internal static Func<string, bool> Exists { get; set; } = File.Exists;
+
+        /// <summary>The AppImage file this copy runs from, or null. Its starter leaves the path in APPIMAGE, and this program
+        /// has to be inside the folder it mounted (APPDIR), or the variable came from somewhere else.</summary>
+        internal static Func<string?> AppImage { get; set; } = () =>
+            Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image && Path.IsPathRooted(image) && File.Exists(image)
+            && Environment.GetEnvironmentVariable("APPDIR") is { Length: > 0 } folder
+            && Environment.ProcessPath is { } exe && exe.StartsWith(Path.TrimEndingDirectorySeparator(folder) + "/", StringComparison.Ordinal)
+                ? image : null;
+
+        /// <summary>Starts the swap. Tests keep what would start.</summary>
+        internal static Func<ProcessStartInfo, bool> Start { get; set; } = info => Process.Start(info) != null;
+
+        /// <summary>How this copy was installed, and its package's name for a .deb or .rpm.</summary>
+        internal static (LinuxInstall Kind, string? Package) Detect()
+        {
+            if (AppImage() != null) return (LinuxInstall.AppImage, null);
+            string exe = Environment.ProcessPath ?? "";
+            // "killerapp: /opt/KillerApp/KillerApp" when a package owns the file.
+            if (Ask("dpkg-query", ["-S", exe]) is { } owner && owner.IndexOf(':') is > 0 and var colon)
+                return (LinuxInstall.Deb, owner[..colon].Trim());
+            if (Ask("rpm", ["-qf", "--qf", "%{NAME}", exe]) is { } name && name.Trim() is { Length: > 0 } package && !package.Contains(' '))
+                return (LinuxInstall.Rpm, package);
+            return (LinuxInstall.Tarball, null);
+        }
+
+        /// <summary>The one line that upgrades <paramref name="package"/>. Where the Killer Tools repo isn't set up yet (the
+        /// package came from GitHub), the line sets it up first, so the updates after this one come with the system's.</summary>
+        internal static string Command(LinuxInstall kind, string package)
+        {
+            if (kind == LinuxInstall.Deb)
+                return (Exists("/etc/apt/sources.list.d/killertools.sources") ? ""
+                    : $"curl -fsSL {Repo}/killertools.gpg | sudo tee /usr/share/keyrings/killertools.gpg > /dev/null && "
+                    + $"curl -fsSL {Repo}/killertools.sources | sudo tee /etc/apt/sources.list.d/killertools.sources > /dev/null && ")
+                    + $"sudo apt update && sudo apt install --only-upgrade {package}";
+            if (Exists("/usr/bin/zypper"))
+                return (Exists("/etc/zypp/repos.d/killertools.repo") ? "" : $"sudo zypper addrepo {Repo}/killertools.repo && ")
+                    + $"sudo zypper refresh && sudo zypper update {package}";
+            return (Exists("/etc/yum.repos.d/killertools.repo") ? "" : $"sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo {Repo}/killertools.repo && ")
+                + $"sudo dnf upgrade --refresh {package}";
+        }
+
+        /// <summary>Downloads the AppImage for <paramref name="tag"/> beside the running one, checks it against the release's
+        /// SHA256SUMS.txt and only then makes it runnable. Beside it, so the swap is a rename on the same disk. Throws when
+        /// it can't: a folder it can't write to, a failed download, or a checksum that is missing or wrong
+        /// (<see cref="UpdateVerificationException"/>).</summary>
+        internal static async Task<string> DownloadAsync(string tag)
+        {
+            if (AppImageAsset is not { } asset || AppImage() is not { } image) throw new InvalidOperationException("This copy is not an AppImage.");
+            using var http = Handler();
+            string release = $"https://github.com/{AppInfo.GitHubRepo}/releases/download/{tag}/";
+            string sums = await UpdateService.DownloadMetadataAsync(http, new Uri(release + "SHA256SUMS.txt"), UpdateService.DownloadDeadline);
+            if (UpdateService.ChecksumFor(sums, asset) is not { Length: > 0 } expected) throw new UpdateVerificationException("checksum entry not found");
+            string path = Path.Combine(Path.GetDirectoryName(image)!, $".{Path.GetFileName(image)}.update-{Guid.NewGuid():N}");
+            string actual = await UpdateService.DownloadToFileAsync(http, new Uri(release + asset), path, UpdateService.MaximumDownloadBytes, UpdateService.DownloadDeadline);
+            if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
+            {
+                UpdateService.DiscardDownload(path);
+                throw new UpdateVerificationException("checksum mismatch");
+            }
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+                | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+            return path;
+        }
+
+        /// <summary>Starts a helper that waits for this process to end, puts <paramref name="download"/> in the AppImage's place
+        /// and opens it. It waits, because the app opens once: started while this one runs, it would hand over to it and end.</summary>
+        internal static void StartSwap(string download)
+        {
+            string image = AppImage() ?? throw new InvalidOperationException("This copy is not an AppImage.");
+            var info = new ProcessStartInfo("sh") { UseShellExecute = false };
+            info.ArgumentList.Add("-c");
+            info.ArgumentList.Add("while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; mv -f \"$2\" \"$3\" && exec \"$3\"");
+            info.ArgumentList.Add("killer-update");
+            info.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            info.ArgumentList.Add(download);
+            info.ArgumentList.Add(image);
+            if (!Start(info)) throw new InvalidOperationException("The update helper didn't start.");
+        }
+
+        private static HttpClient Handler()
+        {
+            var http = UpdateService.Handler is { } handler ? new HttpClient(handler, disposeHandler: false) : new HttpClient();
+            http.Timeout = TimeSpan.FromSeconds(90);
+            http.DefaultRequestHeaders.UserAgent.ParseAdd($"{AppInfo.DisplayName}-UpdateCheck");
+            return http;
+        }
+
+        private static string? Run(string program, string[] args)
+        {
+            try
+            {
+                var info = new ProcessStartInfo(program) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+                foreach (string arg in args) info.ArgumentList.Add(arg);
+                using var process = Process.Start(info);
+                if (process == null) return null;
+                string output = process.StandardOutput.ReadToEnd();
+                process.WaitForExit(5000);
+                return process.HasExited && process.ExitCode == 0 ? output : null;
+            }
+            catch { return null; }
+        }
+    }
+
+    internal static partial class UpdateService
+    {
+        // The About card's calls (IAboutUpdateOperations), which on Linux go to the AppImage. Every other install takes
+        // another way before it gets here (AboutController.OtherWay).
+        internal static Task<string> DownloadAsync(string tag) => LinuxUpdate.DownloadAsync(tag);
+        internal static void StartSwap(string newExe, string? newVersion = null) => LinuxUpdate.StartSwap(newExe);
+    }
+}
+
+namespace KillerPDF.Features.About
+{
+    internal sealed partial class AboutController
+    {
+        /// <summary>Takes the update a way other than the download and swap, when this copy can't swap itself: the
+        /// package manager's command for a .deb or .rpm, the release page for a tarball. True when it did.</summary>
+        /// <param name="startup">The startup prompt: it says "Not now" and carries the box that turns the check off.</param>
+        private bool OtherWay(string tag, bool startup)
+        {
+            var (kind, package) = LinuxUpdate.Detect();
+            if (kind == LinuxInstall.AppImage && LinuxUpdate.AppImageAsset != null) return false;
+            string heading = string.Format(_host.Loc("Str_About_StartupUpdateHeading"), AppInfo.DisplayName, tag);
+            string? command = kind is LinuxInstall.Deb or LinuxInstall.Rpm ? LinuxUpdate.Command(kind, package!) : null;
+            var dlg = new ConfirmDialog(heading,
+                command != null ? _host.Loc("Str_About_UpdateCommand") + "\n\n" + command : _host.Loc("Str_About_UpdatePage"),
+                _host.Loc(command != null ? "Str_About_CopyCommand" : "Str_About_OpenPage"),
+                _host.Loc(startup ? "Str_About_NotNow" : "Str_Btn_Cancel"),
+                startup ? _host.Loc("Str_About_AlwaysCheckOnStartup") : null, StartupCheckEnabled) { Owner = _host.Window };
+            dlg.ShowDialog();
+            if (startup) SetStartupCheck(dlg.Check1Checked);
+            if (!dlg.Confirmed) return true;
+            if (command != null && Avalonia.Controls.TopLevel.GetTopLevel(_host.Window)?.Clipboard is { } board)
+                _ = Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(board, command);
+            else WebLink.Open(UpdateService.ReleaseUrl(tag.TrimStart('v')));
+            return true;
+        }
+    }
+}

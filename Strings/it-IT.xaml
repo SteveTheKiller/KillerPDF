@@ -1599,6 +1599,10 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_About_StartupUpdateDetail">Vuoi scaricarlo e installarlo ora? L'app si chiuderà e si riaprirà automaticamente.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Aggiorna</sys:String>
     <sys:String x:Key="Str_About_NotNow">Non ora</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Per aggiornare, esegui questo comando in un terminale:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Copia comando</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Scarica la nuova versione dalla sua pagina di rilascio.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Apri pagina</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">All'avvio controlla sempre aggiornamenti</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Non è stato possibile preparare l'aggiornamento. I tuoi file PDF salvati sono rimasti invariati. Riprova.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF non è riuscito a riaprire la sessione precedente. I tuoi file PDF salvati sono rimasti invariati.</sys:String>

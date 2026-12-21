@@ -1606,6 +1606,10 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_About_StartupUpdateDetail">Хотите скачать и установить его сейчас? Приложение закроется и снова откроется автоматически.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Обновить</sys:String>
     <sys:String x:Key="Str_About_NotNow">Не сейчас</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Чтобы обновить, выполните это в терминале:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Копировать команду</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Скачайте новую версию со страницы её выпуска.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Открыть страницу</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Всегда проверять обновления при запуске</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Не удалось подготовить обновление. Ваши сохранённые PDF-файлы не изменены. Попробуйте ещё раз.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF не удалось снова открыть предыдущий сеанс работы. Ваши сохранённые PDF-файлы не изменены.</sys:String>

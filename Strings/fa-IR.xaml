@@ -1619,6 +1619,10 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">می‌خواهید اکنون آن را دانلود و نصب کنید؟ برنامه بسته می‌شود و به‌طور خودکار دوباره باز می‌شود.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">به‌روزرسانی</sys:String>
     <sys:String x:Key="Str_About_NotNow">فعلاً نه</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">برای به‌روزرسانی، این را در ترمینال اجرا کنید:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">کپی فرمان</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">نسخهٔ جدید را از صفحهٔ انتشار آن بارگیری کنید.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">باز کردن صفحه</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">همیشه هنگام شروع بررسی شود</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">به‌روزرسانی دانلودشده تأیید نشد و کنار گذاشته شد. چیزی نصب نشد.</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">آماده‌سازی به‌روزرسانی ممکن نبود. فایل‌های PDF ذخیره‌شده شما تغییری نکرده‌اند. لطفاً دوباره امتحان کنید.</sys:String>

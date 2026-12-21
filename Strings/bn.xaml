@@ -1557,6 +1557,10 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_About_StartupUpdateDetail">এখনই এটি ডাউনলোড করে ইনস্টল করবেন? অ্যাপটি বন্ধ হয়ে স্বয়ংক্রিয়ভাবে আবার খুলবে।</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">আপডেট</sys:String>
     <sys:String x:Key="Str_About_NotNow">এখন নয়</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">আপডেট করতে টার্মিনালে এটি চালান:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">কমান্ড কপি করুন</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">রিলিজ পেজ থেকে নতুন সংস্করণ ডাউনলোড করুন।</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">পেজ খুলুন</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">অ্যাপ চালু হলে সর্বদা আপডেট পরীক্ষা করুন</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">আপডেটটি প্রস্তুত করা যায়নি। আপনার সংরক্ষিত PDF ফাইলগুলো অপরিবর্তিত আছে। অনুগ্রহ করে আবার চেষ্টা করুন।</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF আপনার আগের কাজের সেশনটি আবার খুলতে পারেনি। আপনার সংরক্ষিত PDF ফাইলগুলো অপরিবর্তিত আছে।</sys:String>

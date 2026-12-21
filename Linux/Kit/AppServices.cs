@@ -1,18 +1,7 @@
-// What App Settings and the About card ask of the platform. No Linux release exists to update to, no exe here carries a
-// Windows signature, so those parts answer "nothing" instead of pretending.
+// What App Settings and the About card ask of the platform. No exe here carries a Windows signature, so that part answers
+// "nothing" instead of pretending. Updating is Services/UpdateService.cs's check with Linux's own ways (LinuxUpdate.cs).
 namespace KillerPDF.Services
 {
-    internal sealed class UpdateVerificationException(string message) : Exception(message);
-    /// <summary>Partial so an app can add the members its own About extras read.</summary>
-    internal static partial class UpdateService
-    {
-        internal static string ReleasesUrl => $"https://github.com/{AppInfo.GitHubRepo}/releases/latest";
-        internal static string ReleaseUrl(string version) => $"https://github.com/{AppInfo.GitHubRepo}/releases/tag/v{version}";
-        internal static Task<string?> CheckAsync(Version? current) => Task.FromResult<string?>(null);
-        internal static Task<string> DownloadAsync(string tag) => Task.FromException<string>(new PlatformNotSupportedException());
-        internal static void DiscardDownload(string? path) { }
-        internal static void StartSwap(string newExe, string? newVersion = null) => throw new PlatformNotSupportedException();
-    }
     internal static class CodeSignature
     {
         internal static (bool valid, string subject, string thumb) GetSignerInfo() => (false, "(not signed)", "(none)");

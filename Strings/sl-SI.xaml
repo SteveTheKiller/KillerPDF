@@ -1473,6 +1473,10 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">Želite posodobitev prenesti in namestiti zdaj? Aplikacija se bo samodejno zaprla in znova odprla.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Posodobi</sys:String>
     <sys:String x:Key="Str_About_NotNow">Ne zdaj</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Za posodobitev v terminalu zaženite:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Kopiraj ukaz</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Novo različico prenesite z njene strani izdaje.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Odpri stran</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Vedno preveri ob zagonu</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Posodobitve ni bilo mogoče pripraviti. Vaše shranjene datoteke PDF so nespremenjene. Poskusite znova.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF ni mogel znova odpreti vaše prejšnje seje. Vaše shranjene datoteke PDF so nespremenjene.</sys:String>

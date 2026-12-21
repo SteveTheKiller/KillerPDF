@@ -1599,6 +1599,10 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_About_StartupUpdateDetail">Deseja baixá-lo e instalá-lo agora? O aplicativo será fechado e reaberto automaticamente.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Atualizar</sys:String>
     <sys:String x:Key="Str_About_NotNow">Agora não</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Para atualizar, execute isto em um terminal:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Copiar comando</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Baixe a nova versão na página de lançamento dela.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Abrir página</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Sempre verificar ao iniciar</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Não foi possível preparar a atualização. Seus arquivos PDF salvos não foram alterados. Tente novamente.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">O KillerPDF não conseguiu reabrir sua sessão anterior. Seus arquivos PDF salvos não foram alterados.</sys:String>

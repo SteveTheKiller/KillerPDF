@@ -1562,6 +1562,10 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_About_StartupUpdateDetail">Chcete jej nyní stáhnout a nainstalovat? Aplikace se zavře a automaticky znovu otevře.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Aktualizovat</sys:String>
     <sys:String x:Key="Str_About_NotNow">Teď ne</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Pro aktualizaci spusťte v terminálu:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Kopírovat příkaz</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Stáhněte novou verzi z její stránky vydání.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Otevřít stránku</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Vždy kontrolovat aktualizace při spuštění</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Aktualizaci se nepodařilo připravit. Vaše uložené soubory PDF zůstaly beze změny. Zkuste to prosím znovu.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF nemohl znovu otevřít vaši předchozí relaci. Vaše uložené soubory PDF zůstaly beze změny.</sys:String>

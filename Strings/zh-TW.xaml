@@ -1559,6 +1559,10 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">要立即下載並安裝嗎？應用程式將關閉並自動重新開啟。</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">更新</sys:String>
     <sys:String x:Key="Str_About_NotNow">稍後再說</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">若要更新，請在終端機中執行：</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">複製命令</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">請從發行頁面下載新版本。</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">開啟頁面</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">啟動時一律檢查更新</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">無法準備更新。已儲存的 PDF 檔案未變更。請再試一次。</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF 無法重新開啟上次的工作階段。已儲存的 PDF 檔案未變更。</sys:String>

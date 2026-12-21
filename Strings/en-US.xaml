@@ -1622,6 +1622,10 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_About_StartupUpdateDetail">Would you like to download and install it now? The app will close and reopen automatically.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Update</sys:String>
     <sys:String x:Key="Str_About_NotNow">Not now</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">To update, run this in a terminal:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Copy command</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Download the new version from its release page.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Open page</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Always check on startup</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">The downloaded update could not be verified and was discarded. Nothing was installed.</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">The update couldn't be prepared. Your saved PDFs are unchanged. Please try again.</sys:String>

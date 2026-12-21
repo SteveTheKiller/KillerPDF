@@ -1576,6 +1576,10 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">今すぐダウンロードしてインストールしますか？アプリは終了し、自動的に再起動します。</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">更新</sys:String>
     <sys:String x:Key="Str_About_NotNow">後で</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">更新するには、ターミナルで次を実行してください:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">コマンドをコピー</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">新しいバージョンをリリースページからダウンロードしてください。</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">ページを開く</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">起動時に常に更新を確認する</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">更新を準備できませんでした。保存済みのPDFファイルは変更されていません。もう一度お試しください。</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDFは前回の作業セッションを再度開けませんでした。保存済みのPDFファイルは変更されていません。</sys:String>

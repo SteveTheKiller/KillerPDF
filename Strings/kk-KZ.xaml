@@ -1471,6 +1471,10 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_About_StartupUpdateDetail">Оны қазір жүктеп, орнатқыңыз келе ме? Қолданба автоматты түрде жабылып, қайта ашылады.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Жаңарту</sys:String>
     <sys:String x:Key="Str_About_NotNow">Қазір емес</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Жаңарту үшін терминалда мынаны орындаңыз:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Пәрменді көшіру</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Жаңа нұсқаны оның шығарылым бетінен жүктеп алыңыз.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Бетті ашу</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Іске қосылғанда жаңартуларды әрдайым тексеру</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Жаңартуды дайындау мүмкін болмады. Сақталған PDF файлдарыңыз өзгерген жоқ. Қайталап көріңіз.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF алдыңғы жұмыс сеансын қайта аша алмады. Сақталған PDF файлдарыңыз өзгерген жоқ.</sys:String>

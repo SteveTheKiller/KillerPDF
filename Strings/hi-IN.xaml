@@ -1585,6 +1585,10 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_About_StartupUpdateDetail">क्या आप इसे अभी डाउनलोड करके इंस्टॉल करना चाहेंगे? ऐप बंद होकर अपने आप दोबारा खुलेगा।</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">अपडेट करें</sys:String>
     <sys:String x:Key="Str_About_NotNow">अभी नहीं</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">अपडेट करने के लिए, टर्मिनल में यह चलाएँ:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">कमांड कॉपी करें</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">नया संस्करण उसके रिलीज़ पेज से डाउनलोड करें।</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">पेज खोलें</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">शुरू होने पर हमेशा जाँचें</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">डाउनलोड किए गए अपडेट की पुष्टि नहीं हो सकी और उसे हटा दिया गया। कुछ भी इंस्टॉल नहीं हुआ।</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">अपडेट तैयार नहीं किया जा सका। आपके सहेजे हुए PDF में कोई बदलाव नहीं हुआ है। कृपया फिर कोशिश करें।</sys:String>

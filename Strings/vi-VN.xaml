@@ -1576,6 +1576,10 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_About_StartupUpdateDetail">Bạn có muốn tải xuống và cài đặt ngay bây giờ không? Ứng dụng sẽ tự động đóng và mở lại.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Cập nhật</sys:String>
     <sys:String x:Key="Str_About_NotNow">Để sau</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Để cập nhật, hãy chạy lệnh này trong terminal:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Sao chép lệnh</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Tải phiên bản mới từ trang phát hành của nó.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Mở trang</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Luôn kiểm tra khi khởi động</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Không thể chuẩn bị bản cập nhật. Các tệp PDF đã lưu của bạn không bị thay đổi. Vui lòng thử lại.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF không thể mở lại phiên làm việc trước đó của bạn. Các tệp PDF đã lưu của bạn không bị thay đổi.</sys:String>

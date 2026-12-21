@@ -1599,6 +1599,10 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_About_StartupUpdateDetail">Vil du laste den ned og installere den nå? Appen lukkes og åpnes på nytt automatisk.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Oppdater</sys:String>
     <sys:String x:Key="Str_About_NotNow">Ikke nå</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">For å oppdatere, kjør dette i en terminal:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Kopier kommando</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Last ned den nye versjonen fra utgivelsessiden.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Åpne siden</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Se alltid etter ved oppstart</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Oppdateringen kunne ikke klargjøres. De lagrede PDF-filene dine er uendret. Prøv igjen.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">KillerPDF kunne ikke åpne den forrige økten din på nytt. De lagrede PDF-filene dine er uendret.</sys:String>

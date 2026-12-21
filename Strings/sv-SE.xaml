@@ -1608,6 +1608,10 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_About_StartupUpdateDetail">Vill du ladda ned och installera den nu? Appen stängs och öppnas igen automatiskt.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Uppdatera</sys:String>
     <sys:String x:Key="Str_About_NotNow">Inte nu</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">Kör detta i en terminal för att uppdatera:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Kopiera kommandot</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Ladda ned den nya versionen från dess versionssida.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Öppna sidan</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Sök alltid vid start</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">Den nedladdade uppdateringen kunde inte verifieras och har tagits bort. Inget installerades.</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Uppdateringen kunde inte förberedas. Dina sparade PDF-filer är oförändrade. Försök igen.</sys:String>

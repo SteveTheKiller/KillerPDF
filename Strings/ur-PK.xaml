@@ -1619,6 +1619,10 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_About_StartupUpdateDetail">کیا آپ اسے ابھی ڈاؤن لوڈ اور انسٹال کرنا چاہتے ہیں؟ ایپ بند ہو کر خود بخود دوبارہ کھل جائے گی۔</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">اپ ڈیٹ</sys:String>
     <sys:String x:Key="Str_About_NotNow">ابھی نہیں</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">اپ ڈیٹ کرنے کے لیے ٹرمینل میں یہ چلائیں:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">کمانڈ کاپی کریں</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">نیا ورژن اس کے ریلیز صفحے سے ڈاؤن لوڈ کریں۔</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">صفحہ کھولیں</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">شروع ہونے پر ہمیشہ جانچیں</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">ڈاؤن لوڈ کی گئی اپ ڈیٹ کی تصدیق نہیں ہو سکی اور اسے مسترد کر دیا گیا۔ کچھ بھی انسٹال نہیں ہوا۔</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">اپ ڈیٹ تیار نہیں ہو سکی۔ آپ کی محفوظ شدہ PDFs میں کوئی تبدیلی نہیں ہوئی۔ براہِ کرم دوبارہ کوشش کریں۔</sys:String>

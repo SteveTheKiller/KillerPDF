@@ -1619,6 +1619,10 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_About_StartupUpdateDetail">האם להוריד ולהתקין אותו כעת? היישום ייסגר ויופעל מחדש באופן אוטומטי.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">עדכון</sys:String>
     <sys:String x:Key="Str_About_NotNow">לא עכשיו</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">כדי לעדכן, הריצו את זה במסוף:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">העתקת הפקודה</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">הורידו את הגרסה החדשה מדף ההפצה שלה.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">פתיחת הדף</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">בדיקה תמיד בעת ההפעלה</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">לא ניתן היה לאמת את העדכון שהורד והוא נמחק. דבר לא הותקן.</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">לא ניתן היה להכין את העדכון. קובצי ה-PDF ששמרת לא השתנו. נסה שוב.</sys:String>

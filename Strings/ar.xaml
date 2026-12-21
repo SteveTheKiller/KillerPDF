@@ -1619,6 +1619,10 @@
     <sys:String x:Key="Str_About_StartupUpdateDetail">هل تريد تنزيله وتثبيته الآن؟ سيُغلق التطبيق ثم يُعاد فتحه تلقائيًا.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">تحديث</sys:String>
     <sys:String x:Key="Str_About_NotNow">ليس الآن</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">للتحديث، شغّل هذا الأمر في الطرفية:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">نسخ الأمر</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">نزّل الإصدار الجديد من صفحة إصداره.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">فتح الصفحة</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">التحقق دائمًا عند بدء التشغيل</sys:String>
     <sys:String x:Key="Str_About_UpdateNotVerified">تعذر التحقق من التحديث الذي تم تنزيله وتم تجاهله. لم يتم تثبيت أي شيء.</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">تعذر تجهيز التحديث. ملفات PDF المحفوظة لم تتغير. يرجى المحاولة مرة أخرى.</sys:String>

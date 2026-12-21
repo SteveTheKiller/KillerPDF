@@ -1564,6 +1564,10 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_About_StartupUpdateDetail">Szeretnéd most letölteni és telepíteni? Az alkalmazás automatikusan bezárul és újraindul.</sys:String>
     <sys:String x:Key="Str_About_UpdateNow">Frissítés</sys:String>
     <sys:String x:Key="Str_About_NotNow">Most nem</sys:String>
+    <sys:String x:Key="Str_About_UpdateCommand">A frissítéshez futtasd ezt egy terminálban:</sys:String>
+    <sys:String x:Key="Str_About_CopyCommand">Parancs másolása</sys:String>
+    <sys:String x:Key="Str_About_UpdatePage">Töltsd le az új verziót a kiadási oldaláról.</sys:String>
+    <sys:String x:Key="Str_About_OpenPage">Oldal megnyitása</sys:String>
     <sys:String x:Key="Str_About_AlwaysCheckOnStartup">Mindig keressen frissítéseket indításkor</sys:String>
     <sys:String x:Key="Str_UpdateRestartPrepareFailed">Nem sikerült előkészíteni a frissítést. A mentett PDF-fájljaid változatlanok. Próbáld újra.</sys:String>
     <sys:String x:Key="Str_UpdateRestartRestoreFailed">A KillerPDF nem tudta újra megnyitni az előző munkamenetedet. A mentett PDF-fájljaid változatlanok.</sys:String>
