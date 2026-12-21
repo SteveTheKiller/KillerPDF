@@ -241,6 +241,9 @@ LINES['Services/TesseractOcrFallback.cs'] = [(re.compile(r'(?<=\()Page page\b'),
 LINES['Shell/Ocr.cs'] = [(re.compile(r'if \(missing\.Count == 0\) return true;'), r'\g<0> if (!OcrNativeBootstrap.Installed) { KillerDialog.Show(owner ?? this, OcrNativeBootstrap.MissingText,"KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; }'),
     (re.compile(r'(private async Task<bool> )DownloadOcrLanguage(\(string code, string name\))'), r'\1DownloadOcrLanguage\2 { if (OcrNativeBootstrap.Installed) return await FetchOcrLanguage(code, name); KillerDialog.Show(this, OcrNativeBootstrap.MissingText,"KillerPDF", MessageBoxButton.OK, MessageBoxImage.Information); return false; } \1FetchOcrLanguage\2')]
 LINES['Shell/FileOperations.cs'] = [(re.compile(r'WindowsCertificateStore\.ListEncryptionCertificates'), 'WindowsCertificateStore.ListDecryptionCertificates'),
+    # A store certificate's key, a card's too, decrypts where it is kept (Platform/CertificateStore.cs).
+    (re.compile(r'TryRemoveCertificateEncryption\(srcPath, tempDec, certificates, out OpenedProtection recipient\)'), 'TryRemoveCertificateEncryption(srcPath, tempDec, certificates, out OpenedProtection recipient, Services.Signing.StoreKeys.ForDecryption)'),
+    (re.compile(r'Loc\("Str_Dlg_NoRecipientCertificate"\)'), 'WithoutWindows.Unnamed(Loc("Str_Dlg_NoRecipientCertificate"))'),
     # A folder here starts with a slash, which a line read from right to left would move to its far end. The mark in front keeps it.
     (re.compile(r'^(\s*Text\s+= )dir,'), r'\1"\\u200E" + dir,'),
     (re.compile(r'if \(Content is Grid rootGrid\)'), 'if (RootGrid is { } rootGrid)'), (re.compile(r'rootGrid\.Children\.Add\(overlay\);'), 'CoverWindow(overlay);'),

@@ -138,6 +138,35 @@ public sealed class ProtectDocumentIntegrationTests
         Assert.Contains("Tile(Short(\"Str_Menu_ProtectDocument\"), \"CtrlShift:P\", OpenProtectDialog,", files, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void ACertificateWhoseKeyStaysOnACardOpensThroughTheKeyItIsGiven()
+    {
+        // On Linux a smart card's certificate comes without its key; NSS decrypts with it in place (Platform/CertificateStore.cs).
+        string source = TempPdf("card-source");
+        string output = TempPdf("card-output");
+        string opened = TempPdf("card-opened");
+        using X509Certificate2 holder = Certificate("CN=KillerPDF card holder");
+        using X509Certificate2 card = X509CertificateLoader.LoadCertificate(holder.RawData);
+        using RSA cardKey = holder.GetRSAPrivateKey()!;
+        try
+        {
+            File.WriteAllBytes(source, Source("card copy"));
+            PdfEngineIntegration.ProtectForRecipients(source, output,
+                new PdfCertificateEncryptionOptions { Recipients = [holder] }, allowSignatureInvalidation: false);
+
+            Assert.False(PdfEngineIntegration.TryRemoveCertificateEncryption(output, opened, [card], out _));
+            Assert.True(PdfEngineIntegration.TryRemoveCertificateEncryption(output, opened, [card], out _,
+                certificate => certificate.Thumbprint == holder.Thumbprint ? cardKey : null));
+            Assert.Equal("card copy", new PdfPageContentReader(PdfDocument.Open(File.ReadAllBytes(opened))).Read(0).Text);
+        }
+        finally
+        {
+            File.Delete(source);
+            File.Delete(output);
+            File.Delete(opened);
+        }
+    }
+
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

@@ -1464,10 +1464,13 @@ internal static partial class PdfEngineIntegration
     /// <summary>
     /// Opens a certificate-encrypted PDF with the first certificate whose private key unlocks it and
     /// writes a decrypted working copy. Returns false when none of the certificates can open it.
+    /// <paramref name="keyFor"/> gives the key of a certificate that comes without one, such as a smart card's, which
+    /// decrypts where it is kept.
     /// </summary>
     internal static bool TryRemoveCertificateEncryption(string sourcePath, string destinationPath,
         IEnumerable<System.Security.Cryptography.X509Certificates.X509Certificate2> certificates,
-        out OpenedProtection recipient)
+        out OpenedProtection recipient,
+        Func<System.Security.Cryptography.X509Certificates.X509Certificate2, System.Security.Cryptography.RSA?>? keyFor = null)
     {
         recipient = OpenedProtection.ForRecipient(PdfAccess.Refused(PdfAccess.UnreadablePermissions));
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
@@ -1476,9 +1479,14 @@ internal static partial class PdfEngineIntegration
         byte[] source = File.ReadAllBytes(sourcePath);
         foreach (var certificate in certificates)
         {
-            if (!certificate.HasPrivateKey) continue;
+            System.Security.Cryptography.RSA? key = certificate.HasPrivateKey ? null : keyFor?.Invoke(certificate);
+            if (!certificate.HasPrivateKey && key is null) continue;
             PdfDocument document;
-            try { document = PdfDocument.OpenWithCompatibilityRecovery(source, certificate); }
+            try
+            {
+                document = key is null ? PdfDocument.OpenWithCompatibilityRecovery(source, certificate)
+                    : PdfDocument.OpenWithCompatibilityRecovery(source, certificate, key);
+            }
             catch (Exception exception) when (exception is System.Security.Cryptography.CryptographicException
                 or ArgumentException or InvalidOperationException or NotSupportedException)
             {

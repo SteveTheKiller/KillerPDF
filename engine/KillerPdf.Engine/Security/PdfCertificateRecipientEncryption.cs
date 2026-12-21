@@ -77,11 +77,11 @@ public static class PdfCertificateRecipientEncryption
     /// </summary>
     public static PdfCertificateRecipientMaterial Open(
         IEnumerable<ReadOnlyMemory<byte>> recipientBlocks,
-        X509Certificate2 recipient, int fileKeyLength, bool encryptMetadata = true)
+        X509Certificate2 recipient, int fileKeyLength, bool encryptMetadata = true, RSA? recipientKey = null)
     {
         ArgumentNullException.ThrowIfNull(recipientBlocks);
         ArgumentNullException.ThrowIfNull(recipient);
-        if (!recipient.HasPrivateKey)
+        if (!recipient.HasPrivateKey && recipientKey is null)
             throw new ArgumentException(
                 "The recipient certificate must include its private key.", nameof(recipient));
         ReadOnlyMemory<byte>[] blocks = [.. recipientBlocks.Select(block =>
@@ -102,7 +102,16 @@ public static class PdfCertificateRecipientEncryption
             {
                 var envelope = new EnvelopedCms();
                 envelope.Decode(block.Span);
-                envelope.Decrypt(new X509Certificate2Collection(recipient));
+                if (recipientKey is null)
+                    envelope.Decrypt(new X509Certificate2Collection(recipient));
+                else
+                {
+                    // A key held outside the certificate opens the block addressed to that certificate.
+                    RecipientInfo addressed = envelope.RecipientInfos.Cast<RecipientInfo>()
+                        .FirstOrDefault(info => AddressedTo(info.RecipientIdentifier, recipient))
+                        ?? throw new CryptographicException("The block is not addressed to this certificate.");
+                    envelope.Decrypt(addressed, recipientKey);
+                }
                 payload = envelope.ContentInfo.Content;
                 break;
             }
@@ -124,6 +133,16 @@ public static class PdfCertificateRecipientEncryption
             DeriveFileKey(seed, blocks, fileKeyLength, encryptMetadata),
             Array.AsReadOnly(blocks), permissions);
     }
+
+    private static bool AddressedTo(SubjectIdentifier identifier, X509Certificate2 certificate) => identifier.Value switch
+    {
+        // Both names come from the same decoder, so a name written as UTF8String still matches; re-encoding would not.
+        System.Security.Cryptography.Xml.X509IssuerSerial issued => string.Equals(issued.IssuerName, certificate.IssuerName.Name, StringComparison.Ordinal)
+            && string.Equals(issued.SerialNumber, certificate.SerialNumber, StringComparison.OrdinalIgnoreCase),
+        string keyId => certificate.Extensions.OfType<X509SubjectKeyIdentifierExtension>()
+            .Any(extension => string.Equals(extension.SubjectKeyIdentifier, keyId, StringComparison.OrdinalIgnoreCase)),
+        _ => false
+    };
 
     private static byte[] DeriveFileKey(byte[] seed,
         IEnumerable<ReadOnlyMemory<byte>> recipientBlocks, int fileKeyLength,

@@ -92,7 +92,7 @@ namespace KillerPDF.Features
                 con.WriteLine("Could not protect the document: " + ex.Message);
                 return 1;
             }
-            con.WriteLine($"Protected with AES-256 {(recipients.Count > 0 ? $"for {recipients.Count} certificate holders" : "passwords")}"
+            con.WriteLine($"Protected with AES-256 {(recipients.Count > 0 ? $"for {recipients.Count} certificate holder{(recipients.Count == 1 ? "" : "s")}" : "passwords")}"
                 + $" (allows {(allow.Count == 0 ? "nothing" : string.Join(", ", allow.Order()))}) -> {output}");
             return 0;
         }

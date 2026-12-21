@@ -25,6 +25,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, right-clicking a text box, or pressing the Menu key or Shift+F10 in one, opens Cut, Copy, Paste and Select All, as on Windows, instead of the menu of whatever is behind the box.
 - On Linux, `killerpdf -- file.pdf` opens the file instead of printing the help.
 - On Linux, Ctrl+Shift+X opens Guided tasks and Ctrl+Shift+M opens Macros, instead of doing nothing or cutting a selected picture.
+- On Linux, a PDF encrypted for a smart card's certificate opens after you type the card's PIN, and the key never leaves the card. When no certificate can open it, the message no longer mentions a Windows certificate store.
+- `protect --recipients` with one certificate says "for 1 certificate holder".
 - On Linux, logging out or ending the app with a plain kill asks about unsaved changes, as a Windows logout does, instead of losing them.
 - On Linux, Ctrl with the wheel zooms. Shift with the wheel, a wheel tilted sideways and a sideways touchpad swipe move the page across.
 - The Find bar moves below a tool's options instead of hiding behind them, and stays whole when the window gets narrower.

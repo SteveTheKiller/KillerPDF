@@ -18,8 +18,9 @@ internal static class WindowsCertificateStore
     /// <summary>The certificates a document can be protected for. Their keys stay where they are.</summary>
     public static IReadOnlyList<X509Certificate2> ListEncryptionCertificates() => Nss.Certificates(PdfEngineIntegration.CanEncryptForRecipient);
 
-    /// <summary>The same ones with their private keys, to open a document protected for one of them. A card keeps its key, so its certificate is left out.</summary>
-    public static IReadOnlyList<X509Certificate2> ListDecryptionCertificates() => [.. ListEncryptionCertificates().Select(Nss.WithPrivateKey).OfType<X509Certificate2>()];
+    /// <summary>The same ones, to open a document protected for one of them. Their keys stay where they are, a card's
+    /// included, and decrypt there (StoreKeys.ForDecryption).</summary>
+    public static IReadOnlyList<X509Certificate2> ListDecryptionCertificates() => ListEncryptionCertificates();
 
     private static bool CanSign(X509Certificate2 cert) =>
         cert.Extensions.OfType<X509KeyUsageExtension>().FirstOrDefault() is not { } use
@@ -36,6 +37,9 @@ internal sealed class StoreCertificateProvider(X509Certificate2 cert) : ICertifi
 /// <summary>The key a store certificate signs with. It signs inside the store or the card and is never read out.</summary>
 internal static class StoreKeys
 {
+    /// <summary>The key that opens a document protected for a store certificate, held where the store keeps it.</summary>
+    internal static RSA? ForDecryption(X509Certificate2 cert) => cert.HasPrivateKey ? null : Nss.DecryptionKey(cert);
+
     private static readonly ConditionalWeakTable<X509Certificate2, AsymmetricAlgorithm> Found = [];
 
     internal static AsymmetricAlgorithm? For(X509Certificate2 cert)
@@ -58,10 +62,6 @@ internal static unsafe partial class Nss
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Item { public int Type; public byte* Data; public uint Length; public readonly ReadOnlySpan<byte> Bytes => new(Data, (int)Length); }
-
-    // SECKEYEncryptedPrivateKeyInfo: the memory it is in, how it is encrypted, and the key.
-    [StructLayout(LayoutKind.Sequential)]
-    private struct EncryptedKey { public nint Arena; public Item Algorithm, Parameters, Data; }
 
     internal static IReadOnlyList<X509Certificate2> Certificates(Func<X509Certificate2, bool> wanted)
     {
@@ -112,44 +112,32 @@ internal static unsafe partial class Nss
         return null;
     }
 
-    /// <summary>The certificate with a copy of its private key, or null when the store does not hand the key out.</summary>
-    internal static X509Certificate2? WithPrivateKey(X509Certificate2 cert)
+    /// <summary>The RSA key that opens a document protected for the certificate. It decrypts in the store or on the card,
+    /// and the key itself never leaves; null when the store has none.</summary>
+    internal static RSA? DecryptionKey(X509Certificate2 cert)
     {
+        if (cert.GetRSAPublicKey() is not { } rsa) return null;
         nint key = FindKey(cert);
-        if (key == 0) return null;
-        // The library hands a key out only encrypted, so it is wrapped with a password made up here and used once.
-        byte[] secret = System.Text.Encoding.ASCII.GetBytes(Convert.ToHexString(RandomNumberGenerator.GetBytes(24)));
-        try
+        if (key != 0) return new StoreRsa(key, rsa);
+        rsa.Dispose();
+        return null;
+    }
+
+    /// <summary>Undoes PKCS #1 v1.5 encryption with a key in the store or on a card.</summary>
+    internal static byte[] Decrypt(nint key, ReadOnlySpan<byte> data)
+    {
+        lock (Gate)
         {
-            lock (Gate)
+            byte[] plain = new byte[data.Length];
+            fixed (byte* to = plain)
+            fixed (byte* from = data)
             {
-                fixed (byte* at = secret)
-                fixed (byte* aes = (ReadOnlySpan<byte>)[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x2A])   // AES-256 in CBC mode
-                {
-                    Item password = new() { Data = at, Length = (uint)secret.Length }, cipher = new() { Data = aes, Length = 9 };
-                    nint slot = PK11_GetSlotFromPrivateKey(key);
-                    var sealed_ = (EncryptedKey*)PK11_ExportEncryptedPrivKeyInfo(slot, SECOID_FindOIDTag(&cipher), &password, key, 2000, 0);
-                    PK11_FreeSlot(slot);
-                    if (sealed_ == null) return null;
-                    var der = new AsnWriter(AsnEncodingRules.DER);
-                    using (der.PushSequence())
-                    {
-                        using (der.PushSequence())
-                        {
-                            der.WriteEncodedValue([0x06, (byte)sealed_->Algorithm.Length, .. sealed_->Algorithm.Bytes]);
-                            der.WriteEncodedValue(sealed_->Parameters.Bytes);
-                        }
-                        der.WriteOctetString(sealed_->Data.Bytes);
-                    }
-                    PORT_FreeArena(sealed_->Arena, 1);
-                    using var rsa = RSA.Create();
-                    rsa.ImportEncryptedPkcs8PrivateKey(secret, der.Encode(), out _);
-                    return cert.CopyWithPrivateKey(rsa);
-                }
+                uint length = 0;
+                if (PK11_PrivDecryptPKCS1(key, to, &length, (uint)plain.Length, from, (uint)data.Length) != 0)
+                    throw new CryptographicException("The certificate store or card could not decrypt.");
+                return plain[..(int)length];
             }
         }
-        catch (Exception bad) when (bad is CryptographicException or AsnContentException or ArgumentException or InvalidOperationException) { return null; }
-        finally { SECKEY_DestroyPrivateKey(key); }
     }
 
     internal static void Forget(nint key) => SECKEY_DestroyPrivateKey(key);
@@ -269,16 +257,13 @@ internal static unsafe partial class Nss
     [LibraryImport(Library)] private static partial int PK11_SignatureLen(nint key);
     [LibraryImport(Library)] private static partial int PK11_Sign(nint key, Item* signature, Item* hash);
     [LibraryImport(Library)] private static partial void SECKEY_DestroyPrivateKey(nint key);
-    [LibraryImport(Library)] private static partial nint PK11_GetSlotFromPrivateKey(nint key);
+    [LibraryImport(Library)] private static partial int PK11_PrivDecryptPKCS1(nint key, byte* data, uint* length, uint maximum, byte* encrypted, uint encryptedLength);
     [LibraryImport(Library)] private static partial void PK11_FreeSlot(nint slot);
-    [LibraryImport(Library)] private static partial nint PK11_ExportEncryptedPrivKeyInfo(nint slot, int cipher, Item* password, nint key, int rounds, nint context);
-    [LibraryImport("libnssutil3.so", EntryPoint = "SECOID_FindOIDTag_Util")] private static partial int SECOID_FindOIDTag(Item* oid);
     [LibraryImport(Library)] private static partial nint PK11_GetAllTokens(CULong mechanism, int writable, int loadCerts, nint context);
     [LibraryImport(Library)] private static partial nint PK11_ListCertsInSlot(nint slot);
     [LibraryImport(Library)] private static partial void PK11_FreeSlotList(nint slots);
     [LibraryImport(Library)] private static partial int PK11_NeedLogin(nint slot);
     [LibraryImport(Library)] private static partial int PK11_IsLoggedIn(nint slot, nint context);
-    [LibraryImport("libnssutil3.so", EntryPoint = "PORT_FreeArena_Util")] private static partial void PORT_FreeArena(nint arena, int wipe);
     [LibraryImport("libnssutil3.so", StringMarshalling = StringMarshalling.Utf8)] private static partial nint PORT_Strdup_Util(string text);
 }
 
@@ -295,6 +280,15 @@ internal sealed class StoreRsa : RSA
         includePrivateParameters ? throw new CryptographicException("The private key stays in the certificate store.") : _public.ExportParameters(false);
     public override void ImportParameters(RSAParameters parameters) => throw new NotSupportedException();
     public override bool VerifyHash(byte[] hash, byte[] signature, HashAlgorithmName hashAlgorithm, RSASignaturePadding padding) => _public.VerifyHash(hash, signature, hashAlgorithm, padding);
+    public override byte[] Encrypt(byte[] data, RSAEncryptionPadding padding) => _public.Encrypt(data, padding);
+
+    public override byte[] Decrypt(byte[] data, RSAEncryptionPadding padding)
+    {
+        if (padding != RSAEncryptionPadding.Pkcs1) throw new CryptographicException("The certificate store decrypts with PKCS #1 padding only.");
+        byte[] plain = Nss.Decrypt(_key, data);
+        GC.KeepAlive(this);
+        return plain;
+    }
 
     public override byte[] SignHash(byte[] hash, HashAlgorithmName hashAlgorithm, RSASignaturePadding padding)
     {

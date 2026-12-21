@@ -172,7 +172,7 @@ internal sealed class PdfStandardSecurityHandler
     }
 
     internal static PdfStandardSecurityHandler CreateCertificate(
-        PdfDictionary encryption, X509Certificate2 recipient)
+        PdfDictionary encryption, X509Certificate2 recipient, RSA? recipientKey = null)
     {
         ArgumentNullException.ThrowIfNull(encryption);
         ArgumentNullException.ThrowIfNull(recipient);
@@ -202,7 +202,7 @@ internal sealed class PdfStandardSecurityHandler
             : ReadEncryptMetadata(encryption);
         PdfCertificateRecipientMaterial material =
             PdfCertificateRecipientEncryption.Open(
-                blocks, recipient, fileKeyLength, encryptMetadata);
+                blocks, recipient, fileKeyLength, encryptMetadata, recipientKey);
         CryptMethod stringMethod, streamMethod, embeddedFileMethod;
         IReadOnlyDictionary<string, CryptMethod>? cryptFilters;
         if (version == 2)

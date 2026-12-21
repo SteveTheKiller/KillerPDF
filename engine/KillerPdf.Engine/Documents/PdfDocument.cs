@@ -6,6 +6,7 @@ using KillerPdf.Engine.Parsing;
 using KillerPdf.Engine.Syntax;
 using KillerPdf.Engine.Security;
 using KillerPdf.Engine.Writing;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
@@ -401,8 +402,21 @@ public sealed partial class PdfDocument
         return AuthenticateCertificate(document, recipient);
     }
 
+    /// <summary>
+    /// As above, with the recipient's private key held outside the certificate, such as on a smart card that decrypts
+    /// but never gives the key up.
+    /// </summary>
+    public static PdfDocument OpenWithCompatibilityRecovery(
+        ReadOnlyMemory<byte> source, X509Certificate2 recipient, RSA recipientKey)
+    {
+        ArgumentNullException.ThrowIfNull(recipient);
+        ArgumentNullException.ThrowIfNull(recipientKey);
+        PdfDocument document = OpenWithCompatibilityRecovery(source);
+        return AuthenticateCertificate(document, recipient, recipientKey);
+    }
+
     private static PdfDocument AuthenticateCertificate(
-        PdfDocument document, X509Certificate2 recipient)
+        PdfDocument document, X509Certificate2 recipient, RSA? recipientKey = null)
     {
         if (!document.CrossReferences.TryGetTrailerValue(
                 new PdfName("Encrypt"u8), out PdfObject? encryptionValue))
@@ -411,7 +425,7 @@ public sealed partial class PdfDocument
             encryptionValue, out int? encryptionObjectNumber);
         document._encryptionObjectNumber = encryptionObjectNumber;
         PdfDictionary resolved = document.ResolveEncryptionDependencies(encryption);
-        document._security = PdfStandardSecurityHandler.CreateCertificate(resolved, recipient);
+        document._security = PdfStandardSecurityHandler.CreateCertificate(resolved, recipient, recipientKey);
         document._securityDictionary = resolved;
         document._objects.Clear();
         document._objectStreams.Clear();

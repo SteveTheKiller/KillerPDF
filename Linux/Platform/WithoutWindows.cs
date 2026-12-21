@@ -20,6 +20,9 @@ internal static class WithoutWindows
     {
         string plain = System.Text.RegularExpressions.Regex.Replace(text.Replace("Windows-", ""), @"( (systému|systemu|sistema|de|di|do|của|של))? ?Windows", "").Trim()
             .Replace("来自 ", "来自").Replace("來自 ", "來自");   // Chinese puts a space beside a Latin name only
+        // Chinese and Japanese put a space beside a Latin name only, so the space where it was goes with it.
+        plain = System.Text.RegularExpressions.Regex.Replace(plain,
+            @"(?<=[\p{IsCJKUnifiedIdeographs}\p{IsHiragana}\p{IsKatakana}、，。]) (?=[\p{IsCJKUnifiedIdeographs}\p{IsHiragana}\p{IsKatakana}])", "");
         return plain.Length == 0 ? text : char.ToUpper(plain[0]) + plain[1..];
     }
 

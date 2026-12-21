@@ -89,6 +89,78 @@ public sealed class PdfCertificateRecipientEncryptionTests
         Assert.Throws<CryptographicException>(() => PdfDocument.Open(bytes, denied));
     }
 
+    [Fact]
+    public void AKeyThatOnlyDecryptsOpensThePdfForItsCertificate()
+    {
+        // A smart card keeps its key: the certificate has none, and the key decrypts but never leaves.
+        using X509Certificate2 holder = Certificate("CN=Card holder");
+        using X509Certificate2 other = Certificate("CN=Someone else");
+        using var certificate = X509CertificateLoader.LoadCertificate(holder.RawData);
+        using var card = new DecryptOnlyRsa(holder.GetRSAPrivateKey()!);
+        using var wrongCard = new DecryptOnlyRsa(other.GetRSAPrivateKey()!);
+        byte[] bytes = new PdfDocumentBuilder()
+            .SetCertificateEncryption(new PdfCertificateEncryptionOptions { Recipients = [holder] })
+            .AddPage(300, 400, new PdfContentStreamBuilder().BeginText()
+                .SetFont(PdfStandardFont.Helvetica, 12).MoveText(20, 30)
+                .ShowLatin1Text("card secret").EndText())
+            .Build();
+
+        Assert.False(certificate.HasPrivateKey);
+        PdfDocument opened = PdfDocument.OpenWithCompatibilityRecovery(bytes, certificate, card);
+
+        Assert.True(opened.IsDecrypted);
+        Assert.Equal("card secret", new PdfPageContentReader(opened).Read(0).Text);
+        Assert.True(card.Decrypted);
+        Assert.Throws<CryptographicException>(() => PdfDocument.OpenWithCompatibilityRecovery(bytes, certificate, wrongCard));
+    }
+
+    [Fact]
+    public void AKeyThatOnlyDecryptsOpensThePdfWhenTheCertificateNameIsWrittenAsUtf8()
+    {
+        // OpenSSL and most card issuers write names as UTF8String, where .NET picks PrintableString.
+        var name = new System.Formats.Asn1.AsnWriter(System.Formats.Asn1.AsnEncodingRules.DER);
+        using (name.PushSequence())
+        using (name.PushSetOf())
+        using (name.PushSequence())
+        {
+            name.WriteObjectIdentifier("2.5.4.3");
+            name.WriteCharacterString(System.Formats.Asn1.UniversalTagNumber.UTF8String, "Card holder");
+        }
+        using RSA key = RSA.Create(2048);
+        using X509Certificate2 holder = new CertificateRequest(new X500DistinguishedName(name.Encode()), key,
+            HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)
+            .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(30));
+        using var certificate = X509CertificateLoader.LoadCertificate(holder.RawData);
+        using var card = new DecryptOnlyRsa(holder.GetRSAPrivateKey()!);
+        byte[] bytes = new PdfDocumentBuilder()
+            .SetCertificateEncryption(new PdfCertificateEncryptionOptions { Recipients = [holder] })
+            .AddPage(300, 400, new PdfContentStreamBuilder().BeginText()
+                .SetFont(PdfStandardFont.Helvetica, 12).MoveText(20, 30)
+                .ShowLatin1Text("utf8 card").EndText())
+            .Build();
+
+        PdfDocument opened = PdfDocument.OpenWithCompatibilityRecovery(bytes, certificate, card);
+
+        Assert.Equal("utf8 card", new PdfPageContentReader(opened).Read(0).Text);
+    }
+
+    /// <summary>An RSA key that decrypts with PKCS #1 and refuses to give up its private parts, as a card's does.</summary>
+    private sealed class DecryptOnlyRsa(RSA inner) : RSA
+    {
+        internal bool Decrypted { get; private set; }
+        public override int KeySize { get => inner.KeySize; set => throw new NotSupportedException(); }
+        public override KeySizes[] LegalKeySizes => inner.LegalKeySizes;
+        public override RSAParameters ExportParameters(bool includePrivateParameters) =>
+            includePrivateParameters ? throw new CryptographicException("The key stays on the card.") : inner.ExportParameters(false);
+        public override void ImportParameters(RSAParameters parameters) => throw new NotSupportedException();
+        public override byte[] Decrypt(byte[] data, RSAEncryptionPadding padding)
+        {
+            Decrypted = true;
+            return inner.Decrypt(data, padding);
+        }
+        protected override void Dispose(bool disposing) { if (disposing) inner.Dispose(); base.Dispose(disposing); }
+    }
+
     private static X509Certificate2 Certificate(string subject)
     {
         using RSA key = RSA.Create(2048);
