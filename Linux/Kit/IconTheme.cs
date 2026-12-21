@@ -17,9 +17,18 @@ internal sealed class MimeIcons
         foreach (string line in globs2)
         {
             if (line.Length == 0 || line[0] == '#') continue;
-            string[] parts = line.Split(':');
+            string[] parts = line.Split(':', 3);
             if (parts.Length < 3 || !int.TryParse(parts[0], out int weight)) continue;
-            made._globs.Add((weight, parts[1], parts[2], parts.Length > 3 && parts[3].Split(',').Contains("cs")));
+            // A pattern may hold a ':' of its own, so the last field is flags only when it is nothing but flags ("cs").
+            string pattern = parts[2];
+            bool exact = false;
+            int last = pattern.LastIndexOf(':');
+            if (last >= 0 && pattern[(last + 1)..].Split(',').All(flag => flag == "cs"))
+            {
+                exact = true;
+                pattern = pattern[..last];
+            }
+            made._globs.Add((weight, parts[1], pattern, exact));
         }
         foreach (string line in genericIcons)
         {
