@@ -133,9 +133,13 @@ internal static unsafe partial class Nss
             fixed (byte* from = data)
             {
                 uint length = 0;
-                if (PK11_PrivDecryptPKCS1(key, to, &length, (uint)plain.Length, from, (uint)data.Length) != 0)
-                    throw new CryptographicException("The certificate store or card could not decrypt.");
-                return plain[..(int)length];
+                try
+                {
+                    if (PK11_PrivDecryptPKCS1(key, to, &length, (uint)plain.Length, from, (uint)data.Length) != 0)
+                        throw new CryptographicException("The certificate store or card could not decrypt.");
+                    return plain[..(int)length];
+                }
+                finally { CryptographicOperations.ZeroMemory(plain); }   // the file's key seed, which the caller gets its own copy of
             }
         }
     }

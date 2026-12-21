@@ -172,7 +172,7 @@ internal sealed class PdfStandardSecurityHandler
     }
 
     internal static PdfStandardSecurityHandler CreateCertificate(
-        PdfDictionary encryption, X509Certificate2 recipient, RSA? recipientKey = null)
+        PdfDictionary encryption, X509Certificate2 recipient, Func<RSA?>? recipientKey = null)
     {
         ArgumentNullException.ThrowIfNull(encryption);
         ArgumentNullException.ThrowIfNull(recipient);

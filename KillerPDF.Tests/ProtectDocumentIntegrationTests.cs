@@ -167,6 +167,55 @@ public sealed class ProtectDocumentIntegrationTests
         }
     }
 
+    [Fact]
+    public void OnlyTheCardTheFileIsForIsAskedForItsKeyAndTheKeyIsLetGo()
+    {
+        // Asking a card for its key can ask for its PIN, and a key it gives holds a handle on the card until it is disposed.
+        string source = TempPdf("cards-source");
+        string output = TempPdf("cards-output");
+        string opened = TempPdf("cards-opened");
+        using X509Certificate2 holder = Certificate("CN=KillerPDF card holder");
+        using X509Certificate2 stranger = Certificate("CN=KillerPDF other card");
+        using X509Certificate2 card = X509CertificateLoader.LoadCertificate(holder.RawData);
+        using X509Certificate2 otherCard = X509CertificateLoader.LoadCertificate(stranger.RawData);
+        var asked = new System.Collections.Generic.List<string>();
+        var given = new System.Collections.Generic.List<CardKey>();
+        try
+        {
+            File.WriteAllBytes(source, Source("cards copy"));
+            PdfEngineIntegration.ProtectForRecipients(source, output,
+                new PdfCertificateEncryptionOptions { Recipients = [holder] }, allowSignatureInvalidation: false);
+
+            Assert.True(PdfEngineIntegration.TryRemoveCertificateEncryption(output, opened, [otherCard, card], out _, certificate =>
+            {
+                asked.Add(certificate.Subject);
+                var key = new CardKey((certificate.Thumbprint == holder.Thumbprint ? holder : stranger).GetRSAPrivateKey()!);
+                given.Add(key);
+                return key;
+            }));
+            Assert.Equal([card.Subject], asked);
+            Assert.All(given, key => Assert.True(key.LetGo));
+        }
+        finally
+        {
+            File.Delete(source);
+            File.Delete(output);
+            File.Delete(opened);
+        }
+    }
+
+    private sealed class CardKey(RSA inner) : RSA
+    {
+        internal bool LetGo { get; private set; }
+        public override int KeySize { get => inner.KeySize; set => throw new NotSupportedException(); }
+        public override KeySizes[] LegalKeySizes => inner.LegalKeySizes;
+        public override RSAParameters ExportParameters(bool includePrivateParameters) =>
+            includePrivateParameters ? throw new CryptographicException("The key stays on the card.") : inner.ExportParameters(false);
+        public override void ImportParameters(RSAParameters parameters) => throw new NotSupportedException();
+        public override byte[] Decrypt(byte[] data, RSAEncryptionPadding padding) => inner.Decrypt(data, padding);
+        protected override void Dispose(bool disposing) { if (disposing) { LetGo = true; inner.Dispose(); } base.Dispose(disposing); }
+    }
+
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

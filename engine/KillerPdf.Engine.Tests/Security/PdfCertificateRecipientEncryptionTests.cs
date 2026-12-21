@@ -106,12 +106,30 @@ public sealed class PdfCertificateRecipientEncryptionTests
             .Build();
 
         Assert.False(certificate.HasPrivateKey);
-        PdfDocument opened = PdfDocument.OpenWithCompatibilityRecovery(bytes, certificate, card);
+        PdfDocument opened = PdfDocument.OpenWithCompatibilityRecovery(bytes, certificate, () => card);
 
         Assert.True(opened.IsDecrypted);
         Assert.Equal("card secret", new PdfPageContentReader(opened).Read(0).Text);
         Assert.True(card.Decrypted);
-        Assert.Throws<CryptographicException>(() => PdfDocument.OpenWithCompatibilityRecovery(bytes, certificate, wrongCard));
+        Assert.Throws<CryptographicException>(() => PdfDocument.OpenWithCompatibilityRecovery(bytes, certificate, () => wrongCard));
+    }
+
+    [Fact]
+    public void ACardIsAskedForItsKeyOnlyWhenTheFileIsAddressedToItsCertificate()
+    {
+        // Asking a card for its key can ask for its PIN, so a card the file was not encrypted for is never asked.
+        using X509Certificate2 holder = Certificate("CN=Card holder");
+        using X509Certificate2 other = Certificate("CN=Someone else");
+        using var otherCertificate = X509CertificateLoader.LoadCertificate(other.RawData);
+        using var otherCard = new DecryptOnlyRsa(other.GetRSAPrivateKey()!);
+        byte[] bytes = new PdfDocumentBuilder()
+            .SetCertificateEncryption(new PdfCertificateEncryptionOptions { Recipients = [holder] })
+            .AddPage(300, 400, new PdfContentStreamBuilder())
+            .Build();
+        bool asked = false;
+
+        Assert.Throws<CryptographicException>(() => PdfDocument.OpenWithCompatibilityRecovery(bytes, otherCertificate, () => { asked = true; return otherCard; }));
+        Assert.False(asked);
     }
 
     [Fact]
@@ -139,7 +157,7 @@ public sealed class PdfCertificateRecipientEncryptionTests
                 .ShowLatin1Text("utf8 card").EndText())
             .Build();
 
-        PdfDocument opened = PdfDocument.OpenWithCompatibilityRecovery(bytes, certificate, card);
+        PdfDocument opened = PdfDocument.OpenWithCompatibilityRecovery(bytes, certificate, () => card);
 
         Assert.Equal("utf8 card", new PdfPageContentReader(opened).Read(0).Text);
     }

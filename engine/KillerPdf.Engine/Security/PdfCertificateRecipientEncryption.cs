@@ -77,7 +77,7 @@ public static class PdfCertificateRecipientEncryption
     /// </summary>
     public static PdfCertificateRecipientMaterial Open(
         IEnumerable<ReadOnlyMemory<byte>> recipientBlocks,
-        X509Certificate2 recipient, int fileKeyLength, bool encryptMetadata = true, RSA? recipientKey = null)
+        X509Certificate2 recipient, int fileKeyLength, bool encryptMetadata = true, Func<RSA?>? recipientKey = null)
     {
         ArgumentNullException.ThrowIfNull(recipientBlocks);
         ArgumentNullException.ThrowIfNull(recipient);
@@ -96,6 +96,9 @@ public static class PdfCertificateRecipientEncryption
                 "At least one recipient block is required.", nameof(recipientBlocks));
 
         byte[]? payload = null;
+        // Asked for once, and only when a block is addressed to the certificate: getting a card's key can ask for its PIN.
+        RSA? key = null;
+        bool asked = false;
         foreach (ReadOnlyMemory<byte> block in blocks)
         {
             try
@@ -110,7 +113,8 @@ public static class PdfCertificateRecipientEncryption
                     RecipientInfo addressed = envelope.RecipientInfos.Cast<RecipientInfo>()
                         .FirstOrDefault(info => AddressedTo(info.RecipientIdentifier, recipient))
                         ?? throw new CryptographicException("The block is not addressed to this certificate.");
-                    envelope.Decrypt(addressed, recipientKey);
+                    if (!asked) (key, asked) = (recipientKey(), true);
+                    envelope.Decrypt(addressed, key ?? throw new CryptographicException("No key was given for this certificate."));
                 }
                 payload = envelope.ContentInfo.Content;
                 break;

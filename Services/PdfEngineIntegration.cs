@@ -1479,19 +1479,20 @@ internal static partial class PdfEngineIntegration
         byte[] source = File.ReadAllBytes(sourcePath);
         foreach (var certificate in certificates)
         {
-            System.Security.Cryptography.RSA? key = certificate.HasPrivateKey ? null : keyFor?.Invoke(certificate);
-            if (!certificate.HasPrivateKey && key is null) continue;
+            if (!certificate.HasPrivateKey && keyFor is null) continue;
             PdfDocument document;
+            System.Security.Cryptography.RSA? key = null;   // a card's key holds a handle on the card until it is disposed
             try
             {
-                document = key is null ? PdfDocument.OpenWithCompatibilityRecovery(source, certificate)
-                    : PdfDocument.OpenWithCompatibilityRecovery(source, certificate, key);
+                document = certificate.HasPrivateKey ? PdfDocument.OpenWithCompatibilityRecovery(source, certificate)
+                    : PdfDocument.OpenWithCompatibilityRecovery(source, certificate, () => key = keyFor!(certificate));
             }
             catch (Exception exception) when (exception is System.Security.Cryptography.CryptographicException
                 or ArgumentException or InvalidOperationException or NotSupportedException)
             {
                 continue;   // not a recipient, or a key that cannot decrypt; try the next one
             }
+            finally { key?.Dispose(); }
             // The working copy is decrypted so it can be shown; the recipient's sealed permissions decide
             // what the app then lets it do, and they stay with the tab because no file read gives them back.
             recipient = OpenedProtection.ForRecipient(

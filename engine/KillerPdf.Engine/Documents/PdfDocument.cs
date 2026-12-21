@@ -404,10 +404,11 @@ public sealed partial class PdfDocument
 
     /// <summary>
     /// As above, with the recipient's private key held outside the certificate, such as on a smart card that decrypts
-    /// but never gives the key up.
+    /// but never gives the key up. <paramref name="recipientKey"/> is asked only once a recipient block addressed to the
+    /// certificate is found, since getting a card's key can ask for its PIN.
     /// </summary>
     public static PdfDocument OpenWithCompatibilityRecovery(
-        ReadOnlyMemory<byte> source, X509Certificate2 recipient, RSA recipientKey)
+        ReadOnlyMemory<byte> source, X509Certificate2 recipient, Func<RSA?> recipientKey)
     {
         ArgumentNullException.ThrowIfNull(recipient);
         ArgumentNullException.ThrowIfNull(recipientKey);
@@ -416,7 +417,7 @@ public sealed partial class PdfDocument
     }
 
     private static PdfDocument AuthenticateCertificate(
-        PdfDocument document, X509Certificate2 recipient, RSA? recipientKey = null)
+        PdfDocument document, X509Certificate2 recipient, Func<RSA?>? recipientKey = null)
     {
         if (!document.CrossReferences.TryGetTrailerValue(
                 new PdfName("Encrypt"u8), out PdfObject? encryptionValue))
