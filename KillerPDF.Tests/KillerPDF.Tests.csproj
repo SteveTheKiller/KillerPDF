@@ -47,6 +47,7 @@
     <Compile Include="..\Linux\Platform\DefaultPdfOffer.cs" Link="Linux\DefaultPdfOffer.cs" />
     <Compile Include="..\Linux\Platform\PortableData.cs" Link="Linux\PortableData.cs" />
     <Compile Include="..\Linux\Platform\ScanChoices.cs" Link="Linux\ScanChoices.cs" />
+    <Compile Include="..\Linux\Platform\PrinterSides.cs" Link="Linux\PrinterSides.cs" />
     <Compile Include="..\Models\EditingTypes.cs" Link="Models\EditingTypes.cs" />
     <Compile Include="..\Models\UndoTypes.cs" Link="Models\UndoTypes.cs" />
     <Compile Include="..\Models\RedactionMark.cs" Link="Models\RedactionMark.cs" />

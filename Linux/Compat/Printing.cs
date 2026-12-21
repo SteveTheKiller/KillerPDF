@@ -135,7 +135,7 @@ public sealed class PrintCapabilities
             if (slash <= 0 || colon < slash) continue;
             string[] choices = line[(colon + 2)..].Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             string key = line[..slash].Trim();
-            if (!WindowsOwn.Contains(key) && choices.Length > 1 && key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'))
+            if (!WindowsOwn.Contains(key) && !KillerPDF.PrinterSides.IsSides(key) && choices.Length > 1 && key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'))
                 made.Options.Add(new(key, line[(slash + 1)..colon].Trim(), [.. choices.Select(c => c.TrimStart('*'))],
                     choices.FirstOrDefault(c => c[0] == '*')?.TrimStart('*') ?? choices[0]) { ChoiceLabels = labels.GetValueOrDefault(key) ?? new() });
             switch (key)
@@ -153,10 +153,12 @@ public sealed class PrintCapabilities
                 case "InputSlot":
                     made.InputBinCapability.AddRange(choices.Select(c => new InputBin(c.TrimStart('*'))));
                     break;
-                case "Duplex" when choices.Any(c => c.TrimStart('*') == "DuplexNoTumble"):
-                    made.DuplexingCapability.AddRange([Duplexing.TwoSidedLongEdge, Duplexing.TwoSidedShortEdge]);
-                    made.Sides = choices.Contains("*DuplexNoTumble") ? Duplexing.TwoSidedLongEdge : choices.Contains("*DuplexTumble") ? Duplexing.TwoSidedShortEdge : null;
-                    break;
+            }
+            // Two-sided under any name CUPS maps a job's sides to; lp's -o sides=... reaches the printer through it.
+            if (KillerPDF.PrinterSides.Read(key, choices) is { TwoSided: true } sides && made.DuplexingCapability.Count == 1)
+            {
+                made.DuplexingCapability.AddRange([Duplexing.TwoSidedLongEdge, Duplexing.TwoSidedShortEdge]);
+                made.Sides = sides.InUse switch { KillerPDF.PrinterSide.Long => Duplexing.TwoSidedLongEdge, KillerPDF.PrinterSide.Short => Duplexing.TwoSidedShortEdge, _ => null };
             }
         }
         return made;
