@@ -22,6 +22,7 @@ namespace KillerPDF.Features
             if (pos.Count != 2) { con.WriteLine(ThumbnailUsage); return 2; }
             string inPath = Path.GetFullPath(pos[0]), outPath = Path.GetFullPath(pos[1]);
             if (!File.Exists(inPath)) { con.WriteLine($"Input not found: {inPath}"); return 2; }
+            if (PathCase.Same(inPath, outPath)) { con.WriteLine("The thumbnail cannot replace the file it is drawn from."); return 2; }
             int size = DefaultThumbnailSize;
             if (options.TryGetValue("--size", out string? sizeRaw)
                 && (!int.TryParse(sizeRaw.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out size)

@@ -128,6 +128,18 @@ public sealed class CliThumbnailTests : IDisposable
         Assert.Equal(2, Run("--thumbnail", pdf, Path.Combine(folder, "out.png"), "--size", size).ExitCode);
     }
 
+    [Fact]
+    public void AnOutputThatIsTheInputIsBadUsageAndLeavesTheFile()
+    {
+        byte[] bytes = Pdf(200, 300);
+        string pdf = Write("same.pdf", bytes);
+
+        var (exit, output) = Run("--thumbnail", pdf, pdf);
+
+        Assert.True(exit == 2, output);
+        Assert.Equal(bytes, File.ReadAllBytes(pdf));
+    }
+
     private static (int Width, int Height) PngSize(string png)
     {
         byte[] bytes = File.ReadAllBytes(png);
