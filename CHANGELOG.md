@@ -4,7 +4,7 @@ All notable changes to KillerPDF are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.1] - 2026-12-20
+## [2.0.1] - 2026-12-21
 
 2.0.1 fixes the mouse wheel on Linux, and the Find bar hiding behind a tool's options.
 
