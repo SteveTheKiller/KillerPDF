@@ -596,6 +596,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Print_SourceAuto">प्रिंटर का डिफ़ॉल्ट</sys:String>
     <sys:String x:Key="Str_Print_Properties">प्रिंटर गुण...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">इस प्रिंटर में और कोई विकल्प नहीं है।</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">प्रिंटर विकल्प: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">प्रिंटर गुण नहीं खुल सके:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">कागज़</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">लेआउट</sys:String>

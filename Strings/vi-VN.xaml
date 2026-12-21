@@ -595,6 +595,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Print_SourceAuto">Mặc định của máy in</sys:String>
     <sys:String x:Key="Str_Print_Properties">Thuộc tính máy in...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">Máy in này không có tùy chọn nào khác.</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">Tùy chọn máy in: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Không thể mở thuộc tính máy in:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">GIẤY</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">BỐ CỤC</sys:String>

@@ -538,6 +538,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">Privzeto za tiskalnik</sys:String>
     <sys:String x:Key="Str_Print_Properties">Lastnosti tiskalnika...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">Ta tiskalnik nima drugih možnosti.</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">Možnosti tiskalnika: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Lastnosti tiskalnika ni bilo mogoče odpreti:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">PAPIR</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">POSTAVITEV</sys:String>

@@ -1266,6 +1266,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">打印机默认</sys:String>
     <sys:String x:Key="Str_Print_Properties">打印机属性...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">此打印机没有其他选项。</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">打印机选项：{0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">无法打开打印机属性：</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">纸张</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">布局</sys:String>

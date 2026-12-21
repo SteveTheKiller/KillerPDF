@@ -1262,6 +1262,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Print_SourceAuto">প্রিন্টারের ডিফল্ট</sys:String>
     <sys:String x:Key="Str_Print_Properties">প্রিন্টারের বৈশিষ্ট্য...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">এই প্রিন্টারের আর কোনো বিকল্প নেই।</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">প্রিন্টারের বিকল্প: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">প্রিন্টারের বৈশিষ্ট্য খোলা যায়নি:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">কাগজ</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">লেআউট</sys:String>

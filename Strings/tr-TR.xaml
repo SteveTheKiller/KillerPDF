@@ -1262,6 +1262,7 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Print_SourceAuto">Yazıcı varsayılanı</sys:String>
     <sys:String x:Key="Str_Print_Properties">Yazıcı özellikleri...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">Bu yazıcının başka seçeneği yok.</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">Yazıcı seçenekleri: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Yazıcı özellikleri açılamadı:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">KÂĞIT</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">DÜZEN</sys:String>

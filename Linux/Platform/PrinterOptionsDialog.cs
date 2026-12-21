@@ -15,24 +15,36 @@ internal sealed class PrinterOptionsDialog : Window
     internal PrinterOptionsDialog(Window owner, string printer, IReadOnlyList<PrinterOption> options,
         IReadOnlyDictionary<string, string> chosen, Action<ComboBox> style)
     {
-        Title = "KillerPDF - " + printer;
-        Width = 420;
-        SizeToContent = SizeToContent.Height;
+        // "Printer options: PDF", so a printer named like a document still reads as a printer.
+        Title = "KillerPDF - " + string.Format(L("Str_Print_OptionsTitle"), printer);
+        SizeToContent = SizeToContent.WidthAndHeight;
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 
-        var list = new StackPanel();
+        // Two columns, filled across, so an odd last option sits on the left; one option takes one column. Each column is as
+        // wide as its longest choice, with 4 between the boxes.
+        int columns = options.Count > 1 ? 2 : 1;
+        var list = new Grid { ColumnSpacing = 4 };
+        for (int c = 0; c < columns; c++) list.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        for (int r = 0; r < (options.Count + columns - 1) / columns; r++) list.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         foreach (var option in options)
         {
-            list.Children.Add(UiKit.GroupLabel(option.Label));
-            var box = new ComboBox { ItemsSource = option.Choices.Select(option.Show).ToArray(), Margin = new Thickness(0, 3, 0, 8) };
+            var shown = option.Choices.Select(option.Show).ToArray();
+            var box = new ComboBox { ItemsSource = shown, Margin = new Thickness(0, 3, 0, 8), HorizontalAlignment = HorizontalAlignment.Stretch };
             style(box);
+            // A box is as wide as the item shown in it; this keeps it wide enough for any of them, plus its padding and arrow.
+            box.MinWidth = shown.Max(s => { var t = new TextBlock { Text = s, FontSize = box.FontSize, FontFamily = box.FontFamily }; t.Measure(Size.Infinity); return t.DesiredSize.Width; }) + 44;
+            var cell = new StackPanel();
+            cell.Children.Add(UiKit.GroupLabel(option.Label));
+            cell.Children.Add(box);
+            Grid.SetRow(cell, _rows.Count / columns);
+            Grid.SetColumn(cell, _rows.Count % columns);
+            list.Children.Add(cell);
             box.SelectedIndex = Math.Max(0, Array.IndexOf(option.Choices, chosen.TryGetValue(option.Key, out var was) ? was : option.Default));
             System.Windows.Automation.AutomationProperties.SetName(box, option.Label);
-            list.Children.Add(box);
             _rows.Add((option, box));
         }
-        if (options.Count == 0) list.Children.Add(new TextBlock { Text = L("Str_Print_NoPrinterOptions"), TextWrapping = TextWrapping.Wrap, Foreground = UiKit.Brush("MutedTextBrush") });
+        if (options.Count == 0) list.Children.Add(new TextBlock { Text = L("Str_Print_NoPrinterOptions"), TextWrapping = TextWrapping.Wrap, MaxWidth = 300, Foreground = UiKit.Brush("MutedTextBrush") });
         // A printer can list dozens of options: the list scrolls and the buttons stay put.
         var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
         body.Children.Add(new ScrollViewer { Content = list, MaxHeight = 480, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });

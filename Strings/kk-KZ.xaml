@@ -510,6 +510,7 @@ Windows параметрлері - Әдепкі қолданбалар ашыл�
     <sys:String x:Key="Str_Print_SourceAuto">Принтердің әдепкі мәні</sys:String>
     <sys:String x:Key="Str_Print_Properties">Принтер сипаттары...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">Бұл принтерде басқа параметрлер жоқ.</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">Принтер параметрлері: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Принтер сипаттарын ашу мүмкін болмады:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">ҚАҒАЗ</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">ОРНАЛАСУ</sys:String>

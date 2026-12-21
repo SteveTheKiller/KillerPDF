@@ -602,6 +602,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Print_SourceAuto">پرنٹر کی ڈیفالٹ</sys:String>
     <sys:String x:Key="Str_Print_Properties">پرنٹر کی خصوصیات...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">اس پرنٹر کے کوئی اور اختیارات نہیں ہیں۔</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">پرنٹر کے اختیارات: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">پرنٹر کی خصوصیات نہیں کھولی جا سکیں:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">کاغذ</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">ترتیب</sys:String>

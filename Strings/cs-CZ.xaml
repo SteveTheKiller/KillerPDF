@@ -1267,6 +1267,7 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Print_SourceAuto">Výchozí nastavení tiskárny</sys:String>
     <sys:String x:Key="Str_Print_Properties">Vlastnosti tiskárny...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">Tato tiskárna nemá žádné další možnosti.</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">Možnosti tiskárny: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Vlastnosti tiskárny se nepodařilo otevřít:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">PAPÍR</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">ROZVRŽENÍ</sys:String>

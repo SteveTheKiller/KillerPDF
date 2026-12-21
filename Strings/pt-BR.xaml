@@ -616,6 +616,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Print_SourceAuto">Padrão da impressora</sys:String>
     <sys:String x:Key="Str_Print_Properties">Propriedades da impressora...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">Esta impressora não tem outras opções.</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">Opções da impressora: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Não foi possível abrir as propriedades da impressora:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">PAPEL</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">LAYOUT</sys:String>

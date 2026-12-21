@@ -616,6 +616,7 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Print_SourceAuto">Skriverens standard</sys:String>
     <sys:String x:Key="Str_Print_Properties">Skriveregenskaper...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">Denne skriveren har ingen flere alternativer.</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">Skriveralternativer: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Kunne ikke åpne skriveregenskapene:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">PAPIR</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">OPPSETT</sys:String>

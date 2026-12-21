@@ -1284,6 +1284,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">Predeterminado de la impresora</sys:String>
     <sys:String x:Key="Str_Print_Properties">Propiedades de la impresora...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">Esta impresora no tiene más opciones.</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">Opciones de la impresora: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">No se pudieron abrir las propiedades de la impresora:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">PAPEL</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">DISEÑO</sys:String>

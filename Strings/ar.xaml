@@ -602,6 +602,7 @@
     <sys:String x:Key="Str_Print_SourceAuto">الافتراضي للطابعة</sys:String>
     <sys:String x:Key="Str_Print_Properties">خصائص الطابعة...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">لا توجد خيارات أخرى لهذه الطابعة.</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">خيارات الطابعة: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">تعذر فتح خصائص الطابعة:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">الورق</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">التخطيط</sys:String>

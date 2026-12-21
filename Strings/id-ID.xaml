@@ -596,6 +596,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Print_SourceAuto">Default printer</sys:String>
     <sys:String x:Key="Str_Print_Properties">Properti printer...</sys:String>
     <sys:String x:Key="Str_Print_NoPrinterOptions">Printer ini tidak punya opsi lain.</sys:String>
+    <sys:String x:Key="Str_Print_OptionsTitle">Opsi printer: {0}</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Tidak dapat membuka properti printer:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">KERTAS</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">TATA LETAK</sys:String>
