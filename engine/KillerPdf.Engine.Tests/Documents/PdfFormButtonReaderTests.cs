@@ -120,6 +120,16 @@ public sealed class PdfFormButtonReaderTests
         Assert.Equal(caption, Assert.Single(PdfFormWidgetReader.ReadPage(Form(look), 0)).Caption);
 
     [Fact]
+    public void AChainLongerThanTheCapEndsWithAnUnsupportedStep()
+    {
+        string many = string.Concat(Enumerable.Repeat("<< /S /Named /N /FirstPage >> ", 70));
+        var steps = Steps($"/A << /S /Named /N /FirstPage /Next [{many}] >>");
+
+        Assert.Equal(PdfFormButtonStepKind.Unsupported, steps[^1].Kind);
+        Assert.Equal(64, steps.Count(s => s.Kind == PdfFormButtonStepKind.FirstPage));
+    }
+
+    [Fact]
     public void AChainThatTurnsInACircleEnds()
     {
         string loop = "/A << /S /ResetForm /Next 5 0 R >>";

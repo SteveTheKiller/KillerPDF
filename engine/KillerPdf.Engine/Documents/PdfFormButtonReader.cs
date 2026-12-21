@@ -67,7 +67,12 @@ public sealed partial class PdfLinkReader
     private void ReadSteps(PdfObject value, List<PdfFormButtonStep> steps, HashSet<(int, int)> active)
     {
         string type = "Unknown";
-        if (steps.Count >= MostSteps) return;
+        // Steps past the cap are not run, and one Unsupported step says so instead of their being dropped unseen.
+        if (steps.Count >= MostSteps)
+        {
+            if (steps.Count == MostSteps) steps.Add(new(PdfFormButtonStepKind.Unsupported, "TooManySteps"));
+            return;
+        }
         (int, int)? identity = value is PdfIndirectReference reference
             ? (reference.ObjectNumber, reference.Generation) : null;
         if (active.Count >= MostSteps || (identity is { } own && !active.Add(own)))
