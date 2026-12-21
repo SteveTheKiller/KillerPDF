@@ -1851,6 +1851,9 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Sep_Failed">Não foi possível mostrar a visualização de separações: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Digitalizar...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Digitalizar para PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Área de digitalização inteira</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Brilho</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Contraste</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Escolha o scanner. Na janela de configurações dele você escolhe cor, resolução e páginas; sem ela, são usadas as configurações atuais do scanner. As páginas digitalizadas abrem como um novo PDF.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Scanner</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Mostrar a janela de configurações do scanner</sys:String>

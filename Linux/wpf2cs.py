@@ -329,7 +329,7 @@ LINES['Services/TwainScan.cs'] = [(re.compile(r'sealed class TwainScan :'), 'sea
 LINES['Controls/ScanDialog.cs'] = [(re.compile(r'private readonly CheckBox _showSettings;'), 'private readonly ScanSettings _settings;'),
     (re.compile(r'^\s*internal bool ShowSettings => .*'), ''), (re.compile(r'string\? lastScanner, bool showSettings\)'), 'string? lastScanner, IReadOnlyList<NTwain.DataSource> sources)'),
     (re.compile(r'Text = L\("Str_Scan_Hint"\)'), 'Text = WithoutWindows.AroundTheMiddle(L("Str_Scan_Hint"))'),
-    (re.compile(r'_showSettings = UiKit\.CheckBox\(.*'), '_settings = new ScanSettings(sources, _scanners, box => { if (owner.TryFindResource("DarkComboBox") is Style style) box.Style = style; });'),
+    (re.compile(r'_showSettings = UiKit\.CheckBox\(.*'), '_settings = new ScanSettings(sources, _scanners, box => { if (owner.TryFindResource(box is Slider ? "DarkSlider" : "DarkComboBox") is Style style) box.Style = style; });'),
     (re.compile(r'^\s*_showSettings\.IsChecked = showSettings;'), ''), (re.compile(r'Children\.Add\(_showSettings\)'), 'Children.Add(_settings)'),
     (re.compile(r'Confirmed = true; Close\(\);'), 'Confirmed = true; _settings.Save(); Close();')]
 LINES['Shell/ScanToPdf.cs'] = [(re.compile(r'^(\s*)if \(!TwainScan\.ManagerInstalled\)'), r'\1if (TwainScan.Busy) return; if (!TwainScan.ManagerInstalled)'),

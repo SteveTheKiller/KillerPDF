@@ -1807,6 +1807,9 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Sep_Failed">সেপারেশন প্রিভিউ দেখানো যায়নি: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">স্ক্যান...</sys:String>
     <sys:String x:Key="Str_Scan_Title">স্ক্যান করে PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">সম্পূর্ণ স্ক্যান এলাকা</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">উজ্জ্বলতা</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">কনট্রাস্ট</sys:String>
     <sys:String x:Key="Str_Scan_Hint">স্ক্যানার বেছে নিন। এর নিজস্ব সেটিংস উইন্ডোতে রং, রেজোলিউশন ও পৃষ্ঠা বেছে নেন; তা না দেখালে স্ক্যানারের বর্তমান সেটিংস ব্যবহার হয়। স্ক্যান করা পৃষ্ঠাগুলি নতুন PDF হিসেবে খোলে।</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">স্ক্যানার</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">স্ক্যানারের সেটিংস উইন্ডো দেখান</sys:String>

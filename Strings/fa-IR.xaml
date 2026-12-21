@@ -1875,6 +1875,9 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Sep_Failed">نمایش پیش‌نمایش جداسازی ممکن نبود: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">اسکن...</sys:String>
     <sys:String x:Key="Str_Scan_Title">اسکن به PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">کل ناحیه اسکن</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">روشنایی</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">کنتراست</sys:String>
     <sys:String x:Key="Str_Scan_Hint">اسکنر را انتخاب کنید. در پنجره تنظیمات خود اسکنر، رنگ، وضوح و صفحه‌ها را انتخاب می‌کنید؛ بدون آن، از تنظیمات فعلی اسکنر استفاده می‌شود. صفحه‌های اسکن‌شده به‌صورت یک PDF جدید باز می‌شوند.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">اسکنر</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">نمایش پنجره تنظیمات اسکنر</sys:String>

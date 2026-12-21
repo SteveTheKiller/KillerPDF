@@ -1840,6 +1840,9 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Sep_Failed">Die Separationsvorschau konnte nicht angezeigt werden: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Scannen...</sys:String>
     <sys:String x:Key="Str_Scan_Title">In PDF scannen</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Gesamter Scanbereich</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Helligkeit</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Kontrast</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Wählen Sie den Scanner. In seinem eigenen Einstellungsfenster legen Sie Farbe, Auflösung und Seiten fest; ohne es gelten die aktuellen Einstellungen des Scanners. Die gescannten Seiten öffnen sich als neues PDF.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Scanner</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Einstellungsfenster des Scanners anzeigen</sys:String>

@@ -1851,6 +1851,9 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_Sep_Failed">Impossible d'afficher l'aperçu des séparations : {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Numériser...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Numériser en PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Zone de numérisation entière</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Luminosité</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Contraste</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Choisissez le scanner. Dans sa propre fenêtre de réglages, vous choisissez la couleur, la résolution et les pages ; sans elle, les réglages actuels du scanner sont utilisés. Les pages numérisées s'ouvrent dans un nouveau PDF.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Scanner</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Afficher la fenêtre de réglages du scanner</sys:String>

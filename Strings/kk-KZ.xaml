@@ -1830,6 +1830,9 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Sep_Failed">Бөлу алдын ала қарауын көрсету мүмкін болмады: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Сканерлеу...</sys:String>
     <sys:String x:Key="Str_Scan_Title">PDF-ке сканерлеу</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Толық сканерлеу аймағы</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Жарықтық</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Контраст</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Сканерді таңдаңыз. Оның өз баптау терезесінде түсті, ажыратымдылықты және беттерді таңдайсыз; онсыз сканердің ағымдағы баптаулары қолданылады. Сканерленген беттер жаңа PDF ретінде ашылады.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Сканер</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Сканердің баптау терезесін көрсету</sys:String>

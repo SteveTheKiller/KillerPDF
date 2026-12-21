@@ -1837,6 +1837,9 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Sep_Failed">분판 미리 보기를 표시할 수 없습니다: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">스캔...</sys:String>
     <sys:String x:Key="Str_Scan_Title">PDF로 스캔</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">전체 스캔 영역</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">밝기</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">대비</sys:String>
     <sys:String x:Key="Str_Scan_Hint">스캐너를 선택하세요. 스캐너 자체 설정 창에서 색, 해상도 및 페이지를 선택하며, 설정 창 없이 스캔하면 스캐너의 현재 설정이 사용됩니다. 스캔한 페이지는 새 PDF로 열립니다.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">스캐너</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">스캐너 설정 창 표시</sys:String>

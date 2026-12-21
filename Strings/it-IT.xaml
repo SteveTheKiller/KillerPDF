@@ -1851,6 +1851,9 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Sep_Failed">Impossibile mostrare l'anteprima delle separazioni: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Scansiona...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Scansiona in PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Intera area di scansione</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Luminosità</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Contrasto</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Scegli lo scanner. Nella sua finestra di impostazioni scegli colore, risoluzione e pagine; senza di essa si usano le impostazioni attuali dello scanner. Le pagine scansionate si aprono come nuovo PDF.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Scanner</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Mostra la finestra delle impostazioni dello scanner</sys:String>

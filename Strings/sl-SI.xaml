@@ -1720,6 +1720,9 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Sep_Failed">Predogleda barvnih izvlečkov ni bilo mogoče prikazati: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Optično preberi...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Optično preberi v PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Celotno območje skeniranja</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Svetlost</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Kontrast</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Izberite optični bralnik. V njegovem oknu z nastavitvami izberete barvo, ločljivost in strani; brez njega se uporabijo trenutne nastavitve bralnika. Optično prebrane strani se odprejo kot nov PDF.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Optični bralnik</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Prikaži okno z nastavitvami optičnega bralnika</sys:String>

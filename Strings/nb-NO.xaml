@@ -1851,6 +1851,9 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Sep_Failed">Kunne ikke vise separasjonsforhåndsvisningen: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Skann...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Skann til PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Hele skanneområdet</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Lysstyrke</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Kontrast</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Velg skanneren. I skannerens eget innstillingsvindu velger du farge, oppløsning og sider; uten det brukes skannerens gjeldende innstillinger. De skannede sidene åpnes som en ny PDF.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Skanner</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Vis skannerens innstillingsvindu</sys:String>

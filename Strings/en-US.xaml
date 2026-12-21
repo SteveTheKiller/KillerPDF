@@ -1875,6 +1875,9 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Sep_Failed">The separation preview could not be shown: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Scan...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Scan to PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Full scan area</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Brightness</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Contrast</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Pick the scanner. In its own settings window you choose color, resolution and pages; without it, the scanner's current settings are used. The scanned pages open as a new PDF.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Scanner</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Show the scanner's settings window</sys:String>

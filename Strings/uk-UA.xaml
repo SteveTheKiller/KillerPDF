@@ -1827,6 +1827,9 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Sep_Failed">Не вдалося показати попередній перегляд кольороподілу: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Сканувати...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Сканування в PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Уся область сканування</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Яскравість</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Контрастність</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Виберіть сканер. У його власному вікні налаштувань задаються колір, роздільна здатність і сторінки; без нього використовуються поточні налаштування сканера. Відскановані сторінки відкриються як новий PDF.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Сканер</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Показувати вікно налаштувань сканера</sys:String>

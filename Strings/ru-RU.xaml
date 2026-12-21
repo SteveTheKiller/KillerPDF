@@ -1857,6 +1857,9 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Sep_Failed">Не удалось показать предпросмотр цветоделения: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Сканировать...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Сканирование в PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Вся область сканирования</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Яркость</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Контрастность</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Выберите сканер. В его собственном окне настроек задаются цвет, разрешение и страницы; без него используются текущие настройки сканера. Отсканированные страницы откроются как новый PDF.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Сканер</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Показывать окно настроек сканера</sys:String>

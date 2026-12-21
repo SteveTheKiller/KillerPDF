@@ -1827,6 +1827,9 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Sep_Failed">Không thể hiển thị bản xem trước tách màu: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Quét...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Quét sang PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Toàn bộ vùng quét</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Độ sáng</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Độ tương phản</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Chọn máy quét. Trong cửa sổ cài đặt riêng của máy quét, bạn chọn màu, độ phân giải và trang; nếu không mở cửa sổ đó, máy quét dùng cài đặt hiện tại. Các trang đã quét mở thành một PDF mới.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Máy quét</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Hiện cửa sổ cài đặt của máy quét</sys:String>

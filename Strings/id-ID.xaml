@@ -1837,6 +1837,9 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Sep_Failed">Pratinjau separasi tidak dapat ditampilkan: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Pindai...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Pindai ke PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Seluruh area pindai</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Kecerahan</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Kontras</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Pilih pemindai. Di jendela pengaturannya sendiri Anda memilih warna, resolusi, dan halaman; tanpa itu, pengaturan pemindai saat ini yang dipakai. Halaman yang dipindai dibuka sebagai PDF baru.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Pemindai</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Tampilkan jendela pengaturan pemindai</sys:String>

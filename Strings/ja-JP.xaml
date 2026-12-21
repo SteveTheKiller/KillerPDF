@@ -1827,6 +1827,9 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Sep_Failed">色分解のプレビューを表示できませんでした: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">スキャン...</sys:String>
     <sys:String x:Key="Str_Scan_Title">スキャンして PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">スキャン範囲全体</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">明るさ</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">コントラスト</sys:String>
     <sys:String x:Key="Str_Scan_Hint">スキャナーを選びます。スキャナー独自の設定ウィンドウで色、解像度、ページを選び、表示しない場合はスキャナーの現在の設定が使われます。スキャンしたページは新しい PDF として開きます。</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">スキャナー</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">スキャナーの設定ウィンドウを表示</sys:String>

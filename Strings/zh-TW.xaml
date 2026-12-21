@@ -1809,6 +1809,9 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Sep_Failed">無法顯示分色預覽：{0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">掃描...</sys:String>
     <sys:String x:Key="Str_Scan_Title">掃描成 PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">整個掃描區域</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">亮度</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">對比度</sys:String>
     <sys:String x:Key="Str_Scan_Hint">選擇掃描器。在掃描器自己的設定視窗中選擇色彩、解析度和頁面；不顯示該視窗時會使用掃描器目前的設定。掃描的頁面會以新的 PDF 開啟。</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">掃描器</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">顯示掃描器的設定視窗</sys:String>

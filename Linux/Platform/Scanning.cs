@@ -23,7 +23,11 @@ namespace NTwain
 namespace NTwain.Data
 {
     internal sealed record ScanOption(IReadOnlyList<string> Choices, string Current);
-    internal sealed record ScanOptions(ScanOption? Source, ScanOption? Mode, ScanOption? Resolution);
+    internal sealed record ScanOptions(ScanOption? Source, ScanOption? Mode, ScanOption? Resolution)
+    {
+        /// <summary>All scanimage -A said, which ScanChoices reads page size, brightness and contrast from.</summary>
+        internal string Said { get; init; } = "";
+    }
 }
 
 namespace KillerPDF.Services
@@ -75,8 +79,15 @@ namespace KillerPDF.Services
                 // What a scanner starts at is often a 75 dpi preview, and 300 is what a document is scanned at.
                 resolution = sizes.Length == 0 ? null : new([.. sizes.Select(size => size.ToString())], sizes.MinBy(size => Math.Abs(size - 300)).ToString());
             }
-            return new(Read("source"), Read("mode"), resolution);
+            return new(Read("source"), Read("mode"), resolution) { Said = said };
         }
+
+        /// <summary>The page size, brightness and contrast last chosen for a scanner, where it still takes them.</summary>
+        internal static (string? Size, int? Brightness, int? Contrast) Adjusted(DataSource scanner, ScanOptions options) =>
+            ScanChoices.Restore(App.GetSetting("ScanAdjust:" + scanner.Name), options.Said);
+
+        internal static void Adjust(DataSource scanner, string? size, int? brightness, int? contrast) =>
+            App.SetSetting("ScanAdjust:" + scanner.Name, $"{size}\n{brightness}\n{contrast}");
 
         /// <summary>What was last chosen for a scanner, or what it starts at when that is not something it offers.</summary>
         internal static (string? Source, string? Mode, string? Resolution) Chosen(DataSource scanner, ScanOptions options)
@@ -100,12 +111,15 @@ namespace KillerPDF.Services
         {
             const UnixFileMode Mine = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
             if (OperatingSystem.IsWindows()) Directory.CreateDirectory(folder); else Directory.CreateDirectory(folder, Mine);
-            var (source, mode, resolution) = ForThisScan ?? Chosen(scanner, await scanner.Options());
+            ScanOptions options = await scanner.Options();
+            var (source, mode, resolution) = ForThisScan ?? Chosen(scanner, options);
             bool feeder = source is null ? scanner.SheetFed : Regex.IsMatch(source, "adf|feeder|duplex", RegexOptions.IgnoreCase);
             List<string> job = ["-d", scanner.Device];
             if (source is not null) job.Add("--source=" + source);
             if (mode is not null) job.Add("--mode=" + mode);
             if (resolution is not null) job.Add("--resolution=" + resolution);
+            // The command line's scan leaves the area and levels to the scanner; the window's uses what was chosen there.
+            if (ForThisScan is null) { var (size, brightness, contrast) = Adjusted(scanner, options); job.AddRange(ScanChoices.Arguments(size, brightness, contrast)); }
             // A page gets its name once it is whole, so one that was cut short is never picked up.
             job.AddRange(["--format=png", "--batch=" + Path.Combine(folder, "page%05d.png")]);
             if (!feeder) job.Add("--batch-count=1");
@@ -196,11 +210,12 @@ namespace KillerPDF
     {
         private readonly IReadOnlyList<DataSource> _scanners;
         private readonly Func<int> _picked;
-        private readonly Action<ComboBox> _dress;
-        private ComboBox? _source, _mode, _resolution;
+        private readonly Action<Control> _dress;
+        private ComboBox? _source, _mode, _resolution, _size;
+        private Slider? _brightness, _contrast;
         private DataSource? _shown;
 
-        internal ScanSettings(IReadOnlyList<DataSource> scanners, ComboBox list, Action<ComboBox> dress)
+        internal ScanSettings(IReadOnlyList<DataSource> scanners, ComboBox list, Action<Control> dress)
         {
             (_scanners, _picked, _dress) = (scanners, () => list.SelectedIndex, dress);
             list.SelectionChanged += (_, _) => Fill();
@@ -209,7 +224,7 @@ namespace KillerPDF
 
         private async void Fill()
         {
-            Children.Clear(); (_source, _mode, _resolution, _shown) = (null, null, null, null);
+            Children.Clear(); (_source, _mode, _resolution, _size, _brightness, _contrast, _shown) = (null, null, null, null, null, null, null);
             if (_picked() < 0) return;
             DataSource scanner = _scanners[_picked()];
             ScanOptions options = await scanner.Options();
@@ -219,6 +234,43 @@ namespace KillerPDF
             _source = Row("Str_CertCatalog_Source", options.Source, chosen.Source, name => name);   // in the scanner's own words
             _mode = Row("Str_Tf_ColorMode", options.Mode, chosen.Mode, ModeName);
             _resolution = Row("Str_ExportImg_Dpi", options.Resolution, chosen.Resolution, name => name);
+
+            // In place of the driver window's area, brightness and contrast, which Windows shows.
+            var adjusted = TwainScan.Adjusted(scanner, options);
+            if (ScanChoices.Range(options.Said, "-x") is { } wide && ScanChoices.Range(options.Said, "-y") is { } tall
+                && ScanChoices.PageSizes(wide.Most, tall.Most) is { Count: > 0 } sizes)
+                _size = Row("Str_Print_Paper", new ScanOption(["", .. sizes], ""), adjusted.Size ?? "", SizeName);
+            _brightness = Level("Str_Scan_Brightness", ScanChoices.Range(options.Said, "--brightness"), adjusted.Brightness);
+            _contrast = Level("Str_Scan_Contrast", ScanChoices.Range(options.Said, "--contrast"), adjusted.Contrast);
+        }
+
+        private static string SizeName(string size) => size switch
+        {
+            "" => Loc("Str_Scan_FullArea"),
+            "Letter" => Loc("Str_Paper_Letter"),
+            "Legal" => Loc("Str_Paper_Legal"),
+            _ => size,
+        };
+
+        private Slider? Level(string label, (double Least, double Most, double Current)? range, int? chosen)
+        {
+            if (range is not { } span || span.Most - span.Least < 1) return null;
+            var value = new TextBlock { FontFamily = UiKit.MonoFont, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Right };
+            var row = new DockPanel();
+            DockPanel.SetDock(value, Dock.Right);
+            row.Children.Add(value);
+            row.Children.Add(UiKit.GroupLabel(Loc(label)));
+            Children.Add(row);
+            var slider = new Slider { Minimum = Math.Ceiling(span.Least), Maximum = Math.Floor(span.Most), SmallChange = 1, LargeChange = 10,
+                IsSnapToTickEnabled = true, TickFrequency = 1, Margin = new Thickness(0, 3, 0, 10) };
+            slider.Value = chosen ?? Math.Round(Math.Clamp(span.Current, slider.Minimum, slider.Maximum));
+            _dress(slider);
+            value.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            slider.ValueChanged += (_, _) => value.Text = $"{slider.Value:0}";
+            value.Text = $"{slider.Value:0}";
+            System.Windows.Automation.AutomationProperties.SetName(slider, Loc(label));
+            Children.Add(slider);
+            return slider;
         }
 
         private static string ModeName(string mode) => mode.ToLowerInvariant() switch
@@ -246,7 +298,10 @@ namespace KillerPDF
         internal void Save()
         {
             static string? Of(ComboBox? box) => (box?.SelectedItem as ComboBoxItem)?.Tag as string;
-            if (_shown is not null) TwainScan.Choose(_shown, Of(_source), Of(_mode), Of(_resolution));
+            if (_shown is null) return;
+            TwainScan.Choose(_shown, Of(_source), Of(_mode), Of(_resolution));
+            static int? Set(Slider? slider) => slider is null ? null : (int)Math.Round(slider.Value);
+            TwainScan.Adjust(_shown, Of(_size) is { Length: > 0 } size ? size : null, Set(_brightness), Set(_contrast));
         }
 
         private static string Loc(string key) => LocaleManager.Loc(key);

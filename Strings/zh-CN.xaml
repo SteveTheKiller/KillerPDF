@@ -1811,6 +1811,9 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Sep_Failed">无法显示分色预览：{0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">扫描...</sys:String>
     <sys:String x:Key="Str_Scan_Title">扫描为 PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">整个扫描区域</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">亮度</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">对比度</sys:String>
     <sys:String x:Key="Str_Scan_Hint">选择扫描仪。在扫描仪自己的设置窗口中选择颜色、分辨率和页面；不显示该窗口时使用扫描仪的当前设置。扫描的页面会作为新的 PDF 打开。</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">扫描仪</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">显示扫描仪的设置窗口</sys:String>

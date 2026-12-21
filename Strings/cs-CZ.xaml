@@ -1812,6 +1812,9 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Sep_Failed">Náhled separací nelze zobrazit: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Skenovat...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Skenovat do PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Celá oblast skenování</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Jas</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Kontrast</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Vyberte skener. V jeho vlastním okně nastavení zvolíte barvu, rozlišení a stránky; bez něj se použije aktuální nastavení skeneru. Naskenované stránky se otevřou jako nové PDF.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Skener</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Zobrazit okno nastavení skeneru</sys:String>

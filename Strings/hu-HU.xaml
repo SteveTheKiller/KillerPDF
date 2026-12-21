@@ -1814,6 +1814,9 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Sep_Failed">A színbontás előnézete nem jeleníthető meg: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Beolvasás...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Beolvasás PDF-be</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Teljes beolvasási terület</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Fényerő</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Kontraszt</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Válassza ki a lapolvasót. A saját beállítási ablakában adhatja meg a színt, a felbontást és az oldalakat; enélkül a lapolvasó jelenlegi beállításai érvényesek. A beolvasott oldalak új PDF-ként nyílnak meg.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Lapolvasó</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">A lapolvasó beállítási ablakának megjelenítése</sys:String>

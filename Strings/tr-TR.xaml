@@ -1807,6 +1807,9 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Sep_Failed">Renk ayrımı önizlemesi gösterilemedi: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Tara...</sys:String>
     <sys:String x:Key="Str_Scan_Title">PDF'e tara</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Tüm tarama alanı</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Parlaklık</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Kontrast</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Tarayıcıyı seçin. Tarayıcının kendi ayar penceresinde renk, çözünürlük ve sayfaları seçersiniz; pencere olmadan tarayıcının geçerli ayarları kullanılır. Taranan sayfalar yeni bir PDF olarak açılır.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Tarayıcı</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Tarayıcının ayar penceresini göster</sys:String>

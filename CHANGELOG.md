@@ -27,6 +27,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, Ctrl+Shift+X opens Guided tasks and Ctrl+Shift+M opens Macros, instead of doing nothing or cutting a selected picture.
 - On Linux, a PDF encrypted for a smart card's certificate opens after you type the card's PIN, and the key never leaves the card. When no certificate can open it, the message no longer mentions a Windows certificate store.
 - `protect --recipients` with one certificate says "for 1 certificate holder".
+- On Linux, the scan window offers paper size, brightness and contrast when the scanner has them, as the Windows scanner window does.
 - On Linux, a bookmark title too long for its column in a top or bottom sidebar ends in an ellipsis and scrolls into view while you hover it, as on Windows, instead of running into the next column.
 - On Linux, logging out or ending the app with a plain kill asks about unsaved changes, as a Windows logout does, instead of losing them.
 - On Linux, Ctrl with the wheel zooms. Shift with the wheel, a wheel tilted sideways and a sideways touchpad swipe move the page across.

@@ -1875,6 +1875,9 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Sep_Failed">לא ניתן היה להציג את תצוגת ההפרדה: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">סריקה...</sys:String>
     <sys:String x:Key="Str_Scan_Title">סריקה ל-PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">אזור הסריקה המלא</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">בהירות</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">ניגודיות</sys:String>
     <sys:String x:Key="Str_Scan_Hint">בחר את הסורק. בחלון ההגדרות שלו אפשר לבחור צבע, רזולוציה ועמודים; בלעדיו נעשה שימוש בהגדרות הנוכחיות של הסורק. העמודים שנסרקו ייפתחו כ-PDF חדש.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">סורק</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">הצגת חלון ההגדרות של הסורק</sys:String>

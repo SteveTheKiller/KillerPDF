@@ -1875,6 +1875,9 @@
     <sys:String x:Key="Str_Sep_Failed">تعذر عرض معاينة الفصل: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">مسح ضوئي...</sys:String>
     <sys:String x:Key="Str_Scan_Title">مسح ضوئي إلى PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">منطقة المسح كاملة</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">السطوع</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">التباين</sys:String>
     <sys:String x:Key="Str_Scan_Hint">اختر الماسح الضوئي. في نافذة إعداداته الخاصة تختار اللون والدقة والصفحات؛ وبدونها تُستخدم الإعدادات الحالية للماسح الضوئي. تُفتح الصفحات الممسوحة ضوئيًا كملف PDF جديد.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">الماسح الضوئي</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">إظهار نافذة إعدادات الماسح الضوئي</sys:String>

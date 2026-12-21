@@ -1837,6 +1837,9 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Sep_Failed">सेपरेशन पूर्वावलोकन नहीं दिखाया जा सका: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">स्कैन करें...</sys:String>
     <sys:String x:Key="Str_Scan_Title">PDF में स्कैन करें</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">पूरा स्कैन क्षेत्र</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">चमक</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">कंट्रास्ट</sys:String>
     <sys:String x:Key="Str_Scan_Hint">स्कैनर चुनें। उसकी अपनी सेटिंग विंडो में आप रंग, रेज़ोल्यूशन और पृष्ठ चुनते हैं; उसके बिना स्कैनर की मौजूदा सेटिंग इस्तेमाल होती हैं। स्कैन किए गए पृष्ठ एक नए PDF के रूप में खुलते हैं।</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">स्कैनर</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">स्कैनर की सेटिंग विंडो दिखाएँ</sys:String>

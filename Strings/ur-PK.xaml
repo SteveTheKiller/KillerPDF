@@ -1875,6 +1875,9 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Sep_Failed">علیحدگی کا پیش منظر نہیں دکھایا جا سکا: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">اسکین...</sys:String>
     <sys:String x:Key="Str_Scan_Title">PDF میں اسکین کریں</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">مکمل اسکین رقبہ</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">چمک</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">کنٹراسٹ</sys:String>
     <sys:String x:Key="Str_Scan_Hint">اسکینر منتخب کریں۔ اس کی اپنی ترتیبات کی ونڈو میں آپ رنگ، ریزولوشن اور صفحات چنتے ہیں؛ اس کے بغیر اسکینر کی موجودہ ترتیبات استعمال ہوتی ہیں۔ اسکین شدہ صفحات نئی PDF کے طور پر کھلتے ہیں۔</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">اسکینر</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">اسکینر کی ترتیبات کی ونڈو دکھائیں</sys:String>

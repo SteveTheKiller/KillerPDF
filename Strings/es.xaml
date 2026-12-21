@@ -1831,6 +1831,9 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Sep_Failed">No se pudo mostrar la vista previa de separaciones: {0}</sys:String>
     <sys:String x:Key="Str_Menu_Scan">Escanear...</sys:String>
     <sys:String x:Key="Str_Scan_Title">Escanear a PDF</sys:String>
+    <sys:String x:Key="Str_Scan_FullArea">Área de escaneo completa</sys:String>
+    <sys:String x:Key="Str_Scan_Brightness">Brillo</sys:String>
+    <sys:String x:Key="Str_Scan_Contrast">Contraste</sys:String>
     <sys:String x:Key="Str_Scan_Hint">Elija el escáner. En su propia ventana de configuración se eligen color, resolución y páginas; sin ella se usa la configuración actual del escáner. Las páginas escaneadas se abren como un PDF nuevo.</sys:String>
     <sys:String x:Key="Str_Scan_Scanner">Escáner</sys:String>
     <sys:String x:Key="Str_Scan_ShowSettings">Mostrar la ventana de configuración del escáner</sys:String>
