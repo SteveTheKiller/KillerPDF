@@ -109,10 +109,9 @@ internal static unsafe partial class Nss
     {
         lock (Gate)
         {
-            // Only a read that found something is kept: a store not ready on the first call is read again on the next.
-            byte[][] read = _authorities ?? [.. ReadTrustedAuthorities().Select(cert => { using (cert) return cert.RawData; })];
-            if (read.Length > 0) _authorities = read;
-            return [.. read.Select(der => X509CertificateLoader.LoadCertificate(der))];
+            // The first read is kept, an empty one too: whether the store opens is itself settled once a run (Ready).
+            _authorities ??= [.. ReadTrustedAuthorities().Select(cert => { using (cert) return cert.RawData; })];
+            return [.. _authorities.Select(der => X509CertificateLoader.LoadCertificate(der))];
         }
     }
 
