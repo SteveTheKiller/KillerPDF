@@ -57,6 +57,7 @@ cp -a "@ROOT@/usr" %{buildroot}/
 %defattr(-,root,root,-)
 /usr/lib/killerpdf
 /usr/bin/killerpdf
+/usr/share/man/man1/killerpdf.1.gz
 /usr/share/applications/@ID@.desktop
 /usr/share/kio/servicemenus/@ID@.SaveAs.desktop
 /usr/share/kio/servicemenus/@ID@.Print.desktop

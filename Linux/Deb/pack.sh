@@ -30,6 +30,19 @@ done
 mkdir -p "$root/usr/share/thumbnailers"
 tr -d '\r' < "$menus/$id.thumbnailer" > "$root/usr/share/thumbnailers/$id.thumbnailer"
 ln -s /usr/lib/killerpdf/KillerPDF "$root/usr/bin/killerpdf"
+# man killerpdf: the command line's own help, so the page and the help cannot differ. A line starting with a period or a quote,
+# and a backslash, would mean something to man, so they are escaped.
+mkdir -p "$root/usr/share/man/man1" "$work/home"
+help=$(env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 "$from/usr/lib/killerpdf/KillerPDF" --help)
+grep -q 'killerpdf merge <out.pdf>' <<< "$help" || { echo "killerpdf --help did not print the commands." >&2; exit 1; }
+{
+    printf '.TH KILLERPDF 1 "" "KillerPDF %s" "User Commands"\n.SH NAME\nkillerpdf \\- view, edit, convert and sign PDF files\n' "$version"
+    printf '.SH SYNOPSIS\n.B killerpdf\n.RI [ file ...]\n.br\n.B killerpdf\n.I command\n.RI [ options ]\n'
+    printf '.SH DESCRIPTION\nWith files or nothing, killerpdf opens the KillerPDF window. With a command, it does that work without a window and exits.\n'
+    printf '.SH COMMANDS\n.nf\n'
+    tail -n +2 <<< "$help" | sed -e 's/\\/\\e/g' -e "s/^\\([.']\\)/\\\\\\&\\1/"
+    printf '.fi\n.SH SEE ALSO\nhttps://killerpdf.net\n'
+} | gzip -9n > "$root/usr/share/man/man1/killerpdf.1.gz"
 # A Windows folder has no permissions to carry over.
 find "$root" -type d -exec chmod 755 {} +
 find "$root" -type f -exec chmod 644 {} +

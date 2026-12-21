@@ -33,6 +33,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, holding Ctrl+Z, Ctrl+Y, a rotate shortcut or Ctrl+Shift+T no longer repeats it.
 - On Linux, F3 with Find closed opens it, as on Windows.
 - On Linux, the Menu key or Shift+F10 in the page list opens the thumbnail's card instead of the page menu.
+- On Linux, the .deb and .rpm include a `killerpdf` man page with the command line's help.
 - On Linux, the tar.gz's menu script also adds the `killerpdf` command to `~/.local/bin`, as the packages add it to `/usr/bin`.
 - On Linux, color DjVu photo pages convert to JPEG as on Windows instead of much larger lossless images.
 - On Linux, fonts in folders added through fontconfig can be used when saving.

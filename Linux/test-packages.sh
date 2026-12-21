@@ -30,6 +30,13 @@ root=$work/root
 dpkg-deb --extract "$package" "$root"
 app=$root/usr/lib/killerpdf
 [ "$(readlink "$root/usr/bin/killerpdf")" = /usr/lib/killerpdf/KillerPDF ] || fail "killerpdf is not on the PATH"
+# man killerpdf shows the command line's own help, and reads without a formatting warning.
+manual=$root/usr/share/man/man1/killerpdf.1.gz
+[ -f "$manual" ] || fail "the package has no killerpdf man page"
+zcat "$manual" | grep -q 'killerpdf merge <out.pdf>' || fail "the man page does not list the commands"
+if command -v groff > /dev/null; then
+    [ -z "$(zcat "$manual" | groff -man -Tutf8 -ww -z 2>&1)" ] || fail "the man page has formatting errors: $(zcat "$manual" | groff -man -Tutf8 -ww -z 2>&1 | head -3)"
+fi
 entry=$root/usr/share/applications/$id.desktop
 [ "$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$entry" | sort -u)" = killerpdf ] || fail "the menu entry does not start killerpdf"
 # Its New Window action is the Linux Shift+Enter: the running copy opens the files in a window of their own.
