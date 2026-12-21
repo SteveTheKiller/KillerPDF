@@ -34,17 +34,13 @@ internal static class NautilusScripts
         catch (UnauthorizedAccessException) { return false; }
     }
 
-    /// <summary>The program to start: the AppImage itself when this runs from one, as its inside moves on every start.</summary>
-    internal static string Program => Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image && File.Exists(image)
-        ? image : Environment.ProcessPath ?? "killerpdf";
-
     /// <summary>A word the shell reads as it is, whatever is in it.</summary>
     internal static string Quote(string text) => "'" + text.Replace("'", "'\\''") + "'";
 
-    /// <summary>A file name made of a menu label: GNOME Files shows the name, and a slash can't be in one.</summary>
     // Each argument goes round once: taken off the front and put back at the end, with ./ before a leading dash.
     internal const string SafeNames = "for name do case $name in -*) name=./$name ;; esac; set -- \"$@\" \"$name\"; shift; done";
 
+    /// <summary>A file name made of a menu label: GNOME Files shows the name, and a slash can't be in one.</summary>
     private static string FileName(string label) => label.Replace('/', '-').Trim();
 
     /// <summary>Writes both scripts, named in the given words, and returns their paths.</summary>
@@ -52,7 +48,7 @@ internal static class NautilusScripts
     {
         Remove();
         Directory.CreateDirectory(Folder);
-        string program = Quote(Program);
+        string program = Quote(AppPackage.Program);
         var scripts = new (string Name, string Body)[]
         {
             // GNOME Files passes the chosen files' names as arguments, from inside their folder. A name starting with a

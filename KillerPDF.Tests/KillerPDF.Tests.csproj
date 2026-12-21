@@ -50,6 +50,7 @@
     <Compile Include="..\Linux\Platform\PrinterSides.cs" Link="Linux\PrinterSides.cs" />
     <Compile Include="..\Linux\Platform\FolderShow.cs" Link="Linux\FolderShow.cs" />
     <Compile Include="..\Linux\Platform\FontFolders.cs" Link="Linux\FontFolders.cs" />
+    <Compile Include="..\Linux\Platform\AppPackage.cs" Link="Linux\AppPackage.cs" />
     <Compile Include="..\Models\EditingTypes.cs" Link="Models\EditingTypes.cs" />
     <Compile Include="..\Models\UndoTypes.cs" Link="Models\UndoTypes.cs" />
     <Compile Include="..\Models\RedactionMark.cs" Link="Models\RedactionMark.cs" />

@@ -1,5 +1,6 @@
 // How this copy was delivered and launched. An AppImage runs from a folder that exists only while it is open, so anything that
 // means "the KillerPDF file" has to ask for the AppImage, whose path its starter leaves in APPIMAGE.
+using System.IO;   // the WPF test project, which links this file, has no implicit System.IO
 using System.Security.Cryptography;
 using KillerPDF.Services;
 
@@ -18,6 +19,10 @@ internal static class AppPackage
                 && AppContext.BaseDirectory.StartsWith(folder.TrimEnd('/') + "/", StringComparison.Ordinal) ? file : null;
         }
     }
+
+    /// <summary>The program another program starts to open KillerPDF: the AppImage itself when this runs from one, as its
+    /// inside moves on every start.</summary>
+    internal static string Program => AppImage ?? Environment.ProcessPath ?? "killerpdf";
 
     /// <summary>The AppImage or KillerPDF file a KillerPDF-Data folder sits beside, which makes this copy portable, or null.</summary>
     internal static string? PortableLauncher => Portable.Value;
