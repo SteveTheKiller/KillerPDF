@@ -1,4 +1,5 @@
-// File and folder pictures. Windows asks Explorer for them; here they are drawn, so they need no icon theme installed.
+// File and folder pictures. Windows asks Explorer for them; here they come from the desktop's icon theme (IconTheme.cs),
+// and the drawn ones below stand in where a desktop has no theme or no picture reader.
 namespace KillerPDF.Services;
 
 internal static class ShellIcons
@@ -14,9 +15,52 @@ internal static class ShellIcons
     private static readonly Lazy<IImage> Drive = new(() => Draw(
         ("M1,5 H15 V12 H1 Z", "#6C737C"), ("M1.8,5.8 H14.2 V11.2 H1.8 Z", "#C9CED4"), ("M11.2,8 H13 V9.8 H11.2 Z", "#2FB457"), ("M3,8.4 H9 V9.4 H3 Z", "#6C737C")));
 
-    internal static IImage? Small(string path, bool isFolder) => isFolder ? Folder.Value : CanThumbnail(path) ? Picture.Value : Page.Value;
-    internal static IImage? Large(string path, bool isFolder) => Small(path, isFolder);
-    internal static IImage? Place(string path) => path == "/" || path.StartsWith("/media/") || path.StartsWith("/mnt") || path.StartsWith("/run/media/") ? Drive.Value : Folder.Value;
+    private static readonly Lazy<MimeIcons?> Types = new(MimeIcons.FromSystem);
+    private static readonly Lazy<Dictionary<string, string>> Specials = new(SpecialFolders);
+
+    internal static IImage? Small(string path, bool isFolder) => Of(path, isFolder, 16);
+    internal static IImage? Large(string path, bool isFolder) => Of(path, isFolder, 32);
+
+    internal static IImage? Place(string path)
+    {
+        bool removable = path.StartsWith("/media/") || path.StartsWith("/run/media/");
+        if (path != "/" && !removable && !path.StartsWith("/mnt")) return Of(path, true, 16);
+        return IconTheme.Icon(removable ? ["drive-removable-media", "drive-harddisk"] : ["drive-harddisk"], 16) ?? Drive.Value;
+    }
+
+    private static IImage? Of(string path, bool isFolder, int size)
+    {
+        if (isFolder)
+            return IconTheme.Icon(Specials.Value.TryGetValue(path.TrimEnd('/'), out string? special) ? [special, "folder"] : ["folder"], size) ?? Folder.Value;
+        var names = Types.Value?.Names(Path.GetFileName(path)) ?? ["text-x-generic"];
+        return IconTheme.Icon([.. names, "text-x-generic"], size) ?? (CanThumbnail(path) ? Picture.Value : Page.Value);
+    }
+
+    // The folders the desktop gives their own icons, as Explorer does: home, the desktop and the XDG user folders.
+    private static Dictionary<string, string> SpecialFolders()
+    {
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var found = new Dictionary<string, string>(StringComparer.Ordinal) { [home] = "user-home" };
+        (string Key, string Icon)[] kinds =
+        [
+            ("XDG_DESKTOP_DIR", "user-desktop"), ("XDG_DOCUMENTS_DIR", "folder-documents"), ("XDG_DOWNLOAD_DIR", "folder-download"),
+            ("XDG_MUSIC_DIR", "folder-music"), ("XDG_PICTURES_DIR", "folder-pictures"), ("XDG_VIDEOS_DIR", "folder-videos"),
+            ("XDG_TEMPLATES_DIR", "folder-templates"), ("XDG_PUBLICSHARE_DIR", "folder-publicshare"),
+        ];
+        try
+        {
+            string config = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } set ? set : Path.Combine(home, ".config");
+            string file = Path.Combine(config, "user-dirs.dirs");
+            if (File.Exists(file))
+                foreach (string line in File.ReadLines(file))
+                    foreach (var (key, icon) in kinds)
+                        if (line.StartsWith(key + "=") && line[(key.Length + 1)..].Trim('"').Replace("$HOME", home).TrimEnd('/') is { Length: > 0 } dir && dir != home)
+                            found[dir] = icon;
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        return found;
+    }
 
     internal static bool CanThumbnail(string path) => Pictures.Contains(Path.GetExtension(path));
     internal static bool HasThumbnailEntry(string path, int px) { lock (Thumbs) return Thumbs.ContainsKey((path, px)); }
