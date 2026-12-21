@@ -170,8 +170,9 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (_, >= Key.NumPad1 and <= Key.NumPad7) when alt && RailPanelButtons().ElementAt(e.Key - Key.NumPad1) is { Button.IsEnabled: true } rail => () => OpenSidebarPanel(rail.Panel),
             (_, Key.Left) when alt => () => NavHistoryGo(back: true),
             (_, Key.Right) when alt => () => NavHistoryGo(back: false),
-            (false, Key.PageDown) when !typing => () => ActiveViewer.NavigateToPageExt(Math.Min(last, page + 1)),
-            (false, Key.PageUp) when !typing => () => ActiveViewer.NavigateToPageExt(Math.Max(0, page - 1)),
+            // One page, or one spread in Two-Page view, the way Windows steps (#120).
+            (false, Key.PageDown) when !typing => () => ActiveViewer.NavigatePageStep(1),
+            (false, Key.PageUp) when !typing => () => ActiveViewer.NavigatePageStep(-1),
             (_, Key.Home) when !typing => () => { ActiveViewer.CancelPaginationWaitExt(); RecordNavJump(); ActiveViewer.NavigateToPageExt(0); },
             (_, Key.End) when !typing => () =>
             {
