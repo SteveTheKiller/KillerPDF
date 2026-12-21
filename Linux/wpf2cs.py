@@ -176,7 +176,7 @@ for name in ('Features/Cli/BatchRenderRunner.cs', 'Features/Cli/BatchRunner.cs',
 LINES['Features/Cli/PdfUaBatch.cs'] += [(re.compile(r'files\.Distinct\(StringComparer\.OrdinalIgnoreCase\)'), 'files.Distinct()')]   # A.pdf and a.pdf are two files
 # The older .doc and .xls formats go through LibreOffice here, where Windows uses Microsoft Office (Linux/Platform/LibreOffice.cs).
 LINES['Services/OfficeConversion.cs'] = [(re.compile(r'return InstalledOffice\(path, .*'), 'return LibreOffice.ToPdf(path, timeout);')]
-LINES['Features/Cli/CliProtectionGate.cs'] = [(re.compile(r'"--startup-smoke", '), r'\g<0>"--theme", ')]
+LINES['Features/Cli/CliProtectionGate.cs'] = [(re.compile(r'"--startup-smoke", '), r'\g<0>"--theme", "--new-window", ')]
 # The toolkit mirrors a menu's place itself when the window reads right to left.
 LINES['Shell/FlyoutPlacement.cs'] = [(re.compile(r'=> target is FrameworkElement \{ FlowDirection: FlowDirection\.RightToLeft \} \? -x - popupWidth : x;'), '=> x;')]
 LINES['Controls/FooterCorner.cs'] = [(re.compile(r'^(\s*)SetResourceReference\(MarginProperty'), r'\1this.SetResourceReference(MarginProperty'),

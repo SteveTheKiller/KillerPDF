@@ -11,3 +11,8 @@ StartupWMClass=KillerPDF
 Categories=Office;Viewer;
 MimeType=application/pdf;application/epub+zip;image/vnd.djvu;image/x-djvu;image/vnd.djvu+multipage;x-scheme-handler/killerpdf;
 Keywords=pdf;epub;djvu;annotate;sign;ocr;merge;
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=KillerPDF --new-window %U

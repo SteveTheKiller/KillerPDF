@@ -28,10 +28,22 @@ public partial class App : Application
 
     /// <summary>What a launch sends to the copy already running. Each message ends at a line break, so a name with a line break or
     /// another control character in it goes as a file address, which writes them escaped; the listener turns it back into the path.</summary>
-    internal static string Forwarded(LaunchTarget open) =>
-        open.Path.Any(char.IsControl) && Path.IsPathFullyQualified(open.Path)
+    internal static string Forwarded(LaunchTarget open)
+    {
+        string message = open.Path.Any(char.IsControl) && Path.IsPathFullyQualified(open.Path)
             ? new Uri(open.Path).AbsoluteUri + (open.Page is int page ? "#page=" + page.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")
             : open.Message;
+        // The menu entry's New Window, as Shift+Enter in File Explorer: the running copy gathers these into a window of their own.
+        return NewWindow && File.Exists(open.Path) ? Services.ShiftLaunch.Mark(message) : message;
+    }
+
+    // An option, so a file after a bare -- with that name is a file.
+    private static bool NewWindow => Array.IndexOf(Args, "--new-window") is var at and >= 0 && (Array.IndexOf(Args, "--") is var stop && (stop < 0 || at < stop));
+
+    /// <summary>A message from another launch as the window takes it: a file address back to its path, keeping a New Window mark.</summary>
+    internal static string Received(string message) => Services.ShiftLaunch.TryUnmark(message, out string marked)
+        ? Services.ShiftLaunch.Mark(AppPackage.LocalPath(marked))
+        : AppPackage.LocalPath(message);
 
     // An option's value is not a file even when a file has that name, and after a bare -- everything is one.
     private static readonly HashSet<string> TakesValue = ["--page", "--theme", "--lang-file"];
@@ -207,7 +219,7 @@ public partial class App : Application
             // asks for it by name instead (MainWindow's "defaultoffer").
             if (!Check.Running)
                 first.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => DefaultPdfApp.OfferOnce(first), Avalonia.Threading.DispatcherPriority.Background);
-            Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() => DeliverExternalOpen(AppPackage.LocalPath(message))));
+            Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() => DeliverExternalOpen(Received(message))));
             StartFolderAutomationIfConfigured();
             // The place is given up first, so a launch from here on opens a window of its own instead of one that is going away.
             desktop.Exit += (_, _) => { Instance?.Dispose(); StopFolderAutomation(); DeleteTempFiles(); };

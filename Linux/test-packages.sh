@@ -31,7 +31,10 @@ dpkg-deb --extract "$package" "$root"
 app=$root/usr/lib/killerpdf
 [ "$(readlink "$root/usr/bin/killerpdf")" = /usr/lib/killerpdf/KillerPDF ] || fail "killerpdf is not on the PATH"
 entry=$root/usr/share/applications/$id.desktop
-[ "$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$entry")" = killerpdf ] || fail "the menu entry does not start killerpdf"
+[ "$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$entry" | sort -u)" = killerpdf ] || fail "the menu entry does not start killerpdf"
+# Its New Window action is the Linux Shift+Enter: the running copy opens the files in a window of their own.
+grep -qx 'Actions=new-window;' "$entry" && sed -n '/^\[Desktop Action new-window\]/,$p' "$entry" | grep -qx 'Exec=killerpdf --new-window %U' \
+    || fail "the menu entry has no New Window action"
 # The file managers' right-click entries are there, start killerpdf, and are menu entries only: the app's own entry claims no
 # picture type, and nothing else claims a type as an app, so no default changes.
 for menu in kio/servicemenus/$id.SaveAs.desktop kio/servicemenus/$id.Print.desktop nemo/actions/$id.SaveAs.nemo_action \
@@ -74,6 +77,37 @@ cd "$work/elsewhere"
 run() { env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$work/killerpdf" "$@"; }
 [ "$(run --version)" = "$version" ] || fail "the installed app is version $(run --version)"
 echo "PASS: the .deb is complete, belongs to root, runs no scripts, and its command line works."
+
+# A launch hands its files to the copy already running, and --new-window marks them for a window of their own. A first launch
+# with no display leaves its lock, named for the place, and a stand-in for the running copy takes both and writes down what comes.
+run > /dev/null 2>&1 || true
+lock=$(find "$work/home" -name '*.lock' | head -n 1)
+[ -n "$lock" ] || fail "a launch leaves no single-instance lock"
+printf '%%PDF-1.4\n' > a.pdf; printf '%%PDF-1.4\n' > b.pdf
+python3 - "$lock" "$work/heard" <<'LISTEN' &
+import fcntl, os, socket, sys
+lock, heard = sys.argv[1], sys.argv[2]
+held = open(lock, "a"); fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+place = lock[:-len(".lock")] + ".sock"
+if os.path.exists(place): os.unlink(place)
+server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); server.bind(place); server.listen(); server.settimeout(60)
+open(heard + ".ready", "w").close()
+with open(heard, "w") as out:
+    for _ in range(2):
+        connection, _ = server.accept()
+        with connection, connection.makefile("rb") as lines:
+            for line in lines:
+                out.write(line.decode()); out.flush(); connection.sendall(b"\x01")
+LISTEN
+listener=$!
+for _ in $(seq 50); do [ -e "$work/heard.ready" ] && break; sleep 0.1; done
+run --new-window a.pdf b.pdf || fail "a New Window launch does not reach the running copy"
+run b.pdf || fail "a launch does not reach the running copy"
+wait "$listener" || fail "the stand-in for the running copy stopped"
+marker=::KILLERPDF_NEW_WINDOW::
+[ "$(cat "$work/heard")" = "$(printf '%s\n' "$marker$PWD/a.pdf" "$marker$PWD/b.pdf" "$PWD/b.pdf")" ] \
+    || fail "the running copy heard $(tr '\n' '|' < "$work/heard"), not both files for a new window and then one for its own"
+echo "PASS: a New Window launch hands its files to the running copy for a window of their own."
 
 # The real window opens a PDF and takes the mouse wheel over its page, drawn with no display. The wheel moves the page
 # 48 a notch and a touchpad's part of a notch moves it that part. Ctrl zooms, and Shift or a wheel tilted sideways goes
