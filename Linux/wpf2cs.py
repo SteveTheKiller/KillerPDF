@@ -37,7 +37,8 @@ LINES = {
     'Services/ThemeManager.cs': [(re.compile(r'new LinearGradientBrush\(top, bottom, 90\)'), 'GradientPoint.Down(top, bottom)'), (re.compile(r'fileNameShift = new TranslateTransform\(0, flatTitle \? 0 : 1\)'), 'fileNameShift = new TranslateTransform(0, 1)')],
     'Services/BitmapHelpers.cs': [(re.compile(r'static readonly (.*\bPngEncoder) ='), r'static \1 =>')],   # GDI+ is only asked for when used
     'Services/PdfEngineBurn.cs': [(re.compile(r'string\.IsNullOrWhiteSpace\(family\) \? "Segoe UI" : family'), 'InstalledFontCatalog.ShownAs(family)'), (re.compile(r'(?<![\w.])(Image\.FromStream|Bitmap\(source)'), r'System.Drawing.\1'), (re.compile(r'(?<![\w.])Rectangle\('), 'System.Drawing.Rectangle('), (re.compile(r'new FontFamily\('), 'new Avalonia.Media.FontFamily(')],
-    'Services/PdfImageJpeg.cs': [(re.compile(r'\bPixelFormat format\b'), 'PixelFormats format')],
+    'Services/PdfImageJpeg.cs': [(re.compile(r'\bPixelFormat format\b'), 'PixelFormats format'),
+        (re.compile(r'=> NativeWicJpegEncoder\.EncodePhoto\('), '=> PhotoJpeg.EncodePhoto(')],   # WIC is Windows' own: Skia here
     'Controls/Viewer/PdfViewer.Redaction.cs': [(re.compile(r'\bRoutedEventHandler click\b'), 'EventHandler<RoutedEventArgs> click')],
     'Services/PrintPagePlacement.cs': [(re.compile(r'\bpage\.Format,'), 'page.PixelLayout,')],
     'Controls/CardBuilder.cs': [
