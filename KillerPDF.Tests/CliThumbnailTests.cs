@@ -40,6 +40,19 @@ public sealed class CliThumbnailTests : IDisposable
     }
 
     [Fact]
+    public void APdfWhoseNameDoesNotSaySoIsKnownByItsFirstBytes()
+    {
+        // The file manager picks the thumbnailer by what the file is, as a download saved with no extension is.
+        string pdf = Write("download", Pdf(200, 300));
+        string png = Path.Combine(folder, "download.png");
+
+        var (exit, output) = Run("--thumbnail", pdf, png, "--size", "128");
+
+        Assert.True(exit == 0, output);
+        Assert.Equal(128, PngSize(png).Height);
+    }
+
+    [Fact]
     public void TheSizeIs256WhenNoneIsGiven()
     {
         string pdf = Write("wide.pdf", Pdf(400, 100));

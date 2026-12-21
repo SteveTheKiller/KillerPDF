@@ -31,6 +31,9 @@ namespace KillerPDF.Features
                 return 2;
             }
             string extension = Path.GetExtension(inPath).ToLowerInvariant();
+            // The file manager picks the thumbnailer by what a file is, so a PDF with another name is known by its header,
+            // which PDF readers look for in the first 1024 bytes.
+            if (extension is not (".pdf" or ".epub" or ".djvu" or ".djv") && StartsAsPdf(inPath)) extension = ".pdf";
             if (extension is not (".pdf" or ".epub" or ".djvu" or ".djv"))
             {
                 con.WriteLine("The input must be a .pdf, .epub, .djvu or .djv file.");
@@ -50,6 +53,18 @@ namespace KillerPDF.Features
             CliEnsureParentDir(outPath);
             AtomicFileOutput.Write(outPath, BitmapHelpers.RenderToPng(page.Pixels, page.Width, page.Height, 96));
             return 0;
+        }
+
+        private static bool StartsAsPdf(string path)
+        {
+            try
+            {
+                using var file = File.OpenRead(path);
+                byte[] head = new byte[1024];
+                int read = file.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+                return head.AsSpan(0, read).IndexOf("%PDF-"u8) >= 0;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
         }
 
         private static PdfRenderedPage PdfThumbnail(string path, int size)
