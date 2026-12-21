@@ -37,17 +37,21 @@ menus="kio/servicemenus/$id.SaveAs.desktop kio/servicemenus/$id.Print.desktop ne
 # The killerpdf command the packages put in /usr/bin goes in this user's ~/.local/bin, as a link to this folder's app. A
 # killerpdf there that is not such a link, such as another install's, is left alone.
 command=${HOME:+$HOME/.local/bin/killerpdf}
-# Ours is a link to this folder's app, a dangling one left when this folder was moved, or one to another unpacked copy,
-# which has this script beside its app.
-ours() { [ -n "$command" ] && [ -L "$command" ] && { [ ! -e "$command" ] || { target=$(readlink "$command")
-    [ "$target" = "$here/KillerPDF" ] || { [ "${target##*/}" = KillerPDF ] && [ -f "${target%/*}/install-menu-entry.sh" ]; }; }; }; }
+# Where the link leads, as the folder's own path is written (pwd -P): a relative link is read from the link's folder.
+target() { if [ -e "$command" ]; then readlink -f "$command"; else t=$(readlink "$command")
+    case $t in /*) printf '%s\n' "$t" ;; *) printf '%s\n' "${command%/*}/$t" ;; esac; fi; }
+# Mine is a link to this folder's app, or a dangling one left when this folder was moved; --remove takes only that.
+mine() { [ -n "$command" ] && [ -L "$command" ] && { [ ! -e "$command" ] || [ "$(target)" = "$here/KillerPDF" ]; }; }
+# Ours is mine or a link to another unpacked copy, which has this script beside its app; installing takes that over.
+ours() { mine || { [ -n "$command" ] && [ -L "$command" ] && target=$(target) && [ "${target##*/}" = KillerPDF ] \
+    && [ -f "${target%/*}/install-menu-entry.sh" ]; }; }
 # No thumbnailer: the file managers run one in a sandbox that shows only /usr, where an unpacked copy is not, and one in this
 # folder would hide the system's own PDF thumbnails. An earlier version of this script installed one, so it goes either way.
 rm -f "$data/thumbnailers/$id.thumbnailer"
 if [ "${1:-}" = --remove ]; then
     rm -f "$entry" "$icon"
     for menu in $menus; do rm -f "$data/$menu"; done
-    if ours; then rm -f "$command"; fi
+    if mine; then rm -f "$command"; fi
     echo "KillerPDF is out of the app menu."
     exit 0
 fi
