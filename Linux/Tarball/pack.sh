@@ -35,8 +35,9 @@ menus="kio/servicemenus/$id.SaveAs.desktop kio/servicemenus/$id.Print.desktop ne
     nemo/actions/$id.Print.nemo_action file-manager/actions/$id.SaveAs.desktop file-manager/actions/$id.Print.desktop"
 # The killerpdf command the packages put in /usr/bin goes in this user's ~/.local/bin, as a link to this folder's app. A
 # killerpdf there that is not such a link, such as another install's, is left alone.
-command=$HOME/.local/bin/killerpdf
-ours() { [ -L "$command" ] && case $(readlink "$command") in */KillerPDF) true ;; *) false ;; esac; }
+command=${HOME:+$HOME/.local/bin/killerpdf}
+# Ours is a link to this folder's app, or a dangling one left when this folder was moved.
+ours() { [ -n "$command" ] && [ -L "$command" ] && { [ "$(readlink "$command")" = "$here/KillerPDF" ] || [ ! -e "$command" ]; }; }
 # No thumbnailer: the file managers run one in a sandbox that shows only /usr, where an unpacked copy is not, and one in this
 # folder would hide the system's own PDF thumbnails. An earlier version of this script installed one, so it goes either way.
 rm -f "$data/thumbnailers/$id.thumbnailer"
@@ -71,7 +72,9 @@ for menu in $menus; do
 done
 command -v update-desktop-database > /dev/null && update-desktop-database "$data/applications" 2> /dev/null || true
 echo "KillerPDF is in the app menu, started from $here."
-if [ -e "$command" ] && ! ours; then
+if [ -z "$command" ]; then
+    echo "HOME is not set, so no killerpdf command was added."
+elif [ -e "$command" ] || [ -L "$command" ] && ! ours; then
     echo "$command is another program, so it was left as it is."
 else
     mkdir -p "$(dirname "$command")"

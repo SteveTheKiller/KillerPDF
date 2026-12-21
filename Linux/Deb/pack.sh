@@ -40,7 +40,7 @@ grep -q 'killerpdf merge <out.pdf>' <<< "$help" || { echo "killerpdf --help did 
     printf '.SH SYNOPSIS\n.B killerpdf\n.RI [ file ...]\n.br\n.B killerpdf\n.I command\n.RI [ options ]\n'
     printf '.SH DESCRIPTION\nWith files or nothing, killerpdf opens the KillerPDF window. With a command, it does that work without a window and exits.\n'
     printf '.SH COMMANDS\n.nf\n'
-    tail -n +2 <<< "$help" | sed -e 's/\\/\\e/g' -e "s/^\\([.']\\)/\\\\\\&\\1/"
+    tail -n +2 <<< "$help" | sed -e 's/\\/\\e/g' -e 's/-/\\-/g' -e "s/^\\([.']\\)/\\\\\\&\\1/"
     printf '.fi\n.SH SEE ALSO\nhttps://killerpdf.net\n'
 } | gzip -9n > "$root/usr/share/man/man1/killerpdf.1.gz"
 # A Windows folder has no permissions to carry over.
