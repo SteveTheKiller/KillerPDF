@@ -751,7 +751,7 @@ Object.assign(I18N["ur"] = I18N["ur"] || {}, {
 "lin_get": "Linux کے لیے ڈاؤن لوڈ کریں",
 "lin_dl_t": "ڈاؤن لوڈ",
 "lin_any": "کوئی بھی ڈسٹری بیوشن",
-"lin_dl_note": "64 بٹ، Ubuntu 22.04، Debian 12، Fedora، openSUSE Leap 16 اور اس کے بعد کے لیے۔ ہر ایک کے ساتھ اپنا &lrm;.NET آتا ہے۔ &lrm;.deb اور &lrm;.rpm کی فائلیں &lrm;/opt/KillerPDF میں ایک مینو اندراج اور <code>killerpdf</code> کمانڈ کے ساتھ انسٹال ہوتی ہیں؛ AppImage اور &lrm;.tar.gz وہیں سے چلتے ہیں جہاں آپ انہیں رکھیں۔",
+"lin_dl_note": "64 بٹ، Ubuntu 22.04، Debian 12، Fedora، openSUSE Leap 16 اور اس کے بعد کے لیے۔ ہر ایک کے ساتھ اپنا &lrm;.NET آتا ہے۔ &lrm;.deb اور &lrm;.rpm کی فائلیں &lrm;/usr/lib/killerpdf میں ایک مینو اندراج اور <code>killerpdf</code> کمانڈ کے ساتھ انسٹال ہوتی ہیں؛ AppImage اور &lrm;.tar.gz وہیں سے چلتے ہیں جہاں آپ انہیں رکھیں۔",
 "lin_repo_d": "Killer Tools ریپوزٹری ایک بار شامل کریں، پھر KillerPDF آپ کے باقی سسٹم کے ساتھ اپ ڈیٹ ہوتا رہے گا۔",
 "f_lin_same_t": "وہی ایپ",
 "f_lin_same_d": "وہی ٹولز، تھیمز، زبانیں، شارٹ کٹس اور کمانڈ لائن جو Windows پر ہیں۔ پرنٹنگ CUPS کے ذریعے، اسکیننگ SANE کے ذریعے ہوتی ہے، اور OCR وہ Tesseract استعمال کرتا ہے جو آپ کی ڈسٹری بیوشن انسٹال کرتی ہے۔ دستخط کے لیے وہ سرٹیفکیٹ استعمال ہوتے ہیں جو Firefox اور Chrome رکھتے ہیں۔ Windows کے کنٹراسٹ تھیمز اور <code>--verify</code> صرف Windows ورژن میں ہیں۔",
@@ -760,11 +760,11 @@ Object.assign(I18N["ur"] = I18N["ur"] || {}, {
 "tech_lin_ui_t": "Linux پر UI",
 "tech_lin_ui_d": "Avalonia، .NET 10 پر، x64، اپنے .NET رن ٹائم کے ساتھ",
 "pt_lin_pkg_t": "Linux پر پیکیجنگ",
-"pt_lin_pkg_d": "64 بٹ .deb اور .rpm پیکیجز جو /opt/KillerPDF میں انسٹال ہوتے ہیں، /usr/bin/killerpdf کو لنک کرتے ہیں اور ایک مینو اندراج اور آئیکن شامل کرتے ہیں، انسٹال یا ہٹاتے وقت کوئی اسکرپٹ چلائے بغیر؛ ایک .tar.gz جو کسی بھی فولڈر سے چلتی ہے؛ اور ایک فائل والی AppImage۔ ہر ایک اپنا .NET رن ٹائم ساتھ رکھتا ہے۔",
+"pt_lin_pkg_d": "64 بٹ .deb اور .rpm پیکیجز جو /usr/lib/killerpdf میں انسٹال ہوتے ہیں، /usr/bin/killerpdf کو لنک کرتے ہیں اور ایک مینو اندراج اور آئیکن شامل کرتے ہیں، انسٹال یا ہٹاتے وقت کوئی اسکرپٹ چلائے بغیر؛ ایک .tar.gz جو کسی بھی فولڈر سے چلتی ہے؛ اور ایک فائل والی AppImage۔ ہر ایک اپنا .NET رن ٹائم ساتھ رکھتا ہے۔",
 "pt_lin_update": "Killer Tools ریپوزٹری سے انسٹال کرنے پر Linux ورژن باقی سسٹم کے ساتھ اپ ڈیٹ ہوتا ہے۔ ہاتھ سے انسٹال کی گئی .deb یا .rpm، AppImage اور .tar.gz ہاتھ سے اپ ڈیٹ کی جاتی ہیں۔ ایپ خود GitHub پر اپ ڈیٹس کبھی نہیں دیکھتی۔",
 "ph_lin_head": "Linux پر انسٹال کریں<span class=\"chev\">&#9656;</span>",
 "ph_lin_1": "Killer Tools ریپوزٹری ایک بار شامل کریں، پھر KillerPDF آپ کے باقی سسٹم کے ساتھ انسٹال اور اپ ڈیٹ ہوتا رہے گا۔ اپنی ڈسٹری بیوشن کے کمانڈز چلائیں:",
-"ph_lin_2": "آپ ریلیز کے صفحے سے پیکیج بھی ڈاؤن لوڈ کر سکتے ہیں: <b>.deb</b> کو <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> سے یا <b>.rpm</b> کو <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code> (Fedora), <code>sudo zypper install --allow-unsigned-rpm ./KillerPDF-linux-x86_64.rpm</code> (openSUSE) سے انسٹال کریں، <b>.tar.gz</b> کھولیں اور KillerPDF اس کے فولڈر سے چلائیں، یا <b>KillerPDF-x86_64.AppImage</b> کو قابلِ عمل بنائیں اور چلائیں۔ چاروں اپنا .NET ساتھ رکھتے ہیں۔ پیکیج ایپ کو /opt/KillerPDF میں رکھتے ہیں اور killerpdf کمانڈ اور ایک مینو اندراج شامل کرتے ہیں۔",
+"ph_lin_2": "آپ ریلیز کے صفحے سے پیکیج بھی ڈاؤن لوڈ کر سکتے ہیں: <b>.deb</b> کو <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> سے یا <b>.rpm</b> کو <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code> (Fedora), <code>sudo zypper install --allow-unsigned-rpm ./KillerPDF-linux-x86_64.rpm</code> (openSUSE) سے انسٹال کریں، <b>.tar.gz</b> کھولیں اور KillerPDF اس کے فولڈر سے چلائیں، یا <b>KillerPDF-x86_64.AppImage</b> کو قابلِ عمل بنائیں اور چلائیں۔ چاروں اپنا .NET ساتھ رکھتے ہیں۔ پیکیج ایپ کو /usr/lib/killerpdf میں رکھتے ہیں اور killerpdf کمانڈ اور ایک مینو اندراج شامل کرتے ہیں۔",
 "ph_lin_3": "ریپوزٹری سے انسٹال ہونے پر KillerPDF باقی سسٹم کے ساتھ اپ ڈیٹ ہوتا ہے۔ ہاتھ سے انسٹال کی گئی .deb یا .rpm، AppImage اور .tar.gz ہاتھ سے اپ ڈیٹ کی جاتی ہیں: نیا پیکیج پرانے کے اوپر انسٹال کریں، AppImage بدل دیں، یا نئی .tar.gz پرانے فولڈر کے اوپر کھولیں۔ ایپ خود GitHub پر اپ ڈیٹس کبھی نہیں دیکھتی۔ کوئی پیکیج ہٹانے کے لیے <code>sudo apt remove killerpdf</code>، <code>sudo dnf remove killerpdf</code> یا <code>sudo zypper remove killerpdf</code> استعمال کریں۔ جب کوئی پیکیج انسٹال ہو تو کمانڈ لائن کے لیے کسی بھی ٹرمینل میں <code>killerpdf</code> چلائیں۔",
 "pa_lin": "Linux پر یہ 64 بٹ .deb یا .rpm پیکیج سے انسٹال ہوتی ہے، یا کھولی ہوئی .tar.gz یا AppImage سے چلتی ہے۔"
 });

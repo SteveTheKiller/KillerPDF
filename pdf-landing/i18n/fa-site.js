@@ -753,7 +753,7 @@ Object.assign(I18N["fa"] = I18N["fa"] || {}, {
 "lin_get": "دریافت برای Linux",
 "lin_dl_t": "دریافت",
 "lin_any": "هر توزیع",
-"lin_dl_note": "۶۴ بیتی، برای Ubuntu 22.04، Debian 12، Fedora، openSUSE Leap 16 و جدیدتر. هر کدام &lrm;.NET خودش را همراه دارد. فایل‌های &lrm;.deb و &lrm;.rpm در &lrm;/opt/KillerPDF نصب می‌شوند و یک گزینهٔ منو و فرمان <code>killerpdf</code> اضافه می‌کنند؛ AppImage و &lrm;.tar.gz از هر جایی که بگذارید اجرا می‌شوند.",
+"lin_dl_note": "۶۴ بیتی، برای Ubuntu 22.04، Debian 12، Fedora، openSUSE Leap 16 و جدیدتر. هر کدام &lrm;.NET خودش را همراه دارد. فایل‌های &lrm;.deb و &lrm;.rpm در &lrm;/usr/lib/killerpdf نصب می‌شوند و یک گزینهٔ منو و فرمان <code>killerpdf</code> اضافه می‌کنند؛ AppImage و &lrm;.tar.gz از هر جایی که بگذارید اجرا می‌شوند.",
 "lin_repo_d": "مخزن Killer Tools را یک بار اضافه کنید تا KillerPDF همراه با بقیهٔ سیستم به‌روز شود.",
 "f_lin_same_t": "همان برنامه",
 "f_lin_same_d": "همان ابزارها، پوسته‌ها، زبان‌ها، میان‌برها و خط فرمان نسخهٔ Windows. چاپ از طریق CUPS، اسکن از طریق SANE انجام می‌شود و OCR از Tesseract‌ای استفاده می‌کند که توزیع شما نصب می‌کند. امضا از گواهی‌هایی استفاده می‌کند که Firefox و Chrome نگه می‌دارند. پوسته‌های کنتراست Windows و <code>--verify</code> فقط در نسخهٔ Windows هستند.",
@@ -762,11 +762,11 @@ Object.assign(I18N["fa"] = I18N["fa"] || {}, {
 "tech_lin_ui_t": "رابط کاربری در Linux",
 "tech_lin_ui_d": "Avalonia روی .NET 10، x64، با محیط اجرای .NET خودش",
 "pt_lin_pkg_t": "بسته‌بندی در Linux",
-"pt_lin_pkg_d": "بسته‌های ۶۴ بیتی .deb و .rpm که در /opt/KillerPDF نصب می‌شوند، /usr/bin/killerpdf را پیوند می‌دهند و یک گزینهٔ منو و یک نماد اضافه می‌کنند، بدون اینکه هنگام نصب یا حذف اسکریپتی اجرا شود؛ یک .tar.gz که از هر پوشه‌ای اجرا می‌شود؛ و یک AppImage تک‌فایلی. هر کدام محیط اجرای .NET خودش را همراه دارد.",
+"pt_lin_pkg_d": "بسته‌های ۶۴ بیتی .deb و .rpm که در /usr/lib/killerpdf نصب می‌شوند، /usr/bin/killerpdf را پیوند می‌دهند و یک گزینهٔ منو و یک نماد اضافه می‌کنند، بدون اینکه هنگام نصب یا حذف اسکریپتی اجرا شود؛ یک .tar.gz که از هر پوشه‌ای اجرا می‌شود؛ و یک AppImage تک‌فایلی. هر کدام محیط اجرای .NET خودش را همراه دارد.",
 "pt_lin_update": "وقتی نسخهٔ Linux از مخزن Killer Tools نصب شود، همراه با بقیهٔ سیستم به‌روز می‌شود. .deb یا .rpm که دستی نصب شده باشد، AppImage و .tar.gz به‌صورت دستی به‌روز می‌شوند. خود برنامه هرگز در GitHub به‌روزرسانی را بررسی نمی‌کند.",
 "ph_lin_head": "نصب در Linux<span class=\"chev\">&#9656;</span>",
 "ph_lin_1": "مخزن Killer Tools را یک بار اضافه کنید تا KillerPDF همراه با بقیهٔ سیستم نصب و به‌روز شود. فرمان‌های مخصوص توزیع خود را اجرا کنید:",
-"ph_lin_2": "می‌توانید بسته را از صفحهٔ انتشارها هم دانلود کنید: <b>.deb</b> را با <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> یا <b>.rpm</b> را با <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code> (Fedora), <code>sudo zypper install --allow-unsigned-rpm ./KillerPDF-linux-x86_64.rpm</code> (openSUSE) نصب کنید، <b>.tar.gz</b> را باز کنید و KillerPDF را از پوشهٔ آن اجرا کنید، یا <b>KillerPDF-x86_64.AppImage</b> را اجرایی کنید و اجرا کنید. هر چهار مورد .NET خودشان را همراه دارند. بسته‌ها برنامه را در /opt/KillerPDF می‌گذارند و فرمان killerpdf و یک گزینهٔ منو اضافه می‌کنند.",
+"ph_lin_2": "می‌توانید بسته را از صفحهٔ انتشارها هم دانلود کنید: <b>.deb</b> را با <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> یا <b>.rpm</b> را با <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code> (Fedora), <code>sudo zypper install --allow-unsigned-rpm ./KillerPDF-linux-x86_64.rpm</code> (openSUSE) نصب کنید، <b>.tar.gz</b> را باز کنید و KillerPDF را از پوشهٔ آن اجرا کنید، یا <b>KillerPDF-x86_64.AppImage</b> را اجرایی کنید و اجرا کنید. هر چهار مورد .NET خودشان را همراه دارند. بسته‌ها برنامه را در /usr/lib/killerpdf می‌گذارند و فرمان killerpdf و یک گزینهٔ منو اضافه می‌کنند.",
 "ph_lin_3": "وقتی از مخزن نصب شود، KillerPDF همراه با بقیهٔ سیستم به‌روز می‌شود. .deb یا .rpm که دستی نصب شده باشد، AppImage و .tar.gz به‌صورت دستی به‌روز می‌شوند: بستهٔ جدیدتر را روی قدیمی نصب کنید، AppImage را جایگزین کنید، یا .tar.gz جدیدتر را روی پوشهٔ قدیمی باز کنید. خود برنامه هرگز در GitHub به‌روزرسانی را بررسی نمی‌کند. برای حذف یک بسته از <code>sudo apt remove killerpdf</code>، <code>sudo dnf remove killerpdf</code> یا <code>sudo zypper remove killerpdf</code> استفاده کنید. وقتی یک بسته نصب است، برای خط فرمان <code>killerpdf</code> را در هر ترمینالی اجرا کنید.",
 "pa_lin": "در Linux از یک بستهٔ ۶۴ بیتی .deb یا .rpm نصب می‌شود، یا از .tar.gz بازشده یا AppImage اجرا می‌شود."
 });

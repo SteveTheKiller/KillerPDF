@@ -755,7 +755,7 @@ Object.assign(I18N["he"] = I18N["he"] || {}, {
 "lin_get": "הורדה עבור Linux",
 "lin_dl_t": "הורדה",
 "lin_any": "כל הפצה",
-"lin_dl_note": "64 סיביות, עבור Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16 ואילך. כל אחד נושא &lrm;.NET משלו. ה-&lrm;.deb וה-&lrm;.rpm מותקנים ב-&lrm;/opt/KillerPDF עם פריט בתפריט והפקודה <code>killerpdf</code>, ואילו ה-AppImage וה-&lrm;.tar.gz רצים מהמקום שבו תניחו אותם.",
+"lin_dl_note": "64 סיביות, עבור Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16 ואילך. כל אחד נושא &lrm;.NET משלו. ה-&lrm;.deb וה-&lrm;.rpm מותקנים ב-&lrm;/usr/lib/killerpdf עם פריט בתפריט והפקודה <code>killerpdf</code>, ואילו ה-AppImage וה-&lrm;.tar.gz רצים מהמקום שבו תניחו אותם.",
 "lin_repo_d": "הוסיפו את מאגר Killer Tools פעם אחת, ו-KillerPDF יתעדכן יחד עם שאר המערכת.",
 "f_lin_same_t": "אותה אפליקציה",
 "f_lin_same_d": "אותם כלים, ערכות נושא, שפות, קיצורי מקלדת ושורת פקודה כמו ב-Windows. ההדפסה עוברת דרך CUPS, הסריקה דרך SANE, וה-OCR משתמש ב-Tesseract שההפצה שלכם מתקינה. החתימה משתמשת באישורים ש-Firefox ו-Chrome שומרים. ערכות הנושא בניגודיות גבוהה של Windows ו-<code>--verify</code> קיימים רק בגרסת Windows.",
@@ -764,11 +764,11 @@ Object.assign(I18N["he"] = I18N["he"] || {}, {
 "tech_lin_ui_t": "ממשק ב-Linux",
 "tech_lin_ui_d": "Avalonia על גבי .NET 10, x64, עם סביבת הרצה של .NET משלו",
 "pt_lin_pkg_t": "אריזה ב-Linux",
-"pt_lin_pkg_d": "חבילות .deb ו-.rpm של 64 סיביות שמותקנות ב-/opt/KillerPDF, מקשרות את /usr/bin/killerpdf ומוסיפות פריט בתפריט וסמל, בלי להריץ סקריפטים בהתקנה או בהסרה; קובץ .tar.gz שרץ מכל תיקייה; וקובץ AppImage יחיד. כל אחד נושא סביבת הרצה של .NET משלו.",
+"pt_lin_pkg_d": "חבילות .deb ו-.rpm של 64 סיביות שמותקנות ב-/usr/lib/killerpdf, מקשרות את /usr/bin/killerpdf ומוסיפות פריט בתפריט וסמל, בלי להריץ סקריפטים בהתקנה או בהסרה; קובץ .tar.gz שרץ מכל תיקייה; וקובץ AppImage יחיד. כל אחד נושא סביבת הרצה של .NET משלו.",
 "pt_lin_update": "כשמתקינים ממאגר Killer Tools, גרסת Linux מתעדכנת יחד עם שאר המערכת. קובץ .deb או .rpm שהותקן ידנית, ה-AppImage וה-.tar.gz מתעדכנים ידנית. האפליקציה עצמה אינה בודקת עדכונים ב-GitHub לעולם.",
 "ph_lin_head": "התקנה ב-Linux<span class=\"chev\">&#9656;</span>",
 "ph_lin_1": "הוסיפו את מאגר Killer Tools פעם אחת, ו-KillerPDF יותקן ויתעדכן יחד עם שאר המערכת. הריצו את הפקודות המתאימות להפצה שלכם:",
-"ph_lin_2": "אפשר גם להוריד חבילה מדף הגרסאות: התקינו את ה-<b>.deb</b> באמצעות <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> או את ה-<b>.rpm</b> באמצעות <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code> (Fedora), <code>sudo zypper install --allow-unsigned-rpm ./KillerPDF-linux-x86_64.rpm</code> (openSUSE), חלצו את ה-<b>.tar.gz</b> והריצו את KillerPDF מהתיקייה שלו, או הפכו את <b>KillerPDF-x86_64.AppImage</b> לניתן להרצה והריצו אותו. כל ארבעת הסוגים נושאים .NET משלהם. החבילות מניחות את האפליקציה ב-/opt/KillerPDF ומוסיפות את הפקודה killerpdf ופריט בתפריט.",
+"ph_lin_2": "אפשר גם להוריד חבילה מדף הגרסאות: התקינו את ה-<b>.deb</b> באמצעות <code>sudo apt install ./KillerPDF-linux-amd64.deb</code> או את ה-<b>.rpm</b> באמצעות <code>sudo dnf install ./KillerPDF-linux-x86_64.rpm</code> (Fedora), <code>sudo zypper install --allow-unsigned-rpm ./KillerPDF-linux-x86_64.rpm</code> (openSUSE), חלצו את ה-<b>.tar.gz</b> והריצו את KillerPDF מהתיקייה שלו, או הפכו את <b>KillerPDF-x86_64.AppImage</b> לניתן להרצה והריצו אותו. כל ארבעת הסוגים נושאים .NET משלהם. החבילות מניחות את האפליקציה ב-/usr/lib/killerpdf ומוסיפות את הפקודה killerpdf ופריט בתפריט.",
 "ph_lin_3": "כשמתקינים מהמאגר, KillerPDF מתעדכן יחד עם שאר המערכת. קובץ .deb או .rpm שהותקן ידנית, ה-AppImage וה-.tar.gz מתעדכנים ידנית: התקינו חבילה חדשה יותר מעל הישנה, החליפו את ה-AppImage, או חלצו .tar.gz חדש יותר מעל התיקייה הישנה. האפליקציה עצמה אינה בודקת עדכונים ב-GitHub לעולם. להסרת חבילה השתמשו ב-<code>sudo apt remove killerpdf</code>, ב-<code>sudo dnf remove killerpdf</code> או ב-<code>sudo zypper remove killerpdf</code>. כשחבילה מותקנת, הריצו <code>killerpdf</code> מכל מסוף כדי להשתמש בשורת הפקודה.",
 "pa_lin": "ב-Linux היא מותקנת מחבילת .deb או .rpm של 64 סיביות, או רצה מ-.tar.gz שחולץ או מ-AppImage."
 });
