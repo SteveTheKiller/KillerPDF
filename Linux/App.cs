@@ -202,6 +202,7 @@ public partial class App : Application
         KillerFamily.Accessibility.DesktopContrast.Watch();
         DisplayProfiles.Watch();   // the monitor color profiles the desktop set, from colord
         TextBoxMenu.Watch();   // Cut, Copy, Paste and Select All on a text box's right-click
+        IconTheme.Watch();   // the desktop's icon theme for the file window, which GNOME gives only through the portal
         LinuxUpdate.AppImageAsset = "KillerPDF-x86_64.AppImage";   // its name in the release's SHA256SUMS.txt (build/build-appimage.ps1)
         KillerFamily.Compat.TreeExtensions.TrackInput();
         KillerFamily.Accessibility.AccessibleControls.Initialize();
@@ -221,6 +222,9 @@ public partial class App : Application
             TempFiles.Value.CleanupStale();
             var first = new Shell.MainWindow(Launches());
             desktop.MainWindow = first;
+            // File window icons are read for the screen's own pixels, as Windows hands them out for its scale.
+            first.Opened += (_, _) => IconTheme.Scale = first.RenderScaling;
+            first.ScalingChanged += (_, _) => IconTheme.Scale = first.RenderScaling;
             // The installer's offer to become the default PDF app, made once after the first window shows. A check run
             // asks for it by name instead (MainWindow's "defaultoffer").
             if (!Check.Running)
