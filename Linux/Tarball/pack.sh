@@ -27,7 +27,8 @@ cat > "$tree/install-menu-entry.sh" << 'SCRIPT'
 set -eu
 id=net.killerpdf.KillerPDF
 here=$(cd "$(dirname "$0")" && pwd -P)
-data=${XDG_DATA_HOME:-$HOME/.local/share}
+[ -n "${XDG_DATA_HOME:-}${HOME:-}" ] || { echo "HOME is not set, so there is no app menu to change." >&2; exit 1; }
+data=${XDG_DATA_HOME:-${HOME:-}/.local/share}
 entry=$data/applications/$id.desktop
 icon=$data/icons/hicolor/256x256/apps/$id.png
 # Save as KillerPDF and Print with KillerPDF in the right-click menus of Dolphin, Nemo and Caja.
@@ -36,8 +37,10 @@ menus="kio/servicemenus/$id.SaveAs.desktop kio/servicemenus/$id.Print.desktop ne
 # The killerpdf command the packages put in /usr/bin goes in this user's ~/.local/bin, as a link to this folder's app. A
 # killerpdf there that is not such a link, such as another install's, is left alone.
 command=${HOME:+$HOME/.local/bin/killerpdf}
-# Ours is a link to this folder's app, or a dangling one left when this folder was moved.
-ours() { [ -n "$command" ] && [ -L "$command" ] && { [ "$(readlink "$command")" = "$here/KillerPDF" ] || [ ! -e "$command" ]; }; }
+# Ours is a link to this folder's app, a dangling one left when this folder was moved, or one to another unpacked copy,
+# which has this script beside its app.
+ours() { [ -n "$command" ] && [ -L "$command" ] && { [ ! -e "$command" ] || { target=$(readlink "$command")
+    [ "$target" = "$here/KillerPDF" ] || { [ "${target##*/}" = KillerPDF ] && [ -f "${target%/*}/install-menu-entry.sh" ]; }; }; }; }
 # No thumbnailer: the file managers run one in a sandbox that shows only /usr, where an unpacked copy is not, and one in this
 # folder would hide the system's own PDF thumbnails. An earlier version of this script installed one, so it goes either way.
 rm -f "$data/thumbnailers/$id.thumbnailer"
