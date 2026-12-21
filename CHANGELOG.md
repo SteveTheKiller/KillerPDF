@@ -33,6 +33,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, holding Ctrl+Z, Ctrl+Y, a rotate shortcut or Ctrl+Shift+T no longer repeats it.
 - On Linux, F3 with Find closed opens it, as on Windows.
 - On Linux, the Menu key or Shift+F10 in the page list opens the thumbnail's card instead of the page menu.
+- On Linux, fonts in folders added through fontconfig can be used when saving.
 - On Linux, signature checks trust the certificate authorities added in Chrome, Firefox or Thunderbird, as Windows trusts its added roots.
 - On Linux, a crash during a command line run writes a crash log and names it, as on Windows.
 - On Linux, `--sign` help names the NSS store and smart cards instead of the Windows store, and a script can pipe a locked store's password or a card's PIN on standard input.

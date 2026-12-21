@@ -54,7 +54,26 @@ namespace KillerPDF.Services
             string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             string data = Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } set ? set : Path.Combine(home, ".local/share");
             // The last two are the computer's own fonts as a Flatpak sees them.
-            foreach (string folder in new[] { Path.Combine(data, "fonts"), Path.Combine(home, ".fonts"), "/usr/local/share/fonts", "/usr/share/fonts", "/run/host/user-fonts", "/run/host/fonts" }) add(folder);
+            string[] usual = [Path.Combine(data, "fonts"), Path.Combine(home, ".fonts"), "/usr/local/share/fonts", "/usr/share/fonts", "/run/host/user-fonts", "/run/host/fonts"];
+            foreach (string folder in usual) add(folder);
+            // A folder added in fontconfig's own settings, such as a <dir> in ~/.config/fontconfig/fonts.conf, as Windows
+            // finds a font installed anywhere. The usual folders are scanned whole already.
+            foreach (string folder in FontFolders.FromFcList(FcList()))
+                if (!usual.Any(scanned => folder == scanned || folder.StartsWith(scanned + "/", StringComparison.Ordinal))) add(folder);
+        }
+
+        private static string FcList()
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("fc-list") { RedirectStandardOutput = true, RedirectStandardError = true, ArgumentList = { "--format", "%{file}\n" } };
+            try
+            {
+                using var fc = System.Diagnostics.Process.Start(start);
+                if (fc is null) return "";
+                var listed = fc.StandardOutput.ReadToEndAsync();
+                if (!fc.WaitForExit(5000)) { try { fc.Kill(); } catch (InvalidOperationException) { } return ""; }
+                return listed.Result;
+            }
+            catch (System.ComponentModel.Win32Exception) { return ""; }   // no fontconfig tools: the usual folders only
         }
     }
 }
