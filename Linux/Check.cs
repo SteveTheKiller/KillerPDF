@@ -71,6 +71,11 @@ static class Check
             else if (++ignored == 12) { failed++; Console.WriteLine("           > FAILED, nothing answers " + Words(dialog)); dialog.Close(); }
         });
         asked.Start();
+        if (!_tipsWatched)
+        {
+            _tipsWatched = true;
+            Avalonia.Controls.ToolTip.IsOpenProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((owner, change) => { if (change.NewValue is true) _tipOwner = owner; });
+        }
         foreach (string line in File.ReadAllLines(script))
         {
             if (line.Length == 0 || line[0] == '#') continue;
@@ -103,6 +108,7 @@ static class Check
                 else if (verb == "up") window.KeyRelease(Enum.Parse<Key>(rest.Split(' ')[0]), Held(rest), PhysicalKey.None, null);
                 else if (verb == "type") window.KeyTextInput(rest);
                 else if (verb == "menu") { Settle(30); answer = MenuShot(rest); }
+                else if (verb == "tip") { Settle(30); answer = TipShot(window, rest); }   // the tooltip up now, and its picture when a file is named
                 else if (verb == "focus") answer = Focused(window);
                 else if (verb == "signal") { SendSignal(Environment.ProcessId, rest == "HUP" ? 1 : 15); Settle(300); }   // what a logout or a plain kill sends
                 else if (verb == "leftover") { Settle(30); answer = Leftover(window); if (answer != "none") failed++; }
@@ -117,7 +123,7 @@ static class Check
                 else if (!timed && verb is not ("wait" or "shot" or "state" or "focus" or "leftover" or "box" or "colors" or "drawn" or "glide" or "theme?"))
                 {
                     Quiet(window);
-                    if (verb is not ("click" or "dclick" or "rclick" or "move" or "drag" or "key" or "menu")) answer = window.Drive("state", "");
+                    if (verb is not ("click" or "dclick" or "rclick" or "move" or "drag" or "key" or "menu" or "tip")) answer = window.Drive("state", "");
                 }
             }
             catch (Exception e) { failed++; answer = "FAILED " + e; }
@@ -295,6 +301,26 @@ static class Check
         .Concat(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(top).OfType<Avalonia.Controls.MenuItem>().Where(m => m.Header is string)
             .Select(m => (Name: (string)m.Header!, At: Avalonia.VisualExtensions.TranslatePoint(m, new(m.Bounds.Width / 2, m.Bounds.Height / 2), top) ?? default, On: m.IsEffectivelyEnabled))
             .Select(m => $"{(m.On ? m.Name : "[" + m.Name + "]")} @{m.At.X:0} {m.At.Y:0}")));
+    // The control whose tooltip is up, so "tip" can show what it says and how it looks.
+    private static Avalonia.Controls.Control? _tipOwner;
+    private static bool _tipsWatched;
+    private static string TipShot(Shell.MainWindow window, string file)
+    {
+        if (_tipOwner is not { } owner || !Avalonia.Controls.ToolTip.GetIsOpen(owner)) return "no tooltip";
+        var tip = typeof(Avalonia.Controls.ToolTip).GetField("ToolTipProperty", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)
+            ?.GetValue(null) is AvaloniaProperty property ? owner.GetValue(property) as Avalonia.Controls.Control : null;
+        object? content = Avalonia.Controls.ToolTip.GetTip(owner);
+        string says = (content is Avalonia.Controls.TextBlock words
+            ? words.Inlines is { Count: > 0 } runs ? string.Concat(runs.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text)) : words.Text
+            : content?.ToString() ?? "").Replace("\n", " / ");
+        if (tip != null && TopLevel.GetTopLevel(tip) is { } top && !ReferenceEquals(top, window) && file.Length > 0)
+        {
+            using var frame = top.CaptureRenderedFrame(); frame!.Save(file);
+            return $"'{says}' {frame.PixelSize} at {top.PointToScreen(default)}";
+        }
+        return $"'{says}'";
+    }
+
     private static string MenuShot(string file)
     {
         if (OpenMenu is not { } top) return "no menu";
