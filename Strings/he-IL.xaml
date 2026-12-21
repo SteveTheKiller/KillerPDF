@@ -1883,7 +1883,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Convert_Working">ממיר את {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} הומר. שמור את ה-PDF כדי לשמור אותו.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">לא ניתן היה להמיר את הקובץ.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">קובצי doc. ו-xls. ישנים מומרים באמצעות Microsoft {0}, שאינו מותקן. שמור את הקובץ כ-docx. או xlsx. והמר אותו במקום זאת.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">קובצי doc. ו-xls. ישנים מומרים באמצעות {0}, שאינו מותקן. שמור את הקובץ כ-docx. או xlsx. והמר אותו במקום זאת.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">עמוד אחד הועתק למסמך זה.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} עמודים הועתקו למסמך זה.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">העתקת העמוד נכשלה:

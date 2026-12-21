@@ -1845,7 +1845,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Convert_Working">{0} रूपांतरित हो रही है...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} रूपांतरित हो गई। उसे रखने के लिए PDF सहेजें।</sys:String>
     <sys:String x:Key="Str_Convert_Failed">फ़ाइल रूपांतरित नहीं हो सकी।</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">पुरानी .doc और .xls फ़ाइलें Microsoft {0} के ज़रिए रूपांतरित होती हैं, जो इंस्टॉल नहीं है। फ़ाइल को .docx या .xlsx के रूप में सहेजें और उसे रूपांतरित करें।</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">पुरानी .doc और .xls फ़ाइलें {0} के ज़रिए रूपांतरित होती हैं, जो इंस्टॉल नहीं है। फ़ाइल को .docx या .xlsx के रूप में सहेजें और उसे रूपांतरित करें।</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 पृष्ठ इस दस्तावेज़ में कॉपी किया गया।</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} पृष्ठ इस दस्तावेज़ में कॉपी किए गए।</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">पृष्ठ कॉपी करना विफल रहा:&#10;{0}</sys:String>

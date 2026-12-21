@@ -1845,7 +1845,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Convert_Working">{0} 변환 중...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0}을(를) 변환했습니다. 유지하려면 PDF를 저장하세요.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">파일을 변환할 수 없습니다.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">이전 .doc 및 .xls 파일은 Microsoft {0}을(를) 통해 변환되지만 설치되어 있지 않습니다. 파일을 .docx 또는 .xlsx로 저장한 후 변환하세요.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">이전 .doc 및 .xls 파일은 {0}을(를) 통해 변환되지만 설치되어 있지 않습니다. 파일을 .docx 또는 .xlsx로 저장한 후 변환하세요.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">이 문서에 페이지 1개를 복사했습니다.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">이 문서에 페이지 {0}개를 복사했습니다.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">페이지 복사 실패:&#10;{0}</sys:String>

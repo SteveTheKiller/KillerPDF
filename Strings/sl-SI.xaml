@@ -1728,7 +1728,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Convert_Working">Pretvarjanje {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">Datoteka {0} je pretvorjena. Shranite PDF, da ga ohranite.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Datoteke ni bilo mogoče pretvoriti.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">Starejše datoteke .doc in .xls se pretvorijo prek programa Microsoft {0}, ki ni nameščen. Shranite datoteko kot .docx ali .xlsx in pretvorite to različico.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">Starejše datoteke .doc in .xls se pretvorijo prek programa {0}, ki ni nameščen. Shranite datoteko kot .docx ali .xlsx in pretvorite to različico.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">V ta dokument je kopirana 1 stran.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">V ta dokument so kopirane strani: {0}.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Kopiranje strani ni uspelo:&#10;{0}</sys:String>

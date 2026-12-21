@@ -1835,7 +1835,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Convert_Working">Đang chuyển đổi {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">Đã chuyển đổi {0}. Hãy lưu PDF để giữ lại.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Không thể chuyển đổi tệp.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">Tệp .doc và .xls cũ được chuyển đổi qua Microsoft {0}, nhưng ứng dụng này chưa được cài đặt. Hãy lưu tệp dưới dạng .docx hoặc .xlsx rồi chuyển đổi tệp đó.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">Tệp .doc và .xls cũ được chuyển đổi qua {0}, nhưng ứng dụng này chưa được cài đặt. Hãy lưu tệp dưới dạng .docx hoặc .xlsx rồi chuyển đổi tệp đó.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">Đã sao chép 1 trang vào tài liệu này.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">Đã sao chép {0} trang vào tài liệu này.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Sao chép trang thất bại:&#10;{0}</sys:String>

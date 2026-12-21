@@ -1835,7 +1835,7 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Convert_Working">Перетворення {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">Файл {0} перетворено. Збережіть PDF, щоб не втратити його.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Не вдалося перетворити файл.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">Старі файли .doc і .xls перетворюються через Microsoft {0}, який не встановлено. Збережіть файл у форматі .docx або .xlsx і перетворіть його.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">Старі файли .doc і .xls перетворюються через {0}, який не встановлено. Збережіть файл у форматі .docx або .xlsx і перетворіть його.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">Скопійовано 1 сторінку до цього документа.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">Скопійовано сторінок до цього документа: {0}.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Не вдалося скопіювати сторінку:&#10;{0}</sys:String>

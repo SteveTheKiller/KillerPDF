@@ -1817,7 +1817,7 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Convert_Working">正在轉換 {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">已轉換 {0}。請儲存 PDF 以保留。</sys:String>
     <sys:String x:Key="Str_Convert_Failed">無法轉換此檔案。</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">舊版 .doc 和 .xls 檔案需透過 Microsoft {0} 轉換，但尚未安裝。請將檔案另存為 .docx 或 .xlsx 後再轉換。</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">舊版 .doc 和 .xls 檔案需透過 {0} 轉換，但尚未安裝。請將檔案另存為 .docx 或 .xlsx 後再轉換。</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">已將 1 頁複製到此文件。</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">已將 {0} 頁複製到此文件。</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">頁面複製失敗：&#10;{0}</sys:String>

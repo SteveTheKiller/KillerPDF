@@ -1883,7 +1883,7 @@
     <sys:String x:Key="Str_Convert_Working">جارٍ تحويل {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">تم تحويل {0}. احفظ ملف PDF للاحتفاظ به.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">تعذر تحويل الملف.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">تُحوَّل ملفات .doc و.xls الأقدم عبر Microsoft {0}، وهو غير مثبت. احفظ الملف بصيغة .docx أو .xlsx وحوّله بدلًا من ذلك.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">تُحوَّل ملفات .doc و.xls الأقدم عبر {0}، وهو غير مثبت. احفظ الملف بصيغة .docx أو .xlsx وحوّله بدلًا من ذلك.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">تم نسخ صفحة واحدة إلى هذا المستند.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">تم نسخ {0} صفحة إلى هذا المستند.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">فشل نسخ الصفحة:

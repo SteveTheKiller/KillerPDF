@@ -1861,7 +1861,7 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_Convert_Working">Conversion de {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} a été converti. Enregistrez le PDF pour le conserver.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Le fichier n'a pas pu être converti.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">Les anciens fichiers .doc et .xls sont convertis par Microsoft {0}, qui n'est pas installé. Enregistrez le fichier au format .docx ou .xlsx, puis convertissez-le.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">Les anciens fichiers .doc et .xls sont convertis par {0}, qui n'est pas installé. Enregistrez le fichier au format .docx ou .xlsx, puis convertissez-le.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 page copiée dans ce document.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} pages copiées dans ce document.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Échec de la copie de la page :&#10;{0}</sys:String>

@@ -1850,7 +1850,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Convert_Working">{0} wird konvertiert...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} wurde konvertiert. Speichern Sie die PDF, um sie zu behalten.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Die Datei konnte nicht konvertiert werden.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">Ältere .doc- und .xls-Dateien werden über Microsoft {0} konvertiert, das nicht installiert ist. Speichern Sie die Datei als .docx oder .xlsx und konvertieren Sie diese.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">Ältere .doc- und .xls-Dateien werden über {0} konvertiert, das nicht installiert ist. Speichern Sie die Datei als .docx oder .xlsx und konvertieren Sie diese.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 Seite in dieses Dokument kopiert.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} Seiten in dieses Dokument kopiert.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Kopieren der Seite fehlgeschlagen:&#10;{0}</sys:String>

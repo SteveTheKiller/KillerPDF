@@ -1835,7 +1835,7 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Convert_Working">{0} を変換しています...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} を変換しました。PDF を保存して残してください。</sys:String>
     <sys:String x:Key="Str_Convert_Failed">ファイルを変換できませんでした。</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">古い .doc と .xls ファイルは Microsoft {0} で変換しますが、インストールされていません。ファイルを .docx または .xlsx で保存してから変換してください。</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">古い .doc と .xls ファイルは {0} で変換しますが、インストールされていません。ファイルを .docx または .xlsx で保存してから変換してください。</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">この文書に 1 ページをコピーしました。</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">この文書に {0} ページをコピーしました。</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">ページのコピーに失敗しました:&#10;{0}</sys:String>

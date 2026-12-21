@@ -5,9 +5,10 @@ using System.Runtime.InteropServices;
 
 namespace KillerPDF.Services;
 
-/// <summary>Raised when an older .doc or .xls file needs Word or Excel and it is not installed.</summary>
+/// <summary>Raised when an older .doc or .xls file needs Word or Excel (LibreOffice on Linux) and it is not installed.
+/// <paramref name="application"/> is the product's whole name, such as Microsoft Word.</summary>
 internal sealed class OfficeNotInstalledException(string application)
-    : InvalidOperationException($"Microsoft {application} is not installed.")
+    : InvalidOperationException($"{application} is not installed.")
 {
     internal string Application { get; } = application;
 }
@@ -93,7 +94,7 @@ internal static class OfficeConversion
 
     private static object CreateApplication(bool word)
     {
-        string application = word ? "Word" : "Excel";
+        string application = word ? "Microsoft Word" : "Microsoft Excel";
         Type type = Type.GetTypeFromProgID(word ? "Word.Application" : "Excel.Application")
             ?? throw new OfficeNotInstalledException(application);
         try { return Activator.CreateInstance(type) ?? throw new OfficeNotInstalledException(application); }

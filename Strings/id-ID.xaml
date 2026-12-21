@@ -1845,7 +1845,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Convert_Working">Mengonversi {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} dikonversi. Simpan PDF untuk menyimpannya.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">File tidak dapat dikonversi.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">File .doc dan .xls yang lebih lama dikonversi melalui Microsoft {0}, yang tidak terinstal. Simpan file sebagai .docx atau .xlsx dan konversi file itu sebagai gantinya.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">File .doc dan .xls yang lebih lama dikonversi melalui {0}, yang tidak terinstal. Simpan file sebagai .docx atau .xlsx dan konversi file itu sebagai gantinya.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 halaman disalin ke dokumen ini.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} halaman disalin ke dokumen ini.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Penyalinan halaman gagal:&#10;{0}</sys:String>

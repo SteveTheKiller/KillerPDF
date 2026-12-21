@@ -1820,7 +1820,7 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Convert_Working">Převádění {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">Soubor {0} byl převeden. Uložte PDF, abyste ho zachovali.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Soubor se nepodařilo převést.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">Starší soubory .doc a .xls se převádějí přes Microsoft {0}, který není nainstalován. Uložte soubor jako .docx nebo .xlsx a převeďte ten.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">Starší soubory .doc a .xls se převádějí přes {0}, který není nainstalován. Uložte soubor jako .docx nebo .xlsx a převeďte ten.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">Do tohoto dokumentu byla zkopírována 1 stránka.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">Do tohoto dokumentu bylo zkopírováno {0} stránek.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Kopírování stránky selhalo:&#10;{0}</sys:String>

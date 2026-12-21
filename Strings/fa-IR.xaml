@@ -1883,7 +1883,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Convert_Working">در حال تبدیل {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} تبدیل شد. برای نگه داشتن PDF آن را ذخیره کنید.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">تبدیل فایل ممکن نبود.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">فایل‌های قدیمی‌تر doc. و xls. از طریق Microsoft {0} تبدیل می‌شوند که نصب نیست. فایل را به‌صورت docx. یا xlsx. ذخیره کنید و آن را تبدیل کنید.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">فایل‌های قدیمی‌تر doc. و xls. از طریق {0} تبدیل می‌شوند که نصب نیست. فایل را به‌صورت docx. یا xlsx. ذخیره کنید و آن را تبدیل کنید.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 صفحه در این سند کپی شد.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} صفحه در این سند کپی شد.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">کپی صفحه ناموفق بود:

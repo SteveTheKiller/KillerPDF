@@ -1842,7 +1842,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Convert_Working">Konwertowanie {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">Przekonwertowano {0}. Zapisz plik PDF, aby go zachować.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Nie można przekonwertować pliku.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">Starsze pliki .doc i .xls są konwertowane przez program Microsoft {0}, który nie jest zainstalowany. Zapisz plik jako .docx lub .xlsx i przekonwertuj go.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">Starsze pliki .doc i .xls są konwertowane przez program {0}, który nie jest zainstalowany. Zapisz plik jako .docx lub .xlsx i przekonwertuj go.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">Skopiowano 1 stronę do tego dokumentu.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">Skopiowano {0} stron do tego dokumentu.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Kopiowanie strony nie powiodło się:&#10;{0}</sys:String>

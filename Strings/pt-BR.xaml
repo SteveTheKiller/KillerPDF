@@ -1861,7 +1861,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Convert_Working">Convertendo {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} convertido. Salve o PDF para mantê-lo.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Não foi possível converter o arquivo.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">Arquivos .doc e .xls antigos são convertidos pelo Microsoft {0}, que não está instalado. Salve o arquivo como .docx ou .xlsx e converta esse arquivo.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">Arquivos .doc e .xls antigos são convertidos pelo {0}, que não está instalado. Salve o arquivo como .docx ou .xlsx e converta esse arquivo.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 página copiada para este documento.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} páginas copiadas para este documento.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Falha ao copiar a página:&#10;{0}</sys:String>

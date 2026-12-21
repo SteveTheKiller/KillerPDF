@@ -1883,7 +1883,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Convert_Working">{0} تبدیل ہو رہی ہے...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} تبدیل ہو گئی۔ اسے رکھنے کے لیے PDF محفوظ کریں۔</sys:String>
     <sys:String x:Key="Str_Convert_Failed">فائل تبدیل نہیں ہو سکی۔</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">پرانی .doc اور .xls فائلیں Microsoft {0} کے ذریعے تبدیل ہوتی ہیں، جو انسٹال نہیں ہے۔ فائل کو .docx یا .xlsx کے طور پر محفوظ کریں اور اسے تبدیل کریں۔</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">پرانی .doc اور .xls فائلیں {0} کے ذریعے تبدیل ہوتی ہیں، جو انسٹال نہیں ہے۔ فائل کو .docx یا .xlsx کے طور پر محفوظ کریں اور اسے تبدیل کریں۔</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 صفحہ اس دستاویز میں کاپی ہو گیا۔</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} صفحات اس دستاویز میں کاپی ہو گئے۔</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">صفحے کی کاپی ناکام ہو گئی:

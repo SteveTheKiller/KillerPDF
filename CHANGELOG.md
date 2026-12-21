@@ -42,6 +42,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
+- On Linux, older .doc and .xls files convert to PDF through LibreOffice, as Windows converts them through Word or Excel. LibreOffice works out of sight and leaves your own settings alone, and a message names LibreOffice Writer or Calc when it is not installed.
 - On Linux, pages are shown in the monitor's color profile when the desktop's color settings set one, as on Windows, and change with it right away when it changes or the window moves to another monitor.
 - On Linux, the desktop's high contrast setting switches the app to Black without grain while it is on, and your own theme comes back when it is off, without a restart. Nothing is saved.
 - Buttons in a form work on Windows, Linux and Android: one that opens a web or mail address, goes to a page or resets the form does so when it is clicked, tapped or pressed with Enter or Space. A reset clears only the fields the button names and can be undone. A button that runs a script, sends or imports form data or starts a program only says that it was not run.

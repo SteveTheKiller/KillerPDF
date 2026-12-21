@@ -1861,7 +1861,7 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Convert_Working">Conversione di {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} convertito. Salva il PDF per conservarlo.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Impossibile convertire il file.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">I vecchi file .doc e .xls vengono convertiti tramite Microsoft {0}, che non è installato. Salva il file come .docx o .xlsx e converti quello.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">I vecchi file .doc e .xls vengono convertiti tramite {0}, che non è installato. Salva il file come .docx o .xlsx e converti quello.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 pagina copiata in questo documento.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} pagine copiate in questo documento.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Copia pagina non riuscita:&#10;{0}</sys:String>

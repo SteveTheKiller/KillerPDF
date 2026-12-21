@@ -1838,7 +1838,7 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Convert_Working">{0} түрлендірілуде...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} түрлендірілді. Сақтап қалу үшін PDF файлын сақтаңыз.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Файлды түрлендіру мүмкін болмады.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">Ескі .doc және .xls файлдары Microsoft {0} арқылы түрлендіріледі, ал ол орнатылмаған. Файлды .docx немесе .xlsx ретінде сақтап, соны түрлендіріңіз.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">Ескі .doc және .xls файлдары {0} арқылы түрлендіріледі, ал ол орнатылмаған. Файлды .docx немесе .xlsx ретінде сақтап, соны түрлендіріңіз.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">Осы құжатқа 1 бет көшірілді.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">Осы құжатқа {0} бет көшірілді.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Бетті көшіру сәтсіз аяқталды:&#10;{0}</sys:String>

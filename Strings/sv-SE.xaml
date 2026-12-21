@@ -1871,7 +1871,7 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Convert_Working">Konverterar {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">{0} konverterades. Spara PDF:en för att behålla den.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Filen kunde inte konverteras.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">Äldre .doc- och .xls-filer konverteras via Microsoft {0}, som inte är installerat. Spara filen som .docx eller .xlsx och konvertera den i stället.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">Äldre .doc- och .xls-filer konverteras via {0}, som inte är installerat. Spara filen som .docx eller .xlsx och konvertera den i stället.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">Kopierade 1 sida till det här dokumentet.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">Kopierade {0} sidor till det här dokumentet.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Sidkopieringen misslyckades:&#10;{0}</sys:String>

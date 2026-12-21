@@ -1865,7 +1865,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Convert_Working">Преобразование {0}...</sys:String>
     <sys:String x:Key="Str_Convert_Done">Файл {0} преобразован. Сохраните PDF, чтобы не потерять его.</sys:String>
     <sys:String x:Key="Str_Convert_Failed">Не удалось преобразовать файл.</sys:String>
-    <sys:String x:Key="Str_Convert_NeedsOffice">Старые файлы .doc и .xls преобразуются через Microsoft {0}, который не установлен. Сохраните файл в формате .docx или .xlsx и преобразуйте его.</sys:String>
+    <sys:String x:Key="Str_Convert_NeedsOffice">Старые файлы .doc и .xls преобразуются через {0}, который не установлен. Сохраните файл в формате .docx или .xlsx и преобразуйте его.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">В этот документ скопирована 1 страница.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">В этот документ скопировано страниц: {0}.</sys:String>
     <sys:String x:Key="Str_Err_PageCopyFailed">Не удалось скопировать страницу:&#10;{0}</sys:String>
