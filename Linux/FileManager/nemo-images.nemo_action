@@ -30,5 +30,7 @@ Name[zh_CN]=另存为 KillerPDF
 Name[zh_TW]=另存為 KillerPDF
 Icon-Name=net.killerpdf.KillerPDF
 Exec=killerpdf --images-to-pdf %F
+# Nemo puts each file name in double quotes, so a name with a space stays one argument.
+Quote=double
 Selection=notnone
 Mimetypes=image/png;image/jpeg;image/bmp;image/gif;image/tiff;

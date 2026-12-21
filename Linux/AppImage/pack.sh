@@ -5,6 +5,7 @@ set -euo pipefail
 command -v mksquashfs > /dev/null || { echo "mksquashfs is missing. Install the squashfs-tools package in WSL." >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+umask 022   # the files made here, such as payload.manifest, are readable by all and writable by none but the owner
 # A Windows folder has no permissions to carry over, so they are set on a copy.
 cp -r "$1" "$work/AppDir"
 find "$work/AppDir" -type d -exec chmod 755 {} +

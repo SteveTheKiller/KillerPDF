@@ -30,5 +30,7 @@ Name[zh_CN]=使用 KillerPDF 打印
 Name[zh_TW]=使用 KillerPDF 列印
 Icon-Name=net.killerpdf.KillerPDF
 Exec=killerpdf --print %F --shell
+# Nemo puts each file name in double quotes, so a name with a space stays one argument.
+Quote=double
 Selection=s
 Mimetypes=application/pdf;

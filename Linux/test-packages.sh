@@ -68,6 +68,8 @@ if command -v bwrap > /dev/null; then
         --unshare-all --die-with-parent --setenv HOME /nonexistent --chdir / \
         "$target" --thumbnail /tmp/s.pdf /out/s.png --size 64 > /dev/null 2>&1 || fail "the thumbnailer fails in a sandbox that shows only /usr"
     [ -s "$work/sandbox-out/s.png" ] || fail "the sandboxed thumbnailer wrote nothing"
+else
+    echo "SKIP: bwrap is not installed, so the thumbnailer was not run in a sandbox. Install bubblewrap to check it." >&2
 fi
 grep -q '^MimeType=.*image/\(png\|jpeg\|bmp\|gif\|tiff\);' "$entry" && fail "the app's menu entry claims pictures"
 [ "$(grep -rl '^Type=Application' "$root/usr/share/applications" | wc -l)" = 1 ] || fail "the package has more than one app entry"
@@ -215,9 +217,9 @@ done
 if rpm -qp --provides "$rpmfile" | grep -q '\.so'; then fail "the RPM offers libraries it carries: $(rpm -qp --provides "$rpmfile")"; fi
 mkdir "$work/rpmroot"
 (cd "$work/rpmroot" && rpm2cpio "$rpmfile" | cpio -idm --quiet)
-for f in $(cat "$work/deb-list"); do
+while IFS= read -r f; do
     [ -L "$root$f" ] || cmp -s "$root$f" "$work/rpmroot$f" || fail "$f differs between the RPM and the .deb"
-done
+done < "$work/deb-list"
 echo "PASS: the RPM holds the .deb's files, belongs to root, runs no scripts, and its requirements are portable."
 
 # The tarball is one KillerPDF folder owned by root, and the app runs from wherever it is unpacked.
