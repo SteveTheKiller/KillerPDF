@@ -64,7 +64,7 @@ namespace KillerPDF.Features
             "--start", "--digits", "--prefix", "--suffix", "--profile", "--data",
             "--sheet", "--margin", "--gutter", "--creep", "--binding", "--grid",
             "--min-size", "--depth", "--pattern", "--width", "--height", "--images",
-            "--direction", "--position",
+            "--direction", "--position", "--size",
             "--title", "--zoom", "--layout", "--panel", "--page", "--hide-toolbar", "--hide-menu",
             "--hide-window-ui", "--fit-window", "--center-window", "--show-title", "--visible", "--locked",
             "--description", "--relationship", "--rename", "--mime", "--view", "--initial",
@@ -95,7 +95,7 @@ namespace KillerPDF.Features
                 "signatures", "layers", "portfolio", "comments", "navigation-audit", "compare-structure",
                 "measurements", "separations", "repair-links", "toc", "page-labels", "initial-view",
                 "set-layer", "add-attachment", "edit-attachment", "portfolio-view", "redact", "protect",
-                "export", "convert-office", "convert-book", "data-merge", "replace-text", "export-form-data", "import-form-data",
+                "export", "convert-office", "convert-book", "thumbnail", "data-merge", "replace-text", "export-form-data", "import-form-data",
                 "recognize-fields", "xfa-to-acroform", "flatten-forms", "macro", "sign", "scan",
                 "set-metadata", "set-bookmarks", "add-comment", "delete-comments", "crop"
             ], "--") ?? args;
@@ -129,7 +129,7 @@ namespace KillerPDF.Features
                 Eq(a, "--delete-comments") || Eq(a, "--crop") ||
                 Eq(a, "--initial-view") || Eq(a, "--set-layer") || Eq(a, "--add-attachment") ||
                 Eq(a, "--edit-attachment") || Eq(a, "--portfolio-view") ||
-                Eq(a, "--redact") || Eq(a, "--protect") || Eq(a, "--export") || Eq(a, "--convert-office") || Eq(a, "--convert-book") ||
+                Eq(a, "--redact") || Eq(a, "--protect") || Eq(a, "--export") || Eq(a, "--convert-office") || Eq(a, "--convert-book") || Eq(a, "--thumbnail") ||
                 Eq(a, "--data-merge") || Eq(a, "--replace-text") || Eq(a, "--export-form-data") || Eq(a, "--import-form-data") ||
                 Eq(a, "--recognize-fields") || Eq(a, "--xfa-to-acroform") || Eq(a, "--flatten-forms") ||
                 Eq(a, "--macro") || Eq(a, "--sign") || Eq(a, "--scan"));
@@ -354,6 +354,9 @@ namespace KillerPDF.Features
                     case "--convert-book":
                         exitCode = CliConvertBook(positionals, options, con);
                         break;
+                    case "--thumbnail":
+                        exitCode = CliThumbnail(positionals, options, con);
+                        break;
                     case "--data-merge":
                         exitCode = CliDataMerge(positionals, options, con);
                         break;
@@ -558,6 +561,8 @@ namespace KillerPDF.Features
             "                                           [--width <mm> --height <mm>] [--margin <mm>] [--overwrite] [--json]",
             "                                           convert an EPUB or DjVu book to PDF (default A4, 15 mm margin);",
             "                                           paper, size and margin apply to EPUB only",
+            "  killerpdf thumbnail <in.pdf|in.epub|in.djvu|in.djv> <out.png> [--size <px>]",
+            "                                           draw the first page as a PNG that fits a square (default 256)",
             "  killerpdf data-merge <template.pdf> <data.csv|.json|.xlsx> <outDir> [--name <file name>] [--flatten] [--overwrite]",
             "                                           fill one copy of the form per record",
             "  killerpdf replace-text <in.pdf> <out.pdf> <find> <replace> [--match-case] [--whole-word]",

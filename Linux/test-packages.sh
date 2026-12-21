@@ -28,8 +28,8 @@ for icu in libicu70 libicu72; do grep -q "$icu\b" <<< "$depends" || fail "the pa
 
 root=$work/root
 dpkg-deb --extract "$package" "$root"
-app=$root/opt/KillerPDF
-[ "$(readlink "$root/usr/bin/killerpdf")" = /opt/KillerPDF/KillerPDF ] || fail "killerpdf is not on the PATH"
+app=$root/usr/lib/killerpdf
+[ "$(readlink "$root/usr/bin/killerpdf")" = /usr/lib/killerpdf/KillerPDF ] || fail "killerpdf is not on the PATH"
 entry=$root/usr/share/applications/$id.desktop
 [ "$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$entry")" = killerpdf ] || fail "the menu entry does not start killerpdf"
 # The file managers' right-click entries are there, start killerpdf, and are menu entries only: the app's own entry claims no
@@ -39,6 +39,25 @@ for menu in kio/servicemenus/$id.SaveAs.desktop kio/servicemenus/$id.Print.deskt
     [ -f "$root/usr/share/$menu" ] || fail "the package has no $menu"
     grep -q '^Exec=killerpdf --' "$root/usr/share/$menu" || fail "$menu does not start killerpdf"
 done
+thumbs=$root/usr/share/thumbnailers/$id.thumbnailer
+grep -qx 'Exec=killerpdf --thumbnail %i %o --size %s' "$thumbs" || fail "the package's thumbnailer does not run killerpdf --thumbnail"
+grep -q '^MimeType=.*application/pdf;' "$thumbs" || fail "the thumbnailer does not cover PDF"
+# GNOME Files and Nemo run a thumbnailer in a sandbox that shows /usr and nothing else, so the app must be in it.
+target=$(readlink "$root/usr/bin/killerpdf")
+case $target in /usr/*) ;; *) fail "killerpdf points at $target, outside /usr, where the thumbnail sandbox cannot see it" ;; esac
+printf '%%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%%%EOF\n' > "$work/s.pdf"
+mkdir -p "$work/sandbox-out"
+if command -v bwrap > /dev/null; then
+    # The system's /usr with the package's folder in it: a tmpfs takes the binds, since /usr itself is read-only.
+    usr=(--tmpfs /usr)
+    for part in /usr/*; do [ "$part" = /usr/lib ] || usr+=(--ro-bind "$part" "$part"); done
+    for part in /usr/lib/*; do usr+=(--ro-bind "$part" "$part"); done
+    bwrap "${usr[@]}" --ro-bind "$root$(dirname "$target")" "$(dirname "$target")" --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
+        --symlink usr/bin /bin --proc /proc --dev /dev --tmpfs /tmp --ro-bind "$work/s.pdf" /tmp/s.pdf --bind "$work/sandbox-out" /out \
+        --unshare-all --die-with-parent --setenv HOME /nonexistent --chdir / \
+        "$target" --thumbnail /tmp/s.pdf /out/s.png --size 64 > /dev/null 2>&1 || fail "the thumbnailer fails in a sandbox that shows only /usr"
+    [ -s "$work/sandbox-out/s.png" ] || fail "the sandboxed thumbnailer wrote nothing"
+fi
 grep -q '^MimeType=.*image/\(png\|jpeg\|bmp\|gif\|tiff\);' "$entry" && fail "the app's menu entry claims pictures"
 [ "$(grep -rl '^Type=Application' "$root/usr/share/applications" | wc -l)" = 1 ] || fail "the package has more than one app entry"
 [ -x "$app/KillerPDF" ] || fail "the program is not in the package"
@@ -135,7 +154,7 @@ rpm() { command rpm --dbpath "$work/rpmdb" "$@"; }
 rpm -qp --qf '[%{FILEUSERNAME}:%{FILEGROUPNAME} %{FILEMODES:perms} %{FILENAMES}\n]' "$rpmfile" > "$work/rpm-files"
 if grep -v '^root:root ' "$work/rpm-files" | grep -q .; then fail "a file in the RPM does not belong to root"; fi
 if awk '$2 !~ /^l/ && (substr($2, 6, 1) == "w" || substr($2, 9, 1) == "w")' "$work/rpm-files" | grep -q .; then fail "another account can change a file in the RPM"; fi
-(cd "$root" && find opt usr ! -type d | sed 's:^:/:' | sort) > "$work/deb-list"
+(cd "$root" && find usr ! -type d | sed 's:^:/:' | sort) > "$work/deb-list"
 awk '$2 !~ /^d/ { print $3 }' "$work/rpm-files" | sort > "$work/rpm-list"
 diff "$work/deb-list" "$work/rpm-list" > "$work/list-diff" || fail "the RPM and the .deb hold different files: $(head -20 "$work/list-diff")"
 rpm -qp --requires "$rpmfile" > "$work/rpm-requires"
@@ -186,6 +205,15 @@ for right in nemo/actions/$id.Print.nemo_action file-manager/actions/$id.SaveAs.
     started=$(eval "set -- $(sed -n 's/^Exec=//p' "$work/menu/$right")"; printf '%s' "$1")
     [ "$started" = "$odd/KillerPDF" ] || fail "$right starts $started, not the unpacked app"
 done
+# The thumbnailer runs the unpacked app, as GNOME reads its Exec line, with no TryExec naming a command only a package has.
+thumbs=$work/menu/thumbnailers/$id.thumbnailer
+grep -q '^TryExec=' "$thumbs" && fail "the tarball's thumbnailer names a command it does not install"
+printf '%%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%%%EOF\n' > "$work/t.pdf"
+thumb=$(sed -n 's/^Exec=//p' "$thumbs" | sed -e "s#%i#'$work/t.pdf'#" -e "s#%o#'$work/t.png'#" -e 's#%s#64#')
+eval "set -- $thumb"
+[ "$1" = "$odd/KillerPDF" ] || fail "the thumbnailer starts $1, not the unpacked app"
+env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$@" > /dev/null 2>&1 || fail "the thumbnailer failed"
+[ "$(od -An -tx1 -j1 -N3 "$work/t.png" | tr -d ' ')" = 504e47 ] || fail "the thumbnailer wrote no PNG"
 XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" --remove > /dev/null && [ ! -e "$menu" ] || fail "the menu script did not take the entry out"
 [ -z "$(find "$work/menu" -type f)" ] || fail "the menu script left $(find "$work/menu" -type f | head -n 1)"
 rm -rf "$odd"

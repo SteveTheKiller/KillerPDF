@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=killerpdf
+Exec=killerpdf --thumbnail %i %o --size %s
+MimeType=application/pdf;application/x-pdf;application/epub+zip;image/vnd.djvu;image/vnd.djvu+multipage;image/x-djvu;

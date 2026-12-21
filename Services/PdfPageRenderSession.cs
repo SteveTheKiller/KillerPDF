@@ -366,6 +366,23 @@ internal sealed class PdfPageRenderSession : IDisposable
             : RenderBasePage(pageIndex, cancellationToken);
     }
 
+    /// <summary>A page with its marks and form fields, as large as fits a <paramref name="maximum"/> pixel square, for a
+    /// file manager's thumbnail.</summary>
+    internal PdfRenderedPage RenderFitted(int pageIndex, int maximum, CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_engineRenderer is null, this);
+        if (pageIndex < 0 || pageIndex >= _enginePages.Count)
+            throw new ArgumentOutOfRangeException(nameof(pageIndex));
+        EnginePageInformation page = _enginePages[pageIndex];
+        bool quarterTurn = page.Rotation is 90 or 270;
+        double width = quarterTurn ? page.Height : page.Width, height = quarterTurn ? page.Width : page.Height;
+        double scale = maximum / Math.Max(width, height);
+        int pixelsAcross = Math.Clamp((int)Math.Round(width * scale), 1, maximum);
+        int pixelsDown = Math.Clamp((int)Math.Round(height * scale), 1, maximum);
+        return RenderOwnedPage(Renderer, pageIndex,
+            WithWorkingCmyk(new EngineRenderOptions(pixelsAcross, pixelsDown, false, true, true)), cancellationToken);
+    }
+
     // Printing and image export pass requireComplete: false and name the incomplete pages
     // afterwards through IncompletePageLog; every other caller refuses them.
     internal PdfRenderedPage RenderPage(int pageIndex, bool transparentBackground = false,

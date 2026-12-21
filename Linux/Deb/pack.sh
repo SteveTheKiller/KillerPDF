@@ -1,6 +1,6 @@
 #!/bin/bash
 # The half of build/build-deb.ps1 that needs Linux: pack.sh <AppDir> <version> <out.deb>
-# The package holds the files the AppImage does, in /opt/KillerPDF. It runs no scripts when it is installed or removed:
+# The package holds the files the AppImage does, in /usr/lib/killerpdf, where a file manager's thumbnail sandbox can see them. It runs no scripts when it is installed or removed:
 # dpkg's own triggers pick up the menu entry and the icon.
 set -euo pipefail
 from=$1 version=$2
@@ -8,8 +8,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 umask 022
 id=net.killerpdf.KillerPDF
-root=$work/root app=$work/root/opt/KillerPDF doc=$work/root/usr/share/doc/killerpdf
-mkdir -p "$root/opt" "$root/usr/bin" "$root/usr/share" "$root/DEBIAN"
+root=$work/root app=$work/root/usr/lib/killerpdf doc=$work/root/usr/share/doc/killerpdf
+mkdir -p "$root/usr/lib" "$root/usr/bin" "$root/usr/share" "$root/DEBIAN"
 cp -r "$from/usr/lib/killerpdf" "$app"
 cp -r "$from/usr/share/." "$root/usr/share/"
 # The AppImage's own parts stay out of it.
@@ -26,7 +26,10 @@ for pair in kio/servicemenus/$id.SaveAs.desktop:dolphin-images.desktop kio/servi
     mkdir -p "$(dirname "$root/usr/share/${pair%%:*}")"
     tr -d '\r' < "$menus/${pair#*:}" > "$root/usr/share/${pair%%:*}"
 done
-ln -s /opt/KillerPDF/KillerPDF "$root/usr/bin/killerpdf"
+# The first page of a PDF, EPUB or DjVu book in place of its icon, in GNOME Files, Nemo, Caja and Thunar.
+mkdir -p "$root/usr/share/thumbnailers"
+tr -d '\r' < "$menus/$id.thumbnailer" > "$root/usr/share/thumbnailers/$id.thumbnailer"
+ln -s /usr/lib/killerpdf/KillerPDF "$root/usr/bin/killerpdf"
 # A Windows folder has no permissions to carry over.
 find "$root" -type d -exec chmod 755 {} +
 find "$root" -type f -exec chmod 644 {} +
@@ -50,7 +53,7 @@ Maintainer: Steve the Killer <steve@thekiller.net>
 Section: text
 Priority: optional
 Homepage: https://killerpdf.net
-Installed-Size: $(du -sk "$root/opt" "$root/usr" | awk '{ total += $1 } END { print total }')
+Installed-Size: $(du -sk "$root/usr" | awk '{ total += $1 } END { print total }')
 Depends: libc6 (>= $glibc), libgcc-s1, libstdc++6, ca-certificates, tzdata, libfontconfig1, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu70, libssl3t64 | libssl3, libx11-6, libice6, libsm6, libxcursor1, libxext6, libxfixes3, libxi6, libxrandr2
 Recommends: cups-client, sane-utils, libnss3, xdg-utils, fonts-liberation, fonts-noto-core, fonts-noto-cjk
 Description: PDF editor
@@ -60,7 +63,7 @@ Description: PDF editor
  .
  The killerpdf command does the same work from a terminal or a script.
 EOF
-(cd "$root" && find opt usr -type f -print0 | sort -z | xargs -0 md5sum) > "$root/DEBIAN/md5sums"
+(cd "$root" && find usr -type f -print0 | sort -z | xargs -0 md5sum) > "$root/DEBIAN/md5sums"
 dpkg-deb --root-owner-group -Zxz --build "$root" "$work/out.deb" > /dev/null
 mkdir -p "$(dirname "$3")"
 cp "$work/out.deb" "$3"

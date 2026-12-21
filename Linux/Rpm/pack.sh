@@ -14,7 +14,7 @@ dpkg-deb --extract "$deb" "$root"
 [ "$(dpkg-deb --field "$deb" Version)" = "$version" ] || { echo "The .deb is not version $version." >&2; exit 1; }
 id=net.killerpdf.KillerPDF
 # The app carries its own copy of every library listed here, so nothing outside the package has to provide them.
-bundled=$(find "$root/opt/KillerPDF" -name '*.so*' -printf '%f\n' | sed 's/\.so.*//' | sort -u | sed 's/\./[.]/g' | paste -sd'|')
+bundled=$(find "$root/usr/lib/killerpdf" -name '*.so*' -printf '%f\n' | sed 's/\.so.*//' | sort -u | sed 's/\./[.]/g' | paste -sd'|')
 icu=$(for n in 78 77 76 75 74 73 72 71 70; do printf 'libicuuc.so.%s()(64bit) or ' "$n"; done)
 top=$work/rpm
 mkdir -p "$top/SPECS" "$top/RPMS"
@@ -27,7 +27,7 @@ License: GPL-3.0-only
 URL: https://killerpdf.net
 ExclusiveArch: x86_64
 AutoReqProv: yes
-%global __provides_exclude_from ^/opt/KillerPDF/.*$
+%global __provides_exclude_from ^/usr/lib/killerpdf/.*$
 %global __requires_exclude ^(@BUNDLED@)[.]so.*$
 %global debug_package %{nil}
 %global __strip /bin/true
@@ -51,11 +51,11 @@ converts and prints documents. It also opens EPUB and DjVu books.
 The killerpdf command does the same work from a terminal or a script.
 
 %install
-cp -a "@ROOT@/opt" "@ROOT@/usr" %{buildroot}/
+cp -a "@ROOT@/usr" %{buildroot}/
 
 %files
 %defattr(-,root,root,-)
-/opt/KillerPDF
+/usr/lib/killerpdf
 /usr/bin/killerpdf
 /usr/share/applications/@ID@.desktop
 /usr/share/kio/servicemenus/@ID@.SaveAs.desktop
@@ -64,6 +64,7 @@ cp -a "@ROOT@/opt" "@ROOT@/usr" %{buildroot}/
 /usr/share/nemo/actions/@ID@.Print.nemo_action
 /usr/share/file-manager/actions/@ID@.SaveAs.desktop
 /usr/share/file-manager/actions/@ID@.Print.desktop
+/usr/share/thumbnailers/@ID@.thumbnailer
 /usr/share/metainfo/@ID@.metainfo.xml
 /usr/share/icons/hicolor/256x256/apps/@ID@.png
 %doc /usr/share/doc/killerpdf

@@ -18,6 +18,10 @@ public sealed class FileManagerMenuTests
 
     private static string Folder => Path.Combine(RepoRoot(), "Linux", "FileManager");
 
+    /// <summary>The menu files, without the thumbnailer entry that shares their folder (ThumbnailerEntryTests).</summary>
+    private static IEnumerable<string> Menus() =>
+        Directory.GetFiles(Folder).Where(file => !file.EndsWith(".thumbnailer", StringComparison.Ordinal)).Order();
+
     /// <summary>The string each file's entry shows, by the file's name.</summary>
     private static string KeyOf(string file) => Path.GetFileName(file).Contains("images") ? "Str_Shell_SaveAsKillerPdf" : "Str_Shell_PrintWithKillerPdf";
 
@@ -31,14 +35,14 @@ public sealed class FileManagerMenuTests
     public static TheoryData<string> Files()
     {
         var data = new TheoryData<string>();
-        foreach (string file in Directory.GetFiles(Path.Combine(RepoRoot(), "Linux", "FileManager")).Order()) data.Add(Path.GetFileName(file));
+        foreach (string file in Menus()) data.Add(Path.GetFileName(file));
         return data;
     }
 
     [Fact]
     public void EachFileManagerHasBothEntries()
     {
-        var names = Directory.GetFiles(Folder).Select(Path.GetFileName).Order().ToArray();
+        var names = Menus().Select(file => Path.GetFileName(file)!).ToArray();
         Assert.Equal(["caja-images.desktop", "caja-print.desktop", "dolphin-images.desktop", "dolphin-print.desktop",
             "nemo-images.nemo_action", "nemo-print.nemo_action"], names);
     }

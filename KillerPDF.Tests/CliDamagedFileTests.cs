@@ -38,6 +38,7 @@ public sealed class CliDamagedFileTests : IDisposable
         ["attachments"] = "{in}",
         ["decrypt"] = "{in} out.pdf",
         ["to-image"] = "{in} out --dpi 40",
+        ["thumbnail"] = "{in} out.png --size 32",
         ["flatten"] = "{in} out.pdf --dpi 40",
         ["rotate-pages"] = "{in} 1 90 out.pdf",
         ["delete-pages"] = "{in} 2 out.pdf",
