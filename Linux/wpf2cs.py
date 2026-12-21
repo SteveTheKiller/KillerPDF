@@ -421,7 +421,7 @@ LINES['Controls/ExtractImageDialog.cs'] = [GRAIN_BRUSH, (re.compile(r'^\s*_overl
 LINES['Shell/Stamps.cs'] = [CENTERED]
 LINES['Controls/ParagraphEditDialog.cs'] = [GRAIN_BRUSH, (re.compile(r'\bId\(DependencyObject element'), 'Id(StyledElement element')]
 # The second line of a row takes the row's own text color while it is selected (Platform/RowInk.cs).
-CUT['Controls/DocumentInfoDialog.cs'] = [('            var menu = (ContextMenu)owner.FindResource(', '            host.Children.Add(f);')]   # the toolkit's own cut, copy and paste menu, as in every other text box here
+CUT['Controls/DocumentInfoDialog.cs'] = [('            var menu = (ContextMenu)owner.FindResource(', '            host.Children.Add(f);')]   # the card menu every text box here gets (Linux/Platform/TextBoxMenu.cs)
 CUT['Controls/TextFieldPresetsDialog.cs'] = [('            var detailStyle = new Style(typeof(TextBlock));', '            detail.Style = detailStyle;')]
 LINES['Controls/TextFieldPresetsDialog.cs'] = [(re.compile(r'detail\.Style = detailStyle;'), 'RowInk.Follow(detail);')]
 CUT['Controls/CertificateCatalogDialog.cs'] = [('            var style = new Style(typeof(TextBlock));', '            detail.Style = style;')]

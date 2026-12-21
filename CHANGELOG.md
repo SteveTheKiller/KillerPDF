@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - `merge` with a single PDF writes a copy of it instead of failing with an internal error.
 - On Linux, `--lang-file` loads a translation file for testing, as on Windows, instead of being ignored.
 - On Linux, turning film grain off lasts past a restart instead of coming back every time the app opens.
+- On Linux, right-clicking a text box, or pressing the Menu key or Shift+F10 in one, opens Cut, Copy, Paste and Select All, as on Windows, instead of the menu of whatever is behind the box.
 - On Linux, `killerpdf -- file.pdf` opens the file instead of printing the help.
 - On Linux, Ctrl+Shift+X opens Guided tasks and Ctrl+Shift+M opens Macros, instead of doing nothing or cutting a selected picture.
 - On Linux, logging out or ending the app with a plain kill asks about unsaved changes, as a Windows logout does, instead of losing them.

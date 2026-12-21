@@ -287,7 +287,10 @@ static class Check
     /// <summary>What the open menu offers; a dimmed one is in brackets.</summary>
     private static string Menus() => OpenMenu is not { } top ? "no menu" : "menu " + string.Join(" | ", Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(top).OfType<Avalonia.Controls.Button>()
         .Select(b => (Name: Avalonia.Automation.AutomationProperties.GetName(b) ?? "?", At: Avalonia.VisualExtensions.TranslatePoint(b, new(b.Bounds.Width / 2, b.Bounds.Height / 2), top) ?? default, On: b.IsEffectivelyEnabled))
-        .Select(b => $"{(b.On ? b.Name : "[" + b.Name + "]")} @{b.At.X:0} {b.At.Y:0}"));
+        .Select(b => $"{(b.On ? b.Name : "[" + b.Name + "]")} @{b.At.X:0} {b.At.Y:0}")
+        .Concat(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(top).OfType<Avalonia.Controls.MenuItem>().Where(m => m.Header is string)
+            .Select(m => (Name: (string)m.Header!, At: Avalonia.VisualExtensions.TranslatePoint(m, new(m.Bounds.Width / 2, m.Bounds.Height / 2), top) ?? default, On: m.IsEffectivelyEnabled))
+            .Select(m => $"{(m.On ? m.Name : "[" + m.Name + "]")} @{m.At.X:0} {m.At.Y:0}")));
     private static string MenuShot(string file)
     {
         if (OpenMenu is not { } top) return "no menu";
