@@ -8,6 +8,20 @@ public partial class App
 {
     private static int _crashPending;
 
+    /// <summary>For a command line run, which has no window: an error on another thread is written to the crash log and named
+    /// on stderr before the runtime ends the process, as Windows does from its startup handler.
+    /// It returns the handler's removal, for when the arguments turn out to open the window, which catches its own.</summary>
+    internal static Action CatchCommandCrashes()
+    {
+        UnhandledExceptionEventHandler log = (_, e) =>
+        {
+            var error = e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString() ?? "Unknown error");
+            Console.Error.WriteLine($"KillerPDF stopped unexpectedly: {error.Message} Details: {CrashReporter.Capture(error, "AppDomain")}");
+        };
+        AppDomain.CurrentDomain.UnhandledException += log;
+        return () => AppDomain.CurrentDomain.UnhandledException -= log;
+    }
+
     /// <summary>From here on an uncaught error is written to a log and shown, and the app goes on when it can.</summary>
     internal static void CatchCrashes()
     {

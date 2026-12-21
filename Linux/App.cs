@@ -301,10 +301,12 @@ static class Program
         System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.TextWriterTraceListener(Console.Error));
         if (args.Length > 1 && args[0] == "--check") return Check.Run(args[1]);
         if (args.Length > 1 && args[0] == "--check-live") return Check.Run(args[1], live: true);
+        var windowCatchesItsOwn = App.CatchCommandCrashes();
         // Save as KillerPDF on pictures in the file manager: headless, and never handed to an open window.
         if (Services.ImagesToPdfPlan.VerbFiles(args) is { } verbImages) return Services.ImagesToPdfCommand.Run(verbImages);
         // A leading -- says that everything after it is a file to open, even a name that starts with a dash.
         if (!(args.Length > 0 && args[0] == "--") && Features.CliRunner.TryRunCli(args, out int result)) return result;
+        windowCatchesItsOwn();
         App.Instance = SingleInstance.Claim(App.Sent(), out bool failed);
         if (App.Instance is null)
         {
