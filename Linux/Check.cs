@@ -203,7 +203,7 @@ static class Check
         on.MouseMove(at); on.MouseDown(at, Avalonia.Input.MouseButton.Left); on.MouseUp(at, Avalonia.Input.MouseButton.Left);
     }
     // "key OemSemicolon Control Shift =+": a last word starting with = is what the key types on the keyboard layout in use.
-    private static RawInputModifiers Held(string keyAndModifiers) => keyAndModifiers.Split(' ')[1..].Where(word => !word.StartsWith('=')).Aggregate(RawInputModifiers.None, (all, name) => all | Enum.Parse<RawInputModifiers>(name));
+    private static RawInputModifiers Held(string keyAndModifiers) => keyAndModifiers.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1..].Where(word => !word.StartsWith('=')).Aggregate(RawInputModifiers.None, (all, name) => all | Enum.Parse<RawInputModifiers>(name));
     private static void Press(TopLevel on, string[] key)
     {
         var held = Held(string.Join(' ', key));

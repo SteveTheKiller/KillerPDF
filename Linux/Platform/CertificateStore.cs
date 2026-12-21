@@ -139,7 +139,7 @@ internal static unsafe partial class Nss
                         throw new CryptographicException("The certificate store or card could not decrypt.");
                     return plain[..(int)length];
                 }
-                finally { CryptographicOperations.ZeroMemory(plain); }   // the file's key seed, which the caller gets its own copy of
+                finally { CryptographicOperations.ZeroMemory(plain); }   // the recipient block's content-encryption key. The returned copy goes to .NET's CMS decoder, which does not clear it
             }
         }
     }

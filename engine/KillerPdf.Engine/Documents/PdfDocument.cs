@@ -405,7 +405,8 @@ public sealed partial class PdfDocument
     /// <summary>
     /// As above, with the recipient's private key held outside the certificate, such as on a smart card that decrypts
     /// but never gives the key up. <paramref name="recipientKey"/> is asked only once a recipient block addressed to the
-    /// certificate is found, since getting a card's key can ask for its PIN.
+    /// certificate is found, since getting a card's key can ask for its PIN. The caller owns the key it returns and
+    /// disposes it after this call; the engine never disposes it.
     /// </summary>
     public static PdfDocument OpenWithCompatibilityRecovery(
         ReadOnlyMemory<byte> source, X509Certificate2 recipient, Func<RSA?> recipientKey)

@@ -154,7 +154,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (_, Key.Up) when altShift => () => SetTabPlacement(false),
             (_, Key.Down) when altShift => () => SetTabPlacement(true),
             (false, Key.B) when !typing && e.KeyModifiers == KeyModifiers.None => ToggleBookMode,
-            (false, Key.F10) when shift && !typing => OpenPageMenuFromKeyboard,
+            (false, Key.F10) when shift && !typing => () => { if (!OpenPageCardFromKeyboard()) OpenPageMenuFromKeyboard(); },
             (false, Key.F10) when e.KeyModifiers == KeyModifiers.None => ToggleSplit,
             (true, Key.W) => () => ActiveViewer.CloseTabExt(ActiveViewer.ActiveSessionExt),
             (true, Key.Tab) => () => ActiveViewer.CycleTabExt(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1),
