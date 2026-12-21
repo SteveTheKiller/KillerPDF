@@ -227,7 +227,9 @@ internal static unsafe partial class Nss
         catch (Exception) { return 0; }   // nothing may be thrown through the library
     }
 
-    /// <summary>Asks for the password of a store or the PIN of a card, by its name. The command line asks in the terminal.</summary>
+    /// <summary>Asks for the password of a store or the PIN of a card, by its name. The command line asks in the terminal,
+    /// and a script pipes it in: each locked store or card reads the next line of standard input, which stays out of the
+    /// process list, as a --cert-password argument would not.</summary>
     private static Func<string, string?>? Asks => Application.Current?.MainWindow is { } window
         ? name => Dispatcher.UIThread.Invoke(() =>
         {
@@ -237,7 +239,7 @@ internal static unsafe partial class Nss
                 LocaleManager.Loc("Str_PasswordProtected"), LocaleManager.Loc("Str_Restricted_Unlock")); }
             finally { System.Windows.Input.Mouse.OverrideCursor = busy; }
         })
-        : Console.IsInputRedirected ? null : name =>
+        : Console.IsInputRedirected ? _ => Console.In.ReadLine() : name =>
         {
             Console.Error.Write(name + ": ");
             var typed = new System.Text.StringBuilder();
