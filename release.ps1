@@ -84,6 +84,45 @@ $tsaList = @(
     "http://ts.ssl.com"
 )
 
+# The package key that signs packages.killertools.net also signs SHA256SUMS.txt, which the Linux AppImage update checks
+# (Linux/Kit/ReleaseSignature.cs). Its passphrase is the generic Credential Manager entry
+# KillerTools.PackageSigningPassphrase and reaches WSL's gpg on stdin, never on a command line or in the environment.
+# Both helpers are copied from killertools-apt\Add-Package.ps1.
+$packageKey = '4E56189FB92F45E209477D2434EB09426BAF83A0'
+function ConvertTo-WslPath([string]$Path) {
+    $full = [IO.Path]::GetFullPath($Path)
+    '/mnt/' + $full.Substring(0, 1).ToLowerInvariant() + $full.Substring(2).Replace('\', '/')
+}
+if (-not ('KillerTools.PackageSecret' -as [type])) {
+    Add-Type -Namespace KillerTools -Name PackageSecret -MemberDefinition @'
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+private struct CREDENTIAL
+{
+    public int Flags; public int Type; public System.IntPtr TargetName; public System.IntPtr Comment;
+    public long LastWritten; public int CredentialBlobSize; public System.IntPtr CredentialBlob;
+    public int Persist; public int AttributeCount; public System.IntPtr Attributes;
+    public System.IntPtr TargetAlias; public System.IntPtr UserName;
+}
+[System.Runtime.InteropServices.DllImport("advapi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+private static extern bool CredReadW(string target, int type, int flags, out System.IntPtr credential);
+[System.Runtime.InteropServices.DllImport("advapi32.dll")]
+private static extern void CredFree(System.IntPtr credential);
+public static string Read(string target)
+{
+    System.IntPtr handle;
+    if (!CredReadW(target, 1, 0, out handle)) return null;
+    try
+    {
+        var credential = (CREDENTIAL)System.Runtime.InteropServices.Marshal.PtrToStructure(handle, typeof(CREDENTIAL));
+        var bytes = new byte[credential.CredentialBlobSize];
+        System.Runtime.InteropServices.Marshal.Copy(credential.CredentialBlob, bytes, 0, bytes.Length);
+        return System.Text.Encoding.Unicode.GetString(bytes);
+    }
+    finally { CredFree(handle); }
+}
+'@
+}
+
 # Resolve the repo's default branch instead of hardcoding it, so the same script works across
 # the Killer family. origin/HEAD is the best hint but it can go stale - it keeps naming a
 # branch that was renamed away, which is exactly the state this repo was in - so a candidate
@@ -620,6 +659,9 @@ if (-not [IO.File]::Exists($androidApk)) { throw "The Android build did not prod
     if (-not $ReuseDryRun -and -not [IO.File]::Exists((Join-Path $publishDir 'SHA256SUMS.txt'))) {
         throw "PublishOnly needs the SHA256SUMS.txt from the full run that built these artifacts. Run a full release build first."
     }
+    if (-not $ReuseDryRun -and -not [IO.File]::Exists((Join-Path $publishDir 'SHA256SUMS.txt.sig'))) {
+        throw "PublishOnly needs the SHA256SUMS.txt.sig from the full run that built these artifacts. Run a full release build first."
+    }
     $actualThumb = "(existing signature)"
     $actualCN    = "(existing signature)"
 }
@@ -679,9 +721,15 @@ if ($PublishOnly -and (Test-Path $sumsPath)) {
             throw "SHA256SUMS.txt does not match $($expected.Name). Run a full release build before publishing."
         }
     }
+    if ($sumsRaw -notmatch ('(?m)^Version\s+' + [regex]::Escape($Version) + '\s*$')) {
+        throw "SHA256SUMS.txt does not name version $Version. Run a full release build before publishing."
+    }
     Write-Host "`n==> PublishOnly: existing checksums match the exact release artifacts." -ForegroundColor Green
 } else {
 $lines    = [System.Collections.Generic.List[string]]::new()
+# The Linux AppImage update takes only a signed list that names the release it is offered, so an older signed list can't
+# take it back a version (Linux/Kit/LinuxUpdateRules.cs SignedReleaseIsNewer).
+$lines.Add("Version  $Version")
 $lines.Add("KillerPDF.exe           $installerHash")
 $lines.Add("KillerPDF-Portable.exe  $portableHash")
 $lines.Add("KillerPDF-Store.exe     $storeHash")
@@ -696,6 +744,30 @@ if ($srcZip) {
 }
 [System.IO.File]::WriteAllLines($sumsPath, $lines, [System.Text.UTF8Encoding]::new($false))
 Write-Host "`n==> SHA256SUMS.txt written to: $sumsPath" -ForegroundColor Green
+}
+
+# 6b. Sign SHA256SUMS.txt with the package key; the Linux AppImage update checks it (KillerUI 401c7a2). The kit takes only
+# a binary detached signature with SHA-512, so there is no --armor and the digest is named.
+$sigPath = "$sumsPath.sig"
+if ($PublishOnly -and (Test-Path $sigPath)) {
+    & wsl.exe --exec gpg --batch --verify (ConvertTo-WslPath $sigPath) (ConvertTo-WslPath $sumsPath)
+    if ($LASTEXITCODE -ne 0) { throw "SHA256SUMS.txt.sig does not verify against SHA256SUMS.txt. Run a full release build before publishing." }
+    Write-Host "`n==> PublishOnly: SHA256SUMS.txt.sig verifies." -ForegroundColor Green
+} elseif ($SkipSign) {
+    Remove-Item -LiteralPath $sigPath -ErrorAction SilentlyContinue
+    Write-Host "`n==> -SkipSign: SHA256SUMS.txt is not signed with the package key." -ForegroundColor Yellow
+} else {
+    $passphrase = [KillerTools.PackageSecret]::Read('KillerTools.PackageSigningPassphrase')
+    if (-not $passphrase) { throw 'The package key''s passphrase is not in Credential Manager as KillerTools.PackageSigningPassphrase.' }
+    Remove-Item -LiteralPath $sigPath -ErrorAction SilentlyContinue
+    try {
+        $passphrase | & wsl.exe --exec gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --digest-algo SHA512 `
+            --local-user $packageKey --detach-sign --output (ConvertTo-WslPath $sigPath) (ConvertTo-WslPath $sumsPath)
+    } finally { $passphrase = $null }
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $sigPath)) { throw 'Signing SHA256SUMS.txt with the package key failed.' }
+    & wsl.exe --exec gpg --batch --verify (ConvertTo-WslPath $sigPath) (ConvertTo-WslPath $sumsPath)
+    if ($LASTEXITCODE -ne 0) { throw 'The new SHA256SUMS.txt.sig does not verify.' }
+    Write-Host "`n==> SHA256SUMS.txt signed with the package key: $sigPath" -ForegroundColor Green
 }
 
 # 7. Summary
@@ -954,7 +1026,7 @@ try {
             Write-Host "    Dry-run validation record: $(Join-Path $publishDir 'release-validation.json')"
         }
         Write-Host "`n==> DryRun: stopping before tag and release." -ForegroundColor Yellow
-        Write-Host "    Would tag $Tag, push it, and publish Setup, Portable, the Microsoft Store installer, the Linux .deb, .rpm, .tar.gz and AppImage, the Android app, the source archive, and SHA256SUMS.txt, then add the .deb and .rpm to packages.killertools.net."
+        Write-Host "    Would tag $Tag, push it, and publish Setup, Portable, the Microsoft Store installer, the Linux .deb, .rpm, .tar.gz and AppImage, the Android app, the source archive, SHA256SUMS.txt and SHA256SUMS.txt.sig, then add the .deb and .rpm to packages.killertools.net."
         exit 0
     }
 
@@ -986,7 +1058,7 @@ try {
     Write-Host "`n==> Creating GitHub release..." -ForegroundColor Cyan
     $assets = @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk)
     if ($srcZip) { $assets += $srcZip.FullName }
-    if (Test-Path $sumsPath) { $assets += $sumsPath }
+    if (Test-Path $sumsPath) { $assets += $sumsPath; $assets += $sigPath }
     gh release create $Tag @assets --title "KillerPDF $Tag" --notes-file $notesFile --verify-tag
     if ($LASTEXITCODE -ne 0) { throw "gh release create failed. $Tag is pushed; create the release for it with the same assets and notes." }
 
