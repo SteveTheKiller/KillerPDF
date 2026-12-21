@@ -246,6 +246,11 @@ public sealed class PrintDialog
 /// <summary>Runs the CUPS commands. Each argument goes over as it is, with no shell in between.</summary>
 internal static class Cups
 {
+    /// <summary>The print window's "no printer" message, or what to install when the CUPS commands themselves are missing.</summary>
+    internal static string NoPrinter(string none) =>
+        new[] { "lp", "lpstat" }.All(program => (Environment.GetEnvironmentVariable("PATH") ?? "").Split(':').Any(folder => folder.Length > 0 && File.Exists(Path.Combine(folder, program))))
+            ? none : KillerPDF.LinuxText.NeedsPackage("CUPS (lp, lpstat)", "cups-client", "cups-client", "cups");
+
     private static ProcessStartInfo Command(string program, IEnumerable<string> arguments)
     {
         var start = new ProcessStartInfo(program) { RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
