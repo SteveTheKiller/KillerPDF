@@ -143,6 +143,11 @@ namespace KillerPDF.Controls
                     catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
                     { complete = false; failure = error.Message; }
                 }
+#if !(NET48 || WINDOWS)
+                // The desktop's icons are read from its theme and decoded here, on the worker, so the rows that bind them
+                // on the interface's thread find each one ready.
+                Services.ShellIcons.Warm(System.Linq.Enumerable.Select(entries, e => (e.FullPath, e.IsFolder)), token);
+#endif
                 return new PickerListingResult(entries, true, complete, failure);
             }
             catch (Exception error) when (error is ArgumentException || error is NotSupportedException)

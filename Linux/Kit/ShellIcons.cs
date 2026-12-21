@@ -21,6 +21,19 @@ internal static class ShellIcons
     internal static IImage? Small(string path, bool isFolder) => Of(path, isFolder, 16);
     internal static IImage? Large(string path, bool isFolder) => Of(path, isFolder, 32);
 
+    /// <summary>
+    /// Reads a listing's icons ahead, on the worker that listed it. Each is cached by its type, so this costs a folder one
+    /// theme read and one decode per type, and the rows on the interface's thread then only look them up.
+    /// </summary>
+    internal static void Warm(IEnumerable<(string Path, bool IsFolder)> rows, CancellationToken token)
+    {
+        foreach (var (path, isFolder) in rows)
+        {
+            if (token.IsCancellationRequested) return;
+            Small(path, isFolder);
+        }
+    }
+
     internal static IImage? Place(string path)
     {
         bool removable = path.StartsWith("/media/") || path.StartsWith("/run/media/");
