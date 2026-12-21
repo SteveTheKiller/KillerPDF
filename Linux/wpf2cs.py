@@ -40,7 +40,7 @@ LINES = {
     'Services/PdfImageJpeg.cs': [(re.compile(r'\bPixelFormat format\b'), 'PixelFormats format')],
     'Controls/Viewer/PdfViewer.Redaction.cs': [(re.compile(r'\bRoutedEventHandler click\b'), 'EventHandler<RoutedEventArgs> click')],
     'Services/PrintPagePlacement.cs': [(re.compile(r'\bpage\.Format,'), 'page.PixelLayout,')],
-    'Controls/CardBuilder.cs': [(re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At('),
+    'Controls/CardBuilder.cs': [
         # The toolkit keeps the grid's whole height in the first row's offset, where WPF answers 0.
         (re.compile(r'RowDefinitions\[row\]\.Offset'), '(row == 0 ? 0 : RowDefinitions[row].Offset)'),
         # A menu row has its own bridge to the toolkit's peer (Compat/Menus.cs), so it keeps the WPF signature.
@@ -66,8 +66,9 @@ LINES['Services/UiFontStack.cs'] = [(re.compile(r'"\./Fonts/#Killer Sans(?: UI)?
 LINES['Models/PageThumbnailVm.cs'] = [(re.compile(r'\bEncodeToBitmapSource\('), 'Pixels.Picture(')]
 CUT['Shell/SidebarSide.cs'] = [('        private static System.Windows.Data.Binding InheritedForeground', '#endif\n    }\n\n    /// <summary>\n    /// The grid track')]
 CUT['Shell/ToolMenuIcons.cs'] = [('        private static Binding InheritedForeground', '    }\n}')]
-LINES['Shell/SidebarSide.cs'] = LINES['Shell/ToolMenuIcons.cs'] = [(re.compile(r'(\w+)\.SetBinding\(Border\.(\w+), InheritedForeground\(\)\);'),
-    r'\1.Bind(Border.\2, \1.GetObservable(Avalonia.Controls.Documents.TextElement.ForegroundProperty));'), WINDOWS_PART]
+LINES['Shell/ToolMenuIcons.cs'] = [(re.compile(r'(\w+)\.SetBinding\(Border\.(\w+), InheritedForeground\(\)\);'),
+    r'\1.Bind(Border.\2, \1.GetObservable(Avalonia.Controls.Documents.TextElement.ForegroundProperty));')]
+LINES['Shell/SidebarSide.cs'] = LINES['Shell/ToolMenuIcons.cs'] + [WINDOWS_PART]
 LINES['Shell/ToolSelection.cs'] = [(re.compile(r'\b(From|To)( +)= new GridLength\((.*)\),'), r'\1\2= \3,'), (re.compile(r'= TimeSpan\.FromMilliseconds\(280\)'), '= new Duration(TimeSpan.FromMilliseconds(280))'), (re.compile(r'\bEasing( +)='), r'EasingFunction\1=')]
 CUT['Shell/SidebarLayout.cs'] = [('            _pageColumnTemplate ??= PageList.ItemTemplate;', '            ApplyPageThumbnailLayout();\n            ScrollViewer.SetVertical')]
 LINES['Shell/SidebarLayout.cs'] = [(re.compile(r'FindName\("(Sidebar|Doc|Sb)'), r'SidebarPart("\1'), (re.compile(r'is not Grid sbOuter'), 'is not Sidebar sbOuter'),
@@ -231,9 +232,9 @@ CUT['App.xaml.cs'] = CUT.get('App.xaml.cs', []) + [('                if (string.
 CUT['Shell/ExternalOpen.cs'] = [('        public void RestoreAndActivate()', '    }\n}')]
 LINES['Shell/ExternalOpen.cs'] = [(re.compile(r'^\s*App\.InvalidateUpdateRestart\(\);'), ''), (re.compile(r'(InvokeAsync\(\(\) => ConfirmBrowserHost\(next\)\))\.Task;'), r'\1.GetTask();'),(re.compile(r'System\.StringComparer\.OrdinalIgnoreCase'), 'System.StringComparer.Ordinal')]
 # A full path starts with the slash a Windows switch does.
-for name in ('Services/LaunchTarget.cs', 'Services/ImagesToPdfPlan.cs'):
-    LINES[name] = LINES.get(name, []) + [(re.compile(r"argument\.StartsWith\('/'\) \|\| "), ''), (re.compile(r" && !argument\.StartsWith\('/'\)"), ''),
-        (re.compile(r'\.Distinct\(StringComparer\.OrdinalIgnoreCase\)'), '.Distinct()')]
+LINES['Services/LaunchTarget.cs'] = LINES.get('Services/LaunchTarget.cs', []) + [(re.compile(r"argument\.StartsWith\('/'\) \|\| "), '')]
+LINES['Services/ImagesToPdfPlan.cs'] = LINES.get('Services/ImagesToPdfPlan.cs', []) + [(re.compile(r" && !argument\.StartsWith\('/'\)"), ''),
+    (re.compile(r'\.Distinct\(StringComparer\.OrdinalIgnoreCase\)'), '.Distinct()')]
 # Two names that differ only in upper and lower case are two files here.
 OWN_CASE = (re.compile(r'^(?!.*"killerpdf:")(.*)\b(StringCompar(?:ison|er))\.OrdinalIgnoreCase'), r'\1\2.Ordinal')
 for name in ('Services/SessionStore.cs', 'Services/DocStateHistory.cs', 'Services/ClosedTabs.cs', 'Services/RecentFilesList.cs', 'Shell/SessionRestore.cs', 'App.xaml.cs'):
@@ -537,6 +538,11 @@ def keep(text, parts):
     return ''.join(out) + '\n' * text.count('\n', at, end) + text[end:]
 
 
+# Each LINES rule that changed a line, by file and place in its list. A rule that changes nothing means the Windows line it
+# was written for was reworded, and the Linux build would quietly lose what the rule gave it.
+MATCHED = set()
+
+
 def translate(text, rel=''):
     if rel in KEEP:
         text = keep(text, KEEP[rel])
@@ -567,8 +573,10 @@ def translate(text, rel=''):
             line = re.sub(r'\bRect\.(Intersect|Offset|Transform)\(', r'GradientPoint.\1(', line)
             # The app's table gives only its own entries here, without the theme's files under it.
             line = re.sub(r'\bApplication\.Current\.Resources\[([^\]]+)\](?!\s*=[^=])', r'Application.Current.TryFindResource(\1)', line)
-            for find, put in own:
-                line = find.sub(put, line)
+            for at, (find, put) in enumerate(own):
+                line, made = find.subn(put, line)
+                if made:
+                    MATCHED.add((rel, at))
             # WPF's right is the far side of a window read from right to left too; here only End is.
             line = line.replace('TextAlignment.Right', 'TextAlignment.End').replace('TextAlignment.Left', 'TextAlignment.Start')
             # The app's own faces by the path this toolkit knows. A name it cannot find falls to the next one in the list, whose size differs.
@@ -610,6 +618,13 @@ def main():
     for name in os.listdir(out):
         if name.endswith('.cs') and name not in wanted:
             os.remove(os.path.join(out, name))
+    done = {name.replace('__', '/') for name in wanted}
+    stale = [(rel, at, find.pattern) for rel, rules in LINES.items() if rel in done
+             for at, (find, _) in enumerate(rules) if (rel, at) not in MATCHED]
+    for rel, at, pattern in stale:
+        print('wpf2cs: rule %d for %s changed nothing: %s' % (at, rel, pattern), file=sys.stderr)
+    if stale:
+        sys.exit(1)
 
 
 main()
