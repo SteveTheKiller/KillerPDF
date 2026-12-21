@@ -601,6 +601,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Print_Source">منبع کاغذ</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">پیش‌فرض چاپگر</sys:String>
     <sys:String x:Key="Str_Print_Properties">ویژگی‌های چاپگر...</sys:String>
+    <sys:String x:Key="Str_Print_NoPrinterOptions">این چاپگر گزینهٔ دیگری ندارد.</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">ویژگی‌های چاپگر باز نشد:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">کاغذ</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">چیدمان</sys:String>

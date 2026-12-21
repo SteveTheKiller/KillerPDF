@@ -11,6 +11,27 @@ namespace KillerPDF
     {
         private sealed record Placed(BitmapSource Picture, double X, double Y, double Width, double Height);
 
+        /// <summary>The "..." button: the printer's own options from CUPS, such as stapling, paper type and quality, where Windows
+        /// opens the driver's dialog. What is chosen rides on every job to this printer until another printer is picked.</summary>
+        private void ShowPrinterProperties()
+        {
+            if (_queue is null)
+            {
+                KillerDialog.Show(this, S("Str_Dlg_NoPrinter"), "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (_printing) return;
+            var options = _queue.GetPrintCapabilities().Options;
+            var chosen = _driverTicket?.PrinterOptions ?? [];
+            var dialog = new PrinterOptionsDialog(this, _queue.FullName, options, chosen, ApplyComboStyle);
+            dialog.ShowDialog();
+            if (dialog.Chosen is not { } picked) return;   // canceled: everything stays as it was
+            var ticket = _driverTicket ?? new PrintTicket();
+            ticket.PrinterOptions.Clear();
+            foreach (var (key, value) in picked) ticket.PrinterOptions[key] = value;
+            _driverTicket = ticket;
+        }
+
         private async Task<bool> SpoolSheets(List<int> indices, int copies, double aw, double ah, PrintTicket ticket, TextBlock status, CancellationToken cancel)
         {
             // The job's pages are converted already, so nothing shows them back as a proof.

@@ -1289,6 +1289,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Print_Source">Papierquelle</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">Druckerstandard</sys:String>
     <sys:String x:Key="Str_Print_Properties">Druckereigenschaften...</sys:String>
+    <sys:String x:Key="Str_Print_NoPrinterOptions">Dieser Drucker hat keine weiteren Optionen.</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Die Druckereigenschaften konnten nicht geöffnet werden:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">PAPIER</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">LAYOUT</sys:String>

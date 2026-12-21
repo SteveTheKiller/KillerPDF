@@ -601,6 +601,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Print_Source">מקור הנייר</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">ברירת המחדל של המדפסת</sys:String>
     <sys:String x:Key="Str_Print_Properties">מאפייני מדפסת...</sys:String>
+    <sys:String x:Key="Str_Print_NoPrinterOptions">למדפסת הזו אין אפשרויות נוספות.</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">לא ניתן היה לפתוח את מאפייני המדפסת:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">נייר</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">פריסה</sys:String>

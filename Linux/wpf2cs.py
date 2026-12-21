@@ -324,16 +324,15 @@ for tool in ('PageArrangement', 'DivideSpreads', 'RasterizeRegion', 'ExtractImag
 GRAIN_BRUSH = (re.compile(r'new ImageBrush\(grain\)'), 'new ImageBrush(grain as Avalonia.Media.IImageBrushSource)')
 CENTERED = (re.compile(r'RenderTransformOrigin = new Point\('), 'RenderTransformOrigin = GradientPoint.At(')
 # Printing goes to CUPS: Compat/Printing.cs stands in for the printer types and Platform/PrintPreviewWindow.Job.cs makes the job. A Windows
-# driver has a ticket in XML and a window of its own; here neither exists, so what reads them and the button that opens it are left out.
+# driver has a ticket in XML and a window of its own; here neither exists, so what reads them is left out, and the "..." button opens
+# the printer's CUPS options instead (Platform/PrinterOptionsDialog.cs).
 CUT['Services/PrintJobTicket.cs'] = [('    private static readonly XNamespace Framework', '    /// <summary>The settings the print window has controls for.'), ('    /// <summary>What a driver ticket says', '    /// <summary>The scale that fits an oversized page'),
     ('    /// <summary>Reads the settings a driver ticket implies', '}')]
 LINES['Services/PrintJobTicket.cs'] = [(re.compile(r'internal static class PrintJobTicket'), 'internal static partial class PrintJobTicket')]
 CUT['Controls/PrintPreviewWindow.cs'] = [('            DataObject.AddPastingHandler(box,', '            box.PreviewKeyDown += (_, ev) =>'), ('            bool confirmed = false;\n            try', '            _driverConfirmsNoColor = confirmed;'), ('                if (!ok && _queue is not null)', '            }\n            catch { /* capability query not supported'),
-    ("            // The driver's own dialog reaches what this window has no control for", '            // The combo fills, the button sits right of it'),
     ("        // Opens the printer driver's own preferences dialog", '        private async void DoPrint()'), ('                // Re-rasterize ONLY the selected pages', '                if (cancellationToken.IsCancellationRequested || !IsLoaded) return;\n                PrintedPageCount'),
     ('        /// <summary>\n        /// Composes the sheet sequence and spools it from a dedicated', '        // Body scrim with a spinner')]
-LINES['Controls/PrintPreviewWindow.cs'] = [(re.compile(r'_driverConfirmsNoColor = confirmed;'), '_driverConfirmsNoColor = false;'), (re.compile(r'^\s*(?:Grid\.SetColumn\(properties, 1\);|printerRow\.Children\.Add\(properties\);)'), ''),
-    (re.compile(r'if \(aw <= 0 \|\| ah <= 0\) \{ aw = _areaW; ah = _areaH; \}'), r'\g<0> bool ok = await SpoolSheets(indices, copies, aw, ah, ticket, statusText, cancellationToken);'),
+LINES['Controls/PrintPreviewWindow.cs'] = [(re.compile(r'_driverConfirmsNoColor = confirmed;'), '_driverConfirmsNoColor = false;'),    (re.compile(r'if \(aw <= 0 \|\| ah <= 0\) \{ aw = _areaW; ah = _areaH; \}'), r'\g<0> bool ok = await SpoolSheets(indices, copies, aw, ah, ticket, statusText, cancellationToken);'),
     # Typing and pasting into a number box: Platform/PrintPreviewWindow.Job.cs.
     (re.compile(r'box\.PreviewTextInput \+= .*'), 'DigitsOnly(box);'), (re.compile(r'^\s*OverridesDefaultStyle = true,'), ''), (re.compile(r'\bStrokeDashCap\b'), 'StrokeStartLineCap'),
     (re.compile(r'\bAutomationLiveSetting\.'), 'System.Windows.Automation.AutomationLiveSetting.'), (re.compile(r'UIElement\.IsKeyboardFocusedProperty'), 'InputElement.IsFocusedProperty'), GRAIN_BRUSH, CENTERED]

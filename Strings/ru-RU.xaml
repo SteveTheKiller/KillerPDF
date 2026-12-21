@@ -621,6 +621,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Print_Source">Источник бумаги</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">Принтер по умолчанию</sys:String>
     <sys:String x:Key="Str_Print_Properties">Свойства принтера...</sys:String>
+    <sys:String x:Key="Str_Print_NoPrinterOptions">У этого принтера нет других параметров.</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Не удалось открыть свойства принтера:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">БУМАГА</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">РАСПОЛОЖЕНИЕ</sys:String>

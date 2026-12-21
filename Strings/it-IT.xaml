@@ -615,6 +615,7 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Print_Source">Alimentazione carta</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">Predefinita stampante</sys:String>
     <sys:String x:Key="Str_Print_Properties">Proprietà stampante...</sys:String>
+    <sys:String x:Key="Str_Print_NoPrinterOptions">Questa stampante non ha altre opzioni.</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Impossibile aprire le proprietà della stampante:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">CARTA</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">LAYOUT</sys:String>

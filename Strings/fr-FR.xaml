@@ -615,6 +615,7 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_Print_Source">Source du papier</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">Défaut de l'imprimante</sys:String>
     <sys:String x:Key="Str_Print_Properties">Propriétés de l'imprimante...</sys:String>
+    <sys:String x:Key="Str_Print_NoPrinterOptions">Cette imprimante n’a pas d’autres options.</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Impossible d'ouvrir les propriétés de l'imprimante :</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">PAPIER</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">MISE EN PAGE</sys:String>

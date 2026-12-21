@@ -616,6 +616,7 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Print_Source">Papperskälla</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">Skrivarens standard</sys:String>
     <sys:String x:Key="Str_Print_Properties">Skrivaregenskaper...</sys:String>
+    <sys:String x:Key="Str_Print_NoPrinterOptions">Den här skrivaren har inga fler alternativ.</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Det gick inte att öppna skrivaregenskaperna:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">PAPPER</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">LAYOUT</sys:String>

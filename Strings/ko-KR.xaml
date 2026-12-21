@@ -595,6 +595,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Print_Source">용지 공급</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">프린터 기본값</sys:String>
     <sys:String x:Key="Str_Print_Properties">프린터 속성...</sys:String>
+    <sys:String x:Key="Str_Print_NoPrinterOptions">이 프린터에는 다른 옵션이 없습니다.</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">프린터 속성을 열 수 없습니다:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">용지</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">레이아웃</sys:String>

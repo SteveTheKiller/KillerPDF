@@ -630,6 +630,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Print_Source">Paper source</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">Printer default</sys:String>
     <sys:String x:Key="Str_Print_Properties">Printer properties...</sys:String>
+    <sys:String x:Key="Str_Print_NoPrinterOptions">This printer has no further options.</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Could not open the printer properties:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">PAPER</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">LAYOUT</sys:String>

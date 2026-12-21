@@ -92,8 +92,18 @@ public sealed class PrintTicket
     /// <summary>The sheets carry their own copies and orientation, so a command's ticket only holds these.</summary>
     public int? CopyCount { get; set; }
     public PageOrientation? PageOrientation { get; set; }
-    public PrintTicket Clone() => (PrintTicket)MemberwiseClone();
+    /// <summary>The printer's own options chosen in its properties, such as stapling or quality, by the names CUPS knows them by.</summary>
+    internal Dictionary<string, string> PrinterOptions { get; private set; } = [];
+    public PrintTicket Clone()
+    {
+        var copy = (PrintTicket)MemberwiseClone();
+        copy.PrinterOptions = new(PrinterOptions);
+        return copy;
+    }
 }
+
+/// <summary>One of the printer's own options, its choices, and the one it uses when a job names none.</summary>
+internal sealed record PrinterOption(string Key, string Label, string[] Choices, string Default);
 
 public sealed class PrintCapabilities
 {
@@ -104,6 +114,10 @@ public sealed class PrintCapabilities
     internal PageMediaSize? Paper { get; private set; }
     /// <summary>The sides the printer uses when a job names none.</summary>
     internal Duplexing? Sides { get; private set; }
+    /// <summary>What the printer offers beyond what the print window has controls for: its properties.</summary>
+    internal List<PrinterOption> Options { get; } = [];
+    /// <summary>The options the window sets itself: paper, tray, sides and color.</summary>
+    private static readonly HashSet<string> WindowsOwn = new(StringComparer.Ordinal) { "PageSize", "PageRegion", "InputSlot", "Duplex", "ColorModel" };
 
     /// <summary>Reads the lines of lpoptions -l: "PageSize/Media Size: Letter *A4 Legal", the star on the one in use.</summary>
     internal static PrintCapabilities Read(string text)
@@ -114,7 +128,11 @@ public sealed class PrintCapabilities
             int slash = line.IndexOf('/'), colon = line.IndexOf(": ", StringComparison.Ordinal);
             if (slash <= 0 || colon < slash) continue;
             string[] choices = line[(colon + 2)..].Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            switch (line[..slash])
+            string key = line[..slash].Trim();
+            if (!WindowsOwn.Contains(key) && choices.Length > 1 && key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'))
+                made.Options.Add(new(key, line[(slash + 1)..colon].Trim(), [.. choices.Select(c => c.TrimStart('*'))],
+                    choices.FirstOrDefault(c => c[0] == '*')?.TrimStart('*') ?? choices[0]));
+            switch (key)
             {
                 case "PageSize":
                     // A plain paper comes before its borderless twin, so a document of that size gets the plain one.
@@ -238,6 +256,7 @@ internal static class Cups
         if (ticket.OutputColor is { } color) Option("print-color-mode", color == OutputColor.Grayscale ? "monochrome" : "color");
         // Made for printing calibration charts: CUPS leaves its own color correction off. A printer may still do one, which the window says.
         if (ticket.PrinterColors) Option("cm-calibration", "true");
+        foreach (var (name, value) in ticket.PrinterOptions) Option(name, value);
         Option("print-scaling", "none");
         job.AddRange(["--", file]);
         return job;

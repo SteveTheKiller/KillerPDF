@@ -1276,6 +1276,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Print_Source">Źródło papieru</sys:String>
     <sys:String x:Key="Str_Print_SourceAuto">Domyślne drukarki</sys:String>
     <sys:String x:Key="Str_Print_Properties">Właściwości drukarki...</sys:String>
+    <sys:String x:Key="Str_Print_NoPrinterOptions">Ta drukarka nie ma innych opcji.</sys:String>
     <sys:String x:Key="Str_Err_PrinterProperties">Nie można otworzyć właściwości drukarki:</sys:String>
     <sys:String x:Key="Str_Print_SecPaper">PAPIER</sys:String>
     <sys:String x:Key="Str_Print_SecLayout">UKŁAD</sys:String>
