@@ -25,7 +25,7 @@ internal sealed class PrinterOptionsDialog : Window
         foreach (var option in options)
         {
             list.Children.Add(UiKit.GroupLabel(option.Label));
-            var box = new ComboBox { ItemsSource = option.Choices, Margin = new Thickness(0, 3, 0, 8) };
+            var box = new ComboBox { ItemsSource = option.Choices.Select(option.Show).ToArray(), Margin = new Thickness(0, 3, 0, 8) };
             style(box);
             box.SelectedIndex = Math.Max(0, Array.IndexOf(option.Choices, chosen.TryGetValue(option.Key, out var was) ? was : option.Default));
             System.Windows.Automation.AutomationProperties.SetName(box, option.Label);
@@ -55,7 +55,8 @@ internal sealed class PrinterOptionsDialog : Window
     {
         Chosen = [];
         foreach (var (option, box) in _rows)
-            if (box.SelectedItem is string value && value != option.Default) Chosen[option.Key] = value;
+            // The box shows the driver's names in the same order as the keywords lp takes.
+            if (box.SelectedIndex >= 0 && option.Choices[box.SelectedIndex] is var value && value != option.Default) Chosen[option.Key] = value;
         Close();
     }
 

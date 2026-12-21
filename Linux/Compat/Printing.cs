@@ -103,7 +103,12 @@ public sealed class PrintTicket
 }
 
 /// <summary>One of the printer's own options, its choices, and the one it uses when a job names none.</summary>
-internal sealed record PrinterOption(string Key, string Label, string[] Choices, string Default);
+internal sealed record PrinterOption(string Key, string Label, string[] Choices, string Default)
+{
+    /// <summary>What the driver calls each choice ("300 DPI" for 300dpi). A choice without one shows its keyword.</summary>
+    internal IReadOnlyDictionary<string, string> ChoiceLabels { get; init; } = new Dictionary<string, string>();
+    internal string Show(string choice) => ChoiceLabels.TryGetValue(choice, out var label) && label.Length > 0 ? label : choice;
+}
 
 public sealed class PrintCapabilities
 {
@@ -120,9 +125,10 @@ public sealed class PrintCapabilities
     private static readonly HashSet<string> WindowsOwn = new(StringComparer.Ordinal) { "PageSize", "PageRegion", "InputSlot", "Duplex", "ColorModel" };
 
     /// <summary>Reads the lines of lpoptions -l: "PageSize/Media Size: Letter *A4 Legal", the star on the one in use.</summary>
-    internal static PrintCapabilities Read(string text)
+    internal static PrintCapabilities Read(string text, string? ppd = null)
     {
         var made = new PrintCapabilities();
+        var labels = ChoiceLabels(ppd);
         foreach (string line in text.Split('\n'))
         {
             int slash = line.IndexOf('/'), colon = line.IndexOf(": ", StringComparison.Ordinal);
@@ -131,7 +137,7 @@ public sealed class PrintCapabilities
             string key = line[..slash].Trim();
             if (!WindowsOwn.Contains(key) && choices.Length > 1 && key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'))
                 made.Options.Add(new(key, line[(slash + 1)..colon].Trim(), [.. choices.Select(c => c.TrimStart('*'))],
-                    choices.FirstOrDefault(c => c[0] == '*')?.TrimStart('*') ?? choices[0]));
+                    choices.FirstOrDefault(c => c[0] == '*')?.TrimStart('*') ?? choices[0]) { ChoiceLabels = labels.GetValueOrDefault(key) ?? new() });
             switch (key)
             {
                 case "PageSize":
@@ -155,11 +161,31 @@ public sealed class PrintCapabilities
         }
         return made;
     }
+
+    /// <summary>Reads a PPD's choice lines, "*Resolution 300dpi/300 DPI: ...", into option, then choice, then its label.
+    /// Translated lines ("*de.Resolution ...") and the option's own heading ("*OpenUI") are not choices.</summary>
+    internal static Dictionary<string, Dictionary<string, string>> ChoiceLabels(string? ppd)
+    {
+        var made = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+        foreach (string raw in (ppd ?? "").Split('\n'))
+        {
+            string line = raw.TrimEnd('\r');
+            int space = line.IndexOf(' '), slash = line.IndexOf('/'), colon = line.IndexOf(':');
+            if (line.Length < 2 || line[0] != '*' || line[1] is '%' or '?' || space < 2 || slash < space || colon < slash) continue;
+            string key = line[1..space];
+            if (key.Contains('.') || key is "OpenUI" or "CloseUI" or "OrderDependency" or "UIConstraints" or "NonUIConstraints") continue;
+            string choice = line[(space + 1)..slash].Trim(), label = line[(slash + 1)..colon].Trim();
+            if (choice.Length == 0 || label.Length == 0) continue;
+            if (!made.TryGetValue(key, out var choices)) made[key] = choices = new(StringComparer.Ordinal);
+            choices.TryAdd(choice, label);
+        }
+        return made;
+    }
 }
 
 public sealed class PrintQueue(string name)
 {
-    private readonly Lazy<PrintCapabilities> _capabilities = new(() => PrintCapabilities.Read(Cups.Ask("lpoptions", ["-p", name, "-l"]) ?? ""));
+    private readonly Lazy<PrintCapabilities> _capabilities = new(() => PrintCapabilities.Read(Cups.Ask("lpoptions", ["-p", name, "-l"]) ?? "", Cups.Ppd(name)));
     public string FullName => name;
     /// <summary>Asked once and kept. A network printer can take a moment to answer.</summary>
     public PrintCapabilities GetPrintCapabilities() => _capabilities.Value;
@@ -242,6 +268,23 @@ internal static class Cups
             return running.ExitCode == 0 ? said.GetAwaiter().GetResult() : null;
         }
         catch (Win32Exception) { return null; }
+    }
+
+    /// <summary>The printer's PPD, which names each choice for people. CUPS serves it to anyone who may print, while the file under
+    /// /etc/cups is root's. Null when there is none (a driverless printer) or the server does not answer in two seconds.</summary>
+    internal static string? Ppd(string printer)
+    {
+        string server = Environment.GetEnvironmentVariable("CUPS_SERVER") is { Length: > 0 } named && named[0] != '/' ? named : "localhost:631";
+        if (!server.Contains(':')) server += ":631";
+        try
+        {
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+            byte[] bytes = http.GetByteArrayAsync($"http://{server}/printers/{Uri.EscapeDataString(printer)}.ppd").GetAwaiter().GetResult();
+            // Most PPDs are Latin-1 (their *LanguageEncoding); a newer one may be UTF-8.
+            try { return new UTF8Encoding(false, true).GetString(bytes); }
+            catch (DecoderFallbackException) { return Encoding.Latin1.GetString(bytes); }
+        }
+        catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidOperationException) { return null; }
     }
 
     /// <summary>The job as lp takes it. The sheets are already the size of the paper, so nothing may scale them.</summary>
