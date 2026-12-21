@@ -37,11 +37,12 @@ namespace KillerPDF.Services
         /// <summary>The swap, for <c>sh -c</c> with $1 the app's process id, $2 the checked download, $3 the AppImage and
         /// $4 the file that says the swap failed. It waits for the app to end, then puts the download in the AppImage's
         /// place and opens it. When it can't, it takes the download away, leaves the note, and opens the AppImage that is
-        /// still there, which then sends the user to the release page (LinuxUpdate.TakeFailedSwap).</summary>
+        /// still there, which then sends the user to the release page (LinuxUpdate.TakeFailedSwap). The note is written with
+        /// printf, not the : built-in: a failed redirect on a special built-in ends dash before the old copy reopens.</summary>
         internal const string SwapScript =
             "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; "
             + "if mv -f \"$2\" \"$3\"; then exec \"$3\"; fi; "
-            + "rm -f \"$2\"; : > \"$4\"; exec \"$3\"";
+            + "rm -f \"$2\"; { printf '' > \"$4\"; } 2>/dev/null; exec \"$3\"";
 
         /// <summary>The note a failed swap leaves beside <paramref name="image"/>.</summary>
         internal static string FailedSwapNote(string image) =>
