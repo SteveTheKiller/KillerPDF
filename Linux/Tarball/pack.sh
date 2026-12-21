@@ -17,7 +17,7 @@ cp -a "$root/usr/lib/killerpdf/." "$tree/"
 cp -a "$root/usr/share/applications/$id.desktop" "$root/usr/share/icons/hicolor/256x256/apps/$id.png" "$tree/"
 cp -a "$root/usr/share/doc/killerpdf" "$tree/doc"
 # The right-click menus of Dolphin, Nemo and Caja, by the paths the .deb puts them at under /usr/share.
-for menu in kio nemo file-manager thumbnailers; do mkdir -p "$tree/file-manager-menus"; cp -a "$root/usr/share/$menu" "$tree/file-manager-menus/"; done
+for menu in kio nemo file-manager; do mkdir -p "$tree/file-manager-menus"; cp -a "$root/usr/share/$menu" "$tree/file-manager-menus/"; done
 # The .deb's menu entry starts a command only the .deb installs, so this script puts it in the menu with the folder's own path.
 # It is written here because the build hands this file to Linux on its own.
 cat > "$tree/install-menu-entry.sh" << 'SCRIPT'
@@ -32,8 +32,10 @@ entry=$data/applications/$id.desktop
 icon=$data/icons/hicolor/256x256/apps/$id.png
 # Save as KillerPDF and Print with KillerPDF in the right-click menus of Dolphin, Nemo and Caja.
 menus="kio/servicemenus/$id.SaveAs.desktop kio/servicemenus/$id.Print.desktop nemo/actions/$id.SaveAs.nemo_action
-    nemo/actions/$id.Print.nemo_action file-manager/actions/$id.SaveAs.desktop file-manager/actions/$id.Print.desktop
-    thumbnailers/$id.thumbnailer"
+    nemo/actions/$id.Print.nemo_action file-manager/actions/$id.SaveAs.desktop file-manager/actions/$id.Print.desktop"
+# No thumbnailer: the file managers run one in a sandbox that shows only /usr, where an unpacked copy is not, and one in this
+# folder would hide the system's own PDF thumbnails. An earlier version of this script installed one, so it goes either way.
+rm -f "$data/thumbnailers/$id.thumbnailer"
 if [ "${1:-}" = --remove ]; then
     rm -f "$entry" "$icon"
     for menu in $menus; do rm -f "$data/$menu"; done

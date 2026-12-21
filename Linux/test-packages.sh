@@ -241,15 +241,13 @@ for right in nemo/actions/$id.Print.nemo_action file-manager/actions/$id.SaveAs.
     started=$(eval "set -- $(sed -n 's/^Exec=//p' "$work/menu/$right")"; printf '%s' "$1")
     [ "$started" = "$odd/KillerPDF" ] || fail "$right starts $started, not the unpacked app"
 done
-# The thumbnailer runs the unpacked app, as GNOME reads its Exec line, with no TryExec naming a command only a package has.
+# No thumbnailer: GNOME Files and Nemo run one in a sandbox that shows only /usr, so one in a user's folder pointing at an
+# unpacked copy fails every PDF and hides the system's own. One an earlier script put there goes when it is run again.
 thumbs=$work/menu/thumbnailers/$id.thumbnailer
-grep -q '^TryExec=' "$thumbs" && fail "the tarball's thumbnailer names a command it does not install"
-printf '%%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%%%EOF\n' > "$work/t.pdf"
-thumb=$(sed -n 's/^Exec=//p' "$thumbs" | sed -e "s#%i#'$work/t.pdf'#" -e "s#%o#'$work/t.png'#" -e 's#%s#64#')
-eval "set -- $thumb"
-[ "$1" = "$odd/KillerPDF" ] || fail "the thumbnailer starts $1, not the unpacked app"
-env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$@" > /dev/null 2>&1 || fail "the thumbnailer failed"
-[ "$(od -An -tx1 -j1 -N3 "$work/t.png" | tr -d ' ')" = 504e47 ] || fail "the thumbnailer wrote no PNG"
+[ -e "$thumbs" ] && fail "the tarball's menu script installs a thumbnailer the file manager's sandbox cannot run"
+mkdir -p "$(dirname "$thumbs")"; : > "$thumbs"
+XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" > /dev/null || fail "the menu script failed a second time"
+[ -e "$thumbs" ] && fail "the menu script leaves the thumbnailer an earlier one installed"
 XDG_DATA_HOME="$work/menu" "$odd/install-menu-entry.sh" --remove > /dev/null && [ ! -e "$menu" ] || fail "the menu script did not take the entry out"
 [ -z "$(find "$work/menu" -type f)" ] || fail "the menu script left $(find "$work/menu" -type f | head -n 1)"
 rm -rf "$odd"
