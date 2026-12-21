@@ -52,6 +52,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, GNOME Files, Nemo, Caja and Thunar show the first page of a PDF, EPUB or DjVu book in place of its icon. The new `thumbnail` command draws it, and the .deb and .rpm now install the app in /usr/lib/killerpdf, where the file managers' thumbnail sandbox can reach it.
 - On Linux, the first start offers once to make KillerPDF the default PDF app, as the Windows installer does. It asks only when the .deb, .rpm or tarball installed its menu entry and another app opens PDFs.
 - On Linux, the app's menu entry has a New Window action, and `killerpdf --new-window file.pdf` opens files in a window of their own while KillerPDF is running, as Shift+Enter does in File Explorer.
+- On Linux, a `KillerPDF-Data` folder beside the AppImage, or beside the `KillerPDF` file of an unpacked tarball, keeps all settings, signatures, stamps and macros there, as the portable copy does on Windows.
 - On Linux, `scan` takes `--source`, `--mode` and `--resolution`, as a scanner's own settings window offers on Windows, and `scan --list` shows the choices each scanner has.
 - On Linux, `killerpdf --images-to-pdf` saves pictures as one PDF beside the first, as Save as KillerPDF does on Windows. When it fails, or a `--print --shell` print fails, a desktop notification says why.
 - On Linux, the "..." button beside the printer opens the printer's own options, such as resolution or toner saving, as the driver's window does on Windows. What you pick goes with that print job.

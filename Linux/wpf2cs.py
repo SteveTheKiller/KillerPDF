@@ -217,6 +217,8 @@ LINES['Controls/Viewer/PdfViewer.Tabs.cs'] = LINES.get('Controls/Viewer/PdfViewe
 # An account that has never had a settings folder gets its path all the same: without this it is empty, and the data lands wherever the app was started.
 for _file in ('Services/AppDataPaths.cs', 'Services/CrashReporter.cs'):
     LINES[_file] = LINES.get(_file, []) + [(re.compile(r'(GetFolderPath\(Environment\.SpecialFolder\.LocalApplicationData)\)'), r'\1, Environment.SpecialFolderOption.DoNotVerify)')]
+# Portable mode: a KillerPDF-Data folder beside the AppImage or the KillerPDF file, found by the app itself (Platform/PortableData.cs).
+LINES['Services/AppDataPaths.cs'] += [(re.compile(r'string\? launcher = Environment\.GetEnvironmentVariable\(LauncherPathVariable\);'), 'string? launcher = AppPackage.PortableLauncher;')]
 LINES['Services/MergeFileList.cs'] = LINES.get('Services/MergeFileList.cs', []) + [(re.compile(r'(string\.Equals\(existing, full, StringComparison)\.OrdinalIgnoreCase'), r'\1.Ordinal')]
 # Split view. How far the window can grow and how it moves is in Platform/MainWindow.SplitPane.cs.
 CUT['Shell/SplitPane.cs'] = [('        /// <summary>How far the window can grow to the right', '        /// <summary>Combines the reading-pane minimum')]

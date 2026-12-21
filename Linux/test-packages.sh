@@ -255,6 +255,18 @@ diff "$work/app-list" "$work/tar-app-list" > /dev/null || fail "the tarball's ap
 [ "$(env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$work/untar/KillerPDF/KillerPDF" --version)" = "$version" ] || fail "the unpacked app is not version $version"
 echo "PASS: the tarball is one root-owned KillerPDF folder and its command line works."
 
+# Portable mode, as KillerPDF-Portable.exe has it: with a KillerPDF-Data folder beside the KillerPDF file, a choice made in the
+# window is kept there and the account's own settings are left alone.
+mkdir -p "$work/stick" "$work/portable-home"
+cp -a "$work/untar/KillerPDF" "$work/stick/"
+mkdir "$work/stick/KillerPDF/KillerPDF-Data"
+printf 'size 900 700\ntheme Light\n' > "$work/stick/theme.txt"
+(cd "$work/stick" && env -i HOME="$work/portable-home" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 ./KillerPDF/KillerPDF --check theme.txt) > "$work/portable-log" 2>&1 \
+    || fail "the portable copy stops: $(tail -n 3 "$work/portable-log")"
+grep -q Light "$work/stick/KillerPDF/KillerPDF-Data/settings.json" 2>/dev/null || fail "the portable copy keeps its theme somewhere other than KillerPDF-Data"
+[ -z "$(find "$work/portable-home" -name settings.json)" ] || fail "the portable copy writes settings into the account: $(find "$work/portable-home" -name settings.json)"
+echo "PASS: a KillerPDF-Data folder beside the app keeps its settings there."
+
 # The scan command picks a scanner's source, color and resolution, through SANE's own test scanner, which needs no hardware.
 if command -v scanimage > /dev/null && [ -n "$(find /usr/lib -name 'libsane-test.so*' -print -quit 2> /dev/null)" ]; then
     mkdir -p "$work/sane"

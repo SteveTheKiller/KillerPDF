@@ -19,6 +19,13 @@ internal static class AppPackage
         }
     }
 
+    /// <summary>The AppImage or KillerPDF file a KillerPDF-Data folder sits beside, which makes this copy portable, or null.</summary>
+    internal static string? PortableLauncher => Portable.Value;
+    private static readonly Lazy<string?> Portable = new(() => PortableData.Launcher(AppImage, Environment.ProcessPath ?? "", Directory.Exists));
+
+    /// <summary>The portable copy's data folder, or null when this copy keeps its settings in the account.</summary>
+    internal static string? PortableFolder => PortableLauncher is { } launcher ? Path.Combine(Path.GetDirectoryName(launcher)!, PortableData.Folder) : null;
+
     /// <summary>The hash About shows: of the file people download, so it can be held against the published one.</summary>
     internal static string Sha256()
     {
