@@ -1,0 +1,34 @@
+# Nemo's right-click menu: Save as KillerPDF on pictures. Installed in /usr/share/nemo/actions.
+[Nemo Action]
+Name=Save as KillerPDF
+Name[ar]=حفظ باسم KillerPDF
+Name[bn]=KillerPDF হিসেবে সংরক্ষণ করুন
+Name[cs]=Uložit jako KillerPDF
+Name[de]=Als KillerPDF speichern
+Name[es]=Guardar como KillerPDF
+Name[fa]=ذخیره با KillerPDF
+Name[fr]=Enregistrer en PDF avec KillerPDF
+Name[he]=שמירה כ-KillerPDF
+Name[hi]=KillerPDF के रूप में सहेजें
+Name[hu]=Mentés KillerPDF-ként
+Name[id]=Simpan sebagai KillerPDF
+Name[it]=Salva come KillerPDF
+Name[ja]=KillerPDF として保存
+Name[kk]=KillerPDF ретінде сақтау
+Name[ko]=KillerPDF로 저장
+Name[nb]=Lagre som KillerPDF
+Name[pl]=Zapisz jako KillerPDF
+Name[pt_BR]=Salvar como KillerPDF
+Name[ru]=Сохранить как KillerPDF
+Name[sl]=Shrani kot KillerPDF
+Name[sv]=Spara som KillerPDF
+Name[tr]=KillerPDF olarak kaydet
+Name[uk]=Зберегти як KillerPDF
+Name[ur]=KillerPDF کے طور پر محفوظ کریں
+Name[vi]=Lưu dưới dạng KillerPDF
+Name[zh_CN]=另存为 KillerPDF
+Name[zh_TW]=另存為 KillerPDF
+Icon-Name=net.killerpdf.KillerPDF
+Exec=killerpdf --images-to-pdf %F
+Selection=notnone
+Mimetypes=image/png;image/jpeg;image/bmp;image/gif;image/tiff;

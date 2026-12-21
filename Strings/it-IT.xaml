@@ -1341,6 +1341,7 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Filter_Epub">Libri EPUB</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">Documenti DjVu</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Salva come KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Stampa con KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF non è riuscito a creare un PDF da {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">File certificati</sys:String>
     <sys:String x:Key="Str_Filter_Text">File testo</sys:String>
@@ -1616,6 +1617,7 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Settings_Privacy">Privacy</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Chiedi delle schede aperte alla chiusura</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Avvisa prima che una pagina diventi un'immagine</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Aggiungi al menu contestuale di GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Dimentica i siti attendibili</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Chiedi di nuovo prima di aprire i PDF da {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Ciò eliminerà tutte le impostazioni salvate, i pacchetti lingua OCR scaricati e i file temporanei.&#10;&#10;I file PDF non sono interessati.&#10;Vuoi continuare?</sys:String>

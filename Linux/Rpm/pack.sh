@@ -58,6 +58,12 @@ cp -a "@ROOT@/opt" "@ROOT@/usr" %{buildroot}/
 /opt/KillerPDF
 /usr/bin/killerpdf
 /usr/share/applications/@ID@.desktop
+/usr/share/kio/servicemenus/@ID@.SaveAs.desktop
+/usr/share/kio/servicemenus/@ID@.Print.desktop
+/usr/share/nemo/actions/@ID@.SaveAs.nemo_action
+/usr/share/nemo/actions/@ID@.Print.nemo_action
+/usr/share/file-manager/actions/@ID@.SaveAs.desktop
+/usr/share/file-manager/actions/@ID@.Print.desktop
 /usr/share/metainfo/@ID@.metainfo.xml
 /usr/share/icons/hicolor/256x256/apps/@ID@.png
 %doc /usr/share/doc/killerpdf

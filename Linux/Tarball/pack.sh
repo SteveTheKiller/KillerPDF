@@ -16,6 +16,8 @@ mkdir -p "$tree"
 cp -a "$root/opt/KillerPDF/." "$tree/"
 cp -a "$root/usr/share/applications/$id.desktop" "$root/usr/share/icons/hicolor/256x256/apps/$id.png" "$tree/"
 cp -a "$root/usr/share/doc/killerpdf" "$tree/doc"
+# The right-click menus of Dolphin, Nemo and Caja, by the paths the .deb puts them at under /usr/share.
+for menu in kio nemo file-manager; do mkdir -p "$tree/file-manager-menus"; cp -a "$root/usr/share/$menu" "$tree/file-manager-menus/"; done
 # The .deb's menu entry starts a command only the .deb installs, so this script puts it in the menu with the folder's own path.
 # It is written here because the build hands this file to Linux on its own.
 cat > "$tree/install-menu-entry.sh" << 'SCRIPT'
@@ -28,8 +30,12 @@ here=$(cd "$(dirname "$0")" && pwd -P)
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 entry=$data/applications/$id.desktop
 icon=$data/icons/hicolor/256x256/apps/$id.png
+# Save as KillerPDF and Print with KillerPDF in the right-click menus of Dolphin, Nemo and Caja.
+menus="kio/servicemenus/$id.SaveAs.desktop kio/servicemenus/$id.Print.desktop nemo/actions/$id.SaveAs.nemo_action
+    nemo/actions/$id.Print.nemo_action file-manager/actions/$id.SaveAs.desktop file-manager/actions/$id.Print.desktop"
 if [ "${1:-}" = --remove ]; then
     rm -f "$entry" "$icon"
+    for menu in $menus; do rm -f "$data/$menu"; done
     echo "KillerPDF is out of the app menu."
     exit 0
 fi
@@ -43,6 +49,17 @@ P=$program awk '/^TryExec=/ { next } /^Exec=[^ ]* / { sub(/^Exec=[^ ]* /, ""); p
     "$here/$id.desktop" > "$entry.new"
 grep -q '^Exec="' "$entry.new" || { rm -f "$entry.new"; echo "The menu entry has no Exec line to change." >&2; exit 1; }
 mv "$entry.new" "$entry"
+# Nemo and Caja read their Exec line as the shell would, so the path is quoted that way there. Dolphin reads the app menu's form,
+# and starts a menu file in a user's own folder only when it may be run.
+shell=$(printf '%s' "$here/KillerPDF" | sed -e 's/[\\"`$]/\\&/g')
+for menu in $menus; do
+    case $menu in kio/*) P=$program ;; *) P=$shell ;; esac
+    mkdir -p "$(dirname "$data/$menu")"
+    P=$P awk '/^Exec=killerpdf / { sub(/^Exec=killerpdf /, ""); print "Exec=\"" ENVIRON["P"] "\" " $0; next } { print }' \
+        "$here/file-manager-menus/$menu" > "$data/$menu.new"
+    mv "$data/$menu.new" "$data/$menu"
+    case $menu in kio/*) chmod 755 "$data/$menu" ;; esac
+done
 command -v update-desktop-database > /dev/null && update-desktop-database "$data/applications" 2> /dev/null || true
 echo "KillerPDF is in the app menu, started from $here."
 SCRIPT

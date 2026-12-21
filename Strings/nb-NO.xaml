@@ -1341,6 +1341,7 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Filter_Epub">EPUB-bøker</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu-dokumenter</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Lagre som KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Skriv ut med KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF kunne ikke lage en PDF av {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Sertifikatfiler</sys:String>
     <sys:String x:Key="Str_Filter_Text">Tekstfil</sys:String>
@@ -1616,6 +1617,7 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Settings_Privacy">Personvern</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Spør om åpne faner ved lukking</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Advar før en side blir til et bilde</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Legg til i høyreklikkmenyen i GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Glem klarerte nettsteder</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Spør igjen før PDF-er fra {0} åpnes</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Dette sletter alle lagrede innstillinger, nedlastede OCR-språkpakker og midlertidige filer.&#10;&#10;PDF-filene dine påvirkes ikke. Vil du fortsette?</sys:String>

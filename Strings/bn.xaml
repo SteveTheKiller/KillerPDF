@@ -1308,6 +1308,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Filter_Epub">EPUB বই</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu ডকুমেন্ট</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">KillerPDF হিসেবে সংরক্ষণ করুন</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">KillerPDF দিয়ে মুদ্রণ</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF {0} থেকে PDF তৈরি করতে পারেনি।</sys:String>
     <sys:String x:Key="Str_Filter_Cert">সার্টিফিকেট ফাইল</sys:String>
     <sys:String x:Key="Str_Filter_Text">টেক্সট ফাইল</sys:String>
@@ -1574,6 +1575,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Settings_Privacy">গোপনীয়তা</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">বন্ধ করার সময় খোলা ট্যাব সম্পর্কে জিজ্ঞাসা করুন</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">পৃষ্ঠা ছবিতে পরিণত হওয়ার আগে সতর্ক করুন</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">GNOME Files-এর রাইট-ক্লিক মেনুতে যোগ করুন</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">বিশ্বস্ত সাইটগুলো ভুলে যান</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">{0} থেকে পিডিএফ খোলার আগে আবার জিজ্ঞাসা করুন</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">এটি সংরক্ষিত সব সেটিংস, ডাউনলোড করা OCR ভাষা প্যাক এবং অস্থায়ী ফাইল মুছে ফেলবে।&#10;&#10;আপনার PDF ফাইলগুলি প্রভাবিত হবে না। চালিয়ে যাবেন?</sys:String>

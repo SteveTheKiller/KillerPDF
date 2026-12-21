@@ -1308,6 +1308,7 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Filter_Epub">EPUB kitapları</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu belgeleri</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">KillerPDF olarak kaydet</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">KillerPDF ile yazdır</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF {0} dosyasından PDF oluşturamadı.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Sertifika dosyaları</sys:String>
     <sys:String x:Key="Str_Filter_Text">Metin dosyası</sys:String>
@@ -1574,6 +1575,7 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Settings_Privacy">Gizlilik</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Kapatırken açık sekmeleri sor</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Bir sayfa resme dönüşmeden önce uyar</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">GNOME Files sağ tık menüsüne ekle</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Güvenilen siteleri unut</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Şu sitelerden PDF açmadan önce yeniden sor: {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Bu işlem kayıtlı tüm ayarları, indirilen OCR dil paketlerini ve geçici dosyaları siler.&#10;&#10;PDF dosyalarınız etkilenmez. Devam edilsin mi?</sys:String>

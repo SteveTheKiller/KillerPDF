@@ -1320,6 +1320,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Filter_Epub">Buku EPUB</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">Dokumen DjVu</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Simpan sebagai KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Cetak dengan KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF tidak dapat membuat PDF dari {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">File sertifikat</sys:String>
     <sys:String x:Key="Str_Filter_Text">File teks</sys:String>
@@ -1603,6 +1604,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Settings_Privacy">Privasi</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Tanyakan tentang tab yang terbuka saat menutup</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Peringatkan sebelum halaman menjadi gambar</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Tambahkan ke menu klik kanan GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Lupakan situs tepercaya</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Tanyakan lagi sebelum membuka PDF dari {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Ini akan menghapus semua pengaturan yang tersimpan, paket bahasa OCR yang diunduh, dan file sementara.&#10;&#10;File PDF Anda tidak terpengaruh. Lanjutkan?</sys:String>

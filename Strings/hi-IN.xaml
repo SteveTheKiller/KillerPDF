@@ -1320,6 +1320,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Filter_Epub">EPUB पुस्तकें</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu दस्तावेज़</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">KillerPDF के रूप में सहेजें</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">KillerPDF से प्रिंट करें</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF {0} से PDF नहीं बना सका।</sys:String>
     <sys:String x:Key="Str_Filter_Cert">प्रमाणपत्र फ़ाइलें</sys:String>
     <sys:String x:Key="Str_Filter_Text">टेक्स्ट फ़ाइल</sys:String>
@@ -1603,6 +1604,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Settings_Privacy">गोपनीयता</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">बंद करते समय खुले टैब के बारे में पूछें</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">पृष्ठ के चित्र बनने से पहले चेतावनी दें</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">GNOME Files के राइट-क्लिक मेनू में जोड़ें</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">विश्वसनीय साइटें भुला दें</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">{0} से PDF खोलने से पहले दोबारा पूछें</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">इससे सभी सहेजी गई सेटिंग, डाउनलोड किए गए OCR भाषा पैक और अस्थायी फ़ाइलें हट जाएँगी।&#10;&#10;आपकी PDF फ़ाइलों पर कोई असर नहीं पड़ेगा। जारी रखें?</sys:String>

@@ -1330,6 +1330,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Filter_Epub">کتاب‌های EPUB</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">اسناد DjVu</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">ذخیره با KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">چاپ با KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF نتوانست از {0} یک PDF بسازد.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">فایل‌های گواهی</sys:String>
     <sys:String x:Key="Str_Filter_Text">فایل متنی</sys:String>
@@ -1637,6 +1638,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">حریم خصوصی</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">هنگام بستن درباره زبانه‌های باز پرسیده شود</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">پیش از تبدیل شدن صفحه به تصویر هشدار داده شود</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">افزودن به منوی کلیک راست GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">فراموش کردن سایت‌های مورد اعتماد</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">پیش از باز کردن PDF از {0} دوباره پرسیده شود</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">این کار همه تنظیمات ذخیره‌شده، بسته‌های زبان OCR دانلودشده و فایل‌های موقت را حذف می‌کند.

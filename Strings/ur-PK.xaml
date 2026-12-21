@@ -1330,6 +1330,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Filter_Epub">EPUB کتابیں</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu دستاویزات</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">KillerPDF کے طور پر محفوظ کریں</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">KillerPDF کے ساتھ پرنٹ کریں</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF {0} سے PDF نہیں بنا سکا۔</sys:String>
     <sys:String x:Key="Str_Filter_Cert">سرٹیفکیٹ فائلیں</sys:String>
     <sys:String x:Key="Str_Filter_Text">متنی فائل</sys:String>
@@ -1637,6 +1638,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Settings_Privacy">رازداری</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">بند کرتے وقت کھلے ٹیبز کے بارے میں پوچھیں</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">صفحہ تصویر بننے سے پہلے خبردار کریں</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">GNOME Files کے رائٹ کلک مینو میں شامل کریں</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">قابلِ اعتماد سائٹس بھول جائیں</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">{0} سے PDFs کھولنے سے پہلے دوبارہ پوچھیں</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">یہ تمام محفوظ شدہ ترتیبات، ڈاؤن لوڈ کیے گئے OCR زبان پیکس اور عارضی فائلیں حذف کر دے گا۔

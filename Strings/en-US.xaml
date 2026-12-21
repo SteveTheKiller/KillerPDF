@@ -1356,6 +1356,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Filter_Epub">EPUB books</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu documents</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Save as KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Print with KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF could not make a PDF from {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Certificate files</sys:String>
     <sys:String x:Key="Str_Filter_Text">Text file</sys:String>
@@ -1640,6 +1641,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Settings_Privacy">Privacy</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Ask about open tabs when closing</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Warn before a page becomes a picture</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Add to GNOME Files right-click menu</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Forget trusted sites</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Ask again before opening PDFs from {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">This will delete all saved settings, downloaded OCR language packs, and temporary files.&#10;&#10;Your PDF files are not affected. Continue?</sys:String>

@@ -17,6 +17,15 @@ rm "$doc/appimage-runtime-LICENSE.txt"
 mv "$doc/LICENSE" "$doc/copyright"
 sed -i -e '/^X-AppImage-/d' -e 's/^Exec=KillerPDF /Exec=killerpdf /' "$root/usr/share/applications/$id.desktop"
 grep -qx 'Exec=killerpdf %U' "$root/usr/share/applications/$id.desktop"
+# Save as KillerPDF on pictures and Print with KillerPDF on PDFs in the right-click menus of Dolphin, Nemo and Caja. They
+# are menu entries only, so they change no file type's default app. GNOME Files takes none from a package (App Settings).
+menus=$(dirname "$0")/FileManager   # build/build-deb.ps1 puts Linux/FileManager here
+for pair in kio/servicemenus/$id.SaveAs.desktop:dolphin-images.desktop kio/servicemenus/$id.Print.desktop:dolphin-print.desktop \
+    nemo/actions/$id.SaveAs.nemo_action:nemo-images.nemo_action nemo/actions/$id.Print.nemo_action:nemo-print.nemo_action \
+    file-manager/actions/$id.SaveAs.desktop:caja-images.desktop file-manager/actions/$id.Print.desktop:caja-print.desktop; do
+    mkdir -p "$(dirname "$root/usr/share/${pair%%:*}")"
+    tr -d '\r' < "$menus/${pair#*:}" > "$root/usr/share/${pair%%:*}"
+done
 ln -s /opt/KillerPDF/KillerPDF "$root/usr/bin/killerpdf"
 # A Windows folder has no permissions to carry over.
 find "$root" -type d -exec chmod 755 {} +

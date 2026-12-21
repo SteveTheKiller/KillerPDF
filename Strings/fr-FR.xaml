@@ -1341,6 +1341,7 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_Filter_Epub">Livres EPUB</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">Documents DjVu</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Enregistrer en PDF avec KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Imprimer avec KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF n’a pas pu créer de PDF à partir de {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Fichiers de certificat</sys:String>
     <sys:String x:Key="Str_Filter_Text">Fichier texte</sys:String>
@@ -1616,6 +1617,7 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_Settings_Privacy">Confidentialité</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Demander pour les onglets ouverts à la fermeture</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Avertir avant qu'une page devienne une image</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Ajouter au menu contextuel de GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Oublier les sites de confiance</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Redemander avant d'ouvrir les PDF de {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Cela supprimera tous les paramètres enregistrés, les modules linguistiques OCR téléchargés et les fichiers temporaires.&#10;&#10;Vos fichiers PDF ne sont pas affectés. Continuer ?</sys:String>

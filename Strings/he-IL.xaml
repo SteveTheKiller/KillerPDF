@@ -1330,6 +1330,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Filter_Epub">ספרי EPUB</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">מסמכי DjVu</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">שמירה כ-KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">הדפסה עם KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF לא הצליח ליצור קובץ PDF מ-{0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">קובצי אישורים</sys:String>
     <sys:String x:Key="Str_Filter_Text">קובץ טקסט</sys:String>
@@ -1637,6 +1638,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">פרטיות</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">שאל על כרטיסיות פתוחות בעת הסגירה</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">הזהר לפני שעמוד הופך לתמונה</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">הוספה לתפריט הלחיצה הימנית של GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">שכחת אתרים מהימנים</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">שאל שוב לפני פתיחת קובצי PDF מ-{0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">פעולה זו תמחק את כל ההגדרות שנשמרו, חבילות שפה של OCR שהורדו וקבצים זמניים.

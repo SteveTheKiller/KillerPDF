@@ -1330,6 +1330,7 @@
     <sys:String x:Key="Str_Filter_Epub">كتب EPUB</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">مستندات DjVu</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">حفظ باسم KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">طباعة باستخدام KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">تعذّر على KillerPDF إنشاء ملف PDF من {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">ملفات الشهادات</sys:String>
     <sys:String x:Key="Str_Filter_Text">ملف نصي</sys:String>
@@ -1637,6 +1638,7 @@
     <sys:String x:Key="Str_Settings_Privacy">الخصوصية</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">السؤال عن علامات التبويب المفتوحة عند الإغلاق</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">التحذير قبل تحويل الصفحة إلى صورة</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">إضافة إلى قائمة النقر بزر الماوس الأيمن في GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">نسيان المواقع الموثوقة</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">السؤال مجددًا قبل فتح ملفات PDF من {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">سيؤدي هذا إلى حذف جميع الإعدادات المحفوظة وحزم لغات OCR التي تم تنزيلها والملفات المؤقتة.

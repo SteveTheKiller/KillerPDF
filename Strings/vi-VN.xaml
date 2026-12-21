@@ -1319,6 +1319,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Filter_Epub">Sách EPUB</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">Tài liệu DjVu</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Lưu dưới dạng KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">In bằng KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF không thể tạo PDF từ {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Tệp chứng chỉ</sys:String>
     <sys:String x:Key="Str_Filter_Text">Tệp văn bản</sys:String>
@@ -1593,6 +1594,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Settings_Privacy">Quyền riêng tư</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Hỏi về các tab đang mở khi đóng</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Cảnh báo trước khi trang chuyển thành hình ảnh</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Thêm vào menu chuột phải của GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Quên các trang đáng tin cậy</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Hỏi lại trước khi mở tệp PDF từ {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Thao tác này sẽ xóa tất cả cài đặt đã lưu, gói ngôn ngữ OCR đã tải xuống và các tệp tạm thời.&#10;&#10;Các tệp PDF của bạn sẽ không bị ảnh hưởng. Bạn có muốn tiếp tục không?</sys:String>

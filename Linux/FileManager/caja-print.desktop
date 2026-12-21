@@ -1,0 +1,37 @@
+# Caja's right-click menu (caja-actions): Print with KillerPDF on PDFs, once for each file chosen.
+[Desktop Entry]
+Type=Action
+Name=Print with KillerPDF
+Name[ar]=طباعة باستخدام KillerPDF
+Name[bn]=KillerPDF দিয়ে মুদ্রণ
+Name[cs]=Tisknout pomocí KillerPDF
+Name[de]=Mit KillerPDF drucken
+Name[es]=Imprimir con KillerPDF
+Name[fa]=چاپ با KillerPDF
+Name[fr]=Imprimer avec KillerPDF
+Name[he]=הדפסה עם KillerPDF
+Name[hi]=KillerPDF से प्रिंट करें
+Name[hu]=Nyomtatás a KillerPDF-fel
+Name[id]=Cetak dengan KillerPDF
+Name[it]=Stampa con KillerPDF
+Name[ja]=KillerPDF で印刷
+Name[kk]=KillerPDF арқылы басып шығару
+Name[ko]=KillerPDF로 인쇄
+Name[nb]=Skriv ut med KillerPDF
+Name[pl]=Drukuj za pomocą KillerPDF
+Name[pt_BR]=Imprimir com o KillerPDF
+Name[ru]=Печать в KillerPDF
+Name[sl]=Natisni s programom KillerPDF
+Name[sv]=Skriv ut med KillerPDF
+Name[tr]=KillerPDF ile yazdır
+Name[uk]=Друк у KillerPDF
+Name[ur]=KillerPDF کے ساتھ پرنٹ کریں
+Name[vi]=In bằng KillerPDF
+Name[zh_CN]=使用 KillerPDF 打印
+Name[zh_TW]=使用 KillerPDF 列印
+Icon=net.killerpdf.KillerPDF
+Profiles=pdf;
+
+[X-Action-Profile pdf]
+MimeTypes=application/pdf;
+Exec=killerpdf --print %f --shell

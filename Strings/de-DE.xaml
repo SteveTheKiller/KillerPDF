@@ -1336,6 +1336,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Filter_Epub">EPUB-Bücher</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu-Dokumente</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Als KillerPDF speichern</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Mit KillerPDF drucken</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF konnte aus {0} kein PDF erstellen.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Zertifikatsdateien</sys:String>
     <sys:String x:Key="Str_Filter_Text">Textdatei</sys:String>
@@ -1606,6 +1607,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Settings_Privacy">Datenschutz</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Beim Schließen nach offenen Tabs fragen</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Warnen, bevor eine Seite zum Bild wird</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Zum Kontextmenü von GNOME Files hinzufügen</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Vertrauenswürdige Websites vergessen</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Vor dem Öffnen von PDFs wieder fragen: {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Dies löscht alle gespeicherten Einstellungen, heruntergeladenen OCR-Sprachpakete und temporären Dateien.&#10;&#10;Ihre PDF-Dateien sind nicht betroffen. Fortfahren?</sys:String>

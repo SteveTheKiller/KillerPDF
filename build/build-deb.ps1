@@ -41,6 +41,10 @@ $packages = [ordered]@{
     'KillerPDF-linux-x86_64.tar.gz'  = 'Linux\Tarball\pack.sh'
 }
 $deb = Join-Path $OutputDir 'KillerPDF-linux-amd64.deb'
+# The file managers' right-click entries go beside the packers, which Linux gets on their own (Linux\Deb\pack.sh).
+$menus = Join-Path $WorkDir 'FileManager'
+if (Test-Path -LiteralPath $menus) { Remove-Item -LiteralPath $menus -Recurse -Force }
+Copy-Item -LiteralPath (Join-Path $projectDir 'Linux\FileManager') -Destination $menus -Recurse
 # Names from older runs, which carried the version, must not ride along with this run's files.
 Get-ChildItem -LiteralPath $OutputDir -File | Where-Object { $_.Name -match '^killerpdf[_-].*\.(deb|rpm|tar\.gz)$' } | Remove-Item -Force
 foreach ($name in $packages.Keys) {

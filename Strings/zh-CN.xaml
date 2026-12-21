@@ -1312,6 +1312,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Filter_Epub">EPUB 图书</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu 文档</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">另存为 KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">使用 KillerPDF 打印</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF 无法从 {0} 创建 PDF。</sys:String>
     <sys:String x:Key="Str_Filter_Cert">证书文件</sys:String>
     <sys:String x:Key="Str_Filter_Text">文本文件</sys:String>
@@ -1578,6 +1579,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">隐私</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">关闭时询问打开的标签页</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">页面变为图片前发出警告</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">添加到 GNOME Files 右键菜单</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">忘记受信任的网站</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">打开来自 {0} 的 PDF 前再次询问</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">这将删除所有已保存的设置、已下载的 OCR 语言包和临时文件。&#10;&#10;您的 PDF 文件不受影响。是否继续?</sys:String>

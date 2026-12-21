@@ -1341,6 +1341,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Filter_Epub">Livros EPUB</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">Documentos DjVu</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Salvar como KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Imprimir com o KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">O KillerPDF não conseguiu criar um PDF a partir de {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Arquivos de certificado</sys:String>
     <sys:String x:Key="Str_Filter_Text">Arquivo de texto</sys:String>
@@ -1616,6 +1617,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Settings_Privacy">Privacidade</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Perguntar sobre as abas abertas ao fechar</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Avisar antes que uma página vire imagem</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Adicionar ao menu de clique direito do GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Esquecer sites confiáveis</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Perguntar de novo antes de abrir PDFs de {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Isso excluirá todas as configurações salvas, os pacotes de idioma de OCR baixados e os arquivos temporários.&#10;&#10;Seus arquivos PDF não serão afetados. Continuar?</sys:String>

@@ -1224,6 +1224,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Filter_Epub">Knjige EPUB</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">Dokumenti DjVu</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Shrani kot KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Natisni s programom KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF ni mogel ustvariti PDF-ja iz {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Datoteke s potrdili</sys:String>
     <sys:String x:Key="Str_Filter_Text">Besedilna datoteka</sys:String>
@@ -1490,6 +1491,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">Zasebnost</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Ob zapiranju vprašaj o odprtih zavihkih</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Opozori, preden stran postane slika</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Dodaj v priročni meni GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Pozabi zaupanja vredna spletna mesta</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Pred odpiranjem PDF-jev s spletnih mest znova vprašaj: {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm">To izbriše vse shranjene nastavitve, prenesene jezikovne pakete OCR in začasne datoteke.&#10;&#10;Vaše datoteke PDF ostanejo nedotaknjene. Želite nadaljevati?</sys:String>

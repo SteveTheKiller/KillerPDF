@@ -1346,6 +1346,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Filter_Epub">Книги EPUB</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">Документы DjVu</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Сохранить как KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Печать в KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF не смог создать PDF из {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Файлы сертификатов</sys:String>
     <sys:String x:Key="Str_Filter_Text">Текстовый файл</sys:String>
@@ -1623,6 +1624,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Settings_Privacy">Конфиденциальность</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Спрашивать об открытых вкладках при закрытии</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Предупреждать, прежде чем страница станет изображением</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Добавить в контекстное меню GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Забыть доверенные сайты</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Снова спрашивать перед открытием PDF с сайтов: {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">При этом будут удалены все сохраненные настройки, загруженные языковые пакеты распознавания текста и временные файлы.&#10;&#10;Это не повлияет на ваши PDF-файлы. Продолжить?</sys:String>

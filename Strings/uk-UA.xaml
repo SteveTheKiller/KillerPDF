@@ -1319,6 +1319,7 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Filter_Epub">Книги EPUB</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">Документи DjVu</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Зберегти як KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Друк у KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF не зміг створити PDF з {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Файли сертифікатів</sys:String>
     <sys:String x:Key="Str_Filter_Text">Текстовий файл</sys:String>
@@ -1593,6 +1594,7 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Settings_Privacy">Конфіденційність</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Запитувати про відкриті вкладки під час закриття</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Попереджати, перш ніж сторінка стане зображенням</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Додати до контекстного меню GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Забути довірені сайти</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Знову питати перед відкриттям PDF із сайтів: {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Буде видалено всі збережені параметри, завантажені мовні пакети OCR і тимчасові файли.&#10;&#10;Ваші файли PDF не постраждають. Продовжити?</sys:String>

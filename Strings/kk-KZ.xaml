@@ -1210,6 +1210,7 @@ Windows параметрлері - Әдепкі қолданбалар ашыл�
     <sys:String x:Key="Str_Filter_Epub">EPUB кітаптары</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu құжаттары</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">KillerPDF ретінде сақтау</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">KillerPDF арқылы басып шығару</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF {0} файлынан PDF жасай алмады.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Сертификат файлдары</sys:String>
     <sys:String x:Key="Str_Filter_Text">Мәтін файлы</sys:String>
@@ -1488,6 +1489,7 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Settings_Privacy">Құпиялылық</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Жабу кезінде ашық қойындылар туралы сұрау</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Бет суретке айналмас бұрын ескерту</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">GNOME Files оң жақ батырма мәзіріне қосу</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Сенімді сайттарды ұмыту</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Мына сайттардан PDF ашпас бұрын қайта сұрау: {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Бұл барлық сақталған параметрлерді, жүктелген OCR тіл бумаларын және уақытша файлдарды жояды.&#10;&#10;PDF файлдарыңызға әсер етпейді. Жалғастыру керек пе?</sys:String>

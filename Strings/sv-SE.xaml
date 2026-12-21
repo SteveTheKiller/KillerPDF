@@ -1342,6 +1342,7 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Filter_Epub">EPUB-böcker</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu-dokument</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Spara som KillerPDF</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Skriv ut med KillerPDF</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">KillerPDF kunde inte skapa en PDF från {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Certifikatfiler</sys:String>
     <sys:String x:Key="Str_Filter_Text">Textfil</sys:String>
@@ -1626,6 +1627,7 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Settings_Privacy">Integritet</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Fråga om öppna flikar vid stängning</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Varna innan en sida blir en bild</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Lägg till i högerklicksmenyn i GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Glöm betrodda webbplatser</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Fråga igen innan PDF:er från {0} öppnas</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Detta tar bort alla sparade inställningar, nedladdade OCR-språkpaket och tillfälliga filer.&#10;&#10;Dina PDF-filer påverkas inte. Vill du fortsätta?</sys:String>

@@ -450,7 +450,9 @@ LINES['Shell/AppSettings.cs'] = [(re.compile(r'^\s*new Binding\(nameof\(ComboBox
     (re.compile(r'dlg\.RestoreSession\.SetBinding\(Selector\.SelectedIndexProperty,'), 'Bind(dlg.RestoreSession, RestoreSessionCombo);')]
 CUT['Controls/AppSettingsDialog.cs'] = [('        ShowShortcuts.SetBinding(', '        LinkConfirm = Check(')]
 LINES['Controls/AppSettingsDialog.cs'] = [(re.compile(r'^(\s*)LinkConfirm = Check\('), r'\1Shell.MainWindow.BindShortcutHints(ShowShortcuts); LinkConfirm = Check('),
-    (re.compile(r'Rows\(CloseToTray, (ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn)\)'), r'Rows(KillerFamily.Shell.CloseToTray.Available ? [CloseToTray, \1] : [\1])'),
+    (re.compile(r'Rows\(CloseToTray, (ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn)\)'), r'Rows(KillerFamily.Shell.CloseToTray.Available ? [CloseToTray, \1, GnomeFiles] : [\1, GnomeFiles])'),
+    # Linux only: GNOME Files' right-click menu (Platform/NautilusScripts.cs), last in Behavior.
+    (re.compile(r'^(\s*)RasterWarn = Check\((.*)$'), r'\1RasterWarn = Check(\2 var GnomeFiles = NautilusScripts.Box(Check("Str_Settings_GnomeFilesMenu", "AppSettingsGnomeFilesMenu"));'),
     (re.compile(r'Rows\(StartupUpdateCheck, WhatsNew, restoreRow\)'), 'Rows(WhatsNew, restoreRow)'),
     (re.compile(r'CloseToTray\.Focus\(\)'), '(CloseToTray.Parent is null ? ShowShortcuts : CloseToTray).Focus()'),(re.compile(r'\(StyleProperty,'), '(ThemeProperty,'),
     (re.compile(r'is Style comboStyle\) RestoreSession\.Style ='), 'is Avalonia.Styling.ControlTheme comboStyle) RestoreSession.Theme =')]

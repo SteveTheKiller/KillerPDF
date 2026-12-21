@@ -1315,6 +1315,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Filter_Epub">EPUB könyvek</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu dokumentumok</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Mentés KillerPDF-ként</sys:String>
+    <sys:String x:Key="Str_Shell_PrintWithKillerPdf">Nyomtatás a KillerPDF-fel</sys:String>
     <sys:String x:Key="Str_ImagesToPdf_Failed">A KillerPDF nem tudott PDF-et készíteni ebből: {0}.</sys:String>
     <sys:String x:Key="Str_Filter_Cert">Tanúsítványfájlok</sys:String>
     <sys:String x:Key="Str_Filter_Text">Szövegfájl</sys:String>
@@ -1581,6 +1582,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Settings_Privacy">Adatvédelem</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Bezáráskor kérdezzen rá a megnyitott lapokra</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Figyelmeztessen, mielőtt egy oldal képpé alakul</sys:String>
+    <sys:String x:Key="Str_Settings_GnomeFilesMenu">Hozzáadás a GNOME Files helyi menüjéhez</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Megbízható webhelyek elfelejtése</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Újra kérdezzen, mielőtt PDF-et nyit meg innen: {0}</sys:String>
     <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">Ez törli az összes mentett beállítást, a letöltött OCR-nyelvi csomagokat és az ideiglenes fájlokat.&#10;&#10;A PDF-fájljaidat nem érinti. Folytatod?</sys:String>
