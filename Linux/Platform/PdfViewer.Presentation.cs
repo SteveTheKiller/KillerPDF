@@ -1,5 +1,6 @@
-// Linux has no native page window: every page is the sRGB bitmap the Windows build falls back to on a display it cannot
-// read. This takes the place of Controls/Viewer/PdfViewer.Presentation.cs.
+// Linux has no native page window: every page is a bitmap, converted to the monitor's color profile where the desktop set one
+// (DisplayProfiles), as Windows converts on a profiled SDR monitor, and plain sRGB elsewhere. This takes the place of
+// Controls/Viewer/PdfViewer.Presentation.cs.
 using KillerPdf.Engine.ColorManagement;
 using KillerPdf.Engine.Rendering;
 using KillerPDF.Presentation;
@@ -12,8 +13,10 @@ public partial class PdfViewer
 
     private static readonly PdfDisplayDiscoverySnapshot PlainDisplay = new(0, PdfDisplayDiscoveryStatus.Unavailable,
         null, null, "ViewportWindowNotAttached", null);
-    private readonly PdfDisplayDiscoverySnapshot? _presentationDisplay = PlainDisplay;
-    private readonly PdfSdrDisplayConverter? _sdrDisplayConverter = null;
+    private PdfDisplayDiscoverySnapshot? _presentationDisplay = PlainDisplay;
+    private PdfSdrDisplayConverter? _sdrDisplayConverter;
+    private long _displayGeneration;
+    private bool _watchingDisplay;
     private readonly PdfPresentationState? _primaryPresentationState = null;
     /// <summary>A zoom typed or picked in the toolbar: the middle of the view stays where it is.</summary>
     internal void SetPickedZoom(double level) => SetTrueZoomAnchored(level);
@@ -74,8 +77,76 @@ public partial class PdfViewer
     private PdfDocumentProofViewStamp? _primaryProofStamp;
     private long _primaryProofGeneration;
 
-    private PdfDisplayDiscoverySnapshot CapturePrimaryDisplay() => PlainDisplay;
-    internal PdfSdrDisplayConverter? CaptureThumbnailMonitor() => null;
+    /// <summary>The monitor the window is on, with the profile the desktop set for it, or plain sRGB where it set none.</summary>
+    private PdfDisplayDiscoverySnapshot CapturePrimaryDisplay()
+    {
+        if (TopLevel.GetTopLevel(this) is not Avalonia.Controls.Window window) return PlainDisplay;
+        if (!_watchingDisplay)
+        {
+            _watchingDisplay = true;
+            DisplayProfiles.Changed += ShowOnNewDisplay;
+            window.PositionChanged += (_, _) => ShowOnNewDisplay();
+            window.Closed += (_, _) => DisplayProfiles.Changed -= ShowOnNewDisplay;
+        }
+        var screen = window.Screens.ScreenFromWindow(window) ?? window.Screens.Primary;
+        var files = DisplayProfiles.Files;
+        string? name = screen?.DisplayName;
+        // A desktop whose window system names its screens differently from colord (XWayland calls them XWAYLAND0) still
+        // gets the profile when it has only one screen and colord one profiled monitor.
+        string? file = name is not null && files.TryGetValue(name, out string? named) ? named
+            : files.Count == 1 && window.Screens.ScreenCount == 1 ? files.Values.First() : null;
+        if (file is null) return _presentationDisplay = PlainDisplay;
+        string monitor = name ?? "screen";
+        if (_presentationDisplay is { Status: PdfDisplayDiscoveryStatus.Available } shown && shown.MonitorIdentity == monitor
+            && shown.TargetAssociation?.Targets[0].StandardProfile?.Name == file)
+            return shown;
+        var display = new PdfDisplayDiscoverySnapshot(++_displayGeneration, PdfDisplayDiscoveryStatus.Available, monitor, null, null, null)
+        {
+            TargetAssociation = new PdfDisplayTargetAssociation(PdfDisplayTargetStatus.SingleTarget,
+            [
+                new PdfDisplayTarget(monitor, monitor)
+                {
+                    ColorState = new PdfDisplayColorState(PdfDisplayColorMode.ConventionalSdr, null, null, null, null, null, null, null),
+                    StandardProfile = new PdfDisplayProfileAssociation(PdfDisplayProfileStatus.Named, null, file, null, null),
+                }
+            ])
+        };
+        _sdrDisplayConverter ??= new(ReadProfile);
+        _sdrDisplayConverter.UpdateDisplay(display);
+        return _presentationDisplay = display;
+    }
+
+    // An ICC file from the desktop's color settings. The engine refuses a profile it can't use, and pages stay sRGB.
+    private static PdfColorProfile ReadProfile(string path, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (new FileInfo(path).Length > 32 * 1024 * 1024) throw new InvalidDataException("The monitor profile is over the 32 MiB limit.");
+        return PdfColorProfile.Load(File.ReadAllBytes(path));
+    }
+
+    /// <summary>Draws the pages again when the window's monitor or its profile changed since they were drawn.</summary>
+    private void ShowOnNewDisplay()
+    {
+        var before = _presentationDisplay;
+        if (ReferenceEquals(CapturePrimaryDisplay(), before) || !HasReadDocument) return;
+        CancelVisibleRefinement();
+        if (_viewMode.IsContinuous())
+        {
+            CancelAndRelease(_continuousRenderCts);
+            _continuousRenderCts = null;
+            foreach (var slot in _continuousPanel.Children.OfType<Border>())
+                if (slot.Child is Grid grid && grid.Children.Count > 0 && grid.Children[0] is Image image) image.Source = null;
+            _continuousSharpPages.Clear();
+            _ = RenderContinuousPages(State.CurrentPage);
+            StartRerenderTimer();
+        }
+        else RenderPage(_viewMode == ViewMode.Grid ? 0 : _currentPage);
+    }
+
+    /// <summary>The monitor conversion pages take on the viewer's display, or null when they are plain sRGB there.</summary>
+    internal PdfSdrDisplayConverter? CaptureThumbnailMonitor() =>
+        PdfDisplayPresentationPolicy.Resolve(CapturePrimaryDisplay()).TransformOwner == PdfMonitorTransformOwner.Application
+            ? _sdrDisplayConverter : null;
     private void ShowPrimaryCompatibility() { }
     private void ReleasePresentationResources() { }
 

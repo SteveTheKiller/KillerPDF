@@ -182,6 +182,7 @@ public partial class App : Application
             ThemeManager.StandIn(KillerFamily.Accessibility.DesktopContrast.High ? Theme.Black : null);
         };
         KillerFamily.Accessibility.DesktopContrast.Watch();
+        DisplayProfiles.Watch();   // the monitor color profiles the desktop set, from colord
         KillerFamily.Compat.TreeExtensions.TrackInput();
         KillerFamily.Accessibility.AccessibleControls.Initialize();
         foreach (string part in new[] { "Controls/Controls.xaml", "Controls/Picker.xaml", "AppStyles.xaml", "AppShared.xaml" }) Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerPDF/" + part)));
