@@ -206,5 +206,8 @@
   "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "KillerPDF {1} 릴리스 후보는 세 가지 주요 컬렉션에서 PDF {2}개를 저장했으며, 이는 같은 세션의 {3} 버전보다 두 개 많습니다. {4} 버전이 저장한 입력 중 실패한 것은 없습니다.",
   "Two files from the PDFBox stress set that {1} failed to save now save.": "{1} 버전이 저장하지 못한 PDFBox 스트레스 세트의 파일 두 개가 이제 저장됩니다.",
   "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "{1} 버전은 회귀 세트를 {2}m {3}s 만에 다시 저장했고 {4} 버전은 {5}m {6}s 걸렸습니다. 재확인 후 렌더링 시간과 최대 메모리는 {7} 버전의 측정 범위 이내이거나 그보다 낮습니다.",
-  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "{1} 버전과 비교하면 {2} 버전이 저장하지 못한 PDFBox 스트레스 세트의 파일 두 개가 이제 저장되며, 다른 입력의 결과는 바뀌지 않았습니다."
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "{1} 버전과 비교하면 {2} 버전이 저장하지 못한 PDFBox 스트레스 세트의 파일 두 개가 이제 저장되며, 다른 입력의 결과는 바뀌지 않았습니다.",
+  "{1} is a bugfix release, and no input, rendered page or damaged file changed outcome.": "{1} 버전은 버그 수정 릴리스이며, 결과가 바뀐 입력, 렌더링한 페이지, 손상된 파일은 없습니다.",
+  "Against {1}, no input, rendered page or damaged file changed outcome.": "{1} 버전과 비교해 결과가 바뀐 입력, 렌더링한 페이지, 손상된 파일은 없습니다.",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, inside {7}'s measured range, and rendering times and peak memory are within {8}'s measured range after rechecks.": "{1} 버전은 회귀 세트를 {2}m {3}s 만에 다시 저장했고 {4} 버전은 {5}m {6}s 걸렸으며, 이는 {7} 버전의 측정 범위 이내입니다. 재확인 후 렌더링 시간과 최대 메모리는 {8} 버전의 측정 범위 이내입니다."
 };

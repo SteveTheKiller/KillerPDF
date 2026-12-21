@@ -206,5 +206,8 @@
   "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "KillerPDF {1} 发布候选版在三个主要集合中共保存了 {2} 个 PDF，比同一次会话中的 {3} 多两个，并且 {4} 能保存的输入无一失败。",
   "Two files from the PDFBox stress set that {1} failed to save now save.": "PDFBox 压力集中有两个 {1} 无法保存的文件现在可以保存了。",
   "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "{1} 重新保存回归集用时 {2}m {3}s，而 {4} 用时 {5}m {6}s。渲染时间和峰值内存在复查后，均落在 {7} 的测量范围内或低于该范围。",
-  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "与 {1} 相比，PDFBox 压力集中有两个 {2} 无法保存的文件现在可以保存了，其他输入的结果均未改变。"
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "与 {1} 相比，PDFBox 压力集中有两个 {2} 无法保存的文件现在可以保存了，其他输入的结果均未改变。",
+  "{1} is a bugfix release, and no input, rendered page or damaged file changed outcome.": "{1} 是一个错误修复版本，没有任何输入文件、渲染页面或损坏文件的结果发生变化。",
+  "Against {1}, no input, rendered page or damaged file changed outcome.": "与 {1} 相比，没有任何输入文件、渲染页面或损坏文件的结果发生变化。",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, inside {7}'s measured range, and rendering times and peak memory are within {8}'s measured range after rechecks.": "{1} 重新保存回归集用时 {2}m {3}s，而 {4} 用时 {5}m {6}s，落在 {7} 的测量范围内。渲染时间和峰值内存在复查后，均落在 {8} 的测量范围内。"
 };

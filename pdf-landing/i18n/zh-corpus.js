@@ -206,5 +206,8 @@
   "The KillerPDF {1} release candidate saved {2} PDFs across the three main collections, two more than {3} in the same session, and no input {4} saved failed.": "KillerPDF {1} 發行候選版在三個主要集合中共儲存了 {2} 個 PDF，比同一次工作階段中的 {3} 多兩個，而且 {4} 能儲存的輸入無一失敗。",
   "Two files from the PDFBox stress set that {1} failed to save now save.": "PDFBox 壓力集中有兩個 {1} 無法儲存的檔案現在可以儲存了。",
   "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, and rendering times and peak memory are within or below {7}'s measured range after rechecks.": "{1} 重新儲存迴歸集用時 {2}m {3}s，而 {4} 用時 {5}m {6}s。算繪時間與記憶體尖峰用量在重新檢查後，皆落在 {7} 的量測範圍內或低於該範圍。",
-  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "與 {1} 相比，PDFBox 壓力集中有兩個 {2} 無法儲存的檔案現在可以儲存了，其他輸入的結果均未改變。"
+  "Against {1}, two files from the PDFBox stress set that {2} failed to save now save, and no other input changed outcome.": "與 {1} 相比，PDFBox 壓力集中有兩個 {2} 無法儲存的檔案現在可以儲存了，其他輸入的結果均未改變。",
+  "{1} is a bugfix release, and no input, rendered page or damaged file changed outcome.": "{1} 是錯誤修正版本，沒有任何輸入檔案、算繪頁面或損壞檔案的結果發生改變。",
+  "Against {1}, no input, rendered page or damaged file changed outcome.": "與 {1} 相比，沒有任何輸入檔案、算繪頁面或損壞檔案的結果發生改變。",
+  "{1} resaved the regression set in {2}m {3}s against {4}'s {5}m {6}s, inside {7}'s measured range, and rendering times and peak memory are within {8}'s measured range after rechecks.": "{1} 重新儲存迴歸集用時 {2}m {3}s，而 {4} 用時 {5}m {6}s，落在 {7} 的量測範圍內。算繪時間與記憶體尖峰用量在重新檢查後，皆落在 {8} 的量測範圍內。"
 };
