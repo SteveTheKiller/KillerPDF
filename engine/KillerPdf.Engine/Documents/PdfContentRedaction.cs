@@ -2750,6 +2750,20 @@ public static partial class PdfContentRedaction
                     pathPoints.AddRange([state.Ctm.Point(x, y), state.Ctm.Point(x + w, y),
                         state.Ctm.Point(x + w, y + h), state.Ctm.Point(x, y + h)]);
                 }
+                else if (instruction.Operator is "c" or "v" or "y" && pathPoints.Count > subpaths[^1]
+                    && args.Count == (instruction.Operator == "c" ? 6 : 4))
+                {
+                    // A curve goes where it goes, not where its control points are: a letter drawn as outlines
+                    // beside a region often has a control point inside it (issue 576). The page is affine to
+                    // the curve's own space, so its extremes on the page are the curve's.
+                    PdfPoint start = pendingPath.Count > 0 && pendingPath[^1].Operator == "h" ? pathPoints[subpaths[^1]] : pathPoints[^1];
+                    PdfPoint[] given = [.. Enumerable.Range(0, args.Count / 2).Select(index => state.Ctm.Point(N(args[2 * index]), N(args[2 * index + 1])))];
+                    PdfPoint end = given[^1];
+                    PdfPoint first = instruction.Operator == "v" ? start : given[0];
+                    PdfPoint second = instruction.Operator switch { "c" => given[1], "v" => given[0], _ => end };
+                    pathPoints.AddRange(CurveExtremes(start, first, second, end));
+                    pathPoints.Add(end);
+                }
                 else
                 {
                     for (int index = 0; index + 1 < args.Count; index += 2)
@@ -2824,6 +2838,33 @@ public static partial class PdfContentRedaction
                 }
             }
 
+            // The path's instructions without the subpaths a region holds whole, when every other subpath stays
+            // clear of every region and at least one goes. Null when a subpath crosses a region's edge.
+            List<PdfContentInstruction>? SubpathsOutsideRegions(bool stroked)
+            {
+                var starts = new List<int>();
+                for (int index = 0; index < pendingPath.Count; index++)
+                    if (index == 0 || pendingPath[index].Operator is "m" or "re") starts.Add(index);
+                if (starts.Count != subpaths.Count || subpaths.Count < 2) return null;
+                var kept = new List<PdfContentInstruction>();
+                bool anyInside = false;
+                for (int index = 0; index < subpaths.Count; index++)
+                {
+                    int first = subpaths[index], end = index + 1 < subpaths.Count ? subpaths[index + 1] : pathPoints.Count;
+                    int from = starts[index], to = index + 1 < starts.Count ? starts[index + 1] : pendingPath.Count;
+                    if (first == end) { kept.AddRange(pendingPath.Skip(from).Take(to - from)); continue; }
+                    var part = new PdfContentBounds(
+                        pathPoints.Skip(first).Take(end - first).Min(point => point.X), pathPoints.Skip(first).Take(end - first).Min(point => point.Y),
+                        pathPoints.Skip(first).Take(end - first).Max(point => point.X), pathPoints.Skip(first).Take(end - first).Max(point => point.Y));
+                    PdfContentBounds visible = Visible(stroked ? StrokeBounds(part, state) : part);
+                    bool shows = visible.Right >= visible.Left && visible.Top >= visible.Bottom;
+                    if (shows && regions.Any(region => Inside(visible, region))) { anyInside = true; continue; }
+                    if (shows && regions.Any(region => Overlaps(visible, region))) return null;
+                    kept.AddRange(pendingPath.Skip(from).Take(to - from));
+                }
+                return anyInside ? kept : null;
+            }
+
             // A solid rectangle that runs past a region on every side has no geometry under it, so the
             // cover hides all it can tell. A pattern or a soft mask puts detail in the fill, and an
             // edge in the region is geometry, whether a stroke, the rectangle or a clip draws it.
@@ -2885,6 +2926,19 @@ public static partial class PdfContentRedaction
                 {
                     RemovedPaths++;
                     MarkRemoved();
+                }
+                // Letters drawn as outlines often share one fill. Those a region holds whole go and the rest
+                // stay, with nothing to rasterize (issue 576).
+                else if (painted && !pendingClip && HiddenPart(paintedBounds) == HiddenOverlap.None
+                    && SubpathsOutsideRegions(stroked) is { } outside)
+                {
+                    RemovedPaths++;
+                    MarkRemoved();
+                    if (outside.Count > 0)
+                    {
+                        output.AddRange(outside);
+                        output.Add(paint);
+                    }
                 }
                 else if (painted && regions.Any(region => Overlaps(paintedBounds, region))
                     && PaintedParts(stroked).Any(part => regions.Any(region => Overlaps(part, region)))
@@ -2968,6 +3022,40 @@ public static partial class PdfContentRedaction
                     || part.Top > hidden.Clip.Top + OverlapTolerance)) result = HiddenOverlap.Crossing;
             }
             return result;
+        }
+
+        // The points where a cubic curve turns back across or along, where its derivative is zero in x or y.
+        // With the two ends they bound the curve exactly.
+        private static IEnumerable<PdfPoint> CurveExtremes(PdfPoint p0, PdfPoint p1, PdfPoint p2, PdfPoint p3)
+        {
+            foreach (double t in Roots(p0.X, p1.X, p2.X, p3.X).Concat(Roots(p0.Y, p1.Y, p2.Y, p3.Y)))
+            {
+                double u = 1 - t;
+                double a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+                yield return new PdfPoint(a * p0.X + b * p1.X + c * p2.X + d * p3.X, a * p0.Y + b * p1.Y + c * p2.Y + d * p3.Y);
+            }
+
+            static IEnumerable<double> Roots(double v0, double v1, double v2, double v3)
+            {
+                // B'(t)/3 = a t^2 + b t + c
+                double a = -v0 + 3 * v1 - 3 * v2 + v3, b = 2 * (v0 - 2 * v1 + v2), c = v1 - v0;
+                var found = new List<double>();
+                if (Math.Abs(a) < 1e-12)
+                {
+                    if (Math.Abs(b) > 1e-12) found.Add(-c / b);
+                }
+                else
+                {
+                    double discriminant = b * b - 4 * a * c;
+                    if (discriminant >= 0)
+                    {
+                        double root = Math.Sqrt(discriminant);
+                        found.Add((-b + root) / (2 * a));
+                        found.Add((-b - root) / (2 * a));
+                    }
+                }
+                return found.Where(t => t > 0 && t < 1 && double.IsFinite(t));
+            }
         }
 
         // A path is one axis-aligned rectangle when it is a single re, or four straight sides that close

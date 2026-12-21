@@ -190,8 +190,7 @@ namespace KillerPDF.Features
                 foreach ((int step, HashSet<int> pages) in redaction.UnreadImages)
                     con.WriteLine(UnreadImagesWarning(pages, step));
             if (redaction.Blocked.Count > 0)
-                con.WriteLine($"No macro output was saved. Pages {string.Join(", ", redaction.Blocked.Order().Select(page => page + 1))} "
-                    + "require rasterization; add --rasterize to allow that.");
+                con.WriteLine($"No macro output was saved. {RasterPagesNeed(redaction.Blocked)}; add --rasterize to allow that.");
             foreach ((int step, HashSet<int> pages) in redaction.Missing)
                 con.WriteLine("No macro output was saved. " + MissingContentRefusal(pages, step));
             if (result?.Succeeded != true || !outputsWritten) return 1;

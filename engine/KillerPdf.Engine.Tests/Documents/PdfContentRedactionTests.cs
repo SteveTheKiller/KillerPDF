@@ -2395,6 +2395,33 @@ public sealed class PdfContentRedactionTests
         return [.. Assert.Single(plan.Pages).RasterReasons];
     }
 
+    [Fact]
+    public void ACurveBesideTheRegionNeedsNoPageImageWhenOnlyItsControlPointsReachIn()
+    {
+        // A letter drawn as outlines: the curve's leftmost point is at x 403.5, past the region's right
+        // edge at 400, while its control points sit at x 398, inside it (issue 576).
+        const string letter = "0 g 420 415 m 398 412 398 398 420 395 c 440 395 l 440 415 l h f";
+
+        Assert.Empty(Reasons(letter));
+    }
+
+    [Fact]
+    public void OneFillOfOutlinedLettersLosesOnlyTheLettersInsideTheRegion()
+    {
+        // Text drawn as outlines often comes as one fill holding many letters: here one inside the
+        // region and one well beside it (issue 576).
+        const string letters = "0 g 300 395 m 310 395 l 310 405 l 300 405 l h 450 395 m 460 395 l 460 405 l 450 405 l h f";
+        byte[] source = PathPage(letters);
+
+        Assert.Empty(Reasons(letters));
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(PdfDocument.Open(source), [WordRegion]);
+
+        Assert.True(result.Verification.Succeeded);
+        Assert.Equal(PdfRedactionPageMethod.Content, Assert.Single(result.Plan.Pages).Method);
+        PdfRenderedPage rendered = new PdfPageRenderer(PdfDocument.Open(result.Document)).Render(0, new PdfRenderOptions(612, 792));
+        Assert.True(IsBlack(rendered, 455, 792 - 400));
+    }
+
     [Theory]
     [InlineData("0 w 10 10 m 100 10 l S")]
     [InlineData("0 w 10 10 m 100 10 l 100 100 l s")]

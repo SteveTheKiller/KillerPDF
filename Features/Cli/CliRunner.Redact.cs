@@ -17,6 +17,14 @@ namespace KillerPDF.Features
     {
         private static string Plural(long count, string one, string many) => CountText.Of(count, one, many);
 
+        /// <summary>"Page 3 requires rasterization" or "Pages 3, 5 require rasterization", for zero-based pages.</summary>
+        private static string RasterPagesNeed(IEnumerable<int> pages)
+        {
+            int[] numbers = [.. pages.Order().Select(page => page + 1)];
+            return numbers.Length == 1 ? $"Page {numbers[0]} requires rasterization"
+                : $"Pages {string.Join(", ", numbers)} require rasterization";
+        }
+
         private const string RedactUsage =
             "Usage: KillerPDF.exe --redact <in.pdf> <out.pdf> [what] [how] [--dry-run]\n"
             + "  what (any mix): --text <phrase>  --terms <file with one phrase per line>  --regex <pattern>\n"
@@ -223,8 +231,7 @@ namespace KillerPDF.Features
             HashSet<int> skipped = [.. plan.RasterPages.Except(approved)];
             if (skipped.Count > 0)
             {
-                con.WriteLine($"Redaction was not saved. Pages {string.Join(", ", skipped.Order().Select(page => page + 1))} "
-                    + "require rasterization; add --rasterize to allow that.");
+                con.WriteLine($"Redaction was not saved. {RasterPagesNeed(skipped)}; add --rasterize to allow that.");
                 return 1;
             }
 
