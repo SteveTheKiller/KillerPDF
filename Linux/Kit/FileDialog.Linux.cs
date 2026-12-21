@@ -54,7 +54,9 @@ public partial class FileDialog
         Func<string, string> device, string localDisk)
     {
         var places = new List<(string?, string)>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);   // a disk mounted twice, or a bind mount, is still one disk
+        // A folder mounted twice is listed once, by the mount on top: the kernel lists mounts oldest first, and the last
+        // one on a folder is the one its files come from.
+        var listed = new Dictionary<string, int>(StringComparer.Ordinal);
         string? rootLabel = null;
         foreach (string line in mounts)
         {
@@ -64,11 +66,11 @@ public partial class FileDialog
             string at = System.Text.RegularExpressions.Regex.Replace(parts[1], @"\\([0-7]{3})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 8)).ToString());
             bool root = at == "/";
             if (!root && !at.StartsWith("/media/") && !at.StartsWith("/mnt/") && at != "/mnt" && !at.StartsWith("/run/media/")) continue;
-            if (!root && !seen.Add(at)) continue;
             labels.TryGetValue(parts[0], out string? label);
             if (label == null && parts[0].StartsWith('/')) labels.TryGetValue(device(parts[0]), out label);
             if (root) rootLabel = label;
-            else places.Add((label, at));
+            else if (listed.TryGetValue(at, out int index)) places[index] = (label, at);
+            else { listed[at] = places.Count; places.Add((label, at)); }
         }
         places.Insert(0, (rootLabel ?? LocalDisk(localDisk), "/"));
         return places;
