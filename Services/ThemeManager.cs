@@ -68,7 +68,7 @@ namespace KillerPDF.Services
             KillerSansUiStack = UiStack(language);
             LacquerHeadingStack = HeadingStack(language);
             KillerSansTitleStack = TitleStack(language);
-            LoadDict(_current);
+            LoadDict(Current);
         }
         /// <summary>
         /// Read a corner radius out of the live theme. For code-built controls, which cannot use a
@@ -140,8 +140,28 @@ namespace KillerPDF.Services
             _current = theme; _darkAccent = dark; _lightAccent = light; _blackAccent = black; _se98Accent = se98;
         }
 
-        public static Theme Current => _current;
+        // A theme shown in place of the saved one and never saved: Black while a Linux desktop asks for high contrast.
+        private static Theme? _standIn;
+
+        /// <summary>The theme on screen: the stand-in while there is one, otherwise the saved theme.</summary>
+        public static Theme Current => _standIn ?? _current;
         public static Accent AccentChoiceFor(Theme t) => AccentFor(t);
+
+        /// <summary>Shows <paramref name="theme"/> in place of the saved theme without saving it. Null brings the saved
+        /// theme back. Picking a theme ends the stand-in.</summary>
+        public static void StandIn(Theme? theme)
+        {
+            if (_standIn == theme) return;
+            _standIn = theme;
+            Reload();
+        }
+
+        /// <summary>Publishes the theme on screen again, after something its dictionary reads has changed.</summary>
+        public static void Reload()
+        {
+            LoadDict(Current);
+            ThemeChanged?.Invoke();
+        }
 
         private static Accent AccentFor(Theme t) =>
             t == Theme.Light ? _lightAccent
@@ -230,11 +250,12 @@ namespace KillerPDF.Services
             // SE98Accent is the spelling some apps once wrote.
             _se98Accent  = Enum.TryParse<Accent>(GetSetting("98SEAccent") ?? GetSetting("SE98Accent"), out var wa) && Enum.IsDefined(typeof(Accent), wa) ? wa : _se98Accent;
             _trashPolkaAccent = Enum.TryParse<Accent>(GetSetting(ThemeAccentRules.SettingKey("TrashPolka")), out var ta) && Enum.IsDefined(typeof(Accent), ta) ? ta : _trashPolkaAccent;
-            LoadDict(_current);
+            LoadDict(Current);
         }
 
         public static void Apply(Theme theme)
         {
+            _standIn = null;
             _current = theme;
             // Persist the FILE name, not the enum name, so the stored value reads "98SE" the
             // same way every other app in the family writes it.
@@ -251,11 +272,7 @@ namespace KillerPDF.Services
             else if (family == Theme.TrashPolka) { _trashPolkaAccent = accent; SetSetting(ThemeAccentRules.SettingKey("TrashPolka"), accent.ToString()); }
             else                            { _darkAccent  = accent; SetSetting("DarkAccent",  accent.ToString()); }
 
-            if (_current == family)
-            {
-                LoadDict(_current);
-                ThemeChanged?.Invoke();
-            }
+            if (Current == family) Reload();
         }
 
         /// <summary>Publishes a theme as MergedDictionaries[0]. The accent defaults to the one saved

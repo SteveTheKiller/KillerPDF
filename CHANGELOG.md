@@ -21,6 +21,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Redacting next to text drawn as outlines, as some PDF printers do with fonts they can't embed, no longer asks to turn the page into an image: letters beside the box are measured by their real shape, and outlined letters inside the box are removed on their own (#576). The command line says "Page 1 requires" for one page.
 - `merge` with a single PDF writes a copy of it instead of failing with an internal error.
 - On Linux, `--lang-file` loads a translation file for testing, as on Windows, instead of being ignored.
+- On Linux, turning film grain off lasts past a restart instead of coming back every time the app opens.
 - On Linux, `killerpdf -- file.pdf` opens the file instead of printing the help.
 - On Linux, Ctrl+Shift+X opens Guided tasks and Ctrl+Shift+M opens Macros, instead of doing nothing or cutting a selected picture.
 - On Linux, logging out or ending the app with a plain kill asks about unsaved changes, as a Windows logout does, instead of losing them.
@@ -41,6 +42,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
+- On Linux, the desktop's high contrast setting switches the app to Black without grain while it is on, and your own theme comes back when it is off, without a restart. Nothing is saved.
 - Buttons in a form work on Windows, Linux and Android: one that opens a web or mail address, goes to a page or resets the form does so when it is clicked, tapped or pressed with Enter or Space. A reset clears only the fields the button names and can be undone. A button that runs a script, sends or imports form data or starts a program only says that it was not run.
 
 ## [2.0.0] - 2026-12-20

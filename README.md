@@ -68,7 +68,7 @@ You can also download a package from the [latest release](https://github.com/Ste
 
 The packages put the app in /opt/KillerPDF, add a `killerpdf` command and add a menu entry and an icon. They run no scripts when they are installed or removed. Remove one with `sudo apt remove killerpdf`, `sudo dnf remove killerpdf` or `sudo zypper remove killerpdf`.
 
-The Linux build has the same tools, themes, languages, shortcuts and command line as the Windows one. Printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract your distribution installs. Signing uses the certificates Firefox and Chrome keep. The Windows contrast themes and the `--verify` command are Windows only.
+The Linux build has the same tools, themes, languages, shortcuts and command line as the Windows one. Printing goes through CUPS, scanning through SANE, and OCR uses the Tesseract that comes with every package. Signing uses the certificates Firefox and Chrome keep. When the desktop's high contrast setting is on, the Black theme stands in for the system's colors, with grain off, and your own theme comes back when it is turned off.
 
 Installed from the Killer Tools repository, KillerPDF updates with the rest of the system. A .deb or .rpm installed by hand, the AppImage and the .tar.gz are updated by hand: install a newer package over the old one, replace the AppImage, or unpack a newer .tar.gz over the old folder. The app itself never checks GitHub for updates.
 

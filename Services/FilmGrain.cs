@@ -47,7 +47,8 @@ namespace KillerPDF.Services
             Enabled = enabled;
             ThemeManager.SetSetting(SettingKey, enabled ? "1" : "0");
             Publish();
-            ThemeManager.Apply(ThemeManager.Current);
+            // Reload, not Apply: Apply saves, and the theme on screen may be one standing in for the saved theme.
+            ThemeManager.Reload();
         }
 
         private static void Publish()

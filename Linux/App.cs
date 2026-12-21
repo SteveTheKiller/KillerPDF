@@ -173,6 +173,15 @@ public partial class App : Application
         if (Option("theme") is { } theme && (theme == "98SE" ? Theme.SE98 : Enum.TryParse(theme, out Theme named) && Enum.IsDefined(named) ? named : (Theme?)null) is { } chosen)
             ThemeManager.Apply(chosen);
         RequestedThemeVariant = ThemeManager.Current is Theme.Light or Theme.SE98 ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
+        FilmGrain.Initialize();   // the saved grain choice, after the theme and before any window, as on Windows
+        // Linux desktops have no contrast palette to hand over, so while the desktop asks for high contrast the app shows
+        // Black without grain, saving neither; the saved theme comes back when the desktop stops asking.
+        KillerFamily.Accessibility.DesktopContrast.Changed += () =>
+        {
+            System.Windows.SystemParameters.Changed(nameof(System.Windows.SystemParameters.HighContrast));
+            ThemeManager.StandIn(KillerFamily.Accessibility.DesktopContrast.High ? Theme.Black : null);
+        };
+        KillerFamily.Accessibility.DesktopContrast.Watch();
         KillerFamily.Compat.TreeExtensions.TrackInput();
         KillerFamily.Accessibility.AccessibleControls.Initialize();
         foreach (string part in new[] { "Controls/Controls.xaml", "Controls/Picker.xaml", "AppStyles.xaml", "AppShared.xaml" }) Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerPDF/" + part)));

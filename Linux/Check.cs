@@ -108,10 +108,12 @@ static class Check
                 else if (verb == "box") { Settle(30); answer = Boxes(window, rest); }
                 else if (verb == "colors") { Settle(30); answer = Colors(window, rest); }
                 else if (verb == "drawn") answer = Drawn(window);
+                else if (verb == "theme?")   // the theme on screen, the saved one, and whether grain and contrast are on
+                    answer = $"{Services.ThemeManager.Current} saved {Services.ThemeManager.GetSetting("Theme") ?? "none"} contrast {System.Windows.SystemParameters.HighContrast} grain {Avalonia.Application.Current!.Resources["FilmGrainVisibility"]}";
                 else if (verb == "glide") answer = Glide(window, rest.Split(' '));
                 else answer = window.Drive(verb, rest);
                 if (!window.IsVisible) answer = app.Windows.Contains(window) ? "the window is hidden" : "the window has closed";
-                else if (!timed && verb is not ("wait" or "shot" or "state" or "focus" or "leftover" or "box" or "colors" or "drawn" or "glide"))
+                else if (!timed && verb is not ("wait" or "shot" or "state" or "focus" or "leftover" or "box" or "colors" or "drawn" or "glide" or "theme?"))
                 {
                     Quiet(window);
                     if (verb is not ("click" or "dclick" or "rclick" or "move" or "drag" or "key" or "menu")) answer = window.Drive("state", "");

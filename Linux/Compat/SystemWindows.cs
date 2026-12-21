@@ -19,10 +19,10 @@ namespace System.Windows
     public static class FontStretches { public static FontStretch Normal => FontStretch.Normal; }
     public readonly record struct DpiScale(double PixelsPerDip) { public double DpiScaleX => PixelsPerDip; public double DpiScaleY => PixelsPerDip; }
 
-    /// <summary>High contrast has no portable signal yet, so it reads as off.</summary>
     public static class SystemParameters
     {
-        public static bool HighContrast => false;
+        /// <summary>Whether the desktop asks for high contrast, through the desktop portal.</summary>
+        public static bool HighContrast => KillerFamily.Accessibility.DesktopContrast.High;
         public static int WheelScrollLines => 3;
         public static bool ClientAreaAnimation => true;
         public static double VerticalScrollBarWidth => 17;
@@ -37,7 +37,9 @@ namespace System.Windows
         public static double VirtualScreenTop => -100000;
         public static double VirtualScreenWidth => 200000;
         public static double VirtualScreenHeight => 200000;
-        public static event ComponentModel.PropertyChangedEventHandler? StaticPropertyChanged { add { } remove { } }
+        /// <summary>Raised when <see cref="HighContrast"/> changes, as WPF raises it for a Windows contrast theme.</summary>
+        public static event ComponentModel.PropertyChangedEventHandler? StaticPropertyChanged;
+        internal static void Changed(string name) => StaticPropertyChanged?.Invoke(null, new ComponentModel.PropertyChangedEventArgs(name));
     }
 
     /// <summary>A resource dictionary with WPF's Source, Contains and null-on-missing indexer.</summary>
