@@ -93,6 +93,14 @@ function ConvertTo-WslPath([string]$Path) {
     $full = [IO.Path]::GetFullPath($Path)
     '/mnt/' + $full.Substring(0, 1).ToLowerInvariant() + $full.Substring(2).Replace('\', '/')
 }
+# A good signature from any key in WSL's keyring is not enough: gpg's VALIDSIG line ends with the signing key's primary
+# fingerprint, and that has to be the package key's.
+function Assert-PackageSignature([string]$Signature, [string]$Data, [string]$Key, [string]$Failure) {
+    $status = & wsl.exe --exec gpg --batch --status-fd 1 --verify (ConvertTo-WslPath $Signature) (ConvertTo-WslPath $Data) 2> $null
+    $verified = $LASTEXITCODE -eq 0
+    $signer = @($status | Where-Object { $_ -match '^\[GNUPG:\] VALIDSIG ' } | ForEach-Object { ($_ -split ' ')[-1] })
+    if (-not $verified -or $signer.Count -ne 1 -or $signer[0] -ne $Key) { throw $Failure }
+}
 if (-not ('KillerTools.PackageSecret' -as [type])) {
     Add-Type -Namespace KillerTools -Name PackageSecret -MemberDefinition @'
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
@@ -750,8 +758,7 @@ Write-Host "`n==> SHA256SUMS.txt written to: $sumsPath" -ForegroundColor Green
 # a binary detached signature with SHA-512, so there is no --armor and the digest is named.
 $sigPath = "$sumsPath.sig"
 if ($PublishOnly -and (Test-Path $sigPath)) {
-    & wsl.exe --exec gpg --batch --verify (ConvertTo-WslPath $sigPath) (ConvertTo-WslPath $sumsPath)
-    if ($LASTEXITCODE -ne 0) { throw "SHA256SUMS.txt.sig does not verify against SHA256SUMS.txt. Run a full release build before publishing." }
+    Assert-PackageSignature $sigPath $sumsPath $packageKey "SHA256SUMS.txt.sig is not the package key's signature of SHA256SUMS.txt. Run a full release build before publishing."
     Write-Host "`n==> PublishOnly: SHA256SUMS.txt.sig verifies." -ForegroundColor Green
 } elseif ($SkipSign) {
     Remove-Item -LiteralPath $sigPath -ErrorAction SilentlyContinue
@@ -765,8 +772,7 @@ if ($PublishOnly -and (Test-Path $sigPath)) {
             --local-user $packageKey --detach-sign --output (ConvertTo-WslPath $sigPath) (ConvertTo-WslPath $sumsPath)
     } finally { $passphrase = $null }
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $sigPath)) { throw 'Signing SHA256SUMS.txt with the package key failed.' }
-    & wsl.exe --exec gpg --batch --verify (ConvertTo-WslPath $sigPath) (ConvertTo-WslPath $sumsPath)
-    if ($LASTEXITCODE -ne 0) { throw 'The new SHA256SUMS.txt.sig does not verify.' }
+    Assert-PackageSignature $sigPath $sumsPath $packageKey 'The new SHA256SUMS.txt.sig is not the package key''s signature.'
     Write-Host "`n==> SHA256SUMS.txt signed with the package key: $sigPath" -ForegroundColor Green
 }
 
