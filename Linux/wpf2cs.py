@@ -467,7 +467,9 @@ LINES['Controls/CertificateCatalogDialog.cs'] = [(re.compile(r'detail\.Style = s
 # A store certificate signs inside the store (Platform/CertificateStore.cs), so its key travels beside it and not in it.
 LINES['Services/Signing/KillerCmsSigner.cs'] = [(re.compile(r'new CmsSigner\(cert\)'), 'new CmsSigner(SubjectIdentifierType.IssuerAndSerialNumber, cert, StoreKeys.For(cert))')]
 LINES['Services/Signing/PdfSigner.cs'] = [(re.compile(r'if \(!cert\.HasPrivateKey\)'), 'if (!cert.HasPrivateKey && StoreKeys.For(cert) is null)')]
-LINES['Features/Cli/CliRunner.Sign.cs'] += [(re.compile(r'if \(!certificate\.HasPrivateKey\)'), 'if (!certificate.HasPrivateKey && StoreKeys.For(certificate) is null)')]
+LINES['Features/Cli/CliRunner.Sign.cs'] += [(re.compile(r'if \(!certificate\.HasPrivateKey\)'), 'if (!certificate.HasPrivateKey && StoreKeys.For(certificate) is null)'),
+    # Here the certificates are NSS's (~/.pki/nssdb, which Chrome shares) and any smart card's.
+    (re.compile(r'from your Windows personal store by thumbprint or name\.'), 'from your NSS store (~/.pki/nssdb) or smart card by thumbprint or name.')]
 LINES['Controls/SignDocumentDialog.cs'] = [(re.compile(r'L\("(Str_Sign_FromStore|Str_Sign_NoStoreCert)"\)'), r'WithoutWindows.Unnamed(L("\1"))'),
     # Its size is kept the way every other window's is here (Platform/DialogFrame.Linux.cs).
     (re.compile(r'^\s*Closing \+= .*PageWindowSizing\.Save\(.*'), '            DialogFrame.RememberSize(this, PlacementType);'), (re.compile(r'if \(Controls\.PageWindowSizing\.Restore\(.*'), 'DialogFrame.RestoreSize(this, PlacementType);'),
