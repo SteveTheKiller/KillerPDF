@@ -85,8 +85,17 @@ public partial class PdfViewer
         {
             _watchingDisplay = true;
             DisplayProfiles.Changed += ShowOnNewDisplay;
-            window.PositionChanged += (_, _) => ShowOnNewDisplay();
-            window.Closed += (_, _) => DisplayProfiles.Changed -= ShowOnNewDisplay;
+            void Moved(object? sender, Avalonia.Controls.PixelPointEventArgs e) => ShowOnNewDisplay();
+            window.PositionChanged += Moved;
+            // A closed tab's viewer leaves the window, so it stops listening then, not only when the window closes.
+            void Stop()
+            {
+                DisplayProfiles.Changed -= ShowOnNewDisplay;
+                window.PositionChanged -= Moved;
+                _watchingDisplay = false;
+            }
+            window.Closed += (_, _) => Stop();
+            DetachedFromVisualTree += (_, _) => Stop();
         }
         var screen = window.Screens.ScreenFromWindow(window) ?? window.Screens.Primary;
         var files = DisplayProfiles.Files;

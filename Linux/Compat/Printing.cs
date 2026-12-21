@@ -291,7 +291,8 @@ internal static class Cups
             try { return new UTF8Encoding(false, true).GetString(bytes); }
             catch (DecoderFallbackException) { return Encoding.Latin1.GetString(bytes); }
         }
-        catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidOperationException) { return null; }
+        // A CUPS_SERVER that makes no address (UriFormatException) is no server either.
+        catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidOperationException or UriFormatException) { return null; }
     }
 
     /// <summary>The job as lp takes it. The sheets are already the size of the paper, so nothing may scale them.</summary>

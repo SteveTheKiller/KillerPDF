@@ -49,6 +49,13 @@ public sealed class LinuxScanChoicesTests
     }
 
     [Fact]
+    public void ARangeWhoseNumbersDoNotReadIsNotOffered()
+    {
+        // The pattern takes digits and dots, so a backend's "1.2.3" matches it but is no number.
+        Assert.Null(ScanChoices.Range("    --brightness 1.2.3..100% [0]\n", "--brightness"));
+    }
+
+    [Fact]
     public void OnlyThePageSizesThatFitTheGlassAreOffered()
     {
         Assert.Equal(["A4", "A5", "Letter"], ScanChoices.PageSizes(215.9, 297.011));

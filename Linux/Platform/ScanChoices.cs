@@ -18,8 +18,9 @@ internal static class ScanChoices
     {
         var line = Regex.Match(said, $@"^\s+{Regex.Escape(option)} (-?[\d.]+)\.\.(-?[\d.]+)[^\s(\[]*(?: \(in steps of [^)]*\))? \[(-?[\d.]+)\]\s*$", RegexOptions.Multiline);
         if (!line.Success) return null;
-        static double Number(Group group) => double.Parse(group.Value, CultureInfo.InvariantCulture);
-        return (Number(line.Groups[1]), Number(line.Groups[2]), Number(line.Groups[3]));
+        static bool Number(Group group, out double value) => double.TryParse(group.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+        return Number(line.Groups[1], out double least) && Number(line.Groups[2], out double most) && Number(line.Groups[3], out double current)
+            ? (least, most, current) : null;
     }
 
     /// <summary>The paper sizes the scan area can hold, by their usual names.</summary>

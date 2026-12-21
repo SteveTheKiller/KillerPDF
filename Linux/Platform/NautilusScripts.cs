@@ -42,6 +42,9 @@ internal static class NautilusScripts
     internal static string Quote(string text) => "'" + text.Replace("'", "'\\''") + "'";
 
     /// <summary>A file name made of a menu label: GNOME Files shows the name, and a slash can't be in one.</summary>
+    // Each argument goes round once: taken off the front and put back at the end, with ./ before a leading dash.
+    internal const string SafeNames = "for name do case $name in -*) name=./$name ;; esac; set -- \"$@\" \"$name\"; shift; done";
+
     private static string FileName(string label) => label.Replace('/', '-').Trim();
 
     /// <summary>Writes both scripts, named in the given words, and returns their paths.</summary>
@@ -52,10 +55,11 @@ internal static class NautilusScripts
         string program = Quote(Program);
         var scripts = new (string Name, string Body)[]
         {
-            // GNOME Files passes the chosen files' names as arguments, from inside their folder.
-            (FileName(saveAsLabel), $"exec {program} --images-to-pdf \"$@\""),
+            // GNOME Files passes the chosen files' names as arguments, from inside their folder. A name starting with a
+            // dash gets ./ in front, so it is never read as an option.
+            (FileName(saveAsLabel), $"{SafeNames}\nexec {program} --images-to-pdf \"$@\""),
             // Printing takes one file a run.
-            (FileName(printLabel), $"for file in \"$@\"; do {program} --print \"$file\" --shell; done"),
+            (FileName(printLabel), $"{SafeNames}\nfor file in \"$@\"; do {program} --print \"$file\" --shell; done"),
         };
         var written = new List<string>();
         foreach (var (name, body) in scripts)
