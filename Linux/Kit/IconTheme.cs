@@ -164,16 +164,17 @@ internal static partial class IconTheme
     {
         get
         {
-            var (name, read) = _name;
-            if (name != null && Environment.TickCount64 - read < 10_000) return name;
-            name = Chosen(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"), _portal,
+            // One reference is read and written whole, so the listing's worker and the interface never see half of one.
+            if (_name is { } known && Environment.TickCount64 - known.Read < 10_000) return known.Name;
+            string name = Chosen(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"), _portal,
                 Text(Path.Combine(Config(), "kdeglobals")), Text(Path.Combine(Config(), "gtk-3.0", "settings.ini")));
-            _name = (name, Environment.TickCount64);
+            _name = new ThemeName(name, Environment.TickCount64);
             return name;
         }
     }
 
-    private static (string? Name, long Read) _name;
+    private sealed record ThemeName(string Name, long Read);
+    private static volatile ThemeName? _name;
     private static volatile bool _noReader;   // gdk-pixbuf isn't there: the drawn icons stand in
 
     /// <summary>
@@ -229,7 +230,7 @@ internal static partial class IconTheme
                 try { value = await Ask(bus, "ReadOne"); }
                 catch (Tmds.DBus.Protocol.DBusErrorReplyException) { value = await Ask(bus, "Read"); }
                 while (value.Type == Tmds.DBus.Protocol.VariantValueType.Variant) value = value.GetVariantValue();
-                if (value.Type == Tmds.DBus.Protocol.VariantValueType.String) (_portal, _name) = (value.GetString(), default);
+                if (value.Type == Tmds.DBus.Protocol.VariantValueType.String) { _portal = value.GetString(); _name = null; }
             }
             catch (Exception e) { System.Diagnostics.Trace.WriteLine(e.Message); }   // no portal: the files decide
         });
@@ -245,7 +246,8 @@ internal static partial class IconTheme
     }
 
     /// <summary>How many screen pixels the app draws per unit, set from its window. Icons are read for that many pixels.</summary>
-    internal static double Scale { get; set; } = 1;
+    internal static double Scale { get => Volatile.Read(ref _scale); set => Volatile.Write(ref _scale, value); }
+    private static double _scale = 1;
 
     /// <summary>
     /// The desktop's picture for the first of the names it has, at a size, or null where its theme has none. It is read at
@@ -259,8 +261,8 @@ internal static partial class IconTheme
         var key = (Name, string.Join("|", names), pixels);
         lock (Made) if (Made.TryGetValue(key, out var known)) return known;
         var made = Find(names, pixels, key.Name, Places.Value) is { } path ? Picture(path, pixels, 96.0 * pixels / size) : null;
-        lock (Made) Made[key] = made;
-        return made;
+        // The worker and the interface can both read one icon at once; the first one kept is the one everybody gets.
+        lock (Made) return Made.TryAdd(key, made) ? made : Made[key];
     }
 
     /// <summary>The places icon themes are kept, in the order the desktop looks.</summary>
