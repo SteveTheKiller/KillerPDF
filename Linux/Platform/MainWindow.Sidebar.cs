@@ -97,10 +97,10 @@ public sealed partial class MainWindow
         UpdateLayout();
     }
 
-    /// <summary>The rail's fixed and movable buttons, and the order they were dragged into. Each panel's button shows only while its panel has something.</summary>
+    /// <summary>The rail's fixed and movable buttons, and the order they were dragged into. A panel's button with nothing to show
+    /// stays in its place, dimmed, as on Windows.</summary>
     private void InitRailOrder()
     {
-        foreach (var (button, _) in RailPanelButtons()) button.Bind(IsVisibleProperty, button.GetObservable(IsEnabledProperty));
         RailOrder.Attach(SidebarRailStack, [SettingsButton, ThemeButton, LangButton, ShortcutHelpRailBtn],
             [SplitPaneRailBtn, SidebarPagesTab, SidebarOutlinesTab, SidebarCommentsTab, SidebarAttachmentsTab, SidebarLayersTab, SidebarSignaturesTab, SidebarDocumentToolsTab, DocInfoRailBtn],
             App.GetSetting(RailOrderSetting), value => App.SetSetting(RailOrderSetting, value));
