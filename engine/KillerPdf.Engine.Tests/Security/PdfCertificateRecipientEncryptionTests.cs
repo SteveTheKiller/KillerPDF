@@ -115,6 +115,30 @@ public sealed class PdfCertificateRecipientEncryptionTests
     }
 
     [Fact]
+    public void ACardCertificateWhoseSerialStartsWithZeroStillFindsItsBlock()
+    {
+        // A serial whose first byte is 0 keeps it there in DER; the block's serial and the certificate's must still match.
+        using RSA issuerKey = RSA.Create(2048);
+        using X509Certificate2 issuer = new CertificateRequest("CN=Card issuer", issuerKey, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)
+        {
+            CertificateExtensions = { new X509BasicConstraintsExtension(true, false, 0, true) }
+        }.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-2), DateTimeOffset.UtcNow.AddDays(60));
+        using RSA holderKey = RSA.Create(2048);
+        using X509Certificate2 issued = new CertificateRequest("CN=Card holder", holderKey, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)
+            .Create(issuer, DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(30), [0x00, 0x00, 0x8F, 0x12, 0x34]);
+        using X509Certificate2 holder = issued.CopyWithPrivateKey(holderKey);
+        using var certificate = X509CertificateLoader.LoadCertificate(holder.RawData);
+        using var card = new DecryptOnlyRsa(holder.GetRSAPrivateKey()!);
+        byte[] bytes = new PdfDocumentBuilder()
+            .SetCertificateEncryption(new PdfCertificateEncryptionOptions { Recipients = [holder] })
+            .AddPage(300, 400, new PdfContentStreamBuilder())
+            .Build();
+
+        Assert.StartsWith("00", certificate.SerialNumber, StringComparison.Ordinal);
+        Assert.True(PdfDocument.OpenWithCompatibilityRecovery(bytes, certificate, () => card).IsDecrypted);
+    }
+
+    [Fact]
     public void ACardIsAskedForItsKeyOnlyWhenTheFileIsAddressedToItsCertificate()
     {
         // Asking a card for its key can ask for its PIN, so a card the file was not encrypted for is never asked.
