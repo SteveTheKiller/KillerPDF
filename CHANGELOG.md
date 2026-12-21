@@ -6,7 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.1] - 2026-12-21
 
-2.0.1 fixes updating from inside the app on Windows, the mouse wheel on Linux, and the Find bar hiding behind a tool's options.
+2.0.1 fixes updating from inside the app on Windows and brings the Linux build level with it: in-app updates with signed AppImage updates, file manager thumbnails and right-click actions, and smart card signing. A comment now shows when you rest the pointer on it.
 
 ### Security
 
