@@ -106,6 +106,8 @@ namespace KillerPDF
             TaskScheduler.UnobservedTaskException           += OnUnobservedTaskException;
 
             base.OnStartup(e);
+            // Every text box's right-click is the family tile card, not WPF's stock list.
+            Controls.TextInputMenu.Register();
             // Right-to-left languages turn every window, menu and tooltip around (LayoutDirection.cs).
             Services.LayoutDirection.Install();
             Controls.ContextMenuFlip.Register();   // a card that flips at a screen edge keeps the 5px gap

@@ -59,6 +59,8 @@
     <Shared Include="$(KpRoot)Shell\NativeDocuments.cs;$(KpRoot)Shell\NativePagination.cs;$(KpRoot)Shell\NativeConversion.cs;$(KpRoot)Shell\ConvertDocument.cs;$(KpRoot)Controls\NativePdfConversionDialog.cs;$(KpRoot)Controls\NativeDiagnosticsDialog.cs" />
     <!-- Windows only: the printer driver's own window, XPS pages, the Tesseract natives, the GPU page window. -->
     <Shared Remove="$(KpRoot)Services\PrintRasterDocument.cs;$(KpRoot)Services\PrinterDriverProperties.cs" />
+    <!-- WPF's text box events; Linux/Platform/TextBoxMenu.cs builds the same card from the toolkit's. -->
+    <Shared Remove="$(KpRoot)Controls\TextInputMenu.cs" />
     <Shared Remove="$(KpRoot)Services\OcrNativeBootstrap.cs;$(KpRoot)Services\Signing\WindowsCertificateStore.cs" />
     <!-- Reading scanned pages. Compat/Tesseract.cs stands in for the Tesseract package, over the distribution's own library. -->
     <Shared Include="$(KpRoot)Features\Ocr\*.cs;$(KpRoot)Controls\ScanTextReviewDialog.cs" />

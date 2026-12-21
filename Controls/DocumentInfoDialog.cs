@@ -91,21 +91,7 @@ namespace KillerPDF
             f.VerticalContentAlignment = VerticalAlignment.Top;
             f.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
             f.MaxHeight = wrap ? 110 : 72;   // grow up to ~5 lines (keywords) / ~3 lines (others), then scroll
-            var menu = (ContextMenu)owner.FindResource("TextInputContextMenu");
-            menu.Style = (Style)owner.FindResource(typeof(ContextMenu));
-            Style itemStyle = (Style)owner.FindResource(typeof(MenuItem));
-            Style separatorStyle = (Style)owner.FindResource(typeof(Separator));
-            foreach (object item in menu.Items)
-            {
-                if (item is MenuItem menuItem)
-                {
-                    menuItem.Style = itemStyle;
-                    menuItem.CommandTarget = f;
-                }
-                else if (item is Separator separator)
-                    separator.Style = separatorStyle;
-            }
-            f.ContextMenu = menu;
+            // Its right-click card is every text box's (Controls/TextInputMenu.cs).
             host.Children.Add(f);
             return f;
         }

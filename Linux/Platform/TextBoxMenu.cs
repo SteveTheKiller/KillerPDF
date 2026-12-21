@@ -38,14 +38,28 @@ internal static class TextBoxMenu
         if (box.ContextFlyout is not null) return;
         if (box.ContextMenu is { } had && (had is not ContextMenu mine || !Made.TryGetValue(mine, out _))) return;   // a menu of its own
         e.Handled = true;
+        _ = OpenAsync(box);
+    }
+
+    private static async Task OpenAsync(Avalonia.Controls.TextBox box)
+    {
+        // Paste is offered only with text to paste, as WPF's own check does on Windows.
+        bool text = false;
+        if (Avalonia.Controls.TopLevel.GetTopLevel(box)?.Clipboard is { } board)
+        {
+            var asked = Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(board);
+            text = await Task.WhenAny(asked, Task.Delay(1000)) == asked && !string.IsNullOrEmpty(await asked);
+        }
         // Made again each time: a tile is dimmed or not when it is made, and the selection and clipboard change between openings.
-        var card = Build(box);
+        var card = Build(box, text);
         box.ContextMenu = card;
+        // Let go of it once it closes, or the toolkit reopens the old card, with its old dimming, on the next right-click.
+        card.Closed += (_, _) => { if (ReferenceEquals(box.ContextMenu, card)) box.ContextMenu = null; };
         card.Open(box);
     }
 
     /// <summary>A read-only box, a password box and an empty selection each rule some tiles out, as in WPF.</summary>
-    private static ContextMenu Build(Avalonia.Controls.TextBox box)
+    private static ContextMenu Build(Avalonia.Controls.TextBox box, bool clipboardHasText)
     {
         // Two by two, as the tray card puts four tiles (CloseToTray.cs): two columns as wide as the page card's three are, so
         // the tiles keep their size and the card fits the grid.
@@ -56,7 +70,7 @@ internal static class TextBoxMenu
         [
             new("\uE8C6", Loc("Str_Ctx_Cut"), "Ctrl+X", box.Cut, Enabled: box.CanCut),
             new("\uE8C8", Loc("Str_Ctx_Copy"), "Ctrl+C", box.Copy, Enabled: box.CanCopy),
-            new("\uE77F", Loc("Str_Ctx_Paste"), "Ctrl+V", box.Paste, Enabled: box.CanPaste),
+            new("\uE77F", Loc("Str_Ctx_Paste"), "Ctrl+V", box.Paste, Enabled: box.CanPaste && clipboardHasText),
             new("\uE8B3", Loc("Str_Ctx_SelectAll"), "Ctrl+A", box.SelectAll, Enabled: !string.IsNullOrEmpty(box.Text)),
         ];
         card.Items.Add(CardBuilder.Slot(CardBuilder.TileGroups(card, Loc("Str_Card_Actions"), [tiles], columns: 2), new Avalonia.Thickness(0)));

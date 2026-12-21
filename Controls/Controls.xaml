@@ -3936,15 +3936,7 @@
         </Setter>
     </Style>
 
-    <!-- A card like every other menu, with an icon on each row. No header: the menu acts on the
-         box the user just right-clicked, and a title would only repeat it. -->
-    <ContextMenu x:Key="TextInputContextMenu" x:Shared="False" Style="{StaticResource CardMenu}" MinWidth="244" MaxWidth="244">
-        <MenuItem Command="ApplicationCommands.Cut"   Header="{DynamicResource Str_Ctx_Cut}"   Icon="&#xE8C6;"/>
-        <MenuItem Command="ApplicationCommands.Copy"  Header="{DynamicResource Str_Ctx_Copy}"  Icon="&#xE8C8;"/>
-        <MenuItem Command="ApplicationCommands.Paste" Header="{DynamicResource Str_Ctx_Paste}" Icon="&#xE77F;"/>
-        <Separator/>
-        <MenuItem Command="ApplicationCommands.SelectAll" Header="{DynamicResource Str_Ctx_SelectAll}" Icon="&#xE8B3;"/>
-    </ContextMenu>
+    <!-- A text box's right-click card is built in code: Controls/TextInputMenu.cs. -->
 
     <!-- THE dialog card chrome, defined ONCE. Every XAML dialog other than ConfirmDialog wraps its
          content in a ContentControl with this style, with a DialogTitleBar in its first row,
