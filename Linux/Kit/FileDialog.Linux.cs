@@ -24,25 +24,77 @@ public partial class FileDialog
         return places;
     }
 
-    /// <summary>The system's own disk and whatever is mounted for people. The kernel lists its private mounts too, so those are left out.</summary>
-    private static List<(string? Label, string Path)> MountedPlaces()
+    /// <summary>The system's own disk and whatever is mounted for people, as Windows lists its drives.</summary>
+    /// <param name="localDisk">Str_QA_LocalDisk, read by the caller on the interface's thread: this runs on a worker.</param>
+    private static List<(string? Label, string Path)> MountedPlaces(string localDisk)
     {
-        var places = new List<(string?, string)> { ("/", "/") };
+        try { return MountedPlaces(File.ReadLines("/proc/self/mounts"), VolumeLabels(), Device, localDisk); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        return [(LocalDisk(localDisk), "/")];
+    }
+
+    // The device a mount comes from, past the links an encrypted or LVM disk is mounted through (/dev/mapper/...).
+    private static string Device(string source)
+    {
+        try { return File.ResolveLinkTarget(source, true)?.FullName ?? source; }
+        catch (IOException) { return source; }
+        catch (UnauthorizedAccessException) { return source; }
+    }
+
+    // "Local Disk (C:)" on Windows; the marks keep the slash in place inside a right-to-left name.
+    private static string LocalDisk(string localDisk) => localDisk + " (" + BidiText.LeftToRight("/") + ")";
+
+    /// <summary>
+    /// The disks among the kernel's mounts, each with its volume name when it has one. The kernel lists its private
+    /// mounts too (/proc, /sys, snaps), so only the root and what is under /media, /mnt and /run/media are kept. A system
+    /// disk with no name is the local disk, as Windows names one; a mounted disk with none goes by its folder.
+    /// </summary>
+    internal static List<(string? Label, string Path)> MountedPlaces(IEnumerable<string> mounts, IReadOnlyDictionary<string, string> labels,
+        Func<string, string> device, string localDisk)
+    {
+        var places = new List<(string?, string)>();
+        string? rootLabel = null;
+        foreach (string line in mounts)
+        {
+            string[] parts = line.Split(' ');
+            if (parts.Length < 2) continue;
+            // The kernel writes a space in a path as \040.
+            string at = System.Text.RegularExpressions.Regex.Replace(parts[1], @"\\([0-7]{3})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 8)).ToString());
+            bool root = at == "/";
+            if (!root && !at.StartsWith("/media/") && !at.StartsWith("/mnt/") && at != "/mnt" && !at.StartsWith("/run/media/")) continue;
+            labels.TryGetValue(parts[0], out string? label);
+            if (label == null && parts[0].StartsWith('/')) labels.TryGetValue(device(parts[0]), out label);
+            if (root) rootLabel = label;
+            else places.Add((label, at));
+        }
+        places.Insert(0, (rootLabel ?? LocalDisk(localDisk), "/"));
+        return places;
+    }
+
+    /// <summary>The roots of the folder tree: the same disks as the places list, named the same way.</summary>
+    internal static List<FolderNode> MountedRoots(string localDisk) =>
+        [.. MountedPlaces(localDisk).Select(p => FolderNode.Disk(p.Path, p.Label ?? (p.Path == "/" ? "/" : Path.GetFileName(p.Path))))];
+
+    /// <summary>Volume names by device, from udev's links in /dev/disk/by-label.</summary>
+    private static Dictionary<string, string> VolumeLabels()
+    {
+        var labels = new Dictionary<string, string>();
         try
         {
-            foreach (string line in File.ReadLines("/proc/self/mounts"))
-            {
-                string[] parts = line.Split(' ');
-                if (parts.Length < 2) continue;
-                // The kernel writes a space in a path as \040.
-                string at = System.Text.RegularExpressions.Regex.Replace(parts[1], @"\\([0-7]{3})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 8)).ToString());
-                if (at.StartsWith("/media/") || at.StartsWith("/mnt/") || at == "/mnt" || at.StartsWith("/run/media/")) places.Add((null, at));
-            }
+            foreach (var link in new DirectoryInfo("/dev/disk/by-label").EnumerateFileSystemInfos())
+                // A disk pulled out while this reads leaves a link that can't be followed; the others still count.
+                try { if (link.ResolveLinkTarget(true) is { } device) labels[device.FullName] = LabelName(link.Name); }
+                catch (IOException) { }
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
-        return places;
+        return labels;
     }
+
+    /// <summary>A volume name as udev writes it in a link's name, with bytes it can't use as \xNN.</summary>
+    internal static string LabelName(string link) =>
+        System.Text.RegularExpressions.Regex.Replace(link, @"\\x([0-9a-fA-F]{2})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
 
     // Avalonia gives no field to a named row or column.
     private RowDefinition PlacesRow => ((Avalonia.Controls.Grid)PlacesList.Parent!).RowDefinitions[2];

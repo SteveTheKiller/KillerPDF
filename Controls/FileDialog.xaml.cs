@@ -452,7 +452,13 @@ namespace KillerPDF.Controls
         public bool? ShowDialog(Window? owner)
         {
             if (owner != null && owner.IsVisible) Owner = owner;
+            Prepare();
+            return ShowDialog();
+        }
 
+        /// <summary>Everything ShowDialog sets up before the window shows. Tests show a prepared window without the modal loop.</summary>
+        internal void Prepare()
+        {
             AcceptButton.Content = Loc(_mode switch
             {
                 FileDialogMode.Save   => "Str_Btn_Save",
@@ -521,8 +527,6 @@ namespace KillerPDF.Controls
                 FileNameBox.Select(0, dot > 0 ? dot : seedName.Length);
             }
             else FileNameBox.CaretIndex = FileNameBox.Text.Length;
-
-            return ShowDialog();
         }
 
         // ── Filters ──────────────────────────────────────────────────────────────
@@ -708,7 +712,7 @@ namespace KillerPDF.Controls
                 if (added.Add(place.Path.TrimEnd('\\'))) found.Add((place.Label.Length > 0 ? place.Label : null, place.Path, false, false));
 
 #if !(NET48 || WINDOWS)
-            foreach (var (label, path) in MountedPlaces())
+            foreach (var (label, path) in MountedPlaces(localDisk))
                 if (added.Add(path)) found.Add((label, path, false, true));
             return found;
 #else
@@ -966,7 +970,7 @@ namespace KillerPDF.Controls
         }
 
         private static string Loc(string key)
-            => Application.Current.TryFindResource(key) as string ?? key;
+            => Application.Current?.TryFindResource(key) as string ?? key;
 
         // ── Navigation ───────────────────────────────────────────────────────────
 
@@ -1037,7 +1041,8 @@ namespace KillerPDF.Controls
         private async Task FillTreeRootsAsync()
         {
             List<FolderNode> roots;
-            try { roots = await OnStaWorker(ReadyDriveNodes, ProbeTimeout, "drives"); }
+            string localDisk = Loc("Str_QA_LocalDisk");
+            try { roots = await OnStaWorker(() => ReadyDriveNodes(localDisk), ProbeTimeout, "drives"); }
             catch { _treeStarted = false; return; }
             foreach (var root in roots) TreeRoots.Add(root);
             // The first listing may have finished before the roots existed, leaving nothing revealed.
@@ -1045,8 +1050,12 @@ namespace KillerPDF.Controls
         }
 
         /// <summary>Runs on a worker; FolderNode is plain data, so the nodes can be built there.</summary>
-        private static List<FolderNode> ReadyDriveNodes()
+        private static List<FolderNode> ReadyDriveNodes(string localDisk)
         {
+#if !(NET48 || WINDOWS)
+            // Every kernel mount is a "drive" to DriveInfo here; the tree starts at the disks people use.
+            return MountedRoots(localDisk);
+#else
             var roots = new List<FolderNode>();
             DriveInfo[] drives;
             try { drives = DriveInfo.GetDrives(); }
@@ -1061,6 +1070,7 @@ namespace KillerPDF.Controls
                 if (ready) roots.Add(new FolderNode(d));
             }
             return roots;
+#endif
         }
 
         /// <summary>Places-list twin of SyncTreeEdgeFades: same ramp, same rules.</summary>
