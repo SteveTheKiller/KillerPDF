@@ -93,7 +93,7 @@ if os.path.exists(place): os.unlink(place)
 server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); server.bind(place); server.listen(); server.settimeout(60)
 open(heard + ".ready", "w").close()
 with open(heard, "w") as out:
-    for _ in range(2):
+    for _ in range(3):
         connection, _ = server.accept()
         with connection, connection.makefile("rb") as lines:
             for line in lines:
@@ -103,10 +103,12 @@ listener=$!
 for _ in $(seq 50); do [ -e "$work/heard.ready" ] && break; sleep 0.1; done
 run --new-window a.pdf b.pdf || fail "a New Window launch does not reach the running copy"
 run b.pdf || fail "a launch does not reach the running copy"
+# The launcher's New Window with no file asks for an empty window, not just the running one.
+run --new-window || fail "a New Window launch with no file does not reach the running copy"
 wait "$listener" || fail "the stand-in for the running copy stopped"
 marker=::KILLERPDF_NEW_WINDOW::
-[ "$(cat "$work/heard")" = "$(printf '%s\n' "$marker$PWD/a.pdf" "$marker$PWD/b.pdf" "$PWD/b.pdf")" ] \
-    || fail "the running copy heard $(tr '\n' '|' < "$work/heard"), not both files for a new window and then one for its own"
+[ "$(cat "$work/heard")" = "$(printf '%s\n' "$marker$PWD/a.pdf" "$marker$PWD/b.pdf" "$PWD/b.pdf" "$marker")" ] \
+    || fail "the running copy heard $(tr '\n' '|' < "$work/heard"), not both files for a new window, one for its own, then an empty window"
 echo "PASS: a New Window launch hands its files to the running copy for a window of their own."
 
 # The real window opens a PDF and takes the mouse wheel over its page, drawn with no display. The wheel moves the page

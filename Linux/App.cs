@@ -37,6 +37,12 @@ public partial class App : Application
         return NewWindow && File.Exists(open.Path) ? Services.ShiftLaunch.Mark(message) : message;
     }
 
+    /// <summary>The New Window mark with no file after it: the launcher's New Window, which asks the running copy for an empty window.</summary>
+    internal static readonly string EmptyNewWindow = Services.ShiftLaunch.Mark("");
+
+    /// <summary>What a launch hands the running copy: its files, or with --new-window and none, the ask for an empty window.</summary>
+    internal static string[] Sent() => Launches() is { Length: > 0 } files ? [.. files.Select(Forwarded)] : NewWindow ? [EmptyNewWindow] : [];
+
     // An option, so a file after a bare -- with that name is a file.
     private static bool NewWindow => Array.IndexOf(Args, "--new-window") is var at and >= 0 && (Array.IndexOf(Args, "--") is var stop && (stop < 0 || at < stop));
 
@@ -219,7 +225,11 @@ public partial class App : Application
             // asks for it by name instead (MainWindow's "defaultoffer").
             if (!Check.Running)
                 first.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => DefaultPdfApp.OfferOnce(first), Avalonia.Threading.DispatcherPriority.Background);
-            Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() => DeliverExternalOpen(Received(message))));
+            Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (message == EmptyNewWindow) new Shell.MainWindow(Array.Empty<LaunchTarget>()).Show();
+                else DeliverExternalOpen(Received(message));
+            }));
             StartFolderAutomationIfConfigured();
             // The place is given up first, so a launch from here on opens a window of its own instead of one that is going away.
             desktop.Exit += (_, _) => { Instance?.Dispose(); StopFolderAutomation(); DeleteTempFiles(); };
@@ -295,7 +305,7 @@ static class Program
         if (Services.ImagesToPdfPlan.VerbFiles(args) is { } verbImages) return Services.ImagesToPdfCommand.Run(verbImages);
         // A leading -- says that everything after it is a file to open, even a name that starts with a dash.
         if (!(args.Length > 0 && args[0] == "--") && Features.CliRunner.TryRunCli(args, out int result)) return result;
-        App.Instance = SingleInstance.Claim([.. App.Launches().Select(App.Forwarded)], out bool failed);
+        App.Instance = SingleInstance.Claim(App.Sent(), out bool failed);
         if (App.Instance is null)
         {
             if (failed) Console.Error.WriteLine("KillerPDF is already running but does not answer.");
