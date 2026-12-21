@@ -49,8 +49,8 @@ namespace KillerPDF.Services
 
     internal static partial class ShellPrintFailure
     {
-        /// <summary>Only Explorer's print verb asks for a message window.</summary>
-        internal static void Show(string? path, string reason) => Console.Error.WriteLine(reason.Trim());
+        /// <summary>The file manager's Print entry asks for this (--shell): it has no terminal, so the reason is a notification too.</summary>
+        internal static void Show(string? path, string reason) => DesktopNotice.Fail(reason.Trim());
     }
 
     /// <summary>The pages of a print command. Each is packed as it is added, so only one page's pixels are in memory at a time.</summary>
