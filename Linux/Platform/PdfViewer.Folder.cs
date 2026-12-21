@@ -22,7 +22,12 @@ public partial class PdfViewer
             {
                 using var process = System.Diagnostics.Process.Start(start);
                 if (process is null) return null;
-                if (!process.WaitForExit(5000)) return -1;   // a hung bus call falls back to the folder
+                if (!process.WaitForExit(5000))
+                {
+                    // A hung bus call is stopped, so it cannot open a second window after the folder's.
+                    try { process.Kill(); } catch (InvalidOperationException) { }
+                    return -1;
+                }
                 return process.ExitCode;
             }
             catch (System.ComponentModel.Win32Exception error) { missing = error.Message; return null; }   // the program is not installed

@@ -104,10 +104,20 @@ internal static unsafe partial class Nss
 
     /// <summary>The authorities someone trusted in Chrome's, Firefox's or Thunderbird's store, such as a company's own root,
     /// for checking signatures the way Windows uses its added roots. The library's built-in roots are not loaded, and the
-    /// system's are .NET's own already.</summary>
+    /// system's are .NET's own already. The stores are read once a run; each caller gets its own copies to dispose.</summary>
     internal static IReadOnlyList<X509Certificate2> TrustedAuthorities()
     {
         lock (Gate)
+        {
+            _authorities ??= [.. ReadTrustedAuthorities().Select(cert => { using (cert) return cert.RawData; })];
+            return [.. _authorities.Select(der => X509CertificateLoader.LoadCertificate(der))];
+        }
+    }
+
+    private static byte[][]? _authorities;
+
+    private static IReadOnlyList<X509Certificate2> ReadTrustedAuthorities()
+    {
         {
             if (!Ready()) return [];
             const int AuthoritiesOnce = 4;
@@ -119,7 +129,9 @@ internal static unsafe partial class Nss
             {
                 nint held = ((nint*)node)[2];
                 Trust trust = default;
-                if (CERT_GetCertTrust(held, &trust) != 0 || ((trust.Ssl | trust.Email | trust.ObjectSigning) & TrustedAuthority) == 0) continue;
+                // Trust for email (S/MIME) or code signing covers signed documents; trust only to identify websites, such
+                // as a company's TLS inspection root, does not.
+                if (CERT_GetCertTrust(held, &trust) != 0 || ((trust.Email | trust.ObjectSigning) & TrustedAuthority) == 0) continue;
                 Item der = default;
                 if (CERT_GetCertificateDer(held, &der) != 0) continue;
                 try
@@ -254,7 +266,8 @@ internal static unsafe partial class Nss
     {
         try
         {
-            if (!_mayAsk) return 0;
+            // A wrong piped password is not retried: the next line of standard input belongs to the next store or card.
+            if (!_mayAsk || again != 0 && Console.IsInputRedirected) return 0;
             string name = Marshal.PtrToStringUTF8(PK11_GetTokenName(slot))?.Trim() ?? "";
             string? password = Asks is { } ask ? ask(name) : null;
             return password is null ? 0 : PORT_Strdup_Util(password);
