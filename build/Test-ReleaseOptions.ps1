@@ -73,7 +73,11 @@ function global:dotnet {
     throw 'The reusable release reran a build or test command.'
 }
 function global:gh {$global:releaseOptionEvents.Add('gh '+($args -join ' '));$global:LASTEXITCODE=0}
-function global:wsl.exe {$global:releaseOptionEvents.Add('wsl '+($args -join ' '));$global:LASTEXITCODE=0}
+function global:wsl.exe {
+    $global:releaseOptionEvents.Add('wsl '+($args -join ' '));$global:LASTEXITCODE=0
+    # gpg's status line for the package key's signature, which release.ps1 checks the fingerprint of.
+    if($args -contains '--verify'){'[GNUPG:] VALIDSIG 4E56189FB92F45E209477D2434EB09426BAF83A0 2026-12-21 0 0 4 0 22 10 00 4E56189FB92F45E209477D2434EB09426BAF83A0'}
+}
 function global:Get-AuthenticodeSignature {
     param([string]$LiteralPath)
     $global:releaseOptionEvents.Add('signature '+[IO.Path]::GetFileName($LiteralPath))
@@ -115,7 +119,7 @@ if($RequireStore){
         if(!$created[0].Contains('\'+$name+' ')){throw "The GitHub release was created without $name."}
     }
     if(!$created[0].Contains('\SHA256SUMS.txt.sig')){throw 'The GitHub release was created without SHA256SUMS.txt.sig.'}
-    if(@($events|Where-Object{$_ -like 'wsl --exec gpg --batch --verify *'}).Count -ne 1){throw 'The reused SHA256SUMS.txt.sig was not verified.'}
+    if(@($events|Where-Object{$_ -like 'wsl --exec gpg --batch --status-fd 1 --verify *'}).Count -ne 1){throw 'The reused SHA256SUMS.txt.sig was not verified.'}
     if(@($events|Where-Object{$_ -like '*--detach-sign*'}).Count){throw 'The reusable release signed SHA256SUMS.txt again.'}
     if(@($events|Where-Object{$_ -eq 'audit'}).Count -ne 3){throw 'Live dependency audits were not retained.'}
     if(@($events|Where-Object{$_ -like 'signature *'}).Count -ne 12){throw 'Package and embedded signature checks were not retained.'}
