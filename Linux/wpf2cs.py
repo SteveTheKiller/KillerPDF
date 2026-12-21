@@ -368,6 +368,8 @@ CUT['Controls/PrintPreviewWindow.cs'] = [('            DataObject.AddPastingHand
     ("        // Opens the printer driver's own preferences dialog", '        private async void DoPrint()'), ('                // Re-rasterize ONLY the selected pages', '                if (cancellationToken.IsCancellationRequested || !IsLoaded) return;\n                PrintedPageCount'),
     ('        /// <summary>\n        /// Composes the sheet sequence and spools it from a dedicated', '        // Body scrim with a spinner')]
 LINES['Controls/PrintPreviewWindow.cs'] = [(re.compile(r'S\("Str_Dlg_NoPrinter"\)'), 'System.Printing.Cups.NoPrinter(S("Str_Dlg_NoPrinter"))'),
+    # The job asks CUPS to leave its own color correction off (cm-calibration), so only a driver's own can be left on.
+    (re.compile(r'"Str_Print_TurnOffDriverColor"'), '"Str_Print_TurnOffDriverColorCups"'),
     (re.compile(r'_driverConfirmsNoColor = confirmed;'), '_driverConfirmsNoColor = false;'),    (re.compile(r'if \(aw <= 0 \|\| ah <= 0\) \{ aw = _areaW; ah = _areaH; \}'), r'\g<0> bool ok = await SpoolSheets(indices, copies, aw, ah, ticket, statusText, cancellationToken);'),
     # Typing and pasting into a number box: Platform/PrintPreviewWindow.Job.cs.
     (re.compile(r'box\.PreviewTextInput \+= .*'), 'DigitsOnly(box);'), (re.compile(r'^\s*OverridesDefaultStyle = true,'), ''), (re.compile(r'\bStrokeDashCap\b'), 'StrokeStartLineCap'),

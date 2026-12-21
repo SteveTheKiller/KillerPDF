@@ -606,6 +606,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Print_AppManagesColor">KillerPDF रंग प्रबंधित करता है</sys:String>
     <sys:String x:Key="Str_Print_NoRgbPrinterProfile">यहाँ चुनने के लिए रंग प्रबंधन में कोई RGB प्रिंटर प्रोफ़ाइल आयात करें।</sys:String>
     <sys:String x:Key="Str_Print_PrinterProfileUnusable">इस प्रोफ़ाइल में प्रिंट करने योग्य कोई तालिका नहीं है। कोई दूसरी प्रोफ़ाइल चुनें।</sys:String>
+    <sys:String x:Key="Str_Print_TurnOffDriverColorCups">CUPS इस काम में अपना रंग सुधार छोड़ देता है। अगर प्रिंटर ड्राइवर भी रंग सुधारता है, तो उसे प्रिंटर गुणों में बंद करें।</sys:String>
     <sys:String x:Key="Str_Print_TurnOffDriverColor">प्रिंटर गुणों में भी रंग प्रबंधन बंद करें, वरना रंग दो बार बदले जाते हैं।</sys:String>
     <sys:String x:Key="Str_Print_DriverColorOffConfirmed">प्रिंटर ड्राइवर ने पुष्टि की है कि वह अपना रंग प्रबंधन छोड़ देगा। अगर प्रिंट फिर भी ठीक न दिखें, तो उसके गुणों में स्वचालित रंग सुधार जाँचें।</sys:String>
     <sys:String x:Key="Str_Print_SecOutput">आउटपुट</sys:String>

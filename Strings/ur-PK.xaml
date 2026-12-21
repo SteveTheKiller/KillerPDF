@@ -612,6 +612,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Print_AppManagesColor">KillerPDF رنگ سنبھالتا ہے</sys:String>
     <sys:String x:Key="Str_Print_NoRgbPrinterProfile">یہاں منتخب کرنے کے لیے رنگوں کے انتظام میں RGB پرنٹر پروفائل درآمد کریں۔</sys:String>
     <sys:String x:Key="Str_Print_PrinterProfileUnusable">اس پروفائل میں پرنٹنگ کے لیے قابلِ استعمال جدولیں نہیں ہیں۔ کوئی دوسرا پروفائل منتخب کریں۔</sys:String>
+    <sys:String x:Key="Str_Print_TurnOffDriverColorCups">CUPS اس کام میں اپنی رنگ درستی چھوڑ دیتا ہے۔ اگر پرنٹر ڈرائیور بھی رنگ درست کرتا ہے تو اسے پرنٹر کی خصوصیات میں بند کریں۔</sys:String>
     <sys:String x:Key="Str_Print_TurnOffDriverColor">پرنٹر کی خصوصیات میں بھی رنگوں کا انتظام بند کریں، ورنہ رنگ دو بار تبدیل ہو جائیں گے۔</sys:String>
     <sys:String x:Key="Str_Print_DriverColorOffConfirmed">پرنٹر ڈرائیور نے تصدیق کی ہے کہ وہ اپنا رنگ انتظام چھوڑ دے گا۔ اگر پرنٹ پھر بھی ٹھیک نہ لگیں تو اس کی خصوصیات میں خودکار رنگ درستی دیکھیں۔</sys:String>
     <sys:String x:Key="Str_Print_SecOutput">آؤٹ پٹ</sys:String>

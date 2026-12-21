@@ -606,6 +606,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Print_AppManagesColor">KillerPDF에서 색 관리</sys:String>
     <sys:String x:Key="Str_Print_NoRgbPrinterProfile">여기에서 선택하려면 색 관리에서 RGB 프린터 프로필을 가져오세요.</sys:String>
     <sys:String x:Key="Str_Print_PrinterProfileUnusable">이 프로필에는 인쇄에 사용할 수 있는 테이블이 없습니다. 다른 프로필을 선택하세요.</sys:String>
+    <sys:String x:Key="Str_Print_TurnOffDriverColorCups">CUPS는 이 작업에서 자체 색 보정을 건너뜁니다. 프린터 드라이버도 색을 보정한다면 프린터 속성에서 끄세요.</sys:String>
     <sys:String x:Key="Str_Print_TurnOffDriverColor">프린터 속성에서도 색 관리를 끄세요. 그렇지 않으면 색이 두 번 변환됩니다.</sys:String>
     <sys:String x:Key="Str_Print_DriverColorOffConfirmed">프린터 드라이버가 자체 색 관리를 건너뛴다고 확인했습니다. 인쇄 결과가 여전히 이상하면 드라이버 속성에서 자동 색 보정 설정을 확인하세요.</sys:String>
     <sys:String x:Key="Str_Print_SecOutput">출력</sys:String>

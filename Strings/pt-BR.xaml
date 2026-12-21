@@ -626,6 +626,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Print_AppManagesColor">O KillerPDF gerencia as cores</sys:String>
     <sys:String x:Key="Str_Print_NoRgbPrinterProfile">Importe um perfil de impressora RGB em Gerenciamento de cores para escolhê-lo aqui.</sys:String>
     <sys:String x:Key="Str_Print_PrinterProfileUnusable">Este perfil não tem tabelas utilizáveis para impressão. Escolha outro perfil.</sys:String>
+    <sys:String x:Key="Str_Print_TurnOffDriverColorCups">O CUPS ignora a própria correção de cores neste trabalho. Se o driver da impressora também corrigir as cores, desative essa correção nas propriedades da impressora.</sys:String>
     <sys:String x:Key="Str_Print_TurnOffDriverColor">Desative também o gerenciamento de cores nas propriedades da impressora, ou as cores serão convertidas duas vezes.</sys:String>
     <sys:String x:Key="Str_Print_DriverColorOffConfirmed">O driver da impressora confirmou que vai ignorar o próprio gerenciamento de cores. Se as impressões ainda parecerem erradas, procure uma correção automática de cores nas propriedades.</sys:String>
     <sys:String x:Key="Str_Print_SecOutput">SAÍDA</sys:String>

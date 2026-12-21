@@ -612,6 +612,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Print_AppManagesColor">KillerPDF رنگ‌ها را مدیریت می‌کند</sys:String>
     <sys:String x:Key="Str_Print_NoRgbPrinterProfile">برای انتخاب در اینجا، یک پروفایل چاپگر RGB را در مدیریت رنگ وارد کنید.</sys:String>
     <sys:String x:Key="Str_Print_PrinterProfileUnusable">این پروفایل جدول قابل استفاده‌ای برای چاپ ندارد. پروفایل دیگری انتخاب کنید.</sys:String>
+    <sys:String x:Key="Str_Print_TurnOffDriverColorCups">CUPS در این کار اصلاح رنگ خودش را انجام نمی‌دهد. اگر درایور چاپگر هم رنگ‌ها را اصلاح می‌کند، آن را در ویژگی‌های چاپگر خاموش کنید.</sys:String>
     <sys:String x:Key="Str_Print_TurnOffDriverColor">مدیریت رنگ را در ویژگی‌های چاپگر نیز خاموش کنید، وگرنه رنگ‌ها دو بار تبدیل می‌شوند.</sys:String>
     <sys:String x:Key="Str_Print_DriverColorOffConfirmed">درایور چاپگر تأیید کرد که مدیریت رنگ خودش را نادیده می‌گیرد. اگر چاپ‌ها همچنان نادرست به نظر می‌رسند، ویژگی‌های آن را از نظر تصحیح خودکار رنگ بررسی کنید.</sys:String>
     <sys:String x:Key="Str_Print_SecOutput">خروجی</sys:String>

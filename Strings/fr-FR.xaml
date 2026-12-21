@@ -626,6 +626,7 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_Print_AppManagesColor">KillerPDF gère les couleurs</sys:String>
     <sys:String x:Key="Str_Print_NoRgbPrinterProfile">Importez un profil d&apos;imprimante RVB dans Gestion des couleurs pour le choisir ici.</sys:String>
     <sys:String x:Key="Str_Print_PrinterProfileUnusable">Ce profil n&apos;a aucune table utilisable pour l&apos;impression. Choisissez un autre profil.</sys:String>
+    <sys:String x:Key="Str_Print_TurnOffDriverColorCups">CUPS ignore sa propre correction des couleurs pour cette tâche. Si le pilote de l&apos;imprimante corrige aussi les couleurs, désactivez cette correction dans les propriétés de l&apos;imprimante.</sys:String>
     <sys:String x:Key="Str_Print_TurnOffDriverColor">Désactivez aussi la gestion des couleurs dans les propriétés de l&apos;imprimante, sinon les couleurs seront converties deux fois.</sys:String>
     <sys:String x:Key="Str_Print_DriverColorOffConfirmed">Le pilote de l&apos;imprimante a confirmé qu&apos;il n&apos;appliquera pas sa propre gestion des couleurs. Si les impressions semblent encore incorrectes, cherchez une correction automatique des couleurs dans ses propriétés.</sys:String>
     <sys:String x:Key="Str_Print_SecOutput">SORTIE</sys:String>

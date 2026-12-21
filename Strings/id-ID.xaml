@@ -606,6 +606,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Print_AppManagesColor">KillerPDF mengelola warna</sys:String>
     <sys:String x:Key="Str_Print_NoRgbPrinterProfile">Impor profil printer RGB di Manajemen Warna untuk memilihnya di sini.</sys:String>
     <sys:String x:Key="Str_Print_PrinterProfileUnusable">Profil ini tidak memiliki tabel yang dapat dipakai untuk mencetak. Pilih profil lain.</sys:String>
+    <sys:String x:Key="Str_Print_TurnOffDriverColorCups">CUPS melewati koreksi warnanya sendiri untuk pekerjaan ini. Jika driver printer juga mengoreksi warna, nonaktifkan koreksi itu di properti printer.</sys:String>
     <sys:String x:Key="Str_Print_TurnOffDriverColor">Nonaktifkan juga manajemen warna di properti printer, atau warna akan dikonversi dua kali.</sys:String>
     <sys:String x:Key="Str_Print_DriverColorOffConfirmed">Driver printer mengonfirmasi bahwa ia akan melewati manajemen warnanya sendiri. Jika hasil cetak masih tampak keliru, periksa properti printer untuk koreksi warna otomatis.</sys:String>
     <sys:String x:Key="Str_Print_SecOutput">KELUARAN</sys:String>

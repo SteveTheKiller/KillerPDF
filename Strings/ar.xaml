@@ -612,6 +612,7 @@
     <sys:String x:Key="Str_Print_AppManagesColor">KillerPDF يدير الألوان</sys:String>
     <sys:String x:Key="Str_Print_NoRgbPrinterProfile">استورد ملف تعريف طابعة RGB في إدارة الألوان لتختاره هنا.</sys:String>
     <sys:String x:Key="Str_Print_PrinterProfileUnusable">لا يحتوي ملف التعريف هذا على جداول صالحة للطباعة. اختر ملف تعريف آخر.</sys:String>
+    <sys:String x:Key="Str_Print_TurnOffDriverColorCups">يتخطى CUPS تصحيح الألوان الخاص به في هذه المهمة. إذا كان برنامج تشغيل الطابعة يصحح الألوان أيضًا، فأوقف ذلك في خصائص الطابعة.</sys:String>
     <sys:String x:Key="Str_Print_TurnOffDriverColor">أوقف إدارة الألوان في خصائص الطابعة أيضًا، وإلا فستُحوَّل الألوان مرتين.</sys:String>
     <sys:String x:Key="Str_Print_DriverColorOffConfirmed">أكد برنامج تشغيل الطابعة أنه سيتخطى إدارة الألوان الخاصة به. إذا ظلت المطبوعات غير صحيحة، فتحقق من خصائص الطابعة بحثًا عن التصحيح التلقائي للألوان.</sys:String>
     <sys:String x:Key="Str_Print_SecOutput">الإخراج</sys:String>

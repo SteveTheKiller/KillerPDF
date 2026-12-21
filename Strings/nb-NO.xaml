@@ -626,6 +626,7 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Print_AppManagesColor">KillerPDF styrer fargene</sys:String>
     <sys:String x:Key="Str_Print_NoRgbPrinterProfile">Importer en RGB-skriverprofil i Fargestyring for å velge den her.</sys:String>
     <sys:String x:Key="Str_Print_PrinterProfileUnusable">Denne profilen har ingen tabeller som kan brukes til utskrift. Velg en annen profil.</sys:String>
+    <sys:String x:Key="Str_Print_TurnOffDriverColorCups">CUPS hopper over sin egen fargekorrigering for denne jobben. Hvis skriverdriveren også korrigerer farger, slår du det av i skriveregenskapene.</sys:String>
     <sys:String x:Key="Str_Print_TurnOffDriverColor">Slå av fargestyring i skriveregenskapene også, ellers blir fargene konvertert to ganger.</sys:String>
     <sys:String x:Key="Str_Print_DriverColorOffConfirmed">Skriverdriveren bekreftet at den hopper over sin egen fargestyring. Hvis utskriftene fortsatt ser feil ut, se etter automatisk fargekorrigering i egenskapene.</sys:String>
     <sys:String x:Key="Str_Print_SecOutput">UTDATA</sys:String>

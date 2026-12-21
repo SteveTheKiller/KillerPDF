@@ -612,6 +612,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Print_AppManagesColor">KillerPDF מנהל את הצבעים</sys:String>
     <sys:String x:Key="Str_Print_NoRgbPrinterProfile">יש לייבא פרופיל מדפסת RGB בניהול צבעים כדי לבחור בו כאן.</sys:String>
     <sys:String x:Key="Str_Print_PrinterProfileUnusable">בפרופיל זה אין טבלאות שניתן להשתמש בהן להדפסה. יש לבחור פרופיל אחר.</sys:String>
+    <sys:String x:Key="Str_Print_TurnOffDriverColorCups">CUPS מדלג על תיקון הצבעים שלו בעבודה זו. אם גם מנהל ההתקן של המדפסת מתקן צבעים, יש לכבות זאת במאפייני המדפסת.</sys:String>
     <sys:String x:Key="Str_Print_TurnOffDriverColor">יש לכבות את ניהול הצבעים גם במאפייני המדפסת, אחרת הצבעים יומרו פעמיים.</sys:String>
     <sys:String x:Key="Str_Print_DriverColorOffConfirmed">מנהל ההתקן של המדפסת אישר שידלג על ניהול הצבעים שלו. אם ההדפסות עדיין נראות שגויות, יש לבדוק במאפייני המדפסת אם מופעל תיקון צבעים אוטומטי.</sys:String>
     <sys:String x:Key="Str_Print_SecOutput">פלט</sys:String>
