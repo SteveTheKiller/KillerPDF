@@ -17,6 +17,46 @@ namespace KillerPDF.Features
             _ => null,
         };
 
+        /// <summary>A scanner's line in scan --list, with the choices --source, --mode and --resolution take for it, which a
+        /// TWAIN scanner's own settings window gives on Windows.</summary>
+        private static void ListScanner(NTwain.DataSource scanner, TextWriter con)
+        {
+            con.WriteLine("  " + scanner.Name);
+            var can = Options(scanner);
+            foreach (var (name, option) in new[] { ("source", can.Source), ("mode", can.Mode), ("resolution", can.Resolution) })
+                if (option is not null) con.WriteLine($"    --{name} {string.Join('|', option.Choices)}");
+        }
+
+        /// <summary>What the scanner can be set to. Its reading continues on this thread, so it runs on the pool's.</summary>
+        private static NTwain.Data.ScanOptions Options(NTwain.DataSource scanner) => Task.Run(scanner.Options).GetAwaiter().GetResult();
+
+        /// <summary>Takes --source, --mode and --resolution for this scan, each one the scanner offers, and the window's last
+        /// choices for the rest. Null when the scan can go ahead, else the exit code.</summary>
+        private static int? ScanChoices(NTwain.DataSource scanner, Dictionary<string, string> options, TextWriter con)
+        {
+            TwainScan.ForThisScan = null;
+            if (!options.ContainsKey("--source") && !options.ContainsKey("--mode") && !options.ContainsKey("--resolution")) return null;
+            var can = Options(scanner);
+            var (source, mode, resolution) = TwainScan.Chosen(scanner, can);
+            string? Take(string name, NTwain.Data.ScanOption? option, string? current, out bool refused)
+            {
+                refused = false;
+                if (!options.TryGetValue("--" + name, out string? wanted)) return current;
+                string? match = option?.Choices.FirstOrDefault(choice => string.Equals(choice, wanted.Trim(), StringComparison.OrdinalIgnoreCase));
+                if (match is not null) return match;
+                con.WriteLine(option is null ? $"{scanner.Name} has no --{name} setting."
+                    : $"--{name} must be one of: {string.Join(", ", option.Choices)}.");
+                refused = true;
+                return null;
+            }
+            source = Take("source", can.Source, source, out bool badSource);
+            mode = Take("mode", can.Mode, mode, out bool badMode);
+            resolution = Take("resolution", can.Resolution, resolution, out bool badResolution);
+            if (badSource || badMode || badResolution) return 2;
+            TwainScan.ForThisScan = (source, mode, resolution);
+            return null;
+        }
+
         /// <summary>The help without the commands that cannot run here. A command's lines run up to the next command's.</summary>
         private static string HelpHere(string help)
         {

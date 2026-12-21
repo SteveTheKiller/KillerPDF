@@ -64,7 +64,7 @@ namespace KillerPDF.Features
             "--start", "--digits", "--prefix", "--suffix", "--profile", "--data",
             "--sheet", "--margin", "--gutter", "--creep", "--binding", "--grid",
             "--min-size", "--depth", "--pattern", "--width", "--height", "--images",
-            "--direction", "--position", "--size",
+            "--direction", "--position", "--size", "--source", "--mode", "--resolution",
             "--title", "--zoom", "--layout", "--panel", "--page", "--hide-toolbar", "--hide-menu",
             "--hide-window-ui", "--fit-window", "--center-window", "--show-title", "--visible", "--locked",
             "--description", "--relationship", "--rename", "--mime", "--view", "--initial",

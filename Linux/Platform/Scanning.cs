@@ -86,6 +86,9 @@ namespace KillerPDF.Services
                 : option.Choices.Contains(option.Current) ? option.Current : option.Choices[0];
             return (Pick(options.Source, 0), Pick(options.Mode, 1), Pick(options.Resolution, 2));
         }
+        /// <summary>What the scan command was told to use, in place of the choices the window keeps. Not saved.</summary>
+        internal static (string? Source, string? Mode, string? Resolution)? ForThisScan { get; set; }
+
         internal static void Choose(DataSource scanner, string? source, string? mode, string? resolution) =>
             App.SetSetting("ScanOptions:" + scanner.Name, $"{source}\n{mode}\n{resolution}");
 
@@ -97,7 +100,7 @@ namespace KillerPDF.Services
         {
             const UnixFileMode Mine = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
             if (OperatingSystem.IsWindows()) Directory.CreateDirectory(folder); else Directory.CreateDirectory(folder, Mine);
-            var (source, mode, resolution) = Chosen(scanner, await scanner.Options());
+            var (source, mode, resolution) = ForThisScan ?? Chosen(scanner, await scanner.Options());
             bool feeder = source is null ? scanner.SheetFed : Regex.IsMatch(source, "adf|feeder|duplex", RegexOptions.IgnoreCase);
             List<string> job = ["-d", scanner.Device];
             if (source is not null) job.Add("--source=" + source);

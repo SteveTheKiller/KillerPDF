@@ -220,3 +220,24 @@ rm -rf "$odd"
 diff "$work/app-list" "$work/tar-app-list" > /dev/null || fail "the tarball's app files are not the package's"
 [ "$(env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$work/untar/KillerPDF/KillerPDF" --version)" = "$version" ] || fail "the unpacked app is not version $version"
 echo "PASS: the tarball is one root-owned KillerPDF folder and its command line works."
+
+# The scan command picks a scanner's source, color and resolution, through SANE's own test scanner, which needs no hardware.
+if command -v scanimage > /dev/null && [ -n "$(find /usr/lib -name 'libsane-test.so*' -print -quit 2> /dev/null)" ]; then
+    mkdir -p "$work/sane"
+    echo test > "$work/sane/dll.conf"
+    scan() { env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 SANE_CONFIG_DIR="$work/sane" timeout 120 "$work/untar/KillerPDF/KillerPDF" scan "$@"; }
+    listed=$(scan --list 2>&1) || fail "scan --list failed: $listed"
+    grep -qx '  Noname frontend-tester (test:0)' <<< "$listed" || fail "scan --list does not name the test scanner: $listed"
+    grep -qx '    --mode Gray|Color' <<< "$listed" || fail "scan --list does not give the scanner's color choices: $listed"
+    grep -q '^    --resolution .*|300|' <<< "$listed" || fail "scan --list does not give the scanner's resolutions: $listed"
+    out=$(scan "$work/color.pdf" --scanner 'Noname frontend-tester (test:0)' --mode Color --resolution 75 2>&1) || fail "a color scan failed: $out"
+    # The page's picture is gray or RGB; the PDF has RGB elsewhere too, so the gray one is the telling difference.
+    grep -aq '/ColorSpace */DeviceGray' "$work/color.pdf" && fail "--mode Color scanned in gray"
+    out=$(scan "$work/gray.pdf" --scanner 'Noname frontend-tester (test:0)' --mode Gray --resolution 75 2>&1) || fail "a gray scan failed: $out"
+    grep -aq '/ColorSpace */DeviceGray' "$work/gray.pdf" || fail "--mode Gray did not scan in gray"
+    set +e; out=$(scan "$work/bad.pdf" --scanner 'Noname frontend-tester (test:0)' --mode Sepia 2>&1); code=$?; set -e
+    [ "$code" = 2 ] || fail "a color the scanner does not have gave exit $code: $out"
+    grep -q 'Gray, Color' <<< "$out" || fail "a wrong --mode does not name the choices: $out"
+    [ ! -e "$work/bad.pdf" ] || fail "a refused scan wrote a file"
+    echo "PASS: the scan command lists and uses a scanner's source, color and resolution."
+fi

@@ -309,13 +309,16 @@ LINES['Shell/ScanToPdf.cs'] = [(re.compile(r'^(\s*)if \(!TwainScan\.ManagerInsta
     (re.compile(r'App\.GetSetting\(ScanSettingsWindowSetting\) != "0"\)'), 'sources)'), (re.compile(r'^\s*App\.SetSetting\(ScanSettingsWindowSetting, .*'), ''),
     (re.compile(r'await scan\.ScanAsync\(chosen, dialog\.ShowSettings, folder\)'), 'await ScanPages(scan, chosen, folder)'),
     (re.compile(r'string tempPath = Path\.Combine\(.*'), 'string tempPath = App.MakeTempFile("scanned");')]
-LINES['Features/Cli/CliRunner.Scan.cs'] = [EXE, (re.compile(r'(--scanner <name>\]) \[--show-settings\]'), r'\1'),
-    (re.compile(r'"  --show-settings opens the scanner.*'), '"  Its source, color and resolution are the ones last chosen in the Scan to PDF window.";'),
+LINES['Features/Cli/CliRunner.Scan.cs'] = [EXE, (re.compile(r'(--scanner <name>\]) \[--show-settings\]'), r'\1 [--source <s>] [--mode <m>] [--resolution <dpi>]'),
+    (re.compile(r'"  --show-settings opens the scanner.*'), '"  --source, --mode and --resolution take what --list shows; the rest are as last chosen in Scan to PDF.";'),
+    # SANE has no settings window, so the command takes the scanner's choices itself (Platform/CommandLine.cs).
+    (re.compile(r'^(\s*)foreach \(NTwain\.DataSource source in sources\) con\.WriteLine\("  " \+ source\.Name\);'), r'\1foreach (NTwain.DataSource source in sources) ListScanner(source, con);'),
+    (re.compile(r'^(\s*)string output = Path\.GetFullPath\(pos\[0\]\);'), r'\1if (ScanChoices(chosen, options, con) is int refused) return refused;\n\1string output = Path.GetFullPath(pos[0]);'),
     (re.compile(r'if \(!list && pos\.Count != 1\)'), 'if (!list && pos.Count != 1 || options.ContainsKey("--show-settings"))'),
     (re.compile(r'"The 64-bit TWAIN manager .*"\);'), '"Scanning needs the scanimage program, which is not installed. The package is called sane-utils on Debian and Ubuntu, sane-backends on Fedora and sane on Arch.");'),
     (re.compile(r'^\s*using var window = new HwndSource\(.*'), ''), (re.compile(r'TwainScan\.Open\(window\.Handle\)'), 'TwainScan.Open(IntPtr.Zero)'),
     (re.compile(r'^\s*(?:var frame = new DispatcherFrame|Dispatcher dispatcher = |scanning\.ContinueWith|Dispatcher\.PushFrame).*'), '')]
-LINES['Features/Cli/CliRunner.cs'] += [(re.compile(r'(scan <out\.pdf> \[--scanner <name>\]) \[--show-settings\]'), r'\1'), (re.compile(r'through a TWAIN scanner'), 'through a SANE scanner')]
+LINES['Features/Cli/CliRunner.cs'] += [(re.compile(r'(scan <out\.pdf> \[--scanner <name>\]) \[--show-settings\]'), r'\1 [--source <s>] [--mode <m>] [--resolution <dpi>]'), (re.compile(r'through a TWAIN scanner'), 'through a SANE scanner')]
 LINES['Controls/GuidedTasksDialog.cs'] = [AUTOMATION_ID]
 LINES['Shell/GuidedTasks.cs'] = [(re.compile(r'\bOpenFromExternal\(path\)'), 'OpenInNewTab(path)')]
 # What a page tool did stays up for a moment: the pages it changed are drawn again right after, and that writes the page number.
