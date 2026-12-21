@@ -22,7 +22,9 @@ internal static class PhotoJpeg
         if (components == 1) pixels = samples.ToArray();
         else
         {
-            pixels = new byte[checked(width * height * 4)];
+            long size = (long)width * height * 4;
+            if (size > Array.MaxLength) throw new ArgumentOutOfRangeException(nameof(width), "The image is too large to encode as JPEG.");
+            pixels = new byte[size];
             for (int from = 0, to = 0; from < samples.Length; from += 3, to += 4)
             {
                 if ((from & 0xFFFFF) == 0) cancellationToken.ThrowIfCancellationRequested();

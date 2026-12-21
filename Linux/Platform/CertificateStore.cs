@@ -109,8 +109,10 @@ internal static unsafe partial class Nss
     {
         lock (Gate)
         {
-            _authorities ??= [.. ReadTrustedAuthorities().Select(cert => { using (cert) return cert.RawData; })];
-            return [.. _authorities.Select(der => X509CertificateLoader.LoadCertificate(der))];
+            // Only a read that found something is kept: a store not ready on the first call is read again on the next.
+            byte[][] read = _authorities ?? [.. ReadTrustedAuthorities().Select(cert => { using (cert) return cert.RawData; })];
+            if (read.Length > 0) _authorities = read;
+            return [.. read.Select(der => X509CertificateLoader.LoadCertificate(der))];
         }
     }
 
@@ -267,7 +269,8 @@ internal static unsafe partial class Nss
         try
         {
             // A wrong piped password is not retried: the next line of standard input belongs to the next store or card.
-            if (!_mayAsk || again != 0 && Console.IsInputRedirected) return 0;
+            // A window started from a menu has standard input redirected too, and asks again as the dialog it is.
+            if (!_mayAsk || again != 0 && Application.Current?.MainWindow is null && Console.IsInputRedirected) return 0;
             string name = Marshal.PtrToStringUTF8(PK11_GetTokenName(slot))?.Trim() ?? "";
             string? password = Asks is { } ask ? ask(name) : null;
             return password is null ? 0 : PORT_Strdup_Util(password);
