@@ -416,9 +416,9 @@ namespace KillerFamily.Accessibility
         {
             if (_pressed != null)
             {
-                _pressed.PreviewMouseDown -= HideOnPress;
-                _pressed.PreviewStylusDown -= HideOnPress;
-                _pressed.PreviewTouchDown -= HideOnPress;
+                _pressed.RemoveHandler(UIElement.PreviewMouseDownEvent, HidePress);
+                _pressed.RemoveHandler(UIElement.PreviewStylusDownEvent, HidePress);
+                _pressed.RemoveHandler(UIElement.PreviewTouchDownEvent, HidePress);
                 _pressed = null;
             }
             if (!on) return;
@@ -426,14 +426,17 @@ namespace KillerFamily.Accessibility
             {
                 if (d is not System.Windows.Documents.Adorner adorner) continue;
                 _pressed = adorner.AdornedElement;
-                _pressed.PreviewMouseDown += HideOnPress;
-                _pressed.PreviewStylusDown += HideOnPress;
-                _pressed.PreviewTouchDown += HideOnPress;
+                // handledEventsToo: a control's own handler can mark a press handled before this one
+                // runs (a document pane taking it for pan or selection), and that press still hides the ring.
+                _pressed.AddHandler(UIElement.PreviewMouseDownEvent, HidePress, handledEventsToo: true);
+                _pressed.AddHandler(UIElement.PreviewStylusDownEvent, HidePress, handledEventsToo: true);
+                _pressed.AddHandler(UIElement.PreviewTouchDownEvent, HidePress, handledEventsToo: true);
                 return;
             }
         }
 
-        private void HideOnPress(object? sender, System.Windows.Input.InputEventArgs e) => Visibility = Visibility.Hidden;
+        private RoutedEventHandler HidePress => _hidePress ??= (_, _) => Visibility = Visibility.Hidden;
+        private RoutedEventHandler? _hidePress;
 #endif
 
         internal double Inset

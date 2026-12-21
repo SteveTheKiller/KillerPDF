@@ -41,6 +41,18 @@ public sealed class KeyboardFocusRingStyleTests
         Assert.Equal(fill, ring.Attribute("Margin")?.Value);
     }
 
+    // The page area's own PreviewMouseDown handler marks presses handled (pan, marquee, crop) before
+    // the ring hears them, so a click on the page left the keyboard ring on screen. The ring listens
+    // with handledEventsToo, so any press on its control hides it, whoever handles that press.
+    [Fact]
+    public void APressHidesTheRingEvenWhenTheControlHandlesIt()
+    {
+        string source = File.ReadAllText(Path.Combine(RepositoryRoot(), "Controls", "AccessibleControls.cs"));
+        Assert.DoesNotContain("PreviewMouseDown += HideOnPress", source, StringComparison.Ordinal);
+        foreach (string routed in new[] { "PreviewMouseDownEvent", "PreviewStylusDownEvent", "PreviewTouchDownEvent" })
+            Assert.Contains($"_pressed.AddHandler(UIElement.{routed}, HidePress, handledEventsToo: true);", source, StringComparison.Ordinal);
+    }
+
     private static string RepositoryRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
