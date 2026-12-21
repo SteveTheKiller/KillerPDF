@@ -111,6 +111,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         if (EditKey(e, typing)) { e.Handled = true; return; }
         if (e.Key == Key.Space && !typing) ActiveViewer.SyncPanCursorExt();   // held, it pans; a focused button still gets it
         int last = Math.Max(0, ActiveViewer.PageCountExt - 1), page = CurrentPageIndex;
+        // One press is one step, as on Windows: a held key's auto-repeats are taken and do nothing.
+        static Action Once(Action step) => () => { if (!System.Windows.Input.Keyboard.Repeating) step(); };
         Action? act = WindowKey(e) ?? ToolbarKey(e, typing) ?? (ctrl, e.Key) switch
         {
             (true, Key.O) when !shift => () => Open_Click(this, e),
@@ -120,12 +122,12 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (true, Key.N) when !shift => NewDocument,
             (true, Key.N) => MoveActiveTabToNewWindow,
             (true, Key.S) => shift ? () => SaveAsWithName(null) : SaveInPlace,
-            (true, Key.Z) when !typing && !shift => () => Undo_Click(this, e),
-            (true, Key.Y) when !typing => () => Redo_Click(this, e),
-            (true, Key.Z) when !typing => () => Redo_Click(this, e),
-            (true, Key.R) when !shift => () => RotatePages_Click(90),
-            (true, Key.L) when !shift => () => RotatePages_Click(-90),
-            (true, Key.U) when shift => () => RotatePages_Click(180),
+            (true, Key.Z) when !typing && !shift => Once(() => Undo_Click(this, e)),
+            (true, Key.Y) when !typing => Once(() => Redo_Click(this, e)),
+            (true, Key.Z) when !typing => Once(() => Redo_Click(this, e)),
+            (true, Key.R) when !shift => Once(() => RotatePages_Click(90)),
+            (true, Key.L) when !shift => Once(() => RotatePages_Click(-90)),
+            (true, Key.U) when shift => Once(() => RotatePages_Click(180)),
             (true, Key.E) when shift => () => ExportDocument_Click(this, e),
             (true, Key.P) when shift => OpenProtectDialog,
             (false, Key.Delete) when !typing && PageList.IsKeyboardFocusWithin && PageList.SelectedItems!.Count > 0 => () => DeletePages(null),
@@ -146,7 +148,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (true, Key.OemComma) when !shift => ShowAppSettings,
             (false, Key.F4) when e.KeyModifiers == KeyModifiers.None => () => DocInfo_Click(this, e),
             (false, Key.F4) when e.KeyModifiers == KeyModifiers.Shift => ShowCurrentFileSize,
-            (true, Key.T) when shift => ActiveViewer.ReopenClosedTab,
+            (true, Key.T) when shift => Once(ActiveViewer.ReopenClosedTab),
             (_, Key.Up) when altShift => () => SetTabPlacement(false),
             (_, Key.Down) when altShift => () => SetTabPlacement(true),
             (false, Key.B) when !typing && e.KeyModifiers == KeyModifiers.None => ToggleBookMode,

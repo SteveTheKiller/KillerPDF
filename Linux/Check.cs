@@ -98,8 +98,9 @@ static class Check
                 }
                 else if (verb == "shot") { Settle(30); using var frame = window.CaptureRenderedFrame(); frame!.Save(rest); answer = $"{frame.PixelSize}"; }
                 else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "wheel" or "tilt" or "key" or "pinch" or "swipe" or "altdrag") answer = Hand(window, verb, rest.Split(' '));
-                else if (verb == "down") window.KeyPress(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
-                else if (verb == "up") window.KeyRelease(Enum.Parse<Key>(rest), RawInputModifiers.None, PhysicalKey.None, null);
+                // A key held down: each further "down" is an auto-repeat, which X sends without a release (detectable auto-repeat).
+                else if (verb == "down") window.KeyPress(Enum.Parse<Key>(rest.Split(' ')[0]), Held(rest), PhysicalKey.None, null);
+                else if (verb == "up") window.KeyRelease(Enum.Parse<Key>(rest.Split(' ')[0]), Held(rest), PhysicalKey.None, null);
                 else if (verb == "type") window.KeyTextInput(rest);
                 else if (verb == "menu") { Settle(30); answer = MenuShot(rest); }
                 else if (verb == "focus") answer = Focused(window);
@@ -201,9 +202,10 @@ static class Check
     {
         on.MouseMove(at); on.MouseDown(at, Avalonia.Input.MouseButton.Left); on.MouseUp(at, Avalonia.Input.MouseButton.Left);
     }
+    private static RawInputModifiers Held(string keyAndModifiers) => keyAndModifiers.Split(' ')[1..].Aggregate(RawInputModifiers.None, (all, name) => all | Enum.Parse<RawInputModifiers>(name));
     private static void Press(TopLevel on, string[] key)
     {
-        var held = key[1..].Aggregate(RawInputModifiers.None, (all, name) => all | Enum.Parse<RawInputModifiers>(name));
+        var held = Held(string.Join(' ', key));
         string? types = key is [[var letter]] ? char.ToLowerInvariant(letter).ToString() : null;   // a plain letter says what it types
         on.KeyPress(Enum.Parse<Key>(key[0]), held, PhysicalKey.None, types); on.KeyRelease(Enum.Parse<Key>(key[0]), held, PhysicalKey.None, null);
     }
