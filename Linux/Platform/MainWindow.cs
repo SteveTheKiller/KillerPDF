@@ -160,6 +160,10 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             (true, Key.Tab) => () => ActiveViewer.CycleTabExt(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1),
             (true, Key.OemPlus or Key.Add) => () => Zoom(1),
             (true, Key.OemMinus or Key.Subtract) => () => Zoom(-1),
+            // A layout with + or - on a key X does not call plus, equal or minus, such as + over ; on a Japanese keyboard,
+            // where Windows still reports the zoom key: what the key types decides.
+            (true, _) when !e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.KeySymbol == "+" => () => Zoom(1),
+            (true, _) when !e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.KeySymbol == "-" => () => Zoom(-1),
             (true, Key.D0 or Key.NumPad0 or Key.D1) => () => ActiveViewer.SetTrueZoom(1),
             (true, Key.D2 or Key.NumPad2) => () => { App.SetSetting("DefaultFitMode", nameof(FitMode.Width)); ActiveViewer.FitToWidth(); },
             (true, Key.D3) => () => { App.SetSetting("DefaultFitMode", nameof(FitMode.Page)); ActiveViewer.FitToPage(); },

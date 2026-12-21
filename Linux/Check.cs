@@ -202,11 +202,13 @@ static class Check
     {
         on.MouseMove(at); on.MouseDown(at, Avalonia.Input.MouseButton.Left); on.MouseUp(at, Avalonia.Input.MouseButton.Left);
     }
-    private static RawInputModifiers Held(string keyAndModifiers) => keyAndModifiers.Split(' ')[1..].Aggregate(RawInputModifiers.None, (all, name) => all | Enum.Parse<RawInputModifiers>(name));
+    // "key OemSemicolon Control Shift =+": a last word starting with = is what the key types on the keyboard layout in use.
+    private static RawInputModifiers Held(string keyAndModifiers) => keyAndModifiers.Split(' ')[1..].Where(word => !word.StartsWith('=')).Aggregate(RawInputModifiers.None, (all, name) => all | Enum.Parse<RawInputModifiers>(name));
     private static void Press(TopLevel on, string[] key)
     {
         var held = Held(string.Join(' ', key));
-        string? types = key is [[var letter]] ? char.ToLowerInvariant(letter).ToString() : null;   // a plain letter says what it types
+        string? types = key is [.., ['=', .. var typed]] && key.Length > 1 ? typed
+            : key is [[var letter]] ? char.ToLowerInvariant(letter).ToString() : null;   // a plain letter says what it types
         on.KeyPress(Enum.Parse<Key>(key[0]), held, PhysicalKey.None, types); on.KeyRelease(Enum.Parse<Key>(key[0]), held, PhysicalKey.None, null);
     }
     private static IEnumerable<(string Name, Point At, bool On)> Buttons(Visual top) => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(top).OfType<Avalonia.Controls.Button>().Where(b => b.IsEffectivelyVisible)

@@ -33,6 +33,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, holding Ctrl+Z, Ctrl+Y, a rotate shortcut or Ctrl+Shift+T no longer repeats it.
 - On Linux, F3 with Find closed opens it, as on Windows.
 - On Linux, the Menu key in the page list opens the thumbnail's card instead of the page menu.
+- On Linux, Ctrl with the + or - key zooms on keyboard layouts that put + elsewhere, such as Japanese.
 - On Linux, sidebar panel buttons with nothing to show stay in place and dim, as on Windows, instead of disappearing.
 - On Linux, the color-managed printing note says CUPS already skips its own color correction, and only asks you to turn off a printer driver's own correction.
 - On Linux, the scan window offers paper size, brightness and contrast when the scanner has them, as the Windows scanner window does.
