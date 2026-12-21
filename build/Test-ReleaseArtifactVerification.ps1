@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][string]$EvidenceRoot,
     [ValidateSet('unsigned-store', 'missing-store-payload', 'unsigned-store-inner', 'mismatched-store-version',
         'valid-store', 'checksum-create', 'checksum-replaced-store', 'checksum-missing-store',
-        'checksum-unchanged-store', 'checksum-replaced-linux', 'checksum-missing-linux')][string]$Mode = 'unsigned-store')
+        'checksum-unchanged-store', 'checksum-replaced-linux', 'checksum-missing-linux', 'checksum-missing-version')][string]$Mode = 'unsigned-store')
 
 # Exercise the final release gate offline. No release entry point or package is run.
 # Only Windows signature API results are modeled. Version reads, embedded ZIP inspection,
@@ -98,6 +98,7 @@ $installerExe = Join-Path $fixtureRoot 'KillerPDF.exe'
 $portableExe = Join-Path $fixtureRoot 'KillerPDF-Portable.exe'
 $storeExe = Join-Path $fixtureRoot 'KillerPDF-Store.exe'
 $expectedAssemblyVersion = '1.9.0.0'
+$Version = '1.9.0'
 $SkipSign = $false
 $ReuseDryRun = $false
 if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
@@ -114,11 +115,12 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
     $sumsFile = Join-Path $fixtureRoot 'SHA256SUMS.txt'
     $PublishOnly = $Mode -ne 'checksum-create'
     if ($PublishOnly) {
-        $seed = foreach ($file in @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk, $srcPath)) {
+        # The Linux AppImage update takes only a signed list that names its release.
+        $seed = @(if ($Mode -ne 'checksum-missing-version') { "Version  $Version" }) + @(foreach ($file in @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk, $srcPath)) {
             if ($Mode -eq 'checksum-missing-store' -and $file -eq $storeExe) { continue }
             if ($Mode -eq 'checksum-missing-linux' -and $file -eq $linuxDeb) { continue }
             [IO.Path]::GetFileName($file) + '  ' + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
-        }
+        })
         [IO.File]::WriteAllLines($sumsFile, [string[]]$seed, [Text.UTF8Encoding]::new($false))
         [IO.File]::WriteAllLines((Join-Path $evidence 'baseline-sums.txt'), [string[]]$seed)
         if ($Mode -eq 'checksum-replaced-store') {
@@ -151,6 +153,10 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
             (Get-FileHash -LiteralPath (Join-Path $evidence 'baseline-sums.txt') -Algorithm SHA256).Hash) {
             throw 'PublishOnly rewrote the valid checksum file.'
         }
+    } elseif ($Mode -eq 'checksum-missing-version') {
+        if ($observed -notlike "*SHA256SUMS.txt does not name version $Version*") {
+            throw "PublishOnly accepted a checksum list that names no release. Observed: $observed"
+        }
     } elseif ($Mode.EndsWith('-linux', [StringComparison]::Ordinal)) {
         $changed = if ($Mode -eq 'checksum-missing-linux') { 'KillerPDF-linux-amd64.deb' } else { 'KillerPDF-x86_64.AppImage' }
         if ($observed -notlike "*SHA256SUMS.txt does not match $changed*") {
@@ -165,6 +171,9 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
         $expectedHash = (Get-FileHash -LiteralPath $storeExe -Algorithm SHA256).Hash
         if ([IO.File]::ReadAllText($sumsFile) -notmatch ('(?m)^KillerPDF-Store\.exe\s+' + $expectedHash + '\s*$')) {
             throw 'WIRE-003: newly created checksums omit the exact Store artifact.'
+        }
+        if ([IO.File]::ReadAllText($sumsFile) -notmatch ('(?m)^Version\s+' + [regex]::Escape($Version) + '\s*$')) {
+            throw 'Newly created checksums do not name the release version.'
         }
         foreach ($file in @($linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk)) {
             $line = [regex]::Escape([IO.Path]::GetFileName($file)) + '\s+' + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash

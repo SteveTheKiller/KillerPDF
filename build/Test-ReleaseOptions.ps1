@@ -40,10 +40,12 @@ if($LASTEXITCODE -ne 0){throw 'Fixture compilation failed.'}
 foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe')){Copy-Item -LiteralPath $package -Destination (Join-Path $publish $name)}
 Copy-Item -LiteralPath $zip -Destination (Join-Path $publish 'KillerPDF-1.9.2-src.zip')
 foreach($name in @('KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF.apk')){[IO.File]::WriteAllText((Join-Path $publish $name),'fixture '+$name)}
-$sums=foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF.apk','KillerPDF-1.9.2-src.zip')){
+$sums=@('Version  1.9.2')+@(foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF.apk','KillerPDF-1.9.2-src.zip')){
     $name+' '+(Get-FileHash -LiteralPath (Join-Path $publish $name)).Hash
-}
+})
 [IO.File]::WriteAllLines((Join-Path $publish 'SHA256SUMS.txt'),[string[]]$sums)
+# The reused run's package-key signature; the modeled gpg verifies it, so nothing reads the key's passphrase.
+[IO.File]::WriteAllText((Join-Path $publish 'SHA256SUMS.txt.sig'),'fixture signature')
 foreach($suite in @('engine','desktop')){
     $assembly=if($suite -eq 'engine'){'KillerPdf.Engine.Tests.dll'}else{'KillerPDF.Tests.dll'}
     $trx='<TestRun><TestDefinitions><UnitTest storage="C:/fixture/'+$assembly+'" /></TestDefinitions><Results><UnitTestResult outcome="Passed" /></Results><ResultSummary outcome="Completed"><Counters total="1" executed="1" passed="1" failed="0" notExecuted="0" /></ResultSummary></TestRun>'
@@ -71,6 +73,7 @@ function global:dotnet {
     throw 'The reusable release reran a build or test command.'
 }
 function global:gh {$global:releaseOptionEvents.Add('gh '+($args -join ' '));$global:LASTEXITCODE=0}
+function global:wsl.exe {$global:releaseOptionEvents.Add('wsl '+($args -join ' '));$global:LASTEXITCODE=0}
 function global:Get-AuthenticodeSignature {
     param([string]$LiteralPath)
     $global:releaseOptionEvents.Add('signature '+[IO.Path]::GetFileName($LiteralPath))
@@ -111,6 +114,9 @@ if($RequireStore){
     foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe','KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF.apk','KillerPDF-1.9.2-src.zip','SHA256SUMS.txt')){
         if(!$created[0].Contains('\'+$name+' ')){throw "The GitHub release was created without $name."}
     }
+    if(!$created[0].Contains('\SHA256SUMS.txt.sig')){throw 'The GitHub release was created without SHA256SUMS.txt.sig.'}
+    if(@($events|Where-Object{$_ -like 'wsl --exec gpg --batch --verify *'}).Count -ne 1){throw 'The reused SHA256SUMS.txt.sig was not verified.'}
+    if(@($events|Where-Object{$_ -like '*--detach-sign*'}).Count){throw 'The reusable release signed SHA256SUMS.txt again.'}
     if(@($events|Where-Object{$_ -eq 'audit'}).Count -ne 3){throw 'Live dependency audits were not retained.'}
     if(@($events|Where-Object{$_ -like 'signature *'}).Count -ne 12){throw 'Package and embedded signature checks were not retained.'}
     if(@($events|Where-Object{$_ -eq 'store-network'}).Count){throw 'The skipped Store was contacted.'}
