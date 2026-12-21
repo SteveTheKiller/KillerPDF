@@ -52,7 +52,7 @@ namespace KillerPDF.Controls
 
         // Drives get their own treatment: always expandable, never disappear mid-session, and
         // their label is "Local Disk (C:)" rather than a bare folder name.
-        public bool IsDrive { get; }
+        public bool IsDrive { get; private init; }
 
         public ObservableCollection<FolderNode> Children { get; } = new();
 
@@ -62,6 +62,9 @@ namespace KillerPDF.Controls
             Name = name;
             if (mayHaveChildren) Children.Add(Placeholder);
         }
+
+        /// <summary>A disk at the top of the tree, under the name given.</summary>
+        internal static FolderNode Disk(string path, string name) => new(path, name, true) { IsDrive = true };
 
         public FolderNode(DriveInfo d)
         {
