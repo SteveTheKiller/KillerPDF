@@ -59,9 +59,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Counts say "1 match on 1 page" instead of "1 matches on 1 pages": search results on Windows, Linux and Android, page counts on Android, in every language that makes the difference, and every count the command line prints.
 - On Android, messages appear above the page counter instead of covering it.
 - On Android, a form's totals update when a field they count changes, as on Windows.
+- Protect Document no longer cuts off the left edge of the Passwords and Certificate recipients buttons.
 
 ### Changed
 
+- Protect Document puts Passwords and Certificate recipients side by side, with Allow and Save protected copy as below them, so the window is shorter.
 - Right-clicking a text box, or pressing the Menu key or Shift+F10 in one, opens a card of Cut, Copy and Paste over Undo, Redo and Select All with their shortcuts, like the app's other menus, instead of a plain list. Password boxes and read-only boxes use it too, and each tile dims while it has nothing to do.
 - `killerpdf verify` works on Linux: every package lists its files, and the command names any that changed, went missing or were added.
 - On Linux, reading scanned pages works out of the box: every package brings its own Tesseract instead of needing the distribution's.

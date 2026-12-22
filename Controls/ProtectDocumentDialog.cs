@@ -75,27 +75,29 @@ namespace KillerPDF
             DockPanel.SetDock(description, Dock.Top);
             body.Children.Add(description);
 
-            // Two columns: how the copy is protected on the left, what it allows and where it goes on the right.
-            var left = new StackPanel();
-            var right = new StackPanel();
+            // Two rows of two columns: the two ways to protect the copy side by side, then what it
+            // allows beside where it goes.
+            var passwords = new StackPanel();
+            var recipients = new StackPanel();
+            var allow = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+            var output = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
 
             // --- Passwords -----------------------------------------------------------------------
-            left.Children.Add(Label(L("Str_Protect_Method")));
             _passwordRadio = Radio(L("Str_Protect_WithPassword"), true);
             _recipientRadio = Radio(L("Str_Protect_ForRecipients"), false);
             _passwordRadio.Checked += (_, _) => SyncMode();
             _recipientRadio.Checked += (_, _) => SyncMode();
-            left.Children.Add(_passwordRadio);
+            passwords.Children.Add(_passwordRadio);
 
-            left.Children.Add(Hint(L("Str_Protect_Password"), new Thickness(20, 4, 0, 2)));
-            _passwordBox = Password(); left.Children.Add(_passwordBox);
-            left.Children.Add(Hint(L("Str_Protect_Confirm"), new Thickness(20, 2, 0, 2)));
-            _confirmBox = Password(); left.Children.Add(_confirmBox);
-            left.Children.Add(Hint(L("Str_Protect_OwnerPassword"), new Thickness(20, 2, 0, 2)));
-            _ownerBox = Password(); left.Children.Add(_ownerBox);
-            var ownerHint = Hint(L("Str_Protect_OwnerHint"), new Thickness(20, 0, 0, 10));
+            passwords.Children.Add(Hint(L("Str_Protect_Password"), new Thickness(Indent, 4, 0, 2)));
+            _passwordBox = Password(); passwords.Children.Add(_passwordBox);
+            passwords.Children.Add(Hint(L("Str_Protect_Confirm"), new Thickness(Indent, 2, 0, 2)));
+            _confirmBox = Password(); passwords.Children.Add(_confirmBox);
+            passwords.Children.Add(Hint(L("Str_Protect_OwnerPassword"), new Thickness(Indent, 2, 0, 2)));
+            _ownerBox = Password(); passwords.Children.Add(_ownerBox);
+            var ownerHint = Hint(L("Str_Protect_OwnerHint"), new Thickness(Indent, 0, 0, 0));
             ownerHint.TextWrapping = TextWrapping.Wrap;
-            left.Children.Add(ownerHint);
+            passwords.Children.Add(ownerHint);
 
             // --- Certificate recipients ----------------------------------------------------------
             // The recipient list's actions are icons on the choice's own line, beside the list they act on.
@@ -109,12 +111,12 @@ namespace KillerPDF
             recipientHeader.Children.Add(recipientIcons);
             _recipientRadio.VerticalAlignment = VerticalAlignment.Center;
             recipientHeader.Children.Add(_recipientRadio);
-            left.Children.Add(recipientHeader);
-            var recipientHint = Hint(L("Str_Protect_RecipientHint"), new Thickness(20, 2, 0, 4));
+            recipients.Children.Add(recipientHeader);
+            var recipientHint = Hint(L("Str_Protect_RecipientHint"), new Thickness(Indent, 4, 0, 4));
             recipientHint.TextWrapping = TextWrapping.Wrap;
-            left.Children.Add(recipientHint);
+            recipients.Children.Add(recipientHint);
 
-            var storeRow = new DockPanel { Margin = new Thickness(20, 2, 0, 4) };
+            var storeRow = new DockPanel { Margin = new Thickness(Indent, 2, 0, 4) };
             _storeCombo = new ComboBox { Height = 26 };
             ApplyComboStyle(_storeCombo);
             try
@@ -132,27 +134,25 @@ namespace KillerPDF
             DockPanel.SetDock(_addStore, Dock.Right);
             storeRow.Children.Add(_addStore);
             storeRow.Children.Add(_storeCombo);
-            left.Children.Add(storeRow);
+            recipients.Children.Add(storeRow);
 
             _recipientList = new ListBox { Height = 86 };
             _recipientList.SelectionChanged += (_, _) => SyncMode();
             Grid recipientWell = DialogParts.Well(_recipientList);
-            recipientWell.Margin = new Thickness(20, 2, 0, 0);
-            left.Children.Add(recipientWell);
+            recipientWell.Margin = new Thickness(Indent, 2, 0, 0);
+            recipients.Children.Add(recipientWell);
 
             // --- Permissions ---------------------------------------------------------------------
-            right.Children.Add(Label(L("Str_Protect_Allow")));
+            allow.Children.Add(Label(L("Str_Protect_Allow")));
             _allowPrint = Check(L("Str_Protect_AllowPrint"));
             _allowCopy = Check(L("Str_Protect_AllowCopy"));
             _allowEdit = Check(L("Str_Protect_AllowEdit"));
-            right.Children.Add(_allowPrint);
-            right.Children.Add(_allowCopy);
-            right.Children.Add(_allowEdit);
+            allow.Children.Add(_allowPrint);
+            allow.Children.Add(_allowCopy);
+            allow.Children.Add(_allowEdit);
 
             // --- Output --------------------------------------------------------------------------
-            TextBlock saveAs = Label(L("Str_Protect_SaveAs"));
-            saveAs.Margin = new Thickness(0, 16, 0, 2);
-            right.Children.Add(saveAs);
+            output.Children.Add(Label(L("Str_Protect_SaveAs")));
             var outRow = new DockPanel();
             _outputBox = Field(DefaultOutputPath());
             _outputBox.Margin = new Thickness(0);
@@ -161,7 +161,7 @@ namespace KillerPDF
             DockPanel.SetDock(browseOut, Dock.Right);
             outRow.Children.Add(browseOut);
             outRow.Children.Add(_outputBox);
-            right.Children.Add(outRow);
+            output.Children.Add(outRow);
 
             // --- Buttons -------------------------------------------------------------------------
             var cancel = MakeButton(L("Str_Sign_Cancel"), false);
@@ -177,9 +177,13 @@ namespace KillerPDF
             SyncMode();
             Loaded += (_, _) => _passwordBox.Focus();
 
+            var rows = new StackPanel();
+            rows.Children.Add(Label(L("Str_Protect_Method")));
+            rows.Children.Add(KillerPDF.Controls.SignDialogLayout.Columns(passwords, recipients));
+            rows.Children.Add(KillerPDF.Controls.SignDialogLayout.Columns(allow, output));
             var scroll = new ScrollViewer
             {
-                Content = KillerPDF.Controls.SignDialogLayout.Columns(left, right),
+                Content = rows,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
             };
@@ -374,9 +378,14 @@ namespace KillerPDF
         private static TextBlock Hint(string text, Thickness margin) => new()
         { Text = text, Foreground = R("MutedTextBrush"), FontSize = 11, Margin = margin };
 
+        // ThemeRadio is the flyouts' row: it reaches 8 px left of the control (4 px with its padding) to meet
+        // the flyout's edge. The columns' ScrollViewer clips at the column edge, so the radio steps in by
+        // those 4 px and its ring starts on the edge. The lines under a choice start under its label.
+        private const double Indent = 24;
+
         private RadioButton Radio(string text, bool isChecked)
         {
-            var r = new RadioButton { Content = text, IsChecked = isChecked, GroupName = "ProtectMode", FontSize = 12, Margin = new Thickness(0, 4, 0, 2) };
+            var r = new RadioButton { Content = text, IsChecked = isChecked, GroupName = "ProtectMode", FontSize = 12, Margin = new Thickness(4, 4, 0, 2) };
             if (FindOwnerStyle("ThemeRadio") is Style s) r.Style = s; else r.Foreground = R("TextBrush");
             return r;
         }
@@ -397,7 +406,7 @@ namespace KillerPDF
 
         private static PasswordBox Password() => new()
         {
-            Margin = new Thickness(20, 0, 0, 4),
+            Margin = new Thickness(Indent, 0, 0, 4),
             Background = R("BgCanvas"), Foreground = R("TextBrush"),
             BorderBrush = R("CardBorderBrush"), BorderThickness = new Thickness(1),
             CaretBrush = R("TextBrush"), Template = MakePasswordTemplate()
