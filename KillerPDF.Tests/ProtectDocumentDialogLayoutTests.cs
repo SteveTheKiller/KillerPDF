@@ -45,7 +45,21 @@ public sealed class ProtectDocumentDialogLayoutTests
     {
         string dialog = File.ReadAllText(Path.Combine(RepositoryRoot(), "Controls", "ProtectDocumentDialog.cs"));
         Assert.Contains("SignDialogLayout.Columns(passwords, recipients)", dialog);
-        Assert.Contains("SignDialogLayout.Columns(allow, output)", dialog);
+        Assert.Contains("SaveRow(allow, output)", dialog);
+    }
+
+    // Steve: "save protected can be wider than that. the width doesn't need to be dictated by the top row".
+    // Allow keeps its own width; the save path starts one column gap after it and runs to the content edge.
+    [Fact]
+    public void TheSavePathTakesTheWidthAllowLeaves()
+    {
+        string dialog = File.ReadAllText(Path.Combine(RepositoryRoot(), "Controls", "ProtectDocumentDialog.cs"));
+        Match row = Regex.Match(dialog, @"private static Grid SaveRow\([\s\S]*?\n        }");
+        Assert.True(row.Success, "SaveRow is missing.");
+        var columns = Regex.Matches(row.Value, @"new ColumnDefinition \{ Width = ([^}]+?) \}").Select(m => m.Groups[1].Value.Trim()).ToList();
+        Assert.Equal(["GridLength.Auto", "new GridLength(KillerPDF.Controls.SignDialogLayout.ColumnGap)", "new GridLength(1, GridUnitType.Star)"], columns);
+        Assert.Contains("Grid.SetColumn(output, 2)", row.Value);
+        Assert.DoesNotContain("SignDialogLayout.Columns(allow, output)", dialog);
     }
 
     private static double Left(string thickness) =>

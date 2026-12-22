@@ -180,7 +180,7 @@ namespace KillerPDF
             var rows = new StackPanel();
             rows.Children.Add(Label(L("Str_Protect_Method")));
             rows.Children.Add(KillerPDF.Controls.SignDialogLayout.Columns(passwords, recipients));
-            rows.Children.Add(KillerPDF.Controls.SignDialogLayout.Columns(allow, output));
+            rows.Children.Add(SaveRow(allow, output));
             var scroll = new ScrollViewer
             {
                 Content = rows,
@@ -190,6 +190,23 @@ namespace KillerPDF
             body.Children.Add(scroll);
             Content = DialogFrame.Frame(this, Owner, "KillerPDF - " + L("Str_Protect_Name"),
                 () => { DialogResult = false; Close(); }, body);
+        }
+
+        // Allow keeps its own width; where the copy goes takes the rest of the row, so a long path shows
+        // more of itself than the top row's right column would allow.
+        private static Grid SaveRow(FrameworkElement allow, FrameworkElement output)
+        {
+            var grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(KillerPDF.Controls.SignDialogLayout.ColumnGap) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            allow.VerticalAlignment = VerticalAlignment.Top;
+            output.VerticalAlignment = VerticalAlignment.Top;
+            Grid.SetColumn(allow, 0);
+            Grid.SetColumn(output, 2);
+            grid.Children.Add(allow);
+            grid.Children.Add(output);
+            return grid;
         }
 
         private string DefaultOutputPath()
