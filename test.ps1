@@ -2,7 +2,8 @@
 # test.ps1 - the test steps that used to run inside release.ps1, and nothing else.
 # Runs the engine unit tests and the host-safe desktop unit tests on the committed source, then
 # writes test-results\engine.trx, desktop.trx and source.json. release.ps1 runs no tests: it takes
-# these results only when source.json names the exact commit and version being released.
+# these results only when source.json names the exact commit and version being released. After a
+# docs-only commit it keeps the passing results and stamps them for the new commit in seconds.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
@@ -22,6 +23,15 @@ try {
 $versionNode = ([xml](Get-Content -Raw (Join-Path $root 'KillerPDF.csproj'))).SelectSingleNode('//FileVersion')
 if (-not $versionNode) { Fail 'FileVersion is missing from KillerPDF.csproj.' }
 $version = $versionNode.InnerText.Trim()
+
+# Passing results stand when every commit since them touched only docs. Running test.ps1 again on the
+# commit that was tested always runs the tests.
+$carried = if ($dirty) { $null } else { Get-ReleaseCarriedResult -Repository $root -ResultsDirectory $results -Head $head -Version $version }
+if ($carried) {
+    Write-ReleaseValidationRecord (Join-Path $results 'source.json') $carried
+    Write-Host "`nGREEN: only docs changed since $($carried.TestedCommit.Substring(0, 7)), so its results stand for $($head.Substring(0, 7)) and no tests ran. release.ps1 will use them." -ForegroundColor Green
+    exit 0
+}
 
 # Old results never count for a new run.
 if (Test-Path -LiteralPath $results) { Remove-Item -LiteralPath $results -Recurse -Force }

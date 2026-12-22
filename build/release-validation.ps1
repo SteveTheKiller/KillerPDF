@@ -59,6 +59,36 @@ function Assert-ReleaseTestResult([string]$Path,[string]$AssemblyName) {
     }
 }
 
+# Files no test and no build reads: the website, the README, corpus and benchmark reports, and the
+# guide. Anything not listed here needs a test run. Test-DocsOnlyResults.ps1 checks this list against
+# the files the tests really read.
+function Test-ReleaseDocsOnlyPath([string]$Path) {
+    if($Path -match '\.(cs|xaml|csproj|props|targets|resx|ps1)$'){return $false}
+    if($Path -in @('pdf-landing/help.html','pdf-landing/kp-i18n.js','pdf-landing/shortcuts.generated.js')){return $false}
+    return $Path -match '^(pdf-landing|docs|validation)/' -or
+        $Path -in @('README.md','CONTRIBUTING.md','TRANSLATING.md','KillerPDF.pdf')
+}
+
+# Returns the record that lets passing results stand for $Head, or nothing when the tests have to run.
+function Get-ReleaseCarriedResult([string]$Repository,[string]$ResultsDirectory,[string]$Head,[string]$Version) {
+    try {
+        $record=[IO.File]::ReadAllText((Join-Path $ResultsDirectory 'source.json'))|ConvertFrom-Json
+        # Results carried once already are still measured from the commit the tests ran on.
+        $tested=if($record.PSObject.Properties['TestedCommit']){[string]$record.TestedCommit}else{[string]$record.Commit}
+        if($record.Dirty -isnot [bool] -or $record.Dirty -or $record.Version -cne $Version){return}
+        if($tested -cnotmatch '^[0-9a-f]{40}$' -or $tested -ceq $Head){return}
+        Assert-ReleaseTestResult (Join-Path $ResultsDirectory 'engine.trx') 'KillerPdf.Engine.Tests.dll'
+        Assert-ReleaseTestResult (Join-Path $ResultsDirectory 'desktop.trx') 'KillerPDF.Tests.dll'
+        & git -C $Repository merge-base --is-ancestor $tested $Head|Out-Null
+        if($LASTEXITCODE -ne 0){return}
+        # Without --no-renames, code moved into a docs folder would show only its new path.
+        $changed=@(& git -C $Repository diff --name-only --no-renames $tested $Head)
+        if($LASTEXITCODE -ne 0 -or @($changed|Where-Object{!(Test-ReleaseDocsOnlyPath $_)}).Count){return}
+        $finished=if($record.Finished -is [DateTime]){$record.Finished.ToString('o')}else{[string]$record.Finished}
+        return @{Commit=$Head;TestedCommit=$tested;Version=$Version;Dirty=$false;Finished=$finished}
+    } catch {return}
+}
+
 function Get-ReleaseValidationFiles([string]$PublishDirectory,[string]$Version) {
     foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe',
         'KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF.apk',

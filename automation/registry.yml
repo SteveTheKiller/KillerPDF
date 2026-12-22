@@ -28,6 +28,13 @@ scripts:
     outputs: Synthetic files and behavioral assertions.
     failure_behavior: Throw on an incorrect reuse or rejection.
     mutates: temporary-fixture-files-only
+  docs_only_results_tests:
+    path: build/Test-DocsOnlyResults.ps1
+    purpose: Verify that test.ps1 keeps passing results after docs-only commits and runs everything after any other change.
+    inputs: Fresh EvidenceRoot outside the repository; stand-in dotnet that always fails.
+    outputs: Throwaway git repository, synthetic results and behavioral assertions.
+    failure_behavior: Throw when code changes keep old results, docs changes lose them, or a test reads a file listed as docs.
+    mutates: temporary-fixture-files-only
   release_options_tests:
     path: build/Test-ReleaseOptions.ps1
     purpose: Execute release reuse and Store-skip flow against synthetic packages and modeled external boundaries.
