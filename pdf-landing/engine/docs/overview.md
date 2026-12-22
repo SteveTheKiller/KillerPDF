@@ -32,17 +32,17 @@ Use the task guides in the tabs above when you already know what you need to do.
 - ICC color management: float32 page rendering, monitor-profile output, a bundled working CMYK profile, and printer proofing with all four rendering intents, black-point compensation, paper and black simulation, overprint simulation, and gamut warnings
 - Picture editing: move, resize, and remove placed images, detached image assets, and rectangle or color-area pixel selection and extraction
 - Repair and lossless optimization plans, preflight, accessibility, and print-production reports
-- PDF/UA-1 checks against the 31 Matterhorn Protocol checkpoints, with each failure named by its condition ID
+- PDF/UA-1 checks against the 31 Matterhorn Protocol checkpoints and PDF/UA-2 checks against its machine rules, with each failure named by its condition or rule ID
 - Imposition, headers, footers, Bates numbering, calibrated measurement, layers, attachments, and structural comparison
 - Structural diagnostics, bounded parsing, implementation limits, and round-trip validation
 
 ## Project scale
 
-| Measure | Version 1.9.0 |
+| Measure | Version 2.0.1 |
 | --- | --- |
-| Engine source files | 386 |
-| Physical C# lines | 130,218 |
-| Engine tests | 6,427 |
+| Engine source files | 532 |
+| Physical C# lines | 177,528 |
+| Engine tests | 13,632 |
 | Corpus PDFs | 47,024 |
 
 ## A real library boundary

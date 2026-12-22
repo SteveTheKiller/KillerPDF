@@ -10,7 +10,7 @@ The public API is organized by PDF responsibility. Start with high-level documen
 | `KillerPdf.Engine.Authoring` | Create documents, page content, resources, annotations, forms, navigation, and conformance structures |
 | `KillerPdf.Engine.Editing` | Append byte-preserving revisions to existing documents |
 | `KillerPdf.Engine.Writing` | Deterministic rewrites, incremental update options, and output sanitization |
-| `KillerPdf.Engine.Diagnostics` | Bounded structural inspection and diagnostics |
+| `KillerPdf.Engine.Diagnostics` | Bounded structural inspection, preflight, accessibility, and PDF/UA checks |
 | `KillerPdf.Engine.Validation` | Deterministic reopen and round-trip verification |
 | `KillerPdf.Engine.Security` | Password authentication, permissions, encryption options, and security handlers |
 | `KillerPdf.Engine.Signing` | Signature creation, discovery, verification, certification, and revision analysis |
@@ -59,6 +59,23 @@ The public API is organized by PDF responsibility. Start with high-level documen
 | Rewrite deterministically | `PdfDocumentWriter.Write` |
 | Validate a rewrite | `PdfRoundTripValidator.Validate` |
 | Read and verify signatures | `PdfSignatureReader`, `PdfSignatureVerifier`, and `PdfSignatureInspection` |
+| Sign a PDF | `PdfDetachedSignatureWriter.Sign` |
+| Encrypt an existing PDF | `PdfDocumentEncryptionWriter` |
+| Read what a form button does | `PdfLinkReader.ReadButtonSteps` |
+| Exchange form data as FDF or XFDF | `PdfFdfFormData` and `PdfXfdfFormData` |
+| Read or convert XFA forms | `PdfXfaReader` and `PdfXfaAcroFormConverter` |
+| Fill a form from data records | `PdfDataMerge.RunFormBatch` |
+| Read comments, attachments, and layers | `PdfCommentReader`, `PdfAttachmentReader`, and `PdfOptionalContentReader` |
+| Read measurements | `PdfMeasurementAnnotationReader.Read` |
+| Extract a table | `PdfTableExtractor.Extract` |
+| Recognize text in a scan | `PdfOcrPageRecognizer` and `PdfOcrSearchableTextWriter` |
+| Turn, scale, or mirror pages | `PdfPageTransformer.Transform` |
+| Split a PDF | `PdfDocumentSplitter.Split` |
+| Arrange pages on printed sheets | `PdfImpositionExporter.Build` |
+| Add headers, footers, or Bates numbers | `PdfPageFurnitureWriter.Apply` and `PdfBatesNumbering` |
+| Compare the structure of two PDFs | `PdfStructuralComparison.Compare` |
+| Check accessibility | `PdfAccessibilityInspector.Inspect` |
+| Fold earlier revisions into one | `PdfRevisionConsolidation.Consolidate` |
 
 ## High-level before low-level
 

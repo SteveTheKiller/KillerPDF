@@ -77,7 +77,7 @@ These readers return stable, high-level records with decoded text and normalized
 
 ## Read form fields
 
-Form widgets are read one page at a time. Each result includes the fully qualified field name, field type, current value, flags, options, and normalized page coordinates.
+Form widgets are read one page at a time. Each result includes the fully qualified field name, field type, current value, flags, options, push button caption, and normalized page coordinates.
 
 ```csharp
 IReadOnlyList<PdfPageInformation> pages = PdfPageInformation.Read(document);
@@ -94,6 +94,25 @@ for (int pageIndex = 0; pageIndex < pages.Count; pageIndex++)
 ```
 
 An empty page returns an empty list. Page indexes are zero-based.
+
+## Read what a form button does
+
+`PdfLinkReader.ReadButtonSteps` lists what pressing a push button asks for, in order, without carrying any of it out:
+
+```csharp
+var actions = new PdfLinkReader(document);
+
+foreach (PdfFormWidgetInfo widget in PdfFormWidgetReader.ReadPage(document, 0))
+{
+    if (widget.FieldKind != PdfFormFieldKind.Button)
+        continue;
+
+    foreach (PdfFormButtonStep step in actions.ReadButtonSteps(widget.PageIndex, widget.AnnotationIndex))
+        Console.WriteLine($"{widget.Caption}: {step.Kind} ({step.ActionType})");
+}
+```
+
+A step can open a link, go to a page, or reset form fields. `Uri` holds the link exactly as the file stores it, so check it before you open it. `PageIndex` is the zero-based page to go to, and `Fields` names the fields that return to their default values. Scripts, form submission, and other actions the engine does not describe come back as `Unsupported`. A button with no action returns an empty list. An action chain longer than 64 steps ends with an `Unsupported` step.
 
 ## Extract text and render pages
 

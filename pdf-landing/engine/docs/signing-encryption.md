@@ -41,7 +41,7 @@ byte[] protectedPdf = new PdfDocumentBuilder()
     .Build();
 ```
 
-A recipient opens the file with `PdfDocument.Open(bytes, certificateWithPrivateKey)`. To protect an existing document, use `PdfDocumentEncryptionWriter`, which rewrites it with AES-256 passwords or certificate encryption, replaces any source encryption, and refuses a signed document unless you allow signature invalidation.
+A recipient opens the file with `PdfDocument.Open(bytes, certificateWithPrivateKey)`. When the private key stays outside the certificate, such as on a smart card, call `PdfDocument.OpenWithCompatibilityRecovery(bytes, certificate, recipientKey)`, where `recipientKey` is a callback that returns the `RSA` key. The engine asks for the key only after it finds a recipient entry for that certificate, and your application disposes the key after the call. To protect an existing document, use `PdfDocumentEncryptionWriter`, which rewrites it with AES-256 passwords or certificate encryption, replaces any source encryption, and refuses a signed document unless you allow signature invalidation.
 
 ## Open encrypted input
 
@@ -60,7 +60,7 @@ Honor the authenticated permission set in your application workflow. An owner pa
 `PdfDetachedSignatureWriter` prepares the PDF signature revision and calls your application back to produce the detached CMS value. Your application owns certificate selection, private-key access, and trust configuration. Set `RequestTimestamp` on `PdfSignatureOptions` to have the engine request an RFC 3161 timestamp from `TimestampServerUrl`, or from a caller-supplied `TimestampTransport`, and verify the token before embedding it. Signing keeps the source cross-reference format and can place a visible appearance on an existing signature widget.
 
 ```csharp
-using KillerPdf.Engine.Authoring;
+using System.Security.Cryptography.Pkcs;
 using KillerPdf.Engine.Signing;
 
 var options = new PdfSignatureOptions
@@ -70,9 +70,16 @@ var options = new PdfSignatureOptions
     Reason = "Approved",
     DigestMethod = PdfSignatureDigestMethod.Sha256
 };
+
+byte[] signed = PdfDetachedSignatureWriter.Sign(document, content =>
+{
+    var cms = new SignedCms(new ContentInfo(content.ToArray()), detached: true);
+    cms.ComputeSignature(new CmsSigner(signerCertificate));
+    return cms.Encode();
+}, options);
 ```
 
-Use the `Sign` overload that matches your certificate and CMS provider. Do not copy a private key into the PDF or into application logs.
+`Sign` passes the bytes to sign to your callback and embeds the CMS value it returns. This example uses `SignedCms` from the `System.Security.Cryptography.Pkcs` package, and any CMS provider that produces a detached signature works the same way. Do not copy a private key into the PDF or into application logs.
 
 ## Read and verify signatures
 

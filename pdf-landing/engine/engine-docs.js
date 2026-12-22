@@ -446,7 +446,7 @@
     if (lang === 'en' || !/^[a-z]{2}(-[a-z]{2})?$/.test(lang)) return;
     var script = document.createElement('script');
     script.async = false;
-    script.src = './docs-i18n/' + lang + '.js?v=8';
+    script.src = './docs-i18n/' + lang + '.js?v=9';
     script.onload = applyDocsL10n;
     document.body.appendChild(script);
   }

@@ -155,8 +155,11 @@ To cut an area instead of copying it, `SampleFillColor` takes the mean sRGB colo
 byte[] updated = new PdfIncrementalPageEditor(document)
     .SetTextFieldValue("Customer.Name", "Ada Lovelace")
     .SetCheckBoxValue("Terms.Accepted", true)
+    .ClearChoiceFieldValue("Customer.Country")
     .Build();
 ```
+
+`SetChoiceFieldValue` selects one option in a combo box or list box, and `ClearChoiceFieldValue` leaves the field with nothing selected. `ResetFormField` restores a field's default value.
 
 ## Edit annotations
 
@@ -170,7 +173,7 @@ byte[] updated = editor
     .Build();
 ```
 
-The annotation editor supports text notes, text markup, free text, lines, shapes, ink, image stamps, redaction marks, file attachments, and links.
+The annotation editor supports text notes, text markup, free text, lines, shapes, ink, text and image stamps, carets, measurements, redaction marks, file attachments, and links.
 
 ## Remove, rewrite, and optimize
 
@@ -178,15 +181,17 @@ Some edits change the page content itself:
 
 | Task | Start with |
 | --- | --- |
-| Permanently remove text, images, annotations, and fields under reviewed areas, then verify the result | `PdfRedactionSearch` and `PdfContentRedaction` |
+| Permanently remove text, images, drawings, annotations, and fields under reviewed areas, then verify the result | `PdfRedactionSearch` and `PdfContentRedaction` |
 | Rewrite a line of page text in place | `PdfTextLineEditor` |
 | Move a line or an area of text | `PdfTextMover` |
 | Preview and apply lossless optimization or selective removal | `PdfOptimizer` |
 | Flatten form fields | `PdfFormFlattener` |
 | Paint annotations into the page | `PdfAnnotationFlattener` |
 | Export to HTML, Markdown, JSON, Word, Excel, or PowerPoint formats | `PdfStructuredExport` |
+| Turn, scale, or mirror pages in place | `PdfPageTransformer` |
+| Fold earlier revisions into one so removed content is not left behind | `PdfRevisionConsolidation` |
 
-Redaction and optimization write a new full rewrite, so they invalidate existing signatures unless you plan for that. Incremental edits keep earlier revisions in the file, so they are not a way to erase data.
+Redaction and optimization write the whole file again, which invalidates existing signatures, so both refuse a signed document unless you set `AllowSignatureInvalidation`. Incremental edits keep earlier revisions in the file, so they are not a way to erase data. `PdfRevisionConsolidation.Consolidate` folds those revisions into one, but it returns a signed file unchanged.
 
 ## Import safely
 
