@@ -1125,14 +1125,20 @@ namespace KillerPDF.Controls
                 // Just under the field, aligned to its left edge (clamped inside the pane); flips
                 // above the field when it sits at the bottom. Re-run on scroll/zoom and on the
                 // bar's own size changes so it rides with the box instead of hanging in space.
+                // Placed by the size its controls need: its ActualWidth is only what is left of the
+                // pane beside its margin, so a bar cut off at the edge would look like it fits. One
+                // wider than the pane starts at the left edge and loses its last controls.
+                Size full = default;
                 void Reposition()
                 {
                     if (_formSizeBar != bar || _activeFormTb is null) return;
                     try
                     {
-                        double barW = bar.ActualWidth  > 0 ? bar.ActualWidth  : 160;
-                        double barH = bar.ActualHeight > 0 ? bar.ActualHeight : 34;
-                        var below = _activeFormTb.TranslatePoint(new Point(0, _activeFormTb.ActualHeight), g);
+                        double barW = full.Width, barH = full.Height;
+                        // The pages never mirror, but the pane does in a right-to-left language, so there
+                        // the field's right edge is the one the bar starts from.
+                        double start = g.FlowDirection == _activeFormTb.FlowDirection ? 0 : _activeFormTb.ActualWidth;
+                        var below = _activeFormTb.TranslatePoint(new Point(start, _activeFormTb.ActualHeight), g);
                         double x = Math.Max(0, Math.Min(below.X, g.ActualWidth - barW));
                         double y = below.Y + 4;
                         if (y + barH > g.ActualHeight)
@@ -1145,8 +1151,10 @@ namespace KillerPDF.Controls
                 Panel.SetZIndex(bar, 100);
                 KillerPDF.Presentation.ViewportOcclusion.SetOccludes(bar, true);
                 g.Children.Add(bar);
+                bar.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));   // before it has a margin
+                full = bar.DesiredSize;
                 Reposition();
-                bar.SizeChanged += (_, _) => Reposition();   // the first real measure replaces the estimate
+                bar.SizeChanged += (_, _) => Reposition();   // the pane became too narrow for it here
                 _formBarScrollHook = (_, _) => Reposition();
                 PagePreviewPanel.ScrollChanged += _formBarScrollHook;
 
