@@ -120,6 +120,36 @@ namespace KillerPDF.Screens.Tests
             Assert.Null(Marks.NameOnComments);
         }, language: language);
 
+        // Text added to a highlight or a drawing is new, so it gets the name. Text that was there keeps what it had.
+        [Fact]
+        public Task TextAddedToAMarkGetsTheNameThatIsSet() => Phone.Run(async phone =>
+        {
+            var metadata = new PdfAnnotationMetadata { CreationDate = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero), Flags = PdfAnnotationFlags.Print | PdfAnnotationFlags.Locked };
+            byte[] bytes = new PdfIncrementalAnnotationEditor(PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage().Build()))
+                .AddHighlight(0, 72, 700, 100, 14, annotationMetadata: metadata)
+                .AddHighlight(0, 72, 650, 100, 14)
+                .AddHighlight(0, 72, 600, 100, 14, "Old words")
+                .AddHighlight(0, 72, 550, 100, 14, annotationMetadata: new PdfAnnotationMetadata { Author = "Somebody" }).Build();
+            await Open(phone, "Marks.pdf", bytes);
+            async Task Say(int index)
+            {
+                var mark = PdfCommentReader.Read(phone.App.Reading!.File.Document, includeMarkupWithoutText: true)[index];
+                await phone.App.Viewer!.Change(f => Marks.Comment(f, mark, "Words", Marks.NameOnComments));
+                await phone.Done();
+            }
+            await Say(1);   // no name set yet
+            Settings.Set(Services.CommentName.OwnSetting, "Reviewer 2");
+            foreach (int index in new[] { 0, 2, 3 }) await Say(index);
+
+            var marks = PdfCommentReader.Read(phone.App.Reading!.File.Document);
+            Assert.All(marks, mark => Assert.Equal("Words", mark.Contents));
+            Assert.Equal(["Reviewer 2", null, null, "Somebody"], marks.Select(mark => mark.Author));
+            // Only the name is added: when the mark was made and what may be done to it stay.
+            string file = System.Text.Encoding.Latin1.GetString(phone.App.Reading!.File.Bytes);
+            Assert.Contains("D:20260102030405", file);
+            Assert.Matches(@"/F\s+132\b", file);
+        });
+
         // A comment made on Windows or Linux on text that runs over a page break is a highlight on each page.
         [Fact]
         public Task ACommentOverAPageBreakIsOneComment() => Phone.Run(async phone =>

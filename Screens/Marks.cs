@@ -237,11 +237,17 @@ namespace KillerPDF.Screens
         /// <summary>Takes out the comment a mark belongs to, with its marks on other pages.</summary>
         internal static byte[] RemoveComment(PdfFile file, PdfCommentInfo mark) => Remove(file, Whole(file, mark));
 
-        /// <summary>Gives the comment a mark belongs to a new text, on every page it is on.</summary>
-        internal static byte[] Comment(PdfFile file, PdfCommentInfo mark, string text)
+        /// <summary>Gives the comment a mark belongs to a new text, on every page it is on. The author is for a mark
+        /// that has neither text nor a name yet.</summary>
+        internal static byte[] Comment(PdfFile file, PdfCommentInfo mark, string text, string? author = null)
         {
             var editor = new PdfIncrementalAnnotationEditor(file.Document);
-            foreach (var part in Whole(file, mark)) editor.SetAnnotationContentsAt(part.PageIndex, part.AnnotationIndex, text.Length == 0 ? null : text);
+            foreach (var part in Whole(file, mark))
+            {
+                editor.SetAnnotationContentsAt(part.PageIndex, part.AnnotationIndex, text.Length == 0 ? null : text);
+                if (author != null && text.Length > 0 && string.IsNullOrWhiteSpace(part.Contents) && string.IsNullOrWhiteSpace(part.Author))
+                    editor.SetAnnotationAuthorAt(part.PageIndex, part.AnnotationIndex, author);
+            }
             return KillerPdf.Engine.Writing.PdfRevisionConsolidation.Consolidate(editor.Build());
         }
 

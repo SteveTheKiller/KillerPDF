@@ -826,7 +826,7 @@ namespace KillerPDF.Screens
             }
             if (file.CanMark && Marks.At(file, page, at, Slop(slot)) is { } mark)
                 MarkCards.Mark(_app, mark,
-                    text => Change(f => Marks.Comment(f, mark, text)),
+                    text => Change(f => Marks.Comment(f, mark, text, Marks.NameOnComments)),
                     () => Change(f => Marks.RemoveComment(f, mark)));
             // As on Windows, a mark that lies on a link comes first.
             else if (Marks.LinkAt(file, page, at, Slop(slot)) is { } link)

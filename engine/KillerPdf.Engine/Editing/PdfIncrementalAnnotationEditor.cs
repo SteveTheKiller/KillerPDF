@@ -203,6 +203,18 @@ public sealed class PdfIncrementalAnnotationEditor
         return this;
     }
 
+    /// <summary>Changes an annotation's author by page-array position and leaves its flags, subject and dates as
+    /// they are.</summary>
+    public PdfIncrementalAnnotationEditor SetAnnotationAuthorAt(
+        int pageIndex, int annotationIndex, string author)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(author);
+        PendingRemoval target = FindIndexedUpdateTarget(pageIndex, annotationIndex);
+        _updates.Add(new PendingAnnotationUpdate(target.PageIndex, target.Name,
+            target.Reference, target.Dictionary, false, null, false, null, false, Author: author));
+        return this;
+    }
+
     /// <summary>Changes the standard icon of a file-attachment annotation.</summary>
     public PdfIncrementalAnnotationEditor SetFileAttachmentIconAt(
         int pageIndex, int annotationIndex, PdfFileAttachmentIcon icon)
@@ -2240,6 +2252,7 @@ public sealed class PdfIncrementalAnnotationEditor
                     foreach ((string key, PdfObject value) in values)
                         entries[Name(key)] = value;
                 }
+                if (change.Author is not null) entries[Name("T")] = UnicodeString(change.Author);
                 if (change.StripLinkAppearance)
                 {
                     entries.Remove(Name("AP"));
@@ -4575,7 +4588,8 @@ public sealed class PdfIncrementalAnnotationEditor
         bool UpdateFileAttachmentIcon = false,
         PdfFileAttachmentIcon FileAttachmentIcon = PdfFileAttachmentIcon.Paperclip,
         bool UpdateFileAttachment = false,
-        PdfIndirectReference? FileSpecification = null);
+        PdfIndirectReference? FileSpecification = null,
+        string? Author = null);
     private sealed record EditorFontBinding(
         PdfName Resource, PdfIndirectReference Type0Reference, EmbeddedFontUsage Usage);
     private sealed record ResolvedValue(
