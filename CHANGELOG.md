@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, setup and in-app updates no longer stop with "The requested installation folder is invalid" because of an extra, missing or changed file in KillerPDF's folder. Setup keeps your files, replaces damaged KillerPDF files, and names what's in the way if it still can't go on (#577).
 - Redacting text in a table no longer asks to replace the page with an image because of the table's straight lines, frames and shaded rows. They're cut at the edge of the marked area, and a line or frame that only runs near or around it is left alone (#576).
 - On Android, touching a radio button in a form picks it. Before, nothing happened.
+- On Android, Clear all Data also deletes the app's copy of the certificate file you signed with.
 - On Windows, the file picker's icon view no longer downloads pictures that OneDrive keeps online. It also turns phone photos the right way up and shows sharper pictures.
 - On Linux, a picture too thin or too large to shrink no longer opens an error window when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
 - On Windows, a fast spin of the mouse wheel scrolls pages, lists and dialogs the whole way, instead of losing turns while KillerPDF is busy. Each turn also moves lists and dialogs further.
@@ -31,6 +32,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, the page view and page list follow KDE's wheel setting, drags start at the distance set on the desktop, and long tab titles stay still when the desktop has animations off.
 - On Linux, the rows of the tray icon's menu have pictures.
 - On Linux, the KillerPDF name has the same raised lettering as on Windows.
+
+### Added
+
+- On Android, About links to the privacy policy.
 
 ## [2.0.1] - 2026-12-21
 

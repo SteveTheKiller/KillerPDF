@@ -45,7 +45,10 @@ namespace KillerPDF.Screens
         /// <summary>Done when the signature asked for last is in the file and saved, or failed.</summary>
         internal Task Signing { get; private set; } = Task.CompletedTask;
 
-        private string Kept => Path.Combine(App.Host.DataFolder, "signing.pfx");
+        private string Kept => KeptIn(App.Host);
+
+        /// <summary>Where the app keeps its copy of the certificate file that was picked last.</summary>
+        internal static string KeptIn(Host host) => Path.Combine(host.DataFolder, "signing.pfx");
 
         private void Build()
         {

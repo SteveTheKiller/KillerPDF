@@ -376,6 +376,9 @@ namespace KillerPDF.Screens
         /// <summary>Set to "1" when opened documents are not remembered (desktop NoRecent).</summary>
         internal const string NoRecent = "NoRecent";
 
+        /// <summary>What Clear all Data is doing, to wait for.</summary>
+        internal Task Clearing { get; private set; } = Task.CompletedTask;
+
         internal SettingsPage(AppView app) : base(app) => Fill();
 
         private void Fill()
@@ -396,7 +399,7 @@ namespace KillerPDF.Screens
                 if (on) { Recents.Clear(); Views.Clear(); }
             });
 
-            var clear = K.Button(K.Text(W["ClearAllData"], 16, "WarnBrush", TextWrapping.NoWrap), W["ClearAllData"], () => _ = ClearAll(), 48);
+            var clear = K.Button(K.Text(W["ClearAllData"], 16, "WarnBrush", TextWrapping.NoWrap), W["ClearAllData"], () => Clearing = ClearAll(), 48);
             clear.Margin = new(0, 24, 0, 0);
             clear.Padding = new(16, 0);
             (clear.BorderBrush, clear.BorderThickness) = (K.P["WarnBrush"], new(1));
@@ -409,6 +412,9 @@ namespace KillerPDF.Screens
             // As on Windows: the settings and the downloaded OCR languages go, the PDFs stay.
             if (!await Dialogs.Ask(App, W["ClearAllData"], W["ClearDataConfirm"], "trash", W["ClearAllData"])) return;
             Settings.Clear();
+            // Which certificate file was picked is a setting, so without this the key would stay with nothing to find it by.
+            try { File.Delete(SignPage.KeptIn(App.Host)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { App.Host.Log(ex); }
             try { if (Directory.Exists(OcrLanguages.Folder(App.Host))) Directory.Delete(OcrLanguages.Folder(App.Host), recursive: true); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { App.Host.Log(ex); }
             App.Close(this);

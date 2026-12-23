@@ -72,6 +72,23 @@ namespace KillerPDF.Screens.Tests
         });
 
         [Fact]
+        public Task ClearAllDataTakesTheKeptCertificateToo() => Phone.Run(async phone =>
+        {
+            await Open(phone);
+            await FromFile(phone, Signer(phone));
+            string kept = Path.Combine(phone.Host.DataFolder, "signing.pfx");
+            Assert.True(File.Exists(kept));
+            var settings = new SettingsPage(phone.App);
+            phone.App.Show(settings);
+            phone.Settle();
+            phone.Tap(phone.App.Kit.W["ClearAllData"]);
+            phone.Settle();
+            phone.Tap(phone.App.Kit.W["ClearAllData"]);   // the question's own button, over the page's
+            await settings.Clearing;
+            Assert.False(File.Exists(kept));
+        });
+
+        [Fact]
         public Task AKeyThePhoneKeepsSigns() => Phone.Run(async phone =>
         {
             var disk = await Open(phone);
