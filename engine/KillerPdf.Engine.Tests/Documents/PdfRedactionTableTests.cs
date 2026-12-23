@@ -29,6 +29,8 @@ public sealed class PdfRedactionTableTests
     [InlineData("0.9 g 50 395 510 14 re f")]
     [InlineData("0.9 g 0 0 350 792 re f")]
     [InlineData("0.9 g 350 0 262 792 re f")]
+    // A web page saved as a PDF: a white background that starts where its text does, two points inside the mark.
+    [InlineData("1 g 292 20 300 752 re f")]
     [InlineData("500 700 50 50 re 350 380 20 30 re f")]
     [InlineData("1 w 10 10 50 50 re 280 395 100 10 re S")]
     [InlineData("q 0 300 612 150 re W n 0.9 g 350 380 20 30 re f Q")]
