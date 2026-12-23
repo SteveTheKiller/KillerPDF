@@ -302,8 +302,7 @@ namespace KillerPDF.Controls
             double distance = lines < 0
                 ? PagePreviewPanel.ViewportHeight
                 : lines * 16.0;
-            PagePreviewPanel.ScrollToVerticalOffset(
-                PagePreviewPanel.VerticalOffset - e.Delta * (distance / 120.0));
+            ScrollPage(-e.Delta * (distance / 120.0));
         }
 
         // #196: horizontal scroll fed from the window's WM_MOUSEHWHEEL hook (WPF surfaces no
@@ -311,8 +310,17 @@ namespace KillerPDF.Controls
         internal void ScrollHorizontalExt(int delta)
         {
             if (!HasReadDocument || PagePreviewPanel.Visibility != Visibility.Visible) return;
-            PagePreviewPanel.ScrollToHorizontalOffset(
-                PagePreviewPanel.HorizontalOffset + delta * (48.0 / 120.0) * WheelScrollFactor);
+            ScrollPage(delta * (48.0 / 120.0) * WheelScrollFactor, sideways: true);
+        }
+
+        // Turns that arrive before the page is laid out again add up. Right after a zoom or a column change the
+        // extent can still measure as zero, and then the view settles the place itself.
+        private void ScrollPage(double pixels, bool sideways = false)
+        {
+            if ((sideways ? PagePreviewPanel.ScrollableWidth : PagePreviewPanel.ScrollableHeight) > 0)
+                KillerFamily.Controls.WheelScroll.By(PagePreviewPanel, pixels, sideways);
+            else if (sideways) PagePreviewPanel.ScrollToHorizontalOffset(PagePreviewPanel.HorizontalOffset + pixels);
+            else PagePreviewPanel.ScrollToVerticalOffset(PagePreviewPanel.VerticalOffset + pixels);
         }
 
         // Walks up the visual tree from the press's hit element to see if it landed on the scrollbar

@@ -38,6 +38,33 @@ public sealed class WheelScrollStartupTests
         Assert.Contains("WheelScroll.By(sv, -e.Delta, sideways: true);", strip);
     }
 
+    // SOURCE PIN: the viewer is not compiled into this project. The page view keeps its own distance a turn, 16 pixels a
+    // line or one screen, up, down and sideways.
+    [Fact]
+    public void ThePageViewCountsEveryTurnAtItsOwnDistance()
+    {
+        string zoom = ViewerSourcePin.Viewer("PdfViewer.Zoom.cs");
+        string wheel = ShellSource.Between(zoom, "private void ScrollWheel(", "internal void ScrollHorizontalExt(");
+        Assert.Contains("? PagePreviewPanel.ViewportHeight", wheel);
+        Assert.Contains(": lines * 16.0;", wheel);
+        Assert.Contains("ScrollPage(-e.Delta * (distance / 120.0));", wheel);
+        string sideways = ShellSource.Between(zoom, "internal void ScrollHorizontalExt(", "private void ScrollPage(");
+        Assert.Contains("ScrollPage(delta * (48.0 / 120.0) * WheelScrollFactor, sideways: true);", sideways);
+        string page = ShellSource.Between(zoom, "private void ScrollPage(", "// Walks up the visual tree");
+        Assert.Contains("KillerFamily.Controls.WheelScroll.By(PagePreviewPanel, pixels, sideways);", page);
+    }
+
+    // What the page view hands over: a wheel turn at three lines, then two small touchpad steps, before one layout.
+    [Fact]
+    public void TurnsAndTouchpadStepsAddUpBeforeALayout() => OnSta(() =>
+    {
+        var view = new ScrollViewer { Content = new Border { Height = 5000 } };
+        Layout(view);
+        foreach (double pixels in new[] { 48.0, 48.0, 2.8, 2.8 }) WheelScroll.By(view, pixels);
+        Layout(view);
+        Assert.Equal(101.6, view.VerticalOffset, 3);
+    });
+
     [Fact]
     public void ThreeTurnsBeforeALayoutMoveAPixelScrolledListThreeSteps() => OnSta(() =>
     {
