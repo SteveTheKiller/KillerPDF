@@ -416,6 +416,7 @@
 <tr><td data-i18n="pt_90">Image</td><td data-i18n="pt_91">Pasted or imported raster, freely resized</td></tr>
 <tr><td data-i18n="pt_mx_1">Measurement</td><td data-i18n="pt_mx_2">Dimension line, polyline or polygon with its scale, written to the file as a real PDF measurement annotation and never flattened</td></tr>
 </table>
+<p data-i18n="pt202_comment_name">A new comment has an author only when there is a name to write. With no author chosen, the annotation has no such entry. The command line writes one only with <code>--author</code>.</p>
 <h3 id="arrange-comb-signatures" data-i18n="pt195_marks_h">Arrange, comb fields &amp; the signature editor</h3>
 <p data-i18n="ph195_arrange">With several marks selected, <b>Arrange</b> on the card lines them up by their left, center, right, top, middle or bottom edges, spaces them evenly or steps the gaps wider or closer, and gives them the same width, height or size. Text boxes and shapes resize; images and drawings keep their proportions and only move.</p>
 <p data-i18n="ph195_comb">Comb fields, the text fields printed as a row of boxes with one character each, edit like any other text: select, copy and paste across the cells, and change the font, size, style and color. <b>Recognize form fields</b> finds a row of three or more boxes as a comb.</p>
@@ -520,6 +521,9 @@
 <h3 id="encryption-is-stripped-at-open" data-i18n="pt_221">Encryption and permissions</h3>
 <p data-i18n="pt_222">The KillerPDF.Engine authenticates Standard Security revisions 2 through 6, including RC4, AES-128, AES-256 and crypt filters. It distinguishes user and owner authentication, exposes the document's operation permissions, and enforces those permissions at the high-level editing APIs. Authenticated documents can be updated incrementally or rewritten while preserving encryption; decryption is an explicit workflow rather than a prerequisite for every edit.</p>
 <p data-i18n="pt_244">The engine also encrypts a whole document as a rewrite, either with AES-256 passwords and permissions or for certificate recipients, and the desktop app opens certificate-encrypted files with a matching certificate from the Windows store.</p>
+<h3 id="signing-certifying-locking" data-i18n="pt202_sign_h">Signing, certifying and locking</h3>
+<p data-i18n="pt202_sign_1">A certifying signature writes a DocMDP permission, and a regular signature that locks the document writes a lock over every field. KillerPDF reads both before signing and says why a PDF can't take a signature. On the command line, <code>--certify</code> takes <code>none</code>, <code>forms</code> or <code>comments</code>, and <code>--lock</code> locks the document.</p>
+<p data-i18n="pt202_sign_2">The visible signature on the page and the one in the file come from the same drawing code. Arabic, Persian, Urdu, Hindi and Bengali text goes in as a picture, so it can't be selected. Saved looks are in <code>signature-looks.json</code> beside the saved signatures. Signing from the command line has no handwritten signature and no saved looks.</p>
 <h3 id="network-and-partial-reads" data-i18n="pt_126">Network and partial reads</h3>
 <p data-i18n="pt_127">UNC shares and the WSL <code>\\wsl$</code> 9P filesystem sometimes hand back partial reads, which the parser sees as a truncated file. Before opening anything on a network path, KillerPDF copies it to a local temp with a single read-to-EOF, then opens the complete copy - while keeping your original path for display and Save.</p>
 <h3 id="repair-works-on-a-copy" data-i18n="pt_128">Repair works on a copy</h3>
@@ -647,6 +651,7 @@
 <script src="landing-side-tabs.js?v=1"></script>
 <script src="kp-i18n.js?v=39"></script>
 <script src="kp-i18n-load.js?v=8"></script>
+<script src="kp-i18n-signing.js?v=1"></script>
 <script src="privacy-app-i18n.js?v=1"></script>
 <script src="privacy-i18n.js?v=1"></script>
 <script src="kp-i18n-privacy.js?v=1"></script>
