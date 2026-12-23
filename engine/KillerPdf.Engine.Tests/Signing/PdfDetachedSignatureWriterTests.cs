@@ -235,6 +235,33 @@ public sealed class PdfDetachedSignatureWriterTests
     }
 
     [Fact]
+    public void Sign_DrawsTheAppearanceTheCallerMade()
+    {
+        var picture = PdfImage.FromRgb(1, 1, new byte[] { 255, 0, 0 });
+        var face = new PdfFormXObject(120, 40, new PdfContentStreamBuilder().DrawImage(picture, 0, 0, 60, 40)
+            .SetFillRgb(0, 0, 1).Rectangle(60, 0, 60, 40).Fill());
+        PdfDocument signed = PdfDocument.Open(PdfDetachedSignatureWriter.Sign(
+            PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage(200, 100).Build()), _ => [1], new PdfSignatureOptions
+            {
+                ReservedSignatureSize = 16,
+                VisibleAppearance = new PdfSignatureAppearance { Left = 40, Bottom = 30, Width = 120, Height = 40, Form = face }
+            }));
+
+        var page = new KillerPdf.Engine.Rendering.PdfPageRenderer(signed).Render(0,
+            new KillerPdf.Engine.Rendering.PdfRenderOptions(200, 100));
+        (byte, byte, byte) At(int x, int y)
+        {
+            ReadOnlySpan<byte> pixel = page.Pixels.Span.Slice((y * 200 + x) * 4, 3);
+            return (pixel[2], pixel[1], pixel[0]);
+        }
+        Assert.Equal((255, 0, 0), At(70, 50));
+        Assert.Equal((0, 0, 255), At(130, 50));
+        Assert.Equal((255, 255, 255), At(20, 50));
+        Assert.Equal((255, 255, 255), At(100, 10));
+        Assert.True(Assert.Single(PdfSignatureReader.Read(signed)).HasValidByteRange);
+    }
+
+    [Fact]
     public void Sign_EnforcesUserPasswordFormPermissionsWhileOwnerBypasses()
     {
         byte[] existingAllowed = EncryptedSignatureDocument(

@@ -167,7 +167,9 @@ public static class PdfDetachedSignatureWriter
             : null;
         if (finalizeAppearances) new PdfPageRenderer(document).PersistRequestedFormAppearances(update);
         PdfIndirectReference? appearanceReference = options.VisibleAppearance is null
-            ? null : update.AddObject(BuildVisibleAppearance(options.VisibleAppearance));
+            ? null : update.AddObject(options.VisibleAppearance.Form is { } drawing
+                ? Editing.PdfIncrementalAnnotationEditor.ImportTypedAppearances(update, [drawing])[drawing]
+                : BuildVisibleAppearance(options.VisibleAppearance));
         PdfIndirectReference signatureReference = update.ReserveObject();
         update.KeepObjectDirect(signatureReference);
         update.SetObject(signatureReference,

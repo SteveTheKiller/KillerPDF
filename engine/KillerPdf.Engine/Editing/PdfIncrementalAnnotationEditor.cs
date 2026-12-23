@@ -3258,7 +3258,7 @@ public sealed class PdfIncrementalAnnotationEditor
         Math.Sqrt(Math.Pow(right.X - left.X, 2)
             + Math.Pow(right.Y - left.Y, 2));
 
-    private static Dictionary<PdfFormXObject, PdfStream> ImportTypedAppearances(
+    internal static Dictionary<PdfFormXObject, PdfStream> ImportTypedAppearances(
         PdfIncrementalUpdateBuilder update, IEnumerable<PdfFormXObject> appearances)
     {
         var imported = new Dictionary<PdfFormXObject, PdfStream>(ReferenceEqualityComparer.Instance);

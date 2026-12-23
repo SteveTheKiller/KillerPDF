@@ -87,4 +87,9 @@ public sealed record PdfSignatureAppearance
     public string Text { get; init; } = "Digitally signed";
     /// <summary>Gets the text size in PDF points.</summary>
     public double FontSize { get; init; } = 10;
+    /// <summary>
+    /// Gets the caller's own drawing, which fills the signature in place of the text and its frame.
+    /// It is drawn in unrotated page space, so a caller turns it for a page that is shown turned.
+    /// </summary>
+    public PdfFormXObject? Form { get; init; }
 }

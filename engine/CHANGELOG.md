@@ -23,6 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - `PdfSignatureInspectionEntry.Verdict` tells a signature that doesn't match its document from an intact one whose certificate isn't trusted, was revoked or isn't valid yet.
 - `PdfSignatureOptions.LockDocument` lets an approval signature lock every field and permit no later change, in a new field or a prepared one (#580).
+- `PdfSignatureAppearance.Form` takes a drawing of your own for a visible signature, with embedded fonts, pictures and lines, instead of the plain text appearance (#581).
 - `PdfIncrementalAnnotationEditor.SetAnnotationAuthorAt` changes only an annotation's author and keeps its flags, subject and dates.
 - `PdfDetachedSignatureWriter.RequestsFormAppearances` tells whether a form still has to be drawn, which rules out signing a document that is already signed.
 - `PdfContentRedaction.Analyze` has an overload with `removeOnly`, which plans for `PdfContentRedactionOptions.RemoveOnly`. Clearing an area leaves such shapes whole and still reports them.
