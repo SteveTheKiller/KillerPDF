@@ -397,7 +397,8 @@
     var dict = (lang === 'en') ? EN : (I18N[lang] || {});
     var pageName = window.location.pathname.split('/').pop();
     var titleKey = pageName === 'help.html' ? 'nav_help' :
-      (pageName === 'technical.html' ? 'nav_tech' : (pageName === 'about.html' ? 'nav_about' : null));
+      (pageName === 'technical.html' ? 'nav_tech' : (pageName === 'about.html' ? 'nav_about' :
+        (pageName === 'privacy.html' || pageName === 'privacy' ? 'pol_h' : null)));
     if (lang === 'en') document.title = englishTitle;
     else if (titleKey && dict[titleKey]) document.title = 'KillerPDF | ' + dict[titleKey];
     else if (!pageName || pageName === 'index.html') document.title = 'KillerPDF';
