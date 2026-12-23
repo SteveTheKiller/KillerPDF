@@ -103,7 +103,8 @@ namespace KillerPDF.Controls
 
         private async void LoadThumbnail(Dispatcher dispatcher)
         {
-            var image = await Task.Run(() => Services.ShellIcons.Thumbnail(FullPath, 32)).ConfigureAwait(false);
+            // Larger than the usual 32, for a scaled display and for the picker's larger icon sizes.
+            var image = await Task.Run(() => Services.ShellIcons.Thumbnail(FullPath, 96)).ConfigureAwait(false);
             if (dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) return;
             await dispatcher.InvokeAsync(() =>
             {

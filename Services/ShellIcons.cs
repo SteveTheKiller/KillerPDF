@@ -77,6 +77,14 @@ namespace KillerPDF.Services
         internal static bool CanThumbnail(string path) =>
             !string.IsNullOrEmpty(path) && ThumbExts.Contains(Path.GetExtension(path));
 
+        /// <summary>True when opening a file with these attributes downloads it first: OneDrive and other synced
+        /// folders list files that are not on this PC.</summary>
+        internal static bool IsOnlineOnly(FileAttributes attributes)
+        {
+            const FileAttributes RecallOnOpen = (FileAttributes)0x40000, RecallOnDataAccess = (FileAttributes)0x400000;
+            return (attributes & (FileAttributes.Offline | RecallOnOpen | RecallOnDataAccess)) != 0;
+        }
+
         /// <summary>Whether a thumbnail answer, image or none, is cached for this file as it is now.</summary>
         internal static bool HasThumbnailEntry(string path, int px)
         {
@@ -91,8 +99,11 @@ namespace KillerPDF.Services
         /// Picking an image from a list of generic type icons is guesswork, which is what this
         /// removes.
         ///
-        /// DecodePixelWidth is what makes it affordable: WPF decodes at the requested size instead
-        /// of loading a 40-megapixel photo into memory to draw it 32px wide. OnLoad caching closes
+        /// <paramref name="px"/> caps the longer side, and a photo comes back turned the way it was
+        /// taken: WPF ignores the tag a camera writes for that.
+        ///
+        /// Decoding at that size is what makes it affordable: WPF never loads a 40-megapixel
+        /// photo into memory to draw it 32px wide. OnLoad caching closes
         /// the file handle immediately - without it the picker keeps every previewed file locked,
         /// and the user cannot rename or delete what they just looked at. Frozen and cached by
         /// path so scrolling a folder decodes each file once.
@@ -105,6 +116,8 @@ namespace KillerPDF.Services
                 if (!CanThumbnail(path)) return null;
                 var file = new FileInfo(path);
                 if (!file.Exists) return null;
+                // Not remembered as having none: a download changes neither the time nor the size in the key.
+                if (IsOnlineOnly(file.Attributes)) return null;
                 string key = path + "|" + px + "|" + file.LastWriteTimeUtc.Ticks + "|" + file.Length;
                 lock (CacheGate)
                 {
@@ -123,10 +136,19 @@ namespace KillerPDF.Services
                 try
                 {
                     using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                    // The header alone, for the stored size and the way up; the pixels are read once, below.
+                    var frame = BitmapFrame.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+                    int width = frame.PixelWidth, height = frame.PixelHeight, turn = TurnOf(frame);
+                    stream.Position = 0;
                     var bmp = new BitmapImage();
                     bmp.BeginInit();
                     bmp.StreamSource = stream;
-                    bmp.DecodePixelWidth = px;
+                    // A picture already smaller than this keeps its size: made larger, it is only soft.
+                    if (Math.Max(width, height) > px)
+                    {
+                        if (width >= height) bmp.DecodePixelWidth = px;
+                        else bmp.DecodePixelHeight = px;
+                    }
                     bmp.CacheOption = BitmapCacheOption.OnLoad;
                     // Not IgnoreImageCache: it looks the picture up by its address, and with a stream, which
                     // has none, every decode throws. WPF keeps no copy of a picture read from a stream anyway.
@@ -134,6 +156,11 @@ namespace KillerPDF.Services
                     bmp.EndInit();
                     bmp.Freeze();
                     img = bmp;
+                    if (turn != 0)
+                    {
+                        img = new TransformedBitmap(bmp, new RotateTransform(turn));
+                        img.Freeze();
+                    }
                 }
                 catch { img = null; }
                 lock (CacheGate)
@@ -149,6 +176,20 @@ namespace KillerPDF.Services
             }
             catch { img = null; }   // unreadable, corrupt, or not really an image - fall back to the type icon
             return img;
+        }
+
+        /// <summary>The clockwise turn a photo's EXIF orientation asks for, in degrees. The mirrored
+        /// orientations answer 0: a flipped photo reads better than a sideways one.</summary>
+        private static int TurnOf(BitmapFrame frame)
+        {
+            // A PNG answers the question by throwing.
+            try
+            {
+                return frame.Metadata is BitmapMetadata tags && tags.GetQuery("/app1/ifd/{ushort=274}") is ushort way
+                    ? way switch { 3 => 180, 6 => 90, 8 => 270, _ => 0 }
+                    : 0;
+            }
+            catch { return 0; }
         }
 
         // key: full path - the places rail is a dozen entries, so per-path caching is cheap
