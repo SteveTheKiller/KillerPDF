@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF đã được cài đặt cho mọi người trên máy tính này. Hãy cập nhật bản cài đặt đó, hoặc gỡ cài đặt trước khi chọn cài đặt theo từng người dùng. KillerPDF sẽ không tạo hai bản cài đặt.</string>
   <string key="InvalidDirectory">Thư mục cài đặt không hợp lệ.</string>
   <string key="RegistrationFailed">Không thể đăng ký tích hợp Windows (mã thoát {0}).</string>
-  <string key="StillRunning">KillerPDF vẫn đang chạy. Hãy đóng ứng dụng, rồi chọn Cài đặt lần nữa.</string>
+  <string key="StillRunning">KillerPDF vẫn đang chạy. Hãy đóng ứng dụng, rồi chọn Cài đặt lần nữa. Nếu không thấy cửa sổ, hãy tìm biểu tượng gần đồng hồ hoặc khởi động lại máy tính.</string>
   <string key="StillOpen">KillerPDF vẫn đang mở. Hãy hoàn tất việc lưu hoặc đóng cửa sổ, rồi chọn Cài đặt lần nữa.</string>
   <string key="ChooseDirectory">Chọn một thư mục cài đặt.</string>
   <string key="DriveRoot">Không thể cài đặt KillerPDF trực tiếp vào thư mục gốc của ổ đĩa.</string>

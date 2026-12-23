@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF je že nameščen za vse uporabnike tega računalnika. Posodobite to namestitev ali jo odstranite, preden izberete namestitev za posameznega uporabnika. KillerPDF ne bo ustvaril dveh nameščenih kopij.</string>
   <string key="InvalidDirectory">Neveljavna namestitvena mapa.</string>
   <string key="RegistrationFailed">Integracije s sistemom Windows ni bilo mogoče registrirati (izhodna koda {0}).</string>
-  <string key="StillRunning">KillerPDF še vedno deluje. Zaprite ga, nato znova izberite Namesti.</string>
+  <string key="StillRunning">KillerPDF še vedno deluje. Zaprite ga, nato znova izberite Namesti. Če njegovega okna ne vidite, poiščite ikono ob uri ali znova zaženite računalnik.</string>
   <string key="StillOpen">KillerPDF je še vedno odprt. Dokončajte shranjevanje ali zaprite njegovo okno, nato znova izberite Namesti.</string>
   <string key="ChooseDirectory">Izberite namestitveno mapo.</string>
   <string key="DriveRoot">KillerPDF ni mogoče namestiti neposredno v koren pogona.</string>

@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF je již nainstalován pro všechny uživatele tohoto počítače. Aktualizujte tuto instalaci nebo ji před instalací pro jednoho uživatele odinstalujte. KillerPDF nevytvoří dvě nainstalované kopie.</string>
   <string key="InvalidDirectory">Neplatná instalační složka.</string>
   <string key="RegistrationFailed">Integraci s Windows se nepodařilo zaregistrovat (návratový kód {0}).</string>
-  <string key="StillRunning">KillerPDF je stále spuštěn. Zavřete jej a znovu zvolte Nainstalovat.</string>
+  <string key="StillRunning">KillerPDF je stále spuštěn. Zavřete jej a znovu zvolte Nainstalovat. Pokud jeho okno nevidíte, vyhledejte jeho ikonu vedle hodin nebo restartujte počítač.</string>
   <string key="StillOpen">KillerPDF je stále otevřený. Dokončete ukládání nebo zavřete jeho okno a znovu zvolte Nainstalovat.</string>
   <string key="ChooseDirectory">Vyberte instalační složku.</string>
   <string key="DriveRoot">KillerPDF nelze nainstalovat přímo do kořenové složky disku.</string>

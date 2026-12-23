@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF가 이미 이 컴퓨터의 모든 사용자용으로 설치되어 있습니다. 해당 설치를 업데이트하거나, 사용자별 설치를 선택하기 전에 제거하세요. KillerPDF는 설치된 사본을 두 개 만들지 않습니다.</string>
   <string key="InvalidDirectory">설치 폴더가 잘못되었습니다.</string>
   <string key="RegistrationFailed">Windows 통합을 등록할 수 없습니다(종료 코드 {0}).</string>
-  <string key="StillRunning">KillerPDF가 아직 실행 중입니다. 프로그램을 닫은 다음 설치를 다시 선택하세요.</string>
+  <string key="StillRunning">KillerPDF가 아직 실행 중입니다. 프로그램을 닫은 다음 설치를 다시 선택하세요. 창이 보이지 않으면 시계 옆의 아이콘을 찾아보거나 PC를 다시 시작하세요.</string>
   <string key="StillOpen">KillerPDF가 아직 열려 있습니다. 저장을 마치거나 창을 닫은 다음 설치를 다시 선택하세요.</string>
   <string key="ChooseDirectory">설치 폴더를 선택하세요.</string>
   <string key="DriveRoot">KillerPDF는 드라이브의 루트에 바로 설치할 수 없습니다.</string>

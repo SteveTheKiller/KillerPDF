@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF इस कंप्यूटर के सभी उपयोगकर्ताओं के लिए पहले से इंस्टॉल है। उस इंस्टॉलेशन को अपडेट करें, या प्रति-उपयोगकर्ता इंस्टॉलेशन चुनने से पहले उसे अनइंस्टॉल करें। KillerPDF दो इंस्टॉल की हुई प्रतियाँ नहीं बनाएगा।</string>
   <string key="InvalidDirectory">इंस्टॉल डायरेक्टरी अमान्य है।</string>
   <string key="RegistrationFailed">Windows एकीकरण पंजीकृत नहीं हो सका (एग्ज़िट {0})।</string>
-  <string key="StillRunning">KillerPDF अभी भी चल रहा है। उसे बंद करें, फिर दोबारा इंस्टॉल करें चुनें।</string>
+  <string key="StillRunning">KillerPDF अभी भी चल रहा है। उसे बंद करें, फिर दोबारा इंस्टॉल करें चुनें। यदि उसकी विंडो न दिखे, तो घड़ी के पास उसका आइकन देखें या कंप्यूटर रीस्टार्ट करें।</string>
   <string key="StillOpen">KillerPDF अभी भी खुला है। सहेजना पूरा करें या उसकी विंडो बंद करें, फिर दोबारा इंस्टॉल करें चुनें।</string>
   <string key="ChooseDirectory">इंस्टॉलेशन फ़ोल्डर चुनें।</string>
   <string key="DriveRoot">KillerPDF को सीधे ड्राइव के रूट में इंस्टॉल नहीं किया जा सकता।</string>

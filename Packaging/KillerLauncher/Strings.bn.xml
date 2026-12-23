@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF ইতিমধ্যে এই কম্পিউটারের সব ব্যবহারকারীর জন্য ইনস্টল করা আছে। সেই ইনস্টলেশন আপডেট করুন, অথবা একজন ব্যবহারকারীর জন্য ইনস্টল করার আগে সেটি আনইনস্টল করুন। KillerPDF দুটি ইনস্টল করা কপি তৈরি করবে না।</string>
   <string key="InvalidDirectory">ইনস্টলেশনের ফোল্ডারটি অবৈধ।</string>
   <string key="RegistrationFailed">Windows ইন্টিগ্রেশন নিবন্ধন করা যায়নি (প্রস্থান কোড {0})।</string>
-  <string key="StillRunning">KillerPDF এখনও চলছে। এটি বন্ধ করে আবার ইনস্টল করুন বেছে নিন।</string>
+  <string key="StillRunning">KillerPDF এখনও চলছে। এটি বন্ধ করে আবার ইনস্টল করুন বেছে নিন। এর উইন্ডো দেখা না গেলে ঘড়ির পাশে এর আইকন খুঁজুন বা কম্পিউটার রিস্টার্ট করুন।</string>
   <string key="StillOpen">KillerPDF এখনও খোলা আছে। সংরক্ষণ শেষ করুন অথবা এর উইন্ডো বন্ধ করে আবার ইনস্টল করুন বেছে নিন।</string>
   <string key="ChooseDirectory">একটি ইনস্টলেশনের ফোল্ডার বেছে নিন।</string>
   <string key="DriveRoot">KillerPDF সরাসরি কোনো ড্রাইভের রুটে ইনস্টল করা যায় না।</string>

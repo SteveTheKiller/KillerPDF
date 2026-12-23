@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF уже встановлено для всіх користувачів цього комп'ютера. Оновіть цю інсталяцію або видаліть її, перш ніж вибирати встановлення для одного користувача. KillerPDF не створюватиме дві встановлені копії.</string>
   <string key="InvalidDirectory">Неправильна папка встановлення.</string>
   <string key="RegistrationFailed">Не вдалося зареєструвати інтеграцію з Windows (код {0}).</string>
-  <string key="StillRunning">KillerPDF досі працює. Закрийте його, а потім знову виберіть «Встановити».</string>
+  <string key="StillRunning">KillerPDF досі працює. Закрийте його, а потім знову виберіть «Встановити». Якщо вікна не видно, знайдіть значок біля годинника або перезавантажте комп'ютер.</string>
   <string key="StillOpen">KillerPDF досі відкритий. Завершіть збереження або закрийте його вікно, а потім знову виберіть «Встановити».</string>
   <string key="ChooseDirectory">Виберіть папку встановлення.</string>
   <string key="DriveRoot">KillerPDF не можна встановити безпосередньо в корінь диска.</string>

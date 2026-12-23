@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF est déjà installé pour tous les utilisateurs de cet ordinateur. Mettez cette installation à jour ou désinstallez-la avant de choisir une installation par utilisateur. KillerPDF ne créera pas deux copies installées.</string>
   <string key="InvalidDirectory">Dossier d'installation non valide.</string>
   <string key="RegistrationFailed">L'intégration à Windows n'a pas pu être enregistrée (code de sortie {0}).</string>
-  <string key="StillRunning">KillerPDF est toujours en cours d'exécution. Fermez-le, puis choisissez à nouveau Installer.</string>
+  <string key="StillRunning">KillerPDF est toujours en cours d'exécution. Fermez-le, puis choisissez à nouveau Installer. Si vous ne voyez pas sa fenêtre, cherchez son icône près de l'horloge ou redémarrez l'ordinateur.</string>
   <string key="StillOpen">KillerPDF est toujours ouvert. Terminez l'enregistrement ou fermez sa fenêtre, puis choisissez à nouveau Installer.</string>
   <string key="ChooseDirectory">Choisissez un dossier d'installation.</string>
   <string key="DriveRoot">KillerPDF ne peut pas être installé directement à la racine d'un lecteur.</string>

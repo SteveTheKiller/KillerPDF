@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF כבר מותקן עבור כל המשתמשים במחשב זה. עדכנו את ההתקנה הזו, או הסירו אותה לפני בחירת התקנה למשתמש יחיד. KillerPDF לא ייצור שני עותקים מותקנים.</string>
   <string key="InvalidDirectory">תיקיית ההתקנה אינה חוקית.</string>
   <string key="RegistrationFailed">לא ניתן לרשום את השילוב עם Windows (קוד יציאה {0}).</string>
-  <string key="StillRunning">KillerPDF עדיין פועל. סגרו אותו, ואז בחרו שוב התקנה.</string>
+  <string key="StillRunning">KillerPDF עדיין פועל. סגרו אותו, ואז בחרו שוב התקנה. אם אינכם רואים את החלון שלו, חפשו את הסמל שלו ליד השעון או הפעילו מחדש את המחשב.</string>
   <string key="StillOpen">KillerPDF עדיין פתוח. סיימו לשמור או סגרו את החלון שלו, ואז בחרו שוב התקנה.</string>
   <string key="ChooseDirectory">בחרו תיקיית התקנה.</string>
   <string key="DriveRoot">לא ניתן להתקין את KillerPDF ישירות בשורש של כונן.</string>

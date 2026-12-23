@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF er allerede installert for alle på denne datamaskinen. Oppdater den installasjonen, eller avinstaller den før du velger installasjon for én bruker. KillerPDF oppretter ikke to installerte kopier.</string>
   <string key="InvalidDirectory">Ugyldig installasjonsmappe.</string>
   <string key="RegistrationFailed">Windows-integrasjonen kunne ikke registreres (avslutningskode {0}).</string>
-  <string key="StillRunning">KillerPDF kjører fortsatt. Lukk det, og velg Installer på nytt.</string>
+  <string key="StillRunning">KillerPDF kjører fortsatt. Lukk det, og velg Installer på nytt. Hvis du ikke ser vinduet, se etter ikonet ved klokken eller start PC-en på nytt.</string>
   <string key="StillOpen">KillerPDF er fortsatt åpent. Fullfør lagringen eller lukk vinduet, og velg Installer på nytt.</string>
   <string key="ChooseDirectory">Velg en installasjonsmappe.</string>
   <string key="DriveRoot">KillerPDF kan ikke installeres direkte i roten av en stasjon.</string>

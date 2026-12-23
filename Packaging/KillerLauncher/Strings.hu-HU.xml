@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">A KillerPDF már telepítve van a számítógép minden felhasználójának. Frissítse ezt a telepítést, vagy távolítsa el, mielőtt felhasználónkénti telepítést választ. A KillerPDF nem hoz létre két telepített példányt.</string>
   <string key="InvalidDirectory">Érvénytelen telepítési mappa.</string>
   <string key="RegistrationFailed">A Windows-integráció nem regisztrálható (kilépési kód: {0}).</string>
-  <string key="StillRunning">A KillerPDF még fut. Zárja be, majd válassza ismét a Telepítés lehetőséget.</string>
+  <string key="StillRunning">A KillerPDF még fut. Zárja be, majd válassza ismét a Telepítés lehetőséget. Ha nem látja az ablakát, keresse az ikonját az óra mellett, vagy indítsa újra a számítógépet.</string>
   <string key="StillOpen">A KillerPDF még nyitva van. Fejezze be a mentést vagy zárja be az ablakát, majd válassza ismét a Telepítés lehetőséget.</string>
   <string key="ChooseDirectory">Válasszon telepítési mappát.</string>
   <string key="DriveRoot">A KillerPDF nem telepíthető közvetlenül a meghajtó gyökérkönyvtárába.</string>

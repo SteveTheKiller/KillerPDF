@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF はこのコンピューターの全ユーザー向けにすでにインストールされています。そのインストールを更新するか、アンインストールしてからユーザーごとのインストールを選択してください。KillerPDF は2つのコピーをインストールしません。</string>
   <string key="InvalidDirectory">インストール先フォルダーが無効です。</string>
   <string key="RegistrationFailed">Windows との統合を登録できませんでした (終了コード {0})。</string>
-  <string key="StillRunning">KillerPDF はまだ実行中です。終了してから、もう一度「インストール」を選択してください。</string>
+  <string key="StillRunning">KillerPDF はまだ実行中です。終了してから、もう一度「インストール」を選択してください。ウィンドウが見当たらない場合は、時計の近くにあるアイコンを確認するか、PC を再起動してください。</string>
   <string key="StillOpen">KillerPDF はまだ開いています。保存を完了するかウィンドウを閉じてから、もう一度「インストール」を選択してください。</string>
   <string key="ChooseDirectory">インストール先フォルダーを選択してください。</string>
   <string key="DriveRoot">KillerPDF はドライブのルートに直接インストールできません。</string>

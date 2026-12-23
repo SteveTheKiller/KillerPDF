@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF مثبّت بالفعل لجميع مستخدمي هذا الكمبيوتر. حدّث ذلك التثبيت، أو أزل تثبيته قبل اختيار التثبيت لكل مستخدم. لن ينشئ KillerPDF نسختين مثبّتتين.</string>
   <string key="InvalidDirectory">مجلد التثبيت غير صالح.</string>
   <string key="RegistrationFailed">تعذّر تسجيل التكامل مع Windows (رمز الخروج {0}).</string>
-  <string key="StillRunning">لا يزال KillerPDF قيد التشغيل. أغلقه، ثم اختر تثبيت مرة أخرى.</string>
+  <string key="StillRunning">لا يزال KillerPDF قيد التشغيل. أغلقه، ثم اختر تثبيت مرة أخرى. إذا لم ترَ نافذته، فابحث عن أيقونته بجوار الساعة أو أعد تشغيل الكمبيوتر.</string>
   <string key="StillOpen">لا يزال KillerPDF مفتوحًا. أنهِ الحفظ أو أغلق نافذته، ثم اختر تثبيت مرة أخرى.</string>
   <string key="ChooseDirectory">اختر مجلدًا للتثبيت.</string>
   <string key="DriveRoot">لا يمكن تثبيت KillerPDF مباشرة في جذر محرك أقراص.</string>

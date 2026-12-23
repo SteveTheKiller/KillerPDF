@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">此计算机已为所有用户安装了 KillerPDF。请更新现有安装，或先卸载它，再选择按用户安装。KillerPDF 不会安装两个副本。</string>
   <string key="InvalidDirectory">安装文件夹无效。</string>
   <string key="RegistrationFailed">无法注册 Windows 集成（退出代码 {0}）。</string>
-  <string key="StillRunning">KillerPDF 仍在运行。请关闭它，然后再次选择“安装”。</string>
+  <string key="StillRunning">KillerPDF 仍在运行。请关闭它，然后再次选择“安装”。如果看不到它的窗口，请在时钟旁查找它的图标，或重新启动电脑。</string>
   <string key="StillOpen">KillerPDF 仍处于打开状态。请完成保存或关闭其窗口，然后再次选择“安装”。</string>
   <string key="ChooseDirectory">请选择安装文件夹。</string>
   <string key="DriveRoot">无法将 KillerPDF 直接安装到驱动器根目录。</string>

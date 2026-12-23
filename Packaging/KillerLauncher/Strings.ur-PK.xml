@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF اس کمپیوٹر کے تمام صارفین کے لیے پہلے سے انسٹال ہے۔ اس انسٹالیشن کو اپ ڈیٹ کریں، یا فی صارف انسٹالیشن منتخب کرنے سے پہلے اسے ان انسٹال کریں۔ KillerPDF دو انسٹال شدہ کاپیاں نہیں بنائے گا۔</string>
   <string key="InvalidDirectory">انسٹالیشن فولڈر درست نہیں ہے۔</string>
   <string key="RegistrationFailed">Windows انضمام رجسٹر نہیں ہو سکا (ایگزٹ {0})۔</string>
-  <string key="StillRunning">KillerPDF اب بھی چل رہا ہے۔ اسے بند کریں، پھر انسٹال کریں کو دوبارہ منتخب کریں۔</string>
+  <string key="StillRunning">KillerPDF اب بھی چل رہا ہے۔ اسے بند کریں، پھر انسٹال کریں کو دوبارہ منتخب کریں۔ اگر اس کی ونڈو نظر نہ آئے تو گھڑی کے پاس اس کا آئیکن تلاش کریں یا کمپیوٹر دوبارہ شروع کریں۔</string>
   <string key="StillOpen">KillerPDF اب بھی کھلا ہے۔ محفوظ کرنا مکمل کریں یا اس کی ونڈو بند کر دیں، پھر انسٹال کریں کو دوبارہ منتخب کریں۔</string>
   <string key="ChooseDirectory">انسٹالیشن کے لیے فولڈر منتخب کریں۔</string>
   <string key="DriveRoot">KillerPDF کو ڈرائیو کے روٹ میں براہ راست انسٹال نہیں کیا جا سکتا۔</string>

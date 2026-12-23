@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF از قبل برای همه کاربران این رایانه نصب شده است. آن نصب را به‌روزرسانی کنید یا پیش از انتخاب نصب برای هر کاربر، آن را حذف کنید. KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</string>
   <string key="InvalidDirectory">پوشه نصب نامعتبر است.</string>
   <string key="RegistrationFailed">ثبت یکپارچگی با Windows ممکن نبود (کد خروج {0}).</string>
-  <string key="StillRunning">KillerPDF هنوز در حال اجراست. آن را ببندید، سپس دوباره نصب را انتخاب کنید.</string>
+  <string key="StillRunning">KillerPDF هنوز در حال اجراست. آن را ببندید، سپس دوباره نصب را انتخاب کنید. اگر پنجره آن را نمی‌بینید، نماد آن را کنار ساعت پیدا کنید یا رایانه را دوباره راه‌اندازی کنید.</string>
   <string key="StillOpen">KillerPDF هنوز باز است. ذخیره را تمام کنید یا پنجره آن را ببندید، سپس دوباره نصب را انتخاب کنید.</string>
   <string key="ChooseDirectory">یک پوشه برای نصب انتخاب کنید.</string>
   <string key="DriveRoot">KillerPDF را نمی‌توان مستقیماً در ریشه درایو نصب کرد.</string>

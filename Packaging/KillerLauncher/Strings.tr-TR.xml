@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF bu bilgisayardaki tüm kullanıcılar için zaten yüklü. Bu kurulumu güncelleyin veya kullanıcıya özel kurulumu seçmeden önce kaldırın. KillerPDF iki yüklü kopya oluşturmaz.</string>
   <string key="InvalidDirectory">Geçersiz kurulum klasörü.</string>
   <string key="RegistrationFailed">Windows tümleştirmesi kaydedilemedi (çıkış kodu {0}).</string>
-  <string key="StillRunning">KillerPDF hâlâ çalışıyor. Kapatın ve yeniden Yükle'yi seçin.</string>
+  <string key="StillRunning">KillerPDF hâlâ çalışıyor. Kapatın ve yeniden Yükle'yi seçin. Penceresini görmüyorsanız saatin yanındaki simgesine bakın veya bilgisayarı yeniden başlatın.</string>
   <string key="StillOpen">KillerPDF hâlâ açık. Kaydetmeyi tamamlayın veya penceresini kapatın, ardından yeniden Yükle'yi seçin.</string>
   <string key="ChooseDirectory">Bir kurulum klasörü seçin.</string>
   <string key="DriveRoot">KillerPDF doğrudan bir sürücünün kök dizinine yüklenemez.</string>

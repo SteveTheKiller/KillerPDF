@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF ist bereits für alle Benutzer dieses Computers installiert. Aktualisieren Sie diese Installation oder deinstallieren Sie sie vor einer benutzerspezifischen Installation. KillerPDF erstellt keine zwei installierten Kopien.</string>
   <string key="InvalidDirectory">Ungültiger Installationsordner.</string>
   <string key="RegistrationFailed">Die Windows-Integration konnte nicht registriert werden (Exitcode {0}).</string>
-  <string key="StillRunning">KillerPDF wird noch ausgeführt. Schließen Sie es und wählen Sie erneut „Installieren“.</string>
+  <string key="StillRunning">KillerPDF wird noch ausgeführt. Schließen Sie es und wählen Sie erneut „Installieren“. Wenn Sie kein Fenster sehen, suchen Sie das Symbol neben der Uhr oder starten Sie den PC neu.</string>
   <string key="StillOpen">KillerPDF ist noch geöffnet. Speichern Sie fertig oder schließen Sie das Fenster und wählen Sie erneut „Installieren“.</string>
   <string key="ChooseDirectory">Wählen Sie einen Installationsordner.</string>
   <string key="DriveRoot">KillerPDF kann nicht direkt im Stammverzeichnis eines Laufwerks installiert werden.</string>

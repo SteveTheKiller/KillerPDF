@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">此電腦已為所有使用者安裝 KillerPDF。請更新現有安裝，或先解除安裝，再選擇按使用者安裝。KillerPDF 不會安裝兩個副本。</string>
   <string key="InvalidDirectory">安裝資料夾無效。</string>
   <string key="RegistrationFailed">無法註冊 Windows 整合（結束代碼 {0}）。</string>
-  <string key="StillRunning">KillerPDF 仍在執行。請關閉它，然後再次選擇「安裝」。</string>
+  <string key="StillRunning">KillerPDF 仍在執行。請關閉它，然後再次選擇「安裝」。如果看不到它的視窗，請在時鐘旁尋找它的圖示，或重新啟動電腦。</string>
   <string key="StillOpen">KillerPDF 仍處於開啟狀態。請完成儲存或關閉其視窗，然後再次選擇「安裝」。</string>
   <string key="ChooseDirectory">請選擇安裝資料夾。</string>
   <string key="DriveRoot">無法將 KillerPDF 直接安裝至磁碟機根目錄。</string>

@@ -206,7 +206,7 @@ namespace KillerLauncher
                     : Program.Install(false, desktop, installDirectory, preview));
                 await Task.WhenAll(install, Task.Delay(2000));
                 int result = install.Result;
-                if (result != 0) throw new InvalidOperationException(LauncherStrings.Format("SetupReturned", result));
+                if (result != 0) throw new InvalidOperationException(InstallerExitText.For(result));
                 _installedDirectory = installDirectory;
                 _installed = true;
                 NextButton.IsEnabled = true;

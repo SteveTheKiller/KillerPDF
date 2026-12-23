@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF sudah terinstal untuk semua orang di komputer ini. Perbarui penginstalan itu, atau copot terlebih dahulu sebelum memilih penginstalan per pengguna. KillerPDF tidak akan membuat dua salinan terinstal.</string>
   <string key="InvalidDirectory">Direktori instalasi tidak valid.</string>
   <string key="RegistrationFailed">Integrasi Windows tidak dapat didaftarkan (keluar {0}).</string>
-  <string key="StillRunning">KillerPDF masih berjalan. Tutup, lalu pilih Instal lagi.</string>
+  <string key="StillRunning">KillerPDF masih berjalan. Tutup, lalu pilih Instal lagi. Jika jendelanya tidak terlihat, cari ikonnya di dekat jam atau mulai ulang komputer.</string>
   <string key="StillOpen">KillerPDF masih terbuka. Selesaikan penyimpanan atau tutup jendelanya, lalu pilih Instal lagi.</string>
   <string key="ChooseDirectory">Pilih folder instalasi.</string>
   <string key="DriveRoot">KillerPDF tidak dapat diinstal langsung di root drive.</string>

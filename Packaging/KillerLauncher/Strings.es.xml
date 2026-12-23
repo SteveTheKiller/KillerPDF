@@ -55,7 +55,7 @@
   <string key="AlreadyMachine">KillerPDF ya está instalado para todos los usuarios de este equipo. Actualiza esa instalación o desinstálala antes de elegir una instalación por usuario. KillerPDF no creará dos copias instaladas.</string>
   <string key="InvalidDirectory">Carpeta de instalación no válida.</string>
   <string key="RegistrationFailed">No se pudo registrar la integración con Windows (código de salida {0}).</string>
-  <string key="StillRunning">KillerPDF sigue ejecutándose. Ciérralo y vuelve a elegir Instalar.</string>
+  <string key="StillRunning">KillerPDF sigue ejecutándose. Ciérralo y vuelve a elegir Instalar. Si no ves su ventana, busca su icono junto al reloj o reinicia el equipo.</string>
   <string key="StillOpen">KillerPDF sigue abierto. Termina de guardar o cierra su ventana y vuelve a elegir Instalar.</string>
   <string key="ChooseDirectory">Elige una carpeta de instalación.</string>
   <string key="DriveRoot">KillerPDF no se puede instalar directamente en la raíz de una unidad.</string>
