@@ -39,6 +39,15 @@ namespace KillerFamily.Controls
             if (_registered) return;
             _registered = true;
             EventManager.RegisterClassHandler(typeof(ScrollViewer), UIElement.MouseWheelEvent, new MouseWheelEventHandler(OnWheel));
+            InputManager.Current.PreProcessInput += OnInput;
+        }
+
+        // A row that scrolls out of view leaves the window, and WPF looks up what is under the pointer only after the
+        // input that is already waiting. A notch in that gap would go to the old row and be lost, so look it up first.
+        private static void OnInput(object sender, PreProcessInputEventArgs e)
+        {
+            if (e.StagingItem.Input is MouseWheelEventArgs wheel && wheel.RoutedEvent == Mouse.PreviewMouseWheelEvent
+                && Mouse.DirectlyOver is DependencyObject over && PresentationSource.FromDependencyObject(over) is null) Mouse.Synchronize();
         }
 
 #endif
