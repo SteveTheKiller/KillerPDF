@@ -31,10 +31,15 @@ namespace KillerPDF.Screens.Tests
                 .Where(e => (string?)e.Attribute(Android + "required") == "false").Select(Name).Order(StringComparer.Ordinal));
 
         [Fact]
-        public void OnnxRuntimeReportsNoUsage()
+        public void OnnxRuntimeAndItsUsageReportingStayOutOfTheApp()
         {
-            Assert.Contains(Manifest.Element("application")!.Elements("provider"), e => Removed(e) && Name(e) == "ai.onnxruntime.TelemetryInitializer");
-            Assert.Contains(Manifest.Elements("uses-permission"), e => Removed(e) && Name(e) == "ACCESS_NETWORK_STATE");
+            var kept = XDocument.Load(Path.Combine(Repo(), "Android", "KillerPDF.Android.csproj")).Descendants("PackageReference")
+                .Where(e => (string?)e.Attribute("ExcludeAssets") == "all").Select(e => (string)e.Attribute("Include")!);
+            Assert.Equal(["Microsoft.ML.OnnxRuntime", "Microsoft.ML.OnnxRuntime.Managed"], kept);
+            // An older version than the engine's stops the build.
+            string Version(params string[] project) => (string)XDocument.Load(Path.Combine([Repo(), .. project])).Descendants("PackageReference")
+                .Single(e => (string?)e.Attribute("Include") == "Microsoft.ML.OnnxRuntime").Attribute("Version")!;
+            Assert.Equal(Version("engine", "KillerPdf.Engine", "KillerPdf.Engine.csproj"), Version("Android", "KillerPDF.Android.csproj"));
         }
 
         [Fact]
