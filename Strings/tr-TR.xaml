@@ -928,6 +928,13 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Sign_Width">Genişlik</sys:String>
     <sys:String x:Key="Str_Sign_Height">Yükseklik</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Metin boyutu</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Elle yerleştirildi</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">İmzayı yerine sürükleyin, boyutunu değiştirmek için bir köşesinden sürükleyin. Ok tuşları imzayı taşır, Shift ile ok tuşu boyutunu değiştirir.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">El yazısı imza</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">İmza aracıyla kaydettiğiniz imzalar buraya eklenebilir.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Kayıtlı görünüm</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Görünümü kaydet</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Metni, boyutu ve el yazısı imzayı bir dahaki sefere saklar.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Sertifika sahibi</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">İmza sayfasını, boyutlarını ve metin boyutunu kontrol edin.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">İmzalı kopyayı farklı kaydet</sys:String>

@@ -1016,6 +1016,13 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Sign_Width">Szerokość</sys:String>
     <sys:String x:Key="Str_Sign_Height">Wysokość</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Rozmiar czcionki</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Umieszczony ręcznie</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Przeciągnij podpis na miejsce, a za róg przeciągnij, aby zmienić jego rozmiar. Klawisze strzałek go przesuwają, a Shift ze strzałką zmienia rozmiar.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Podpis odręczny</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Można tu wstawić podpisy zapisane narzędziem Podpis.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Zapisany wygląd</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Zapisz wygląd</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Zachowuje tekst, rozmiar i podpis odręczny na następny raz.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Właściciel certyfikatu</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Sprawdź stronę podpisu, wymiary i rozmiar tekstu.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Zapisz podpisaną kopię jako</sys:String>

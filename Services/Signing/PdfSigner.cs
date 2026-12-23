@@ -15,7 +15,7 @@ namespace KillerPDF.Services.Signing
 
         public sealed record VisibleSignatureInfo(
             int PageIndex, double Left, double Bottom, double Width, double Height,
-            double FontSize, string Text);
+            double FontSize, string Text, KillerPdf.Engine.Authoring.PdfFormXObject? Form = null);
 
         // Keep signing behind the injected service instance used by the application and tests.
 #pragma warning disable CA1822
@@ -64,7 +64,8 @@ namespace KillerPDF.Services.Signing
                         Width = appearance.Width,
                         Height = appearance.Height,
                         FontSize = appearance.FontSize,
-                        Text = appearance.Text
+                        Text = appearance.Text,
+                        Form = appearance.Form
                     }
                     : null,
             };

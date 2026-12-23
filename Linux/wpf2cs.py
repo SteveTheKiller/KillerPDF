@@ -487,9 +487,8 @@ LINES['Features/Cli/CliRunner.Sign.cs'] += [(re.compile(r'if \(!certificate\.Has
     # Here the certificates are NSS's (~/.pki/nssdb, which Chrome shares) and any smart card's.
     (re.compile(r'from your Windows personal store by thumbprint or name\.'), 'from your NSS store (~/.pki/nssdb) or smart card by thumbprint or name.\\\\n"\n            + "  A locked store or card reads its password or PIN from the next line of standard input.')]
 LINES['Controls/SignDocumentDialog.cs'] = [(re.compile(r'L\("(Str_Sign_FromStore|Str_Sign_NoStoreCert)"\)'), r'WithoutWindows.Unnamed(L("\1"))'),
-    # Its size is kept the way every other window's is here (Platform/DialogFrame.Linux.cs).
-    (re.compile(r'^\s*Closing \+= .*PageWindowSizing\.Save\(.*'), '            DialogFrame.RememberSize(this, PlacementType);'), (re.compile(r'if \(Controls\.PageWindowSizing\.Restore\(.*'), 'DialogFrame.RestoreSize(this, PlacementType);'),
     (re.compile(r'^\s*KillerFamily\.Windowing\.WorkAreaFit\.Fit\(this, keepMargin: false\);'), '')]
+LINES['Controls/SignaturePlacer.cs'] = [GRAIN_BRUSH]
 LINES['Controls/TextStampDialogs.cs'] = [(re.compile(r'combo\.AddHandler\(TextBoxBase\.TextChangedEvent, new TextChangedEventHandler\(\(_, _\) => Refresh\(\)\)\);'), 'combo.PropertyChanged += (_, e) => { if (e.Property == ComboBox.TextProperty) Refresh(); };')]
 LINES['Shell/SignatureEditor.cs'] = [(re.compile(r'new LinearGradientBrush\(new GradientStopCollection'), 'GradientPoint.Sweep(new List<GradientStop>')]
 LINES['Shell/Signing.cs'] = [(re.compile(r'SizeChangedEventHandler refit'), 'EventHandler<SizeChangedEventArgs> refit')]

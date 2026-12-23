@@ -1006,6 +1006,13 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Sign_Width">Šířka</sys:String>
     <sys:String x:Key="Str_Sign_Height">Výška</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Velikost textu</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Umístěno ručně</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Přetáhněte podpis na jeho místo a tažením za roh změňte velikost. Klávesy se šipkami ho posouvají, Shift se šipkou mění jeho velikost.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Vlastnoruční podpis</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Sem lze vložit podpisy, které jste uložili nástrojem Podpis.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Uložený vzhled</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Uložit vzhled</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Uchová text, velikost a vlastnoruční podpis pro příště.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Držitel certifikátu</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Zkontrolujte stránku podpisu, rozměry a velikost textu.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Uložit podepsanou kopii jako</sys:String>

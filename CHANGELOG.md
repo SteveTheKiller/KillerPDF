@@ -38,6 +38,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Added
 
 - Signing can certify a PDF and set what may still change: nothing, filling in forms and signing, or comments as well. A regular signature can lock the document instead. The window says when a PDF can't take a kind of signature and why, and a broken lock shows as broken (#580). The command line has `--certify` and `--lock`.
+- A visible signature is dragged into place and resized on the page, and shows there as it will look before you sign. A handwritten signature you saved can go inside it, and its text, size and handwriting can be saved as a look for next time (#581).
 - App Settings sets the name on new comments and replies: your user name, another name, or no author at all. On Android, comments have no author until you set a name, and text you add to a highlight or a drawing gets that name too. Comments that are already there keep theirs (#573).
 - On Android, About links to the privacy policy.
 

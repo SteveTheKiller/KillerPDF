@@ -1027,6 +1027,13 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Sign_Width">Szélesség</sys:String>
     <sys:String x:Key="Str_Sign_Height">Magasság</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Szöveg méret</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Kézzel elhelyezve</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Húzza az aláírást a helyére, az átméretezéshez pedig húzza az egyik sarkát. A nyílbillentyűk mozgatják, a Shift és egy nyílbillentyű átméretezi.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Kézzel írt aláírás</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Ide kerülhetnek az Aláírás eszközzel mentett aláírások.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Mentett megjelenés</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Megjelenés mentése</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Megőrzi a szöveget, a méretet és a kézzel írt aláírást a következő alkalomra.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Tanúsítvány tulajdonosa</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Ellenőrizze az aláírás oldalát, méreteit és a szöveg méretét.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Aláírt másolat mentése másként</sys:String>

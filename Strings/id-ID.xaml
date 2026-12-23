@@ -1028,6 +1028,13 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Sign_Width">Lebar</sys:String>
     <sys:String x:Key="Str_Sign_Height">Tinggi</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Ukuran teks</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Ditempatkan manual</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Seret tanda tangan ke tempatnya, dan seret salah satu sudut untuk mengubah ukurannya. Tombol panah memindahkannya, dan Shift dengan tombol panah mengubah ukurannya.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Tanda tangan tulisan tangan</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Tanda tangan yang Anda simpan dengan alat Tanda Tangan dapat dimasukkan di sini.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Tampilan tersimpan</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Simpan tampilan</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Menyimpan teks, ukuran, dan tanda tangan tulisan tangan untuk lain kali.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Pemegang sertifikat</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Periksa halaman tanda tangan, dimensi, dan ukuran teks.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Simpan salinan bertanda tangan sebagai</sys:String>

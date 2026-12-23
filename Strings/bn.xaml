@@ -928,6 +928,13 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Sign_Width">প্রস্থ</sys:String>
     <sys:String x:Key="Str_Sign_Height">উচ্চতা</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">পাঠ্যের আকার</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">নিজে বসানো</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">স্বাক্ষরটি টেনে জায়গামতো বসান, আর আকার বদলাতে একটি কোণ টানুন। তীর কী দিয়ে এটি সরে, আর Shift-এর সঙ্গে তীর কী চাপলে আকার বদলায়।</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">হাতে লেখা স্বাক্ষর</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">স্বাক্ষর টুল দিয়ে সংরক্ষণ করা স্বাক্ষর এখানে বসানো যায়।</sys:String>
+    <sys:String x:Key="Str_Sign_Look">সংরক্ষিত চেহারা</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">চেহারা সংরক্ষণ করুন</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">পরের বারের জন্য টেক্সট, আকার ও হাতে লেখা স্বাক্ষর রেখে দেয়।</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">সার্টিফিকেটধারী</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">স্বাক্ষরের পৃষ্ঠা, মাপ এবং টেক্সটের আকার পরীক্ষা করুন।</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">স্বাক্ষরিত কপি যেভাবে সংরক্ষণ করুন</sys:String>

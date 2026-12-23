@@ -1049,6 +1049,13 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Sign_Width">Bredde</sys:String>
     <sys:String x:Key="Str_Sign_Height">Høyde</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Tekststørrelse</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Plassert for hånd</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Dra signaturen på plass, og dra i et hjørne for å endre størrelsen. Piltastene flytter den, og Shift med en piltast endrer størrelsen.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Håndskrevet signatur</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Signaturer du har lagret med Signatur-verktøyet, kan settes inn her.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Lagret utseende</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Lagre utseende</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Tar vare på teksten, størrelsen og den håndskrevne signaturen til neste gang.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Sertifikatholder</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Kontroller signatursiden, dimensjonene og tekststørrelsen.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Lagre signert kopi som</sys:String>

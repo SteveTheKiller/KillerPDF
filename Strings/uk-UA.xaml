@@ -1027,6 +1027,13 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Sign_Width">Ширина</sys:String>
     <sys:String x:Key="Str_Sign_Height">Висота</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Розмір тексту</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Розміщено вручну</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Перетягніть підпис на місце, а щоб змінити його розмір, потягніть за кут. Клавіші зі стрілками пересувають його, а Shift зі стрілкою змінює розмір.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Рукописний підпис</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Сюди можна вставити підписи, збережені інструментом «Підпис».</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Збережений вигляд</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Зберегти вигляд</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Зберігає текст, розмір і рукописний підпис для наступного разу.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Власник сертифіката</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Перевірте сторінку підпису, розміри та розмір тексту.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Зберегти підписану копію як</sys:String>

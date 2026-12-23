@@ -1049,6 +1049,13 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Sign_Width">Largura</sys:String>
     <sys:String x:Key="Str_Sign_Height">Altura</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Tamanho do texto</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Posicionada à mão</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Arraste a assinatura para o lugar e arraste um canto para redimensioná-la. As teclas de seta a movem, e Shift com uma seta a redimensiona.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Assinatura manuscrita</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">As assinaturas salvas com a ferramenta Assinatura podem entrar aqui.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Aparência salva</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Salvar aparência</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Guarda o texto, o tamanho e a assinatura manuscrita para a próxima vez.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Titular do certificado</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Verifique a página, as dimensões e o tamanho do texto da assinatura.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Salvar cópia assinada como</sys:String>

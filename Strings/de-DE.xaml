@@ -950,6 +950,13 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Sign_Width">Breite</sys:String>
     <sys:String x:Key="Str_Sign_Height">Höhe</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Textgröße</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Von Hand platziert</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Ziehen Sie die Signatur an ihren Platz und ziehen Sie an einer Ecke, um die Größe zu ändern. Die Pfeiltasten verschieben sie, Umschalt mit einer Pfeiltaste ändert die Größe.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Handschriftliche Unterschrift</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Hier können Unterschriften hinein, die Sie mit dem Werkzeug „Signatur“ gespeichert haben.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Gespeichertes Aussehen</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Aussehen speichern</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Behält Text, Größe und handschriftliche Unterschrift für das nächste Mal.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Zertifikatsinhaber</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Prüfen Sie Seite, Abmessungen und Textgröße der Signatur.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Signierte Kopie speichern unter</sys:String>

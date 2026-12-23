@@ -31,7 +31,9 @@ public sealed class KitCheckBoxContrastTests
     public void TheSignWindowsBrowseButtonsFitTheirCaption()
     {
         string dialog = Read("Controls", "SignDocumentDialog.cs");
-        Assert.Equal(2, CountOf(dialog, "Padding = SignLayout.CompactButtonPadding"));
+        // Every button beside a field is made in one place, with that padding.
+        Assert.Equal(2, CountOf(dialog, "= CompactButton(L(\"Str_Sign_Browse\"))"));
+        Assert.Contains("button.Padding = SignLayout.CompactButtonPadding", dialog);
         Assert.Contains("CompactButtonPadding", Read("Controls", "SignDialogLayout.cs"));
     }
 

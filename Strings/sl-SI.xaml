@@ -960,6 +960,13 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Sign_Width">Širina</sys:String>
     <sys:String x:Key="Str_Sign_Height">Višina</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Velikost besedila</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Ročno postavljen</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Povlecite podpis na njegovo mesto, za spremembo velikosti pa povlecite vogal. Puščične tipke ga premikajo, Shift s puščično tipko pa spremeni velikost.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Lastnoročni podpis</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Sem lahko vstavite podpise, ki ste jih shranili z orodjem Podpis.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Shranjen videz</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Shrani videz</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Ohrani besedilo, velikost in lastnoročni podpis za naslednjič.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Imetnik potrdila</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Preverite stran podpisa, mere in velikost besedila.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Shrani podpisano kopijo kot</sys:String>

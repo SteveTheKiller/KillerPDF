@@ -1028,6 +1028,13 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Sign_Width">चौड़ाई</sys:String>
     <sys:String x:Key="Str_Sign_Height">ऊँचाई</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">टेक्स्ट का आकार</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">हाथ से रखा गया</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">हस्ताक्षर को खींचकर उसकी जगह पर रखें, और आकार बदलने के लिए कोई कोना खींचें। तीर कुंजियाँ उसे खिसकाती हैं, और Shift के साथ तीर कुंजी उसका आकार बदलती है।</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">हस्तलिखित हस्ताक्षर</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">हस्ताक्षर टूल से सहेजे गए हस्ताक्षर यहाँ लगाए जा सकते हैं।</sys:String>
+    <sys:String x:Key="Str_Sign_Look">सहेजा गया रूप</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">रूप सहेजें</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">अगली बार के लिए टेक्स्ट, आकार और हस्तलिखित हस्ताक्षर रखता है।</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">प्रमाणपत्र धारक</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">हस्ताक्षर का पृष्ठ, आयाम और टेक्स्ट का आकार जाँचें।</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">हस्ताक्षरित प्रति को इस नाम से सहेजें</sys:String>

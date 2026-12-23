@@ -1675,6 +1675,13 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Sign_Width">Ені</sys:String>
     <sys:String x:Key="Str_Sign_Height">Биіктігі</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Мәтін өлшемі</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Қолмен орналастырылған</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Қолтаңбаны орнына сүйреңіз, ал өлшемін өзгерту үшін бұрышынан сүйреңіз. Көрсеткі пернелер оны жылжытады, Shift пен көрсеткі перне өлшемін өзгертеді.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Қолжазба қолтаңба</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Мұнда «Қолтаңба» құралымен сақталған қолтаңбаларды қоюға болады.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Сақталған көрініс</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Көріністі сақтау</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Мәтінді, өлшемді және қолжазба қолтаңбаны келесі жолға сақтап қояды.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Сертификат иесі</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Қолтаңба бетін, өлшемдерін және мәтін өлшемін тексеріңіз.</sys:String>
     <sys:String x:Key="Str_Tf_Quality">БЕТ САПАСЫ</sys:String>

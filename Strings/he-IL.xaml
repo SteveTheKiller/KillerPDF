@@ -1037,6 +1037,13 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Sign_Width">רוחב</sys:String>
     <sys:String x:Key="Str_Sign_Height">גובה</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">גודל טקסט</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">מיקום ידני</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">גררו את החתימה למקומה, וגררו פינה כדי לשנות את גודלה. מקשי החצים מזיזים אותה, ו-Shift עם מקש חץ משנה את גודלה.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">חתימה בכתב יד</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">אפשר להוסיף כאן חתימות ששמרתם בכלי החתימה.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">מראה שמור</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">שמירת המראה</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">שומר את הטקסט, הגודל והחתימה בכתב יד לפעם הבאה.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">בעל האישור</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">יש לבדוק את עמוד החתימה, את המידות ואת גודל הטקסט.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">שמירת עותק חתום בשם</sys:String>

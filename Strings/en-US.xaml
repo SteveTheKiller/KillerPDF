@@ -1064,6 +1064,13 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Sign_Width">Width</sys:String>
     <sys:String x:Key="Str_Sign_Height">Height</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Text size</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Placed by hand</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Drag the signature to its place, and drag a corner to resize it. The arrow keys move it, and Shift with an arrow key resizes it.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Handwritten signature</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Signatures you saved with the Signature tool can go in here.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Saved look</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Save look</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Keeps the text, the size and the handwritten signature for next time.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Certificate holder</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Check the signature page, dimensions, and text size.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Save signed copy as</sys:String>

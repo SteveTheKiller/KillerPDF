@@ -1049,6 +1049,13 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Sign_Width">Larghezza</sys:String>
     <sys:String x:Key="Str_Sign_Height">Altezza</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Dimensione testo</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Posizionata a mano</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Trascina la firma al suo posto e trascina un angolo per ridimensionarla. I tasti freccia la spostano, Maiusc con un tasto freccia la ridimensiona.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Firma autografa</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Qui si possono inserire le firme salvate con lo strumento Firma.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Aspetto salvato</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Salva aspetto</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Conserva il testo, le dimensioni e la firma autografa per la prossima volta.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Titolare certificato</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Controlla la pagina della firma, le dimensioni e la dimensione del testo.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Salva copia firmata con nome</sys:String>

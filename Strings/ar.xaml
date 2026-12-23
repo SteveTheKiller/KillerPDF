@@ -1037,6 +1037,13 @@
     <sys:String x:Key="Str_Sign_Width">العرض</sys:String>
     <sys:String x:Key="Str_Sign_Height">الارتفاع</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">حجم النص</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">موضوع يدويًا</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">اسحب التوقيع إلى مكانه، واسحب إحدى الزوايا لتغيير حجمه. تحرّكه مفاتيح الأسهم، ويغيّر Shift مع مفتاح سهم حجمه.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">توقيع بخط اليد</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">يمكن هنا إدراج التوقيعات التي حفظتها بأداة التوقيع.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">مظهر محفوظ</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">حفظ المظهر</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">يحتفظ بالنص والحجم والتوقيع بخط اليد للمرة القادمة.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">صاحب الشهادة</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">تحقق من صفحة التوقيع وأبعاده وحجم النص.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">حفظ النسخة الموقعة باسم</sys:String>

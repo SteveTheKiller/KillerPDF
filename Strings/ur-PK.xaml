@@ -1037,6 +1037,13 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Sign_Width">چوڑائی</sys:String>
     <sys:String x:Key="Str_Sign_Height">اونچائی</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">متن کا سائز</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">ہاتھ سے رکھا گیا</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">دستخط کو گھسیٹ کر اس کی جگہ پر رکھیں، اور سائز بدلنے کے لیے کوئی کونا گھسیٹیں۔ تیر والی کلیدیں اسے ہلاتی ہیں، اور Shift کے ساتھ تیر والی کلید اس کا سائز بدلتی ہے۔</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">ہاتھ سے لکھا دستخط</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">دستخط ٹول سے محفوظ کیے گئے دستخط یہاں شامل کیے جا سکتے ہیں۔</sys:String>
+    <sys:String x:Key="Str_Sign_Look">محفوظ شدہ انداز</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">انداز محفوظ کریں</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">متن، سائز اور ہاتھ سے لکھا دستخط اگلی بار کے لیے رکھتا ہے۔</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">سرٹیفکیٹ کا حامل</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">دستخط کا صفحہ، پیمائشیں اور متن کا سائز چیک کریں۔</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">دستخط شدہ نقل بطور محفوظ کریں</sys:String>

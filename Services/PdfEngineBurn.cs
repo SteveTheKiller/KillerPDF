@@ -966,6 +966,33 @@ internal static class PdfEngineBurn
             .SetFillRgb(r / 255d, g / 255d, b / 255d).SetOpacity(alpha / 255d)
             .Rectangle(x, y, width, height).Fill().RestoreState();
 
+    private static readonly Dictionary<string, TrueTypeFont> SignatureFonts = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The font a visible signature writes a line in.</summary>
+    internal static TrueTypeFont? FontFor(string text)
+    {
+        lock (SignatureFonts) return Font(SignatureFonts, "Segoe UI", text, false, false);
+    }
+
+    /// <summary>A handwritten signature as it is drawn into a visible one, or null when it has nothing to draw.</summary>
+    internal static KillerPDF.Services.Signing.SignatureHand? Hand(SavedSignature saved)
+    {
+        if (!(saved.CanvasWidth > 0 && saved.CanvasHeight > 0)) return null;
+        var drawn = new SignatureAnnotation
+        {
+            Strokes = [.. saved.Strokes.Select(stroke => stroke.Select(point => new WpfPoint(point.X, point.Y)).ToList())],
+            StrokeWidth = saved.StrokeWidth, ImageData = saved.ImageData, Vectors = saved.Vectors,
+            SourceWidth = saved.CanvasWidth, SourceHeight = saved.CanvasHeight, Scale = 1
+        };
+        return new(saved.CanvasWidth, saved.CanvasHeight, content =>
+        {
+            // The app's own drawing has its origin at the top left.
+            content.SaveState().Transform(1, 0, 0, -1, 0, saved.CanvasHeight);
+            DrawSignature(content, drawn, 1, 1);
+            content.RestoreState();
+        });
+    }
+
     private static TrueTypeFont? Font(Dictionary<string, TrueTypeFont> cache, string wanted,
         string text, bool bold, bool italic)
     {

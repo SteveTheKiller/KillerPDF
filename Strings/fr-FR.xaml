@@ -1049,6 +1049,13 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_Sign_Width">Largeur</sys:String>
     <sys:String x:Key="Str_Sign_Height">Hauteur</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Taille du texte</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Placée à la main</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Faites glisser la signature à sa place, et faites glisser un coin pour la redimensionner. Les touches fléchées la déplacent, et Maj avec une touche fléchée la redimensionne.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Signature manuscrite</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Les signatures enregistrées avec l'outil Signature peuvent être placées ici.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Apparence enregistrée</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Enregistrer l'apparence</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Conserve le texte, la taille et la signature manuscrite pour la prochaine fois.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Titulaire du certificat</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Vérifiez la page, les dimensions et la taille du texte de la signature.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Enregistrer la copie signée sous</sys:String>

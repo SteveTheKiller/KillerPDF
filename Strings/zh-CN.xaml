@@ -928,6 +928,13 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Sign_Width">宽度</sys:String>
     <sys:String x:Key="Str_Sign_Height">高度</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">文字大小</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">手动放置</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">将签名拖到所需位置，拖动边角可调整大小。方向键可移动签名，按住 Shift 再按方向键可调整大小。</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">手写签名</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">可在此放入用签名工具保存的签名。</sys:String>
+    <sys:String x:Key="Str_Sign_Look">已保存的外观</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">保存外观</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">保留文本、大小和手写签名，供下次使用。</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">证书持有者</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">请检查签名的页面、尺寸和文本大小。</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">签名副本另存为</sys:String>

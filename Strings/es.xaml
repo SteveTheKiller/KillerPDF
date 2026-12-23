@@ -950,6 +950,13 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Sign_Width">Anchura</sys:String>
     <sys:String x:Key="Str_Sign_Height">Altura</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Tamaño del texto</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Colocada a mano</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Arrastra la firma a su sitio y arrastra una esquina para cambiar su tamaño. Las teclas de flecha la mueven y Mayús con una flecha cambia su tamaño.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Firma manuscrita</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Aquí se pueden incluir las firmas guardadas con la herramienta Firma.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Aspecto guardado</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Guardar aspecto</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Conserva el texto, el tamaño y la firma manuscrita para la próxima vez.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Titular del certificado</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Compruebe la página, las dimensiones y el tamaño del texto de la firma.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Guardar copia firmada como</sys:String>

@@ -1037,6 +1037,13 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Sign_Width">عرض</sys:String>
     <sys:String x:Key="Str_Sign_Height">ارتفاع</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">اندازه متن</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">جای‌گذاری دستی</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">امضا را به جای خود بکشید و برای تغییر اندازه یکی از گوشه‌ها را بکشید. کلیدهای جهت‌نما آن را جابه‌جا می‌کنند و Shift همراه با کلید جهت‌نما اندازه‌اش را تغییر می‌دهد.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">امضای دست‌نویس</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">امضاهایی که با ابزار امضا ذخیره کرده‌اید می‌توانند اینجا قرار بگیرند.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">ظاهر ذخیره‌شده</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">ذخیره ظاهر</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">متن، اندازه و امضای دست‌نویس را برای دفعه بعد نگه می‌دارد.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">دارنده گواهی</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">صفحه امضا، ابعاد و اندازه متن را بررسی کنید.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">ذخیره نسخه امضاشده با نام</sys:String>

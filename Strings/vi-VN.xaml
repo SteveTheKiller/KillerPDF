@@ -1027,6 +1027,13 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Sign_Width">Chiều rộng</sys:String>
     <sys:String x:Key="Str_Sign_Height">Chiều cao</sys:String>
     <sys:String x:Key="Str_Sign_FontSize">Cỡ chữ</sys:String>
+    <sys:String x:Key="Str_Sign_ByHand">Đặt bằng tay</sys:String>
+    <sys:String x:Key="Str_Sign_PlaceHelp">Kéo chữ ký vào vị trí, và kéo một góc để đổi kích thước. Các phím mũi tên di chuyển chữ ký, còn Shift cùng phím mũi tên đổi kích thước.</sys:String>
+    <sys:String x:Key="Str_Sign_Hand">Chữ ký viết tay</sys:String>
+    <sys:String x:Key="Str_Sign_HandHint">Có thể đưa vào đây các chữ ký bạn đã lưu bằng công cụ Chữ ký.</sys:String>
+    <sys:String x:Key="Str_Sign_Look">Kiểu đã lưu</sys:String>
+    <sys:String x:Key="Str_Sign_LookSave">Lưu kiểu</sys:String>
+    <sys:String x:Key="Str_Sign_LookHint">Giữ văn bản, kích thước và chữ ký viết tay cho lần sau.</sys:String>
     <sys:String x:Key="Str_Sign_PreviewSigner">Chủ sở hữu chứng chỉ</sys:String>
     <sys:String x:Key="Str_Sign_BadAppearance">Kiểm tra lại trang chữ ký, kích thước và cỡ chữ.</sys:String>
     <sys:String x:Key="Str_Sign_SaveAs">Lưu bản đã ký thành</sys:String>
