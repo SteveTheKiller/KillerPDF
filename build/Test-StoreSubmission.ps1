@@ -36,7 +36,7 @@ function Invoke-WebRequest {
     }
     return @{ Content = (@{ isSuccess = $true; responseData = $data } | ConvertTo-Json -Depth 8) }
 }
-function powershell {
+function pwsh {
     if ($args -notcontains '-ListingsOnly' -or $args -notcontains '-DraftOnly') { throw 'Unexpected listing subprocess.' }
     $global:LASTEXITCODE = 0
 }

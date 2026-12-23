@@ -78,7 +78,7 @@ try {
         $null = [Management.Automation.Language.Parser]::ParseFile((Join-Path $repo $file), [ref]$tokens, [ref]$errors)
         Assert ($errors.Count -eq 0) "PowerShell parse failed: $file"
     }
-    Assert ($release.IndexOf('& powershell @packageBuildArguments') -lt $release.IndexOf('foreach ($innerExe in $innerFiles)')) 'Signing must follow completed publish.'
+    Assert ($release.IndexOf('& pwsh @packageBuildArguments') -lt $release.IndexOf('foreach ($innerExe in $innerFiles)')) 'Signing must follow completed publish.'
     Assert ($release.IndexOf('signtool verify /pa /v $innerExe') -lt $release.IndexOf('-RepackOnly -RequireSignature')) 'Signatures must verify before repack.'
     Assert ($pack.IndexOf('Assert-FirstPartyPayloadSignatures $payloadDir') -lt $pack.IndexOf('Write-PayloadManifest $manifestPath')) 'Signature gate must precede manifest.'
     Assert ($pack.IndexOf('Write-PayloadManifest $manifestPath') -lt $pack.IndexOf('$archive.CreateEntry')) 'Manifest must precede compression.'

@@ -60,7 +60,7 @@ function Invoke-Sign([string]$Signtool, [string[]]$CertArgs, [string]$Path, [str
 Write-Host "`n==> Building the Store package..." -ForegroundColor Cyan
 $buildArguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $packageBuild, '-PackageKind', 'Store')
 if (-not $SkipSign) { $buildArguments += '-RequireSignature' }
-& powershell @buildArguments
+& pwsh @buildArguments
 if ($LASTEXITCODE -ne 0) { throw 'Store package build failed.' }
 if (-not (Test-Path $storeExe)) { throw "Store package not found at: $storeExe" }
 
@@ -82,7 +82,7 @@ if ($SkipSign) {
         Invoke-Sign $signtool $certArgs $inner "KillerPDF Application"
     }
     Write-Host "`n==> Repacking the signed payload..." -ForegroundColor Cyan
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $packageBuild -PackageKind Store -RepackOnly -RequireSignature
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File $packageBuild -PackageKind Store -RepackOnly -RequireSignature
     if ($LASTEXITCODE -ne 0) { throw 'Signed Store payload repack failed.' }
 
     Write-Host "`n==> Signing KillerPDF-Store.exe..." -ForegroundColor Cyan

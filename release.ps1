@@ -500,7 +500,7 @@ Write-Host "    Landing translations OK: $($requiredSiteKeys.Count) used keys ac
 Write-Host "`n==> Building portable and installer packages..." -ForegroundColor Cyan
 $packageBuildArguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $packageBuild)
 if (-not $SkipSign) { $packageBuildArguments += '-RequireSignature' }
-& powershell @packageBuildArguments
+& pwsh @packageBuildArguments
 if ($LASTEXITCODE -ne 0) { throw "Package build failed." }
 $innerFiles = @(
     Get-FirstPartyPayloadFiles $portablePayloadDir
@@ -552,7 +552,7 @@ if (-not $SkipSign) {
     # Signing changes EXE and DLL hashes. Rebuild the manifest, compressed payload, and outer
     # launcher so the payload contains the signed bytes and verifies them after extraction.
     Write-Host "`n==> Repacking signed payload..." -ForegroundColor Cyan
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $packageBuild -RepackOnly -RequireSignature
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File $packageBuild -RepackOnly -RequireSignature
     if ($LASTEXITCODE -ne 0) { throw "Signed payload repack failed." }
 
     # Timestamp both public artifacts with retry across TSA list.
@@ -609,7 +609,7 @@ $releaseVersionNode = $projectXml.SelectSingleNode('/Project/PropertyGroup/Versi
 if (-not $releaseVersionNode) { throw "Version missing from KillerPDF.csproj." }
 $sourceBundleScript = Join-Path $PSScriptRoot 'build\bundle-source.ps1'
 $releaseBuildVersion = $releaseVersionNode.InnerText
-& powershell -NoProfile -ExecutionPolicy Bypass -File $sourceBundleScript `
+& pwsh -NoProfile -ExecutionPolicy Bypass -File $sourceBundleScript `
     -ProjectDir $PSScriptRoot -Version $releaseBuildVersion -AppName 'KillerPDF' -PublishDir $publishDir
 if ($LASTEXITCODE -ne 0) { throw "Source bundle failed." }
 
@@ -619,7 +619,7 @@ $storeBuildArguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (J
 if ($SkipSign) { $storeBuildArguments += '-SkipSign' }
 elseif ($CertThumbprint) { $storeBuildArguments += @('-CertThumbprint', $CertThumbprint) }
 else { $storeBuildArguments += @('-CertName', $CertName) }
-& powershell @storeBuildArguments
+& pwsh @storeBuildArguments
 if ($LASTEXITCODE -ne 0) { throw "Microsoft Store installer build failed." }
 Assert-ReleaseArtifactVersion $storeExe "$releaseBuildVersion.0"
 
@@ -635,7 +635,7 @@ foreach ($package in @(
 )) {
     # An older package must not stand in for one this run did not make.
     if ([IO.File]::Exists($package.Path)) { [IO.File]::Delete($package.Path) }
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot $package.Script) -OutputDir $publishDir -WorkDir $linuxWork
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot $package.Script) -OutputDir $publishDir -WorkDir $linuxWork
     if ($LASTEXITCODE -ne 0) { throw "Linux package build failed: $($package.Script)" }
     if (-not [IO.File]::Exists($package.Path)) { throw "The Linux build did not produce $($package.Path)." }
     # Windows PowerShell cannot load the name of an assembly compiled for Linux, so this reads the file version.
