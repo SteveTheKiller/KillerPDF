@@ -2059,6 +2059,9 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Panel_SigValid">Platný</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Neplatný</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Neověřeno úplně</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Neporušený, certifikát není důvěryhodný</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Neporušený, certifikát byl odvolán</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Neporušený, certifikát zatím není platný</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Nepodepsáno</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">změněno po podpisu</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Certifikace porušena, změněno po certifikaci</sys:String>

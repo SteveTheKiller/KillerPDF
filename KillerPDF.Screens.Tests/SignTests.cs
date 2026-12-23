@@ -162,7 +162,8 @@ namespace KillerPDF.Screens.Tests
             Signer(phone);
             phone.Picture("sign-listed");
             // Made by itself, so nobody vouches for it.
-            Assert.True(phone.Shows(phone.App.Kit.W["Panel_SigInvalid"]));
+            Assert.True(phone.Shows(phone.App.Kit.W["Panel_SigNotTrusted"]));
+            Assert.False(phone.Shows(phone.App.Kit.W["Panel_SigInvalid"]));
             Assert.True(phone.Shows(phone.App.Kit.W["Sig_Signatures"]));
         });
 
@@ -251,11 +252,14 @@ namespace KillerPDF.Screens.Tests
             byte[] locked = disk.Bytes;
             Assert.Equal(KillerPdf.Engine.Authoring.PdfSignatureLockPermission.NoChanges, Assert.Single(SignaturesIn(locked)).FieldLockPermission);
 
-            // No password is asked for a signature that can't be made.
+            // The check mark is dim and does nothing for a signature that can't be made.
             page = Signer(phone);
             phone.Picture("sign-locked");
             Assert.True(phone.Shows(w["Sign_Closed"]));
-            await Sign(phone, page);
+            var sign = phone.Find(w["Sign_Sign"]);
+            Assert.False(sign.IsEffectivelyEnabled);
+            Assert.True(sign.Opacity < 1);
+            await page.Signing;
             Assert.Null(phone.Named("Password"));
             Assert.Equal(locked, disk.Bytes);
         });

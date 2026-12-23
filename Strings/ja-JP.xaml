@@ -2074,6 +2074,9 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Panel_SigValid">有効</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">無効</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">完全には検証されていません</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">改ざんなし、証明書は信頼されていません</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">改ざんなし、証明書は失効しています</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">改ざんなし、証明書はまだ有効ではありません</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">未署名</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">署名後に変更されています</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">認証が無効です。認証後に変更されています</sys:String>

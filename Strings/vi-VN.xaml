@@ -2074,6 +2074,9 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Panel_SigValid">Hợp lệ</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Không hợp lệ</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Chưa được xác minh đầy đủ</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Nguyên vẹn, chứng chỉ không đáng tin cậy</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Nguyên vẹn, chứng chỉ đã bị thu hồi</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Nguyên vẹn, chứng chỉ chưa có hiệu lực</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Chưa ký</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">đã thay đổi sau khi ký</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Chứng nhận bị phá vỡ, đã thay đổi sau khi chứng nhận</sys:String>

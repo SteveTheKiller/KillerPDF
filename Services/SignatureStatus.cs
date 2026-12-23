@@ -4,24 +4,24 @@ namespace KillerPDF.Services
 {
     internal static class SignatureStatus
     {
-        // The string keys for a signature's panel status. A certification that allows no changes, or a
-        // lock, is broken by any later revision, however valid the signature bytes still are, so that
-        // verdict replaces Valid instead of trailing it as "changed".
+        // The string keys for a signature's status, in the panel and in the report. A broken certification
+        // or lock already says that the document changed, so nothing trails it.
         internal static string[] Keys(PdfSignatureInspectionEntry entry)
         {
-            if (!entry.Signature.IsSigned) return ["Str_Panel_SigUnsigned"];
-            if (entry.Revision?.PermissionAssessment == PdfSignedRevisionPermissionAssessment.Prohibited)
-                return ["Str_Panel_SigCertBroken"];
-            if (entry.Signature.FieldLockPermission == KillerPdf.Engine.Authoring.PdfSignatureLockPermission.NoChanges
-                && entry.Revision?.HasLaterChanges == true)
-                return ["Str_Panel_SigLockBroken"];
-            string verdict = entry.Verification.ValidationStatus switch
+            string verdict = entry.Verdict switch
             {
-                PdfSignatureValidationStatus.Valid => "Str_Panel_SigValid",
-                PdfSignatureValidationStatus.Invalid => "Str_Panel_SigInvalid",
+                PdfSignatureVerdict.Unsigned => "Str_Panel_SigUnsigned",
+                PdfSignatureVerdict.CertificationBroken => "Str_Panel_SigCertBroken",
+                PdfSignatureVerdict.LockBroken => "Str_Panel_SigLockBroken",
+                PdfSignatureVerdict.Invalid => "Str_Panel_SigInvalid",
+                PdfSignatureVerdict.CertificateRevoked => "Str_Panel_SigRevoked",
+                PdfSignatureVerdict.CertificateNotYetValid => "Str_Panel_SigNotYetValid",
+                PdfSignatureVerdict.CertificateNotTrusted => "Str_Panel_SigNotTrusted",
+                PdfSignatureVerdict.Valid => "Str_Panel_SigValid",
                 _ => "Str_Panel_SigIncomplete",
             };
-            return entry.Revision?.HasLaterChanges == true ? [verdict, "Str_Panel_SigChanged"] : [verdict];
+            bool saysMore = entry.Verdict is PdfSignatureVerdict.Unsigned or PdfSignatureVerdict.CertificationBroken or PdfSignatureVerdict.LockBroken;
+            return entry.Revision?.HasLaterChanges == true && !saysMore ? [verdict, "Str_Panel_SigChanged"] : [verdict];
         }
     }
 }

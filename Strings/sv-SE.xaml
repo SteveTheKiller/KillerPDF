@@ -2113,6 +2113,9 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Panel_SigValid">Giltig</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Ogiltig</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Inte helt verifierad</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Intakt, certifikatet är inte betrott</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Intakt, certifikatet är återkallat</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Intakt, certifikatet är inte giltigt ännu</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Inte signerad</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">ändrad efter signering</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Certifieringen är bruten, ändrad efter certifiering</sys:String>

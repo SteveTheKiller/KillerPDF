@@ -2061,6 +2061,9 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Panel_SigValid">Érvényes</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Érvénytelen</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Nincs teljesen ellenőrizve</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Sértetlen, a tanúsítvány nem megbízható</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Sértetlen, a tanúsítványt visszavonták</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Sértetlen, a tanúsítvány még nem érvényes</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Nincs aláírva</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">aláírás után módosítva</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">A tanúsítás sérült, tanúsítás után módosítva</sys:String>

@@ -2085,6 +2085,9 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Panel_SigValid">Valid</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Tidak valid</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Belum sepenuhnya diverifikasi</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Utuh, sertifikat tidak tepercaya</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Utuh, sertifikat dicabut</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Utuh, sertifikat belum berlaku</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Belum ditandatangani</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">diubah setelah ditandatangani</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Sertifikasi rusak, diubah setelah disertifikasi</sys:String>

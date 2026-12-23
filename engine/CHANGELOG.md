@@ -12,15 +12,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - `PdfContentRedaction` cuts level and upright lines and plain rectangles at the edge of a region instead of reporting `Vector`, and measures any shape by where its edges and its pen go instead of the box around it, so a frame or card around a region and a drawing beside it stay as they are. A curve or a slanted edge that comes into a region, a pattern, a soft mask, and a shape a clip ends inside a region still need a page image, and so does a thick line that lies only partly under a region (#576).
 - `PdfOnnxOcrRuntime` turns off the usage reporting that ONNX Runtime has on by default. On Linux and macOS its library sent the reports to Microsoft itself, and on Windows it handed them to the system. Code that uses ONNX Runtime directly, or starts it before the engine does, has to turn it off itself.
-
 - A signature in a field with a `/Lock` names the catalog as its FieldMDP `/Data`, which ISO 32000 requires.
 
 ### Changed
 
 - `PdfDetachedSignatureWriter.Sign` refuses a document that an earlier signature locked against all changes, because another signature would break that one.
+- `PdfSignatureInspectionReport.ToText` writes the verdict in words after "Overall validation", such as "Intact, certificate not trusted", instead of the name of the `ValidationStatus` value. `ValidationStatus` and the JSON report are unchanged.
 
 ### Added
 
+- `PdfSignatureInspectionEntry.Verdict` tells a signature that doesn't match its document from an intact one whose certificate isn't trusted, was revoked or isn't valid yet.
 - `PdfSignatureOptions.LockDocument` lets an approval signature lock every field and permit no later change, in a new field or a prepared one (#580).
 - `PdfDetachedSignatureWriter.RequestsFormAppearances` tells whether a form still has to be drawn, which rules out signing a document that is already signed.
 - `PdfContentRedaction.Analyze` has an overload with `removeOnly`, which plans for `PdfContentRedactionOptions.RemoveOnly`. Clearing an area leaves such shapes whole and still reports them.

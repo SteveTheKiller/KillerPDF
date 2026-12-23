@@ -11,7 +11,55 @@ public sealed record PdfSignatureInspectionEntry(
     PdfSignatureInfo Signature,
     PdfSignatureVerificationResult Verification,
     PdfSignedRevisionAnalysis? Revision,
-    PdfPadesProfile PadesProfile);
+    PdfPadesProfile PadesProfile)
+{
+    /// <summary>Gets what to tell a reader about this signature. It is
+    /// <see cref="PdfSignatureVerdict.Invalid"/> only when the signature doesn't match the document or can't
+    /// be read; what is wrong with the certificate of an intact signature has verdicts of its own.</summary>
+    public PdfSignatureVerdict Verdict
+    {
+        get
+        {
+            if (!Signature.IsSigned) return PdfSignatureVerdict.Unsigned;
+            // Any later revision breaks these two, however intact the signed bytes still are.
+            if (Revision?.PermissionAssessment == PdfSignedRevisionPermissionAssessment.Prohibited)
+                return PdfSignatureVerdict.CertificationBroken;
+            if (Signature.FieldLockPermission == PdfSignatureLockPermission.NoChanges && Revision?.HasLaterChanges == true)
+                return PdfSignatureVerdict.LockBroken;
+            if (!Verification.IsStructurallyValid || !Verification.IsCryptographicallyValid) return PdfSignatureVerdict.Invalid;
+            // A revoked certificate, and a self-signed one that isn't valid yet, count as untrusted too, so
+            // the more exact reason goes first.
+            if (Verification.RevocationStatus == PdfCertificateRevocationStatus.Revoked) return PdfSignatureVerdict.CertificateRevoked;
+            if (Verification.CertificateTimeStatus == PdfCertificateTimeStatus.NotYetValid) return PdfSignatureVerdict.CertificateNotYetValid;
+            if (Verification.CertificateTrustStatus == PdfCertificateTrustStatus.Untrusted) return PdfSignatureVerdict.CertificateNotTrusted;
+            return Verification.ValidationStatus == PdfSignatureValidationStatus.Valid
+                ? PdfSignatureVerdict.Valid : PdfSignatureVerdict.NotFullyVerified;
+        }
+    }
+}
+
+/// <summary>What to tell a reader about one signature.</summary>
+public enum PdfSignatureVerdict
+{
+    /// <summary>The field is waiting to be signed.</summary>
+    Unsigned,
+    /// <summary>The signature doesn't match the document, or can't be read.</summary>
+    Invalid,
+    /// <summary>The document changed after a certification that allows no changes.</summary>
+    CertificationBroken,
+    /// <summary>The document changed after a signature that locked it.</summary>
+    LockBroken,
+    /// <summary>The signature is intact, but its certificate was revoked.</summary>
+    CertificateRevoked,
+    /// <summary>The signature is intact, but its certificate is not valid yet.</summary>
+    CertificateNotYetValid,
+    /// <summary>The signature is intact, but nobody this computer trusts vouches for its certificate.</summary>
+    CertificateNotTrusted,
+    /// <summary>The signature is intact, and something about its certificate could not be checked.</summary>
+    NotFullyVerified,
+    /// <summary>The signature is intact and its certificate passed every check.</summary>
+    Valid
+}
 
 /// <summary>A reusable report for every signature in a document.</summary>
 public sealed partial record PdfSignatureInspectionReport(IReadOnlyList<PdfSignatureInspectionEntry> Entries)
@@ -39,7 +87,7 @@ public sealed partial record PdfSignatureInspectionReport(IReadOnlyList<PdfSigna
                 .Append("  Cryptographic integrity: ")
                 .AppendLine(entry.Verification.IsCryptographicallyValid ? "Valid" : "Invalid")
                 .Append("  Overall validation: ")
-                .AppendLine(entry.Verification.ValidationStatus.ToString())
+                .AppendLine(Words(entry))
                 .Append("  Certificate trust: ")
                 .AppendLine(entry.Verification.CertificateTrustStatus.ToString())
                 .Append("  Revocation: ")
@@ -121,6 +169,26 @@ public sealed partial record PdfSignatureInspectionReport(IReadOnlyList<PdfSigna
             if (!string.IsNullOrWhiteSpace(value))
                 output.Append(label).AppendLine(value);
         }
+    }
+
+    // The English words of KillerPDF's signatures panel.
+    private static string Words(PdfSignatureInspectionEntry entry)
+    {
+        string words = entry.Verdict switch
+        {
+            PdfSignatureVerdict.Unsigned => "Not signed",
+            PdfSignatureVerdict.CertificationBroken => "Certification broken, changed after certifying",
+            PdfSignatureVerdict.LockBroken => "Lock broken, changed after signing",
+            PdfSignatureVerdict.Invalid => "Invalid",
+            PdfSignatureVerdict.CertificateRevoked => "Intact, certificate revoked",
+            PdfSignatureVerdict.CertificateNotYetValid => "Intact, certificate not valid yet",
+            PdfSignatureVerdict.CertificateNotTrusted => "Intact, certificate not trusted",
+            PdfSignatureVerdict.Valid => "Valid",
+            _ => "Not fully verified"
+        };
+        return entry.Revision?.HasLaterChanges == true
+            && entry.Verdict is not (PdfSignatureVerdict.CertificationBroken or PdfSignatureVerdict.LockBroken)
+                ? words + ", changed after signing" : words;
     }
 
     /// <summary>Exports inspection details without embedding CMS or signed document bytes.</summary>

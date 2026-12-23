@@ -2054,6 +2054,9 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Panel_SigValid">Geçerli</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Geçersiz</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Tam olarak doğrulanmadı</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Bozulmamış, sertifikaya güvenilmiyor</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Bozulmamış, sertifika iptal edilmiş</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Bozulmamış, sertifika henüz geçerli değil</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">İmzalanmamış</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">imzadan sonra değiştirildi</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Sertifika bozuldu, sertifikalandırmadan sonra değiştirildi</sys:String>

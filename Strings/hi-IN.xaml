@@ -2085,6 +2085,9 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Panel_SigValid">मान्य</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">अमान्य</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">पूरी तरह सत्यापित नहीं</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">अक्षुण्ण, प्रमाणपत्र विश्वसनीय नहीं</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">अक्षुण्ण, प्रमाणपत्र निरस्त</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">अक्षुण्ण, प्रमाणपत्र अभी मान्य नहीं</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">हस्ताक्षरित नहीं</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">हस्ताक्षर के बाद बदला गया</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">प्रमाणन टूट गया, प्रमाणित करने के बाद बदला गया</sys:String>

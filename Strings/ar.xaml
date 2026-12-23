@@ -2156,6 +2156,9 @@
     <sys:String x:Key="Str_Panel_SigValid">صالح</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">غير صالح</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">لم يتم التحقق منه بالكامل</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">سليم، الشهادة غير موثوقة</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">سليم، الشهادة مُبطَلة</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">سليم، الشهادة غير صالحة بعد</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">غير موقّع</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">تم تغييره بعد التوقيع</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">انكسرت الشهادة، تم التغيير بعد التصديق</sys:String>

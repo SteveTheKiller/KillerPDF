@@ -678,15 +678,24 @@ namespace KillerPDF.Shell
         private void BuildSignaturesPanel(PdfSignatureInspectionReport report)
         {
             var rows = new List<TreeViewItem>();
+            var statuses = new List<TextBlock>();
             foreach (PdfSignatureInspectionEntry entry in report.Entries)
             {
                 PdfSignatureInfo signature = entry.Signature;
                 string name = string.IsNullOrWhiteSpace(signature.SignerName) ? signature.FieldName : signature.SignerName!;
                 string status = string.Join(", ", Services.SignatureStatus.Keys(entry).Select(Loc));
                 string? when = signature.SigningTime?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
-                string tooltip = string.Join("\n", new[] { signature.FieldName, when, signature.Reason, signature.Location }
+                string tooltip = string.Join("\n", new[] { signature.FieldName, status, when, signature.Reason, signature.Location }
                     .Where(part => !string.IsNullOrWhiteSpace(part)));
-                rows.Add(PanelRow("\uEB95", name, status, entry, tooltip));
+                TreeViewItem row = PanelRow("\uEB95", name, null, entry, tooltip);
+                // Under the name and wrapped: beside it, the reason was cut off at the sidebar's edge.
+                var words = new TextBlock { Text = status, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(18, 1, 0, 3) };
+                words.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+                var title = (UIElement)row.Header;
+                row.Header = null;
+                row.Header = new StackPanel { Children = { title, words } };
+                statuses.Add(words);
+                rows.Add(row);
             }
             var sign = UiKit.Make(Loc("Str_Lbl_DigitalSig"), true);
             sign.HorizontalAlignment = HorizontalAlignment.Left;
@@ -694,6 +703,16 @@ namespace KillerPDF.Shell
             sign.ToolTip = ShortcutTip("Str_Lbl_DigitalSig", "CtrlShift:G");
             sign.Click += (_, _) => OpenSidebarSigning();
             ShowSidebarList(SidebarPanel.Signatures, rows, Loc("Str_Panel_NoSignatures"), sign);
+            if (rows.Count == 0 || _sidebarPanelTree is not { } tree) return;
+            // The list scrolls sideways, so its rows only wrap at a width they are given.
+            tree.SizeChanged += (_, _) => Fit();
+            Fit();
+
+            void Fit()
+            {
+                if (tree.ActualWidth <= 0) return;
+                foreach (TextBlock words in statuses) words.MaxWidth = Math.Max(80, tree.ActualWidth - 60);
+            }
         }
     }
 }

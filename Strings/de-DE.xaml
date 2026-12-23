@@ -2091,6 +2091,9 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Panel_SigValid">Gültig</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Ungültig</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Nicht vollständig geprüft</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Unversehrt, Zertifikat nicht vertrauenswürdig</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Unversehrt, Zertifikat gesperrt</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Unversehrt, Zertifikat noch nicht gültig</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Nicht signiert</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">nach dem Signieren geändert</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Zertifizierung verletzt, nach dem Zertifizieren geändert</sys:String>

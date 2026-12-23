@@ -2081,6 +2081,9 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Panel_SigValid">Prawidłowy</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Nieprawidłowy</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Nie w pełni zweryfikowany</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Nienaruszony, certyfikat niezaufany</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Nienaruszony, certyfikat unieważniony</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Nienaruszony, certyfikat nie jest jeszcze ważny</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Niepodpisany</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">zmieniony po podpisaniu</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Certyfikacja naruszona, zmieniony po certyfikacji</sys:String>

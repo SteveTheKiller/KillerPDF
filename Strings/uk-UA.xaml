@@ -2074,6 +2074,9 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Panel_SigValid">Дійсний</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Недійсний</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Перевірено не повністю</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Не порушено, сертифікат недовірений</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Не порушено, сертифікат відкликано</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Не порушено, сертифікат ще не дійсний</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Не підписано</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">змінено після підписання</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Сертифікацію порушено, змінено після сертифікації</sys:String>

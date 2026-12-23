@@ -2056,6 +2056,9 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Panel_SigValid">有效</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">無效</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">未完全驗證</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">簽章完好，憑證不受信任</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">簽章完好，憑證已撤銷</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">簽章完好，憑證尚未生效</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">未簽署</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">簽署後已變更</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">認證已失效，認證後已變更</sys:String>

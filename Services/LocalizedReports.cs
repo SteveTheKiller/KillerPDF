@@ -176,7 +176,7 @@ internal static class LocalizedReports
             if (!signature.IsSigned) continue;
             text.Line(1, "Str_Rep_Sig_DocumentTimestamp", YesNo(signature.IsDocumentTimestamp));
             text.Line(1, "Str_Rep_Sig_Integrity", ValidInvalid(verification.IsCryptographicallyValid));
-            text.Line(1, "Str_Rep_Sig_Overall", Status(verification.ValidationStatus.ToString()));
+            text.Line(1, "Str_Rep_Sig_Overall", string.Join(", ", SignatureStatus.Keys(entry).Select(text.Loc)));
             text.Line(1, "Str_Rep_Sig_Trust", Status(verification.CertificateTrustStatus.ToString()));
             text.Line(1, "Str_Rep_Sig_Revocation", Status(verification.RevocationStatus.ToString()));
             text.Line(1, "Str_Rep_Sig_Pades", entry.PadesProfile switch

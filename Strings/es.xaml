@@ -2082,6 +2082,9 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Panel_SigValid">Válida</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">No válida</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">No verificada por completo</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Íntegra, el certificado no es de confianza</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Íntegra, certificado revocado</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Íntegra, el certificado aún no es válido</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Sin firmar</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">modificado después de firmar</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Certificación rota, modificado después de certificar</sys:String>

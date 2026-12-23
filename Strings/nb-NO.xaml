@@ -2102,6 +2102,9 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Panel_SigValid">Gyldig</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Ugyldig</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Ikke fullt bekreftet</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Intakt, sertifikatet er ikke klarert</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Intakt, sertifikatet er tilbakekalt</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Intakt, sertifikatet er ikke gyldig ennå</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Ikke signert</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">endret etter signering</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Sertifiseringen er brutt, endret etter sertifisering</sys:String>

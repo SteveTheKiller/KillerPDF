@@ -2156,6 +2156,9 @@ KillerPDF کو اسٹارٹ مینو سے کھولیں۔</sys:String>
     <sys:String x:Key="Str_Panel_SigValid">درست</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">غلط</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">مکمل طور پر تصدیق شدہ نہیں</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">سالم، سرٹیفکیٹ قابلِ اعتماد نہیں</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">سالم، سرٹیفکیٹ منسوخ</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">سالم، سرٹیفکیٹ ابھی مؤثر نہیں</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">دستخط شدہ نہیں</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">دستخط کے بعد تبدیل کیا گیا</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">تصدیق ٹوٹ گئی، تصدیق کے بعد تبدیل کیا گیا</sys:String>

@@ -23,6 +23,7 @@ namespace KillerPDF.Screens
         private bool _visible, _locks;
         private SigningKind _kind;
         private bool _right = true, _top;
+        private readonly Tap _sign;
 
         internal SignPage(AppView app) : base(app)
         {
@@ -37,7 +38,8 @@ namespace KillerPDF.Screens
                 return field;
             })];
             _wrong = Wrong();
-            Child = Titled(W["Sign_Name"], _body, K.Act("tick", W["Sign_Sign"], () => Signing = Sign()));
+            _sign = K.Act("tick", W["Sign_Sign"], () => Signing = Sign());
+            Child = Titled(W["Sign_Name"], _body, _sign);
             Build();
         }
 
@@ -79,6 +81,7 @@ namespace KillerPDF.Screens
             _body.Children.Add(K.Row(W.Name("Sign_FromFile"), () => Choosing = FromFile(), "open"));
 
             var choices = SigningChoices.Read(reading.File.Document);
+            _sign.IsEnabled = choices.CanSign;
             if (choices.CanCertify)
             {
                 // The names are too long to sit beside the title, so they get a field of their own.

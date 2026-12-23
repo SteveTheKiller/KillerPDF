@@ -2102,6 +2102,9 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Panel_SigValid">Valida</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Non valida</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Non verificata del tutto</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Integra, certificato non attendibile</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Integra, certificato revocato</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Integra, certificato non ancora valido</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Non firmata</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">modificato dopo la firma</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Certificazione violata, modificato dopo la certificazione</sys:String>

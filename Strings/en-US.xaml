@@ -2127,6 +2127,9 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Panel_SigValid">Valid</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Invalid</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Not fully verified</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Intact, certificate not trusted</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Intact, certificate revoked</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Intact, certificate not valid yet</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Not signed</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">changed after signing</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Certification broken, changed after certifying</sys:String>

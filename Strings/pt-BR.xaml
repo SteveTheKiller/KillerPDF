@@ -2102,6 +2102,9 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Panel_SigValid">Válida</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Inválida</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Não totalmente verificada</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Íntegra, certificado não confiável</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Íntegra, certificado revogado</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Íntegra, certificado ainda não válido</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Não assinado</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">alterado depois da assinatura</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Certificação violada, alterado depois da certificação</sys:String>

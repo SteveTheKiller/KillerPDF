@@ -2104,6 +2104,9 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Panel_SigValid">Действительна</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Недействительна</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Проверена не полностью</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Не нарушена, сертификат недоверенный</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Не нарушена, сертификат отозван</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Не нарушена, сертификат ещё не действителен</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Не подписано</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">изменён после подписания</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Сертификация нарушена, изменён после сертификации</sys:String>

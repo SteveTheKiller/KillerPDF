@@ -12,6 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - On Windows, setup and in-app updates no longer stop with "The requested installation folder is invalid" because of an extra, missing or changed file in KillerPDF's folder. Setup keeps your files, replaces damaged KillerPDF files, and names what's in the way if it still can't go on (#577).
 - Redacting text in a table no longer asks to replace the page with an image because of the table's straight lines, frames and shaded rows. They're cut at the edge of the marked area, and a line or frame that only runs near or around it is left alone (#576).
+- An intact signature is no longer called "Invalid" because its certificate isn't trusted, was revoked or isn't valid yet. The signatures panel, the report and the command line say which it is, and "Invalid" means the signature doesn't match the document or can't be read. On Android, the check mark is dim when a PDF can't be signed.
 - On Android, touching a radio button in a form picks it. Before, nothing happened.
 - On Android, Clear all Data also deletes the app's copy of the certificate file you signed with.
 - On Windows, the file picker's icon view no longer downloads pictures that OneDrive keeps online. It also turns phone photos the right way up and shows sharper pictures.

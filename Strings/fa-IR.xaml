@@ -2156,6 +2156,9 @@ KillerPDF را از منوی Start باز کنید.</sys:String>
     <sys:String x:Key="Str_Panel_SigValid">معتبر</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">نامعتبر</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">کاملاً تأیید نشده</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">دست‌نخورده، گواهی مورد اعتماد نیست</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">دست‌نخورده، گواهی ابطال شده است</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">دست‌نخورده، گواهی هنوز معتبر نیست</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">امضا نشده</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">پس از امضا تغییر کرده است</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">گواهی نقض شده است، پس از گواهی‌کردن تغییر کرده است</sys:String>

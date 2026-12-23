@@ -2054,6 +2054,9 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Panel_SigValid">বৈধ</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">অবৈধ</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">সম্পূর্ণ যাচাই হয়নি</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">অক্ষত, সার্টিফিকেট বিশ্বস্ত নয়</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">অক্ষত, সার্টিফিকেট প্রত্যাহার করা হয়েছে</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">অক্ষত, সার্টিফিকেট এখনও বৈধ নয়</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">স্বাক্ষরিত নয়</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">স্বাক্ষরের পরে পরিবর্তিত</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">প্রত্যয়ন ভঙ্গ হয়েছে, প্রত্যয়নের পরে পরিবর্তিত</sys:String>

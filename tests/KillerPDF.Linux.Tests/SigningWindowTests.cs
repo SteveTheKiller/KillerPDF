@@ -14,6 +14,45 @@ namespace KillerPDF.Linux.Tests
     /// <summary>The signing window's kinds of signature, its lock and the words under them.</summary>
     public sealed class SigningWindowTests
     {
+        // An intact signature made with one's own certificate was called "Invalid".
+        [Theory]
+        [InlineData("EnUS")]
+        [InlineData("De")]
+        public void TheSidePanelSaysWhatIsWrongWithAnIntactSignature(string language) => Run(() =>
+        {
+            Services.LocaleManager.Apply(Enum.Parse<Services.Locale>(language));
+            using var key = System.Security.Cryptography.RSA.Create(2048);
+            using var certificate = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=Panel Test", key,
+                System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1)
+                .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+            string plain = Path.Combine(Folder, "plain.pdf"), path = Path.Combine(Folder, "signed.pdf");
+            File.WriteAllBytes(plain, new KillerPdf.Engine.Authoring.PdfDocumentBuilder().AddBlankPage(612, 792).Build());
+            new Services.Signing.PdfSigner().Sign(plain, path, certificate, new Services.Signing.PdfSigner.SignInfo("", "", ""));
+            var update = new KillerPdf.Engine.Writing.PdfIncrementalUpdateBuilder(PdfDocument.Open(File.ReadAllBytes(path)));
+            update.AddObject(new KillerPdf.Engine.Objects.PdfInteger(1));
+            File.WriteAllBytes(path, update.Build());
+            // Closing with a tab open would ask about it, and nobody is here to answer.
+            App.SetSetting("RememberChoiceLocked", "1");
+            var window = new Shell.MainWindow([path]);
+            window.Show();
+            Wait(3000);
+            var tab = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "SidebarSignaturesTab");
+            tab.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Wait(1500);
+            using (var frame = window.CaptureRenderedFrame())
+                if (Environment.GetEnvironmentVariable("KP_LINUX_PNG_DIR") is { Length: > 0 } folder)
+                    frame?.Save(Path.Combine(folder, $"signatures-panel-{language}.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            string?[] texts = [.. window.GetVisualDescendants().OfType<TreeViewItem>().Where(row => row.IsEffectivelyVisible)
+                .SelectMany(row => row.GetVisualDescendants().OfType<TextBlock>()).Select(t => t.Text)];
+            string words = Application.Current!.FindResource("Str_Panel_SigNotTrusted") + ", " + Application.Current!.FindResource("Str_Panel_SigChanged");
+            Services.LocaleManager.Apply(Services.Locale.EnUS);
+            Assert.Contains(words, texts);
+            var status = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == words);
+            var panel = window.GetVisualDescendants().OfType<DockPanel>().Single(d => d.Name == "SidebarListPanel");
+            Assert.True(status.TranslatePoint(new Point(status.Bounds.Width, 0), panel)!.Value.X <= panel.Bounds.Width);
+            window.Close();
+        });
+
         [Fact]
         public void ALongerNoteMakesTheWindowTallerAndCertifyingTakesTheLockOff() => Run(() =>
         {

@@ -2085,6 +2085,9 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Panel_SigValid">유효함</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">유효하지 않음</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">완전히 확인되지 않음</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">손상 없음, 인증서를 신뢰할 수 없음</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">손상 없음, 인증서 해지됨</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">손상 없음, 인증서가 아직 유효하지 않음</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">서명되지 않음</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">서명 후 변경됨</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">인증 손상됨, 인증 후 변경됨</sys:String>

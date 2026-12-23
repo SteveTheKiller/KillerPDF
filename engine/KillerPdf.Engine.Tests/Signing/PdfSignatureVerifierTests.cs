@@ -394,7 +394,7 @@ public sealed class PdfSignatureVerifierTests
         string text = report.ToText();
         Assert.Contains("Approval", text);
         Assert.Contains("Cryptographic integrity: Valid", text);
-        Assert.Contains("Overall validation: Incomplete", text);
+        Assert.Contains("Overall validation: Not fully verified", text);
         Assert.Contains("Certificate trust: Trusted", text);
         Assert.Contains("Revocation: NotChecked", text);
         Assert.Contains("\"validationStatus\":1", json, StringComparison.Ordinal);

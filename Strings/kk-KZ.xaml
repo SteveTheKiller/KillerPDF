@@ -2077,6 +2077,9 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Panel_SigValid">Жарамды</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">Жарамсыз</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">Толық тексерілмеген</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">Бүтін, сертификатқа сенім білдірілмеген</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">Бүтін, сертификат кері қайтарылған</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">Бүтін, сертификат әлі жарамды емес</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Қол қойылмаған</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">қол қойылғаннан кейін өзгертілген</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Сертификаттау бұзылған, сертификаттаудан кейін өзгертілген</sys:String>

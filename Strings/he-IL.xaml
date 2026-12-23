@@ -2156,6 +2156,9 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Panel_SigValid">תקפה</sys:String>
     <sys:String x:Key="Str_Panel_SigInvalid">לא תקפה</sys:String>
     <sys:String x:Key="Str_Panel_SigIncomplete">לא אומתה במלואה</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotTrusted">שלמה, האישור לא מהימן</sys:String>
+    <sys:String x:Key="Str_Panel_SigRevoked">שלמה, האישור בוטל</sys:String>
+    <sys:String x:Key="Str_Panel_SigNotYetValid">שלמה, האישור עדיין לא תקף</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">לא חתום</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">שונה לאחר החתימה</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">ההסמכה נפגמה, המסמך שונה לאחר ההסמכה</sys:String>
