@@ -23,7 +23,7 @@
   </PropertyGroup>
 
   <!-- The ID for trying the app out, beside the released one on the same phone. -->
-  <PropertyGroup Condition="'$(ForRelease)' != 'true'">
+  <PropertyGroup Condition="'$(ForRelease)' != 'true' And '$(ForPlay)' != 'true'">
     <ApplicationId>net.killerpdf.dev</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
   </PropertyGroup>
@@ -33,10 +33,12 @@
        Android takes an update only with the same ID and the same key, so neither may ever change. The key
        is outside the repository. KILLER_ANDROID_KEY is its file and KILLER_ANDROID_KEY_PASS its password,
        which stays in the environment and out of the build's log. Version 2.1.3 gets the number 20103. -->
-  <PropertyGroup Condition="'$(ForRelease)' == 'true'">
+  <PropertyGroup Condition="'$(ForRelease)' == 'true' Or '$(ForPlay)' == 'true'">
     <ApplicationId>net.killerpdf</ApplicationId>
     <AppVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\KillerPDF.csproj')), '(?&lt;=&lt;Version&gt;)[^&lt;]+'))</AppVersion>
     <ApplicationVersion>$(AppVersion.Split('.')[0])$(AppVersion.Split('.')[1].PadLeft(2, '0'))$(AppVersion.Split('.')[2].PadLeft(2, '0'))</ApplicationVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ForRelease)' == 'true'">
     <AndroidKeyStore>true</AndroidKeyStore>
     <AndroidSigningKeyStore>$(KILLER_ANDROID_KEY)</AndroidSigningKeyStore>
     <AndroidSigningKeyAlias>killer</AndroidSigningKeyAlias>
@@ -51,9 +53,24 @@
     <Error Condition="'$(KILLER_ANDROID_KEY_PASS)' == ''" Text="KILLER_ANDROID_KEY_PASS has to hold the password of the signing key." />
   </Target>
 
+  <!-- The same app as the bundle that Google Play takes instead of an .apk. build\package-play.ps1 makes it and
+       checks it:
+           dotnet build KillerPDF.Android.csproj -c Release -p:ForPlay=true
+       It needs no key. What Google gets is signed afterward, with the upload key. Its folders are its own, so
+       nothing of it gets into the .apk. -->
+  <PropertyGroup Condition="'$(ForPlay)' == 'true'">
+    <AndroidPackageFormat>aab</AndroidPackageFormat>
+    <OutputPath>bin\ForPlay\</OutputPath>
+    <IntermediateOutputPath>obj\ForPlay\</IntermediateOutputPath>
+  </PropertyGroup>
+  <Target Name="OneAtATime" BeforeTargets="PrepareForBuild" Condition="'$(ForPlay)' == 'true'">
+    <Error Condition="'$(ForRelease)' == 'true'" Text="ForRelease makes the .apk and ForPlay the bundle. Build one at a time." />
+    <Error Condition="'$(Configuration)' != 'Release'" Text="Build the bundle with -c Release." />
+  </Target>
+
   <PropertyGroup>
     <ApplicationDisplayVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\KillerPDF.csproj')), '(?&lt;=&lt;Version&gt;)[^&lt;]+'))</ApplicationDisplayVersion>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidPackageFormat Condition="'$(AndroidPackageFormat)' == ''">apk</AndroidPackageFormat>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == ''">$(LOCALAPPDATA)\Android\Sdk</AndroidSdkDirectory>
   </PropertyGroup>
