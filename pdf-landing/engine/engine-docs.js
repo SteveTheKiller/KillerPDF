@@ -573,5 +573,5 @@
   loadSharedScript('../kp-i18n.js?v=37');
   loadSharedScript('../kp-i18n-load.js?v=4');
   loadSharedScript('../trash-polka.js?v=2');
-  loadSharedScript('../kp.js?v=27');
+  loadSharedScript('../kp.js?v=28');
 })(window);
