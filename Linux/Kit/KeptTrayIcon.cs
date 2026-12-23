@@ -118,6 +118,7 @@ internal static class TrayPictures
     private static readonly Dictionary<(string Glyph, uint Scheme, bool Usable), Avalonia.Media.Imaging.Bitmap?> Made = [];
     private static uint _scheme;   // as the portal gives it: 1 dark, 2 light, 0 no preference
     private static bool _watching;
+    private static int _asked;   // how many times the portal was asked
 
     /// <summary>Raised on the UI thread when the pictures' color changes.</summary>
     internal static event Action? Changed;
@@ -153,7 +154,7 @@ internal static class TrayPictures
         return picture;
     }
 
-    /// <summary>Asks the portal once and hears of every change after. Calling it again does nothing.</summary>
+    /// <summary>Asks the portal now and again after every change it signals. Calling this again does nothing.</summary>
     internal static void Watch()
     {
         if (_watching || !OperatingSystem.IsLinux()) return;
@@ -194,21 +195,36 @@ internal static class TrayPictures
                     reader.ReadString();
                     return reader.ReadString() == Key ? Scheme(reader.ReadVariantValue()) : (uint?)null;
                 },
-                (Notification<uint?> change) => { if (change.HasValue && change.Value is uint scheme) Dispatcher.UIThread.Post(() => Heard(Settled(scheme, desktop))); },
+                (Notification<uint?> change) => { if (change.HasValue && change.Value is uint said) _ = Ask(bus, said); },
                 emitOnCapturedContext: false);
-            uint now;
-            try { now = await bus.CallMethodAsync(Read(bus, "ReadOne"), static (Message message, object? _) => Scheme(message.GetBodyReader().ReadVariantValue())); }
-            catch (DBusErrorReplyException)
-            {
-                // Portals older than version 2 have only Read, which wraps the value in one more variant.
-                now = await bus.CallMethodAsync(Read(bus, "Read"), static (Message message, object? _) => Scheme(message.GetBodyReader().ReadVariantValue()));
-            }
-            Dispatcher.UIThread.Post(() => Heard(Settled(now, desktop)));
+            await Ask(bus, null);
         }
-        catch (Exception e) when (e is DBusExceptionBase or IOException or System.Net.Sockets.SocketException or InvalidOperationException)
+        catch (Exception e) when (Expected(e))
         {
             System.Diagnostics.Trace.WriteLine(e.Message);   // no portal: the gray stays
         }
+
+        // What the portal answers counts, not what its signal said. It passes on the signals of every backend it has, and on Plasma
+        // the GTK one says "no preference" right after KDE's says light. Its answer is the one of the desktop's own backend.
+        async Task Ask(DBusConnection bus, uint? said)
+        {
+            int turn = Interlocked.Increment(ref _asked);
+            uint now;
+            try
+            {
+                try { now = await bus.CallMethodAsync(Read(bus, "ReadOne"), static (Message message, object? _) => Scheme(message.GetBodyReader().ReadVariantValue())); }
+                catch (DBusErrorReplyException)
+                {
+                    // Portals older than version 2 have only Read, which wraps the value in one more variant.
+                    now = await bus.CallMethodAsync(Read(bus, "Read"), static (Message message, object? _) => Scheme(message.GetBodyReader().ReadVariantValue()));
+                }
+            }
+            catch (Exception e) when (said.HasValue && Expected(e)) { now = said.Value; }   // it can't be asked, so its signal has to do
+            // Signals come in bunches, and only the last question has the latest answer.
+            if (turn == Volatile.Read(ref _asked)) Dispatcher.UIThread.Post(() => Heard(Settled(now, desktop)));
+        }
+
+        static bool Expected(Exception e) => e is DBusExceptionBase or IOException or System.Net.Sockets.SocketException or InvalidOperationException;
 
         static MessageBuffer Read(DBusConnection bus, string method)
         {
