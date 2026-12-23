@@ -6,11 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.2] - Unreleased
 
-2.0.2 redacts tables without a page image.
+2.0.2 redacts tables without a page image and turns off ONNX Runtime's usage reporting to Microsoft.
 
 ### Fixed
 
 - `PdfContentRedaction` cuts level and upright lines and plain rectangles at the edge of a region instead of reporting `Vector`, and measures any shape by where its edges and its pen go instead of the box around it, so a frame or card around a region and a drawing beside it stay as they are. A curve or a slanted edge that comes into a region, a pattern, a soft mask, and a shape a clip ends inside a region still need a page image, and so does a thick line that lies only partly under a region (#576).
+- `PdfOnnxOcrRuntime` turns off the usage reporting that ONNX Runtime has on by default. On Linux and macOS its library sent the reports to Microsoft itself, and on Windows it handed them to the system. Code that uses ONNX Runtime directly, or starts it before the engine does, has to turn it off itself.
 
 ### Added
 

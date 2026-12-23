@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 
@@ -66,6 +68,32 @@ public static class PdfOnnxOcrRuntime
             throw new FileNotFoundException("The ONNX model file was not found.", modelPath);
         if (file.Length == 0 || file.Length > MaximumModelBytes)
             throw new InvalidDataException("The ONNX model file is empty or larger than 2 GB.");
+        ReportNoUsage();
+        return Load(file, options);
+    }
+
+    // ONNX Runtime reports its usage to Microsoft unless it is told not to. On Linux and macOS its library sends the
+    // reports itself, and only this variable, set before the library starts, stops all of them. On Windows it hands
+    // them to the system, which the call below stops.
+    private static void ReportNoUsage()
+    {
+        if (OperatingSystem.IsWindows()) Environment.SetEnvironmentVariable("ORT_DISABLE_TELEMETRY", "1");
+        // .NET keeps its own copy of the variables there, which the library never sees.
+        else if (setenv("ORT_DISABLE_TELEMETRY", "1", 1) != 0)
+            throw new InvalidOperationException("ONNX Runtime's usage reporting could not be turned off.");
+        TurnOffEvents();
+    }
+
+    [DllImport("libc", CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
+    private static extern int setenv(string name, string value, int overwrite);
+
+    // Apart from the caller, so that nothing of ONNX Runtime starts before the variable is set.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void TurnOffEvents() => OrtEnv.Instance().DisableTelemetryEvents();
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static RuntimeTensorRunner Load(FileInfo file, PdfOnnxOcrRuntimeOptions options)
+    {
         var sessionOptions = new SessionOptions
         {
             IntraOpNumThreads = options.IntraOperatorThreads,

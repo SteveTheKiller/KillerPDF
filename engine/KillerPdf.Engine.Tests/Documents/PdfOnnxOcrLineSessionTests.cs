@@ -143,6 +143,28 @@ public sealed class PdfOnnxOcrLineSessionTests
         Assert.Contains("emits 2 classes", error.Message, StringComparison.Ordinal);
     }
 
+    // Asked of the system and not of .NET, which keeps its own copy of the variables on Linux and macOS.
+    [Fact]
+    public void RuntimeReportsNoUsageToMicrosoft()
+    {
+        string garbage = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(garbage, "not a model");
+            Assert.Throws<InvalidDataException>(() => PdfOnnxOcrRuntime.LoadRunner(garbage));
+        }
+        finally
+        {
+            File.Delete(garbage);
+        }
+        Assert.Equal("1", OperatingSystem.IsWindows()
+            ? Environment.GetEnvironmentVariable("ORT_DISABLE_TELEMETRY")
+            : System.Runtime.InteropServices.Marshal.PtrToStringUTF8(getenv("ORT_DISABLE_TELEMETRY")));
+    }
+
+    [System.Runtime.InteropServices.DllImport("libc")]
+    private static extern nint getenv(string name);
+
     [Fact]
     public void RuntimeReportsMissingAndInvalidModelFilesWithoutLoadingThem()
     {
