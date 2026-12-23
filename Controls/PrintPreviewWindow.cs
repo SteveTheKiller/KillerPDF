@@ -1345,6 +1345,7 @@ namespace KillerPDF
             // "Pages 4-5 of 71" is announced as the spread changes.
             System.Windows.Automation.AutomationProperties.SetLiveSetting(_pageLabel,
                 System.Windows.Automation.AutomationLiveSetting.Polite);
+            KillerFamily.Accessibility.LiveText.Announce(_pageLabel);
 
             // Rendering progress stays with the counter, but the compact strip now lives below the
             // framed content pane instead of consuming document-preview height.
