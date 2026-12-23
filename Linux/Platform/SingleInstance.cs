@@ -108,8 +108,11 @@ internal sealed class SingleInstance : IDisposable
     {
         string root = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { Length: > 0 } run && Path.IsPathRooted(run) && Directory.Exists(run)
             ? Path.Combine(run, "KillerPDF") : Path.Combine(AppDataPaths.LocalRoot, "run");
-        Directory.CreateDirectory(root, Mine);
-        File.SetUnixFileMode(root, Mine);
+        if (!OperatingSystem.IsWindows())
+        {
+            Directory.CreateDirectory(root, Mine);
+            File.SetUnixFileMode(root, Mine);   // a folder that was already there keeps its old mode otherwise
+        }
         string scope = string.Join('\n', AppDataPaths.LocalRoot, App.SmokeDataRoot, Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"), Environment.GetEnvironmentVariable("DISPLAY"));
         return Path.Combine(root, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(scope)))[..16] + ".sock");
     }

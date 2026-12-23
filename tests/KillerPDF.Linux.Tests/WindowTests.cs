@@ -210,6 +210,10 @@ namespace KillerPDF.Linux.Tests
         [InlineData("InstallPayloadOwnership")]
         [InlineData("PreviewHandlerRegistration")]
         [InlineData("ProtectedScriptFolder")]
+        [InlineData("InstallerExitCodes")]
+        [InlineData("OneDriveFolders")]
+        [InlineData("ImageLaunchCollector")]
+        [InlineData("ExplorerOpenServer")]
         public void WindowsSetupIsNotInTheLinuxApp(string type) =>
             Assert.DoesNotContain(typeof(App).Assembly.GetTypes(), t => t.Name == type);
 

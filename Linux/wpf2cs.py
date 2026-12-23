@@ -204,8 +204,16 @@ for name in ('Features/Cli/BatchRenderRunner.cs', 'Features/Cli/BatchRunner.cs',
     LINES[name] += [(re.compile(r'Directory\.GetFiles\((\w+), ("\*\.pdf"|pattern), SearchOption\.AllDirectories\)'), r'FolderFiles.All(\1, \2)')]
 LINES['Features/Cli/PdfUaBatch.cs'] += [(re.compile(r'files\.Distinct\(StringComparer\.OrdinalIgnoreCase\)'), 'files.Distinct()')]   # A.pdf and a.pdf are two files
 # The older .doc and .xls formats go through LibreOffice here, where Windows uses Microsoft Office (Linux/Platform/LibreOffice.cs).
-LINES['Services/OfficeConversion.cs'] = [(re.compile(r'return InstalledOffice\(path, .*'), 'return LibreOffice.ToPdf(path, timeout);')]
-LINES['Features/Cli/CliProtectionGate.cs'] = [(re.compile(r'"--startup-smoke", '), r'\g<0>"--theme", "--new-window", ')]
+LINES['Services/OfficeConversion.cs'] = [(re.compile(r'return InstalledOffice\(path, .*'), 'return LibreOffice.ToPdf(path, timeout);'),
+    (re.compile(r'ToPdf\(path, CreateApplication\)'), 'ToPdf(path, DefaultTimeout)'), (re.compile(r'string path, Func<bool, object> createApplication, TimeSpan timeout'), 'string path, TimeSpan timeout')]
+CUT['Services/OfficeConversion.cs'] = [('    internal static byte[] ToPdf(string path, Func<bool, object> createApplication) =>', '    internal static byte[] ToPdf(string path, Func<bool, object> createApplication, TimeSpan timeout)'),
+    ('    private static byte[] InstalledOffice(', '}')]
+LINES['Features/Cli/CliProtectionGate.cs'] = [(re.compile(r'"--startup-smoke", '), r'\g<0>"--theme", "--new-window", '), (re.compile(r', ExplorerOpenServer\.Switch\]'), ']')]
+# The registry, and the pipe only one Windows account may open, stay on Windows. What is left is used here too: the command
+# file's name, how a killerpdf: link is read, and how a launch's message is read.
+CUT['Services/CommandLinePath.cs'] = [('        private const string UserEnvironmentKey', '    }\n}')]
+CUT['Services/ProtocolRegistrar.cs'] = [('        private const string RegistryPath', '        // #267 follow-up')]
+CUT['Services/SingleInstanceChannel.cs'] = [('    /// <summary>\n    /// The pipe only this user account may open', '    /// <summary>\n    /// Reads one newline'), ('    internal static bool IsOwnedBy(', '}')]
 # The toolkit mirrors a menu's place itself when the window reads right to left.
 LINES['Shell/FlyoutPlacement.cs'] = [(re.compile(r'=> target is FrameworkElement \{ FlowDirection: FlowDirection\.RightToLeft \} \? -x - popupWidth : x;'), '=> x;')]
 LINES['Controls/FooterCorner.cs'] = [(re.compile(r'^(\s*)SetResourceReference\(MarginProperty'), r'\1this.SetResourceReference(MarginProperty'),

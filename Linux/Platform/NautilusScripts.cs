@@ -63,8 +63,9 @@ internal static class NautilusScripts
             string path = Path.Combine(Folder, name);
             if (File.Exists(path) && !Ours(path)) continue;   // a script of the user's own by that name stays
             File.WriteAllText(path, "#!/bin/sh\n" + Mark + "\n" + body + "\n");
-            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
-                | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+            if (!OperatingSystem.IsWindows())
+                File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+                    | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
             written.Add(path);
         }
         Directory.CreateDirectory(Path.GetDirectoryName(Record)!);
