@@ -49,6 +49,32 @@ function Step([int]$Number) {
 # One part of a step.
 function Substep([string]$Message) { Write-Host "  > $Message" -ForegroundColor Cyan }
 
+# Runs a tool without showing what it prints, and shows all of it when the tool fails. It only hides text: the caller
+# still has to check $LASTEXITCODE, and an exception still reaches it. A Fail inside Tool would be hidden too, so keep it
+# outside. With Warnings, a run that went well still shows its warnings.
+$script:ReleaseWarnings = [System.Collections.Generic.HashSet[string]]::new()
+function Invoke-Quiet([scriptblock]$Tool, [switch]$Warnings) {
+    $printed = [System.Collections.Generic.List[string]]::new()
+    $finished = $false
+    $global:LASTEXITCODE = 0
+    try {
+        & $Tool *>&1 | ForEach-Object {
+            $printed.Add($(if ($_ -is [Management.Automation.ErrorRecord]) { $_.Exception.Message } elseif ($_ -is [Management.Automation.WarningRecord]) { "WARNING: $_" } else { "$_" }))
+        }
+        $finished = $true
+    } finally {
+        if (-not $finished -or $LASTEXITCODE -ne 0) { foreach ($line in $printed) { Write-Host $line } }
+        elseif ($Warnings) {
+            # A build repeats a warning for every project it passes through, so each one is shown once, without the project.
+            foreach ($line in $printed) {
+                if ($line -notmatch '(^|:)\s*warning(\s+[A-Z]+[0-9]+)?\s*:') { continue }
+                $text = ($line -replace '\s*\[[^\[\]]+\.(\w*proj|slnx?)\b[^\[\]]*\]\s*$').Replace("$($PWD.Path)\", '').Trim()
+                if ($script:ReleaseWarnings.Add($text)) { Write-Host "    $text" -ForegroundColor Yellow }
+            }
+        }
+    }
+}
+
 # --- Step 1: options ---
 
 function Assert-ReleaseOptions([switch]$DryRun, [switch]$SkipSign) {
@@ -257,14 +283,14 @@ function Invoke-CodeSign([string]$Path, [string]$Description, [string]$Url, [str
     $certArgs = if ($CertThumbprint) { @('/sha1', $CertThumbprint) } else { @('/n', $CertName) }
     $signed = $false
     foreach ($tsa in 'http://timestamp.digicert.com', 'http://timestamp.sectigo.com', 'http://ts.ssl.com') {
-        & $signtool sign /fd sha256 /tr $tsa /td sha256 @certArgs /d $Description /du $Url /v $Path
+        Invoke-Quiet { & $signtool sign /fd sha256 /tr $tsa /td sha256 @certArgs /d $Description /du $Url /v $Path }
         if ($LASTEXITCODE -eq 0) { $signed = $true; break }
         Write-Host "    $tsa failed (exit $LASTEXITCODE), trying the next one" -ForegroundColor Yellow
         Start-Sleep -Seconds 3
     }
     if (-not $signed) { Fail "Signing $file failed with every timestamp server. Is SimplySign Desktop connected?" }
 
-    & $signtool verify /pa /v $Path
+    Invoke-Quiet { & $signtool verify /pa /v $Path }
     if ($LASTEXITCODE -ne 0) { Fail "Windows does not trust the signature on $file. DO NOT RELEASE." }
     Write-Host "    $file is signed, timestamped and verified" -ForegroundColor Green
 }
@@ -373,20 +399,22 @@ function Save-ReleaseFacts([string]$Version, [string]$Commit, [System.Collection
         if ($old -ceq $Pages[$page]) { continue }
         $siteCommitFiles += $page
         Write-Host "    $page"
-        $oldLines = @($old -split '\r?\n')
-        $newLines = @($Pages[$page] -split '\r?\n')
-        $known = [System.Collections.Generic.HashSet[string]]::new([string[]]$oldLines)    # The translated page has thousands of lines.
-        for ($i = 0; $i -lt $newLines.Count; $i++) {
-            $line = $newLines[$i]
-            if ($known.Contains($line)) { continue }
-            # A page can hold very long lines, so show the part around the change.
-            $before = if ($i -lt $oldLines.Count) { $oldLines[$i] } else { '' }
-            $at = 0
-            while ($at -lt $line.Length -and $at -lt $before.Length -and $line[$at] -ceq $before[$at]) { $at++ }
-            $from = [Math]::Max(0, $at - 50)
-            Write-Host "      $($line.Substring($from, [Math]::Min(120, $line.Length - $from)).Trim())" -ForegroundColor DarkGray
+        if ($DryRun) {
+            $oldLines = @($old -split '\r?\n')
+            $newLines = @($Pages[$page] -split '\r?\n')
+            $known = [System.Collections.Generic.HashSet[string]]::new([string[]]$oldLines)    # The translated page has thousands of lines.
+            for ($i = 0; $i -lt $newLines.Count; $i++) {
+                $line = $newLines[$i]
+                if ($known.Contains($line)) { continue }
+                # A page can hold very long lines, so show the part around the change.
+                $before = if ($i -lt $oldLines.Count) { $oldLines[$i] } else { '' }
+                $at = 0
+                while ($at -lt $line.Length -and $at -lt $before.Length -and $line[$at] -ceq $before[$at]) { $at++ }
+                $from = [Math]::Max(0, $at - 50)
+                Write-Host "      $($line.Substring($from, [Math]::Min(120, $line.Length - $from)).Trim())" -ForegroundColor DarkGray
+            }
+            continue
         }
-        if ($DryRun) { continue }
         $bytes = [IO.File]::ReadAllBytes($path)
         $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
         [IO.File]::WriteAllText($path, $Pages[$page], [Text.UTF8Encoding]::new($bom))
@@ -394,10 +422,11 @@ function Save-ReleaseFacts([string]$Version, [string]$Commit, [System.Collection
     if (-not $siteCommitFiles.Count) { Write-Host '    Everything is already current'; return $Commit }
     if ($DryRun) { Write-Host '    Rehearsal: nothing was written'; return $Commit }
 
-    git add -- @siteCommitFiles
-    if ($LASTEXITCODE -ne 0) { Fail 'Could not stage the release facts.' }
-    git commit --only @siteCommitFiles -m "v${Version} - docs: update the release facts" --quiet
-    if ($LASTEXITCODE -ne 0) { Fail 'Could not commit the release facts.' }
+    # Git warns here about line endings it is about to change, which means nothing for these pages.
+    $said = git add -- @siteCommitFiles 2>&1
+    if ($LASTEXITCODE -ne 0) { Fail "Could not stage the release facts.`n$($said -join "`n")" }
+    $said = git commit --only @siteCommitFiles -m "v${Version} - docs: update the release facts" --quiet 2>&1
+    if ($LASTEXITCODE -ne 0) { Fail "Could not commit the release facts.`n$($said -join "`n")" }
     $new = (git rev-parse HEAD).Trim()
     Write-Host "    Committed here as $($new.Substring(0, 7)). Nothing is pushed yet."
     return $new
@@ -425,7 +454,7 @@ function Publish-Commits([string]$Name, [string]$Version, [string]$Branch, [stri
     $Tag = "v$Version"
     git tag -a $Tag $Commit -m "$Name $Tag"
     if ($LASTEXITCODE -ne 0) { Fail "Could not create the tag $Tag. Nothing was pushed or published." }
-    git push --atomic origin "${Commit}:refs/heads/$Branch" "refs/tags/$Tag"
+    Invoke-Quiet { git push --atomic origin "${Commit}:refs/heads/$Branch" "refs/tags/$Tag" }
     if ($LASTEXITCODE -eq 0) { Write-Host "    $Branch and $Tag are on GitHub"; return }
 
     $onGitHub = git ls-remote --tags origin "refs/tags/$Tag"
@@ -447,12 +476,12 @@ The push failed, and it isn't certain that $Tag stayed off GitHub. No release wa
 function New-GitHubRelease([string]$Name, [string]$Version, [string]$NotesFile, [string[]]$Assets) {
     $Tag = "v$Version"
     $started = $true
-    try { gh release create $Tag @Assets --title "$Name $Tag" --notes-file $NotesFile --verify-tag }
+    try { Invoke-Quiet { gh release create $Tag @Assets --title "$Name $Tag" --notes-file $NotesFile --verify-tag } }
     catch [Management.Automation.CommandNotFoundException], [Management.Automation.ApplicationFailedException] {
         Write-Host "    gh could not start: $($_.Exception.Message)" -ForegroundColor Yellow
         $started = $false
     }
-    if ($started -and $LASTEXITCODE -eq 0) { return }
+    if ($started -and $LASTEXITCODE -eq 0) { Write-Host "    $Tag is published with $($Assets.Count) files"; return }
 
     $found = $false
     try {
@@ -511,8 +540,9 @@ function Invoke-AfterRelease([string]$What, [string]$Retry, [scriptblock]$Action
 function Update-TheKillerSite {
     $retry = 'gh workflow run deploy.yml --repo SteveTheKiller/thekiller-site'
     Invoke-AfterRelease -What 'The thekiller.net refresh' -Retry $retry -Action {
-        gh workflow run deploy.yml --repo SteveTheKiller/thekiller-site
+        Invoke-Quiet { gh workflow run deploy.yml --repo SteveTheKiller/thekiller-site }
         if ($LASTEXITCODE -ne 0) { throw 'GitHub did not start it' }
+        Write-Host '    GitHub is building the site again'
     }
 }
 
