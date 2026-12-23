@@ -30,6 +30,14 @@ public sealed class WheelScrollStartupTests
         Assert.DoesNotContain("ScrollToHorizontalOffset", scroll);
     }
 
+    // SOURCE PIN: a page list laid out as a strip goes sideways, as far a turn as before.
+    [Fact]
+    public void ThePageStripCountsEveryTurn()
+    {
+        string strip = ShellSource.Between(ShellSource.Read("Shell", "SidebarLayout.cs"), "private void PageList_StripWheel(", "e.Handled = true;");
+        Assert.Contains("WheelScroll.By(sv, -e.Delta, sideways: true);", strip);
+    }
+
     [Fact]
     public void ThreeTurnsBeforeALayoutMoveAPixelScrolledListThreeSteps() => OnSta(() =>
     {

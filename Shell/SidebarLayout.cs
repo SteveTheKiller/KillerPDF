@@ -895,7 +895,7 @@ namespace KillerPDF.Shell
         private void PageList_StripWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
         {
             if (!_sidebarStripLayout || FindSidebarDescendant<ScrollViewer>(PageList) is not { } sv) return;
-            sv.ScrollToHorizontalOffset(sv.HorizontalOffset - e.Delta);
+            KillerFamily.Controls.WheelScroll.By(sv, -e.Delta, sideways: true);
             e.Handled = true;
         }
 
