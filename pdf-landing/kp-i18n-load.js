@@ -26,6 +26,7 @@
         script.onload = script.onerror = function () {
           left -= 1;
           if (left) return;
+          if (window.KILLER_PRIVACY) window.KILLER_PRIVACY.add(lang);
           if (window.I18N[lang] && window.KPDF_SITE_INFO && window.KPDF_SITE_INFO.prepare) window.KPDF_SITE_INFO.prepare(lang);
           done();
         };
