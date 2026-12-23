@@ -1,3 +1,4 @@
+using System.IO;
 using KillerLauncher;
 using Xunit;
 
@@ -9,8 +10,143 @@ namespace KillerPDF.Tests;
 /// that opens the new file keeps it listed after the app closes it, so the installer's walk of the
 /// installed folder met a file the manifest does not name and refused the folder.
 /// </summary>
-public sealed class InstallFolderPolicyTests
+public sealed class InstallFolderPolicyTests : IDisposable
 {
+    private readonly string _root = Directory.CreateTempSubdirectory("kp-install-folder").FullName;
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    private string Folder(string name, params string[] files)
+    {
+        string folder = Path.Combine(_root, name);
+        Directory.CreateDirectory(folder);
+        foreach (string file in files)
+        {
+            string path = Path.Combine(folder, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, name + ":" + file);
+        }
+        return folder;
+    }
+
+    private static readonly HashSet<string> Listed = new(StringComparer.OrdinalIgnoreCase)
+        { "KillerPDF.App.exe", "KillerPdf.Engine.dll" };
+
+    // One such file made every update stop with "The requested installation folder is invalid" (issue 577).
+    [Fact]
+    public void FilesSetupDoesNotKnowAreFoundByName()
+    {
+        string folder = Folder("old", "KillerPDF.App.exe", "KillerPdf.Engine.dll", "payload.manifest", "notes.txt",
+            @"mine\plan.pdf", ".kp_write_7c9e6679742540de944be07fc1f90ae7.tmp");
+        Directory.CreateDirectory(Path.Combine(folder, "empty"));
+
+        IReadOnlyList<string> unlisted = InstallFolderPolicy.UnlistedFiles(folder, Listed, "payload.manifest", out string? linked);
+
+        Assert.Null(linked);
+        Assert.Equal(["mine/plan.pdf", "notes.txt"], unlisted.Order(StringComparer.Ordinal));
+    }
+
+    // 1.7 was one file with no list, and an uninstall leaves the user's own files behind without one.
+    [Theory]
+    [InlineData("KillerPDF.exe", "pdf-file.ico")]
+    [InlineData("KillerPDF.exe", "pdf-file.ico", "notes.txt")]
+    [InlineData("notes.txt")]
+    public void TheDefaultFolderIsTakenWithoutAList(params string[] files)
+    {
+        string folder = Folder("KillerPDF", files);
+
+        ICollection<string>? listed = InstallFolderPolicy.ListedWithoutManifest(folder, "KillerPDF.App.exe", folder.ToUpperInvariant());
+
+        Assert.NotNull(listed);
+        Assert.Equal(files.Where(file => file == "notes.txt"),
+            InstallFolderPolicy.UnlistedFiles(folder, listed, "payload.manifest", out _));
+    }
+
+    [Fact]
+    public void AnyOtherFolderIsNotTakenWithoutAList()
+        => Assert.Null(InstallFolderPolicy.ListedWithoutManifest(Folder("mine", "KillerPDF.exe", "notes.txt"),
+            "KillerPDF.App.exe", Path.Combine(_root, "KillerPDF")));
+
+    [Fact]
+    public void ALinkInsideTheFolderIsNamedAndNotFollowed()
+    {
+        string folder = Folder("old", "KillerPDF.App.exe");
+        string target = Folder("elsewhere", "secret.txt");
+        Junction(Path.Combine(folder, "link"), target);
+
+        IReadOnlyList<string> unlisted = InstallFolderPolicy.UnlistedFiles(folder, Listed, "payload.manifest", out string? linked);
+        Directory.Delete(Path.Combine(folder, "link"));
+
+        Assert.Equal(Path.Combine(folder, "link"), linked);
+        Assert.Empty(unlisted);
+    }
+
+    [Fact]
+    public void APerUserUpdateKeepsThemWhereTheyWere()
+    {
+        string old = Folder("old", "KillerPDF.App.exe", "notes.txt", @"mine\plan.pdf");
+        string staging = Folder("staging", "KillerPDF.App.exe");
+
+        InstallFolderPolicy.KeepFiles(old, staging, ["notes.txt", "mine/plan.pdf"], "KillerPDF.App.exe", machine: false);
+
+        Assert.Equal("old:notes.txt", File.ReadAllText(Path.Combine(staging, "notes.txt")));
+        Assert.Equal(@"old:mine\plan.pdf", File.ReadAllText(Path.Combine(staging, "mine", "plan.pdf")));
+        Assert.True(File.Exists(Path.Combine(old, "notes.txt")));   // a failed install puts the old folder back whole
+    }
+
+    // A file an ordinary user could once put beside the program must not end up where a protected copy loads it.
+    [Fact]
+    public void AnAllUsersUpdateKeepsThemInAFolderOfTheirOwn()
+    {
+        string old = Folder("old", "version.dll", @"Kept files\notes.txt");
+        string staging = Folder("staging", "KillerPDF.App.exe");
+
+        InstallFolderPolicy.KeepFiles(old, staging, ["version.dll", "Kept files/notes.txt"], "KillerPDF.App.exe", machine: true);
+
+        Assert.False(File.Exists(Path.Combine(staging, "version.dll")));
+        Assert.True(File.Exists(Path.Combine(staging, "Kept files", "version.dll")));
+        Assert.True(File.Exists(Path.Combine(staging, "Kept files", "notes.txt")));
+    }
+
+    // With a damaged file list every old KillerPDF file counts as unlisted, and none may come back.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ANewKillerPdfFileWinsOverAnOldOneWithItsName(bool machine)
+    {
+        string old = Folder("old", "openjp2.dll");
+        string staging = Folder("staging", "openjp2.dll");
+
+        InstallFolderPolicy.KeepFiles(old, staging, ["openjp2.dll"], "KillerPDF.App.exe", machine);
+
+        Assert.Equal("staging:openjp2.dll", File.ReadAllText(Path.Combine(staging, "openjp2.dll")));
+        Assert.False(Directory.Exists(Path.Combine(staging, "Kept files")));
+    }
+
+    // Registration writes its own KillerPDF.cmd, so only one with other text is the user's.
+    [Theory]
+    [InlineData("@\"%~dp0KillerPDF.App.exe\" %*\r\n@exit /b %ERRORLEVEL%\r\n", false)]
+    [InlineData("my own script", true)]
+    public void OnlyAChangedCommandFileIsKept(string text, bool kept)
+    {
+        string old = Folder("old");
+        File.WriteAllText(Path.Combine(old, "KillerPDF.cmd"), text);
+        string staging = Folder("staging", "KillerPDF.App.exe");
+
+        InstallFolderPolicy.KeepFiles(old, staging, ["KillerPDF.cmd"], "KillerPDF.App.exe", machine: false);
+
+        Assert.False(File.Exists(Path.Combine(staging, "KillerPDF.cmd")));
+        Assert.Equal(kept, File.Exists(Path.Combine(staging, "Kept files", "KillerPDF.cmd")));
+    }
+
+    private static void Junction(string link, string target)
+    {
+        using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
+            $"/c mklink /J \"{link}\" \"{target}\"") { CreateNoWindow = true, RedirectStandardOutput = true })!;
+        process.WaitForExit();
+        Assert.Equal(0, process.ExitCode);
+    }
+
     // The exact names 1.9.11, 2.0.0 and later copies create: UpdateService.CanWriteTo and
     // UpdateService.Extras.CanCreateFileIn, each a "N" format Guid.
     [Theory]
@@ -20,8 +156,7 @@ public sealed class InstallFolderPolicyTests
     public void TheAppsOwnWriteProbeDoesNotMakeTheFolderForeign(string name)
         => Assert.True(InstallFolderPolicy.IsUpdateWriteProbe(name));
 
-    // Anything else unlisted still marks the folder as not ours, so an install never moves aside
-    // and deletes a folder that holds someone else's files.
+    // Anything else unlisted is someone's file, so an install keeps it.
     [Theory]
     [InlineData("notes.txt")]
     [InlineData(".upd_write_.tmp")]
@@ -33,6 +168,6 @@ public sealed class InstallFolderPolicyTests
     [InlineData("sub/.upd_write_0f8fad5bd9cb469fa16570867728950e.tmp")]
     [InlineData(".other_write_0f8fad5bd9cb469fa16570867728950e.tmp")]
     [InlineData("")]
-    public void AnyOtherUnlistedNameStillMakesTheFolderForeign(string name)
+    public void AnyOtherUnlistedNameIsSomeonesFile(string name)
         => Assert.False(InstallFolderPolicy.IsUpdateWriteProbe(name));
 }

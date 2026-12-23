@@ -225,6 +225,7 @@ namespace KillerLauncher
                     if (!Directory.EnumerateFileSystemEntries(destination).Any()) DeleteEmptyDirectoryWithRetries(destination);
                     else
                     {
+                        InstallFolderPolicy.KeepFiles(destination, staging, FilesToKeep(destination), InnerExeName, machine);
                         MoveDirectoryWithRetries(destination, backup);
                         movedExisting = true;
                     }
@@ -527,55 +528,43 @@ namespace KillerLauncher
             for (string? ancestor = path; ancestor != null; ancestor = Path.GetDirectoryName(ancestor))
                 if (Directory.Exists(ancestor) &&
                     (File.GetAttributes(ancestor) & FileAttributes.ReparsePoint) != 0)
-                    throw new InvalidOperationException(LauncherStrings.Get("RequestedDirectoryInvalid"));
+                    throw FolderRefused(ancestor);
             if (!Directory.Exists(path)) return path;
             if (!Directory.EnumerateFileSystemEntries(path).Any()) return path;
-
-            string manifestPath = Path.Combine(path, ManifestName);
-            if (!File.Exists(manifestPath) ||
-                (File.GetAttributes(manifestPath) & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidOperationException(LauncherStrings.Get("RequestedDirectoryInvalid"));
-            Dictionary<string, ManifestFile> manifest;
-            using (var reader = File.OpenText(manifestPath)) manifest = ReadManifest(reader);
-            if (!manifest.ContainsKey(InnerExeName) || manifest.ContainsKey(ManifestName))
-                throw new InvalidOperationException(LauncherStrings.Get("RequestedDirectoryInvalid"));
-
-            var pending = new Stack<string>();
-            pending.Push(path);
-            while (pending.Count > 0)
-            {
-                foreach (string entry in Directory.EnumerateFileSystemEntries(pending.Pop()))
-                {
-                    FileAttributes attributes = File.GetAttributes(entry);
-                    if ((attributes & FileAttributes.ReparsePoint) != 0)
-                        throw new InvalidOperationException(LauncherStrings.Get("RequestedDirectoryInvalid"));
-                    string relative = entry.Substring(path.Length + 1).Replace('\\', '/');
-                    if ((attributes & FileAttributes.Directory) != 0)
-                    {
-                        if (!manifest.Keys.Any(k => k.StartsWith(relative + "/", StringComparison.OrdinalIgnoreCase)))
-                            throw new InvalidOperationException(LauncherStrings.Get("RequestedDirectoryInvalid"));
-                        pending.Push(entry);
-                    }
-                    else if (!string.Equals(relative, ManifestName, StringComparison.OrdinalIgnoreCase) &&
-                        !manifest.ContainsKey(relative) && !InstallFolderPolicy.IsUpdateWriteProbe(relative))
-                    {
-                        // Registration creates this wrapper beside the verified payload.
-                        if (!string.Equals(relative, "KillerPDF.cmd", StringComparison.OrdinalIgnoreCase) ||
-                            File.ReadAllText(entry) != "@\"%~dp0KillerPDF.App.exe\" %*\r\n@exit /b %ERRORLEVEL%\r\n")
-                            throw new InvalidOperationException(LauncherStrings.Get("RequestedDirectoryInvalid"));
-                    }
-                }
-            }
-            foreach (var item in manifest)
-            {
-                string file = Path.Combine(path, item.Key.Replace('/', Path.DirectorySeparatorChar));
-                var info = new FileInfo(file);
-                if (!info.Exists || info.Length != item.Value.Size ||
-                    !string.Equals(HashFile(file), item.Value.Sha256, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException(LauncherStrings.Get("RequestedDirectoryInvalid"));
-            }
+            FilesToKeep(path);
             return path;
         }
+
+        /// <summary>
+        /// The files in an installed folder that are not KillerPDF's, which the new version has to keep (issue 577).
+        /// KillerPDF files that are missing or changed don't matter, since the install replaces them. A folder
+        /// without KillerPDF in it, or with a link in it, is refused, and the message names what stopped it.
+        /// </summary>
+        private static IReadOnlyList<string> FilesToKeep(string path)
+        {
+            string manifestPath = Path.Combine(path, ManifestName);
+            var listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (File.Exists(manifestPath))
+            {
+                if ((File.GetAttributes(manifestPath) & FileAttributes.ReparsePoint) != 0) throw FolderRefused(manifestPath);
+                try
+                {
+                    using (var reader = File.OpenText(manifestPath)) listed.UnionWith(ReadManifest(reader).Keys);
+                }
+                // A damaged list: whatever the new version does not bring itself is kept.
+                catch (InvalidDataException) { listed.Clear(); }
+                if (!listed.Contains(InnerExeName) && !File.Exists(Path.Combine(path, InnerExeName))) throw FolderRefused(path);
+            }
+            else listed.UnionWith(InstallFolderPolicy.ListedWithoutManifest(path, InnerExeName,
+                UserInstallDirectory, MachineInstallDirectory) ?? throw FolderRefused(path));
+            listed.Add(PortableMarkerName);
+            IReadOnlyList<string> unlisted = InstallFolderPolicy.UnlistedFiles(path, listed, ManifestName, out string? linked);
+            if (linked != null) throw FolderRefused(linked);
+            return unlisted;
+        }
+
+        private static InvalidOperationException FolderRefused(string entry) =>
+            new InvalidOperationException(LauncherStrings.Get("RequestedDirectoryInvalid") + Environment.NewLine + entry);
 
         internal static string InstalledExecutable(string directory) =>
             Path.Combine(ValidateInstallDirectory(directory), InnerExeName);

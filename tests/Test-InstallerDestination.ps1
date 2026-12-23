@@ -56,19 +56,21 @@ Assert-Destination $owned $true
 [IO.File]::WriteAllText([IO.Path]::Combine($owned, 'KillerPDF.cmd'), "@`"%~dp0KillerPDF.App.exe`" %*`r`n@exit /b %ERRORLEVEL%`r`n")
 Assert-Destination $owned $true
 [IO.File]::WriteAllText([IO.Path]::Combine($owned, 'customer-notes.txt'), 'Preserve this file.')
-Assert-Destination $owned $false
+# A KillerPDF folder is accepted with other files in it, which the install keeps, and with damaged
+# KillerPDF files, which it replaces (issue 577).
+Assert-Destination $owned $true
 [string]$tampered = New-Owned 'tampered-payload'
 [IO.File]::WriteAllBytes([IO.Path]::Combine($tampered, 'KillerPDF.App.exe'), [byte[]](4,3,2,1))
-Assert-Destination $tampered $false
+Assert-Destination $tampered $true
 [string]$wrapper = New-Owned 'unowned-wrapper'
 [IO.File]::WriteAllText([IO.Path]::Combine($wrapper, 'KillerPDF.cmd'), 'Customer command script')
-Assert-Destination $wrapper $false
+Assert-Destination $wrapper $true
 [string]$badManifest = New-Owned 'invalid-manifest'
 [IO.File]::WriteAllText([IO.Path]::Combine($badManifest, 'payload.manifest'), 'not a manifest')
-Assert-Destination $badManifest $false
+Assert-Destination $badManifest $true
 [string]$emptyChild = New-Owned 'unowned-empty-directory'
 [IO.Directory]::CreateDirectory([IO.Path]::Combine($emptyChild, 'customer-folder')) | Out-Null
-Assert-Destination $emptyChild $false
+Assert-Destination $emptyChild $true
 [string]$linked = New-Owned 'junction-parent'
 [string]$junction = [IO.Path]::Combine($root, ('junction-' + [Guid]::NewGuid().ToString('N')))
 New-Item -ItemType Junction -Path $junction -Target $linked | Out-Null
