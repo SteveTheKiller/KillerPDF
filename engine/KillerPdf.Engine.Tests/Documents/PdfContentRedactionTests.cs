@@ -2509,7 +2509,7 @@ public sealed class PdfContentRedactionTests
         Assert.Equal(["Vector"], Reasons(content));
 
     [Theory]
-    [InlineData("0.9 g q 1 1 -1 1 306 -100 cm 0 0 500 500 re f Q")]
+    [InlineData("0.9 g q 1 1 -1 1 345 405 cm 0 0 500 500 re f Q")]
     [InlineData("0.9 g 0 0 m 612 0 l 612 792 l 0 792 l 306 400 l f")]
     [InlineData("0.9 g q 0 0 350 792 re W n 0 0 612 792 re f Q")]
     [InlineData("0.9 g q 0 0 m 612 0 l 306 792 l h W n 0 0 612 792 re f Q")]

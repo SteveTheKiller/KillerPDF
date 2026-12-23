@@ -10,7 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
-- `PdfContentRedaction` cuts level and upright lines and plain rectangles at the edge of a region instead of reporting `Vector`, and measures a stroke by where its pen goes instead of the box around it. Curves, slanted lines, patterns, soft masks, and a shape a clip ends inside a region still need a page image, and so does a thick line that lies only partly under a region (#576).
+- `PdfContentRedaction` cuts level and upright lines and plain rectangles at the edge of a region instead of reporting `Vector`, and measures any shape by where its edges and its pen go instead of the box around it, so a frame or card around a region and a drawing beside it stay as they are. A curve or a slanted edge that comes into a region, a pattern, a soft mask, and a shape a clip ends inside a region still need a page image, and so does a thick line that lies only partly under a region (#576).
 
 ### Added
 

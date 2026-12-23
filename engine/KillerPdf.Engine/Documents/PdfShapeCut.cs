@@ -102,6 +102,55 @@ internal static class PdfShapeCut
         return true;
     }
 
+    /// <summary>
+    /// Whether an outline comes within the given reach of a region. A piece is two points, or the four of a curve.
+    /// </summary>
+    internal static bool Touches(IReadOnlyList<PdfPoint[]> pieces, IReadOnlyList<PdfContentBounds> regions, double reachX, double reachY) =>
+        regions.Any(region => pieces.Any(piece => Touches(piece,
+            new PdfContentBounds(region.Left - reachX, region.Bottom - reachY, region.Right + reachX, region.Top + reachY), 0)));
+
+    // A line and a curve both stay inside the box of their points, so halving a piece until its box is clear settles it.
+    // Whatever still overlaps after the last halving counts as touching.
+    private static bool Touches(PdfPoint[] piece, PdfContentBounds region, int depth)
+    {
+        var box = new PdfContentBounds(piece.Min(point => point.X), piece.Min(point => point.Y),
+            piece.Max(point => point.X), piece.Max(point => point.Y));
+        if (!PdfContentRedaction.Overlaps(box, region)) return false;
+        if (depth == 12 || piece.Length == 2 && IsLevelOrUpright(piece[0], piece[1])) return true;
+        if (Within(piece[0], region) || Within(piece[^1], region)) return true;
+        if (piece.Length == 2)
+        {
+            PdfPoint middle = Middle(piece[0], piece[1]);
+            return Touches([piece[0], middle], region, depth + 1) || Touches([middle, piece[1]], region, depth + 1);
+        }
+        PdfPoint a = Middle(piece[0], piece[1]), b = Middle(piece[1], piece[2]), c = Middle(piece[2], piece[3]);
+        PdfPoint d = Middle(a, b), e = Middle(b, c), split = Middle(d, e);
+        return Touches([piece[0], a, d, split], region, depth + 1) || Touches([split, e, c, piece[3]], region, depth + 1);
+
+        static PdfPoint Middle(PdfPoint one, PdfPoint two) => new((one.X + two.X) / 2, (one.Y + two.Y) / 2);
+        static bool Within(PdfPoint point, PdfContentBounds area) => PdfContentRedaction.Overlaps(
+            new PdfContentBounds(point.X, point.Y, point.X, point.Y), area);
+    }
+
+    /// <summary>
+    /// How far the corner between two pieces reaches past the pen's own half width, as a multiple of it: the length of a
+    /// miter, or 1 where the limit turns it into a bevel. A direction that can't be told gets the whole limit.
+    /// </summary>
+    internal static double MiterReach(PdfPoint[] before, PdfPoint[] after, double limit)
+    {
+        PdfPoint corner = after[0];
+        PdfPoint? from = before.Reverse().Cast<PdfPoint?>().FirstOrDefault(point => Apart(point!.Value, corner));
+        PdfPoint? to = after.Cast<PdfPoint?>().FirstOrDefault(point => Apart(point!.Value, corner));
+        if (from is not { } one || to is not { } two) return Math.Max(1, limit);
+        double angle = Math.Abs(Math.Atan2(one.Y - corner.Y, one.X - corner.X) - Math.Atan2(two.Y - corner.Y, two.X - corner.X));
+        if (angle > Math.PI) angle = 2 * Math.PI - angle;
+        double sine = Math.Sin(angle / 2);
+        // A little over the limit still counts, so rounding never hides a point.
+        return sine > 0 && 1 / sine <= limit * 1.01 ? 1 / sine : 1;
+
+        static bool Apart(PdfPoint one, PdfPoint two) => Math.Abs(one.X - two.X) > Flat || Math.Abs(one.Y - two.Y) > Flat;
+    }
+
     internal static bool IsLevelOrUpright(PdfPoint from, PdfPoint to) =>
         Math.Abs(from.X - to.X) < Flat || Math.Abs(from.Y - to.Y) < Flat;
 }

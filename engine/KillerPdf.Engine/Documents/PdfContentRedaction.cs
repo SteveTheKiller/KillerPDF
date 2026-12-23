@@ -2894,6 +2894,7 @@ public static partial class PdfContentRedaction
                 double reachX = half == 0 ? 1 : half * (Math.Abs(state.Ctm.A) + Math.Abs(state.Ctm.C));
                 double reachY = half == 0 ? 1 : half * (Math.Abs(state.Ctm.B) + Math.Abs(state.Ctm.D));
                 List<PdfContentInstruction> fill = [], stroke = [];
+                bool lastKeptWhole = true;
                 for (int index = 0; index < subpaths.Count; index++)
                 {
                     int first = subpaths[index], end = index + 1 < subpaths.Count ? subpaths[index + 1] : pathPoints.Count;
@@ -2905,11 +2906,11 @@ public static partial class PdfContentRedaction
                         points.Max(point => point.X), points.Max(point => point.Y));
                     if (filled && regions.Any(region => Overlaps(Visible(box), region)))
                     {
-                        if (state.SoftMasked || HasPatternFill(state) || !IsAxisAlignedRectangle(own, points)
+                        if (state.SoftMasked || HasPatternFill(state)
                             || !regions.Where(region => Overlaps(box, region)).All(region => ShowsWhole(Intersect(box, region)))) return null;
-                        // A region inside a plain fill has none of its edges, so only one that crosses an edge cuts it.
-                        PdfContentBounds[] crossing = [.. regions.Where(region => Overlaps(box, region) && !Inside(region, box))];
-                        if (crossing.Length == 0) fill.AddRange(own);
+                        // A plain fill is one color under a region none of its edges comes into, whatever its shape.
+                        if (Pieces(own, close: true) is { } outline && !PdfShapeCut.Touches(outline, regions, 0, 0)) fill.AddRange(own);
+                        else if (!IsAxisAlignedRectangle(own, points)) return null;
                         else
                         {
                             fillChanged = true;
@@ -2932,6 +2933,7 @@ public static partial class PdfContentRedaction
                     if (!regions.Any(region => Overlaps(Visible(StrokeBounds(box, pen)), region))) { stroke.AddRange(own); continue; }
                     bool closed = own[0].Operator == "re" || own[^1].Operator == "h"
                         || index == subpaths.Count - 1 && paint.Operator is ("s" or "b" or "b*");
+                    if (Pieces(own, closed) is { } drawn && !InkTouches(drawn, closed)) { stroke.AddRange(own); continue; }
                     var line = new List<PdfPoint>();
                     foreach (PdfPoint point in points)
                         if (line.Count == 0 || Math.Abs(point.X - line[^1].X) > 1e-6 || Math.Abs(point.Y - line[^1].Y) > 1e-6) line.Add(point);
@@ -2947,9 +2949,13 @@ public static partial class PdfContentRedaction
                     PdfContentBounds inked = StrokeBounds(box, state with { MiterLimit = 1, LineCap = 2 });
                     if (state.SoftMasked || !regions.Where(region => Overlaps(inked, region)).All(region => ShowsWhole(Intersect(inked, region)))) return null;
                     strokeChanged = true;
+                    lastKeptWhole = index != subpaths.Count - 1;
                     foreach (List<PdfPoint> run in runs) Draw(stroke, run);
                 }
                 changed = fillChanged || strokeChanged;
+                // These operators close the last subpath themselves, and the S that paints a cut path does not.
+                if (strokeChanged && lastKeptWhole && paint.Operator is ("s" or "b" or "b*"))
+                    stroke.Add(new PdfContentInstruction("h", 0, []));
                 if (!changed) return [.. pendingPath, paint];
                 if (!stroked) return fill.Count == 0 ? [] : [.. fill, paint];
                 if (!filled) return stroke.Count == 0 ? [] : [.. stroke, new PdfContentInstruction(strokeChanged ? "S" : paint.Operator, 0, [])];
@@ -2958,6 +2964,58 @@ public static partial class PdfContentRedaction
                 if (stroke.Count != 0)
                     both.AddRange([.. stroke, new PdfContentInstruction(!strokeChanged && paint.Operator[0] == 'b' ? "s" : "S", 0, [])]);
                 return both;
+
+                // The lines and curves of one subpath on the page, or null for one that goes on after it closed.
+                List<PdfPoint[]>? Pieces(List<PdfContentInstruction> own, bool close)
+                {
+                    var pieces = new List<PdfPoint[]>();
+                    PdfPoint start = default, at = default;
+                    for (int item = 0; item < own.Count; item++)
+                    {
+                        IReadOnlyList<PdfObject> values = own[item].Operands;
+                        if (own[item].Operator == "h") { if (item != own.Count - 1) return null; close = true; continue; }
+                        if (own[item].Operator is "W" or "W*") continue;
+                        if (own[item].Operator == "re" && values.Count == 4 && item == 0)
+                        {
+                            double x = N(values[0]), y = N(values[1]), right = x + N(values[2]), top = y + N(values[3]);
+                            start = state.Ctm.Point(x, y);
+                            PdfPoint second = state.Ctm.Point(right, y), third = state.Ctm.Point(right, top);
+                            at = state.Ctm.Point(x, top);
+                            pieces.AddRange([[start, second], [second, third], [third, at]]);
+                            close = true;
+                            continue;
+                        }
+                        if (values.Count == 0 || values.Count % 2 != 0) return null;
+                        PdfPoint[] given = [.. Enumerable.Range(0, values.Count / 2).Select(pair => state.Ctm.Point(N(values[2 * pair]), N(values[2 * pair + 1])))];
+                        switch (own[item].Operator)
+                        {
+                            case "m" when item == 0 && given.Length == 1: start = given[0]; break;
+                            case "l" when item > 0 && given.Length == 1: pieces.Add([at, given[0]]); break;
+                            case "c" when item > 0 && given.Length == 3: pieces.Add([at, .. given]); break;
+                            case "v" when item > 0 && given.Length == 2: pieces.Add([at, at, .. given]); break;
+                            case "y" when item > 0 && given.Length == 2: pieces.Add([at, given[0], given[1], given[1]]); break;
+                            default: return null;
+                        }
+                        at = given[^1];
+                    }
+                    if (close && pieces.Count != 0 && at != start) pieces.Add([at, start]);
+                    return pieces;
+                }
+
+                // Whether the pen comes into a region: along each piece, and at the point of each mitered corner.
+                bool InkTouches(List<PdfPoint[]> pieces, bool closed)
+                {
+                    double cap = state.LineCap == 2 ? Math.Sqrt(2) : 1;
+                    if (PdfShapeCut.Touches(pieces, regions, reachX * cap, reachY * cap)) return true;
+                    if (state.LineJoin != 0) return false;
+                    for (int piece = closed ? 0 : 1; piece < pieces.Count; piece++)
+                    {
+                        PdfPoint[] before = pieces[(piece + pieces.Count - 1) % pieces.Count];
+                        double reach = PdfShapeCut.MiterReach(before, pieces[piece], Math.Abs(state.MiterLimit));
+                        if (PdfShapeCut.Touches([[pieces[piece][0], pieces[piece][0]]], regions, reachX * reach, reachY * reach)) return true;
+                    }
+                    return false;
+                }
 
                 bool ShowsWhole(PdfContentBounds part) => state.ClipIsRectangle
                     && part.Left >= state.Clip.Left - OverlapTolerance && part.Right <= state.Clip.Right + OverlapTolerance
