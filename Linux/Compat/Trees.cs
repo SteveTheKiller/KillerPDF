@@ -192,7 +192,7 @@ public sealed class ControlTemplate(Type targetType) : IControlTemplate
 public static class FocusManager
 {
     /// <summary>Avalonia has no second, remembered focus per scope: the caller's own Focus() is the whole job.</summary>
-    public static void SetFocusedElement(AvaloniaObject scope, Avalonia.Input.IInputElement element) { }
+    public static void SetFocusedElement(AvaloniaObject scope, Avalonia.Input.IInputElement? element) { }
     public static AvaloniaObject GetFocusScope(AvaloniaObject element) => element;
 }
 public enum LineStackingStrategy { MaxHeight, BlockLineHeight }

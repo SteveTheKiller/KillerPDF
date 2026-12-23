@@ -691,9 +691,11 @@ namespace KillerPDF.Shell
                 // Under the name and wrapped: beside it, the reason was cut off at the sidebar's edge.
                 var words = new TextBlock { Text = status, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(18, 1, 0, 3) };
                 words.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
-                var title = (UIElement)row.Header;
-                row.Header = null;
-                row.Header = new StackPanel { Children = { title, words } };
+                if (row.Header is UIElement title)
+                {
+                    row.Header = null;
+                    row.Header = new StackPanel { Children = { title, words } };
+                }
                 statuses.Add(words);
                 rows.Add(row);
             }

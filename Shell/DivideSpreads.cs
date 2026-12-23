@@ -14,7 +14,7 @@ namespace KillerPDF.Shell
             if (!EnsureEditable(continueAfterUnlock: false)) return;
             CommitActiveTextBox();
             int current = Math.Clamp(Math.Max(0, PageList.SelectedIndex), 0, Math.Max(0, PageList.Items.Count - 1));
-            int[] selected = [.. PageList.SelectedItems.Cast<PageThumbnailVm>()
+            int[] selected = [.. SelectedPageThumbnails
                 .Select(page => page.PageIndex).Distinct().OrderBy(index => index)];
             var dialog = new SpreadDivideDialog(this, RenderPageBitmap(current, 1200), selected.Length,
                 PageList.Items.Count);

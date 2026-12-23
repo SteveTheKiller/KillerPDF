@@ -180,8 +180,10 @@ namespace KillerPDF.Shell
         private bool _isDraggingAnnot { get => ActiveViewer.IsDraggingAnnotRef; set => ActiveViewer.IsDraggingAnnotRef = value; }
         private Point _dragAnnotStart { get => ActiveViewer.DragAnnotStartRef; set => ActiveViewer.DragAnnotStartRef = value; }
 
-        // Middle-mouse / spacebar pan
+#if !LINUX
+        // Middle-mouse / spacebar pan. Linux asks the keyboard itself.
         private bool _spaceHeld;
+#endif
         private Point _dragAnnotOrigPos { get => ActiveViewer.DragAnnotOrigPosRef; set => ActiveViewer.DragAnnotOrigPosRef = value; }
         private PageAnnotation? _dragAnnot { get => ActiveViewer.DragAnnotRef; set => ActiveViewer.DragAnnotRef = value; }
 
@@ -1020,7 +1022,7 @@ namespace KillerPDF.Shell
         {
             string? path = _originalFile ?? _currentFile;
             if (path is null || !System.IO.File.Exists(path)) return;
-            string prior = StatusText.Text;
+            string prior = StatusText.Text ?? "";
             long bytes = new System.IO.FileInfo(path).Length;
             string size = Services.ByteSizeText.Format(bytes);
             SetStatusHeld($"{System.IO.Path.GetFileName(path)} - {size}", 2500);

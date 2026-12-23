@@ -662,11 +662,11 @@ namespace KillerPDF.Controls
                     };
                     foreach (FormChoiceItem item in f.Options.Where(item =>
                                  selected.Contains(item.ExportValue, StringComparer.Ordinal)))
-                        list.SelectedItems.Add(item);
+                        ChosenOptions(list).Add(item);
                     string capturedKey = f.FieldName;
                     list.SelectionChanged += (_, _) =>
                     {
-                        _formMultiChoiceValues[capturedKey] = [.. list.SelectedItems
+                        _formMultiChoiceValues[capturedKey] = [.. ChosenOptions(list)
                             .Cast<FormChoiceItem>().Select(item => item.ExportValue)];
                         MarkDirty(true);
                     };

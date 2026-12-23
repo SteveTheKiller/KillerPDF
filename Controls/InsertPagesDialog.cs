@@ -73,8 +73,8 @@ internal sealed class InsertPagesDialog : Window
         _range = Choose("Str_InsertPages_Range", "pages", radioStyle, _from, _to);
         _all.IsChecked = true;
         // All pages has no number box, so it takes a box's height: every row in both boxes is then the same height.
-        ((FrameworkElement)_all.Content).SetBinding(MinHeightProperty,
-            new System.Windows.Data.Binding(nameof(ActualHeight)) { Source = _from });
+        if (_all.Content is FrameworkElement allRow)
+            allRow.SetBinding(MinHeightProperty, new System.Windows.Data.Binding(nameof(ActualHeight)) { Source = _from });
         _pages = Group(_all, _range);
 
         _beforePage = Number(clicked, "InsertPagesBeforePage");

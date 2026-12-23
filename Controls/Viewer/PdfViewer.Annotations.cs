@@ -22,6 +22,12 @@ namespace KillerPDF.Controls
     {
         private UndoEntry? _annotationDragUndo;
 
+        /// <summary>Takes the stroke that follows the pointer off the page.</summary>
+        private void RemoveActivePreview()
+        {
+            if (_activePreview is { } preview) _activeCanvas?.Children.Remove(preview);
+        }
+
         // Where on the screen a press on an annotation began, until the pointer has travelled the system drag
         // distance. A release before that is a click: nothing moves, nothing is marked changed (DragStartGate).
         private Point? _annotDragPressScreen;
@@ -2677,7 +2683,7 @@ namespace KillerPDF.Controls
                             ? brushDot.X + 0.25 : brushDot.X - 0.25, brushDot.Y));
                     }
                     AddAnnotation(_activeInk);
-                    _activeCanvas?.Children.Remove(_activePreview);
+                    RemoveActivePreview();
                     RenderAllAnnotations(pageIdx);
                     _activeInk = null;
                     break;
@@ -2688,7 +2694,7 @@ namespace KillerPDF.Controls
                         // Brush eraser: partial-erase only what the brush passes over (within its radius).
                         double radius = _drawWidth / 2.0;
                         var pts = _activeInk.Points;
-                        _activeCanvas?.Children.Remove(_activePreview);
+                        RemoveActivePreview();
                         bool Covered(Point p)
                         {
                             if (pts.Count == 1)
@@ -2713,12 +2719,12 @@ namespace KillerPDF.Controls
                         // worked in single-page mode; continuous re-renders the overlay from _annotations,
                         // so a committed stroke that was never rendered there just disappears.
                         AddAnnotation(_activeInk);
-                        _activeCanvas?.Children.Remove(_activePreview);
+                        RemoveActivePreview();
                         RenderAllAnnotations(pageIdx);
                     }
                     else
                     {
-                        _activeCanvas?.Children.Remove(_activePreview);
+                        RemoveActivePreview();
                     }
                     _activeInk = null;
                     break;
@@ -2730,12 +2736,12 @@ namespace KillerPDF.Controls
                          Math.Abs(_activeInk.Points[1].Y - _activeInk.Points[0].Y) > 3))
                     {
                         AddAnnotation(_activeInk);
-                        _activeCanvas?.Children.Remove(_activePreview);
+                        RemoveActivePreview();
                         RenderAllAnnotations(pageIdx);
                     }
                     else
                     {
-                        _activeCanvas?.Children.Remove(_activePreview);
+                        RemoveActivePreview();
                     }
                     _activeInk = null;
                     break;

@@ -239,7 +239,7 @@ namespace KillerPDF.Shell
         private bool WorkingCopyInUse(string path)
         {
             Controls.PdfViewer.DocumentSession? edited = ActiveViewer.ActiveSessionRef;
-            var windows = Application.Current.Windows.OfType<MainWindow>().ToList();
+            var windows = App.DocumentWindows;
             var sessions = windows.SelectMany(window => window.AllSessions()).Select(session =>
                 new WorkingCopyReferences.SessionFiles(session.CurrentFile, session.OriginalFile, session.DeferredPath,
                     IsEdited: ReferenceEquals(session, edited)));

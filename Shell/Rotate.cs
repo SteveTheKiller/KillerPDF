@@ -41,7 +41,7 @@ namespace KillerPDF.Shell
             // directly after typing used to preview (and apply) the page without the new text.
             CommitActiveTextBox();
             int pageIdx = page ?? Math.Max(0, PageList.SelectedIndex);
-            int[] selectedPages = [.. PageList.SelectedItems.Cast<PageThumbnailVm>()
+            int[] selectedPages = [.. SelectedPageThumbnails
                 .Select(vm => vm.PageIndex).Distinct().OrderBy(index => index)];
             int[] pageIndices = page is { } clicked ? [.. Services.PageMenuTarget.Pages(clicked, selectedPages).OrderBy(index => index)] : selectedPages;
             if (pageIndices.Length == 0) pageIndices = [pageIdx];
@@ -279,10 +279,10 @@ namespace KillerPDF.Shell
             {
                 if (!ReferenceEquals(ActiveViewer, sourceViewer)
                     || !ReferenceEquals(ActiveViewer.ActiveSessionExt, sourceSession)) return;
-                PageList.SelectedItems.Clear();
+                SelectedPageRows.Clear();
                 foreach (int pageIdx in pages)
                     if (pageIdx >= 0 && pageIdx < PageList.Items.Count)
-                        PageList.SelectedItems.Add(PageList.Items[pageIdx]);
+                        SelectedPageRows.Add(PageList.Items[pageIdx]);
             }));
 
         // Saves the document with ONE page's annotations burned in, to a temp PDF, and returns its path

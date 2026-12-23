@@ -654,9 +654,9 @@ namespace KillerPDF
 
             var printerCombo = new ComboBox();
             ApplyComboStyle(printerCombo);
-            printerCombo.SelectionChanged += (s, _) =>
+            printerCombo.SelectionChanged += (_, _) =>
             {
-                int i = ((ComboBox)s).SelectedIndex;
+                int i = printerCombo.SelectedIndex;
                 if (i >= 0 && i < _queues.Count)
                 {
                     _queue = _queues[i];
@@ -694,9 +694,9 @@ namespace KillerPDF
             ApplyComboStyle(paper);
             _paperCombo = paper;
             PopulatePaperSizes();
-            paper.SelectionChanged += (s, _) =>
+            paper.SelectionChanged += (_, _) =>
             {
-                int i = ((ComboBox)s).SelectedIndex;
+                int i = paper.SelectedIndex;
                 _paperOverride = i > 0 && i - 1 < _paperSizes.Count ? _paperSizes[i - 1] : null;
                 RefreshArea();
                 UpdatePreview();
@@ -709,9 +709,9 @@ namespace KillerPDF
             ApplyComboStyle(source);
             _sourceCombo = source;
             PopulatePaperSources();
-            source.SelectionChanged += (s, _) =>
+            source.SelectionChanged += (_, _) =>
             {
-                int i = ((ComboBox)s).SelectedIndex;
+                int i = source.SelectedIndex;
                 _sourceOverride = i > 0 && i - 1 < _sourceBins.Count ? _sourceBins[i - 1] : null;
             };
             System.Windows.Automation.AutomationProperties.SetName(source, S("Str_Print_Source"));
@@ -763,9 +763,9 @@ namespace KillerPDF
             orient.Items.Add(S("Str_Print_Portrait"));
             orient.Items.Add(S("Str_Print_Landscape"));
             orient.SelectedIndex = _landscape ? 1 : 0;
-            orient.SelectionChanged += (s, _) =>
+            orient.SelectionChanged += (_, _) =>
             {
-                _landscape = ((ComboBox)s).SelectedIndex == 1;
+                _landscape = orient.SelectedIndex == 1;
                 RefreshArea();
                 UpdatePreview();
             };
@@ -785,9 +785,9 @@ namespace KillerPDF
             };
             foreach (var (key, _, _) in positions) position.Items.Add(S(key));
             position.SelectedIndex = 0;
-            position.SelectionChanged += (s, _) =>
+            position.SelectionChanged += (_, _) =>
             {
-                int i = ((ComboBox)s).SelectedIndex;
+                int i = position.SelectedIndex;
                 if (i >= 0 && i < positions.Length)
                 {
                     _alignH = positions[i].h;
@@ -810,9 +810,9 @@ namespace KillerPDF
             };
             foreach (var (name, _) in marginOpts) margins.Items.Add(name);
             margins.SelectedIndex = 0;
-            margins.SelectionChanged += (s, _) =>
+            margins.SelectionChanged += (_, _) =>
             {
-                int i = ((ComboBox)s).SelectedIndex;
+                int i = margins.SelectedIndex;
                 if (i >= 0 && i < marginOpts.Length) { _marginPx = marginOpts[i].inches * 96.0; UpdatePreview(); }
             };
             System.Windows.Automation.AutomationProperties.SetName(margins, S("Str_Print_Margins"));
@@ -823,9 +823,9 @@ namespace KillerPDF
             ApplyComboStyle(nup);
             foreach (var n in new[] { "1", "2", "4", "6", "9" }) nup.Items.Add(n);
             nup.SelectedIndex = 0;
-            nup.SelectionChanged += (s, _) =>
+            nup.SelectionChanged += (_, _) =>
             {
-                _nUp = int.TryParse((string)((ComboBox)s).SelectedItem, out int n) && n > 0 ? n : 1;
+                _nUp = int.TryParse(nup.SelectedItem as string, out int n) && n > 0 ? n : 1;
                 _previewIndex = 0;
                 UpdatePreview();
             };
@@ -855,9 +855,9 @@ namespace KillerPDF
             _scaleBox.ToolTip = S("Str_Print_ScaleHint");
             // Same numeric treatment as Copies: digits only, 1-1000 %, arrow-key / wheel / spinner stepping.
             var (getScale, setScale) = NumericField(_scaleBox, 1, 1000);
-            _scaleBox.TextChanged += (s, _) =>
+            _scaleBox.TextChanged += (_, _) =>
             {
-                if (int.TryParse(((TextBox)s).Text?.Trim(), out int p) && p > 0)
+                if (int.TryParse(_scaleBox.Text?.Trim(), out int p) && p > 0)
                 {
                     _customPct = p;
                     if (_scaleMode == 2) UpdatePreview();
@@ -892,9 +892,9 @@ namespace KillerPDF
                 scaleRow.Visibility = Visibility.Visible;
             }
 
-            scale.SelectionChanged += (s, _) =>
+            scale.SelectionChanged += (_, _) =>
             {
-                _scaleMode = ((ComboBox)s).SelectedIndex;
+                _scaleMode = scale.SelectedIndex;
                 if (_scaleMode == 1) { _customPct = 100; _scaleBox.Text = "100"; }
                 if (_scaleMode == 2)
                 {
@@ -975,9 +975,9 @@ namespace KillerPDF
             colorMode.Items.Add(S("Str_Print_BW"));
             _grayscale = App.GetSetting("PrintGrayscale") == "1";   // restore last color choice
             colorMode.SelectedIndex = _grayscale ? 1 : 0;
-            colorMode.SelectionChanged += (s, _) =>
+            colorMode.SelectionChanged += (_, _) =>
             {
-                _grayscale = ((ComboBox)s).SelectedIndex == 1;
+                _grayscale = colorMode.SelectedIndex == 1;
                 UpdateColorControls();
                 UpdatePreview();
             };

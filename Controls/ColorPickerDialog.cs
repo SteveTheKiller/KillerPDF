@@ -53,7 +53,7 @@ namespace KillerPDF
         private const string SavedKey = "UserSwatches";
         // First-run / Reset palette: 9 fixed slots, last one white.
         private static readonly Color[] DefaultSwatches = UiKit.DefaultSwatches;
-        private static Brush R(string key) => (Brush)Application.Current.Resources[key];
+        private static Brush R(string key) => Application.Current.Resources[key] as Brush ?? Brushes.Transparent;
         private static string L(string key) => Application.Current.TryFindResource(key) as string ?? key;
         internal const string ColorPdfTitle = "ColorPDF";
         public ColorPickerDialog(Window? owner, Color initial)

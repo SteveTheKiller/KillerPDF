@@ -248,7 +248,7 @@ internal sealed class CommentsDialog : Window
     {
         _roots.Add(node);
         Reload(node);
-        _list.ScrollIntoView(_list.SelectedItem);
+        if (_list.SelectedItem is { } row) _list.ScrollIntoView(row);
         FocusText();
     }
 
@@ -262,7 +262,7 @@ internal sealed class CommentsDialog : Window
     /// <summary>Selects the comment a right-click card was opened on; false when the list does not hold it.</summary>
     internal bool Select(PdfCommentInfo comment)
     {
-        foreach (ListBoxItem item in _list.Items)
+        foreach (var item in _list.Items.OfType<ListBoxItem>())
             if (item.Tag is Node node && node.Sources.FirstOrDefault(source => CommentParts.Same(source, comment)) is { } mark)
             {
                 // A reply goes on the page its comment was opened from, and Go to page returns there.

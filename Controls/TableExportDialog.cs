@@ -82,7 +82,7 @@ internal sealed class TableExportDialog : Window
         AutomationProperties.SetAutomationId(_export, "TableExportSave");
         // One footer row: the format on the left, Cancel and Export on the right.
         var footer = DialogParts.Footer([cancel, _export], _format);
-        _confirmRow = (FrameworkElement)cancel.Parent;
+        _confirmRow = cancel.Parent as FrameworkElement ?? throw new InvalidOperationException("The footer has no row of buttons.");
         DockPanel.SetDock(footer, Dock.Bottom);
 
         var content = new StackPanel();

@@ -112,7 +112,7 @@ public partial class MainWindow
 
     private bool IsPathOpenInAnyTab(string path)
     {
-        var windows = Application.Current.Windows.OfType<MainWindow>().ToArray();
+        var windows = App.DocumentWindows;
         return NativePdfConversion.IsDestinationOpen(path, windows.SelectMany(window =>
             new[] { window._originalFile, window.Viewer.CurrentFilePathExt, window.ViewerB.CurrentFilePathExt }
                 .Concat(new[] { window.Viewer, window.ViewerB }.SelectMany(pane =>

@@ -625,17 +625,18 @@ namespace KillerPDF
             while (close < after.Length && Hugs(after[close])) close++;
             string lead = before[..open].TrimEnd(), tail = after[close..].TrimStart();
             string openQuote = before[open..].TrimStart(), closeQuote = after[..close].TrimEnd();
+            var runs = DialogFrame.Runs(message);
             if (lead.Length > 0)
             {
                 AddSentenceLines(message, lead);
-                message.Inlines.Add(new System.Windows.Documents.LineBreak());
+                runs.Add(new System.Windows.Documents.LineBreak());
             }
-            if (openQuote.Length > 0) message.Inlines.Add(new System.Windows.Documents.Run(openQuote));
-            message.Inlines.Add(new System.Windows.Documents.Run(fileName) { FontWeight = FontWeights.SemiBold });
-            if (closeQuote.Length > 0) message.Inlines.Add(new System.Windows.Documents.Run(closeQuote));
+            if (openQuote.Length > 0) runs.Add(new System.Windows.Documents.Run(openQuote));
+            runs.Add(new System.Windows.Documents.Run(fileName) { FontWeight = FontWeights.SemiBold });
+            if (closeQuote.Length > 0) runs.Add(new System.Windows.Documents.Run(closeQuote));
             if (tail.Length > 0)
             {
-                message.Inlines.Add(new System.Windows.Documents.LineBreak());
+                runs.Add(new System.Windows.Documents.LineBreak());
                 AddSentenceLines(message, tail);
             }
         }
@@ -646,10 +647,11 @@ namespace KillerPDF
         internal static void AddSentenceLines(TextBlock message, string text)
         {
             string[] parts = System.Text.RegularExpressions.Regex.Split(text, @"(?<=[.!?])\s+(?=\S)|(?<=[。！？।])\s*(?=\S)");
+            var runs = DialogFrame.Runs(message);
             for (int i = 0; i < parts.Length; i++)
             {
-                if (i > 0) message.Inlines.Add(new System.Windows.Documents.LineBreak());
-                if (parts[i].Length > 0) message.Inlines.Add(new System.Windows.Documents.Run(parts[i]));
+                if (i > 0) runs.Add(new System.Windows.Documents.LineBreak());
+                if (parts[i].Length > 0) runs.Add(new System.Windows.Documents.Run(parts[i]));
             }
         }
 

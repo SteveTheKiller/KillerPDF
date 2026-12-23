@@ -158,7 +158,7 @@ namespace KillerPDF.Shell
             }
             var edit = EditAvailability();
             var state = new ToolbarAvailability.State(hasDoc, edit.Undo, edit.Redo, edit.Clear,
-                PageList.SelectedItems.Count, PageList.SelectedIndex, _doc?.PageCount ?? 0, hasReadingDocument);
+                SelectedPageRows.Count, PageList.SelectedIndex, _doc?.PageCount ?? 0, hasReadingDocument);
             foreach (ToolbarUnit unit in _toolbarUnits)
             {
                 unit.Bar.IsEnabled = ToolbarAvailability.GroupEnabled(unit.Id, state);

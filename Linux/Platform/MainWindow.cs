@@ -251,7 +251,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
             case "pane": FocusPane(rest == "B" ? ViewerB : Viewer); break;
             case "compare": ActiveViewer.CaptureActiveIfAny(); BeginComparison(ActiveViewer.ActiveComparisonDocumentExt()!.Value, new(Path.GetFullPath(rest), Path.GetFullPath(rest), Path.GetFileName(rest))); break;
             case "movetab":   // into another window, counted from 1 in the order they opened
-                MoveTabToWindow(ActiveViewer, ActiveViewer.ActiveSessionExt!, System.Windows.Application.Current.Windows.OfType<MainWindow>().ElementAt(int.Parse(rest) - 1)); break;
+                MoveTabToWindow(ActiveViewer, ActiveViewer.ActiveSessionExt!, App.DocumentWindows.ElementAt(int.Parse(rest) - 1)); break;
             case "crash": App.CatchCrashes(); Avalonia.Threading.Dispatcher.UIThread.Post(() => throw new InvalidOperationException(rest)); break;
             case "crashthread": App.CatchCrashes(); new Thread(() => throw new InvalidOperationException(rest)).Start(); break;   // ends the app
             case "defaultoffer": DefaultPdfApp.OfferOnce(this); break;   // the first start's offer, which a check run skips

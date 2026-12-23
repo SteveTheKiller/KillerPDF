@@ -212,7 +212,11 @@ namespace System.Windows.Media
     }
     public class FormattedText(string text, Globalization.CultureInfo culture, Avalonia.Media.FlowDirection flow, Typeface face, double size, IBrush brush, double pixelsPerDip)
         : Avalonia.Media.FormattedText(text, culture, flow, face, size, brush)
-    { public double PixelsPerDip => pixelsPerDip; }
+    {
+        public double PixelsPerDip => pixelsPerDip;
+        /// <summary>Avalonia gives null for empty text. WPF gives an empty outline.</summary>
+        public new Avalonia.Media.Geometry BuildGeometry(Point origin) => base.BuildGeometry(origin) ?? new Avalonia.Media.StreamGeometry();
+    }
     public static class VisualTreeHelper
     {
         public static int GetChildrenCount(AvaloniaObject parent) => parent is Visual v ? v.GetVisualChildren().Count() : 0;
@@ -260,7 +264,7 @@ namespace System.Windows.Automation
         public static void SetHelpText(StyledElement e, string? text) => Avalonia.Automation.AutomationProperties.SetHelpText(e, text);
         public static void SetItemStatus(StyledElement e, string? text) => Avalonia.Automation.AutomationProperties.SetItemStatus(e, text);
         public static string GetAcceleratorKey(StyledElement e) => Avalonia.Automation.AutomationProperties.GetAcceleratorKey(e) ?? "";
-        public static void SetAcceleratorKey(StyledElement e, string? keys) => Avalonia.Automation.AutomationProperties.SetAcceleratorKey(e, keys);
+        public static void SetAcceleratorKey(StyledElement e, string? keys) => e.SetValue(Avalonia.Automation.AutomationProperties.AcceleratorKeyProperty, keys);   // null takes the key away again
         public static void SetLiveSetting(StyledElement e, AutomationLiveSetting how) => Avalonia.Automation.AutomationProperties.SetLiveSetting(e, (Avalonia.Automation.AutomationLiveSetting)(int)how);
     }
     public enum AutomationLiveSetting { Off, Polite, Assertive }

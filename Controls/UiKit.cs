@@ -614,7 +614,8 @@ namespace KillerPDF
                 "Classic", typeof(bool), typeof(ThemedButton), new PropertyMetadata(false, RefreshTheme));
             private static readonly DependencyProperty RadiusProperty = DependencyProperty.Register(
                 "Radius", typeof(CornerRadius), typeof(ThemedButton), new PropertyMetadata(new CornerRadius(4), RefreshTheme));
-            private bool Classic => (bool)GetValue(ClassicProperty);
+            private bool Classic => GetValue(ClassicProperty) is true;
+            private CornerRadius Radius => GetValue(RadiusProperty) is CornerRadius radius ? radius : new CornerRadius(4);
 
             internal ThemedButton(object content, bool accent)
             {
@@ -641,8 +642,8 @@ namespace KillerPDF
                 // Keep the same action control while its decorative template follows live
                 // classic/radius resources. No application-wide theme subscription retains it.
                 Template = Classic ? BeveledButtonTemplate()
-                    : SeeThroughFace() ? ButtonTemplate(radius: (CornerRadius)GetValue(RadiusProperty), ink: true, accent: _accent)
-                    : ButtonTemplate(outlined: !_accent, radius: (CornerRadius)GetValue(RadiusProperty));
+                    : SeeThroughFace() ? ButtonTemplate(radius: Radius, ink: true, accent: _accent)
+                    : ButtonTemplate(outlined: !_accent, radius: Radius);
                 ApplyBrushes();
             }
 

@@ -576,7 +576,7 @@ namespace KillerPDF.Controls
             => TabStrip?.ItemContainerGenerator.ContainerFromItem(s) as FrameworkElement;
 
         /// <summary>Did the press land on a button (the close x) rather than on the tab itself?</summary>
-        private static bool InsideButton(object src)
+        private static bool InsideButton(object? src)
         {
             var d = src as System.Windows.DependencyObject;
             while (d != null && d is not Button && d is not Window)

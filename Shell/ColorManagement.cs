@@ -20,7 +20,7 @@ public partial class MainWindow
             // and in-flight renders are cancelled by the re-render below.
             KillerPDF.Services.PdfPageRenderSession.InvalidateWorkingCmyk();
             KillerPDF.Services.WorkingCmykProfiles.WarmDisplayTableInBackground();
-            foreach (var window in System.Windows.Application.Current.Windows.OfType<MainWindow>())
+            foreach (var window in App.DocumentWindows)
             {
                 window.Viewer.FlushAllRenderCachesExt();
                 window.ViewerB.FlushAllRenderCachesExt();

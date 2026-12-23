@@ -95,7 +95,7 @@ internal sealed class AttachmentEditorDialog : Window
                 FileName = row.Name.Text.Trim(),
                 Description = EmptyToNull(row.Description.Text),
                 MimeType = row.MimeType.Text.Trim(),
-                Relationship = (PdfAssociatedFileRelationship)row.Relationship.SelectedItem,
+                Relationship = DialogParts.Picked<PdfAssociatedFileRelationship>(row.Relationship),
                 Remove = row.Remove
             })];
         PdfEngineIntegration.AttachmentEditorItem[] remaining =

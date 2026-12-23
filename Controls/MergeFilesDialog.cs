@@ -154,8 +154,8 @@ internal sealed class MergeFilesDialog : Window
             _pagePressAt = e.GetPosition(_grid);
             _pagePressTile = TileAt(e.GetPosition(_grid));
             _collapseToTile = -1;
-            if (_pagePressTile >= 0 && Keyboard.Modifiers == ModifierKeys.None && _grid.SelectedItems.Count > 1
-                && _grid.SelectedItems.Contains(_grid.Items[_pagePressTile]))
+            if (_pagePressTile >= 0 && Keyboard.Modifiers == ModifierKeys.None && PickedTiles.Count > 1
+                && PickedTiles.Contains(_grid.Items[_pagePressTile]))
             {
                 // The list would narrow the selection to this tile before the drag starts. (#495)
                 _collapseToTile = _pagePressTile;
@@ -167,7 +167,7 @@ internal sealed class MergeFilesDialog : Window
         {
             if (_collapseToTile >= 0 && _collapseToTile < _grid.Items.Count)
             {
-                _grid.SelectedItems.Clear();
+                PickedTiles.Clear();
                 _grid.SelectedIndex = _collapseToTile;
             }
             _collapseToTile = -1;
@@ -267,7 +267,7 @@ internal sealed class MergeFilesDialog : Window
             _list.Items.Add(item);
         }
         _list.SelectedIndex = select;
-        if (select >= 0) _list.ScrollIntoView(_list.Items[select]);
+        if (select >= 0 && _list.Items[select] is { } picked) _list.ScrollIntoView(picked);
         _hint.Visibility = _files.Paths.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (_showingPages) RefreshPages([]);
         _merge.IsEnabled = CanMerge;
@@ -332,8 +332,8 @@ internal sealed class MergeFilesDialog : Window
         _tileImages.Clear();
         IReadOnlyList<MergePage> pages = _arrangement.Pages;
         foreach (MergePage page in pages) _grid.Items.Add(Tile(page));
-        foreach (int index in select.Where(i => i >= 0 && i < pages.Count)) _grid.SelectedItems.Add(_grid.Items[index]);
-        if (select.Count > 0 && select.Min() is int first && first < pages.Count) _grid.ScrollIntoView(_grid.Items[first]);
+        foreach (int index in select.Where(i => i >= 0 && i < pages.Count)) PickedTiles.Add(_grid.Items[index]);
+        if (select.Count > 0 && select.Min() is int first && first < pages.Count && _grid.Items[first] is { } tile) _grid.ScrollIntoView(tile);
         _pageHint.Visibility = pages.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         _merge.IsEnabled = CanMerge;
     }
@@ -374,8 +374,12 @@ internal sealed class MergeFilesDialog : Window
         return item;
     }
 
+    /// <summary>The selected tiles of the page view. Adding to it or removing from it changes the selection.</summary>
+    private System.Collections.IList PickedTiles => _grid.SelectedItems
+        ?? throw new InvalidOperationException("The page view has no selection to read.");
+
     private int[] SelectedTiles() =>
-        [.. _grid.SelectedItems.Cast<object>().Select(item => _grid.Items.IndexOf(item)).Where(i => i >= 0).Order()];
+        [.. PickedTiles.Cast<object>().Select(item => _grid.Items.IndexOf(item)).Where(i => i >= 0).Order()];
 
     private void StepPages(int delta)
     {
@@ -404,7 +408,7 @@ internal sealed class MergeFilesDialog : Window
 
     private int TileAt(Point point)
     {
-        if (_grid.InputHitTest(point) is not DependencyObject hit) return -1;
+        var hit = _grid.InputHitTest(point) as DependencyObject;
         while (hit is not null and not ListBoxItem) hit = VisualTreeHelper.GetParent(hit);
         return hit is ListBoxItem item ? _grid.Items.IndexOf(item) : -1;
     }
@@ -432,7 +436,7 @@ internal sealed class MergeFilesDialog : Window
     private MergeDropTarget DropTarget(Point at)
     {
         var tiles = new List<Rect>(_grid.Items.Count);
-        foreach (ListBoxItem item in _grid.Items)
+        foreach (var item in _grid.Items.OfType<ListBoxItem>())
             tiles.Add(item.TransformToAncestor(_grid).TransformBounds(new Rect(item.RenderSize)));
         return MergeDropSlot.Find(tiles, at);
     }
@@ -560,7 +564,7 @@ internal sealed class MergeFilesDialog : Window
 
     private int RowAt(Point point)
     {
-        if (_list.InputHitTest(point) is not DependencyObject hit) return -1;
+        var hit = _list.InputHitTest(point) as DependencyObject;
         while (hit is not null and not ListBoxItem) hit = VisualTreeHelper.GetParent(hit);
         return hit is ListBoxItem item ? _list.Items.IndexOf(item) : -1;
     }

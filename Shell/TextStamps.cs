@@ -171,7 +171,7 @@ namespace KillerPDF.Shell
 
             static Border Detach(Border stamp)
             {
-                ((Border)stamp.Parent).Child = null;
+                if (stamp.Parent is Border host) host.Child = null;
                 return stamp;
             }
         }

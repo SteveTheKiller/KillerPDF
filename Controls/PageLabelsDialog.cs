@@ -113,7 +113,7 @@ internal sealed class PageLabelsDialog : Window
                 ShowInvalid();
                 return;
             }
-            PdfPageLabelStyle style = ((Choice)row.Style.SelectedItem).Value;
+            PdfPageLabelStyle style = DialogParts.Picked<Choice>(row.Style).Value;
             string? prefix = EmptyToNull(row.Prefix.Text);
             if (style == PdfPageLabelStyle.None && prefix is null)
             {

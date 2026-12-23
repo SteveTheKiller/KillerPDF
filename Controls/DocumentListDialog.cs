@@ -7,7 +7,8 @@ internal sealed class DocumentListDialog : Window
 {
     private readonly ListBox _list = new();
     internal int SelectedIndex { get => _list.SelectedIndex; set => _list.SelectedIndex = value; }
-    internal int[] Order => _list.Items.Cast<ListBoxItem>().Select(item => (int)item.Tag).ToArray();
+    internal int[] Order => _list.Items.Cast<ListBoxItem>().Select(item => item.Tag is int place ? place
+        : throw new InvalidOperationException("A row of the list has no place.")).ToArray();
 
     internal DocumentListDialog(Window owner, string title, IEnumerable<string> labels, bool reorder = false)
     {
@@ -44,8 +45,7 @@ internal sealed class DocumentListDialog : Window
     private void Move(int delta)
     {
         int from = _list.SelectedIndex, to = from + delta;
-        if (from < 0 || to < 0 || to >= _list.Items.Count) return;
-        object item = _list.Items[from];
+        if (from < 0 || to < 0 || to >= _list.Items.Count || _list.Items[from] is not { } item) return;
         _list.Items.RemoveAt(from); _list.Items.Insert(to, item);
         _list.SelectedIndex = to;
         _list.ScrollIntoView(item);

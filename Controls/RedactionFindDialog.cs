@@ -153,7 +153,7 @@ internal sealed class RedactionFindDialog : Window
         Loaded += (_, _) => _query.Focus();
     }
 
-    private PdfRedactionSearchKind SelectedKind => ((KindChoice)_kind.SelectedItem).Kind;
+    private PdfRedactionSearchKind SelectedKind => DialogParts.Picked<KindChoice>(_kind).Kind;
 
     // Common patterns need no text, and their expressions are written case-insensitive.
     private void UpdateQueryState()

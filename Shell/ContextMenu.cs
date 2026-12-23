@@ -833,7 +833,7 @@ namespace KillerPDF.Shell
                 clickedPage = clickedThumbnail.PageIndex;
                 // WPF does not select a ListBoxItem on right-click. Make page actions target the
                 // thumbnail that opened the menu, while preserving an existing multi-selection.
-                if (!PageList.SelectedItems.Contains(clickedThumbnail))
+                if (!SelectedPageRows.Contains(clickedThumbnail))
                     PageList.SelectedItem = clickedThumbnail;
             }
 
@@ -850,11 +850,11 @@ namespace KillerPDF.Shell
             var item = Keyboard.FocusedElement as ListBoxItem;
             if (item?.DataContext is not PageThumbnailVm thumbnail)
             {
-                if (PageList.SelectedIndex < 0) return false;
+                if (PageList.SelectedItem is not PageThumbnailVm selected) return false;
                 item = PageList.ItemContainerGenerator.ContainerFromIndex(PageList.SelectedIndex) as ListBoxItem;
-                thumbnail = (PageThumbnailVm)PageList.SelectedItem;
+                thumbnail = selected;
             }
-            if (!PageList.SelectedItems.Contains(thumbnail)) PageList.SelectedItem = thumbnail;
+            if (!SelectedPageRows.Contains(thumbnail)) PageList.SelectedItem = thumbnail;
             if (item is null)
             {
                 // A scrolled-away thumbnail has no container; bring it into view so the card opens beside it (r3 BF-004).
@@ -998,7 +998,7 @@ namespace KillerPDF.Shell
             var strip = QuickStrip(menu, twoPage ? 3 : order.Length, tiles);
             strip.Name = "SidebarSideTiles";
             System.Windows.Automation.AutomationProperties.SetName(strip, Loc("Str_Card_Sidebar"));
-            foreach (var button in LogicalTreeHelper.GetChildren(((Border)strip).Child).OfType<Button>())
+            foreach (var button in strip is Border { Child: { } row } ? LogicalTreeHelper.GetChildren(row).OfType<Button>() : [])
             {
                 // Four across are smaller than a card tile so they fit the card's width; three across keep full size.
                 if (!twoPage) button.Padding = new Thickness(1, 5, 1, 4);

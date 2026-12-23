@@ -309,8 +309,6 @@ LINES['Controls/ProtectDocumentDialog.cs'] = [(re.compile(r'SelectionTextBrushPr
 LINES['Controls/ImportReviewDialog.cs'] = [(re.compile(r'^\s*text\.AcceptsReturn = true;'), '')]
 LINES['Controls/TableExportDialog.cs'] = [(re.compile(r', CanContentScroll = false'), ''), (re.compile(r'new ImageBrush\(grain\)'), 'new ImageBrush(grain as Avalonia.Media.IImageBrushSource)'),
     (re.compile(r'KillerFamily\.Windowing\.WorkAreaFit\.Fit\(this, keepMargin: false\);'), 'DialogFrame.KeepOnScreen(this);')]
-# The desktop draws the window's edge here, so there is no color to give it.
-LINES['Services/AppTheme.cs'] = LINES.get('Services/AppTheme.cs', []) + [(re.compile(r'KillerPDF\.Controls\.DwmChrome\.ThemeBorderColorRef\(\)'), '(int?)null')]
 # Marking a row as selected adds it to the selection here. Asking the tree for it replaces the old one.
 ONE_ROW = (re.compile(r'\b(tvi|item)\.IsSelected = true;'), r'OutlineTree.SelectedItem = \1;')
 LINES['Shell/SidebarOutline.cs'] = LINES.get('Shell/SidebarOutline.cs', []) + [ONE_ROW]

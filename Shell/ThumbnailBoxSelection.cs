@@ -36,7 +36,7 @@ public partial class MainWindow
         _pageBoxViewport = viewport;
         _pageBoxScroller = FindPageListScrollViewer(PageList);
         _pageBoxSource = PageList.ItemsSource;
-        _pageBoxOriginal = PageList.SelectedItems.Cast<PageThumbnailVm>().ToArray();
+        _pageBoxOriginal = SelectedPageThumbnails.ToArray();
         _pageBoxModifiers = Keyboard.Modifiers;
         _pageBoxStart = e.GetPosition(viewport);
         _pageBoxStart.Offset(_pageBoxScroller?.HorizontalOffset ?? 0, _pageBoxScroller?.VerticalOffset ?? 0);
@@ -122,10 +122,10 @@ public partial class MainWindow
         _pageBoxApplying = true;
         try
         {
-            foreach (PageThumbnailVm item in PageList.SelectedItems.Cast<PageThumbnailVm>().ToArray())
-                if (!selected.Contains(item)) PageList.SelectedItems.Remove(item);
+            foreach (PageThumbnailVm item in SelectedPageThumbnails.ToArray())
+                if (!selected.Contains(item)) SelectedPageRows.Remove(item);
             foreach (PageThumbnailVm item in selected.OrderBy(item => item.PageIndex))
-                if (!PageList.SelectedItems.Contains(item)) PageList.SelectedItems.Add(item);
+                if (!SelectedPageRows.Contains(item)) SelectedPageRows.Add(item);
         }
         finally { _pageBoxApplying = false; }
     }
@@ -160,7 +160,7 @@ public partial class MainWindow
             try
             {
                 ActiveViewer.PageListSelectionChangedExt(PageList,
-                    new SelectionChangedEventArgs(Selector.SelectionChangedEvent, Array.Empty<object>(), (IList)PageList.SelectedItems));
+                    new SelectionChangedEventArgs(Selector.SelectionChangedEvent, Array.Empty<object>(), SelectedPageRows));
             }
             finally { _pageBoxApplying = false; }
         }

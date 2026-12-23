@@ -131,7 +131,7 @@ internal sealed class CustomizeToolbarDialog : Window
             }
         }
         foreach (ListBox list in new[] { _bar, _more })
-            foreach (ListBoxItem item in list.Items)
+            foreach (var item in list.Items.OfType<ListBoxItem>())
             {
                 item.Resources.Remove("RowHoverBrush");
                 if (_buttonRowHover is not null && item.Tag is Entry { Kind: EntryKind.Button })
@@ -243,7 +243,7 @@ internal sealed class CustomizeToolbarDialog : Window
     private bool CanDrop(ListBoxItem dragged, ListBox target) =>
         ReferenceEquals(target, _bar) || (dragged.Tag is Entry { Kind: EntryKind.Button });
 
-    private static ListBoxItem? ItemUnder(ListBox list, object source)
+    private static ListBoxItem? ItemUnder(ListBox list, object? source)
     {
         for (var node = source as DependencyObject; node is not null && !ReferenceEquals(node, list);
              node = VisualTreeHelper.GetParent(node) ?? LogicalTreeHelper.GetParent(node))
@@ -452,7 +452,7 @@ internal sealed class CustomizeToolbarDialog : Window
         var left = new List<string>();
         var rightSide = new List<string>();
         List<string> current = left;
-        foreach (ListBoxItem row in _bar.Items)
+        foreach (var row in _bar.Items.OfType<ListBoxItem>())
         {
             switch (row.Tag)
             {

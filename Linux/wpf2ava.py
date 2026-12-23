@@ -473,7 +473,7 @@ if __name__=='__main__':
         if body.count(on)!=1 or body.count('<ListBox.ItemTemplate>')!=1: raise SystemExit('wpf2ava: the page list is not as expected')
         body=body.replace(on,'').replace('<ListBox.ItemTemplate>','<ListBox.Styles><Style Selector="ListBoxItem:selected TextBlock"><Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/></Style></ListBox.Styles>\n<ListBox.ItemTemplate>')
         write('Shell/Sidebar.axaml',f'<c:UserControl {HEAD} xmlns:vm="using:KillerPDF" x:Class="KillerPDF.Shell.Sidebar">\n'+body+'</c:UserControl>\n')
-        write('Shell/Sidebar.Parts.cs','// Generated from MainWindow.xaml by wpf2ava.py.\nnamespace KillerPDF.Shell;\npublic partial class Sidebar : UserControl { public Sidebar() => InitializeComponent(true); }\npublic sealed partial class MainWindow\n{\n    private readonly Sidebar _sidebar = new();\n'+''.join(f'    internal {"Avalonia.Controls.Shapes.Rectangle" if t=="Rectangle" else t} {n} => _sidebar.{n};\n' for t,n in parts)+'    private void WireSidebar()\n    {\n'+''.join(f'        {n}.{k} += {h};\n' for n,k,h in hooks)+'    }\n}\n')
+        write('Shell/Sidebar.Parts.cs','// Generated from MainWindow.xaml by wpf2ava.py.\nnamespace KillerPDF.Shell;\npublic partial class Sidebar : UserControl { public Sidebar() => InitializeComponent(true); }\npublic sealed partial class MainWindow\n{\n    private readonly Sidebar _sidebar = new();\n'+''.join(f'    internal {"Avalonia.Controls.Shapes.Rectangle" if t=="Rectangle" else t} {n} => _sidebar.{n};\n' for t,n in parts)+'    private void WireSidebar()\n    {\n'+''.join(f'        {n}.{k} += (s, e) => {{ if (s is {{ }} from) {h}(from, e); }};\n' for n,k,h in hooks)+'    }\n}\n')
     run('MainWindow.xaml sidebar',sidebar)
     def bar(name,root,holds=None,styles=(),tag='Border'):
         """The toolbar, the footer or the two document panes, whole, as a control of its own. Every handler stays the window's, under its
@@ -503,7 +503,7 @@ if __name__=='__main__':
                 if k=='Checked': hooks.append(f'{own}.IsCheckedChanged += (s, e) => {{ if ({own}.IsChecked == true) {h}(s!, e); }};')
                 elif k=='ButtonBase.Click': hooks.append(f'{own}.AddHandler(Button.ClickEvent, {h});')
                 elif k=='MouseRightButtonUp' and h.endswith('_Click'): hooks.append(f'{own}.{k} += (s, e) => {h}(s!, e);')   # the button beside it opens the same menu
-                else: hooks.append(f'{own}.{k} += {h};')
+                else: hooks.append(f'{own}.{k} += (s, e) => {{ if (s is {{ }} from) {h}(from, e); }};')
             if n.tagName=='Button' and n.hasAttribute('ToolTip') and not n.hasAttribute('AutomationProperties.Name'): n.setAttribute('AutomationProperties.Name',n.getAttribute('ToolTip'))
             if own and not inner(n) and not n.tagName.endswith('Definition'): parts.append((TYPES.get(n.tagName,n.tagName).split(':')[-1],own))
         body=conv(e).out(1)
@@ -527,7 +527,7 @@ if __name__=='__main__':
             found=[k for k in sorted(EVENTS|{'Click','SizeChanged','RequestNavigate'}) if n.hasAttribute(k)]
             if found and not n.hasAttribute('x:Name'): named+=1; n.setAttribute('x:Name',f'{root}Part{named}')
             own=n.getAttribute('x:Name')
-            for k in found: hooks.append(f'{own}.{k} += {n.getAttribute(k)};'); n.removeAttribute(k)
+            for k in found: hooks.append(f'{own}.{k} += (s, e) => {{ if (s is {{ }} from) {n.getAttribute(k)}(from, e); }};'); n.removeAttribute(k)
             if n.tagName=='Button' and n.getAttribute('Content')=='{DynamicResource AboutCloseGlyph}': n.setAttribute('AutomationProperties.Name','{DynamicResource Str_DocumentTools_Close}')
             if own and not inner(n) and not n.tagName.endswith('Definition'): parts.append((TYPES.get(n.tagName,n.tagName).split(':')[-1],own))
         write(f'Shell/{name}.axaml',f'<c:UserControl {HEAD} x:Class="KillerPDF.Shell.{name}">\n'+conv(e).out(1)+'</c:UserControl>\n')

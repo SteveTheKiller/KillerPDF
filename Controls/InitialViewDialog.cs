@@ -53,15 +53,14 @@ internal sealed class InitialViewDialog : Window
         _zoomPercent = AddField(opening, 4, L("Str_InitialView_ZoomPercent"));
         _zoomPercent.Text = CurrentZoomPercent(current)?.ToString("0.##", CultureInfo.CurrentCulture) ?? "100";
         // The percent and its label are grayed out unless Custom zoom is picked. The box keeps its value meanwhile.
-        var percentPanel = (FrameworkElement)_zoomPercent.Parent;
         void SyncPercent()
         {
-            bool custom = ((Choice<ZoomChoice>)_zoom.SelectedItem).Value == ZoomChoice.Custom;
+            bool custom = DialogParts.Picked<Choice<ZoomChoice>>(_zoom).Value == ZoomChoice.Custom;
             // Dimmed and locked rather than disabled: the field's disabled look drops its box entirely.
             _zoomPercent.IsReadOnly = !custom;
             _zoomPercent.IsTabStop = custom;
             _zoomPercent.IsHitTestVisible = custom;
-            percentPanel.Opacity = custom ? 1 : 0.45;
+            if (_zoomPercent.Parent is FrameworkElement percentPanel) percentPanel.Opacity = custom ? 1 : 0.45;
         }
         _zoom.SelectionChanged += (_, _) => SyncPercent();
         SyncPercent();
@@ -103,7 +102,7 @@ internal sealed class InitialViewDialog : Window
     {
         string? namedDestination = null;
         string pageText = _page.Text.Trim();
-        ZoomChoice zoom = ((Choice<ZoomChoice>)_zoom.SelectedItem).Value;
+        ZoomChoice zoom = DialogParts.Picked<Choice<ZoomChoice>>(_zoom).Value;
         int? pageIndex;
         PdfDestination? destination;
         if (pageText.Length == 0 && zoom == ZoomChoice.Preserve)
@@ -143,8 +142,8 @@ internal sealed class InitialViewDialog : Window
         };
         InitialView = new PdfInitialView
         {
-            PageLayout = ((Choice<PdfPageLayout?>)_layout.SelectedItem).Value,
-            PageMode = ((Choice<PdfPageMode?>)_panel.SelectedItem).Value,
+            PageLayout = DialogParts.Picked<Choice<PdfPageLayout?>>(_layout).Value,
+            PageMode = DialogParts.Picked<Choice<PdfPageMode?>>(_panel).Value,
             PageIndex = pageIndex,
             Destination = destination,
             NamedDestination = namedDestination,

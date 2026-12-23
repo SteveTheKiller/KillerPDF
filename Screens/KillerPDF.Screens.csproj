@@ -11,8 +11,6 @@
     <RootNamespace>KillerPDF.Screens</RootNamespace>
     <AssemblyName>KillerPDF.Screens</AssemblyName>
     <IsPackable>false</IsPackable>
-    <!-- The Windows app's ink, grain and flag files are older than KillerUI's and carry a few unused names. -->
-    <NoWarn>$(NoWarn);CS0169;CS0414;CS0649</NoWarn>
     <!-- Tesseract is called through its C interface, and pictures go to it as raw bytes. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

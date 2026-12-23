@@ -84,8 +84,9 @@ namespace KillerPDF.Controls
             this.PreviewMouseWheel += (_, _) => HideCommentTip();
             this.PreviewKeyDown += (_, _) => HideCommentTip();
             this.IsVisibleChanged += (_, _) => HideCommentTip();
-            Application.Current.Deactivated += CommentTipAway;
-            this.Unloaded += (_, _) => { HideCommentTip(); Application.Current.Deactivated -= CommentTipAway; _commentTipHooked = false; };
+            if (Application.Current is not { } app) return;
+            app.Deactivated += CommentTipAway;
+            this.Unloaded += (_, _) => { HideCommentTip(); app.Deactivated -= CommentTipAway; _commentTipHooked = false; };
         }
 
         private void CommentTipAway(object? sender, EventArgs e) => HideCommentTip();
@@ -103,7 +104,7 @@ namespace KillerPDF.Controls
             // The words go in as a run, so the family tooltip shows them as written: a comment that ends in something
             // like "(Ctrl+S)" is not taken for a shortcut hint and moved or dropped.
             var words = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = 300 };
-            words.Inlines.Add(new System.Windows.Documents.Run(text));
+            DialogFrame.Runs(words).Add(new System.Windows.Documents.Run(text));
 #if LINUX
             Avalonia.Controls.ToolTip.SetTip(canvas, words);
             Avalonia.Controls.ToolTip.SetIsOpen(canvas, true);

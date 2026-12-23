@@ -91,7 +91,7 @@ namespace KillerPDF.Controls
                 VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed,
                 Cursor = Cursors.Hand, ToolTip = moreName,
                 Content = MoreGlyph(),
-                Template = (ControlTemplate)((Control)ToolOptionsControls.IconToggle(new Border(), false, moreName, () => { })).Template
+                Template = ((Control)ToolOptionsControls.IconToggle(new Border(), false, moreName, () => { })).Template as ControlTemplate
             };
             AutomationProperties.SetName(OverflowButton, moreName);
             AutomationProperties.SetAutomationId(OverflowButton, "ToolOptionsMore");

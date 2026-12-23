@@ -115,7 +115,7 @@ internal sealed class ExportDocumentDialog : Window
 
     private void Commit()
     {
-        Format = ((FormatChoice)_format.SelectedItem).Format;
+        Format = DialogParts.Picked<FormatChoice>(_format).Format;
         OfficeMode = Format is PdfStructuredExportFormat.WordDocument or PdfStructuredExportFormat.Presentation && _mode.SelectedIndex == 1
             ? PdfOfficeExportMode.PageImages : PdfOfficeExportMode.Editable;
         Range = _range.Text.Trim();

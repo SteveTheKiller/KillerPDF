@@ -443,7 +443,7 @@ namespace KillerPDF.Shell
         private void OcrPageToClipboard(int pageIdx) => Ocr.OcrPageToClipboard(pageIdx);
         private void OcrSelectedPagesToClipboard()
         {
-            int[] pages = [.. PageList.SelectedItems.Cast<PageThumbnailVm>()
+            int[] pages = [.. SelectedPageThumbnails
                 .Select(page => page.PageIndex).Distinct().OrderBy(page => page)];
             if (pages.Length == 0) pages = [PageList.SelectedIndex];
             Ocr.OcrPagesToClipboard(pages);

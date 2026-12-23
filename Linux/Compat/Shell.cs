@@ -438,6 +438,8 @@ public class Window : Avalonia.Controls.Window
     protected override Type StyleKeyOverride => typeof(Avalonia.Controls.Window);
     public static readonly AvaloniaProperty ToolTipProperty = Avalonia.Controls.ToolTip.TipProperty;
     public static readonly AvaloniaProperty StyleProperty = ThemeProperty;
+    /// <summary>Never null, as in WPF.</summary>
+    public new string Title { get => base.Title ?? ""; set => base.Title = value; }
     // WPF's modal window: the call returns when the window has closed, and it says how.
     public new Window? Owner { get => field ?? base.Owner as Window; set; }
     public bool? DialogResult { get; set { field = value; if (_modal) Close(); } }
@@ -574,7 +576,8 @@ public sealed record DependencyPropertyKey(AvaloniaProperty DependencyProperty);
 public static class PropertyRegistration
 {
     private sealed class Owner : AvaloniaObject;
-    /// <summary>Values are held as objects: building a typed property from a Type needs code generation a native build has not got.</summary>
+    /// <summary>Values are held as objects: building a typed property from a Type needs code generation a native build has not got.
+    /// Avalonia warns here (AVP1001) that a property may only be made once. Each caller is a static field, which is.</summary>
     private static AvaloniaProperty Make(string name, Type owner, PropertyMetadata? meta)
     {
         var property = AvaloniaProperty.RegisterAttached<Owner, AvaloniaObject, object?>(owner.Name + "_" + name, meta?.Default, meta?.Options.HasFlag(FrameworkPropertyMetadataOptions.Inherits) == true);

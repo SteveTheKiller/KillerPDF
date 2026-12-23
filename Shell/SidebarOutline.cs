@@ -116,7 +116,7 @@ namespace KillerPDF.Shell
 
             void Walk(ItemCollection items, int depth)
             {
-                foreach (TreeViewItem node in items)
+                foreach (var node in items.OfType<TreeViewItem>())
                 {
                     if (!IsOutlineRow(node.Tag))
                     {
@@ -502,7 +502,7 @@ namespace KillerPDF.Shell
         private static void FlattenBookmarkItems(ItemCollection items, bool visibleOnly,
                                                  List<(TreeViewItem Item, OutlineNodeRef Ref)> into)
         {
-            foreach (TreeViewItem it in items)
+            foreach (var it in items.OfType<TreeViewItem>())
             {
                 if (it.Tag is OutlineNodeRef r) into.Add((it, r));
                 if (!visibleOnly || it.IsExpanded)
@@ -747,7 +747,7 @@ namespace KillerPDF.Shell
         private static TreeViewItem? FindOutlineItem(
             ItemCollection items, (int ObjectNumber, int Generation) identity)
         {
-            foreach (TreeViewItem it in items)
+            foreach (var it in items.OfType<TreeViewItem>())
             {
                 if (it.Tag is OutlineNodeRef r && r.Identity == identity) return it;
                 if (FindOutlineItem(it.Items, identity) is { } hit) { it.IsExpanded = true; return hit; }
@@ -857,7 +857,7 @@ namespace KillerPDF.Shell
             var expandedBy = new Dictionary<(int ObjectNumber, int Generation), bool>();
             void Capture(ItemCollection items)
             {
-                foreach (TreeViewItem it in items)
+                foreach (var it in items.OfType<TreeViewItem>())
                 {
                     if (it.Tag is OutlineNodeRef r) expandedBy[r.Identity] = it.IsExpanded;
                     Capture(it.Items);
@@ -874,7 +874,7 @@ namespace KillerPDF.Shell
             if (expandedBy.Count == 0) return;
             void Restore(ItemCollection items)
             {
-                foreach (TreeViewItem it in items)
+                foreach (var it in items.OfType<TreeViewItem>())
                 {
                     if (it.Tag is OutlineNodeRef r && expandedBy.TryGetValue(r.Identity, out bool ex))
                         it.IsExpanded = ex;

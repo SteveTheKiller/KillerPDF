@@ -32,7 +32,7 @@ namespace KillerPDF.Shell
                     App.SetSetting(ToolMenuMinimizedSetting, dock.Minimized ? "1" : "0");
                     if (dock.CenterFraction is double fraction)
                         App.SetSetting(ToolMenuCenterSetting, fraction.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture));
-                    foreach (MainWindow window in Application.Current.Windows.OfType<MainWindow>())
+                    foreach (MainWindow window in App.DocumentWindows)
                         foreach (PdfViewer other in new[] { window.Viewer, window.ViewerB })
                             if (!ReferenceEquals(other.ToolOptionsDockRef, dock)) ApplyFloatingState(other.ToolOptionsDockRef);
                 };
@@ -106,7 +106,7 @@ namespace KillerPDF.Shell
         internal void ToggleToolMenuFloating()
         {
             App.SetSetting(ToolMenuFloatingSetting, ToolMenuFloating ? "0" : "1");
-            foreach (MainWindow window in Application.Current.Windows.OfType<MainWindow>())
+            foreach (MainWindow window in App.DocumentWindows)
             {
                 foreach (PdfViewer pane in new[] { window.Viewer, window.ViewerB })
                     ApplyFloatingState(pane.ToolOptionsDockRef);

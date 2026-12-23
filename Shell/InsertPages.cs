@@ -96,7 +96,7 @@ namespace KillerPDF.Shell
                     reason = string.Format(Loc("Str_InsertPages_StillOpening"), title);
                     return null;
                 }
-                string statusBefore = StatusText.Text;
+                string? statusBefore = StatusText.Text;
                 if (!EnsureMayWrite(PdfOutput.Printable))
                 {
                     // Canceling the owner password says so in the status bar; a refusal dialog leaves it as it was.

@@ -13,6 +13,11 @@ namespace KillerPDF;
 /// </summary>
 internal static class DialogParts
 {
+    /// <summary>What a drop-down holds as its choice. A list with nothing picked is a mistake in the dialog, so it
+    /// says which list that is and nothing is written with a value nobody chose.</summary>
+    internal static T Picked<T>(ComboBox list) => list.SelectedItem is T choice ? choice
+        : throw new InvalidOperationException("Nothing is picked in " + System.Windows.Automation.AutomationProperties.GetName(list));
+
     /// <summary>
     /// An icon action: bare until hover (the family's BareButton), named by its tooltip, which the style also gives
     /// screen readers. The automation id is the label key, so tests find it in any language.

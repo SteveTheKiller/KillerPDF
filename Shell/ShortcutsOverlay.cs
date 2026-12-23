@@ -73,7 +73,8 @@ namespace KillerPDF.Shell
         // locale, so ResolveKeyLabel substitutes them into the literal text first.
         private static void FillKeyInlines(TextBlock target, string keys)
         {
-            target.Inlines.Clear();
+            var runs = DialogFrame.Runs(target);
+            runs.Clear();
             string text = ResolveKeyLabel(keys);
 
             int pos = 0;
@@ -91,13 +92,13 @@ namespace KillerPDF.Shell
                     .FirstOrDefault();
                 if (resourceKey == null) { pos = start + 1; continue; }   // unknown, leave as text
 
-                if (start > pos) target.Inlines.Add(new System.Windows.Documents.Run(text[pos..start]));
+                if (start > pos) runs.Add(new System.Windows.Documents.Run(text[pos..start]));
                 var run = new System.Windows.Documents.Run();
                 run.SetResourceReference(System.Windows.Documents.Run.TextProperty, resourceKey);
-                target.Inlines.Add(run);
+                runs.Add(run);
                 pos = end + 1;
             }
-            if (pos < text.Length) target.Inlines.Add(new System.Windows.Documents.Run(text[pos..]));
+            if (pos < text.Length) runs.Add(new System.Windows.Documents.Run(text[pos..]));
         }
 
         // Fill the two overlay columns from the tables above. Called once from the constructor; the

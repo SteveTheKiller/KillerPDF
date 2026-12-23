@@ -274,7 +274,7 @@ namespace KillerPDF.Controls
         }
 
         // An arrow key moves the signature a point, ten with Ctrl. With Shift it moves the lower right corner.
-        private void Box_KeyDown(object sender, KeyEventArgs e)
+        private void Box_KeyDown(object? sender, KeyEventArgs e)
         {
             if (FieldPage is not null) return;
             double step = (Keyboard.Modifiers & ModifierKeys.Control) != 0 ? 10 : 1;

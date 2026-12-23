@@ -101,7 +101,7 @@ public sealed class MergePageViewWiringTests
     public void APressOnASelectedTileKeepsTheSelectionForTheDrag()
     {
         string dialog = Source("Controls", "MergeFilesDialog.cs").ReplaceLineEndings("\n");
-        Assert.Contains("&& _grid.SelectedItems.Contains(_grid.Items[_pagePressTile]))", dialog, StringComparison.Ordinal);
+        Assert.Contains("&& PickedTiles.Contains(_grid.Items[_pagePressTile]))", dialog, StringComparison.Ordinal);
         Assert.Contains("_collapseToTile = _pagePressTile;\n                _grid.Focus();\n                e.Handled = true;", dialog, StringComparison.Ordinal);
         Assert.Contains("_collapseToTile = -1;\n        int[] selected = SelectedTiles();", dialog, StringComparison.Ordinal);
     }

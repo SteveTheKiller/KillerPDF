@@ -42,10 +42,11 @@ internal sealed class CombTextBox : Grid
 
     internal TextBox Editor { get; }
 
-    private double CharacterSize => (double)GetValue(CharacterSizeProperty);
-    private FontFamily CharacterFamily => (FontFamily)GetValue(CharacterFamilyProperty);
-    private FontWeight CharacterWeight => (FontWeight)GetValue(CharacterWeightProperty);
-    private FontStyle CharacterStyle => (FontStyle)GetValue(CharacterStyleProperty);
+    // These follow the editor, so its own value stands in should one ever be missing.
+    private double CharacterSize => GetValue(CharacterSizeProperty) is double size ? size : Editor.FontSize;
+    private FontFamily CharacterFamily => GetValue(CharacterFamilyProperty) as FontFamily ?? Editor.FontFamily;
+    private FontWeight CharacterWeight => GetValue(CharacterWeightProperty) is FontWeight weight ? weight : Editor.FontWeight;
+    private FontStyle CharacterStyle => GetValue(CharacterStyleProperty) is FontStyle style ? style : Editor.FontStyle;
     private TextDecorationCollection? CharacterDecorations => (TextDecorationCollection?)GetValue(CharacterDecorationsProperty);
 
     /// <summary>The color the cells' characters are drawn in.</summary>

@@ -472,9 +472,9 @@ namespace KillerPDF.Controls
             "Span", typeof(bool), typeof(TwoColumnPanel),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsParentMeasure));
 
-        public static int GetColumns(DependencyObject d) => (int)d.GetValue(ColumnsProperty);
+        public static int GetColumns(DependencyObject d) => d.GetValue(ColumnsProperty) is int columns ? columns : 2;
         public static void SetColumns(DependencyObject d, int value) => d.SetValue(ColumnsProperty, value);
-        public static bool GetSpan(DependencyObject d) => (bool)d.GetValue(SpanProperty);
+        public static bool GetSpan(DependencyObject d) => d.GetValue(SpanProperty) is true;
         public static void SetSpan(DependencyObject d, bool value) => d.SetValue(SpanProperty, value);
 
         private int ColumnCount => GetColumns(this) >= 2 ? 2 : 1;

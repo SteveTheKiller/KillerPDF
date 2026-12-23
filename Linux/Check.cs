@@ -310,9 +310,9 @@ static class Check
         var tip = typeof(Avalonia.Controls.ToolTip).GetField("ToolTipProperty", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)
             ?.GetValue(null) is AvaloniaProperty property ? owner.GetValue(property) as Avalonia.Controls.Control : null;
         object? content = Avalonia.Controls.ToolTip.GetTip(owner);
-        string says = (content is Avalonia.Controls.TextBlock words
+        string says = ((content is Avalonia.Controls.TextBlock words
             ? words.Inlines is { Count: > 0 } runs ? string.Concat(runs.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text)) : words.Text
-            : content?.ToString() ?? "").Replace("\n", " / ");
+            : content?.ToString()) ?? "").Replace("\n", " / ");
         if (tip != null && TopLevel.GetTopLevel(tip) is { } top && !ReferenceEquals(top, window) && file.Length > 0)
         {
             using var frame = top.CaptureRenderedFrame(); frame!.Save(file, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);

@@ -32,7 +32,7 @@ namespace KillerPDF.Shell
         {
             if (_doc is null) return;
             if (!EnsureEditable(continueAfterUnlock: false)) return;
-            var selected = PageList.SelectedItems;
+            var selected = SelectedPageRows;
             if (selected.Count == 0 && page is null) return;
             try
             {
@@ -92,7 +92,7 @@ namespace KillerPDF.Shell
             // #484: one window offers pages X to Y (the default, one PDF as before), a typed page list, every page as
             // its own PDF, or a PDF for every few pages; the last two write a folder of files named as the CLI's split.
             int pageCount = _doc.PageCount;
-            int[] selected = [.. PageList.SelectedItems.Cast<PageThumbnailVm>().Select(page => page.PageIndex + 1)];
+            int[] selected = [.. SelectedPageThumbnails.Select(page => page.PageIndex + 1)];
             string documentName = System.IO.Path.GetFileNameWithoutExtension(_suggestedName ?? _originalFile ?? _currentFile);
             var choice = new SplitDialog(this, Loc("Str_Lbl_Extract"), pageCount, selected, InitialPageRange(pageCount),
                 PageSplit.BaseName(documentName) ?? "document");
@@ -256,7 +256,7 @@ namespace KillerPDF.Shell
         // The pages a page operation starts from: the sidebar selection, else the page in view.
         private string InitialPageRange(int pageCount)
         {
-            string initial = string.Join(",", PageList.SelectedItems.Cast<PageThumbnailVm>()
+            string initial = string.Join(",", SelectedPageThumbnails
                 .Select(page => page.PageIndex + 1).Distinct().Order());
             return initial.Length > 0 ? initial
                 : (Math.Clamp(_currentPage, 0, Math.Max(0, pageCount - 1)) + 1).ToString(System.Globalization.CultureInfo.CurrentCulture);

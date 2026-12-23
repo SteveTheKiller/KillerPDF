@@ -496,10 +496,10 @@ namespace KillerPDF.Shell
                 return left ? new Thickness(8, 6, 0, 6) : new Thickness(0, 6, 8, 6);
             }
 
-            public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+            public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
                 => For(value is int index ? index : -1, firstPageAlone);
 
-            public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+            public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
                 => System.Windows.Data.Binding.DoNothing;
         }
 
@@ -612,7 +612,7 @@ namespace KillerPDF.Shell
             if (wrapped == _pageRowWrapped) return;
             _pageRowWrapped = wrapped;
             var titleLine = (Panel)SidebarHeaderStack.Children[0];
-            ((Panel)PageControlsRow.Parent).Children.Remove(PageControlsRow);
+            (PageControlsRow.Parent as Panel)?.Children.Remove(PageControlsRow);
             if (wrapped)
             {
                 SidebarHeaderStack.Children.Insert(1, PageControlsRow);
@@ -644,7 +644,7 @@ namespace KillerPDF.Shell
 
             if (strip)
             {
-                _sidebarHeaderHome ??= (Panel)SidebarHeaderStack.Parent;
+                _sidebarHeaderHome ??= SidebarHeaderStack.Parent as Panel ?? throw new InvalidOperationException("The sidebar's header is in no panel.");
                 _sidebarHeaderHomeIndex = _sidebarHeaderHome.Children.IndexOf(SidebarHeaderStack);
                 SidebarRailGrid.Children.Remove(_sidebarToggleBtn);
                 SidebarRailGrid.Children.Remove(SidebarRailStack);
@@ -924,7 +924,7 @@ namespace KillerPDF.Shell
         {
             var sv = FindSidebarDescendant<ScrollViewer>(PageList);
             if (sv == null || PageListFadeHost == null) return;
-            if (sv.Template.FindName("PART_ScrollContentPresenter", sv)
+            if (sv.Template?.FindName("PART_ScrollContentPresenter", sv)
                     is not ScrollContentPresenter viewport) return;
             _pageListEdgeMask ??= PageListFadeHost.OpacityMask as LinearGradientBrush;
             PageListFadeHost.OpacityMask = null;

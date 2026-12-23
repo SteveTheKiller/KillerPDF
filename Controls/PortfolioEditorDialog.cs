@@ -78,7 +78,7 @@ internal sealed class PortfolioEditorDialog : Window
 
     private void Commit(string none)
     {
-        View = ((Choice)_view.SelectedItem).Value;
+        View = DialogParts.Picked<Choice>(_view).Value;
         InitialDocument = string.Equals(
             _initialDocument.SelectedItem as string, none, StringComparison.Ordinal)
             ? null : _initialDocument.SelectedItem as string;

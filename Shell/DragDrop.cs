@@ -114,9 +114,9 @@ namespace KillerPDF.Shell
             if (item == DependencyProperty.UnsetValue) return;
             // Deselect the others one at a time: assigning SelectedItem is a no-op when the
             // pressed page is already the first selected one.
-            foreach (object other in PageList.SelectedItems.Cast<object>()
+            foreach (object other in SelectedPageRows.Cast<object>()
                          .Where(selected => !ReferenceEquals(selected, item)).ToList())
-                PageList.SelectedItems.Remove(other);
+                SelectedPageRows.Remove(other);
         }
 
         private void PageList_PreviewMouseLeftButtonDown(object? sender, MouseButtonEventArgs e)
@@ -140,7 +140,7 @@ namespace KillerPDF.Shell
                     // A plain click on another page's thumbnail is a jump, so Back returns to the page you left.
                     if (!pressed.IsSelected && (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) == ModifierKeys.None)
                         RecordNavJump();
-                    if (pressed.IsSelected && PageList.SelectedItems.Count > 1
+                    if (pressed.IsSelected && SelectedPageRows.Count > 1
                         && (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) == ModifierKeys.None)
                     {
                         _pagePressPendingCollapse = pressed;
@@ -169,7 +169,7 @@ namespace KillerPDF.Shell
                 if (PageList.SelectedIndex >= 0)
                 {
                     _pagePressPendingCollapse = null;   // the press became a drag
-                    int[] selected = [.. PageList.SelectedItems.Cast<PageThumbnailVm>()
+                    int[] selected = [.. SelectedPageThumbnails
                         .Select(page => page.PageIndex).OrderBy(index => index)];
                     CommitActiveTextBox();
                     ActiveViewer.CaptureActiveIfAny();
@@ -198,7 +198,7 @@ namespace KillerPDF.Shell
                         // the drop, which asks for the owner password before any page goes.
                         if (!restricted) data.SetData(typeof(int[]), selected);
                         data.SetData(typeof(PageDragPayload), payload);
-                        BitmapSource? thumbnail = PageList.SelectedItems.Cast<PageThumbnailVm>()
+                        BitmapSource? thumbnail = SelectedPageThumbnails
                             .FirstOrDefault(page => page.PageIndex == selected[0])?.Thumbnail;
                         thumbnail ??= PageThumbnailVm.BuildThumb(
                             session.CurrentFile,
@@ -789,10 +789,10 @@ namespace KillerPDF.Shell
             }
             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, (Action)(() =>
             {
-                PageList.SelectedItems.Clear();
+                SelectedPageRows.Clear();
                 foreach (int index in selectedAfter)
                     if (index >= 0 && index < PageList.Items.Count)
-                        PageList.SelectedItems.Add(PageList.Items[index]);
+                        SelectedPageRows.Add(PageList.Items[index]);
             }));
         }
     }

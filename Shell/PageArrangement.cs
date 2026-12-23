@@ -14,9 +14,16 @@ namespace KillerPDF.Shell
     // otherwise on the whole document, and each is a single undo step.
     public partial class MainWindow
     {
+        /// <summary>The rows selected in the page list. Adding to it or removing from it changes the selection.</summary>
+        private System.Collections.IList SelectedPageRows => PageList.SelectedItems
+            ?? throw new InvalidOperationException("The page list has no selection to read.");
+
+        /// <summary>The selected pages, in the order they were selected.</summary>
+        private IEnumerable<PageThumbnailVm> SelectedPageThumbnails => SelectedPageRows.Cast<PageThumbnailVm>();
+
         private int[] PagesForDocumentCommand()
         {
-            int[] selected = [.. PageList.SelectedItems.Cast<PageThumbnailVm>()
+            int[] selected = [.. SelectedPageThumbnails
                 .Select(page => page.PageIndex).Distinct().OrderBy(index => index)];
             return selected.Length >= 2 ? selected : [.. Enumerable.Range(0, PageList.Items.Count)];
         }

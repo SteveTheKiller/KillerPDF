@@ -15,7 +15,7 @@ public partial class MainWindow
     private void TogglePageNavigationButtons()
     {
         App.SetSetting(PageNavigationSetting, PageNavigationButtonsEnabled ? "0" : "1");
-        foreach (MainWindow window in Application.Current.Windows.OfType<MainWindow>())
+        foreach (MainWindow window in App.DocumentWindows)
             window.SyncPageNavigationButtons();
     }
 

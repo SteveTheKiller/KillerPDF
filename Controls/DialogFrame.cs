@@ -9,6 +9,9 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
+#if !LINUX
+using InlineCollection = System.Windows.Documents.InlineCollection;
+#endif
 
 namespace KillerPDF
 {
@@ -76,7 +79,7 @@ namespace KillerPDF
             internal static readonly DependencyProperty ClassicProperty = DependencyProperty.Register(
                 "Classic", typeof(bool), typeof(CaptionBorder),
                 new PropertyMetadata(false, (target, _) => ((CaptionBorder)target).Refresh?.Invoke()));
-            internal bool Classic => (bool)GetValue(ClassicProperty);
+            internal bool Classic => GetValue(ClassicProperty) is true;
         }
 
         //   accessory  - optional control placed just left of the close button (Print's 1 / 2 / Book
@@ -149,14 +152,15 @@ namespace KillerPDF
                 {
                     // Killer + PDF in one TextBlock so the two sizes share a baseline (cohesive wordmark).
                     var logoTb = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
-                    logoTb.Inlines.Add(new System.Windows.Documents.Run(lead) { FontFamily = wordmark, FontWeight = FontWeights.Normal, FontSize = Value(owner, "TitleWordmarkSize", 15.0), Foreground = primary });
-                    logoTb.Inlines.Add(new System.Windows.Documents.Run("PDF") { FontFamily = wordmarkPdf, FontWeight = FontWeights.Normal, FontSize = Value(owner, "TitleWordmarkBoldSize", 22.52), Foreground = logo });
+                    var logoRuns = Runs(logoTb);
+                    logoRuns.Add(new System.Windows.Documents.Run(lead) { FontFamily = wordmark, FontWeight = FontWeights.Normal, FontSize = Value(owner, "TitleWordmarkSize", 15.0), Foreground = primary });
+                    logoRuns.Add(new System.Windows.Documents.Run("PDF") { FontFamily = wordmarkPdf, FontWeight = FontWeights.Normal, FontSize = Value(owner, "TitleWordmarkBoldSize", 22.52), Foreground = logo });
                     // The qualifier ("- Transform") rides in the same TextBlock so it shares the
                     // wordmark's baseline instead of centring on its own and floating high.
                     // No dash after the wordmark, as the main window shows its file name.
                     string after = DialogTitleText.Qualifier(fullTitle!, brand);
                     if (!string.IsNullOrEmpty(after))
-                        logoTb.Inlines.Add(new System.Windows.Documents.Run("  " + after) { FontFamily = UiKit.BrandSansFont, FontWeight = FontWeights.Normal, FontSize = Value(owner, "TitleSubtitleSize", 18.0), Foreground = secondary });
+                        logoRuns.Add(new System.Windows.Documents.Run("  " + after) { FontFamily = UiKit.BrandSansFont, FontWeight = FontWeights.Normal, FontSize = Value(owner, "TitleSubtitleSize", 18.0), Foreground = secondary });
                     sp.Children.Add(logoTb);
                 }
                 else
@@ -170,8 +174,8 @@ namespace KillerPDF
                 }
                 foreach (var text in sp.Children.OfType<TextBlock>())
                 {
-                    if (!shadow) text.SetResourceReference(TextBlock.ForegroundProperty, text.Inlines.Count == 0 ? "FilenameBrush" : "ChromeTextBrush");
-                    foreach (var run in text.Inlines.OfType<System.Windows.Documents.Run>())
+                    if (!shadow) text.SetResourceReference(TextBlock.ForegroundProperty, Runs(text).Count == 0 ? "FilenameBrush" : "ChromeTextBrush");
+                    foreach (var run in Runs(text).OfType<System.Windows.Documents.Run>())
                     {
                         bool wordmarkRun = run.Text == lead || run.Text == "PDF";
                         run.SetResourceReference(System.Windows.Documents.TextElement.FontSizeProperty,
@@ -214,7 +218,7 @@ namespace KillerPDF
                 title.Children.Add(shadowLayer);
                 var accentShadow = BuildWordmark(true);
                 foreach (var text in accentShadow.Children.OfType<TextBlock>())
-                    foreach (var run in text.Inlines.OfType<System.Windows.Documents.Run>())
+                    foreach (var run in Runs(text).OfType<System.Windows.Documents.Run>())
                         if (run.Text != "PDF") run.Foreground = Brushes.Transparent;
                 accentShadow.SetResourceReference(UIElement.OpacityProperty, "WordmarkAccentShadowOpacity");
                 accentShadow.IsHitTestVisible = false;
@@ -233,7 +237,7 @@ namespace KillerPDF
                 foreach (var (layer, showWordmark) in new[] { (wordmarkLayer, true), (textLayer, false) })
                     foreach (var text in layer.Children.OfType<TextBlock>())
                     {
-                        foreach (var run in text.Inlines.OfType<System.Windows.Documents.Run>())
+                        foreach (var run in Runs(text).OfType<System.Windows.Documents.Run>())
                             if ((run.Text == lead || run.Text == "PDF") != showWordmark) run.Foreground = Brushes.Transparent;
                         if (showWordmark) KillerFamily.Theming.Bevel.SetEnabled(text, true);
                     }
@@ -673,12 +677,16 @@ namespace KillerPDF
             return ring;
         }
 
+        /// <summary>The runs of a line of text. The Linux toolkit lets a text have no list of them, which none made here does.</summary>
+        internal static InlineCollection Runs(TextBlock text) => text.Inlines
+            ?? throw new InvalidOperationException("A line of text has no runs to write to.");
+
         private sealed class NegativeStroke : System.Windows.Data.IValueConverter
         {
-            public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+            public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
                 => value is Thickness stroke
                     ? new Thickness(-stroke.Left, -stroke.Top, -stroke.Right, -stroke.Bottom) : new Thickness(0);
-            public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+            public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
                 => System.Windows.Data.Binding.DoNothing;
         }
 

@@ -103,7 +103,7 @@ namespace KillerPDF.Shell
                 };
             }
 
-            if (!_pdfScaleHide.IsEnabled) _pdfScaleStatusWas = StatusText.Text;
+            if (!_pdfScaleHide.IsEnabled) _pdfScaleStatusWas = StatusText.Text ?? "";
             _pdfScaleHide.Stop();
 
             _pdfScaleReadout = string.Format(CultureInfo.CurrentCulture, Loc("Str_St_AppSize"), (int)Math.Round(scale * 100));

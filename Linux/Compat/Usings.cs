@@ -54,6 +54,7 @@ global using FillRule = KillerFamily.Compat.FillRule;
 global using Grid = KillerFamily.Compat.Grid;
 global using HorizontalAlignment = Avalonia.Layout.HorizontalAlignment;
 global using Inline = Avalonia.Controls.Documents.Inline;
+global using InlineCollection = Avalonia.Controls.Documents.InlineCollection;
 global using KeyEventArgs = Avalonia.Input.KeyEventArgs;
 global using ModifierKeys = Avalonia.Input.KeyModifiers;
 global using MouseButton = System.Windows.Input.MouseButton;

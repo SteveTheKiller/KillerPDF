@@ -22,7 +22,7 @@ namespace KillerPDF.Shell
             if (TryFindResource("CardMenu") is Style card) menu.Style = card;
             // Three tiles and a header icon need less room than the kit card's 404 (Steve: make it less wide).
             menu.MinWidth = menu.MaxWidth = 320;
-            int selected = PageList.SelectedItems.Count;
+            int selected = SelectedPageRows.Count;
             var row = page < PageList.Items.Count ? PageList.Items[page] as PageThumbnailVm : null;
 
             menu.Items.Add(PageCardHeader(menu, page, selected, row));
@@ -53,7 +53,7 @@ namespace KillerPDF.Shell
                 // #207: the shared export dialog, scoped to the clicked selection (still editable).
                 new("\uEB9F", Loc("Str_Ctx_ExportPageImage"), null, () =>
                 {
-                    var nums = PageList.SelectedItems.Cast<PageThumbnailVm>().Select(vm => vm.PageIndex + 1).OrderBy(n => n);
+                    var nums = SelectedPageThumbnails.Select(vm => vm.PageIndex + 1).OrderBy(n => n);
                     _ = ExportImagesFlow(string.Join(",", nums));
                 }, false, true),
                 new("\uE932", Loc("Str_Ctx_StampPages"), "S", () => OpenStampTool(), false, true),

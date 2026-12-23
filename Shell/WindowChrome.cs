@@ -547,15 +547,21 @@ namespace KillerPDF.Shell
         }
 
         // For CloseForSetup: whether a close is being decided right now, and how many have been.
+#if !LINUX
         private bool _closing;
+#endif
         private int _closeCount;
 
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
-            _closing = true;
             _closeCount++;
+#if LINUX
+            DecideClosing(e);
+#else
+            _closing = true;
             try { DecideClosing(e); }
             finally { _closing = false; }
+#endif
         }
 
         private void DecideClosing(System.ComponentModel.CancelEventArgs e)

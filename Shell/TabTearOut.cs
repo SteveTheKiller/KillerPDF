@@ -79,7 +79,7 @@ namespace KillerPDF.Shell
 
         // #503: other visible KillerPDF windows a tab can move into, named by the document each shows.
         internal IReadOnlyList<(string Name, Window Window)> OtherDocumentWindows()
-            => [.. Application.Current.Windows.OfType<MainWindow>()
+            => [.. App.DocumentWindows
                 .Where(window => !ReferenceEquals(window, this) && window.IsVisible && window.ActiveViewer != null)
                 .Select(window => (window.DocumentWindowName(), (Window)window))];
 

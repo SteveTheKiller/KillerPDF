@@ -268,7 +268,7 @@ public sealed class ComparisonBarLayoutTests
         Assert.Contains("case Theme.Cyanotic:", themeManager);
         Assert.Contains("case Theme.Ectoplasm:", themeManager);
         Assert.Contains("background = resources[\"SelectionBg\"];", themeManager);
-        Assert.Contains("object foreground = resources[\"OnPrimaryBrush\"];", themeManager);
+        Assert.Contains("object? foreground = resources[\"OnPrimaryBrush\"];", themeManager);
         Assert.Contains("resources[\"ComparisonBarCloseHoverBrush\"] = foreground;", themeManager);
         Assert.Contains("resources[\"ComparisonBarHoverBrush\"] =", themeManager);
         Assert.Contains("resources[\"ComparisonBarVerticalMask\"] = BuildComparisonBarVerticalMask(theme);", themeManager);

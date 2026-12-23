@@ -968,7 +968,7 @@ namespace KillerPDF
         {
             _autoExposure.IsChecked = false;
             _autoWhiteBalance.IsChecked = false;
-            foreach (var slider in _colorAdjustmentSliders) slider.Value = (double)slider.Tag;
+            foreach (var slider in _colorAdjustmentSliders) if (slider.Tag is double neutral) slider.Value = neutral;
             ColorAdjustments = new();
             SchedulePreview();
         }

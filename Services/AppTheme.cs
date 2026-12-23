@@ -154,8 +154,8 @@ namespace KillerPDF.Services
 
         private static void ApplyComparisonBarPalette(ResourceDictionary resources, Theme theme, Accent accent)
         {
-            object background = resources["PrimaryBrush"];
-            object foreground = resources["OnPrimaryBrush"];
+            object? background = resources["PrimaryBrush"];
+            object? foreground = resources["OnPrimaryBrush"];
             object? effect = null;
 
             static SolidColorBrush Solid(byte red, byte green, byte blue, byte alpha = 0xff)
@@ -240,12 +240,12 @@ namespace KillerPDF.Services
         // KillerPDF's own keys only; every key here is one the kit palette does not define.
         private static void CompleteAppPalette(ResourceDictionary d)
         {
-            object Pick(string key, string fallback) => d.Contains(key) ? d[key] : d[fallback];
+            object? Pick(string key, string fallback) => d.Contains(key) ? d[key] : d[fallback];
             void Alias(string key, string fallback)
             {
                 if (!d.Contains(key)) d[key] = Pick(fallback, "PaneBrush");
             }
-            void Default(object key, object value)
+            void Default(object key, object? value)
             {
                 if (!d.Contains(key)) d[key] = value;
             }
@@ -376,6 +376,7 @@ namespace KillerPDF.Services
                 int value = dark ? 1 : 0;
                 _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref value, sizeof(int));
 
+#if !LINUX
                 // Tint the Win11 1px frame border to the theme's pane border so the
                 // window outline follows the palette instead of staying system gray.
                 // AppBorderBrush lets a theme override the tone (family standard). The kit decides
@@ -383,6 +384,7 @@ namespace KillerPDF.Services
                 // that draws its own outer frame (98SE) gets no system border at all.
                 if (KillerPDF.Controls.DwmChrome.ThemeBorderColorRef() is int colorref)
                     _ = DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref colorref, sizeof(int));
+#endif
             }
 
             catch { /* DWMWA not supported on older Windows builds */ }

@@ -67,20 +67,20 @@ public static class WpfExtensions
         public BrushMappingMode ViewportUnits { get => BrushMappingMode.Absolute; set { } }
         public Rect Viewport { get => brush.DestinationRect.Rect; set => brush.DestinationRect = new RelativeRect(value, RelativeUnit.Absolute); }
     }
-    extension(Avalonia.Application app)
+    extension(Avalonia.Application? app)
     {
         public Window? MainWindow
         {
-            get => (app.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow as Window;
-            set { if (app.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop) desktop.MainWindow = value; }
+            get => (app?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow as Window;
+            set { if (app?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop) desktop.MainWindow = value; }
         }
         public object FindResource(object key) => app.TryFindResource(key) ?? throw new KeyNotFoundException(key.ToString());
     }
     public static object? FindName(this Avalonia.Controls.Control scope, string name) => Avalonia.Controls.NameScopeExtensions.Find<object>(scope, name);
 
-    public static object? TryFindResource(this IResourceHost host, object key) =>
+    public static object? TryFindResource(this IResourceHost? host, object key) =>
         // WPF falls back to the application's resources even before the element is in a window.
-        (host.TryFindResource(key, out var value) || Avalonia.Application.Current is { } app && app != host && app.TryFindResource(key, out value)) && value is not NullResource ? value : null;
+        (host?.TryFindResource(key, out var value) == true || Avalonia.Application.Current is { } app && app != host && app.TryFindResource(key, out value)) && value is not NullResource ? value : null;
 
     /// <summary>Follows a theme resource until the property is set to something else, as WPF does. An Avalonia binding
     /// would live on under the new value and write over it at the next theme change.</summary>
@@ -204,6 +204,8 @@ public class TextBox : Avalonia.Controls.TextBox
     // The field's own border shows the focus. Null would bring back the toolkit's outline.
     private static readonly Avalonia.Controls.Templates.FuncTemplate<Avalonia.Controls.Control> NoAdorner = new(() => new Border { IsVisible = false });
     static TextBox() => TextProperty.OverrideDefaultValue<TextBox>("");
+    /// <summary>Never null, as in WPF. The toolkit's own is null once something sets it so.</summary>
+    public new string Text { get => base.Text ?? ""; set => base.Text = value; }
     protected override Type StyleKeyOverride => typeof(Avalonia.Controls.TextBox);
     public TextBox() { FocusAdorner = NoAdorner; VerticalScrollBarVisibility = ScrollBarVisibility.Hidden; ScrollViewer.SetHorizontalScrollBarVisibility(this, ScrollBarVisibility.Hidden); }
     public int SelectionLength => Math.Abs(SelectionEnd - base.SelectionStart);
@@ -237,10 +239,10 @@ public class TextBox : Avalonia.Controls.TextBox
 
 public interface IValueConverter : Avalonia.Data.Converters.IValueConverter
 {
-    new object Convert(object value, Type targetType, object parameter, CultureInfo culture);
-    new object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture);
-    object? Avalonia.Data.Converters.IValueConverter.Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => Convert(value!, targetType, parameter!, culture);
-    object? Avalonia.Data.Converters.IValueConverter.ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => ConvertBack(value!, targetType, parameter!, culture);
+    new object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture);
+    new object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture);
+    object? Avalonia.Data.Converters.IValueConverter.Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => Convert(value, targetType, parameter, culture);
+    object? Avalonia.Data.Converters.IValueConverter.ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => ConvertBack(value, targetType, parameter, culture);
 }
 public interface IMultiValueConverter : Avalonia.Data.Converters.IMultiValueConverter
 {
@@ -413,7 +415,7 @@ public sealed class DrawingContext(Avalonia.Media.DrawingContext dc, bool record
     public static implicit operator DrawingContext(Avalonia.Media.DrawingContext dc) => new(dc);
     public void DrawEllipse(IBrush? fill, Pen? pen, Point at, double rx, double ry) => dc.DrawEllipse(fill, (Avalonia.Media.Pen?)pen, at, rx, ry);
     public void DrawGeometry(IBrush? fill, Pen? pen, Geometry geometry) => dc.DrawGeometry(fill, (Avalonia.Media.Pen?)pen, geometry);
-    public void DrawLine(Pen pen, Point a, Point b) => dc.DrawLine((Avalonia.Media.Pen?)pen!, a, b);
+    public void DrawLine(Pen? pen, Point a, Point b) { if ((Avalonia.Media.Pen?)pen is { } line) dc.DrawLine(line, a, b); }
     public void DrawRectangle(IBrush? fill, Pen? pen, Rect area) => dc.DrawRectangle(fill, (Avalonia.Media.Pen?)pen, area);
     public void DrawRoundedRectangle(IBrush? fill, Pen? pen, Rect area, double rx, double ry) => dc.DrawRectangle(fill, (Avalonia.Media.Pen?)pen, area, rx, ry);
     internal void DrawRounded(IBrush? fill, Pen? pen, RoundedRect area) => dc.DrawRectangle(fill, (Avalonia.Media.Pen?)pen, area);

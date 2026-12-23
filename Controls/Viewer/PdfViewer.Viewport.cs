@@ -2720,7 +2720,7 @@ namespace KillerPDF.Controls
                 || !_renderDims.ContainsKey(idx) || !_continuousCanvases.TryGetValue(idx, out var canvas)
                 || !double.IsFinite(canvas.Width) || !double.IsFinite(canvas.Height)
                 || canvas.Width <= 0 || canvas.Height <= 0
-                || !canvas.LayoutTransform.Value.IsIdentity
+                || canvas.LayoutTransform is { Value.IsIdentity: false }
                 || canvas.Parent is not Grid tile || !tile.Children.OfType<Image>().Any(image => image.Source != null))
                 return false;
             size = (canvas.Width, canvas.Height);

@@ -436,9 +436,12 @@ namespace KillerPDF
         private static readonly HashSet<string> ClosedWindowFiles = new(StringComparer.OrdinalIgnoreCase);
         internal static bool HadMultipleDocumentWindows { get; private set; }
 
+        /// <summary>Every open KillerPDF window, and none while the app is starting or ending.</summary>
+        internal static MainWindow[] DocumentWindows => Current is { } app ? [.. app.Windows.OfType<MainWindow>()] : [];
+
         internal static bool RegisterDocumentWindow(MainWindow window)
         {
-            bool first = !Current.Windows.OfType<MainWindow>().Any(other => !ReferenceEquals(other, window));
+            bool first = !DocumentWindows.Any(other => !ReferenceEquals(other, window));
             if (first)
             {
                 ClosedWindowFiles.Clear();
@@ -449,7 +452,7 @@ namespace KillerPDF
             return first;
         }
 
-        internal static string[] RestorableWindowFiles() => [.. Current.Windows.OfType<MainWindow>()
+        internal static string[] RestorableWindowFiles() => [.. DocumentWindows
             .SelectMany(window => window.FilesForSessionRestore()).Concat(ClosedWindowFiles)
             .Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase)];
 

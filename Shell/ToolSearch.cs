@@ -325,7 +325,7 @@ namespace KillerPDF.Shell
         }
 
         private static CornerRadius SquareCorners(IValueConverter square, CornerRadius radius) =>
-            (CornerRadius)square.Convert(radius, typeof(CornerRadius), null!, System.Globalization.CultureInfo.InvariantCulture);
+            square.Convert(radius, typeof(CornerRadius), null, System.Globalization.CultureInfo.InvariantCulture) is CornerRadius squared ? squared : radius;
 
         // The find box's flat template, so no default WPF focus border shows inside the box.
         private static ControlTemplate FlatSearchTextBoxTemplate()

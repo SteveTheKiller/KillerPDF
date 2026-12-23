@@ -216,7 +216,7 @@ internal sealed class PortfolioStructureDialog : Window
                 {
                     Key = Required(row.Key.Text),
                     DisplayName = Required(row.Name.Text),
-                    Subtype = (string)row.Subtype.SelectedItem,
+                    Subtype = DialogParts.Picked<string>(row.Subtype),
                     Order = OptionalInt(row.Order.Text),
                     IsVisible = row.Visible.IsChecked == true,
                     IsEditable = row.Editable.IsChecked == true

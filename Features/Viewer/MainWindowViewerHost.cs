@@ -238,7 +238,7 @@ namespace KillerPDF.Shell
         // number, so a 1,000+ page file still fits (Steve 2026-11-19).
         internal void SizePageJumpBox()
         {
-            int digits = Math.Max(2, _pageTotalLabel.Text.Count(char.IsDigit));
+            int digits = Math.Max(2, _pageTotalLabel.Text?.Count(char.IsDigit) ?? 0);
             var probe = new System.Windows.Media.FormattedText(new string('8', digits), System.Globalization.CultureInfo.CurrentUICulture,
                 FlowDirection.LeftToRight, new System.Windows.Media.Typeface(_pageJumpBox.FontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
                 _pageJumpBox.FontSize, System.Windows.Media.Brushes.Black, System.Windows.Media.VisualTreeHelper.GetDpi(_pageJumpBox).PixelsPerDip);
@@ -249,9 +249,9 @@ namespace KillerPDF.Shell
         void IViewerHost.SyncZoomDisplay(string? fitTag, string displayText)
         {
             if (fitTag != null)
-                foreach (System.Windows.Controls.ComboBoxItem item in _zoomBox.Items)
+                foreach (var item in _zoomBox.Items.OfType<System.Windows.Controls.ComboBoxItem>())
                     if (item.Tag?.ToString() == fitTag) { _zoomBox.SelectedItem = item; return; }
-            foreach (System.Windows.Controls.ComboBoxItem item in _zoomBox.Items)
+            foreach (var item in _zoomBox.Items.OfType<System.Windows.Controls.ComboBoxItem>())
                 if (item.Content?.ToString() == displayText) { _zoomBox.SelectedItem = item; return; }
             _zoomBox.SelectedItem = null;
             _zoomBox.Text = displayText;

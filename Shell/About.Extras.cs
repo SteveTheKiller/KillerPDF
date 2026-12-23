@@ -20,7 +20,7 @@ namespace KillerPDF.Shell
     {
         bool IAboutTray.CloseToTray { set => AboutCloseToTray.IsChecked = value; }
 
-        private void AboutCloseToTray_Click(object sender, RoutedEventArgs e)
+        private void AboutCloseToTray_Click(object? sender, RoutedEventArgs e)
             => _about.SetCloseToTray(AboutCloseToTray.IsChecked == true);
 
         /// <summary>Closes the card, and the window carrying it when it opened above another window.</summary>
@@ -263,16 +263,18 @@ namespace KillerPDF.Shell
         /// About card and the What's new card carry the same wordmark.</summary>
         private void BuildWordmark(TextBlock logo, TextBlock shadow)
         {
-            logo.Inlines.Clear();
+            var logoRuns = DialogFrame.Runs(logo);
+            logoRuns.Clear();
             var hl = new Hyperlink { TextDecorations = null };
-            hl.Inlines.Add(new Run("Killer")
+            var linkRuns = hl.Inlines ?? throw new InvalidOperationException("The logo's link has no runs to write to.");
+            linkRuns.Add(new Run("Killer")
             {
                 FontFamily = UiKit.WordmarkFont,
                 FontSize   = 16.43,
                 FontWeight = FontWeights.Normal,
                 Foreground = Res("TextBrush")
             });
-            hl.Inlines.Add(new Run("PDF")
+            linkRuns.Add(new Run("PDF")
             {
                 FontFamily = UiKit.WordmarkFontPdf,
                 FontSize   = 31.83,
@@ -280,23 +282,24 @@ namespace KillerPDF.Shell
                 Foreground = Res("AccentLogo")
             });
             hl.Click += (_, _) => WebLink.Open("https://killerpdf.net");
-            logo.Inlines.Add(hl);
+            logoRuns.Add(hl);
 
             // The shadow copy mirrors the real runs exactly (sizes, weights, fonts), so the blur
             // sits directly behind each letter instead of smearing above the word - a flat
             // single-size copy had different line metrics than the two-run wordmark.
-            shadow.Inlines.Clear();
+            var shadowRuns = DialogFrame.Runs(shadow);
+            shadowRuns.Clear();
             var shadowBrush = new System.Windows.Media.SolidColorBrush(
                 System.Windows.Media.Color.FromArgb(0xB0, 0, 0, 0));
             shadowBrush.Freeze();
-            shadow.Inlines.Add(new Run("Killer")
+            shadowRuns.Add(new Run("Killer")
             {
                 FontFamily = UiKit.WordmarkFont,
                 FontSize   = 16.43,
                 FontWeight = FontWeights.Normal,
                 Foreground = shadowBrush
             });
-            shadow.Inlines.Add(new Run("PDF")
+            shadowRuns.Add(new Run("PDF")
             {
                 FontFamily = UiKit.WordmarkFontPdf,
                 FontSize   = 31.83,
@@ -313,7 +316,8 @@ namespace KillerPDF.Shell
         /// </summary>
         private void BuildAboutTagline()
         {
-            AboutTaglineBlock.Inlines.Clear();
+            var tagline = DialogFrame.Runs(AboutTaglineBlock);
+            tagline.Clear();
             var dim  = Res("MutedTextBrush");
             var text = Loc("Str_Tagline");
 
@@ -326,13 +330,13 @@ namespace KillerPDF.Shell
                 var lines = s.Split('\n');
                 for (int i = 0; i < lines.Length; i++)
                 {
-                    if (i > 0) AboutTaglineBlock.Inlines.Add(new LineBreak());
-                    AboutTaglineBlock.Inlines.Add(new Run(lines[i]) { Foreground = dim });
+                    if (i > 0) tagline.Add(new LineBreak());
+                    tagline.Add(new Run(lines[i]) { Foreground = dim });
                 }
             }
 
             AddText(pre);
-            AboutTaglineBlock.Inlines.Add(
+            tagline.Add(
                 AccentLink("Killer Tools", () => WebLink.Open("https://killertools.net")));
             AddText(suf);
         }
@@ -392,7 +396,7 @@ namespace KillerPDF.Shell
         /// files after an explicit confirmation. Destructive, so it always warns first; the user's
         /// PDFs are untouched.
         /// </summary>
-        private void AboutClearData_Click(object sender, RoutedEventArgs e)
+        private void AboutClearData_Click(object? sender, RoutedEventArgs e)
         {
             Window owner = (Window?)_appSettings ?? _aboutHost ?? this;
             var res = KillerDialog.Show(owner,

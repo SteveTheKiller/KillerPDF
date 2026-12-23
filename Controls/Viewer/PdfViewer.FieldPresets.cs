@@ -34,8 +34,8 @@ namespace KillerPDF.Controls
         /// preset; otherwise they rename, reorder or delete the saved ones.</summary>
         internal void OpenFieldPresets(PdfTextFieldPreset? pending = null)
         {
-            if (LoadFieldPresets() is not PdfTextFieldPresetCollection presets) return;
-            var dialog = new TextFieldPresetsDialog(Window.GetWindow(this), presets, pending);
+            if (Window.GetWindow(this) is not { } window || LoadFieldPresets() is not PdfTextFieldPresetCollection presets) return;
+            var dialog = new TextFieldPresetsDialog(window, presets, pending);
             dialog.ShowDialog();
             if (!dialog.Saved) return;
             try { FieldPresets.Save(dialog.Result); }
@@ -187,6 +187,10 @@ namespace KillerPDF.Controls
             _ => Loc("Str_Field_Button"),
         };
 
+        // The options chosen in a list field. Adding to it chooses one more.
+        private static System.Collections.IList ChosenOptions(ListBox list) => list.SelectedItems
+            ?? throw new InvalidOperationException("A list field has no selection to read.");
+
         // What the field holds now, as text: typed text, the chosen option or options, or the chosen radio button.
         private string FormFieldValueText(FormFieldInfo field, FrameworkElement element)
         {
@@ -196,7 +200,7 @@ namespace KillerPDF.Controls
                     : _formTextValues.TryGetValue(field.FieldName, out string? raw) ? raw : field.CurrentValue;
             if (element is ComboBox combo) return combo.SelectedItem is FormChoiceItem chosen ? chosen.DisplayValue : "";
             if (element is ListBox list)
-                return string.Join(Environment.NewLine, list.SelectedItems.OfType<FormChoiceItem>().Select(item => item.DisplayValue));
+                return string.Join(Environment.NewLine, ChosenOptions(list).OfType<FormChoiceItem>().Select(item => item.DisplayValue));
             if (field.IsRadio)
             {
                 string on = _formRadioValues.TryGetValue(field.FieldName, out string? picked) ? picked : field.CurrentValue;
@@ -210,7 +214,7 @@ namespace KillerPDF.Controls
             { FieldType: "/Tx", IsPassword: true } => _formPasswordBoxes.TryGetValue(field.FieldName, out PasswordBox? secret) && secret.Password.Length > 0,
             { FieldType: "/Tx" } => _formValueBoxes.TryGetValue(field.FieldName, out TextBox? box) && box.Text.Length > 0,
             { IsCheckBox: true } => element is FormToggleSurface toggle && toggle.IsOn,
-            _ => element is ListBox list && list.SelectedItems.Count > 0,
+            _ => element is ListBox list && ChosenOptions(list).Count > 0,
         };
 
         // Clear goes through the field's own control, so the value, the dirty mark and every box of the name follow.

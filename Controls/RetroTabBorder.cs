@@ -33,7 +33,7 @@ namespace KillerPDF.Controls
 
         public bool RetroBottomEdges
         {
-            get => (bool)GetValue(RetroBottomEdgesProperty);
+            get => GetValue(RetroBottomEdgesProperty) is true;
             set => SetValue(RetroBottomEdgesProperty, value);
         }
 
@@ -59,7 +59,7 @@ namespace KillerPDF.Controls
 
         public bool FlareLeft
         {
-            get => (bool)GetValue(FlareLeftProperty);
+            get => GetValue(FlareLeftProperty) is not false;   // on unless it is turned off
             set => SetValue(FlareLeftProperty, value);
         }
 
@@ -70,7 +70,7 @@ namespace KillerPDF.Controls
 
         public bool FlareRight
         {
-            get => (bool)GetValue(FlareRightProperty);
+            get => GetValue(FlareRightProperty) is not false;
             set => SetValue(FlareRightProperty, value);
         }
 
@@ -85,7 +85,7 @@ namespace KillerPDF.Controls
 
         public bool PageEdgeLeft
         {
-            get => (bool)GetValue(PageEdgeLeftProperty);
+            get => GetValue(PageEdgeLeftProperty) is true;
             set => SetValue(PageEdgeLeftProperty, value);
         }
 
@@ -459,7 +459,7 @@ namespace KillerPDF.Controls
         /// beside the tab inside each curve is face too: a plain fill there showed as a flat patch in the middle of the
         /// grain around it. The child is clipped to the face plus those two stretches, so nothing else of it shows.
         /// </summary>
-        public Thickness FaceBleed => (Thickness)GetValue(FaceBleedProperty);
+        public Thickness FaceBleed => GetValue(FaceBleedProperty) is Thickness bleed ? bleed : new Thickness(0);
 
         private bool Flares(out CornerRadius r, out Thickness b)
         {

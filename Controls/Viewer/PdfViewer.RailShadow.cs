@@ -49,7 +49,7 @@ public partial class PdfViewer
 
     private sealed class CenteredPaneShadowConverter : IValueConverter
     {
-        public object? Convert(object value, System.Type targetType, object parameter, CultureInfo culture)
+        public object? Convert(object? value, System.Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is not DropShadowEffect source) return null;
             var effect = source.CloneCurrentValue();
@@ -58,7 +58,7 @@ public partial class PdfViewer
             return effect;
         }
 
-        public object ConvertBack(object value, System.Type targetType, object parameter, CultureInfo culture)
+        public object ConvertBack(object? value, System.Type targetType, object? parameter, CultureInfo culture)
             => Binding.DoNothing;
     }
 }
