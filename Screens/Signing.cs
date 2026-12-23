@@ -32,44 +32,36 @@ namespace KillerPDF.Screens
     internal sealed record SignDetails(string? Reason, string? Location, string? Contact, SignPlace? Place,
         SigningKind Kind = SigningKind.Regular, bool Locks = false);
 
-    /// <summary>A signature that shows on a page: the page, the corner it sits in and its words.</summary>
-    internal sealed record SignPlace(int Page, bool Right, bool Top, string Text);
+    /// <summary>A signature that shows on a page: the page, the part of it as it is shown, and what it looks like.</summary>
+    internal sealed record SignPlace(int Page, SignaturePart Part, VisibleLook Look);
 
     /// <summary>Signs the open document, as the Windows app does: a detached CMS over the file with the
     /// certificate bound to it, in a field the document prepared or a new one.</summary>
     internal static class Signing
     {
         private static readonly Oid Sha256 = new("2.16.840.1.101.3.4.2.1");
-        private const double Width = 220, Height = 72, Margin = 36;
+
+        /// <summary>How the signature is drawn into the file, or null for one that doesn't show. The screen's own
+        /// thread has to do it, since the system writes some scripts.</summary>
+        internal static PdfSignatureAppearance? Appearance(PdfFile file, SignPlace? place)
+        {
+            if (place is null) return null;
+            var page = file.Info[place.Page];
+            var (left, bottom, width, height) = SignatureFace.OnPage(page, place.Part);
+            return new PdfSignatureAppearance
+            {
+                Left = left, Bottom = bottom, Width = width, Height = height, Text = place.Look.Text, Form = SignatureFace.Form(page, place.Part, place.Look),
+            };
+        }
 
         /// <summary>The file with the signature added to its end. What was signed before stays signed.</summary>
-        internal static byte[] Sign(PdfFile file, SigningKey key, SignDetails details, DateTimeOffset when)
+        /// <param name="appearance">What <see cref="Appearance"/> drew for the place in the details.</param>
+        internal static byte[] Sign(PdfFile file, SigningKey key, SignDetails details, DateTimeOffset when, PdfSignatureAppearance? appearance)
         {
             var document = file.Document;
             string newField = PdfDetachedSignatureWriter.FindAvailableSignatureFieldName(document, preferNewField: true);
             // A certification leaves the document's empty field for the next signer, who can't get another one.
             string field = details.Place is null && details.Kind == SigningKind.Regular ? PdfDetachedSignatureWriter.FindAvailableSignatureFieldName(document) : newField;
-            PdfSignatureAppearance? appearance = null;
-            if (details.Place is { } place)
-            {
-                // The corner is the corner as the page is shown, turned back into the page's own places.
-                var info = file.Info[place.Page];
-                bool turned = info.Rotation is 90 or 270;
-                double shownWidth = turned ? info.Height : info.Width, shownHeight = turned ? info.Width : info.Height;
-                double x = place.Right ? shownWidth - Margin - Width : Margin, y = place.Top ? shownHeight - Margin - Height : Margin;
-                (double left, double bottom, double width, double height) = info.Rotation switch
-                {
-                    // Turned a quarter clockwise, the page's left edge is the top of the screen.
-                    90 => (info.Width - y - Height, x, Height, Width),
-                    180 => (info.Width - x - Width, info.Height - y - Height, Width, Height),
-                    270 => (y, info.Height - x - Width, Height, Width),
-                    _ => (x, y, Width, Height),
-                };
-                appearance = new PdfSignatureAppearance
-                {
-                    Left = info.Left + left, Bottom = info.Bottom + bottom, Width = width, Height = height, FontSize = 9, Text = place.Text,
-                };
-            }
             var options = new PdfSignatureOptions
             {
                 FieldName = field,
@@ -134,9 +126,9 @@ namespace KillerPDF.Screens
 
         /// <summary>The words that show in a visible signature, as the Windows app writes them, without the
         /// lines that would be empty.</summary>
-        internal static string Shown(Words w, string name, DateTimeOffset when, string? reason, string? location)
+        internal static string Shown(string template, string name, DateTimeOffset when, string? reason, string? location)
         {
-            var lines = w["Sign_AppearanceDefault"].Split('\n')
+            var lines = template.Replace("\r", "").Split('\n')
                 .Where(l => !(l.Contains("{reason}") && Blank(reason) == null) && !(l.Contains("{location}") && Blank(location) == null))
                 .Select(l => l.Replace("{name}", name).Replace("{date}", when.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
                     .Replace("{reason}", reason?.Trim()).Replace("{location}", location?.Trim()));

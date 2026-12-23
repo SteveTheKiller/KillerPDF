@@ -22,10 +22,14 @@ namespace KillerPDF.Screens
         private readonly KillerPdf.Engine.Documents.PdfFormWidgetInfo? _field;
         private readonly int _kind;
 
+        private readonly Action<Signature>? _chosen;
+
         /// <param name="field">The field that asks for it. The signature then goes straight into it.</param>
-        internal SignaturesPage(AppView app, KillerPdf.Engine.Documents.PdfFormWidgetInfo? field = null) : base(app)
+        /// <param name="chosen">Takes the chosen signature, which then isn't put on the page.</param>
+        internal SignaturesPage(AppView app, KillerPdf.Engine.Documents.PdfFormWidgetInfo? field = null, Action<Signature>? chosen = null) : base(app)
         {
             _field = field;
+            _chosen = chosen;
             _kind = field != null && Marks.ToSign(app.Reading!.File, field) == Services.FormFillRole.Initials ? 1 : 0;
             _store = new SignatureStore(app.Host);
             Child = Titled(W["Sig_Title"], _list);
@@ -82,6 +86,7 @@ namespace KillerPDF.Screens
         private void Chosen(Signature signature)
         {
             App.Close(this);
+            if (_chosen is { } take) { take(signature); return; }
             if (_field is { } field) { _ = Into(field, signature); return; }
             App.Show(new PlacePage(App, W[signature.Kind == 0 ? "Lbl_Signature" : "Sig_Initials"], StrokesView.Of(signature),
                 signature.CanvasWidth / signature.CanvasHeight, signature.Kind == 0 ? 0.4 : 0.16,
@@ -182,7 +187,11 @@ namespace KillerPDF.Screens
     /// and written into the file when it is right.</summary>
     internal sealed class PlacePage : Page
     {
-        private readonly Func<PdfFile, int, Rect, byte[]> _write;
+        private readonly Func<PdfFile, int, Rect, byte[]>? _write;
+        private readonly Action<int, Rect>? _chosen;
+        private readonly Action<Size>? _sized;
+        private readonly Size _smallest;
+        private Size _told;
         private readonly double _aspect;
         private readonly Image _page = new() { Stretch = Stretch.Uniform };
         private readonly Panel _stage = new() { ClipToBounds = true, Background = Brushes.Transparent };
@@ -202,13 +211,19 @@ namespace KillerPDF.Screens
         /// <param name="extra">Choices shown under the hint, such as which pages it goes on.</param>
         /// <param name="start">Where the box starts, in parts of the page; otherwise in the middle, as wide as asked.</param>
         /// <param name="said">What to say once it is on the page, or null to say nothing.</param>
-        internal PlacePage(AppView app, string title, Control face, double aspect, double width, Func<PdfFile, int, Rect, byte[]> write,
-            Control? extra = null, Rect? start = null, Func<string?>? said = null) : base(app)
+        /// <param name="page">The page to start on; otherwise the one being read.</param>
+        /// <param name="smallest">How small it can be made, in points.</param>
+        /// <param name="sized">Told the size in points when it is first shown and whenever it changes, to draw the face for it.</param>
+        /// <param name="chosen">Takes the page and the part of it instead of anything being written.</param>
+        internal PlacePage(AppView app, string title, Control face, double aspect, double width, Func<PdfFile, int, Rect, byte[]>? write,
+            Control? extra = null, Rect? start = null, Func<string?>? said = null,
+            int? page = null, Size smallest = default, Action<Size>? sized = null, Action<int, Rect>? chosen = null) : base(app)
         {
             _write = write;
             _said = said;
+            (_smallest, _sized, _chosen) = (smallest, sized, chosen);
             _aspect = aspect;
-            _index = app.Reading!.Page;
+            _index = page ?? app.Reading!.Page;
             face.IsHitTestVisible = false;
             _box = new Border
             {
@@ -312,6 +327,11 @@ namespace KillerPDF.Screens
             Canvas.SetTop(_box, y);
             Canvas.SetLeft(_handle, x + w - _handle.Width / 2);
             Canvas.SetTop(_handle, y + h - _handle.Height / 2);
+            var page = App.Reading!.File.Pages[_index];
+            var size = new Size(_part.Width * page.Width, _part.Height * page.Height);
+            if (_sized == null || (Math.Abs(size.Width - _told.Width) < 0.5 && Math.Abs(size.Height - _told.Height) < 0.5)) return;
+            _told = size;
+            _sized(size);
         }
 
         private void Turn(int by)
@@ -369,8 +389,10 @@ namespace KillerPDF.Screens
             else if (_aspect <= 0)
             {
                 // Any shape: the corner follows the finger both ways, as far as the page lets it.
-                double w = Math.Clamp(drag.Was.Width + dx, 16 / shown.Width, 1 - drag.Was.X);
-                double h = Math.Clamp(drag.Was.Height + dy, 16 / shown.Height, 1 - drag.Was.Y);
+                var page = App.Reading!.File.Pages[_index];
+                double right = 1 - drag.Was.X, down = 1 - drag.Was.Y;
+                double w = Math.Clamp(drag.Was.Width + dx, Math.Min(right, Math.Max(16 / shown.Width, _smallest.Width / page.Width)), right);
+                double h = Math.Clamp(drag.Was.Height + dy, Math.Min(down, Math.Max(16 / shown.Height, _smallest.Height / page.Height)), down);
                 _part = new Rect(drag.Was.X, drag.Was.Y, w, h);
             }
             else
@@ -392,8 +414,10 @@ namespace KillerPDF.Screens
             int index = _index;
             var part = _part;
             App.Close(this);
+            if (_chosen is { } take) { take(index, part); return; }
+            if (_write is not { } write) return;
             viewer.GoTo(index, part.Y);
-            Placing = Placed(viewer.Change(file => _write(file, index, part)));
+            Placing = Placed(viewer.Change(file => write(file, index, part)));
         }
 
         private async Task Placed(Task change)

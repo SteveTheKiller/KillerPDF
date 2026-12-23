@@ -9,7 +9,7 @@ namespace KillerPDF.Screens
     /// <summary>Signs the open document with a certificate: one the phone keeps, or a certificate file. The
     /// signatures already in the document are listed first, with what they are worth. A signed document is
     /// saved at once, since a signature only counts in the file.</summary>
-    internal sealed class SignPage : Page
+    internal sealed partial class SignPage : Page
     {
         // A certificate file that was used is kept in the app's folder, still locked with its password. The
         // password is asked for each time and never kept.
@@ -22,7 +22,6 @@ namespace KillerPDF.Screens
         private SigningKey? _key;
         private bool _visible, _locks;
         private SigningKind _kind;
-        private bool _right = true, _top;
         private readonly Tap _sign;
 
         internal SignPage(AppView app) : base(app)
@@ -37,6 +36,19 @@ namespace KillerPDF.Screens
                 field.Margin = new(0, 10, 0, 0);
                 return field;
             })];
+            _words = K.Box(W["Sign_AppearanceText"]);
+            (_words.Text, _words.AcceptsReturn, _words.TextWrapping, _words.MinHeight) = (W["Sign_AppearanceDefault"], true, Avalonia.Media.TextWrapping.Wrap, 96);
+            (_words.Margin, _words.VerticalContentAlignment) = (new(0, 12), VerticalAlignment.Top);
+            _wordsField = K.Field(_words);
+            _wordsField.Margin = new(0, 6, 0, 0);
+            foreach (var box in new[] { _words, _reason, _location }) box.TextChanged += (_, _) => Redraw();
+            _page = app.Reading?.Page ?? 0;
+            _looks = new SignatureLooks(Path.Combine(app.Host.DataFolder, SignatureLooks.FileName));
+            if (Settings.Get(LookSetting) is { Length: > 0 } last && _looks.All().FirstOrDefault(look => look.Name == last) is { } used)
+            {
+                _visible = true;
+                Take(used);
+            }
             _wrong = Wrong();
             _sign = K.Act("tick", W["Sign_Sign"], () => Signing = Sign());
             Child = Titled(W["Sign_Name"], _body, _sign);
@@ -103,15 +115,7 @@ namespace KillerPDF.Screens
             foreach (var field in _fields) _body.Children.Add(field);
 
             _body.Children.Add(Line(W["Sign_VisibleAppearance"], null, K.Switch(_visible, W["Sign_VisibleAppearance"], on => { _visible = on; Build(); })));
-            if (_visible)
-            {
-                var corners = new[] { ("Sign_TopLeft", false, true), ("Sign_TopRight", true, true), ("Sign_BottomLeft", false, false), ("Sign_BottomRight", true, false) };
-                _body.Children.Add(Pick(W.Short("Sign_Position"), corners, () => corners.First(c => c.Item2 == _right && c.Item3 == _top), c => W[c.Item1],
-                    c => (_right, _top) = (c.Item2, c.Item3)));
-                var where = K.Text(W.Of("PageOf", reading.Page + 1, reading.File.Pages.Count), 13, "MutedTextBrush");
-                where.Margin = new(0, 8, 0, 0);
-                _body.Children.Add(where);
-            }
+            if (_visible) BuildVisible(reading, choices);
             _body.Children.Add(_wrong);
         }
 
@@ -197,13 +201,17 @@ namespace KillerPDF.Screens
                 return;
             }
             var when = DateTimeOffset.Now;
-            var place = _visible
-                ? new SignPlace(reading.Page, _right, _top, KillerPDF.Screens.Signing.Shown(W, key.Name, when, _reason.Text, _location.Text))
-                : null;
+            // A field too thin to see takes the signature without a drawing.
+            var place = _visible && _part is { Width: >= 1, Height: >= 1 } ? new SignPlace(_page, _part, Look(key.Name, when)) : null;
             var details = new SignDetails(_reason.Text, _location.Text, _contact.Text, place, _kind, _locks);
             var file = reading.File;
             byte[] signed;
-            try { signed = await Task.Run(() => KillerPDF.Screens.Signing.Sign(file, key, details, when)); }
+            try
+            {
+                // Drawn here, since the system writes some scripts and only on this thread.
+                var drawn = KillerPDF.Screens.Signing.Appearance(file, place);
+                signed = await Task.Run(() => KillerPDF.Screens.Signing.Sign(file, key, details, when, drawn));
+            }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 App.Host.Log(ex);
@@ -211,6 +219,7 @@ namespace KillerPDF.Screens
                 _wrong.Say(W["Sign_Failed"] + " " + ex.Message);
                 return;
             }
+            Settings.Set(LookSetting, _visible ? _look ?? "" : "");
             await viewer.Change(_ => signed);
             App.Close(this);
             await App.Save();
