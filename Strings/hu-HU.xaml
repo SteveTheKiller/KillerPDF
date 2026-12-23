@@ -1017,7 +1017,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Panel_SigLockBroken">A zárolás sérült, aláírás után módosítva</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">Látható aláírás megjelenítése</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">Aláírás szövege</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">Digitálisan aláírta: {name}&#10;Dátum: {date}&#10;Indok: {reason}&#10;Hely: {location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">Digitálisan aláírta: {name}&#10;Dátum: {date}&#10;Indok: {reason}&#10;Hely: {location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">Oldal</sys:String>
     <sys:String x:Key="Str_Sign_Position">Pozíció</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">Alul balra</sys:String>
@@ -1857,7 +1857,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Convert_NeedsOffice">A régebbi .doc és .xls fájlok konvertálása a {0} programmal történik, amely nincs telepítve. Mentse a fájlt .docx vagy .xlsx formátumban, és azt konvertálja.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 oldal átmásolva ebbe a dokumentumba.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} oldal átmásolva ebbe a dokumentumba.</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">Az oldal másolása sikertelen:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">Az oldal másolása sikertelen:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">A(z) „{0}” nem javítható.</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">Szerkesztés ezzel: {0}, {1} pt. A betűméretek eltérhetnek az eredetitől.</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">A(z) {0} betűtípus nem érhető el. Szerkesztés ezzel: {1}, {2} pt.</sys:String>
@@ -1882,7 +1882,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Compare_PreviousRegion">Előző módosított terület</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">Következő módosított terület</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">Hordozható mód - a telepített verzió beszerzése</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">Az előnézet nem jeleníthető meg:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">Az előnézet nem jeleníthető meg:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">Nyomtatás előkészítése...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">Ugrás a(z) {0}. oldalra</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">A mérés nem érhető el</sys:String>
@@ -2064,6 +2064,9 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Panel_SigNotTrusted">Sértetlen, a tanúsítvány nem megbízható</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">Sértetlen, a tanúsítványt visszavonták</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">Sértetlen, a tanúsítvány még nem érvényes</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">A tanúsítvány nem megbízható</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">A tanúsítványt visszavonták</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">A tanúsítvány még nem érvényes</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Nincs aláírva</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">aláírás után módosítva</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">A tanúsítás sérült, tanúsítás után módosítva</sys:String>
@@ -2271,10 +2274,10 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Guided_NoSelection">Nincs kijelölés. Nem készült másolat.</sys:String>
     <sys:String x:Key="Str_Guided_Retry">Újrapróbálás</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">Lecseréli a meglévő fájlt?&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">A(z) „{0}" megváltozott a lemezen, miután ez a dokumentum beolvasta, valószínűleg egy másik lapról vagy programból.&#10;&#10;Cserélje le erre a dokumentumra, mentse ezt a dokumentumot külön másolatként, vagy szakítsa meg.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">A(z) „{0}" megváltozott a lemezen, miután ez a dokumentum beolvasta, valószínűleg egy másik lapról vagy programból.&#10;&#10;Cserélje le erre a dokumentumra, mentse ezt a dokumentumot külön másolatként, vagy szakítsa meg.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">Az aláírást nem sikerült hozzáadni a mentett aláírásokhoz. Ebbe a dokumentumba továbbra is elhelyezheti.</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">A mentett aláírásokat nem sikerült beolvasni, ezért a lista üresen indul. Az olvashatatlan fájl megmaradt ezen a néven: {0}.</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">Ez a dokumentum alá van írva, és módosult, ezért a(z) „{0}" aláírásai már nem lesznek érvényesek.&#10;&#10;Az eredeti fájl megtartja az aláírásait.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">Ez a dokumentum alá van írva, és módosult, ezért a(z) „{0}" aláírásai már nem lesznek érvényesek.&#10;&#10;Az eredeti fájl megtartja az aláírásait.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">Ez a mező legfeljebb {0} karaktert tartalmazhat.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, oldalak: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">{0}. oldal: csak az eredeti PDF-ben</sys:String>
@@ -2288,9 +2291,9 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_CmpRpt_Summary">Módosult oldalak: {0}, hiányzó oldalak: {1}, egyező oldalak: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">Megjegyzés: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">{0} megjegyzése: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">A KillerPDF újraindult, mert az ablak már nem tudott megjelenni. A nem mentett módosításokat visszaállítottuk, újra meg vannak nyitva, és menthetők.&#10;&#10;Másolatok itt is megmaradtak: {0}. Ez a munkamenet szoftveres megjelenítést használ.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">Néhány dokumentumot nem sikerült teljesen helyreállítani:&#10;{0}&#10;&#10;Az elérhető helyreállítási fájlok itt találhatók: {1}. Mentés előtt ellenőrizze a helyreállított másolatokat.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">Néhány dokumentumot nem sikerült teljesen helyreállítani:&#10;{0}&#10;&#10;Az elérhető helyreállítási fájlok itt találhatók: {1}.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">A KillerPDF újraindult, mert az ablak már nem tudott megjelenni. A nem mentett módosításokat visszaállítottuk, újra meg vannak nyitva, és menthetők.&#10;&#10;Másolatok itt is megmaradtak: {0}. Ez a munkamenet szoftveres megjelenítést használ.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">Néhány dokumentumot nem sikerült teljesen helyreállítani:&#10;{0}&#10;&#10;Az elérhető helyreállítási fájlok itt találhatók: {1}. Mentés előtt ellenőrizze a helyreállított másolatokat.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">Néhány dokumentumot nem sikerült teljesen helyreállítani:&#10;{0}&#10;&#10;Az elérhető helyreállítási fájlok itt találhatók: {1}.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">Nem állt rendelkezésre mappa a helyreállítási másolathoz, ezért a nem mentett módosításokat nem sikerült megőrizni.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">A KillerPDF újraindult, mert az ablak már nem tudott megjelenni. A megnyitott dokumentumok újra meg lettek nyitva. Ez a munkamenet szoftveres megjelenítést használ.</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">Megjelölt szöveg: „{0}&quot;</sys:String>
@@ -2371,12 +2374,12 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Filter_Html">HTML-dokumentum</sys:String>
     <sys:String x:Key="Str_Filter_Markdown">Markdown-dokumentum</sys:String>
     <sys:String x:Key="Str_Filter_Json">JSON-dokumentum</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAskOpen">A(z) "{0}" nem nyitható meg, mert a szerkezete sérült lehet.
+    <sys:String x:Key="Str_Dlg_RepairAskOpen" xml:space="preserve">A(z) "{0}" nem nyitható meg, mert a szerkezete sérült lehet.
 
 Megpróbálja a KillerPDF megjavítani? Javított másolat készül. Az eredeti fájl nem változik.
 
 Megjegyzés: a javított fájlokból hiányozhatnak a könyvjelzők, űrlapok és más interaktív funkciók.</sys:String>
-    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef">A(z) "{0}" szerkezete nem szabványos, ezért csak olvasható módban nyílt meg.
+    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef" xml:space="preserve">A(z) "{0}" szerkezete nem szabványos, ezért csak olvasható módban nyílt meg.
 
 A szerkesztés, a mentés és néhány más funkció esetleg nem működik megfelelően.</sys:String>
     <sys:String x:Key="Str_Macro_OutputNameDrift">A makró kimenetének neve eltér a jóváhagyott tervtől.</sys:String>
@@ -2585,8 +2588,6 @@ A szerkesztés, a mentés és néhány más funkció esetleg nem működik megfe
     <sys:String x:Key="Str_Rep_Sig_Status">Állapot: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">Későbbi módosítások: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">Ellenőrzési hiba: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">Érvénytelen</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">Hiányos</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">Érvényes</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">Nincs ellenőrizve</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">Megbízható</sys:String>

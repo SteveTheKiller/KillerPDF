@@ -174,8 +174,13 @@ public sealed partial record PdfSignatureInspectionReport(IReadOnlyList<PdfSigna
     // The English words of KillerPDF's signatures panel.
     private static string Words(PdfSignatureInspectionEntry entry)
     {
+        // "Intact" beside "changed after signing" would read as a contradiction.
+        bool changed = entry.Revision?.HasLaterChanges == true;
         string words = entry.Verdict switch
         {
+            PdfSignatureVerdict.CertificateRevoked when changed => "Certificate revoked",
+            PdfSignatureVerdict.CertificateNotYetValid when changed => "Certificate not valid yet",
+            PdfSignatureVerdict.CertificateNotTrusted when changed => "Certificate not trusted",
             PdfSignatureVerdict.Unsigned => "Not signed",
             PdfSignatureVerdict.CertificationBroken => "Certification broken, changed after certifying",
             PdfSignatureVerdict.LockBroken => "Lock broken, changed after signing",
@@ -186,8 +191,7 @@ public sealed partial record PdfSignatureInspectionReport(IReadOnlyList<PdfSigna
             PdfSignatureVerdict.Valid => "Valid",
             _ => "Not fully verified"
         };
-        return entry.Revision?.HasLaterChanges == true
-            && entry.Verdict is not (PdfSignatureVerdict.CertificationBroken or PdfSignatureVerdict.LockBroken)
+        return changed && entry.Verdict is not (PdfSignatureVerdict.CertificationBroken or PdfSignatureVerdict.LockBroken)
                 ? words + ", changed after signing" : words;
     }
 

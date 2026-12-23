@@ -180,6 +180,15 @@ namespace KillerPDF.Controls
             return cell;
         }
 
+        /// <summary>A box for one line of text at <see cref="ControlHeight"/>. The text is centered, because
+        /// the padding a taller box has above and below it would cut off the tails of g and p.</summary>
+        public static void OneLine(TextBox box) =>
+            (box.Height, box.VerticalContentAlignment, box.Padding) = (ControlHeight, VerticalAlignment.Center, new Thickness(6, 0, 6, 0));
+
+        /// <inheritdoc cref="OneLine(TextBox)"/>
+        public static void OneLine(PasswordBox box) =>
+            (box.Height, box.VerticalContentAlignment, box.Padding) = (ControlHeight, VerticalAlignment.Center, new Thickness(6, 0, 6, 0));
+
         /// <summary>The 11 muted label used over fields and sliders.</summary>
         public static TextBlock Label(string text)
         {

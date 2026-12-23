@@ -1018,7 +1018,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Panel_SigLockBroken">잠금 손상됨, 서명 후 변경됨</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">보이는 서명 표시</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">서명 텍스트</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">디지털 서명자: {name}&#10;날짜: {date}&#10;사유: {reason}&#10;위치: {location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">디지털 서명자: {name}&#10;날짜: {date}&#10;사유: {reason}&#10;위치: {location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">페이지</sys:String>
     <sys:String x:Key="Str_Sign_Position">위치</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">왼쪽 아래</sys:String>
@@ -1880,7 +1880,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Convert_NeedsOffice">이전 .doc 및 .xls 파일은 {0}을(를) 통해 변환되지만 설치되어 있지 않습니다. 파일을 .docx 또는 .xlsx로 저장한 후 변환하세요.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">이 문서에 페이지 1개를 복사했습니다.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">이 문서에 페이지 {0}개를 복사했습니다.</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">페이지 복사 실패:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">페이지 복사 실패:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">&quot;{0}&quot;을(를) 복구할 수 없습니다.</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">{0}, {1}pt로 편집 중입니다. 글꼴 메트릭이 원본과 다를 수 있습니다.</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">{0} 글꼴을 사용할 수 없습니다. {1}, {2}pt로 편집 중입니다.</sys:String>
@@ -1905,7 +1905,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Compare_PreviousRegion">이전 변경 영역</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">다음 변경 영역</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">포터블 모드: 설치 버전 받기</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">미리 보기를 렌더링할 수 없습니다:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">미리 보기를 렌더링할 수 없습니다:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">인쇄 준비 중...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">{0}페이지로 이동</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">측정 불가</sys:String>
@@ -2088,6 +2088,9 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Panel_SigNotTrusted">손상 없음, 인증서를 신뢰할 수 없음</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">손상 없음, 인증서 해지됨</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">손상 없음, 인증서가 아직 유효하지 않음</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">인증서를 신뢰할 수 없음</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">인증서 해지됨</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">인증서가 아직 유효하지 않음</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">서명되지 않음</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">서명 후 변경됨</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">인증 손상됨, 인증 후 변경됨</sys:String>
@@ -2294,10 +2297,10 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Guided_NoSelection">선택한 항목이 없습니다. 사본이 저장되지 않았습니다.</sys:String>
     <sys:String x:Key="Str_Guided_Retry">다시 시도</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">기존 파일을 바꾸시겠습니까?&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">이 문서가 "{0}"을(를) 읽은 후 디스크에서 파일이 변경되었습니다. 다른 탭이나 프로그램에서 변경했을 수 있습니다.&#10;&#10;이 문서로 바꾸거나, 이 문서를 별도의 사본으로 저장하거나, 취소하세요.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">이 문서가 "{0}"을(를) 읽은 후 디스크에서 파일이 변경되었습니다. 다른 탭이나 프로그램에서 변경했을 수 있습니다.&#10;&#10;이 문서로 바꾸거나, 이 문서를 별도의 사본으로 저장하거나, 취소하세요.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">서명을 저장된 서명에 추가할 수 없습니다. 이 문서에는 계속 배치할 수 있습니다.</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">저장된 서명을 읽을 수 없으므로 목록이 비어 있는 상태로 시작합니다. 읽을 수 없는 파일은 {0}(으)로 보관했습니다.</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">이 문서는 서명되었고 변경 사항이 있으므로 "{0}"의 서명은 더 이상 유효하지 않습니다.&#10;&#10;원본 파일의 서명은 유지됩니다.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">이 문서는 서명되었고 변경 사항이 있으므로 "{0}"의 서명은 더 이상 유효하지 않습니다.&#10;&#10;원본 파일의 서명은 유지됩니다.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">이 필드에는 최대 {0}자까지 입력할 수 있습니다.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, 페이지: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">페이지 {0}: 원본 PDF에만 있음</sys:String>
@@ -2311,9 +2314,9 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_CmpRpt_Summary">변경된 페이지: {0}, 누락된 페이지: {1}, 일치하는 페이지: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">댓글: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">{0}의 댓글: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">창을 더 이상 표시할 수 없어 KillerPDF가 다시 시작되었습니다. 저장하지 않은 변경 내용이 복구되어 다시 열렸으며 저장할 수 있습니다.&#10;&#10;사본은 {0}에도 보관됩니다. 이 세션은 소프트웨어 렌더링을 사용합니다.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">일부 문서를 완전히 복구하지 못했습니다.&#10;{0}&#10;&#10;사용 가능한 복구 파일은 {1}에 보관됩니다. 저장하기 전에 복구된 사본을 검토하세요.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">일부 문서를 완전히 복구하지 못했습니다.&#10;{0}&#10;&#10;사용 가능한 복구 파일은 {1}에 보관됩니다.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">창을 더 이상 표시할 수 없어 KillerPDF가 다시 시작되었습니다. 저장하지 않은 변경 내용이 복구되어 다시 열렸으며 저장할 수 있습니다.&#10;&#10;사본은 {0}에도 보관됩니다. 이 세션은 소프트웨어 렌더링을 사용합니다.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">일부 문서를 완전히 복구하지 못했습니다.&#10;{0}&#10;&#10;사용 가능한 복구 파일은 {1}에 보관됩니다. 저장하기 전에 복구된 사본을 검토하세요.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">일부 문서를 완전히 복구하지 못했습니다.&#10;{0}&#10;&#10;사용 가능한 복구 파일은 {1}에 보관됩니다.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">복구 사본을 저장할 폴더가 없어 저장하지 않은 변경 내용을 보관할 수 없습니다.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">창을 더 이상 표시할 수 없어 KillerPDF가 다시 시작되었습니다. 열려 있던 문서를 다시 열었습니다. 이 세션은 소프트웨어 렌더링을 사용합니다.</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">표시된 텍스트: &quot;{0}&quot;</sys:String>
@@ -2591,8 +2594,6 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Status">상태: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">이후 변경: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">확인 오류: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">유효하지 않음</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">불완전</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">유효함</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">확인 안 함</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">신뢰함</sys:String>

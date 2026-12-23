@@ -43,7 +43,7 @@
     <sys:String x:Key="Str_Redact_ClearTip">Odstrani vse oznake</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Prekrij</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Trajno odstrani vso vsebino pod označenimi območji</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt">Na strani {0} je pod označenim območjem optično prebrana slika, preliv ali grafika, ki je ni mogoče odstraniti samostojno.&#10;&#10;Stran lahko nadomestite z njeno sliko, na kateri so označena območja počrnjena. Besedilo zunaj označenih območij ostane iskalno, druge vsebine na tej strani pa pozneje ni več mogoče urejati.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Na strani {0} je pod označenim območjem optično prebrana slika, preliv ali grafika, ki je ni mogoče odstraniti samostojno.&#10;&#10;Stran lahko nadomestite z njeno sliko, na kateri so označena območja počrnjena. Besedilo zunaj označenih območij ostane iskalno, druge vsebine na tej strani pa pozneje ni več mogoče urejati.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Nadomesti stran s sliko</sys:String>
     <sys:String x:Key="Str_Redact_ConvertAll">Nadomesti vse takšne strani</sys:String>
     <sys:String x:Key="Str_Redact_SkipPage">Preskoči to stran</sys:String>
@@ -325,7 +325,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_TT_CloseTab">Zapri zavihek</sys:String>
     <sys:String x:Key="Str_TT_TabOverflow">Vsi odprti zavihki</sys:String>
     <sys:String x:Key="Str_InvertImagesToo">Obrni tudi barve slik</sys:String>
-    <sys:String x:Key="Str_Font_NoGlyphs">Nobena pisava v tem računalniku ne more prikazati teh znakov, zato bodo v shranjenem dokumentu PDF prikazani kot kvadratki:&#10;&#10;{0}&#10;&#10;Namestite pisavo, ki jih podpira, ali za to besedilo izberite drugo pisavo.</sys:String>
+    <sys:String x:Key="Str_Font_NoGlyphs" xml:space="preserve">Nobena pisava v tem računalniku ne more prikazati teh znakov, zato bodo v shranjenem dokumentu PDF prikazani kot kvadratki:&#10;&#10;{0}&#10;&#10;Namestite pisavo, ki jih podpira, ali za to besedilo izberite drugo pisavo.</sys:String>
     <sys:String x:Key="Str_TT_AppSize">Z drsenjem spremenite velikost celotne aplikacije (Ctrl+Shift++/-/0)</sys:String>
     <sys:String x:Key="Str_St_AppSize">Velikost aplikacije {0}%</sys:String>
     <sys:String x:Key="Str_KS_AppSize">Povečaj celotno aplikacijo (dostopnost)</sys:String>
@@ -337,8 +337,8 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_CropNoPage">Obrezovanje: nobena stran ni izbrana</sys:String>
     <sys:String x:Key="Str_CropNoDims">Obrezovanje: mere strani niso na voljo</sys:String>
     <sys:String x:Key="Str_RotateFailed">Vrtenje ni uspelo: {0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveRemovesSignature">Datoteka »{0}« je digitalno podpisana.&#10;&#10;Shranjevanje nadomesti datoteko in odstrani njen podpis. Če želite ohraniti podpisano datoteko, prekličite in uporabite Shrani kot z drugim imenom.</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveOtherPaneDirty">V drugem podoknu je prav tako odprta datoteka »{0}« z lastnimi neshranjenimi spremembami.&#10;&#10;Če zdaj shranite, prepišete datoteko in te spremembe se izgubijo. Če jih želite ohraniti, najprej shranite drugo podokno.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveRemovesSignature" xml:space="preserve">Datoteka »{0}« je digitalno podpisana.&#10;&#10;Shranjevanje nadomesti datoteko in odstrani njen podpis. Če želite ohraniti podpisano datoteko, prekličite in uporabite Shrani kot z drugim imenom.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveOtherPaneDirty" xml:space="preserve">V drugem podoknu je prav tako odprta datoteka »{0}« z lastnimi neshranjenimi spremembami.&#10;&#10;Če zdaj shranite, prepišete datoteko in te spremembe se izgubijo. Če jih želite ohraniti, najprej shranite drugo podokno.</sys:String>
     <sys:String x:Key="Str_St_SplitOn">Razdeljen pogled je vklopljen. Za zapiranje pritisnite {0}</sys:String>
     <sys:String x:Key="Str_St_SplitOff">Razdeljen pogled je izklopljen</sys:String>
     <sys:String x:Key="Str_Dlg_InstallTitle">Namesti KillerPDF</sys:String>
@@ -346,20 +346,20 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Dlg_InstallBullets">Namestitev kopira aplikacijo v mapo Programi za hitrejši zagon in doda vnos v meni Start. To prenosno datoteko lahko nato obdržite ali izbrišete.</sys:String>
     <sys:String x:Key="Str_Install_AlreadyAllUsers">KillerPDF je v tem računalniku že nameščen za vse uporabnike, zato se bo posodobila ta kopija. Windows bo zahteval dovoljenje.</sys:String>
     <sys:String x:Key="Str_Dlg_SaveBeforeInstall">Pred namestitvijo shranite spremembe.</sys:String>
-    <sys:String x:Key="Str_Dlg_UpdateMachineMsg">Želite posodobiti obstoječo namestitev KillerPDF za vse uporabnike?&#10;&#10;To nadomesti kopijo v mapi Program Files s hitrejšo različico z več datotekami. Starejša kopija za posameznega uporabnika se odstrani, da je KillerPDF nameščen le enkrat. To prenosno datoteko lahko nato obdržite ali izbrišete.</sys:String>
-    <sys:String x:Key="Str_Dlg_UpdateUserMsg">Želite posodobiti obstoječo namestitev KillerPDF?&#10;&#10;To nadomesti nameščeno kopijo s hitrejšo različico z več datotekami. To prenosno datoteko lahko nato obdržite ali izbrišete.</sys:String>
-    <sys:String x:Key="Str_Dlg_OneInstallOnly">KillerPDF je že nameščen za vse uporabnike tega računalnika. Posodobite to namestitev ali jo odstranite, preden izberete namestitev za posameznega uporabnika.&#10;&#10;KillerPDF ne bo ustvaril dveh nameščenih kopij.</sys:String>
+    <sys:String x:Key="Str_Dlg_UpdateMachineMsg" xml:space="preserve">Želite posodobiti obstoječo namestitev KillerPDF za vse uporabnike?&#10;&#10;To nadomesti kopijo v mapi Program Files s hitrejšo različico z več datotekami. Starejša kopija za posameznega uporabnika se odstrani, da je KillerPDF nameščen le enkrat. To prenosno datoteko lahko nato obdržite ali izbrišete.</sys:String>
+    <sys:String x:Key="Str_Dlg_UpdateUserMsg" xml:space="preserve">Želite posodobiti obstoječo namestitev KillerPDF?&#10;&#10;To nadomesti nameščeno kopijo s hitrejšo različico z več datotekami. To prenosno datoteko lahko nato obdržite ali izbrišete.</sys:String>
+    <sys:String x:Key="Str_Dlg_OneInstallOnly" xml:space="preserve">KillerPDF je že nameščen za vse uporabnike tega računalnika. Posodobite to namestitev ali jo odstranite, preden izberete namestitev za posameznega uporabnika.&#10;&#10;KillerPDF ne bo ustvaril dveh nameščenih kopij.</sys:String>
     <sys:String x:Key="Str_Btn_DoInstall">Namesti</sys:String>
     <sys:String x:Key="Str_Btn_DoUpdate">Posodobi</sys:String>
     <sys:String x:Key="Str_Chk_Desktop">Dodaj bližnjico na namizje</sys:String>
     <sys:String x:Key="Str_Chk_AllUsers">Namesti za vse uporabnike tega računalnika (zahteva skrbniške pravice)</sys:String>
     <sys:String x:Key="Str_Status_InstallFailed">Namestitev ni dokončana. KillerPDF še vedno deluje v prenosnem načinu.</sys:String>
     <sys:String x:Key="Str_Status_RelaunchDeferred">Namestitev je končana. KillerPDF je ostal odprt, da zaščiti delo, spremenjeno med namestitvijo.</sys:String>
-    <sys:String x:Key="Str_Dlg_SetDefaultPdfMsg">Želite nastaviti KillerPDF kot privzeti pregledovalnik PDF?&#10;&#10;Odpre se razdelek Privzete aplikacije v nastavitvah sistema Windows.</sys:String>
+    <sys:String x:Key="Str_Dlg_SetDefaultPdfMsg" xml:space="preserve">Želite nastaviti KillerPDF kot privzeti pregledovalnik PDF?&#10;&#10;Odpre se razdelek Privzete aplikacije v nastavitvah sistema Windows.</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedClose">Ta datoteka vsebuje neshranjene spremembe. Jih želite shraniti pred zapiranjem?</sys:String>
     <sys:String x:Key="Str_Dlg_UnsavedExit">Imate neshranjene spremembe. Jih želite shraniti pred zapiranjem KillerPDF?</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange">Ta dokument vsebuje {0} strani z merami zunaj obsega, ki ga podpira Adobe Reader (od 3 do 14.400 točk na stranico), zato jih Adobe prikazuje kot prazne.&#10;&#10;Želite prilagoditi njihovo merilo na podprto velikost? Strani ohranijo svoj videz in razmerja.</sys:String>
-    <sys:String x:Key="Str_Dlg_FailedOpen">Dokumenta PDF ni bilo mogoče odpreti:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Ta dokument vsebuje {0} strani z merami zunaj obsega, ki ga podpira Adobe Reader (od 3 do 14.400 točk na stranico), zato jih Adobe prikazuje kot prazne.&#10;&#10;Želite prilagoditi njihovo merilo na podprto velikost? Strani ohranijo svoj videz in razmerja.</sys:String>
+    <sys:String x:Key="Str_Dlg_FailedOpen" xml:space="preserve">Dokumenta PDF ni bilo mogoče odpreti:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_AppTitle">KillerPDF</sys:String>
     <sys:String x:Key="Str_Dlg_CloseAllDocs">Odprtih dokumentov: {0}. Naj KillerPDF ob izhodu zapre vse?</sys:String>
     <sys:String x:Key="Str_Dlg_CloseAllDocsOne">Odprt je 1 dokument. Naj ga KillerPDF ob izhodu zapre?</sys:String>
@@ -950,7 +950,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Panel_SigLockBroken">Zaklep je kršen, spremenjeno po podpisovanju</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">Prikaži viden podpis</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">Besedilo podpisa</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">Digitalno podpisal: {name}&#10;Datum: {date}&#10;Razlog: {reason}&#10;Kraj: {location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">Digitalno podpisal: {name}&#10;Datum: {date}&#10;Razlog: {reason}&#10;Kraj: {location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">Stran</sys:String>
     <sys:String x:Key="Str_Sign_Position">Položaj</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">Spodaj levo</sys:String>
@@ -1008,7 +1008,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Tf_FlipV">Zrcali navpično</sys:String>
     <sys:String x:Key="Str_Tf_LevelLine">Nariši vodoravno črto</sys:String>
     <sys:String x:Key="Str_Tf_SkewHint">Povlecite vzdolž nečesa, kar bi moralo biti vodoravno (rob, vrstica besedila). Stran se ustrezno zavrti.</sys:String>
-    <sys:String x:Key="Str_Tf_LineCoords">Začetek  {0}, {1} pt&#10;Konec    {2}, {3} pt</sys:String>
+    <sys:String x:Key="Str_Tf_LineCoords" xml:space="preserve">Začetek  {0}, {1} pt&#10;Konec    {2}, {3} pt</sys:String>
     <sys:String x:Key="Str_Tf_Perspective">PERSPEKTIVA</sys:String>
     <sys:String x:Key="Str_Tf_Levels">RAVNI</sys:String>
     <sys:String x:Key="Str_Tf_LevelsBlack">Črna točka</sys:String>
@@ -1281,7 +1281,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Sign_NeedCertFile">Najprej izberite datoteko s potrdilom (.pfx / .p12).</sys:String>
     <sys:String x:Key="Str_Sign_NoStoreCert">V shrambi sistema Windows ni potrdila za podpisovanje.</sys:String>
     <sys:String x:Key="Str_Sign_NeedOutput">Izberite mesto za shranjevanje podpisane kopije.</sys:String>
-    <sys:String x:Key="Str_Sign_BadCert">Potrdila ni bilo mogoče odpreti.&#10;&#10;Geslo je morda napačno ali pa datoteka ni veljavno potrdilo .pfx / .p12.</sys:String>
+    <sys:String x:Key="Str_Sign_BadCert" xml:space="preserve">Potrdila ni bilo mogoče odpreti.&#10;&#10;Geslo je morda napačno ali pa datoteka ni veljavno potrdilo .pfx / .p12.</sys:String>
     <sys:String x:Key="Str_Sign_CertLoadFailed">Potrdila ni bilo mogoče naložiti:</sys:String>
     <sys:String x:Key="Str_Sign_Failed">Podpisovanje ni uspelo:</sys:String>
     <sys:String x:Key="Str_Sign_MendedAsk">Ta PDF je poškodovan, zato ga bo KillerPDF pred podpisom popravil. Vaš podpis bo veljal za popravljeno kopijo, ki se lahko nekoliko razlikuje od tega, kar vidite. Vseeno podpišem?</sys:String>
@@ -1448,18 +1448,18 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Busy_OpeningProtected">Odpiranje zaščitenega PDF-ja...</sys:String>
     <sys:String x:Key="Str_St_HqAlready">Vsi izbrani jeziki že uporabljajo visoko kakovost</sys:String>
     <sys:String x:Key="Str_St_HqNextTime">Modeli visoke kakovosti bodo uporabljeni pri naslednjem izvajanju OCR</sys:String>
-    <sys:String x:Key="Str_Dlg_SearchableSaved">Iskalni PDF je shranjen:&#10;{0}&#10;&#10;Obdelane strani: {1}, prepoznane besede: {2}.</sys:String>
-    <sys:String x:Key="Str_Dlg_ScanTextSaved">Pretvorjeni PDF je shranjen:&#10;{0}&#10;&#10;Pretvorjene optično prebrane strani: {1}, besede, pretvorjene v besedilo: {2}. Besede, ki se niso dovolj ujemale s sliko ({3}), ostanejo na sliki in iskalne.</sys:String>
+    <sys:String x:Key="Str_Dlg_SearchableSaved" xml:space="preserve">Iskalni PDF je shranjen:&#10;{0}&#10;&#10;Obdelane strani: {1}, prepoznane besede: {2}.</sys:String>
+    <sys:String x:Key="Str_Dlg_ScanTextSaved" xml:space="preserve">Pretvorjeni PDF je shranjen:&#10;{0}&#10;&#10;Pretvorjene optično prebrane strani: {1}, besede, pretvorjene v besedilo: {2}. Besede, ki se niso dovolj ujemale s sliko ({3}), ostanejo na sliki in iskalne.</sys:String>
     <sys:String x:Key="Str_Dlg_ScanTextNone">Ta dokument nima optično prebranih strani za pretvorbo, zato ni bilo nič shranjeno. Strani, ki že vsebujejo besedilo ali risbe, ostanejo nespremenjene.</sys:String>
     <sys:String x:Key="Str_ScanReview_Title">Preglej pretvorjene besede</sys:String>
     <sys:String x:Key="Str_ScanReview_Hint">Vsaka beseda, ki postane besedilo, je prikazana kot optično prebrana slika in kot besedilo, najmanj zanesljive najprej. Počistite izbiro besede, da ostane na sliki.</sys:String>
     <sys:String x:Key="Str_ScanReview_Count">Besede, ki postanejo besedilo: {0} od {1}</sys:String>
     <sys:String x:Key="Str_ScanReview_Scan">Optično prebrano</sys:String>
     <sys:String x:Key="Str_ScanReview_Text">Besedilo</sys:String>
-    <sys:String x:Key="Str_Dlg_Repaired">Datoteka »{0}« je uspešno popravljena.&#10;&#10;Zaznamki, obrazci in druge interaktivne funkcije so se morda izgubili. Uporabite Shrani kot, da popravljeno datoteko zapišete na novo mesto.</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairedRaster">Datoteka »{0}« je popravljena z rastriranjem strani.&#10;&#10;V popravljeni kopiji besedila ni mogoče izbirati. Uporabite Shrani kot, da jo zapišete na novo mesto.</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAsk">Datoteka »{0}« ima poškodovano strukturo in je ni bilo mogoče dodati.&#10;&#10;Naj KillerPDF poskusi popravilo? Ustvarjena bo popravljena kopija, izvirna datoteka pa se ne bo spremenila.&#10;&#10;Opomba: v popravljenih datotekah lahko manjkajo zaznamki, obrazci in druge interaktivne funkcije.</sys:String>
-    <sys:String x:Key="Str_Dlg_LangDownloadAsk">Za izvajanje OCR bo zdaj prenesen jezikovni model ({0}).&#10;&#10;V meniju OCR lahko kadar koli dodate več jezikov ali preklopite na modele višje kakovosti.</sys:String>
+    <sys:String x:Key="Str_Dlg_Repaired" xml:space="preserve">Datoteka »{0}« je uspešno popravljena.&#10;&#10;Zaznamki, obrazci in druge interaktivne funkcije so se morda izgubili. Uporabite Shrani kot, da popravljeno datoteko zapišete na novo mesto.</sys:String>
+    <sys:String x:Key="Str_Dlg_RepairedRaster" xml:space="preserve">Datoteka »{0}« je popravljena z rastriranjem strani.&#10;&#10;V popravljeni kopiji besedila ni mogoče izbirati. Uporabite Shrani kot, da jo zapišete na novo mesto.</sys:String>
+    <sys:String x:Key="Str_Dlg_RepairAsk" xml:space="preserve">Datoteka »{0}« ima poškodovano strukturo in je ni bilo mogoče dodati.&#10;&#10;Naj KillerPDF poskusi popravilo? Ustvarjena bo popravljena kopija, izvirna datoteka pa se ne bo spremenila.&#10;&#10;Opomba: v popravljenih datotekah lahko manjkajo zaznamki, obrazci in druge interaktivne funkcije.</sys:String>
+    <sys:String x:Key="Str_Dlg_LangDownloadAsk" xml:space="preserve">Za izvajanje OCR bo zdaj prenesen jezikovni model ({0}).&#10;&#10;V meniju OCR lahko kadar koli dodate več jezikov ali preklopite na modele višje kakovosti.</sys:String>
     <sys:String x:Key="Str_Bar_More">Več nastavitev</sys:String>
     <sys:String x:Key="Str_Bar_SwatchName">{0}: {1}</sys:String>
     <sys:String x:Key="Str_Bar_NoFill">Brez polnila</sys:String>
@@ -1510,8 +1510,8 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Dodaj v priročni meni GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Pozabi zaupanja vredna spletna mesta</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSitesHint">Pred odpiranjem PDF-jev s spletnih mest znova vprašaj: {0}</sys:String>
-    <sys:String x:Key="Str_ClearDataConfirm">To izbriše vse shranjene nastavitve, prenesene jezikovne pakete OCR in začasne datoteke.&#10;&#10;Vaše datoteke PDF ostanejo nedotaknjene. Želite nadaljevati?</sys:String>
-    <sys:String x:Key="Str_ClearDataDone">Nastavitve, jezikovni paketi in začasne datoteke so počiščeni.&#10;&#10;Znova zaženite KillerPDF, da dokončate čiščenje datotek, ki so v tej seji še v uporabi.</sys:String>
+    <sys:String x:Key="Str_ClearDataConfirm" xml:space="preserve">To izbriše vse shranjene nastavitve, prenesene jezikovne pakete OCR in začasne datoteke.&#10;&#10;Vaše datoteke PDF ostanejo nedotaknjene. Želite nadaljevati?</sys:String>
+    <sys:String x:Key="Str_ClearDataDone" xml:space="preserve">Nastavitve, jezikovni paketi in začasne datoteke so počiščeni.&#10;&#10;Znova zaženite KillerPDF, da dokončate čiščenje datotek, ki so v tej seji še v uporabi.</sys:String>
     <sys:String x:Key="Str_Crash_Title">KillerPDF - Nepričakovana napaka</sys:String>
     <sys:String x:Key="Str_Crash_Log">Dnevnik: {0}</sys:String>
     <sys:String x:Key="Str_Crash_Copy">Kopiraj poročilo</sys:String>
@@ -1763,7 +1763,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Convert_NeedsOffice">Starejše datoteke .doc in .xls se pretvorijo prek programa {0}, ki ni nameščen. Shranite datoteko kot .docx ali .xlsx in pretvorite to različico.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">V ta dokument je kopirana 1 stran.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">V ta dokument so kopirane strani: {0}.</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">Kopiranje strani ni uspelo:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">Kopiranje strani ni uspelo:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">Datoteke »{0}« ni bilo mogoče popraviti.</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">Urejanje s pisavo {0}, {1} pt. Mere pisave se lahko razlikujejo od izvirnika.</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">Pisava {0} ni na voljo. Urejanje s pisavo {1}, {2} pt.</sys:String>
@@ -1788,11 +1788,11 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Compare_PreviousRegion">Prejšnje spremenjeno območje</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">Naslednje spremenjeno območje</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">Prenosni način: pridobi nameščeno različico</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">Predogleda ni bilo mogoče izrisati:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">Predogleda ni bilo mogoče izrisati:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">Pripravljanje na tiskanje...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">Pojdi na stran {0}</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">Meritev ni na voljo</sys:String>
-    <sys:String x:Key="Str_Repair_Unrecoverable">Popravilo ni uspelo, ker je datoteka preveč poškodovana za obnovitev.&#10;&#10;Poskusite odpreti izvirnik v drugi aplikaciji (Adobe Acrobat ali brskalniku), ki ima morda dodatne možnosti obnovitve.</sys:String>
+    <sys:String x:Key="Str_Repair_Unrecoverable" xml:space="preserve">Popravilo ni uspelo, ker je datoteka preveč poškodovana za obnovitev.&#10;&#10;Poskusite odpreti izvirnik v drugi aplikaciji (Adobe Acrobat ali brskalniku), ki ima morda dodatne možnosti obnovitve.</sys:String>
     <sys:String x:Key="Str_KS_Enabled">Omogoči bližnjice na tipkovnici</sys:String>
     <sys:String x:Key="Str_KS_Toggle">Preklopi bližnjice na tipkovnici</sys:String>
     <sys:String x:Key="Str_KS_Customize">Prilagodi bližnjice...</sys:String>
@@ -1841,7 +1841,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Macro_ExportFailed">Makra ni bilo mogoče izvoziti:</sys:String>
     <sys:String x:Key="Str_Macro_Files">Makro KillerPDF</sys:String>
     <sys:String x:Key="Str_Macro_SelectOutput">Izberite izhod makra</sys:String>
-    <sys:String x:Key="Str_Macro_Preview">Makro: {0}&#10;Vhod: {1}&#10;Izhod: {2}&#10;&#10;Koraki:&#10;{3}&#10;&#10;Želite zagnati ta makro?</sys:String>
+    <sys:String x:Key="Str_Macro_Preview" xml:space="preserve">Makro: {0}&#10;Vhod: {1}&#10;Izhod: {2}&#10;&#10;Koraki:&#10;{3}&#10;&#10;Želite zagnati ta makro?</sys:String>
     <sys:String x:Key="Str_Macro_Running">Izvajanje makra...</sys:String>
     <sys:String x:Key="Str_Macro_Complete">Izhod makra je shranjen v {0}</sys:String>
     <sys:String x:Key="Str_Macro_Failed">Makra ni bilo mogoče dokončati.</sys:String>
@@ -1867,17 +1867,17 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Sig_ChangeInitials">Spremeni začetnice</sys:String>
     <sys:String x:Key="Str_Sig_RemoveInitials">Odstrani začetnice</sys:String>
     <sys:String x:Key="Str_Dlg_DuplicateInstallTitle">Podvojena namestitev KillerPDF</sys:String>
-    <sys:String x:Key="Str_Dlg_DuplicateInstallMachine">KillerPDF je v tem računalniku našel dve nameščeni kopiji.&#10;&#10;Trenutno uporabljate namestitev za vse uporabnike. Prisotna je tudi starejša kopija za posameznega uporabnika, običajno zato, ker je bila med prejšnjo posodobitvijo v uporabi.&#10;&#10;Želite zdaj odstraniti neuporabljeno kopijo za posameznega uporabnika? Vaše nastavitve in datoteke PDF ne bodo odstranjene.</sys:String>
-    <sys:String x:Key="Str_Dlg_DuplicateInstallUser">KillerPDF je v tem računalniku našel dve nameščeni kopiji.&#10;&#10;Trenutno uporabljate namestitev za posameznega uporabnika. Prisotna je tudi kopija za vse uporabnike.&#10;&#10;Želite zdaj odstraniti neuporabljeno kopijo za vse uporabnike? Windows bo zahteval skrbniško dovoljenje. Vaše nastavitve in datoteke PDF ne bodo odstranjene.</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallUnsigned">Namestitev je zavrnjena: zagnana datoteka EXE nima veljavnega podpisa Authenticode.&#10;&#10;Namestiti je mogoče samo podpisane gradnje KillerPDF.</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallDowngrade">Namestili boste starejšo različico ({0}) čez trenutno nameščeno različico ({1}).&#10;&#10;Želite vseeno namestiti starejšo različico?</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallWriteFailed">Nameščene kopije ni bilo mogoče zapisati v:&#10;{0}&#10;&#10;Zaprite vsa odprta okna KillerPDF (in v upravitelju opravil preverite KillerPDF.exe), nato znova zaženite namestitveni program.</sys:String>
-    <sys:String x:Key="Str_Dlg_InstallFailed">Namestitev ni uspela:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Dlg_DuplicateInstallMachine" xml:space="preserve">KillerPDF je v tem računalniku našel dve nameščeni kopiji.&#10;&#10;Trenutno uporabljate namestitev za vse uporabnike. Prisotna je tudi starejša kopija za posameznega uporabnika, običajno zato, ker je bila med prejšnjo posodobitvijo v uporabi.&#10;&#10;Želite zdaj odstraniti neuporabljeno kopijo za posameznega uporabnika? Vaše nastavitve in datoteke PDF ne bodo odstranjene.</sys:String>
+    <sys:String x:Key="Str_Dlg_DuplicateInstallUser" xml:space="preserve">KillerPDF je v tem računalniku našel dve nameščeni kopiji.&#10;&#10;Trenutno uporabljate namestitev za posameznega uporabnika. Prisotna je tudi kopija za vse uporabnike.&#10;&#10;Želite zdaj odstraniti neuporabljeno kopijo za vse uporabnike? Windows bo zahteval skrbniško dovoljenje. Vaše nastavitve in datoteke PDF ne bodo odstranjene.</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallUnsigned" xml:space="preserve">Namestitev je zavrnjena: zagnana datoteka EXE nima veljavnega podpisa Authenticode.&#10;&#10;Namestiti je mogoče samo podpisane gradnje KillerPDF.</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallDowngrade" xml:space="preserve">Namestili boste starejšo različico ({0}) čez trenutno nameščeno različico ({1}).&#10;&#10;Želite vseeno namestiti starejšo različico?</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallWriteFailed" xml:space="preserve">Nameščene kopije ni bilo mogoče zapisati v:&#10;{0}&#10;&#10;Zaprite vsa odprta okna KillerPDF (in v upravitelju opravil preverite KillerPDF.exe), nato znova zaženite namestitveni program.</sys:String>
+    <sys:String x:Key="Str_Dlg_InstallFailed" xml:space="preserve">Namestitev ni uspela:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_InstallNoDesktopShortcut" xml:space="preserve">KillerPDF je nameščen, vendar Windows ni dovolil bližnjice na namizju:&#10;{0}&#10;&#10;Odprite KillerPDF v meniju Start.</sys:String>
-    <sys:String x:Key="Str_Dlg_UninstallElevationFailed">Odstranitev ni mogla zahtevati skrbniškega dostopa:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Dlg_UninstallElevationFailed" xml:space="preserve">Odstranitev ni mogla zahtevati skrbniškega dostopa:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_UninstallConfirm">Želite odstraniti KillerPDF iz tega računalnika?</sys:String>
-    <sys:String x:Key="Str_Dlg_UninstallStillRunning">KillerPDF še vedno deluje.&#10;Zaprite ga in znova poskusite odstranitev.</sys:String>
-    <sys:String x:Key="Str_Dlg_UninstallNotInstalled">Ta kopija KillerPDF tukaj ni bila nameščena, zato ni bilo nič odstranjeno.&#10;Če je ne želite več, mapo izbrišite sami.</sys:String>
+    <sys:String x:Key="Str_Dlg_UninstallStillRunning" xml:space="preserve">KillerPDF še vedno deluje.&#10;Zaprite ga in znova poskusite odstranitev.</sys:String>
+    <sys:String x:Key="Str_Dlg_UninstallNotInstalled" xml:space="preserve">Ta kopija KillerPDF tukaj ni bila nameščena, zato ni bilo nič odstranjeno.&#10;Če je ne želite več, mapo izbrišite sami.</sys:String>
     <sys:String x:Key="Str_Btn_Uninstall">Odstrani</sys:String>
     <sys:String x:Key="Str_Measure_Distance">Razdalja</sys:String>
     <sys:String x:Key="Str_Measure_Perimeter">Obseg</sys:String>
@@ -1967,6 +1967,9 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Panel_SigNotTrusted">Nedotaknjen, potrdilo ni zaupanja vredno</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">Nedotaknjen, potrdilo je preklicano</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">Nedotaknjen, potrdilo še ni veljavno</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">Potrdilo ni zaupanja vredno</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">Potrdilo je preklicano</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">Potrdilo še ni veljavno</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Ni podpisan</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">spremenjeno po podpisovanju</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Certifikacija je kršena, spremenjeno po certificiranju</sys:String>
@@ -2173,10 +2176,10 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Guided_NoSelection" xml:space="preserve">Nič ni izbrano. Kopija ni bila shranjena.</sys:String>
     <sys:String x:Key="Str_Guided_Retry" xml:space="preserve">Poskusi znova</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">Želite zamenjati obstoječo datoteko?&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">Datoteka »{0}« se je na disku spremenila, potem ko jo je ta dokument prebral, morda iz drugega zavihka ali programa.&#10;&#10;Zamenjajte jo s tem dokumentom, shranite ta dokument kot ločeno kopijo ali prekličite.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">Datoteka »{0}« se je na disku spremenila, potem ko jo je ta dokument prebral, morda iz drugega zavihka ali programa.&#10;&#10;Zamenjajte jo s tem dokumentom, shranite ta dokument kot ločeno kopijo ali prekličite.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">Podpisa ni bilo mogoče dodati med shranjene podpise. V ta dokument ga lahko še vedno postavite.</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">Shranjenih podpisov ni bilo mogoče prebrati, zato se seznam začne prazen. Neberljiva datoteka je shranjena kot {0}.</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">Ta dokument je podpisan in vsebuje spremembe, zato podpisi v datoteki »{0}« ne bodo več veljavni.&#10;&#10;Izvirna datoteka obdrži svoje podpise.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">Ta dokument je podpisan in vsebuje spremembe, zato podpisi v datoteki »{0}« ne bodo več veljavni.&#10;&#10;Izvirna datoteka obdrži svoje podpise.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">To polje lahko vsebuje največ {0} znakov.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, strani: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">Stran {0}: samo v izvirnem PDF</sys:String>
@@ -2190,9 +2193,9 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_CmpRpt_Summary">Spremenjene strani: {0}, manjkajoče strani: {1}, enake strani: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">Komentar: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">Komentar, avtor {0}: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">KillerPDF se je znova zagnal, ker okno ni moglo več ničesar prikazati. Neshranjene spremembe so obnovljene in znova odprte, pripravljene za shranjevanje.&#10;&#10;Kopije so shranjene tudi v {0}. Ta seja uporablja programsko upodabljanje.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">Nekaterih dokumentov ni bilo mogoče v celoti obnoviti:&#10;{0}&#10;&#10;Razpoložljive obnovitvene datoteke so shranjene v {1}. Pred shranjevanjem preglejte obnovljene kopije.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">Nekaterih dokumentov ni bilo mogoče v celoti obnoviti:&#10;{0}&#10;&#10;Razpoložljive obnovitvene datoteke so shranjene v {1}.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">KillerPDF se je znova zagnal, ker okno ni moglo več ničesar prikazati. Neshranjene spremembe so obnovljene in znova odprte, pripravljene za shranjevanje.&#10;&#10;Kopije so shranjene tudi v {0}. Ta seja uporablja programsko upodabljanje.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">Nekaterih dokumentov ni bilo mogoče v celoti obnoviti:&#10;{0}&#10;&#10;Razpoložljive obnovitvene datoteke so shranjene v {1}. Pred shranjevanjem preglejte obnovljene kopije.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">Nekaterih dokumentov ni bilo mogoče v celoti obnoviti:&#10;{0}&#10;&#10;Razpoložljive obnovitvene datoteke so shranjene v {1}.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">Za obnovitveno kopijo ni bilo na voljo nobene mape, zato neshranjenih sprememb ni bilo mogoče ohraniti.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">KillerPDF se je znova zagnal, ker okno ni moglo več ničesar prikazati. Odprti dokumenti so znova odprti. Ta seja uporablja programsko upodabljanje.</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">Označeno besedilo: »{0}«</sys:String>
@@ -2273,12 +2276,12 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Filter_Html">Dokument HTML</sys:String>
     <sys:String x:Key="Str_Filter_Markdown">Dokument Markdown</sys:String>
     <sys:String x:Key="Str_Filter_Json">Dokument JSON</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAskOpen">Datoteke »{0}« ni bilo mogoče odpreti, ker je njena struktura morda poškodovana.
+    <sys:String x:Key="Str_Dlg_RepairAskOpen" xml:space="preserve">Datoteke »{0}« ni bilo mogoče odpreti, ker je njena struktura morda poškodovana.
 
 Naj KillerPDF poskusi popravilo? Ustvarjena bo popravljena kopija, izvirna datoteka pa se ne bo spremenila.
 
 Opomba: v popravljenih datotekah lahko manjkajo zaznamki, obrazci in druge interaktivne funkcije.</sys:String>
-    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef">Datoteka »{0}« ima nestandardno strukturo in je bila odprta samo za branje.
+    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef" xml:space="preserve">Datoteka »{0}« ima nestandardno strukturo in je bila odprta samo za branje.
 
 Urejanje, shranjevanje in nekatere druge funkcije morda ne delujejo pravilno.</sys:String>
     <sys:String x:Key="Str_Macro_OutputNameDrift">Ime izhoda makra se razlikuje od odobrenega načrta.</sys:String>
@@ -2487,8 +2490,6 @@ Urejanje, shranjevanje in nekatere druge funkcije morda ne delujejo pravilno.</s
     <sys:String x:Key="Str_Rep_Sig_Status">Stanje: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">Poznejše spremembe: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">Napaka preverjanja: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">Neveljavno</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">Nepopolno</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">Veljavno</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">Ni preverjeno</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">Zaupanja vredno</sys:String>
@@ -2714,8 +2715,8 @@ Urejanje, shranjevanje in nekatere druge funkcije morda ne delujejo pravilno.</s
     <sys:String x:Key="Str_Deleted_One">Izbrisane strani: {0}, preostale: {1}</sys:String>
     <sys:String x:Key="Str_Printed_One">Strani, poslane tiskalniku: {0}</sys:String>
     <sys:String x:Key="Str_Printed_Few">Strani, poslane tiskalniku: {0}</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange_One">Ta dokument vsebuje strani (število: {0}) z merami zunaj obsega, ki ga podpira Adobe Reader (od 3 do 14.400 točk na stranico), zato jih Adobe prikazuje kot prazne.&#10;&#10;Želite prilagoditi njihovo merilo na podprto velikost? Strani ohranijo svoj videz in razmerja.</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few">Ta dokument vsebuje strani (število: {0}) z merami zunaj obsega, ki ga podpira Adobe Reader (od 3 do 14.400 točk na stranico), zato jih Adobe prikazuje kot prazne.&#10;&#10;Želite prilagoditi njihovo merilo na podprto velikost? Strani ohranijo svoj videz in razmerja.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">Ta dokument vsebuje strani (število: {0}) z merami zunaj obsega, ki ga podpira Adobe Reader (od 3 do 14.400 točk na stranico), zato jih Adobe prikazuje kot prazne.&#10;&#10;Želite prilagoditi njihovo merilo na podprto velikost? Strani ohranijo svoj videz in razmerja.</sys:String>
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_Few" xml:space="preserve">Ta dokument vsebuje strani (število: {0}) z merami zunaj obsega, ki ga podpira Adobe Reader (od 3 do 14.400 točk na stranico), zato jih Adobe prikazuje kot prazne.&#10;&#10;Želite prilagoditi njihovo merilo na podprto velikost? Strani ohranijo svoj videz in razmerja.</sys:String>
     <sys:String x:Key="Str_Stamp_Applied_One">Ožigosane strani: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_Applied_Few">Ožigosane strani: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared_One">Območje počiščeno na straneh: {0}</sys:String>

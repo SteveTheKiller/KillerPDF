@@ -940,7 +940,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Panel_SigLockBroken">Bloqueo roto, modificado después de firmar</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">Mostrar una firma visible</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">Texto de la firma</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">Firmado digitalmente por {name}&#10;Fecha: {date}&#10;Motivo: {reason}&#10;Ubicación: {location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">Firmado digitalmente por {name}&#10;Fecha: {date}&#10;Motivo: {reason}&#10;Ubicación: {location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">Página</sys:String>
     <sys:String x:Key="Str_Sign_Position">Posición</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">Abajo a la izquierda</sys:String>
@@ -1876,7 +1876,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Convert_NeedsOffice">Los archivos .doc y .xls antiguos se convierten con {0}, que no está instalado. Guarde el archivo como .docx o .xlsx y convierta ese archivo.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">Se copió 1 página a este documento.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">Se copiaron {0} páginas a este documento.</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">Error al copiar la página:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">Error al copiar la página:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">No se pudo reparar &quot;{0}&quot;.</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">Editando con {0}, {1} pt. Las métricas de la fuente pueden diferir del original.</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">La fuente {0} no está disponible. Editando con {1}, {2} pt.</sys:String>
@@ -1901,7 +1901,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Compare_PreviousRegion">Región modificada anterior</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">Región modificada siguiente</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">Modo portátil - obtener la versión instalada</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">No se pudo representar la vista previa:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">No se pudo representar la vista previa:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">Preparando la impresión...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">Ir a la página {0}</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">Medición no disponible</sys:String>
@@ -2085,6 +2085,9 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Panel_SigNotTrusted">Íntegra, el certificado no es de confianza</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">Íntegra, certificado revocado</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">Íntegra, el certificado aún no es válido</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">El certificado no es de confianza</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">Certificado revocado</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">El certificado aún no es válido</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Sin firmar</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">modificado después de firmar</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Certificación rota, modificado después de certificar</sys:String>
@@ -2292,10 +2295,10 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Guided_NoSelection">No se seleccionó nada. No se guardó ninguna copia.</sys:String>
     <sys:String x:Key="Str_Guided_Retry">Reintentar</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">¿Reemplazar el archivo existente?&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">«{0}» cambió en el disco después de que este documento lo leyera, quizá desde otra pestaña u otro programa.&#10;&#10;Reemplácelo con este documento, guarde este documento como una copia aparte o cancele.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">«{0}» cambió en el disco después de que este documento lo leyera, quizá desde otra pestaña u otro programa.&#10;&#10;Reemplácelo con este documento, guarde este documento como una copia aparte o cancele.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">No se pudo añadir la firma a sus firmas guardadas. Aún puede colocarla en este documento.</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">No se pudieron leer sus firmas guardadas, así que la lista empieza vacía. El archivo ilegible se conservó como {0}.</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">Este documento está firmado y tiene cambios, así que las firmas de «{0}» dejarán de ser válidas.&#10;&#10;El archivo original conserva sus firmas.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">Este documento está firmado y tiene cambios, así que las firmas de «{0}» dejarán de ser válidas.&#10;&#10;El archivo original conserva sus firmas.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">Este campo admite como máximo {0} caracteres.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, páginas: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">Página {0}: solo en el PDF original</sys:String>
@@ -2309,9 +2312,9 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_CmpRpt_Summary">Páginas cambiadas: {0}, páginas que faltan: {1}, páginas iguales: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">Comentario: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">Comentario de {0}: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">KillerPDF se reinició porque la ventana ya no podía mostrar nada. Sus cambios sin guardar se recuperaron y están abiertos de nuevo, listos para guardar.&#10;&#10;También se guardan copias en {0}. Esta sesión usa renderizado por software.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">No se pudieron recuperar por completo algunos documentos:&#10;{0}&#10;&#10;Los archivos de recuperación disponibles se guardan en {1}. Revise las copias recuperadas antes de guardarlas.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">No se pudieron recuperar por completo algunos documentos:&#10;{0}&#10;&#10;Los archivos de recuperación disponibles se guardan en {1}.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">KillerPDF se reinició porque la ventana ya no podía mostrar nada. Sus cambios sin guardar se recuperaron y están abiertos de nuevo, listos para guardar.&#10;&#10;También se guardan copias en {0}. Esta sesión usa renderizado por software.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">No se pudieron recuperar por completo algunos documentos:&#10;{0}&#10;&#10;Los archivos de recuperación disponibles se guardan en {1}. Revise las copias recuperadas antes de guardarlas.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">No se pudieron recuperar por completo algunos documentos:&#10;{0}&#10;&#10;Los archivos de recuperación disponibles se guardan en {1}.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">No había ninguna carpeta disponible para una copia de recuperación, por lo que no se pudieron conservar los cambios sin guardar.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">KillerPDF se reinició porque la ventana ya no podía mostrar nada. Sus documentos abiertos se volvieron a abrir. Esta sesión usa renderizado por software.</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">Texto marcado: «{0}»</sys:String>
@@ -2392,12 +2395,12 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Filter_Html">Documento HTML</sys:String>
     <sys:String x:Key="Str_Filter_Markdown">Documento Markdown</sys:String>
     <sys:String x:Key="Str_Filter_Json">Documento JSON</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAskOpen">"{0}" no se pudo abrir porque su estructura puede estar dañada.
+    <sys:String x:Key="Str_Dlg_RepairAskOpen" xml:space="preserve">"{0}" no se pudo abrir porque su estructura puede estar dañada.
 
 ¿Desea que KillerPDF intente repararlo? Se creará una copia reparada. El archivo original no se modificará.
 
 Nota: los archivos reparados pueden carecer de marcadores, formularios y otras funciones interactivas.</sys:String>
-    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef">"{0}" tiene una estructura no estándar y se abrió en modo de solo lectura.
+    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef" xml:space="preserve">"{0}" tiene una estructura no estándar y se abrió en modo de solo lectura.
 
 Es posible que la edición, el guardado y algunas otras funciones no funcionen correctamente.</sys:String>
     <sys:String x:Key="Str_Macro_OutputNameDrift">El nombre de salida de la macro difiere del plan aprobado.</sys:String>
@@ -2606,8 +2609,6 @@ Es posible que la edición, el guardado y algunas otras funciones no funcionen c
     <sys:String x:Key="Str_Rep_Sig_Status">Estado: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">Cambios posteriores: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">Error de verificación: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">No válida</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">Incompleta</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">Válida</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">No comprobado</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">De confianza</sys:String>

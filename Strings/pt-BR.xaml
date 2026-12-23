@@ -1039,7 +1039,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Panel_SigLockBroken">Bloqueio violado, alterado depois da assinatura</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">Mostrar uma assinatura visível</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">Texto da assinatura</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">Assinado digitalmente por {name}&#10;Data: {date}&#10;Motivo: {reason}&#10;Local: {location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">Assinado digitalmente por {name}&#10;Data: {date}&#10;Motivo: {reason}&#10;Local: {location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">Página</sys:String>
     <sys:String x:Key="Str_Sign_Position">Posição</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">Inferior esquerda</sys:String>
@@ -1896,7 +1896,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Convert_NeedsOffice">Arquivos .doc e .xls antigos são convertidos pelo {0}, que não está instalado. Salve o arquivo como .docx ou .xlsx e converta esse arquivo.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 página copiada para este documento.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} páginas copiadas para este documento.</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">Falha ao copiar a página:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">Falha ao copiar a página:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">Não foi possível reparar &quot;{0}&quot;.</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">Editando com {0}, {1} pt. As métricas da fonte podem diferir do original.</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">A fonte {0} não está disponível. Editando com {1}, {2} pt.</sys:String>
@@ -1921,7 +1921,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Compare_PreviousRegion">Região alterada anterior</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">Próxima região alterada</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">Modo portátil - obtenha a versão instalada</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">Não foi possível renderizar a visualização:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">Não foi possível renderizar a visualização:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">Preparando a impressão...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">Ir para a página {0}</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">Medição indisponível</sys:String>
@@ -2105,6 +2105,9 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Panel_SigNotTrusted">Íntegra, certificado não confiável</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">Íntegra, certificado revogado</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">Íntegra, certificado ainda não válido</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">Certificado não confiável</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">Certificado revogado</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">Certificado ainda não válido</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Não assinado</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">alterado depois da assinatura</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Certificação violada, alterado depois da certificação</sys:String>
@@ -2312,10 +2315,10 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Guided_NoSelection">Nada foi selecionado. Nenhuma cópia foi salva.</sys:String>
     <sys:String x:Key="Str_Guided_Retry">Tentar novamente</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">Substituir o arquivo existente?&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">“{0}” foi alterado no disco depois que este documento o leu, possivelmente por outra guia ou programa.&#10;&#10;Substitua-o por este documento, salve este documento como uma cópia separada ou cancele.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">“{0}” foi alterado no disco depois que este documento o leu, possivelmente por outra guia ou programa.&#10;&#10;Substitua-o por este documento, salve este documento como uma cópia separada ou cancele.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">Não foi possível adicionar a assinatura às assinaturas salvas. Você ainda pode colocá-la neste documento.</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">Não foi possível ler suas assinaturas salvas, então a lista começa vazia. O arquivo ilegível foi mantido como {0}.</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">Este documento está assinado e tem alterações, então as assinaturas em “{0}” deixarão de ser válidas.&#10;&#10;O arquivo original mantém suas assinaturas.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">Este documento está assinado e tem alterações, então as assinaturas em “{0}” deixarão de ser válidas.&#10;&#10;O arquivo original mantém suas assinaturas.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">Este campo aceita no máximo {0} caracteres.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, páginas: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">Página {0}: só no PDF original</sys:String>
@@ -2329,9 +2332,9 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_CmpRpt_Summary">Páginas alteradas: {0}, páginas ausentes: {1}, páginas iguais: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">Comentário: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">Comentário de {0}: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">O KillerPDF foi reiniciado porque a janela não conseguia mais exibir nada. Suas alterações não salvas foram recuperadas e estão abertas de novo, prontas para salvar.&#10;&#10;Cópias também ficam em {0}. Esta sessão usa renderização por software.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">Não foi possível recuperar completamente alguns documentos:&#10;{0}&#10;&#10;Os arquivos de recuperação disponíveis estão em {1}. Revise as cópias recuperadas antes de salvar.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">Não foi possível recuperar completamente alguns documentos:&#10;{0}&#10;&#10;Os arquivos de recuperação disponíveis estão em {1}.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">O KillerPDF foi reiniciado porque a janela não conseguia mais exibir nada. Suas alterações não salvas foram recuperadas e estão abertas de novo, prontas para salvar.&#10;&#10;Cópias também ficam em {0}. Esta sessão usa renderização por software.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">Não foi possível recuperar completamente alguns documentos:&#10;{0}&#10;&#10;Os arquivos de recuperação disponíveis estão em {1}. Revise as cópias recuperadas antes de salvar.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">Não foi possível recuperar completamente alguns documentos:&#10;{0}&#10;&#10;Os arquivos de recuperação disponíveis estão em {1}.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">Nenhuma pasta estava disponível para uma cópia de recuperação, então as alterações não salvas não puderam ser mantidas.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">O KillerPDF foi reiniciado porque a janela não conseguia mais exibir nada. Seus documentos abertos foram reabertos. Esta sessão usa renderização por software.</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">Texto marcado: “{0}”</sys:String>
@@ -2412,12 +2415,12 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Filter_Html">Documento HTML</sys:String>
     <sys:String x:Key="Str_Filter_Markdown">Documento Markdown</sys:String>
     <sys:String x:Key="Str_Filter_Json">Documento JSON</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAskOpen">“{0}” não pôde ser aberto porque sua estrutura pode estar danificada.
+    <sys:String x:Key="Str_Dlg_RepairAskOpen" xml:space="preserve">“{0}” não pôde ser aberto porque sua estrutura pode estar danificada.
 
 Deseja que o KillerPDF tente um reparo? Uma cópia reparada será criada. O arquivo original não será alterado.
 
 Observação: os arquivos reparados podem perder marcadores, formulários e outros recursos interativos.</sys:String>
-    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef">“{0}” tem uma estrutura fora do padrão e foi aberto somente para leitura.
+    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef" xml:space="preserve">“{0}” tem uma estrutura fora do padrão e foi aberto somente para leitura.
 
 A edição, o salvamento e alguns outros recursos podem não funcionar corretamente.</sys:String>
     <sys:String x:Key="Str_Macro_OutputNameDrift">O nome de saída da macro é diferente do plano aprovado.</sys:String>
@@ -2626,8 +2629,6 @@ A edição, o salvamento e alguns outros recursos podem não funcionar corretame
     <sys:String x:Key="Str_Rep_Sig_Status">Status: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">Alterações posteriores: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">Erro de verificação: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">Inválida</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">Incompleta</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">Válida</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">Não verificado</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">Confiável</sys:String>

@@ -1017,7 +1017,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Panel_SigLockBroken">Khóa bị phá vỡ, đã thay đổi sau khi ký</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">Hiển thị chữ ký trực quan</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">Văn bản chữ ký</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">Được ký kỹ thuật số bởi {name}&#10;Ngày: {date}&#10;Lý do: {reason}&#10;Địa điểm: {location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">Được ký kỹ thuật số bởi {name}&#10;Ngày: {date}&#10;Lý do: {reason}&#10;Địa điểm: {location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">Trang</sys:String>
     <sys:String x:Key="Str_Sign_Position">Vị trí</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">Trái dưới</sys:String>
@@ -1870,7 +1870,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Convert_NeedsOffice">Tệp .doc và .xls cũ được chuyển đổi qua {0}, nhưng ứng dụng này chưa được cài đặt. Hãy lưu tệp dưới dạng .docx hoặc .xlsx rồi chuyển đổi tệp đó.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">Đã sao chép 1 trang vào tài liệu này.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">Đã sao chép {0} trang vào tài liệu này.</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">Sao chép trang thất bại:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">Sao chép trang thất bại:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">&quot;{0}&quot; không thể sửa chữa được.</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">Đang chỉnh sửa bằng {0}, {1} pt. Các chỉ số phông chữ có thể khác với bản gốc.</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">Phông chữ {0} không khả dụng. Đang chỉnh sửa bằng {1}, {2} pt.</sys:String>
@@ -1895,7 +1895,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Compare_PreviousRegion">Vùng thay đổi trước đó</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">Vùng thay đổi tiếp theo</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">Chế độ di động - tải phiên bản đã cài đặt</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">Không thể hiển thị bản xem trước:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">Không thể hiển thị bản xem trước:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">Đang chuẩn bị in...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">Đi đến trang {0}</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">Không có sẵn phép đo</sys:String>
@@ -2077,6 +2077,9 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Panel_SigNotTrusted">Nguyên vẹn, chứng chỉ không đáng tin cậy</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">Nguyên vẹn, chứng chỉ đã bị thu hồi</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">Nguyên vẹn, chứng chỉ chưa có hiệu lực</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">Chứng chỉ không đáng tin cậy</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">Chứng chỉ đã bị thu hồi</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">Chứng chỉ chưa có hiệu lực</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Chưa ký</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">đã thay đổi sau khi ký</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Chứng nhận bị phá vỡ, đã thay đổi sau khi chứng nhận</sys:String>
@@ -2284,10 +2287,10 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Guided_NoSelection">Chưa chọn gì. Không có bản sao nào được lưu.</sys:String>
     <sys:String x:Key="Str_Guided_Retry">Thử lại</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">Thay thế tệp hiện có?&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">"{0}" đã thay đổi trên đĩa sau khi tài liệu này đọc nó, có thể từ một thẻ hoặc chương trình khác.&#10;&#10;Thay thế bằng tài liệu này, lưu tài liệu này thành bản sao riêng, hoặc hủy.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">"{0}" đã thay đổi trên đĩa sau khi tài liệu này đọc nó, có thể từ một thẻ hoặc chương trình khác.&#10;&#10;Thay thế bằng tài liệu này, lưu tài liệu này thành bản sao riêng, hoặc hủy.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">Không thể thêm chữ ký vào danh sách chữ ký đã lưu. Bạn vẫn có thể đặt nó vào tài liệu này.</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">Không thể đọc các chữ ký đã lưu nên danh sách bắt đầu trống. Tệp không đọc được đã được giữ lại thành {0}.</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">Tài liệu này đã được ký và có thay đổi, nên các chữ ký trong "{0}" sẽ không còn hợp lệ.&#10;&#10;Tệp gốc vẫn giữ nguyên chữ ký.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">Tài liệu này đã được ký và có thay đổi, nên các chữ ký trong "{0}" sẽ không còn hợp lệ.&#10;&#10;Tệp gốc vẫn giữ nguyên chữ ký.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">Trường này chứa tối đa {0} ký tự.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, số trang: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">Trang {0}: chỉ có trong PDF gốc</sys:String>
@@ -2301,9 +2304,9 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_CmpRpt_Summary">Trang đã thay đổi: {0}, trang bị thiếu: {1}, trang khớp: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">Nhận xét: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">Nhận xét của {0}: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">KillerPDF đã khởi động lại vì cửa sổ không thể hiển thị được nữa. Các thay đổi chưa lưu đã được khôi phục và mở lại, sẵn sàng để lưu.&#10;&#10;Bản sao cũng được giữ trong {0}. Phiên này dùng kết xuất bằng phần mềm.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">Không thể khôi phục hoàn toàn một số tài liệu:&#10;{0}&#10;&#10;Các tệp khôi phục hiện có được lưu trong {1}. Hãy kiểm tra các bản sao đã khôi phục trước khi lưu.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">Không thể khôi phục hoàn toàn một số tài liệu:&#10;{0}&#10;&#10;Các tệp khôi phục hiện có được lưu trong {1}.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">KillerPDF đã khởi động lại vì cửa sổ không thể hiển thị được nữa. Các thay đổi chưa lưu đã được khôi phục và mở lại, sẵn sàng để lưu.&#10;&#10;Bản sao cũng được giữ trong {0}. Phiên này dùng kết xuất bằng phần mềm.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">Không thể khôi phục hoàn toàn một số tài liệu:&#10;{0}&#10;&#10;Các tệp khôi phục hiện có được lưu trong {1}. Hãy kiểm tra các bản sao đã khôi phục trước khi lưu.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">Không thể khôi phục hoàn toàn một số tài liệu:&#10;{0}&#10;&#10;Các tệp khôi phục hiện có được lưu trong {1}.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">Không có thư mục nào để lưu bản sao khôi phục, vì vậy không thể giữ lại các thay đổi chưa lưu.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">KillerPDF đã khởi động lại vì cửa sổ không thể hiển thị được nữa. Các tài liệu đang mở đã được mở lại. Phiên này dùng kết xuất bằng phần mềm.</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">Văn bản được đánh dấu: &quot;{0}&quot;</sys:String>
@@ -2384,12 +2387,12 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Filter_Html">Tài liệu HTML</sys:String>
     <sys:String x:Key="Str_Filter_Markdown">Tài liệu Markdown</sys:String>
     <sys:String x:Key="Str_Filter_Json">Tài liệu JSON</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAskOpen">Không thể mở "{0}" vì cấu trúc của tệp có thể bị hỏng.
+    <sys:String x:Key="Str_Dlg_RepairAskOpen" xml:space="preserve">Không thể mở "{0}" vì cấu trúc của tệp có thể bị hỏng.
 
 Bạn có muốn KillerPDF thử sửa chữa không? Một bản sao đã sửa chữa sẽ được tạo. Tệp gốc sẽ không bị thay đổi.
 
 Lưu ý: các tệp được sửa chữa có thể bị mất dấu trang, biểu mẫu và các tính năng tương tác khác.</sys:String>
-    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef">"{0}" có cấu trúc không chuẩn và đã được mở ở chế độ chỉ đọc.
+    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef" xml:space="preserve">"{0}" có cấu trúc không chuẩn và đã được mở ở chế độ chỉ đọc.
 
 Chỉnh sửa, lưu và một số tính năng khác có thể không hoạt động đúng.</sys:String>
     <sys:String x:Key="Str_Macro_OutputNameDrift">Tên đầu ra của macro khác với kế hoạch đã được phê duyệt.</sys:String>
@@ -2598,8 +2601,6 @@ Chỉnh sửa, lưu và một số tính năng khác có thể không hoạt đ�
     <sys:String x:Key="Str_Rep_Sig_Status">Trạng thái: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">Thay đổi sau đó: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">Lỗi xác minh: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">Không hợp lệ</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">Chưa đầy đủ</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">Hợp lệ</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">Chưa kiểm tra</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">Tin cậy</sys:String>

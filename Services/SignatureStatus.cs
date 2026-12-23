@@ -8,8 +8,13 @@ namespace KillerPDF.Services
         // or lock already says that the document changed, so nothing trails it.
         internal static string[] Keys(PdfSignatureInspectionEntry entry)
         {
+            // "Intact" beside "changed after signing" would read as a contradiction.
+            bool changed = entry.Revision?.HasLaterChanges == true;
             string verdict = entry.Verdict switch
             {
+                PdfSignatureVerdict.CertificateRevoked when changed => "Str_Panel_SigCertRevoked",
+                PdfSignatureVerdict.CertificateNotYetValid when changed => "Str_Panel_SigCertNotYetValid",
+                PdfSignatureVerdict.CertificateNotTrusted when changed => "Str_Panel_SigCertNotTrusted",
                 PdfSignatureVerdict.Unsigned => "Str_Panel_SigUnsigned",
                 PdfSignatureVerdict.CertificationBroken => "Str_Panel_SigCertBroken",
                 PdfSignatureVerdict.LockBroken => "Str_Panel_SigLockBroken",
@@ -21,7 +26,7 @@ namespace KillerPDF.Services
                 _ => "Str_Panel_SigIncomplete",
             };
             bool saysMore = entry.Verdict is PdfSignatureVerdict.Unsigned or PdfSignatureVerdict.CertificationBroken or PdfSignatureVerdict.LockBroken;
-            return entry.Revision?.HasLaterChanges == true && !saysMore ? [verdict, "Str_Panel_SigChanged"] : [verdict];
+            return changed && !saysMore ? [verdict, "Str_Panel_SigChanged"] : [verdict];
         }
     }
 }

@@ -918,7 +918,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Panel_SigLockBroken">锁定已失效，签名后已更改</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">显示可见签名</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">签名文本</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">数字签名者：{name}&#10;日期：{date}&#10;原因：{reason}&#10;位置：{location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">数字签名者：{name}&#10;日期：{date}&#10;原因：{reason}&#10;位置：{location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">页数</sys:String>
     <sys:String x:Key="Str_Sign_Position">位置</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">左下角</sys:String>
@@ -1854,7 +1854,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Convert_NeedsOffice">旧版 .doc 和 .xls 文件需要通过 {0} 转换，但未安装该程序。请将文件另存为 .docx 或 .xlsx 后再转换。</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">已将 1 页复制到此文档。</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">已将 {0} 页复制到此文档。</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">页面复制失败：&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">页面复制失败：&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">无法修复“{0}”。</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">正在使用 {0}、{1} 磅编辑。字体度量可能与原文不同。</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">字体 {0} 不可用。正在使用 {1}、{2} 磅编辑。</sys:String>
@@ -1879,7 +1879,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Compare_PreviousRegion">上一个更改区域</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">下一个更改区域</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">便携模式 - 获取安装版</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">无法呈现预览:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">无法呈现预览:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">正在准备打印...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">转到第 {0} 页</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">测量不可用</sys:String>
@@ -2061,6 +2061,9 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Panel_SigNotTrusted">签名完好，证书不受信任</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">签名完好，证书已吊销</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">签名完好，证书尚未生效</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">证书不受信任</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">证书已吊销</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">证书尚未生效</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">未签名</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">签名后已更改</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">认证已失效，认证后已更改</sys:String>
@@ -2268,10 +2271,10 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Guided_NoSelection">未选择任何内容。未保存副本。</sys:String>
     <sys:String x:Key="Str_Guided_Retry">重试</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">替换现有文件？&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">此文档读取“{0}”后，该文件在磁盘上已被更改，可能来自其他标签页或程序。&#10;&#10;请用此文档替换它、将此文档另存为单独的副本，或取消。</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">此文档读取“{0}”后，该文件在磁盘上已被更改，可能来自其他标签页或程序。&#10;&#10;请用此文档替换它、将此文档另存为单独的副本，或取消。</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">无法将签名添加到已保存的签名中。你仍可以将其放置在此文档中。</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">无法读取已保存的签名，因此列表从空开始。无法读取的文件已保留为 {0}。</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">此文档已签名且有更改，因此“{0}”中的签名将不再有效。&#10;&#10;原始文件保留其签名。</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">此文档已签名且有更改，因此“{0}”中的签名将不再有效。&#10;&#10;原始文件保留其签名。</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">此字段最多可容纳 {0} 个字符。</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, 页数：{1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">第 {0} 页：仅存在于原始 PDF</sys:String>
@@ -2285,9 +2288,9 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_CmpRpt_Summary">已更改页面：{0}，缺少页面：{1}，相同页面：{2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">批注：{0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">{0} 的批注：{1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">窗口无法再显示内容，KillerPDF 已重新启动。未保存的更改已恢复并重新打开，可以保存。&#10;&#10;副本也保存在 {0}。本次会话使用软件渲染。</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">部分文档未能完全恢复：&#10;{0}&#10;&#10;可用的恢复文件保存在 {1}。请在保存前检查恢复的副本。</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">部分文档未能完全恢复：&#10;{0}&#10;&#10;可用的恢复文件保存在 {1}。</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">窗口无法再显示内容，KillerPDF 已重新启动。未保存的更改已恢复并重新打开，可以保存。&#10;&#10;副本也保存在 {0}。本次会话使用软件渲染。</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">部分文档未能完全恢复：&#10;{0}&#10;&#10;可用的恢复文件保存在 {1}。请在保存前检查恢复的副本。</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">部分文档未能完全恢复：&#10;{0}&#10;&#10;可用的恢复文件保存在 {1}。</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">没有可用于恢复副本的文件夹，因此无法保留未保存的更改。</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">窗口无法再显示内容，KillerPDF 已重新启动。已重新打开你打开的文档。本次会话使用软件渲染。</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">标记的文本：“{0}”</sys:String>
@@ -2368,12 +2371,12 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Filter_Html">HTML 文档</sys:String>
     <sys:String x:Key="Str_Filter_Markdown">Markdown 文档</sys:String>
     <sys:String x:Key="Str_Filter_Json">JSON 文档</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAskOpen">无法打开 "{0}"，因为其结构可能已损坏。
+    <sys:String x:Key="Str_Dlg_RepairAskOpen" xml:space="preserve">无法打开 "{0}"，因为其结构可能已损坏。
 
 要让 KillerPDF 尝试修复吗？将创建一个修复副本，原文件不会被更改。
 
 注意：修复后的文件可能缺少书签、表单和其他交互功能。</sys:String>
-    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef">"{0}" 的结构不标准，已以只读方式打开。
+    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef" xml:space="preserve">"{0}" 的结构不标准，已以只读方式打开。
 
 编辑、保存及其他某些功能可能无法正常工作。</sys:String>
     <sys:String x:Key="Str_Macro_OutputNameDrift">宏输出名称与已批准的计划不一致。</sys:String>
@@ -2582,8 +2585,6 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Status">状态：{0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">后续更改：{0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">验证错误：{0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">无效</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">不完整</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">有效</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">未检查</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">受信任</sys:String>

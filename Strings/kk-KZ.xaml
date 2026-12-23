@@ -1665,7 +1665,7 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Panel_SigLockBroken">Құлып бұзылған, қол қойылғаннан кейін өзгертілген</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">Көрінетін қолтаңба көрсету</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">Қолтаңба мәтіні</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">Цифрлық қол қойған: {name}&#10;Күні: {date}&#10;Себеп: {reason}&#10;Орын: {location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">Цифрлық қол қойған: {name}&#10;Күні: {date}&#10;Себеп: {reason}&#10;Орын: {location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">Бет</sys:String>
     <sys:String x:Key="Str_Sign_Position">Орналасу</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">Төменгі сол жақ</sys:String>
@@ -1873,7 +1873,7 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Convert_NeedsOffice">Ескі .doc және .xls файлдары {0} арқылы түрлендіріледі, ал ол орнатылмаған. Файлды .docx немесе .xlsx ретінде сақтап, соны түрлендіріңіз.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">Осы құжатқа 1 бет көшірілді.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">Осы құжатқа {0} бет көшірілді.</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">Бетті көшіру сәтсіз аяқталды:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">Бетті көшіру сәтсіз аяқталды:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">«{0}» файлын жөндеу мүмкін болмады.</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">{0}, {1} pt қарпімен өңделуде. Қаріп өлшемдері түпнұсқадан өзгеше болуы мүмкін.</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">{0} қарпі қолжетімсіз. {1}, {2} pt қарпімен өңделуде.</sys:String>
@@ -1898,7 +1898,7 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Compare_PreviousRegion">Алдыңғы өзгерген аймақ</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">Келесі өзгерген аймақ</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">Портативті режим - орнатылатын нұсқаны алу</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">Алдын ала қарау көрсетілмеді:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">Алдын ала қарау көрсетілмеді:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">Басып шығаруға дайындалуда...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">{0}-бетке өту</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">Өлшеу қолжетімсіз</sys:String>
@@ -2080,6 +2080,9 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Panel_SigNotTrusted">Бүтін, сертификатқа сенім білдірілмеген</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">Бүтін, сертификат кері қайтарылған</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">Бүтін, сертификат әлі жарамды емес</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">Сертификатқа сенім білдірілмеген</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">Сертификат кері қайтарылған</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">Сертификат әлі жарамды емес</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Қол қойылмаған</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">қол қойылғаннан кейін өзгертілген</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Сертификаттау бұзылған, сертификаттаудан кейін өзгертілген</sys:String>
@@ -2287,10 +2290,10 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Guided_NoSelection">Ештеңе таңдалмады. Көшірме сақталмады.</sys:String>
     <sys:String x:Key="Str_Guided_Retry">Қайталау</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">Бар файл ауыстырылсын ба?&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">Бұл құжат оқығаннан кейін "{0}" дискіде өзгерді, мүмкін басқа қойындыдан немесе бағдарламадан.&#10;&#10;Оны осы құжатпен алмастырыңыз, осы құжатты бөлек көшірме ретінде сақтаңыз немесе бас тартыңыз.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">Бұл құжат оқығаннан кейін "{0}" дискіде өзгерді, мүмкін басқа қойындыдан немесе бағдарламадан.&#10;&#10;Оны осы құжатпен алмастырыңыз, осы құжатты бөлек көшірме ретінде сақтаңыз немесе бас тартыңыз.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">Қолтаңбаны сақталған қолтаңбаларға қосу мүмкін болмады. Оны осы құжатқа әлі де қоюға болады.</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">Сақталған қолтаңбаларды оқу мүмкін болмады, сондықтан тізім бос басталады. Оқылмайтын файл {0} ретінде сақталды.</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">Бұл құжатқа қол қойылған және оған өзгерістер енгізілген, сондықтан "{0}" ішіндегі қолтаңбалар енді жарамсыз болады.&#10;&#10;Бастапқы файл өз қолтаңбаларын сақтайды.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">Бұл құжатқа қол қойылған және оған өзгерістер енгізілген, сондықтан "{0}" ішіндегі қолтаңбалар енді жарамсыз болады.&#10;&#10;Бастапқы файл өз қолтаңбаларын сақтайды.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">Бұл өріске ең көбі {0} таңба сияды.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, беттер: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">{0}-бет: тек бастапқы PDF-те бар</sys:String>
@@ -2304,9 +2307,9 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_CmpRpt_Summary">Өзгерген беттер: {0}, жоқ беттер: {1}, сәйкес беттер: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">Пікір: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">{0} пікірі: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">Терезе енді көрсете алмағандықтан KillerPDF қайта іске қосылды. Сақталмаған өзгерістер қалпына келтіріліп, сақтауға дайын күйде қайта ашылды.&#10;&#10;Көшірмелер {0} ішінде де сақталды. Бұл сеанста бағдарламалық көрсету қолданылады.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">Кейбір құжаттарды толық қалпына келтіру мүмкін болмады:&#10;{0}&#10;&#10;Қолжетімді қалпына келтіру файлдары {1} ішінде сақталған. Сақтамас бұрын қалпына келтірілген көшірмелерді тексеріңіз.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">Кейбір құжаттарды толық қалпына келтіру мүмкін болмады:&#10;{0}&#10;&#10;Қолжетімді қалпына келтіру файлдары {1} ішінде сақталған.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">Терезе енді көрсете алмағандықтан KillerPDF қайта іске қосылды. Сақталмаған өзгерістер қалпына келтіріліп, сақтауға дайын күйде қайта ашылды.&#10;&#10;Көшірмелер {0} ішінде де сақталды. Бұл сеанста бағдарламалық көрсету қолданылады.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">Кейбір құжаттарды толық қалпына келтіру мүмкін болмады:&#10;{0}&#10;&#10;Қолжетімді қалпына келтіру файлдары {1} ішінде сақталған. Сақтамас бұрын қалпына келтірілген көшірмелерді тексеріңіз.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">Кейбір құжаттарды толық қалпына келтіру мүмкін болмады:&#10;{0}&#10;&#10;Қолжетімді қалпына келтіру файлдары {1} ішінде сақталған.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">Қалпына келтіру көшірмесі үшін қалта болмады, сондықтан сақталмаған өзгерістерді сақтау мүмкін болмады.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">Терезе енді көрсете алмағандықтан KillerPDF қайта іске қосылды. Ашық құжаттар қайта ашылды. Бұл сеанста бағдарламалық көрсету қолданылады.</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">Белгіленген мәтін: &quot;{0}&quot;</sys:String>
@@ -2387,12 +2390,12 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Filter_Html">HTML құжаты</sys:String>
     <sys:String x:Key="Str_Filter_Markdown">Markdown құжаты</sys:String>
     <sys:String x:Key="Str_Filter_Json">JSON құжаты</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAskOpen">"{0}" құрылымы зақымдалған болуы мүмкін болғандықтан, ашылмады.
+    <sys:String x:Key="Str_Dlg_RepairAskOpen" xml:space="preserve">"{0}" құрылымы зақымдалған болуы мүмкін болғандықтан, ашылмады.
 
 KillerPDF жөндеуге әрекет жасасын ба? Жөнделген көшірме жасалады. Түпнұсқа файл өзгертілмейді.
 
 Ескерту: жөнделген файлдарда бетбелгілер, пішіндер және басқа интерактивті мүмкіндіктер болмауы мүмкін.</sys:String>
-    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef">"{0}" стандартты емес құрылымға ие, сондықтан тек оқу режимінде ашылды.
+    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef" xml:space="preserve">"{0}" стандартты емес құрылымға ие, сондықтан тек оқу режимінде ашылды.
 
 Түзету, сақтау және кейбір басқа мүмкіндіктер дұрыс жұмыс істемеуі мүмкін.</sys:String>
     <sys:String x:Key="Str_Macro_OutputNameDrift">Макрос шығысының атауы бекітілген жоспардан өзгеше.</sys:String>
@@ -2601,8 +2604,6 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Rep_Sig_Status">Күйі: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">Кейінгі өзгерістер: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">Тексеру қатесі: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">Жарамсыз</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">Толық емес</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">Жарамды</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">Тексерілмеген</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">Сенімді</sys:String>

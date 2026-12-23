@@ -1018,7 +1018,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Panel_SigLockBroken">लॉक टूट गया, हस्ताक्षर के बाद बदला गया</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">दिखने वाला हस्ताक्षर दिखाएँ</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">हस्ताक्षर टेक्स्ट</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">{name} द्वारा डिजिटल रूप से हस्ताक्षरित&#10;दिनांक: {date}&#10;कारण: {reason}&#10;स्थान: {location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">{name} द्वारा डिजिटल रूप से हस्ताक्षरित&#10;दिनांक: {date}&#10;कारण: {reason}&#10;स्थान: {location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">पृष्ठ</sys:String>
     <sys:String x:Key="Str_Sign_Position">स्थिति</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">नीचे बाएँ</sys:String>
@@ -1880,7 +1880,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Convert_NeedsOffice">पुरानी .doc और .xls फ़ाइलें {0} के ज़रिए रूपांतरित होती हैं, जो इंस्टॉल नहीं है। फ़ाइल को .docx या .xlsx के रूप में सहेजें और उसे रूपांतरित करें।</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 पृष्ठ इस दस्तावेज़ में कॉपी किया गया।</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} पृष्ठ इस दस्तावेज़ में कॉपी किए गए।</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">पृष्ठ कॉपी करना विफल रहा:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">पृष्ठ कॉपी करना विफल रहा:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">&quot;{0}&quot; की मरम्मत नहीं हो सकी।</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">{0}, {1} pt के साथ संपादित किया जा रहा है। फ़ॉन्ट के माप मूल से अलग हो सकते हैं।</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">फ़ॉन्ट {0} उपलब्ध नहीं है। {1}, {2} pt के साथ संपादित किया जा रहा है।</sys:String>
@@ -1905,7 +1905,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Compare_PreviousRegion">पिछला बदला हुआ क्षेत्र</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">अगला बदला हुआ क्षेत्र</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">पोर्टेबल मोड: इंस्टॉल किया हुआ संस्करण पाएँ</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">पूर्वावलोकन रेंडर नहीं हो सका:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">पूर्वावलोकन रेंडर नहीं हो सका:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">प्रिंट करने की तैयारी हो रही है...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">पृष्ठ {0} पर जाएँ</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">माप उपलब्ध नहीं है</sys:String>
@@ -2088,6 +2088,9 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Panel_SigNotTrusted">अक्षुण्ण, प्रमाणपत्र विश्वसनीय नहीं</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">अक्षुण्ण, प्रमाणपत्र निरस्त</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">अक्षुण्ण, प्रमाणपत्र अभी मान्य नहीं</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">प्रमाणपत्र विश्वसनीय नहीं</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">प्रमाणपत्र निरस्त</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">प्रमाणपत्र अभी मान्य नहीं</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">हस्ताक्षरित नहीं</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">हस्ताक्षर के बाद बदला गया</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">प्रमाणन टूट गया, प्रमाणित करने के बाद बदला गया</sys:String>
@@ -2294,10 +2297,10 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Guided_NoSelection">कुछ भी चुना नहीं गया। कोई प्रति सहेजी नहीं गई।</sys:String>
     <sys:String x:Key="Str_Guided_Retry">फिर कोशिश करें</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">मौजूदा फ़ाइल को बदलें?&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">"{0}" इस दस्तावेज़ के उसे पढ़ने के बाद डिस्क पर बदल गई, शायद किसी दूसरे टैब या प्रोग्राम से।&#10;&#10;उसे इस दस्तावेज़ से बदलें, इस दस्तावेज़ को अलग प्रति के रूप में सहेजें, या रद्द करें।</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">"{0}" इस दस्तावेज़ के उसे पढ़ने के बाद डिस्क पर बदल गई, शायद किसी दूसरे टैब या प्रोग्राम से।&#10;&#10;उसे इस दस्तावेज़ से बदलें, इस दस्तावेज़ को अलग प्रति के रूप में सहेजें, या रद्द करें।</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">हस्ताक्षर आपके सहेजे हुए हस्ताक्षरों में जोड़ा नहीं जा सका। आप उसे फिर भी इस दस्तावेज़ में लगा सकते हैं।</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">आपके सहेजे हुए हस्ताक्षर पढ़े नहीं जा सके, इसलिए सूची खाली से शुरू होती है। न पढ़ी जा सकने वाली फ़ाइल को {0} के रूप में रखा गया।</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">इस दस्तावेज़ पर हस्ताक्षर है, और इसमें बदलाव हैं, इसलिए "{0}" में हस्ताक्षर अब मान्य नहीं रहेंगे।&#10;&#10;मूल फ़ाइल में उसके हस्ताक्षर बने रहते हैं।</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">इस दस्तावेज़ पर हस्ताक्षर है, और इसमें बदलाव हैं, इसलिए "{0}" में हस्ताक्षर अब मान्य नहीं रहेंगे।&#10;&#10;मूल फ़ाइल में उसके हस्ताक्षर बने रहते हैं।</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">इस फ़ील्ड में अधिकतम {0} वर्ण आ सकते हैं।</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, पृष्ठ: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">पृष्ठ {0}: केवल मूल PDF में</sys:String>
@@ -2311,9 +2314,9 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_CmpRpt_Summary">बदले हुए पृष्ठ: {0}, गायब पृष्ठ: {1}, मेल खाते पृष्ठ: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">टिप्पणी: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">{0} की टिप्पणी: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">KillerPDF फिर शुरू हुआ क्योंकि विंडो अब प्रदर्शित नहीं हो पा रही थी। आपके असहेजे बदलाव वापस पा लिए गए और फिर से खुले हैं, सहेजने के लिए तैयार।&#10;&#10;प्रतियाँ {0} में भी रखी गई हैं। यह सत्र सॉफ़्टवेयर रेंडरिंग का उपयोग करता है।</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">कुछ दस्तावेज़ पूरी तरह वापस नहीं पाए जा सके:&#10;{0}&#10;&#10;उपलब्ध रिकवरी फ़ाइलें {1} में रखी हैं। सहेजने से पहले वापस पाई गई प्रतियों की समीक्षा करें।</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">कुछ दस्तावेज़ पूरी तरह वापस नहीं पाए जा सके:&#10;{0}&#10;&#10;उपलब्ध रिकवरी फ़ाइलें {1} में रखी हैं।</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">KillerPDF फिर शुरू हुआ क्योंकि विंडो अब प्रदर्शित नहीं हो पा रही थी। आपके असहेजे बदलाव वापस पा लिए गए और फिर से खुले हैं, सहेजने के लिए तैयार।&#10;&#10;प्रतियाँ {0} में भी रखी गई हैं। यह सत्र सॉफ़्टवेयर रेंडरिंग का उपयोग करता है।</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">कुछ दस्तावेज़ पूरी तरह वापस नहीं पाए जा सके:&#10;{0}&#10;&#10;उपलब्ध रिकवरी फ़ाइलें {1} में रखी हैं। सहेजने से पहले वापस पाई गई प्रतियों की समीक्षा करें।</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">कुछ दस्तावेज़ पूरी तरह वापस नहीं पाए जा सके:&#10;{0}&#10;&#10;उपलब्ध रिकवरी फ़ाइलें {1} में रखी हैं।</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">रिकवरी प्रति के लिए कोई फ़ोल्डर उपलब्ध नहीं था, इसलिए असहेजे बदलाव रखे नहीं जा सके।</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">KillerPDF फिर शुरू हुआ क्योंकि विंडो अब प्रदर्शित नहीं हो पा रही थी। आपके खुले दस्तावेज़ फिर से खोले गए। यह सत्र सॉफ़्टवेयर रेंडरिंग का उपयोग करता है।</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">चिह्नित टेक्स्ट: &quot;{0}&quot;</sys:String>
@@ -2591,8 +2594,6 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Rep_Sig_Status">स्थिति: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">बाद के बदलाव: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">सत्यापन त्रुटि: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">अमान्य</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">अधूरा</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">मान्य</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">जाँचा नहीं गया</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">विश्वसनीय</sys:String>

@@ -918,7 +918,7 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Panel_SigLockBroken">Kilit bozuldu, imzadan sonra değiştirildi</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">Görünür imza göster</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">İmza metni</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">Dijital olarak imzalayan: {name}&#10;Tarih: {date}&#10;Neden: {reason}&#10;Konum: {location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">Dijital olarak imzalayan: {name}&#10;Tarih: {date}&#10;Neden: {reason}&#10;Konum: {location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">Sayfa</sys:String>
     <sys:String x:Key="Str_Sign_Position">Pozisyon</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">Sol alt</sys:String>
@@ -1850,7 +1850,7 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Convert_NeedsOffice">Eski .doc ve .xls dosyaları {0} ile dönüştürülür ve bu program yüklü değil. Dosyayı .docx veya .xlsx olarak kaydedip onu dönüştürün.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">Bu belgeye 1 sayfa kopyalandı.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">Bu belgeye {0} sayfa kopyalandı.</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">Sayfa kopyalanamadı:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">Sayfa kopyalanamadı:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">&quot;{0}&quot; onarılamadı.</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">{0}, {1} pt ile düzenleniyor. Yazı tipi ölçüleri orijinalden farklı olabilir.</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">{0} yazı tipi kullanılamıyor. {1}, {2} pt ile düzenleniyor.</sys:String>
@@ -1875,7 +1875,7 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Compare_PreviousRegion">Önceki değişen bölge</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">Sonraki değişen bölge</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">Taşınabilir mod - kurulan sürümü edinin</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">Önizleme oluşturulamadı:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">Önizleme oluşturulamadı:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">Yazdırmaya hazırlanıyor...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">{0}. sayfaya git</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">Ölçüm kullanılamıyor</sys:String>
@@ -2057,6 +2057,9 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Panel_SigNotTrusted">Bozulmamış, sertifikaya güvenilmiyor</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">Bozulmamış, sertifika iptal edilmiş</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">Bozulmamış, sertifika henüz geçerli değil</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">Sertifikaya güvenilmiyor</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">Sertifika iptal edilmiş</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">Sertifika henüz geçerli değil</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">İmzalanmamış</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">imzadan sonra değiştirildi</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Sertifika bozuldu, sertifikalandırmadan sonra değiştirildi</sys:String>
@@ -2264,10 +2267,10 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Guided_NoSelection">Hiçbir şey seçilmedi. Kopya kaydedilmedi.</sys:String>
     <sys:String x:Key="Str_Guided_Retry">Yeniden dene</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">Mevcut dosya değiştirilsin mi?&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">"{0}", bu belge onu okuduktan sonra diskte değişti; başka bir sekmeden veya programdan olabilir.&#10;&#10;Bu belgeyle değiştirin, bu belgeyi ayrı bir kopya olarak kaydedin veya iptal edin.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">"{0}", bu belge onu okuduktan sonra diskte değişti; başka bir sekmeden veya programdan olabilir.&#10;&#10;Bu belgeyle değiştirin, bu belgeyi ayrı bir kopya olarak kaydedin veya iptal edin.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">İmza kayıtlı imzalarınıza eklenemedi. Yine de bu belgeye yerleştirebilirsiniz.</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">Kayıtlı imzalarınız okunamadı, bu yüzden liste boş başlıyor. Okunamayan dosya {0} olarak saklandı.</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">Bu belge imzalı ve üzerinde değişiklik var, bu yüzden "{0}" içindeki imzalar artık geçerli olmayacak.&#10;&#10;Özgün dosya imzalarını korur.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">Bu belge imzalı ve üzerinde değişiklik var, bu yüzden "{0}" içindeki imzalar artık geçerli olmayacak.&#10;&#10;Özgün dosya imzalarını korur.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">Bu alan en fazla {0} karakter alır.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, sayfa: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">Sayfa {0}: yalnızca özgün PDF&apos;te</sys:String>
@@ -2281,9 +2284,9 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_CmpRpt_Summary">Değişen sayfalar: {0}, eksik sayfalar: {1}, eşleşen sayfalar: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">Yorum: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">{0} yorumu: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">Pencere artık görüntüleyemediği için KillerPDF yeniden başlatıldı. Kaydedilmemiş değişiklikleriniz kurtarıldı ve kaydedilmeye hazır olarak yeniden açıldı.&#10;&#10;Kopyalar {0} içinde de saklanıyor. Bu oturum yazılım işlemeyi kullanıyor.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">Bazı belgeler tamamen kurtarılamadı:&#10;{0}&#10;&#10;Kullanılabilir kurtarma dosyaları {1} konumunda saklanır. Kaydetmeden önce kurtarılan kopyaları inceleyin.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">Bazı belgeler tamamen kurtarılamadı:&#10;{0}&#10;&#10;Kullanılabilir kurtarma dosyaları {1} konumunda saklanır.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">Pencere artık görüntüleyemediği için KillerPDF yeniden başlatıldı. Kaydedilmemiş değişiklikleriniz kurtarıldı ve kaydedilmeye hazır olarak yeniden açıldı.&#10;&#10;Kopyalar {0} içinde de saklanıyor. Bu oturum yazılım işlemeyi kullanıyor.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">Bazı belgeler tamamen kurtarılamadı:&#10;{0}&#10;&#10;Kullanılabilir kurtarma dosyaları {1} konumunda saklanır. Kaydetmeden önce kurtarılan kopyaları inceleyin.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">Bazı belgeler tamamen kurtarılamadı:&#10;{0}&#10;&#10;Kullanılabilir kurtarma dosyaları {1} konumunda saklanır.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">Kurtarma kopyası için kullanılabilir bir klasör yoktu, bu nedenle kaydedilmemiş değişiklikler korunamadı.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">Pencere artık görüntüleyemediği için KillerPDF yeniden başlatıldı. Açık belgeleriniz yeniden açıldı. Bu oturum yazılım işlemeyi kullanıyor.</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">İşaretli metin: &quot;{0}&quot;</sys:String>
@@ -2364,12 +2367,12 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Filter_Html">HTML belgesi</sys:String>
     <sys:String x:Key="Str_Filter_Markdown">Markdown belgesi</sys:String>
     <sys:String x:Key="Str_Filter_Json">JSON belgesi</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAskOpen">"{0}" açılamadı çünkü yapısı hasarlı olabilir.
+    <sys:String x:Key="Str_Dlg_RepairAskOpen" xml:space="preserve">"{0}" açılamadı çünkü yapısı hasarlı olabilir.
 
 KillerPDF onarmayı denesin mi? Onarılmış bir kopya oluşturulacak. Özgün dosya değiştirilmeyecek.
 
 Not: onarılan dosyalarda yer imleri, formlar ve diğer etkileşimli özellikler eksik olabilir.</sys:String>
-    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef">"{0}" standart dışı bir yapıya sahip ve salt okunur olarak açıldı.
+    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef" xml:space="preserve">"{0}" standart dışı bir yapıya sahip ve salt okunur olarak açıldı.
 
 Düzenleme, kaydetme ve bazı diğer özellikler doğru çalışmayabilir.</sys:String>
     <sys:String x:Key="Str_Macro_OutputNameDrift">Makro çıktısının adı onaylanan plandan farklı.</sys:String>
@@ -2578,8 +2581,6 @@ Düzenleme, kaydetme ve bazı diğer özellikler doğru çalışmayabilir.</sys:
     <sys:String x:Key="Str_Rep_Sig_Status">Durum: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">Sonraki değişiklikler: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">Doğrulama hatası: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">Geçersiz</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">Eksik</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">Geçerli</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">Denetlenmedi</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">Güvenilir</sys:String>

@@ -214,8 +214,7 @@ namespace KillerPDF
             column.Children.Add(fileRow);
 
             _pwBox = Kit.PasswordField();
-            _pwBox.Height = Layout.ControlHeight;
-            _pwBox.VerticalContentAlignment = VerticalAlignment.Center;
+            Layout.OneLine(_pwBox);
             AutomationProperties.SetName(_pwBox, L("Str_Sign_Password"));
             DimWhenDisabled(_pwBox);
             var password = Layout.Labeled(L("Str_Sign_Password"), _pwBox);
@@ -343,6 +342,7 @@ namespace KillerPDF
             _appearanceText = Field(L("Str_Sign_AppearanceDefault"), L("Str_Sign_AppearanceText"));
             _appearanceText.AcceptsReturn = true;
             _appearanceText.Height = 76;
+            _appearanceText.Padding = new Thickness(6, 4, 6, 4);
             _appearanceText.VerticalContentAlignment = VerticalAlignment.Top;
             _appearanceText.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
             column.Children.Add(Layout.Labeled(L("Str_Sign_AppearanceText"), _appearanceText));
@@ -700,8 +700,7 @@ namespace KillerPDF
         {
             var tb = Kit.Field();
             tb.Text = text;
-            tb.Height = Layout.ControlHeight;
-            tb.VerticalContentAlignment = VerticalAlignment.Center;
+            Layout.OneLine(tb);
             AutomationProperties.SetName(tb, accessibleName);
             DimWhenDisabled(tb);
             return tb;

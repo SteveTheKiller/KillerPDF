@@ -1044,7 +1044,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Panel_SigLockBroken">Блокировка нарушена, изменён после подписания</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">Показать видимую подпись</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">Текст подписи</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">Подписано цифровой подписью {name}&#10;Дата: {date}&#10;Причина: {reason}&#10;Местоположение: {location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">Подписано цифровой подписью {name}&#10;Дата: {date}&#10;Причина: {reason}&#10;Местоположение: {location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">Страница</sys:String>
     <sys:String x:Key="Str_Sign_Position">Позиция</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">Внизу слева</sys:String>
@@ -1900,7 +1900,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Convert_NeedsOffice">Старые файлы .doc и .xls преобразуются через {0}, который не установлен. Сохраните файл в формате .docx или .xlsx и преобразуйте его.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">В этот документ скопирована 1 страница.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">В этот документ скопировано страниц: {0}.</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">Не удалось скопировать страницу:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">Не удалось скопировать страницу:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">Не удалось восстановить файл «{0}».</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">Редактирование шрифтом {0}, {1} пт. Метрики шрифта могут отличаться от оригинала.</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">Шрифт {0} недоступен. Редактирование шрифтом {1}, {2} пт.</sys:String>
@@ -1925,7 +1925,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Compare_PreviousRegion">Предыдущая измененная область</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">Следующая измененная область</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">Портативный режим - получить устанавливаемую версию</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">Не удалось отобразить предварительный просмотр:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">Не удалось отобразить предварительный просмотр:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">Подготовка к печати...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">Перейти на страницу {0}</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">Измерение недоступно</sys:String>
@@ -2107,6 +2107,9 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Panel_SigNotTrusted">Не нарушена, сертификат недоверенный</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">Не нарушена, сертификат отозван</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">Не нарушена, сертификат ещё не действителен</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">Сертификат недоверенный</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">Сертификат отозван</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">Сертификат ещё не действителен</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Не подписано</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">изменён после подписания</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Сертификация нарушена, изменён после сертификации</sys:String>
@@ -2314,10 +2317,10 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Guided_NoSelection">Ничего не выбрано. Копия не сохранена.</sys:String>
     <sys:String x:Key="Str_Guided_Retry">Повторить</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">Заменить существующий файл?&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">Файл "{0}" изменился на диске после того, как этот документ его прочитал, возможно, из другой вкладки или программы.&#10;&#10;Замените его этим документом, сохраните этот документ как отдельную копию или отмените.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">Файл "{0}" изменился на диске после того, как этот документ его прочитал, возможно, из другой вкладки или программы.&#10;&#10;Замените его этим документом, сохраните этот документ как отдельную копию или отмените.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">Не удалось добавить подпись в сохранённые подписи. Её всё равно можно разместить в этом документе.</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">Не удалось прочитать сохранённые подписи, поэтому список начинается пустым. Нечитаемый файл сохранён как {0}.</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">Этот документ подписан и изменён, поэтому подписи в файле "{0}" станут недействительными.&#10;&#10;Исходный файл сохранит свои подписи.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">Этот документ подписан и изменён, поэтому подписи в файле "{0}" станут недействительными.&#10;&#10;Исходный файл сохранит свои подписи.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">В это поле помещается не более {0} символов.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, страниц: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">Страница {0}: только в исходном PDF</sys:String>
@@ -2331,9 +2334,9 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_CmpRpt_Summary">Изменённые страницы: {0}, отсутствующие страницы: {1}, совпадающие страницы: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">Комментарий: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">Комментарий от {0}: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">KillerPDF перезапущен, потому что окно больше не могло ничего отображать. Несохранённые изменения восстановлены и снова открыты, их можно сохранить.&#10;&#10;Копии также сохранены в {0}. В этом сеансе используется программная отрисовка.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">Не удалось полностью восстановить некоторые документы:&#10;{0}&#10;&#10;Доступные файлы восстановления находятся в {1}. Проверьте восстановленные копии перед сохранением.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">Не удалось полностью восстановить некоторые документы:&#10;{0}&#10;&#10;Доступные файлы восстановления находятся в {1}.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">KillerPDF перезапущен, потому что окно больше не могло ничего отображать. Несохранённые изменения восстановлены и снова открыты, их можно сохранить.&#10;&#10;Копии также сохранены в {0}. В этом сеансе используется программная отрисовка.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">Не удалось полностью восстановить некоторые документы:&#10;{0}&#10;&#10;Доступные файлы восстановления находятся в {1}. Проверьте восстановленные копии перед сохранением.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">Не удалось полностью восстановить некоторые документы:&#10;{0}&#10;&#10;Доступные файлы восстановления находятся в {1}.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">Не нашлось папки для копии восстановления, поэтому несохранённые изменения сохранить не удалось.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">KillerPDF перезапущен, потому что окно больше не могло ничего отображать. Открытые документы снова открыты. В этом сеансе используется программная отрисовка.</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">Отмеченный текст: «{0}»</sys:String>
@@ -2414,12 +2417,12 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Filter_Html">Документ HTML</sys:String>
     <sys:String x:Key="Str_Filter_Markdown">Документ Markdown</sys:String>
     <sys:String x:Key="Str_Filter_Json">Документ JSON</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAskOpen">Не удалось открыть "{0}", так как его структура может быть повреждена.
+    <sys:String x:Key="Str_Dlg_RepairAskOpen" xml:space="preserve">Не удалось открыть "{0}", так как его структура может быть повреждена.
 
 Хотите, чтобы KillerPDF попытался выполнить восстановление? Будет создана восстановленная копия. Исходный файл изменен не будет.
 
 Примечание: в восстановленных файлах могут отсутствовать закладки, формы и другие интерактивные функции.</sys:String>
-    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef">"{0}" имеет нестандартную структуру и был открыт только для чтения.
+    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef" xml:space="preserve">"{0}" имеет нестандартную структуру и был открыт только для чтения.
 
 Редактирование, сохранение и некоторые другие функции могут работать неправильно.</sys:String>
     <sys:String x:Key="Str_Macro_OutputNameDrift">Имя выходного файла макроса отличается от утверждённого плана.</sys:String>
@@ -2628,8 +2631,6 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Rep_Sig_Status">Состояние: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">Последующие изменения: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">Ошибка проверки: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">Недействительна</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">Неполная</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">Действительна</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">Не проверено</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">Доверенный</sys:String>

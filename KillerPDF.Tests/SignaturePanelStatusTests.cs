@@ -99,14 +99,22 @@ public sealed class SignaturePanelStatusTests
         Assert.Equal(["Str_Panel_SigValid"], SignatureStatus.Keys(Checked(ReallySigned(certificate), certificate)));
     }
 
-    [Fact]
-    public void ALaterChangeIsSaidBesideAnUntrustedCertificate()
+    // "Intact" beside "changed after signing" reads as a contradiction, so a later change leaves it out.
+    [Theory]
+    [InlineData("untrusted", "Str_Panel_SigCertNotTrusted", "Certificate not trusted, changed after signing")]
+    [InlineData("revoked", "Str_Panel_SigCertRevoked", "Certificate revoked, changed after signing")]
+    [InlineData("early", "Str_Panel_SigCertNotYetValid", "Certificate not valid yet, changed after signing")]
+    public void ALaterChangeLeavesOutIntact(string problem, string key, string english)
     {
-        using X509Certificate2 certificate = SelfSigned(-1, 1);
+        using X509Certificate2 certificate = problem == "early" ? SelfSigned(2, 4) : SelfSigned(-1, 1);
         var update = new PdfIncrementalUpdateBuilder(PdfDocument.Open(ReallySigned(certificate)));
         update.AddObject(new PdfInteger(1));
+        PdfSignatureInspectionEntry entry = Checked(update.Build());
+        if (problem == "revoked")
+            entry = entry with { Verification = entry.Verification with { RevocationStatus = PdfCertificateRevocationStatus.Revoked } };
 
-        Assert.Equal(["Str_Panel_SigNotTrusted", "Str_Panel_SigChanged"], SignatureStatus.Keys(Checked(update.Build())));
+        Assert.Equal([key, "Str_Panel_SigChanged"], SignatureStatus.Keys(entry));
+        Assert.Contains("Overall validation: " + english, new PdfSignatureInspectionReport([entry]).ToText());
     }
 
     [Fact]
@@ -118,12 +126,12 @@ public sealed class SignaturePanelStatusTests
         var english = new Dictionary<string, string>
         {
             ["Str_Rep_Sig_Overall"] = "Overall validation: {0}",
-            ["Str_Panel_SigNotTrusted"] = "Intact, certificate not trusted",
+            ["Str_Panel_SigCertNotTrusted"] = "Certificate not trusted",
             ["Str_Panel_SigChanged"] = "changed after signing",
         };
         var report = new PdfSignatureInspectionReport([Checked(update.Build())]);
 
-        const string words = "Overall validation: Intact, certificate not trusted, changed after signing";
+        const string words = "Overall validation: Certificate not trusted, changed after signing";
         Assert.Contains(words, LocalizedReports.Signatures(report, key => english.GetValueOrDefault(key, key)));
         Assert.Contains(words, report.ToText());
     }

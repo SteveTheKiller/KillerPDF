@@ -44,7 +44,7 @@ namespace KillerPDF.Linux.Tests
                     frame?.Save(Path.Combine(folder, $"signatures-panel-{language}.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             string?[] texts = [.. window.GetVisualDescendants().OfType<TreeViewItem>().Where(row => row.IsEffectivelyVisible)
                 .SelectMany(row => row.GetVisualDescendants().OfType<TextBlock>()).Select(t => t.Text)];
-            string words = Application.Current!.FindResource("Str_Panel_SigNotTrusted") + ", " + Application.Current!.FindResource("Str_Panel_SigChanged");
+            string words = Application.Current!.FindResource("Str_Panel_SigCertNotTrusted") + ", " + Application.Current!.FindResource("Str_Panel_SigChanged");
             Services.LocaleManager.Apply(Services.Locale.EnUS);
             Assert.Contains(words, texts);
             var status = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == words);
@@ -87,6 +87,37 @@ namespace KillerPDF.Linux.Tests
             Assert.False(window.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, Text("Str_Sign_Sign"))).IsEnabled);
             window.Close();
         });
+
+        // The boxes left 14 of their 24 for a line of text that needs more, so g and p lost their tails.
+        [Fact]
+        public void TheSmallBoxesShowWholeLetters() => Run(() =>
+        {
+            byte[] page = new PdfDocumentBuilder().AddBlankPage().Build();
+            var sign = Open("letters", page);
+            Picture(sign, "letters");
+            AssertWholeLetters(sign);
+            Assert.Equal(4, sign.GetVisualDescendants().OfType<TextBox>().Single(b => b.AcceptsReturn).Text!.Split('\n').Length);
+            sign.Close();
+
+            var print = new PrintPreviewWindow(null, 1, [816], [1056], 0, Path.Combine(Folder, "letters.pdf"), null);
+            print.Show();
+            Wait(1000);
+            Picture(print, "print");
+            AssertWholeLetters(print);
+            print.Close();
+        });
+
+        private static void AssertWholeLetters(Window window)
+        {
+            var boxes = window.GetVisualDescendants().OfType<TextBox>().Where(b => b.IsEffectivelyVisible && !b.AcceptsReturn).ToArray();
+            Assert.NotEmpty(boxes);
+            Assert.All(boxes, box =>
+            {
+                double room = box.Bounds.Height - box.Padding.Top - box.Padding.Bottom - box.BorderThickness.Top - box.BorderThickness.Bottom;
+                double line = new Avalonia.Media.TextFormatting.TextLayout("gp", new Avalonia.Media.Typeface(box.FontFamily), box.FontSize, null).Height;
+                Assert.True(room >= line - 0.5, $"{AutomationProperties.GetName(box) ?? box.Text}: {room} for a line of {line}");
+            });
+        }
 
         private static SignDocumentDialog Open(string name, byte[] file)
         {

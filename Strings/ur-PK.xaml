@@ -1024,7 +1024,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Panel_SigLockBroken">قفل ٹوٹ گیا، دستخط کے بعد تبدیل کیا گیا</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">نظر آنے والا دستخط دکھائیں</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">دستخط کا متن</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">{name} کے ڈیجیٹل دستخط
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">{name} کے ڈیجیٹل دستخط
 تاریخ: {date}
 وجہ: {reason}
 مقام: {location}</sys:String>
@@ -1918,7 +1918,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Convert_NeedsOffice">پرانی .doc اور .xls فائلیں {0} کے ذریعے تبدیل ہوتی ہیں، جو انسٹال نہیں ہے۔ فائل کو .docx یا .xlsx کے طور پر محفوظ کریں اور اسے تبدیل کریں۔</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">1 صفحہ اس دستاویز میں کاپی ہو گیا۔</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">{0} صفحات اس دستاویز میں کاپی ہو گئے۔</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">صفحے کی کاپی ناکام ہو گئی:
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">صفحے کی کاپی ناکام ہو گئی:
 {0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">"{0}" کی مرمت نہیں ہو سکی۔</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">{0}، {1} pt کے ساتھ ترمیم ہو رہی ہے۔ فونٹ کی پیمائشیں اصل سے مختلف ہو سکتی ہیں۔</sys:String>
@@ -1944,7 +1944,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Compare_PreviousRegion">پچھلا تبدیل شدہ خطہ</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">اگلا تبدیل شدہ خطہ</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">پورٹیبل موڈ: انسٹال شدہ ورژن حاصل کریں</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">پیش منظر تیار نہیں ہو سکا:
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">پیش منظر تیار نہیں ہو سکا:
 {0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">پرنٹ کی تیاری ہو رہی ہے...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">صفحہ {0} پر جائیں</sys:String>
@@ -2159,6 +2159,9 @@ KillerPDF کو اسٹارٹ مینو سے کھولیں۔</sys:String>
     <sys:String x:Key="Str_Panel_SigNotTrusted">سالم، سرٹیفکیٹ قابلِ اعتماد نہیں</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">سالم، سرٹیفکیٹ منسوخ</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">سالم، سرٹیفکیٹ ابھی مؤثر نہیں</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">سرٹیفکیٹ قابلِ اعتماد نہیں</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">سرٹیفکیٹ منسوخ</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">سرٹیفکیٹ ابھی مؤثر نہیں</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">دستخط شدہ نہیں</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">دستخط کے بعد تبدیل کیا گیا</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">تصدیق ٹوٹ گئی، تصدیق کے بعد تبدیل کیا گیا</sys:String>
@@ -2366,12 +2369,12 @@ KillerPDF کو اسٹارٹ مینو سے کھولیں۔</sys:String>
     <sys:String x:Key="Str_Guided_Retry">دوبارہ کوشش کریں</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">کیا موجودہ فائل تبدیل کریں؟
 {0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">"{0}" اس دستاویز کے پڑھنے کے بعد ڈسک پر تبدیل ہو گئی، ممکنہ طور پر کسی دوسرے ٹیب یا پروگرام سے۔
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">"{0}" اس دستاویز کے پڑھنے کے بعد ڈسک پر تبدیل ہو گئی، ممکنہ طور پر کسی دوسرے ٹیب یا پروگرام سے۔
 
 اسے اس دستاویز سے تبدیل کریں، اس دستاویز کو الگ نقل کے طور پر محفوظ کریں، یا منسوخ کریں۔</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">دستخط آپ کے محفوظ کردہ دستخطوں میں شامل نہیں ہو سکا۔ آپ اسے پھر بھی اس دستاویز میں رکھ سکتے ہیں۔</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">آپ کے محفوظ کردہ دستخط پڑھے نہیں جا سکے، اس لیے فہرست خالی سے شروع ہو رہی ہے۔ ناقابلِ مطالعہ فائل {0} کے نام سے رکھ لی گئی۔</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">یہ دستاویز دستخط شدہ ہے اور اس میں تبدیلیاں ہیں، اس لیے "{0}" کے دستخط اب درست نہیں رہیں گے۔
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">یہ دستاویز دستخط شدہ ہے اور اس میں تبدیلیاں ہیں، اس لیے "{0}" کے دستخط اب درست نہیں رہیں گے۔
 
 اصل فائل اپنے دستخط برقرار رکھتی ہے۔</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">اس فیلڈ میں زیادہ سے زیادہ {0} حروف آ سکتے ہیں۔</sys:String>
@@ -2387,14 +2390,14 @@ KillerPDF کو اسٹارٹ مینو سے کھولیں۔</sys:String>
     <sys:String x:Key="Str_CmpRpt_Summary">تبدیل شدہ صفحات: {0}، غائب صفحات: {1}، مماثل صفحات: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">تبصرہ: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">{0} کا تبصرہ: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">KillerPDF دوبارہ شروع ہوا کیونکہ ونڈو مزید ڈسپلے نہیں کر سکتی تھی۔ آپ کی غیر محفوظ شدہ تبدیلیاں بازیاب ہو کر دوبارہ کھل گئی ہیں اور محفوظ کرنے کے لیے تیار ہیں۔
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">KillerPDF دوبارہ شروع ہوا کیونکہ ونڈو مزید ڈسپلے نہیں کر سکتی تھی۔ آپ کی غیر محفوظ شدہ تبدیلیاں بازیاب ہو کر دوبارہ کھل گئی ہیں اور محفوظ کرنے کے لیے تیار ہیں۔
 
 نقلیں {0} میں بھی رکھی گئی ہیں۔ یہ سیشن سافٹ ویئر رینڈرنگ استعمال کرتا ہے۔</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">کچھ دستاویزات مکمل طور پر بازیاب نہیں ہو سکیں:
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">کچھ دستاویزات مکمل طور پر بازیاب نہیں ہو سکیں:
 {0}
 
 دستیاب بازیابی کی فائلیں {1} میں رکھی گئی ہیں۔ محفوظ کرنے سے پہلے بازیاب شدہ نقلوں کا جائزہ لیں۔</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">کچھ دستاویزات مکمل طور پر بازیاب نہیں ہو سکیں:
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">کچھ دستاویزات مکمل طور پر بازیاب نہیں ہو سکیں:
 {0}
 
 دستیاب بازیابی کی فائلیں {1} میں رکھی گئی ہیں۔</sys:String>
@@ -2675,8 +2678,6 @@ KillerPDF کو اسٹارٹ مینو سے کھولیں۔</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Status">حالت: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">بعد کی تبدیلیاں: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">توثیق کی خرابی: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">غلط</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">نامکمل</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">درست</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">جانچا نہیں گیا</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">قابلِ اعتماد</sys:String>

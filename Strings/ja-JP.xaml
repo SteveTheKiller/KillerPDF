@@ -1017,7 +1017,7 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Panel_SigLockBroken">ロックが無効です。署名後に変更されています</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">可視署名を表示する</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">署名テキスト</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">デジタル署名者：{name}&#10;日付：{date}&#10;理由：{reason}&#10;場所：{location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">デジタル署名者：{name}&#10;日付：{date}&#10;理由：{reason}&#10;場所：{location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">ページ</sys:String>
     <sys:String x:Key="Str_Sign_Position">位置</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">左下</sys:String>
@@ -1870,7 +1870,7 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Convert_NeedsOffice">古い .doc と .xls ファイルは {0} で変換しますが、インストールされていません。ファイルを .docx または .xlsx で保存してから変換してください。</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">この文書に 1 ページをコピーしました。</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">この文書に {0} ページをコピーしました。</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">ページのコピーに失敗しました:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">ページのコピーに失敗しました:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">「{0}」を修復できませんでした。</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">{0}、{1} pt で編集中です。フォントのメトリクスが元のものと異なる場合があります。</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">フォント {0} は使用できません。{1}、{2} pt で編集中です。</sys:String>
@@ -1895,7 +1895,7 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Compare_PreviousRegion">前の変更領域</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">次の変更領域</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">ポータブルモード - インストール版を取得</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">プレビューを表示できませんでした:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">プレビューを表示できませんでした:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">印刷を準備しています...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">{0} ページへ移動</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">測定できません</sys:String>
@@ -2077,6 +2077,9 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Panel_SigNotTrusted">改ざんなし、証明書は信頼されていません</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">改ざんなし、証明書は失効しています</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">改ざんなし、証明書はまだ有効ではありません</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">証明書は信頼されていません</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">証明書は失効しています</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">証明書はまだ有効ではありません</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">未署名</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">署名後に変更されています</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">認証が無効です。認証後に変更されています</sys:String>
@@ -2284,10 +2287,10 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Guided_NoSelection">何も選択されていません。コピーは保存されませんでした。</sys:String>
     <sys:String x:Key="Str_Guided_Retry">再試行</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">既存のファイルを置き換えますか？&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">このドキュメントが読み込んだ後に、「{0}」がディスク上で変更されました。別のタブまたは別のプログラムによる可能性があります。&#10;&#10;このドキュメントで置き換えるか、このドキュメントを別のコピーとして保存するか、キャンセルしてください。</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">このドキュメントが読み込んだ後に、「{0}」がディスク上で変更されました。別のタブまたは別のプログラムによる可能性があります。&#10;&#10;このドキュメントで置き換えるか、このドキュメントを別のコピーとして保存するか、キャンセルしてください。</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">署名を保存済みの署名に追加できませんでした。このドキュメントには引き続き配置できます。</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">保存済みの署名を読み込めなかったため、一覧は空の状態で始まります。読み込めなかったファイルは {0} として保存されています。</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">このドキュメントは署名済みで変更が加えられているため、「{0}」の署名は無効になります。&#10;&#10;元のファイルの署名はそのまま残ります。</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">このドキュメントは署名済みで変更が加えられているため、「{0}」の署名は無効になります。&#10;&#10;元のファイルの署名はそのまま残ります。</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">このフィールドに入力できるのは最大 {0} 文字です。</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, ページ数: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">{0} ページ: 元の PDF にのみ存在</sys:String>
@@ -2301,9 +2304,9 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_CmpRpt_Summary">変更されたページ: {0}、欠落したページ: {1}、一致したページ: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">コメント: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">{0} のコメント: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">ウィンドウを表示できなくなったため、KillerPDF を再起動しました。未保存の変更は復元され、保存できる状態で再び開かれています。&#10;&#10;コピーは {0} にも保存されています。このセッションではソフトウェア レンダリングを使用します。</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">一部の文書を完全に復元できませんでした。&#10;{0}&#10;&#10;利用可能な復元ファイルは {1} に保存されています。保存する前に、復元されたコピーを確認してください。</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">一部の文書を完全に復元できませんでした。&#10;{0}&#10;&#10;利用可能な復元ファイルは {1} に保存されています。</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">ウィンドウを表示できなくなったため、KillerPDF を再起動しました。未保存の変更は復元され、保存できる状態で再び開かれています。&#10;&#10;コピーは {0} にも保存されています。このセッションではソフトウェア レンダリングを使用します。</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">一部の文書を完全に復元できませんでした。&#10;{0}&#10;&#10;利用可能な復元ファイルは {1} に保存されています。保存する前に、復元されたコピーを確認してください。</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">一部の文書を完全に復元できませんでした。&#10;{0}&#10;&#10;利用可能な復元ファイルは {1} に保存されています。</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">回復用コピーに使えるフォルダーがなかったため、保存されていない変更を保持できませんでした。</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">ウィンドウを表示できなくなったため、KillerPDF を再起動しました。開いていたドキュメントを再び開きました。このセッションではソフトウェア レンダリングを使用します。</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">マークされたテキスト:「{0}」</sys:String>
@@ -2384,12 +2387,12 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Filter_Html">HTML ドキュメント</sys:String>
     <sys:String x:Key="Str_Filter_Markdown">Markdown ドキュメント</sys:String>
     <sys:String x:Key="Str_Filter_Json">JSON ドキュメント</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAskOpen">「{0}」は構造が破損している可能性があるため、開けませんでした。
+    <sys:String x:Key="Str_Dlg_RepairAskOpen" xml:space="preserve">「{0}」は構造が破損している可能性があるため、開けませんでした。
 
 KillerPDF で修復を試みますか？修復済みコピーが作成されます。元のファイルは変更されません。
 
 注意 : 修復済みファイルでは、しおり、フォーム、その他のインタラクティブ機能が失われる場合があります。</sys:String>
-    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef">「{0}」は標準以外の構造のため、読み取り専用で開きました。
+    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef" xml:space="preserve">「{0}」は標準以外の構造のため、読み取り専用で開きました。
 
 編集、保存、その他の一部の機能が正しく動作しない場合があります。</sys:String>
     <sys:String x:Key="Str_Macro_OutputNameDrift">マクロの出力名が、承認された計画と異なります。</sys:String>
@@ -2598,8 +2601,6 @@ KillerPDF で修復を試みますか？修復済みコピーが作成されま�
     <sys:String x:Key="Str_Rep_Sig_Status">状態：{0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">後からの変更：{0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">検証エラー：{0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">無効</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">不完全</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">有効</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">未確認</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">信頼済み</sys:String>

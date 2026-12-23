@@ -70,6 +70,19 @@ public sealed class LocalizationParityTests
         }
     }
 
+    // XAML turns a line break into a space, &#10; too, unless the text says xml:space="preserve".
+    [Fact]
+    public void EveryTextWithALineBreakKeepsIt()
+    {
+        string phone = Path.Combine(Directory.GetParent(StringsDirectory)!.FullName, "Screens", "Strings");
+        string[] lost = [.. Directory.GetFiles(StringsDirectory, "*.xaml").Concat(Directory.GetFiles(phone, "*.xaml"))
+            .SelectMany(file => XDocument.Load(file, LoadOptions.PreserveWhitespace).Root!.Elements()
+                .Where(text => text.Value.Trim().Contains('\n') && (string?)text.Attribute(XNamespace.Xml + "space") != "preserve")
+                .Select(text => $"{Path.GetFileName(file)}: {text.Attribute(Xaml + "Key")?.Value}"))];
+
+        Assert.True(lost.Length == 0, $"{lost.Length} texts lose their line breaks:\n" + string.Join("\n", lost));
+    }
+
     [Fact]
     public void Issue227SharedSurfacesHaveResourceKeys()
     {

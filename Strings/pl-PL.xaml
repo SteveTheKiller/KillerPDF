@@ -1006,7 +1006,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Panel_SigLockBroken">Blokada naruszona, zmieniony po podpisaniu</sys:String>
     <sys:String x:Key="Str_Sign_VisibleAppearance">Pokaż widoczny podpis</sys:String>
     <sys:String x:Key="Str_Sign_AppearanceText">Tekst podpisu</sys:String>
-    <sys:String x:Key="Str_Sign_AppearanceDefault">Podpisano cyfrowo przez {name}&#10;Data: {date}&#10;Powód: {reason}&#10;Lokalizacja: {location}</sys:String>
+    <sys:String x:Key="Str_Sign_AppearanceDefault" xml:space="preserve">Podpisano cyfrowo przez {name}&#10;Data: {date}&#10;Powód: {reason}&#10;Lokalizacja: {location}</sys:String>
     <sys:String x:Key="Str_Sign_Page">Strona</sys:String>
     <sys:String x:Key="Str_Sign_Position">Pozycja</sys:String>
     <sys:String x:Key="Str_Sign_BottomLeft">Na dole po lewej</sys:String>
@@ -1877,7 +1877,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Convert_NeedsOffice">Starsze pliki .doc i .xls są konwertowane przez program {0}, który nie jest zainstalowany. Zapisz plik jako .docx lub .xlsx i przekonwertuj go.</sys:String>
     <sys:String x:Key="Str_St_PageCopiedHere">Skopiowano 1 stronę do tego dokumentu.</sys:String>
     <sys:String x:Key="Str_St_PagesCopiedHere">Skopiowano {0} stron do tego dokumentu.</sys:String>
-    <sys:String x:Key="Str_Err_PageCopyFailed">Kopiowanie strony nie powiodło się:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Err_PageCopyFailed" xml:space="preserve">Kopiowanie strony nie powiodło się:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Err_FileRepairFailed">Nie można naprawić pliku „{0}”.</sys:String>
     <sys:String x:Key="Str_St_TextEditDetectedFont">Edycja czcionką {0}, {1} pkt. Metryki czcionki mogą różnić się od oryginału.</sys:String>
     <sys:String x:Key="Str_St_TextEditFontSubstituted">Czcionka {0} jest niedostępna. Edycja czcionką {1}, {2} pkt.</sys:String>
@@ -1902,7 +1902,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Compare_PreviousRegion">Poprzedni zmieniony obszar</sys:String>
     <sys:String x:Key="Str_Compare_NextRegion">Następny zmieniony obszar</sys:String>
     <sys:String x:Key="Str_Portable_InstallTip">Tryb przenośny - pobierz wersję instalowaną</sys:String>
-    <sys:String x:Key="Str_Print_PreviewFailed">Nie można wyświetlić podglądu:&#10;{0}</sys:String>
+    <sys:String x:Key="Str_Print_PreviewFailed" xml:space="preserve">Nie można wyświetlić podglądu:&#10;{0}</sys:String>
     <sys:String x:Key="Str_Print_PreparingToPrint">Przygotowywanie do drukowania...</sys:String>
     <sys:String x:Key="Str_Link_GoToPage">Przejdź do strony {0}</sys:String>
     <sys:String x:Key="Str_Measurement_Unavailable">Pomiar niedostępny</sys:String>
@@ -2084,6 +2084,9 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Panel_SigNotTrusted">Nienaruszony, certyfikat niezaufany</sys:String>
     <sys:String x:Key="Str_Panel_SigRevoked">Nienaruszony, certyfikat unieważniony</sys:String>
     <sys:String x:Key="Str_Panel_SigNotYetValid">Nienaruszony, certyfikat nie jest jeszcze ważny</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotTrusted">Certyfikat niezaufany</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertRevoked">Certyfikat unieważniony</sys:String>
+    <sys:String x:Key="Str_Panel_SigCertNotYetValid">Certyfikat nie jest jeszcze ważny</sys:String>
     <sys:String x:Key="Str_Panel_SigUnsigned">Niepodpisany</sys:String>
     <sys:String x:Key="Str_Panel_SigChanged">zmieniony po podpisaniu</sys:String>
     <sys:String x:Key="Str_Panel_SigCertBroken">Certyfikacja naruszona, zmieniony po certyfikacji</sys:String>
@@ -2291,10 +2294,10 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Guided_NoSelection">Nic nie zaznaczono. Nie zapisano kopii.</sys:String>
     <sys:String x:Key="Str_Guided_Retry">Ponów próbę</sys:String>
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">Zastąpić istniejący plik?&#10;{0}</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveConflict">Plik "{0}" zmienił się na dysku po odczytaniu go przez ten dokument, być może z innej karty lub programu.&#10;&#10;Zastąp go tym dokumentem, zapisz ten dokument jako osobną kopię lub anuluj.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">Plik "{0}" zmienił się na dysku po odczytaniu go przez ten dokument, być może z innej karty lub programu.&#10;&#10;Zastąp go tym dokumentem, zapisz ten dokument jako osobną kopię lub anuluj.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">Nie udało się dodać podpisu do zapisanych podpisów. Nadal możesz umieścić go w tym dokumencie.</sys:String>
     <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">Nie udało się odczytać zapisanych podpisów, więc lista zaczyna się pusta. Nieczytelny plik zachowano jako {0}.</sys:String>
-    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">Ten dokument jest podpisany i zawiera zmiany, więc podpisy w pliku "{0}" przestaną być ważne.&#10;&#10;Oryginalny plik zachowa swoje podpisy.</sys:String>
+    <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">Ten dokument jest podpisany i zawiera zmiany, więc podpisy w pliku "{0}" przestaną być ważne.&#10;&#10;Oryginalny plik zachowa swoje podpisy.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">To pole może zawierać najwyżej {0} znaków.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, strony: {1}</sys:String>
     <sys:String x:Key="Str_CmpRpt_OnlyOriginal">Strona {0}: tylko w oryginalnym PDF</sys:String>
@@ -2308,9 +2311,9 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_CmpRpt_Summary">Zmienione strony: {0}, brakujące strony: {1}, zgodne strony: {2}</sys:String>
     <sys:String x:Key="Str_Read_Comment">Komentarz: {0}</sys:String>
     <sys:String x:Key="Str_Read_CommentBy">Komentarz od {0}: {1}</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecovered">KillerPDF uruchomił się ponownie, ponieważ okno nie mogło już nic wyświetlić. Niezapisane zmiany zostały odzyskane i są ponownie otwarte, gotowe do zapisania.&#10;&#10;Kopie są też przechowywane w {0}. Ta sesja używa renderowania programowego.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete">Nie udało się w pełni odzyskać niektórych dokumentów:&#10;{0}&#10;&#10;Dostępne pliki odzyskiwania są przechowywane w {1}. Sprawdź odzyskane kopie przed zapisaniem.</sys:String>
-    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened">Nie udało się w pełni odzyskać niektórych dokumentów:&#10;{0}&#10;&#10;Dostępne pliki odzyskiwania są przechowywane w {1}.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecovered" xml:space="preserve">KillerPDF uruchomił się ponownie, ponieważ okno nie mogło już nic wyświetlić. Niezapisane zmiany zostały odzyskane i są ponownie otwarte, gotowe do zapisania.&#10;&#10;Kopie są też przechowywane w {0}. Ta sesja używa renderowania programowego.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryIncomplete" xml:space="preserve">Nie udało się w pełni odzyskać niektórych dokumentów:&#10;{0}&#10;&#10;Dostępne pliki odzyskiwania są przechowywane w {1}. Sprawdź odzyskane kopie przed zapisaniem.</sys:String>
+    <sys:String x:Key="Str_Dlg_RenderRecoveryNotReopened" xml:space="preserve">Nie udało się w pełni odzyskać niektórych dokumentów:&#10;{0}&#10;&#10;Dostępne pliki odzyskiwania są przechowywane w {1}.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRecoveryNoFolder">Nie było dostępnego folderu na kopię odzyskiwania, więc niezapisanych zmian nie udało się zachować.</sys:String>
     <sys:String x:Key="Str_Dlg_RenderRestarted">KillerPDF uruchomił się ponownie, ponieważ okno nie mogło już nic wyświetlić. Otwarte dokumenty zostały ponownie otwarte. Ta sesja używa renderowania programowego.</sys:String>
     <sys:String x:Key="Str_Read_MarkedText">Zaznaczony tekst: &quot;{0}&quot;</sys:String>
@@ -2391,12 +2394,12 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Filter_Html">Dokument HTML</sys:String>
     <sys:String x:Key="Str_Filter_Markdown">Dokument Markdown</sys:String>
     <sys:String x:Key="Str_Filter_Json">Dokument JSON</sys:String>
-    <sys:String x:Key="Str_Dlg_RepairAskOpen">Nie można otworzyć pliku „{0}”, ponieważ jego struktura może być uszkodzona.
+    <sys:String x:Key="Str_Dlg_RepairAskOpen" xml:space="preserve">Nie można otworzyć pliku „{0}”, ponieważ jego struktura może być uszkodzona.
 
 Czy KillerPDF ma spróbować naprawy? Zostanie utworzona naprawiona kopia. Oryginalny plik nie zostanie zmieniony.
 
 Uwaga: naprawionym plikom mogą brakować zakładki, formularze i inne funkcje interaktywne.</sys:String>
-    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef">„{0}” ma niestandardową strukturę i został otwarty tylko do odczytu.
+    <sys:String x:Key="Str_Dlg_OpenedReadOnlyXRef" xml:space="preserve">„{0}” ma niestandardową strukturę i został otwarty tylko do odczytu.
 
 Edytowanie, zapisywanie i niektóre inne funkcje mogą nie działać prawidłowo.</sys:String>
     <sys:String x:Key="Str_Macro_OutputNameDrift">Nazwa wyjścia makra różni się od zatwierdzonego planu.</sys:String>
@@ -2605,8 +2608,6 @@ Edytowanie, zapisywanie i niektóre inne funkcje mogą nie działać prawidłowo
     <sys:String x:Key="Str_Rep_Sig_Status">Stan: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_LaterChanges">Późniejsze zmiany: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Sig_Error">Błąd weryfikacji: {0}</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Invalid">Nieprawidłowa</sys:String>
-    <sys:String x:Key="Str_Rep_Status_Incomplete">Niepełna</sys:String>
     <sys:String x:Key="Str_Rep_Status_Valid">Prawidłowa</sys:String>
     <sys:String x:Key="Str_Rep_Status_NotChecked">Nie sprawdzono</sys:String>
     <sys:String x:Key="Str_Rep_Status_Trusted">Zaufany</sys:String>

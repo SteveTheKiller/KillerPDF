@@ -721,8 +721,7 @@ namespace KillerPDF
             // manual duplex lives in - print the odds, flip the stack, print the evens.
             _pagesBox = UiKit.Field();
             _pagesBox.Text = "";
-            _pagesBox.Height = PageWindowLayout.ControlHeight;
-            _pagesBox.VerticalContentAlignment = VerticalAlignment.Center;
+            PageWindowLayout.OneLine(_pagesBox);
             // The range hint is the field's placeholder and tooltip.
             _pagesBox.ToolTip = S("Str_Print_PagesHint");
             System.Windows.Automation.AutomationProperties.SetName(_pagesBox, S("Str_Print_Pages"));
@@ -852,7 +851,7 @@ namespace KillerPDF
             // when "Custom" is chosen - it slides down into place instead of always taking space.
             _scaleBox = UiKit.Field();
             _scaleBox.Text = "100";
-            _scaleBox.VerticalContentAlignment = VerticalAlignment.Center;
+            PageWindowLayout.OneLine(_scaleBox);
             _scaleBox.ToolTip = S("Str_Print_ScaleHint");
             // Same numeric treatment as Copies: digits only, 1-1000 %, arrow-key / wheel / spinner stepping.
             var (getScale, setScale) = NumericField(_scaleBox, 1, 1000);
@@ -868,7 +867,6 @@ namespace KillerPDF
             // Full-width row matching the Copies field: the box fills the column, with the stepper and the
             // "%" suffix docked at the right edge.
             // It sits beside Scale, so revealing it never changes the window's height.
-            _scaleBox.Height = PageWindowLayout.ControlHeight;
             var scaleRow = new DockPanel
             {
                 Height        = PageWindowLayout.ControlHeight,
@@ -922,8 +920,7 @@ namespace KillerPDF
 
             _copiesBox = UiKit.Field();
             _copiesBox.Text = "1";
-            _copiesBox.Height = PageWindowLayout.ControlHeight;
-            _copiesBox.VerticalContentAlignment = VerticalAlignment.Center;
+            PageWindowLayout.OneLine(_copiesBox);
             System.Windows.Automation.AutomationProperties.SetName(_copiesBox, S("Str_Print_Copies"));
             // Copies is replicated `copies` times in DoPrint, so 1 means exactly one printout; min 1.
             var (getCopies, setCopies) = NumericField(_copiesBox, 1, 9999);
