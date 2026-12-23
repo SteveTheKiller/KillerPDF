@@ -36,6 +36,23 @@ namespace KillerPDF.Services
         [GeneratedRegex("^[A-Za-z0-9_+][A-Za-z0-9._+-]*$")]
         private static partial Regex RpmName();
 
+        internal const string Repo = "https://packages.killertools.net";
+
+        /// <summary>The one line that upgrades a .deb, which sets the Killer Tools repo up first where it isn't yet. It uses
+        /// wget, because a stock Ubuntu desktop has no curl, and names the folder instead of the file: with -O a failed
+        /// download leaves an empty file, and the next update would take that for a repo already set up. -N writes over a
+        /// file that is there. The .sources file, which says the repo is set up, comes last.</summary>
+        internal static string AptCommand(bool repoKnown, string package) =>
+            (repoKnown ? ""
+                : $"sudo wget -nv -NP /usr/share/keyrings {Repo}/killertools.gpg && "
+                + $"sudo wget -nv -NP /etc/apt/sources.list.d {Repo}/killertools.sources && ")
+            + $"sudo apt update && sudo apt install --only-upgrade {package}";
+
+        /// <summary>The one line that upgrades the .rpm on openSUSE. The repo is added with -f, because zypper leaves one
+        /// added without it out of its own refreshes, and the versions after this one would never show.</summary>
+        internal static string ZypperCommand(bool repoKnown, string package) =>
+            (repoKnown ? "" : $"sudo zypper addrepo -f {Repo}/killertools.repo && ") + $"sudo zypper refresh && sudo zypper update {package}";
+
         /// <summary>The swap, for <c>sh -c</c> with $1 the app's process id, $2 the checked download, $3 the AppImage and
         /// $4 the file that says the swap failed. It waits for the app to end, then puts the download in the AppImage's
         /// place and opens it. When it can't, it takes the download away, leaves the note, and opens the AppImage that is

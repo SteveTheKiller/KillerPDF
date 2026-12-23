@@ -92,7 +92,7 @@ namespace KillerPDF.Shell
             bool handled = false;
             OverlayFadingOut(o, ref handled);
             if (handled) return;
-            var a = new DoubleAnimation(o.Opacity, 0, new Duration(TimeSpan.FromMilliseconds(Anim.FadeMs)))
+            var a = new DoubleAnimation(o.Opacity, 0, Anim.Length())
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
             };

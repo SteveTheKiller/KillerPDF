@@ -27,24 +27,29 @@ namespace System.Windows
     public static class FontStretches { public static FontStretch Normal => FontStretch.Normal; }
     public readonly record struct DpiScale(double PixelsPerDip) { public double DpiScaleX => PixelsPerDip; public double DpiScaleY => PixelsPerDip; }
 
-    /// <summary>High contrast has no portable signal yet, so it reads as off.</summary>
+    /// <summary>High contrast is the desktop portal's contrast setting (DesktopContrast), off until the app watches it.</summary>
     public static class SystemParameters
     {
-        public static bool HighContrast => false;
-        public static int WheelScrollLines => 3;
-        public static bool ClientAreaAnimation => true;
+        public static bool HighContrast => KillerFamily.Accessibility.DesktopContrast.High;
+        /// <summary>Windows' wheel and drag settings; on Linux, the desktop's own (DesktopInput).</summary>
+        public static int WheelScrollLines => KillerFamily.Accessibility.DesktopInput.Current.WheelLines;
+        /// <summary>Windows' animation effects switch; on Linux, the desktop's own (DesktopMotion).</summary>
+        public static bool ClientAreaAnimation => !KillerFamily.Accessibility.DesktopMotion.Reduced;
         public static double VerticalScrollBarWidth => 17;
         public static Rect WorkArea => Application.Current is { } app && app.MainWindow is { } main && (main.Screens.ScreenFromWindow(main) ?? main.Screens.Primary) is { } screen
             ? screen.WorkingArea.ToRect(screen.Scaling) : new(0, 0, 1920, 1080);
         public static double HorizontalScrollBarHeight => 17;
-        public static double MinimumHorizontalDragDistance => 4;
-        public static double MinimumVerticalDragDistance => 4;
-        // The compositor places windows, so any saved place is on the screen.
+        public static double MinimumHorizontalDragDistance => KillerFamily.Accessibility.DesktopInput.Current.DragDistance;
+        public static double MinimumVerticalDragDistance => KillerFamily.Accessibility.DesktopInput.Current.DragDistance;
+        // Any saved place is taken: Wayland places windows itself, and on X11 WorkAreaFit brings back one that opens out
+        // of reach. A saved size that is too big is cut down once the window knows its screen (Window.FitScreen).
         public static double VirtualScreenLeft => -100000;
         public static double VirtualScreenTop => -100000;
         public static double VirtualScreenWidth => 200000;
         public static double VirtualScreenHeight => 200000;
-        public static event ComponentModel.PropertyChangedEventHandler? StaticPropertyChanged { add { } remove { } }
+        /// <summary>Raised when <see cref="HighContrast"/> changes, as WPF raises it for a Windows contrast theme.</summary>
+        public static event ComponentModel.PropertyChangedEventHandler? StaticPropertyChanged;
+        internal static void Changed(string name) => StaticPropertyChanged?.Invoke(null, new ComponentModel.PropertyChangedEventArgs(name));
     }
 
     /// <summary>A resource dictionary with WPF's Source, Contains and null-on-missing indexer.</summary>

@@ -145,7 +145,16 @@ public class Popup : Avalonia.Controls.Primitives.Popup
         Closed += (_, _) => OpenNow.Remove(this);
     }
     private static readonly List<Popup> OpenNow = [];
-    internal static void CloseOn(TopLevel window) { foreach (var popup in OpenNow.ToArray().Reverse()) if (popup.Child is { } child && KillerFamily.Compat.ContextMenu.RootOf(child) == window) popup.IsOpen = false; }
+    internal static void CloseOn(TopLevel window)
+    {
+        foreach (var popup in OpenNow.ToArray().Reverse())
+        {
+            if (popup.Child is not { } child || KillerFamily.Compat.ContextMenu.RootOf(child) != window) continue;
+            // A drop-down closes its own list. Closed behind its back, it would still think the list is open, and the next click would do nothing.
+            if (popup.TemplatedParent is Avalonia.Controls.ComboBox box) box.IsDropDownOpen = false;
+            else popup.IsOpen = false;
+        }
+    }
     /// <summary>A popup made in code belongs to no window, so it has no colors or theme: it joins the one it opens on.</summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

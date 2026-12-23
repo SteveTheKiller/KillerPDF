@@ -55,11 +55,26 @@ internal static class AccessibleControls
         bool ours = Given.TryGetValue(control, out string? given) && given == now;
         if (!ours && Readable(now) || Readable(Text(control.Content))) return;
         // WithHint puts its shortcut behind a marker; the name is what comes before it.
-        string tip = Text(Avalonia.Controls.ToolTip.GetTip(control)).Split(KillerFamily.Layout.ShortcutHints.HintMarker)[0].Trim();
+        string tip = Tip(control).Split(KillerFamily.Layout.ShortcutHints.HintMarker)[0].Trim();
         if (!Readable(tip)) return;
         Given.AddOrUpdate(control, tip);
         AutomationProperties.SetName(control, tip);
     }
+
+    private static string Tip(ContentControl control)
+    {
+        object? tip = Avalonia.Controls.ToolTip.GetTip(control);
+        if (tip is not TextBlock { Parent: null } block) return Text(tip);
+        // A block has no parent until its tooltip opens, and without one its localized runs are empty, so the button read
+        // as its shortcut alone. The control stands in as the parent while the text is read.
+        control.ResourcesChanged -= Reread;
+        control.ResourcesChanged += Reread;
+        ((ISetLogicalParent)block).SetParent(control);
+        try { return Text(block); }
+        finally { ((ISetLogicalParent)block).SetParent(null); }
+    }
+
+    private static void Reread(object? sender, ResourcesChangedEventArgs e) => Name((ContentControl)sender!);
 
     private static string Text(object? value) => value switch
     {

@@ -76,7 +76,7 @@ def val(v):
 def attr(tag,k,v):
     """One WPF attribute -> (name, value) or None when dropped."""
     if k.startswith('xmlns'): return None
-    if k.startswith(('kl:','snap:','theme:Bevel')) or k in DROP_ATTR or f'{k}@{tag}' in DROP_ATTR: dropped[k]+=1; return None
+    if k.startswith(('kl:','snap:')) or k in DROP_ATTR or f'{k}@{tag}' in DROP_ATTR: dropped[k]+=1; return None
     # WPF's routed editing commands: the text field card fills its own tiles as it opens.
     if k=='Command' and v.startswith('ApplicationCommands.'): dropped['routed editing command']+=1; return None
     # A slider's or scroll bar's paging commands: Avalonia's range controls page from their track themselves.

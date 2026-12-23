@@ -408,7 +408,7 @@ CUT['Controls/DialogFrame.cs'] = [('        // ---- Page windows: resizable', ' 
 LINES['Controls/DialogFrame.cs'] = [(re.compile(r'internal static class DialogFrame'), 'internal static partial class DialogFrame'), (re.compile(r'internal static Image TitleIcon'), 'internal static Controls.AppIcon TitleIcon'),
     (re.compile(r'var frames = BitmapDecoder\.Create\(.*'), 'var frames = new[] { Controls.AppIcon.Main };'), (re.compile(r'^\s*BitmapCreateOptions\.None, BitmapCacheOption\.OnLoad\)\.Frames;'), ''),
     (re.compile(r'internal static ImageSource\? GrainTexture'), 'internal static BitmapSource? GrainTexture'), (re.compile(r'return main\.GrainTextureSource;'), 'return main.GrainTextureSource as BitmapSource;'),
-    (re.compile(r'^\s*WindowChrome\.SetIsHitTestVisibleInChrome\(.*'), ''), (re.compile(r'^\s*if \(showWordmark\) KillerFamily\.Theming\.Bevel\..*'), ''), (re.compile(r'^\s*RenderOptions\.SetClearTypeHint\(.*'), ''),
+    (re.compile(r'^\s*WindowChrome\.SetIsHitTestVisibleInChrome\(.*'), ''), (re.compile(r'^\s*RenderOptions\.SetClearTypeHint\(.*'), ''),
     (re.compile(r'var listStyle = new Style\(typeof\(ListBox\)\);'), 'ListColors(win);'), (re.compile(r'SetBinding\(shadow\.Effect,'), 'SetBinding((AvaloniaObject)shadow.Effect!,')]
 LINES['Controls/KillerDialog.cs'] = [(re.compile(r'private static Image TitleIcon'), 'private static Controls.AppIcon TitleIcon'), (re.compile(r'KillerPDF\.Controls\.PageWindowLayout\.ThemeBrush\((.*)\);'), r'\1 as Brush ?? Brushes.Transparent;')]
 LINES['Controls/DeletePagesDialog.cs'] = [(re.compile(r'new Binding\(nameof\(PageThumbnailVm\.Thumbnail\)\) \{ Source = vm \}'), 'vm, () => vm.Thumbnail')]

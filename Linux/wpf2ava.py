@@ -5,7 +5,7 @@ from xml.dom import minidom
 from xml.sax.saxutils import escape, quoteattr
 SRC=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=os.path.join(SRC,'Linux','gen')
 auto=collections.Counter(); dropped=collections.Counter(); hand=collections.Counter()
-HEAD='xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:KillerFamily.Compat" xmlns:s="using:System.Windows" xmlns:controls="using:KillerPDF.Controls" xmlns:kl="using:KillerFamily.Layout" xmlns:local="using:KillerPDF.Controls" xmlns:icons="using:KillerPDF.Controls" xmlns:kfc="using:KillerFamily.Controls" xmlns:shell="using:KillerPDF.Shell"'
+HEAD='xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:KillerFamily.Compat" xmlns:s="using:System.Windows" xmlns:controls="using:KillerPDF.Controls" xmlns:kl="using:KillerFamily.Layout" xmlns:local="using:KillerPDF.Controls" xmlns:icons="using:KillerPDF.Controls" xmlns:kfc="using:KillerFamily.Controls" xmlns:theme="using:KillerFamily.Theming" xmlns:shell="using:KillerPDF.Shell"'
 TYPES={**{'sys:'+t:'x:'+t for t in('Int32','Single','Byte','Char','Int64','Decimal','TimeSpan','Uri','Object')},'sys:Double':'x:Double','sys:Boolean':'x:Boolean','sys:String':'x:String','Visibility':'s:Visibility','x:Null':'c:NullResource',
  'DropShadowEffect':'DropShadowDirectionEffect','a11y:Glyph':'TextBlock','ContextMenu':'c:ContextMenu','MenuItem':'c:MenuItem','Popup':'c:Popup','Control':'TemplatedControl','Grid':'c:Grid','Canvas':'c:Canvas','Image':'c:Image','kl:UnclippedGrid':'c:Grid','controls:PickerBorder':'controls:PickerBorder','icons:AppIcon':'controls:AppIcon','snap:TabDragPreview':'controls:TabDragPreview'}
 DROP_ATTR={'StrokeEndLineCap','IsReadOnly@ComboBox','IsSelected@ComboBoxItem','controls:ThemeMotif.MotifBrush','IsMoveToPointEnabled','HasDropShadow','OverridesDefaultStyle','PopupAnimation','RenderOptions.EdgeMode','RecognizesAccessKey','po:Freeze','ColorInterpolationMode','SnapsToDevicePixels','AlternationCount','VirtualizingPanel.ScrollUnit','VirtualizingPanel.IsVirtualizing','VirtualizingPanel.VirtualizationMode','TextOptions.TextFormattingMode','TextOptions.TextRenderingMode',
@@ -48,7 +48,7 @@ def val(v):
 def attr(tag,k,v):
     """One WPF attribute -> (name, value) or None when dropped."""
     if k.startswith('xmlns'): return None
-    if k.startswith(('kl:','snap:','theme:Bevel')) and k!='kl:GlyphInk.Center' or k in DROP_ATTR or f'{k}@{tag}' in DROP_ATTR: dropped[k]+=1; return None
+    if k.startswith(('kl:','snap:')) and k!='kl:GlyphInk.Center' or k in DROP_ATTR or f'{k}@{tag}' in DROP_ATTR: dropped[k]+=1; return None
     if v=='{TemplateBinding ToolTip}': dropped['a part repeating its control\'s tooltip']+=1; return None
     auto['attributes']+=1
     v=val(v)

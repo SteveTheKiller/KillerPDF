@@ -16,6 +16,7 @@ public static class LogicalTreeHelper
 public sealed class Cursor : Avalonia.Input.Cursor
 {
     public Cursor(StandardCursorType type) : base(type) { }
+    public Cursor(Avalonia.Media.Imaging.Bitmap picture, PixelPoint hotSpot) : base(picture, hotSpot) { }
     public Cursor(Stream file) : this(Bytes(file)) { }
     private Cursor(byte[] file) : base(new Avalonia.Media.Imaging.Bitmap(new MemoryStream(AsIcon(file))), new PixelPoint(BitConverter.ToUInt16(file, 10), BitConverter.ToUInt16(file, 12))) { }
     private static byte[] Bytes(Stream s) { using var m = new MemoryStream(); s.CopyTo(m); return m.ToArray(); }
@@ -155,11 +156,35 @@ public static class TreeExtensions
         tip.DetachedFromVisualTree += On; return () => tip.DetachedFromVisualTree -= On;
     });
 
+    // The key events already counted. Marked on the event itself, weakly, so a key raised while another is still on its
+    // way can't make the first one count twice, and a finished event isn't kept alive.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<KeyEventArgs, object> Counted = new();
+
+    private static bool First(KeyEventArgs e)
+    {
+        if (Counted.TryGetValue(e, out _)) return false;
+        Counted.Add(e, e);
+        return true;
+    }
+
     /// <summary>Keeps what WPF tracks by itself: the modifiers, the last kind of input, and the window that has the keyboard.</summary>
     internal static void TrackInput()
     {
-        InputElement.KeyDownEvent.AddClassHandler<TopLevel>((top, e) => { Keyboard.Repeating = !Keyboard.Down.Add(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true; Keyboard.Root = top; }, RoutingStrategies.Tunnel, true);
-        InputElement.KeyUpEvent.AddClassHandler<TopLevel>((_, e) => { Keyboard.Down.Remove(e.Key); Keyboard.Modifiers = e.KeyModifiers; }, RoutingStrategies.Tunnel, true);
+        // Keys are read at the first element of their route, once each. A popup drawn in the window (a card, a menu)
+        // starts its route at its own host, not at the window, so a TopLevel handler never saw keys pressed in one, and
+        // a letter after Alt+Space still read as Alt+letter.
+        // The window is taken at every stop: the first one can be a host above any window.
+        InputElement.KeyDownEvent.AddClassHandler<InputElement>((at, e) =>
+        {
+            Keyboard.Root = TopLevel.GetTopLevel(at) ?? Keyboard.Root;
+            if (!First(e)) return;
+            Keyboard.Repeating = !Keyboard.Down.Add(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true;
+        }, RoutingStrategies.Tunnel, true);
+        InputElement.KeyUpEvent.AddClassHandler<InputElement>((_, e) =>
+        {
+            if (!First(e)) return;
+            Keyboard.Down.Remove(e.Key); Keyboard.Modifiers = e.KeyModifiers;
+        }, RoutingStrategies.Tunnel, true);
         InputElement.PointerPressedEvent.AddClassHandler<TopLevel>((top, e) => { Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = false; Keyboard.Root = top; PointerCapture.Remember(e); }, RoutingStrategies.Tunnel, true);
         // Ctrl can go down while another window has the keyboard, so the wheel brings its own.
         InputElement.PointerWheelChangedEvent.AddClassHandler<TopLevel>((_, e) => Keyboard.Modifiers = e.KeyModifiers, RoutingStrategies.Tunnel, true);

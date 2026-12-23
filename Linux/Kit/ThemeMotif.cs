@@ -103,9 +103,10 @@ public sealed class ThemeMotif : AvaloniaObject
     private static void Watch(Avalonia.Controls.Control e, State state)
     {
         void Again() => Repaint(e, state);
-        void Follow() { ThemeManager.ThemeChanged -= Again; Retuned -= Again; ThemeManager.ThemeChanged += Again; Retuned += Again; }
+        void Leave() { ThemeManager.ThemeChanged -= Again; Retuned -= Again; KillerFamily.Accessibility.DesktopContrast.Changed -= Again; }
+        void Follow() { Leave(); ThemeManager.ThemeChanged += Again; Retuned += Again; KillerFamily.Accessibility.DesktopContrast.Changed += Again; }
         e.Loaded += (_, _) => { Follow(); Again(); };
-        e.Unloaded += (_, _) => { ThemeManager.ThemeChanged -= Again; Retuned -= Again; };
+        e.Unloaded += (_, _) => Leave();
         e.LayoutUpdated += (_, _) => Paint(e, state);
         // The app can put its plain brush back over the ink while the border stays where it is, as a document pane does
         // when its tab strip comes or goes. The ink goes on again before the next frame.
@@ -138,7 +139,7 @@ public sealed class ThemeMotif : AvaloniaObject
         if (place == state.Last) return;
         state.Last = place;
         string key = GetBaseBrush(e);
-        if (e.TryFindResource("ThemeMotif") is not true || e.TryFindResource(key) is not SolidColorBrush face || e.TryFindResource("PrimaryBrush") is not SolidColorBrush accent)
+        if (e.TryFindResource("ThemeMotif") is not true || System.Windows.SystemParameters.HighContrast ||e.TryFindResource(key) is not SolidColorBrush face || e.TryFindResource("PrimaryBrush") is not SolidColorBrush accent)
         {
             Restore(e, state);
             return;

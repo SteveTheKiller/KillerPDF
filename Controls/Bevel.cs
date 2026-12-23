@@ -34,6 +34,9 @@ namespace KillerFamily.Theming
             if (!(bool)args.NewValue)
             {
                 target.ClearValue(UIElement.EffectProperty);
+#if !(NET48 || WINDOWS)
+                if (target is TextBlock lettering) Rims.Put(lettering, false);   // Linux draws the bevel as rims, not an effect
+#endif
                 return;
             }
             target.Loaded += Refresh;
@@ -84,13 +87,124 @@ namespace KillerFamily.Theming
 
         private static void Apply(FrameworkElement target)
         {
+#if !(NET48 || WINDOWS)
+            if (target is TextBlock lettering) Rims.Put(lettering, GetEnabled(lettering) && !SystemParameters.HighContrast);
+#else
             double size = target is TextBlock text ? text.FontSize : 14;
             target.Effect = SystemParameters.HighContrast ? null : For(target, size);
+#endif
         }
 
 #if !(NET48 || WINDOWS)
-        /// <summary>Avalonia takes no pixel shaders as effects, so the lettering stays flat.</summary>
+        /// <summary>Avalonia takes no pixel shaders as effects; Rims draws the bevel instead.</summary>
         internal static IEffect? For(Visual visual, double fontSize) => null;
+
+        /// <summary>
+        /// The edges the Windows shader finds, drawn from the letters' own outlines on a layer over the text: inside each
+        /// letter, where the letter moved one device pixel down and right no longer covers, it catches the light; where
+        /// moved up and left no longer covers, the shade.
+        /// </summary>
+        private sealed class Rims : Avalonia.Controls.Control
+        {
+            private readonly TextBlock _text;
+
+            // The edges as last built, and what they were built from: TextBlock makes a new TextLayout whenever its
+            // text, size or width change, so a layout pass anywhere else in the window costs nothing here.
+            private (object? Layout, double Scale, object? Ink) _built;
+            private List<(Avalonia.Media.Geometry Edge, Avalonia.Media.IBrush Color)> _edges = [];
+
+            private Rims(TextBlock text)
+            {
+                _text = text;
+                IsHitTestVisible = false;
+                text.LayoutUpdated += (_, _) => { if (!_on) return; Stay(); if (!Equals(_built, Key())) InvalidateVisual(); };
+            }
+
+            private (object? Layout, double Scale, object? Ink) Key() =>
+                (_text.TextLayout, TopLevel.GetTopLevel(_text)?.RenderScaling ?? 1, (_text.Foreground as Avalonia.Media.ISolidColorBrush)?.Color);
+
+            // The layer is a child of the text itself, so it hides, fades and is covered with it. The window's adorner
+            // layer lies over everything: there the edges showed through cards and stayed after their card had closed.
+            private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TextBlock, Rims> Layers = new();
+            private bool _on;
+
+            internal static void Put(TextBlock text, bool on)
+            {
+                if (!Layers.TryGetValue(text, out var layer))
+                {
+                    if (!on) return;
+                    Layers.Add(text, layer = new Rims(text));
+                }
+                layer._on = on;
+                if (on) { layer.Stay(); return; }
+                ChildrenOf(text).Remove(layer);
+                (layer._edges, layer._built) = ([], default);
+            }
+
+            // Text made of runs drops its children whenever it is arranged, so the layer goes back after each layout.
+            private void Stay()
+            {
+                if (Avalonia.VisualTree.VisualExtensions.GetVisualParent(this) == null) ChildrenOf(_text).Add(this);
+            }
+
+            // The text's own list of children, which Avalonia 12.2 hands out typed as an enumeration.
+            private static Avalonia.Collections.IAvaloniaList<Avalonia.Visual> ChildrenOf(Avalonia.Visual text) =>
+                (Avalonia.Collections.IAvaloniaList<Avalonia.Visual>)Avalonia.VisualTree.VisualExtensions.GetVisualChildren(text);
+
+            public override void Render(Avalonia.Media.DrawingContext context)
+            {
+                var key = Key();
+                if (!Equals(_built, key)) (_edges, _built) = (Build(key.Scale), key);
+                foreach (var (edge, color) in _edges) context.DrawGeometry(color, null, edge);
+            }
+
+            private List<(Avalonia.Media.Geometry, Avalonia.Media.IBrush)> Build(double scale)
+            {
+                var edges = new List<(Avalonia.Media.Geometry, Avalonia.Media.IBrush)>();
+                double pixel = 1 / scale;
+                var down = Avalonia.Matrix.CreateTranslation(pixel, pixel);
+                var up = Avalonia.Matrix.CreateTranslation(-pixel, -pixel);
+                var padding = _text.Padding;
+                double top = padding.Top;
+                foreach (var line in _text.TextLayout.TextLines)
+                {
+                    double x = padding.Left + line.Start;
+                    foreach (var run in line.TextRuns)
+                    {
+                        if (run is Avalonia.Media.TextFormatting.ShapedTextRun shaped
+                            && shaped.Properties.ForegroundBrush is Avalonia.Media.ISolidColorBrush { Color: var color } && color.A > 0)
+                        {
+                            // The run's outline carries its own baseline; runs of other sizes share the line's.
+                            var place = Avalonia.Matrix.CreateTranslation(x, top + line.Baseline - shaped.GlyphRun.BaselineOrigin.Y);
+                            var letters = shaped.GlyphRun.BuildGeometry();
+                            edges.Add(Rim(letters, place, place * down, Lit(color)));
+                            edges.Add(Rim(letters, place, place * up, Shaded(color)));
+                        }
+                        if (run is Avalonia.Media.TextFormatting.DrawableTextRun drawn) x += drawn.Size.Width;
+                    }
+                    top += line.Height;
+                }
+                return edges;
+            }
+
+            // The part of the letters, placed, that the same letters placed one step over don't cover.
+            private static (Avalonia.Media.Geometry, Avalonia.Media.IBrush) Rim(Avalonia.Media.Geometry letters,
+                Avalonia.Matrix place, Avalonia.Matrix moved, Avalonia.Media.Color color)
+            {
+                var here = letters.Clone();
+                here.Transform = new Avalonia.Media.MatrixTransform(place);
+                var there = letters.Clone();
+                there.Transform = new Avalonia.Media.MatrixTransform(moved);
+                return (new Avalonia.Media.CombinedGeometry(Avalonia.Media.GeometryCombineMode.Exclude, here, there),
+                    new Avalonia.Media.Immutable.ImmutableSolidColorBrush(color));
+            }
+
+            private static Avalonia.Media.Color Lit(Avalonia.Media.Color c) => Avalonia.Media.Color.FromArgb(c.A,
+                (byte)(c.R + (255 - c.R) * Light), (byte)(c.G + (255 - c.G) * Light), (byte)(c.B + (255 - c.B) * Light));
+
+            private static Avalonia.Media.Color Shaded(Avalonia.Media.Color c) => Avalonia.Media.Color.FromArgb(c.A,
+                (byte)(c.R * (1 - Shade)), (byte)(c.G * (1 - Shade)), (byte)(c.B * (1 - Shade)));
+        }
 #else
         /// <summary>A frozen bevel one device pixel deep on the visual's monitor.</summary>
         internal static Effect For(Visual visual, double fontSize)

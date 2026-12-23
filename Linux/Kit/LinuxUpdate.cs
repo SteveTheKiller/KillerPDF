@@ -12,7 +12,7 @@ namespace KillerPDF.Services
 
     internal static class LinuxUpdate
     {
-        private const string Repo = "https://packages.killertools.net";
+        private const string Repo = LinuxUpdateRules.Repo;
 
         /// <summary>The release asset an AppImage copy updates to, such as "KillerApp-x86_64.AppImage". Null when the app
         /// ships no AppImage: an AppImage copy then opens the release page like a tarball.</summary>
@@ -62,13 +62,9 @@ namespace KillerPDF.Services
         internal static string Command(LinuxInstall kind, string package)
         {
             if (kind == LinuxInstall.Deb)
-                return (Exists("/etc/apt/sources.list.d/killertools.sources") ? ""
-                    : $"curl -fsSL {Repo}/killertools.gpg | sudo tee /usr/share/keyrings/killertools.gpg > /dev/null && "
-                    + $"curl -fsSL {Repo}/killertools.sources | sudo tee /etc/apt/sources.list.d/killertools.sources > /dev/null && ")
-                    + $"sudo apt update && sudo apt install --only-upgrade {package}";
+                return LinuxUpdateRules.AptCommand(Exists("/etc/apt/sources.list.d/killertools.sources"), package);
             if (Exists("/usr/bin/zypper"))
-                return (Exists("/etc/zypp/repos.d/killertools.repo") ? "" : $"sudo zypper addrepo {Repo}/killertools.repo && ")
-                    + $"sudo zypper refresh && sudo zypper update {package}";
+                return LinuxUpdateRules.ZypperCommand(Exists("/etc/zypp/repos.d/killertools.repo"), package);
             return (Exists("/etc/yum.repos.d/killertools.repo") ? "" : $"sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo {Repo}/killertools.repo && ")
                 + $"sudo dnf upgrade --refresh {package}";
         }
@@ -193,12 +189,21 @@ namespace KillerPDF.Features.About
 {
     internal sealed partial class AboutController
     {
+        private bool _asking;
+
         /// <summary>Takes the update a way other than the download and swap, when this copy can't swap itself: the
         /// package manager's command for a .deb or .rpm, the release page for a tarball. True when it did.</summary>
         /// <param name="startup">The startup prompt: it says "Not now" and carries the box that turns the check off.</param>
         private bool OtherWay(string tag, bool startup)
         {
-            var (kind, package) = LinuxUpdate.DetectAside();
+            // The window keeps answering while the package manager is asked, so the button can be pressed again, or the
+            // window closed to the tray, before there is anything to show.
+            if (_asking) return true;
+            _asking = true;
+            LinuxInstall kind; string? package;
+            try { (kind, package) = LinuxUpdate.DetectAside(); }
+            finally { _asking = false; }
+            if (!_host.Window.IsVisible) return true;
             // After a swap that failed, an AppImage updates through the release page, as a tarball does.
             if (kind == LinuxInstall.AppImage && LinuxUpdate.AppImageAsset != null && !LinuxUpdate.TakeFailedSwap()) return false;
             string heading = string.Format(_host.Loc("Str_About_StartupUpdateHeading"), AppInfo.DisplayName, tag);
