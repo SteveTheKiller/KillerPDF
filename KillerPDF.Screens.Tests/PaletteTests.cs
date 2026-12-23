@@ -15,6 +15,14 @@ namespace KillerPDF.Screens.Tests
         public void FirstAccentMatchesTheWindowsApp(string theme, string accent) =>
             Assert.Equal(accent, Palette.FirstAccent(theme));
 
+        [Fact]
+        public void TheThemesComeInTheOrderOfTheWindowsApp()
+        {
+            string picker = File.ReadAllText(Path.Combine(WordsTests.Repository(), "Controls", "ThemePicker.cs"));
+            string list = Regex.Match(picker, @"Theme\[\] Themes =\s*\[(.*?)\];", RegexOptions.Singleline).Groups[1].Value;
+            Assert.Equal(Regex.Matches(list, @"Theme\.(\w+)").Select(m => m.Groups[1].Value == "SE98" ? "98SE" : m.Groups[1].Value), Palette.Themes);
+        }
+
         /// <summary>A color a screen asks for that a theme lacks stops that screen from opening.</summary>
         [Fact]
         public void EveryThemeHasEveryColorTheScreensAskFor()

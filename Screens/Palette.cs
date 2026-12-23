@@ -12,7 +12,7 @@ namespace KillerPDF.Screens
     {
         /// <summary>In the order of the Windows app's list.</summary>
         internal static readonly string[] Themes =
-            ["Dark", "Light", "Black", "98SE", "Blood", "Greed", "Cyanotic", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning", "TrashPolka"];
+            ["Dark", "Light", "Black", "98SE", "TrashPolka", "Blood", "Greed", "Cyanotic", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning"];
 
         internal static readonly string[] Accents = ["Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Magenta"];
 
