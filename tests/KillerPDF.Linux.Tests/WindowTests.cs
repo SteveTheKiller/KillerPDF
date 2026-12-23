@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using KillerFamily.Accessibility;
+using KillerFamily.Shell;
 using KillerFamily.Windowing;
 using KillerPDF.Shell;
 using Avalonia.VisualTree;
@@ -178,6 +179,29 @@ namespace KillerPDF.Linux.Tests
             while (!File.Exists(Path.Combine(folder, "KillerPDF.sln"))) folder = Path.GetDirectoryName(folder) ?? throw new DirectoryNotFoundException("KillerPDF.sln");
             Assert.Contains("KillerFamily.Accessibility.DesktopMotion.Watch();", File.ReadAllText(Path.Combine(folder, "Linux", "App.cs")));
         }
+
+        // The pictures are those of the Windows tray card's Open and Exit tiles.
+        [Fact]
+        public void EveryRowOfTheTrayMenuHasItsPicture() => Run(() =>
+        {
+            var window = new AppWindow { Width = 200, Height = 100 };
+            var tray = CloseToTray.Attach(window, "KillerPDF", key => key, () => true);
+            window.Show();
+            CloseToTray.Changed(true);   // a test has no desktop to say that it shows icons
+            try
+            {
+                Assert.True(tray.HideToTray(new()));
+                var rows = TrayIcon.GetIcons(Application.Current!)![0].Menu!.Items.OfType<NativeMenuItem>().ToArray();
+                Assert.Equal(["Str_Tray_Open", "Str_Tray_Exit"], rows.Select(row => row.Header));
+                Assert.All(rows, row => Assert.NotNull(row.Icon));
+                Assert.Equal([TrayPictures.Get("\uE8A7", true), TrayPictures.Get("\uE7E8", true)], rows.Select(row => row.Icon));
+            }
+            finally
+            {
+                CloseToTray.Changed(false);
+                tray.Exit();
+            }
+        });
 
         /// <summary>The pointer leaves whatever it was over and comes back, as a hand does.</summary>
         private static void Hover(Window window)

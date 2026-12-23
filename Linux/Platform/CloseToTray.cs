@@ -72,7 +72,7 @@ internal sealed partial class CloseToTray
         }
     }
 
-    private static void Changed(bool available)
+    internal static void Changed(bool available)
     {
         Available = available;
         if (available) return;
@@ -122,7 +122,8 @@ internal sealed partial class CloseToTray
     /// <summary>False when the desktop took no icon.</summary>
     private bool ShowIcon()
     {
-        _icon ??= new KeptTrayIcon(_appName, new Uri("avares://KillerPDF/Resources/kp-icon.png"), ShowAll, () => { if (Open.Count > 0) Open[0].Exit(); });
+        _icon ??= new KeptTrayIcon(_appName, new Uri("avares://KillerPDF/Resources/kp-icon.png"), ShowAll, () => { if (Open.Count > 0) Open[0].Exit(); },
+            openGlyph: "\uE8A7", exitGlyph: "\uE7E8");   // the ones on the Windows card's tiles
         return _icon.Show(string.Format(_loc("Str_Tray_Open"), _appName), _loc("Str_Tray_Exit"));
     }
 
