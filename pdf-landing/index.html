@@ -437,8 +437,8 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 </div>
 <div class="lin-term">
 <button class="lin-copy" type="button" data-i18n="lin_copy">Copy</button>
-<pre><code><span class="p">$ </span>curl -fsSL https://packages.killertools.net/killertools.gpg | sudo tee /usr/share/keyrings/killertools.gpg &gt; /dev/null
-<span class="p">$ </span>curl -fsSL https://packages.killertools.net/killertools.sources | sudo tee /etc/apt/sources.list.d/killertools.sources &gt; /dev/null
+<pre><code><span class="p">$ </span>sudo wget -nv -NP /usr/share/keyrings https://packages.killertools.net/killertools.gpg
+<span class="p">$ </span>sudo wget -nv -NP /etc/apt/sources.list.d https://packages.killertools.net/killertools.sources
 <span class="p">$ </span>sudo apt update
 <span class="p">$ </span>sudo apt install killerpdf</code></pre>
 <pre hidden><code><span class="p">$ </span>sudo curl -fsSL -o /etc/yum.repos.d/killertools.repo https://packages.killertools.net/killertools.repo
