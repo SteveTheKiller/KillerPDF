@@ -36,6 +36,17 @@ namespace KillerPDF.Screens.Tests
             }
         }
 
+        // Google Play sells the app that GitHub gives away, and both say the same about themselves.
+        [Fact]
+        public void NoPhoneTextSaysThatTheAppIsFree()
+        {
+            string[] free = ["free", "مجاني", "বিনামূল্যে", "bezplatn", "kostenlos", "gratis", "gratuit", "رایگان", "חינמי", "निःशुल्क", "मुफ़्त",
+                "ingyen", "無料", "тегін", "무료", "darmow", "bezpłatn", "бесплатн", "brezplač", "kostnadsfri", "ücretsiz", "безкоштовн", "ایک مفت", "miễn phí", "免费", "免費"];
+            var said = Directory.GetFiles(Path.Combine(Repository(), "Screens", "Strings"), "*.xaml")
+                .SelectMany(file => Texts(file).Where(t => free.Any(word => t.Value.Contains(word, StringComparison.OrdinalIgnoreCase))).Select(t => Path.GetFileName(file) + " " + t.Key)).ToList();
+            Assert.True(said.Count == 0, $"{said.Count}: {string.Join(", ", said)}");
+        }
+
         [Theory]
         [InlineData(1, 1, "1 match on 1 page")]
         [InlineData(3, 1, "3 matches on 1 page")]
