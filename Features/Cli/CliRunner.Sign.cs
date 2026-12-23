@@ -164,11 +164,8 @@ namespace KillerPDF.Features
                 if (string.IsNullOrWhiteSpace(signer)) signer = certificate.Subject;
                 string template = options.TryGetValue("--appearance-text", out string? custom) && custom.Length > 0
                     ? custom.Replace("\\n", "\n", StringComparison.Ordinal) : DefaultSignAppearanceText;
-                string text = template
-                    .Replace("{name}", signer, StringComparison.OrdinalIgnoreCase)
-                    .Replace("{date}", DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), StringComparison.OrdinalIgnoreCase)
-                    .Replace("{reason}", reason ?? string.Empty, StringComparison.OrdinalIgnoreCase)
-                    .Replace("{location}", location ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+                string text = SignatureFace.Words(template, signer,
+                    DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), reason, location);
                 appearance = new PdfSigner.VisibleSignatureInfo(pageNumber - 1, left, bottom, width, height, fontSize, text);
             }
 

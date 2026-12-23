@@ -551,6 +551,28 @@ public sealed class CliExitCodeTests : IDisposable
             Path.Combine(folder, "none.json")));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AVisibleSignatureLeavesOutTheReasonAndPlaceItDoesNotHave(bool given)
+    {
+        using var key = System.Security.Cryptography.RSA.Create(2048);
+        using var certificate = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=Command Signer", key,
+            System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1)
+            .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+        string pfx = Path.Combine(folder, "key.pfx"), signed = Path.Combine(folder, "signed.pdf");
+        File.WriteAllBytes(pfx, certificate.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pfx));
+        string[] command = ["--sign", Blank("sign.pdf"), signed, "--pfx", pfx, "--appearance", "1", "--width", "120"];
+        Assert.Equal(0, Run(given ? [.. command, "--reason", "Approved", "--location", "Home"] : command));
+        // The appearance's text is written as it is.
+        string written = Encoding.Latin1.GetString(File.ReadAllBytes(signed));
+        Assert.Contains("(Digitally signed by Command Signer) Tj", written);
+        Assert.Equal(given, written.Contains("(Reason: Approved) Tj"));
+        Assert.Equal(given, written.Contains("(Location: Home) Tj"));
+        Assert.Equal(given, written.Contains("(Reason:"));
+        Assert.Equal(given, written.Contains("(Location:"));
+    }
+
     [Fact]
     public void PrintWithAnUnusableDuplexIsBadUsage()
     {

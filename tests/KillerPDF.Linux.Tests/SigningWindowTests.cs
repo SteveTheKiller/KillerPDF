@@ -207,6 +207,12 @@ namespace KillerPDF.Linux.Tests
             using var certificate = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=Look Signer", key,
                 System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1)
                 .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+            // Without a reason and a place, only their lines are left out.
+            var text = second.GetVisualDescendants().OfType<TextBox>().Single(b => b.AcceptsReturn);
+            text.Text = "By {name}\nReason: {reason}\nLocation: {location}\nSigned in {location}";
+            Assert.True(second.TryBuildVisibleAppearance(certificate, out var bare));
+            Assert.Equal("By Look Signer\nSigned in", bare!.Text);
+            text.Text = "Signed: {name}";
             Assert.True(second.TryBuildVisibleAppearance(certificate, out var visible));
             Assert.Equal((0, 36d, 36d, 240d, 60d), (visible!.PageIndex, Math.Round(visible.Left, 3), Math.Round(visible.Bottom, 3), Math.Round(visible.Width, 3), Math.Round(visible.Height, 3)));
             string source = Path.Combine(Folder, "look.pdf"), signed = Path.Combine(Folder, "look-signed.pdf");

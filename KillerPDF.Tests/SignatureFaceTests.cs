@@ -107,6 +107,17 @@ public sealed class SignatureFaceTests
         Assert.False(Seen(text).AsSpan().SequenceEqual(Seen(text.Replace("Last", "----"))));
     }
 
+    [Theory]
+    [InlineData("By {name}\nDate: {date}\nReason: {reason}\nLocation: {location}", "", " ", "By Ann\nDate: today")]
+    [InlineData("By {name}\nReason: {reason}\nLocation: {location}", "Approved", null, "By Ann\nReason: Approved")]
+    [InlineData("理由：{reason}\nMotif : {reason}\n{location}\nBy {name}", null, null, "By Ann")]
+    [InlineData("Approved in {location}\nReason: {reason} by {name}\nReason: none {reason}", null, null, "Approved in\nReason:  by Ann\nReason: none")]
+    [InlineData("Note:\n\nBy {NAME}", null, null, "Note:\n\nBy Ann")]
+    [InlineData("Reason: {reason}", "{name}", null, "Reason: {name}")]
+    [InlineData("Reason: {reason}", null, null, "")]
+    public void ALineWithNothingButItsLabelIsLeftOut(string template, string? reason, string? location, string shown) =>
+        Assert.Equal(shown, SignatureFace.Words(template, "Ann", "today", reason, location));
+
     [Fact]
     public void AHandwrittenSignatureNeedsNoWords()
     {

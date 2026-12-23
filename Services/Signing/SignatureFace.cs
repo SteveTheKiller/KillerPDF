@@ -95,6 +95,34 @@ namespace KillerPDF.Services.Signing
             }
         }
 
+        // ---- What it says ----
+
+        /// <summary>The text with its placeholders filled in. A line that would show nothing but a label, such as
+        /// "Reason:" with no reason, is left out. One with other words stays.</summary>
+        internal static string Words(string template, string name, string date, string? reason, string? location)
+        {
+            var values = new (string Mark, string Value)[]
+                { ("{name}", name.Trim()), ("{date}", date.Trim()), ("{reason}", reason?.Trim() ?? ""), ("{location}", location?.Trim() ?? "") };
+            var lines = new List<string>();
+            foreach (string line in template.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
+            {
+                var shown = new StringBuilder();
+                bool filled = false, empty = false;
+                for (int at = 0; at < line.Length;)
+                {
+                    var (mark, value) = values.FirstOrDefault(v => string.Compare(line, at, v.Mark, 0, v.Mark.Length, StringComparison.OrdinalIgnoreCase) == 0);
+                    if (mark is null) { shown.Append(line[at++]); continue; }
+                    shown.Append(value);
+                    if (value.Length > 0) filled = true; else empty = true;
+                    at += mark.Length;
+                }
+                string left = shown.ToString().TrimEnd();
+                if (empty && !filled && (left.Length == 0 || left[^1] is ':' or '\uFF1A')) continue;
+                lines.Add(empty ? left : shown.ToString());
+            }
+            return string.Join("\n", lines);
+        }
+
         // ---- What it looks like ----
 
         /// <summary>The drawing for a part of a page, turned onto the page's own space, so it is upright however the

@@ -126,14 +126,8 @@ namespace KillerPDF.Screens
 
         /// <summary>The words that show in a visible signature, as the Windows app writes them, without the
         /// lines that would be empty.</summary>
-        internal static string Shown(string template, string name, DateTimeOffset when, string? reason, string? location)
-        {
-            var lines = template.Replace("\r", "").Split('\n')
-                .Where(l => !(l.Contains("{reason}") && Blank(reason) == null) && !(l.Contains("{location}") && Blank(location) == null))
-                .Select(l => l.Replace("{name}", name).Replace("{date}", when.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
-                    .Replace("{reason}", reason?.Trim()).Replace("{location}", location?.Trim()));
-            return string.Join("\n", lines);
-        }
+        internal static string Shown(string template, string name, DateTimeOffset when, string? reason, string? location) =>
+            SignatureFace.Words(template, name, when.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), reason, location);
 
         /// <summary>The signatures and empty signature fields in the file, each with its state in words keys,
         /// as the Windows app's panel shows them. Trust comes from the system's own roots; nothing is fetched.</summary>

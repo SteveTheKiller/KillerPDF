@@ -681,11 +681,8 @@ namespace KillerPDF
         private static string SignerName(X509Certificate2 certificate) =>
             certificate.GetNameInfo(X509NameType.SimpleName, false) is { Length: > 0 } name ? name : certificate.Subject;
 
-        private string ExpandAppearanceText(string template, string signerName) => template
-            .Replace("{name}", signerName, StringComparison.OrdinalIgnoreCase)
-            .Replace("{date}", DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), StringComparison.OrdinalIgnoreCase)
-            .Replace("{reason}", _reasonBox.Text ?? "", StringComparison.OrdinalIgnoreCase)
-            .Replace("{location}", _locationBox.Text ?? "", StringComparison.OrdinalIgnoreCase);
+        private string ExpandAppearanceText(string template, string signerName) => SignatureFace.Words(template, signerName,
+            DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), _reasonBox.Text, _locationBox.Text);
 
         private static bool TryNumber(TextBox box, out double value) =>
             double.TryParse(box.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out value) && double.IsFinite(value);
