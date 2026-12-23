@@ -24,7 +24,8 @@ KillerPDF is a free, open-source PDF editor for Windows, Linux and Android. Read
 - Export to Word, Excel, PowerPoint, HTML, Markdown, text, JSON, EPUB or page images, and review detected tables before they go to XLSX or CSV. Convert Word and Excel files to PDF.
 - Create and fill forms, recognize fields, flatten forms, and exchange form data and comments through FDF or XFDF.
 - Redact by area, text search or sensitive-data pattern, verify the result, and save a separate redacted copy.
-- Protect copies with passwords or certificate recipients. Sign PDFs and inspect signature integrity, certificate chains, timestamps and later changes.
+- Protect copies with passwords or certificate recipients. Sign PDFs with a visible signature you drag into place on the page, certify or lock them, and inspect signature integrity, certificate chains, timestamps and later changes.
+- Comment under your user name, another name, or no name at all.
 - Check documents with Preflight, including PDF/UA-1 and PDF/UA-2 accessibility checks. Repeat work with guided tasks, macros, watched folders, data merge and the command line.
 - View pages color-managed on monitors with a color profile, proof a document against a printer profile, and print with a printer profile.
 - Preview PDFs in File Explorer and classic Outlook with an installed copy, with scrolling, zoom and a button that opens the file in KillerPDF.
