@@ -10,7 +10,9 @@ param(
     [string]$OutputDir,
     # Where the build goes. Nothing is left in the repository except the finished file.
     [string]$WorkDir = (Join-Path ([IO.Path]::GetTempPath()) 'KillerPDF-deb'),
-    [string]$Python = 'python'
+    [string]$Python = 'python',
+    # Packs the AppDir that build-appimage.ps1 just left in WorkDir instead of building the app again.
+    [switch]$PackOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,7 +27,7 @@ function ConvertTo-WslPath([string]$Path) {
 }
 
 # The package and the AppImage hold the same files.
-& (Join-Path $PSScriptRoot 'build-appimage.ps1') -Configuration $Configuration -WorkDir $WorkDir -Python $Python -AppDirOnly
+if (-not $PackOnly) { & (Join-Path $PSScriptRoot 'build-appimage.ps1') -Configuration $Configuration -WorkDir $WorkDir -Python $Python -AppDirOnly }
 $appDir = Join-Path $WorkDir 'AppDir'
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $appDir 'usr\lib\killerpdf\KillerPDF.dll')).ProductVersion
 

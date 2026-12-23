@@ -37,16 +37,17 @@ namespace KillerPDF.Tests
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Strings", "en-US.xaml"))) dir = dir.Parent;
             string script = File.ReadAllText(Path.Combine(dir!.FullName, "release.ps1"));
+            string steps = File.ReadAllText(Path.Combine(dir.FullName, "build", "kit", "ReleaseSteps.ps1"));
 
-            int dryRunStop = script.IndexOf("DryRun: stopping before tag and release", StringComparison.Ordinal);
-            Assert.True(dryRunStop > 0, "the DryRun stop marker moved");
+            int dryRunStop = script.IndexOf("Stop-Rehearsal -Name", StringComparison.Ordinal);
+            Assert.True(dryRunStop > 0, "the place where a rehearsal stops moved");
             string beforeStop = script[..dryRunStop];
-            Assert.DoesNotContain("git push", beforeStop, StringComparison.Ordinal);
-            Assert.DoesNotContain("merge-upstream", beforeStop, StringComparison.Ordinal);
-            Assert.DoesNotContain("gh release create", beforeStop, StringComparison.Ordinal);
+            foreach (string change in new[] { "git push", "Publish-Commits", "merge-upstream", "gh release create", "New-GitHubRelease" })
+                Assert.DoesNotContain(change, beforeStop, StringComparison.Ordinal);
             // The unit tests run from the local test.ps1, not from release.ps1 (eb386f6).
-            foreach (string check in new[] { "git ls-remote --tags origin", "-PreflightOnly" })
+            foreach (string check in new[] { "Assert-ReleaseRepository", "-PreflightOnly" })
                 Assert.Contains(check, beforeStop, StringComparison.Ordinal);
+            Assert.Contains("git ls-remote --tags origin", steps, StringComparison.Ordinal);
         }
 
         [Fact]

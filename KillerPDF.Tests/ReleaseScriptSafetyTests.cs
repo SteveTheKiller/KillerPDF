@@ -10,16 +10,18 @@ public sealed class ReleaseScriptSafetyTests
     {
         string root = FindRepositoryRoot();
         string script = File.ReadAllText(Path.Combine(root, "release.ps1"));
+        string steps = File.ReadAllText(Path.Combine(root, "build", "kit", "ReleaseSteps.ps1"));
         string packageScript = File.ReadAllText(Path.Combine(root, "build", "build-portable.ps1"));
 
-        Assert.Contains("$SkipSign -and -not $DryRun", script, StringComparison.Ordinal);
+        Assert.Contains("Assert-ReleaseOptions -DryRun:$DryRun -SkipSign:$SkipSign", script, StringComparison.Ordinal);
+        Assert.Contains("$SkipSign -and -not $DryRun", steps, StringComparison.Ordinal);
         Assert.Contains("foreach ($auditProject in @($proj, $engineProject, $linuxProject))", script,
             StringComparison.Ordinal);
         Assert.Contains("dotnet list $auditProject package --vulnerable --include-transitive", script,
             StringComparison.Ordinal);
-        Assert.Contains("throw \"Package vulnerability audit failed to run for $auditProject.\"", script,
+        Assert.Contains("Fail \"The package vulnerability check could not run for $auditProject.\"", script,
             StringComparison.Ordinal);
-        Assert.Contains("throw \"Vulnerable packages were found in $auditProject. Update them before releasing.\"", script,
+        Assert.Contains("Fail \"$auditProject has a package with a known vulnerability. Update it first.\"", script,
             StringComparison.Ordinal);
         Assert.Contains("Assert-ReleaseArtifactVersion", script, StringComparison.Ordinal);
         Assert.Contains("Get-AuthenticodeSignature", script, StringComparison.Ordinal);
@@ -31,9 +33,9 @@ public sealed class ReleaseScriptSafetyTests
         Assert.DoesNotContain("ArgumentList '--version'", script, StringComparison.Ordinal);
         Assert.Contains("KillerPDF-$Version-src.zip", script, StringComparison.Ordinal);
         Assert.Contains("SHA256SUMS.txt does not match", script, StringComparison.Ordinal);
-        // The fork sync now runs only in the publish phase, after DryRun has already stopped.
+        // The fork sync runs only after a rehearsal has already stopped.
         Assert.True(script.IndexOf("merge-upstream", StringComparison.Ordinal)
-            > script.IndexOf("DryRun: stopping before tag and release", StringComparison.Ordinal));
+            > script.IndexOf("Stop-Rehearsal -Name", StringComparison.Ordinal));
         Assert.Contains("Join-Path ([IO.Path]::GetTempPath()) ('KillerPDF-install-smoke-'", packageScript,
             StringComparison.Ordinal);
         Assert.DoesNotContain("Join-Path $artifactRoot ('install-smoke-'", packageScript,

@@ -6,7 +6,7 @@ ReadyToRun transformation, finishes first. Each signature is verified before rep
 Signed repacking rejects missing, unsigned, catalog-only, or invalid owned binaries
 before regenerating payload.manifest from final bytes. Third-party signatures are preserved.
 Final release validation also checks those three files extracted from each public
-executable, including PublishOnly mode, and from the isolated installed copy.
+executable, also with -ReuseDryRun, and from the isolated installed copy.
 
 The payload build and final portable/installed checks run --startup-smoke instead of
 --version. This constructs the real MainWindow, including SetTool(Select) and
@@ -57,9 +57,9 @@ script has no reusable record. An unsigned dry run cannot authorize reuse.
 
 The same run builds the Linux `.deb`, `.rpm`, `.tar.gz` and AppImage into the publish folder, and
 `Linux/test-packages.sh` checks the first three. That needs Python on the PATH and WSL with
-`squashfs-tools`, `dpkg`, `binutils`, `rpm` and `cpio`; the script checks for them before
-it builds or signs anything. The Linux packages carry no Authenticode signature. Their hashes
-are in `SHA256SUMS.txt` and in the dry-run record.
+`squashfs-tools`, `dpkg`, `binutils`, `rpm` and `cpio`; the script checks for Python and the
+first three before it builds or signs anything. The Linux packages carry no Authenticode
+signature. Their hashes are in `SHA256SUMS.txt` and in the dry-run record.
 
 Desktop CLI tests use the newly built installer payload's `KillerPDF.App.exe`, selected
 through `KILLERPDF_CLI_TEST_EXE`, instead of a leftover development EXE. The release runner
@@ -68,25 +68,23 @@ environment afterward. The main-PC suite excludes the four known window-opening 
 groups; those remain owned-VM checks. Direct CLI test runs may select a fresh payload with
 the same environment variable or use a current ordinary Release build.
 
-After a successful dry run, keep the source commit and all outputs unchanged, synchronize
-that commit with origin/main, and publish with:
+After a successful dry run, keep the source commit and all outputs unchanged and publish with:
 
 ```powershell
 .\release.ps1 -ReuseDryRun -SkipStoreSubmission
 ```
 
-`ReuseDryRun` implies `PublishOnly`. It skips building, signing, startup/install smoke tests
-and both unit suites only after checking the recorded source commit, version and exact
-package, source archive, checksum and TRX hashes. Empty, skipped, failing or interrupted
+`ReuseDryRun` skips building, signing and the startup and install smoke tests only after
+checking the recorded source commit, version and exact package, source archive, checksum
+and TRX hashes. Empty, skipped, failing or interrupted
 validation is refused. Current dependency audits, package versions, outer/embedded
 signatures, checksums, clean-tree and remote-state gates still run. The engine site facts
 use the retained engine results. A second identity check runs before publishing.
 
 `SkipStoreSubmission` skips both Store API preflight and submission. The Store installer
 is still built, verified and attached to the GitHub release for a later Store submission.
-Without this option, both Store steps retain their normal behavior. `PublishOnly` alone
-continues to run tests. Starting another non-reuse release attempt invalidates the earlier
-record until a new full dry run succeeds.
+Without this option, both Store steps retain their normal behavior. Starting another
+non-reuse release attempt invalidates the earlier record until a new full dry run succeeds.
 
 Offline regression checks use fresh scratch directories and never publish:
 

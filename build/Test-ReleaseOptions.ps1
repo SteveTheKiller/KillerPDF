@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+#Requires -Version 7
 param([Parameter(Mandatory)][string]$EvidenceRoot,[switch]$RequireStore,[switch]$Preview)
 # Execute the real release entry point against synthetic packages. Only external command,
 # signing API and network boundaries are modeled. No actual publishing command can run.
@@ -8,14 +8,16 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $repository=Split-Path -Parent $PSScriptRoot
 if(Test-Path -LiteralPath $EvidenceRoot){throw 'Use a fresh evidence directory.'}
 $root=Join-Path $EvidenceRoot 'fixture'
-foreach($directory in @('build','store','engine/KillerPdf.Engine','pdf-landing/engine','validation/benchmarks/1.9.1','bin/Release/net10.0-windows/publish/release-validation')){
+foreach($directory in @('build/kit','store','engine/KillerPdf.Engine','pdf-landing/engine','validation/benchmarks/1.9.1','bin/Release/net10.0-windows/publish/release-validation')){
     [IO.Directory]::CreateDirectory((Join-Path $root $directory))|Out-Null
 }
 foreach($name in @('release.ps1','KillerPDF.csproj','CHANGELOG.md','README.md','store/KillerPDF-Store-listing.csv','store/Submit-StoreRelease.ps1',
-    'engine/KillerPdf.Engine/KillerPdf.Engine.csproj','build/release-validation.ps1','build/payload-security.ps1','build/Update-EngineSiteFacts.ps1','build/Test-GuiStartup.ps1')){
+    'engine/KillerPdf.Engine/KillerPdf.Engine.csproj','build/kit/ReleaseSteps.ps1','build/release-validation.ps1','build/payload-security.ps1','build/Update-EngineSiteFacts.ps1','build/Test-GuiStartup.ps1','pdf-landing/engine/engine-site-facts.js')){
     Copy-Item -LiteralPath (Join-Path $repository $name) -Destination (Join-Path $root $name)
 }
 Get-ChildItem -LiteralPath (Join-Path $repository 'pdf-landing') -File|Where-Object{$_.Extension -in @('.html','.js')}|Copy-Item -Destination (Join-Path $root 'pdf-landing')
+# The pages release.ps1 asks git for, because it rewrites them.
+$global:releaseFactPages=@('README.md','pdf-landing/kp-i18n.js','pdf-landing/engine/engine-site-facts.js')+@(Get-ChildItem -LiteralPath (Join-Path $root 'pdf-landing') -Filter '*.html'|ForEach-Object{"pdf-landing/$($_.Name)"})
 # Release metadata is fixture data, independent of the next development version.
 [IO.File]::WriteAllText((Join-Path $root 'KillerPDF.csproj'),'<Project><PropertyGroup><Version>1.9.2</Version><ReleaseDate>2026-11-02</ReleaseDate></PropertyGroup><PropertyGroup /></Project>')
 [IO.File]::WriteAllText((Join-Path $root 'engine/KillerPdf.Engine/KillerPdf.Engine.csproj'),'<Project><PropertyGroup><Version>1.9.2</Version></PropertyGroup></Project>')
@@ -62,8 +64,10 @@ function global:git {
     if($command -like 'symbolic-ref *'){return 'refs/remotes/origin/main'}
     if($command -eq 'rev-parse --abbrev-ref HEAD'){return 'main'}
     if($command -like 'rev-parse *'){return '1111111111111111111111111111111111111111'}
+    if($command -like 'ls-files -- README.md *'){return $global:releaseFactPages}
     if($command -match 'ls-files'){return 'engine/Fixture.cs'}
-    if($command -like 'status *' -or $command -like 'fetch *' -or $command -like 'ls-remote --tags *' -or $command -like 'tag --list *'){return}
+    if($command -like 'show -s *'){return 'A fixture commit'}
+    if($command -like 'status *' -or $command -like 'fetch *' -or $command -like 'rev-list *' -or $command -like 'ls-remote --tags *' -or $command -like 'tag --list *'){return}
     if($args[0] -in @('add','commit','push','tag')){$global:releaseOptionEvents.Add('git '+$command);return}
     throw 'Unexpected offline git command.'
 }
@@ -87,6 +91,7 @@ function global:Start-Process {throw 'The reusable release reran a startup or in
 function global:Invoke-WebRequest {$global:releaseOptionEvents.Add('store-network');throw 'Store network boundary reached.'}
 function global:Invoke-RestMethod {$global:releaseOptionEvents.Add('store-network');throw 'Store network boundary reached.'}
 $options=@{ReuseDryRun=$true;SkipStoreSubmission=(!$RequireStore);DryRun=[bool]$Preview}
+# release.ps1 writes its error and ends with an exit code, so both are read here.
 $failure=$null
 $previousTemp=$env:TEMP
 $env:TEMP=$EvidenceRoot
@@ -95,8 +100,11 @@ foreach($name in @('KILLER_STORE_TENANT_ID','KILLER_STORE_CLIENT_ID','KILLER_STO
     $previousSettings[$name]=[Environment]::GetEnvironmentVariable($name,'Process')
     [Environment]::SetEnvironmentVariable($name,'offline-fixture','Process')
 }
-try {& (Join-Path $root 'release.ps1') @options}
-catch {$failure=$_}
+try {
+    $said=(& (Join-Path $root 'release.ps1') @options 6>&1|Out-String)
+    if($LASTEXITCODE -ne 0){$failure=[regex]::Match($said,'(?s)ERROR: .*').Value}
+}
+catch {$failure=$_.Exception.Message}
 finally {
     $env:TEMP=$previousTemp
     foreach($name in $previousSettings.Keys){[Environment]::SetEnvironmentVariable($name,$previousSettings[$name],'Process')}
@@ -105,7 +113,7 @@ $events=@($global:releaseOptionEvents)
 [IO.File]::WriteAllLines((Join-Path $EvidenceRoot 'boundary-events.txt'),[string[]]$events)
 if($RequireStore){
     if(!$failure -or @($events|Where-Object{$_ -like 'gh *' -or $_ -like 'git push *'}).Count){throw 'Default Store preflight did not stop before simulated publication.'}
-    if($failure.Exception.Message -notmatch 'Store (credential|network)'){throw $failure}
+    if($failure -notmatch 'Store (credential|network)'){throw $failure}
     Write-Output 'PASS Store preflight remains enabled by default.'
 }elseif($Preview){
     if($failure){throw $failure}

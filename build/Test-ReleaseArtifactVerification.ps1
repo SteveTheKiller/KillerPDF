@@ -6,7 +6,7 @@ param([Parameter(Mandatory)][string]$EvidenceRoot,
 
 # Exercise the final release gate offline. No release entry point or package is run.
 # Only Windows signature API results are modeled. Version reads, embedded ZIP inspection,
-# the actual shared gate invocation and checksum commands run on synthetic packages.
+# the actual shared gate invocation and the checksum functions run on synthetic packages.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $repository = Split-Path -Parent $PSScriptRoot
@@ -61,7 +61,7 @@ $parseErrors = $null
 $ast = [Management.Automation.Language.Parser]::ParseFile($releasePath, [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count -gt 0) { throw 'Release script has syntax errors.' }
 $definitions = [Collections.Generic.List[string]]::new()
-foreach ($name in @('Assert-ReleaseArtifactVersion', 'Test-ReleaseArtifacts')) {
+foreach ($name in @('Assert-ReleaseArtifactVersion', 'Test-ReleaseArtifacts', 'Get-ReleaseChecksumLines', 'Assert-ReleaseChecksums')) {
     $function = $ast.Find({ param($node)
         $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name
     }, $false)
@@ -102,10 +102,8 @@ $Version = '1.9.0'
 $SkipSign = $false
 $ReuseDryRun = $false
 if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
-    $publishDir = $fixtureRoot
     $srcPath = Join-Path $fixtureRoot 'KillerPDF-1.9.0-src.zip'
     [IO.File]::Copy($zip, $srcPath)
-    $srcZip = Get-Item -LiteralPath $srcPath
     $linuxDeb = Join-Path $fixtureRoot 'KillerPDF-linux-amd64.deb'
     $linuxRpm = Join-Path $fixtureRoot 'KillerPDF-linux-x86_64.rpm'
     $linuxTgz = Join-Path $fixtureRoot 'KillerPDF-linux-x86_64.tar.gz'
@@ -113,10 +111,11 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
     $androidApk = Join-Path $fixtureRoot 'KillerPDF.apk'
     foreach ($file in @($linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk)) { [IO.File]::WriteAllText($file, 'fixture ' + $file) }
     $sumsFile = Join-Path $fixtureRoot 'SHA256SUMS.txt'
-    $PublishOnly = $Mode -ne 'checksum-create'
-    if ($PublishOnly) {
+    $downloads = [string[]]@($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk, $srcPath)
+    $existing = $Mode -ne 'checksum-create'
+    if ($existing) {
         # The Linux AppImage update takes only a signed list that names its release.
-        $seed = @(if ($Mode -ne 'checksum-missing-version') { "Version  $Version" }) + @(foreach ($file in @($installerExe, $portableExe, $storeExe, $linuxDeb, $linuxRpm, $linuxTgz, $linuxAppImage, $androidApk, $srcPath)) {
+        $seed = @(if ($Mode -ne 'checksum-missing-version') { "Version  $Version" }) + @(foreach ($file in $downloads) {
             if ($Mode -eq 'checksum-missing-store' -and $file -eq $storeExe) { continue }
             if ($Mode -eq 'checksum-missing-linux' -and $file -eq $linuxDeb) { continue }
             [IO.Path]::GetFileName($file) + '  ' + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
@@ -133,38 +132,31 @@ if ($Mode.StartsWith('checksum-', [StringComparison]::Ordinal)) {
             throw 'Replaced Store fixture no longer has the same version.'
         }
     }
-    $assignments = @($ast.FindAll({ param($node)
-        $node -is [Management.Automation.Language.AssignmentStatementAst] -and
-        $node.Left.Extent.Text -in @('$portableHash', '$installerHash', '$storeHash', '$debHash', '$rpmHash', '$tgzHash', '$appImageHash', '$apkHash', '$sumsPath')
-    }, $true) | Sort-Object { $_.Extent.StartOffset })
-    foreach ($assignment in $assignments) { . ([scriptblock]::Create($assignment.Extent.Text)) }
-    $checksum = $ast.Find({ param($node)
-        $node -is [Management.Automation.Language.IfStatementAst] -and
-        $node.Clauses[0].Item1.Extent.Text -like '*$PublishOnly*Test-Path*$sumsPath*'
-    }, $true)
-    if ($null -eq $checksum) { throw 'Shared checksum creation/verification command is missing.' }
     $observed = ''
-    try { . ([scriptblock]::Create($checksum.Extent.Text)) }
+    try {
+        if ($existing) { Assert-ReleaseChecksums $sumsFile $Version $downloads }
+        else { [IO.File]::WriteAllLines($sumsFile, [string[]]@(Get-ReleaseChecksumLines $Version $downloads), [Text.UTF8Encoding]::new($false)) }
+    }
     catch { $observed = $_.Exception.Message }
     [IO.File]::WriteAllText((Join-Path $evidence 'observed.txt'), $observed)
     if ($Mode -eq 'checksum-unchanged-store') {
         if ($observed) { throw "Valid existing checksums were rejected: $observed" }
         if ((Get-FileHash -LiteralPath $sumsFile -Algorithm SHA256).Hash -ne
             (Get-FileHash -LiteralPath (Join-Path $evidence 'baseline-sums.txt') -Algorithm SHA256).Hash) {
-            throw 'PublishOnly rewrote the valid checksum file.'
+            throw 'The release rewrote the valid checksum file.'
         }
     } elseif ($Mode -eq 'checksum-missing-version') {
         if ($observed -notlike "*SHA256SUMS.txt does not name version $Version*") {
-            throw "PublishOnly accepted a checksum list that names no release. Observed: $observed"
+            throw "The release accepted a checksum list that names no release. Observed: $observed"
         }
     } elseif ($Mode.EndsWith('-linux', [StringComparison]::Ordinal)) {
         $changed = if ($Mode -eq 'checksum-missing-linux') { 'KillerPDF-linux-amd64.deb' } else { 'KillerPDF-x86_64.AppImage' }
         if ($observed -notlike "*SHA256SUMS.txt does not match $changed*") {
-            throw "PublishOnly accepted a Linux package its checksums do not cover. Observed: $observed"
+            throw "The release accepted a Linux package its checksums do not cover. Observed: $observed"
         }
-    } elseif ($PublishOnly) {
+    } elseif ($existing) {
         if ($observed -notlike '*SHA256SUMS.txt does not match KillerPDF-Store.exe*') {
-            throw "WIRE-003: PublishOnly accepted a replaced same-version Store artifact. Observed: $observed"
+            throw "WIRE-003: The release accepted a replaced same-version Store artifact. Observed: $observed"
         }
     } else {
         if ($observed) { throw "Checksum creation failed: $observed" }

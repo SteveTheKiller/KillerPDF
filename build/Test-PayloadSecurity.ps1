@@ -78,8 +78,12 @@ try {
         $null = [Management.Automation.Language.Parser]::ParseFile((Join-Path $repo $file), [ref]$tokens, [ref]$errors)
         Assert ($errors.Count -eq 0) "PowerShell parse failed: $file"
     }
-    Assert ($release.IndexOf('& pwsh @packageBuildArguments') -lt $release.IndexOf('foreach ($innerExe in $innerFiles)')) 'Signing must follow completed publish.'
-    Assert ($release.IndexOf('signtool verify /pa /v $innerExe') -lt $release.IndexOf('-RepackOnly -RequireSignature')) 'Signatures must verify before repack.'
+    $publish = $release.IndexOf('& pwsh @packageBuildArguments')
+    $sign = $release.IndexOf('foreach ($innerFile in $innerFiles) { Invoke-CodeSign')
+    $repack = $release.IndexOf('-RepackOnly -RequireSignature')
+    Assert ($publish -ge 0 -and $sign -gt $publish) 'Signing must follow completed publish.'
+    # Invoke-CodeSign also verifies the file it signed.
+    Assert ($repack -gt $sign) 'Signatures must verify before repack.'
     Assert ($pack.IndexOf('Assert-FirstPartyPayloadSignatures $payloadDir') -lt $pack.IndexOf('Write-PayloadManifest $manifestPath')) 'Signature gate must precede manifest.'
     Assert ($pack.IndexOf('Write-PayloadManifest $manifestPath') -lt $pack.IndexOf('$archive.CreateEntry')) 'Manifest must precede compression.'
     Assert ($release.Contains('Assert-EmbeddedFirstPartySignatures $artifact')) 'Final-package verification missing.'

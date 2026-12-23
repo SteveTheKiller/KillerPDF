@@ -36,7 +36,7 @@ function Write-PayloadManifest([string]$ManifestPath, [string]$PayloadDirectory,
     [IO.File]::WriteAllLines($ManifestPath, [string[]]$lines, [Text.UTF8Encoding]::new($false))
 }
 
-# Inspect the final embedded bytes even in PublishOnly mode. Loading managed resources
+# Inspect the final embedded bytes even with -ReuseDryRun. Loading managed resources
 # does not execute the launcher. Only the owned binaries are written to a test root.
 function Assert-EmbeddedFirstPartySignatures([string]$PackagePath) {
     Add-Type -AssemblyName System.IO.Compression
