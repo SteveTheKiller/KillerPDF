@@ -67,7 +67,7 @@ namespace KillerFamily.Layout
         public static readonly DependencyProperty WrapContentProperty = DependencyProperty.RegisterAttached(
             "WrapContent", typeof(bool), typeof(TooltipTextConverter), new PropertyMetadata(false, OnWrapContentChanged));
 
-        public static bool GetWrapContent(DependencyObject element) => (bool)element.GetValue(WrapContentProperty);
+        public static bool GetWrapContent(DependencyObject element) => element.GetValue(WrapContentProperty) is true;
         public static void SetWrapContent(DependencyObject element, bool value) => element.SetValue(WrapContentProperty, value);
 
         private static readonly DependencyProperty WiredProperty = DependencyProperty.RegisterAttached(
@@ -111,7 +111,7 @@ namespace KillerFamily.Layout
                 text.TextWrapping = TextWrapping.Wrap;
                 if (restore != null && !ShortcutHints.Current.Enabled)
                 {
-                    string original = text.Text;
+                    string original = text.Text ?? "";
                     string display = Format(original, false);
                     if (display != original)
                     {
@@ -153,14 +153,14 @@ namespace KillerFamily.Layout
                 ? withoutSuffix.TrimEnd() : kept;
         }
 
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-            => value is string text ? Format(text, parameter is bool show ? show : ShortcutHints.Current.Enabled) : value;
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => value is string text ? Format(text, parameter is bool show ? show : ShortcutHints.Current.Enabled) : value ?? string.Empty;
 
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
             => values.Length > 0 ? Convert(values[0], targetType,
                 values.Length > 1 && values[1] is bool show ? show : ShortcutHints.Current.Enabled, culture) : string.Empty;
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => throw new NotSupportedException();
 
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)

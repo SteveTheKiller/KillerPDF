@@ -163,7 +163,7 @@ namespace KillerPDF.Controls
                     text.TextTrimming = TextTrimming.CharacterEllipsis;
                     text.SetValue(TrimmedHereProperty, true);
                 }
-                else if (!trim && (bool)text.GetValue(TrimmedHereProperty))
+                else if (!trim && text.GetValue(TrimmedHereProperty) is true)
                 {
                     text.TextTrimming = TextTrimming.None;
                     text.ClearValue(TrimmedHereProperty);

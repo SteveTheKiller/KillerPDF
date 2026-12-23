@@ -63,7 +63,7 @@ namespace System.Windows.Media.Imaging
     public sealed class PngBitmapEncoder : BitmapEncoder
     {
         public PngInterlaceOption Interlace { get; set; }
-        public override void Save(Stream to) => Frames[0].Picture.Save(to);
+        public override void Save(Stream to) => Frames[0].Picture.Save(to, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
     }
     public sealed class JpegBitmapEncoder : BitmapEncoder
     {

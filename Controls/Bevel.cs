@@ -20,7 +20,7 @@ namespace KillerFamily.Theming
         public static readonly DependencyProperty EnabledProperty = DependencyProperty.RegisterAttached(
             "Enabled", typeof(bool), typeof(Bevel), new PropertyMetadata(false, OnEnabledChanged));
 
-        public static bool GetEnabled(DependencyObject element) => (bool)element.GetValue(EnabledProperty);
+        public static bool GetEnabled(DependencyObject element) => element.GetValue(EnabledProperty) is true;
         public static void SetEnabled(DependencyObject element, bool value) => element.SetValue(EnabledProperty, value);
 
         /// <summary>How much the lit edge moves toward white and the shaded edge toward black.</summary>
@@ -31,7 +31,7 @@ namespace KillerFamily.Theming
             if (element is not FrameworkElement target) return;
             target.Loaded -= Refresh;
             target.SizeChanged -= Refresh;
-            if (!(bool)args.NewValue)
+            if (args.NewValue is not true)
             {
                 target.ClearValue(UIElement.EffectProperty);
 #if !(NET48 || WINDOWS)
@@ -45,9 +45,9 @@ namespace KillerFamily.Theming
             Apply(target);
         }
 
-        private static void Refresh(object sender, RoutedEventArgs args)
+        private static void Refresh(object? sender, RoutedEventArgs args)
         {
-            var target = (FrameworkElement)sender;
+            if (sender is not FrameworkElement target) return;
             Apply(target);
             // A window the element sits in tells it when it moves to a monitor with another scale.
             if (Window.GetWindow(target) is { } window && window.GetValue(WindowHookedProperty) is not true)

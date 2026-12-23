@@ -11,7 +11,7 @@ namespace KillerPDF.Controls
     // button. In its own file so Controls.xaml can declare it in any app.
     public sealed class GlyphContentConverter : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is not string text || text.Length == 0 || text.Length > 2) return false;
             foreach (char c in text)
@@ -19,7 +19,7 @@ namespace KillerPDF.Controls
             return true;
         }
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }
 }

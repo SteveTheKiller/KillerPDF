@@ -36,7 +36,6 @@ internal static class JsonSerializer
         return System.Text.Encoding.UTF8.GetString(bytes.ToArray());
     }
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The project keeps its own types whole.")]
     private static void Write(Utf8JsonWriter json, object? value)
     {
         switch (value)

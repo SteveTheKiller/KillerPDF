@@ -34,8 +34,8 @@ namespace KillerFamily.Controls
             return best < 0 ? "(" + keys + ")" : "(" + keys.Substring(0, best + 1) + "\n" + keys.Substring(best + 1) + ")";
         }
 
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => Format(value as string);
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => Format(value as string);
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
     }
 
     /// <summary>One quick button on a card strip: an MDL2 glyph over a short caption. Tip is the
@@ -186,7 +186,7 @@ namespace KillerFamily.Controls
             AutomationProperties.SetName(slot, title);
             slot.Loaded += (_, _) =>
             {
-                bool bare = EndsCard(slot) || NextItem(slot) is MenuItem next && (bool)next.GetValue(RuledAboveProperty);
+                bool bare = EndsCard(slot) || NextItem(slot) is MenuItem next && next.GetValue(RuledAboveProperty) is true;
                 rule.Visibility = bare ? Visibility.Collapsed : Visibility.Visible;
                 slot.Padding = new Thickness(4, 2, 4, bare ? 6 : 2);
             };
@@ -371,7 +371,7 @@ namespace KillerFamily.Controls
                 columns = 2;
             }
             card.Resources["CardColumnsShown"] = columns;   // a flyout takes its tile width from this
-            return GroupGrid(card, name, lists, columns);
+            return GroupGrid(card, name, lists, columns).Strip;
         }
 
         /// <summary>The tile count a fixed card shows as one row (rule 1's exception).</summary>
@@ -381,7 +381,7 @@ namespace KillerFamily.Controls
         private static bool IsRowOfFour(List<List<CardTile>> lists, int columns)
             => columns == CardColumns && lists.Sum(l => l.Count) == RowOfFour && lists.Any(l => l.Count % CardColumns == 1);
 
-        private static Border GroupGrid(ContextMenu card, string name, List<List<CardTile>> lists, int columns, TileGrid? measureFrom = null, bool fillRows = true)
+        private static (Border Strip, TileGrid Tiles) GroupGrid(ContextMenu card, string name, List<List<CardTile>> lists, int columns, TileGrid? measureFrom = null, bool fillRows = true)
         {
             var cells = new List<CardTile?>();
             foreach (var list in lists)
@@ -415,7 +415,7 @@ namespace KillerFamily.Controls
                     grid.Children.Add(spacer);
                     grid.Spacers.Add(spacer);
                 }
-            return strip;
+            return (strip, grid);
         }
 
         // A customizable card lays out every tile it has, spares included, in a hidden, zero-height copy of its grid. Any
@@ -518,8 +518,7 @@ namespace KillerFamily.Controls
 
             // The card keeps its three columns; nothing on it changes size in edit mode.
             var root = new Grid();
-            var fullStrip = GroupGrid(card, name, lists, columns);
-            var full = (TileGrid)fullStrip.Child;
+            var (fullStrip, full) = GroupGrid(card, name, lists, columns);
             var fullHost = new Border { Height = 0, ClipToBounds = true, Visibility = Visibility.Hidden, IsHitTestVisible = false, Focusable = false, VerticalAlignment = VerticalAlignment.Top, Child = fullStrip };
             root.Children.Add(fullHost);
             var gridHost = new Border();
@@ -569,13 +568,13 @@ namespace KillerFamily.Controls
                 ("MenuBevel2LightBrush", "MenuBevel2LightThickness", false), ("MenuBevel2DarkBrush", "MenuBevel2DarkThickness", false),
             }.Select(b =>
             {
-                var bevel = new Border { IsHitTestVisible = false, Tag = b };
+                var bevel = new Border { IsHitTestVisible = false };
                 bevel.SetResourceReference(Border.BorderBrushProperty, b.Brush);
-                return bevel;
+                return (Line: bevel, b.Thickness, b.Inner);
             }).ToList();
             var slideHost = new Grid { RenderTransform = slide };
             slideHost.Children.Add(drawerFace);
-            foreach (var bevel in bevels) slideHost.Children.Add(bevel);
+            foreach (var (bevel, _, _) in bevels) slideHost.Children.Add(bevel);
             var drawerClip = new Border { ClipToBounds = true, Child = slideHost };
             var drawer = new Popup
             {
@@ -618,8 +617,8 @@ namespace KillerFamily.Controls
                 {
                     foreach (var el in owners.Keys.Where(gridHost.IsAncestorOf).ToList()) owners.Remove(el);
                     var shown = view.Select(k => byKey[k]).ToList();
-                    var strip = GroupGrid(card, name, shown.Count > 0 ? [shown] : [], columns, full);
-                    foreach (UIElement el in ((Panel)strip.Child).Children)
+                    var (strip, tiles) = GroupGrid(card, name, shown.Count > 0 ? [shown] : [], columns, full);
+                    foreach (UIElement el in tiles.Children)
                         if (TileOf(el) is { } tile)
                         {
                             owners[el] = tile;
@@ -638,8 +637,8 @@ namespace KillerFamily.Controls
                 if (drawerDrawn is null || !drawerDrawn.SequenceEqual(stashedKeys) || drawerDragged != draggedKey || draggedKey is null)
                 {
                     foreach (var el in owners.Keys.Where(drawerTiles.IsAncestorOf).ToList()) owners.Remove(el);
-                    var drawerStrip = GroupGrid(card, name, stashed.Count > 0 ? [stashed] : [], 2, fillRows: false);
-                    foreach (UIElement el in ((Panel)drawerStrip.Child).Children)
+                    var (drawerStrip, tiles) = GroupGrid(card, name, stashed.Count > 0 ? [stashed] : [], 2, fillRows: false);
+                    foreach (UIElement el in tiles.Children)
                         if (TileOf(el) is { } tile)
                         {
                             owners[el] = tile;
@@ -728,9 +727,8 @@ namespace KillerFamily.Controls
                 bool flat = card.TryFindResource("UseDialogCaption") is true;
                 drawerFace.SetResourceReference(Border.BorderBrushProperty, flat ? "MenuBorderBrush" : "PrimaryBrush");
                 var innerMargin = card.TryFindResource("MenuBevelInnerMargin") is Thickness im ? im : new Thickness(0);
-                foreach (var bevel in bevels)
+                foreach (var (bevel, thicknessKey, inner) in bevels)
                 {
-                    var (_, thicknessKey, inner) = ((string, string, bool))bevel.Tag;
                     var t = card.TryFindResource(thicknessKey) is Thickness th ? th : new Thickness(0);
                     bevel.BorderThickness = onLeft ? new Thickness(t.Left, t.Top, 0, t.Bottom) : new Thickness(0, t.Top, t.Right, t.Bottom);
                     bevel.Margin = !inner ? new Thickness(0)
@@ -1043,7 +1041,7 @@ namespace KillerFamily.Controls
                 {
                     grab = fe.PointFromScreen(start);
                     // A live copy of the tile, built the way the card builds its tiles, so its icon and label always show.
-                    var copy = GroupGrid(card, name, [[pressed]], 1);
+                    var copy = GroupGrid(card, name, [[pressed]], 1).Strip;
                     copy.Margin = new Thickness(0);
                     ghost.Child = copy;
                     ghost.Width = fe.ActualWidth;
@@ -1426,7 +1424,7 @@ namespace KillerFamily.Controls
         /// though the card stays open until the next click. Apps check this to hold card shortcuts while tiles are
         /// being moved; the card's StaysOpen is not a substitute, since it stays true after editing ends.</summary>
         public static readonly DependencyProperty IsEditingProperty = DependencyProperty.RegisterAttached("IsEditing", typeof(bool), typeof(CardBuilder), new PropertyMetadata(false));
-        public static bool IsEditing(DependencyObject card) => (bool)card.GetValue(IsEditingProperty);
+        public static bool IsEditing(DependencyObject card) => card.GetValue(IsEditingProperty) is true;
 
         private static readonly DependencyProperty KeyboardCursorProperty = DependencyProperty.RegisterAttached("KeyboardCursor", typeof(UIElement), typeof(CardBuilder));
         /// <summary>The drawer spot the keyboard is on while a card is being customized (Reset, a hidden tile or the
@@ -1485,9 +1483,9 @@ namespace KillerFamily.Controls
             double need = Math.Ceiling(widest) + 2;
             // A card rebuilt on each opening gets its width set again by its owner; a width that no longer matches
             // the one this left means the card starts over at the family caption width.
-            if (!(card.Resources["CardCaptionWidthFor"] is double left && left == card.MaxWidth))
-                card.Resources["CardCaptionWidth"] = CaptionWidth;
-            double now = (double)card.Resources["CardCaptionWidth"];
+            double now = CaptionWidth;
+            if (card.Resources["CardCaptionWidthFor"] is double left && left == card.MaxWidth && card.Resources["CardCaptionWidth"] is double kept) now = kept;
+            else card.Resources["CardCaptionWidth"] = CaptionWidth;
             if (need > now && across > 0)
             {
                 card.Resources["CardCaptionWidth"] = need;
@@ -1622,7 +1620,7 @@ namespace KillerFamily.Controls
             button.ApplyTemplate();
             if (button.Template?.FindName("Glyph", button) is TextBlock) { Paint(); return; }
             // Not templated yet (a tile built before its card is in the tree): paint once it loads.
-            void Once(object sender, RoutedEventArgs e) { button.Loaded -= Once; Paint(); }
+            void Once(object? sender, RoutedEventArgs e) { button.Loaded -= Once; Paint(); }
             button.Loaded += Once;
         }
 
@@ -1716,7 +1714,7 @@ namespace KillerFamily.Controls
             // to their own width instead of leaving empty cells beside them.
             int count = lists.Sum(l => l.Count);
             int columns = count == RowOfFour ? 2 : Math.Max(1, Math.Min(count, CardColumns));
-            var strip = GroupGrid(card, name, lists, columns);
+            var strip = GroupGrid(card, name, lists, columns).Strip;
             // Rows the tile carries as well sit above the tiles as a plain list; picking one ends the menu like a tile.
             foreach (object row in rows?.ToList() ?? [])
             {

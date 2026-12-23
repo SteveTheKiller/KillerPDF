@@ -359,7 +359,7 @@ namespace KillerPDF.Services
                 var Transparent = new SolidColorBrush(Colors.Transparent);
                 Transparent.Freeze();
 
-                void SetIfAbsent(string key, object value)
+                void SetIfAbsent(string key, object? value)
                 {
                     if (!combined.Contains(key)) combined[key] = value;
                 }
@@ -848,7 +848,7 @@ namespace KillerPDF.Services
             // Filled buttons and the outline button's hover fill carry the family's soft vertical
             // gradient (the KillerNotes treatment): the outline color itself at the top, 16% darker
             // at the bottom. 98SE and any palette that already states a gradient stay as they are.
-            object ButtonFill(object brush)
+            object? ButtonFill(object? brush)
             {
                 if (theme == Theme.SE98 || brush is not SolidColorBrush solid) return brush;
                 var c = solid.Color;
@@ -860,7 +860,7 @@ namespace KillerPDF.Services
             }
             // A palette can fill buttons with a deeper shade than its accent text (PrimaryFillBaseBrush).
             combined["PrimaryFillBrush"] = ButtonFill(combined.Contains("PrimaryFillBaseBrush") ? combined["PrimaryFillBaseBrush"] : combined["PrimaryBrush"]);
-            object outlineBase = combined.Contains("OutlineHoverFillBaseBrush") ? combined["OutlineHoverFillBaseBrush"] : combined["OutlineHoverBrush"];
+            object? outlineBase = combined.Contains("OutlineHoverFillBaseBrush") ? combined["OutlineHoverFillBaseBrush"] : combined["OutlineHoverBrush"];
             combined["OutlineHoverBrush"] = ButtonFill(outlineBase);
             // Pressed is the same accent pushed in: a flat, deeper shade of the hover fill. The old
             // OutlinePressedBrush wash read as gray against every accent.

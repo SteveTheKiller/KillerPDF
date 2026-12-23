@@ -149,8 +149,7 @@ namespace KillerPDF.Controls
             mark.Children.Add(shadow);
             // Light/Yellow: the accent half is yellow on a light band, so it gets the same dark
             // halo the main window's wordmark has. WordmarkAccentShadowOpacity is 0 everywhere else.
-            var accentShadow = Text(wf, name, split, subtitle, "", "", "", Brushes.Transparent);
-            if (accentShadow.Inlines.ElementAtOrDefault(1) is Run accentRun) accentRun.Foreground = shadowInk;
+            var accentShadow = Text(wf, name, split, subtitle, "", "", "", Brushes.Transparent, flatAccent: shadowInk);
             accentShadow.Margin = new Thickness(1, 2, 0, 0);
             accentShadow.IsHitTestVisible = false;
             accentShadow.Effect = new BlurEffect { Radius = 3 };
@@ -186,7 +185,7 @@ namespace KillerPDF.Controls
         }
 
         private static TextBlock Text(FontFamily? wf, string name, int split, string subtitle,
-                                      string neutralKey, string accentKey, string subKey, Brush? flat = null)
+                                      string neutralKey, string accentKey, string subKey, Brush? flat = null, Brush? flatAccent = null)
         {
             // Sizes come from the SAME two keys the main window's wordmark uses. Hardcoding them
             // here is what made a dialog caption fail to match the main window on every theme that
@@ -205,7 +204,7 @@ namespace KillerPDF.Controls
             sub.SetResourceReference(TextElement.FontSizeProperty, "TitleSubtitleSize");
 
             // A shadow copy covers the wordmark only: the title words after it never carry a shadow.
-            if (flat != null) { neutral.Foreground = flat; accent.Foreground = flat; sub.Foreground = Brushes.Transparent; }
+            if (flat != null) { neutral.Foreground = flat; accent.Foreground = flatAccent ?? flat; sub.Foreground = Brushes.Transparent; }
             else
             {
                 neutral.SetResourceReference(TextElement.ForegroundProperty, neutralKey);
@@ -213,9 +212,9 @@ namespace KillerPDF.Controls
                 sub.SetResourceReference(TextElement.ForegroundProperty, subKey);
             }
 
-            tb.Inlines.Add(neutral);
-            tb.Inlines.Add(accent);
-            tb.Inlines.Add(sub);
+            // Avalonia lets a text block have no list of runs. The words then show in one style.
+            if (tb.Inlines is { } runs) { runs.Add(neutral); runs.Add(accent); runs.Add(sub); }
+            else tb.Text = name + sub.Text;
             return tb;
         }
 

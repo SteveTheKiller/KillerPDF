@@ -131,7 +131,7 @@ namespace KillerPDF.Shell
 
         private void AboutUpdateButton_Click(object sender, RoutedEventArgs e) => _about.Update();
 
-        private void AboutStartupUpdateCheck_Click(object sender, RoutedEventArgs e)
+        private void AboutStartupUpdateCheck_Click(object? sender, RoutedEventArgs e)
             => _about.SetStartupCheck(AboutStartupUpdateCheck.IsChecked == true);
 
         private void AboutLink_Navigate(object sender, RequestNavigateEventArgs e)

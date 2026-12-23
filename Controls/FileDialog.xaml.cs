@@ -375,7 +375,9 @@ namespace KillerPDF.Controls
             foreach (var run in new[] { WordAccent0, WordAccent1, WordAccent2, WordAccent3 }) run.Text = accent;
         }
 
-        public FileDialog(FileDialogMode mode = FileDialogMode.Open)
+        public FileDialog() : this(FileDialogMode.Open) { }
+
+        public FileDialog(FileDialogMode mode)
         {
             _mode = mode;
             InitializeComponent();
@@ -1365,7 +1367,7 @@ namespace KillerPDF.Controls
             if (next >= 0)
             {
                 e.Handled = true;
-                RecentsList.ScrollIntoView(RecentsList.Items[next]);
+                if (RecentsList.Items[next] is { } row) RecentsList.ScrollIntoView(row);
                 (RecentsList.ItemContainerGenerator.ContainerFromIndex(next) as ListBoxItem)?.Focus();
                 return;
             }
@@ -1389,11 +1391,11 @@ namespace KillerPDF.Controls
         {
             if (PathBox.Template?.FindName("border", PathBox) is Border box)
             {
-                box.CornerRadius = (CornerRadius)KillerFamily.Layout.ComboDrop.SquareBottom.Convert(box.CornerRadius, typeof(CornerRadius), null!, System.Globalization.CultureInfo.InvariantCulture);
+                box.CornerRadius = KillerFamily.Layout.ComboDrop.WithSquareBottom(box.CornerRadius);
                 // The box takes the list's shadow while open, so box and list lift as one piece.
                 box.SetResourceReference(UIElement.EffectProperty, "ComboPopupShadow");
             }
-            RecentsBd.CornerRadius = (CornerRadius)KillerFamily.Layout.ComboDrop.SquareTop.Convert(RecentsBd.CornerRadius, typeof(CornerRadius), null!, System.Globalization.CultureInfo.InvariantCulture);
+            RecentsBd.CornerRadius = KillerFamily.Layout.ComboDrop.WithSquareTop(RecentsBd.CornerRadius);
         }
 
         private void RecentsPopup_Closed(object? sender, EventArgs e)
@@ -1437,6 +1439,9 @@ namespace KillerPDF.Controls
             ShowHiddenBtn.Tag     = _showHidden ? "on" : null;
         }
 
+        /// <summary>The highlighted rows. Avalonia's list can be without a selection, which is the same as nothing highlighted.</summary>
+        private List<PickerEntry> PickedRows => FileList.SelectedItems is { } rows ? rows.OfType<PickerEntry>().ToList() : [];
+
         private void Files_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_navigating) return;
@@ -1447,7 +1452,7 @@ namespace KillerPDF.Controls
                 // with a folder name would lose what the user was in the middle of typing.
                 // Several files highlighted show as the quoted list the box also accepts as input.
                 var highlighted = Multiselect && _mode == FileDialogMode.Open
-                    ? FileList.SelectedItems.OfType<PickerEntry>().Where(x => !x.IsFolder).Select(x => x.Name).ToList()
+                    ? PickedRows.Where(x => !x.IsFolder).Select(x => x.Name).ToList()
                     : null;
                 if (highlighted != null && highlighted.Count > 1)
                 {
@@ -1822,7 +1827,7 @@ namespace KillerPDF.Controls
 
         // Accept depends on the typed name while the folder listing is unavailable, so it is
         // re-evaluated as the name changes, not only when the listing settles.
-        private void FileNameBox_TextChanged(object sender, TextChangedEventArgs e)
+        private void FileNameBox_TextChanged(object? sender, TextChangedEventArgs e)
         {
             if (AcceptButton != null) RefreshAcceptEnabled();
         }
@@ -1856,10 +1861,7 @@ namespace KillerPDF.Controls
             // (extension, existence) still applies.
             if (Multiselect && _mode == FileDialogMode.Open)
             {
-                var picked = FileList.SelectedItems.OfType<PickerEntry>()
-                                                   .Where(x => !x.IsFolder)
-                                                   .Select(x => x.FullPath)
-                                                   .ToArray();
+                var picked = PickedRows.Where(x => !x.IsFolder).Select(x => x.FullPath).ToArray();
                 // The selection answers only while the box still shows it; a name the user typed over it wins.
                 if (picked.Length > 1 && (IsFileNameReadOnly || SelectionAnswers(FileNameBox.Text ?? "", _selectionText)))
                 {
@@ -2025,11 +2027,10 @@ namespace KillerPDF.Controls
         // Shift+Enter itself, so OnKeyDown never sees them.
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
-            if (e.Key == Key.Enter && FileList.IsKeyboardFocusWithin && FileList.SelectedItems.Count > 0)
+            if (e.Key == Key.Enter && FileList.IsKeyboardFocusWithin && PickedRows is { Count: > 0 } picked)
             {
                 e.Handled = true;
-                if (PickerAcceptRule.ListEnterOpensFolder(FileList.SelectedItems.Count, FileList.SelectedItem is PickerEntry { IsFolder: true }))
-                    NavigateTo(((PickerEntry)FileList.SelectedItem).FullPath);
+                if (PickerAcceptRule.ListEnterOpensFolder(picked.Count, picked[0].IsFolder)) NavigateTo(picked[0].FullPath);
                 else Accept();
                 return;
             }

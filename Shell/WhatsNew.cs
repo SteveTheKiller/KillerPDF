@@ -43,7 +43,7 @@ namespace KillerPDF.Shell
         }
 
         private void WhatsNewShowCheck_Click(object sender, RoutedEventArgs e) => SetWhatsNewEnabled(WhatsNewShowCheck.IsChecked == true);
-        private void AboutWhatsNewCheck_Click(object sender, RoutedEventArgs e) => SetWhatsNewEnabled(AboutWhatsNewCheck.IsChecked == true);
+        private void AboutWhatsNewCheck_Click(object? sender, RoutedEventArgs e) => SetWhatsNewEnabled(AboutWhatsNewCheck.IsChecked == true);
 
         /// <summary>App hook: skip the card this run (demo, capture and self-test modes, task windows).
         /// A skipped run records nothing, so the card still shows on the next normal start.</summary>

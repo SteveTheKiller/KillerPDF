@@ -63,6 +63,6 @@ namespace KillerFamily.Compat
             public bool IsRepeat => Keyboard.Repeating; }
         extension(Keyboard) { public static void Focus(Avalonia.Input.IInputElement? element) => element?.Focus(NavigationMethod.Tab); }
         extension(ScrollViewer viewer) { public void ScrollToTop() => viewer.ScrollToHome(); }
-        extension(Avalonia.Application app) { public void Shutdown() => (app.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown(); }
+        extension(Avalonia.Application? app) { public void Shutdown() => (app?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown(); }
     }
 }

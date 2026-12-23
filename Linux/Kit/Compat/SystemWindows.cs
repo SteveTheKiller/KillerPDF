@@ -62,14 +62,19 @@ namespace System.Windows
             set
             {
                 _source = value;
-                string path = value!.OriginalString.Replace("pack://application:,,,/", "").TrimStart('/').Replace("KillerPDF;component/", "");
-                Avalonia.Controls.ResourceDictionary source;
-                try { source = (Avalonia.Controls.ResourceDictionary)AvaloniaXamlLoader.Load(new Uri($"avares://KillerPDF/{path}")); }
-                catch (XamlLoadException e) when (e.Message.StartsWith("No precompiled XAML")) { throw new IOException(path, e); }   // as WPF reports a missing file
+                if (value == null) { Clear(); return; }
+                var source = Load(value.OriginalString.Replace("pack://application:,,,/", "").TrimStart('/').Replace("KillerPDF;component/", ""));
                 foreach (object key in source.Keys.ToList())
                     base[key] = source.TryGetResource(key, null, out var item) && item is not NullResource ? item : null;
             }
         }
+        /// <summary>A dictionary compiled into the app, by its path in the project.</summary>
+        public static Avalonia.Controls.ResourceDictionary Load(string path) =>
+            TryLoad(null, null, "avares://KillerPDF/" + path) as Avalonia.Controls.ResourceDictionary ?? throw new IOException(path);   // as WPF reports a missing file
+        // The method Avalonia writes into the app for its compiled XAML. AvaloniaXamlLoader.Load looks it up by name while the
+        // app runs, which a native build can't follow. Named here, the build sees what is used and keeps it.
+        [Runtime.CompilerServices.UnsafeAccessor(Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "TryLoad")]
+        private static extern object? TryLoad([Runtime.CompilerServices.UnsafeAccessorType("CompiledAvaloniaXaml.!XamlLoader")] object? loader, IServiceProvider? services, string uri);
         public bool Contains(object key) => ContainsKey(key);
         public new object? this[object key]
         {
@@ -271,6 +276,8 @@ namespace System.Windows.Media
     {
         public FormattedText(string text, Globalization.CultureInfo culture, Avalonia.Media.FlowDirection flow, Typeface face, double size, IBrush brush, object? substitution, KillerFamily.Compat.TextFormattingMode mode, double pixelsPerDip) : this(text, culture, flow, face, size, brush, pixelsPerDip) { }
         public double PixelsPerDip => pixelsPerDip;
+        /// <summary>Avalonia gives null for empty text. WPF gives an empty outline.</summary>
+        public new Avalonia.Media.Geometry BuildGeometry(Point origin) => base.BuildGeometry(origin) ?? new Avalonia.Media.StreamGeometry();
     }
     public static class VisualTreeHelper
     {
@@ -322,7 +329,7 @@ namespace System.Windows.Automation
         public static void SetName(StyledElement e, string? name) => Avalonia.Automation.AutomationProperties.SetName(e, name);
         public static void SetLabeledBy(StyledElement e, Avalonia.Controls.Control label) => Avalonia.Automation.AutomationProperties.SetLabeledBy(e, label);
         public static string GetName(StyledElement e) => Avalonia.Automation.AutomationProperties.GetName(e) ?? "";
-        public static void SetAcceleratorKey(StyledElement e, string? keys) => Avalonia.Automation.AutomationProperties.SetAcceleratorKey(e, keys);
+        public static void SetAcceleratorKey(StyledElement e, string? keys) => e.SetValue(Avalonia.Automation.AutomationProperties.AcceleratorKeyProperty, keys);   // null takes the key away again
         public static void SetLiveSetting(StyledElement e, AutomationLiveSetting how) => Avalonia.Automation.AutomationProperties.SetLiveSetting(e, (Avalonia.Automation.AutomationLiveSetting)(int)how);
     }
     public enum AutomationLiveSetting { Off, Polite, Assertive }

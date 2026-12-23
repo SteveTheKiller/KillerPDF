@@ -114,7 +114,7 @@ public sealed class ComboDropJoinTests
         Assert.Equal("22,0,22,26", (string?)list.Attribute("Margin"));
 
         string code = File.ReadAllText(Path.Combine(RepoRoot(), "Controls", "FileDialog.xaml.cs"));
-        Assert.Contains("ComboDrop.SquareBottom.Convert(box.CornerRadius", code);
+        Assert.Contains("ComboDrop.WithSquareBottom(box.CornerRadius)", code);
         Assert.Contains("box.ClearValue(Border.CornerRadiusProperty);", code);
     }
 

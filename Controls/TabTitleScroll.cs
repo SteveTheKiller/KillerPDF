@@ -66,7 +66,7 @@ namespace KillerPDF.Controls
         /// <summary>How much of the title the clip hides. The title is laid out at its full length.</summary>
         private static double Overflow(Border clip, TextBlock title) => Math.Max(0, title.ActualWidth - clip.ActualWidth);
 
-        private static void OnClipSizeChanged(object sender, SizeChangedEventArgs e)
+        private static void OnClipSizeChanged(object? sender, SizeChangedEventArgs e)
         {
             if (sender is not Border clip || TitleIn(clip) is not TextBlock title) return;
             // A title that is renamed changes its own length, and the clip stays as wide as it was.
@@ -75,7 +75,7 @@ namespace KillerPDF.Controls
             Fit(clip, title);
         }
 
-        private static void OnTitleSizeChanged(object sender, SizeChangedEventArgs e)
+        private static void OnTitleSizeChanged(object? sender, SizeChangedEventArgs e)
         {
             if (sender is TextBlock title && (title.Parent as Border ?? (title.Parent as Panel)?.Parent as Border) is Border clip) Fit(clip, title);
         }

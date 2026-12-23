@@ -62,9 +62,10 @@ public static class WpfExtensions
         public BrushMappingMode ViewportUnits { get => BrushMappingMode.Absolute; set { } }
         public Rect Viewport { get => brush.DestinationRect.Rect; set => brush.DestinationRect = new RelativeRect(value, RelativeUnit.Absolute); }
     }
-    extension(Avalonia.Application app)
+    // Nullable, because Application.Current is null until the app exists.
+    extension(Avalonia.Application? app)
     {
-        public Window? MainWindow => (app.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow as Window;
+        public Window? MainWindow => (app?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow as Window;
         public object FindResource(object key) => app.TryFindResource(key) ?? throw new KeyNotFoundException(key.ToString());
     }
     public static object? FindName(this Avalonia.Controls.Control scope, string name) =>
@@ -76,9 +77,9 @@ public static class WpfExtensions
     public static void RegisterName(this Avalonia.Controls.Control scope, string name, object element) => Registered.GetOrCreateValue(scope)[name] = element;
     public static void UnregisterName(this Avalonia.Controls.Control scope, string name) { if (Registered.TryGetValue(scope, out var own)) own.Remove(name); }
 
-    public static object? TryFindResource(this IResourceHost host, object key) =>
+    public static object? TryFindResource(this IResourceHost? host, object key) =>
         // WPF falls back to the application's resources even before the element is in a window.
-        (host.TryFindResource(key, out var value) || Avalonia.Application.Current is { } app && app != host && app.TryFindResource(key, out value)) && value is not NullResource ? value : null;
+        (host?.TryFindResource(key, out var value) == true ||Avalonia.Application.Current is { } app && app != host && app.TryFindResource(key, out value)) && value is not NullResource ? value : null;
     /// <summary>WPF's FindResource on any element. Avalonia's own returns UnsetValue for an element not yet in a window;
     /// this one is the closer match for a StyledElement, so the shared files get the application's value as in WPF.</summary>
     public static object FindResource(this StyledElement element, object key) => TryFindResource(element, key) ?? throw new KeyNotFoundException(key.ToString());
@@ -240,7 +241,7 @@ public class PasswordBox : TextBox
 
 public interface IValueConverter : Avalonia.Data.Converters.IValueConverter
 {
-    new object Convert(object value, Type targetType, object parameter, CultureInfo culture);
+    new object? Convert(object value, Type targetType, object parameter, CultureInfo culture);
     new object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture);
     object? Avalonia.Data.Converters.IValueConverter.Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => Convert(value!, targetType, parameter!, culture);
     object? Avalonia.Data.Converters.IValueConverter.ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => ConvertBack(value!, targetType, parameter!, culture);
@@ -331,7 +332,6 @@ public static class BindingOperations
     /// <summary>Follows a property of a plain object that tells of its changes.</summary>
     private sealed class FromModel(object source, string path) : IObservable<object?>
     {
-        [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The app names the property in its own code, which keeps it.")]
         private object? Now() => source.GetType().GetProperty(path)?.GetValue(source);
         public IDisposable Subscribe(IObserver<object?> observer)
         {
@@ -497,7 +497,7 @@ public class SharedDataGrid : Avalonia.Controls.DataGrid
     }
     /// <summary>The rows as shown: filtered and sorted.</summary>
     public ListCollectionView Items { get; private set; } = new(Array.Empty<object>());
-    public object? CurrentItem { get => SelectedItem; set { if (value != null && !SelectedItems.Contains(value)) SelectedItem = value; } }
+    public new object? CurrentItem { get => SelectedItem; set { if (value != null && !SelectedItems.Contains(value)) SelectedItem = value; } }
     public void UnselectAll() { if (SelectionMode == DataGridSelectionMode.Single) SelectedItem = null; else SelectedItems.Clear(); }
     public RowFinder ItemContainerGenerator => new(this);
     public new ContextMenu? ContextMenu { get => (ContextMenu?)base.ContextMenu; set => base.ContextMenu = value; }
@@ -509,6 +509,7 @@ public sealed class Pen(IBrush brush, double thickness)
 {
     private readonly Avalonia.Media.Pen _pen = new(brush, thickness);
     public static implicit operator Avalonia.Media.Pen?(Pen? pen) => pen?._pen;
+    internal Avalonia.Media.Pen Drawn => _pen;
     public PenLineJoin LineJoin { set => _pen.LineJoin = value; }
     public IDashStyle? DashStyle { set => _pen.DashStyle = value; }
     // Avalonia has one cap for both ends and no triangle; a tapered end draws flat.
@@ -526,7 +527,7 @@ public sealed class DrawingContext(Avalonia.Media.DrawingContext dc) : IDisposab
     public static implicit operator DrawingContext(Avalonia.Media.DrawingContext dc) => new(dc);
     public void DrawEllipse(IBrush? fill, Pen? pen, Point at, double rx, double ry) => dc.DrawEllipse(fill, (Avalonia.Media.Pen?)pen, at, rx, ry);
     public void DrawGeometry(IBrush? fill, Pen? pen, Geometry geometry) => dc.DrawGeometry(fill, (Avalonia.Media.Pen?)pen, geometry);
-    public void DrawLine(Pen pen, Point a, Point b) => dc.DrawLine((Avalonia.Media.Pen?)pen!, a, b);
+    public void DrawLine(Pen pen, Point a, Point b) => dc.DrawLine(pen.Drawn, a, b);
     public void DrawRectangle(IBrush? fill, Pen? pen, Rect area) => dc.DrawRectangle(fill, (Avalonia.Media.Pen?)pen, area);
     public void DrawRoundedRectangle(IBrush? fill, Pen? pen, Rect area, double rx, double ry) => dc.DrawRectangle(fill, (Avalonia.Media.Pen?)pen, area, rx, ry);
     /// <summary>WPF fades everything drawn under this as one picture. Avalonia's PushOpacity fades each stroke on its

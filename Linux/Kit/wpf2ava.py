@@ -564,7 +564,7 @@ def hooks(p,ns,cls,init=False):
     named=''.join(f'        {n}.{k} += {v};\n' for n,k,v in events)
     held=''.join(f'        KillerFamily.Compat.Wpf.HookTemplate<{clr(t)}>(this, "{n}", x => {{ '+' '.join(f'x.{k} += {v};' for m,_,k,v in tevents if m==n)+' });\n'
         for n,t in dict.fromkeys((n,t) for n,t,_,_ in tevents))
-    write(p+'.Events.cs',f'// Generated from {p}.xaml by wpf2ava.py.\nnamespace {ns};\npublic partial class {cls}\n{{\n    private void HookEvents()\n    {{\n'+named+held+'    }\n'+('    private void InitializeComponent() { InitializeComponent(true); HookEvents(); }\n' if init else '')+'}\n')
+    write(p+'.Events.cs',f'// Generated from {p}.xaml by wpf2ava.py.\nnamespace {ns};\npartial class {cls}\n{{\n    private void HookEvents()\n    {{\n'+named+held+'    }\n'+('    private void InitializeComponent() { InitializeComponent(true); HookEvents(); }\n' if init else '')+'}\n')
 def begin(p):
     """Reads one page or window and starts its own list of events."""
     events.clear(); tevents.clear(); watching.clear(); unnamed[0]=0

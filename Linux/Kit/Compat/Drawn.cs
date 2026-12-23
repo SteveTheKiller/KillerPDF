@@ -30,7 +30,7 @@ namespace KillerFamily.Compat
         public EventHook<RoutedEventArgs> GotKeyboardFocus { get => ((Avalonia.Controls.Control)this).GotKeyboardFocus; set { } }
         public object? TryFindResource(object key) => WpfExtensions.TryFindResource(this, key) ?? (Avalonia.Application.Current is { } app ? WpfExtensions.TryFindResource(app, key) : null);
         protected Style? FocusVisualStyle { set { } }
-        protected bool IsKeyboardFocusWithin => ((Avalonia.Controls.Control)this).IsKeyboardFocusWithin;
+        protected new bool IsKeyboardFocusWithin => ((Avalonia.Controls.Control)this).IsKeyboardFocusWithin;
         protected bool IsMouseCaptured => ((Avalonia.Controls.Control)this).IsMouseCaptured;
         protected void CaptureMouse() => ((Avalonia.Controls.Control)this).CaptureMouse();
         protected void ReleaseMouseCapture() => ((Avalonia.Controls.Control)this).ReleaseMouseCapture();
@@ -64,11 +64,14 @@ namespace System.Media { public sealed class SystemSounds { public static System
 namespace System.Windows.Media
 {
     /// <summary>A row of glyphs placed cell by cell, taking WPF's arguments.</summary>
-    public sealed class GlyphRun(GlyphTypeface face, int bidi, bool sideways, double size, float pixelsPerDip, IList<ushort> glyphs, Point origin, IList<double> widths,
-        object? offsets, object? characters, object? device, object? clusters, object? carets, object? language)
+    public sealed class GlyphRun
     {
-        internal Avalonia.Media.GlyphRun Run { get; } = new(face, size, new string(' ', glyphs.Count).AsMemory(),
-            glyphs.Select((g, i) => new Avalonia.Media.TextFormatting.GlyphInfo(g, i, widths[i])).ToArray(), origin, bidi);
+        internal Avalonia.Media.GlyphRun Run { get; }
+        // The arguments Avalonia has no use for are only here so the shared files can pass what WPF needs.
+        public GlyphRun(GlyphTypeface face, int bidi, bool sideways, double size, float pixelsPerDip, IList<ushort> glyphs, Point origin, IList<double> widths,
+            object? offsets, object? characters, object? device, object? clusters, object? carets, object? language)
+            => Run = new(face, size, new string(' ', glyphs.Count).AsMemory(),
+                glyphs.Select((g, i) => new Avalonia.Media.TextFormatting.GlyphInfo(g, i, widths[i])).ToArray(), origin, bidi);
     }
     public static class Fonts { public static IReadOnlyList<FontFamily> SystemFontFamilies { get; } = [.. FontManager.Current.SystemFonts]; }
     public readonly struct Advances(GlyphTypeface face) { /// <summary>As a share of the font size, WPF's unit.</summary>

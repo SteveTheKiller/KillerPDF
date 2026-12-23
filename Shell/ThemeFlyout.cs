@@ -16,11 +16,16 @@ namespace KillerPDF.Shell
             _themePicker = new Controls.ThemePicker(this, ThemeMenu, ThemeButton, ContentPane);
             // Trash Polka composes a new accent's ink on worker threads (Controls/ThemeMotif.cs); the crossfade's
             // incoming snapshot waits for those pieces, so it never shows the old accent's ink or none at all.
-            Action<Action> crossFade = apply => Controls.ThemeTransition.CrossFade((FrameworkElement)Content, () =>
+            Action<Action> crossFade = apply =>
             {
-                apply();
-                Controls.ThemeMotif.FinishComposes();
-            });
+                void Change()
+                {
+                    apply();
+                    Controls.ThemeMotif.FinishComposes();
+                }
+                if (Content is FrameworkElement page) Controls.ThemeTransition.CrossFade(page, Change);
+                else Change();   // nothing on screen to fade
+            };
             _themePicker.AccentChangeTransition = crossFade;
             _themePicker.ThemeChangeTransition = crossFade;
             // ThemeChanged is static: the handler comes off when the window closes, or the closed

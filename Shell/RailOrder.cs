@@ -75,9 +75,6 @@ namespace KillerPDF.Shell
         internal static RailOrder Attach(Panel rail, IReadOnlyList<FrameworkElement> edgeFirst,
             IReadOnlyList<FrameworkElement> movable, string? saved, Action<string> save)
         {
-            foreach (FrameworkElement element in edgeFirst.Concat(movable))
-                if (string.IsNullOrEmpty(element.Name))
-                    throw new ArgumentException("Every rail button needs a Name for the saved order.");
             var order = new RailOrder(rail, edgeFirst.ToArray(), movable.ToArray(), save);
             order.Restore(saved);
             foreach (FrameworkElement button in order._movable)
@@ -138,10 +135,14 @@ namespace KillerPDF.Shell
         private List<FrameworkElement> Shown()
             => _rail.Children.OfType<FrameworkElement>().Where(e => _edge.Contains(e) || _movable.Contains(e)).ToList();
 
+        /// <summary>The name a button has in the app's XAML, which the saved order is a list of.</summary>
+        private static string NameOf(FrameworkElement button) => button.Name is { Length: > 0 } name ? name
+            : throw new ArgumentException("Every rail button needs a Name for the saved order.");
+
         private void Restore(string? saved)
         {
-            var byName = _edge.Concat(_movable).ToDictionary(e => e.Name, StringComparer.Ordinal);
-            var names = Arrange(_movable.Select(m => m.Name).ToList(), _edge.Select(e => e.Name).ToList(), saved);
+            var byName = _edge.Concat(_movable).ToDictionary(NameOf, StringComparer.Ordinal);
+            var names = Arrange(_movable.Select(NameOf).ToList(), _edge.Select(NameOf).ToList(), saved);
             IEnumerable<FrameworkElement> wanted = names.Select(n => byName[n]);
             if (Mirrored()) wanted = wanted.Reverse();
             Place(wanted.ToList(), null);
@@ -241,7 +242,7 @@ namespace KillerPDF.Shell
             dragged.ClearValue(UIElement.OpacityProperty);
             dragged.ClearValue(ToolTipService.IsEnabledProperty);
             if (dragged.IsMouseCaptured) dragged.ReleaseMouseCapture();
-            IEnumerable<string> names = Shown().Where(s => _movable.Contains(s)).Select(s => s.Name);
+            IEnumerable<string> names = Shown().Where(s => _movable.Contains(s)).Select(NameOf);
             if (Mirrored()) names = names.Reverse();
             _save(Serialize(names));
             Changed?.Invoke();

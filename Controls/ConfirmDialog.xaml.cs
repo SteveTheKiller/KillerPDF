@@ -259,7 +259,7 @@ namespace KillerPDF.Controls
                 HeadingText.Text = text.Substring(0, lineBreak).TrimEnd('\r');
                 if (rest.Length > 0)
                 {
-                    string existing = DetailText.Visibility == Visibility.Visible ? DetailText.Text : "";
+                    string? existing = DetailText.Visibility == Visibility.Visible ? DetailText.Text : "";
                     DetailText.Text = string.IsNullOrEmpty(existing) ? rest : rest + "\n\n" + existing;
                     DetailText.Visibility = Visibility.Visible;
                 }

@@ -82,7 +82,7 @@ namespace KillerPDF.Controls
             int request = _newFolderRequest;
             _newFolderBusy = true;
             NewFolderBox.IsReadOnly = true;
-            var outcome = await CreateNewFolderAsync(dir, NewFolderBox.Text, created => OpenLateFolder(request, dir, created));
+            var outcome = await CreateNewFolderAsync(dir, NewFolderBox.Text ?? "", created => OpenLateFolder(request, dir, created));
             // A closed box was already reset by its Closed handler, and a reopened one belongs to a newer request.
             if (request != _newFolderRequest) return;
             _newFolderBusy = false;

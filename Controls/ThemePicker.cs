@@ -44,7 +44,7 @@ namespace KillerPDF.Controls
         private readonly FrameworkElement _button;
         private readonly FrameworkElement _pane;
         private Grid? _accentHost;
-        private readonly List<RadioButton> _accentDots = [];
+        private readonly List<(RadioButton Option, Border Dot)> _accentDots = [];
         private CheckBox? _filmGrainCheck;
         // True while this picker is the one changing the theme, so ThemeChanged does not rebuild
         // the menu out from under the accent strip's slide.
@@ -62,7 +62,8 @@ namespace KillerPDF.Controls
         private void RunTransition(Action<Action>? transition, Action apply)
         {
             if (transition != null) transition(apply);
-            else ThemeTransition.CrossFade((FrameworkElement)_window.Content, apply);
+            else if (_window.Content is FrameworkElement page) ThemeTransition.CrossFade(page, apply);
+            else apply();   // nothing on screen to fade
         }
 
         internal ThemePicker(Window window, ContextMenu menu, FrameworkElement button,
@@ -307,7 +308,7 @@ namespace KillerPDF.Controls
                     finally { _applying = false; }
                     RingAccentStrip(family);
                 };
-                _accentDots.Add(option);
+                _accentDots.Add((option, dot));
                 Grid.SetRow(option, i);
                 strip.Children.Add(option);
             }
@@ -327,9 +328,8 @@ namespace KillerPDF.Controls
         {
             var selected = ThemeManager.AccentChoiceFor(family);
             Brush? ring = _window.TryFindResource("TextBrush") as Brush;
-            foreach (RadioButton option in _accentDots)
+            foreach (var (option, dot) in _accentDots)
             {
-                var dot = (Border)option.Content;
                 bool chosen = option.Tag is Accent accent && accent == selected;
                 option.IsChecked = chosen;
                 dot.BorderBrush = option.IsMouseOver || option.IsKeyboardFocusWithin || chosen ? ring : Brushes.Transparent;

@@ -21,13 +21,13 @@ namespace KillerFamily.Layout
         public static readonly DependencyProperty CenterProperty = DependencyProperty.RegisterAttached(
             "Center", typeof(bool), typeof(GlyphInk), new PropertyMetadata(false, OnCenterChanged));
 
-        public static bool GetCenter(DependencyObject d) => (bool)d.GetValue(CenterProperty);
+        public static bool GetCenter(DependencyObject d) => d.GetValue(CenterProperty) is true;
         public static void SetCenter(DependencyObject d, bool value) => d.SetValue(CenterProperty, value);
 
         private static void OnCenterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is not TextBlock text) return;
-            if (!(bool)e.NewValue)
+            if (e.NewValue is not true)
             {
 #if NET48 || WINDOWS
                 BindingOperations.ClearBinding(text, FrameworkElement.MarginProperty);

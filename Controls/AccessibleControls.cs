@@ -441,7 +441,7 @@ namespace KillerFamily.Accessibility
 
         internal double Inset
         {
-            get => (double)GetValue(InsetProperty);
+            get => GetValue(InsetProperty) is double inset ? inset : 0;
             set => SetValue(InsetProperty, value);
         }
 

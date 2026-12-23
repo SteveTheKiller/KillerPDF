@@ -160,7 +160,7 @@ namespace KillerPDF.Shell
             }
 
             // Only the first notch of a burst snapshots; the rest are our own readout.
-            if (!_appScaleHide.IsEnabled) _appScaleStatusWas = StatusText.Text;
+            if (!_appScaleHide.IsEnabled) _appScaleStatusWas = StatusText.Text ?? "";
             _appScaleHide.Stop();
 
             string format = TryFindResource("Str_St_AppSize") as string ?? "App size {0}%";

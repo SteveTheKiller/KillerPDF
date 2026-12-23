@@ -66,7 +66,7 @@ namespace KillerFamily.Accessibility
         private void OnOverlayVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             if (sender is not UIElement overlay) return;
-            if ((bool)e.NewValue) Opened(overlay);
+            if (e.NewValue is true) Opened(overlay);
             else Closed(overlay);
         }
 
