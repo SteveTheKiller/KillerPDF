@@ -13,7 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, the file picker's icon view no longer downloads pictures that OneDrive keeps online. It also turns phone photos the right way up and shows sharper pictures.
 - On Linux, a picture too thin or too large to shrink no longer opens an error window when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
 - On Windows, a fast spin of the mouse wheel scrolls pages, lists and dialogs the whole way, instead of losing turns while KillerPDF is busy. Each turn also moves lists and dialogs further.
-- On Windows, setup closes a KillerPDF that is running without a window, and says why when it can't install for everyone instead of showing only a number like 1618. A KillerPDF that fails to start no longer keeps running without a window.
+- On Windows, setup closes a KillerPDF that got stuck without a window, and says why when it can't install for everyone instead of showing only a number like 1618. A KillerPDF that fails to start no longer keeps running without a window.
 - On Linux, a window last closed on a bigger or unplugged screen opens no bigger than the screen it's on, with its title bar in reach.
 - On Linux, the Orca screen reader speaks KillerPDF's messages, such as why a PDF is read-only, and reads the footer's view buttons by name instead of only their shortcut keys. On Windows too, that notice is announced the first time it shows, and so are the results in dialogs such as Export table and Guided tasks.
 - On Linux, the update command KillerPDF shows works on a new Ubuntu, which has no curl, and openSUSE keeps finding the versions after it.
