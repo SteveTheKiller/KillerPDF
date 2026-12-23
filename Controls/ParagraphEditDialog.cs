@@ -92,6 +92,7 @@ internal sealed class ParagraphEditDialog : Window
         var footer = new StackPanel { Margin = new Thickness(0, 10, 16, 0) };
         _status = Note(""); _status.FontSize = 12; Id(_status, "ParagraphStatus");
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
+        KillerFamily.Accessibility.LiveText.Announce(_status);
         _fontLabel = Note(""); _fontLabel.FontSize = 12;
         var actions = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(0, 8, 0, 0) };

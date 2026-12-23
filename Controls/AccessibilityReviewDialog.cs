@@ -117,6 +117,7 @@ internal sealed class AccessibilityReviewDialog : Window
         _detail.Children.Add(fixRow);
         _status = Note(canRepair ? "" : "Str_A11y_ReadOnly"); Id(_status, "A11yStatus");
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite); _detail.Children.Add(_status);
+        KillerFamily.Accessibility.LiveText.Announce(_status);
         copy.Click += (_, _) =>
         {
             try { Clipboard.SetText(L("Str_A11y_Limit") + "\n\n" + KillerPDF.Services.LocalizedReports.Accessibility(_report)); _status.Text = L("Str_DocumentTools_Copied"); }

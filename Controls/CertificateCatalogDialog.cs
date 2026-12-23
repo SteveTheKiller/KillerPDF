@@ -125,6 +125,7 @@ internal sealed class CertificateCatalogDialog : Window
         _message.Margin = new Thickness(0, 6, 0, 0);
         _message.Visibility = Visibility.Collapsed;
         AutomationProperties.SetLiveSetting(_message, AutomationLiveSetting.Polite);
+        KillerFamily.Accessibility.LiveText.Announce(_message);
         _close = UiKit.Make(L("Str_DocumentTools_Close"), accent: true);
         AutomationProperties.SetName(_close, L("Str_DocumentTools_Close"));
         AutomationProperties.SetAutomationId(_close, "CertificateCatalogClose");

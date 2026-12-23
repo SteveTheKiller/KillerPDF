@@ -73,6 +73,7 @@ namespace KillerPDF.Controls
                 if (_restrictionNotice is not null) _restrictionNotice.Visibility = Visibility.Collapsed;
                 return;
             }
+            bool appearing = _restrictionNotice is not { Visibility: Visibility.Visible };
             if (_restrictionNotice is null)
             {
                 // Hosted where the annotation bars live, above the document and below the pane bevel.
@@ -96,7 +97,6 @@ namespace KillerPDF.Controls
             if (_restrictionUnlock is not null)
                 _restrictionUnlock.Visibility = _restrictedByCertificate ? Visibility.Collapsed : Visibility.Visible;
             RescaleRestrictionNotice();
-            bool appearing = _restrictionNotice.Visibility != Visibility.Visible;
             _restrictionNotice.Visibility = Visibility.Visible;
             if (appearing && _restrictionMessage is not null)
                 Dispatcher.BeginInvoke(() =>

@@ -42,6 +42,7 @@ internal sealed class NativeDiagnosticsDialog : Window
         _intro = Text("", muted: true);
         _intro.Margin = new Thickness(0, 0, 0, 12);
         AutomationProperties.SetLiveSetting(_intro, AutomationLiveSetting.Polite);
+        KillerFamily.Accessibility.LiveText.Announce(_intro);
         body.Children.Add(_intro);
 
         _list = new StackPanel { Name = "NativeDiagnosticsList" };

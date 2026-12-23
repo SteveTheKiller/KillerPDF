@@ -44,6 +44,7 @@ namespace KillerPDF.Controls
                 if (_nativeNotice is not null) _nativeNotice.Visibility = Visibility.Collapsed;
                 return;
             }
+            bool appearing = _nativeNotice is not { Visibility: Visibility.Visible };
             if (_nativeNotice is null)
             {
                 if (PagePreviewPanel.Parent is not Grid previewArea || Host is null) return;
@@ -64,7 +65,6 @@ namespace KillerPDF.Controls
             // One bar serves every tab, so it takes the wording of the active document's format each time.
             _nativeNoticeMessage?.SetResourceReference(TextBlock.TextProperty,
                 Services.NativeDocumentDiagnostics.WordingFor(native.Format).Notice);
-            bool appearing = _nativeNotice.Visibility != Visibility.Visible;
             _nativeNotice.Visibility = Visibility.Visible;
             if (appearing && _nativeNoticeMessage is not null)
                 Dispatcher.BeginInvoke(() =>

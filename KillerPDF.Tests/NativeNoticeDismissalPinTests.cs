@@ -19,4 +19,19 @@ public sealed class NativeNoticeDismissalPinTests
         Assert.Equal(2, Count(notice, "NativeNoticeDismissed."));
         Assert.DoesNotContain("_nativeNoticeDismissed", notice);
     }
+
+    // A new bar is visible as soon as it is built. Asking after that whether it was hidden left its first showing, the
+    // one everybody gets, unannounced to screen readers. The behavior was heard with Orca on Linux.
+    [Theory]
+    [InlineData("PdfViewer.NativeNotice.cs", "_nativeNotice", "= BuildNativeNotice(")]
+    [InlineData("PdfViewer.Restriction.cs", "_restrictionNotice", "= BuildRestrictionNotice(")]
+    public void ANoticeIsAnnouncedTheFirstTimeItShows(string file, string bar, string build)
+    {
+        string notice = Viewer(file);
+        int asked = notice.IndexOf($"bool appearing = {bar} is not {{ Visibility: Visibility.Visible }};", StringComparison.Ordinal);
+        int built = notice.IndexOf(build, StringComparison.Ordinal);
+
+        Assert.True(asked >= 0 && built >= 0 && asked < built);
+        Assert.Contains("if (appearing &&", notice);
+    }
 }

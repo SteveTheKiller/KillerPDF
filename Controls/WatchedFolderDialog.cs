@@ -49,6 +49,7 @@ internal sealed class WatchedFolderDialog : Window
         _status.Margin = new Thickness(0);
         AutomationProperties.SetAutomationId(_status, "WatchStatus");
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
+        KillerFamily.Accessibility.LiveText.Announce(_status);
         _pause = IconButton("Str_Watch_Pause", "WatchPause", 0xE769, () => Change(_service.Pause));
         _resume = IconButton("Str_Watch_Resume", "WatchResume", 0xE768, ResumeSavedSetup);
         _retry = IconButton("Str_Watch_Retry", "WatchRetry", 0xE72C, () => Change(_service.RetryFailed));
@@ -93,6 +94,7 @@ internal sealed class WatchedFolderDialog : Window
         right.Children.Add(_error);
         AutomationProperties.SetAutomationId(_error, "WatchError");
         AutomationProperties.SetLiveSetting(_error, AutomationLiveSetting.Polite);
+        KillerFamily.Accessibility.LiveText.Announce(_error);
         right.Children.Add(DialogParts.Header(L("Str_Watch_Results"), _pause, _resume, _retry));
         ScrollViewer.SetHorizontalScrollBarVisibility(_results, ScrollBarVisibility.Disabled);
         var row = new FrameworkElementFactory(typeof(TextBlock));

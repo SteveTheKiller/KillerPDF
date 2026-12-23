@@ -81,6 +81,7 @@ internal sealed class GuidedTasksDialog : Window
         _progress = new ProgressBar { Height = 4, IsIndeterminate = true, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 6, 0, 6) };
         content.Children.Add(_progress);
         _status = Note(""); Id(_status, "GuidedStatus"); AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite); content.Children.Add(_status);
+        KillerFamily.Accessibility.LiveText.Announce(_status);
         var scroll = new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Margin = new Thickness(0, 0, 0, 4) };
         body.Children.Add(scroll);

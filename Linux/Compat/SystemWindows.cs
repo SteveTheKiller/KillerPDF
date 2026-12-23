@@ -293,13 +293,18 @@ namespace System.Windows.Automation.Peers
         protected virtual string GetAcceleratorKeyCore() => Avalonia.Automation.AutomationProperties.GetAcceleratorKey(owner) ?? "";
         protected virtual string GetHelpTextCore() => Avalonia.Automation.AutomationProperties.GetHelpText(owner) ?? "";
     }
-    /// <summary>Avalonia tells a screen reader about a live region when its name changes, which the caller has just done.</summary>
+    /// <summary>Carries the event a shared file raises for a live region to the screen reader: Avalonia announces nothing by itself.</summary>
     public class UIElementAutomationPeer : AutomationPeer
     {
-        private static readonly UIElementAutomationPeer Only = new();
-        public static UIElementAutomationPeer FromElement(Avalonia.Controls.Control _) => Only;
-        public static UIElementAutomationPeer CreatePeerForElement(Avalonia.Controls.Control _) => Only;
-        public void RaiseAutomationEvent(AutomationEvents _) { }
+        private readonly Avalonia.Controls.Control? _owner;
+        protected UIElementAutomationPeer() { }
+        private UIElementAutomationPeer(Avalonia.Controls.Control owner) => _owner = owner;
+        public static UIElementAutomationPeer FromElement(Avalonia.Controls.Control owner) => new(owner);
+        public static UIElementAutomationPeer CreatePeerForElement(Avalonia.Controls.Control owner) => new(owner);
+        public void RaiseAutomationEvent(AutomationEvents raised)
+        {
+            if (raised == AutomationEvents.LiveRegionChanged && _owner != null) KillerFamily.Accessibility.ScreenReader.Say(_owner);
+        }
     }
 }
 namespace System.Windows.Media.Animation

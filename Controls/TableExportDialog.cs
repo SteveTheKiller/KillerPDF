@@ -146,6 +146,7 @@ internal sealed class TableExportDialog : Window
         _status = Note(""); _status.Margin = new Thickness(0, 8, 0, 6);
         AutomationProperties.SetAutomationId(_status, "TableExportStatus");
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
+        KillerFamily.Accessibility.LiveText.Announce(_status);
         content.Children.Add(_status);
         content.Children.Add(Note("Str_TableExport_Review"));
         // The review table sits in a well once Find table has filled it.
