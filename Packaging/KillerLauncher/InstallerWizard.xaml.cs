@@ -217,6 +217,7 @@ namespace KillerLauncher
                 if (result != 0) throw new InvalidOperationException(InstallerExitText.For(result));
                 _installedDirectory = installDirectory;
                 _installed = true;
+                _page = 2;
                 NextButton.IsEnabled = true;
                 InstallProgress.Visibility = Visibility.Collapsed;
                 RenderPage();

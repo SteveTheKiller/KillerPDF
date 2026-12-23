@@ -145,7 +145,12 @@ namespace KillerLauncher
 
             public bool CloseWindow()
             {
-                try { return _process.CloseMainWindow(); }
+                try
+                {
+                    // Its prompt opens over its own window, so that has to be in front of the setup window first.
+                    if (_process.MainWindowHandle != IntPtr.Zero) SetForegroundWindow(_process.MainWindowHandle);
+                    return _process.CloseMainWindow();
+                }
                 catch (InvalidOperationException) { return false; }
             }
 
@@ -169,5 +174,10 @@ namespace KillerLauncher
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool AllowSetForegroundWindow(int processId);
+
+        [DllImport("user32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool SetForegroundWindow(IntPtr window);
     }
 }

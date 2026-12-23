@@ -142,6 +142,24 @@ public sealed class RunningCopyCloseTests
         Assert.DoesNotContain("RunningCopyClose", File.ReadAllText(Path.Combine(folder, "Program.cs")), StringComparison.Ordinal);
     }
 
+    // Its prompt opened behind the setup window, which then seemed to hang for a minute.
+    [Fact]
+    public void AnOpenWindowComesToTheFrontBeforeItIsClosed()
+    {
+        string source = File.ReadAllText(Path.Combine(Root(), "Packaging", "KillerLauncher", "RunningCopyClose.cs"));
+        string body = source[source.LastIndexOf("public bool CloseWindow()", StringComparison.Ordinal)..];
+        int front = body.IndexOf("SetForegroundWindow(", StringComparison.Ordinal);
+        Assert.True(front >= 0 && front < body.IndexOf("CloseMainWindow()", StringComparison.Ordinal));
+    }
+
+    // A warning about the folder sends an upgrade to the options page, and it stayed there after it had installed.
+    [Fact]
+    public void AFinishedInstallShowsTheLastPage()
+    {
+        string wizard = File.ReadAllText(Path.Combine(Root(), "Packaging", "KillerLauncher", "InstallerWizard.xaml.cs"));
+        Assert.Matches(@"_installed = true;\s*_page = 2;", wizard);
+    }
+
     // Continue after a failed start left KillerPDF running with no window.
     [Fact]
     public void ACrashBeforeTheFirstWindowOpensOffersOnlyQuit()
