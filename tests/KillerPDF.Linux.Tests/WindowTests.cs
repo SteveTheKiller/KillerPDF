@@ -203,6 +203,34 @@ namespace KillerPDF.Linux.Tests
             }
         });
 
+        // The document jumped along with every row the box touched, where Windows waits for the button to come up.
+        [Fact]
+        public void TheDocumentStaysPutWhilePagesAreSelectedWithABox() => Run(() =>
+        {
+            string path = Path.Combine(Folder, "pages.pdf");
+            var document = new KillerPdf.Engine.Authoring.PdfDocumentBuilder();
+            for (int i = 0; i < 4; i++) document.AddBlankPage(612, 300);
+            File.WriteAllBytes(path, document.Build());
+            // Closing with a tab open would ask about it, and nobody is here to answer.
+            App.SetSetting("RememberChoiceLocked", "1");
+            var window = new MainWindow([path]) { Width = 1200, Height = 900 };
+            window.Show();
+            Wait(3000);
+            var rows = window.GetVisualDescendants().OfType<ListBoxItem>().Where(row => row.DataContext is PageThumbnailVm).ToArray();
+            Assert.Equal(4, rows.Length);
+            // Beside the picture, where a press starts a box and not a drag of the page.
+            Point Beside(int row) => rows[row].TranslatePoint(new Point(3, rows[row].Bounds.Height / 2), window)!.Value;
+            window.MouseDown(Beside(1), Avalonia.Input.MouseButton.Left);
+            window.MouseMove(Beside(2), RawInputModifiers.LeftMouseButton);
+            window.MouseMove(Beside(3), RawInputModifiers.LeftMouseButton);
+            Assert.Equal([false, true, true, true], rows.Select(row => row.IsSelected));
+            Assert.Equal(0, window.ActiveViewer.CurrentPageIndex);
+            window.MouseUp(Beside(3), Avalonia.Input.MouseButton.Left);
+            Assert.Equal([false, true, true, true], rows.Select(row => row.IsSelected));
+            Assert.Equal(1, window.ActiveViewer.CurrentPageIndex);
+            window.Close();
+        });
+
         // Setup and the registry belong to Windows. The shared list took these in with the rest of Services.
         [Theory]
         [InlineData("FileAssociationRegistry")]

@@ -121,7 +121,10 @@ public sealed partial class MainWindow
         RefreshDocumentToolsPanel();
     }
 
-    private void PageList_SelectionChanged(object? sender, SelectionChangedEventArgs e) => ActiveViewer.PageListSelectionChangedExt(PageList, e);
+    private void PageList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_pageBoxApplying) ActiveViewer.PageListSelectionChangedExt(PageList, e);
+    }
     private void PageJumpBox_KeyDown(object? sender, KeyEventArgs e) => ActiveViewer.PageJumpBoxKeyDownExt(PageJumpBox, e);
     private void PageJumpBox_GotFocus(object? sender, RoutedEventArgs e) => ActiveViewer.PageJumpBoxGotFocusExt(PageJumpBox, e);
 
@@ -136,7 +139,7 @@ public sealed partial class MainWindow
     /// <summary>Waits for the layout under way. This toolkit's list lays the whole window out again to scroll, which can scroll the document and ask for this again without end.</summary>
     void IViewerHost.EnsureSidebarPageVisible(PdfViewer viewer, int page)
     {
-        if (!ReferenceEquals(ActiveViewer, viewer)) return;
+        if (_pageBoxApplying || !ReferenceEquals(ActiveViewer, viewer)) return;
         bool waiting = _pageToShow >= 0;
         if (page >= 0) _pageToShow = page;
         if (waiting || page < 0) return;
