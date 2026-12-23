@@ -75,6 +75,18 @@ namespace KillerPDF.Linux.Tests
             Assert.All(window.GetVisualDescendants().OfType<ScrollViewer>().Where(s => s.GetVisualDescendants().Contains(kind)),
                 scroll => Assert.True(scroll.Extent.Height <= scroll.Viewport.Height + 0.5, $"{scroll.Extent.Height} in {scroll.Viewport.Height}"));
             window.Close();
+
+            // Nobody chose that height, so it isn't kept, and a note that goes takes it back.
+            var next = Open("plain", new PdfDocumentBuilder().AddBlankPage().Build());
+            Assert.Equal(before, next.Bounds.Height, 0);
+            Named<CheckBox>(next, "Str_Sign_Lock").IsChecked = true;
+            Named<ComboBox>(next, "Str_Sign_Kind").SelectedIndex = 2;
+            Wait(300);
+            Assert.True(next.Bounds.Height > before);
+            Named<ComboBox>(next, "Str_Sign_Kind").SelectedIndex = 0;
+            Wait(300);
+            Assert.Equal(before, next.Bounds.Height, 0);
+            next.Close();
         });
 
         [Fact]

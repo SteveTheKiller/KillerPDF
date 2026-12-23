@@ -109,7 +109,9 @@ internal static partial class DialogFrame
     /// <summary>Keeps the size a window is closed at.</summary>
     internal static void RememberSize(Window win, string windowType) => win.Closing += (_, _) =>
     {
-        if (win.WindowState == WindowState.Normal) App.SetSetting(KillerPDF.Controls.PageWindowSizing.SettingKey(windowType, "Size"), string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{win.Bounds.Width:0},{win.Bounds.Height:0}"));
+        // A height set while closing hasn't reached the bounds yet.
+        double height = double.IsNaN(win.Height) ? win.Bounds.Height : win.Height;
+        if (win.WindowState == WindowState.Normal) App.SetSetting(KillerPDF.Controls.PageWindowSizing.SettingKey(windowType, "Size"), string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{win.Bounds.Width:0},{height:0}"));
     };
 
     /// <summary>Gives a window the size it was last closed at, within its own minimum and the screen.</summary>

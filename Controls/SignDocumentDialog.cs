@@ -149,6 +149,8 @@ namespace KillerPDF
             SyncAppearance();
             PlaceFromFields();
 
+            // The size is kept as the window closes, and nobody chose the height a note gave it.
+            Closing += (_, _) => { if (WindowState == WindowState.Normal) Height = OwnHeight; };
             // A work area narrower than the minimum window falls back to one narrow column, as Transform does.
             int columns = SystemParameters.WorkArea.Width < Layout.OptionsWidth + 24 + 282 ? 1 : 2;
             Content = DialogFrame.Frame(this, Owner, "KillerPDF - " + L("Str_Sign_TitleSuffix"),
@@ -327,19 +329,25 @@ namespace KillerPDF
             bool fitted = IsLoaded && NeededHeight() <= Height + 0.5;
             _kindNote.Text = string.Join("\n", _choices.Notes(Kind, _lock.IsChecked == true).Select(key => L("Str_" + key)));
             _kindNote.Visibility = _kindNote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (fitted) GrowToContent();
+            if (fitted) GrowToContent(OwnHeight);
         }
+
+        // The height the window had before a note made it taller, and the one the note gave it.
+        private double _own, _grown;
+        private double OwnHeight => _grown > 0 && Math.Abs(Height - _grown) < 0.5 ? _own : Height;
 
         // How tall the window has to be to show every option.
         private double NeededHeight() => _options.Parent is ScrollViewer scroller
             ? Math.Ceiling(ActualHeight - scroller.ActualHeight + _options.DesiredSize.Height) : ActualHeight;
 
-        // A longer note makes the window taller instead of putting its end behind a scrollbar.
-        private void GrowToContent()
+        // A longer note makes the window taller instead of putting its end behind a scrollbar, and a shorter one gives
+        // the height back.
+        private void GrowToContent(double own)
         {
             UpdateLayout();   // the new words count only once they are laid out
-            Height = Math.Min(Math.Max(Height, NeededHeight()), SystemParameters.WorkArea.Height);
+            Height = Math.Min(Math.Max(own, NeededHeight()), SystemParameters.WorkArea.Height);
             KillerFamily.Windowing.WorkAreaFit.Fit(this, keepMargin: false);
+            (_own, _grown) = (own, Height);
         }
 
         // The visible signature: its words, a handwritten signature, its place and size, and the saved looks.
