@@ -86,7 +86,9 @@ def attr(tag,k,v):
     if k=='x:Name' and (tag.startswith('DataGrid') and tag.endswith('Column') or tag.endswith(('Transform','Definition'))): return None
     if v.startswith('{Binding'): v=v.replace('Binding IsMouseOver','Binding IsPointerOver').replace('Binding ActualWidth','Binding Bounds.Width').replace('Binding ActualHeight','Binding Bounds.Height').replace('Binding ViewportWidth','Binding Viewport.Width').replace('Binding ViewportHeight','Binding Viewport.Height').replace('Path=ToolTip}','Path=(ToolTip.Tip)}')
     if k=='RenderTransformOrigin' and '%' not in v: v=point(v)
-    if k=='SelectedValuePath': return 'SelectedValueBinding','{ReflectionBinding %s}'%v
+    # A native build can only read what it knows the type of. Items that carry their value as a Tag are controls, and so is a header with a name.
+    if k=='SelectedValuePath': return 'SelectedValueBinding','{CompiledBinding Tag, DataType=Control}' if v=='Tag' else '{ReflectionBinding %s}'%v
+    v=v.replace('{Binding Header.(','{Binding ((Control)Header).(')
     if k=='Visibility':
         # A model's own property holds WPF's three states, which IsVisible can't read: it would stay true.
         if re.match(r'\{Binding (?!Visibility\b)[\w.]+\}$',v): return 'c:Wpf.Visibility',v
@@ -405,7 +407,8 @@ def conv(e,intemplate=False):
                 if len(seen)>1: raise SystemExit('wpf2ava: a row style watches more than it can carry: '+', '.join(sorted(seen)))
                 for b in seen: one.ch.insert(0,El('Setter',{'Property':p,'Value':b}))
             # What its bindings read: the rows' type, or whatever row it turns out to be when they are of several types.
-            if '{Binding' in kids(k)[0].toxml(): one.a.update({'x:DataType':rows_of(e)} if rows_of(e) else {'x:CompileBindings':'False'})
+            # One that names its own source reads that instead of the row.
+            if re.search(r'\{Binding(?![^{}]*(?:RelativeSource|ElementName|Source)=)',kids(k)[0].toxml()): one.a.update({'x:DataType':rows_of(e)} if rows_of(e) else {'x:CompileBindings':'False'})
             ch.append(El(own+'.ItemContainerTheme',{},[one])); continue
         if n.endswith('.Template'):
             tm,st=template(kids(k)[0],own); ch.append(El(n,{},[tm])); ch.append(El(own+'.Styles',{},st)); continue
@@ -441,7 +444,9 @@ def conv(e,intemplate=False):
     if shared: top=next(c for c in ch if isinstance(c,El)); top.ch.insert(0,El(TYPES.get(top.tag,top.tag)+'.Resources',{},shared))
     if tag in('DataTemplate','HierarchicalDataTemplate'):
         said=named_type(a.pop('DataType',''))
-        a.setdefault('x:DataType',said if said and rowtype[0]=='x:Object' else rowtype[0])
+        # A template a list picks by the row's type keeps its own, also where the rows have a type in common.
+        picked=not e.getAttribute('x:Key') and e.parentNode.tagName.endswith('.Resources')
+        a.setdefault('x:DataType',said if said and (picked or rowtype[0]=='x:Object') else rowtype[0])
     if tag=='HierarchicalDataTemplate': tag='TreeDataTemplate'; a['DataType']=a.pop('x:DataType')
     rowtype[0]=outer
     if a.get('x:Name') in LATE_BOUND: a['x:CompileBindings']='False'

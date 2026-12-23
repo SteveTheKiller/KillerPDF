@@ -329,10 +329,20 @@ public static class BindingOperations
         }
     }
 
+    // How to read a plain object's property. A native build cannot look one up by its name.
+    private static readonly Dictionary<(Type Model, string Property), Func<object, object?>> Readers = new()
+    {
+        [(typeof(KillerFamily.Layout.ShortcutHints), nameof(KillerFamily.Layout.ShortcutHints.MenuVisibility))] = hints => ((KillerFamily.Layout.ShortcutHints)hints).MenuVisibility,
+    };
+    /// <summary>Lets code bind to a property of an app's own plain object. The app says how to read it, once, at its start.</summary>
+    public static void Reads<TModel>(string property, Func<TModel, object?> read) where TModel : class => Readers[(typeof(TModel), property)] = model => read((TModel)model);
+
     /// <summary>Follows a property of a plain object that tells of its changes.</summary>
     private sealed class FromModel(object source, string path) : IObservable<object?>
     {
-        private object? Now() => source.GetType().GetProperty(path)?.GetValue(source);
+        private readonly Func<object, object?> _read = Readers.TryGetValue((source.GetType(), path), out var read) ? read
+            : throw new InvalidOperationException($"The app does not say how to read {source.GetType().Name}.{path}. Add BindingOperations.Reads<{source.GetType().Name}> to its start.");
+        private object? Now() => _read(source);
         public IDisposable Subscribe(IObserver<object?> observer)
         {
             void Changed(object? sender, PropertyChangedEventArgs e) { if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == path) observer.OnNext(Now()); }
