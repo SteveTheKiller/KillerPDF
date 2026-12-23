@@ -64,6 +64,24 @@ public sealed class FileManagerMenuTests
         }
     }
 
+    /// <summary>The list on the app's dock icon. The app has no text of its own that says only New Window, so this checks that
+    /// each language has a name and that none was left in English.</summary>
+    [Fact]
+    public void EveryLanguageNamesNewWindowInTheDockList()
+    {
+        string text = File.ReadAllText(Path.Combine(RepoRoot(), "Linux", "AppImage", "net.killerpdf.KillerPDF.desktop")).Replace("\r", "");
+        const string group = "\n[Desktop Action new-window]\n";
+        string action = text[(text.IndexOf(group, StringComparison.Ordinal) + group.Length)..].Split("\n[")[0];
+        var names = Regex.Matches(action, @"^Name(?:\[(\w+)\])?=(.*)$", RegexOptions.Multiline)
+            .Select(m => (Language: m.Groups[1].Value, Name: m.Groups[2].Value.Trim())).ToList();
+        var languages = Directory.GetFiles(Path.Combine(RepoRoot(), "Strings"), "*.xaml").Select(file => Path.GetFileNameWithoutExtension(file)!)
+            .Select(code => code == "en-US" ? "" : Locale(code)).ToList();
+        Assert.Equal(28, languages.Count);
+        Assert.Equal(languages.Order(StringComparer.Ordinal), names.Select(n => n.Language).Order(StringComparer.Ordinal));
+        Assert.All(names, n => Assert.NotEqual("", n.Name));
+        Assert.Equal([""], names.Where(n => n.Name == "New Window").Select(n => n.Language));
+    }
+
     [Theory, MemberData(nameof(Files))]
     public void TheEntryRunsTheInstalledCommandOnTheSelection(string name)
     {

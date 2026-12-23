@@ -20,6 +20,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows with monitors of different sizes, moving a maximized window with Win+Shift+an arrow key fits it to the monitor it lands on, instead of keeping the other monitor's size.
 - On Linux, a drop-down left open when the window hides to the tray opens again on the first click.
 - On Linux, the offer to make KillerPDF the default PDF viewer no longer says it opens Windows Settings.
+- On Linux, New Window in the dock icon's menu is in your language instead of always in English.
 
 ### Changed
 
