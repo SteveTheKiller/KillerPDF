@@ -279,11 +279,11 @@ public sealed class ComparisonBarLayoutTests
         Assert.Equal("Top", (string?)detailsPopup.Attribute("Placement"));
     }
 
-    // Compiled XAML resolves the app's own a11y namespace without an assembly name; a runtime
-    // parse of a copied fragment needs it spelled out; the tests link that file into this assembly.
-    private static object ParseFragment(string xaml) => XamlReader.Parse(xaml.Replace(
-        "clr-namespace:KillerFamily.Accessibility\"",
-        "clr-namespace:KillerFamily.Accessibility;assembly=KillerPDF.Tests\""));
+    // Compiled XAML resolves the app's own namespaces without an assembly name; a runtime parse of a
+    // copied fragment needs it spelled out; the tests link those files into this assembly.
+    private static object ParseFragment(string xaml) => XamlReader.Parse(xaml
+        .Replace("clr-namespace:KillerFamily.Accessibility\"", "clr-namespace:KillerFamily.Accessibility;assembly=KillerPDF.Tests\"")
+        .Replace("clr-namespace:KillerPDF.Controls\"", "clr-namespace:KillerPDF.Controls;assembly=KillerPDF.Tests\""));
 
     private static string FindRepositoryRoot()
     {

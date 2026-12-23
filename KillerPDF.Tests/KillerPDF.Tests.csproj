@@ -25,6 +25,7 @@
   <ItemGroup>
     <Compile Include="..\Controls\MotifPlacement.cs" Link="Controls\MotifPlacement.cs" />
     <Compile Include="..\Controls\MaximizedPlace.cs" Link="Controls\MaximizedPlace.cs" />
+    <Compile Include="..\Controls\SideArrow.cs" Link="Controls\SideArrow.cs" />
     <Compile Include="..\Controls\TabTitleScroll.cs" Link="Controls\TabTitleScroll.cs" />
     <Compile Include="..\Services\BidiText.cs" Link="Services\BidiText.cs" />
     <Compile Include="..\Services\GradientPoint.cs" Link="Services\GradientPoint.cs" />
