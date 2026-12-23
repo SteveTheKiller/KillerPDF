@@ -534,11 +534,19 @@ public class Window : Avalonia.Controls.Window
 internal static class OpenTips
 {
     private static readonly List<Avalonia.Controls.Control> Shown = [];
-    internal static void Watch() => Avalonia.Controls.ToolTip.IsOpenProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((owner, change) =>
+    internal static void Watch()
     {
-        Shown.Remove(owner);
-        if (change.NewValue is true) Shown.Add(owner);
-    });
+        Avalonia.Controls.ToolTip.IsOpenProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((owner, change) =>
+        {
+            Shown.Remove(owner);
+            if (change.NewValue is true) Shown.Add(owner);
+        });
+        // The pointer was resting when the window hid, and the tip's delay runs on: it would open with no window under it.
+        Avalonia.Controls.ToolTip.ToolTipOpeningEvent.AddClassHandler<Avalonia.Controls.Control>((owner, opening) =>
+        {
+            if (TopLevel.GetTopLevel(owner) is { IsVisible: false }) opening.Cancel = true;
+        });
+    }
     internal static void CloseOn(TopLevel window)
     {
         foreach (var owner in Shown.ToArray())

@@ -37,10 +37,8 @@ namespace KillerPDF.Linux.Tests
             string desktop = Directory.CreateDirectory(Path.Combine(Folder, "config")).FullName;
             File.WriteAllText(Path.Combine(desktop, "kdeglobals"), "[General]\nWheelScrollLines=8\n[KDE]\nWheelScrollLines=5\nStartDragDist=9\n");
             Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", desktop);
-            // The window was last closed bigger than any screen here, with its title bar above the top of the screen.
             string settings = Directory.CreateDirectory(Path.Combine(Folder, "settings")).FullName;
-            File.WriteAllText(Path.Combine(settings, "settings.json"),
-                """{"WindowWidth":"6000","WindowHeight":"4000","WindowLeft":"0","WindowTop":"-900","WindowState":"Normal","NoRecentFiles":"1"}""");
+            File.WriteAllText(Path.Combine(settings, "settings.json"), """{"WindowState":"Normal","NoRecentFiles":"1"}""");
             Environment.SetEnvironmentVariable("KILLERPDF_CONFIG", settings);
             AppDataPaths.StartupSmokeRoot = Folder;
 

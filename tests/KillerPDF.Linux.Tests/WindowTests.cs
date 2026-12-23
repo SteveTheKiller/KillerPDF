@@ -17,15 +17,35 @@ namespace KillerPDF.Linux.Tests
     /// <summary>What the Linux app takes from the desktop, and what happens to a window that hides or opens out of reach.</summary>
     public sealed class WindowTests
     {
-        // The first window takes the saved size and place (LinuxApp.Start). Both have to end up usable.
+        // A place on a screen that is gone counts as on the desktop while it lies between the screens that are left: here below
+        // the lower right one, in the corner beside the taller left one.
+        [Fact]
+        public void AMainWindowSavedWhereNoScreenIsNowComesBack() => Run(() =>
+        {
+            WorkAreaFit.Monitors = _ => [new(new(0, 0, 1000, 1280), new(0, 0, 1000, 1240), 1), new(new(1000, 0, 920, 600), new(1000, 0, 920, 560), 1)];
+            var window = Saved(600, 400, 1200, 700);
+            Assert.Equal(new PixelPoint(1200, 160), window.Position);
+            Assert.Equal(new Size(600, 400), new Size(window.Width, window.Height));
+            window.Close();
+        });
+
+        /// <summary>A main window that takes this size and place from the settings, once it is on screen and at rest.</summary>
+        private static MainWindow Saved(int width, int height, int left, int top)
+        {
+            foreach (var (name, value) in new[] { ("WindowWidth", width), ("WindowHeight", height), ("WindowLeft", left), ("WindowTop", top) })
+                App.SetSetting(name, value.ToString());
+            var window = new MainWindow(Array.Empty<string>());
+            window.Show();
+            Wait(1500);
+            return window;
+        }
+
         [Fact]
         public void TheMainWindowOpensWithinTheScreenAndItsTitleBarInReach() => Run(() =>
         {
             var screen = new WorkAreaFit.Monitor(new(0, 0, 1920, 1280), new(0, 0, 1920, 1240), 1);
             WorkAreaFit.Monitors = _ => [screen];
-            var window = new MainWindow(Array.Empty<string>());
-            window.Show();
-            Wait(1500);
+            var window = Saved(6000, 4000, 0, -900);
             var work = window.Screens.Primary!.WorkingArea;
             Assert.True(window.Width <= work.Width && window.Height <= work.Height, $"{window.Width} x {window.Height} on {work}");
             Assert.Equal(new PixelPoint(0, 0), window.Position);
@@ -85,8 +105,10 @@ namespace KillerPDF.Linux.Tests
             Assert.False(ToolTip.GetIsOpen(target), "hiding the window closes its tip");
 
             window.Show();
+            Wait(400);   // a tip that has just closed lets the next one open without its delay
             Hover(window);
             Wait(50);
+            Assert.False(ToolTip.GetIsOpen(target), "the delay is over too early for this check");
             window.Hide();
             Wait(500);
             Assert.False(ToolTip.GetIsOpen(target), "a tip opened over a hidden window");
