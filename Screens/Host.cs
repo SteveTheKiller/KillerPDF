@@ -21,7 +21,8 @@ namespace KillerPDF.Screens
         /// signature before it installed the app. Null when there is none.</summary>
         internal virtual (string Publisher, string Thumbprint)? Signature => null;
 
-        /// <summary>The file the app was installed from.</summary>
+        /// <summary>The file the app was installed from, for its checksum in About. Null in the copy from Google
+        /// Play, whose files Google makes itself, so nobody has a checksum to compare them with.</summary>
         internal virtual string? AppFile => null;
 
         /// <summary>The back camera, for scanning pages. Null where there is none.</summary>

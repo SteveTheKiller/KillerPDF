@@ -30,6 +30,13 @@ namespace KillerPDF.Screens.Tests
         internal override string CacheFolder { get; } = Directory.CreateDirectory(Path.Combine(Root, "cache")).FullName;
         internal override string Version => "2.0.0";
         internal override CultureInfo Region => CultureInfo.GetCultureInfo("en-US");
+
+        /// <summary>The installed app's file, and who signed it. Null is an app without either.</summary>
+        internal string? Installed { get; set; }
+        internal override string? AppFile => Installed;
+        internal override (string Publisher, string Thumbprint)? Signature => SignedBy;
+        internal (string Publisher, string Thumbprint)? SignedBy { get; set; }
+
         internal int Picks { get; private set; }
         internal List<string> Browsed { get; } = [];
 
