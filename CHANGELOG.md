@@ -19,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, picking Black while the desktop asks for high contrast saves it, and the theme picker marks your own theme instead of the one shown for contrast.
 - On Windows with monitors of different sizes, moving a maximized window with Win+Shift+an arrow key fits it to the monitor it lands on, instead of keeping the other monitor's size.
 - On Linux, a drop-down left open when the window hides to the tray opens again on the first click.
+- On Linux, the offer to make KillerPDF the default PDF viewer no longer says it opens Windows Settings.
 
 ### Changed
 

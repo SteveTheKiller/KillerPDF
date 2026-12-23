@@ -15,7 +15,7 @@ internal static class DefaultPdfApp
         if (App.GetSetting(Asked) == "1" || !EntryInstalled()) return;
         if (!DefaultPdfOffer.ShouldOffer(await XdgMime("query", "default", "application/pdf"), false, true)) return;
         App.SetSetting(Asked, "1");   // asked once, whatever the answer, as the installer asks once
-        string message = owner.TryFindResource("Str_Dlg_SetDefaultPdfMsg") as string ?? "Would you like to set KillerPDF as your default PDF viewer?";
+        string message = DefaultPdfOffer.Question(owner.TryFindResource("Str_Dlg_SetDefaultPdfMsg") as string ?? "Would you like to set KillerPDF as your default PDF viewer?");
         if (KillerDialog.Show(owner, message, "KillerPDF", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         // xdg-mime writes mimeapps.list there and fails when the folder is missing, as it is for a new account.
         try { Directory.CreateDirectory(ConfigHome()); } catch (Exception denied) when (denied is IOException or UnauthorizedAccessException) { }
