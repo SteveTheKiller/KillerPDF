@@ -5,7 +5,7 @@ namespace KillerPDF.Services;
 internal static class ShellIcons
 {
     private static readonly HashSet<string> Pictures = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp" };
-    private static readonly Dictionary<(string, int), IImage?> Thumbs = [];
+    private static readonly Dictionary<(string, int, long, long), IImage?> Thumbs = [];
     private static readonly Lazy<IImage> Folder = new(() => Draw(
         ("M1,3 H6 L7.5,4.5 H15 V13 H1 Z", "#D9A521"), ("M1,6 H15 V13.5 H1 Z", "#FFD84A")));
     private static readonly Lazy<IImage> Page = new(() => Draw(
@@ -83,15 +83,81 @@ internal static class ShellIcons
     }
 
     internal static bool CanThumbnail(string path) => Pictures.Contains(Path.GetExtension(path));
-    internal static bool HasThumbnailEntry(string path, int px) { lock (Thumbs) return Thumbs.ContainsKey((path, px)); }
+    internal static bool HasThumbnailEntry(string path, int px)
+    {
+        var file = new FileInfo(path);
+        if (!file.Exists) return false;
+        lock (Thumbs) return Thumbs.ContainsKey(Key(file, px));
+    }
+
+    // With the time and size, so an overwritten picture gets a new thumbnail.
+    private static (string, int, long, long) Key(FileInfo file, int px) => (file.FullName, px, file.LastWriteTimeUtc.Ticks, file.Length);
+
+    /// <summary>A picture file's thumbnail, or null when it cannot be read as one. As on Windows, <paramref name="px"/>
+    /// caps the longer side, a smaller picture keeps its size, and a photo comes back turned the way it was taken.</summary>
     internal static IImage? Thumbnail(string path, int px)
     {
-        lock (Thumbs) if (Thumbs.TryGetValue((path, px), out var known)) return known;
         IImage? made = null;
-        try { using var file = File.OpenRead(path); made = Avalonia.Media.Imaging.Bitmap.DecodeToWidth(file, px); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException) { }
-        lock (Thumbs) { if (Thumbs.Count > 400) Thumbs.Clear(); Thumbs[(path, px)] = made; }
+        try
+        {
+            var file = new FileInfo(path);
+            if (!CanThumbnail(path) || !file.Exists) return null;
+            var key = Key(file, px);
+            lock (Thumbs) if (Thumbs.TryGetValue(key, out var known)) return known;
+            try { made = Read(path, px); }
+            // The decoders throw many kinds, a plain Exception among them, and nothing above this catches one.
+            catch (Exception error) when (error is not OutOfMemoryException) { }
+            lock (Thumbs) { if (Thumbs.Count > 400) Thumbs.Clear(); Thumbs[key] = made; }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
         return made;
+    }
+
+    private static Avalonia.Media.Imaging.Bitmap? Read(string path, int px)
+    {
+        int width, height, turn;
+        // The header alone, for the stored size and the way up; the pixels are read once, below.
+        using (var header = SkiaSharp.SKCodec.Create(path))
+        {
+            if (header == null) return null;
+            (width, height) = (header.Info.Width, header.Info.Height);
+            // Avalonia throws when a long strip shrinks to less than one pixel across.
+            int side = Math.Max(width, height);
+            if ((long)Math.Min(width, height) * Math.Min(px, side) < side) return null;
+            // The mirrored ways up are left as they are: a flipped photo reads better than a sideways one.
+            turn = header.EncodedOrigin switch
+            {
+                SkiaSharp.SKEncodedOrigin.BottomRight => 180,
+                SkiaSharp.SKEncodedOrigin.RightTop => 90,
+                SkiaSharp.SKEncodedOrigin.LeftBottom => 270,
+                _ => 0,
+            };
+        }
+        using var file = File.OpenRead(path);
+        var picture = width >= height
+            ? Avalonia.Media.Imaging.Bitmap.DecodeToWidth(file, Math.Min(px, width))
+            : Avalonia.Media.Imaging.Bitmap.DecodeToHeight(file, Math.Min(px, height));
+        if (turn == 0) return picture;
+        using (picture) return Turned(picture, turn);
+    }
+
+    private static Avalonia.Media.Imaging.Bitmap Turned(Avalonia.Media.Imaging.Bitmap picture, int turn)
+    {
+        int width = picture.PixelSize.Width, height = picture.PixelSize.Height;
+        // Quarter turns only move whole pixels, so what each byte stands for does not matter here, only how many there are.
+        var format = picture.Format ?? Avalonia.Platform.PixelFormat.Bgra8888;
+        var bytes = format.BitsPerPixel == 8 ? SkiaSharp.SKColorType.Gray8 : SkiaSharp.SKColorType.Bgra8888;
+        using var from = new SkiaSharp.SKBitmap(width, height, bytes, SkiaSharp.SKAlphaType.Premul);
+        picture.CopyPixels(new PixelRect(0, 0, width, height), from.GetPixels(), from.ByteCount, from.RowBytes);
+        using var to = new SkiaSharp.SKBitmap(turn == 180 ? width : height, turn == 180 ? height : width, bytes, SkiaSharp.SKAlphaType.Premul);
+        using (var canvas = new SkiaSharp.SKCanvas(to))
+        {
+            canvas.Clear();
+            canvas.Translate(to.Width / 2f, to.Height / 2f);
+            canvas.RotateDegrees(turn);
+            canvas.DrawBitmap(from, -width / 2f, -height / 2f);
+        }
+        return new(format, picture.AlphaFormat ?? Avalonia.Platform.AlphaFormat.Premul, to.GetPixels(), new PixelSize(to.Width, to.Height), picture.Dpi, to.RowBytes);
     }
 
     private static IImage Draw(params (string Shape, string Color)[] parts) => new DrawnPicture(parts);
