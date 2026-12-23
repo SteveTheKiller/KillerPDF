@@ -1406,7 +1406,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Split_OneSummary_One">{0} Seite in einer PDF</sys:String>
     <sys:String x:Key="Str_Split_FilesSummary">{0} Dateien, von {1} bis {2}</sys:String>
     <sys:String x:Key="Str_Split_OneFileSummary">Eine Datei: {0}</sys:String>
-    <sys:String x:Key="Str_Split_BadEvery">Geben Sie eine Seitenzahl größer als Null ein.</sys:String>
+    <sys:String x:Key="Str_Split_BadEvery">Geben Sie eine Seitenzahl größer als null ein.</sys:String>
     <sys:String x:Key="Str_Split_BadName">Dieser Name kann nicht für eine Datei verwendet werden.</sys:String>
     <sys:String x:Key="Str_Split_ChooseFolder">Ordner für die PDFs auswählen</sys:String>
     <sys:String x:Key="Str_Split_ReplaceExisting">{0} dieser Dateien sind in diesem Ordner bereits vorhanden. Ersetzen?</sys:String>
@@ -1571,7 +1571,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Bar_TT_ShapeEllipse">Ellipse - ziehen Sie ein Oval auf</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFreeform">Freiform - Punkte anklicken; Klick auf den ersten Punkt oder Doppelklick schließt, Esc zum Abbrechen, Rücktaste entfernt den letzten Punkt</sys:String>
     <sys:String x:Key="Str_Bar_TT_HighlightBox">Rechteck - über Text ziehen markiert seine Zeilen, sonst wird ein Rechteck aufgezogen</sys:String>
-    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Pinsel - frei Hand über Handschrift, Scans und Bilder malen</sys:String>
+    <sys:String x:Key="Str_Bar_TT_HighlightBrush">Pinsel - freihand über Handschrift, Scans und Bilder malen</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeFill">Füllt das Innere der Form</sys:String>
     <sys:String x:Key="Str_TT_RecentFiles">Zuletzt verwendete Dateien</sys:String>
     <sys:String x:Key="Str_TT_SaveOptions">Speicheroptionen</sys:String>
@@ -2020,7 +2020,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_MeasureScale_AllPages">Auf alle Seiten anwenden</sys:String>
     <sys:String x:Key="Str_MeasureScale_UpdateExisting">Vorhandene Messungen auf diesen Seiten aktualisieren ({0})</sys:String>
     <sys:String x:Key="Str_MeasureScale_Reset">Originalgröße</sys:String>
-    <sys:String x:Key="Str_MeasureScale_Invalid">Geben Sie Längen größer als Null ein.</sys:String>
+    <sys:String x:Key="Str_MeasureScale_Invalid">Geben Sie Längen größer als null ein.</sys:String>
     <sys:String x:Key="Str_MeasureScale_Hint">Der Maßstab wird im PDF gespeichert, sodass andere PDF-Programme die Seite genauso messen.</sys:String>
     <sys:String x:Key="Str_MeasureReport_Title">Messungen</sys:String>
     <sys:String x:Key="Str_MeasureReport_None">Dieses Dokument enthält noch keine Messungen.</sys:String>
