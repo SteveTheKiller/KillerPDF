@@ -6,6 +6,7 @@ using Avalonia.Input;
 using KillerFamily.Accessibility;
 using KillerFamily.Shell;
 using KillerFamily.Windowing;
+using KillerPDF.Services;
 using KillerPDF.Shell;
 using Avalonia.VisualTree;
 using Xunit;
@@ -226,6 +227,53 @@ namespace KillerPDF.Linux.Tests
             window.Close();
         });
 
+        // In a right-to-left language the theme menu opened off the screen, and the language menu lost half its names.
+        [Theory]
+        [InlineData("EnUS")]
+        [InlineData("FaIR")]
+        public void TheThemeMenuOpensBesideItsButtonInBothReadingDirections(string language) => Run(() =>
+        {
+            var window = new MainWindow(Array.Empty<string>()) { Width = 1200, Height = 900 };
+            window.Show();
+            try
+            {
+                LocaleManager.Apply(Enum.Parse<Locale>(language));
+                Wait(1000);
+                window.ThemeButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                Wait(500);
+                Rect menu = OnScreen(window.ThemeMenu), button = OnScreen(window.ThemeButton);
+                Assert.True(menu.Left >= 0 && menu.Right <= window.Width, $"{menu} in a window {window.Width} wide");
+                const double halo = 17;   // the menu's shadow, which may lie over the button
+                Assert.True(language == "FaIR" ? menu.Right <= button.Left + halo : menu.Left >= button.Right - halo, $"{menu} beside {button}");
+                window.ThemeMenu.IsOpen = false;
+            }
+            finally
+            {
+                LocaleManager.Apply(Locale.EnUS);
+                Wait(200);
+                window.Close();
+            }
+
+            // A control's own left side is its right one on screen when it reads right to left.
+            static Rect OnScreen(Control shown) => new Rect(shown.PointToScreen(default).ToPoint(1), shown.PointToScreen(new Point(shown.Bounds.Width, shown.Bounds.Height)).ToPoint(1)).Normalize();
+        });
+
+        // Exit asks about unsaved work, and a question over a minimized window is one nobody sees.
+        [Fact]
+        public void ExitBringsAMinimizedWindowBackBeforeItCloses() => Run(() =>
+        {
+            var window = new AppWindow { Width = 200, Height = 100 };
+            var tray = CloseToTray.Attach(window, "KillerPDF", key => key, () => false);
+            window.Show();
+            window.WindowState = WindowState.Maximized;
+            Wait(50);
+            window.WindowState = WindowState.Minimized;
+            WindowState? closing = null;
+            window.Closing += (_, _) => closing = window.WindowState;
+            tray.Exit();
+            Assert.Equal(WindowState.Maximized, closing);
+        });
+
         // The pictures are those of the Windows tray card's Open and Exit tiles.
         [Fact]
         public void EveryRowOfTheTrayMenuHasItsPicture() => Run(() =>
@@ -265,7 +313,7 @@ namespace KillerPDF.Linux.Tests
             var rows = window.GetVisualDescendants().OfType<ListBoxItem>().Where(row => row.DataContext is PageThumbnailVm).ToArray();
             Assert.Equal(4, rows.Length);
             // Beside the picture, where a press starts a box and not a drag of the page.
-            Point Beside(int row) => rows[row].TranslatePoint(new Point(3, rows[row].Bounds.Height / 2), window)!.Value;
+            Point Beside(int row) => Assert.IsType<Point>(rows[row].TranslatePoint(new Point(3, rows[row].Bounds.Height / 2), window));
             window.MouseDown(Beside(1), Avalonia.Input.MouseButton.Left);
             window.MouseMove(Beside(2), RawInputModifiers.LeftMouseButton);
             window.MouseMove(Beside(3), RawInputModifiers.LeftMouseButton);

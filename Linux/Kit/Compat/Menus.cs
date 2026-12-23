@@ -184,7 +184,9 @@ internal static class CustomPlacement
         var answer = place(at.PopupSize * scale, at.AnchorRectangle.Size * scale, at.Offset * scale);
         if (answer.Length == 0) return;
         at.Anchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft;
-        at.Gravity = Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
+        // Avalonia turns both around in a right-to-left window. WPF turns only the corner: the popup still goes to the right of that place.
+        at.Gravity = at.Target.FlowDirection == Avalonia.Media.FlowDirection.RightToLeft
+            ? Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomLeft : Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
         at.ConstraintAdjustment = Avalonia.Controls.Primitives.PopupPositioning.PopupPositionerConstraintAdjustment.None;
         at.Offset = answer[0].Point / scale;
     };

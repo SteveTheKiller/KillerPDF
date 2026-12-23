@@ -119,6 +119,7 @@ internal sealed partial class CloseToTray
     internal void Exit()
     {
         ShowWindow();
+        Restore();   // now, not when the desktop gets to it: a question over a minimized window is never seen
         _exitRequested = true;
         _window.Close();
     }

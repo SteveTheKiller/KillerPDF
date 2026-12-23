@@ -214,8 +214,6 @@ LINES['Features/Cli/CliProtectionGate.cs'] = [(re.compile(r'"--startup-smoke", '
 CUT['Services/CommandLinePath.cs'] = [('        private const string UserEnvironmentKey', '    }\n}')]
 CUT['Services/ProtocolRegistrar.cs'] = [('        private const string RegistryPath', '        // #267 follow-up')]
 CUT['Services/SingleInstanceChannel.cs'] = [('    /// <summary>\n    /// The pipe only this user account may open', '    /// <summary>\n    /// Reads one newline'), ('    internal static bool IsOwnedBy(', '}')]
-# The toolkit mirrors a menu's place itself when the window reads right to left.
-LINES['Shell/FlyoutPlacement.cs'] = [(re.compile(r'=> target is FrameworkElement \{ FlowDirection: FlowDirection\.RightToLeft \} \? -x - popupWidth : x;'), '=> x;')]
 LINES['Controls/FooterCorner.cs'] = [(re.compile(r'^(\s*)SetResourceReference\(MarginProperty'), r'\1this.SetResourceReference(MarginProperty'),
     (re.compile(r'\(VisibilityProperty'), '(UIElement.VisibilityProperty'), (re.compile(r'\(ToolTipProperty'), '(Avalonia.Controls.ToolTip.TipProperty')]
 # The app's size. The wordmark drags the window from Platform/MainWindow.TitleBar.cs.
