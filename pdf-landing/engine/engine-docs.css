@@ -14,12 +14,12 @@
 .engine-doc :is(.t-lead,.t-card)>:last-child{margin-bottom:0}
 .engine-doc .t-view{min-width:0}
 .engine-doc-mark{width:110px;height:auto;filter:drop-shadow(0 4px 7px rgba(0,0,0,.45))}
-.engine-doc-brand{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:0;font-family:var(--kt-font-page-title);font-size:clamp(31px,5vw,52px);font-weight:normal;line-height:1;color:var(--text);text-shadow:0 2px 2px rgba(0,0,0,.4),0 5px 12px rgba(0,0,0,.3)}
-.engine-doc-brand .engine-doc-wordmark{width:clamp(220px,34vw,395px);height:auto;max-width:100%}
+.engine-doc-brand{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:0;font-family:var(--kt-font-page-title);font-size:clamp(31px,5vw / var(--ui-scale,1),52px);font-weight:normal;line-height:1;color:var(--text);text-shadow:0 2px 2px rgba(0,0,0,.4),0 5px 12px rgba(0,0,0,.3)}
+.engine-doc-brand .engine-doc-wordmark{width:clamp(220px,34vw / var(--ui-scale,1),395px);height:auto;max-width:100%}
 .engine-doc-brand .accent{color:var(--accent)}
 .engine-doc{color:var(--text2);font-size:15px;line-height:1.68}
 .engine-doc h1,.engine-doc h2,.engine-doc h3{font-family:var(--kt-font-card-title);font-weight:normal;color:var(--text);scroll-margin-top:28px;text-shadow:0 2px 6px rgba(0,0,0,.34)}
-.engine-doc h1{font-size:clamp(31px,4vw,42px);line-height:1.15;margin:0 0 12px}
+.engine-doc h1{font-size:clamp(31px,4vw / var(--ui-scale,1),42px);line-height:1.15;margin:0 0 12px}
 .engine-doc h2{font-size:25px;margin:34px 0 11px;padding-top:3px}
 .engine-doc h3{font-size:18px;color:var(--accent);margin:25px 0 9px}
 .engine-doc p{margin:0 0 15px}
@@ -51,7 +51,7 @@ html[data-theme="light"] .engine-doc .syntax-punctuation{color:#53615a}
 .engine-doc blockquote{margin:18px 0;padding:13px 16px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--pane-border));border-left:3px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 7%,var(--modal))}
 .engine-doc blockquote p:last-child{margin-bottom:0}
 .doc-error{padding:18px;border:1px solid #a63f3f;border-radius:8px;background:rgba(166,63,63,.12)}
-@media(max-width:900px){.engine-doc-wrap{padding:0 14px 38px}.engine-hero{padding-top:26px}}
+@media(max-width:765px){.engine-doc-wrap{padding:0 14px 38px}.engine-hero{padding-top:26px}}
 @media(max-width:560px){.engine-doc-mark{width:64px}}
 /* Overview: the command and the numbers in a band, the topics listed below it. */
 .overview-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;margin:24px 0 28px;align-items:stretch}
@@ -70,5 +70,5 @@ html[data-theme="light"] .engine-doc .syntax-punctuation{color:#53615a}
 .overview-tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .overview-tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .overview-tiles li{margin:0!important;padding:12px 15px;font-size:14px;line-height:1.55}
-@media(max-width:1100px){.overview-tiles.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.overview-band,.overview-tiles.three,.overview-tiles.two{grid-template-columns:1fr}}
+@media(max-width:935px){.overview-tiles.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:765px){.overview-band,.overview-tiles.three,.overview-tiles.two{grid-template-columns:1fr}}

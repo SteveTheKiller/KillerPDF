@@ -176,8 +176,10 @@
     document.getElementById('docStage').classList.toggle('first-on', !!all[0] && all[0].classList.contains('on'));
     if (!hit) return;
     if (getComputedStyle(strip).direction === 'rtl') {
+      /* The rects are window pixels and the scroll position is page pixels; landing-scale.css sets how they relate. */
       var sr = strip.getBoundingClientRect(), hr = hit.getBoundingClientRect();
-      strip.scrollLeft = Math.min(0, strip.scrollLeft + hr.right - (sr.right - 40));
+      var scale = parseFloat(getComputedStyle(strip).getPropertyValue('--ui-scale')) || 1;
+      strip.scrollLeft = Math.min(0, strip.scrollLeft + (hr.right - sr.right) / scale + 40);
     } else strip.scrollLeft = Math.max(0, hit.offsetLeft - 40);
   }
 
@@ -570,6 +572,6 @@
   loadDocsL10n();
   loadSharedScript('../kp-i18n.js?v=37');
   loadSharedScript('../kp-i18n-load.js?v=4');
-  loadSharedScript('../trash-polka.js?v=1');
-  loadSharedScript('../kp.js?v=26');
+  loadSharedScript('../trash-polka.js?v=2');
+  loadSharedScript('../kp.js?v=27');
 })(window);

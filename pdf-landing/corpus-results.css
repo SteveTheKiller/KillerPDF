@@ -32,4 +32,4 @@
 .baseline-group.folded>.baseline-head{margin-bottom:0}
 .baseline-meta{color:var(--muted);font:12px "Courier New",monospace}
 .baseline-note{color:var(--text2);font-size:15px;margin:0 0 12px}
-@media(max-width:900px){.result-grid{grid-template-columns:1fr}}
+@media(max-width:765px){.result-grid{grid-template-columns:1fr}}

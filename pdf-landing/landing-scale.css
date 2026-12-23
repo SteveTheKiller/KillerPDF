@@ -1,0 +1,11 @@
+/* Page scale (family copy, keep every site's file identical). Link it on every page, right after the
+   site's own stylesheet. From 766px wide up, the whole page draws at 85%, like a browser zoomed out;
+   a narrower screen keeps full size and the phone layout, so a layout for small screens ends at 765px.
+   Lengths in vw, vh and dvh come out at 85% of the window too: divide them by var(--ui-scale, 1).
+   In script, getBoundingClientRect, clientX and innerWidth are window pixels, while style lengths,
+   offset sizes and scroll positions are page pixels: divide by the scale when one becomes the other. */
+:root { --ui-scale: 1; }
+@media (min-width: 766px) {
+  :root { --ui-scale: .85; }
+  html { zoom: .85; }
+}

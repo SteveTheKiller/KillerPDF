@@ -288,8 +288,10 @@
       panels.forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-panel') === id); });
       mark();
       if (getComputedStyle(strip).direction === 'rtl') {
+        /* The rects are window pixels and the scroll position is page pixels; landing-scale.css sets how they relate. */
         var sr = strip.getBoundingClientRect(), hr = hit.getBoundingClientRect();
-        strip.scrollLeft = Math.min(0, strip.scrollLeft + hr.right - (sr.right - 40));
+        var scale = parseFloat(getComputedStyle(strip).getPropertyValue('--ui-scale')) || 1;
+        strip.scrollLeft = Math.min(0, strip.scrollLeft + (hr.right - sr.right) / scale + 40);
       } else strip.scrollLeft = Math.max(0, hit.offsetLeft - 40);
       return true;
     }

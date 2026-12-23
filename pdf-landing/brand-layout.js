@@ -10,7 +10,9 @@
     if (!items.length) return;
     var left = Math.min.apply(null, items.map(function (rect) { return rect.left; }));
     var right = Math.max.apply(null, items.map(function (rect) { return rect.right; }));
-    brand.style.width = Math.min(downloads.clientWidth, right - left) + 'px';
+    // The rects are window pixels and the width is page pixels; landing-scale.css sets how they relate.
+    var scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1;
+    brand.style.width = Math.min(downloads.clientWidth, (right - left) / scale) + 'px';
   }
   fitBrand();
   if (window.ResizeObserver) {

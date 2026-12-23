@@ -721,7 +721,12 @@
     { css: "--tp-popup", seed: TP_BACKGROUND_SEED, opacity: TP_OPACITY.popup }
   ];
   var current = "";
+  var last = "";
   var urls = [];
+  // A window dragged across the width where landing-scale.css changes the scale needs its ink redrawn.
+  window.matchMedia("(min-width: 766px)").addEventListener("change", () => {
+    if (current) apply(last);
+  });
   function clear() {
     const d = document.documentElement;
     for (const l of LAYERS) d.style.removeProperty(l.css);
@@ -735,9 +740,12 @@
     if (!m) return;
     const n = Number.parseInt(m[1], 16);
     const rgb = [n >> 16 & 255, n >> 8 & 255, n & 255];
-    const w = Math.max(window.screen.width, window.innerWidth);
-    const h = Math.max(window.screen.height, window.innerHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // The layers are sized in page pixels, and a screen holds more of those where landing-scale.css draws the page smaller.
+    const scale = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ui-scale")) || 1;
+    const w = Math.ceil(Math.max(window.screen.width, window.innerWidth) / scale);
+    const h = Math.ceil(Math.max(window.screen.height, window.innerHeight) / scale);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2) * scale;
+    last = accentHex;
     const key = `${accentHex}|${w}x${h}@${dpr}`;
     if (key === current) return;
     current = key;

@@ -1,5 +1,7 @@
 /* The Android app on the front page of a Killer Tools landing site. Nothing in here names the app, so
-   another site can take the file as it is. Load it after landing-tabs.css. */
+   another site can take the file as it is. Load it after landing-tabs.css.
+   Its small-screen rule asks how wide the page is in its own pixels, like landing-tabs.css. */
+.shell { container: page / inline-size; }
 .android { margin-top: 26px; --card-line: color-mix(in srgb, var(--text) 18%, var(--modal)); --phone-gap: 16px; }
 html[data-theme] body.kp-tabbed .content .android > .feature-stage,
 html[data-theme] body.kp-tabbed .content .android > .feature-stage:hover {
@@ -27,7 +29,7 @@ html .android .fx-list .feature-card + .feature-card { margin-top: 14px; }
 .android-phones .fx-shot:focus-visible { outline: none; }
 .android-phones .fx-shot:focus-visible img { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-@media (max-width: 900px) {
+@container page (max-width: 900px) {
   html[data-theme] body.kp-tabbed .content .android > .feature-stage,
   html[data-theme] body.kp-tabbed .content .android > .feature-stage:hover { grid-template-columns: minmax(0, 1fr); padding: 22px 20px; }
   .android-phones { order: -1; }

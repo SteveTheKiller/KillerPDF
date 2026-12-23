@@ -77,7 +77,7 @@ html[data-theme="light"] .wm-logo { filter: none; }
 .wm-pdf { fill: var(--logo-pdf); stroke: var(--logo-pdf); stroke-width: 0; stroke-linejoin: round; }
 
 /* ---- Page title kicker (sits above the wordmark on sub-pages) ---- */
-.page-title { display: block; text-align: center; font-family: var(--kt-font-page-title); font-size: clamp(30px, 5.2vw, 48px); letter-spacing: 1px; color: var(--text); margin: 0 auto 2px; line-height: 1.1;
+.page-title { display: block; text-align: center; font-family: var(--kt-font-page-title); font-size: clamp(30px, 5.2vw / var(--ui-scale, 1), 48px); letter-spacing: 1px; color: var(--text); margin: 0 auto 2px; line-height: 1.1;
   /* white version (dark / colored themes): heavy drop shadow */
   text-shadow: 0 3px 8px rgba(0,0,0,0.7), 0 1px 2px rgba(0,0,0,0.6); }
 /* black version (light theme): no heavy shadow */
@@ -138,10 +138,10 @@ html[data-theme="light"] .acc[data-accent="yellow"] { background: #EAD900 !impor
 .lang-item:hover { background: var(--accent-dim); }
 .lang-item[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
 /* Language menu never runs past the bottom of the window; it scrolls on its own.
-   A window shorter than 860px gets two columns with a faded divider, 8px from the
-   frame to every highlight, 8px each side of the divider, 8px inside each row. */
-#langMenu { max-width: calc(100vw - 16px); max-height: calc(100dvh - 80px); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-@media (max-height: 860px) {
+   A window shorter than 860px, or 731px where the page draws at 85%, gets two columns with a faded
+   divider, 8px from the frame to every highlight, 8px each side of the divider, 8px inside each row. */
+#langMenu { max-width: calc(100vw / var(--ui-scale, 1) - 16px); max-height: calc(100dvh / var(--ui-scale, 1) - 80px); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+@media (max-height: 731px), (max-height: 860px) and (max-width: 765px) {
   #langMenu:not([hidden]) { display: grid; grid-template-columns: repeat(2, max-content); width: max-content; column-gap: 17px; padding: 7px; }
   #langMenu .lang-item { padding: 7px 8px; }
   #langMenu .lang-code { padding-left: 8px; }
@@ -164,11 +164,11 @@ html[data-theme="light"] .acc[data-accent="yellow"] { background: #EAD900 !impor
 /* ---- App body: content + right-hand sidebar ---- */
 /* Chrome-toned shell: the gutter around the rounded content pane reads as grained chrome, like the app windows and killertools.net */
 .shell { display: grid; grid-template-columns: 1fr 300px; flex: 1 1 auto; min-height: 0; overflow: visible; position: relative; z-index: 2; background: var(--chrome-bg); }
-@media (min-width: 901px) {
+@media (min-width: 766px) {
   body.compact-sidebar .shell { grid-template-columns: minmax(0, 1fr) 150px; }
   body.compact-sidebar.sidebar-first .shell { grid-template-columns: 150px minmax(0, 1fr); }
 }
-@media (min-width: 1101px) {
+@media (min-width: 936px) {
   body.compact-sidebar.sidebar-first .sidebar { grid-column: 1; grid-row: 1; }
   body.compact-sidebar.sidebar-first .content { grid-column: 2; grid-row: 1; }
 }
@@ -176,8 +176,8 @@ body.compact-sidebar .outline { padding: 2px 0; }
 body.compact-sidebar .outline a { padding: 5px 6px 5px 8px; overflow-wrap: anywhere; }
 body.compact-sidebar .outline a.sub { padding-left: 14px; }
 body.compact-sidebar .outline a:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 10%, transparent); filter: none; }
-@media (max-width: 1100px) { body.compact-sidebar.mcp-page .shell { grid-template-columns: minmax(0, 1fr); } }
-@media (min-width: 1101px) { .shell:has(.mcp-page-grid) { grid-template-columns: minmax(0, 1fr) 150px; } }
+@media (max-width: 935px) { body.compact-sidebar.mcp-page .shell { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 936px) { .shell:has(.mcp-page-grid) { grid-template-columns: minmax(0, 1fr) 150px; } }
 .shell:has(.mcp-page-grid) .outline { padding: 2px 0; }
 .shell:has(.mcp-page-grid) .outline a { padding: 5px 6px 5px 8px; overflow-wrap: anywhere; }
 .mcp-limit-list { display: grid; gap: 6px; margin: 8px 0; padding-left: 22px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
@@ -206,7 +206,7 @@ body.compact-sidebar .outline a:hover { color: var(--text); background: color-mi
    top only once scrolled down, bottom only while more content remains below. Shared by any
    scrollable sidebar content (screenshot strip on the front page, the outline nav elsewhere). */
 .sb-fade { position: absolute; left: 0; right: 8px; height: 40px; pointer-events: none; z-index: 2; opacity: 0; transition: opacity 0.12s ease;
-  background: var(--chrome-bg); background-attachment: fixed; background-size: 100vw 100vh; }
+  background: var(--chrome-bg); background-attachment: fixed; background-size: calc(100vw / var(--ui-scale, 1)) calc(100vh / var(--ui-scale, 1)); }
 .sb-fade-top { top: 0; -webkit-mask-image: linear-gradient(to bottom, #000, transparent); mask-image: linear-gradient(to bottom, #000, transparent); }
 .sb-fade-bottom { bottom: 0; -webkit-mask-image: linear-gradient(to top, #000, transparent); mask-image: linear-gradient(to top, #000, transparent); }
 .sb-fade.on { opacity: 1; }
@@ -240,7 +240,7 @@ body.compact-sidebar .outline a:hover { color: var(--text); background: color-mi
 
 /* ---- Easter egg (click the version) ---- */
 .drip { position: fixed; top: -60px; width: 6px; border-radius: 0 0 3px 3px; background: #df1d1d; z-index: 300; pointer-events: none; }
-@keyframes dripfall { to { transform: translateY(112vh); } }
+@keyframes dripfall { to { transform: translateY(calc(112vh / var(--ui-scale, 1))); } }
 .egg-toast { position: fixed; left: 50%; bottom: 42px; transform: translateX(-50%); background: var(--modal); color: var(--text); border: 1px solid var(--accent); border-radius: 8px; padding: 11px 20px; font-size: 13px; box-shadow: 0 12px 28px rgba(0,0,0,0.5); z-index: 301; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 .egg-toast.show { opacity: 1; }
 
@@ -249,7 +249,7 @@ body.compact-sidebar .outline a:hover { color: var(--text); background: color-mi
 .lightbox.show { opacity: 1; visibility: visible; transition: opacity .2s ease; }
 .lightbox[hidden] { display: none; }
 .lightbox-figure { margin: 0; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.lightbox img { display: block; max-width: 100%; max-height: calc(100vh - 112px); border-radius: 6px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1); transform: scale(.96); transition: transform .2s ease; }
+.lightbox img { display: block; max-width: 100%; max-height: calc(100vh / var(--ui-scale, 1) - 112px); border-radius: 6px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1); transform: scale(.96); transition: transform .2s ease; }
 .lightbox.show img { transform: scale(1); }
 .lightbox figcaption { max-width: min(1100px, 100%); color: #f2f2f2; font-size: 13px; line-height: 1.45; text-align: center; text-shadow: 0 1px 3px #000; }
 
@@ -291,14 +291,14 @@ body.compact-sidebar .outline a:hover { color: var(--text); background: color-mi
 .outline::-webkit-scrollbar-track,
 .outline::-webkit-scrollbar-track-piece { background: transparent !important; }
 
-@media (max-width: 1320px) {
+@media (max-width: 1122px) {
   .topbar { flex-wrap: nowrap; } /* no bottom padding: the pane's 8px top margin is the only gap, so the buttons' shadows land on the pane */
   .theme-toggle { display: inline-flex; flex: 0 0 auto; }
   .topbar .tgrp { display: none; position: absolute; top: calc(100% + 7px); right: 12px; z-index: 120; width: 170px; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--modal) var(--grain-img) repeat; background-size: 256px 256px; box-shadow: 0 10px 28px rgba(0,0,0,0.48); }
   .topbar .tgrp.open { display: flex; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 765px) {
   html, body { height: auto; overflow: visible; display: block; }
   .shell { grid-template-columns: minmax(0, 1fr); overflow: visible; }
   .content { overflow: visible; min-height: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
@@ -466,7 +466,7 @@ html[data-theme="blood"] .engine-doc th,
 html[data-theme="greed"] .engine-doc th,
 html[data-theme="cyanotic"] .engine-doc th { background: var(--chrome); color: var(--text); }
 
-@media (max-width: 900px) {
+@media (max-width: 765px) {
   .tb-nav a { padding: 6px 8px; font-size: 13px; }
   .hero-info { flex: 1 1 auto; min-width: 0; }
 }
@@ -595,7 +595,7 @@ html[data-theme="light"] { --typewriter-depth: 0 1px 1px rgba(255,255,255,0.72),
 .topbar .tb-nav { order: 0; flex: 0 1 auto; max-width: 100%; margin-left: auto; flex-wrap: wrap; justify-content: center; padding-top: 0; border-top: 0; }
 .topbar .tb-nav a { flex-shrink: 0; }
 .topbar .theme-toggle, .topbar .accent-switch, .topbar .lang-switch { order: 0; }
-@media (max-width: 900px) {
+@media (max-width: 765px) {
   .topbar { gap: 7px; padding-left: 10px; padding-right: 10px; }
   .tb-nav { gap: 0; }
   .tb-nav a { padding-left: 8px; padding-right: 8px; }
@@ -621,7 +621,7 @@ body .hero .hero-lockup {
   flex-wrap: nowrap;
   width: 100%;
   max-width: calc(2 * 360px + 40px);
-  gap: clamp(10px, 2vw, 22px);
+  gap: clamp(10px, 2vw / var(--ui-scale, 1), 22px);
   align-items: center;
   margin-inline: auto;
 }
@@ -639,7 +639,7 @@ body .hero .hero-lockup img.wm-logo {
 }
 body .page-hero > img.wm-logo,
 body img.help-wm {
-  height: clamp(99.9023px, 17.2559vw, 165.293px);
+  height: clamp(99.9023px, 17.2559vw / var(--ui-scale, 1), 165.293px);
   width: auto;
   max-width: 100%;
   object-fit: contain;
@@ -1212,7 +1212,7 @@ html[data-theme] body.kp-tabbed .content .mcp-install-side > .about-card { margi
 html[data-theme] body.kp-tabbed .content .mcp-install-side > .about-card:first-child { margin: 0 0 18px; padding: 0 0 16px; border-top: 0; border-bottom: 1px solid var(--card-line); }
 .kp-tabbed .mcp-install-side > .about-card > h2 { display: block; margin: 0 0 6px; font-size: 16px; color: var(--accent); }
 .kp-tabbed[data-tabs="mcp"] :is(.example-grid, .mcp-facts) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 900px) {
+@media (max-width: 765px) {
   html[data-theme] body.kp-tabbed .content .mcp-body > #install { display: block; }
   .kp-tabbed .mcp-install-side { margin-top: 20px; }
   .kp-tabbed[data-tabs="mcp"] :is(.example-grid, .mcp-facts) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1237,7 +1237,7 @@ body.kp-tabbed[data-tabs="corpus"] .content-inner { max-width: 1180px; }
 .kp-tabbed .c-card > :last-child { margin-bottom: 0; }
 .kp-tabbed .c-card .codeblock { margin: 8px 0; }
 
-@media (max-width: 900px) {
+@media (max-width: 765px) {
   .kp-tabbed .acc-grid, .kp-tabbed .kb-notes, .kp-tabbed .t-grid, .kp-tabbed #contact .contact-grid, .kp-tabbed #also .also-grid,
   .kp-tabbed .corpus-sec .result-grid, .kp-tabbed .corpus-sec .provenance, .kp-tabbed .c-grid.steps, .kp-tabbed .c-grid.pairs { grid-template-columns: 1fr; }
   .kp-tabbed .about-portrait { grid-row: auto; width: 240px; max-width: 100%; height: 280px; margin-bottom: 16px; }
@@ -1290,3 +1290,10 @@ html[dir="rtl"] .engine-lockup { justify-content: flex-end; }
   html[dir="rtl"] .statusbar .left { padding-right: 10px; }
   html[dir="rtl"] .statusbar .right { padding-right: 0; text-align: left; }
 }
+/* The language list and the theme picker open from the bar's left end, on screen and under their buttons. */
+html[dir="rtl"] .lang-menu { right: auto; left: 0; }
+html[dir="rtl"] #langMenu .lang-item:nth-child(odd)::after { right: auto; left: -9px; }
+html[dir="rtl"] .lang-item { text-align: right; }
+html[dir="rtl"] .lang-code { margin-left: 0; margin-right: auto; padding-left: 0; padding-right: 12px; }
+@media (max-height: 731px), (max-height: 860px) and (max-width: 765px) { html[dir="rtl"] #langMenu .lang-code { padding-left: 0; padding-right: 8px; } }
+html[dir="rtl"] .topbar .tgrp { right: auto; left: 12px; }
