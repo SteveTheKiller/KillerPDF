@@ -203,6 +203,16 @@ namespace KillerPDF.Linux.Tests
             }
         });
 
+        // Setup and the registry belong to Windows. The shared list took these in with the rest of Services.
+        [Theory]
+        [InlineData("FileAssociationRegistry")]
+        [InlineData("InstalledShortcuts")]
+        [InlineData("InstallPayloadOwnership")]
+        [InlineData("PreviewHandlerRegistration")]
+        [InlineData("ProtectedScriptFolder")]
+        public void WindowsSetupIsNotInTheLinuxApp(string type) =>
+            Assert.DoesNotContain(typeof(App).Assembly.GetTypes(), t => t.Name == type);
+
         /// <summary>The pointer leaves whatever it was over and comes back, as a hand does.</summary>
         private static void Hover(Window window)
         {
