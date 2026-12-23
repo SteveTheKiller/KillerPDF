@@ -70,7 +70,7 @@ namespace KillerPDF.Features
             "--description", "--relationship", "--rename", "--mime", "--view", "--initial",
             "--user-password", "--owner-password", "--allow", "--recipients", "--text", "--terms",
             "--regex", "--find", "--whole-pages", "--fill", "--overlay", "--sanitize",
-            "--pfx", "--pfx-password", "--cert", "--reason", "--location", "--contact", "--timestamp-server",
+            "--pfx", "--pfx-password", "--cert", "--reason", "--location", "--contact", "--timestamp-server", "--certify",
             "--appearance", "--appearance-text", "--scanned-look", "--scanner", "--review", "--keep-scanned",
             "--author", "--subject", "--keywords", "--creator", "--x", "--y", "--box", "--paper",
         ];
@@ -552,7 +552,8 @@ namespace KillerPDF.Features
             "                                           [--reason <text>] [--location <text>] [--contact <text>]",
             "                                           [--timestamp] [--timestamp-server <url>] [--appearance <page>[:<corner>]]",
             "                                           [--appearance-text <text>] [--width <pt>] [--height <pt>] [--font-size <pt>]",
-            "                                           add a digital signature, optionally timestamped and visible",
+            "                                           [--certify none|forms|comments | --lock]",
+            "                                           add a digital signature, optionally timestamped and visible, or certify the PDF",
             "  killerpdf export <in.pdf> <out.docx|.xlsx|.pptx|.html|.md|.txt|.json|.epub> [--pages <range>] [--report] [--password <p>]",
             "                                           export to Office, web, text and EPUB formats",
             "  killerpdf convert-office <in.docx|.xlsx|.doc|.xls> <out.pdf>",

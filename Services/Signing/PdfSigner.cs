@@ -6,11 +6,12 @@ using KillerPdf.Engine.Signing;
 
 namespace KillerPDF.Services.Signing
 {
-    /// <summary>Creates detached-CMS approval signatures through The KillerPDF.Engine.</summary>
+    /// <summary>Creates detached-CMS approval and certification signatures through The KillerPDF.Engine.</summary>
     internal sealed class PdfSigner
     {
         public sealed record SignInfo(string Reason, string Location, string Contact,
-            VisibleSignatureInfo? VisibleAppearance = null, string? TimestampServer = null);
+            VisibleSignatureInfo? VisibleAppearance = null, string? TimestampServer = null,
+            SigningKind Kind = SigningKind.Regular, bool Locks = false);
 
         public sealed record VisibleSignatureInfo(
             int PageIndex, double Left, double Bottom, double Width, double Height,
@@ -36,7 +37,8 @@ namespace KillerPDF.Services.Signing
             // A visible signature goes where the signer placed it, so an uncertified document gets a
             // new field there. Otherwise a prepared field the document carries is signed first.
             string newField = PdfDetachedSignatureWriter.FindAvailableSignatureFieldName(document, preferNewField: true);
-            string fieldName = info.VisibleAppearance is null
+            // A certification leaves that field for the next signer, who can't get another one.
+            string fieldName = info.VisibleAppearance is null && info.Kind == SigningKind.Regular
                 ? PdfDetachedSignatureWriter.FindAvailableSignatureFieldName(document) : newField;
             var options = new PdfSignatureOptions
             {
@@ -51,6 +53,8 @@ namespace KillerPDF.Services.Signing
                 TimestampServerUrl = NullIfWhiteSpace(info.TimestampServer),
                 RequestTimestamp = !string.IsNullOrWhiteSpace(info.TimestampServer),
                 SignerCertificate = cert.RawDataMemory,
+                CertificationPermission = SigningChoices.Level(info.Kind),
+                LockDocument = info.Locks && info.Kind == SigningKind.Regular,
                 PageIndex = info.VisibleAppearance?.PageIndex ?? 0,
                 VisibleAppearance = info.VisibleAppearance is { } appearance
                     ? new PdfSignatureAppearance

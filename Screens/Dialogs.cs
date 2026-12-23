@@ -186,12 +186,12 @@ namespace KillerPDF.Screens
         }
 
         /// <summary>A field that is tapped instead of typed in.</summary>
-        protected Tap Choose(string label, string shown, Action action, string? heard = null)
+        protected Tap Choose(string label, string shown, Action action, string? heard = null, TextWrapping wrap = TextWrapping.NoWrap)
         {
             var row = new DockPanel();
             var arrow = K.Icon("down", 11, "MutedTextBrush");
             DockPanel.SetDock(arrow, Dock.Right);
-            row.Children.AddRange([arrow, K.Text(shown, 16, wrap: TextWrapping.NoWrap)]);
+            row.Children.AddRange([arrow, K.Text(shown, 16, wrap: wrap)]);
             var tap = K.Button(row, label + ", " + (heard ?? shown), action, 50);
             (tap.HorizontalAlignment, tap.HorizontalContentAlignment, tap.Padding) = (HorizontalAlignment.Stretch, HorizontalAlignment.Stretch, new(12, 0));
             (tap.BorderBrush, tap.BorderThickness) = (K.P["InputBorderBrush"], new(1));

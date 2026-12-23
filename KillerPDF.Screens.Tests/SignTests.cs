@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using KillerPdf.Engine.Documents;
 using KillerPdf.Engine.Signing;
 using Xunit;
@@ -190,6 +191,73 @@ namespace KillerPDF.Screens.Tests
                     any = Inked(x, y);
             Assert.True(any);
             Assert.Equal(1, Assert.Single(SignaturesIn(disk.Bytes)).IsSigned ? 1 : 0);
+        });
+
+        private static byte[] WithEmptyField() =>
+            new KillerPdf.Engine.Authoring.PdfDocumentBuilder().AddBlankPage().AddSignatureField(0, "approval", 20, 20, 160, 40).Build();
+
+        [Fact]
+        public Task CertifyingWritesItsLevelAndLeavesTheEmptyFieldForTheNextSigner() => Phone.Run(async phone =>
+        {
+            var disk = new Disk("Contract.pdf", WithEmptyField(), "key-contract");
+            await phone.Open(disk.Picked);
+            var w = phone.App.Kit.W;
+            var page = Signer(phone);
+            await FromFile(phone, page);
+            phone.Choose(w["Sign_Kind"], w["Sign_CertifyForms"]);
+            Assert.True(phone.Shows(w["Sign_FieldNote"]));
+            Assert.Null(phone.Named(w["Sign_Lock"]));
+            Assert.True(phone.Shows(w["Sign_Kind"]));
+            phone.Picture("sign-certify");
+            await Sign(phone, page);
+            Assert.Equal(KillerPdf.Engine.Authoring.PdfSignatureCertificationPermission.FormFillingAndSignatures, PdfSignatureReader.ReadCertificationPermission(PdfDocument.Open(disk.Bytes)));
+            Assert.False(SignaturesIn(disk.Bytes).Single(s => s.FieldName == "approval").IsSigned);
+
+            page = Signer(phone);
+            Assert.True(phone.Shows(w["Sign_AlreadyCertified"]));
+            phone.Tap(w["Sign_Sign"]);
+            await Answer(phone, "hunter2", () => page.Signing);
+            await phone.Done();
+            Assert.All(SignaturesIn(disk.Bytes), signature => Assert.True(signature.IsSigned && Holds(disk.Bytes, signature)));
+        });
+
+        [Theory]
+        [InlineData("SlSI")]
+        [InlineData("TrTR")]
+        [InlineData("RuRU")]
+        [InlineData("HeIL")]
+        public Task TheLongestSignatureTypeFits(string language) => Phone.Run(async phone =>
+        {
+            await Open(phone);
+            var w = phone.App.Kit.W;
+            Signer(phone);
+            phone.Choose(w["Sign_Kind"], w["Sign_CertifyForms"]);
+            phone.Picture("sign-certify-" + language);
+            var words = phone.App.GetVisualDescendants().OfType<TextBlock>().Single(t => t.IsEffectivelyVisible && t.Text == w["Sign_CertifyForms"]);
+            Assert.True(phone.Bounds(words).Left >= 0 && phone.Bounds(words).Right <= 360);
+            Assert.DoesNotContain(words.TextLayout.TextLines, line => line.HasCollapsed || line.HasOverflowed);
+        }, 360, 720, language);
+
+        [Fact]
+        public Task ALockedDocumentSaysWhyItCannotBeSigned() => Phone.Run(async phone =>
+        {
+            var disk = await Open(phone);
+            var w = phone.App.Kit.W;
+            var page = Signer(phone);
+            await FromFile(phone, page);
+            phone.Tap(w["Sign_Lock"]);
+            Assert.True(phone.Shows(w["Sign_ClosedNote"]));
+            await Sign(phone, page);
+            byte[] locked = disk.Bytes;
+            Assert.Equal(KillerPdf.Engine.Authoring.PdfSignatureLockPermission.NoChanges, Assert.Single(SignaturesIn(locked)).FieldLockPermission);
+
+            // No password is asked for a signature that can't be made.
+            page = Signer(phone);
+            phone.Picture("sign-locked");
+            Assert.True(phone.Shows(w["Sign_Closed"]));
+            await Sign(phone, page);
+            Assert.Null(phone.Named("Password"));
+            Assert.Equal(locked, disk.Bytes);
         });
 
         [Theory]

@@ -36,6 +36,10 @@ namespace KillerPDF
         private PasswordBox _pwBox = null!;
         private Button _browsePfx = null!;
         private ComboBox _storeCombo = null!;
+        private readonly SigningChoices _choices;
+        private ComboBox _kindCombo = null!;
+        private CheckBox _lock = null!;
+        private TextBlock _kindNote = null!;
         private TextBox _reasonBox = null!;
         private TextBox _locationBox = null!;
         private TextBox _contactBox = null!;
@@ -73,6 +77,7 @@ namespace KillerPDF
             _sourcePdf = sourcePdf;
             _suggestedSource = suggestedSource ?? sourcePdf;
             _suggestedName = suggestedName;
+            _choices = SigningChoices.Read(KillerPdf.Engine.Documents.PdfDocument.Open(PdfEngineIntegration.MendedSource(File.ReadAllBytes(sourcePdf))));
             Title = "KillerPDF - " + L("Str_Sign_Name");
             // Two compact columns at a fixed opening width. The window opens exactly as tall as
             // they are plus the buttons, and never taller or wider than the work area; the columns
@@ -136,6 +141,7 @@ namespace KillerPDF
             var sign = MakeButton(L("Str_Sign_Sign"), true);
             sign.Click += (_, _) => DoSign();
             sign.IsDefault = true;    // Enter
+            sign.IsEnabled = _choices.CanSign;
             var footer = Layout.Footer(null, cancel, sign);
             footer.Margin = new Thickness(SignLayout.Inset, 12, SignLayout.Inset, 14);
 
@@ -232,6 +238,10 @@ namespace KillerPDF
             if (_storeCombo.Items.Count > 0) _storeCombo.SelectedIndex = 0;
             column.Children.Add(_storeCombo);
 
+            // --- What the signature lets others do afterward ---------------------------------------
+            column.Children.Add(Layout.Divider());
+            BuildKind(column);
+
             // --- Metadata: each optional field beside its label ---------------------------------
             column.Children.Add(Layout.Divider());
             var details = new Grid();
@@ -260,6 +270,64 @@ namespace KillerPDF
             _timestamp.Unchecked += (_, _) => SyncTimestamp();
 
             return column;
+        }
+
+        // Regular or certifying, the lock, and under them what the choice means. A kind this document can't take
+        // stays in the list, dimmed, and the note says why.
+        private void BuildKind(StackPanel column)
+        {
+            _kindCombo = new ComboBox();
+            ApplyComboStyle(_kindCombo);
+            foreach (string key in new[] { "Str_Sign_Regular", "Str_Sign_CertifyNone", "Str_Sign_CertifyForms", "Str_Sign_CertifyComments" })
+            {
+                var item = new ComboBoxItem { Content = L(key), IsEnabled = _kindCombo.Items.Count == 0 || _choices.CanCertify };
+                if (!item.IsEnabled) item.Opacity = 0.4;
+                _kindCombo.Items.Add(item);
+            }
+            _kindCombo.SelectedIndex = 0;
+            _kindCombo.IsEnabled = _choices.CanSign;
+            AutomationProperties.SetName(_kindCombo, L("Str_Sign_Kind"));
+            DimWhenDisabled(_kindCombo);
+            column.Children.Add(Layout.Labeled(L("Str_Sign_Kind"), _kindCombo));
+
+            _lock = Kit.CheckBox(L("Str_Sign_Lock"));
+            AutomationProperties.SetName(_lock, L("Str_Sign_Lock"));
+            column.Children.Add(_lock);
+
+            _kindNote = new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+            _kindNote.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+            AutomationProperties.SetLiveSetting(_kindNote, AutomationLiveSetting.Polite);
+            column.Children.Add(_kindNote);
+            _kindCombo.SelectionChanged += (_, _) => SyncKind();
+            _lock.Checked += (_, _) => SyncKind();
+            _lock.Unchecked += (_, _) => SyncKind();
+            SyncKind();
+        }
+
+        private SigningKind Kind => (SigningKind)Math.Max(0, _kindCombo.SelectedIndex);
+
+        // A certification says itself what may change, so the lock belongs to a regular signature.
+        private void SyncKind()
+        {
+            if (Kind != SigningKind.Regular) _lock.IsChecked = false;
+            _lock.IsEnabled = _choices.CanSign && Kind == SigningKind.Regular;
+            _lock.Opacity = _lock.IsEnabled ? 1 : 0.4;
+            _kindNote.Text = string.Join("\n", _choices.Notes(Kind, _lock.IsChecked == true).Select(key => L("Str_" + key)));
+            _kindNote.Visibility = _kindNote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (IsLoaded) GrowToContent();
+        }
+
+        // A longer note makes the window taller instead of putting its end behind a scrollbar.
+        private void GrowToContent()
+        {
+            if (Content is not FrameworkElement content) return;
+            UpdateLayout();   // the new words count only once they are laid out
+            content.Measure(new Size(ActualWidth, double.PositiveInfinity));
+            double needed = Math.Ceiling(Math.Min(content.DesiredSize.Height, SystemParameters.WorkArea.Height));
+            MinHeight = needed;
+            if (ActualHeight < needed) Height = needed;
+            InvalidateMeasure();
+            KillerFamily.Windowing.WorkAreaFit.Fit(this, keepMargin: false);
         }
 
         // Right: the visible signature with its placement and preview, then where the copy goes.
@@ -457,7 +525,7 @@ namespace KillerPDF
             {
                 new PdfSigner().Sign(_sourcePdf, output, cert,
                     new PdfSigner.SignInfo(_reasonBox.Text ?? "", _locationBox.Text ?? "",
-                        _contactBox.Text ?? "", appearance, timestampServer));
+                        _contactBox.Text ?? "", appearance, timestampServer, Kind, _lock.IsChecked == true));
             }
             catch (Exception ex)
             {

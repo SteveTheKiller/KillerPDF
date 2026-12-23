@@ -4,6 +4,8 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.Pkcs;
 using System.Security.Cryptography.X509Certificates;
 using KillerPdf.Engine.Signing;
+using KillerPDF.Services;
+using KillerPDF.Services.Signing;
 
 namespace KillerPDF.Screens
 {
@@ -27,7 +29,8 @@ namespace KillerPDF.Screens
     }
 
     /// <summary>What a signature says besides who made it, and where it shows, if it shows.</summary>
-    internal sealed record SignDetails(string? Reason, string? Location, string? Contact, SignPlace? Place);
+    internal sealed record SignDetails(string? Reason, string? Location, string? Contact, SignPlace? Place,
+        SigningKind Kind = SigningKind.Regular, bool Locks = false);
 
     /// <summary>A signature that shows on a page: the page, the corner it sits in and its words.</summary>
     internal sealed record SignPlace(int Page, bool Right, bool Top, string Text);
@@ -44,7 +47,8 @@ namespace KillerPDF.Screens
         {
             var document = file.Document;
             string newField = PdfDetachedSignatureWriter.FindAvailableSignatureFieldName(document, preferNewField: true);
-            string field = details.Place is null ? PdfDetachedSignatureWriter.FindAvailableSignatureFieldName(document) : newField;
+            // A certification leaves the document's empty field for the next signer, who can't get another one.
+            string field = details.Place is null && details.Kind == SigningKind.Regular ? PdfDetachedSignatureWriter.FindAvailableSignatureFieldName(document) : newField;
             PdfSignatureAppearance? appearance = null;
             if (details.Place is { } place)
             {
@@ -76,6 +80,8 @@ namespace KillerPDF.Screens
                 ContactInformation = Blank(details.Contact),
                 SignerCertificate = key.Certificate.RawDataMemory,
                 CertificateChain = [.. key.Chain.Select(c => (ReadOnlyMemory<byte>)c.RawData)],
+                CertificationPermission = SigningChoices.Level(details.Kind),
+                LockDocument = details.Locks && details.Kind == SigningKind.Regular,
                 PageIndex = details.Place?.Page ?? 0,
                 VisibleAppearance = appearance,
             };
@@ -149,23 +155,9 @@ namespace KillerPDF.Screens
                     UseTrustedSignatureTimestamp = true,
                     DisableCertificateDownloads = true,
                 });
-                return [.. report.Entries.Select(e => (e.Signature, Keys(e)))];
+                return [.. report.Entries.Select(e => (e.Signature, SignatureStatus.Keys(e).Select(key => key["Str_".Length..]).ToArray()))];
             }
             catch (Exception ex) when (ex is not OutOfMemoryException) { return []; }
-        }
-
-        // A certification that allows no change is broken by any later revision, so that replaces Valid.
-        private static string[] Keys(PdfSignatureInspectionEntry entry)
-        {
-            if (!entry.Signature.IsSigned) return ["Panel_SigUnsigned"];
-            if (entry.Revision?.PermissionAssessment == PdfSignedRevisionPermissionAssessment.Prohibited) return ["Panel_SigCertBroken"];
-            string verdict = entry.Verification.ValidationStatus switch
-            {
-                PdfSignatureValidationStatus.Valid => "Panel_SigValid",
-                PdfSignatureValidationStatus.Invalid => "Panel_SigInvalid",
-                _ => "Panel_SigIncomplete",
-            };
-            return entry.Revision?.HasLaterChanges == true ? [verdict, "Panel_SigChanged"] : [verdict];
         }
 
         private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using KillerPDF.Services.Signing;
 
 namespace KillerPDF.Screens
 {
@@ -19,7 +20,8 @@ namespace KillerPDF.Screens
         private readonly Control[] _fields;
         private readonly TextBlock _wrong;
         private SigningKey? _key;
-        private bool _visible;
+        private bool _visible, _locks;
+        private SigningKind _kind;
         private bool _right = true, _top;
 
         internal SignPage(AppView app) : base(app)
@@ -76,6 +78,25 @@ namespace KillerPDF.Screens
                 _body.Children.Add(K.Row(W["Phone_SignFromPhone"], () => Choosing = FromPhone(), "fingerprint"));
             _body.Children.Add(K.Row(W.Name("Sign_FromFile"), () => Choosing = FromFile(), "open"));
 
+            var choices = SigningChoices.Read(reading.File.Document);
+            if (choices.CanCertify)
+            {
+                // The names are too long to sit beside the title, so they get a field of their own.
+                _body.Children.Add(Label("Sign_Kind"));
+                var field = Choose(W["Sign_Kind"], W[NameOf(_kind)], () => Dialogs.List(App, W["Sign_Kind"],
+                    Enum.GetValues<SigningKind>().Select(kind => (W[NameOf(kind)], (string?)null, kind == _kind, (Action)(() => { _kind = kind; Build(); })))), wrap: Avalonia.Media.TextWrapping.Wrap);
+                field.Margin = new(0, 6, 0, 0);
+                _body.Children.Add(field);
+            }
+            if (choices.CanSign && _kind == SigningKind.Regular)
+                _body.Children.Add(Line(W["Sign_Lock"], null, K.Switch(_locks, W["Sign_Lock"], on => { _locks = on; Build(); })));
+            foreach (string note in choices.Notes(_kind, _locks))
+            {
+                var words = K.Text(W[note], 13, "MutedTextBrush");
+                words.Margin = new(0, 8, 0, 0);
+                _body.Children.Add(words);
+            }
+
             foreach (var field in _fields) _body.Children.Add(field);
 
             _body.Children.Add(Line(W["Sign_VisibleAppearance"], null, K.Switch(_visible, W["Sign_VisibleAppearance"], on => { _visible = on; Build(); })));
@@ -90,6 +111,14 @@ namespace KillerPDF.Screens
             }
             _body.Children.Add(_wrong);
         }
+
+        private static string NameOf(SigningKind kind) => kind switch
+        {
+            SigningKind.CertifyNoChanges => "Sign_CertifyNone",
+            SigningKind.CertifyForms => "Sign_CertifyForms",
+            SigningKind.CertifyComments => "Sign_CertifyComments",
+            _ => "Sign_Regular",
+        };
 
         private async Task FromPhone()
         {
@@ -150,6 +179,12 @@ namespace KillerPDF.Screens
         private async Task Sign()
         {
             if (App.Viewer is not { } viewer || App.Reading is not { } reading) return;
+            // Said before a password is asked for a signature that can't be made.
+            if (SigningChoices.Read(reading.File.Document) is { CanSign: false, Limit: { } limit })
+            {
+                _wrong.Say(W[limit]);
+                return;
+            }
             if (_key == null && Settings.Get(NameSetting) is { Length: > 0 } && File.Exists(Kept))
                 _key = await Unlock(await File.ReadAllBytesAsync(Kept), Settings.Get(FileSetting) ?? "");
             if (_key is not { } key)
@@ -162,7 +197,7 @@ namespace KillerPDF.Screens
             var place = _visible
                 ? new SignPlace(reading.Page, _right, _top, KillerPDF.Screens.Signing.Shown(W, key.Name, when, _reason.Text, _location.Text))
                 : null;
-            var details = new SignDetails(_reason.Text, _location.Text, _contact.Text, place);
+            var details = new SignDetails(_reason.Text, _location.Text, _contact.Text, place, _kind, _locks);
             var file = reading.File;
             byte[] signed;
             try { signed = await Task.Run(() => KillerPDF.Screens.Signing.Sign(file, key, details, when)); }

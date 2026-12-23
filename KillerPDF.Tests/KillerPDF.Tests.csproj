@@ -261,6 +261,7 @@
     <Compile Include="..\Services\Signing\KillerCmsSigner.cs" Link="Services\Signing\KillerCmsSigner.cs" />
     <Compile Include="..\Services\Signing\CertificateCatalog.cs" Link="Services\Signing\CertificateCatalog.cs" />
     <Compile Include="..\Services\Signing\PdfSigner.cs" Link="Services\Signing\PdfSigner.cs" />
+    <Compile Include="..\Services\Signing\SigningChoices.cs" Link="Services\Signing\SigningChoices.cs" />
     <Compile Include="..\Services\Signing\ICertificateProvider.cs" Link="Services\Signing\ICertificateProvider.cs" />
     <Compile Include="..\Services\Signing\PfxFileCertificateProvider.cs" Link="Services\Signing\PfxFileCertificateProvider.cs" />
     <Compile Include="..\Services\Signing\SigningOutputPath.cs" Link="Services\Signing\SigningOutputPath.cs" />

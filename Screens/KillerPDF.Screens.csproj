@@ -46,6 +46,8 @@
     <!-- What a finished redaction cleans out of the file, the same on every system. -->
     <Compile Include="..\Services\PdfEngineIntegration.Sanitize.cs" LinkBase="Desktop" />
     <Compile Include="..\Services\AppDataPaths.cs;..\Services\Signing\CertificateCatalog.cs" LinkBase="Desktop" />
+    <!-- Which signatures a document still takes, and what a signature is worth, by the Windows app's rules. -->
+    <Compile Include="..\Services\Signing\SigningChoices.cs;..\Services\SignatureStatus.cs" LinkBase="Desktop" />
     <Compile Include="..\Services\PdfMacroStore.cs;..\Services\PdfMacroExportFiles.cs" LinkBase="Desktop" />
     <Compile Include="..\Services\ProofProfileLibrary.cs;..\Services\ProofPresetLibrary.cs" LinkBase="Desktop" />
     <!-- A comment on text that runs over a page break is one comment, as in the Windows app. -->

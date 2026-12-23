@@ -35,6 +35,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
+- Signing can certify a PDF and set what may still change: nothing, filling in forms and signing, or comments as well. A regular signature can lock the document instead. The window says when a PDF can't take a kind of signature and why, and a broken lock shows as broken (#580). The command line has `--certify` and `--lock`.
 - On Android, About links to the privacy policy.
 
 ## [2.0.1] - 2026-12-21

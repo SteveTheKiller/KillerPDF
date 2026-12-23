@@ -21,10 +21,14 @@ namespace KillerPDF.Features
         private const string SignUsage =
             "Usage: KillerPDF.exe --sign <in.pdf> <out.pdf> (--pfx <file.pfx> [--pfx-password <p>] | --cert <thumbprint or name>)\n"
             + "         [--reason <text>] [--location <text>] [--contact <text>]\n"
+            + "         [--certify none|forms|comments | --lock]\n"
             + "         [--timestamp] [--timestamp-server <url>]\n"
             + "         [--appearance <page>[:bottom-left|bottom-right|top-left|top-right]] [--appearance-text <text>]\n"
             + "         [--width <pt>] [--height <pt>] [--font-size <pt>]\n"
             + "  --cert picks a signing certificate from your Windows personal store by thumbprint or name.\n"
+            + "  --certify makes this the author's signature and says what may change afterward: none, forms (filling in\n"
+            + "  forms and signing) or comments (those and comments). It has to be the first signature in the PDF.\n"
+            + "  --lock allows no change and no other signature after this one.\n"
             + "  --timestamp adds a trusted timestamp (default server " + DefaultSignTimestampServer + ").\n"
             + "  --appearance draws a visible signature (default 240 x 84 pt, 10 pt text, bottom left); the text\n"
             + "  can use {name}, {date}, {reason} and {location}, and \\n starts a new line.";
@@ -36,6 +40,39 @@ namespace KillerPDF.Features
         {
             if (pos.Count != 2) { con.WriteLine(SignUsage); return 2; }
             if (!CliInspectEditInput(pos[0], pos[1], out string source, out string output, out int pageCount, con)) return 2;
+
+            bool locks = options.ContainsKey("--lock");
+            var kind = SigningKind.Regular;
+            if (options.TryGetValue("--certify", out string? level))
+            {
+                SigningKind? named = level.ToLowerInvariant() switch
+                {
+                    "none" => SigningKind.CertifyNoChanges,
+                    "forms" => SigningKind.CertifyForms,
+                    "comments" => SigningKind.CertifyComments,
+                    _ => null
+                };
+                if (named is null || locks)
+                {
+                    con.WriteLine(locks ? "--certify already says what may change, so it can't be used with --lock."
+                        : "--certify is none, forms or comments.");
+                    return 2;
+                }
+                kind = named.Value;
+            }
+            var choices = SigningChoices.Read(KillerPdf.Engine.Documents.PdfDocument.Open(PdfEngineIntegration.MendedSource(File.ReadAllBytes(source))));
+            if (!choices.CanSign || (kind != SigningKind.Regular && !choices.CanCertify))
+            {
+                con.WriteLine(choices.Limit switch
+                {
+                    "Sign_Closed" => "The PDF was certified or locked against changes, so it can't be signed.",
+                    "Sign_FormUnfinished" => "The PDF is already signed and its form isn't finished, so another signature would break the first one.",
+                    "Sign_CertifiedNoField" => "The PDF is certified and has no empty signature field, so it can't be signed.",
+                    "Sign_AlreadyCertified" => "The PDF is already certified, so it can't be certified again.",
+                    _ => "The PDF is already signed, and certifying has to be the first signature."
+                });
+                return 1;
+            }
 
             bool fromFile = options.TryGetValue("--pfx", out string? pfx);
             bool fromStore = options.TryGetValue("--cert", out string? wanted);
@@ -144,7 +181,7 @@ namespace KillerPDF.Features
                 {
                     new PdfSigner().Sign(source, temporary, certificate,
                         new PdfSigner.SignInfo(reason ?? string.Empty, location ?? string.Empty, contact ?? string.Empty,
-                            appearance, timestampServer));
+                            appearance, timestampServer, kind, locks));
                     File.Move(temporary, output, overwrite: true);
                 }
                 finally
@@ -158,7 +195,7 @@ namespace KillerPDF.Features
                 return 1;
             }
             string who = new StoreCertificateProvider(certificate).DisplayName;
-            con.WriteLine($"Signed as {who}"
+            con.WriteLine($"{(kind == SigningKind.Regular ? locks ? "Signed and locked" : "Signed" : "Certified")} as {who}"
                 + (timestampServer is not null ? " with a trusted timestamp" : string.Empty)
                 + (appearance is not null ? $" and a visible signature on page {appearance.PageIndex + 1}" : string.Empty)
                 + $" -> {output}");
