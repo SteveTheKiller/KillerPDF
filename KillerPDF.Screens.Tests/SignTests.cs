@@ -316,6 +316,35 @@ namespace KillerPDF.Screens.Tests
             Assert.False(phone.Shows("Contracts"));
         });
 
+        // The first page is narrower than the smallest signature, so the signature on it is too.
+        [Theory]
+        [InlineData(60, 400)]
+        [InlineData(612, 792)]
+        public Task ALookOfTheSmallestSizeIsKept(double across, double down) => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Small.pdf", new KillerPdf.Engine.Authoring.PdfDocumentBuilder().AddBlankPage(across, down).Build(), "key-small").Picked);
+            var w = phone.App.Kit.W;
+            var page = Signer(phone);
+            phone.Tap(w["Sign_VisibleAppearance"]);
+            await page.Drawing;
+            phone.Tap(w["Sign_ByHand"]);
+            var place = Assert.IsType<PlacePage>(phone.App.Front);
+            var stage = phone.Bounds(phone.Named(w["Phone_PlaceHint"])!);
+            double scale = Math.Min(stage.Width / across, stage.Height / down);
+            Point At(double x, double y) => new(stage.Center.X + (x - 0.5) * across * scale, stage.Center.Y + (y - 0.5) * down * scale);
+            var part = place.Part;
+            phone.Drag(At(part.Center.X, part.Center.Y), At(part.Center.X - 0.137, part.Center.Y - 0.211));
+            part = place.Part;
+            phone.Drag(At(part.Right, part.Bottom), At(part.X, part.Y));
+            phone.Tap(w["Btn_OK"]);
+            phone.Tap(w["Sign_LookSave"]);
+            ((TextBox)phone.Named(w["Sign_LookSave"])!).Text = "Small";
+            phone.Tap(w["Btn_Save"]);
+            await page.Saving;
+            var kept = Assert.Single(new SignatureLooks(Path.Combine(phone.Host.DataFolder, SignatureLooks.FileName)).All());
+            Assert.Equal((72d, 36d), (kept.Width, kept.Height));
+        });
+
         [Fact]
         public Task ACertifiedDocumentShowsTheSignatureInItsField() => Phone.Run(async phone =>
         {

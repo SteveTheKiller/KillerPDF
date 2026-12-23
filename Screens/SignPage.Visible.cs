@@ -212,7 +212,13 @@ namespace KillerPDF.Screens
         {
             string? name = await Dialogs.Line(App, W["Sign_LookSave"], _look ?? "", W["Btn_Save"], text => text.Length == 0 ? W["TStamp_Name"] : null);
             if (name == null) return;
-            var look = new SavedLook { Name = name, Text = _words.Text ?? "", FontSize = _textSize, Width = _across, Height = _down, SignatureId = _hand?.Id };
+            // On a page smaller than the smallest signature, the signature is smaller too.
+            var look = new SavedLook
+            {
+                Name = name, Text = _words.Text ?? "", FontSize = _textSize, SignatureId = _hand?.Id,
+                Width = Math.Max(SignatureFace.MinWidth, Math.Round(_across)), Height = Math.Max(SignatureFace.MinHeight, Math.Round(_down)),
+            };
+            if (!look.IsUsable) { App.Toast(W["Sign_BadAppearance"]); return; }
             Keep(() => _looks.Save(look), name);
         }
 
