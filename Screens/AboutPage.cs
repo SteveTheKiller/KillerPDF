@@ -35,7 +35,7 @@ namespace KillerPDF.Screens
                         Child = K.Brand(64, 26, 13),
                     },
                     Description(),
-                    new StackPanel { Children = { Link("killerpdf.net"), Link("github.com/SteveTheKiller/KillerPDF") } },
+                    new StackPanel { Children = { Link("killerpdf.net"), Link("github.com/SteveTheKiller/KillerPDF"), Link("killerpdf.net/privacy", W["Phone_PrivacyPolicy"]) } },
                     new Border
                     {
                         Child = facts, Padding = new(14, 12), Background = K.P["TextFieldBrush"],
@@ -82,9 +82,9 @@ namespace KillerPDF.Screens
             AutomationProperties.SetName(code, text);
         }
 
-        private Tap Link(string address)
+        private Tap Link(string address, string? words = null)
         {
-            var link = K.TextButton(address, () => App.Browse(address));
+            var link = K.TextButton(words ?? address, () => App.Browse(address));
             link.HorizontalAlignment = HorizontalAlignment.Left;
             link.Padding = default;
             link.MinHeight = 40;

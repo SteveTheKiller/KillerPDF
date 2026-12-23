@@ -26,6 +26,21 @@ namespace KillerPDF.Screens.Tests
             Assert.IsType<AboutPage>(phone.App.Front);
         });
 
+        // Google Play takes no app without its privacy policy inside it.
+        [Theory]
+        [InlineData("EnUS", "Privacy policy")]
+        [InlineData("De", "Datenschutzerklärung")]
+        [InlineData("HeIL", "מדיניות פרטיות")]
+        public Task AboutLinksToThePrivacyPolicy(string language, string words) => Phone.Run(phone =>
+        {
+            phone.Settle();
+            phone.Tap(phone.App.Kit.W.Name("TT_About"));
+            phone.Settle();
+            phone.Picture("about-privacy-" + language);
+            phone.Tap(words);
+            Assert.Equal("killerpdf.net/privacy", Assert.Single(phone.Host.Browsed));
+        }, language: language);
+
         public static TheoryData<string> Themes => [.. Palette.Themes];
 
         [Theory, MemberData(nameof(Themes))]

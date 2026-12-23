@@ -31,4 +31,5 @@
     <sys:String x:Key="Str_Phone_Gray">灰色</sys:String>
     <sys:String x:Key="Str_Phone_RedactArea">標記區域</sys:String>
     <sys:String x:Key="Str_Phone_MeasureHint">點一下頁面以新增點。</sys:String>
+    <sys:String x:Key="Str_Phone_PrivacyPolicy">隱私權政策</sys:String>
 </ResourceDictionary>
