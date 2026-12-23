@@ -143,6 +143,9 @@ namespace KillerPDF.Shell
 
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
+            // Ahead of the app's hook, which may answer every other message itself. Never marked
+            // handled: it only corrects the numbers WPF and Windows go on with.
+            if (msg == MaximizedPlace.WM_WINDOWPOSCHANGING) KeepMaximizedOnItsMonitor(hwnd, lParam);
             bool owned = false;
             IntPtr result = IntPtr.Zero;
             FilterWindowMessage(hwnd, msg, wParam, lParam, ref handled, ref result, ref owned);
@@ -172,6 +175,62 @@ namespace KillerPDF.Shell
         /// <summary>True between WM_ENTERSIZEMOVE and WM_EXITSIZEMOVE: the user is dragging or
         /// resizing the window. An app reads it to tell an edge drag from a state jump.</summary>
         private bool _inWindowSizeMove;
+
+        /// <summary>
+        /// Holds a maximized window to the work area of the monitor it is going to. What WmGetMinMaxInfo
+        /// asks for is not enough when the monitors differ in size. Windows takes that size as meant for
+        /// the main monitor and adds the difference on a bigger one, which put the caption buttons past
+        /// the edge, and with a taskbar there no size asked for avoids it. Win+Shift+an arrow brings the
+        /// size of the monitor the window came from. Only the proposed position says where the window is
+        /// going, so the monitor is read from that.
+        /// </summary>
+        private void KeepMaximizedOnItsMonitor(IntPtr hwnd, IntPtr lParam)
+        {
+            if (!MaximizedPlace.IsZoomed(hwnd) || MaximizedPlace.IsIconic(hwnd)) return;
+            var pos = Marshal.PtrToStructure<MaximizedPlace.WINDOWPOS>(lParam);
+            if ((pos.flags & (MaximizedPlace.SWP_NOSIZE | MaximizedPlace.SWP_NOMOVE)) != 0) return;
+
+            var proposed = new RECT { left = pos.x, top = pos.y, right = pos.x + pos.cx, bottom = pos.y + pos.cy };
+            var info = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
+            if (!GetMonitorInfo(MaximizedPlace.MonitorFromRect(ref proposed, MONITOR_DEFAULTTONEAREST), ref info)) return;
+            bool whole = false;
+            CoverWholeMonitor(ref whole);
+            RECT area = whole ? info.rcMonitor : info.rcWork;
+
+            pos.x = area.left;
+            pos.y = area.top;
+            pos.cx = area.right - area.left;
+            pos.cy = area.bottom - area.top;
+            Marshal.StructureToPtr(pos, lParam, false);
+        }
+
+        /// <summary>What KeepMaximizedOnItsMonitor needs from Windows, in a class of its own because an
+        /// app's own part of this window may declare the same calls.</summary>
+        private static class MaximizedPlace
+        {
+            internal const int WM_WINDOWPOSCHANGING = 0x0046;
+            internal const uint SWP_NOSIZE = 0x0001;
+            internal const uint SWP_NOMOVE = 0x0002;
+
+            [StructLayout(LayoutKind.Sequential)]
+            internal struct WINDOWPOS
+            {
+                public IntPtr hwnd, hwndInsertAfter;
+                public int x, y, cx, cy;
+                public uint flags;
+            }
+
+            [DllImport("user32.dll")]
+            internal static extern IntPtr MonitorFromRect(ref RECT rect, uint flags);
+
+            [DllImport("user32.dll")]
+            [return: MarshalAs(UnmanagedType.Bool)]
+            internal static extern bool IsZoomed(IntPtr hwnd);
+
+            [DllImport("user32.dll")]
+            [return: MarshalAs(UnmanagedType.Bool)]
+            internal static extern bool IsIconic(IntPtr hwnd);
+        }
 
         private void WmGetMinMaxInfo(IntPtr hwnd, IntPtr lParam)
         {
