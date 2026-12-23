@@ -336,7 +336,8 @@ namespace KillerPDF.Screens
             var editor = new PdfIncrementalPageEditor(file.Document);
             bool isOn = field.Value.Length > 0 && field.Value != "Off" && field.Value == field.OnValue;
             // A radio button is turned on by touching it. Only another one of its group turns it off.
-            if (IsRadio(field)) editor.SetRadioButtonValue(field.FieldName, field.OnValue);
+            // The reader gives a button's name as the file writes it, with a slash in front, and the editor takes it without.
+            if (IsRadio(field)) editor.SetRadioButtonValue(field.FieldName, field.OnValue.TrimStart('/'));
             else editor.SetCheckBoxValue(field.FieldName, !isOn);
             return Totals(editor.Build());
         }

@@ -65,6 +65,22 @@ namespace KillerPDF.Screens.Tests
             Assert.False(phone.App.Reading!.Changed);
         });
 
+        [Fact]
+        public Task TouchingARadioButtonPicksItAndLetsTheOtherGo() => Phone.Run(async phone =>
+        {
+            var builder = new KillerPdf.Engine.Authoring.PdfDocumentBuilder();
+            builder.AddPage(612, 792, new KillerPdf.Engine.Authoring.PdfContentStreamBuilder().SetFillRgb(1, 1, 1).Rectangle(0, 0, 612, 792).Fill());
+            builder.AddRadioGroup("Length", [new(0, 72, 560, 40, 40, "night"), new(0, 272, 560, 40, 40, "week")], "night");
+            var disk = new Disk("Loan.pdf", builder.Build(), "key-loan");
+            await phone.Open(disk.Picked);
+            phone.TapAt(phone.At(phone.App.Viewer!.Slots[0], 292 / 612.0, 1 - 580 / 792.0));
+            await Filled(phone);
+            await phone.App.Save();
+            var buttons = PdfFormWidgetReader.ReadPage(PdfFile.Open(disk.Bytes, "check").Document, 0);
+            Assert.Equal(2, buttons.Count);
+            Assert.All(buttons, b => Assert.Equal("week", b.Value.TrimStart('/')));
+        });
+
         // A letter page with a signature field from 72 to 272 across and 400 to 450 up, and beside it a text field
         // that asks for initials by its name, 320 to 400 across.
         private static byte[] ToSign()
