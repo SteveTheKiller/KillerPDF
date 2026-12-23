@@ -417,6 +417,8 @@ namespace KillerPDF
                 if (PresentationSource.FromVisual(win) is System.Windows.Interop.HwndSource source)
                     source.AddHook((IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) =>
                     {
+                        // Not marked handled: it only corrects the numbers WPF and Windows go on with.
+                        if (msg == WM_WINDOWPOSCHANGING) KeepMaximizedOnItsMonitor(hwnd, lParam);
                         if (msg == WM_GETMINMAXINFO) { ClampMaximized(win, hwnd, lParam); handled = true; }
                         return IntPtr.Zero;
                     });
@@ -615,10 +617,32 @@ namespace KillerPDF
             var src = PresentationSource.FromVisual(win);
             double sx = src?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
             double sy = src?.CompositionTarget?.TransformToDevice.M22 ?? 1.0;
-            if (win.MinWidth > 0) mmi.ptMinTrackSize.x = (int)Math.Ceiling(win.MinWidth * sx);
-            if (win.MinHeight > 0) mmi.ptMinTrackSize.y = (int)Math.Ceiling(win.MinHeight * sy);
+            if (win.MinWidth > 0) mmi.ptMinTrackSize.x = Math.Min(mmi.ptMaxSize.x, (int)Math.Ceiling(win.MinWidth * sx));
+            if (win.MinHeight > 0) mmi.ptMinTrackSize.y = Math.Min(mmi.ptMaxSize.y, (int)Math.Ceiling(win.MinHeight * sy));
             System.Runtime.InteropServices.Marshal.StructureToPtr(mmi, lParam, true);
         }
+
+        // The size ClampMaximized asks for is not enough when the monitors differ in size, for the reasons
+        // the main window's KeepMaximizedOnItsMonitor gives (Shell/Chrome.cs). Only the proposed position
+        // says which monitor the dialog is going to.
+        private static void KeepMaximizedOnItsMonitor(IntPtr hwnd, IntPtr lParam)
+        {
+            if (!IsZoomed(hwnd) || IsIconic(hwnd)) return;
+            var place = System.Runtime.InteropServices.Marshal.PtrToStructure<Controls.MaximizedPlace.WINDOWPOS>(lParam);
+            var proposed = new RECT { left = place.x, top = place.y, right = place.x + place.cx, bottom = place.y + place.cy };
+            var info = new MONITORINFO { cbSize = System.Runtime.InteropServices.Marshal.SizeOf(typeof(MONITORINFO)) };
+            if (!GetMonitorInfo(MonitorFromRect(ref proposed, MONITOR_DEFAULTTONEAREST), ref info)) return;
+            if (Controls.MaximizedPlace.TakeWorkArea(ref place, info.rcWork.left, info.rcWork.top, info.rcWork.right, info.rcWork.bottom))
+                System.Runtime.InteropServices.Marshal.StructureToPtr(place, lParam, false);
+        }
+
+        private const int WM_WINDOWPOSCHANGING = 0x0046;
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromRect(ref RECT rect, uint flags);
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool IsZoomed(IntPtr hwnd);
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool IsIconic(IntPtr hwnd);
 
         [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
         private struct POINT { public int x, y; }
