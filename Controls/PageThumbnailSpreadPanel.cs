@@ -205,8 +205,9 @@ internal sealed class PageThumbnailSpreadPanel : VirtualizingPanel, IScrollInfo
     public void LineDown() => SetVerticalOffset(VerticalOffset + 16);
     public void PageUp() => SetVerticalOffset(VerticalOffset - ViewportHeight);
     public void PageDown() => SetVerticalOffset(VerticalOffset + ViewportHeight);
-    public void MouseWheelUp() => SetVerticalOffset(VerticalOffset - 48);
-    public void MouseWheelDown() => SetVerticalOffset(VerticalOffset + 48);
+    private double WheelNotch => KillerFamily.Controls.WheelScroll.Step(120, SystemParameters.WheelScrollLines, ViewportHeight);
+    public void MouseWheelUp() => SetVerticalOffset(VerticalOffset - WheelNotch);
+    public void MouseWheelDown() => SetVerticalOffset(VerticalOffset + WheelNotch);
     public void LineLeft() { }
     public void LineRight() { }
     public void PageLeft() { }

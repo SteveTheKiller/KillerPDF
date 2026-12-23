@@ -321,6 +321,26 @@ public sealed class PageThumbnailSpreadPanelTests
         Assert.Null(list.ItemContainerGenerator.ContainerFromIndex(0));
     });
 
+    // Stock WPF hands a panel one call a wheel event and no distance. The family step is 40 pixels for each line of
+    // Windows' wheel setting, the same as in every other list.
+    [Fact]
+    public void OneWheelCallMovesTheFamilyStep() => OnSta(() =>
+    {
+        var list = Create(1000);
+        Layout(list, 200, 200);
+        var scroll = (IScrollInfo)Find<PageThumbnailSpreadPanel>(list)!;
+        double notch = SystemParameters.WheelScrollLines < 0 ? 160 : 40 * SystemParameters.WheelScrollLines;
+
+        scroll.MouseWheelDown();
+        scroll.MouseWheelDown();
+        Layout(list, 200, 200);
+        Assert.Equal(2 * notch, scroll.VerticalOffset);
+
+        scroll.MouseWheelUp();
+        Layout(list, 200, 200);
+        Assert.Equal(notch, scroll.VerticalOffset);
+    });
+
     private static ListBox Create(int count)
     {
         var list = new ListBox { BorderThickness = new Thickness(0), Padding = new Thickness(0) };

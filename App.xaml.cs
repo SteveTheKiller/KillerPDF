@@ -87,6 +87,7 @@ namespace KillerPDF
             Services.PdfEngineBurn.MacroTempFile = MakeTempFile;
             KillerFamily.Accessibility.AccessibleControls.Initialize();
             KillerFamily.Theming.AccentShadow.Initialize();
+            KillerFamily.Controls.WheelScroll.Register();   // Controls/WheelScroll.cs - the family wheel step
             KillerFamily.Layout.ShortcutHints.Initialize(GetSetting, SetSetting);
             // A long card header line fades at the card's edge, scrolls to its end once when the card opens, and
             // scrolls under the pointer, as a tab title does.

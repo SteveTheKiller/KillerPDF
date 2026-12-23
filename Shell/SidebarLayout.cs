@@ -885,10 +885,10 @@ namespace KillerPDF.Shell
         }
 
         /// <summary>The wheel on a sidebar tree: down the column, or along a strip's columns.</summary>
-        private void ScrollSidebarTree(ScrollViewer scroll, double delta)
+        private void ScrollSidebarTree(ScrollViewer scroll, int delta)
         {
-            if (_sidebarStripLayout) scroll.ScrollToHorizontalOffset(scroll.HorizontalOffset - delta);
-            else scroll.ScrollToVerticalOffset(scroll.VerticalOffset - delta);
+            if (_sidebarStripLayout) KillerFamily.Controls.WheelScroll.By(scroll, -delta, sideways: true);
+            else KillerFamily.Controls.WheelScroll.By(scroll, -KillerFamily.Controls.WheelScroll.Step(delta, SystemParameters.WheelScrollLines, scroll.ViewportHeight));
         }
 
         // A mouse wheel has no sideways motion to give a strip, so the wheel scrolls it sideways.
