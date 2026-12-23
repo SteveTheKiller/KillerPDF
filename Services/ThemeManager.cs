@@ -145,6 +145,8 @@ namespace KillerPDF.Services
 
         /// <summary>The theme on screen: the stand-in while there is one, otherwise the saved theme.</summary>
         public static Theme Current => _standIn ?? _current;
+        /// <summary>The theme the user picked, which a stand-in shows over. Pickers mark this one.</summary>
+        public static Theme Saved => _current;
         public static Accent AccentChoiceFor(Theme t) => AccentFor(t);
 
         /// <summary>Shows <paramref name="theme"/> in place of the saved theme without saving it. Null brings the saved

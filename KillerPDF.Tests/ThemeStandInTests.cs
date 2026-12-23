@@ -62,4 +62,31 @@ public sealed class ThemeStandInTests
             Assert.Equal("Light", saved["Theme"]);
         });
     }
+
+    // Black was the one theme that couldn't be picked while the desktop asked for contrast: it was already on screen.
+    [Fact]
+    public void PickingTheThemeThatStandsInSavesIt()
+    {
+        var saved = new Dictionary<string, string> { ["Theme"] = "Dark" };
+        WithSettings(saved, () =>
+        {
+            ThemeManager.StandIn(Theme.Black);
+            Assert.Equal(Theme.Dark, ThemeManager.Saved);
+
+            ThemeManager.Apply(Theme.Black);
+            Assert.Equal("Black", saved["Theme"]);
+
+            ThemeManager.StandIn(null);
+            Assert.Equal(Theme.Black, ThemeManager.Current);
+        });
+    }
+
+    // SOURCE PIN: the picker isn't compiled here. It marks and compares the saved theme, never the one on screen.
+    [Fact]
+    public void ThePickerGoesByTheSavedTheme()
+    {
+        string picker = ShellSource.Read("Controls", "ThemePicker.cs");
+        Assert.Contains("if (theme == ThemeManager.Saved) return;", picker);
+        Assert.DoesNotContain("ThemeManager.Current", picker);
+    }
 }

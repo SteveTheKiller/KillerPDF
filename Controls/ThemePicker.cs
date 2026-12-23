@@ -121,14 +121,14 @@ namespace KillerPDF.Controls
                 {
                     Content = ThemeLabel(theme), Tag = theme, GroupName = "ThemeGroup",
                     Style = (Style)_window.FindResource("ThemeRadio"),
-                    IsChecked = ThemeManager.Current == theme
+                    IsChecked = ThemeManager.Saved == theme
                 };
                 radio.Checked += (_, _) => Theme_Checked(panel, theme);
                 list.Children.Add(radio);
             }
-            if (HasAccents(ThemeManager.Current))
+            if (HasAccents(ThemeManager.Saved))
             {
-                _accentHost = BuildAccentStrip(ThemeManager.Current);
+                _accentHost = BuildAccentStrip(ThemeManager.Saved);
                 panel.Children.Add(_accentHost);
             }
 
@@ -187,7 +187,7 @@ namespace KillerPDF.Controls
 
         private void Theme_Checked(Grid panel, Theme theme)
         {
-            if (theme == ThemeManager.Current) return;
+            if (theme == ThemeManager.Saved) return;
             _applying = true;
             try
             {
