@@ -270,6 +270,18 @@ namespace KillerPDF.Shell
             Focus();
         }
 
+        /// <summary>Closes KillerPDF because setup or the uninstaller asked. Its prompts can still cancel. It goes through
+        /// the tray's Exit, because with Close to tray on a plain Close only hides the window again.</summary>
+        internal void CloseForSetup()
+        {
+            // Setup was started again while the prompt from the first request is still open.
+            if (_closing) return;
+            int closes = _closeCount;
+            _tray.Exit();
+            // Exit does nothing while an exit that was canceled still counts as asked for.
+            if (closes == _closeCount) Close();
+        }
+
         [LibraryImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static partial bool SetForegroundWindow(IntPtr hWnd);

@@ -202,8 +202,16 @@ namespace KillerLauncher
                 bool machine = _existing?.Machine ?? AllUsers.IsChecked == true;
                 bool desktop = _existing?.DesktopShortcut ?? DesktopShortcut.IsChecked == true;
                 bool preview = !Program.IsStorePackage && (_existing?.PreviewHandler ?? PreviewHandler.IsChecked == true);
-                Task<int> install = Task.Run(() => machine ? InstallForEveryone(desktop, preview, installDirectory)
-                    : Program.Install(false, desktop, installDirectory, preview));
+                Task<int> install = Task.Run(() =>
+                {
+                    // Asked here, as the user and before elevation, so KillerPDF's own prompt can come up.
+                    if (!RunningCopyClose.CloseCopiesIn("KillerPDF", machine
+                            ? new[] { installDirectory, Program.DefaultInstallDirectory(false) }
+                            : new[] { installDirectory }))
+                        throw new InvalidOperationException(LauncherStrings.Get("StillRunning"));
+                    return machine ? InstallForEveryone(desktop, preview, installDirectory)
+                        : Program.Install(false, desktop, installDirectory, preview);
+                });
                 await Task.WhenAll(install, Task.Delay(2000));
                 int result = install.Result;
                 if (result != 0) throw new InvalidOperationException(InstallerExitText.For(result));

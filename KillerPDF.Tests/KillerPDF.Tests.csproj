@@ -394,6 +394,7 @@
     <Compile Include="..\Packaging\KillerLauncher\InstallFolderPolicy.cs" Link="Packaging\InstallFolderPolicy.cs" />
     <Compile Include="..\Packaging\KillerLauncher\InstallerExitText.cs" Link="Packaging\InstallerExitText.cs" />
     <Compile Include="..\Packaging\KillerLauncher\LauncherStrings.cs" Link="Packaging\LauncherStrings.cs" />
+    <Compile Include="..\Packaging\KillerLauncher\RunningCopyClose.cs" Link="Packaging\RunningCopyClose.cs" />
     <EmbeddedResource Include="..\Packaging\KillerLauncher\Strings.*.xml" LogicalName="KillerLauncher.%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 

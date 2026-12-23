@@ -14,7 +14,7 @@ namespace KillerLauncher
         internal static string Get(string key)
         {
             string locale = CurrentLocale();
-            if (Tables[locale].TryGetValue(key, out string value)) return value;
+            if (Tables[locale].TryGetValue(key, out string? value)) return value;
             return Tables["en-US"][key];
         }
 

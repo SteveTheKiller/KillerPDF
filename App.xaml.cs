@@ -336,6 +336,7 @@ namespace KillerPDF
             var mainWindow = new MainWindow();
             StartupTrace.Mark("MainWindow constructed");
             mainWindow.Show();
+            _windowOpened = true;
             // #551: COM starts the open verb's process, not Explorer, so Windows does not bring its first
             // window forward the way it does for a program the foreground app started. Explorer does grant
             // the process foreground permission before Execute, and it holds until here, so claim it.
@@ -513,7 +514,7 @@ namespace KillerPDF
                     // open invisibly behind Settings.
                     mw.RestoreAndActivate();
                     mw.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
-                        new Action(mw.Close));
+                        new Action(mw.CloseForSetup));
                     return;
                 }
                 mw.RestoreAndActivate();
@@ -608,6 +609,9 @@ namespace KillerPDF
         // [HandleProcessCorruptedStateExceptions], which we deliberately omit.
 
         private int _recoverableCrashDialogPending;
+        // Set once the first window is open, and kept while it hides in the tray. Before that there is nothing to
+        // continue with: the app would keep running with no window.
+        private static bool _windowOpened;
 
         // #456: set when this process was started to replace one whose window could no longer draw.
         internal static bool RestartedAfterRenderFailure { get; set; }
@@ -766,9 +770,11 @@ namespace KillerPDF
                     {
                         try
                         {
-                            if (!ShowCrashDialog(exception, logPath, isFatal: false))
+                            if (!ShowCrashDialog(exception, logPath, isFatal: !_windowOpened))
                             {
                                 CleanupSessionTemps();
+                                // Shutdown would first ask a half-built window whether it may close.
+                                if (!_windowOpened) Environment.Exit(1);
                                 Shutdown(1);
                             }
                         }
