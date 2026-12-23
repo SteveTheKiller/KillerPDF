@@ -101,6 +101,7 @@ function Get-DefaultBranch {
 # Nothing uncommitted, on the default branch, the same as GitHub, and the tag still free. Returns the branch and the
 # commit being released. A run that failed after step 8 leaves its own docs commit here, and a rerun accepts it: the
 # subject has to be the one Save-ReleaseFacts writes, and it may only touch FactFiles.
+$script:ReleaseSource = ''    # The commit under that docs commit, for Assert-TestPass.
 function Assert-ReleaseRepository([string]$Version, [string[]]$FactFiles) {
     $Tag = "v$Version"
     $defaultBranch = Get-DefaultBranch
@@ -127,7 +128,10 @@ function Assert-ReleaseRepository([string]$Version, [string[]]$FactFiles) {
         if ($subject -cne "v${Version} - docs: update the release facts" -or $other.Count) { "$($commit.Substring(0, 7)) $subject" }
     })
     if ($unknown.Count) { Fail "These commits aren't on GitHub yet. Push first:`n$($unknown -join "`n")" }
-    if ($ahead.Count) { Write-Host "    An earlier run's docs commit is still here and goes out with this release." }
+    if ($ahead.Count) {
+        Write-Host "    An earlier run's docs commit is still here and goes out with this release."
+        $script:ReleaseSource = (git rev-parse $github).Trim()
+    }
 
     if (git tag --list $Tag) { Fail "Tag $Tag already exists." }
     $remoteTag = git ls-remote --tags origin "refs/tags/$Tag"
@@ -162,6 +166,15 @@ function Assert-TestPass([string]$Repository, [string]$Helper, [string]$HowToTes
     if ($LASTEXITCODE -ne 0) { Fail "The tests passed on $short, which is not part of this branch. $HowToTest" }
     $changed = @(Get-ChangeSince $Repository $tested)
     $code = @($changed | Where-Object { -not (Test-DocsOnlyPath $_ $docs[0].Right.Expression.Value) })
+    if ($code.Count -and $script:ReleaseSource) {
+        # An app's tests can read a page the release rewrites. A page that only an earlier run's docs commit changed is no
+        # reason to test again, because that run was released from the same tested files.
+        $facts = @(git -C $Repository diff --name-only --no-renames $script:ReleaseSource HEAD)
+        if ($LASTEXITCODE -ne 0) { Fail "Git could not read the earlier run's docs commit." }
+        $before = @(git -C $Repository diff --name-only --no-renames $tested $script:ReleaseSource)
+        if ($LASTEXITCODE -ne 0) { Fail 'Git could not compare the tested files.' }
+        $code = @($code | Where-Object { $_ -cnotin $facts -or $_ -cin $before })
+    }
     if ($code.Count) {
         Fail "$($code.Count) file(s) changed after the tests passed on ${short}:`n$(($code | Select-Object -First 10) -join "`n")`n$HowToTest"
     }
