@@ -76,6 +76,50 @@ namespace KillerPDF.Screens.Tests
             Assert.DoesNotContain(page.Threads, t => t.Comment.PageIndex == 1);
         });
 
+        // Issue 573: no name until one is set, then the one that is set, and an old comment keeps what it had.
+        [Theory]
+        [InlineData(null)]
+        [InlineData("HeIL")]
+        public Task TheNameOnNewCommentsIsTheOneInSettingsOrNone(string? language) => Phone.Run(async phone =>
+        {
+            await Open(phone, "Comments.pdf", Fixtures.ThreePages());
+            var w = phone.App.Kit.W;
+            Assert.Null(Marks.NameOnComments);
+            await phone.App.Viewer!.Change(f => Marks.Note(f, 0, new Avalonia.Point(0.5, 0.5), "First", Avalonia.Media.Colors.Red, Marks.NameOnComments));
+            await phone.Done();
+            FromRail(phone, w["Settings_Title"]);
+            var settings = Assert.IsType<SettingsPage>(phone.App.Front);
+            phone.Picture($"settings-noname-{language ?? "en"}");
+            async Task Type(string name)
+            {
+                phone.Tap(w["Settings_CommentName"]);
+                phone.Settle();
+                Assert.Single(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(phone.App.Front!).OfType<Avalonia.Controls.TextBox>()).Text = name;
+                phone.Settle();
+                phone.Tap(w["Btn_Save"]);
+                await settings.Naming;
+                phone.Settle();
+            }
+            await Type("  Reviewer 2 ");
+            Assert.Equal("Reviewer 2", Marks.NameOnComments);
+            phone.Picture($"settings-name-{language ?? "en"}");
+            phone.App.Close(settings);
+            phone.Settle();
+
+            await phone.App.Viewer!.Change(f => Marks.Note(f, 1, new Avalonia.Point(0.5, 0.5), "Second", Avalonia.Media.Colors.Red, Marks.NameOnComments));
+            await phone.Done();
+            Assert.Equal([null, "Reviewer 2"], PdfCommentReader.Read(phone.App.Reading!.File.Document).OrderBy(c => c.PageIndex).Select(c => c.Author));
+
+            // A comment without an author says what it is in the person's language, not in the PDF's own words.
+            FromRail(phone, w["Rail_Comments"]);
+            phone.Picture($"comments-noname-{language ?? "en"}");
+            Assert.DoesNotContain("Text", phone.Texts());
+            Assert.Contains(MarkCards.Called(w, "Text"), phone.Texts());
+
+            Settings.Set(Services.CommentName.OwnSetting, "");
+            Assert.Null(Marks.NameOnComments);
+        }, language: language);
+
         // A comment made on Windows or Linux on text that runs over a page break is a highlight on each page.
         [Fact]
         public Task ACommentOverAPageBreakIsOneComment() => Phone.Run(async phone =>

@@ -764,7 +764,7 @@ namespace KillerPDF.Screens
             switch (stroke.Tool)
             {
                 case Tool.Note:
-                    _ = MarkCards.Note(_app, text => Change(file => Marks.Note(file, page, points[0], text, _reading.Ink)));
+                    _ = MarkCards.Note(_app, text => Change(file => Marks.Note(file, page, points[0], text, _reading.Ink, Marks.NameOnComments)));
                     return;
                 case Tool.TextBox:
                     _ = MarkCards.Words(_app, text =>

@@ -27,6 +27,8 @@ internal sealed class AppSettingsDialog : Window
     internal CheckBox NoRecent { get; }
     internal CheckBox AskOpenTabs { get; }
     internal CheckBox RasterWarn { get; }
+    internal ComboBox CommentMode { get; }
+    internal TextBox CommentName { get; }
     internal Button ForgetSites { get; }
     internal Button ClearData { get; }
 
@@ -86,6 +88,44 @@ internal sealed class AppSettingsDialog : Window
         Place(columns, Column(Heading("Str_Settings_Startup"), Rows(StartupUpdateCheck, WhatsNew, restoreRow), privacy, Rows(NoRecent)), 0, 2);
         body.Children.Add(columns);
 
+        // The name on new comments, in the same two columns: which name on the left, the name itself on the right. The
+        // name box is always there, so choosing never moves the buttons.
+        TextBlock comments = Heading("Str_DocumentTools_Comments");
+        comments.Margin = new Thickness(0, 8, 0, 5);
+        body.Children.Add(comments);
+        CommentMode = new ComboBox { FontSize = 11, MinWidth = 84, Height = 22, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+        CommentMode.SetResourceReference(StyleProperty, "DarkComboBox");
+        CommentMode.Items.Add(new ComboBoxItem { Tag = Services.CommentName.Account, Content = L("Str_Settings_CommentName_Account") });
+        CommentMode.Items.Add(new ComboBoxItem { Tag = Services.CommentName.Own, Content = L("Str_Settings_CommentName_Own") });
+        CommentMode.Items.Add(new ComboBoxItem { Tag = Services.CommentName.None, Content = L("Str_Comments_NoAuthor") });
+        CommentMode.SelectionChanged += (_, _) => CommentModeChosen();
+        System.Windows.Automation.AutomationProperties.SetName(CommentMode, L("Str_Settings_CommentName"));
+        System.Windows.Automation.AutomationProperties.SetAutomationId(CommentMode, "AppSettingsCommentMode");
+        var modeRow = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(CommentMode, Dock.Right);
+        modeRow.Children.Add(CommentMode);
+        var modeLabel = new TextBlock { Text = L("Str_Settings_CommentName"), FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+        modeLabel.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+        modeLabel.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
+        modeRow.Children.Add(modeLabel);
+        CommentName = UiKit.Field();
+        CommentName.Height = 22;
+        CommentName.Padding = new Thickness(6, 0, 6, 0);
+        CommentName.MaxLength = 128;
+        CommentName.VerticalAlignment = VerticalAlignment.Center;
+        CommentName.VerticalContentAlignment = VerticalAlignment.Center;
+        CommentName.IsEnabledChanged += (_, _) => CommentName.Opacity = CommentName.IsEnabled ? 1 : 0.5;
+        CommentName.TextChanged += (_, _) => CommentNameTyped();
+        System.Windows.Automation.AutomationProperties.SetName(CommentName, L("Str_Settings_CommentName_Own"));
+        System.Windows.Automation.AutomationProperties.SetAutomationId(CommentName, "AppSettingsCommentName");
+        var names = new Grid();
+        names.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        names.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4) });
+        names.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Place(names, modeRow, 0, 0);
+        Place(names, CommentName, 0, 2);
+        body.Children.Add(names);
+
         // Forget trusted sites sits with Clear all Data, the other button that wipes saved data. Shell/AppSettings.cs
         // enables it only while a site is trusted.
         ForgetSites = UiKit.Make(L("Str_Settings_ForgetSites"), accent: false);
@@ -115,6 +155,46 @@ internal sealed class AppSettingsDialog : Window
 
         Content = DialogFrame.Frame(this, owner, Title, Close, body);
         Loaded += (_, _) => CloseToTray.Focus();
+    }
+
+    // What the name row shows: the choice, the name of your own, and the account's.
+    private string _commentMode = Services.CommentName.Account, _ownName = "", _accountName = "";
+
+    /// <summary>A setting the person changed in the name row, and its new value.</summary>
+    internal event Action<string, string>? CommentNameChanged;
+
+    /// <summary>Shows the saved name on new comments. It raises nothing, so opening the window saves nothing.</summary>
+    internal void ShowCommentName(string? mode, string? own, string account)
+    {
+        _commentMode = mode is Services.CommentName.Own or Services.CommentName.None ? mode : Services.CommentName.Account;
+        (_ownName, _accountName) = (own ?? "", account);
+        CommentMode.SelectedIndex = _commentMode switch { Services.CommentName.Own => 1, Services.CommentName.None => 2, _ => 0 };
+        ShowName();
+    }
+
+    // The box shows the name that will be written, and takes typing only for a name of your own.
+    private void ShowName()
+    {
+        CommentName.IsEnabled = _commentMode == Services.CommentName.Own;
+        CommentName.Text = Services.CommentName.Resolve(_commentMode, _ownName, _accountName) ?? "";
+    }
+
+    private void CommentModeChosen()
+    {
+        if (CommentMode.SelectedItem is not ComboBoxItem { Tag: string mode } || mode == _commentMode) return;
+        _commentMode = mode;
+        ShowName();
+        CommentNameChanged?.Invoke(Services.CommentName.ModeSetting, mode);
+        if (CommentName.IsEnabled) CommentName.Focus();
+    }
+
+    // Saved as it is typed: Escape and the title bar's X close the window without the box losing the keyboard first.
+    private void CommentNameTyped()
+    {
+        string typed = (CommentName.Text ?? "").Trim();
+        if (_commentMode != Services.CommentName.Own || typed == _ownName.Trim()) return;
+        _ownName = typed;
+        CommentNameChanged?.Invoke(Services.CommentName.OwnSetting, typed);
     }
 
     private static CheckBox Check(string labelKey, string automationId)

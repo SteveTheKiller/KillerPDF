@@ -1819,6 +1819,9 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Comments_Text">تبصرے کا متن</sys:String>
     <sys:String x:Key="Str_Comments_Header">صفحہ {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">کوئی مصنف نہیں</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">نئے تبصروں پر نام</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">صارف نام</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">دوسرا نام</sys:String>
     <sys:String x:Key="Str_Comments_Note">نوٹ</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">اس تبصرے کا PDF میں کوئی نام نہیں ہے، اس لیے جواب کو اس سے جوڑا نہیں جا سکتا۔</sys:String>
     <sys:String x:Key="Str_Comments_Updated">تبصرے اپ ڈیٹ ہو گئے</sys:String>

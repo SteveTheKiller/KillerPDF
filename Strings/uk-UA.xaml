@@ -1771,6 +1771,9 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Comments_Text">Текст коментаря</sys:String>
     <sys:String x:Key="Str_Comments_Header">Сторінка {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Без автора</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Ім'я в нових коментарях</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Ім'я користувача</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Інше ім'я</sys:String>
     <sys:String x:Key="Str_Comments_Note">Нотатка</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Цей коментар не має імені в PDF, тож до нього не можна прив'язати відповідь.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Коментарі оновлено</sys:String>

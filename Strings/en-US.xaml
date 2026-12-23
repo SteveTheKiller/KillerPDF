@@ -1818,6 +1818,9 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Comments_Text">Comment text</sys:String>
     <sys:String x:Key="Str_Comments_Header">Page {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">No author</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Name on new comments</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">User name</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Another name</sys:String>
     <sys:String x:Key="Str_Comments_Note">Note</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">This comment has no name in the PDF, so a reply cannot be linked to it.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Comments updated</sys:String>

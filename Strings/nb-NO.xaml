@@ -1794,6 +1794,9 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Comments_Text">Kommentartekst</sys:String>
     <sys:String x:Key="Str_Comments_Header">Side {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Ingen forfatter</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Navn på nye kommentarer</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Brukernavn</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Et annet navn</sys:String>
     <sys:String x:Key="Str_Comments_Note">Notat</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Denne kommentaren har ikke noe navn i PDF-en, så et svar kan ikke knyttes til den.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Kommentarene er oppdatert</sys:String>

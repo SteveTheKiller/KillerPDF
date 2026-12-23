@@ -1753,6 +1753,9 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Comments_Text">註解文字</sys:String>
     <sys:String x:Key="Str_Comments_Header">第 {0} 頁 · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">無作者</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">新註解上的名稱</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">使用者名稱</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">其他名稱</sys:String>
     <sys:String x:Key="Str_Comments_Note">便箋</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">此註解在 PDF 中沒有名稱，因此無法為其連結回覆。</sys:String>
     <sys:String x:Key="Str_Comments_Updated">註解已更新</sys:String>

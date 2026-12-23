@@ -1771,6 +1771,9 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Comments_Text">Nội dung nhận xét</sys:String>
     <sys:String x:Key="Str_Comments_Header">Trang {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Không có tác giả</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Tên trên nhận xét mới</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Tên người dùng</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Tên khác</sys:String>
     <sys:String x:Key="Str_Comments_Note">Ghi chú</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Nhận xét này không có tên trong PDF nên không thể liên kết câu trả lời với nó.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Đã cập nhật nhận xét</sys:String>

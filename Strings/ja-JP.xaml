@@ -1771,6 +1771,9 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Comments_Text">コメントの本文</sys:String>
     <sys:String x:Key="Str_Comments_Header">{0} ページ · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">作成者なし</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">新しいコメントに付ける名前</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">ユーザー名</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">別の名前</sys:String>
     <sys:String x:Key="Str_Comments_Note">メモ</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">このコメントには PDF 内で名前がないため、返信を関連付けられません。</sys:String>
     <sys:String x:Key="Str_Comments_Updated">コメントを更新しました</sys:String>

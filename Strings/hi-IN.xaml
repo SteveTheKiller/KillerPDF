@@ -1781,6 +1781,9 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Comments_Text">टिप्पणी का टेक्स्ट</sys:String>
     <sys:String x:Key="Str_Comments_Header">पृष्ठ {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">कोई लेखक नहीं</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">नई टिप्पणियों पर नाम</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">उपयोगकर्ता नाम</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">दूसरा नाम</sys:String>
     <sys:String x:Key="Str_Comments_Note">नोट</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">इस टिप्पणी का PDF में कोई नाम नहीं है, इसलिए उत्तर को उससे जोड़ा नहीं जा सकता।</sys:String>
     <sys:String x:Key="Str_Comments_Updated">टिप्पणियाँ अपडेट की गईं</sys:String>

@@ -24,7 +24,7 @@ namespace KillerPDF.Shell
             CommitActiveTextBox();
             if (ReadCommentThreads() is not { } threads) return;
 
-            string author = Environment.UserName;
+            string? author = NameOnComments();
             var dialog = new Controls.CommentsDialog(this, threads, _currentPage, author,
                 page => ActiveViewer.NavigateToPageExt(page));
             if (text is not null) dialog.AddComment(text);
@@ -57,7 +57,7 @@ namespace KillerPDF.Shell
         }
 
         // One save, one undo step, for the Comments window and the comment card alike.
-        private void SaveCommentEdits(IReadOnlyList<CommentEdit> edits, string author)
+        private void SaveCommentEdits(IReadOnlyList<CommentEdit> edits, string? author)
         {
             if (edits.Count == 0 || !EnsureEditable()) return;
             try
@@ -109,7 +109,7 @@ namespace KillerPDF.Shell
         private void DeleteComment(PdfCommentInfo comment)
         {
             if (_currentFile is null || ReadCommentThreads() is not { } threads) return;
-            SaveCommentEdits(CommentRemoval.Whole(threads, comment), Environment.UserName);
+            SaveCommentEdits(CommentRemoval.Whole(threads, comment), author: null);   // nothing is written, only taken out
         }
     }
 }

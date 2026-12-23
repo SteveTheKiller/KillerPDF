@@ -1794,6 +1794,9 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Comments_Text">Testo del commento</sys:String>
     <sys:String x:Key="Str_Comments_Header">Pagina {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Nessun autore</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Nome sui nuovi commenti</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Nome utente</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Altro nome</sys:String>
     <sys:String x:Key="Str_Comments_Note">Nota</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Questo commento non ha un nome nel PDF, quindi non è possibile collegarvi una risposta.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Commenti aggiornati</sys:String>

@@ -1819,6 +1819,9 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Comments_Text">متن نظر</sys:String>
     <sys:String x:Key="Str_Comments_Header">صفحه {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">بدون نویسنده</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">نام روی نظرهای جدید</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">نام کاربری</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">نام دیگر</sys:String>
     <sys:String x:Key="Str_Comments_Note">یادداشت</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">این نظر در PDF نامی ندارد، بنابراین نمی‌توان پاسخی را به آن پیوند داد.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">نظرها به‌روزرسانی شدند</sys:String>

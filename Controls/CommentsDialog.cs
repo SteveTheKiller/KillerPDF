@@ -207,15 +207,16 @@ internal sealed class CommentsDialog : Window
         return line.Length == 0 ? "..." : line;
     }
 
-    private static string Kind(string subtype) => subtype switch
+    /// <summary>What a kind of comment is called, for the list here and the side panel's.</summary>
+    internal static string Kind(string subtype) => subtype switch
     {
         "Text" => L("Str_Comments_Note"),
         "Highlight" => L("Str_Annot_Highlight"),
-        "Underline" => L("Str_Annot_Underline"),
+        "Underline" or "Squiggly" => L("Str_Annot_Underline"),
         "StrikeOut" => L("Str_Annot_Strikethrough"),
         "FreeText" => L("Str_Annot_TextBox"),
         "Ink" => L("Str_Annot_Drawing"),
-        _ => subtype
+        _ => L("Str_Annot_Item")
     };
 
     private void SelectionChanged()

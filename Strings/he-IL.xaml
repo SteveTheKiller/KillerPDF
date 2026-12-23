@@ -1819,6 +1819,9 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Comments_Text">טקסט ההערה</sys:String>
     <sys:String x:Key="Str_Comments_Header">עמוד {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">ללא מחבר</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">השם בהערות חדשות</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">שם משתמש</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">שם אחר</sys:String>
     <sys:String x:Key="Str_Comments_Note">הערה</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">להערה זו אין שם ב-PDF, ולכן לא ניתן לקשר אליה תגובה.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">ההערות עודכנו</sys:String>

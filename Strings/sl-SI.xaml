@@ -1664,6 +1664,9 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Comments_Text">Besedilo komentarja</sys:String>
     <sys:String x:Key="Str_Comments_Header">Stran {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Brez avtorja</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Ime pri novih komentarjih</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Uporabniško ime</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Drugo ime</sys:String>
     <sys:String x:Key="Str_Comments_Note">Opomba</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Ta komentar v PDF-ju nima imena, zato odgovora ni mogoče povezati z njim.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Komentarji so posodobljeni</sys:String>

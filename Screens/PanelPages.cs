@@ -67,7 +67,7 @@ namespace KillerPDF.Screens
                     text => { if (text != c.Contents) _ = Change(f => Marks.Comment(f, c, text.Trim())); })));
                 if (!string.IsNullOrEmpty(c.Name))
                     choices.Add((W["Comments_Reply"], "comments", false, () => _ = MarkCards.Ask(App, W["Comments_Reply"], W["Comments_Text"], "", true, 0,
-                        text => { if (text.Trim().Length > 0) _ = Change(f => Marks.Reply(f, c, text.Trim())); })));
+                        text => { if (text.Trim().Length > 0) _ = Change(f => Marks.Reply(f, c, text.Trim(), Marks.NameOnComments)); })));
                 choices.Add((W["Ctx_BmDelete"], "trash", false, () => _ = Change(f => Marks.RemoveComment(f, c))));
             }
             Dialogs.List(App, MarkCards.Called(W, c.Subtype), choices);
@@ -102,8 +102,10 @@ namespace KillerPDF.Screens
             void Comment(PdfCommentThread thread, int depth)
             {
                 var c = thread.Comment;
-                string text = string.IsNullOrWhiteSpace(c.Contents) ? c.Subtype : Snippet(c.Contents);
-                string who = string.IsNullOrWhiteSpace(c.Author) ? c.Subtype : c.Author!;
+                // Without an author the row says what kind of comment it is, once.
+                string kind = MarkCards.Called(W, c.Subtype);
+                string text = string.IsNullOrWhiteSpace(c.Contents) ? kind : Snippet(c.Contents);
+                string? who = !string.IsNullOrWhiteSpace(c.Author) ? c.Author : text == kind ? null : kind;
                 var row = K.Row(text, () => Choose(c), "comments", hint: who);
                 row.Margin = new(depth * 20, 0, 0, 0);
                 On(c.PageIndex).Add(row);
@@ -399,12 +401,26 @@ namespace KillerPDF.Screens
                 if (on) { Recents.Clear(); Views.Clear(); }
             });
 
+            all.Children.Add(Heading(W["DocumentTools_Comments"]));
+            all.Children.Add(Line(W["Settings_CommentName"], Marks.NameOnComments ?? W["Comments_NoAuthor"], null, () => Naming = AskName()));
+
             var clear = K.Button(K.Text(W["ClearAllData"], 16, "WarnBrush", TextWrapping.NoWrap), W["ClearAllData"], () => Clearing = ClearAll(), 48);
             clear.Margin = new(0, 24, 0, 0);
             clear.Padding = new(16, 0);
             (clear.BorderBrush, clear.BorderThickness) = (K.P["WarnBrush"], new(1));
             all.Children.Add(clear);
             Child = Titled(W["Settings_Title"], all);
+        }
+
+        /// <summary>The question about the name on new comments, to wait for.</summary>
+        internal Task Naming { get; private set; } = Task.CompletedTask;
+
+        // Left empty, new comments carry no name.
+        private async Task AskName()
+        {
+            if (await Dialogs.Line(App, W["Settings_CommentName"], Marks.NameOnComments ?? "", W["Btn_Save"]) is not { } name) return;
+            Settings.Set(Services.CommentName.OwnSetting, name);
+            Fill();
         }
 
         private async Task ClearAll()

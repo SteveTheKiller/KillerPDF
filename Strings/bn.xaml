@@ -1751,6 +1751,9 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Comments_Text">মন্তব্যের লেখা</sys:String>
     <sys:String x:Key="Str_Comments_Header">পৃষ্ঠা {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">লেখক নেই</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">নতুন মন্তব্যে নাম</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">ব্যবহারকারীর নাম</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">অন্য নাম</sys:String>
     <sys:String x:Key="Str_Comments_Note">নোট</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">PDF-এ এই মন্তব্যের কোনো নাম নেই, তাই এতে উত্তর যুক্ত করা যায় না।</sys:String>
     <sys:String x:Key="Str_Comments_Updated">মন্তব্য হালনাগাদ হয়েছে</sys:String>

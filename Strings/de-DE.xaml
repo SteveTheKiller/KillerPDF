@@ -1783,6 +1783,9 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Comments_Text">Kommentartext</sys:String>
     <sys:String x:Key="Str_Comments_Header">Seite {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Kein Autor</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Name bei neuen Kommentaren</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Benutzername</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Anderer Name</sys:String>
     <sys:String x:Key="Str_Comments_Note">Notiz</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Dieser Kommentar hat im PDF keinen Namen, daher kann keine Antwort mit ihm verknüpft werden.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Kommentare aktualisiert</sys:String>

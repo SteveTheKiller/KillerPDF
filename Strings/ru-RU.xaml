@@ -1801,6 +1801,9 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Comments_Text">Текст комментария</sys:String>
     <sys:String x:Key="Str_Comments_Header">Страница {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Без автора</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Имя в новых комментариях</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Имя пользователя</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Другое имя</sys:String>
     <sys:String x:Key="Str_Comments_Note">Заметка</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">У этого комментария нет имени в PDF, поэтому к нему нельзя привязать ответ.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Комментарии обновлены</sys:String>

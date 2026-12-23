@@ -51,7 +51,7 @@
     <Compile Include="..\Services\PdfMacroStore.cs;..\Services\PdfMacroExportFiles.cs" LinkBase="Desktop" />
     <Compile Include="..\Services\ProofProfileLibrary.cs;..\Services\ProofPresetLibrary.cs" LinkBase="Desktop" />
     <!-- A comment on text that runs over a page break is one comment, as in the Windows app. -->
-    <Compile Include="..\Services\CommentParts.cs" LinkBase="Desktop" />
+    <Compile Include="..\Services\CommentParts.cs;..\Services\CommentName.cs" LinkBase="Desktop" />
     <!-- "1 page" and "2 pages" in every language, by the same rules as the Windows app. -->
     <Compile Include="..\Services\Counted.Forms.cs" LinkBase="Desktop" />
     <!-- Which fields ask for a signature or initials. -->

@@ -1755,6 +1755,9 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Comments_Text">注释文字</sys:String>
     <sys:String x:Key="Str_Comments_Header">第 {0} 页 · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">无作者</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">新注释上的姓名</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">用户名</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">其他名称</sys:String>
     <sys:String x:Key="Str_Comments_Note">便笺</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">此注释在 PDF 中没有名称，因此无法为其关联回复。</sys:String>
     <sys:String x:Key="Str_Comments_Updated">注释已更新</sys:String>

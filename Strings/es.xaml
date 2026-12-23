@@ -1774,6 +1774,9 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Comments_Text">Texto del comentario</sys:String>
     <sys:String x:Key="Str_Comments_Header">Página {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Sin autor</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Nombre en los comentarios nuevos</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Nombre de usuario</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Otro nombre</sys:String>
     <sys:String x:Key="Str_Comments_Note">Nota</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Este comentario no tiene nombre en el PDF, por lo que no se le puede vincular una respuesta.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Comentarios actualizados</sys:String>

@@ -1781,6 +1781,9 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Comments_Text">Teks komentar</sys:String>
     <sys:String x:Key="Str_Comments_Header">Halaman {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Tanpa penulis</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Nama pada komentar baru</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Nama pengguna</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Nama lain</sys:String>
     <sys:String x:Key="Str_Comments_Note">Catatan</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Komentar ini tidak memiliki nama di PDF, sehingga balasan tidak dapat dikaitkan dengannya.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Komentar diperbarui</sys:String>

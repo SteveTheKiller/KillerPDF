@@ -1794,6 +1794,9 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Comments_Text">Texto do comentário</sys:String>
     <sys:String x:Key="Str_Comments_Header">Página {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Sem autor</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Nome nos novos comentários</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Nome de usuário</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Outro nome</sys:String>
     <sys:String x:Key="Str_Comments_Note">Nota</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Este comentário não tem nome no PDF, então não é possível vincular uma resposta a ele.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Comentários atualizados</sys:String>

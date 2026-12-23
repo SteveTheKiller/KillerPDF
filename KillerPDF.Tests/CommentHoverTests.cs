@@ -61,6 +61,16 @@ public sealed class CommentHoverTests
     }
 
     [Fact]
+    public void RepliesWithNoAuthorAreToldApart()
+    {
+        static PdfCommentInfo Note(int index, string text, string? author = null) =>
+            new() { PageIndex = 0, AnnotationIndex = index, Subtype = "Text", Contents = text, Author = author };
+        var thread = new PdfCommentThread(Note(0, "Question"),
+            [new(Note(1, "First answer"), []), new(Note(2, "Second answer"), []), new(Note(3, "Third", "Reviewer"), [])]);
+        Assert.Equal("Question\n\nFirst answer\n\nSecond answer\nReviewer: Third", CommentHover.Text([thread], thread.Comment));
+    }
+
+    [Fact]
     public void ACommentWithNothingToSayShowsNoTip()
     {
         var empty = new PdfCommentInfo { PageIndex = 0, AnnotationIndex = 0, Subtype = "Highlight", Contents = " ", Author = "Reviewer" };

@@ -548,8 +548,10 @@ namespace KillerPDF.Shell
             TreeViewItem CommentRow(PdfCommentThread thread)
             {
                 PdfCommentInfo comment = thread.Comment;
-                string who = string.IsNullOrWhiteSpace(comment.Author) ? comment.Subtype : comment.Author!;
-                string text = string.IsNullOrWhiteSpace(comment.Contents) ? comment.Subtype : Snippet(comment.Contents, 48);
+                // Without an author the row says what kind of comment it is, once.
+                string kind = Controls.CommentsDialog.Kind(comment.Subtype);
+                string text = string.IsNullOrWhiteSpace(comment.Contents) ? kind : Snippet(comment.Contents, 48);
+                string? who = !string.IsNullOrWhiteSpace(comment.Author) ? comment.Author : text == kind ? null : kind;
                 TreeViewItem row = PanelRow("\uE90A", text, who, comment,
                     string.IsNullOrWhiteSpace(comment.Contents) ? null : comment.Contents);
                 foreach (PdfCommentThread reply in thread.Replies) row.Items.Add(CommentRow(reply));

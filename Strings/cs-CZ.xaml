@@ -1756,6 +1756,9 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Comments_Text">Text komentáře</sys:String>
     <sys:String x:Key="Str_Comments_Header">Strana {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Bez autora</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Jméno u nových komentářů</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Uživatelské jméno</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Jiné jméno</sys:String>
     <sys:String x:Key="Str_Comments_Note">Poznámka</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Tento komentář nemá v PDF název, proto k němu nelze připojit odpověď.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Komentáře byly aktualizovány</sys:String>

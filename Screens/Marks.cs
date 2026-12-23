@@ -160,11 +160,16 @@ namespace KillerPDF.Screens
             return editor.Build();
         }
 
+        /// <summary>The name new comments and replies are saved with, or null for none, which is how the app starts:
+        /// a phone has no user name to take.</summary>
+        internal static string? NameOnComments => Services.CommentName.Resolve(Services.CommentName.Own, Settings.Get(Services.CommentName.OwnSetting), null);
+
         /// <summary>The file with a comment at a place: a note that opens to its text.</summary>
-        internal static byte[] Note(PdfFile file, int index, Point at, string text, Color color)
+        internal static byte[] Note(PdfFile file, int index, Point at, string text, Color color, string? author = null)
         {
             var place = ToPage(file.Info[index], at);
-            return new PdfIncrementalAnnotationEditor(file.Document).AddTextNote(index, place.X, place.Y - 24, text, Rgb(color)).Build();
+            return new PdfIncrementalAnnotationEditor(file.Document).AddTextNote(index, place.X, place.Y - 24, text, Rgb(color),
+                annotationMetadata: author == null ? null : new KillerPdf.Engine.Authoring.PdfAnnotationMetadata { Author = author }).Build();
         }
 
         /// <summary>The file with words written on the page from a place, in a font that has every letter.</summary>
@@ -244,12 +249,12 @@ namespace KillerPDF.Screens
             Services.CommentParts.Of(PdfCommentReader.ReadThreads(file.Document), mark);
 
         /// <summary>A reply to a comment, as a note on the same page that the PDF links to it.</summary>
-        internal static byte[] Reply(PdfFile file, PdfCommentInfo to, string text)
+        internal static byte[] Reply(PdfFile file, PdfCommentInfo to, string text, string? author = null)
         {
             double height = file.Pages[to.PageIndex].Height;
             var now = DateTimeOffset.Now;
             return new PdfIncrementalAnnotationEditor(file.Document).AddTextNote(to.PageIndex, 24, Math.Max(0, height - 48), text,
-                annotationMetadata: new KillerPdf.Engine.Authoring.PdfAnnotationMetadata { CreationDate = now, ModificationDate = now },
+                annotationMetadata: new KillerPdf.Engine.Authoring.PdfAnnotationMetadata { Author = author, CreationDate = now, ModificationDate = now },
                 name: "killerpdf-" + Guid.NewGuid().ToString("N"), inReplyTo: to.Name).Build();
         }
 

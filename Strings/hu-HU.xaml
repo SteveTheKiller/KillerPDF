@@ -1758,6 +1758,9 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Comments_Text">Megjegyzés szövege</sys:String>
     <sys:String x:Key="Str_Comments_Header">{0}. oldal · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Nincs szerző</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Név az új megjegyzéseken</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Felhasználónév</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Másik név</sys:String>
     <sys:String x:Key="Str_Comments_Note">Jegyzet</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Ennek a megjegyzésnek nincs neve a PDF-ben, ezért nem kapcsolható hozzá válasz.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Megjegyzések frissítve</sys:String>

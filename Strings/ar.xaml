@@ -1819,6 +1819,9 @@
     <sys:String x:Key="Str_Comments_Text">نص التعليق</sys:String>
     <sys:String x:Key="Str_Comments_Header">الصفحة {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">بلا مؤلف</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">الاسم على التعليقات الجديدة</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">اسم المستخدم</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">اسم آخر</sys:String>
     <sys:String x:Key="Str_Comments_Note">ملاحظة</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">ليس لهذا التعليق اسم في ملف PDF، لذلك لا يمكن ربط رد به.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">تم تحديث التعليقات</sys:String>

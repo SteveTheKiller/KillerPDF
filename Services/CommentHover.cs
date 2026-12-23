@@ -35,7 +35,12 @@ internal static class CommentHover
         foreach (PdfCommentThread reply in thread.Replies)
         {
             if (Clean(reply.Comment.Contents) is { Length: > 0 } text)
-                lines.Add(Clean(reply.Comment.Author) is { Length: > 0 } author ? author + ": " + text : text);
+            {
+                string author = Clean(reply.Comment.Author);
+                // Nothing but an empty line tells a reply without an author from the one above it.
+                if (author.Length == 0 && lines.Count > 0) lines.Add("");
+                lines.Add(author.Length > 0 ? author + ": " + text : text);
+            }
             Replies(reply, lines);
         }
     }

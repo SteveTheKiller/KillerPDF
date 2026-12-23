@@ -1804,6 +1804,9 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Comments_Text">Kommentarstext</sys:String>
     <sys:String x:Key="Str_Comments_Header">Sida {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Ingen författare</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Namn på nya kommentarer</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Användarnamn</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Ett annat namn</sys:String>
     <sys:String x:Key="Str_Comments_Note">Notering</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Den här kommentaren saknar namn i PDF:en, så ett svar kan inte kopplas till den.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Kommentarerna har uppdaterats</sys:String>

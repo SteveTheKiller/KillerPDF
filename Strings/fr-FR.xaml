@@ -1794,6 +1794,9 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_Comments_Text">Texte du commentaire</sys:String>
     <sys:String x:Key="Str_Comments_Header">Page {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Sans auteur</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Nom sur les nouveaux commentaires</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Nom d'utilisateur</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Autre nom</sys:String>
     <sys:String x:Key="Str_Comments_Note">Note</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Ce commentaire n'a pas de nom dans le PDF, une réponse ne peut donc pas lui être liée.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Commentaires mis à jour</sys:String>

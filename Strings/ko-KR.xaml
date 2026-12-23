@@ -1781,6 +1781,9 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Comments_Text">댓글 텍스트</sys:String>
     <sys:String x:Key="Str_Comments_Header">{0}페이지 · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">작성자 없음</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">새 댓글에 표시할 이름</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">사용자 이름</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">다른 이름</sys:String>
     <sys:String x:Key="Str_Comments_Note">메모</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">이 댓글은 PDF에 이름이 없어 답글을 연결할 수 없습니다.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">댓글을 업데이트했습니다</sys:String>

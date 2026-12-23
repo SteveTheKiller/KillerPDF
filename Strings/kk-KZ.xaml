@@ -1774,6 +1774,9 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Comments_Text">Түсініктеме мәтіні</sys:String>
     <sys:String x:Key="Str_Comments_Header">{0}-бет · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Авторы жоқ</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Жаңа түсініктемелердегі ат</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Пайдаланушы аты</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Басқа ат</sys:String>
     <sys:String x:Key="Str_Comments_Note">Жазба</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Бұл түсініктеменің PDF-те атауы жоқ, сондықтан оған жауап байланыстыру мүмкін емес.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Түсініктемелер жаңартылды</sys:String>

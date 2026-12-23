@@ -1751,6 +1751,9 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Comments_Text">Yorum metni</sys:String>
     <sys:String x:Key="Str_Comments_Header">Sayfa {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Yazar yok</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Yeni yorumlardaki ad</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Kullanıcı adı</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Başka bir ad</sys:String>
     <sys:String x:Key="Str_Comments_Note">Not</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Bu yorumun PDF'de adı yok, bu nedenle ona yanıt bağlanamaz.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Yorumlar güncellendi</sys:String>

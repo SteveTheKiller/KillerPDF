@@ -1778,6 +1778,9 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Comments_Text">Tekst komentarza</sys:String>
     <sys:String x:Key="Str_Comments_Header">Strona {0} · {1} · {2}</sys:String>
     <sys:String x:Key="Str_Comments_NoAuthor">Brak autora</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName">Nazwa przy nowych komentarzach</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Account">Nazwa użytkownika</sys:String>
+    <sys:String x:Key="Str_Settings_CommentName_Own">Inna nazwa</sys:String>
     <sys:String x:Key="Str_Comments_Note">Notatka</sys:String>
     <sys:String x:Key="Str_Comments_NoReply">Ten komentarz nie ma nazwy w pliku PDF, więc nie można powiązać z nim odpowiedzi.</sys:String>
     <sys:String x:Key="Str_Comments_Updated">Zaktualizowano komentarze</sys:String>
