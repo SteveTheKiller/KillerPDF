@@ -8,11 +8,9 @@ using Tmds.DBus.Protocol;
 
 namespace KillerFamily.Shell;
 
-internal sealed class CloseToTray
+// The kit's half (Kit/Later.cs) holds the setting's name and a HideInstead for apps without a tray, which this app never calls.
+internal sealed partial class CloseToTray
 {
-    /// <summary>The app setting that turns the option on, "1" or "0".</summary>
-    internal const string SettingName = "CloseToTray";
-
     private const string Watcher = "org.kde.StatusNotifierWatcher";
     private static readonly List<CloseToTray> Open = [];
     private static bool _watching;
@@ -87,13 +85,12 @@ internal sealed class CloseToTray
 
     /// <summary>Call first when the window closes. With the option on and a tray to go to, cancels the close, hides the window and
     /// returns true. Without a tray the window closes, because it could never be reached again.</summary>
-    internal bool HideInstead(CancelEventArgs e)
+    internal bool HideToTray(CancelEventArgs e)
     {
         if (_exitRequested || e.Cancel || !Available || !_isEnabled()) return false;
         if (e is WindowClosingEventArgs { CloseReason: WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown }) return false;
         if (!ShowIcon()) return false;
         e.Cancel = true;
-        (_window as KillerFamily.Compat.Window)?.CloseWhatHangsOnIt();
         _window.Hide();
         return true;
     }

@@ -64,6 +64,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         Closed += MainWindow_Closed;
         Activated += (_, _) => _lastUsed = ++_uses;
         Opened += (_, _) => OpenStartupTabs(files, tornOut);
+        SourceInitialized += (_, _) => KillerFamily.Windowing.WorkAreaFit.Fit(this);
     }
 
     private void OnThemeChanged()

@@ -2,11 +2,6 @@
 using KillerPDF.Services;
 using KillerPdf.Engine.Authoring;
 
-namespace KillerPDF.Controls
-{
-    /// <summary>The desktop draws the window's edge here.</summary>
-    internal static class DwmChrome { internal static int? ThemeBorderColorRef() => null; internal static void SetThemeBorder(Window window) { } }}
-
 namespace KillerPDF.Presentation
 {
     /// <summary>Only the Windows page window needs other controls cut out of it.</summary>

@@ -229,6 +229,8 @@ LINES['Shell/ToolSearch.cs'] = [(re.compile(r'FindResource\("ChromeButton"\)'), 
 # restart or fade here: the desktop closes the window its own way.
 CUT['Shell/WindowChrome.cs'] = CUT.get('Shell/WindowChrome.cs', []) + [('            if (App.UpdateRestartPrepared)', '            if (Application.Current is App { SessionEndingConfirmed: true })'),
     ('            // Second pass (our own Close after the fade)', '            if (_tray.HideInstead(e)) return;'),('            // Fade the whole app out before it really closes', '        }\n    }\n}')]
+# The kit's HideInstead stands for an app with no tray and never hides (Kit/Later.cs). The real one is Platform/CloseToTray.cs.
+LINES['Shell/WindowChrome.cs'] = LINES.get('Shell/WindowChrome.cs', []) + [(re.compile(r'\b_tray\.HideInstead\('), '_tray.HideToTray(')]
 # What another launch hands over (Platform/SingleInstance.cs). Nothing here uninstalls the app, and bringing the window forward is in Platform/MainWindow.Startup.cs.
 CUT['App.xaml.cs'] = CUT.get('App.xaml.cs', []) + [('                if (string.Equals(path, UninstallCloseCommand', '                mw.RestoreAndActivate();\n                if (!string.IsNullOrEmpty(path))')]
 CUT['Shell/ExternalOpen.cs'] = [('        public void RestoreAndActivate()', '    }\n}')]
@@ -299,6 +301,8 @@ LINES['Controls/ProtectDocumentDialog.cs'] = [(re.compile(r'SelectionTextBrushPr
 LINES['Controls/ImportReviewDialog.cs'] = [(re.compile(r'^\s*text\.AcceptsReturn = true;'), '')]
 LINES['Controls/TableExportDialog.cs'] = [(re.compile(r', CanContentScroll = false'), ''), (re.compile(r'new ImageBrush\(grain\)'), 'new ImageBrush(grain as Avalonia.Media.IImageBrushSource)'),
     (re.compile(r'KillerFamily\.Windowing\.WorkAreaFit\.Fit\(this, keepMargin: false\);'), 'DialogFrame.KeepOnScreen(this);')]
+# The desktop draws the window's edge here, so there is no color to give it.
+LINES['Services/AppTheme.cs'] = LINES.get('Services/AppTheme.cs', []) + [(re.compile(r'KillerPDF\.Controls\.DwmChrome\.ThemeBorderColorRef\(\)'), '(int?)null')]
 # Marking a row as selected adds it to the selection here. Asking the tree for it replaces the old one.
 ONE_ROW = (re.compile(r'\b(tvi|item)\.IsSelected = true;'), r'OutlineTree.SelectedItem = \1;')
 LINES['Shell/SidebarOutline.cs'] = LINES.get('Shell/SidebarOutline.cs', []) + [ONE_ROW]

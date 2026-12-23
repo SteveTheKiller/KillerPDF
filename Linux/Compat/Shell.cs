@@ -464,6 +464,16 @@ public class Window : Avalonia.Controls.Window
     {
         AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = e.KeyModifiers; OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
         PositionChanged += (_, _) => KeepNormalBounds();
+        Opened += (_, _) => FitScreen();
+    }
+    /// <summary>A size saved on a bigger screen is cut down to the work area of the screen the window opened on, as
+    /// Windows does it. Both are in the app's units, so a scaled screen is measured the same way as the window.</summary>
+    private void FitScreen()
+    {
+        if (SizeToContent != SizeToContent.Manual || (Screens.ScreenFromWindow(this) ?? Screens.Primary) is not { } screen) return;
+        var room = screen.WorkingArea.ToRect(screen.Scaling);
+        if (Width > room.Width) Width = Math.Max(MinWidth, room.Width);
+        if (Height > room.Height) Height = Math.Max(MinHeight, room.Height);
     }
     protected void DragEdge(WindowEdge edge) { if (PointerCapture.Last is PointerPressedEventArgs press) BeginResizeDrag(edge, press); }
     public void DragMove() { if (PointerCapture.Last is PointerPressedEventArgs press) BeginMoveDrag(press); }
@@ -497,8 +507,9 @@ public class Window : Avalonia.Controls.Window
         if (!e.Cancel) CloseWhatHangsOnIt();
     }
     /// <summary>Closes the window's menus, popups and tooltips. Wayland wants them gone before the window goes, and labwc
-    /// ends the whole session over one left open. Closing does it by itself; call it before Hide.</summary>
+    /// ends the whole session over one left open. Closing and Hide do it by themselves.</summary>
     internal void CloseWhatHangsOnIt() { KillerFamily.Compat.ContextMenu.CloseOn(this); Popup.CloseOn(this); OpenTips.CloseOn(this); }
+    public override void Hide() { CloseWhatHangsOnIt(); base.Hide(); }
     static Window() => OpenTips.Watch();
     protected virtual void OnStateChanged(EventArgs e) { }
     protected virtual void OnPropertyChanged(DependencyPropertyChangedEventArgs e) { }
