@@ -1,5 +1,5 @@
 #Requires -Version 5.1
-# Builds the Linux packages that hold the AppDir's files in /usr/lib/killerpdf, and checks them with Linux\test-packages.sh:
+# Builds the Linux packages that hold the AppDir's files in /usr/lib/killerpdf:
 #   KillerPDF-linux-amd64.deb       for Debian, Ubuntu and their relatives
 #   KillerPDF-linux-x86_64.rpm      for Fedora, openSUSE Leap 16 and their relatives
 #   KillerPDF-linux-x86_64.tar.gz   a KillerPDF folder that runs where it is unpacked
@@ -12,7 +12,9 @@ param(
     [string]$WorkDir = (Join-Path ([IO.Path]::GetTempPath()) 'KillerPDF-deb'),
     [string]$Python = 'python',
     # Packs the AppDir that build-appimage.ps1 just left in WorkDir instead of building the app again.
-    [switch]$PackOnly
+    [switch]$PackOnly,
+    # Also checks the finished packages with Linux\test-packages.sh. test.ps1 asks for it, and a release doesn't.
+    [switch]$Check
 )
 
 $ErrorActionPreference = 'Stop'
@@ -64,10 +66,12 @@ foreach ($name in $packages.Keys) {
 }
 
 # The checks run on Linux, from copies of the files, and install nothing.
-$tester = Join-Path $WorkDir 'test-packages.sh'
-[IO.File]::WriteAllText($tester, [IO.File]::ReadAllText((Join-Path $projectDir 'Linux\test-packages.sh')).Replace("`r", ''), (New-Object Text.UTF8Encoding $false))
-& wsl.exe --exec bash (ConvertTo-WslPath $tester) (ConvertTo-WslPath $OutputDir) $version
-if ($LASTEXITCODE -ne 0) { throw 'The Linux package checks failed. Their output is above.' }
+if ($Check) {
+    $tester = Join-Path $WorkDir 'test-packages.sh'
+    [IO.File]::WriteAllText($tester, [IO.File]::ReadAllText((Join-Path $projectDir 'Linux\test-packages.sh')).Replace("`r", ''), (New-Object Text.UTF8Encoding $false))
+    & wsl.exe --exec bash (ConvertTo-WslPath $tester) (ConvertTo-WslPath $OutputDir) $version
+    if ($LASTEXITCODE -ne 0) { throw 'The Linux package checks failed. Their output is above.' }
+}
 
 foreach ($name in $packages.Keys) {
     $output = Join-Path $OutputDir $name

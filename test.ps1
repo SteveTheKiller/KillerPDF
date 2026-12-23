@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 # test.ps1 - the test steps that used to run inside release.ps1, and nothing else.
-# Runs the engine unit tests and the host-safe desktop unit tests on the committed source, then
-# writes test-results\engine.trx, desktop.trx and source.json. release.ps1 runs no tests: it takes
+# Runs the engine unit tests and the host-safe desktop unit tests on the committed source, builds the
+# Linux packages and checks them (needs Python and WSL, as docs\startup-packaging.md says), then writes test-results\engine.trx, desktop.trx and source.json. release.ps1 runs no tests: it takes
 # these results only when source.json names the exact commit and version being released. After a
 # docs-only commit it keeps the passing results and stamps them for the new commit in seconds.
 $ErrorActionPreference = 'Stop'
@@ -52,6 +52,17 @@ try {
     Invoke-ReleaseDesktopTests -TestProject (Join-Path $root 'KillerPDF.Tests\KillerPDF.Tests.csproj') `
         -CliExecutable (Join-Path $root 'bin\Release\net10.0-windows\KillerPDF.exe') -ExpectedVersion $version -ResultsDirectory $results
     Write-Host '    Desktop unit tests passed' -ForegroundColor Green
+
+    # The .deb, .rpm and .tar.gz are built in a folder of their own, checked in WSL, and thrown away.
+    Step 'Linux packages'
+    $linuxWork = Join-Path ([IO.Path]::GetTempPath()) ('KillerPDF-test-packages-' + [Guid]::NewGuid().ToString('N'))
+    try {
+        & pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'build\build-deb.ps1') -WorkDir $linuxWork -OutputDir (Join-Path $linuxWork 'packages') -Check
+        if ($LASTEXITCODE -ne 0) { throw 'The Linux packages failed to build or did not pass their checks.' }
+    } finally {
+        if (Test-Path -LiteralPath $linuxWork) { Remove-Item -LiteralPath $linuxWork -Recurse -Force }
+    }
+    Write-Host '    Linux packages passed' -ForegroundColor Green
 } catch {
     Fail $_.Exception.Message
 }
