@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -50,7 +51,36 @@ namespace KillerFamily.Controls
             return delta / 120.0 * perNotch;
         }
 
+        /// <summary>Scrolls a view by a wheel movement. A WPF view reports its new offset only after it is laid out
+        /// again, so notches that arrive in between add up here. Counted from the reported offset, every notch in one
+        /// slow frame would aim at the same place and all but one would be lost.</summary>
+        public static void By(ScrollViewer view, double pixels, bool sideways = false)
+        {
 #if NET48 || WINDOWS
+            bool behind = Ahead.TryGetValue(view, out var aim) && aim.Sideways == sideways;
+            double from = behind ? aim!.Offset : sideways ? view.HorizontalOffset : view.VerticalOffset;
+            double to = Math.Max(0, Math.Min(from + pixels, sideways ? view.ScrollableWidth : view.ScrollableHeight));
+            if (aim is null)
+            {
+                Ahead.Add(view, aim = new Aim());
+                EventHandler? laidOut = null;
+                laidOut = (_, _) => { view.LayoutUpdated -= laidOut; Ahead.Remove(view); };
+                view.LayoutUpdated += laidOut;
+            }
+            aim.Offset = to;
+            aim.Sideways = sideways;
+#else
+            double to = (sideways ? view.HorizontalOffset : view.VerticalOffset) + pixels;
+#endif
+            if (sideways) view.ScrollToHorizontalOffset(to);
+            else view.ScrollToVerticalOffset(to);
+        }
+
+#if NET48 || WINDOWS
+        // Where each view is headed until its next layout.
+        private sealed class Aim { public double Offset; public bool Sideways; }
+        private static readonly ConditionalWeakTable<ScrollViewer, Aim> Ahead = new();
+
         private static void OnWheel(object sender, MouseWheelEventArgs e)
         {
             if (e.Handled || e.Delta == 0 || sender is not ScrollViewer sv) return;
@@ -62,8 +92,7 @@ namespace KillerFamily.Controls
             if (!vertical && !sideways) return;   // nothing to move: WPF handles it as it always has
 
             double step = Step(e.Delta, SystemParameters.WheelScrollLines, vertical ? sv.ViewportHeight : sv.ViewportWidth);
-            if (vertical) sv.ScrollToVerticalOffset(sv.VerticalOffset - step);
-            else sv.ScrollToHorizontalOffset(sv.HorizontalOffset - step);
+            By(sv, -step, sideways);
             e.Handled = true;
         }
 

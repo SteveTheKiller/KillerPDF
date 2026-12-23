@@ -669,10 +669,13 @@ namespace KillerFamily.Controls
                 return at;
             }
 
+            // With motion off, or glides dropped, tiles and the drawer are simply where they belong.
+            static bool Glides() => KillerPDF.Controls.Anim.Enabled && KillerPDF.Controls.Anim.Travel > 0;
+
             // Every tile that stayed on the same side slides from where it was to its new spot.
             void Glide(Dictionary<string, (bool InDrawer, Point At)> before)
             {
-                if (before.Count == 0) return;
+                if (before.Count == 0 || !Glides()) return;
                 root.UpdateLayout();
                 if (drawer.IsOpen) drawerClip.UpdateLayout();
                 var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
@@ -685,8 +688,8 @@ namespace KillerFamily.Controls
                     if (Math.Abs(dx) < 0.5 && Math.Abs(dy) < 0.5) continue;
                     var shift = new TranslateTransform(dx, dy);
                     el.RenderTransform = shift;
-                    shift.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(170)) { EasingFunction = ease });
-                    shift.BeginAnimation(TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(170)) { EasingFunction = ease });
+                    shift.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(0, KillerPDF.Controls.Anim.Length(170)) { EasingFunction = ease });
+                    shift.BeginAnimation(TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(0, KillerPDF.Controls.Anim.Length(170)) { EasingFunction = ease });
                 }
             }
 
@@ -808,15 +811,15 @@ namespace KillerFamily.Controls
                     double width = drawerFace.DesiredSize.Width;
                     drawer.IsOpen = true;
                     // It comes out from behind the edge it joins: rightward on the right, leftward on the left.
-                    slide.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(onLeft ? width : -width, 0, TimeSpan.FromMilliseconds(180))
+                    slide.BeginAnimation(TranslateTransform.XProperty, !Glides() ? null : new System.Windows.Media.Animation.DoubleAnimation(onLeft ? width : -width, 0, KillerPDF.Controls.Anim.Length(180))
                     { EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut } });
                 }
                 else
                 {
                     card.ClearValue(Control.BorderBrushProperty);
-                    if (!animate || !drawer.IsOpen) { slide.BeginAnimation(TranslateTransform.XProperty, null); drawer.IsOpen = false; HoldMouse(); return; }
+                    if (!animate || !Glides() || !drawer.IsOpen) { slide.BeginAnimation(TranslateTransform.XProperty, null); drawer.IsOpen = false; HoldMouse(); return; }
                     // Slides back in under the card, then closes.
-                    var tuck = new System.Windows.Media.Animation.DoubleAnimation(onLeft ? drawerFace.ActualWidth : -drawerFace.ActualWidth, TimeSpan.FromMilliseconds(150))
+                    var tuck = new System.Windows.Media.Animation.DoubleAnimation(onLeft ? drawerFace.ActualWidth : -drawerFace.ActualWidth, KillerPDF.Controls.Anim.Length(150))
                     { EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseIn } };
                     tuck.Completed += (_, _) => { if (!editing) { slide.BeginAnimation(TranslateTransform.XProperty, null); drawer.IsOpen = false; HoldMouse(); } };
                     slide.BeginAnimation(TranslateTransform.XProperty, tuck);
@@ -1091,7 +1094,7 @@ namespace KillerFamily.Controls
             var wheel = new MouseWheelEventHandler((_, e) =>
             {
                 if (!editing || !OverDrawer(e)) return;
-                scroller.ScrollToVerticalOffset(scroller.VerticalOffset - WheelScroll.Step(e.Delta, SystemParameters.WheelScrollLines, scroller.ViewportHeight));
+                WheelScroll.By(scroller, -WheelScroll.Step(e.Delta, SystemParameters.WheelScrollLines, scroller.ViewportHeight));
                 e.Handled = true;
             });
             foreach (UIElement surface in new UIElement[] { card, drawerClip })

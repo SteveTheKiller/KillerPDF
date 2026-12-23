@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - On Windows with monitors of different sizes, moving a maximized window with Win+Shift+an arrow key fits it to the monitor it lands on, instead of keeping the other monitor's size.
+- On Windows, a fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerPDF is busy.
 - On Linux, a picture too thin or too large to shrink no longer opens an error window when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
 
 ## [2.0.1] - 2026-12-21

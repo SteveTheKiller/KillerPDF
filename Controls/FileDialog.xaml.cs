@@ -1143,12 +1143,12 @@ namespace KillerPDF.Controls
             if (horizontal)
             {
                 if (sv.ScrollableWidth <= 0) return;
-                sv.ScrollToHorizontalOffset(sv.HorizontalOffset - e.Delta * 0.5);
+                KillerFamily.Controls.WheelScroll.By(sv, -e.Delta * 0.5, sideways: true);
             }
             else
             {
                 if (sv.ScrollableHeight <= 0) return;
-                sv.ScrollToVerticalOffset(sv.VerticalOffset - KillerFamily.Controls.WheelScroll.Step(e.Delta, SystemParameters.WheelScrollLines, sv.ViewportHeight));
+                KillerFamily.Controls.WheelScroll.By(sv, -KillerFamily.Controls.WheelScroll.Step(e.Delta, SystemParameters.WheelScrollLines, sv.ViewportHeight));
             }
             e.Handled = true;
         }
@@ -1721,7 +1721,7 @@ namespace KillerPDF.Controls
             if (_viewMode != 0) return;
             var sv = FindDescendant<ScrollViewer>(FileList);
             if (sv is null) return;
-            sv.ScrollToHorizontalOffset(sv.HorizontalOffset - e.Delta);
+            KillerFamily.Controls.WheelScroll.By(sv, -e.Delta, sideways: true);
             e.Handled = true;
         }
 
