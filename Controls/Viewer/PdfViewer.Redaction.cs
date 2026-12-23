@@ -888,7 +888,7 @@ namespace KillerPDF.Controls
             List<PdfRedactionRegion> regions = StampClearRegions(spec);
             if (regions.Count == 0) return true;
             PdfContentRedactionPlan plan;
-            try { plan = PdfEngineIntegration.AnalyzeRedaction(EnsureEngineDocumentSession().Document, regions); }
+            try { plan = PdfEngineIntegration.AnalyzeRedaction(EnsureEngineDocumentSession().Document, regions, removeOnly: true); }
             catch (Exception ex)
             {
                 SetStatus(string.Format(Loc("Str_Stamp_ClearFailed"), ex.Message));

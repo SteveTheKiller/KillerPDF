@@ -150,12 +150,20 @@ public static partial class PdfContentRedaction
     /// which other pages hide what those regions cover and must become images to give it up.
     /// </summary>
     public static PdfContentRedactionPlan Analyze(PdfDocument document,
-        IEnumerable<PdfRedactionRegion> regions, CancellationToken cancellationToken = default)
+        IEnumerable<PdfRedactionRegion> regions, CancellationToken cancellationToken = default) =>
+        Analyze(document, regions, removeOnly: false, cancellationToken);
+
+    /// <summary>
+    /// The same for <see cref="PdfContentRedactionOptions.RemoveOnly"/>. A redaction cuts a straight line or a
+    /// rectangle at the edge of a region. Clearing draws no box over the gap, so it leaves those whole and asks.
+    /// </summary>
+    public static PdfContentRedactionPlan Analyze(PdfDocument document,
+        IEnumerable<PdfRedactionRegion> regions, bool removeOnly, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         PdfPageTree tree = PdfPageTree.Read(document);
         return AnalyzePages(document, tree, ReachingPastTheCrop(document, tree, GroupRegions(regions, tree.Pages.Count)),
-            cancellationToken, out _);
+            cancellationToken, out _, removeOnly);
     }
 
     // A region over the whole visible page means the page, and a crop box only hides what lies past it:
@@ -176,11 +184,12 @@ public static partial class PdfContentRedaction
         && bounds.Right >= geometry.Width - 0.5 && bounds.Top >= geometry.Height - 0.5 ? EverythingDrawn : bounds;
 
     private static PdfContentRedactionPlan AnalyzePages(PdfDocument document, PdfPageTree tree,
-        Dictionary<int, PdfContentBounds[]> byPage, CancellationToken cancellationToken, out RetiredContent retired)
+        Dictionary<int, PdfContentBounds[]> byPage, CancellationToken cancellationToken, out RetiredContent retired,
+        bool removeOnly = false)
     {
         var fonts = new Dictionary<PdfDictionary, PdfExtractionFont?>(ReferenceEqualityComparer.Instance);
         var pages = new List<PdfRedactionPageAnalysis>();
-        retired = new RetiredContent(document, cancellationToken);
+        retired = new RetiredContent(document, cancellationToken) { KeepsShapesWhole = removeOnly };
         foreach ((int pageIndex, PdfContentBounds[] pageRegions) in byPage.OrderBy(item => item.Key))
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -242,7 +251,7 @@ public static partial class PdfContentRedaction
             regionList = [.. MatchSurroundings(document, tree, regionList, options, cancellationToken)
                 .Select(region => region with { OverlayText = null })];
         Dictionary<int, PdfContentBounds[]> byPage = ReachingPastTheCrop(document, tree, GroupRegions(regionList, tree.Pages.Count));
-        PdfContentRedactionPlan plan = AnalyzePages(document, tree, byPage, cancellationToken, out RetiredContent retired);
+        PdfContentRedactionPlan plan = AnalyzePages(document, tree, byPage, cancellationToken, out RetiredContent retired, options.RemoveOnly);
         var approved = new HashSet<int>(options.ApprovedRasterPages);
         int[] unapproved = [.. plan.RasterPages.Where(page => !approved.Contains(page))];
         if (unapproved.Length != 0)
@@ -2865,6 +2874,107 @@ public static partial class PdfContentRedaction
                 return anyInside ? kept : null;
             }
 
+            // A path of rectangles and level or upright lines, such as a table's rules, frames and shaded rows,
+            // with the part under each region cut out (issue 576). The same path comes back when none of its ink
+            // is there, and null when a shape cannot be cut or its hidden edge would stay behind in a clip.
+            List<PdfContentInstruction>? CutShapes(PdfContentInstruction paint, bool stroked, out bool changed)
+            {
+                changed = false;
+                if (pendingClip) return null;
+                var starts = new List<int>();
+                for (int index = 0; index < pendingPath.Count; index++)
+                    if (index == 0 || pendingPath[index].Operator is "m" or "re") starts.Add(index);
+                if (starts.Count != subpaths.Count) return null;
+                double determinant = state.Ctm.A * state.Ctm.D - state.Ctm.B * state.Ctm.C;
+                if (!double.IsFinite(determinant) || Math.Abs(determinant) < 1e-12) return null;
+                bool filled = paint.Operator is not ("S" or "s"), fillChanged = false, strokeChanged = false;
+                bool capped = state.LineCap != 0;
+                double half = Math.Abs(state.LineWidth) * 0.5;
+                // A hairline has no width in page units, so a point either side of it stands for it.
+                double reachX = half == 0 ? 1 : half * (Math.Abs(state.Ctm.A) + Math.Abs(state.Ctm.C));
+                double reachY = half == 0 ? 1 : half * (Math.Abs(state.Ctm.B) + Math.Abs(state.Ctm.D));
+                List<PdfContentInstruction> fill = [], stroke = [];
+                for (int index = 0; index < subpaths.Count; index++)
+                {
+                    int first = subpaths[index], end = index + 1 < subpaths.Count ? subpaths[index + 1] : pathPoints.Count;
+                    int from = starts[index], to = index + 1 < starts.Count ? starts[index + 1] : pendingPath.Count;
+                    List<PdfContentInstruction> own = pendingPath.GetRange(from, to - from);
+                    if (first == end) { fill.AddRange(own); stroke.AddRange(own); continue; }
+                    List<PdfPoint> points = pathPoints.GetRange(first, end - first);
+                    var box = new PdfContentBounds(points.Min(point => point.X), points.Min(point => point.Y),
+                        points.Max(point => point.X), points.Max(point => point.Y));
+                    if (filled && regions.Any(region => Overlaps(Visible(box), region)))
+                    {
+                        if (state.SoftMasked || HasPatternFill(state) || !IsAxisAlignedRectangle(own, points)
+                            || !regions.Where(region => Overlaps(box, region)).All(region => ShowsWhole(Intersect(box, region)))) return null;
+                        // A region inside a plain fill has none of its edges, so only one that crosses an edge cuts it.
+                        PdfContentBounds[] crossing = [.. regions.Where(region => Overlaps(box, region) && !Inside(region, box))];
+                        if (crossing.Length == 0) fill.AddRange(own);
+                        else
+                        {
+                            fillChanged = true;
+                            bool clockwise = (points[1].X - points[0].X) * (points[2].Y - points[1].Y)
+                                - (points[1].Y - points[0].Y) * (points[2].X - points[1].X) < 0;
+                            foreach (PdfContentBounds piece in PdfShapeCut.Rectangle(box, regions))
+                            {
+                                PdfPoint[] corners = [new(piece.Left, piece.Bottom), new(piece.Right, piece.Bottom),
+                                    new(piece.Right, piece.Top), new(piece.Left, piece.Top)];
+                                if (clockwise) Array.Reverse(corners);
+                                Draw(fill, corners);
+                                fill.Add(new PdfContentInstruction("h", 0, []));
+                            }
+                        }
+                    }
+                    else fill.AddRange(own);
+                    if (!stroked) continue;
+                    // Two points have no corner, so nothing of the pen reaches further than its width.
+                    TextState pen = points.Count == 2 ? state with { MiterLimit = 1 } : state;
+                    if (!regions.Any(region => Overlaps(Visible(StrokeBounds(box, pen)), region))) { stroke.AddRange(own); continue; }
+                    bool closed = own[0].Operator == "re" || own[^1].Operator == "h"
+                        || index == subpaths.Count - 1 && paint.Operator is ("s" or "b" or "b*");
+                    var line = new List<PdfPoint>();
+                    foreach (PdfPoint point in points)
+                        if (line.Count == 0 || Math.Abs(point.X - line[^1].X) > 1e-6 || Math.Abs(point.Y - line[^1].Y) > 1e-6) line.Add(point);
+                    if (closed && line.Count > 2 && Math.Abs(line[0].X - line[^1].X) <= 1e-6 && Math.Abs(line[0].Y - line[^1].Y) <= 1e-6)
+                        line.RemoveAt(line.Count - 1);
+                    if (line.Count < 2 || own.Take(own.Count - 1).Any(item => item.Operator == "h")
+                        || own.Any(item => item.Operator is not ("m" or "l" or "h" or "re"))) return null;
+                    if (closed && line.Count == 2) closed = false;
+                    for (int point = closed ? 0 : 1; point < line.Count; point++)
+                        if (!PdfShapeCut.IsLevelOrUpright(line[(point + line.Count - 1) % line.Count], line[point])) return null;
+                    if (!PdfShapeCut.TryLine(line, closed, reachX, reachY, capped, regions, out var runs)) return null;
+                    if (runs is null) { stroke.AddRange(own); continue; }
+                    PdfContentBounds inked = StrokeBounds(box, state with { MiterLimit = 1, LineCap = 2 });
+                    if (state.SoftMasked || !regions.Where(region => Overlaps(inked, region)).All(region => ShowsWhole(Intersect(inked, region)))) return null;
+                    strokeChanged = true;
+                    foreach (List<PdfPoint> run in runs) Draw(stroke, run);
+                }
+                changed = fillChanged || strokeChanged;
+                if (!changed) return [.. pendingPath, paint];
+                if (!stroked) return fill.Count == 0 ? [] : [.. fill, paint];
+                if (!filled) return stroke.Count == 0 ? [] : [.. stroke, new PdfContentInstruction(strokeChanged ? "S" : paint.Operator, 0, [])];
+                var both = new List<PdfContentInstruction>();
+                if (fill.Count != 0) both.AddRange([.. fill, new PdfContentInstruction(paint.Operator.EndsWith('*') ? "f*" : "f", 0, [])]);
+                if (stroke.Count != 0)
+                    both.AddRange([.. stroke, new PdfContentInstruction(!strokeChanged && paint.Operator[0] == 'b' ? "s" : "S", 0, [])]);
+                return both;
+
+                bool ShowsWhole(PdfContentBounds part) => state.ClipIsRectangle
+                    && part.Left >= state.Clip.Left - OverlapTolerance && part.Right <= state.Clip.Right + OverlapTolerance
+                    && part.Bottom >= state.Clip.Bottom - OverlapTolerance && part.Top <= state.Clip.Top + OverlapTolerance;
+
+                void Draw(List<PdfContentInstruction> target, IReadOnlyList<PdfPoint> run)
+                {
+                    for (int point = 0; point < run.Count; point++)
+                    {
+                        double x = run[point].X - state.Ctm.E, y = run[point].Y - state.Ctm.F;
+                        target.Add(new PdfContentInstruction(point == 0 ? "m" : "l", 0,
+                            [new PdfReal((state.Ctm.D * x - state.Ctm.C * y) / determinant),
+                                new PdfReal((state.Ctm.A * y - state.Ctm.B * x) / determinant)]));
+                    }
+                }
+            }
+
             // A solid rectangle that runs past a region on every side has no geometry under it, so the
             // cover hides all it can tell. A pattern or a soft mask puts detail in the fill, and an
             // edge in the region is geometry, whether a stroke, the rectangle or a clip draws it.
@@ -2944,9 +3054,21 @@ public static partial class PdfContentRedaction
                     && PaintedParts(stroked).Any(part => regions.Any(region => Overlaps(part, region)))
                     && !IsPlainBackground(paint, bounds))
                 {
-                    Reasons.Add("Vector");
-                    output.AddRange(pendingPath);
-                    output.Add(paint);
+                    List<PdfContentInstruction>? cut = HiddenPart(paintedBounds) == HiddenOverlap.None
+                        ? CutShapes(paint, stroked, out bool changed) : NotCut(out changed);
+                    if (cut is null || changed && retired is { KeepsShapesWhole: true })
+                    {
+                        Reasons.Add("Vector");
+                        cut = [.. pendingPath, paint];
+                    }
+                    else if (changed)
+                    {
+                        RemovedPaths++;
+                        MarkRemoved();
+                    }
+                    output.AddRange(cut);
+
+                    static List<PdfContentInstruction>? NotCut(out bool changed) { changed = false; return null; }
                 }
                 // A path with a hidden part goes whole, and one that also shows cannot be split.
                 else if (paint.Operator != "n" && pathPoints.Count > 0

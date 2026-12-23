@@ -31,6 +31,9 @@ public static partial class PdfContentRedaction
     /// </remarks>
     private sealed class RetiredContent(PdfDocument document, CancellationToken cancellationToken)
     {
+        // Set for clearing, which has no box to cover the gap a cut leaves in a line or a rectangle.
+        internal bool KeepsShapesWhole { get; init; }
+
         // Fingerprints are only worked out when two different sources have the same bytes.
         private sealed record ContentAreas(object Source, Lazy<string> Resources, List<PdfContentBounds> Areas)
         {

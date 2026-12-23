@@ -6,11 +6,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.2] - Unreleased
 
-The 2.0.2 engine package matches the KillerPDF bugfix release for Linux.
+2.0.2 redacts tables without a page image.
 
-### Changed
+### Fixed
 
-- The engine package version stays aligned with KillerPDF. Engine behavior is unchanged.
+- `PdfContentRedaction` cuts level and upright lines and plain rectangles at the edge of a region instead of reporting `Vector`, and measures a stroke by where its pen goes instead of the box around it. Curves, slanted lines, patterns, soft masks, and a shape a clip ends inside a region still need a page image, and so does a thick line that lies only partly under a region (#576).
+
+### Added
+
+- `PdfContentRedaction.Analyze` has an overload with `removeOnly`, which plans for `PdfContentRedactionOptions.RemoveOnly`. Clearing an area leaves such shapes whole and still reports them.
 
 ## [2.0.1] - 2026-12-20
 

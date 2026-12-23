@@ -6,11 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.2] - Unreleased
 
-2.0.2 lets updates on Windows go through when KillerPDF's folder holds other files or damaged ones, stops the file picker from downloading pictures OneDrive keeps online, and makes a fast spin of the mouse wheel count in full.
+2.0.2 lets updates on Windows go through when KillerPDF's folder holds other files or damaged ones, redacts a column of a table without turning the page into an image, and stops the file picker from downloading pictures OneDrive keeps online.
 
 ### Fixed
 
 - On Windows, setup and in-app updates no longer stop with "The requested installation folder is invalid" because of an extra, missing or changed file in KillerPDF's folder. Setup keeps your files, replaces damaged KillerPDF files, and names what's in the way if it still can't go on (#577).
+- Redacting text in a table no longer asks to replace the page with an image because of the table's straight lines, frames and shaded rows. They're cut at the edge of the marked area, and a line or frame that only runs near or around it is left alone (#576).
 - On Windows, the file picker's icon view no longer downloads pictures that OneDrive keeps online. It also turns phone photos the right way up and shows sharper pictures.
 - On Linux, a picture too thin or too large to shrink no longer opens an error window when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
 - On Windows, a fast spin of the mouse wheel scrolls pages, lists and dialogs the whole way, instead of losing turns while KillerPDF is busy. Each turn also moves lists and dialogs further.

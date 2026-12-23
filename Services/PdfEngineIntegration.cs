@@ -2726,8 +2726,8 @@ internal static partial class PdfEngineIntegration
 
     /// <summary>Decides, without changing anything, which marked pages can be redacted in place.</summary>
     internal static PdfContentRedactionPlan AnalyzeRedaction(
-        PdfDocument document, IReadOnlyList<PdfRedactionRegion> regions)
-        => PdfContentRedaction.Analyze(document, regions);
+        PdfDocument document, IReadOnlyList<PdfRedactionRegion> regions, bool removeOnly = false)
+        => PdfContentRedaction.Analyze(document, regions, removeOnly);
 
     /// <summary>
     /// Permanently removes everything under the marked regions, replacing only the approved pages
@@ -2754,7 +2754,7 @@ internal static partial class PdfEngineIntegration
         var approved = new HashSet<int>(approvedRasterPages);
         if (approveMore is not null)
         {
-            int[] extra = [.. PdfContentRedaction.Analyze(document, regions).RasterPages.Where(page => !approved.Contains(page))];
+            int[] extra = [.. PdfContentRedaction.Analyze(document, regions, removeOnly).RasterPages.Where(page => !approved.Contains(page))];
             if (extra.Length > 0)
             {
                 if (!approveMore(extra)) throw new OperationCanceledException();

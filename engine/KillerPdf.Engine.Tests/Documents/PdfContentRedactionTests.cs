@@ -469,7 +469,7 @@ public sealed class PdfContentRedactionTests
     [Fact]
     public void PartialVectorRedactionCannotPublishRecoverableGeometryWithoutRasterApproval()
     {
-        PdfDocument document = PdfDocument.Open(SinglePage("1 0 0 rg 0 0 50 100 re f",
+        PdfDocument document = PdfDocument.Open(SinglePage("1 0 0 rg 0 0 m 50 0 l 50 100 l h f",
             "/MediaBox [0 0 100 100]"));
         var region = new PdfRedactionRegion(0, new PdfContentBounds(25, 25, 75, 75));
         PdfContentRedactionResult? result = null;
@@ -566,7 +566,6 @@ public sealed class PdfContentRedactionTests
         PdfDocument document = PdfDocument.Open(SinglePage("1 0 0 rg 1 0 0 RG " + content,
             $"/MediaBox [0 0 100 100] /Rotate {rotation}"));
         var region = new PdfRedactionRegion(0, new PdfContentBounds(25, 25, 75, 75));
-        Assert.Equal([0], PdfContentRedaction.Analyze(document, [region]).RasterPages);
 
         PdfContentRedactionResult result = PdfContentRedaction.Apply(document, [region],
             new PdfContentRedactionOptions { ApprovedRasterPages = [0], RasterDpi = 72 });
@@ -2446,14 +2445,8 @@ public sealed class PdfContentRedactionTests
     }
 
     [Theory]
-    [InlineData("0 w 280 400 m 410 400 l S")]
-    [InlineData("0 w 280 395 m 410 395 l 410 500 l S")]
     [InlineData("0 w 280 200 m 350 400 l 500 200 l S")]
-    [InlineData("10 10 50 50 re 280 395 200 10 re f")]
-    [InlineData("500 700 50 50 re 350 380 20 30 re f")]
     [InlineData("10 10 m 60 10 l 60 60 l h 280 395 m 480 395 l 480 405 l h f")]
-    [InlineData("1 w 10 10 50 50 re 280 395 100 10 re S")]
-    [InlineData("q 0 300 612 150 re W n 0.9 g 350 380 20 30 re f Q")]
     public void APathThatReallyCrossesTheRegionStillAsks(string content) =>
         Assert.Equal(["Vector"], Reasons(content));
 
@@ -2512,21 +2505,11 @@ public sealed class PdfContentRedactionTests
     [InlineData("/Pattern cs /P scn /Fm Do")]
     [InlineData("/M gs 0.9 g 0 0 612 792 re f")]
     [InlineData("/M gs 0.9 g /Fm Do")]
-    [InlineData("2 w 0 0 612 792 re S")]
-    [InlineData("2 w 0 0 612 792 re s")]
-    [InlineData("0.9 g 2 w 0 0 612 792 re B")]
-    [InlineData("0.9 g 2 w 0 0 612 792 re b*")]
-    [InlineData("0 w 0 0 612 792 re S")]
-    public void DetailInTheFillOrAtAnEdgeStillAsks(string content) =>
+    public void DetailInTheFillStillAsks(string content) =>
         Assert.Equal(["Vector"], Reasons(content));
 
     [Theory]
-    [InlineData("0.9 g 0 0 350 792 re f")]
-    [InlineData("0.9 g 350 0 262 792 re f")]
-    [InlineData("0.9 g 0 0 612 400 re f")]
-    [InlineData("0.9 g 295 395 50 500 re f")]
     [InlineData("0.9 g q 1 1 -1 1 306 -100 cm 0 0 500 500 re f Q")]
-    [InlineData("0.9 g 0 0 612 792 re 10 10 20 20 re f")]
     [InlineData("0.9 g 0 0 m 612 0 l 612 792 l 0 792 l 306 400 l f")]
     [InlineData("0.9 g q 0 0 350 792 re W n 0 0 612 792 re f Q")]
     [InlineData("0.9 g q 0 0 m 612 0 l 306 792 l h W n 0 0 612 792 re f Q")]
@@ -2536,14 +2519,17 @@ public sealed class PdfContentRedactionTests
         Assert.Contains("Vector", Reasons(content));
 
     [Fact]
-    public void ARectangleHoldingOneRegionAndCrossingAnotherStillAsks()
+    public void ARectangleHoldingOneRegionAndCrossingAnotherIsCutAtBoth()
     {
         PdfDocument document = PdfDocument.Open(PathPage("0.9 g 0 300 612 200 re f"));
 
-        PdfContentRedactionPlan plan = PdfContentRedaction.Analyze(document,
+        PdfContentRedactionResult result = PdfContentRedaction.Apply(document,
             [WordRegion, new PdfRedactionRegion(0, new PdfContentBounds(100, 490, 200, 510))]);
 
-        Assert.Equal(["Vector"], Assert.Single(plan.Pages).RasterReasons);
+        Assert.True(result.Verification.Succeeded);
+        Assert.Empty(result.Plan.RasterPages);
+        PdfRenderedPage rendered = new PdfPageRenderer(PdfDocument.Open(result.Document)).Render(0, new PdfRenderOptions(612, 792));
+        Assert.Equal(Pixel(rendered, 50, 792 - 310), Pixel(rendered, 150, 792 - 480));
     }
 
     private static void AssertKeptLettersUnmoved(PdfDocument before, PdfDocument after, int pageIndex,
