@@ -1,0 +1,67 @@
+/* Side tabs (see landing-side-tabs.css). Load it right after landing-tabs.js, which builds the tabs and
+   picks one; this adds the dropdown a phone shows instead, the up and down arrow keys, and brings the
+   top of the page back into view when a tab is picked from far down a long one. */
+(function () {
+  var wrap = document.querySelector('.kp-side.kp-tabbed .features2');
+  if (!wrap) return;
+  var strip = wrap.querySelector('.tabs'), stage = wrap.querySelector('.feature-stage');
+  var tabs = [].slice.call(strip.querySelectorAll('.tab'));
+  if (!tabs.length) return;
+  strip.setAttribute('aria-orientation', 'vertical');
+
+  /* The dropdown is named by the menu's own link to this page, which is already translated. */
+  var pick = document.createElement('select'), here = document.querySelector('.tb-nav a.on');
+  pick.className = 'side-pick';
+  if (here) { if (!here.id) here.id = 'side-pick-name'; pick.setAttribute('aria-labelledby', here.id); }
+  tabs.forEach(function () { pick.appendChild(document.createElement('option')); });
+  wrap.insertBefore(pick, strip);
+
+  function sync() {
+    tabs.forEach(function (t, n) {
+      var on = t.classList.contains('on'), label = t.textContent.trim();
+      if (pick.options[n].text !== label) pick.options[n].text = label;
+      if (on) pick.selectedIndex = n;
+      t.tabIndex = on ? 0 : -1;
+    });
+  }
+  sync();
+  /* Picking a tab moves its class, and a language change rewrites the labels. */
+  new MutationObserver(sync).observe(strip, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+
+  /* All parts of a chapter show, so its list of parts jumps to one, and only a long chapter keeps it. */
+  [].forEach.call(stage.querySelectorAll('.t-split'), function (split) {
+    var parts = split.querySelectorAll('.t-lead, .t-card, .acc-item');
+    split.classList.toggle('many', parts.length > 5);
+    [].forEach.call(split.querySelectorAll('.t-nav button'), function (b, n) {
+      b.addEventListener('click', function () { if (parts[n]) parts[n].scrollIntoView({ block: 'start' }); });
+    });
+  });
+
+  /* A link to a part further down its page (#part, or a Help page's ?open=N) scrolls to that part once
+     the page has its final size. */
+  window.addEventListener('load', function () {
+    var id = decodeURIComponent(location.hash.slice(1)), part = id && document.getElementById(id);
+    if (!id && new URLSearchParams(location.search).get('open') !== null) part = stage.querySelector('.on > .t-split .acc-item.on');
+    part = part && part.closest('.t-card, .acc-item');
+    if (!part || !stage.contains(part)) return;
+    /* KillerNotes' Help names its topics after the tabs are built, so the link's tab may not be open yet. */
+    if (id && !part.closest('[data-panel]').classList.contains('on')) window.kpTabs.follow(id, false);
+    part.scrollIntoView({ block: 'start' });
+  });
+
+  pick.addEventListener('change', function () { tabs[pick.selectedIndex].click(); });
+
+  tabs.forEach(function (t, n) {
+    t.addEventListener('click', function () {
+      var top = document.querySelector('.content-scroll').getBoundingClientRect().top;
+      if (stage.getBoundingClientRect().top < Math.max(top, 0)) stage.scrollIntoView({ block: 'start' });
+    });
+    t.addEventListener('keydown', function (e) {
+      var to = { ArrowDown: (n + 1) % tabs.length, ArrowUp: (n + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      tabs[to].click();
+      tabs[to].focus();
+    });
+  });
+})();

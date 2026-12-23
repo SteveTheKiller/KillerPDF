@@ -1,0 +1,92 @@
+/* Side tabs for a page with more tabs than one row holds (family copy, keep every site's file identical):
+   put kp-side on the body and load this after landing-tabs.css, and landing-side-tabs.js after
+   landing-tabs.js (kp.css and kp-tabs.js on KillerPDF's site).
+   The look is KillerUI's SideTabFace. The open tab is the page's own fill and outline, rounded on the
+   outside and open to the page, with a curve above and below into the page's edge and the fading accent
+   line inside its foot. A closed tab has a divider above it that fades out away from the page.
+   A phone has no room for a column of tabs, so there a dropdown picks the page instead. Sizes and sides
+   are logical, so right to left mirrors without rules of its own. */
+.side-pick { display: none; }
+/* Lists take the paragraphs' color, and their numbers and bullets stand inside the text column
+   instead of hanging into the page's edge. */
+.kp-side.kp-tabbed :is(.t-lead, .t-body) > :is(ol, ul) { color: var(--muted); margin: 0 0 10px; padding: 0; padding-inline-start: 24px; }
+
+/* A chapter's parts all show, one under the other, so a short part never stands alone on a page. */
+html body.kp-side.kp-tabbed .t-split { display: block; }
+html body.kp-side.kp-tabbed .t-nav { display: none; }
+html body.kp-side.kp-tabbed .t-split :is(.t-lead, .t-card) { display: block; }
+html body.kp-side.kp-tabbed .t-split .t-card { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--card-line); }
+html body.kp-side.kp-tabbed .t-split .t-grid:first-child > .t-card:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+html body.kp-side.kp-tabbed .t-split .acc-item { display: block; scroll-margin-top: 14px; }
+html[data-theme] body.kp-side.kp-tabbed .content .acc-grid .acc-item + .acc-item { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--card-line); }
+
+/* A chapter of six parts or more lists them in a row on top, and a click goes to that part. */
+html body.kp-side.kp-tabbed .t-split.many .t-nav { position: static; display: flex; flex-flow: row wrap; gap: 6px; margin: 0 0 20px; padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--card-line); }
+html body.kp-side.kp-tabbed .t-split.many .t-nav button { padding: 4px 11px; border: 1px solid var(--card-line); border-radius: 999px; background: none; color: var(--muted); text-align: start; }
+html body.kp-side.kp-tabbed .t-split.many .t-nav button:hover { border-color: var(--accent); color: var(--text); }
+
+/* Steps in order (an ol): numbered boxes in rows, with an arrow to the next one. */
+html .kp-side.kp-tabbed :is(.t-lead, .t-body) > .t-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 30px; margin: 14px 0 16px; padding: 0; list-style: none; counter-reset: step; }
+.kp-side .t-flow li { position: relative; margin: 0; padding: 10px 14px; padding-inline-start: 44px; border: 1px solid var(--card-line); border-radius: 6px; line-height: 1.45; counter-increment: step; }
+.kp-side .t-flow li::before { content: counter(step); position: absolute; top: 8px; inset-inline-start: 14px; color: var(--accent); font-size: 18px; font-weight: 700; line-height: 1.3; }
+.kp-side .t-flow li:not(:last-child)::after, .kp-side .t-layers > div:not(:last-child)::after { content: ""; position: absolute; top: 50%; inset-inline-end: -19px; width: 7px; height: 7px; margin-top: -4px; border: solid var(--accent); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+html[dir="rtl"] .kp-side .t-flow li:not(:last-child)::after { transform: rotate(-135deg); }
+@media (min-width: 901px) { .kp-side .t-flow li:nth-child(3n)::after { display: none; } }
+
+/* What is built on what, outermost first. The names are file names, so it reads left to right in every language. */
+.kp-side .t-layers { direction: ltr; display: flex; align-items: center; gap: 30px; margin: 14px 0 16px; }
+.kp-side .t-layers > div { position: relative; flex: 1 1 0; display: grid; gap: 8px; min-width: 0; }
+.kp-side .t-layers code { padding: 10px 8px; border: 1px solid var(--card-line); border-radius: 6px; background: none; color: var(--text); text-align: center; }
+
+@media (max-width: 900px) {
+  html .kp-side.kp-tabbed :is(.t-lead, .t-body) > .t-flow { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .kp-side .t-layers { flex-direction: column; align-items: stretch; gap: 22px; }
+  .kp-side .t-layers > div { flex: none; }
+  .kp-side .t-flow li:not(:last-child)::after, html[dir="rtl"] .kp-side .t-flow li:not(:last-child)::after, .kp-side .t-layers > div:not(:last-child)::after { top: auto; bottom: -14px; inset-inline-end: calc(50% - 4px); transform: rotate(135deg); }
+}
+
+@media (min-width: 901px) {
+  .kp-side.kp-tabbed .features2 { display: grid; grid-template-columns: fit-content(232px) minmax(0, 1fr); align-items: stretch; }
+  .kp-side.kp-tabbed .features2 .tabs { position: sticky; top: 14px; align-self: start; display: flex; flex-direction: column; flex-wrap: nowrap; overflow: visible; margin: 0; margin-inline-end: -1px; -webkit-mask-image: none; mask-image: none; }
+  html body.kp-side.kp-tabbed .features2 .tabs .tab { flex: 0 0 auto; width: 100%; box-sizing: border-box; padding: 4px 16px 5px 12px; padding-inline: 12px 16px; border: 1px solid transparent; border-inline-end: 0; border-radius: 0; border-start-start-radius: 6px; border-end-start-radius: 6px; font-size: 13px; line-height: 1.3; white-space: normal; text-align: start; }
+
+  /* Closed: a divider above, except on the first tab and the one under the open tab. */
+  html body.kp-side.kp-tabbed .features2 .tabs .tab:not(.on)::after { content: none; }
+  html body.kp-side.kp-tabbed .features2 .tabs .tab:not(.on)::before { content: none; }
+  html body.kp-side.kp-tabbed .features2 .tabs .tab:not(.on):not(:first-child)::before { content: ""; position: absolute; top: -1px; bottom: auto; inset-inline: 0 1px; width: auto; height: 1px; background: linear-gradient(90deg, transparent, var(--tab-line) 75%); }
+  html[dir="rtl"] body.kp-side.kp-tabbed .features2 .tabs .tab:not(.on):not(:first-child)::before { background: linear-gradient(270deg, transparent, var(--tab-line) 75%); }
+  html body.kp-side.kp-tabbed .features2 .tabs .tab.on + .tab:not(.on)::before { content: none; }
+
+  /* Open: joined to the page, with the curve above and below. The first tab is level with the page's
+     top, so it has no curve above and the page's corner beside it is square. It reaches 1px past the
+     page's outline, because at 110, 125 and 150% the two edges round to different pixels and the
+     outline showed through as a seam. */
+  html body.kp-side.kp-tabbed .features2 .tabs .tab.on { width: calc(100% + 1px); border-color: var(--tab-line); border-inline-end: 0; margin: 0; padding-bottom: 5px; padding-inline-end: 17px;
+    background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--accent) 70%, transparent) 8px calc(100% - 1px) / calc(100% - 16px) 2px no-repeat scroll,
+                var(--modal) var(--grain-img) repeat fixed; background-size: calc(100% - 16px) 2px, 256px 256px; }
+  html body.kp-side.kp-tabbed .features2 .tabs .tab.on::before,
+  html body.kp-side.kp-tabbed .features2 .tabs .tab.on::after { content: ""; position: absolute; left: auto; right: auto; inset-inline-end: 1px; width: 7px; height: 7px; }
+  html body.kp-side.kp-tabbed .features2 .tabs .tab.on::before { top: -7px; bottom: auto; background: radial-gradient(circle at 0 0, transparent 6px, var(--tab-line) 6px, var(--tab-line) 7px, var(--modal) 7px); }
+  html body.kp-side.kp-tabbed .features2 .tabs .tab.on::after { top: auto; bottom: -7px; background: radial-gradient(circle at 0 100%, transparent 6px, var(--tab-line) 6px, var(--tab-line) 7px, var(--modal) 7px); }
+  html[dir="rtl"] body.kp-side.kp-tabbed .features2 .tabs .tab.on::before { background: radial-gradient(circle at 100% 0, transparent 6px, var(--tab-line) 6px, var(--tab-line) 7px, var(--modal) 7px); }
+  html[dir="rtl"] body.kp-side.kp-tabbed .features2 .tabs .tab.on::after { background: radial-gradient(circle at 100% 100%, transparent 6px, var(--tab-line) 6px, var(--tab-line) 7px, var(--modal) 7px); }
+  html body.kp-side.kp-tabbed .features2 .tabs .tab.on:first-child::before { content: none; }
+  html body.kp-side.kp-tabbed .features2 .feature-stage { border-radius: 7px; scroll-margin-top: 14px; }
+  html body.kp-side.kp-tabbed .features2 .feature-stage.first-on { border-start-start-radius: 0; border-start-end-radius: 7px; }
+
+  /* Trash Polka: the open tab carries the same ink as the page it joins. */
+  html[data-theme="trashpolka"] body.kp-side.kp-tabbed .features2 { --modal: var(--surface); }
+  html[data-theme="trashpolka"] body.kp-side.kp-tabbed .features2 .tabs .tab.on { background-color: var(--surface);
+    background-image: linear-gradient(90deg, transparent, var(--accent) 30%, var(--accent) 70%, transparent), var(--grain-img), var(--tp-card, none);
+    background-repeat: no-repeat, repeat, no-repeat; background-size: calc(100% - 16px) 2px, 256px 256px, var(--tp-size, cover); background-position: 8px calc(100% - 1px), 0 0, 0 0; background-attachment: scroll, fixed, fixed; }
+}
+
+@media (max-width: 900px) {
+  .kp-side.kp-tabbed .features2 .side-pick + .tabs { display: none; }
+  .kp-side.kp-tabbed .side-pick { display: block; box-sizing: border-box; width: 100%; min-height: 46px; margin: 0 0 10px; padding: 10px 14px; padding-inline-end: 40px; appearance: none; -webkit-appearance: none; border: 1px solid var(--tab-line); border-radius: 7px; color: var(--text); font: 16px var(--kt-font-ui); text-overflow: ellipsis; cursor: pointer;
+    background: linear-gradient(45deg, transparent 50%, var(--accent) 50%) calc(100% - 21px) 50% / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, var(--accent) 50%) calc(100% - 15px) 50% / 6px 6px no-repeat, var(--modal); }
+  html[dir="rtl"] .kp-side.kp-tabbed .side-pick { background-position: 15px 50%, 21px 50%, 0 0; }
+  .kp-side.kp-tabbed .side-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .kp-side.kp-tabbed .side-pick option { background: var(--modal); color: var(--text); }
+  html body.kp-side.kp-tabbed .features2 .feature-stage { border-radius: 7px; }
+}
