@@ -2306,7 +2306,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">Vorhandene Datei ersetzen?&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_SaveConflict" xml:space="preserve">„{0}“ wurde auf dem Datenträger geändert, nachdem dieses Dokument sie gelesen hat, möglicherweise von einem anderen Tab oder Programm.&#10;&#10;Ersetzen Sie die Datei durch dieses Dokument, speichern Sie dieses Dokument als separate Kopie oder brechen Sie ab.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">Die Signatur konnte nicht zu Ihren gespeicherten Signaturen hinzugefügt werden. Sie können sie trotzdem in diesem Dokument platzieren.</sys:String>
-    <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">Ihre gespeicherten Signaturen konnten nicht gelesen werden, daher beginnt die Liste leer. Die unlesbare Datei wurde als {0} aufbewahrt.</sys:String>
+    <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">Ihre gespeicherten Signaturen konnten nicht gelesen werden, daher ist die Liste zunächst leer. Die unlesbare Datei wurde als {0} aufbewahrt.</sys:String>
     <sys:String x:Key="Str_Dlg_SaveAsClearsSignature" xml:space="preserve">Dieses Dokument ist signiert und wurde geändert, daher sind die Signaturen in „{0}“ nicht mehr gültig.&#10;&#10;Die Originaldatei behält ihre Signaturen.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">Dieses Feld fasst höchstens {0} Zeichen.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, Seiten: {1}</sys:String>
