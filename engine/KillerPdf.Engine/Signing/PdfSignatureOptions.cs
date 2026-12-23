@@ -57,6 +57,11 @@ public sealed record PdfSignatureOptions
     /// <summary>Gets the certification change level, or null for an approval signature.</summary>
     public PdfSignatureCertificationPermission? CertificationPermission { get; init; }
     /// <summary>
+    /// Whether an approval signature locks every field and permits no later change, which includes
+    /// further signatures. A certification states this with <see cref="CertificationPermission"/> instead.
+    /// </summary>
+    public bool LockDocument { get; init; }
+    /// <summary>
     /// Optional structural policy for the signature revision. The signature dictionary remains
     /// direct and patchable even when other eligible revision objects are packed.
     /// When omitted, the signature preserves the latest source cross-reference format.

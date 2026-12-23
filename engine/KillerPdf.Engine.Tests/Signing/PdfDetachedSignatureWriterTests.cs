@@ -959,6 +959,77 @@ public sealed class PdfDetachedSignatureWriterTests
             }));
     }
 
+    [Theory]
+    [InlineData("approval")]
+    [InlineData("new-signature")]
+    public void Sign_LocksTheDocumentSoNobodyCanSignAfterwards(string field)
+    {
+        byte[] source = new PdfDocumentBuilder()
+            .AddBlankPage()
+            .AddSignatureField(0, "approval", 20, 20, 160, 40)
+            .AddSignatureField(0, "second", 20, 80, 160, 40)
+            .Build();
+
+        PdfDocument locked = PdfDocument.Open(PdfDetachedSignatureWriter.Sign(
+            PdfDocument.Open(source), _ => [0x30, 0x00], new PdfSignatureOptions
+            {
+                FieldName = field, LockDocument = true, ReservedSignatureSize = 8
+            }));
+
+        PdfSignatureInfo signature = PdfSignatureReader.Read(locked).Single(entry => entry.IsSigned);
+        Assert.Equal(PdfSignatureLockAction.All, signature.FieldLockAction);
+        Assert.Equal(PdfSignatureLockPermission.NoChanges, signature.FieldLockPermission);
+        Assert.False(signature.IsCertificationSignature);
+        // The field states the same lock as its signature.
+        PdfDictionary form = Assert.IsType<PdfDictionary>(
+            ResolveDictionary(locked, locked.Trailer[Name("Root")])[Name("AcroForm")]);
+        PdfDictionary signed = Assert.IsType<PdfArray>(form[Name("Fields")])
+            .Select(value => ResolveDictionary(locked, value))
+            .Single(value => DecodeUnicode(Assert.IsType<PdfString>(value[Name("T")])) == field);
+        PdfDictionary fieldLock = ResolveDictionary(locked, Assert.IsType<PdfIndirectReference>(signed[Name("Lock")]));
+        Assert.Equal("SigFieldLock", Assert.IsType<PdfName>(fieldLock[Name("Type")]).ValueAsLatin1());
+        Assert.Equal(1, Assert.IsType<PdfInteger>(fieldLock[Name("P")]).Value);
+        // ISO 32000 requires the object a FieldMDP transform is analyzed against.
+        PdfDictionary reference = Assert.IsType<PdfDictionary>(Assert.Single(Assert.IsType<PdfArray>(
+            ResolveDictionary(locked, signed[Name("V")])[Name("Reference")])));
+        Assert.Equal(Assert.IsType<PdfIndirectReference>(locked.Trailer[Name("Root")]).ObjectNumber,
+            Assert.IsType<PdfIndirectReference>(reference[Name("Data")]).ObjectNumber);
+
+        Assert.Throws<InvalidOperationException>(() => PdfDetachedSignatureWriter.Sign(
+            locked, _ => [1], new PdfSignatureOptions { FieldName = "second", ReservedSignatureSize = 8 }));
+    }
+
+    [Fact]
+    public void Sign_LocksACertifiedDocumentThroughItsPreparedField()
+    {
+        byte[] source = new PdfDocumentBuilder()
+            .AddBlankPage()
+            .AddSignatureField(0, "approval", 20, 20, 160, 40)
+            .Build();
+        byte[] certified = PdfDetachedSignatureWriter.Sign(PdfDocument.Open(source), _ => [0x30, 0x00], new PdfSignatureOptions
+        {
+            FieldName = "author", ReservedSignatureSize = 8,
+            CertificationPermission = PdfSignatureCertificationPermission.FormFillingAndSignatures
+        });
+
+        PdfDocument signed = PdfDocument.Open(PdfDetachedSignatureWriter.Sign(PdfDocument.Open(certified), _ => [0x30, 0x00],
+            new PdfSignatureOptions { FieldName = "approval", LockDocument = true, ReservedSignatureSize = 8 }));
+
+        Assert.Equal(PdfSignatureLockPermission.NoChanges,
+            PdfSignatureReader.Read(signed).Single(entry => entry.FieldName == "approval").FieldLockPermission);
+        Assert.Equal(PdfSignatureCertificationPermission.FormFillingAndSignatures, PdfSignatureReader.ReadCertificationPermission(signed));
+    }
+
+    // A certification states its own permission, so the two can't be asked for together.
+    [Fact]
+    public void Sign_RejectsALockOnACertification() =>
+        Assert.Throws<ArgumentException>(() => PdfDetachedSignatureWriter.Sign(
+            PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage().Build()), _ => [1], new PdfSignatureOptions
+            {
+                LockDocument = true, ReservedSignatureSize = 8,
+                CertificationPermission = PdfSignatureCertificationPermission.FormFillingAndSignatures
+            }));
+
     [Fact]
     public void Sign_FillsSecondExistingFieldWithoutChangingPriorSignedRevision()
     {

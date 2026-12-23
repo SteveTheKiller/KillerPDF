@@ -69,6 +69,22 @@ public static class PdfDetachedSignatureWriter
         }
     }
 
+    /// <summary>
+    /// Whether the form still asks a viewer to draw its fields. Signing draws them first, which only an
+    /// unsigned and uncertified document allows, so <see cref="Sign"/> refuses any other.
+    /// </summary>
+    public static bool RequestsFormAppearances(PdfDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return RequestsFormAppearances(document, PdfPageTree.Read(document));
+    }
+
+    private static bool RequestsFormAppearances(PdfDocument document, PdfPageTree tree) =>
+        tree.Catalog.TryGetValue(AcroFormName, out PdfObject? formValue)
+        && Resolve(document, formValue) is PdfDictionary form
+        && form.TryGetValue(Name("NeedAppearances"), out PdfObject? requestedValue)
+        && Resolve(document, requestedValue) is PdfBoolean { Value: true };
+
     /// <summary>Creates an incremental detached signature using caller-supplied CMS generation.</summary>
     public static byte[] Sign(
         PdfDocument document,
@@ -80,10 +96,7 @@ public static class PdfDetachedSignatureWriter
         options ??= new PdfSignatureOptions();
         ValidateOptions(options);
         PdfPageTree tree = PdfPageTree.Read(document);
-        bool finalizeAppearances = tree.Catalog.TryGetValue(AcroFormName, out PdfObject? appearanceFormValue)
-            && Resolve(document, appearanceFormValue) is PdfDictionary appearanceForm
-            && appearanceForm.TryGetValue(Name("NeedAppearances"), out PdfObject? requestedValue)
-            && Resolve(document, requestedValue) is PdfBoolean { Value: true };
+        bool finalizeAppearances = RequestsFormAppearances(document, tree);
         if (finalizeAppearances
             && (ReadCertificationPermission(document).HasValue || HasSignedSignatureField(document, tree)))
             throw new InvalidOperationException(
@@ -137,19 +150,28 @@ public static class PdfDetachedSignatureWriter
             throw new InvalidOperationException(
                 "A certified document can only be signed through an existing signature field.");
 
+        if (IsLocked(document))
+            throw new InvalidOperationException(
+                "An earlier signature locked the document, so it cannot be signed again.");
+
         SeedEvidenceRequirements evidenceRequirements = existingField is not null
             ? EnforceSeedValue(document, existingField, options) : default;
-        PdfDictionary? fieldMdpParameters = existingField is null
-            ? null : ReadFieldMdpParameters(document, existingField);
+        PdfDictionary? fieldMdpParameters = options.LockDocument
+            ? Dictionary(("Type", Name("TransformParams")), ("Action", Name("All")),
+                ("V", Name("1.2")), ("P", new PdfInteger(1)))
+            : existingField is null ? null : ReadFieldMdpParameters(document, existingField);
 
         var update = new PdfIncrementalUpdateBuilder(document, permissionsCheckedByCaller: true);
+        PdfIndirectReference? lockReference = options.LockDocument
+            ? update.AddObject(Dictionary(("Type", Name("SigFieldLock")), ("Action", Name("All")), ("P", new PdfInteger(1))))
+            : null;
         if (finalizeAppearances) new PdfPageRenderer(document).PersistRequestedFormAppearances(update);
         PdfIndirectReference? appearanceReference = options.VisibleAppearance is null
             ? null : update.AddObject(BuildVisibleAppearance(options.VisibleAppearance));
         PdfIndirectReference signatureReference = update.ReserveObject();
         update.KeepObjectDirect(signatureReference);
         update.SetObject(signatureReference,
-            BuildSignatureDictionary(options, fieldMdpParameters));
+            BuildSignatureDictionary(options, fieldMdpParameters, document.Trailer[Name("Root")]));
         PdfDictionary catalogReplacement = tree.Catalog;
         bool catalogChanged = false;
         if (existingField is not null)
@@ -157,10 +179,10 @@ public static class PdfDetachedSignatureWriter
             if (existingField.Reference is not null)
                 update.ReplaceObject(existingField.Reference.ObjectNumber,
                     FillExistingField(document, update, existingField.Dictionary,
-                        signatureReference, appearanceReference));
+                        signatureReference, appearanceReference, lockReference));
             PdfDictionary? replacement = existingField.Reference is null
                 ? UpdateDirectSignatureField(
-                    document, tree, update, options.FieldName, signatureReference, appearanceReference)
+                    document, tree, update, options.FieldName, signatureReference, appearanceReference, lockReference)
                 : UpdateSignatureFlags(document, tree, update);
             if (replacement is not null)
             {
@@ -207,6 +229,7 @@ public static class PdfDetachedSignatureWriter
                     appearance.Left + appearance.Width, appearance.Bottom + appearance.Height));
                 fieldEntries.Add(("AP", Dictionary(("N", appearanceReference))));
             }
+            if (lockReference is not null) fieldEntries.Add(("Lock", lockReference));
             if (association.StructureParentKey.HasValue)
                 fieldEntries.Add(("StructParent",
                     new PdfInteger(association.StructureParentKey.Value)));
@@ -246,6 +269,20 @@ public static class PdfDetachedSignatureWriter
         return prepared;
     }
 
+    private static bool IsLocked(PdfDocument document)
+    {
+        try
+        {
+            return PdfSignatureReader.Read(document).Any(signature => signature.IsSigned
+                && signature.FieldLockPermission == PdfSignatureLockPermission.NoChanges);
+        }
+        // A damaged signature states no lock, and the checks above decide about the document.
+        catch (Exception exception) when (exception is InvalidOperationException or FormatException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
     private static void EnforcePasswordPermissions(
         PdfDocument document, bool fillsExistingField)
     {
@@ -269,7 +306,7 @@ public static class PdfDetachedSignatureWriter
     }
 
     private static PdfDictionary BuildSignatureDictionary(
-        PdfSignatureOptions options, PdfDictionary? fieldMdpParameters)
+        PdfSignatureOptions options, PdfDictionary? fieldMdpParameters, PdfObject catalog)
     {
         var entries = new List<(string Name, PdfObject Value)>
         {
@@ -301,7 +338,8 @@ public static class PdfDetachedSignatureWriter
             references.Add(Dictionary(
                 ("Type", Name("SigRef")),
                 ("TransformMethod", Name("FieldMDP")),
-                ("TransformParams", fieldMdpParameters)));
+                ("TransformParams", fieldMdpParameters),
+                ("Data", catalog)));
         if (references.Count > 0)
             entries.Add(("Reference", new PdfArray(references)));
         return Dictionary([.. entries]);
@@ -1247,12 +1285,12 @@ public static class PdfDetachedSignatureWriter
         PdfIncrementalUpdateBuilder update,
         PdfDictionary field,
         PdfIndirectReference signatureReference,
-        PdfIndirectReference? appearanceReference)
+        PdfIndirectReference? appearanceReference,
+        PdfIndirectReference? lockReference)
     {
-        PdfDictionary replacement = ReplaceMany(field, new Dictionary<PdfName, PdfObject>
-        {
-            [Name("V")] = signatureReference
-        });
+        var values = new Dictionary<PdfName, PdfObject> { [Name("V")] = signatureReference };
+        if (lockReference is not null) values[Name("Lock")] = lockReference;
+        PdfDictionary replacement = ReplaceMany(field, values);
         if (appearanceReference is null) return replacement;
 
         if (field.TryGetValue(Name("Subtype"), out PdfObject? subtype)
@@ -1325,7 +1363,8 @@ public static class PdfDetachedSignatureWriter
         PdfIncrementalUpdateBuilder update,
         string targetName,
         PdfIndirectReference signatureReference,
-        PdfIndirectReference? appearanceReference)
+        PdfIndirectReference? appearanceReference,
+        PdfIndirectReference? lockReference)
     {
         PdfObject formValue = tree.Catalog[AcroFormName];
         ResolvedValue resolvedForm = ResolveWithIdentity(
@@ -1416,7 +1455,7 @@ public static class PdfDetachedSignatureWriter
             bool found = reference is null && definesName && fullName == targetName;
             bool changed = found;
             PdfDictionary replacement = found
-                ? FillExistingField(document, update, field, signatureReference, appearanceReference)
+                ? FillExistingField(document, update, field, signatureReference, appearanceReference, lockReference)
                 : field;
             if (field.TryGetValue(KidsName, out PdfObject? kidsValue))
             {
@@ -1748,6 +1787,9 @@ public static class PdfDetachedSignatureWriter
                 or PdfSignatureCertificationPermission.FormFillingSignaturesAndAnnotations))
             throw new ArgumentOutOfRangeException(nameof(options),
                 "A certification permission must be one of the three DocMDP permission levels.");
+        if (options.LockDocument && options.CertificationPermission.HasValue)
+            throw new ArgumentException(
+                "A certification signature states its own permission and cannot also lock the document.", nameof(options));
         if (options.VisibleAppearance is { } appearance)
         {
             if (!double.IsFinite(appearance.Left) || !double.IsFinite(appearance.Bottom)
