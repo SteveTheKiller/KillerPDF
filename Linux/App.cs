@@ -200,6 +200,7 @@ public partial class App : Application
             ThemeManager.StandIn(KillerFamily.Accessibility.DesktopContrast.High ? Theme.Black : null);
         };
         KillerFamily.Accessibility.DesktopContrast.Watch();
+        KillerFamily.Accessibility.DesktopMotion.Watch();   // whether the desktop has animations turned off
         DisplayProfiles.Watch();   // the monitor color profiles the desktop set, from colord
         TextBoxMenu.Watch();   // Cut, Copy, Paste and Select All on a text box's right-click
         IconTheme.Watch();   // the desktop's icon theme for the file window, which GNOME gives only through the portal

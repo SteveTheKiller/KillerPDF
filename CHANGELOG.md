@@ -12,13 +12,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - On Windows, the file picker's icon view no longer downloads pictures that OneDrive keeps online. It also turns phone photos the right way up and shows sharper pictures.
 - On Linux, a picture too thin or too large to shrink no longer opens an error window when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
-- On Windows, a fast spin of the mouse wheel scrolls lists and dialogs the whole way, instead of losing turns while KillerPDF is busy, and each turn moves them further.
+- On Windows, a fast spin of the mouse wheel scrolls pages, lists and dialogs the whole way, instead of losing turns while KillerPDF is busy. Each turn also moves lists and dialogs further.
+- On Linux, a window last closed on a bigger or unplugged screen opens no bigger than the screen it's on, with its title bar in reach.
+- On Linux, a screen reader reads the footer's view buttons by name, instead of only their shortcut keys.
 - On Linux, the update command KillerPDF shows works on a new Ubuntu, which has no curl, and openSUSE keeps finding the versions after it.
 - On Linux, picking Black while the desktop asks for high contrast saves it, and the theme picker marks your own theme instead of the one shown for contrast.
 - On Windows with monitors of different sizes, moving a maximized window with Win+Shift+an arrow key fits it to the monitor it lands on, instead of keeping the other monitor's size.
+- On Linux, a drop-down left open when the window hides to the tray opens again on the first click.
 
 ### Changed
 
+- On Linux, the page view and page list follow KDE's wheel setting, drags start at the distance set on the desktop, and long tab titles stay still when the desktop has animations off.
 - On Linux, the KillerPDF name has the same raised lettering as on Windows.
 
 ## [2.0.1] - 2026-12-21

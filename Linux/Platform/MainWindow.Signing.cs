@@ -6,8 +6,6 @@ namespace KillerPDF.Shell;
 
 public sealed partial class MainWindow
 {
-    private const double SignatureDragDistance = 4;
-
     private void InitializeSignaturePlacement(PdfViewer viewer)
     {
         AddHandler(PointerMovedEvent, (_, e) =>
@@ -15,7 +13,7 @@ public sealed partial class MainWindow
             if (_signatureDragRunning || _signatureDragOrigin is not { } origin || !ReferenceEquals(origin.Viewer, viewer)) return;
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || !SignatureDragIsCurrent(origin)) { _signatureDragOrigin = null; return; }
             var moved = e.GetPosition(viewer) - origin.Press;
-            if (Math.Max(Math.Abs(moved.X), Math.Abs(moved.Y)) >= SignatureDragDistance) _signatureDragRunning = true;
+            if (Math.Max(Math.Abs(moved.X), Math.Abs(moved.Y)) >= System.Windows.SystemParameters.MinimumHorizontalDragDistance) _signatureDragRunning = true;
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerReleasedEvent, (_, e) =>
         {

@@ -23,16 +23,19 @@ namespace System.Windows
     {
         /// <summary>Whether the desktop asks for high contrast, through the desktop portal.</summary>
         public static bool HighContrast => KillerFamily.Accessibility.DesktopContrast.High;
-        public static int WheelScrollLines => 3;
-        public static bool ClientAreaAnimation => true;
+        /// <summary>Windows' wheel and drag settings; here, the desktop's own (DesktopInput).</summary>
+        public static int WheelScrollLines => KillerFamily.Accessibility.DesktopInput.Current.WheelLines;
+        /// <summary>Windows' animation effects switch; here, the desktop's own (DesktopMotion).</summary>
+        public static bool ClientAreaAnimation => !KillerFamily.Accessibility.DesktopMotion.Reduced;
         public static double VerticalScrollBarWidth => 17;
         /// <summary>That of the screen the window in use is on.</summary>
         public static Rect WorkArea => Application.Current is { } app && (app.Windows.OfType<Avalonia.Controls.Window>().FirstOrDefault(w => w.IsActive) ?? app.MainWindow) is { } main && (main.Screens.ScreenFromWindow(main) ?? main.Screens.Primary) is { } screen
             ? screen.WorkingArea.ToRect(screen.Scaling) : new(0, 0, 1920, 1080);
         public static double HorizontalScrollBarHeight => 17;
-        public static double MinimumHorizontalDragDistance => 4;
-        public static double MinimumVerticalDragDistance => 4;
-        // The compositor places windows, so any saved place is on the screen.
+        public static double MinimumHorizontalDragDistance => KillerFamily.Accessibility.DesktopInput.Current.DragDistance;
+        public static double MinimumVerticalDragDistance => KillerFamily.Accessibility.DesktopInput.Current.DragDistance;
+        // Any saved place is taken: WorkAreaFit brings back a window that opens out of reach, and a size that is too big is
+        // cut down once the window knows its screen (Window.FitScreen).
         public static double VirtualScreenLeft => -100000;
         public static double VirtualScreenTop => -100000;
         public static double VirtualScreenWidth => 200000;

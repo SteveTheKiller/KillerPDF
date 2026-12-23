@@ -35,7 +35,8 @@ public sealed partial class MainWindow
         {
             if (_outlineDragArmed is null) return;
             Vector moved = e.GetPosition(OutlineTree) - _outlineDragStart;
-            if (Math.Abs(moved.X) <= 4 && Math.Abs(moved.Y) <= 4) return;
+            if (Math.Abs(moved.X) <= System.Windows.SystemParameters.MinimumHorizontalDragDistance
+                && Math.Abs(moved.Y) <= System.Windows.SystemParameters.MinimumVerticalDragDistance) return;
             (_outlineMoving, _outlineDragArmed) = (_outlineDragArmed, null);
             ClearBookmarkMultiSelection();
             e.Pointer.Capture(OutlineTree);

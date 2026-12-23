@@ -1,0 +1,168 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using KillerFamily.Accessibility;
+using KillerFamily.Windowing;
+using KillerPDF.Shell;
+using Avalonia.VisualTree;
+using Xunit;
+using static KillerPDF.Linux.Tests.LinuxApp;
+using AppPopup = KillerFamily.Compat.Popup;
+using AppWindow = KillerFamily.Compat.Window;
+
+namespace KillerPDF.Linux.Tests
+{
+    /// <summary>What the Linux app takes from the desktop, and what happens to a window that hides or opens out of reach.</summary>
+    public sealed class WindowTests
+    {
+        // The first window takes the saved size and place (LinuxApp.Start). Both have to end up usable.
+        [Fact]
+        public void TheMainWindowOpensWithinTheScreenAndItsTitleBarInReach() => Run(() =>
+        {
+            var screen = new WorkAreaFit.Monitor(new(0, 0, 1920, 1280), new(0, 0, 1920, 1240), 1);
+            WorkAreaFit.Monitors = _ => [screen];
+            var window = new MainWindow(Array.Empty<string>());
+            window.Show();
+            Wait(1500);
+            var work = window.Screens.Primary!.WorkingArea;
+            Assert.True(window.Width <= work.Width && window.Height <= work.Height, $"{window.Width} x {window.Height} on {work}");
+            Assert.Equal(new PixelPoint(0, 0), window.Position);
+            NamesOf(window);
+            window.Close();
+        });
+
+        // The words of these tips come from the language file, and a tip has none of them until it is on screen. The names
+        // were the shortcuts alone: "(F5)".
+        private static void NamesOf(MainWindow window)
+        {
+            foreach (var (button, words) in new[] { ("ViewContinuousRadio", "Str_View_Continuous"), ("ViewSingleRadio", "Str_View_Single"), ("ViewGridRadio", "Str_View_Grid") })
+            {
+                var control = window.GetVisualDescendants().OfType<Control>().Single(c => c.Name == button);
+                Assert.Equal(Application.Current!.FindResource(words), AutomationProperties.GetName(control));
+            }
+        }
+
+        [Fact]
+        public void ANameFromATipFollowsTheLanguage() => Run(() =>
+        {
+            var tip = new StackPanel();
+            var words = new TextBlock();
+            words.Bind(TextBlock.TextProperty, words.GetResourceObservable("TestTip"));
+            tip.Children.Add(words);
+            tip.Children.Add(new TextBlock { Text = " (F5)" });
+            var button = new Button { Content = new Border { Width = 10, Height = 10 } };
+            ToolTip.SetTip(button, tip);
+            var window = new AppWindow { Width = 200, Height = 100, Content = button };
+            window.Resources["TestTip"] = "Continuous";
+            window.Show();
+            Wait(50);
+            Assert.Equal("Continuous", AutomationProperties.GetName(button));
+            window.Resources["TestTip"] = "Fortlaufend";
+            Wait(50);
+            Assert.Equal("Fortlaufend", AutomationProperties.GetName(button));
+            ToolTip.SetIsOpen(button, true);   // reading a tip leaves it free to open, with its words
+            Wait(50);
+            Assert.Equal("Fortlaufend", words.Text);
+            Assert.True(words.IsEffectivelyVisible && words.Bounds.Width > 0);
+            ToolTip.SetIsOpen(button, false);
+            window.Close();
+        });
+
+        [Fact]
+        public void AWindowThatHidesTakesItsTipAlong() => Run(() =>
+        {
+            var target = new Border { Width = 200, Height = 100, Background = Avalonia.Media.Brushes.Gray };
+            ToolTip.SetTip(target, "A tip");
+            ToolTip.SetShowDelay(target, 200);
+            var window = new AppWindow { Width = 200, Height = 100, Content = target };
+            window.Show();
+            Hover(window);
+            Wait(500);
+            Assert.True(ToolTip.GetIsOpen(target), "a tip opens over a window on screen");
+            window.Hide();
+            Assert.False(ToolTip.GetIsOpen(target), "hiding the window closes its tip");
+
+            window.Show();
+            Hover(window);
+            Wait(50);
+            window.Hide();
+            Wait(500);
+            Assert.False(ToolTip.GetIsOpen(target), "a tip opened over a hidden window");
+
+            window.Show();
+            Hover(window);
+            Wait(500);
+            Assert.True(ToolTip.GetIsOpen(target), "tips are back when the window is");
+            window.Close();
+        });
+
+        [Fact]
+        public void ADropDownLeftOpenWhenItsWindowHidesOpensOnTheNextClick() => Run(() =>
+        {
+            AppPopup? list = null;
+            var box = new ComboBox
+            {
+                Template = new Avalonia.Controls.Templates.FuncControlTemplate<ComboBox>((_, names) =>
+                {
+                    list = new() { Name = "PART_Popup", Child = new Border { Width = 50, Height = 50 } };
+                    list.Bind(Avalonia.Controls.Primitives.Popup.IsOpenProperty, new Avalonia.Data.Binding("IsDropDownOpen") { RelativeSource = new(Avalonia.Data.RelativeSourceMode.TemplatedParent) });
+                    names.Register(list.Name, list);
+                    return new Panel { Children = { list } };
+                }),
+            };
+            var window = new AppWindow { Width = 200, Height = 100, Content = box };
+            window.Show();
+            Wait(50);
+            box.IsDropDownOpen = true;
+            Wait(50);
+            Assert.True(list!.IsOpen);
+            window.CloseWhatHangsOnIt();   // what the tray calls before it hides the window
+            window.Hide();
+            window.Show();
+            Wait(50);
+            Assert.False(list.IsOpen);
+            Assert.False(box.IsDropDownOpen, "the box still thinks its list is open");
+            box.IsDropDownOpen = true;
+            Wait(50);
+            Assert.True(list.IsOpen);
+            window.Close();
+        });
+
+        [Fact]
+        public void TheWheelAndDragsFollowTheDesktop() => Run(() =>
+        {
+            Assert.Equal(5, System.Windows.SystemParameters.WheelScrollLines);
+            Assert.Equal(9, System.Windows.SystemParameters.MinimumHorizontalDragDistance);
+            Assert.Equal(9, System.Windows.SystemParameters.MinimumVerticalDragDistance);
+        });
+
+        [Fact]
+        public void MotionStopsWhileTheDesktopHasAnimationsOff() => Run(() =>
+        {
+            Assert.True(System.Windows.SystemParameters.ClientAreaAnimation);
+            DesktopMotion.Heard("org.gnome.desktop.interface", "enable-animations", false);
+            try { Assert.False(System.Windows.SystemParameters.ClientAreaAnimation); }
+            finally { DesktopMotion.Heard("org.gnome.desktop.interface", "enable-animations", true); }
+            Assert.True(System.Windows.SystemParameters.ClientAreaAnimation);
+        });
+
+        // SOURCE PIN: a test has no desktop portal to hear from, so this only checks that the app asks it.
+        [Fact]
+        public void TheAppListensForTheAnimationSetting()
+        {
+            string folder = AppContext.BaseDirectory;
+            while (!File.Exists(Path.Combine(folder, "KillerPDF.sln"))) folder = Path.GetDirectoryName(folder) ?? throw new DirectoryNotFoundException("KillerPDF.sln");
+            Assert.Contains("KillerFamily.Accessibility.DesktopMotion.Watch();", File.ReadAllText(Path.Combine(folder, "Linux", "App.cs")));
+        }
+
+        /// <summary>The pointer leaves whatever it was over and comes back, as a hand does.</summary>
+        private static void Hover(Window window)
+        {
+            Wait(20);
+            window.MouseMove(new Point(-5, -5));
+            window.MouseMove(new Point(100, 50));
+        }
+    }
+}

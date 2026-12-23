@@ -18,7 +18,8 @@ internal sealed partial class CustomizeToolbarDialog
             {
                 if (_dragItem == null) return;
                 Vector moved = e.GetPosition(this) - _dragStart;
-                if (Math.Abs(moved.X) < 4 && Math.Abs(moved.Y) < 4) return;
+                if (Math.Abs(moved.X) < System.Windows.SystemParameters.MinimumHorizontalDragDistance
+                    && Math.Abs(moved.Y) < System.Windows.SystemParameters.MinimumVerticalDragDistance) return;
                 (_dragged, _dragItem) = (_dragItem, null);
             }
             Cursor = ListAt(e.GetPosition(this)) is { } over && CanDrop(_dragged, over) ? Cursors.SizeAll : new Cursor(StandardCursorType.No);
