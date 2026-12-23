@@ -18,13 +18,13 @@ namespace KillerPDF.Shell
         // into an expanded white page (no cropped corners) and swap the page in. Both are one undo step.
         // ============================================================
 
-        private void ToolRotate_Click(object sender, RoutedEventArgs e)
+        private void ToolRotate_Click(object? sender, RoutedEventArgs e)
         {
             if (_doc is null) { SetStatus(Loc("Str_Msg_OpenFirst")); return; }
             OpenTransformWindow(TransformWindowMode.Transform);
         }
 
-        private void ToolColorCorrection_Click(object sender, RoutedEventArgs e)
+        private void ToolColorCorrection_Click(object? sender, RoutedEventArgs e)
         {
             if (_doc is null) { SetStatus(Loc("Str_Msg_OpenFirst")); return; }
             OpenTransformWindow(TransformWindowMode.ColorCorrection);

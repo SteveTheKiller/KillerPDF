@@ -108,7 +108,7 @@ namespace KillerPDF.Controls
             public override string ToString() => Target;
         }
 
-        private void FollowNativeLinkAtPointer(object sender, MouseButtonEventArgs e)
+        private void FollowNativeLinkAtPointer(object? sender, MouseButtonEventArgs e)
         {
             if (_nativeDoc is null || _currentTool != EditTool.Select || sender is not Canvas canvas) return;
             int page = canvas.Tag is int index ? index : _currentPage;

@@ -90,7 +90,7 @@ internal sealed class BlankPageDialog : Window
         _updating = false;
     }
 
-    private void DimensionChanged(object sender, TextChangedEventArgs e)
+    private void DimensionChanged(object? sender, TextChangedEventArgs e)
     {
         if (!_updating && _preset.SelectedIndex != 4) _preset.SelectedIndex = 4;
     }

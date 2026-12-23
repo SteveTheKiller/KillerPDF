@@ -101,7 +101,7 @@ static class Check
                     capture.WaitForExit();
                     if (capture.ExitCode != 0) throw new InvalidOperationException($"grim could not capture {rest} (exit {capture.ExitCode}).");
                 }
-                else if (verb == "shot") { Settle(30); using var frame = window.CaptureRenderedFrame(); frame!.Save(rest); answer = $"{frame.PixelSize}"; }
+                else if (verb == "shot") { Settle(30); using var frame = window.CaptureRenderedFrame(); frame!.Save(rest, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default); answer = $"{frame.PixelSize}"; }
                 else if (verb is "click" or "dclick" or "rclick" or "move" or "drag" or "hold" or "drop" or "wheel" or "tilt" or "key" or "pinch" or "swipe" or "altdrag") answer = Hand(window, verb, rest.Split(' '));
                 // A key held down: each further "down" is an auto-repeat, which X sends without a release (detectable auto-repeat).
                 else if (verb == "down") window.KeyPress(Enum.Parse<Key>(rest.Split(' ')[0]), Held(rest), PhysicalKey.None, null);
@@ -161,7 +161,7 @@ static class Check
                 dialog.MouseUp(to, Avalonia.Input.MouseButton.Left);
                 return "";
             }
-            case "shot": { using var frame = dialog.CaptureRenderedFrame(); frame!.Save(rest); return $"{frame.PixelSize}"; }
+            case "shot": { using var frame = dialog.CaptureRenderedFrame(); frame!.Save(rest, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default); return $"{frame.PixelSize}"; }
             case "colors": return Colors(dialog, rest);
             default: throw new ArgumentException("Unknown answer: " + verb);
         }
@@ -315,7 +315,7 @@ static class Check
             : content?.ToString() ?? "").Replace("\n", " / ");
         if (tip != null && TopLevel.GetTopLevel(tip) is { } top && !ReferenceEquals(top, window) && file.Length > 0)
         {
-            using var frame = top.CaptureRenderedFrame(); frame!.Save(file);
+            using var frame = top.CaptureRenderedFrame(); frame!.Save(file, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             return $"'{says}' {frame.PixelSize} at {top.PointToScreen(default)}";
         }
         return $"'{says}'";
@@ -324,7 +324,7 @@ static class Check
     private static string MenuShot(string file)
     {
         if (OpenMenu is not { } top) return "no menu";
-        using var frame = top.CaptureRenderedFrame(); frame!.Save(file);
+        using var frame = top.CaptureRenderedFrame(); frame!.Save(file, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         return $"{frame.PixelSize} at {top.PointToScreen(default)}";
     }
     /// <summary>Runs the window until every page in view has its picture, at most 60 seconds, and gives its longest freeze.</summary>

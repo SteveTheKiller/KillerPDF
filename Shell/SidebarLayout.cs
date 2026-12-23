@@ -251,13 +251,13 @@ namespace KillerPDF.Shell
         // right or bottom, so the delta is signed by side. Clamped to the track's own Min/Max,
         // which the collapse and outline/pages modes already maintain, so this cannot drag past a
         // readable minimum.
-        private void SidebarGrip_DragStarted(object sender, DragStartedEventArgs e)
+        private void SidebarGrip_DragStarted(object? sender, DragStartedEventArgs e)
             => OnSidebarSplitterPress();
 
-        private void SidebarGrip_DragCompleted(object sender, DragCompletedEventArgs e)
+        private void SidebarGrip_DragCompleted(object? sender, DragCompletedEventArgs e)
             => OnSidebarResized();
 
-        private void SidebarGrip_DragDelta(object sender, DragDeltaEventArgs e)
+        private void SidebarGrip_DragDelta(object? sender, DragDeltaEventArgs e)
         {
             if (_sidebarCol == null) return;
             double change = _sidebarSide.IsStrip() ? e.VerticalChange : e.HorizontalChange;
@@ -275,7 +275,7 @@ namespace KillerPDF.Shell
         // the card's own less its 1px border, which is where the inner edge of the curve actually
         // falls; the card's corners at the tab band differ from the rest (PdfViewer.ClipToCard).
         // internal: PdfViewer's XAML binds this and forwards to it.
-        internal void DocPane_SizeChanged(object sender, SizeChangedEventArgs e)
+        internal void DocPane_SizeChanged(object? sender, SizeChangedEventArgs e)
         {
             if (sender is FrameworkElement el) Controls.PdfViewer.ClipToCard(el);
         }
@@ -353,9 +353,9 @@ namespace KillerPDF.Shell
             UpdateFooterToolsOverflow();
         }
 
-        private void FooterAnchor_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateFooterFade();
+        private void FooterAnchor_SizeChanged(object? sender, SizeChangedEventArgs e) => UpdateFooterFade();
 
-        private void FooterToolsScroll_ScrollChanged(object sender, ScrollChangedEventArgs e) => UpdateFooterFade();
+        private void FooterToolsScroll_ScrollChanged(object? sender, ScrollChangedEventArgs e) => UpdateFooterFade();
 
         private void UpdateFooterToolsOverflow()
         {
@@ -368,8 +368,8 @@ namespace KillerPDF.Shell
             if (!overflow && FooterToolsScroll.HorizontalOffset > 0) FooterToolsScroll.ScrollToLeftEnd();
         }
 
-        private void FooterToolsPrevious_Click(object sender, RoutedEventArgs e) => ScrollFooterTools(-1);
-        private void FooterToolsNext_Click(object sender, RoutedEventArgs e) => ScrollFooterTools(1);
+        private void FooterToolsPrevious_Click(object? sender, RoutedEventArgs e) => ScrollFooterTools(-1);
+        private void FooterToolsNext_Click(object? sender, RoutedEventArgs e) => ScrollFooterTools(1);
 
         private void ScrollFooterTools(int direction) => FooterToolsScroll.ScrollToHorizontalOffset(
             FooterToolsScroll.HorizontalOffset + direction * Math.Max(24, FooterToolsScroll.ViewportWidth - 24));
@@ -892,7 +892,7 @@ namespace KillerPDF.Shell
         }
 
         // A mouse wheel has no sideways motion to give a strip, so the wheel scrolls it sideways.
-        private void PageList_StripWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+        private void PageList_StripWheel(object? sender, System.Windows.Input.MouseWheelEventArgs e)
         {
             if (!_sidebarStripLayout || FindSidebarDescendant<ScrollViewer>(PageList) is not { } sv) return;
             KillerFamily.Controls.WheelScroll.By(sv, -e.Delta, sideways: true);

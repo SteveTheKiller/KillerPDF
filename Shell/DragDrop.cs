@@ -86,7 +86,7 @@ namespace KillerPDF.Shell
             }
         }
 
-        internal void DropZone_Click(object sender, MouseButtonEventArgs e) => Open_Click(sender, e);
+        internal void DropZone_Click(object? sender, MouseButtonEventArgs e) => Open_Click(sender, e);
 
         // ============================================================
         // Drag/drop: page reorder
@@ -105,7 +105,7 @@ namespace KillerPDF.Shell
         private ListBoxItem? _pagePressPendingCollapse;
         private bool _pageListReleaseHooked;
 
-        private void PageList_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        private void PageList_PreviewMouseLeftButtonUp(object? sender, MouseButtonEventArgs e)
         {
             ListBoxItem? pending = _pagePressPendingCollapse;
             _pagePressPendingCollapse = null;
@@ -119,7 +119,7 @@ namespace KillerPDF.Shell
                 PageList.SelectedItems.Remove(other);
         }
 
-        private void PageList_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private void PageList_PreviewMouseLeftButtonDown(object? sender, MouseButtonEventArgs e)
         {
             _pagePressPendingCollapse = null;
             _dragStartPoint = e.GetPosition(null);
@@ -158,7 +158,7 @@ namespace KillerPDF.Shell
             if (!_pageDragArmed) BeginPageBoxSelection(e);
         }
 
-        private void PageList_PreviewMouseMove(object sender, MouseEventArgs e)
+        private void PageList_PreviewMouseMove(object? sender, MouseEventArgs e)
         {
             if (UpdatePageBoxSelection(e)) return;
             if (!_pageDragArmed || e.LeftButton != MouseButtonState.Pressed) return;
@@ -232,7 +232,7 @@ namespace KillerPDF.Shell
             }
         }
 
-        private void PageDrag_GiveFeedback(object sender, GiveFeedbackEventArgs e)
+        private void PageDrag_GiveFeedback(object? sender, GiveFeedbackEventArgs e)
         {
             if (_pageDragCursor is null)
             {
@@ -379,7 +379,7 @@ namespace KillerPDF.Shell
         }
 
 
-        private void PageList_DragOver(object sender, DragEventArgs e)
+        private void PageList_DragOver(object? sender, DragEventArgs e)
         {
             UpdatePageDragAutoScroll(e.GetPosition(PageList));
             // #172: files dropped onto the Pages sidebar append to the open document,
@@ -409,7 +409,7 @@ namespace KillerPDF.Shell
             e.Handled = true;
         }
 
-        private void PageList_DragLeave(object sender, DragEventArgs e)
+        private void PageList_DragLeave(object? sender, DragEventArgs e)
         {
             StopPageDragAutoScroll();
             HidePageDropIndicator();
@@ -724,7 +724,7 @@ namespace KillerPDF.Shell
             finally { HideBusyOverlay(busy); }
         }
 
-        private void PageList_Drop(object sender, DragEventArgs e)
+        private void PageList_Drop(object? sender, DragEventArgs e)
         {
             StopPageDragAutoScroll();
             if (_doc != null

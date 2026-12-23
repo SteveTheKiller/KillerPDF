@@ -169,7 +169,7 @@ namespace KillerPDF.Shell
             _ => "Default"
         };
 
-        private void PageSizeLabel_Click(object sender, RoutedEventArgs e)
+        private void PageSizeLabel_Click(object? sender, RoutedEventArgs e)
         {
             var size = ActiveViewer?.CurrentPageSizeExt();
             if (size is null) return;
@@ -280,27 +280,27 @@ namespace KillerPDF.Shell
             // here and repoints the sidebar at the caller.
         }
 
-        void IViewerHost.ViewerSizeChanged(PdfViewer viewer, object sender, SizeChangedEventArgs e)
+        void IViewerHost.ViewerSizeChanged(PdfViewer viewer, object? sender, SizeChangedEventArgs e)
             => DocPane_SizeChanged(sender, e);
 
-        void IViewerHost.ViewerDrop(PdfViewer viewer, object _, DragEventArgs e)
+        void IViewerHost.ViewerDrop(PdfViewer viewer, object? _, DragEventArgs e)
         {
             DropZone_Drop(viewer, e);
         }
 
-        void IViewerHost.ViewerDragOver(PdfViewer viewer, object _, DragEventArgs e)
+        void IViewerHost.ViewerDragOver(PdfViewer viewer, object? _, DragEventArgs e)
             => DropZone_DragOver(viewer, e);
 
-        void IViewerHost.ViewerDropZoneClick(object sender, MouseButtonEventArgs e)
+        void IViewerHost.ViewerDropZoneClick(object? sender, MouseButtonEventArgs e)
             => DropZone_Click(sender, e);
 
-        void IViewerHost.ClearRecentFiles(object sender, MouseButtonEventArgs e)
+        void IViewerHost.ClearRecentFiles(object? sender, MouseButtonEventArgs e)
             => RecentClearAll_Click(sender, e);
 
-        void IViewerHost.ViewerBackgroundRightClick(object sender, MouseButtonEventArgs e)
+        void IViewerHost.ViewerBackgroundRightClick(object? sender, MouseButtonEventArgs e)
             => DocPaneBackground_RightClick(sender, e);
 
-        void IViewerHost.ViewerTabStripMouseDown(object sender, MouseButtonEventArgs e)
+        void IViewerHost.ViewerTabStripMouseDown(object? sender, MouseButtonEventArgs e)
             => TitleBar_MouseLeftButtonDown(sender, e);
 
         bool IViewerHost.IsViewerFocused(PdfViewer viewer)

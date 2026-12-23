@@ -15,6 +15,6 @@ public partial class MainWindow
         SetStatus(Loc(enabled ? "Str_KS_EnabledStatus" : "Str_KS_DisabledStatus"));
     }
 
-    private void KeyboardShortcutsCheck_Click(object sender, RoutedEventArgs e)
+    private void KeyboardShortcutsCheck_Click(object? sender, RoutedEventArgs e)
         => SetKeyboardShortcutsEnabled(KeyboardShortcutsCheck.IsChecked == true);
 }

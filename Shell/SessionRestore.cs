@@ -171,7 +171,7 @@ namespace KillerPDF.Shell
             finally { _syncingRestoreSessionChoice = false; }
         }
 
-        private void RestoreSessionCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void RestoreSessionCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e)
         {
             if (_syncingRestoreSessionChoice || RestoreSessionCombo.SelectedItem is not ComboBoxItem { Tag: string value }) return;
             SessionRestoreMode chosen = SessionStore.ParseMode(value);

@@ -24,8 +24,8 @@ namespace KillerPDF.Shell
         // Sidebar outline/bookmark panel
         // ============================================================
 
-        private void SidebarPagesTab_Click(object sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Pages);
-        private void SidebarOutlinesTab_Click(object sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Outlines);
+        private void SidebarPagesTab_Click(object? sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Pages);
+        private void SidebarOutlinesTab_Click(object? sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Outlines);
 
         private const double SidebarMaxOutlines = 480;
         private const double SidebarMinColumn = 120;   // narrowest readable width before labels/header clip
@@ -151,7 +151,7 @@ namespace KillerPDF.Shell
             _sidebarCol.Width = new GridLength(target);
         }
 
-        private void OutlineTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+        private void OutlineTree_SelectedItemChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
         {
             if (_suppressOutlineNav) return;   // programmatic re-select (e.g. after a move) must not jump the view
             if (e.NewValue is TreeViewItem { Tag: NativeOutlineNodeRef native })
@@ -181,7 +181,7 @@ namespace KillerPDF.Shell
 
         // The TreeView's own scroll viewer swallows the wheel before the outer one sees it, so the
         // Outlines list wouldn't scroll. Forward the wheel to the outer scroll viewer.
-        private void OutlineScroll_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        private void OutlineScroll_PreviewMouseWheel(object? sender, MouseWheelEventArgs e)
         {
             ScrollSidebarTree(OutlineScrollViewer, e.Delta);
             e.Handled = true;
@@ -269,7 +269,7 @@ namespace KillerPDF.Shell
             }
         }
 
-        private void OutlineItemExpansionChanged(object sender, RoutedEventArgs e) =>
+        private void OutlineItemExpansionChanged(object? sender, RoutedEventArgs e) =>
             UpdateOutlineExpandCollapseButton();
 
         private sealed record NativeOutlineNodeRef(NativeWorkingDocument Owner,
@@ -298,7 +298,7 @@ namespace KillerPDF.Shell
             }
         }
 
-        private void OutlineExpandCollapseAll_Click(object sender, RoutedEventArgs e)
+        private void OutlineExpandCollapseAll_Click(object? sender, RoutedEventArgs e)
         {
             bool collapse = HasExpandedOutline(OutlineTree.Items);
             SetOutlineExpansion(OutlineTree.Items, !collapse);
@@ -562,7 +562,7 @@ namespace KillerPDF.Shell
             return false;
         }
 
-        private void OutlineTree_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private void OutlineTree_PreviewMouseLeftButtonDown(object? sender, MouseButtonEventArgs e)
         {
             if (IsExpanderClick(e.OriginalSource as DependencyObject)) return;
             var tvi = OutlineItemAt(e.OriginalSource as DependencyObject);
@@ -598,7 +598,7 @@ namespace KillerPDF.Shell
             e.Handled = true;   // keep the built-in primary selection where it is
         }
 
-        private void OutlineTree_PreviewKeyDown(object sender, KeyEventArgs e)
+        private void OutlineTree_PreviewKeyDown(object? sender, KeyEventArgs e)
         {
             if (!KeyboardShortcutsEnabled) return;
             if (e.OriginalSource is TextBox) return;   // inline rename in progress: Delete edits text, not bookmarks
@@ -886,7 +886,7 @@ namespace KillerPDF.Shell
 
         /// <summary>Right-click on the outline panel: bookmark menu for the item under the cursor,
         /// or the add-bookmark menu on empty space. Hidden entirely on read-only documents.</summary>
-        private void OutlineTree_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        private void OutlineTree_PreviewMouseRightButtonDown(object? sender, MouseButtonEventArgs e)
         {
             if (!CanEditBookmarks) return;
             var tvi = OutlineItemAt(e.OriginalSource as DependencyObject);
@@ -947,19 +947,19 @@ namespace KillerPDF.Shell
             return d as TreeViewItem;
         }
 
-        private void ToolPan_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.Pan);
-        private void ToolSelect_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.Select);
-        private void ToolText_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.Text);
-        private void ToolFormField_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.FormField);
-        private void ToolHighlight_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.Highlight);
-        private void ToolLine_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.Line);
-        private void ToolDraw_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.Draw);
-        private void ToolShape_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.Shape);
-        private void ToolImage_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.Image);
-        private void ToolCrop_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.Crop);
-        private void ToolMeasure_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.Measure);
-        private void ToolRedact_Click(object sender, RoutedEventArgs e) => SetTool(EditTool.Redact);
-        private void ToolSignature_Click(object sender, RoutedEventArgs e)
+        private void ToolPan_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.Pan);
+        private void ToolSelect_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.Select);
+        private void ToolText_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.Text);
+        private void ToolFormField_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.FormField);
+        private void ToolHighlight_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.Highlight);
+        private void ToolLine_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.Line);
+        private void ToolDraw_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.Draw);
+        private void ToolShape_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.Shape);
+        private void ToolImage_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.Image);
+        private void ToolCrop_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.Crop);
+        private void ToolMeasure_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.Measure);
+        private void ToolRedact_Click(object? sender, RoutedEventArgs e) => SetTool(EditTool.Redact);
+        private void ToolSignature_Click(object? sender, RoutedEventArgs e)
         {
             if (_signaturePopup is not null)
             {

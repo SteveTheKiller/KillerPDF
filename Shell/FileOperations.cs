@@ -1006,13 +1006,13 @@ namespace KillerPDF.Shell
         // Close file (Ctrl+W) closes the tab, which commits the active editor before its prompt
         // ============================================================
 
-        private void CloseFile_Click(object sender, RoutedEventArgs e) => CloseTab(_active);
+        private void CloseFile_Click(object? sender, RoutedEventArgs e) => CloseTab(_active);
 
         // ============================================================
         // File toolbar handlers
         // ============================================================
 
-        private void New_Click(object sender, RoutedEventArgs e) => NewDocument();
+        private void New_Click(object? sender, RoutedEventArgs e) => NewDocument();
 
         private void NewDocument()
         {
@@ -1072,7 +1072,7 @@ namespace KillerPDF.Shell
             }
         }
 
-        private void Open_Click(object sender, RoutedEventArgs e)
+        private void Open_Click(object? sender, RoutedEventArgs e)
         {
             // #513: several files at once, and Shift+Enter or Shift with Open puts them in a new window.
             var dlg = new Controls.FileDialog(Controls.FileDialogMode.Open)
@@ -1091,7 +1091,7 @@ namespace KillerPDF.Shell
         ];
 
         // Dropdown next to the Open button: the recent-files list.
-        private void OpenRecent_Click(object sender, RoutedEventArgs e)
+        private void OpenRecent_Click(object? sender, RoutedEventArgs e)
         {
             e.Handled = true;   // also fired by right-click on the Open button; don't let it bubble
             var menu = MakeThemedMenu();
@@ -1196,7 +1196,7 @@ namespace KillerPDF.Shell
                     (_, _) => { App.ClearRecentFiles(); PopulateRecentFilesList(); }, glyph: ""));   // keep the start screen in sync (#146)
             }
 
-            menu.PlacementTarget = (UIElement)sender;
+            menu.PlacementTarget = (UIElement?)sender;
             menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
             menu.IsOpen = true;
         }
@@ -1204,7 +1204,7 @@ namespace KillerPDF.Shell
         // Start-screen "Clear list" link (#146): one click, then the box hides itself (empty list).
         // Handled = true, or the click bubbles into the surrounding DropZone and opens the file dialog.
         // internal: PdfViewer's XAML binds this and forwards to it.
-        internal void RecentClearAll_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        internal void RecentClearAll_Click(object? sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             e.Handled = true;
             App.ClearRecentFiles();
@@ -1372,7 +1372,7 @@ namespace KillerPDF.Shell
         }
 
         // Dropdown next to the Save button: explicit Save / Save As.
-        private void SaveMenu_Click(object sender, RoutedEventArgs e)
+        private void SaveMenu_Click(object? sender, RoutedEventArgs e)
         {
             e.Handled = true;   // also fired by right-click on the Save button; don't let it bubble
             var menu = MakeThemedMenu();
@@ -1414,12 +1414,12 @@ namespace KillerPDF.Shell
                 FocusFirstActionFromKeyboard(menu, tiles);
             }
 
-            menu.PlacementTarget = (UIElement)sender;
+            menu.PlacementTarget = (UIElement?)sender;
             menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
             menu.IsOpen = true;
         }
 
-        private void DocInfo_Click(object sender, RoutedEventArgs e) => OpenDocumentInfo();
+        private void DocInfo_Click(object? sender, RoutedEventArgs e) => OpenDocumentInfo();
 
         // Opens the Document Info dialog; edits are applied to the live doc and persist on the next save.
         private void OpenDocumentInfo()
@@ -1462,7 +1462,7 @@ namespace KillerPDF.Shell
         // Merge PDFs builds a new untitled document (#495). The open file, as it stands with its
         // unsaved edits, is listed first so it can be put in order or taken out; the open tab
         // itself is never changed. The page card's Merge still inserts into the open file.
-        private void Merge_Click(object sender, RoutedEventArgs e)
+        private void Merge_Click(object? sender, RoutedEventArgs e)
         {
             string? snapshotDirectory = null;
             var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1921,7 +1921,7 @@ namespace KillerPDF.Shell
             }
         }
 
-        private void Save_Click(object sender, RoutedEventArgs e)
+        private void Save_Click(object? sender, RoutedEventArgs e)
         {
             if (_doc is null) { KillerDialog.Show(this, Loc("Str_Msg_OpenFirst")); return; }
             // No real path yet (repaired temp-backed open) -> go straight to Save As.
@@ -1946,7 +1946,7 @@ namespace KillerPDF.Shell
             // Cancel or closed: do nothing.
         }
 
-        private void SaveAs_Click(object sender, RoutedEventArgs e) => SaveAsWithName(null);
+        private void SaveAs_Click(object? sender, RoutedEventArgs e) => SaveAsWithName(null);
 
         // Save As, offering the given file name in place of the current one when there is one.
         internal void SaveAsWithName(string? suggestedName, bool openCopy = false, bool removeProtection = false)
@@ -2201,7 +2201,7 @@ namespace KillerPDF.Shell
             return rotations;
         }
 
-        private async void SaveFlattened_Click(object sender, RoutedEventArgs e)
+        private async void SaveFlattened_Click(object? sender, RoutedEventArgs e)
         {
             if (_doc is null || _currentFile is null) { KillerDialog.Show(this, Loc("Str_Msg_OpenFirst")); return; }
             if (!EnsureMayWrite(PdfOutput.Printable, continueAfterUnlock: true)) return;
@@ -2289,10 +2289,10 @@ namespace KillerPDF.Shell
         // annotations + stamps into a temp render source first (same clean-copy dance as Save
         // Flattened, so future saves don't double-burn), then renders each selected page at the
         // chosen DPI and writes <base>-page-NNN.<ext> beside the base name the user picked.
-        private async void ExportImages_Click(object sender, RoutedEventArgs e)
+        private async void ExportImages_Click(object? sender, RoutedEventArgs e)
             => await ExportImagesFlow("");
 
-        private async void ExportDocument_Click(object sender, RoutedEventArgs e)
+        private async void ExportDocument_Click(object? sender, RoutedEventArgs e)
         {
             if (_doc is null) { KillerDialog.Show(this, Loc("Str_Msg_OpenFirst")); return; }
             if (!EnsureEditable(continueAfterUnlock: false)) return;
@@ -2562,7 +2562,7 @@ namespace KillerPDF.Shell
                 rootGrid.Children.Remove(overlay);
         }
 
-        private void Print_Click(object sender, RoutedEventArgs e)
+        private void Print_Click(object? sender, RoutedEventArgs e)
         {
             if (_doc is null || _currentFile is null) { if (OpenFirstPrompt.Shows(_doc is not null, ActiveViewer.NativeDocumentRef is not null)) KillerDialog.Show(this, Loc("Str_Msg_OpenFirst")); return; }
             CommitActiveTextBox();

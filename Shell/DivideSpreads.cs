@@ -37,7 +37,7 @@ namespace KillerPDF.Shell
                 return;
 
             PdfSpreadDivisionRequest[] requests = [.. pages.Select(page =>
-                new PdfSpreadDivisionRequest(page, dialog.Direction, dialog.Position))];
+                new PdfSpreadDivisionRequest(page, dialog.Direction, dialog.DivisionPosition))];
             Dictionary<int, int> rotations = SnapshotPageRotations();
             var burn = marked.ToDictionary(page => page, page => _annotations[page]);
             var dims = new Dictionary<int, (int w, int h)>(_renderDims);

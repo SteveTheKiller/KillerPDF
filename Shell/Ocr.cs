@@ -526,11 +526,11 @@ namespace KillerPDF.Shell
         }
 
         // Primary OCR toolbar button: OCR every selected page and combine the text on the clipboard.
-        private void Ocr_Click(object sender, RoutedEventArgs e) => OcrSelectedPagesToClipboard();
+        private void Ocr_Click(object? sender, RoutedEventArgs e) => OcrSelectedPagesToClipboard();
 
         // Caret dropdown next to the OCR button - same split-button pattern as Save/Open. Page OCR is live;
         // the remaining entries are stubs until their commands land (Region, Searchable PDF, Extract Text).
-        private void OcrMenu_Click(object sender, RoutedEventArgs e)
+        private void OcrMenu_Click(object? sender, RoutedEventArgs e)
         {
             e.Handled = true;   // also fired by right-click on the OCR button; don't let it bubble
             var menu = MakeThemedMenu();
@@ -562,7 +562,7 @@ namespace KillerPDF.Shell
                 menu.Items.Add(CardSlot(tiles, new Thickness(0)));
                 FocusFirstActionFromKeyboard(menu, tiles);
             }
-            menu.PlacementTarget = (UIElement)sender;
+            menu.PlacementTarget = (UIElement?)sender;
             menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
             menu.IsOpen = true;
         }

@@ -317,11 +317,11 @@ namespace KillerPDF.Shell
         // ============================================================
 
         // internal: each pane's tab strip forwards its empty-space drag here.
-        internal void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        internal void TitleBar_MouseLeftButtonDown(object? sender, MouseButtonEventArgs e)
         {
             if (e.ClickCount == 2)
             {
-                MaximizeBtn_Click(sender, e);
+                MaximizeBtn_Click(this, e);
                 return;
             }
             // Delegate drag to Windows via WM_NCLBUTTONDOWN(HTCAPTION).

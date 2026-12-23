@@ -88,7 +88,7 @@ namespace KillerPDF.Shell
         // Confirm-before-opening-links (App Settings). One key, positive sense - see the
         // ConfirmLinksSetting comment in Links.cs. The guard keeps a sync from the settings from
         // writing the value straight back, so Clear all Data leaves the store empty.
-        private void LinkConfirmCheck_Toggled(object sender, RoutedEventArgs e)
+        private void LinkConfirmCheck_Toggled(object? sender, RoutedEventArgs e)
         {
             bool on = LinkConfirmCheck.IsChecked == true;
             if ((App.GetSetting(ConfirmLinksSetting) == "1") == on) return;
@@ -99,7 +99,7 @@ namespace KillerPDF.Shell
         // the existing list and where each file was left (matching the user's privacy expectation
         // on a shared machine); the guard makes the settings-open sync a no-op so opening the panel
         // never wipes anything.
-        private void NoRecentCheck_Toggled(object sender, RoutedEventArgs e)
+        private void NoRecentCheck_Toggled(object? sender, RoutedEventArgs e)
         {
             bool off = NoRecentCheck.IsChecked == true;
             if ((App.GetSetting(App.NoRecentFilesSetting) == "1") == off) return;   // sync, not a user change
@@ -140,7 +140,7 @@ namespace KillerPDF.Shell
         // (default off since the #135 carve-out; some scanned documents ARE one full-page image,
         // where the carve-out makes night mode a no-op, so the old full inversion stays reachable).
         // Built fresh on each open so the caption follows the active language.
-        private void DocInvertBtn_RightClick(object sender, MouseButtonEventArgs e)
+        private void DocInvertBtn_RightClick(object? sender, MouseButtonEventArgs e)
         {
             var menu = MakeThemedMenu();
             var mi = new System.Windows.Controls.MenuItem
@@ -230,7 +230,7 @@ namespace KillerPDF.Shell
             }
         }
 
-        private void DocInvertBtn_Click(object sender, RoutedEventArgs e)
+        private void DocInvertBtn_Click(object? sender, RoutedEventArgs e)
             => ToggleDocInvert(!ActiveViewer.DocInvert);
 
         private void OnThemeChanged()
@@ -378,11 +378,11 @@ namespace KillerPDF.Shell
             catch { /* best-effort; leave the XAML default width */ }
         }
 
-        private void ViewContinuousRadio_Checked(object sender, RoutedEventArgs e) => SelectViewMode(ViewMode.Continuous);
-        private void ViewSingleRadio_Checked(object sender, RoutedEventArgs e)     => SelectViewMode(ViewMode.Single);
-        private void ViewTwoPageRadio_Checked(object sender, RoutedEventArgs e)    => SelectViewMode(ViewMode.TwoPage);
-        private void ViewTwoPageContinuousRadio_Checked(object sender, RoutedEventArgs e) => SelectViewMode(ViewMode.TwoPageContinuous);
-        private void ViewGridRadio_Checked(object sender, RoutedEventArgs e)       => SelectViewMode(ViewMode.Grid);
+        private void ViewContinuousRadio_Checked(object? sender, RoutedEventArgs e) => SelectViewMode(ViewMode.Continuous);
+        private void ViewSingleRadio_Checked(object? sender, RoutedEventArgs e)     => SelectViewMode(ViewMode.Single);
+        private void ViewTwoPageRadio_Checked(object? sender, RoutedEventArgs e)    => SelectViewMode(ViewMode.TwoPage);
+        private void ViewTwoPageContinuousRadio_Checked(object? sender, RoutedEventArgs e) => SelectViewMode(ViewMode.TwoPageContinuous);
+        private void ViewGridRadio_Checked(object? sender, RoutedEventArgs e)       => SelectViewMode(ViewMode.Grid);
 
         // #193: book layout toggle (cover page alone in Two-Page). Global, persisted; both panes
         // re-run their current layout so an active Two-Page view re-pairs in place. Reached from
@@ -488,7 +488,7 @@ namespace KillerPDF.Shell
         // live during a window resize (deferring it leaves buttons overlapping mid-drag), so the cost is
         // kept low two ways: SizeChanged is coalesced to at most one reflow per render tick, and the
         // reflow re-measures only the two bars instead of forcing repeated whole-tree UpdateLayout passes.
-        private void ToolbarGrid_SizeChanged(object sender, SizeChangedEventArgs e) => QueueReflowToolbar();
+        private void ToolbarGrid_SizeChanged(object? sender, SizeChangedEventArgs e) => QueueReflowToolbar();
 
         /// <summary>Toolbar width the last completed reflow decided against. Reset to -1 by anything
         /// that changes what the toolbar CONTAINS (appearance mode, language), which is the only
@@ -690,7 +690,7 @@ namespace KillerPDF.Shell
             RightContainer.Measure(ToolbarMeasureBudget);
         }
 
-        private void OverflowItem_Click(object sender, RoutedEventArgs e)
+        private void OverflowItem_Click(object? sender, RoutedEventArgs e)
         {
             OverflowChevron.IsChecked = false;   // close the flyout after a choice is made
         }

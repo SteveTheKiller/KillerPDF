@@ -29,14 +29,14 @@ public sealed partial class MainWindow
     void IViewerHost.CloseSearchBar() => CloseSearchBar();
     bool IViewerHost.CloseFileEnabled { set => _closeFileBtnRef.IsEnabled = value; }
     void IViewerHost.ViewerFocused() { }
-    void IViewerHost.ViewerSizeChanged(PdfViewer viewer, object sender, SizeChangedEventArgs e) => PdfViewer.ClipToCard((Avalonia.Controls.Control)sender);
-    void IViewerHost.ViewerDrop(PdfViewer viewer, object sender, DragEventArgs e) { e.Handled = true; FocusPane(viewer); OnPathsDropped([.. Dropped(e)]); }
-    void IViewerHost.ViewerDragOver(PdfViewer viewer, object sender, DragEventArgs e) => e.DragEffects = Dropped(e).Any() ? DragDropEffects.Copy : DragDropEffects.None;
+    void IViewerHost.ViewerSizeChanged(PdfViewer viewer, object? sender, SizeChangedEventArgs e) { if (sender is Avalonia.Controls.Control pane) PdfViewer.ClipToCard(pane); }
+    void IViewerHost.ViewerDrop(PdfViewer viewer, object? sender, DragEventArgs e) { e.Handled = true; FocusPane(viewer); OnPathsDropped([.. Dropped(e)]); }
+    void IViewerHost.ViewerDragOver(PdfViewer viewer, object? sender, DragEventArgs e) => e.DragEffects = Dropped(e).Any() ? DragDropEffects.Copy : DragDropEffects.None;
     private static IEnumerable<string> Dropped(DragEventArgs e) =>
         (e.DataTransfer.TryGetFiles() ?? []).Select(f => Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(f)).OfType<string>();
-    void IViewerHost.ViewerDropZoneClick(object sender, System.Windows.Input.MouseButtonEventArgs e) => Open_Click(sender, e);
-    void IViewerHost.ClearRecentFiles(object sender, System.Windows.Input.MouseButtonEventArgs e) => RecentClearAll_Click(sender, e);
-    void IViewerHost.ViewerTabStripMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) { if (e.Pressed is { } press) PressCaption(press); }
+    void IViewerHost.ViewerDropZoneClick(object? sender, System.Windows.Input.MouseButtonEventArgs e) => Open_Click(sender, e);
+    void IViewerHost.ClearRecentFiles(object? sender, System.Windows.Input.MouseButtonEventArgs e) => RecentClearAll_Click(sender, e);
+    void IViewerHost.ViewerTabStripMouseDown(object? sender, System.Windows.Input.MouseButtonEventArgs e) { if (e.Pressed is { } press) PressCaption(press); }
     bool IViewerHost.FullScreen => _fullScreen;
     bool IViewerHost.SpaceHeld => System.Windows.Input.Keyboard.Down.Contains(Key.Space);
     bool IViewerHost.IsViewportLayoutReady => IsVisible;

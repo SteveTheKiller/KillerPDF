@@ -95,7 +95,7 @@ namespace System.ComponentModel
 namespace System.Windows.Controls { }
 namespace System.Windows.Interop { /// <summary>No window has one here, so "is not HwndSource" takes the portable path.</summary>
     public sealed class HwndSource() : KillerFamily.Compat.PresentationSource(null!, null!) { public IntPtr Handle => IntPtr.Zero; }
-    public sealed class WindowInteropHelper(Avalonia.Controls.Window _) { public IntPtr Handle => IntPtr.Zero; } }
+    public sealed class WindowInteropHelper { public WindowInteropHelper(Avalonia.Controls.Window _) { } public IntPtr Handle => IntPtr.Zero; } }
 namespace System.Windows.Controls.Primitives {
     /// <summary>WPF lines a dropped or side menu up with its target's near edge; Avalonia's plain Bottom and Right center it.</summary>
     public static class PlacementMode

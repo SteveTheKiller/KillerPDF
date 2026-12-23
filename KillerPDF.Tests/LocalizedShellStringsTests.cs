@@ -32,7 +32,7 @@ public sealed class LocalizedShellStringsTests
     [Fact]
     public void TheDocumentExportFilterComesFromStringKeys()
     {
-        string export = Method("ExportDocument_Click", "(object sender, RoutedEventArgs e)", "async void");
+        string export = Method("ExportDocument_Click", "(object? sender, RoutedEventArgs e)", "async void");
         foreach (string literal in new[] { "\"Word document\"", "\"Excel workbook\"", "\"PowerPoint presentation\"",
                      "\"HTML document\"", "\"Markdown document\"", "\"Text document\"", "\"JSON document\"", "\"Document\"" })
             Assert.DoesNotContain(literal, export);

@@ -85,7 +85,7 @@ namespace KillerPDF.Shell
                 : null;
         }
 
-        private void SettingsButton_Click(object sender, RoutedEventArgs e) => ShowAppSettings();
+        private void SettingsButton_Click(object? sender, RoutedEventArgs e) => ShowAppSettings();
 
         internal void ShowAppSettings()
         {

@@ -1009,7 +1009,7 @@ namespace KillerPDF.Controls
             LayoutTextEditHandles();
         }
 
-        private void TextEditBox_SizeChanged(object sender, SizeChangedEventArgs e) => LayoutTextEditHandles();
+        private void TextEditBox_SizeChanged(object? sender, SizeChangedEventArgs e) => LayoutTextEditHandles();
 
         private void LayoutTextEditHandles()
         {
@@ -1072,7 +1072,7 @@ namespace KillerPDF.Controls
         internal static readonly TextEnterModeStore TextEnterMode = new(
             () => App.GetSetting(TextEnterKeys.SettingKey), value => App.SetSetting(TextEnterKeys.SettingKey, value));
 
-        private void TextBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        private void TextBox_PreviewKeyDown(object? sender, KeyEventArgs e)
         {
             if (e.Key == Key.Escape)
             {
@@ -1137,7 +1137,7 @@ namespace KillerPDF.Controls
             if (_currentTool != EditTool.Text) HideTextSettings();
         }
 
-        private void TextBox_LostFocus(object sender, RoutedEventArgs e)
+        private void TextBox_LostFocus(object? sender, RoutedEventArgs e)
         {
             // Don't commit while a resize handle is being dragged (the box temporarily loses focus).
             if (_draggingTextEditHandle) return;
@@ -1196,7 +1196,7 @@ namespace KillerPDF.Controls
             window?.AddHandler(PreviewMouseDownEvent, new MouseButtonEventHandler(Window_PreviewMouseDownWhileEditing), true);
         }
 
-        private void Window_PreviewMouseDownWhileEditing(object sender, MouseButtonEventArgs e)
+        private void Window_PreviewMouseDownWhileEditing(object? sender, MouseButtonEventArgs e)
         {
             if (e.ChangedButton != MouseButton.Left || _activeTextBox is not { } box) return;
             var source = e.OriginalSource as DependencyObject;

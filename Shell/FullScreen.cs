@@ -26,7 +26,7 @@ namespace KillerPDF.Shell
 
         // The footer's full screen button. The footer hides with the rest of the chrome, so the
         // page menu's Full Screen item, F11 and Esc are the ways back.
-        private void FullScreenRailBtn_Click(object sender, RoutedEventArgs e) => ToggleFullScreen();
+        private void FullScreenRailBtn_Click(object? sender, RoutedEventArgs e) => ToggleFullScreen();
 
         // F11 distraction-free mode: hides all chrome (title bar, toolbar, tab strip, sidebar, footer) and
         // grows the window over the whole monitor so just the document pane fills the screen on a dark-gray

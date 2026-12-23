@@ -102,22 +102,22 @@ namespace KillerPDF.Shell
         private void WriteMeasurementsToDocument(string path) => ActiveViewer.WriteMeasurementsToDocument(path);
 
         // ── Bound from MainWindow.xaml - see the class comment, these are load-bearing ───────
-        private void Undo_Click(object sender, RoutedEventArgs e) => ActiveViewer.UndoClickExt(sender, e);
-        private void Redo_Click(object sender, RoutedEventArgs e) => ActiveViewer.RedoClickExt(sender, e);
-        private void ClearAnnotations_Click(object sender, RoutedEventArgs e) => ActiveViewer.ClearAnnotationsClickExt(sender, e);
-        private void ClearAllAnnotations_Click(object sender, RoutedEventArgs e) => ActiveViewer.ClearAllAnnotationsClickExt(sender, e);
-        private void PageJumpBox_KeyDown(object sender, KeyEventArgs e) => ActiveViewer.PageJumpBoxKeyDownExt(sender, e);
-        private void PageJumpBox_GotFocus(object sender, RoutedEventArgs e) => ActiveViewer.PageJumpBoxGotFocusExt(sender, e);
-        private void PageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void Undo_Click(object? sender, RoutedEventArgs e) => ActiveViewer.UndoClickExt(sender, e);
+        private void Redo_Click(object? sender, RoutedEventArgs e) => ActiveViewer.RedoClickExt(sender, e);
+        private void ClearAnnotations_Click(object? sender, RoutedEventArgs e) => ActiveViewer.ClearAnnotationsClickExt(sender, e);
+        private void ClearAllAnnotations_Click(object? sender, RoutedEventArgs e) => ActiveViewer.ClearAllAnnotationsClickExt(sender, e);
+        private void PageJumpBox_KeyDown(object? sender, KeyEventArgs e) => ActiveViewer.PageJumpBoxKeyDownExt(sender, e);
+        private void PageJumpBox_GotFocus(object? sender, RoutedEventArgs e) => ActiveViewer.PageJumpBoxGotFocusExt(sender, e);
+        private void PageList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
         {
             if (!_pageBoxApplying) ActiveViewer.PageListSelectionChangedExt(sender, e);
         }
-        private void ShortcutHelp_Click(object sender, RoutedEventArgs e) => ActiveViewer.ShortcutHelpClickExt(sender, e);
-        private void ShortcutOverlay_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private void ShortcutHelp_Click(object? sender, RoutedEventArgs e) => ActiveViewer.ShortcutHelpClickExt(sender, e);
+        private void ShortcutOverlay_MouseLeftButtonDown(object? sender, MouseButtonEventArgs e)
             => FadeOverlayOut(ShortcutsOverlay);
-        private void ShortcutOverlayCard_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private void ShortcutOverlayCard_MouseLeftButtonDown(object? sender, MouseButtonEventArgs e)
             => e.Handled = true;
-        private void ShortcutOverlayClose_Click(object sender, RoutedEventArgs e)
+        private void ShortcutOverlayClose_Click(object? sender, RoutedEventArgs e)
         {
             e.Handled = true;
             FadeOverlayOut(ShortcutsOverlay);

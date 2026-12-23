@@ -55,7 +55,7 @@ namespace KillerPDF.Shell
             tb.TextChanged += ActiveTextBox_TextChanged;
         }
 
-        private void ActiveTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        private void ActiveTextBox_TextChanged(object? sender, TextChangedEventArgs e)
         {
             if (sender is TextBox tb)
                 ApplyLetterSpacing(tb, tb.Text,

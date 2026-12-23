@@ -23,14 +23,14 @@ namespace KillerPDF.Controls
         // Page selection handler
         // ============================================================
 
-        private void PageList_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        private void PageList_PreviewMouseWheel(object? sender, MouseWheelEventArgs e)
         {
             // Same speed knob as the document viewport (WheelScrollFactor in Zoom.cs).
             Host?.ScrollSidebar(this, -e.Delta * (48.0 / 120.0) * Controls.PdfViewer.WheelScrollFactor);
             e.Handled = true;
         }
 
-        private void PageJumpBox_KeyDown(object sender, KeyEventArgs e)
+        private void PageJumpBox_KeyDown(object? sender, KeyEventArgs e)
         {
             if (e.Key != Key.Enter || !HasReadDocument) return;
             e.Handled = true;
@@ -54,7 +54,7 @@ namespace KillerPDF.Controls
             Keyboard.ClearFocus();
         }
 
-        private void PageJumpBox_GotFocus(object sender, RoutedEventArgs e)
+        private void PageJumpBox_GotFocus(object? sender, RoutedEventArgs e)
         {
             Host?.SelectAllPageJumpText();
         }
@@ -66,7 +66,7 @@ namespace KillerPDF.Controls
         /// the += accumulated direct subscriptions (2026-08-01).</summary>
         private bool _syncingPageList;
 
-        private void PageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void PageList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
         {
             if (_syncingPageList) return;   // programmatic sync, not a user selection
             // The sidebar page list is WINDOW chrome - there is one of it, and BOTH panes attach
@@ -158,30 +158,30 @@ namespace KillerPDF.Controls
             }
         }
 
-        private void ShortcutHelp_Click(object sender, RoutedEventArgs e)
+        private void ShortcutHelp_Click(object? sender, RoutedEventArgs e)
         {
             if (ShortcutsOverlay.Visibility == Visibility.Visible) FadeOverlayOut(ShortcutsOverlay);
             else ShowShortcutsOverlayExclusive();
         }
 
-        private void ShortcutOverlay_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private void ShortcutOverlay_MouseLeftButtonDown(object? sender, MouseButtonEventArgs e)
         {
             // Click on the dim backdrop closes the overlay.
             FadeOverlayOut(ShortcutsOverlay);
         }
 
-        private void ShortcutOverlayCard_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private void ShortcutOverlayCard_MouseLeftButtonDown(object? sender, MouseButtonEventArgs e)
         {
             // Stop the click from bubbling up to the backdrop handler.
             e.Handled = true;
         }
 
-        private void ShortcutOverlayClose_Click(object sender, RoutedEventArgs e)
+        private void ShortcutOverlayClose_Click(object? sender, RoutedEventArgs e)
         {
             FadeOverlayOut(ShortcutsOverlay);
         }
 
-        private void Hyperlink_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+        private void Hyperlink_RequestNavigate(object? sender, System.Windows.Navigation.RequestNavigateEventArgs e)
         {
             Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
             e.Handled = true;

@@ -90,7 +90,7 @@ CUT['Shell/DragDrop.cs'] = [('                        var data = new DataObject(
 LINES['Shell/DragDrop.cs'] = [(re.compile(r'(_pageDragCursor = PageDragCursor\.Create\(.*\);)'), r'\1 BeginPageDrag(payload, restricted, e);'),
     (re.compile(r'if \(item == DependencyProperty\.UnsetValue\) return;'), 'if (item is null) return;'), (re.compile(r'\bGetWindow\(payload'), 'TopLevel.GetTopLevel(payload'),
     (re.compile(r'\bobject item = PageList'), 'object? item = PageList'), (re.compile(r'move = move\.WithX\((Math\.Clamp\(marker.*)\);'), r'move.SetValue(TranslateTransform.XProperty, \1);'),
-    (re.compile(r'PageList_Drop\(object sender, DragEventArgs e\)'), 'MovePagesTo(int[] fromIndices, int insertionIndex)'),
+    (re.compile(r'PageList_Drop\(object\? sender, DragEventArgs e\)'), 'MovePagesTo(int[] fromIndices, int insertionIndex)'),
     (re.compile(r'_doc is null \|\| !e\.Data\.GetDataPresent\(typeof\(int\[\]\)\)'), '_doc is null'), (re.compile(r'^\s*int\[\] fromIndices = .*'), '')]
 LINES['Shell/ThumbnailBoxSelection.cs'] = [(re.compile(r'\bSelector\.SelectionChangedEvent'), 'Avalonia.Controls.Primitives.SelectingItemsControl.SelectionChangedEvent')]
 LINES['Controls/ColumnFlowPanel.cs'] = [(re.compile(r'\bInternalChildren\b'), 'Children')]

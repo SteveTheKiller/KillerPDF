@@ -815,7 +815,7 @@ namespace KillerPDF.Shell
             SelectAnnotation(p, AnnotBounds(p));
         }
 
-        private void PageList_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
+        private void PageList_MouseRightButtonUp(object? sender, MouseButtonEventArgs e)
         {
             // Did the click land on a thumbnail, or the empty area below the list? Page-specific actions
             // (rotate, move, delete) only make sense on a thumbnail; the empty area gets the page-agnostic
@@ -885,7 +885,7 @@ namespace KillerPDF.Shell
         // handler above marks its clicks handled, so they never double up; the outline TREE is
         // ceded entirely, because its bookmark menu opens on Preview mouse DOWN and does not mark
         // the Up handled - without the guard this would open a second menu over it.
-        private void SidebarArea_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
+        private void SidebarArea_MouseRightButtonUp(object? sender, MouseButtonEventArgs e)
         {
             Button? railButton = null;
             bool rail = false;
@@ -931,7 +931,7 @@ namespace KillerPDF.Shell
                         }
             }
             AppendSidebarSideSection(menu);
-            menu.PlacementTarget = (FrameworkElement)sender;
+            menu.PlacementTarget = (FrameworkElement?)sender;
             menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
             menu.IsOpen = true;
             e.Handled = true;
@@ -1078,7 +1078,7 @@ namespace KillerPDF.Shell
         // Opens the page-agnostic menu for a right-click on the gray area around the page (the document
         // pane background). Wired in code so right-clicking outside the page is no longer a dead spot.
         // internal: PdfViewer's XAML binds this and forwards to it.
-        internal void DocPaneBackground_RightClick(object sender, MouseButtonEventArgs e)
+        internal void DocPaneBackground_RightClick(object? sender, MouseButtonEventArgs e)
         {
             if (_doc is null) return;
             // Only when the click really hit the background, not a page tile (those have their own menu).
@@ -1087,7 +1087,7 @@ namespace KillerPDF.Shell
                     if (n is Canvas) return;
             var menu = MakeThemedMenu();
             FillPageAgnosticMenu(menu);
-            menu.PlacementTarget = (UIElement)sender;
+            menu.PlacementTarget = (UIElement?)sender;
             menu.IsOpen = true;
             e.Handled = true;
         }

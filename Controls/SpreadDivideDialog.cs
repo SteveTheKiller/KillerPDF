@@ -27,7 +27,7 @@ internal sealed class SpreadDivideDialog : Window
 
     internal bool Confirmed { get; private set; }
     internal PdfSpreadDivisionDirection Direction { get; private set; } = PdfSpreadDivisionDirection.Vertical;
-    internal double Position => _position;
+    internal double DivisionPosition => _position;
     internal DivideScope Scope { get; private set; } = DivideScope.CurrentPage;
 
     internal SpreadDivideDialog(Window owner, BitmapSource? preview, int selectedCount, int pageCount)

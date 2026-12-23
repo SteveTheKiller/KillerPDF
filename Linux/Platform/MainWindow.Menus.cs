@@ -36,7 +36,7 @@ public sealed partial class MainWindow
     }
 
     // ---- What the viewer asks for ----
-    void IViewerHost.ViewerBackgroundRightClick(object sender, System.Windows.Input.MouseButtonEventArgs e) => DocPaneBackground_RightClick(sender, e);
+    void IViewerHost.ViewerBackgroundRightClick(object? sender, System.Windows.Input.MouseButtonEventArgs e) => DocPaneBackground_RightClick(sender, e);
     ContextMenu IViewerHost.MakeThemedMenu() => MakeThemedMenu();
     MenuItem IViewerHost.MakeMenuItem(string header, RoutedEventHandler click, string? gesture, string? glyph) => MakeMenuItem(header, click, gesture, glyph);
     void IViewerHost.FillCardMenu(ContextMenu menu, int columns, IReadOnlyList<ViewerCardTile> tiles) => AddCard(menu, [.. tiles.Select(ToCardTile)], columns);

@@ -13,7 +13,7 @@ namespace KillerPDF;
 internal sealed class FieldBorderDialog : Window
 {
     private static readonly double[] Widths = [0, 0.5, 1, 1.5, 2, 3, 4];
-    private static readonly (PdfFormFieldBorderStyle Style, string Key)[] Styles =
+    private static readonly (PdfFormFieldBorderStyle Style, string Key)[] BorderStyles =
     [
         (PdfFormFieldBorderStyle.Solid, "Str_FieldBorder_Solid"),
         (PdfFormFieldBorderStyle.Dashed, "Str_FieldBorder_Dashed"),
@@ -118,9 +118,9 @@ internal sealed class FieldBorderDialog : Window
         body.Children.Add(UiKit.GroupLabel(L("Str_FieldBorder_Style")));
         _style = new ComboBox { Margin = new Thickness(0, 3, 0, 12) };
         if (owner.TryFindResource("DarkComboBox") is Style styleComboStyle) _style.Style = styleComboStyle;
-        foreach ((PdfFormFieldBorderStyle option, string key) in Styles)
+        foreach ((PdfFormFieldBorderStyle option, string key) in BorderStyles)
             _style.Items.Add(new StyleChoice(L(key), option));
-        _style.SelectedIndex = hasBorder ? Array.FindIndex(Styles, entry => entry.Style == style) : 0;
+        _style.SelectedIndex = hasBorder ? Array.FindIndex(BorderStyles, entry => entry.Style == style) : 0;
         if (_style.SelectedIndex < 0) _style.SelectedIndex = 0;
         _style.SelectionChanged += (_, _) => UpdatePreview();
         System.Windows.Automation.AutomationProperties.SetName(_style, L("Str_FieldBorder_Style"));

@@ -388,7 +388,7 @@ public class SharedDataGrid : Avalonia.Controls.DataGrid
     }
     /// <summary>The rows as shown: filtered and sorted.</summary>
     public ListCollectionView Items { get; private set; } = new(Array.Empty<object>());
-    public object? CurrentItem { get => SelectedItem; set { if (value != null && !SelectedItems.Contains(value)) SelectedItem = value; } }
+    public new object? CurrentItem { get => SelectedItem; set { if (value != null && !SelectedItems.Contains(value)) SelectedItem = value; } }
     public void UnselectAll() { if (SelectionMode == DataGridSelectionMode.Single) SelectedItem = null; else SelectedItems.Clear(); }
     public RowFinder ItemContainerGenerator => new(this);
     public new ContextMenu? ContextMenu { get => (ContextMenu?)base.ContextMenu; set => base.ContextMenu = value; }
@@ -452,8 +452,9 @@ public sealed class FigureContext(Avalonia.Media.StreamGeometryContext ctx) : ID
 public enum BitmapScalingMode { NearestNeighbor, HighQuality }
 public readonly record struct Int32Rect(int X, int Y, int Width, int Height) { public static Int32Rect Empty => default; }
 public enum PixelFormats { Bgra32, Pbgra32, Bgr32, Rgb24, Gray8, Other }
-public sealed class WriteableBitmap(int width, int height, double dpiX, double dpiY, PixelFormats format, object? palette)
+public sealed class WriteableBitmap(int width, int height, double dpiX, double dpiY, PixelFormats format)
 {
+    public WriteableBitmap(int width, int height, double dpiX, double dpiY, PixelFormats format, object? _) : this(width, height, dpiX, dpiY, format) { }
     private Avalonia.Media.Imaging.WriteableBitmap Make(bool solid) => new(new PixelSize(width, height), new Avalonia.Vector(dpiX, dpiY), Avalonia.Platform.PixelFormats.Bgra8888,
         solid ? Avalonia.Platform.AlphaFormat.Opaque : format == PixelFormats.Pbgra32 ? Avalonia.Platform.AlphaFormat.Premul : Avalonia.Platform.AlphaFormat.Unpremul);
     // Made on first use: pixels that fill it and have no see-through part make a solid picture, which draws much faster.

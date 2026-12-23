@@ -30,8 +30,8 @@ public partial class MainWindow
         NextPageBtn.IsEnabled = visible && ActiveViewer!.CanNavigatePageStep(1);
     }
 
-    private void PreviousPage_Click(object sender, RoutedEventArgs e) => NavigatePageStep(-1);
-    private void NextPage_Click(object sender, RoutedEventArgs e) => NavigatePageStep(1);
+    private void PreviousPage_Click(object? sender, RoutedEventArgs e) => NavigatePageStep(-1);
+    private void NextPage_Click(object? sender, RoutedEventArgs e) => NavigatePageStep(1);
 
     private void SetPageNavigationTip(Button button, string labelKey, string cap)
     {

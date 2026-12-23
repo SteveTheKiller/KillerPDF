@@ -909,7 +909,7 @@ namespace KillerPDF.Shell
 
         // Mouse back / forward buttons (XButton1 / XButton2) retrace the same history, like a
         // browser. Registered on the window in the MainWindow constructor.
-        private void NavHistory_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        private void NavHistory_PreviewMouseDown(object? sender, MouseButtonEventArgs e)
         {
             if (e.ChangedButton == MouseButton.XButton1)      { NavHistoryGo(back: true);  e.Handled = true; }
             else if (e.ChangedButton == MouseButton.XButton2) { NavHistoryGo(back: false); e.Handled = true; }
@@ -1107,7 +1107,7 @@ namespace KillerPDF.Shell
         }
 
         // Opens the online help / how-to page in the user's default browser.
-        private void OnlineHelp_Click(object sender, RoutedEventArgs e)
+        private void OnlineHelp_Click(object? sender, RoutedEventArgs e)
         {
             try { Process.Start(new ProcessStartInfo("https://killerpdf.net/help.html#shortcuts") { UseShellExecute = true }); }
             catch { }

@@ -38,11 +38,11 @@ namespace KillerPDF.Shell
 
         private enum CommentsFilter { All, Comments, Measurements }
 
-        private void SidebarCommentsTab_Click(object sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Comments);
-        private void SidebarAttachmentsTab_Click(object sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Attachments);
-        private void SidebarLayersTab_Click(object sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Layers);
-        private void SidebarSignaturesTab_Click(object sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Signatures);
-        private void SidebarDocumentToolsTab_Click(object sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.DocumentTools);
+        private void SidebarCommentsTab_Click(object? sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Comments);
+        private void SidebarAttachmentsTab_Click(object? sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Attachments);
+        private void SidebarLayersTab_Click(object? sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Layers);
+        private void SidebarSignaturesTab_Click(object? sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.Signatures);
+        private void SidebarDocumentToolsTab_Click(object? sender, RoutedEventArgs e) => OpenSidebarPanel(SidebarPanel.DocumentTools);
 
         /// <summary>
         /// A rail panel button: shows that panel, opening the sidebar when it is closed. The open
@@ -187,7 +187,7 @@ namespace KillerPDF.Shell
             ScheduleToolbarAvailabilityRefresh();
         }
 
-        private void SidebarPanelEdit_Click(object sender, RoutedEventArgs e)
+        private void SidebarPanelEdit_Click(object? sender, RoutedEventArgs e)
         {
             switch (_sidebarPanel)
             {
@@ -479,7 +479,7 @@ namespace KillerPDF.Shell
             return flat.Length <= length ? flat : flat[..(length - 1)].TrimEnd() + "\u2026";
         }
 
-        private void SidebarPanelTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+        private void SidebarPanelTree_SelectedItemChanged(object? sender, RoutedPropertyChangedEventArgs<object> e)
         {
             if (e.NewValue is not TreeViewItem { Tag: { } tag } || _doc is null) return;
             switch (tag)
@@ -499,7 +499,7 @@ namespace KillerPDF.Shell
             }
         }
 
-        private void SidebarPanelTree_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        private void SidebarPanelTree_MouseDoubleClick(object? sender, MouseButtonEventArgs e)
         {
             if (_sidebarPanelTree?.SelectedItem is not TreeViewItem { Tag: { } tag }) return;
             switch (tag)

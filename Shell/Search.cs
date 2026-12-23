@@ -75,7 +75,7 @@ namespace KillerPDF.Shell
         bool ISearchHost.IsCovered(int pageIdx, double left, double bottom, double right, double top)
             => ActiveViewer.IsPdfRectCovered(pageIdx, left, bottom, right, top);
 
-        private void Search_Click(object sender, RoutedEventArgs e) => ToggleSearchBar();
+        private void Search_Click(object? sender, RoutedEventArgs e) => ToggleSearchBar();
 
         private void ToggleSearchBar()
         {
@@ -377,7 +377,7 @@ namespace KillerPDF.Shell
             ClearSearchHighlights();
         }
 
-        private void SearchBox_KeyDown(object sender, KeyEventArgs e)
+        private void SearchBox_KeyDown(object? sender, KeyEventArgs e)
         {
             if (TrySearchOptionKey(e)) return;
             if (e.Key == Key.Escape)
@@ -397,7 +397,7 @@ namespace KillerPDF.Shell
 
         private System.Windows.Threading.DispatcherTimer? _searchDebounce;
 
-        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        private void SearchBox_TextChanged(object? sender, TextChangedEventArgs e)
         {
             // The text moved on, so a search still running is for something no longer asked.
             Search.CancelPending();
@@ -488,7 +488,7 @@ namespace KillerPDF.Shell
         }
 
         // Enter replaces the current match, Ctrl+Alt+Enter replaces them all.
-        private void ReplaceBox_KeyDown(object sender, KeyEventArgs e)
+        private void ReplaceBox_KeyDown(object? sender, KeyEventArgs e)
         {
             if (TrySearchOptionKey(e)) return;
             if (e.Key == Key.Escape)

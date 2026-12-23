@@ -360,13 +360,13 @@ namespace KillerPDF.Controls
 
         private bool _inTabResize;
 
-        private void TabStripBorder_SizeChanged(object sender, SizeChangedEventArgs e) => TabBarResized();
+        private void TabStripBorder_SizeChanged(object? sender, SizeChangedEventArgs e) => TabBarResized();
 
         /// <summary>The chevron lists only tabs collapsed out of this pane's strip.</summary>
         /// <remarks>
         /// Built on each open rather than kept because titles change on every save and load.
         /// </remarks>
-        private void TabOverflow_Click(object sender, RoutedEventArgs e)
+        private void TabOverflow_Click(object? sender, RoutedEventArgs e)
         {
             var menu = MakeThemedMenu();
             foreach (var t in _sessions)
@@ -485,7 +485,7 @@ namespace KillerPDF.Controls
         // ════════════════════════════════════════════════════════════════════════════════════════
         // Left-click switches on mouse-UP, so a press can begin a drag without switching first.
 
-        private void Tab_MouseDown(object sender, MouseButtonEventArgs e)
+        private void Tab_MouseDown(object? sender, MouseButtonEventArgs e)
         {
             if (sender is not FrameworkElement fe || fe.DataContext is not DocumentSession s) return;
             if (e.ChangedButton == MouseButton.Middle) { e.Handled = true; CloseTab(s); }
@@ -497,7 +497,7 @@ namespace KillerPDF.Controls
             if (Services.ClosedTabs.Take() is { } path) OpenInNewTab(path);
         }
 
-        private void Tab_RightClick(object sender, MouseButtonEventArgs e)
+        private void Tab_RightClick(object? sender, MouseButtonEventArgs e)
         {
             if (sender is not FrameworkElement fe || fe.DataContext is not DocumentSession s) return;
             if (Host is not { } host) return;
@@ -547,7 +547,7 @@ namespace KillerPDF.Controls
             });
         }
 
-        private void CloseTab_Click(object sender, RoutedEventArgs e)
+        private void CloseTab_Click(object? sender, RoutedEventArgs e)
         {
             if (sender is Button b && b.Tag is DocumentSession s) CloseTab(s);
         }
@@ -633,7 +633,7 @@ namespace KillerPDF.Controls
                 }
         }
 
-        private void Tab_DragDown(object sender, MouseButtonEventArgs e)
+        private void Tab_DragDown(object? sender, MouseButtonEventArgs e)
         {
             if (sender is not FrameworkElement bd || bd.DataContext is not DocumentSession s) return;
             if (InsideButton(e.OriginalSource)) return;   // the close x handles its own click
@@ -648,7 +648,7 @@ namespace KillerPDF.Controls
             e.Handled = true;
         }
 
-        private void Tab_DragMove(object sender, MouseEventArgs e)
+        private void Tab_DragMove(object? sender, MouseEventArgs e)
         {
             if (sender is not FrameworkElement bd || !bd.IsMouseCaptured || _tabDragSession is null) return;
             var cont = TabContainer(_tabDragSession);
@@ -699,7 +699,7 @@ namespace KillerPDF.Controls
             SetTabOffsetX(dragged, renderLeft - slot.X);
         }
 
-        private void Tab_DragUp(object sender, MouseButtonEventArgs e)
+        private void Tab_DragUp(object? sender, MouseButtonEventArgs e)
         {
             if (sender is not FrameworkElement bd || !bd.IsMouseCaptured) return;
             bd.ReleaseMouseCapture();

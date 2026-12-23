@@ -35,7 +35,7 @@ public partial class MainWindow
     private ComparisonViewState _comparisonPreviousLeftView;
     private ComparisonViewState _comparisonPreviousRightView;
 
-    private void ComparePdf_Click(object sender, RoutedEventArgs e)
+    private void ComparePdf_Click(object? sender, RoutedEventArgs e)
     {
         if (_comparisonActive)
         {
@@ -247,13 +247,13 @@ public partial class MainWindow
         ContentPane.UpdateLayout();
     }
 
-    private void ComparisonClose_Click(object sender, RoutedEventArgs e)
+    private void ComparisonClose_Click(object? sender, RoutedEventArgs e)
         => EndComparison(closeSplit: true);
 
-    private void ComparisonPreviousDifference_Click(object sender, RoutedEventArgs e)
+    private void ComparisonPreviousDifference_Click(object? sender, RoutedEventArgs e)
         => CycleComparisonRegion(-1);
 
-    private void ComparisonNextDifference_Click(object sender, RoutedEventArgs e)
+    private void ComparisonNextDifference_Click(object? sender, RoutedEventArgs e)
         => CycleComparisonRegion(1);
 
     private void CycleComparisonRegion(int direction)
@@ -289,7 +289,7 @@ public partial class MainWindow
         ComparisonRegionText.Text = regions.Count > 0 ? $"0/{regions.Count}" : string.Empty;
     }
 
-    private async void ComparisonDetails_Click(object sender, RoutedEventArgs e)
+    private async void ComparisonDetails_Click(object? sender, RoutedEventArgs e)
     {
         if (!_comparisonActive || _comparisonLeftPath is null || _comparisonRightPath is null) return;
         if (_comparisonReport is null)

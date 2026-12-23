@@ -525,7 +525,7 @@ internal sealed class TextStampPickDialog : Window
     }
 
     private string Text() => TextStampTokens.Resolve(_template.Text, _now,
-        _choices.ToDictionary(choice => choice.Variable.Name, choice => choice.Combo.Text, StringComparer.Ordinal));
+        _choices.ToDictionary(choice => choice.Variable.Name, choice => choice.Combo.Text ?? "", StringComparer.Ordinal));
 
     private void Refresh() => _preview.Content = TextStampPreview.Build(_template, Text());
 }

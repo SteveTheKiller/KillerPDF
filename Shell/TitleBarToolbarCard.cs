@@ -16,7 +16,7 @@ namespace KillerPDF.Shell
     // the toolbar back. KillerShot's title bar card, brought over (Steve 2026-11-28).
     public partial class MainWindow
     {
-        private void TitleToolbarBtn_Click(object sender, RoutedEventArgs e)
+        private void TitleToolbarBtn_Click(object? sender, RoutedEventArgs e)
         {
             var menu = BuildTitleBarToolbarCard();
             FlyoutPlacement.AttachBelowRight(menu, TitleToolbarBtn);

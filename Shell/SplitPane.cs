@@ -209,7 +209,7 @@ namespace KillerPDF.Shell
         }
 
         /// <summary>Sidebar rail button, same action as F10.</summary>
-        private void SplitPaneRailBtn_Click(object sender, RoutedEventArgs e) => ToggleSplit();
+        private void SplitPaneRailBtn_Click(object? sender, RoutedEventArgs e) => ToggleSplit();
 
         /// <summary>Light the rail button while the split is open, the same tell the night-mode
         /// moon beside it uses.</summary>
@@ -736,7 +736,7 @@ namespace KillerPDF.Shell
         // One boundary, two handles: whichever you grab is the pane you are sizing. Both resolve to
         // pane A's width - B is the star and takes the remainder - so they cannot disagree.
 
-        private void SplitHandle_MouseDown(object sender, MouseButtonEventArgs e)
+        private void SplitHandle_MouseDown(object? sender, MouseButtonEventArgs e)
         {
             if (!_isSplit || sender is not Border h) return;
             _draggingSplit        = true;
@@ -746,7 +746,7 @@ namespace KillerPDF.Shell
             e.Handled = true;
         }
 
-        private void SplitHandle_MouseMove(object sender, MouseEventArgs e)
+        private void SplitHandle_MouseMove(object? sender, MouseEventArgs e)
         {
             if (!_draggingSplit || sender is not Border h || !h.IsMouseCaptured) return;
 
@@ -794,10 +794,10 @@ namespace KillerPDF.Shell
         /// <summary>Anything at all that takes capture away mid-drag - an alt-tab, a system move,
         /// another control grabbing it - has to leave the drag state consistent, or the next click
         /// is swallowed by a drag that thinks it is still running.</summary>
-        private void SplitHandle_LostMouseCapture(object sender, MouseEventArgs e)
+        private void SplitHandle_LostMouseCapture(object? sender, MouseEventArgs e)
             => _draggingSplit = false;
 
-        private void SplitHandle_MouseUp(object sender, MouseButtonEventArgs e)
+        private void SplitHandle_MouseUp(object? sender, MouseButtonEventArgs e)
         {
             EndSplitDrag(sender as Border);
             e.Handled = true;

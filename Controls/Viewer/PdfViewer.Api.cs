@@ -196,11 +196,11 @@ namespace KillerPDF.Controls
         internal void PushUndoExt(UndoEntry entry) => PushUndo(entry);
         internal void PushPageSnapshotUndoExt(int pageIdx) => PushPageSnapshotUndo(pageIdx);
         internal void PushPagesSnapshotUndoExt(IEnumerable<int> pages) => PushPagesSnapshotUndo(pages);
-        internal void UndoClickExt(object sender, RoutedEventArgs e) => Undo_Click(sender, e);
-        internal void RedoClickExt(object sender, RoutedEventArgs e) => Redo_Click(sender, e);
-        internal void ClearAnnotationsClickExt(object sender, RoutedEventArgs e) => ClearAnnotations_Click(sender, e);
+        internal void UndoClickExt(object? sender, RoutedEventArgs e) => Undo_Click(sender, e);
+        internal void RedoClickExt(object? sender, RoutedEventArgs e) => Redo_Click(sender, e);
+        internal void ClearAnnotationsClickExt(object? sender, RoutedEventArgs e) => ClearAnnotations_Click(sender, e);
         internal void ClearPageAnnotationsExt(int pageIdx) => ClearPageAnnotations(pageIdx);
-        internal void ClearAllAnnotationsClickExt(object sender, RoutedEventArgs e) => ClearAllAnnotations_Click(sender, e);
+        internal void ClearAllAnnotationsClickExt(object? sender, RoutedEventArgs e) => ClearAllAnnotations_Click(sender, e);
 
         // ── Text editing ─────────────────────────────────────────────────────────────────────
         internal void CommitActiveTextBoxExt() => CommitActiveTextBox();
@@ -395,8 +395,8 @@ namespace KillerPDF.Controls
         // WPF resolves Click="X" against the XAML root's code-behind, which is still MainWindow, so
         // these keep working only because MainWindowViewerStubs.cs re-declares each name and points
         // it here. Moving them without that would throw XamlParseException at startup.
-        internal void PageJumpBoxKeyDownExt(object sender, KeyEventArgs e) => PageJumpBox_KeyDown(sender, e);
-        internal void PageJumpBoxGotFocusExt(object sender, RoutedEventArgs e) => PageJumpBox_GotFocus(sender, e);
+        internal void PageJumpBoxKeyDownExt(object? sender, KeyEventArgs e) => PageJumpBox_KeyDown(sender, e);
+        internal void PageJumpBoxGotFocusExt(object? sender, RoutedEventArgs e) => PageJumpBox_GotFocus(sender, e);
         internal void FocusReadingSurfaceFromPointer(object? source)
         {
             if (source is DependencyObject pressed)
@@ -426,16 +426,16 @@ namespace KillerPDF.Controls
             if (!screenReader || DocSurfacePad.Source is null || !DocSurfacePad.Focus())
                 PagePreviewPanel.Focus();
         }
-        internal void PageListSelectionChangedExt(object sender, SelectionChangedEventArgs e)
+        internal void PageListSelectionChangedExt(object? sender, SelectionChangedEventArgs e)
             => PageList_SelectionChanged(sender, e);
-        internal void ShortcutHelpClickExt(object sender, RoutedEventArgs e) => ShortcutHelp_Click(sender, e);
-        internal void ShortcutOverlayMouseDownExt(object sender, MouseButtonEventArgs e)
+        internal void ShortcutHelpClickExt(object? sender, RoutedEventArgs e) => ShortcutHelp_Click(sender, e);
+        internal void ShortcutOverlayMouseDownExt(object? sender, MouseButtonEventArgs e)
             => ShortcutOverlay_MouseLeftButtonDown(sender, e);
-        internal void ShortcutOverlayCardMouseDownExt(object sender, MouseButtonEventArgs e)
+        internal void ShortcutOverlayCardMouseDownExt(object? sender, MouseButtonEventArgs e)
             => ShortcutOverlayCard_MouseLeftButtonDown(sender, e);
-        internal void ShortcutOverlayCloseClickExt(object sender, RoutedEventArgs e)
+        internal void ShortcutOverlayCloseClickExt(object? sender, RoutedEventArgs e)
             => ShortcutOverlayClose_Click(sender, e);
-        internal void HyperlinkRequestNavigateExt(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+        internal void HyperlinkRequestNavigateExt(object? sender, System.Windows.Navigation.RequestNavigateEventArgs e)
             => Hyperlink_RequestNavigate(sender, e);
     }
 

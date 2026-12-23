@@ -1287,7 +1287,7 @@ namespace KillerPDF.Controls
             return null;
         }
 
-        internal void Canvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        internal void Canvas_MouseLeftButtonDown(object? sender, MouseButtonEventArgs e)
         {
             HideCommentTip();
             if (_currentTool == EditTool.Pan) return;
@@ -1938,14 +1938,14 @@ namespace KillerPDF.Controls
 
         // The pointer left a page surface: drop the brush cursor so it doesn't hang frozen at the page
         // edge (MouseMove stops firing off-canvas, so it can't clear itself there).
-        internal void Canvas_MouseLeave(object sender, MouseEventArgs e)
+        internal void Canvas_MouseLeave(object? sender, MouseEventArgs e)
         {
             HideBrushPreview();
             ShowLinkHoverStatus(null);   // restore the status bar when the pointer leaves the page
             HideCommentTip();
         }
 
-        internal void Canvas_MouseMove(object sender, MouseEventArgs e)
+        internal void Canvas_MouseMove(object? sender, MouseEventArgs e)
         {
             if (MoveSourceImageDrag(e) || MoveSourceTextDrag(e)) { e.Handled = true; return; }
             // Don't interfere with mouse interaction inside form field overlays.
@@ -2344,7 +2344,7 @@ namespace KillerPDF.Controls
             }
         }
 
-        internal void Canvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        internal void Canvas_MouseLeftButtonUp(object? sender, MouseButtonEventArgs e)
         {
             if (FinishSourceImageDrag() || FinishSourceTextDrag()) { e.Handled = true; return; }
             // Don't process release events that originate inside the crop confirm bar.
@@ -3218,7 +3218,7 @@ namespace KillerPDF.Controls
                 PushUndo(new UndoEntry(UndoKind.PageSnapshot, WasDirty: _isDirty, AnnotSnapshot: snap));
         }
 
-        private void Undo_Click(object sender, RoutedEventArgs e)
+        private void Undo_Click(object? sender, RoutedEventArgs e)
         {
             // Commit any in-progress text box first so its annotation is on the undo stack and the
             // order is deterministic. Otherwise the text box commits asynchronously (LostFocus fires
@@ -3246,7 +3246,7 @@ namespace KillerPDF.Controls
 
         /// <summary>Redo (Ctrl+Y / Ctrl+Shift+Z): re-applies the last undone action. Any new edit
         /// clears the redo stack (see PushUndo), so redo only chains directly after undos.</summary>
-        private void Redo_Click(object sender, RoutedEventArgs e)
+        private void Redo_Click(object? sender, RoutedEventArgs e)
         {
             if (_activeTextBox is not null)
                 CommitActiveTextBox();
@@ -3516,7 +3516,7 @@ namespace KillerPDF.Controls
         }
 
         // "Clear Page Annotations" on the current page.
-        private void ClearAnnotations_Click(object sender, RoutedEventArgs e) => ClearPageAnnotations(_currentPage);
+        private void ClearAnnotations_Click(object? sender, RoutedEventArgs e) => ClearPageAnnotations(_currentPage);
 
         // Removes the annotations on one page as a single undo. The page menu passes the page that was
         // right-clicked, which in a multi-page view need not be the current one.
@@ -3542,7 +3542,7 @@ namespace KillerPDF.Controls
         }
 
         // Toolbar "Clear All Annotations": removes annotations across the whole document in one undo.
-        private void ClearAllAnnotations_Click(object sender, RoutedEventArgs e)
+        private void ClearAllAnnotations_Click(object? sender, RoutedEventArgs e)
         {
             if (_doc is null) return;
             if (_activeTextBox is not null) CommitActiveTextBox();

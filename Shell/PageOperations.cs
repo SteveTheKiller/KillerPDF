@@ -84,7 +84,7 @@ namespace KillerPDF.Shell
             }
         }
 
-        private async void Split_Click(object sender, RoutedEventArgs e)
+        private async void Split_Click(object? sender, RoutedEventArgs e)
         {
             if (_doc is null || _currentFile is null) { KillerDialog.Show(this, Loc("Str_Msg_OpenFirst")); return; }
             if (!EnsureMayWrite(PdfOutput.Printable)) return;
@@ -189,7 +189,7 @@ namespace KillerPDF.Shell
             }
         }
 
-        private void Delete_Click(object sender, RoutedEventArgs e) => DeletePages(null);
+        private void Delete_Click(object? sender, RoutedEventArgs e) => DeletePages(null);
 
         /// <summary>Delete Pages, prefilled with one page (a page's own menu) or else the sidebar selection.</summary>
         private void DeletePages(int? page)
@@ -262,7 +262,7 @@ namespace KillerPDF.Shell
                 : (Math.Clamp(_currentPage, 0, Math.Max(0, pageCount - 1)) + 1).ToString(System.Globalization.CultureInfo.CurrentCulture);
         }
 
-        private void InsertBlankPage_Click(object sender, RoutedEventArgs e) => InsertBlankPage(null);
+        private void InsertBlankPage_Click(object? sender, RoutedEventArgs e) => InsertBlankPage(null);
 
         /// <summary>Inserts a blank page after the given page (a page card), or else after the sidebar selection.</summary>
         private void InsertBlankPage(int? after)
@@ -348,10 +348,10 @@ namespace KillerPDF.Shell
             }
         }
 
-        private void MoveUp_Click(object sender, RoutedEventArgs e)
+        private void MoveUp_Click(object? sender, RoutedEventArgs e)
             => MoveSelectedPage(-1);
 
-        private void MoveDown_Click(object sender, RoutedEventArgs e)
+        private void MoveDown_Click(object? sender, RoutedEventArgs e)
             => MoveSelectedPage(1);
 
         private void MoveSelectedPage(int delta)

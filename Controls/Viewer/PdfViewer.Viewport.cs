@@ -293,7 +293,7 @@ namespace KillerPDF.Controls
             _pageBadgeTimer.Start();
         }
 
-        private void PagePreviewPanel_ScrollChanged(object sender, ScrollChangedEventArgs e)
+        private void PagePreviewPanel_ScrollChanged(object? sender, ScrollChangedEventArgs e)
         {
             // ScrollChanged bubbles from nested form controls. Only movement of the document
             // viewport is page navigation or a reason to rebuild document chrome.
@@ -2633,8 +2633,8 @@ namespace KillerPDF.Controls
                 SetStatus(string.Format(Loc("Str_PageOf"), _currentPage + 1, ReadPageTotal) + $" - {DisplayZoomPct():F0}%");
         }
 
-        internal void ZoomIn_Click(object sender, RoutedEventArgs e) => StepZoomByUser(zoomIn: true);
-        internal void ZoomOut_Click(object sender, RoutedEventArgs e) => StepZoomByUser(zoomIn: false);
+        internal void ZoomIn_Click(object? sender, RoutedEventArgs e) => StepZoomByUser(zoomIn: true);
+        internal void ZoomOut_Click(object? sender, RoutedEventArgs e) => StepZoomByUser(zoomIn: false);
 
         /// <summary>
         /// One zoom step the user asked for (toolbar, menu or keyboard). It marks viewport intent,
@@ -2674,7 +2674,7 @@ namespace KillerPDF.Controls
             finally { _syncingZoomBox = false; }
         }
 
-        internal void ZoomBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        internal void ZoomBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
         {
             if (_syncingZoomBox) return;   // programmatic sync, not a user pick
             // Belt and braces beside the routing fix in MainWindowViewerBridge: this pane's zoom
@@ -2950,7 +2950,7 @@ namespace KillerPDF.Controls
         // size, which raises this again - with the zoom being swapped underneath it the fit never
         // converges and the app locks up before it can paint. An unfocused pane simply sits the
         // fit out; it re-fits from ReapplyGridOrFit when the drag or the split settles.
-        internal void PagePreviewPanel_SizeChanged(object sender, SizeChangedEventArgs e)
+        internal void PagePreviewPanel_SizeChanged(object? sender, SizeChangedEventArgs e)
         {
             if (Host != null && !Host.IsViewerFocused(this))
             {

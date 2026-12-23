@@ -92,13 +92,13 @@ namespace KillerPDF.Shell
         private int _gridColumns { get => ActiveViewer.GridColumns; set => ActiveViewer.GridColumns = value; }
 
         private void BuildPrimaryTile() => ActiveViewer.BuildPrimaryTile();
-        private void PagePreviewPanel_SizeChanged(object sender, SizeChangedEventArgs e)
+        private void PagePreviewPanel_SizeChanged(object? sender, SizeChangedEventArgs e)
             => ActiveViewer.PagePreviewPanel_SizeChanged(sender, e);
 
         // Bound from MainWindow.xaml (the zoom toolbar stays on the window) and from
         // ContextMenu.cs, so these three cannot simply live on the control.
-        private void ZoomIn_Click(object sender, RoutedEventArgs e) => ActiveViewer.ZoomIn_Click(sender, e);
-        private void ZoomOut_Click(object sender, RoutedEventArgs e) => ActiveViewer.ZoomOut_Click(sender, e);
+        private void ZoomIn_Click(object? sender, RoutedEventArgs e) => ActiveViewer.ZoomIn_Click(sender, e);
+        private void ZoomOut_Click(object? sender, RoutedEventArgs e) => ActiveViewer.ZoomOut_Click(sender, e);
 
         // ACTIVEVIEWER, like every other stub in this file - this one said `Viewer` (pane A,
         // hardcoded) and was the split's cross-zoom bug: FocusPane(B) -> SyncZoomBox writes the
@@ -110,12 +110,12 @@ namespace KillerPDF.Shell
         // InitSplitPanes runs after it, so the `?.` no-ops the mid-parse fire exactly like the old
         // `_zoomBox?.SelectedItem` guard did. Click handlers do not need this - a click cannot
         // happen mid-parse.
-        private void ZoomBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void ZoomBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
             => ActiveViewer?.ZoomBox_SelectionChanged(sender, e);
 
         // Wheel over the zoom dropdown nudges the zoom like Ctrl+scroll. Null-conditional for the
         // same mid-parse reason as SelectionChanged above.
-        private void ZoomBox_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        private void ZoomBox_PreviewMouseWheel(object? sender, MouseWheelEventArgs e)
             => ActiveViewer?.ZoomBoxWheel(e);
     }
 }

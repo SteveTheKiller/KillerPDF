@@ -200,7 +200,7 @@ namespace KillerPDF.Shell
             }
         }
 
-        private void SidebarToggle_Click(object sender, RoutedEventArgs e)
+        private void SidebarToggle_Click(object? sender, RoutedEventArgs e)
         {
             // A toggle from the USER makes the state deliberate: a closed sidebar then stays
             // closed until the user opens it - SyncSidebarToDocState may only undo its own
@@ -338,7 +338,7 @@ namespace KillerPDF.Shell
         // Drives the splitter drag. While opening from the strip, reveal the list only once it's past the
         // readable minimum. Once open, pulling the mouse well past the minimum closes the sidebar (the
         // MinWidth clamp already stops the column from ever shrinking below the readable floor).
-        private void OnSidebarSplitterMove(object sender, System.Windows.Input.MouseEventArgs e)
+        private void OnSidebarSplitterMove(object? sender, System.Windows.Input.MouseEventArgs e)
         {
             if (_sidebarCollapsed || e.LeftButton != System.Windows.Input.MouseButtonState.Pressed) return;
             if (_sidebarDragOpening)

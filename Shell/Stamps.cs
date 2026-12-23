@@ -19,7 +19,7 @@ namespace KillerPDF.Shell
         // reopen the editor. Repopulated every RenderStamps; the stamp visuals themselves stay non-hit-testable.
         private Dictionary<int, List<Rect>> _stampHitRects => ActiveViewer.StampHitRectsRef;
 
-        private void ToolStamp_Click(object sender, RoutedEventArgs e)
+        private void ToolStamp_Click(object? sender, RoutedEventArgs e)
         {
             if (_doc is null) { SetStatus(Loc("Str_Tf_NoRender")); return; }
             OpenStampTool();

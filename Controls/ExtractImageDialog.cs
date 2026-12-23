@@ -341,7 +341,7 @@ internal sealed class ExtractImageDialog : Window
         Refresh();
     }
 
-    private (int Left, int Top, int Width, int Height)? Bounds()
+    private (int Left, int Top, int Width, int Height)? SelectionBounds()
     {
         if (_selection is null) return null;
         if (!ReferenceEquals(_boundsOf, _selection))
@@ -356,7 +356,7 @@ internal sealed class ExtractImageDialog : Window
     // kept inside the page, as the engine's extraction does.
     private (int Left, int Top, int Width, int Height)? ExtractedBounds()
     {
-        if (Bounds() is not { } box) return null;
+        if (SelectionBounds() is not { } box) return null;
         int radius = _feather.IsChecked == true ? (int)_featherRadius.Value : 0;
         int left = Math.Max(0, box.Left - radius), top = Math.Max(0, box.Top - radius);
         int right = Math.Min(_width - 1, box.Left + box.Width - 1 + radius), bottom = Math.Min(_height - 1, box.Top + box.Height - 1 + radius);
@@ -384,7 +384,7 @@ internal sealed class ExtractImageDialog : Window
         if (_summary is null) return;
         bool cut = _cut.IsChecked == true;
         _fillSection.Visibility = cut ? Visibility.Visible : Visibility.Collapsed;
-        if (cut && !_manualFill && _selection is not null && Bounds() is not null)
+        if (cut && !_manualFill && _selection is not null && SelectionBounds() is not null)
         {
             var (r, g, b) = PdfRasterExtraction.SampleFillColor(_frame, _selection);
             FillColor = Color.FromRgb(r, g, b);

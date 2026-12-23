@@ -102,7 +102,7 @@ internal sealed class NativePdfConversionDialog : Window
         _updating = false;
     }
 
-    private void DimensionChanged(object sender, TextChangedEventArgs e)
+    private void DimensionChanged(object? sender, TextChangedEventArgs e)
     {
         if (!_updating) _paper.SelectedIndex = 3;
     }
