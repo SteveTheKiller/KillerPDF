@@ -348,7 +348,7 @@ KillerPDF legt keine zwei installierten Kopien an.</sys:String>
     <sys:String x:Key="Str_Dlg_PageOutOfRange" xml:space="preserve">Dieses Dokument enthält {0} Seiten außerhalb des von Adobe Reader unterstützten Größenbereichs (3 bis 14.400 Punkte je Seite) - Adobe zeigt diese als leere Seiten an.
 
 Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seiten bleiben erhalten.</sys:String>
-    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">Dieses Dokument enthält {0} Seite außerhalb des von Adobe Reader unterstützten Größenbereichs (3 bis 14.400 Punkte je Seite) - Adobe zeigt sie als leere Seite an.
+    <sys:String x:Key="Str_Dlg_PageOutOfRange_One" xml:space="preserve">Dieses Dokument enthält {0} Seite außerhalb des von Adobe Reader unterstützten Größenbereichs (3 bis 14.400 Punkte je Seite) - Adobe zeigt diese als leere Seite an.
 
 Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bleiben erhalten.</sys:String>
     <sys:String x:Key="Str_Dlg_FailedOpen" xml:space="preserve">PDF konnte nicht geöffnet werden:
@@ -1178,7 +1178,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_ExportImg_Format">Format</sys:String>
     <sys:String x:Key="Str_ExportImg_Dpi">Auflösung (DPI)</sys:String>
     <sys:String x:Key="Str_Output_KeepResolution">Auflösung jeder Seite beibehalten</sys:String>
-    <sys:String x:Key="Str_OutputPixels">{0} x {1} px</sys:String>
+    <sys:String x:Key="Str_OutputPixels">{0} × {1} px</sys:String>
     <sys:String x:Key="Str_ExportImg_Export">Exportieren</sys:String>
     <sys:String x:Key="Str_ExportImg_Done">{0} Seiten nach {1} exportiert</sys:String>
     <sys:String x:Key="Str_ExportImg_Canceled">Export abgebrochen. {0} von {1} Seiten wurden nach {2} gespeichert</sys:String>
@@ -1195,7 +1195,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_InvertImagesToo">Bilder ebenfalls invertieren</sys:String>
     <sys:String x:Key="Str_Font_NoGlyphs" xml:space="preserve">Keine Schriftart auf diesem PC kann diese Zeichen darstellen, daher erscheinen sie im gespeicherten PDF als Kästchen:&#10;&#10;{0}&#10;&#10;Installieren Sie eine passende Schriftart oder wählen Sie eine andere Schriftart für diesen Text.</sys:String>
     <sys:String x:Key="Str_TT_AppSize">Scrollen, um die ganze App zu skalieren (Strg+Umschalt++/-/0)</sys:String>
-    <sys:String x:Key="Str_St_AppSize">App-Größe {0}%</sys:String>
+    <sys:String x:Key="Str_St_AppSize">App-Größe {0} %</sys:String>
     <sys:String x:Key="Str_KS_AppSize">Die ganze App zoomen (Barrierefreiheit)</sys:String>
     <sys:String x:Key="Str_KS_FileSize">Aktuelle Dateigröße anzeigen</sys:String>
     <sys:String x:Key="Str_KS_SplitPane">Geteilte Ansicht - zwei Dokumente nebeneinander</sys:String>
@@ -1333,7 +1333,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Sign_ImportImage">Signaturbild importieren</sys:String>
     <sys:String x:Key="Str_Filter_Pdf">PDF-Dateien</sys:String>
     <sys:String x:Key="Str_Filter_Openable">PDF-Dateien und Bücher</sys:String>
-    <sys:String x:Key="Str_Ctx_UpsideDown">Auf den Kopf</sys:String>
+    <sys:String x:Key="Str_Ctx_UpsideDown">Auf den Kopf stellen</sys:String>
     <sys:String x:Key="Str_Filter_Epub">EPUB-Bücher</sys:String>
     <sys:String x:Key="Str_Filter_Djvu">DjVu-Dokumente</sys:String>
     <sys:String x:Key="Str_Shell_SaveAsKillerPdf">Als KillerPDF speichern</sys:String>
@@ -1570,7 +1570,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Color_Pink">Rosa</sys:String>
     <sys:String x:Key="Str_Color_Black">Schwarz</sys:String>
     <sys:String x:Key="Str_Color_White">Weiß</sys:String>
-    <sys:String x:Key="Str_Bar_TT_Level">Hält die Linie auf der nächstgelegenen Achse (horizontal oder vertikal). Halten Sie beim Zeichnen die Umschalttaste gedrückt, um dies umzukehren.</sys:String>
+    <sys:String x:Key="Str_Bar_TT_Level">Hält die Linie auf der nächstgelegenen Achse (horizontal oder vertikal). Halten Sie beim Zeichnen die Umschalttaste gedrückt, um dies umzuschalten.</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBox">Ziehen Sie einen Rahmen, um alle Anmerkungen darin zu löschen</sys:String>
     <sys:String x:Key="Str_Bar_TT_EraserBrush">Über Anmerkungen streichen, um sie zu löschen</sys:String>
     <sys:String x:Key="Str_Bar_TT_ShapeBox">Rechteck - ziehen Sie ein Rechteck auf</sys:String>
@@ -1792,7 +1792,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Raster_Title">Bereich rastern</sys:String>
     <sys:String x:Key="Str_Raster_Hint">Ziehen Sie einen Rahmen um den Teil der Seite, der zu einem Bild werden soll. Alles außerhalb des Rahmens bleibt unverändert.</sys:String>
     <sys:String x:Key="Str_Raster_None">Ziehen Sie einen Rahmen auf der Seite auf.</sys:String>
-    <sys:String x:Key="Str_Raster_Affects">Der Rahmen umfasst {0} Textabschnitte, {1} Bilder und {2} Zeichnungen. Sie werden als ein Bild dargestellt, und der Text innerhalb des Rahmens wird von der Seite entfernt. Bei einem getaggten PDF behält das Bild diese Wörter als Alternativtext für Screenreader, verwenden Sie daher Schwärzen, um Text zu verbergen.</sys:String>
+    <sys:String x:Key="Str_Raster_Affects">Der Rahmen umfasst {0} Textabschnitt(e), {1} Bild(er) und {2} Zeichnung(en). Sie werden als ein Bild dargestellt, und der Text innerhalb des Rahmens wird von der Seite entfernt. Bei einem getaggten PDF behält das Bild diese Wörter als Alternativtext für Screenreader. Verwenden Sie daher Schwärzen, um Text zu verbergen.</sys:String>
     <sys:String x:Key="Str_Raster_Apply">Rastern</sys:String>
     <sys:String x:Key="Str_Raster_Done">Bereich auf Seite {0} gerastert</sys:String>
     <sys:String x:Key="Str_Raster_Failed">Der Bereich konnte nicht gerastert werden: {0}</sys:String>
@@ -1818,8 +1818,8 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_ExtractImage_UseSampled">Aufgenommene Farbe verwenden</sys:String>
     <sys:String x:Key="Str_ExtractImage_CutNote">Die Füllung deckt den Bereich als bearbeitbares Bild ab. Die ursprünglichen Seitenpixel bleiben darunter in der Datei erhalten, und verdeckte Details werden nicht neu erstellt. Zum Entfernen von Inhalten verwenden Sie Schwärzen.</sys:String>
     <sys:String x:Key="Str_ExtractImage_None">Es ist noch nichts ausgewählt.</sys:String>
-    <sys:String x:Key="Str_ExtractImage_Size">{0} mal {1} Pixel ausgewählt</sys:String>
-    <sys:String x:Key="Str_ExtractImage_TooLarge">Die Auswahl ist für ein einzelnes Bild zu groß ({0} mal {1} Pixel). Wählen Sie einen kleineren Bereich.</sys:String>
+    <sys:String x:Key="Str_ExtractImage_Size">{0} × {1} Pixel ausgewählt</sys:String>
+    <sys:String x:Key="Str_ExtractImage_TooLarge">Die Auswahl ist für ein einzelnes Bild zu groß ({0} × {1} Pixel). Wählen Sie einen kleineren Bereich.</sys:String>
     <sys:String x:Key="Str_ExtractImage_Apply">Extrahieren</sys:String>
     <sys:String x:Key="Str_ExtractImage_Done">Bearbeitbares Bild aus Seite {0} extrahiert</sys:String>
     <sys:String x:Key="Str_ExtractImage_NotAllowed">Der Eigentümer dieser PDF erlaubt das Kopieren des Inhalts nicht, daher kann kein Bild extrahiert werden.</sys:String>
@@ -2149,7 +2149,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Production_Gutter">Zwischenraum</sys:String>
     <sys:String x:Key="Str_Production_Creep">Versatz innerer Bögen</sys:String>
     <sys:String x:Key="Str_Production_Signature">Signaturseiten (0 für gesamtes Dokument)</sys:String>
-    <sys:String x:Key="Str_Production_Sequence">Seitenfolge (Kommas, 0 für leer)</sys:String>
+    <sys:String x:Key="Str_Production_Sequence">Seitenfolge (durch Komma getrennt, 0 für leer)</sys:String>
     <sys:String x:Key="Str_Production_Overlap">Kachelüberlappung</sys:String>
     <sys:String x:Key="Str_Production_Marks">Schnittmarken</sys:String>
     <sys:String x:Key="Str_Production_Registration">Passermarken</sys:String>
@@ -2165,7 +2165,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Cc_Color">FARBE</sys:String>
     <sys:String x:Key="Str_Cc_Exposure">Belichtung (EV)</sys:String>
     <sys:String x:Key="Str_Cc_Saturation">Sättigung</sys:String>
-    <sys:String x:Key="Str_Cc_WhiteBalance">WEISSABGLEICH</sys:String>
+    <sys:String x:Key="Str_Cc_WhiteBalance">WEIẞABGLEICH</sys:String>
     <sys:String x:Key="Str_Cc_Warmth">Wärme</sys:String>
     <sys:String x:Key="Str_Cc_Tint">Tönung</sys:String>
     <sys:String x:Key="Str_Cc_WarmthHint">Kühl / warm</sys:String>
@@ -2282,7 +2282,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Guided_Replace" xml:space="preserve">Vorhandene Datei ersetzen?&#10;{0}</sys:String>
     <sys:String x:Key="Str_Dlg_SaveConflict">„{0}“ wurde auf dem Datenträger geändert, nachdem dieses Dokument sie gelesen hat, möglicherweise von einem anderen Tab oder Programm.&#10;&#10;Ersetzen Sie die Datei durch dieses Dokument, speichern Sie dieses Dokument als separate Kopie oder brechen Sie ab.</sys:String>
     <sys:String x:Key="Str_Err_SignatureLibrarySave">Die Signatur konnte nicht zu Ihren gespeicherten Signaturen hinzugefügt werden. Sie können sie trotzdem in diesem Dokument platzieren.</sys:String>
-    <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">Ihre gespeicherten Signaturen konnten nicht gelesen werden, daher beginnt die Liste leer. Die unlesbare Datei wurde als {0} aufbewahrt.</sys:String>
+    <sys:String x:Key="Str_Warn_SignatureLibraryDamaged">Ihre gespeicherten Signaturen konnten nicht gelesen werden, daher ist die Liste zunächst leer. Die unlesbare Datei wurde als {0} aufbewahrt.</sys:String>
     <sys:String x:Key="Str_Dlg_SaveAsClearsSignature">Dieses Dokument ist signiert und wurde geändert, daher sind die Signaturen in „{0}“ nicht mehr gültig.&#10;&#10;Die Originaldatei behält ihre Signaturen.</sys:String>
     <sys:String x:Key="Str_St_FieldMaxLength">Dieses Feld fasst höchstens {0} Zeichen.</sys:String>
     <sys:String x:Key="Str_CmpRpt_PageCount">{0}, Seiten: {1}</sys:String>
@@ -2517,7 +2517,7 @@ Bearbeiten, Speichern und einige andere Funktionen funktionieren möglicherweise
     <sys:String x:Key="Str_Rep_Allowed">Erlaubt</sys:String>
     <sys:String x:Key="Str_Rep_Disabled">Deaktiviert</sys:String>
     <sys:String x:Key="Str_Rep_PP_Summary">Druckvorstufe: {0} Seiten, {1} Farbauszüge, {2} Ausgabebedingungen</sys:String>
-    <sys:String x:Key="Str_Rep_PP_Box">{0}: {1}; {2} bis {3}; {4} pt ({5} x {6}, {7})</sys:String>
+    <sys:String x:Key="Str_Rep_PP_Box">{0}: {1}; {2} bis {3}; {4} pt ({5} × {6}, {7})</sys:String>
     <sys:String x:Key="Str_Rep_PP_Effective">wirksam</sys:String>
     <sys:String x:Key="Str_Rep_PP_Explicit">explizit</sys:String>
     <sys:String x:Key="Str_Rep_PP_Inherited">geerbt</sys:String>
@@ -2707,7 +2707,7 @@ Bearbeiten, Speichern und einige andere Funktionen funktionieren möglicherweise
     <sys:String x:Key="Str_Rep_Pre_DocumentChecksUnavailable">Dokumentprüfungen erfordern eine strukturell gültige, entsperrte PDF.</sys:String>
     <sys:String x:Key="Str_Rep_Pre_FontEmbedding_Invalid">Die Schriften können nicht geprüft werden: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Pre_FontEmbedding_NotEmbedded">Die Schrift {0} hat kein eingebettetes Schriftprogramm.</sys:String>
-    <sys:String x:Key="Str_Rep_Pre_ImageResolution_BelowMinimum">Ein Bild hat {0} x {1} DPI; das Minimum ist {2} DPI.</sys:String>
+    <sys:String x:Key="Str_Rep_Pre_ImageResolution_BelowMinimum">Ein Bild hat {0} × {1} DPI; das Minimum ist {2} DPI.</sys:String>
     <sys:String x:Key="Str_Rep_Pre_ImageResolution_PageUnreadable">Der Seiteninhalt kann nicht gelesen werden: {0}</sys:String>
     <sys:String x:Key="Str_Rep_Pre_ImageResolution_Unknown">Die effektive Auflösung eines Bildes kann nicht ermittelt werden.</sys:String>
     <sys:String x:Key="Str_Rep_Pre_Measurement_Calibration">Messmaßstab: {0} {1} pro PDF-Punkt, Genauigkeit {2}</sys:String>
@@ -2795,7 +2795,7 @@ Bearbeiten, Speichern und einige andere Funktionen funktionieren möglicherweise
     <sys:String x:Key="Str_St_PlaceTextStamp">Klicken Sie auf die Seite, um den Stempel zu platzieren</sys:String>
     <sys:String x:Key="Str_St_TextStampPlaced">Stempel platziert. Zum Verschieben ziehen</sys:String>
     <sys:String x:Key="Str_Err_TextStampSave">Ihre Textstempel konnten nicht gespeichert werden.</sys:String>
-    <sys:String x:Key="Str_Warn_TextStampsDamaged">Ihre gespeicherten Textstempel konnten nicht gelesen werden, daher beginnt die Liste leer. Die unlesbare Datei wurde als {0} aufbewahrt.</sys:String>
+    <sys:String x:Key="Str_Warn_TextStampsDamaged">Ihre gespeicherten Textstempel konnten nicht gelesen werden, daher ist die Liste zunächst leer. Die unlesbare Datei wurde als {0} aufbewahrt.</sys:String>
     <sys:String x:Key="Str_Opened_Few">Geöffnet: {0} - {1} Seiten</sys:String>
     <sys:String x:Key="Str_OpenedReadOnly_Few">Geöffnet: {0} (schreibgeschützt - Eigentümerbeschränkungen) - {1} Seiten</sys:String>
     <sys:String x:Key="Str_OpenedReadOnlyXRef_Few">Geöffnet: {0} (schreibgeschützt - nicht standardisierte XRef-Tabelle) - {1} Seiten</sys:String>
