@@ -4,6 +4,14 @@ All notable changes to KillerPDF are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - Unreleased
+
+2.0.2 fixes how the Linux file picker shows pictures.
+
+### Fixed
+
+- On Linux, a picture too thin or too large to shrink no longer opens an error window when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
+
 ## [2.0.1] - 2026-12-21
 
 2.0.1 fixes updating from inside the app on Windows and brings the Linux build level with it: in-app updates with signed AppImage updates, file manager thumbnails and right-click actions, and smart card signing. A comment now shows when you rest the pointer on it.
