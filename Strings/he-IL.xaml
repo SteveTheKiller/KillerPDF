@@ -421,7 +421,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Theme_Ectoplasm">אקטופלזמה</sys:String>
     <sys:String x:Key="Str_Theme_Decay">ריקבון</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">אבל</sys:String>
-    <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+    <sys:String x:Key="Str_Theme_TrashPolka">פולקת אשפה</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">גרגר פילם</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">קבר</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">הזיה</sys:String>

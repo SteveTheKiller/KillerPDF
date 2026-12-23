@@ -417,7 +417,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Theme_Ectoplasm">Ektoplasma</sys:String>
     <sys:String x:Key="Str_Theme_Decay">Pembusukan</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Berkabung</sys:String>
-    <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+    <sys:String x:Key="Str_Theme_TrashPolka">Polka Sampah</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Butiran Film</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Makam</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>

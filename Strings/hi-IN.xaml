@@ -417,7 +417,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Theme_Ectoplasm">एक्टोप्लाज़्म</sys:String>
     <sys:String x:Key="Str_Theme_Decay">क्षय</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">शोक</sys:String>
-    <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+    <sys:String x:Key="Str_Theme_TrashPolka">कचरा पोल्का</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">फ़िल्म ग्रेन</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">समाधि</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">प्रलाप</sys:String>

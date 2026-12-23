@@ -36,6 +36,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, the page view and page list follow KDE's wheel setting, drags start at the distance set on the desktop, and long tab titles stay still when the desktop has animations off.
 - On Linux, the rows of the tray icon's menu have pictures.
 - On Linux, the KillerPDF name has the same raised lettering as on Windows.
+- The Trash Polka theme's name is translated in Arabic, Hebrew, Hindi, Indonesian, Persian and Urdu, and so are the other theme names in Persian.
 - German wording is clearer in several places (#579) (Thanks @Mr-Update)
 
 ### Added

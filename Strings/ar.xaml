@@ -421,7 +421,7 @@
     <sys:String x:Key="Str_Theme_Ectoplasm">الإكتوبلازم</sys:String>
     <sys:String x:Key="Str_Theme_Decay">التعفن</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">الحداد</sys:String>
-    <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+    <sys:String x:Key="Str_Theme_TrashPolka">بولكا القمامة</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">حبيبات الفيلم</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">الضريح</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">الهذيان</sys:String>
