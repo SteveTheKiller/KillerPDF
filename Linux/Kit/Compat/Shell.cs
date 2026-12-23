@@ -564,7 +564,15 @@ public class Window : Avalonia.Controls.Window
     {
         OnClosing((System.ComponentModel.CancelEventArgs)e);
         base.OnClosing(e);
-        if (!e.Cancel) CloseWhatHangsOnIt();
+        if (e.Cancel) return;
+        CloseWhatHangsOnIt();
+        LeaveKeyboard();
+    }
+    /// <summary>Leaves the keyboard with the window that has it. A window in which nothing was ever focused takes the focus
+    /// from the whole app as it closes, so a text box in another window loses its selection and what is typed next.</summary>
+    private void LeaveKeyboard()
+    {
+        if (FocusManager?.GetFocusedElement() is Avalonia.Controls.Control focused && GetTopLevel(focused) != this) FocusManager.Focus(focused);
     }
     /// <summary>Closes the window's menus, popups and tooltips. Wayland wants them gone before the window goes, and labwc
     /// ends the whole session over one left open. Closing and Hide do it by themselves.</summary>

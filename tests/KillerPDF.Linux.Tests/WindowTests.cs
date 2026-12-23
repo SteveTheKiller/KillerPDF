@@ -180,6 +180,52 @@ namespace KillerPDF.Linux.Tests
             Assert.Contains("KillerFamily.Accessibility.DesktopMotion.Watch();", File.ReadAllText(Path.Combine(folder, "Linux", "App.cs")));
         }
 
+        // A window in which nothing was ever focused took the focus from the whole app as it closed.
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void AWindowThatClosesLeavesTheKeyboardWithTheOther(bool focused) => Run(() =>
+        {
+            var words = new TextBox { Text = "some words" };
+            var window = new AppWindow { Width = 200, Height = 100, Content = words };
+            window.Show();
+            Wait(50);
+            var button = new Button { Content = "A button" };
+            var other = new AppWindow { Width = 200, Height = 100, Content = button };
+            other.Show();
+            Wait(50);
+            if (focused) button.Focus();
+            window.Activate();
+            Wait(50);
+            words.Focus();
+            words.SelectAll();
+            Assert.Equal((true, "some words"), (words.IsFocused, words.SelectedText));
+            other.Close();
+            Wait(50);
+            Assert.Equal((true, "some words"), (words.IsFocused, words.SelectedText));
+            window.Close();
+        });
+
+        // The tray, the dock's list and a second launch all bring the window back this way. A maximized one came back small.
+        [Theory]
+        [InlineData(WindowState.Maximized, false)]
+        [InlineData(WindowState.Maximized, true)]
+        [InlineData(WindowState.Normal, false)]
+        public void AMinimizedWindowComesBackAsItWas(WindowState before, bool inTray) => Run(() =>
+        {
+            var window = new AppWindow { Width = 200, Height = 100 };
+            var tray = CloseToTray.Attach(window, "KillerPDF", key => key, () => false);
+            window.Show();
+            window.WindowState = before;
+            Wait(50);
+            window.WindowState = WindowState.Minimized;
+            if (inTray) window.Hide();
+            tray.ShowWindow();
+            Wait(900);   // the app steps in when the desktop hasn't after half a second
+            Assert.Equal((true, before), (window.IsVisible, window.WindowState));
+            window.Close();
+        });
+
         // The pictures are those of the Windows tray card's Open and Exit tiles.
         [Fact]
         public void EveryRowOfTheTrayMenuHasItsPicture() => Run(() =>

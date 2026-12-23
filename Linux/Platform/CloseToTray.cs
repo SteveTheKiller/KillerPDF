@@ -21,6 +21,7 @@ internal sealed partial class CloseToTray
     private readonly Func<bool> _isEnabled;
     private static KeptTrayIcon? _icon;   // one for all windows
     private bool _exitRequested;
+    private WindowState _before;   // the window's state when it was last not minimized
 
     /// <summary>Whether this desktop shows icons from apps.</summary>
     internal static bool Available { get; private set; }
@@ -32,6 +33,11 @@ internal sealed partial class CloseToTray
         (_window, _appName, _loc, _isEnabled) = (window, appName, loc, isEnabled);
         Open.Add(this);
         window.Closed += WindowClosed;
+        if (window.WindowState != WindowState.Minimized) _before = window.WindowState;
+        window.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Window.WindowStateProperty && window.WindowState != WindowState.Minimized) _before = window.WindowState;
+        };
         // A prompt that was turned down leaves the window open, and what the user does next ends the exit: the next close hides again.
         window.AddHandler(Avalonia.Input.InputElement.PointerPressedEvent, (_, _) => _exitRequested = false, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         window.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, (_, _) => _exitRequested = false, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -96,12 +102,17 @@ internal sealed partial class CloseToTray
     }
 
     /// <summary>Brings the window back from the tray, the taskbar or behind other windows.</summary>
+    /// <remarks>The desktop restores a minimized window by itself when it is activated, with the size it had. Told "normal"
+    /// first, it would drop the maximizing. One that came out of the tray, or that a desktop won't restore, the app restores.</remarks>
     internal void ShowWindow()
     {
-        if (!_window.IsVisible) _window.Show();
-        if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
+        bool away = !_window.IsVisible;
+        if (away) { _window.Show(); Restore(); }
         _window.Activate();
+        if (_window.WindowState == WindowState.Minimized) DispatcherTimer.RunOnce(() => { if (_window.IsVisible) Restore(); }, TimeSpan.FromSeconds(0.5));
     }
+
+    private void Restore() { if (_window.WindowState == WindowState.Minimized) _window.WindowState = _before; }
 
     /// <summary>Quits without hiding to the tray. The window comes back and closes the normal way, so its prompts run and can cancel,
     /// and the app's other windows follow it one at a time.</summary>
