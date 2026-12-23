@@ -470,6 +470,7 @@ Object.assign(I18N["fa"] = I18N["fa"] || {}, {
 "ui_Theme_Greed": "طمع",
 "ui_Theme_Cyanotic": "کبودی",
 "ui_Theme_98SE": "98SE",
+"ui_Theme_TrashPolka": "پولکای زباله",
 "ui_Theme_Ectoplasm": "اکتوپلاسم",
 "ui_Theme_Decay": "پوسیدگی",
 "ui_Theme_Mourning": "سوگواری",

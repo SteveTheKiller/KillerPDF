@@ -470,6 +470,7 @@ Object.assign(I18N["id"] = I18N["id"] || {}, {
 "ui_Theme_Greed": "Keserakahan",
 "ui_Theme_Cyanotic": "Sianotik",
 "ui_Theme_98SE": "98SE",
+"ui_Theme_TrashPolka": "Polka Sampah",
 "ui_Theme_Ectoplasm": "Ektoplasma",
 "ui_Theme_Decay": "Pembusukan",
 "ui_Theme_Mourning": "Berkabung",

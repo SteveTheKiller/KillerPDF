@@ -555,6 +555,7 @@
     keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
     I18N[locale].shot_and_trio = captions[locale][0];
     I18N[locale].shot_lin_find = captions[locale][1];
+    if (window.nameThemes) nameThemes(locale);
   }
   Object.keys(texts).forEach(merge);
   // A language that loads later gets its strings once its own file is in, before the page is translated.

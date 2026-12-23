@@ -474,6 +474,7 @@ Object.assign(I18N["ar"] = I18N["ar"] || {}, {
 "ui_Theme_Greed": "الجشع",
 "ui_Theme_Cyanotic": "الزرقة",
 "ui_Theme_98SE": "98SE",
+"ui_Theme_TrashPolka": "بولكا القمامة",
 "ui_Theme_Ectoplasm": "الإكتوبلازم",
 "ui_Theme_Decay": "التعفن",
 "ui_Theme_Mourning": "الحداد",
