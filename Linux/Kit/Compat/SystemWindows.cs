@@ -65,7 +65,7 @@ namespace System.Windows
                 if (value == null) { Clear(); return; }
                 var source = Load(value.OriginalString.Replace("pack://application:,,,/", "").TrimStart('/').Replace("KillerPDF;component/", ""));
                 foreach (object key in source.Keys.ToList())
-                    base[key] = source.TryGetResource(key, null, out var item) && item is not NullResource ? item : null;
+                    this[key] = source.TryGetResource(key, null, out var item) && item is not NullResource ? item : null;
             }
         }
         /// <summary>A dictionary compiled into the app, by its path in the project.</summary>
@@ -79,7 +79,20 @@ namespace System.Windows
         public new object? this[object key]
         {
             get => TryGetValue(key, out var value) ? value : null;
-            set => base[key] = value;
+            set => base[key] = value is string text ? Ended(text) : value;
+        }
+        // Avalonia puts the period that ends a right-to-left text on the right of a name, a number or a place that is filled in.
+        // A mark in front of it that nobody sees (U+200F) brings it to the left, where WPF has it. In front, so that a menu can still cut off the dots.
+        private static string Ended(string text)
+        {
+            int end = text.Length;
+            while (end > 0 && text[end - 1] is '.' or '\u2026' or ':' or ';' or ',' or '!' or '?' or '"' or '\'' or '\u201D' or '\u2019' or '\u00BB') end--;
+            int last = end - 1;
+            while (last >= 0 && text[last] != '}' && char.IsPunctuation(text[last])) last--;
+            if (last < 0 || end == text.Length || !char.IsAsciiLetterOrDigit(text[last]) && text[last] is not ('}' or '\u200E')) return text;
+            foreach (char c in text)
+                if (c is >= '\u0590' and <= '\u08FF' or >= '\uFB1D' and <= '\uFDFF' or >= '\uFE70' and <= '\uFEFC') return text.Insert(end, "\u200F");
+            return text;
         }
     }
 }
