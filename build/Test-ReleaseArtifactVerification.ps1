@@ -18,7 +18,9 @@ $fixtureRoot = Join-Path $evidence 'fixture'
 $null = [IO.Directory]::CreateDirectory((Join-Path $fixtureRoot 'build'))
 $payload = Join-Path $fixtureRoot 'payload'
 $null = [IO.Directory]::CreateDirectory($payload)
-foreach ($name in @('KillerPDF.App.exe', 'KillerPDF.App.dll', 'KillerPdf.Engine.dll')) {
+foreach ($name in @('KillerPDF.App.exe', 'KillerPDF.App.dll', 'KillerPdf.Engine.dll',
+    'CommunityToolkit.Mvvm.dll', 'Microsoft.ML.OnnxRuntime.dll', 'NTwain.dll', 'openjp2.dll',
+    'System.Formats.Asn1.dll', 'System.Numerics.Tensors.dll', 'System.Security.Cryptography.Pkcs.dll', 'Tesseract.dll')) {
     [IO.File]::WriteAllBytes((Join-Path $payload $name), [byte[]]@(1, 2, 3))
 }
 $zip = Join-Path $fixtureRoot 'payload.zip'
@@ -199,7 +201,7 @@ if ($observed -notlike $expected) { throw "Final release gate case $Mode did not
 if ($Mode -ne 'mismatched-store-version' -and -not $script:SignatureChecks.Contains('KillerPDF-Store.exe')) {
     throw 'Store signature boundary was not inspected.'
 }
-if ($Mode -eq 'valid-store' -and $script:SignatureChecks.Count -ne 12) {
-    throw 'The valid control did not inspect all three outer packages and their first-party payloads.'
+if ($Mode -eq 'valid-store' -and $script:SignatureChecks.Count -ne 36) {
+    throw 'The valid control did not inspect all three outer packages and the signed files in their payloads.'
 }
 Write-Output ("PASS final release gate case: $Mode. No package or GUI process was launched.")

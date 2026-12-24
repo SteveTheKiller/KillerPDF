@@ -1,8 +1,15 @@
 #Requires -Version 5.1
-# Library only. Exact first-party targets; third-party files are never signed here.
+# Library only. Exact targets: KillerPDF's own files, and the other publishers' files named below.
 # The preview handler (#410) ships in the installed payload only, so it is signed when present;
 # build-portable.ps1 already fails when the installed payload lacks it.
 $script:InstalledOnlyFirstPartyFiles = @('KillerPDF.PreviewHandler.dll', 'KillerPDF.PreviewHandler.comhost.dll')
+# Other publishers' files that have no signature in the payload, so Smart App Control can block them. The NuGet ones from
+# Microsoft come signed, and the ReadyToRun publish writes them again without it. They get KillerPDF's signature. One that
+# still has its publisher's is left alone.
+$script:UnsignedThirdPartyFiles = @(
+    'CommunityToolkit.Mvvm.dll', 'Microsoft.ML.OnnxRuntime.dll', 'NTwain.dll', 'openjp2.dll',
+    'System.Formats.Asn1.dll', 'System.Numerics.Tensors.dll', 'System.Security.Cryptography.Pkcs.dll', 'Tesseract.dll'
+)
 
 function Get-FirstPartyPayloadFiles([string]$PayloadDirectory) {
     foreach ($name in @('KillerPDF.App.exe', 'KillerPDF.App.dll', 'KillerPdf.Engine.dll')) {
@@ -13,6 +20,13 @@ function Get-FirstPartyPayloadFiles([string]$PayloadDirectory) {
     foreach ($name in $script:InstalledOnlyFirstPartyFiles) {
         $path = Join-Path $PayloadDirectory $name
         if ([IO.File]::Exists($path)) { $path }
+    }
+    foreach ($name in $script:UnsignedThirdPartyFiles) {
+        $path = Join-Path $PayloadDirectory $name
+        if (-not [IO.File]::Exists($path)) { throw "Third-party payload file is missing: $path" }
+        $signature = Get-AuthenticodeSignature -LiteralPath $path
+        if ($signature.Status -ne [System.Management.Automation.SignatureStatus]::Valid -or
+            $signature.SignatureType -ne 'Authenticode') { $path }
     }
 }
 
@@ -50,11 +64,11 @@ function Assert-EmbeddedFirstPartySignatures([string]$PackagePath) {
         $stream = $assembly.GetManifestResourceStream('KillerLauncher.payload.zip')
         if (-not $stream) { throw "Missing embedded payload: $PackagePath" }
         $archive = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Read)
-        foreach ($name in @('KillerPDF.App.exe', 'KillerPDF.App.dll', 'KillerPdf.Engine.dll') + $script:InstalledOnlyFirstPartyFiles) {
+        foreach ($name in @('KillerPDF.App.exe', 'KillerPDF.App.dll', 'KillerPdf.Engine.dll') + $script:InstalledOnlyFirstPartyFiles + $script:UnsignedThirdPartyFiles) {
             $entry = $archive.GetEntry($name)
             if (-not $entry) {
                 if ($script:InstalledOnlyFirstPartyFiles -contains $name) { continue }
-                throw "Missing embedded first-party file: $name"
+                throw "Missing embedded payload file: $name"
             }
             $input = $entry.Open()
             $output = [IO.File]::Create((Join-Path $root $name))

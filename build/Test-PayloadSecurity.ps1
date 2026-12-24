@@ -16,20 +16,28 @@ function Reject([scriptblock]$Action, [string]$Expected) {
 }
 try {
     $names = @('KillerPDF.App.exe', 'KillerPDF.App.dll', 'KillerPdf.Engine.dll')
-    foreach ($name in $names + @('ThirdParty.dll')) { [IO.File]::WriteAllText((Join-Path $root $name), $name) }
+    # Other publishers' files that ship without a signature of their own.
+    $others = @(
+        'CommunityToolkit.Mvvm.dll', 'Microsoft.ML.OnnxRuntime.dll', 'NTwain.dll', 'openjp2.dll',
+        'System.Formats.Asn1.dll', 'System.Numerics.Tensors.dll', 'System.Security.Cryptography.Pkcs.dll', 'Tesseract.dll'
+    )
+    foreach ($name in $names + $others + @('ThirdParty.dll')) { [IO.File]::WriteAllText((Join-Path $root $name), $name) }
     $targets = @(Get-FirstPartyPayloadFiles $root)
-    Assert ($targets.Count -eq 3) 'Must select exactly three files.'
-    Assert ((@($targets | ForEach-Object { [IO.Path]::GetFileName($_) }) -join ',') -eq ($names -join ',')) 'Wrong signing targets.'
+    Assert ($targets.Count -eq 11) 'Must select exactly eleven files.'
+    Assert ((@($targets | ForEach-Object { [IO.Path]::GetFileName($_) }) -join ',') -eq (($names + $others) -join ',')) 'Wrong signing targets.'
     # The installed payload also carries the preview handler (#410), which is signed with the rest.
     $handlerNames = @('KillerPDF.PreviewHandler.dll', 'KillerPDF.PreviewHandler.comhost.dll')
     foreach ($name in $handlerNames) { [IO.File]::WriteAllText((Join-Path $root $name), $name) }
     $installedTargets = @(Get-FirstPartyPayloadFiles $root | ForEach-Object { [IO.Path]::GetFileName($_) })
-    Assert (($installedTargets -join ',') -eq (($names + $handlerNames) -join ',')) 'Installed payload must also sign the preview handler.'
+    Assert (($installedTargets -join ',') -eq (($names + $handlerNames + $others) -join ',')) 'Installed payload must also sign the preview handler.'
     foreach ($name in $handlerNames) { [IO.File]::Delete((Join-Path $root $name)) }
     Reject { Assert-FirstPartyPayloadSignatures $root } 'Authenticode validation failed'
     [IO.File]::Delete((Join-Path $root 'KillerPdf.Engine.dll'))
     Reject { Get-FirstPartyPayloadFiles $root } 'missing'
     [IO.File]::WriteAllText((Join-Path $root 'KillerPdf.Engine.dll'), 'engine-before-signing')
+    [IO.File]::Delete((Join-Path $root 'openjp2.dll'))
+    Reject { Get-FirstPartyPayloadFiles $root } 'missing'
+    [IO.File]::WriteAllText((Join-Path $root 'openjp2.dll'), 'openjp2.dll')
 
     # Exercise signature gate success and every failure position without a certificate.
     $script:invalidName = ''
@@ -44,8 +52,10 @@ try {
         }
     }
     Assert-FirstPartyPayloadSignatures $root
-    Assert (($script:checked -join ',') -eq ($names -join ',')) 'Signature check touched third-party files or omitted owned bytes.'
-    foreach ($name in $names) {
+    # Each listed file is looked at once. One that already has a valid signature isn't a signing target.
+    Assert (($script:checked -join ',') -eq (($others + $names) -join ',')) 'Signature check touched unlisted files or omitted listed bytes.'
+    Assert (@(Get-FirstPartyPayloadFiles $root).Count -eq $names.Count) 'A signed third-party file would be signed again.'
+    foreach ($name in $names + $others) {
         $script:invalidName = $name
         Reject { Assert-FirstPartyPayloadSignatures $root } 'Authenticode validation failed'
     }
