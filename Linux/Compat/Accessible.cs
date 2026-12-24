@@ -9,7 +9,8 @@ namespace KillerFamily.Accessibility;
 /// <summary>The Linux half of AccessibleControls: the family focus ring for every control, and names for the icon-only ones.</summary>
 internal static class AccessibleControls
 {
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.Control, string> Given = new();
+    // The names this gave: the words of a tip, or the caption the name follows.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.Control, object> Given = new();
     private static bool _initialized;
 
     internal static void Initialize()
@@ -28,6 +29,7 @@ internal static class AccessibleControls
         // The same rule as on Windows: a control with no words of its own reads as its tooltip.
         Avalonia.Controls.Control.LoadedEvent.AddClassHandler<TemplatedControl>((control, _) => Name(control));
         Avalonia.Controls.ToolTip.TipProperty.Changed.AddClassHandler<TemplatedControl>((control, _) => Name(control));
+        AnyContent.ContentProperty.Changed.AddClassHandler<AnyContent>((control, _) => Name(control));   // the tip can be there before the caption
         // A screen reader keeps the first name it was given until it is told of another, and the toolkit does not tell it.
         AutomationProperties.NameProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((control, change) =>
             Avalonia.Automation.Peers.ControlAutomationPeer.FromElement(control)?.RaisePropertyChangedEvent(AutomationElementIdentifiers.NameProperty, change.OldValue, change.NewValue));
@@ -54,11 +56,22 @@ internal static class AccessibleControls
         if (control is not (Avalonia.Controls.Button or Avalonia.Controls.ListBoxItem or Avalonia.Controls.TabItem or Avalonia.Controls.TextBox
             or Avalonia.Controls.ComboBox or RangeBase)) return;
         string? now = AutomationProperties.GetName(control);
-        bool ours = Given.TryGetValue(control, out string? given) && given == now;
+        bool ours = Given.TryGetValue(control, out object? given) && Text(given) == now;
         if (!ours && Readable(now)) return;
+        object? content = control is HeaderedContentControl headed ? headed.Header : (control as AnyContent)?.Content;
+        // The toolkit takes the first text in the content for the name. With a picture beside the caption that is the picture, a
+        // character of the icon font.
+        if (content is Avalonia.Controls.Control and not Avalonia.Controls.TextBlock && Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants((Avalonia.LogicalTree.ILogical)content)
+                .OfType<Avalonia.Controls.TextBlock>().FirstOrDefault(block => Readable(Text(block))) is { } caption)
+        {
+            if (ours && given == caption) return;
+            Given.AddOrUpdate(control, caption);
+            control.Bind(AutomationProperties.NameProperty, caption.GetObservable(Avalonia.Controls.TextBlock.TextProperty, _ => Text(caption)));
+            return;
+        }
         // WithHint puts its shortcut behind a marker; the name is what comes before it.
         string tip = Tip(control).Split(KillerFamily.Layout.ShortcutHints.HintMarker)[0].Trim();
-        if (Readable(Text((control as AnyContent)?.Content)) || !Readable(tip))
+        if (Readable(Text(content)) || !Readable(tip))
         {
             // A name this gave from a tip that has since gone, or that the control's own words now replace, is taken back.
             if (ours) { Given.Remove(control); control.ClearValue(AutomationProperties.NameProperty); }

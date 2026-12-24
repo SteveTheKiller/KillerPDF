@@ -140,6 +140,33 @@ namespace KillerPDF.Tests
         }
 
         [Fact]
+        public void EveryLineOnThePageHasItsWordsAndTheCharactersItCovers()
+        {
+            PageReadingText page = PageReadingText.BuildTagged(
+                    [("R", 0, 0, 1), ("i", 0, 0, 1), ("L", 1, 0, 0), ("e", 1, 0, 0), ("x", 2, 1, null), ("y", 3, 1, null)], [0, 1])
+                .WithAppendix(["Comment by Ada: Check the total"]);   // has no place on the page
+
+            Assert.Equal([("Le", 2, 4), ("Ri", 0, 2), ("x y", 4, 6)], page.Lines());
+            Assert.Empty(PageReadingText.Empty.Lines());
+        }
+
+        // A book's text has one line break a paragraph, however many lines the page makes of it.
+        [Fact]
+        public void AParagraphOfABookIsCutWhereThePageWrapsIt()
+        {
+            var runs = new PageTextRuns { PdfWidth = 200, PdfHeight = 200, NativeSourceText = "One2 two three\nfour" };
+            // The paragraph starts with a large letter two lines tall, and has a small raised one.
+            foreach (var (text, at, bottom, top) in new[] { ("O", 0, 82, 112), ("ne", 1, 100, 112), ("2", 3, 105, 112), ("two", 5, 100, 112), ("three", 9, 82, 94), ("four", 15, 60, 72) })
+            {
+                if (runs.NativeSourceText[Math.Max(0, at - 1)] is ' ' or '\n')
+                    runs.Chars.Add(new RunChar(runs.NativeSourceText[(at - 1)..at], double.NaN, double.NaN, 0, 0, sourceStart: at - 1, sourceLength: 1));
+                runs.Chars.Add(new RunChar(text, 10, 30, 0, 0, bottom: bottom, top: top, sourceStart: at, sourceLength: text.Length));
+            }
+
+            Assert.Equal([("One2 two", 0, 5), ("three", 6, 7), ("four", 8, 9)], PageReadingText.Build(runs).Lines());
+        }
+
+        [Fact]
         public void EmptyDocumentIsOneEmptyRange()
         {
             var model = Model();

@@ -187,19 +187,104 @@ internal sealed class DocumentSurface : Border
 
     protected override AutomationPeer OnCreateAutomationPeer() => new DocumentPeer(this);
 
-    /// <summary>The document as a screen reader sees it: the text of the page in view, to read and not to write.</summary>
+    /// <summary>The document as a screen reader sees it: the text of the page in view, to read and not to write, and every line of the pages
+    /// on screen as an element of its own, because a reader goes through a window by its elements' names and places.</summary>
     private sealed class DocumentPeer(DocumentSurface owner) : ControlAutomationPeer(owner), IValueProvider
     {
+        private Dictionary<int, LinePeer[]>? _lines;   // by page, once a reader has asked
+        private bool _looking;
+
+        protected override IReadOnlyList<AutomationPeer> GetChildrenCore()
+        {
+            if (_lines is null)
+            {
+                _lines = Lines([]);
+                owner.LayoutUpdated += (_, _) => LookAgain();   // scrolling, zooming and turning a page all end in one
+            }
+            return [.. base.GetChildrenCore() ?? [], .. _lines.Values.SelectMany(lines => lines)];
+        }
+
+        // A page whose lines are the ones already there keeps its elements, so a reader isn't told of new ones.
+        private Dictionary<int, LinePeer[]> Lines(Dictionary<int, LinePeer[]> before)
+        {
+            var now = new Dictionary<int, LinePeer[]>();
+            if (owner.Source is not { PageCount: > 0 } source) return now;
+            foreach (int page in source.VisibleCaretRanges().Select(range => range.Page).Distinct())
+            {
+                var lines = source.PageText(page).Lines();
+                now[page] = before.TryGetValue(page, out var kept) && kept.Select(peer => peer.Line).SequenceEqual(lines) ? kept
+                    : [.. lines.Select(line => new LinePeer(owner, page, line))];
+            }
+            return now;
+        }
+
+        private void LookAgain()
+        {
+            if (_looking || _lines is null) return;
+            _looking = true;
+            DispatcherTimer.RunOnce(() =>
+            {
+                _looking = false;
+                var now = Lines(_lines);
+                if (now.Count == _lines.Count && now.All(page => _lines.GetValueOrDefault(page.Key) == page.Value)) return;
+                _lines = now;
+                InvalidateChildren();
+            }, TimeSpan.FromMilliseconds(250));
+        }
+
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Document;
         protected override string GetClassNameCore() => "PdfDocument";
-        // Named after the window, which carries the open file's name, so a screen reader says which document it entered.
+        // Named after the open file, so a screen reader says which document it entered. One that has no file yet goes by the window.
         protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name
+            : Path.GetFileName(Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<PdfViewer>(owner)?.OriginalFileRef) is { Length: > 0 } file ? file
             : (TopLevel.GetTopLevel(owner) as Window)?.Title;
         protected override bool IsControlElementCore() => true;
         protected override bool IsContentElementCore() => true;
         public bool IsReadOnly => true;
         public string? Value => owner.Source is { PageCount: > 0 } source ? source.PageText(Math.Clamp(source.CurrentPage, 0, source.PageCount - 1)).Text : "";
         public void SetValue(string? value) => throw new InvalidOperationException();
+    }
+
+    /// <summary>One line of a page: its words, and the part of it that is on screen.</summary>
+    private sealed class LinePeer(DocumentSurface owner, int page, (string Words, int Start, int End) line) : AutomationPeer
+    {
+        private AutomationPeer? _parent;
+
+        internal (string Words, int Start, int End) Line => line;
+
+        /// <summary>Where the line shows, in the window, or null when none of it does.</summary>
+        private Rect? Place()
+        {
+            if (_parent is null || owner.Source is not { } source || TopLevel.GetTopLevel(owner) is not { } window) return null;
+            Rect? place = null;
+            foreach (var part in source.ScreenRects(page, line.Start, line.End))
+            {
+                var inside = new Rect(window.PointFromScreen(part.TopLeft), window.PointFromScreen(part.BottomRight));
+                place = place?.Union(inside) ?? inside;
+            }
+            return place;
+        }
+
+        protected override string GetNameCore() => line.Words;
+        protected override string GetClassNameCore() => "PdfLine";
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
+        protected override Rect GetBoundingRectangleCore() => Place() ?? default;
+        protected override bool IsOffscreenCore() => Place() is null;
+        protected override void BringIntoViewCore() => owner.Source?.ScrollToCaret(page, line.Start);
+        protected override AutomationPeer? GetParentCore() => _parent;
+        protected override bool TrySetParent(AutomationPeer? parent) { _parent = parent; return true; }
+        protected override IReadOnlyList<AutomationPeer> GetOrCreateChildrenCore() => [];
+        protected override bool IsControlElementCore() => true;
+        protected override bool IsContentElementCore() => true;
+        protected override bool IsEnabledCore() => true;
+        protected override bool IsKeyboardFocusableCore() => false;
+        protected override bool HasKeyboardFocusCore() => false;
+        protected override void SetFocusCore() { }
+        protected override bool ShowContextMenuCore() => false;
+        protected override AutomationPeer? GetLabeledByCore() => null;
+        protected override string? GetAutomationIdCore() => null;
+        protected override string? GetAcceleratorKeyCore() => null;
+        protected override string? GetAccessKeyCore() => null;
     }
 
     /// <summary>Holds the focus for what was just read. There is nothing to see.</summary>

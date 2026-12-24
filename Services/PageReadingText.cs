@@ -13,14 +13,16 @@ namespace KillerPDF.Services
     internal sealed class PageReadingText
     {
         private readonly (int Start, int Length)[]? _nativeRanges;
+        private readonly HashSet<int>? _wraps;   // where a book's paragraph goes on in the next line of the page
 
         private PageReadingText(string text, int[] carets, int caretCount,
-            (int Start, int Length)[]? nativeRanges = null)
+            (int Start, int Length)[]? nativeRanges = null, HashSet<int>? wraps = null)
         {
             Text = text;
             Carets = carets;
             CaretCount = caretCount;
             _nativeRanges = nativeRanges;
+            _wraps = wraps;
         }
 
         /// <summary>The number of on-page characters; carets at or past it have no page geometry.</summary>
@@ -38,24 +40,31 @@ namespace KillerPDF.Services
             if (runs.NativeSourceText is { } source)
             {
                 var carets = new int[source.Length + 1];
+                var wraps = new HashSet<int>();
                 int covered = 0;
+                RunChar? before = null;
                 for (int index = 0; index < runs.Chars.Count; index++)
                 {
                     var character = runs.Chars[index];
                     int start = Math.Max(covered, character.SourceStart);
                     int end = character.SourceStart + character.SourceLength;
-                    if (end > start)
-                    {
-                        Array.Fill(carets, index, start, end - start);
-                        covered = end;
-                    }
+                    if (end <= start) continue;
+                    Array.Fill(carets, index, start, end - start);
+                    covered = end;
+                    if (!double.IsFinite(character.Bottom) || !double.IsFinite(character.Top)) continue;
+                    if (before is { } last && !Levels(last, character) && !Levels(character, last)) wraps.Add(start);
+                    before = character;
                 }
                 carets[^1] = runs.Chars.Count;
                 return new PageReadingText(source, carets, runs.Chars.Count,
-                    [.. runs.Chars.Select(character => (character.SourceStart, character.SourceLength))]);
+                    [.. runs.Chars.Select(character => (character.SourceStart, character.SourceLength))], wraps);
             }
             return Build(runs.Chars.Select(character => (character.Value, character.Word, character.Line)).ToArray());
         }
+
+        /// <summary>Whether the middle of a word is at the height of another, as in one line, raised and enlarged letters too.</summary>
+        private static bool Levels(RunChar word, RunChar other) =>
+            (word.Bottom + word.Top) / 2 is var middle && middle >= other.Bottom && middle <= other.Top;
 
         /// <summary>Reads the characters in the order given (the viewer's visual reading order).</summary>
         internal static PageReadingText Build(IReadOnlyList<(string Value, int Word, int Line)> chars) =>
@@ -112,7 +121,26 @@ namespace KillerPDF.Services
                 foreach (char c in line.Replace('\n', ' ')) { text.Append(c); carets.Add(CaretCount); }
             }
             carets.Add(CaretCount);
-            return new PageReadingText(text.ToString(), [.. carets], CaretCount, _nativeRanges);
+            return new PageReadingText(text.ToString(), [.. carets], CaretCount, _nativeRanges, _wraps);
+        }
+
+        /// <summary>
+        /// The lines of the page in reading order, each with its words and the characters it covers.
+        /// What is read after the page, such as its comments, has no place on it and is left out.
+        /// </summary>
+        internal List<(string Words, int Start, int End)> Lines()
+        {
+            var lines = new List<(string Words, int Start, int End)>();
+            for (int from = 0, to = 1; from < Text.Length; to++)
+            {
+                if (to < Text.Length && Text[to] != '\n' && _wraps?.Contains(to) != true) continue;
+                int[] covered = [.. Enumerable.Range(from, to - from)
+                    .Where(offset => !char.IsWhiteSpace(Text[offset]) && Carets[offset] < CaretCount)
+                    .Select(offset => Carets[offset])];
+                if (covered.Length > 0) lines.Add((Text[from..to].Trim(), covered.Min(), covered.Max() + 1));
+                from = to;
+            }
+            return lines;
         }
 
         /// <summary>The caret at a text offset.</summary>
