@@ -97,9 +97,11 @@ if (-not $RepackOnly) {
         }
     }
 
-    # The PDF file-type icon is a loose installed asset even though the application also embeds it.
-    [IO.File]::Copy((Join-Path $projectDir 'Resources\pdf-file.ico'),
-                    (Join-Path $payloadDir 'pdf-file.ico'), $true)
+    # The file-type icons are loose installed assets even though the application also embeds them.
+    foreach ($icon in 'pdf-file.ico', 'epub-file.ico', 'djvu-file.ico') {
+        [IO.File]::Copy((Join-Path $projectDir "Resources\$icon"),
+                        (Join-Path $payloadDir $icon), $true)
+    }
     [IO.File]::Copy((Join-Path $projectDir 'LICENSE'),
                     (Join-Path $payloadDir 'LICENSE'), $true)
 } elseif (-not [IO.File]::Exists((Join-Path $payloadDir 'KillerPDF.App.exe'))) {

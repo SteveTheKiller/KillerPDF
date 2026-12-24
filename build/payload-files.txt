@@ -125,6 +125,8 @@ onnxruntime.lib
 onnxruntime_providers_azure.lib
 onnxruntime_providers_shared.dll
 onnxruntime_providers_shared.lib
+djvu-file.ico
+epub-file.ico
 pdf-file.ico
 PenImc_cor3.dll
 pl/PresentationCore.resources.dll

@@ -64,6 +64,21 @@ public sealed class FileAssociationRegistryTests : IDisposable
     public void TheProgramCarriesEveryDocumentIcon(string icon)
         => Assert.Contains("<EmbeddedResource Include=\"Resources\\" + icon + "\" />", ShellSource.Read("KillerPDF.csproj"));
 
+    // Setup writes its list of installed files from the package. An icon the package doesn't bring stays behind at uninstall.
+    [Theory]
+    [InlineData("payload-files.txt")]
+    [InlineData("installed-payload-files.txt")]
+    public void EveryPackageBringsTheDocumentIcons(string list)
+    {
+        string[] files = ShellSource.Read("build", list).Split('\n', StringSplitOptions.TrimEntries);
+        string script = ShellSource.Read("build", "build-portable.ps1");
+        Assert.All(FileAssociationRegistry.Types, type =>
+        {
+            Assert.Contains(type.IconFile, files);
+            Assert.Contains("'" + type.IconFile + "'", script);
+        });
+    }
+
     // Windows asks the file type's shell verbs how to print: right-click Print, Start-Process -Verb Print and mail
     // clients printing an attachment use "print", and a print to a named printer uses "printto" with the printer as %2.
     // Both run KillerPDF's own headless print, which reads PDFs only.

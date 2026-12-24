@@ -19,6 +19,8 @@ onnxruntime.lib
 onnxruntime_providers_azure.lib
 onnxruntime_providers_shared.dll
 onnxruntime_providers_shared.lib
+djvu-file.ico
+epub-file.ico
 pdf-file.ico
 System.Formats.Asn1.dll
 System.Numerics.Tensors.dll
