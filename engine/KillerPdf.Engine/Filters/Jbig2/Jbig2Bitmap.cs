@@ -63,6 +63,12 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 throw new Jbig2Exception("The JBIG2 decoder allocations exceed the configured safety limit.");
         }
 
+        /// <summary>
+        /// Holds a decoded part of the picture until the picture is done. One the garbage collector took would be
+        /// decoded and counted again, and the limit would then depend on when the collector runs.
+        /// </summary>
+        internal static void KeepUntilDecoded(object part) => ActiveBudget.Value?.Parts.Add(part);
+
         internal static System.IDisposable BeginAllocationLimit(
             int maximumBitmapBytes, long maximumTotalBytes)
         {
@@ -93,6 +99,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     return;
 
                 previousBudget?.TryReserve(budget.AllocatedBytes, false);
+                previousBudget?.Parts.UnionWith(budget.Parts);
+                budget.Parts.Clear();
                 ActiveBudget.Value = previousBudget;
                 disposed = true;
             }
@@ -100,6 +108,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
         private sealed class AllocationBudget(long maximumBitmapBytes, long maximumTotalBytes)
         {
+            public HashSet<object> Parts { get; } = new(ReferenceEqualityComparer.Instance);
             public long AllocatedBytes { get; private set; }
             public long MaximumBitmapBytes { get; } = maximumBitmapBytes;
             public long RemainingBytes { get; private set; } = maximumTotalBytes;

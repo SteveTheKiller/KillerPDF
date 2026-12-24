@@ -254,6 +254,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
             }
 
+            Jbig2Bitmap.KeepUntilDecoded(segmentDataPart);
             return segmentDataPart;
         }
 

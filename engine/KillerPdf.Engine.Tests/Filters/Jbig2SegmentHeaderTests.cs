@@ -86,6 +86,40 @@ public sealed class Jbig2SegmentHeaderTests
         Assert.Single(document.GetGlobalSegment(segmentNumber).RtSegments);
     }
 
+    // A decoded part that the garbage collector took was decoded and counted again, so the same damaged picture was
+    // refused in one run and shown in the next.
+    [Fact]
+    public void ADecodedPartStaysUntilThePictureIsDoneAndNoLonger()
+    {
+        byte[] page = new byte[11 + 19];
+        page[4] = 48;   // page information, for page 1
+        page[6] = 1;
+        page[10] = 19;
+        page[14] = page[18] = 8;
+        using var document = new Jbig2Document(new ImageInputStream(page.AsMemory()));
+        SegmentHeader header = document.GetPage(1)!.GetPageInformationSegment()!;
+
+        WeakReference part;
+        using (Jbig2Bitmap.BeginAllocationLimit(1024))
+        {
+            using (Jbig2Bitmap.BeginAllocationLimit(1024)) part = Decoded(header);
+            Collect();
+            Assert.True(part.IsAlive, "still there while the picture is decoded");
+        }
+        Collect();
+        Assert.False(part.IsAlive, "given back after it");
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static WeakReference Decoded(SegmentHeader header) => new(header.GetSegmentData());
+
+        static void Collect()
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+        }
+    }
+
     [Fact]
     public void AuxiliaryAllocations_AndBitmapsShareBudgetAcrossNestedScopes()
     {
