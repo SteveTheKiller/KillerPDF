@@ -547,9 +547,10 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
     {
         var atoms = new List<Atom>();
         bool breakable = true;
+        string context = string.Concat(paragraph.Inlines.OfType<OfficeText>().Select(text => text.Text));
         void AddText(string text, OfficeRunStyle style)
         {
-            foreach ((string piece, TrueTypeFont font) in _fonts.Segments(text, style))
+            foreach ((string piece, TrueTypeFont font) in _fonts.Segments(text, style, context))
             {
                 var word = new System.Text.StringBuilder();
                 void Flush()

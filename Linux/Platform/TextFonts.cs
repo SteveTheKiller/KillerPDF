@@ -46,9 +46,6 @@ namespace KillerPDF.Services
             typeof(KillerPdf.Engine.Fonts.TrueTypeFont).Assembly.GetManifestResourceStream("KillerPdf.Engine.Fonts." + family.Replace(" ", "") + (bold, italic) switch
             { (true, true) => "-BoldItalic.ttf", (true, false) => "-Bold.ttf", (false, true) => "-Italic.ttf", _ => "-Regular.ttf" })!;
 
-        /// <summary>Every family on this computer, for text in a script none of the usual ones covers.</summary>
-        internal static IEnumerable<string> Everything { get { EnsureIndexed(); return Families.Keys.Order(StringComparer.OrdinalIgnoreCase); } }
-
         private static void AddFontFolders(Action<string> add)
         {
             string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

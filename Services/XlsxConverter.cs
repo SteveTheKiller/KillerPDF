@@ -15,9 +15,8 @@ namespace KillerPDF.Services;
 /// </summary>
 internal static class XlsxConverter
 {
-    internal static byte[] Convert(byte[] package) => Convert(package, CultureInfo.CurrentCulture);
-
-    internal static byte[] Convert(byte[] package, CultureInfo culture)
+    /// <param name="missing">Receives the characters no installed font has, which the PDF is without.</param>
+    internal static byte[] Convert(byte[] package, CultureInfo culture, ICollection<Rune>? missing = null)
     {
         using ZipArchive archive = OfficePackage.Open(package);
         var workbook = new Workbook(archive, culture);
@@ -25,6 +24,7 @@ internal static class XlsxConverter
         var pages = new List<OfficePage>();
         foreach (Sheet sheet in workbook.Sheets)
             pages.AddRange(workbook.Print(sheet, fonts));
+        foreach (Rune rune in fonts.Missing) missing?.Add(rune);
         return OfficeDraw.Write(pages);
     }
 

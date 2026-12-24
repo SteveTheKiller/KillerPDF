@@ -16,13 +16,16 @@ namespace KillerPDF.Services;
 /// </summary>
 internal static class DocxConverter
 {
-    internal static byte[] Convert(byte[] package)
+    /// <param name="missing">Receives the characters no installed font has, which the PDF is without.</param>
+    internal static byte[] Convert(byte[] package, ICollection<Rune>? missing = null)
     {
         using var archive = OfficePackage.Open(package);
         var reader = new Reader(archive);
         IReadOnlyList<OfficeSection> sections = reader.Read();
-        var layout = new OfficeFlowLayout(new OfficeFonts(), reader.DefaultTab);
-        return OfficeDraw.Write(layout.Layout(sections));
+        var fonts = new OfficeFonts();
+        byte[] pdf = OfficeDraw.Write(new OfficeFlowLayout(fonts, reader.DefaultTab).Layout(sections));
+        foreach (Rune rune in fonts.Missing) missing?.Add(rune);
+        return pdf;
     }
 
     // ── Properties ───────────────────────────────────────────────────────────────────────

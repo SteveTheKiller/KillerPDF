@@ -21,9 +21,10 @@ namespace KillerPDF.Shell
 
             SetStatus(string.Format(Loc("Str_Convert_Working"), name));
             byte[] pdf;
+            var missing = new List<System.Text.Rune>();
             try
             {
-                pdf = await Task.Run(() => OfficeConversion.ToPdf(source));
+                pdf = await Task.Run(() => OfficeConversion.ToPdf(source, missing));
             }
             catch (OfficeNotInstalledException ex)
             {
@@ -62,7 +63,11 @@ namespace KillerPDF.Shell
                 AbortTabLoad(target, prev, createdNew);
                 KillerDialog.Show(this, Loc("Str_Convert_Failed") + "\n" + ex.Message, "KillerPDF",
                     MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
             }
+            if (missing.Count > 0)
+                KillerDialog.Show(this, string.Format(Loc("Str_Convert_MissingCharacters"), OfficeConversion.Listed(missing)), "KillerPDF",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 }

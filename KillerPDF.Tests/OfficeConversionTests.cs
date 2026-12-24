@@ -147,7 +147,7 @@ public sealed class OfficeConversionTests
         return [.. Enumerable.Range(0, count).Select(index => reader.Read(index).Text)];
     }
 
-    private static byte[] Docx(string body, string? numbering = null)
+    internal static byte[] Docx(string body, string? numbering = null)
     {
         var parts = new List<(string, string)>
         {
@@ -164,7 +164,7 @@ public sealed class OfficeConversionTests
         return Package(parts);
     }
 
-    private static byte[] Xlsx(string rows, string? sharedStrings, string? styles, string columns = "")
+    internal static byte[] Xlsx(string rows, string? sharedStrings, string? styles, string columns = "")
     {
         var rels = new StringBuilder($"<Relationships xmlns=\"{PackageRels}\"><Relationship Id=\"rId1\" Type=\"{DocumentRels}/worksheet\" Target=\"worksheets/sheet1.xml\"/>");
         var parts = new List<(string, string)>

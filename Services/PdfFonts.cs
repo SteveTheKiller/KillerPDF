@@ -45,6 +45,10 @@ namespace KillerPDF.Services
         /// <summary>Builds or loads the catalog ahead of the first lookup so no render waits on it.</summary>
         internal static void Warm() => EnsureIndexed();
 
+        /// <summary>Every family on this computer, for text in a script none of the usual ones covers. Asking them all reads
+        /// every font file, so this comes last.</summary>
+        internal static IEnumerable<string> Everything { get { EnsureIndexed(); return Families.Keys.Order(StringComparer.OrdinalIgnoreCase); } }
+
         private static void EnsureIndexed()
         {
             lock (Gate)

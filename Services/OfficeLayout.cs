@@ -144,10 +144,15 @@ internal readonly record struct OfficeFontMetrics(double Ascent, double Descent,
 /// <summary>
 /// Installed fonts for one conversion: the face a run asks for, a covering face for characters
 /// it lacks, widths for measuring, and line metrics. Characters no installed face can draw are
-/// dropped, because an unmapped glyph cannot be written.
+/// left out, because an unmapped glyph cannot be written, and <see cref="Missing"/> names them.
 /// </summary>
 internal sealed class OfficeFonts
 {
+    private readonly List<Rune> _missing = [];
+
+    /// <summary>The characters left out because no installed font has them, each once, in the order they came up.</summary>
+    internal IReadOnlyList<Rune> Missing => _missing;
+
     private static readonly string[] Fallbacks = ["Calibri", "Arial", "Segoe UI", "Times New Roman", "Tahoma"];
     private readonly Dictionary<(string Family, bool Bold, bool Italic), TrueTypeFont?> _faces = [];
     private readonly Dictionary<(int Scalar, string Family, bool Bold, bool Italic), TrueTypeFont?> _covering = [];
@@ -185,19 +190,18 @@ internal sealed class OfficeFonts
         return font;
     }
 
-    /// <summary>Splits text into pieces that one face can draw each.</summary>
-    internal List<(string Text, TrueTypeFont Font)> Segments(string text, OfficeRunStyle style)
+    /// <summary>Splits text into pieces that one face can draw each. <paramref name="context"/> is the paragraph or cell
+    /// the text stands in, which says what language Chinese characters and East Asian punctuation are in.</summary>
+    internal List<(string Text, TrueTypeFont Font)> Segments(string text, OfficeRunStyle style, string? context = null)
     {
         var result = new List<(string, TrueTypeFont)>();
         if (string.IsNullOrEmpty(text)) return result;
         TrueTypeFont primary = Primary(style);
         var current = new StringBuilder();
         TrueTypeFont? currentFont = null;
-        foreach (Rune rune in text.EnumerateRunes())
+        void Add(Rune rune, TrueTypeFont font)
         {
-            if (Rune.IsControl(rune)) continue;
-            TrueTypeFont? font = primary.GetGlyphId(rune.Value) != 0 ? primary : Covering(rune, style);
-            if (font is null) continue;
+            if (font.GetGlyphId(rune.Value) == 0) return;   // only what is never seen gets here without a glyph
             if (currentFont is not null && !ReferenceEquals(font, currentFont))
             {
                 result.Add((current.ToString(), currentFont));
@@ -206,29 +210,104 @@ internal sealed class OfficeFonts
             currentFont = font;
             current.Append(rune.ToString());
         }
+        foreach ((string stretch, bool together) in Stretches(text))
+        {
+            // A word of a script whose letters join, or a stretch of East Asian text, is one font's when one has all of it.
+            if (together && FontFor(stretch, style, context) is TrueTypeFont whole)
+            {
+                foreach (Rune rune in stretch.EnumerateRunes()) Add(rune, whole);
+                continue;
+            }
+            foreach (Rune rune in stretch.EnumerateRunes())
+            {
+                if (primary.GetGlyphId(rune.Value) != 0) Add(rune, primary);
+                else if (Covering(rune, style, context) is TrueTypeFont font) Add(rune, font);
+                else if (!Unseen(rune) && !_missing.Contains(rune)) _missing.Add(rune);
+            }
+        }
         if (currentFont is not null && current.Length > 0) result.Add((current.ToString(), currentFont));
         return result;
     }
 
-    private TrueTypeFont? Covering(Rune rune, OfficeRunStyle style)
+    // The text cut where its kind of writing changes: ordinary letters, East Asian text, and words whose letters depend on
+    // each other. The last two are kept together. Control characters are left out.
+    private static IEnumerable<(string Text, bool Together)> Stretches(string text)
     {
+        var current = new StringBuilder();
+        int kind = 0;
+        for (int index = 0; index < text.Length;)
+        {
+            int length = text[index] < 0x0300 && (index + 1 == text.Length || text[index + 1] < 0x0300)
+                ? 1 : StringInfo.GetNextTextElementLength(text, index);
+            string element = text.Substring(index, length);
+            index += length;
+            var runes = element.EnumerateRunes();
+            if (runes.All(Rune.IsControl)) continue;
+            int next = runes.Any(Joins) ? 2 : runes.All(rune => FontCoverage.EastAsian(rune.Value)) ? 1
+                : runes.All(rune => Unseen(rune) && !Rune.IsWhiteSpace(rune)) ? kind : 0;
+            if (next != kind && current.Length > 0)
+            {
+                yield return (current.ToString(), kind != 0);
+                current.Clear();
+            }
+            kind = next;
+            current.Append(element);
+        }
+        if (current.Length > 0) yield return (current.ToString(), kind != 0);
+    }
+
+    // Letters whose shape or place depends on the ones around them: Arabic and its relatives, the scripts of India and
+    // Southeast Asia, Tibetan, Mongolian, old Korean letters, and any letter with a mark of its own.
+    private static bool Joins(Rune rune) =>
+        rune.Value is >= 0x0600 and <= 0x109F or >= 0x1100 and <= 0x11FF or >= 0x1700 and <= 0x18AF or >= 0x1900 and <= 0x1CFF
+            or >= 0xA800 and <= 0xA82F or >= 0xA840 and <= 0xA95F or >= 0xA960 and <= 0xAADF or >= 0xAAE0 and <= 0xAAFF or >= 0xABC0 and <= 0xABFF
+            or >= 0xD7B0 and <= 0xD7FF or >= 0x10A00 and <= 0x11FFF or >= 0x1E900 and <= 0x1E95F
+        || !Unseen(rune) && Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark;
+
+    // The first font with everything in the text that is seen: the run's own, then the ones made for its script.
+    private TrueTypeFont? FontFor(string text, OfficeRunStyle style, string? context)
+    {
+        string seen = string.Concat(text.EnumerateRunes().Where(rune => !Unseen(rune)));
+        TrueTypeFont primary = Primary(style);
+        if (Draws(primary, seen)) return primary;
+        foreach (string family in FontCoverage.FamiliesFor(seen, context).Concat(Fallbacks))
+            if (FaceWith(family, seen, style) is TrueTypeFont font) return font;
+        return null;
+    }
+
+    private TrueTypeFont? FaceWith(string family, string text, OfficeRunStyle style)
+    {
+        if (!FontCoverage.Covers(family, text)) return null;
+        // A bold or italic face can have fewer letters than the regular one.
+        if (Face(family, style.Bold, style.Italic) is TrueTypeFont styled && Draws(styled, text)) return styled;
+        return Face(family, false, false) is TrueTypeFont regular && Draws(regular, text) ? regular : null;
+    }
+
+    private static bool Draws(TrueTypeFont font, string text)
+    {
+        foreach (Rune rune in text.EnumerateRunes())
+            if (font.GetGlyphId(rune.Value) == 0) return false;
+        return true;
+    }
+
+    // Text that only steers its neighbors (joiners, direction and line break marks, picture selectors) and spaces: a
+    // font without them loses nothing the page would show. The Arabic number signs count as steering too, but are seen.
+    private static bool Unseen(Rune rune) => Rune.IsWhiteSpace(rune)
+        || Rune.GetUnicodeCategory(rune) is UnicodeCategory.Format && rune.Value is not (>= 0x0600 and <= 0x0605 or 0x06DD or 0x070F or 0x08E2)
+        || rune.Value is 0x034F or 0x115F or 0x1160 or >= 0x180B and <= 0x180F or 0x3164 or >= 0xFE00 and <= 0xFE0F or >= 0xE0100 and <= 0xE01EF;
+
+    // One character's font. When none of the usual ones has it, every installed font is asked, so that a letter is only
+    // left out when this computer can't draw it at all. A private character means something else in every font.
+    private TrueTypeFont? Covering(Rune rune, OfficeRunStyle style, string? context)
+    {
+        if (Unseen(rune) || _missing.Contains(rune)) return null;
         var key = (rune.Value, style.Family, style.Bold, style.Italic);
         if (_covering.TryGetValue(key, out TrueTypeFont? cached)) return cached;
-        TrueTypeFont? found = null;
-        string family = FontCoverage.PickFamily(style.Family, rune.ToString());
-        if (Face(family, style.Bold, style.Italic) is TrueTypeFont picked && picked.GetGlyphId(rune.Value) != 0)
-            found = picked;
-        if (found is null)
-        {
-            foreach (string fallback in Fallbacks)
-            {
-                if (Face(fallback, style.Bold, style.Italic) is TrueTypeFont face && face.GetGlyphId(rune.Value) != 0)
-                {
-                    found = face;
-                    break;
-                }
-            }
-        }
+        string text = rune.ToString();
+        TrueTypeFont? found = FontFor(text, style, context);
+        if (found is null && Rune.GetUnicodeCategory(rune) != UnicodeCategory.PrivateUse)
+            foreach (string family in InstalledFontCatalog.Everything)
+                if ((found = FaceWith(family, text, style)) is not null) break;
         _covering[key] = found;
         return found;
     }

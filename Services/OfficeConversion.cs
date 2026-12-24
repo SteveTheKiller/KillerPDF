@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace KillerPDF.Services;
 
@@ -38,12 +40,23 @@ internal static class OfficeConversion
     // ever answer in an automation instance; the export is abandoned after this long.
     internal static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(5);
 
-    internal static byte[] ToPdf(string path) => ToPdf(path, CreateApplication);
+    /// <summary>The characters with their numbers, for a message: a computer that can't draw them in the PDF often can't
+    /// show them in the message either. A long list ends with how many more there are.</summary>
+    internal static string Listed(IReadOnlyCollection<Rune> missing)
+    {
+        const int shown = 20;
+        string list = string.Join(", ", missing.Take(shown).Select(rune => $"{rune} (U+{rune.Value:X4})"));
+        return missing.Count > shown ? $"{list}, +{missing.Count - shown}" : list;
+    }
+
+    /// <param name="missing">Receives the characters no installed font has, which the PDF is without. Word, Excel and
+    /// LibreOffice, which convert the older formats, name none.</param>
+    internal static byte[] ToPdf(string path, ICollection<Rune>? missing = null) => ToPdf(path, CreateApplication, DefaultTimeout, missing);
 
     internal static byte[] ToPdf(string path, Func<bool, object> createApplication) =>
         ToPdf(path, createApplication, DefaultTimeout);
 
-    internal static byte[] ToPdf(string path, Func<bool, object> createApplication, TimeSpan timeout)
+    internal static byte[] ToPdf(string path, Func<bool, object> createApplication, TimeSpan timeout, ICollection<Rune>? missing = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         byte[] bytes = File.ReadAllBytes(path);
@@ -52,8 +65,8 @@ internal static class OfficeConversion
         {
             using var archive = OfficePackage.Open(bytes);
             string main = OfficePackage.MainPart(archive, spreadsheet ? "xl/workbook.xml" : "word/document.xml");
-            if (main.StartsWith("xl/", StringComparison.OrdinalIgnoreCase)) return XlsxConverter.Convert(bytes);
-            if (main.StartsWith("word/", StringComparison.OrdinalIgnoreCase)) return DocxConverter.Convert(bytes);
+            if (main.StartsWith("xl/", StringComparison.OrdinalIgnoreCase)) return XlsxConverter.Convert(bytes, CultureInfo.CurrentCulture, missing);
+            if (main.StartsWith("word/", StringComparison.OrdinalIgnoreCase)) return DocxConverter.Convert(bytes, missing);
             throw new InvalidDataException("The file is not a Word or Excel document.");
         }
         return InstalledOffice(path, word: !spreadsheet, createApplication, timeout);

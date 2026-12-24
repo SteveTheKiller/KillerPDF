@@ -173,7 +173,8 @@ namespace KillerPDF.Features
             if (!File.Exists(inPath)) { con.WriteLine($"Input not found: {inPath}"); return 2; }
             if (!OfficeConversion.IsSupported(inPath)) { con.WriteLine("The input must be a .docx, .xlsx, .doc or .xls file."); return 2; }
             byte[] pdf;
-            try { pdf = OfficeConversion.ToPdf(inPath); }
+            var missing = new List<System.Text.Rune>();
+            try { pdf = OfficeConversion.ToPdf(inPath, missing); }
             catch (OfficeNotInstalledException ex)
             {
                 con.WriteLine($"Converting this file needs {ex.Application} installed.");
@@ -186,6 +187,7 @@ namespace KillerPDF.Features
             }
             if (!CliPublishOutput(inPath, outPath, pdf, con)) return 2;
             con.WriteLine($"Converted {Path.GetFileName(inPath)} -> {outPath}");
+            if (missing.Count > 0) con.WriteLine("Warning: " + string.Format(CliText("Str_Convert_MissingCharacters"), OfficeConversion.Listed(missing)));
             return 0;
         }
 
