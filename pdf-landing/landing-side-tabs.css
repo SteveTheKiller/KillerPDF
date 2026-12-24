@@ -92,3 +92,8 @@ html[dir="rtl"] .kp-side .t-flow li:not(:last-child)::after { transform: rotate(
   .kp-side.kp-tabbed .side-pick option { background: var(--modal); color: var(--text); }
   html body.kp-side.kp-tabbed .features2 .feature-stage { border-radius: 7px; }
 }
+
+/* On a phone the dropdown lists a long chapter's parts too, so their row of buttons goes. */
+@container page (max-width: 765px) {
+  html body.kp-side.kp-tabbed .t-split.many .t-nav { display: none; }
+}

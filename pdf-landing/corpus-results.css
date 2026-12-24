@@ -33,3 +33,12 @@
 .baseline-meta{color:var(--muted);font:12px "Courier New",monospace}
 .baseline-note{color:var(--text2);font-size:15px;margin:0 0 12px}
 @media(max-width:765px){.result-grid{grid-template-columns:1fr}}
+/* The version dropdown on a phone, with the look of landing-side-tabs.css's. */
+.results-pick{display:none}
+@media(max-width:765px){
+.results-pick{display:block;box-sizing:border-box;width:calc(100% - 28px);min-height:46px;margin:10px 14px;padding:10px 14px;padding-inline-end:40px;appearance:none;-webkit-appearance:none;border:1px solid var(--dragline);border-radius:7px;color:var(--text);font:16px var(--kt-font-ui);text-overflow:ellipsis;cursor:pointer;background:linear-gradient(45deg,transparent 50%,var(--accent) 50%) calc(100% - 21px) 50% / 6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--accent) 50%) calc(100% - 15px) 50% / 6px 6px no-repeat,var(--modal)}
+html[dir="rtl"] .results-pick{background-position:15px 50%,21px 50%,0 0}
+.results-pick:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.results-pick option{background:var(--modal);color:var(--text)}
+.results-pick~.contents,.results-pick~.outline{display:none}
+}

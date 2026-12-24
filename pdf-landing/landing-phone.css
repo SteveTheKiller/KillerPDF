@@ -1,0 +1,34 @@
+/* Phone fixes for every page (family copy, keep every site's file identical). Load it after
+   landing-scale.css. Everything is inside one phone query, so tablets and desktops never see it.
+
+   A page with an outline has this right before it:
+     <details class="contents"><summary>Contents</summary></details>
+   Scripts turn the outline into tabs and take the sidebar out, and fold the top bar's links into its More
+   menu (.tb-more). Until they have run, the outline stays closed under Contents and the bar stays inside
+   the screen. */
+.contents { display: none; }
+@media (max-width: 765px) {
+  .sidebar:has(> .contents) { display: flex; order: -1; }
+  .sidebar:has(> .contents) .sb-tabs { display: none; }
+  .contents { display: block; margin: 10px 14px; }
+  .contents > summary { display: flex; align-items: center; justify-content: space-between; min-height: 46px; box-sizing: border-box; padding: 10px 16px; border: 1px solid var(--dragline); border-radius: 7px; background: var(--modal); color: var(--text); font: 16px var(--kt-font-ui); list-style: none; cursor: pointer; }
+  .contents > summary::-webkit-details-marker { display: none; }
+  .contents > summary::after { content: ""; border: 6px solid transparent; border-top-color: var(--accent); border-bottom: 0; }
+  .contents[open] > summary::after { transform: rotate(180deg); }
+  .contents > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  html body .contents:not([open]) + .outline { display: none; }
+  html body .contents[open] + .outline { display: block; padding: 0 14px 12px; }
+  html body .contents + .outline a { display: flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: 6px 16px; border-radius: 6px; font-size: 15px; }
+  html body .contents + .outline a.sub { padding-inline-start: 34px; font-size: 14px; }
+
+  /* The theme, accent and language buttons do nothing without the scripts, so they wait for them. */
+  .topbar:not(:has(.tb-more)) { flex-wrap: wrap !important; justify-content: center; }
+  .topbar:not(:has(.tb-more)) > :is(.tgrp, .theme-toggle, .accent-switch, .lang-switch) { display: none !important; }
+  .topbar:not(:has(.tb-more)) > :is(.tb-dl, .tb-store) > span,
+  .topbar:not(:has(.tb-more)) .tb-mcp-wordmark { display: none; }
+  .topbar:not(:has(.tb-more)) > :is(.tb-store, .tb-mcp-link) { gap: 0; padding: 0 6px; }
+  .topbar:not(:has(.tb-more)) .tb-nav { max-width: 100%; margin: 0; flex-wrap: wrap !important; justify-content: center; }
+
+  /* A long platform list wraps instead of pushing the front page wider than the screen. */
+  html .b-facts .row { white-space: normal; }
+}

@@ -71,4 +71,10 @@ html[data-theme="light"] .engine-doc .syntax-punctuation{color:#53615a}
 .overview-tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .overview-tiles li{margin:0!important;padding:12px 15px;font-size:14px;line-height:1.55}
 @media(max-width:935px){.overview-tiles.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:765px){.overview-band,.overview-tiles.three,.overview-tiles.two{grid-template-columns:1fr}}
+@media(max-width:765px){.overview-band,.overview-tiles.three,.overview-tiles.two{grid-template-columns:minmax(0,1fr)}
+.engine-doc :not(pre)>code{overflow-wrap:anywhere}
+/* A page's sections are one row that scrolls sideways, so a long list doesn't push the text off the screen. */
+.kp-tabbed .engine-doc .t-nav{flex-wrap:nowrap;min-width:0;overflow-x:auto}
+.engine-doc .t-nav::-webkit-scrollbar{display:none}
+@supports not selector(::-webkit-scrollbar){.engine-doc .t-nav{scrollbar-width:none}}
+.kp-tabbed .engine-doc .t-nav button{flex:none;white-space:nowrap}}

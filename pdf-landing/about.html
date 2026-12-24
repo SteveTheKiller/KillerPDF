@@ -14,6 +14,7 @@
 <script>/* kp-tabs.js turns the page into tabs at the end of body; hold the paint until then (or 2.5 s). */(function(){var d=document.documentElement;d.classList.add('kp-tabs-pending');setTimeout(function(){d.classList.remove('kp-tabs-pending');},2500);})();</script>
 <link rel="stylesheet" href="kp.css?v=46">
 <link rel="stylesheet" href="landing-scale.css?v=1">
+<link rel="stylesheet" href="landing-phone.css?v=1">
 <style>
 .page-hero { text-align: center; padding: 44px 16px 8px; }
 .page-hero .wm-logo { height: clamp(55px, 9.5vw / var(--ui-scale, 1), 91px); width: auto; margin: 0 auto 8px; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.55)); }
@@ -225,7 +226,7 @@ html[data-theme="light"] .also-wm.light { display: block; }
 </div>
 <aside class="sidebar">
 <div class="sb-tabs"><span class="on" data-i18n="pa_25">About</span></div>
-<nav class="outline">
+<details class="contents"><summary>Contents</summary></details><nav class="outline">
 <a href="#maker" class="on" data-i18n="pa_26">The maker</a>
 <a href="#app" data-i18n="pa_27">The app</a>
 <a href="#contact" data-i18n="pa_28">Contact &amp; links</a>
@@ -247,7 +248,7 @@ html[data-theme="light"] .also-wm.light { display: block; }
 <script src="engine/engine-site-facts.js?v=2.0.1"></script>
 <script src="kp-site-info.js?v=3"></script>
 <script src="trash-polka.js?v=2"></script>
-<script src="kp.js?v=30"></script>
+<script src="kp.js?v=31"></script>
 <script>
 (function(){
   var links=[].slice.call(document.querySelectorAll('.outline a'));

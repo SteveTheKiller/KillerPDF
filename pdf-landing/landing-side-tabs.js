@@ -13,20 +13,7 @@
   var pick = document.createElement('select'), here = document.querySelector('.tb-nav a.on');
   pick.className = 'side-pick';
   if (here) { if (!here.id) here.id = 'side-pick-name'; pick.setAttribute('aria-labelledby', here.id); }
-  tabs.forEach(function () { pick.appendChild(document.createElement('option')); });
   wrap.insertBefore(pick, strip);
-
-  function sync() {
-    tabs.forEach(function (t, n) {
-      var on = t.classList.contains('on'), label = t.textContent.trim();
-      if (pick.options[n].text !== label) pick.options[n].text = label;
-      if (on) pick.selectedIndex = n;
-      t.tabIndex = on ? 0 : -1;
-    });
-  }
-  sync();
-  /* Picking a tab moves its class, and a language change rewrites the labels. */
-  new MutationObserver(sync).observe(strip, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
 
   /* All parts of a chapter show, so its list of parts jumps to one, and only a long chapter keeps it. */
   [].forEach.call(stage.querySelectorAll('.t-split'), function (split) {
@@ -36,6 +23,41 @@
       b.addEventListener('click', function () { if (parts[n]) parts[n].scrollIntoView({ block: 'start' }); });
     });
   });
+
+  /* One entry per tab. A long chapter's parts follow theirs, set in, because a phone has no room for the
+     chapter's own list of them. A chapter's intro has the chapter's name, so it needs no second entry. */
+  var entries = [];
+  tabs.forEach(function (t) {
+    var id = t.getAttribute('data-target');
+    entries.push({ tab: t });
+    [].forEach.call(stage.querySelectorAll('.t-split.many > .t-nav button'), function (b) {
+      if (b.closest('[data-panel]').getAttribute('data-panel') !== id || b.textContent.trim() === t.textContent.trim()) return;
+      entries.push({ tab: t, part: b });
+    });
+  });
+  entries.forEach(function () { pick.appendChild(document.createElement('option')); });
+
+  /* A part's button also holds its shortcut and arrow, which are hidden there and left out here. */
+  function name(e) {
+    if (!e.part) return e.tab.textContent.trim();
+    var copy = e.part.cloneNode(true);
+    [].forEach.call(copy.querySelectorAll('.kbd, .chev'), function (x) { x.parentNode.removeChild(x); });
+    return '\u00a0\u00a0\u00a0\u00a0' + copy.textContent.trim();
+  }
+  function sync() {
+    entries.forEach(function (e, n) {
+      var label = name(e);
+      if (pick.options[n].text !== label) pick.options[n].text = label;
+      /* The tab's own entry, unless one of its parts is the one picked. */
+      if (!e.part && e.tab.classList.contains('on') && entries[Math.max(pick.selectedIndex, 0)].tab !== e.tab) pick.selectedIndex = n;
+    });
+    tabs.forEach(function (t) { t.tabIndex = t.classList.contains('on') ? 0 : -1; });
+  }
+  sync();
+  /* Picking a tab moves its class, and a language change rewrites the labels. */
+  var watch = new MutationObserver(sync);
+  watch.observe(strip, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+  entries.forEach(function (e) { if (e.part) watch.observe(e.part, { subtree: true, childList: true, characterData: true }); });
 
   /* A link to a part further down its page (#part, or a Help page's ?open=N) scrolls to that part once
      the page has its final size. */
@@ -49,7 +71,17 @@
     part.scrollIntoView({ block: 'start' });
   });
 
-  pick.addEventListener('change', function () { tabs[pick.selectedIndex].click(); });
+  pick.addEventListener('change', function () {
+    var e = entries[pick.selectedIndex];
+    e.tab.click();
+    if (e.part) e.part.click();
+  });
+  /* A part stays picked while its text is on screen. Back up at the dropdown the chapter is picked again,
+     because picking the same entry twice does nothing and that part could not be opened a second time. */
+  new IntersectionObserver(function (seen) {
+    if (!seen[seen.length - 1].isIntersecting) return;
+    entries.forEach(function (e, n) { if (!e.part && e.tab.classList.contains('on')) pick.selectedIndex = n; });
+  }).observe(pick);
 
   tabs.forEach(function (t, n) {
     t.addEventListener('click', function () {

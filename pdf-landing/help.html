@@ -14,7 +14,8 @@
 <script>/* kp-tabs.js turns the page into tabs at the end of body; hold the paint until then (or 2.5 s). */(function(){var d=document.documentElement;d.classList.add('kp-tabs-pending');setTimeout(function(){d.classList.remove('kp-tabs-pending');},2500);})();</script>
 <link rel="stylesheet" href="kp.css?v=46">
 <link rel="stylesheet" href="landing-scale.css?v=1">
-<link rel="stylesheet" href="landing-side-tabs.css?v=2">
+<link rel="stylesheet" href="landing-phone.css?v=1">
+<link rel="stylesheet" href="landing-side-tabs.css?v=3">
 <style>
 .content-inner { max-width: 880px; margin: 0 auto; padding: 0 28px 56px; }
 .help-hero { text-align: center; padding: 44px 16px 6px; }
@@ -140,7 +141,7 @@ html[data-theme="light"] .help-cat, html[data-theme="light"] .kbd-group h4 { tex
 <div class="shell">
 <aside class="sidebar">
 <div class="sb-tabs"><span class="on" data-i18n="ph_202">Help</span></div>
-<nav class="outline">
+<details class="contents"><summary>Contents</summary></details><nav class="outline">
 <a href="#view" class="on" data-i18n="ph_1">View &amp; navigate</a>
 <a href="#annotate" data-i18n="ph_2">Annotate</a>
 <a href="#edit" data-i18n="ph_3">Edit &amp; organize</a>
@@ -668,14 +669,14 @@ window.addEventListener('resize', fit);
 </footer>
 <div class="egg-toast" id="eggToast"></div>
 <script src="kp-tabs.js?v=7"></script>
-<script src="landing-side-tabs.js?v=1"></script>
+<script src="landing-side-tabs.js?v=2"></script>
 <script src="kp-i18n.js?v=40"></script>
 <script src="kp-i18n-load.js?v=9"></script>
 <script src="kp-i18n-signing.js?v=3"></script>
 <script src="engine/engine-site-facts.js?v=2.0.1"></script>
 <script src="kp-site-info.js?v=3"></script>
 <script src="trash-polka.js?v=2"></script>
-<script src="kp.js?v=30"></script>
+<script src="kp.js?v=31"></script>
 <script>
 (function(){
   var items=[].slice.call(document.querySelectorAll('.acc-item'));

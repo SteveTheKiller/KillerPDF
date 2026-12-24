@@ -617,7 +617,8 @@
   var all = links.concat(extras);
   var busy = false;
 
-  function over() { return bar.scrollWidth > bar.clientWidth + 1; }
+  // A phone shows the one pixel that a wider page can let go.
+  function over() { return bar.scrollWidth > bar.clientWidth + (window.innerWidth < 766 ? 0 : 1); }
   function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
   function fit() {
     busy = true;

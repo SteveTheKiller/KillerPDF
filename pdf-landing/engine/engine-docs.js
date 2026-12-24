@@ -235,6 +235,9 @@
         x.classList.toggle('on', on); buttons[n].classList.toggle('on', on);
         if (on) buttons[n].setAttribute('aria-current', 'true'); else buttons[n].removeAttribute('aria-current');
       });
+      /* On a phone the list is one row that scrolls sideways, so bring the picked one to its middle. */
+      var row = nav.getBoundingClientRect(), one = buttons[items.indexOf(it)].getBoundingClientRect();
+      nav.scrollLeft += one.left + one.width / 2 - row.left - row.width / 2;
     }
     host.tSelect = select;
     select(items[0]);
@@ -573,5 +576,5 @@
   loadSharedScript('../kp-i18n.js?v=40');
   loadSharedScript('../kp-i18n-load.js?v=9');
   loadSharedScript('../trash-polka.js?v=2');
-  loadSharedScript('../kp.js?v=30');
+  loadSharedScript('../kp.js?v=31');
 })(window);
