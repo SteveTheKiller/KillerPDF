@@ -72,9 +72,9 @@ namespace KillerPDF.Phone
             _device = await opened.Task;
 
             var configured = new TaskCompletionSource<CameraCaptureSession>(TaskCreationOptions.RunContinuationsAsynchronously);
-#pragma warning disable CA1422 // The list form is what Android 10 has; the newer one came with 11.
-            _device.CreateCaptureSession([_small.Surface!, _large.Surface!], new SessionState(configured), _handler);
-#pragma warning restore CA1422
+            _device.CreateCaptureSession(new SessionConfiguration((int)SessionType.Regular,
+                [new OutputConfiguration(_small.Surface!), new OutputConfiguration(_large.Surface!)],
+                new OnHandler(_handler), new SessionState(configured)));
             _session = await configured.Task;
             var request = _device.CreateCaptureRequest(CameraTemplate.Preview);
             request.AddTarget(_small.Surface!);
@@ -235,6 +235,15 @@ namespace KillerPDF.Phone
             {
                 camera.Close();
                 opened.TrySetException(new IOException($"The camera reported an error ({error})."));
+            }
+        }
+
+        // Runs what the camera reports on the camera's own thread. A handler whose thread has ended takes nothing more.
+        private sealed class OnHandler(Handler handler) : Java.Lang.Object, Java.Util.Concurrent.IExecutor
+        {
+            public void Execute(Java.Lang.IRunnable? command)
+            {
+                if (command != null && !handler.Post(command)) throw new Java.Util.Concurrent.RejectedExecutionException();
             }
         }
 

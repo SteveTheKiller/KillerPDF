@@ -18,7 +18,7 @@ namespace KillerPDF
         public double NumFontPt   = 12;
         public Color  NumColor    = Colors.Black;
         public string NumRange    = "";        // "" = all pages; else "1-3,5"
-        public bool   NumMirror;               // flip left/right each page so numbers sit on the outer edge
+        public bool   NumMirror   = false;     // flip left/right each page so numbers sit on the outer edge
         public double NumCustomX  = 0.5;       // used when NumPosH == -1 (Custom): center as a fraction of page
         public double NumCustomY  = 0.92;
 
@@ -44,7 +44,7 @@ namespace KillerPDF
         // Clears what the pages already draw in one rectangle, such as old page numbers, a logo or a footer,
         // before the page numbers and watermark go on. It runs once, on the Apply that turns it on: the content
         // is gone from the file then, and Undo brings it back. The area is in fractions of the page as shown.
-        public bool   ClrEnabled;
+        public bool   ClrEnabled = false;
         public int    ClrPosH    = 1;          // 0 left, 1 center, 2 right, -1 custom
         public int    ClrPosV    = 2;          // 0 top, 1 middle, 2 bottom
         public double ClrWidth   = 0.3;
@@ -118,8 +118,8 @@ namespace KillerPDF
     // derived from Spec + page geometry at render/burn time, so nothing here needs the resolved layout.
     internal sealed class StampInstance
     {
-        public int       PageIndex;
-        public StampKind Kind;
-        public StampSpec Spec = null!;
+        public required int       PageIndex { get; init; }
+        public required StampKind Kind      { get; init; }
+        public required StampSpec Spec      { get; init; }
     }
 }

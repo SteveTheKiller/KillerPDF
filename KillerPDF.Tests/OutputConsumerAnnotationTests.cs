@@ -200,7 +200,7 @@ public sealed class OutputConsumerAnnotationTests
             using X509Certificate2 certificate = new CertificateRequest("CN=KillerPDF Probe", key,
                 HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)
                 .CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddDays(1));
-            new PdfSigner().Sign(source, output, certificate, new PdfSigner.SignInfo("Approved", "", ""));
+            PdfSigner.Sign(source, output, certificate, new PdfSigner.SignInfo("Approved", "", ""));
             Assert.True(Keeps(File.ReadAllBytes(output)));
         }
         finally { foreach (string path in new[] { source, output }) if (File.Exists(path)) File.Delete(path); }

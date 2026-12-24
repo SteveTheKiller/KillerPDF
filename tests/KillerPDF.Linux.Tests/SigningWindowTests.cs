@@ -29,7 +29,7 @@ namespace KillerPDF.Linux.Tests
                 .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
             string plain = Path.Combine(Folder, "plain.pdf"), path = Path.Combine(Folder, "signed.pdf");
             File.WriteAllBytes(plain, new KillerPdf.Engine.Authoring.PdfDocumentBuilder().AddBlankPage(612, 792).Build());
-            new Services.Signing.PdfSigner().Sign(plain, path, certificate, new Services.Signing.PdfSigner.SignInfo("", "", ""));
+            Services.Signing.PdfSigner.Sign(plain, path, certificate, new Services.Signing.PdfSigner.SignInfo("", "", ""));
             var update = new KillerPdf.Engine.Writing.PdfIncrementalUpdateBuilder(PdfDocument.Open(File.ReadAllBytes(path)));
             update.AddObject(new KillerPdf.Engine.Objects.PdfInteger(1));
             File.WriteAllBytes(path, update.Build());
@@ -216,7 +216,7 @@ namespace KillerPDF.Linux.Tests
             Assert.True(second.TryBuildVisibleAppearance(certificate, out var visible));
             Assert.Equal((0, 36d, 36d, 240d, 60d), (visible!.PageIndex, Math.Round(visible.Left, 3), Math.Round(visible.Bottom, 3), Math.Round(visible.Width, 3), Math.Round(visible.Height, 3)));
             string source = Path.Combine(Folder, "look.pdf"), signed = Path.Combine(Folder, "look-signed.pdf");
-            new PdfSigner().Sign(source, signed, certificate, new PdfSigner.SignInfo("", "", "", visible));
+            PdfSigner.Sign(source, signed, certificate, new PdfSigner.SignInfo("", "", "", visible));
             var result = PdfDocument.Open(File.ReadAllBytes(signed));
             Assert.Contains("Look Signer", PdfStructuredExport.ToPlainText(result) + PdfSignatureReader.Read(result)[0].SignerName);
             var shown = new KillerPdf.Engine.Rendering.PdfPageRenderer(result).Render(0, new KillerPdf.Engine.Rendering.PdfRenderOptions(612, 792));

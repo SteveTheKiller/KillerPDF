@@ -27,10 +27,8 @@ namespace KillerPDF.Services
         /// chains to a pinned root and is not revoked.</summary>
         internal static void Verify(string path)
         {
-#pragma warning disable SYSLIB0057 // Authenticode signer extraction has no X509CertificateLoader equivalent.
-            using var source = X509Certificate.CreateFromSignedFile(path);
-            using var signer = new X509Certificate2(source);
-#pragma warning restore SYSLIB0057
+            using var signer = CodeSignature.Signer(path)
+                ?? throw new SecurityException("The update has no signature.");
             using var chain = new X509Chain();
             chain.ChainPolicy.RevocationMode = X509RevocationMode.Online;
             chain.ChainPolicy.RevocationFlag = X509RevocationFlag.ExcludeRoot;

@@ -72,6 +72,6 @@ public sealed class ExecutableDeploymentVerificationTests : IDisposable
         int install = body.IndexOf("Services.ExecutableDeployment.Install(src, installExe,", StringComparison.Ordinal);
         Assert.True(install > 0, "The silent install must publish through ExecutableDeployment.");
         Assert.Contains("Services.PublisherChain.Verify(staged)", body[install..], StringComparison.Ordinal);
-        Assert.Contains("VerifyAuthenticode(staged)", body[install..], StringComparison.Ordinal);
+        Assert.Contains("Services.CodeSignature.GetSignerInfo(staged).valid", body[install..], StringComparison.Ordinal);
     }
 }

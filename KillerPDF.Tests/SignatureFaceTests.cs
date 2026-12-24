@@ -38,7 +38,7 @@ public sealed class SignatureFaceTests
         {
             string input = Path.Combine(directory, "in.pdf"), output = Path.Combine(directory, "out.pdf");
             File.WriteAllBytes(input, source);
-            new PdfSigner().Sign(input, output, certificate, new PdfSigner.SignInfo("", "", "", visible));
+            PdfSigner.Sign(input, output, certificate, new PdfSigner.SignInfo("", "", "", visible));
             return File.ReadAllBytes(output);
         }
         finally { Directory.Delete(directory, recursive: true); }

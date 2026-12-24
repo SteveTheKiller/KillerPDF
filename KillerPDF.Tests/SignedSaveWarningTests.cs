@@ -31,7 +31,7 @@ public sealed class SignedSaveWarningTests
         try
         {
             File.WriteAllBytes(unsigned, new PdfDocumentBuilder().AddBlankPage(200, 300).Build());
-            new PdfSigner().Sign(
+            PdfSigner.Sign(
                 unsigned,
                 signed,
                 certificate,

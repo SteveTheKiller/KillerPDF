@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Windows.Input;
 
 namespace KillerPDF.Services
@@ -19,17 +18,16 @@ namespace KillerPDF.Services
     // else at once instead of one layout at a time. Letters and F-keys keep
     // using the VK path: they are positional by nature and much cheaper.
     // ============================================================
-    internal static class KeyLayout
+    internal static partial class KeyLayout
     {
-        // LibraryImport cannot generate the mutable StringBuilder buffer required by ToUnicodeEx.
-#pragma warning disable SYSLIB1054
-        [DllImport("user32.dll")] private static extern IntPtr GetKeyboardLayout(uint idThread);
-        [DllImport("user32.dll")] private static extern uint MapVirtualKeyEx(uint uCode, uint uMapType, IntPtr dwhkl);
-        [DllImport("user32.dll")] private static extern short VkKeyScanEx(char ch, IntPtr dwhkl);
-        [DllImport("user32.dll")]
-        private static extern int ToUnicodeEx(uint wVirtKey, uint wScanCode, byte[] lpKeyState,
-            [Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pwszBuff, int cchBuff, uint wFlags, IntPtr dwhkl);
-#pragma warning restore SYSLIB1054
+        [LibraryImport("user32.dll")] private static partial IntPtr GetKeyboardLayout(uint idThread);
+        [LibraryImport("user32.dll", EntryPoint = "MapVirtualKeyExW")]
+        private static partial uint MapVirtualKeyEx(uint uCode, uint uMapType, IntPtr dwhkl);
+        [LibraryImport("user32.dll", EntryPoint = "VkKeyScanExW", StringMarshalling = StringMarshalling.Utf16)]
+        private static partial short VkKeyScanEx(char ch, IntPtr dwhkl);
+        [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
+        private static partial int ToUnicodeEx(uint wVirtKey, uint wScanCode, byte[] lpKeyState,
+            [Out] char[] pwszBuff, int cchBuff, uint wFlags, IntPtr dwhkl);
 
         private const uint MAPVK_VK_TO_VSC = 0;
         private const int VK_SHIFT = 0x10;
@@ -50,8 +48,8 @@ namespace KillerPDF.Services
                 var state = new byte[256];
                 if (shift) state[VK_SHIFT] = 0x80;
 
-                var sb = new StringBuilder(8);
-                int rc = ToUnicodeEx(vk, sc, state, sb, sb.Capacity, 0, hkl);
+                var typed = new char[8];
+                int rc = ToUnicodeEx(vk, sc, state, typed, typed.Length, 0, hkl);
 
                 // DEAD KEYS: a negative result means this key is a dead key (accents on many
                 // European layouts) and the translator has just swallowed it into its internal
@@ -61,12 +59,11 @@ namespace KillerPDF.Services
                 // shortcut check produces the wrong letter.
                 if (rc < 0)
                 {
-                    var flush = new StringBuilder(8);
                     _ = ToUnicodeEx(VK_SPACE, MapVirtualKeyEx(VK_SPACE, MAPVK_VK_TO_VSC, hkl),
-                                    new byte[256], flush, flush.Capacity, 0, hkl);
+                                    new byte[256], typed, typed.Length, 0, hkl);
                     return '\0';
                 }
-                return rc > 0 ? sb[^1] : '\0';
+                return rc > 0 ? typed[rc - 1] : '\0';
             }
             catch { return '\0'; }   // never let a shortcut check throw
         }

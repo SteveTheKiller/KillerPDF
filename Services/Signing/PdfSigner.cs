@@ -7,7 +7,7 @@ using KillerPdf.Engine.Signing;
 namespace KillerPDF.Services.Signing
 {
     /// <summary>Creates detached-CMS approval and certification signatures through The KillerPDF.Engine.</summary>
-    internal sealed class PdfSigner
+    internal static class PdfSigner
     {
         public sealed record SignInfo(string Reason, string Location, string Contact,
             VisibleSignatureInfo? VisibleAppearance = null, string? TimestampServer = null,
@@ -17,10 +17,7 @@ namespace KillerPDF.Services.Signing
             int PageIndex, double Left, double Bottom, double Width, double Height,
             double FontSize, string Text, KillerPdf.Engine.Authoring.PdfFormXObject? Form = null);
 
-        // Keep signing behind the injected service instance used by the application and tests.
-#pragma warning disable CA1822
-        public void Sign(string inputPath, string outputPath, X509Certificate2 cert, SignInfo info)
-#pragma warning restore CA1822
+        public static void Sign(string inputPath, string outputPath, X509Certificate2 cert, SignInfo info)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(inputPath);
             ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);

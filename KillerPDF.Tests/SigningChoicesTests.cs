@@ -160,7 +160,7 @@ public sealed class SigningChoicesTests
         try
         {
             File.WriteAllBytes(input, file);
-            new PdfSigner().Sign(input, output, certificate, new PdfSigner.SignInfo("", "", "", Kind: kind, Locks: locks));
+            PdfSigner.Sign(input, output, certificate, new PdfSigner.SignInfo("", "", "", Kind: kind, Locks: locks));
             return File.ReadAllBytes(output);
         }
         finally { File.Delete(input); File.Delete(output); }

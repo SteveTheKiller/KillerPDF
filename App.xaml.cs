@@ -10,7 +10,6 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
 using System.Security.Principal;
 using System.Text;
 using System.Windows;
@@ -1432,8 +1431,7 @@ namespace KillerPDF
                 // Same trust gate as the interactive path: an exe without a valid signature must not be
                 // able to write itself into the install folder. The publisher is checked for machine
                 // installs below, where the copy runs elevated.
-                var (valid, _, _) = VerifyAuthenticode(src);
-                if (!valid)
+                if (!Services.CodeSignature.GetSignerInfo(src).valid)
                 {
                     Console.Error.WriteLine("Silent install refused: EXE has no valid Authenticode signature.");
                     return KillerFamily.Deployment.InstallerExitCodes.SecurityRejected;
@@ -1458,7 +1456,7 @@ namespace KillerPDF
                 // also needs the publisher's root, since it runs elevated.
                 Services.ExecutableDeployment.Install(src, installExe, new Services.ExecutableDeployment.FileOperations(), staged =>
                 {
-                    if (!VerifyAuthenticode(staged).Valid)
+                    if (!Services.CodeSignature.GetSignerInfo(staged).valid)
                         throw new System.Security.SecurityException("The staged copy has no valid Authenticode signature.");
                     if (machine) Services.PublisherChain.Verify(staged);
                 });
@@ -1859,104 +1857,6 @@ namespace KillerPDF
         }
 
         // ============================================================
-        // Security - Authenticode verification
-        // ============================================================
-
-        // ── WinVerifyTrust P/Invoke ──────────────────────────────────────────
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct WINTRUST_FILE_INFO
-        {
-            public uint   cbStruct;
-            public IntPtr pcwszFilePath;   // LPCWSTR
-            public IntPtr hFile;
-            public IntPtr pgKnownSubject;
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct WINTRUST_DATA
-        {
-            public uint   cbStruct;
-            public IntPtr pPolicyCallbackData;
-            public IntPtr pSIPClientData;
-            public uint   dwUIChoice;          // 2 = WTD_UI_NONE
-            public uint   fdwRevocationChecks; // 0 = WTD_REVOKE_NONE
-            public uint   dwUnionChoice;       // 1 = WTD_CHOICE_FILE
-            public IntPtr pUnion;              // → WINTRUST_FILE_INFO
-            public uint   dwStateAction;       // 0 = WTD_STATEACTION_IGNORE
-            public IntPtr hWVTStateData;
-            public IntPtr pwszURLReference;
-            public uint   dwProvFlags;         // 0x1000 = WTD_CACHE_ONLY_URL_RETRIEVAL
-            public uint   dwUIContext;
-            public IntPtr pSignatureSettings;
-        }
-
-        private static readonly Guid WTD_VERIFY_GENERIC =
-            new("00AAC56B-CD44-11d0-8CC2-00C04FC295EE");
-
-        [LibraryImport("wintrust.dll")]
-        private static partial uint WinVerifyTrust(
-            IntPtr hwnd, ref Guid pgActionID, IntPtr pWVTData);
-
-        // ── Public helpers ───────────────────────────────────────────────────
-
-        /// <summary>
-        /// Calls WinVerifyTrust to validate an Authenticode signature.
-        /// Returns (Valid, SubjectCN, Thumbprint).
-        /// Valid=false for unsigned, expired (past grace), or tampered files.
-        /// </summary>
-        internal static (bool Valid, string Subject, string Thumbprint)
-            VerifyAuthenticode(string filePath)
-        {
-            var subject    = "(not signed)";
-            var thumbprint = string.Empty;
-
-            // Try to read cert info regardless of signature validity
-            try
-            {
-#pragma warning disable SYSLIB0057 // Required to extract the signer certificate from a PE Authenticode signature.
-                var raw = X509Certificate.CreateFromSignedFile(filePath);
-#pragma warning restore SYSLIB0057
-                using var cert = X509CertificateLoader.LoadCertificate(raw.GetRawCertData());
-                subject    = cert.GetNameInfo(X509NameType.SimpleName, forIssuer: false);
-                thumbprint = cert.Thumbprint ?? string.Empty;
-            }
-            catch { /* unsigned or unreadable */ }
-
-            // Full chain check via WinVerifyTrust. Revocation uses what Windows has cached, with no online lookup.
-            var pathPtr      = Marshal.StringToHGlobalUni(filePath);
-            var fileInfoPtr  = Marshal.AllocHGlobal(Marshal.SizeOf<WINTRUST_FILE_INFO>());
-            var dataPtr      = Marshal.AllocHGlobal(Marshal.SizeOf<WINTRUST_DATA>());
-            try
-            {
-                Marshal.StructureToPtr(new WINTRUST_FILE_INFO
-                {
-                    cbStruct      = (uint)Marshal.SizeOf<WINTRUST_FILE_INFO>(),
-                    pcwszFilePath = pathPtr
-                }, fileInfoPtr, false);
-
-                Marshal.StructureToPtr(new WINTRUST_DATA
-                {
-                    cbStruct      = (uint)Marshal.SizeOf<WINTRUST_DATA>(),
-                    dwUIChoice    = 2,  // WTD_UI_NONE
-                    dwUnionChoice = 1,  // WTD_CHOICE_FILE
-                    pUnion        = fileInfoPtr,
-                    dwProvFlags   = 0x1000   // WTD_CACHE_ONLY_URL_RETRIEVAL, never hit the network
-                }, dataPtr, false);
-
-                var actionId = WTD_VERIFY_GENERIC;
-                uint hr = WinVerifyTrust(IntPtr.Zero, ref actionId, dataPtr);
-                return (hr == 0, subject, thumbprint);
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(dataPtr);
-                Marshal.FreeHGlobal(fileInfoPtr);
-                Marshal.FreeHGlobal(pathPtr);
-            }
-        }
-
-        // ============================================================
         // Installation
         // ============================================================
 
@@ -1966,8 +1866,7 @@ namespace KillerPDF
                 ?? throw new InvalidOperationException("The current executable path is unavailable.");
 
             // ── Trust gate: refuse to install an unsigned or wrong-publisher EXE ──
-            var (valid, _, _) = VerifyAuthenticode(src);
-            if (!valid)
+            if (!Services.CodeSignature.GetSignerInfo(src).valid)
             {
                 KillerDialog.Show(Current.MainWindow,
                     SetupText("Str_Dlg_InstallUnsigned",

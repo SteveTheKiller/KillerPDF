@@ -556,7 +556,7 @@ namespace KillerPDF
             Mouse.OverrideCursor = Cursors.Wait;
             try
             {
-                new PdfSigner().Sign(_sourcePdf, output, cert,
+                PdfSigner.Sign(_sourcePdf, output, cert,
                     new PdfSigner.SignInfo(_reasonBox.Text ?? "", _locationBox.Text ?? "",
                         _contactBox.Text ?? "", appearance, timestampServer, Kind, _lock.IsChecked == true));
             }

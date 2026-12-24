@@ -72,7 +72,7 @@ namespace KillerPDF.Services
         // True = night mode inverts pictures along with everything else (the pre-carve-out
         // behavior, now opt-in from the moon button's right-click menu; default off). Loaded
         // from the "DocInvertImages" setting at startup.
-        internal static bool DocInvertImages;
+        internal static bool DocInvertImages { get; set; }
 
         /// <summary>In-place inversion for the display dark mode, applied at the Viewport render
         /// sites BEFORE the pixel-buffer rotation (via InvertBgraInPlaceExcept, which carves the

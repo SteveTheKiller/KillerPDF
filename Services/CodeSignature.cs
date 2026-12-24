@@ -35,7 +35,7 @@ namespace KillerPDF.Services
             public uint   fdwRevocationChecks; // 0 = WTD_REVOKE_NONE
             public uint   dwUnionChoice;       // 1 = WTD_CHOICE_FILE
             public IntPtr pUnion;              // -> WINTRUST_FILE_INFO
-            public uint   dwStateAction;       // 0 = WTD_STATEACTION_IGNORE
+            public uint   dwStateAction;       // 1 = WTD_STATEACTION_VERIFY, 2 = WTD_STATEACTION_CLOSE
             public IntPtr hWVTStateData;
             public IntPtr pwszURLReference;
             public uint   dwProvFlags;         // 0x1000 = WTD_CACHE_ONLY_URL_RETRIEVAL
@@ -128,26 +128,26 @@ namespace KillerPDF.Services
             return reader.ReadUInt32() == 0 && reader.ReadUInt32() == 0;
         }
 
-        private static (bool valid, string subject, string thumb, string publisher) Inspect(string exePath)
+        /// <summary>The certificate that signed the file, read from the check that verified it, or null
+        /// when the file has no signer. It says who signed, not that the signature is valid.</summary>
+        internal static X509Certificate2? Signer(string exePath) => Check(exePath, null).signer;
+
+        /// <summary><paramref name="afterVerify"/> is for the tests. It runs right after Windows has
+        /// checked the file and before the signer is read from that check.</summary>
+        internal static (bool valid, string subject, string thumb, string publisher) Inspect(string exePath, Action? afterVerify = null)
         {
-            var subject = "(not signed)";
-            var thumb   = "(none)";
-            string publisher;
-
-            try
+            if (exePath.Length == 0) return (false, "(unavailable)", "(none)", string.Empty);
+            var (valid, signer) = Check(exePath, afterVerify);
+            if (signer is null) return (false, "(not signed)", "(none)", string.Empty);
+            using (signer)
             {
-                if (exePath.Length == 0) return (false, "(unavailable)", "(none)", string.Empty);
-#pragma warning disable SYSLIB0057 // Authenticode signer extraction has no X509CertificateLoader equivalent.
-                using var sourceCertificate = X509Certificate.CreateFromSignedFile(exePath);
-                using var cert = new X509Certificate2(sourceCertificate);
-#pragma warning restore SYSLIB0057
-                var subj = cert.GetNameInfo(X509NameType.SimpleName, false);
-                subject   = string.IsNullOrEmpty(subj) ? cert.Subject : subj;
-                thumb     = string.IsNullOrEmpty(cert.Thumbprint) ? "(none)" : cert.Thumbprint;
-                publisher = cert.Subject ?? string.Empty;
+                string name = signer.GetNameInfo(X509NameType.SimpleName, false);
+                return (valid, string.IsNullOrEmpty(name) ? signer.Subject : name, signer.Thumbprint, signer.Subject);
             }
-            catch { return (false, "(not signed)", "(none)", string.Empty); }
+        }
 
+        private static (bool valid, X509Certificate2? signer) Check(string exePath, Action? afterVerify)
+        {
             var pathPtr     = Marshal.StringToHGlobalUni(exePath);
             var fileInfoPtr = Marshal.AllocHGlobal(Marshal.SizeOf<WINTRUST_FILE_INFO>());
             var dataPtr     = Marshal.AllocHGlobal(Marshal.SizeOf<WINTRUST_DATA>());
@@ -165,19 +165,63 @@ namespace KillerPDF.Services
                     dwUIChoice    = 2,       // WTD_UI_NONE
                     dwUnionChoice = 1,       // WTD_CHOICE_FILE
                     pUnion        = fileInfoPtr,
+                    dwStateAction = 1,       // WTD_STATEACTION_VERIFY, keeps the result until it is closed
                     dwProvFlags   = 0x1000   // WTD_CACHE_ONLY_URL_RETRIEVAL, never hit the network
                 }, dataPtr, false);
 
                 var actionId = WTD_VERIFY_GENERIC;
-                return (WinVerifyTrust(IntPtr.Zero, ref actionId, dataPtr) == 0, subject, thumb, publisher);
+                bool valid = WinVerifyTrust(IntPtr.Zero, ref actionId, dataPtr) == 0;
+                try
+                {
+                    afterVerify?.Invoke();
+                    return (valid, VerifiedSigner(dataPtr));
+                }
+                finally { CloseCheck(dataPtr); }
             }
-            catch { return (false, subject, thumb, publisher); }
+            catch { return (false, null); }
             finally
             {
                 Marshal.FreeHGlobal(dataPtr);
                 Marshal.FreeHGlobal(fileInfoPtr);
                 Marshal.FreeHGlobal(pathPtr);
             }
+        }
+
+        [DllImport("wintrust.dll", ExactSpelling = true)]
+        private static extern IntPtr WTHelperProvDataFromStateData(IntPtr stateData);
+
+        [DllImport("wintrust.dll", ExactSpelling = true)]
+        private static extern IntPtr WTHelperGetProvSignerFromChain(
+            IntPtr providerData, uint signerIndex, [MarshalAs(UnmanagedType.Bool)] bool counterSigner, uint counterSignerIndex);
+
+        [DllImport("wintrust.dll", ExactSpelling = true)]
+        private static extern IntPtr WTHelperGetProvCertFromChain(IntPtr signer, uint certIndex);
+
+        // Read from what WinVerifyTrust kept, never from the file again, so the certificate is the one
+        // that was verified even when somebody replaces the file in between.
+        private static X509Certificate2? VerifiedSigner(IntPtr dataPtr)
+        {
+            var data = Marshal.PtrToStructure<WINTRUST_DATA>(dataPtr);
+            if (data.hWVTStateData == IntPtr.Zero) return null;
+            IntPtr provider = WTHelperProvDataFromStateData(data.hWVTStateData);
+            if (provider == IntPtr.Zero) return null;
+            IntPtr signer = WTHelperGetProvSignerFromChain(provider, 0, false, 0);
+            if (signer == IntPtr.Zero) return null;
+            IntPtr entry = WTHelperGetProvCertFromChain(signer, 0);
+            if (entry == IntPtr.Zero) return null;
+            // CRYPT_PROVIDER_CERT is its size, then the certificate at the next pointer boundary.
+            IntPtr context = Marshal.ReadIntPtr(entry, IntPtr.Size);
+            return context == IntPtr.Zero ? null : new X509Certificate2(context);
+        }
+
+        private static void CloseCheck(IntPtr dataPtr)
+        {
+            var data = Marshal.PtrToStructure<WINTRUST_DATA>(dataPtr);
+            if (data.hWVTStateData == IntPtr.Zero) return;
+            data.dwStateAction = 2;          // WTD_STATEACTION_CLOSE
+            Marshal.StructureToPtr(data, dataPtr, false);
+            var actionId = WTD_VERIFY_GENERIC;
+            _ = WinVerifyTrust(IntPtr.Zero, ref actionId, dataPtr);
         }
 
         /// <summary>SHA-256 of the running exe as lower-case hex. Slow on a large file, so callers

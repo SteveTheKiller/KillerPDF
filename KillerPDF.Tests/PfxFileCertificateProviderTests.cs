@@ -34,7 +34,7 @@ public sealed class PfxFileCertificateProviderTests
                 string input = Path.Combine(directory, "input.pdf");
                 string output = Path.Combine(directory, "signed.pdf");
                 File.WriteAllBytes(input, new PdfDocumentBuilder().AddBlankPage().Build());
-                new PdfSigner().Sign(input, output, imported, new PdfSigner.SignInfo("Approved", "", ""));
+                PdfSigner.Sign(input, output, imported, new PdfSigner.SignInfo("Approved", "", ""));
                 byte[] bytes = File.ReadAllBytes(output);
                 PdfSignatureInfo signature = Assert.Single(PdfSignatureReader.Read(PdfDocument.Open(bytes)));
                 byte[] signedBytes = signature.ByteRange!.Chunk(2).SelectMany(range =>

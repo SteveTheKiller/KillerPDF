@@ -176,7 +176,7 @@ namespace KillerPDF.Features
                 string temporary = output + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {
-                    new PdfSigner().Sign(source, temporary, certificate,
+                    PdfSigner.Sign(source, temporary, certificate,
                         new PdfSigner.SignInfo(reason ?? string.Empty, location ?? string.Empty, contact ?? string.Empty,
                             appearance, timestampServer, kind, locks));
                     File.Move(temporary, output, overwrite: true);

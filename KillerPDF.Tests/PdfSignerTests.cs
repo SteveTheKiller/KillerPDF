@@ -37,7 +37,7 @@ public sealed class PdfSignerTests
             using X509Certificate2 certificate = new CertificateRequest("CN=KillerPDF Durable Output Test", key,
                 HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)
                 .CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddDays(1));
-            new PdfSigner().Sign(source, output, certificate, new PdfSigner.SignInfo("Approved", "", ""));
+            PdfSigner.Sign(source, output, certificate, new PdfSigner.SignInfo("Approved", "", ""));
             byte[] signed = File.ReadAllBytes(output);
 
             temps.Dispose();
@@ -73,7 +73,7 @@ public sealed class PdfSignerTests
             string output = Path.Combine(directory, "signed.pdf");
             File.WriteAllBytes(input, new PdfDocumentBuilder().AddBlankPage().Build());
             DateTimeOffset started = DateTimeOffset.UtcNow;
-            new PdfSigner().Sign(input, output, certificate, new PdfSigner.SignInfo("Approved", "", ""));
+            PdfSigner.Sign(input, output, certificate, new PdfSigner.SignInfo("Approved", "", ""));
 
             byte[] bytes = File.ReadAllBytes(output);
             PdfSignatureInfo signature = Assert.Single(PdfSignatureReader.Read(PdfDocument.Open(bytes)));
@@ -126,12 +126,11 @@ public sealed class PdfSignerTests
             var builder = new PdfDocumentBuilder().AddBlankPage(200, 300);
             if (occupiedNextName) builder.AddCheckBox(0, "Signature2", 10, 10, 20, 20);
             File.WriteAllBytes(input, builder.Build());
-            var signer = new PdfSigner();
             var info = new PdfSigner.SignInfo("Approved", "", "");
-            signer.Sign(input, first, certificate, info);
+            PdfSigner.Sign(input, first, certificate, info);
             byte[] originalRevision = File.ReadAllBytes(first);
 
-            signer.Sign(first, second, certificate, info);
+            PdfSigner.Sign(first, second, certificate, info);
 
             Assert.Equal(originalRevision, File.ReadAllBytes(first));
             byte[] cosigned = File.ReadAllBytes(second);
@@ -178,7 +177,7 @@ public sealed class PdfSignerTests
             var info = new PdfSigner.SignInfo("Approved", "Seattle", "steve@example.test",
                 kind == "placed" ? new PdfSigner.VisibleSignatureInfo(0, 20, 20, 120, 40, 10, "Signed") : null);
 
-            new PdfSigner().Sign(input, output, certificate, info);
+            PdfSigner.Sign(input, output, certificate, info);
 
             PdfDocument signed = PdfDocument.Open(File.ReadAllBytes(output));
             Assert.Equal(expectedField, Assert.Single(PdfSignatureReader.Read(signed), item => item.IsSigned).FieldName);
@@ -250,7 +249,7 @@ public sealed class PdfSignerTests
             var builder = new PdfDocumentBuilder().AddBlankPage(200, 300);
             if (existingUnsignedField) builder.AddSignatureField(0, "Signature1", 10, 10, 100, 30);
             File.WriteAllBytes(input, builder.Build());
-            new PdfSigner().Sign(
+            PdfSigner.Sign(
                 input,
                 output,
                 certificate,
