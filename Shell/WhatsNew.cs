@@ -1,4 +1,9 @@
+using System;
 using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -15,10 +20,17 @@ namespace KillerPDF.Shell
     /// The app calls <see cref="ShowWhatsNewAfterUpdate"/> once its startup prompts are done (the
     /// unlock prompt, recovery offers). It runs once per process, stays quiet on a fresh install,
     /// and records the version only when the card actually shows or there is nothing to show.
+    ///
+    /// A test build keeps its own mark (<see cref="WhatsNewBuild"/>). However often one runs, the
+    /// first start of the released app still shows the card.
     /// </summary>
     public partial class MainWindow
     {
+        /// <summary>The last version a released build showed. Only a released build writes it.</summary>
         internal const string WhatsNewSetting = "WhatsNewSeen";
+
+        /// <summary>The last version a test build showed. Only a test build reads and writes it.</summary>
+        internal const string WhatsNewUnreleasedSetting = "WhatsNewSeenUnreleased";
 
         /// <summary>"0" turns the card off; anything else, or nothing saved, leaves it on.</summary>
         internal const string WhatsNewEnabledSetting = "ShowWhatsNew";
@@ -54,7 +66,10 @@ namespace KillerPDF.Shell
         partial void WhatsNewRemembered();
 
         /// <summary>Shows the card when this version is newer than the last one the user saw.</summary>
-        private void ShowWhatsNewAfterUpdate()
+        private void ShowWhatsNewAfterUpdate() =>
+            ShowWhatsNewOnce(WhatsNewBuild.IsUnreleased(typeof(MainWindow).Assembly, AppInfo.Version));
+
+        private void ShowWhatsNewOnce(bool unreleased)
         {
             if (_whatsNewChecked) return;
             SyncWhatsNewChecks();
@@ -65,22 +80,25 @@ namespace KillerPDF.Shell
 
             string current = ReleaseNotes.Normalize(AppInfo.Version);
             if (current.Length == 0) return;
-            string? seen = ThemeManager.GetSetting(WhatsNewSetting);
+            string mark = unreleased ? WhatsNewUnreleasedSetting : WhatsNewSetting;
+            string? seen = ThemeManager.GetSetting(mark);
             // A fresh install has nothing new to report; start counting from here.
-            if (string.IsNullOrWhiteSpace(seen) && LocaleManager.IsFirstRun) { RememberWhatsNew(current); return; }
+            if (string.IsNullOrWhiteSpace(seen) && LocaleManager.IsFirstRun) { RememberWhatsNew(mark, current); return; }
             if (!ReleaseNotes.IsNewer(current, seen)) return;
+            // What the released app already showed is no news in a test build either.
+            if (unreleased && !ReleaseNotes.IsNewer(current, ThemeManager.GetSetting(WhatsNewSetting))) return;
             // Turned off: the version still counts as seen, so turning it back on later never
             // brings up an old changelog.
-            if (!WhatsNewEnabled) { RememberWhatsNew(current); return; }
+            if (!WhatsNewEnabled) { RememberWhatsNew(mark, current); return; }
 
             ReleaseNotes? notes = ReleaseNotes.LoadEmbedded(typeof(MainWindow).Assembly, current);
             if (notes != null) ShowWhatsNew(notes);
-            RememberWhatsNew(current);
+            RememberWhatsNew(mark, current);
         }
 
-        private void RememberWhatsNew(string version)
+        private void RememberWhatsNew(string mark, string version)
         {
-            ThemeManager.SetSetting(WhatsNewSetting, version);
+            ThemeManager.SetSetting(mark, version);
             WhatsNewRemembered();
         }
 
@@ -156,5 +174,43 @@ namespace KillerPDF.Shell
         private void WhatsNewOverlay_Click(object sender, MouseButtonEventArgs e) => CloseWhatsNew();
         private void WhatsNewCard_Click(object sender, MouseButtonEventArgs e) => e.Handled = true;
         private void WhatsNewClose_Click(object sender, RoutedEventArgs e) => CloseWhatsNew();
+    }
+
+    /// <summary>
+    /// Tells a test build from a released one, by what the build carries itself, so no release step has to
+    /// set anything. Taking one for the other still shows the card once, because both keep a mark.
+    /// </summary>
+    internal static class WhatsNewBuild
+    {
+        private static readonly Regex VersionHeading = new Regex(@"^##\s*\[?v?(?<v>[0-9][0-9A-Za-z.+-]*)\]?(?<rest>.*)$", RegexOptions.Compiled);
+
+        /// <summary>True for a build with its debug file beside it, as in every build folder and no installed
+        /// or downloaded copy, and for one whose changelog doesn't date its version yet. The debug file
+        /// covers the time between dating the changelog and the release.</summary>
+        internal static bool IsUnreleased(Assembly assembly, string version)
+        {
+            try
+            {
+                if (File.Exists(Path.Combine(AppContext.BaseDirectory, assembly.GetName().Name + ".pdb"))) return true;
+                using Stream? s = assembly.GetManifestResourceStream(ReleaseNotes.ResourceName);
+                if (s == null) return false;
+                using var r = new StreamReader(s, Encoding.UTF8);
+                return SaysUnreleased(r.ReadToEnd(), version);
+            }
+            catch { return false; }
+        }
+
+        /// <summary>True when the changelog heads the version's section "## [x.y.z] - Unreleased".</summary>
+        internal static bool SaysUnreleased(string changelog, string version)
+        {
+            string want = ReleaseNotes.Normalize(version);
+            foreach (string raw in changelog.Split('\n'))
+            {
+                Match m = VersionHeading.Match(raw.TrimEnd());
+                if (m.Success && ReleaseNotes.Normalize(m.Groups["v"].Value) == want)
+                    return m.Groups["rest"].Value.IndexOf("Unreleased", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+            return false;
+        }
     }
 }
