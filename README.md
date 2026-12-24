@@ -1,10 +1,10 @@
 <p align="center">
-  <a href="https://killerpdf.net"><img src="docs/wordmark.png" height="180" alt="KillerPDF wordmark: a free, open-source PDF editor for Windows, Linux and Android"></a>
+  <a href="https://killerpdf.net"><img src="docs/wordmark.png" height="180" alt="KillerPDF wordmark: a free, open-source PDF editor for Windows, Linux, and Android"></a>
 </p>
 
 # KillerPDF 2.0
 
-KillerPDF is a free, open-source PDF editor for Windows, Linux and Android. Read, annotate, edit, organize, sign, redact and convert documents in one app, locally and without an account. Version 2.0 runs on KillerPDF's own PDF engine for rendering, text extraction, editing and document processing.
+KillerPDF is a free, open-source PDF editor for Windows, Linux, and Android. Read, annotate, edit, organize, sign, redact and convert documents in one app, locally and without an account. Version 2.0 runs on KillerPDF's own PDF engine for rendering, text extraction, editing and document processing.
 
 <p>
   <a href="docs/readme-sidebar-top.png"><img src="docs/readme-sidebar-top.png" width="53.7%" align="right" alt="The page strip docked across the top of a portrait window with the Greed theme and a text-only toolbar"></a>
