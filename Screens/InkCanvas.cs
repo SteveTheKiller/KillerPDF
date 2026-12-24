@@ -64,6 +64,7 @@ namespace System.Windows.Media
     internal sealed class SolidColorBrush(Color color) : Brush
     {
         public Color Color { get; set; } = color;
+        public double Opacity => 1;
         internal override M.IImmutableBrush Here => new ImmutableSolidColorBrush(Color.Here);
     }
 
