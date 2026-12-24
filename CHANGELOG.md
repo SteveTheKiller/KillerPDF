@@ -6,46 +6,38 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.0.2] - Unreleased
 
-2.0.2 lets updates on Windows go through when KillerPDF's folder holds other files or damaged ones, redacts a column of a table without turning the page into an image, and stops the file picker from downloading pictures OneDrive keeps online.
+2.0.2 lets you drag a visible signature into place on the page, certify or lock a PDF when you sign it, and redact tables without turning the page into an image.
+
+### Security
+
+- On Android, Clear all Data also deletes the app's copy of the certificate file you signed with.
 
 ### Fixed
 
-- On Windows, setup and in-app updates no longer stop with "The requested installation folder is invalid" because of an extra, missing or changed file in KillerPDF's folder. Setup keeps your files, replaces damaged KillerPDF files, and names what's in the way if it still can't go on (#577).
-- Redacting text no longer asks to replace the page with an image because of a plain page background, or a table's straight lines, frames and shaded rows. They're cut at the edge of the marked area, and a line or frame that only runs near or around it is left alone. When a page still needs an image, the question and the `redact` command name what's in the way (#576).
-- An intact signature is no longer called "Invalid" because its certificate isn't trusted, was revoked or isn't valid yet. The signatures panel, the report and the command line say which it is, and "Invalid" means the signature doesn't match the document or can't be read. On Android, the check mark is dim when a PDF can't be signed.
-- The text a visible signature starts with is four lines instead of one long one. Messages such as the one for a file that changed on disk show their paragraphs instead of running together, which happened to nearly every longer message in Slovenian. The small boxes in the signing and print windows no longer cut off the bottom of letters.
+- On Windows, setup and in-app updates no longer stop with "The requested installation folder is invalid" because of an extra, missing or changed file in KillerPDF's folder: your files stay and damaged KillerPDF files are replaced (#577). Setup also closes a KillerPDF that got stuck without a window, and says why when it can't install for everyone instead of showing only a number like 1618.
+- Redacting text no longer asks to turn the page into an image because of a plain page background or a table's straight lines, frames and shaded rows, which are cut at the edge of the marked area. When a page still needs an image, the question and the `redact` command name what's in the way, and clearing an area for a stamp on Android asks too instead of failing (#576).
+- An intact signature is no longer called "Invalid" because its certificate isn't trusted, was revoked or isn't valid yet. The signatures panel, the report and the command line say which it is.
 - On Android, touching a radio button in a form picks it. Before, nothing happened.
-- On Android, clearing an area for a stamp asks before it turns a page with a line there into an image, instead of failing.
-- On Android, Clear all Data also deletes the app's copy of the certificate file you signed with.
-- On Windows, the file picker's icon view no longer downloads pictures that OneDrive keeps online. It also turns phone photos the right way up and shows sharper pictures.
-- On Linux, a picture too thin or too large to shrink no longer opens an error window when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.
-- On Windows, a fast spin of the mouse wheel scrolls pages, lists and dialogs the whole way, instead of losing turns while KillerPDF is busy. Each turn also moves lists and dialogs further.
-- On Windows, setup closes a KillerPDF that got stuck without a window, and says why when it can't install for everyone instead of showing only a number like 1618. A KillerPDF that fails to start no longer keeps running without a window.
-- On Linux, a window last closed on a bigger or unplugged screen opens no bigger than the screen it's on, with its title bar in reach.
-- On Linux, the Orca screen reader speaks KillerPDF's messages, such as why a PDF is read-only, and reads the footer's view buttons by name instead of only their shortcut keys. On Windows too, that notice is announced the first time it shows, and so are the results in dialogs such as Export table and Guided tasks.
 - On Linux, the update command KillerPDF shows works on a new Ubuntu, which has no curl, and openSUSE keeps finding the versions after it.
-- On Linux, picking Black while the desktop asks for high contrast saves it, and the theme picker marks your own theme instead of the one shown for contrast.
-- On Windows with monitors of different sizes, moving a maximized window or dialog with Win+Shift+an arrow key fits it to the monitor it lands on, instead of keeping the other monitor's size.
-- On Linux, the document stays where it is while you drag a box over pages in the page list, instead of jumping at every page the box touches.
-- On Linux, the theme and language menus open beside their buttons in Arabic, Hebrew, Persian and Urdu, instead of off the edge of the window.
-- On Linux, a maximized window that was minimized comes back maximized from the tray or a second launch, and closing one window no longer drops the selected text in another.
-- On Linux, a drop-down left open when the window hides to the tray opens again on the first click.
-- On Linux, the offer to make KillerPDF the default PDF viewer no longer says it opens Windows Settings.
-- On Linux, New Window in the dock icon's menu is in your language instead of always in English.
+- The file picker no longer downloads pictures that OneDrive keeps online on Windows, and no longer opens an error window over a very thin or very large picture on Linux. On both, phone photos are the right way up.
+- Screen readers announce messages such as why a PDF is read-only, and the results in dialogs such as Export table and Guided tasks. On Linux, Orca also reads the footer's view buttons by name.
+- On Windows, a fast spin of the mouse wheel scrolls pages, lists and dialogs the whole way, instead of losing turns while KillerPDF is busy.
+- On Linux, KillerPDF's window fits the screen when the last one was bigger or is unplugged, a maximized window that was minimized comes back maximized, and closing one window no longer drops the selected text in another. On Windows, moving a maximized window with Win+Shift+an arrow key fits it to the monitor it lands on.
+- On Linux, the theme and language menus open beside their buttons in Arabic, Hebrew, Persian and Urdu instead of off the edge of the window. Dragging a box over pages in the page list no longer makes the document jump, and a drop-down left open when the window hides to the tray opens again on the first click.
+- On Linux, picking Black while the desktop asks for high contrast saves it. The default viewer offer no longer mentions Windows Settings, and New Window in the dock icon's menu is in your language.
+- Longer messages keep their paragraphs and a visible signature's text its four lines, instead of running together. Small boxes in the signing and print windows no longer cut off the bottom of letters.
 
 ### Changed
 
-- On Linux, the page view and page list follow KDE's wheel setting, drags start at the distance set on the desktop, and long tab titles stay still when the desktop has animations off.
-- On Linux, the rows of the tray icon's menu have pictures.
-- On Linux, the KillerPDF name has the same raised lettering as on Windows.
-- The Trash Polka theme's name is translated in Arabic, Hebrew, Hindi, Indonesian, Persian and Urdu, and so are the other theme names in Persian.
+- On Linux, scrolling follows KDE's wheel setting, drags start at the distance set on the desktop, and long tab titles stay still when the desktop has animations off. The tray menu has pictures, and the KillerPDF name has the same raised lettering as on Windows.
 - German wording is clearer in several places (#579) (Thanks @Mr-Update)
+- The Trash Polka theme's name is translated in Arabic, Hebrew, Hindi, Indonesian, Persian and Urdu, and so are the other theme names in Persian.
 
 ### Added
 
-- Signing can certify a PDF and set what may still change: nothing, filling in forms and signing, or comments as well. A regular signature can lock the document instead. The window says when a PDF can't take a kind of signature and why, and a broken lock shows as broken (#580). The command line has `--certify` and `--lock`.
 - A visible signature is dragged into place and resized on the page, and shows there as it will look before you sign. A handwritten signature you saved can go inside it, and its text, size and handwriting can be saved as a look for next time (#581).
-- App Settings sets the name on new comments and replies: your user name, another name, or no author at all. On Android, comments have no author until you set a name, and text you add to a highlight or a drawing gets that name too. Comments that are already there keep theirs (#573).
+- Signing can certify a PDF and set what may still change: nothing, filling in forms and signing, or comments as well. A regular signature can lock the document instead, and the command line has `--certify` and `--lock` (#580).
+- App Settings sets the name on new comments and replies: your user name, another name, or no author at all. On Android, comments have no author until you set a name (#573).
 - On Android, About links to the privacy policy.
 
 ## [2.0.1] - 2026-12-21
