@@ -29,7 +29,7 @@ public sealed partial class MainWindow
     }
 
     /// <summary>An open document's picture in the Compare menu.</summary>
-    private static Image DocumentRowIcon(string? path) =>
+    private static Controls.PixelImage DocumentRowIcon(string? path) =>
         new() { Source = ShellIcons.Large(path ?? "document.pdf", isFolder: false), Width = 18, Height = 18, VerticalAlignment = VerticalAlignment.Center, Stretch = Stretch.Uniform };
 
     /// <summary>The work area of the screen the window is on, in the desktop's own pixels.</summary>

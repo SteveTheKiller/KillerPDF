@@ -14,9 +14,9 @@ namespace KillerPDF.Services
         private static bool _killerPdfDocumentRead;
 
         /// <summary>
-        /// KillerPDF's own document icon, the pdf-file.ico the installer registers for PDFs, so a list of open
-        /// documents shows the app's page rather than whatever the default PDF app's icon is. The 32px frame is
-        /// kept: drawn at 18 DIPs it stays sharp up to about 175% scaling. Null in a build without the icon.
+        /// KillerPDF's own document icon, the pdf-file.ico the installer registers for PDFs, for when Windows has
+        /// no icon to give (<see cref="DocumentIcon"/>). The 32px frame is kept: drawn at 18 DIPs it stays sharp up
+        /// to about 175% scaling. Null in a build without the icon.
         /// </summary>
         internal static ImageSource? KillerPdfDocument()
         {
@@ -51,13 +51,11 @@ namespace KillerPDF.Services
         }
 
         /// <summary>
-        /// The icon for an open document's menu row: KillerPDF's own for a PDF or an untitled document, and the
-        /// shell's for a file of another kind the app opened (EPUB, DjVu, Office).
+        /// The icon for an open document's menu row, the same as in the file picker: the Killer icon of its type, or
+        /// Windows' own while those are off (Icons/KillerIcons.cs). An untitled document counts as a PDF.
         /// </summary>
         internal static ImageSource? DocumentIcon(string? path) =>
-            string.IsNullOrEmpty(path) || string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase)
-                ? KillerPdfDocument()
-                : ShellIcons.Large(path, isFolder: false) ?? KillerPdfDocument();
+            ShellIcons.Large(string.IsNullOrEmpty(path) ? "document.pdf" : path, isFolder: false) ?? KillerPdfDocument();
 
         /// <summary>
         /// A file icon for a menu's icon column, drawn as the Recent files rows draw theirs: 18 DIPs, smooth
@@ -66,7 +64,7 @@ namespace KillerPDF.Services
         internal static System.Windows.Controls.Image? MenuIcon(ImageSource? source, FrameworkElement themeOwner)
         {
             if (source is null) return null;
-            var image = new System.Windows.Controls.Image
+            var image = new Controls.PixelImage
             {
                 Source = source,
                 Width = 18,

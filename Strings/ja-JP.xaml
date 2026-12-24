@@ -426,6 +426,9 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Theme_Decay">ディケイ</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">モーニング</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">トラッシュポルカ</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer アイコン</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">ファイルとフォルダーに Killer のアイコンを表示します。オフにすると Windows のアイコンになります。</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">ファイルとフォルダーに Killer のアイコンを表示します。オフにするとデスクトップのテーマのアイコンになります。</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">フィルムグレイン</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">セパルカー</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">デリリウム</sys:String>
@@ -2676,6 +2679,7 @@ KillerPDF で修復を試みますか？修復済みコピーが作成されま�
     <sys:String x:Key="Str_Rep_Severity_Error">エラー</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel がブックの変換を完了しませんでした。</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">次の文字を含むフォントがこのコンピューターにないため、PDF には入っていません: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word が文書の変換を完了しませんでした。</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">PDF のフォーム フィールド名やマッピング名に一致するデータ列がありません。</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">回答 {0}</sys:String>

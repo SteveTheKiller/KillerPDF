@@ -431,6 +431,9 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Theme_Decay">زوال</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">سوگ</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">کچرا پولکا</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer آئیکن</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">فائلوں اور فولڈرز پر Killer آئیکن دکھاتا ہے۔ بند کرنے پر Windows کے اپنے آئیکن نظر آتے ہیں۔</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">فائلوں اور فولڈرز پر Killer آئیکن دکھاتا ہے۔ بند کرنے پر آپ کے ڈیسک ٹاپ کی تھیم کے آئیکن نظر آتے ہیں۔</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">فلمی دانے</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">مقبرہ</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">ہذیان</sys:String>
@@ -2753,6 +2756,7 @@ KillerPDF کو اسٹارٹ مینو سے کھولیں۔</sys:String>
     <sys:String x:Key="Str_Rep_Severity_Error">خرابی</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel ورک بک کی تبدیلی مکمل نہیں کر سکا۔</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">اس کمپیوٹر کے کسی فونٹ میں یہ حروف نہیں ہیں، اس لیے یہ PDF میں موجود نہیں: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word دستاویز کی تبدیلی مکمل نہیں کر سکا۔</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">کوئی ڈیٹا کالم PDF فارم فیلڈ کے ناموں یا میپنگ کے ناموں سے مطابقت نہیں رکھتا۔</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">جواب {0}</sys:String>

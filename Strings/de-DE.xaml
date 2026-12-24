@@ -380,6 +380,9 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Theme_Decay">Verfall</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Trauer</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Müllpolka</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer-Symbole</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Zeigt für Dateien und Ordner die Killer-Symbole. Ausgeschaltet gelten die von Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Zeigt für Dateien und Ordner die Killer-Symbole. Ausgeschaltet gelten die aus dem Design Ihres Desktops.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Filmkorn</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Grabmal</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>
@@ -2693,6 +2696,7 @@ Bearbeiten, Speichern und einige andere Funktionen funktionieren möglicherweise
     <sys:String x:Key="Str_Rep_Severity_Error">Fehler</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel hat die Konvertierung der Arbeitsmappe nicht abgeschlossen.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Keine Schriftart auf diesem Computer enthält diese Zeichen, daher fehlen sie in der PDF: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word hat die Konvertierung des Dokuments nicht abgeschlossen.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Keine Datenspalte passt zu den Formularfeldnamen der PDF oder den Zuordnungsnamen.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Antwort {0}</sys:String>

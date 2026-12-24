@@ -551,7 +551,7 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel Style="{StaticResource PickerRowContent}">
-                                    <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
+                                    <kui:PixelImage DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"
                                            Margin="0,0,8,0" SnapsToDevicePixels="True"
                                            RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                                     <TextBlock Text="{Binding Label, Converter={x:Static svc:BidiText.Converter}}" svc:BidiText.Name="{Binding Label}" FontFamily="{DynamicResource UiFont}" FontSize="12"
@@ -608,7 +608,7 @@
                             <HierarchicalDataTemplate DataType="{x:Type kui:FolderNode}"
                                                       ItemsSource="{Binding Children}">
                                 <StackPanel Orientation="Horizontal" Margin="0,1">
-                                    <Image Source="{Binding Icon}" Width="16" Height="16"
+                                    <kui:PixelImage Source="{Binding Icon}" Width="16" Height="16"
                                            VerticalAlignment="Center" Margin="0,0,6,0" SnapsToDevicePixels="True"
                                            RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                                     <TextBlock Text="{Binding Name, Converter={x:Static svc:BidiText.Converter}}" svc:BidiText.Name="{Binding Name}" Style="{StaticResource TreeName}"

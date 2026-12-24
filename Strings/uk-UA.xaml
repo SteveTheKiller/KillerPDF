@@ -426,6 +426,9 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Theme_Decay">Тлін</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Жалоба</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Треш-полька</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Значки Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Показує значки Killer для файлів і папок. Якщо вимкнути, будуть значки Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Показує значки Killer для файлів і папок. Якщо вимкнути, будуть значки з теми робочого столу.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Зернистість плівки</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Гробниця</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Марення</sys:String>
@@ -2676,6 +2679,7 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Rep_Severity_Error">Помилка</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel не завершив перетворення книги.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Жоден шрифт на цьому комп'ютері не має цих символів, тому їх немає в PDF: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word не завершив перетворення документа.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Жоден стовпець даних не збігається з іменами полів форми PDF або іменами зіставлень.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Відповідь {0}</sys:String>

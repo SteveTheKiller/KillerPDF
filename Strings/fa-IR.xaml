@@ -431,6 +431,9 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Theme_Decay">پوسیدگی</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">سوگواری</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">پولکای زباله</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">نمادهای Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">برای فایل‌ها و پوشه‌ها نمادهای Killer را نشان می‌دهد. با خاموش کردن آن، نمادهای خود Windows نشان داده می‌شود.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">برای فایل‌ها و پوشه‌ها نمادهای Killer را نشان می‌دهد. با خاموش کردن آن، نمادهای پوسته میز کار شما نشان داده می‌شود.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">دانه فیلم</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">آرامگاه</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">هذیان</sys:String>
@@ -2753,6 +2756,7 @@ KillerPDF را از منوی Start باز کنید.</sys:String>
     <sys:String x:Key="Str_Rep_Severity_Error">خطا</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel تبدیل کارپوشه را کامل نکرد.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">هیچ قلمی در این رایانه این نویسه‌ها را ندارد، بنابراین در PDF نیستند: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word تبدیل سند را کامل نکرد.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">هیچ ستون داده‌ای با نام فیلدهای فرم PDF یا نام‌های نگاشت مطابقت ندارد.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">پاسخ {0}</sys:String>

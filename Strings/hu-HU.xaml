@@ -426,6 +426,9 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Theme_Decay">Bomlás</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Gyász</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Szemétpolka</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer-ikonok</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">A fájlokon és mappákon a Killer-ikonok láthatók. Kikapcsolva a Windows saját ikonjai jelennek meg.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">A fájlokon és mappákon a Killer-ikonok láthatók. Kikapcsolva az asztal témájának ikonjai jelennek meg.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Filmszemcse</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Sír</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delírium</sys:String>
@@ -2663,6 +2666,7 @@ A szerkesztés, a mentés és néhány más funkció esetleg nem működik megfe
     <sys:String x:Key="Str_Rep_Severity_Error">Hiba</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Az Excel nem fejezte be a munkafüzet konvertálását.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Ezen a számítógépen egyik betűtípus sem tartalmazza ezeket a karaktereket, ezért hiányoznak a PDF-ből: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">A Word nem fejezte be a dokumentum konvertálását.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Egyetlen adatoszlop sem egyezik a PDF űrlapmezőinek vagy a hozzárendeléseknek a nevével.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">{0}. válasz</sys:String>

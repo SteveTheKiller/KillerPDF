@@ -426,6 +426,9 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Theme_Decay">Mục rữa</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Tang tóc</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Polka rác</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Biểu tượng Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Hiển thị biểu tượng Killer cho tệp và thư mục. Tắt đi để dùng biểu tượng của Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Hiển thị biểu tượng Killer cho tệp và thư mục. Tắt đi để dùng biểu tượng trong chủ đề màn hình nền của bạn.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Hạt phim</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Hầm mộ</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Mê sảng</sys:String>
@@ -2676,6 +2679,7 @@ Chỉnh sửa, lưu và một số tính năng khác có thể không hoạt đ�
     <sys:String x:Key="Str_Rep_Severity_Error">Lỗi</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel chưa chuyển đổi xong sổ làm việc.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Không phông chữ nào trên máy tính này có các ký tự sau, nên chúng bị thiếu trong PDF: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word chưa chuyển đổi xong tài liệu.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Không có cột dữ liệu nào khớp với tên trường biểu mẫu PDF hoặc tên ánh xạ.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Câu trả lời {0}</sys:String>

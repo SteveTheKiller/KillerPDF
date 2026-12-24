@@ -16,10 +16,14 @@ internal static class ShellIcons
         ("M1,5 H15 V12 H1 Z", "#6C737C"), ("M1.8,5.8 H14.2 V11.2 H1.8 Z", "#C9CED4"), ("M11.2,8 H13 V9.8 H11.2 Z", "#2FB457"), ("M3,8.4 H9 V9.4 H3 Z", "#6C737C")));
 
     private static readonly Lazy<MimeIcons?> Types = new(MimeIcons.FromSystem);
-    private static readonly Lazy<Dictionary<string, string>> Specials = new(SpecialFolders);
+    private static readonly Lazy<Dictionary<string, string>> Known = new(SpecialFolders);
 
-    internal static IImage? Small(string path, bool isFolder) => Of(path, isFolder, 16);
-    internal static IImage? Large(string path, bool isFolder) => Of(path, isFolder, 32);
+    /// <summary>The folders with an icon of their own, and its name in the desktop's icon theme.</summary>
+    internal static IReadOnlyDictionary<string, string> Specials => Known.Value;
+
+    // The Killer icons come first (Icons/KillerIcons.cs), then the desktop's.
+    internal static IImage? Small(string path, bool isFolder) => KillerIcons.For(path, isFolder, 16) ?? Of(path, isFolder, 16);
+    internal static IImage? Large(string path, bool isFolder) => KillerIcons.For(path, isFolder, 32) ?? Of(path, isFolder, 32);
 
     /// <summary>
     /// Reads a listing's icons ahead, at both the list's size and the large view's, on the worker that listed it. Each is
@@ -44,14 +48,15 @@ internal static class ShellIcons
     internal static IImage? Place(string path)
     {
         bool removable = path.StartsWith("/media/") || path.StartsWith("/run/media/");
-        if (path != "/" && !removable && !path.StartsWith("/mnt")) return Of(path, true, 16);
-        return IconTheme.Icon(removable ? ["drive-removable-media", "drive-harddisk"] : ["drive-harddisk"], 16) ?? Drive.Value;
+        if (path != "/" && !removable && !path.StartsWith("/mnt")) return Small(path, true);
+        return KillerIcons.Named(removable ? IconNames.UsbDrive : IconNames.Drive, 16)
+            ?? IconTheme.Icon(removable ? ["drive-removable-media", "drive-harddisk"] : ["drive-harddisk"], 16) ?? Drive.Value;
     }
 
     private static IImage? Of(string path, bool isFolder, int size)
     {
         if (isFolder)
-            return IconTheme.Icon(Specials.Value.TryGetValue(path.TrimEnd('/'), out string? special) ? [special, "folder"] : ["folder"], size) ?? Folder.Value;
+            return IconTheme.Icon(Specials.TryGetValue(path.TrimEnd('/'), out string? special) ? [special, "folder"] : ["folder"], size) ?? Folder.Value;
         var names = Types.Value?.Names(Path.GetFileName(path)) ?? ["text-x-generic"];
         return IconTheme.Icon([.. names, "text-x-generic"], size) ?? (CanThumbnail(path) ? Picture.Value : Page.Value);
     }

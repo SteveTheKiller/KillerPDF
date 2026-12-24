@@ -68,6 +68,8 @@
     <Shared Remove="$(KpRoot)Services\OcrNativeBootstrap.cs;$(KpRoot)Services\Signing\WindowsCertificateStore.cs" />
     <!-- Reading scanned pages. Compat/Tesseract.cs stands in for the Tesseract package, over the distribution's own library. -->
     <Shared Include="$(KpRoot)Features\Ocr\*.cs;$(KpRoot)Controls\ScanTextReviewDialog.cs" />
+    <!-- The Killer icons of files and folders. Kit/PixelImage.cs is this build's PixelImage. -->
+    <Shared Include="$(KpRoot)Icons\IconNames.cs;$(KpRoot)Icons\KillerIcons.cs;$(KpRoot)Icons\PixelArt.cs" />
     <!-- Not needed to read a document; each comes in with the feature that uses it. -->
     <Shared Remove="$(KpRoot)Services\ShellIcons.cs;$(KpRoot)Services\DocumentIcons.cs;$(KpRoot)Services\ThemeFollowUp.cs;$(KpRoot)Services\ImagesToPdfCommand.Run.cs;$(KpRoot)Services\PageDragCursor.cs;$(KpRoot)Services\StartupRegistration.cs;$(KpRoot)Services\UpdateService.Extras.cs;$(KpRoot)Services\UpdateTargetChoice.cs;$(KpRoot)Services\KeyLayout.cs;$(KpRoot)Services\TrustedUpdate.cs;$(KpRoot)Services\UpdateImagePublication.cs" />
     <Shared Remove="$(KpRoot)Services\Presentation\ViewportOcclusion.cs;$(KpRoot)Services\Presentation\ViewportClipKey.cs;$(KpRoot)Services\Presentation\Windows*.cs;$(KpRoot)Controls\Viewer\PdfViewer.Presentation.cs;$(KpRoot)Controls\Viewer\PdfViewer.Contrast.cs;$(KpRoot)Controls\RetroContrastFace.cs;$(KpRoot)Controls\Viewer\HighlighterLook.cs;$(KpRoot)Features\Viewer\MainWindowViewerElements.cs" />
@@ -76,7 +78,7 @@
        fuller version this viewer needs, and takes its place. The other kit files come in with the features that use them. -->
   <ItemGroup>
     <Own Include="$(MSBuildThisFileDirectory)Compat\*.cs;$(MSBuildThisFileDirectory)Platform\*.cs" />
-    <Own Include="$(MSBuildThisFileDirectory)Kit\FileDialog.Linux.cs;$(MSBuildThisFileDirectory)Kit\ShellIcons.cs;$(MSBuildThisFileDirectory)Kit\IconTheme.cs;$(MSBuildThisFileDirectory)Kit\AppIcon.cs;$(MSBuildThisFileDirectory)Kit\AppServices.cs;$(MSBuildThisFileDirectory)Kit\LinuxUpdate.cs;$(MSBuildThisFileDirectory)Kit\LinuxUpdateRules.cs;$(MSBuildThisFileDirectory)Kit\ReleaseSignature.cs;$(MSBuildThisFileDirectory)Kit\KeptTrayIcon.cs;$(MSBuildThisFileDirectory)Kit\DesktopContrast.cs;$(MSBuildThisFileDirectory)Kit\DesktopInput.cs;$(MSBuildThisFileDirectory)Kit\DesktopMotion.cs;$(MSBuildThisFileDirectory)Kit\Later.cs;$(MSBuildThisFileDirectory)Kit\ThemeMotif.cs;$(MSBuildThisFileDirectory)Kit\Compat\Attached.cs;$(MSBuildThisFileDirectory)Kit\Compat\Grids.cs;$(MSBuildThisFileDirectory)Kit\Compat\ScreenReader.cs;$(MSBuildThisFileDirectory)Kit\Compat\Text.cs" />
+    <Own Include="$(MSBuildThisFileDirectory)Kit\FileDialog.Linux.cs;$(MSBuildThisFileDirectory)Kit\ShellIcons.cs;$(MSBuildThisFileDirectory)Kit\PixelImage.cs;$(MSBuildThisFileDirectory)Kit\IconTheme.cs;$(MSBuildThisFileDirectory)Kit\AppIcon.cs;$(MSBuildThisFileDirectory)Kit\AppServices.cs;$(MSBuildThisFileDirectory)Kit\LinuxUpdate.cs;$(MSBuildThisFileDirectory)Kit\LinuxUpdateRules.cs;$(MSBuildThisFileDirectory)Kit\ReleaseSignature.cs;$(MSBuildThisFileDirectory)Kit\KeptTrayIcon.cs;$(MSBuildThisFileDirectory)Kit\DesktopContrast.cs;$(MSBuildThisFileDirectory)Kit\DesktopInput.cs;$(MSBuildThisFileDirectory)Kit\DesktopMotion.cs;$(MSBuildThisFileDirectory)Kit\Later.cs;$(MSBuildThisFileDirectory)Kit\ThemeMotif.cs;$(MSBuildThisFileDirectory)Kit\Compat\Attached.cs;$(MSBuildThisFileDirectory)Kit\Compat\Grids.cs;$(MSBuildThisFileDirectory)Kit\Compat\ScreenReader.cs;$(MSBuildThisFileDirectory)Kit\Compat\Text.cs" />
   </ItemGroup>
   <!-- The WPF XAML is translated into gen before every build; nothing under gen is edited or committed. -->
   <ItemGroup>
@@ -87,6 +89,7 @@
     <!-- The kit's icons and this app's own in one font: see icons.py. -->
     <AvaloniaResource Include="$(MSBuildThisFileDirectory)KillerIcons.ttf" Link="Fonts\KillerIcons.ttf" />
     <AvaloniaResource Include="$(KpRoot)Resources\open_hand.cur;$(KpRoot)Resources\closed_hand.cur;$(KpRoot)Resources\kp-icon.png;$(KpRoot)Resources\kp-icon.ico;$(KpRoot)Resources\app-icon-master.png" Link="Resources\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="$(KpRoot)Resources\icons\**\*.png" Link="Resources\icons\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <Target Name="TranslateXaml" BeforeTargets="PrepareForBuild">
     <Exec Command="&quot;$(PythonExe)&quot; &quot;$(MSBuildThisFileDirectory)wpf2ava.py&quot;" StandardOutputImportance="low" />

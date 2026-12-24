@@ -1159,7 +1159,7 @@ namespace KillerPDF.Shell
                     // Negative right margin overlaps the template's empty InputGestureText column
                     // (it reserves ~24px), so the X lands near the real right edge instead of floating.
                     // Real file-type icon (left), filename (fills), X (right).
-                    var fileIcon = new Image
+                    var fileIcon = new Controls.PixelImage
                     {
                         Source              = ShellIcons.Large(path, isFolder: false),
                         Width               = 18,
@@ -1317,8 +1317,8 @@ namespace KillerPDF.Shell
                     PopulateRecentFilesList();
                 };
 
-                // Real Windows file-type icon for this extension (left of the text).
-                var icon = new Image
+                // The icon the file picker has for this file (left of the text).
+                var icon = new Controls.PixelImage
                 {
                     Source              = ShellIcons.Large(path, isFolder: false),
                     Width               = 32,

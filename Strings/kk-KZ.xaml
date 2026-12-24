@@ -334,6 +334,9 @@ Windows параметрлері - Әдепкі қолданбалар ашыл�
     <sys:String x:Key="Str_Theme_Decay">Ыдырау</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Аза</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Треш-полька</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer белгішелері</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Файлдар мен қалталарда Killer белгішелерін көрсетеді. Өшірсеңіз, Windows белгішелері шығады.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Файлдар мен қалталарда Killer белгішелерін көрсетеді. Өшірсеңіз, жұмыс үстелі тақырыбының белгішелері шығады.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Пленка түйіршігі</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Кесене</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Сандырақ</sys:String>
@@ -2679,6 +2682,7 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Rep_Severity_Error">Қате</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel жұмыс кітабын түрлендіруді аяқтамады.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Бұл компьютердегі ешбір қаріпте мына таңбалар жоқ, сондықтан олар PDF файлында жоқ: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word құжатты түрлендіруді аяқтамады.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Бірде-бір деректер бағаны PDF пішін өрістерінің атауларына немесе сәйкестендіру атауларына сәйкес келмейді.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Жауап {0}</sys:String>

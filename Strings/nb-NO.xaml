@@ -445,6 +445,9 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Theme_Decay">Forfall</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Sorg</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Søppelpolka</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer-ikoner</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Viser Killer-ikonene for filer og mapper. Slå av for å bruke ikonene fra Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Viser Killer-ikonene for filer og mapper. Slå av for å bruke ikonene fra skrivebordstemaet.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Filmkorn</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Gravkammer</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>
@@ -2704,6 +2707,7 @@ Redigering, lagring og enkelte andre funksjoner fungerer kanskje ikke som de ska
     <sys:String x:Key="Str_Rep_Severity_Error">Feil</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel fullførte ikke konverteringen av arbeidsboken.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Ingen skrifttype på denne datamaskinen har disse tegnene, så de mangler i PDF-en: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word fullførte ikke konverteringen av dokumentet.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Ingen datakolonner samsvarer med skjemafeltnavnene i PDF-filen eller tilordningsnavnene.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Svar {0}</sys:String>

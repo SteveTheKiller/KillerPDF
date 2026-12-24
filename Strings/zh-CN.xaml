@@ -361,6 +361,9 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Theme_Decay">腐朽</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">哀悼</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">垃圾波尔卡</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer 图标</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">文件和文件夹显示 Killer 图标。关闭后使用 Windows 自带的图标。</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">文件和文件夹显示 Killer 图标。关闭后使用桌面主题的图标。</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">胶片颗粒</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">陵墓</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">谵妄</sys:String>
@@ -2660,6 +2663,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_Rep_Severity_Error">错误</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel 未完成工作簿转换。</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">此计算机上没有任何字体包含这些字符，因此 PDF 中缺少它们：{0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word 未完成文档转换。</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">没有数据列与 PDF 表单字段名称或映射名称匹配。</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">答案 {0}</sys:String>

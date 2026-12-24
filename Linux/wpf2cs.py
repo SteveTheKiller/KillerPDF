@@ -30,7 +30,7 @@ LINES = {
     'Services/PdfFonts.cs': [(re.compile(r'Add\(Environment\.ExpandEnvironmentVariables\(@"%SystemRoot%\\Fonts"\)\);'), 'AddFontFolders(Add);'), (re.compile(r'^\s*Add\(Environment\.ExpandEnvironmentVariables\(@"%LOCALAPPDATA%.*'), ''),
         (re.compile(r'(if \(!Families\.TryGetValue\(family, out var byStyle\)\) return) null;'), r'\1 StandIn(family, bold, italic);')],
     'Services/FormTextStyle.cs': [(re.compile(r'DefaultFamily = "Arial"'), 'DefaultFamily = "Liberation Sans"')],
-    'Services/FontCoverage.cs': [(re.compile(r'foreach \(var family in ChainFor\(text\)\)'), 'foreach (var family in ChainFor(text).Concat(InstalledFontCatalog.Everything))')],
+    'Services/FontCoverage.cs': [(re.compile(r'foreach \(var family in ChainFor\(text, context\)\)'), 'foreach (var family in ChainFor(text, context).Concat(InstalledFontCatalog.Everything))')],
     'Services/AnnotationArrange.cs': [(re.compile(r'\bbox with \{ (X|Y|Width|Height) = (.*?) \}'), r'box.With\1(\2)')],
     'Services/LocaleManager.cs': [(re.compile(r'Application\.Current\.Resources\.MergedDictionaries'), 'new MergedDictionaries(Application.Current!.Resources.MergedDictionaries)')],
     # The file name's line is set lower here than by WPF; -2 puts its baseline where the Windows title bar has it.
@@ -205,8 +205,8 @@ for name in ('Features/Cli/BatchRenderRunner.cs', 'Features/Cli/BatchRunner.cs',
 LINES['Features/Cli/PdfUaBatch.cs'] += [(re.compile(r'files\.Distinct\(StringComparer\.OrdinalIgnoreCase\)'), 'files.Distinct()')]   # A.pdf and a.pdf are two files
 # The older .doc and .xls formats go through LibreOffice here, where Windows uses Microsoft Office (Linux/Platform/LibreOffice.cs).
 LINES['Services/OfficeConversion.cs'] = [(re.compile(r'return InstalledOffice\(path, .*'), 'return LibreOffice.ToPdf(path, timeout);'),
-    (re.compile(r'ToPdf\(path, CreateApplication\)'), 'ToPdf(path, DefaultTimeout)'), (re.compile(r'string path, Func<bool, object> createApplication, TimeSpan timeout'), 'string path, TimeSpan timeout')]
-CUT['Services/OfficeConversion.cs'] = [('    internal static byte[] ToPdf(string path, Func<bool, object> createApplication) =>', '    internal static byte[] ToPdf(string path, Func<bool, object> createApplication, TimeSpan timeout)'),
+    (re.compile(r'ToPdf\(path, CreateApplication, DefaultTimeout'), 'ToPdf(path, DefaultTimeout'), (re.compile(r'string path, Func<bool, object> createApplication, TimeSpan timeout'), 'string path, TimeSpan timeout')]
+CUT['Services/OfficeConversion.cs'] = [('    internal static byte[] ToPdf(string path, Func<bool, object> createApplication) =>', '    internal static byte[] ToPdf(string path, Func<bool, object> createApplication, TimeSpan timeout, '),
     ('    private static byte[] InstalledOffice(', '}')]
 LINES['Features/Cli/CliProtectionGate.cs'] = [(re.compile(r'"--startup-smoke", '), r'\g<0>"--theme", "--new-window", '), (re.compile(r', ExplorerOpenServer\.Switch\]'), ']')]
 # The registry, and the pipe only one Windows account may open, stay on Windows. What is left is used here too: the command
@@ -302,7 +302,7 @@ CUT['Controls/MergeFilesDialog.cs'] = [('    // A tile dragged past the system d
 LINES['Controls/MergeFilesDialog.cs'] = [(re.compile(r'sealed class MergeFilesDialog'), 'sealed partial class MergeFilesDialog'), (re.compile(r'^(\s*)DragOver \+= OnDragOver;'), r'\1WireDrops();'),
     (re.compile(r'^\s*(?:DragLeave \+=|Drop \+= OnDrop|AllowDrop = true;|var tiles = new FrameworkElementFactory).*'), ''), (re.compile(r'AllowDrop = true, '), ''), (re.compile(r'\blayer\.Add\('), 'layer.Children.Add('),
     (re.compile(r'new ItemsPanelTemplate\(tiles\)'), 'new Avalonia.Controls.Templates.FuncTemplate<Avalonia.Controls.Panel?>(() => new WrapPanel())')]
-LINES['Controls/InsertPagesDialog.cs'] = [(re.compile(r'DocumentIcons\.KillerPdfDocument\(\)'), 'ShellIcons.Large("document.pdf", isFolder: false)')]
+LINES['Controls/InsertPagesDialog.cs'] = [(re.compile(r'DocumentIcons\.DocumentIcon\(null\)'),'ShellIcons.Large("document.pdf", isFolder: false)')]
 # The selected text's opacity is part of its brush here.
 LINES['Controls/ProtectDocumentDialog.cs'] = [(re.compile(r'SelectionTextBrushProperty'), 'SelectionForegroundBrushProperty'), (re.compile(r'^\s*tb\.SetResourceReference\(TextBox\.SelectionOpacityProperty.*'), ''),
     # A choice's ring stands 3 px out to the left of its row, past the scroll area's edge.

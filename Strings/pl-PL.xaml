@@ -1341,6 +1341,9 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Theme_Decay">Rozkład</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Żałoba</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Śmieciowa polka</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Ikony Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Pokazuje ikony Killer przy plikach i folderach. Wyłącz, aby używać ikon systemu Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Pokazuje ikony Killer przy plikach i folderach. Wyłącz, aby używać ikon z motywu pulpitu.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Ziarno filmowe</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Grobowiec</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>
@@ -2683,6 +2686,7 @@ Edytowanie, zapisywanie i niektóre inne funkcje mogą nie działać prawidłowo
     <sys:String x:Key="Str_Rep_Severity_Error">Błąd</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel nie ukończył konwersji skoroszytu.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Żadna czcionka na tym komputerze nie zawiera tych znaków, dlatego brakuje ich w pliku PDF: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word nie ukończył konwersji dokumentu.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Żadna kolumna danych nie pasuje do nazw pól formularza PDF ani nazw mapowania.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Odpowiedź {0}</sys:String>

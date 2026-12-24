@@ -361,6 +361,9 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Theme_Decay">ক্ষয়</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">শোক</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">আবর্জনা পোলকা</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer আইকন</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">ফাইল ও ফোল্ডারে Killer আইকন দেখায়। বন্ধ করলে Windows-এর নিজের আইকন দেখা যায়।</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">ফাইল ও ফোল্ডারে Killer আইকন দেখায়। বন্ধ করলে আপনার ডেস্কটপের থিমের আইকন দেখা যায়।</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">ফিল্ম গ্রেইন</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">সমাধি</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">প্রলাপ</sys:String>
@@ -2656,6 +2659,7 @@ KillerPDF কি মেরামতের চেষ্টা করবে? এ�
     <sys:String x:Key="Str_Rep_Severity_Error">ত্রুটি</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel ওয়ার্কবুকটি রূপান্তর শেষ করেনি।</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">এই কম্পিউটারের কোনো ফন্টে এই অক্ষরগুলো নেই, তাই PDF-এ এগুলো বাদ পড়েছে: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word নথিটি রূপান্তর শেষ করেনি।</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">কোনো ডেটা কলাম PDF ফর্ম ফিল্ডের নাম বা ম্যাপিং নামের সাথে মেলে না।</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">উত্তর {0}</sys:String>

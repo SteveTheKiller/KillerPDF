@@ -431,6 +431,9 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Theme_Decay">ריקבון</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">אבל</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">פולקת אשפה</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">סמלי Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">מציג את סמלי Killer לקבצים ולתיקיות. כשזה כבוי, מוצגים הסמלים של Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">מציג את סמלי Killer לקבצים ולתיקיות. כשזה כבוי, מוצגים הסמלים של ערכת הנושא בשולחן העבודה.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">גרגר פילם</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">קבר</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">הזיה</sys:String>
@@ -2753,6 +2756,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Rep_Severity_Error">שגיאה</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel לא סיים להמיר את חוברת העבודה.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">אין במחשב הזה גופן שכולל את התווים האלה, ולכן הם חסרים ב-PDF:‏ {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word לא סיים להמיר את המסמך.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">אין עמודות נתונים שתואמות לשמות שדות הטופס של ה-PDF או לשמות המיפוי.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">תשובה {0}</sys:String>

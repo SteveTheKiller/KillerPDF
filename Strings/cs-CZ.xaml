@@ -426,6 +426,9 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Theme_Decay">Rozklad</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Smutek</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Odpadková polka</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Ikony Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">U souborů a složek se zobrazují ikony Killer. Po vypnutí se použijí ikony systému Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">U souborů a složek se zobrazují ikony Killer. Po vypnutí se použijí ikony z motivu plochy.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Filmové zrno</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Hrobka</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>
@@ -2661,6 +2664,7 @@ Poznámka: opraveným souborům mohou chybět záložky, formuláře a další i
     <sys:String x:Key="Str_Rep_Severity_Error">Chyba</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel nedokončil převod sešitu.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Žádné písmo v tomto počítači nemá tyto znaky, proto v PDF chybí: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word nedokončil převod dokumentu.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Žádný datový sloupec neodpovídá názvům polí formuláře PDF ani názvům mapování.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Odpověď {0}</sys:String>

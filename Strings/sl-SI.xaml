@@ -382,6 +382,9 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Theme_Decay">Razkroj</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Žalovanje</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Smetna polka</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Ikone Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Datoteke in mape imajo ikone Killer. Če to izklopite, imajo ikone sistema Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Datoteke in mape imajo ikone Killer. Če to izklopite, imajo ikone iz teme namizja.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Filmska zrnatost</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Grobnica</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delirij</sys:String>
@@ -2563,6 +2566,7 @@ Urejanje, shranjevanje in nekatere druge funkcije morda ne delujejo pravilno.</s
     <sys:String x:Key="Str_Rep_Severity_Error">Napaka</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel ni dokončal pretvorbe delovnega zvezka.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Nobena pisava v tem računalniku nima teh znakov, zato manjkajo v PDF-ju: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word ni dokončal pretvorbe dokumenta.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Noben podatkovni stolpec se ne ujema z imeni polj obrazca PDF ali imeni preslikav.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Odgovor {0}</sys:String>

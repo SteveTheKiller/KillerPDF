@@ -427,6 +427,9 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Theme_Decay">Pembusukan</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Berkabung</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Polka Sampah</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Ikon Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Menampilkan ikon Killer untuk file dan folder. Matikan untuk memakai ikon Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Menampilkan ikon Killer untuk file dan folder. Matikan untuk memakai ikon dari tema desktop Anda.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Butiran Film</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Makam</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>
@@ -2669,6 +2672,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Rep_Severity_Error">Kesalahan</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel tidak selesai mengonversi buku kerja.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Tidak ada font di komputer ini yang memiliki karakter berikut, jadi karakter ini tidak ada di PDF: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word tidak selesai mengonversi dokumen.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Tidak ada kolom data yang cocok dengan nama bidang formulir PDF atau nama pemetaan.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Jawaban {0}</sys:String>

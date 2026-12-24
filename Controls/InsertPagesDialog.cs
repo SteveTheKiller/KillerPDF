@@ -175,10 +175,10 @@ internal sealed class InsertPagesDialog : Window
         return section;
     }
 
-    // The app's own document icon on every open PDF, as the tab and compare lists show it.
+    // The PDF icon on every open PDF, as the compare list and the recent files show it.
     private static FrameworkElement Document() =>
-        DocumentIcons.KillerPdfDocument() is { } icon
-            ? new Image { Source = icon, Width = 18, Height = 18, Stretch = Stretch.Uniform }
+        DocumentIcons.DocumentIcon(null) is { } icon
+            ? new Controls.PixelImage { Source = icon, Width = 18, Height = 18, Stretch = Stretch.Uniform }
             : DialogParts.Glyph(0xE8A5, 16);
 
     private static ListBoxItem Row(FrameworkElement icon, string name, string detail, string? tip)

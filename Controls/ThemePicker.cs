@@ -14,7 +14,8 @@ namespace KillerPDF.Controls
     /// <summary>
     /// Canonical KillerPDF-style theme picker: a radio-row ContextMenu listing all fourteen themes,
     /// with ONE vertical accent strip beside the list, repainted for whichever accent-capable
-    /// family (Dark, Light, Black, 98SE) is selected, and the Film Grain switch under both columns.
+    /// family (Dark, Light, Black, 98SE) is selected, and the switches for Film Grain and the Killer
+    /// icons under both columns.
     /// Each accent is a radio option with a screen reader name, reachable by Tab and the arrow
     /// keys.
     ///
@@ -174,6 +175,18 @@ namespace KillerPDF.Controls
                 filmGrain.ToolTip = FilmGrainTip.Text(key => _window.TryFindResource(key) as string);
             _filmGrainCheck = filmGrain;
             grainRow.Children.Add(filmGrain);
+
+            // The Killer icons for files and folders, or the system's own (Icons/KillerIcons.cs).
+            var killerIcons = new CheckBox
+            {
+                Style = (Style)_window.FindResource("ThemeCheck"),
+                IsChecked = KillerIcons.Enabled,
+                Margin = new Thickness(0),
+                ToolTip = _window.TryFindResource(KillerIcons.TipKey) as string,
+            };
+            killerIcons.SetResourceReference(ContentControl.ContentProperty, "Str_Theme_KillerIcons");
+            killerIcons.Click += (_, _) => KillerIcons.Set(killerIcons.IsChecked == true);
+            grainRow.Children.Add(killerIcons);
             panel.Children.Add(grainRow);
 
             _menu.Items.Add(panel);

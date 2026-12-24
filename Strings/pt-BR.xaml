@@ -445,6 +445,9 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Theme_Decay">Decadência</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Luto</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Polca lixo</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Ícones Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Mostra os ícones Killer em arquivos e pastas. Desative para usar os do Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Mostra os ícones Killer em arquivos e pastas. Desative para usar os do tema da sua área de trabalho.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Granulação de filme</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Sepulcro</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delírio</sys:String>
@@ -2704,6 +2707,7 @@ A edição, o salvamento e alguns outros recursos podem não funcionar corretame
     <sys:String x:Key="Str_Rep_Severity_Error">Erro</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">O Excel não terminou de converter a pasta de trabalho.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Nenhuma fonte deste computador tem estes caracteres, por isso eles faltam no PDF: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">O Word não terminou de converter o documento.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Nenhuma coluna de dados corresponde aos nomes dos campos de formulário do PDF ou aos nomes de mapeamento.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Resposta {0}</sys:String>

@@ -446,6 +446,9 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Theme_Decay">Förfall</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Sorg</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Skräppolka</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer-ikoner</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Visar Killer-ikonerna för filer och mappar. Stäng av för att använda ikonerna från Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Visar Killer-ikonerna för filer och mappar. Stäng av för att använda ikonerna från skrivbordets tema.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Filmkorn</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Gravkammare</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>
@@ -2697,6 +2700,7 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Rep_Severity_Error">Fel</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel slutförde inte konverteringen av arbetsboken.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Inget teckensnitt på den här datorn har de här tecknen, så de saknas i PDF-filen: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word slutförde inte konverteringen av dokumentet.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Inga datakolumner matchar PDF-formulärfältens namn eller mappningsnamnen.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Svar {0}</sys:String>

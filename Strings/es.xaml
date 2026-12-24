@@ -380,6 +380,9 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Theme_Decay">Descomposición</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Luto</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Polca basura</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Iconos Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Muestra los iconos Killer en archivos y carpetas. Desactívalo para usar los de Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Muestra los iconos Killer en archivos y carpetas. Desactívalo para usar los del tema de tu escritorio.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Grano de película</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Sepulcro</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delirio</sys:String>
@@ -2684,6 +2687,7 @@ Es posible que la edición, el guardado y algunas otras funciones no funcionen c
     <sys:String x:Key="Str_Rep_Severity_Error">Error</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel no terminó de convertir el libro.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Ninguna fuente de este equipo tiene estos caracteres, por lo que faltan en el PDF: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word no terminó de convertir el documento.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Ninguna columna de datos coincide con los nombres de los campos de formulario del PDF ni con los nombres de asignación.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Respuesta {0}</sys:String>

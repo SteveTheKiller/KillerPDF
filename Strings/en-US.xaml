@@ -459,6 +459,9 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Theme_Decay">Decay</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Mourning</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer icons</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Shows the Killer icons for files and folders. Turn it off to use Windows' own.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Shows the Killer icons for files and folders. Turn it off to use the ones from your desktop's theme.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Film Grain</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Sepulchre</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>
@@ -2711,6 +2714,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Rep_Severity_Error">Error</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel did not finish converting the workbook.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">No font on this computer has these characters, so the PDF is missing them: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word did not finish converting the document.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">No data columns match the PDF form field names or mapping names.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Answer {0}</sys:String>

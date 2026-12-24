@@ -59,11 +59,13 @@ namespace KillerPDF.Services
 
         private const string FolderKey = " dir";
 
+        // The Killer icons come first (Icons/KillerIcons.cs) and stay out of the caches here, so the switch counts at once.
+
         /// <summary>16px icon for a list row. Null if the shell has nothing (caller falls back).</summary>
-        internal static ImageSource? Small(string path, bool isFolder) => Get(path, isFolder, true);
+        internal static ImageSource? Small(string path, bool isFolder) => KillerIcons.For(path, isFolder, 16) ?? Get(path, isFolder, true);
 
         /// <summary>32px icon for the icon grid.</summary>
-        internal static ImageSource? Large(string path, bool isFolder) => Get(path, isFolder, false);
+        internal static ImageSource? Large(string path, bool isFolder) => KillerIcons.For(path, isFolder, 32) ?? Get(path, isFolder, false);
 
         private static readonly object CacheGate = new();
         private const int ThumbnailLimit = 256;
@@ -203,12 +205,15 @@ namespace KillerPDF.Services
         /// </summary>
         internal static ImageSource? Place(string path)
         {
+            var onedrive = OneDriveFolders.ExplorerIcon(path);
+            // Without a cloud folder of its own a set leaves OneDrive to Explorer's, because the plain folder's would hide what it is.
+            if ((onedrive == null ? KillerIcons.For(path, true, 16) : KillerIcons.Named(IconNames.Cloud, 16)) is { } killer) return killer;
             lock (CacheGate) if (_places.TryGetValue(path, out var hit)) return hit;
 
             ImageSource? img = null;
             // A OneDrive root takes the icon Explorer's navigation pane uses, which a path query does not return.
             IntPtr handle = IntPtr.Zero;
-            if (OneDriveFolders.ExplorerIcon(path) is { } cloud)
+            if (onedrive is { } cloud)
             {
                 var small = new IntPtr[1];
                 if (ExtractIconEx(cloud.File, cloud.Index, null, small, 1) > 0) handle = small[0];

@@ -427,6 +427,9 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Theme_Decay">क्षय</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">शोक</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">कचरा पोल्का</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer आइकन</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">फ़ाइलों और फ़ोल्डरों पर Killer आइकन दिखाता है। बंद करने पर Windows के अपने आइकन दिखते हैं।</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">फ़ाइलों और फ़ोल्डरों पर Killer आइकन दिखाता है। बंद करने पर आपके डेस्कटॉप की थीम के आइकन दिखते हैं।</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">फ़िल्म ग्रेन</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">समाधि</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">प्रलाप</sys:String>
@@ -2669,6 +2672,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Rep_Severity_Error">त्रुटि</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel कार्यपुस्तिका का रूपांतरण पूरा नहीं कर सका।</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">इस कंप्यूटर के किसी फ़ॉन्ट में ये वर्ण नहीं हैं, इसलिए ये PDF में नहीं हैं: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word दस्तावेज़ का रूपांतरण पूरा नहीं कर सका।</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">कोई डेटा स्तंभ PDF फ़ॉर्म फ़ील्ड के नामों या मैपिंग के नामों से मेल नहीं खाता।</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">उत्तर {0}</sys:String>

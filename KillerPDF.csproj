@@ -168,6 +168,8 @@
     <Resource Include="Fonts\Lacquer-Regular.ttf" />
 	<Resource Include="Resources\open_hand.cur" />
 	<Resource Include="Resources\closed_hand.cur" />
+    <!-- The file picker's icons (Icons\KillerIcons.cs). -->
+    <Resource Include="Resources\icons\**\*.png" />
     <EmbeddedResource Include="Resources\pdf-file.ico" />
     <EmbeddedResource Include="Resources\epub-file.ico" />
     <EmbeddedResource Include="Resources\djvu-file.ico" />

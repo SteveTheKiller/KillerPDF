@@ -286,6 +286,7 @@
     <Compile Include="..\Controls\TooltipTextConverter.cs" Link="Controls\TooltipTextConverter.cs" />
     <Compile Include="..\Controls\PickerAcceptRule.cs" Link="Controls\PickerAcceptRule.cs" />
     <Compile Include="..\Services\ShellIcons.cs" Link="Services\ShellIcons.cs" />
+    <Compile Include="..\Icons\*.cs" Link="Icons\%(Filename)%(Extension)" />
     <Compile Include="..\Controls\FormToggleSurface.cs" Link="Controls\FormToggleSurface.cs" />
     <Compile Include="..\Controls\FormPushButton.cs" Link="Controls\FormPushButton.cs" />
     <Compile Include="..\Controls\CombTextBox.cs" Link="Controls\CombTextBox.cs" />

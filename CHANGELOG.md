@@ -33,6 +33,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - In the Hand tool, a click follows links, fills in forms and picks marks, and a double-click copies a word, so it works for reading without changing tools. App Settings chooses whether PDFs open with Select or Hand (#574).
+- On Windows and Linux, the file picker, the recent files and the lists of open documents show Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - The app icon is redrawn as a redacted page in a signed folder. On Windows, PDFs, EPUB books and DjVu documents that open with KillerPDF have new icons of their own.
 - On Linux, scrolling follows KDE's wheel setting, drags start at the distance set on the desktop, and long tab titles stay still when the desktop has animations off. The tray menu has pictures, and the KillerPDF name has the same raised lettering as on Windows.
 - Film Grain works in the 98SE theme too. It's on the white areas, such as the sidebar and the text boxes, and the gray surfaces stay clean.

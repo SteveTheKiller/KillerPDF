@@ -451,6 +451,9 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Theme_Decay">Распад</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Траур</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Треш-полька</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Значки Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Показывает значки Killer для файлов и папок. Если отключить, будут значки Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Показывает значки Killer для файлов и папок. Если отключить, будут значки из темы рабочего стола.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Зернистость плёнки</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Склеп</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Бред</sys:String>
@@ -2706,6 +2709,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Rep_Severity_Error">Ошибка</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel не завершил преобразование книги.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Ни в одном шрифте на этом компьютере нет этих символов, поэтому их нет в PDF: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word не завершил преобразование документа.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Ни один столбец данных не совпадает с именами полей формы PDF или именами сопоставлений.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Ответ {0}</sys:String>

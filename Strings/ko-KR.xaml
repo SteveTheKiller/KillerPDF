@@ -427,6 +427,9 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Theme_Decay">부패</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">애도</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">트래시 폴카</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer 아이콘</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">파일과 폴더에 Killer 아이콘을 표시합니다. 끄면 Windows 아이콘이 표시됩니다.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">파일과 폴더에 Killer 아이콘을 표시합니다. 끄면 데스크톱 테마의 아이콘이 표시됩니다.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">필름 그레인</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">무덤</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">섬망</sys:String>
@@ -2669,6 +2672,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Rep_Severity_Error">오류</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel에서 통합 문서 변환을 완료하지 못했습니다.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">이 컴퓨터에는 다음 문자를 포함한 글꼴이 없어 PDF에서 빠졌습니다: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word에서 문서 변환을 완료하지 못했습니다.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">PDF 양식 필드 이름이나 매핑 이름과 일치하는 데이터 열이 없습니다.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">답변 {0}</sys:String>

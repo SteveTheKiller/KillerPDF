@@ -431,6 +431,9 @@
     <sys:String x:Key="Str_Theme_Decay">التعفن</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">الحداد</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">بولكا القمامة</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">أيقونات Killer</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">يعرض أيقونات Killer للملفات والمجلدات. عند إيقافه تظهر أيقونات Windows.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">يعرض أيقونات Killer للملفات والمجلدات. عند إيقافه تظهر أيقونات سمة سطح المكتب.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">حبيبات الفيلم</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">الضريح</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">الهذيان</sys:String>
@@ -2753,6 +2756,7 @@
     <sys:String x:Key="Str_Rep_Severity_Error">خطأ</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">لم ينتهِ Excel من تحويل المصنف.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">لا يوجد خط على هذا الكمبيوتر يحتوي على هذه الأحرف، لذلك فهي غير موجودة في ملف PDF: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">لم ينتهِ Word من تحويل المستند.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">لا توجد أعمدة بيانات تطابق أسماء حقول نموذج PDF أو أسماء التعيين.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">الإجابة {0}</sys:String>

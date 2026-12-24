@@ -361,6 +361,9 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Theme_Decay">Çürüme</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Yas</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Çöp Polka</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer simgeleri</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Dosya ve klasörlerde Killer simgelerini gösterir. Kapatırsanız Windows'un kendi simgeleri kullanılır.</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsLinux">Dosya ve klasörlerde Killer simgelerini gösterir. Kapatırsanız masaüstü temanızın simgeleri kullanılır.</sys:String>
     <sys:String x:Key="Str_Theme_FilmGrain">Film greni</sys:String>
     <sys:String x:Key="Str_Theme_Sepulchre">Kabir</sys:String>
     <sys:String x:Key="Str_Theme_Delirium">Hezeyan</sys:String>
@@ -2656,6 +2659,7 @@ Düzenleme, kaydetme ve bazı diğer özellikler doğru çalışmayabilir.</sys:
     <sys:String x:Key="Str_Rep_Severity_Error">Hata</sys:String>
     <!-- #506: report findings and app-wide strings -->
     <sys:String x:Key="Str_Convert_TimedOutExcel">Excel çalışma kitabını dönüştürmeyi bitirmedi.</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Bu bilgisayardaki hiçbir yazı tipinde bu karakterler yok, bu yüzden PDF'de eksikler: {0}</sys:String>
     <sys:String x:Key="Str_Convert_TimedOutWord">Word belgeyi dönüştürmeyi bitirmedi.</sys:String>
     <sys:String x:Key="Str_DataMerge_NoColumns">Hiçbir veri sütunu PDF form alanı adlarıyla veya eşleme adlarıyla eşleşmiyor.</sys:String>
     <sys:String x:Key="Str_FormField_AnswerTooltip">Yanıt {0}</sys:String>
