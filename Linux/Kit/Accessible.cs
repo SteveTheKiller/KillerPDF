@@ -28,6 +28,7 @@ internal static class AccessibleControls
         // The same rule as on Windows: an icon button reads as its tooltip.
         Avalonia.Controls.Control.LoadedEvent.AddClassHandler<ContentControl>((control, _) => Name(control));
         Avalonia.Controls.ToolTip.TipProperty.Changed.AddClassHandler<ContentControl>((control, _) => Name(control));
+        ContentControl.ContentProperty.Changed.AddClassHandler<ContentControl>((control, _) => Name(control));
     }
 
     internal static Style? FocusStyleFor(Avalonia.Controls.Control control) => null;
@@ -53,7 +54,13 @@ internal static class AccessibleControls
         if (control is not (Avalonia.Controls.Button or ListBoxItem or TabItem)) return;
         string? now = AutomationProperties.GetName(control);
         bool ours = Given.TryGetValue(control, out string? given) && given == now;
-        if (!ours && Readable(now) || Readable(Text(control.Content))) return;
+        if (!ours && Readable(now)) return;
+        if (Readable(Text(control.Content)))
+        {
+            // The tooltip can be set before the caption. A button with a caption reads as its caption.
+            if (ours && Given.Remove(control)) control.ClearValue(AutomationProperties.NameProperty);
+            return;
+        }
         // WithHint puts its shortcut behind a marker; the name is what comes before it.
         string tip = Tip(control).Split(KillerFamily.Layout.ShortcutHints.HintMarker)[0].Trim();
         if (!Readable(tip)) return;
