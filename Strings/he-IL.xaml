@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">הסרת כל הסימונים</sys:String>
     <sys:String x:Key="Str_Redact_Apply">השחרה</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">הסרה קבועה של כל מה שנמצא מתחת לאזורים המסומנים</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">בעמוד {0} יש תמונה סרוקה, מעבר צבעים או גרפיקה מתחת לאזור מסומן, ולא ניתן להסיר אותם בנפרד.
+    <sys:String x:Key="Str_RasterWhy_Picture">תמונה חורגת מהאזור ולא ניתן לשנות אותה במקומה.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">מעבר צבעים חורג מהאזור ולא ניתן לחתוך אותו.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">ציור חורג מהאזור ולא ניתן לחתוך אותו.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">אפקט שקיפות מונח מעל האזור.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">‏KillerPDF לא מצליח לקרוא חלק מהטקסט בעמוד, ולכן אינו יודע אם הטקסט הזה נמצא באזור.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">העמוד מכיל עותק מוסתר של משהו שנמצא באזור, והאזור עשוי להיות בעמוד אחר.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">העמוד בנוי בצורה ש-KillerPDF לא יכול לפרק.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">לא ניתן להשחיר בעמוד {0} בלי להחליף אותו בתמונה.
+
+{1}
 
 ניתן להחליף את העמוד בתמונה שלו כשהאזורים המסומנים מושחרים. הטקסט שמחוץ לאזורים המסומנים יישאר ניתן לחיפוש, אך לא ניתן יהיה לערוך דבר אחר בעמוד זה לאחר מכן.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">החלפת העמוד בתמונה</sys:String>
@@ -580,7 +589,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">האזור נוקה ב-{0} עמודים</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">לא ניתן היה לנקות את האזור: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">דילוג על ההסרה בעמוד זה</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">בעמוד {0} יש תמונה סרוקה, מעבר צבעים או גרפיקה מתחת לאזור, שלא ניתן להסיר בנפרד.
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">לא ניתן לנקות את האזור בעמוד {0} בלי להחליף את העמוד בתמונה.&#10;&#10;{1}
 
 אפשר להחליף את העמוד בתמונה שלו, כשהאזור ממולא בצבע שסביבו. הטקסט מחוץ לאזור יישאר ניתן לחיפוש, אך לא ניתן יהיה לערוך שום דבר אחר בעמוד זה לאחר מכן.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">הטבעת חותמת בעמודים (S)</sys:String>

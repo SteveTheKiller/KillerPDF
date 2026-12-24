@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Odebrat všechna označení</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Začernit</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Trvale odstranit vše pod označenými oblastmi</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Stránka {0} obsahuje pod označenou oblastí naskenovaný obrázek, přechod nebo grafiku, které nelze odstranit samostatně.
+    <sys:String x:Key="Str_RasterWhy_Picture">Obrázek přesahuje oblast a nelze ho upravit na místě.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Barevný přechod přesahuje oblast a nelze ho oříznout.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Kresba přesahuje oblast a nelze ji oříznout.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Přes oblast leží efekt průhlednosti.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF nedokáže přečíst část textu na stránce, a proto neví, zda tento text leží v oblasti.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">Stránka obsahuje skrytou kopii něčeho z oblasti; samotná oblast může být na jiné stránce.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">Stránka je vytvořena způsobem, který KillerPDF nedokáže rozebrat.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Stránku {0} nelze začernit, aniž by byla nahrazena obrázkem.
+
+{1}
 
 Stránku lze nahradit jejím obrázkem se začerněnými označenými oblastmi. Text mimo označené oblasti zůstane prohledávatelný, ale nic jiného na této stránce už nebude možné upravit.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Nahradit stránku obrázkem</sys:String>
@@ -575,7 +584,7 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Stamp_Cleared">Oblast vyčištěna na stránkách: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Oblast se nepodařilo vyčistit: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Přeskočit odstranění na této stránce</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Stránka {0} obsahuje pod oblastí naskenovaný obrázek, přechod nebo grafiku, které nelze odstranit samostatně.&#10;&#10;Stránku lze nahradit jejím obrázkem s oblastí vyplněnou barvou jejího okolí. Text mimo oblast zůstane prohledávatelný, ale nic jiného na této stránce už nebude možné upravit.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Oblast na stránce {0} nelze vyčistit, aniž by byla stránka nahrazena obrázkem.&#10;&#10;{1}&#10;&#10;Stránku lze nahradit jejím obrázkem s oblastí vyplněnou barvou jejího okolí. Text mimo oblast zůstane prohledávatelný, ale nic jiného na této stránce už nebude možné upravit.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Razítkování stránek (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Razítkovat stránky</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Dole uprostřed</sys:String>

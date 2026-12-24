@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Bỏ tất cả dấu</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Che</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Xóa vĩnh viễn mọi thứ bên dưới các vùng đã đánh dấu</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Trang {0} có hình quét, dải chuyển màu hoặc hình vẽ bên dưới một vùng đã đánh dấu mà không thể xóa riêng.
+    <sys:String x:Key="Str_RasterWhy_Picture">Một hình ảnh vượt ra ngoài vùng và không thể sửa tại chỗ.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Một dải chuyển màu vượt ra ngoài vùng và không thể cắt.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Một hình vẽ vượt ra ngoài vùng và không thể cắt.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Có hiệu ứng trong suốt nằm trên vùng.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF không đọc được một phần văn bản của trang nên không biết phần đó có nằm trong vùng hay không.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">Trang chứa bản sao ẩn của nội dung trong vùng, vùng này có thể nằm ở trang khác.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">Trang được tạo theo cách mà KillerPDF không thể tách rời.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Không thể che nội dung trên trang {0} nếu không thay trang bằng hình ảnh.
+
+{1}
 
 Có thể thay trang bằng hình ảnh của chính nó với các vùng đã đánh dấu được tô đen. Văn bản ngoài các vùng đã đánh dấu vẫn tìm kiếm được, nhưng sau đó không thể chỉnh sửa gì khác trên trang đó.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Thay trang bằng hình ảnh</sys:String>
@@ -575,7 +584,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Stamp_Cleared">Đã dọn vùng trên {0} trang</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Không thể dọn vùng: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Bỏ qua việc xóa trên trang này</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Trang {0} có hình quét, dải chuyển màu hoặc hình vẽ bên dưới vùng mà không thể xóa riêng.&#10;&#10;Có thể thay trang bằng hình ảnh của chính nó với vùng được tô bằng màu xung quanh nó. Văn bản ngoài vùng vẫn tìm kiếm được, nhưng sau đó không thể chỉnh sửa gì khác trên trang đó.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Không thể dọn vùng trên trang {0} nếu không thay trang bằng hình ảnh.&#10;&#10;{1}&#10;&#10;Có thể thay trang bằng hình ảnh của chính nó với vùng được tô bằng màu xung quanh nó. Văn bản ngoài vùng vẫn tìm kiếm được, nhưng sau đó không thể chỉnh sửa gì khác trên trang đó.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Đóng dấu trang (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Đóng dấu trang</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Giữa dưới</sys:String>

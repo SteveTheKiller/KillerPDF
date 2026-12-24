@@ -84,8 +84,13 @@ namespace KillerPDF.Screens
         }
 
         /// <summary>The pages that can only be redacted by turning them into a picture.</summary>
-        internal static IReadOnlyList<int> PicturePages(PdfFile file, List<PdfRedactionRegion> regions) =>
-            PdfContentRedaction.Analyze(Plain(file, out _), regions).RasterPages;
+        internal static IReadOnlyList<PdfRedactionPageAnalysis> PicturePages(PdfFile file, List<PdfRedactionRegion> regions, bool removeOnly = false) =>
+            RasterReasons.Pages(PdfContentRedaction.Analyze(Plain(file, out _), regions, removeOnly));
+
+        /// <summary>The question about those pages: their numbers, and what is in the way on them.</summary>
+        internal static string Question(Words words, string key, IReadOnlyList<PdfRedactionPageAnalysis> pages, IFormatProvider region) =>
+            words.Of(key, string.Join(", ", pages.Select(page => (page.PageIndex + 1).ToString(region))),
+                RasterReasons.Lines(pages, why => words[why["Str_".Length..]]));
 
         /// <summary>Everything under the marks taken out. One that is encrypted is redacted plain and encrypted
         /// again under the same key, so its password and limits come through.</summary>
@@ -235,9 +240,9 @@ namespace KillerPDF.Screens
             {
                 var pictures = await Task.Run(() => Redacting.PicturePages(file, regions));
                 if (pictures.Count > 0 && !await Dialogs.Ask(App, W["Redact_Apply"],
-                        W.Of("Redact_RasterPrompt", string.Join(", ", pictures.Select(p => (p + 1).ToString(App.Host.Region)))), "redact", W["Redact_ConvertAll"]))
+                        Redacting.Question(W, "Redact_RasterPrompt", pictures, App.Host.Region), "redact", W["Redact_ConvertAll"]))
                     return;
-                var (bytes, result) = await Task.Run(() => Redacting.Apply(file, regions, pictures));
+                var (bytes, result) = await Task.Run(() => Redacting.Apply(file, regions, [.. pictures.Select(page => page.PageIndex)]));
                 var unread = result.PagesWithUnreadImages;
                 if (unread.Count > 0 && !await Dialogs.Ask(App, W["Redact_Apply"],
                         W.Of(unread.Count == 1 ? "Redact_UnreadImage" : "Redact_UnreadImages", string.Join(", ", unread.Select(p => (p + 1).ToString(App.Host.Region)))), "redact", W["Btn_OK"]))

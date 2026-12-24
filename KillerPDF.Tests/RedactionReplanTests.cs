@@ -23,7 +23,7 @@ public sealed class RedactionReplanTests
         {
             IReadOnlyList<int>? asked = null;
             PdfContentRedactionResult result = PdfEngineIntegration.ApplyRedaction(path,
-                [new PdfRedactionRegion(0, Middle)], [], pages => { asked = pages; return true; });
+                [new PdfRedactionRegion(0, Middle)], [], pages => { asked = [.. pages.Select(page => page.PageIndex)]; return true; });
 
             Assert.Equal([0], asked);
             Assert.True(result.Verification.Succeeded);

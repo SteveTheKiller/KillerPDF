@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Összes jelölés eltávolítása</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Kitakarás</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">A megjelölt területek alatti tartalom végleges eltávolítása</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">A(z) {0}. oldalon egy megjelölt terület alatt beolvasott kép, színátmenet vagy grafika van, amely önmagában nem távolítható el.
+    <sys:String x:Key="Str_RasterWhy_Picture">Egy kép túlnyúlik a területen, és nem módosítható a helyén.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Egy színátmenet túlnyúlik a területen, és nem vágható el.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Egy rajz túlnyúlik a területen, és nem vágható el.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Átlátszósági effektus fedi a területet.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">A KillerPDF nem tudja elolvasni az oldal szövegének egy részét, ezért nem tudja, hogy az a területen van-e.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">Az oldal rejtett másolatot tartalmaz valamiről, ami a területen van; maga a terület másik oldalon is lehet.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">Az oldal felépítését a KillerPDF nem tudja részekre bontani.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">A(z) {0}. oldalon csak úgy lehet kitakarni, ha az oldalt egy kép váltja fel.
+
+{1}
 
 Az oldal lecserélhető a saját képére, amelyen a megjelölt területek feketék. A megjelölt területeken kívüli szöveg kereshető marad, de az oldalon semmi más nem lesz utána szerkeszthető.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Oldal cseréje képre</sys:String>
@@ -575,7 +584,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Stamp_Cleared">A terület kiürítve {0} oldalon</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">A terület nem üríthető ki: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Eltávolítás kihagyása ezen az oldalon</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">A(z) {0}. oldalon a terület alatt beolvasott kép, színátmenet vagy grafika van, amely önmagában nem távolítható el.&#10;&#10;Az oldal lecserélhető a saját képére, amelyen a területet a környezete színe tölti ki. A területen kívüli szöveg kereshető marad, de az oldalon semmi más nem lesz utána szerkeszthető.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">A(z) {0}. oldalon a terület csak úgy üríthető ki, ha az oldalt egy kép váltja fel.&#10;&#10;{1}&#10;&#10;Az oldal lecserélhető a saját képére, amelyen a területet a környezete színe tölti ki. A területen kívüli szöveg kereshető marad, de az oldalon semmi más nem lesz utána szerkeszthető.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Oldalak bélyegzése (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Oldalak bélyegzése</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Alul középen</sys:String>

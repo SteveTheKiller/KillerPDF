@@ -121,7 +121,7 @@ namespace KillerPDF.Screens
                             regions.Add(new PdfRedactionRegion(match.PageIndex, area));
             }
             if (regions.Count == 0) return new PdfMacroOperationResult(source);
-            return new PdfMacroOperationResult(Redacting.Apply(file, regions, [.. Redacting.PicturePages(file, regions)]).Bytes);
+            return new PdfMacroOperationResult(Redacting.Apply(file, regions, [.. Redacting.PicturePages(file, regions).Select(page => page.PageIndex)]).Bytes);
         }
 
         // As the desktop's watermark step stores it (Services/PdfEngineBurn.cs), written on every page the way the

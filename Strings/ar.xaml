@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">إزالة كل التحديدات</sys:String>
     <sys:String x:Key="Str_Redact_Apply">حجب</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">إزالة كل ما يوجد تحت المناطق المحددة نهائيًا</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">تحتوي الصفحة {0} على صورة ممسوحة ضوئيًا أو تدرج لوني أو عمل فني تحت منطقة محددة، ولا يمكن إزالته بمفرده.
+    <sys:String x:Key="Str_RasterWhy_Picture">تتجاوز صورة حدود المنطقة ولا يمكن تعديلها في مكانها.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">يتجاوز تدرج لوني حدود المنطقة ولا يمكن قصه.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">يتجاوز رسم حدود المنطقة ولا يمكن قصه.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">يوجد تأثير شفافية فوق المنطقة.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">لا يستطيع KillerPDF قراءة جزء من نص الصفحة، لذا لا يمكنه معرفة ما إذا كان ذلك النص داخل المنطقة.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">تحتوي الصفحة على نسخة مخفية من شيء داخل المنطقة، وقد تكون المنطقة في صفحة أخرى.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">الصفحة مبنية بطريقة لا يستطيع KillerPDF تفكيكها.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">لا يمكن الحجب في الصفحة {0} دون استبدالها بصورة.
+
+{1}
 
 يمكن استبدال الصفحة بصورة منها مع تسويد المناطق المحددة. يبقى النص خارج المناطق المحددة قابلًا للبحث، لكن لا يمكن تحرير أي شيء آخر في تلك الصفحة بعد ذلك.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">استبدال الصفحة بصورة</sys:String>
@@ -580,7 +589,7 @@
     <sys:String x:Key="Str_Stamp_Cleared">تم مسح المنطقة في {0} صفحة</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">تعذر مسح المنطقة: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">تخطي الإزالة في هذه الصفحة</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">تحتوي الصفحة {0} على صورة ممسوحة ضوئيًا أو تدرج لوني أو عمل فني تحت المنطقة لا يمكن إزالته بمفرده.
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">لا يمكن مسح المنطقة في الصفحة {0} دون استبدال الصفحة بصورة.&#10;&#10;{1}
 
 يمكن استبدال الصفحة بصورة منها مع ملء المنطقة باللون المحيط بها. يظل النص خارج المنطقة قابلًا للبحث، لكن لا يمكن تحرير أي شيء آخر في تلك الصفحة بعد ذلك.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">ختم الصفحات (S)</sys:String>

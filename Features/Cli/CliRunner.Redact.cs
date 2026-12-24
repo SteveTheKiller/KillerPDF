@@ -232,6 +232,7 @@ namespace KillerPDF.Features
             if (skipped.Count > 0)
             {
                 con.WriteLine($"Redaction was not saved. {RasterPagesNeed(skipped)}; add --rasterize to allow that.");
+                con.WriteLine(RasterReasons.EnglishLines(RasterReasons.Pages(plan)));
                 return 1;
             }
 

@@ -43,7 +43,14 @@
     <sys:String x:Key="Str_Redact_ClearTip">Odstrani vse oznake</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Prekrij</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Trajno odstrani vso vsebino pod označenimi območji</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Na strani {0} je pod označenim območjem optično prebrana slika, preliv ali grafika, ki je ni mogoče odstraniti samostojno.&#10;&#10;Stran lahko nadomestite z njeno sliko, na kateri so označena območja počrnjena. Besedilo zunaj označenih območij ostane iskalno, druge vsebine na tej strani pa pozneje ni več mogoče urejati.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Picture">Slika sega čez območje in je ni mogoče spremeniti na mestu.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Preliv sega čez območje in ga ni mogoče obrezati.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Risba sega čez območje in je ni mogoče obrezati.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Čez območje leži učinek prosojnosti.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF ne more prebrati dela besedila na strani, zato ne ve, ali je to besedilo v območju.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">Stran vsebuje skrito kopijo nečesa iz območja; samo območje je lahko na drugi strani.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">Stran je zgrajena tako, da je KillerPDF ne more razstaviti.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Strani {0} ni mogoče prekriti, ne da bi jo nadomestili s sliko.&#10;&#10;{1}&#10;&#10;Stran lahko nadomestite z njeno sliko, na kateri so označena območja počrnjena. Besedilo zunaj označenih območij ostane iskalno, druge vsebine na tej strani pa pozneje ni več mogoče urejati.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Nadomesti stran s sliko</sys:String>
     <sys:String x:Key="Str_Redact_ConvertAll">Nadomesti vse takšne strani</sys:String>
     <sys:String x:Key="Str_Redact_SkipPage">Preskoči to stran</sys:String>
@@ -520,7 +527,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">Območje počiščeno na straneh: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Območja ni bilo mogoče počistiti: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Preskoči odstranjevanje na tej strani</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Na strani {0} je pod območjem optično prebrana slika, preliv ali grafika, ki je ni mogoče odstraniti samostojno.&#10;&#10;Stran lahko nadomestite z njeno sliko, na kateri je območje zapolnjeno z barvo okolice. Besedilo zunaj območja ostane iskalno, druge vsebine na tej strani pa pozneje ni več mogoče urejati.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Območja na strani {0} ni mogoče počistiti, ne da bi stran nadomestili s sliko.&#10;&#10;{1}&#10;&#10;Stran lahko nadomestite z njeno sliko, na kateri je območje zapolnjeno z barvo okolice. Besedilo zunaj območja ostane iskalno, druge vsebine na tej strani pa pozneje ni več mogoče urejati.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Ožigosaj strani (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Ožigosaj strani</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Spodaj na sredini</sys:String>

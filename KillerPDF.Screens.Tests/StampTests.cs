@@ -206,6 +206,31 @@ namespace KillerPDF.Screens.Tests
             Assert.True(Inked(file, 1, StampPage.ClearArea(Spot.TopCenter, 0.3, 0.06)) > 20);
         });
 
+        // A redaction cuts a rule at the mark and clearing can't, so clearing asks. It was planned as a redaction, never
+        // asked, and failed.
+        [Fact]
+        public Task ClearingAnAreaWithARuleInItAsksFirst() => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Drawn.pdf", Fixtures.Drawn(), "key-drawn").Picked);
+            var w = phone.App.Kit.W;
+            var before = phone.App.Reading!.File;
+            FromTools(phone, w["Stamp_Suffix"]);
+            var stamp = Assert.IsType<StampPage>(phone.App.Front);
+            Switch(phone, w["Stamp_SecNumbers"]);
+            Switch(phone, w["Stamp_SecClear"]);
+            phone.Choose(w.Short("Stamp_Position"), w["Pos_TopCenter"]);
+            phone.Tap(phone.App.GetVisualDescendants().OfType<Button>().Last(b => AutomationProperties.GetName(b) == w["Tf_Apply"]));
+            string question = w.Of("Stamp_ClearRasterPrompt", "1", w["RasterWhy_Drawing"]);
+            bool Asked() => phone.App.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == question);
+            for (int i = 0; i < 400 && !Asked(); i++) { await Task.Delay(25); phone.Settle(); }
+            Assert.True(Asked());
+            phone.Picture("stamp-why");
+            phone.Tap(phone.App.GetVisualDescendants().OfType<Button>().Last(b => AutomationProperties.GetName(b) == w["Redact_ConvertAll"]));
+            await stamp.Stamping;
+            await phone.Done();
+            Assert.NotSame(before, phone.App.Reading!.File);
+        });
+
         [Fact]
         public void APageRangeIsReadAsOnWindows()
         {

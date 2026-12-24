@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">حذف همه علامت‌ها</sys:String>
     <sys:String x:Key="Str_Redact_Apply">پوشاندن</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">حذف دائمی همه چیز زیر ناحیه‌های علامت‌گذاری‌شده</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">صفحه {0} زیر یکی از ناحیه‌های علامت‌گذاری‌شده یک تصویر اسکن‌شده، گرادیان یا طرح دارد که به‌تنهایی قابل حذف نیست.
+    <sys:String x:Key="Str_RasterWhy_Picture">تصویری از ناحیه بیرون زده است و نمی‌توان آن را در جای خود تغییر داد.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">گرادیانی از ناحیه بیرون زده است و نمی‌توان آن را برید.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">طرحی از ناحیه بیرون زده است و نمی‌توان آن را برید.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">یک جلوه شفافیت روی ناحیه قرار دارد.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF نمی‌تواند بخشی از متن صفحه را بخواند و برای همین نمی‌داند آن متن در ناحیه هست یا نه.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">این صفحه نسخه‌ای پنهان از چیزی درون ناحیه دارد و خود ناحیه ممکن است در صفحه دیگری باشد.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">صفحه به شکلی ساخته شده است که KillerPDF نمی‌تواند اجزای آن را از هم جدا کند.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">پوشاندن اطلاعات در صفحه {0} بدون جایگزین کردن آن با یک تصویر ممکن نیست.
+
+{1}
 
 می‌توان صفحه را با تصویری از خودش جایگزین کرد که ناحیه‌های علامت‌گذاری‌شده در آن سیاه شده‌اند. متن بیرون از این ناحیه‌ها قابل جستجو می‌ماند، اما پس از آن هیچ چیز دیگری در آن صفحه قابل ویرایش نخواهد بود.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">جایگزینی صفحه با تصویر</sys:String>
@@ -580,7 +589,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">ناحیه در {0} صفحه پاک شد</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">پاک کردن ناحیه ممکن نبود: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">نادیده گرفتن حذف در این صفحه</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">صفحه {0} زیر این ناحیه یک تصویر اسکن‌شده، گرادیان یا طرح گرافیکی دارد که به‌تنهایی قابل حذف نیست.
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">پاک کردن ناحیه در صفحه {0} بدون جایگزین کردن صفحه با یک تصویر ممکن نیست.&#10;&#10;{1}
 
 می‌توان صفحه را با تصویری از خودش جایگزین کرد که در آن ناحیه با رنگ اطرافش پر شده است. متن بیرون از ناحیه قابل جستجو می‌ماند، اما پس از آن هیچ چیز دیگری در آن صفحه قابل ویرایش نخواهد بود.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">مهر زدن صفحه‌ها (S)</sys:String>

@@ -2745,7 +2745,7 @@ internal static partial class PdfEngineIntegration
     /// </remarks>
     internal static PdfContentRedactionResult ApplyRedaction(string path,
         IReadOnlyList<PdfRedactionRegion> regions, IReadOnlyCollection<int> approvedRasterPages,
-        Func<IReadOnlyList<int>, bool>? approveMore = null, bool removeOnly = false,
+        Func<IReadOnlyList<PdfRedactionPageAnalysis>, bool>? approveMore = null, bool removeOnly = false,
         Func<IReadOnlyList<int>, bool>? acceptUnreadImages = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -2754,11 +2754,12 @@ internal static partial class PdfEngineIntegration
         var approved = new HashSet<int>(approvedRasterPages);
         if (approveMore is not null)
         {
-            int[] extra = [.. PdfContentRedaction.Analyze(document, regions, removeOnly).RasterPages.Where(page => !approved.Contains(page))];
+            PdfRedactionPageAnalysis[] extra = [.. RasterReasons.Pages(PdfContentRedaction.Analyze(document, regions, removeOnly))
+                .Where(page => !approved.Contains(page.PageIndex))];
             if (extra.Length > 0)
             {
                 if (!approveMore(extra)) throw new OperationCanceledException();
-                approved.UnionWith(extra);
+                approved.UnionWith(extra.Select(page => page.PageIndex));
             }
         }
         PdfContentRedactionResult result = PdfContentRedaction.Apply(document, regions,

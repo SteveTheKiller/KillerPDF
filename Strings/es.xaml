@@ -50,7 +50,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Quitar todas las marcas</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Censurar</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Eliminar de forma permanente todo lo que hay bajo las áreas marcadas</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">La página {0} tiene una imagen escaneada, un degradado o una ilustración bajo un área marcada que no se puede eliminar por separado.
+    <sys:String x:Key="Str_RasterWhy_Picture">Una imagen sobrepasa el área y no se puede modificar en su sitio.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Un degradado sobrepasa el área y no se puede recortar.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Un dibujo sobrepasa el área y no se puede recortar.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Hay un efecto de transparencia sobre el área.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF no puede leer parte del texto de la página, así que no sabe si ese texto está en el área.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">La página contiene una copia oculta de algo que está en el área; el área puede estar en otra página.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">La página está construida de una forma que KillerPDF no puede desmontar.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">La página {0} no se puede censurar sin sustituirla por una imagen.
+
+{1}
 
 La página se puede sustituir por una imagen de sí misma con las áreas marcadas en negro. El texto fuera de las áreas marcadas sigue siendo buscable, pero nada más de esa página se podrá editar después.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Sustituir la página por una imagen</sys:String>
@@ -516,7 +525,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared_One">Área despejada en {0} página</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">No se pudo despejar el área: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Omitir la eliminación en esta página</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La página {0} tiene una imagen escaneada, un degradado o una ilustración bajo el área que no se puede eliminar por separado.&#10;&#10;La página se puede sustituir por una imagen de sí misma con el área rellena del color que la rodea. El texto fuera del área sigue siendo buscable, pero nada más de esa página se podrá editar después.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">El área de la página {0} no se puede despejar sin sustituir la página por una imagen.&#10;&#10;{1}&#10;&#10;La página se puede sustituir por una imagen de sí misma con el área rellena del color que la rodea. El texto fuera del área sigue siendo buscable, pero nada más de esa página se podrá editar después.</sys:String>
     <sys:String x:Key="Str_Pos_Custom">Personalizada (arrastrar en la vista previa)</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Sellar páginas (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Sellar páginas</sys:String>

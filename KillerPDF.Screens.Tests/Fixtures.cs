@@ -27,6 +27,15 @@ namespace KillerPDF.Screens.Tests
             return builder.Build();
         }
 
+        /// <summary>A page with a rule across its top, and a curve across its middle that can't be cut.</summary>
+        internal static byte[] Drawn()
+        {
+            var builder = new PdfDocumentBuilder();
+            builder.AddPage(612, 792, new PdfContentStreamBuilder().SetFillRgb(0.4, 0.4, 0.4).Rectangle(40, 760, 532, 4).Fill()
+                .MoveTo(60, 380).CurveTo(200, 520, 400, 260, 550, 420).Stroke());
+            return builder.Build();
+        }
+
         internal static byte[] ThreePages(bool outline = true, PdfPasswordEncryptionOptions? password = null)
         {
             var builder = new PdfDocumentBuilder();

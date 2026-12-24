@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Tüm işaretleri kaldır</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Karart</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">İşaretli alanların altındaki her şeyi kalıcı olarak kaldır</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">{0}. sayfada işaretli bir alanın altında tek başına kaldırılamayan taranmış bir görüntü, geçiş veya çizim var.
+    <sys:String x:Key="Str_RasterWhy_Picture">Bir resim alanın dışına taşıyor ve yerinde değiştirilemiyor.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Bir renk geçişi alanın dışına taşıyor ve kesilemiyor.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Bir çizim alanın dışına taşıyor ve kesilemiyor.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Alanın üzerinde bir saydamlık efekti var.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF sayfadaki metnin bir bölümünü okuyamıyor, bu yüzden o metnin alanda olup olmadığını bilemiyor.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">Sayfada, alandaki bir öğenin gizli bir kopyası var; alan başka bir sayfada olabilir.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">Sayfa, KillerPDF'in parçalarına ayıramadığı bir biçimde oluşturulmuş.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">{0}. sayfa, bir görüntüyle değiştirilmeden karartılamıyor.
+
+{1}
 
 Sayfa, işaretli alanları karartılmış kendi görüntüsüyle değiştirilebilir. İşaretli alanların dışındaki metin aranabilir kalır, ancak bu sayfadaki başka hiçbir şey daha sonra düzenlenemez.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Sayfayı görüntüyle değiştir</sys:String>
@@ -495,7 +504,7 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Stamp_Cleared">{0} sayfada alan temizlendi</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Alan temizlenemedi: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Bu sayfada kaldırmayı atla</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0}. sayfada alanın altında tek başına kaldırılamayan taranmış bir görüntü, geçiş veya çizim var.&#10;&#10;Sayfa, alanı çevresindeki renkle doldurulmuş kendi görüntüsüyle değiştirilebilir. Alanın dışındaki metin aranabilir kalır, ancak bu sayfadaki başka hiçbir şey daha sonra düzenlenemez.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0}. sayfadaki alan, sayfa bir görüntüyle değiştirilmeden temizlenemiyor.&#10;&#10;{1}&#10;&#10;Sayfa, alanı çevresindeki renkle doldurulmuş kendi görüntüsüyle değiştirilebilir. Alanın dışındaki metin aranabilir kalır, ancak bu sayfadaki başka hiçbir şey daha sonra düzenlenemez.</sys:String>
     <sys:String x:Key="Str_Pos_Custom">Özel (önizlemede sürükle)</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Sayfaları Damgala (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Sayfaları Damgala</sys:String>

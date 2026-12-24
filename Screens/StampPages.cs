@@ -314,11 +314,11 @@ namespace KillerPDF.Screens
                 }).ToList();
                 try
                 {
-                    var pictures = await Task.Run(() => Redacting.PicturePages(file, regions));
+                    var pictures = await Task.Run(() => Redacting.PicturePages(file, regions, removeOnly: true));
                     if (pictures.Count > 0 && !await Dialogs.Ask(App, W["Stamp_Suffix"],
-                            W.Of("Stamp_ClearRasterPrompt", string.Join(", ", pictures.Select(p => (p + 1).ToString(App.Host.Region)))), "redact", W["Redact_ConvertAll"]))
+                            Redacting.Question(W, "Stamp_ClearRasterPrompt", pictures, App.Host.Region), "redact", W["Redact_ConvertAll"]))
                         return;
-                    var (bytes, result) = await Task.Run(() => Redacting.Apply(file, regions, pictures, removeOnly: true));
+                    var (bytes, result) = await Task.Run(() => Redacting.Apply(file, regions, [.. pictures.Select(page => page.PageIndex)], removeOnly: true));
                     var unread = result.PagesWithUnreadImages;
                     if (unread.Count > 0 && !await Dialogs.Ask(App, W["Stamp_Suffix"],
                             W.Of(unread.Count == 1 ? "Redact_UnreadImage" : "Redact_UnreadImages", string.Join(", ", unread.Select(p => (p + 1).ToString(App.Host.Region)))), "redact", W["Btn_OK"]))

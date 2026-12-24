@@ -50,7 +50,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Remove all marks</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Redact</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Permanently remove everything under the marked areas</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Page {0} has a scanned image, gradient, or artwork under a marked area that can't be removed on its own.
+    <sys:String x:Key="Str_RasterWhy_Picture">A picture reaches past the area and can't be changed in place.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">A gradient reaches past the area and can't be cut.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">A drawing reaches past the area and can't be cut.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">A transparency effect lies over the area.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF can't read some of the page's text, so it can't tell whether that text is in the area.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">The page holds a hidden copy of something in the area, which can be on another page.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">The page is built in a way KillerPDF can't take apart.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Page {0} can't be redacted without replacing it with an image.
+
+{1}
 
 The page can be replaced with an image of itself with the marked areas blacked out. Text outside the marked areas stays searchable, but nothing else on that page can be edited afterward.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Replace page with image</sys:String>
@@ -611,7 +620,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Stamp_Cleared_One">Cleared the area on {0} page</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Couldn't clear the area: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Skip removal on this page</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Page {0} has a scanned image, gradient, or artwork under the area that can't be removed on its own.&#10;&#10;The page can be replaced with an image of itself with the area filled in with the color around it. Text outside the area stays searchable, but nothing else on that page can be edited afterward.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">The area on page {0} can't be cleared without replacing the page with an image.&#10;&#10;{1}&#10;&#10;The page can be replaced with an image of itself with the area filled in with the color around it. Text outside the area stays searchable, but nothing else on that page can be edited afterward.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Stamp Pages (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Stamp Pages</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Bottom Center</sys:String>

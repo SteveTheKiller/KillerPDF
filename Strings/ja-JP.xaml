@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">すべてのマークを削除</sys:String>
     <sys:String x:Key="Str_Redact_Apply">墨消し</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">マークした範囲の下にあるものをすべて完全に削除</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">{0} ページのマークした範囲の下に、単独では削除できないスキャン画像、グラデーション、またはアートワークがあります。
+    <sys:String x:Key="Str_RasterWhy_Picture">画像が範囲の外まで続いていて、その場で変更できません。</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">グラデーションが範囲の外まで続いていて、切り取れません。</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">図形が範囲の外まで続いていて、切り取れません。</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">範囲の上に透明効果が重なっています。</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">ページのテキストの一部を KillerPDF が読み取れないため、そのテキストが範囲内にあるかどうかを判断できません。</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">範囲内にあるものの隠れたコピーがこのページに含まれています。範囲は別のページの場合もあります。</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">ページの構造を KillerPDF が分解できません。</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">{0} ページは、画像に置き換えないと墨消しできません。
+
+{1}
 
 このページを、マークした範囲を黒く塗りつぶしたページ自身の画像に置き換えることができます。マーク範囲外のテキストは検索できるままですが、そのページのそれ以外の部分は以後編集できなくなります。</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">ページを画像に置き換える</sys:String>
@@ -575,7 +584,7 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Stamp_Cleared">{0} ページの範囲を消去しました</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">範囲を消去できませんでした: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">このページの削除をスキップ</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0} ページの範囲の下に、単独では削除できないスキャン画像、グラデーション、またはアートワークがあります。&#10;&#10;このページを、範囲を周囲の色で塗りつぶしたページ自身の画像に置き換えることができます。範囲外のテキストは検索できるままですが、そのページのそれ以外の部分は以後編集できなくなります。</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0} ページの範囲は、ページを画像に置き換えないと消去できません。&#10;&#10;{1}&#10;&#10;このページを、範囲を周囲の色で塗りつぶしたページ自身の画像に置き換えることができます。範囲外のテキストは検索できるままですが、そのページのそれ以外の部分は以後編集できなくなります。</sys:String>
     <sys:String x:Key="Str_TT_StampTool">ページにスタンプ (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">ページにスタンプ</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">下部中央</sys:String>

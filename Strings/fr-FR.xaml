@@ -50,7 +50,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Supprimer toutes les marques</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Caviarder</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Supprimer définitivement tout ce qui se trouve sous les zones marquées</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">La page {0} contient, sous une zone marquée, une image numérisée, un dégradé ou une illustration qui ne peut pas être supprimé séparément.
+    <sys:String x:Key="Str_RasterWhy_Picture">Une image dépasse de la zone et ne peut pas être modifiée sur place.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Un dégradé dépasse de la zone et ne peut pas être coupé.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Un dessin dépasse de la zone et ne peut pas être coupé.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Un effet de transparence recouvre la zone.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF ne peut pas lire une partie du texte de la page et ne sait donc pas si ce texte se trouve dans la zone.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">La page contient une copie masquée d'un élément de la zone ; la zone elle-même peut se trouver sur une autre page.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">La page est construite d'une façon que KillerPDF ne peut pas décomposer.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">La page {0} ne peut pas être caviardée sans être remplacée par une image.
+
+{1}
 
 La page peut être remplacée par une image d'elle-même avec les zones marquées noircies. Le texte en dehors des zones marquées reste consultable par recherche, mais rien d'autre sur cette page ne pourra plus être modifié.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Remplacer la page par une image</sys:String>
@@ -596,7 +605,7 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_Stamp_Cleared_One">Zone effacée sur {0} page</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Impossible d'effacer la zone : {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Ignorer l'effacement sur cette page</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La page {0} contient, sous la zone, une image numérisée, un dégradé ou une illustration qui ne peut pas être supprimé séparément.&#10;&#10;La page peut être remplacée par une image d'elle-même avec la zone remplie de la couleur qui l'entoure. Le texte en dehors de la zone reste consultable par recherche, mais rien d'autre sur cette page ne pourra plus être modifié.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La zone de la page {0} ne peut pas être effacée sans remplacer la page par une image.&#10;&#10;{1}&#10;&#10;La page peut être remplacée par une image d'elle-même avec la zone remplie de la couleur qui l'entoure. Le texte en dehors de la zone reste consultable par recherche, mais rien d'autre sur cette page ne pourra plus être modifié.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Tamponner les pages (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Tamponner les pages</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Bas centre</sys:String>

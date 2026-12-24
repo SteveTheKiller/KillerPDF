@@ -149,6 +149,29 @@ namespace KillerPDF.Screens.Tests
             Assert.Contains("Plain words", Text(file, 2));
         });
 
+        // Issue 576: the question about turning a page into a picture names what is in the way.
+        [Theory]
+        [InlineData(null)]
+        [InlineData("De")]
+        [InlineData("HeIL")]
+        public Task TheQuestionNamesWhatIsInTheWay(string? language) => Phone.Run(async phone =>
+        {
+            await phone.Open(new Disk("Drawn.pdf", Fixtures.Drawn(), "key-drawn").Picked);
+            var w = phone.App.Kit.W;
+            await phone.App.Viewer!.Change(file => Redacting.Mark(file, [(0, new PdfContentBounds(250, 300, 350, 500))]) ?? file.Bytes);
+            Redact(phone);
+            var before = phone.App.Reading!.File;
+            await Until(phone, () => Shows(phone, w.Of("Redact_Count_One", 1, 1)));
+            Press(phone, w["Redact_Apply"]);
+            await Until(phone, () => phone.App.GetVisualDescendants().OfType<Button>().Count(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == w["Redact_Apply"]) > 1);
+            Press(phone, w["Redact_Apply"]);
+            await Until(phone, () => Shows(phone, w.Of("Redact_RasterPrompt", "1", w["RasterWhy_Drawing"])));
+            phone.Picture("redact-why-" + (language ?? "en"));
+            Press(phone, w["Redact_ConvertAll"]);
+            await Until(phone, () => !ReferenceEquals(phone.App.Reading!.File, before));
+            await phone.Done();
+        }, language: language);
+
         // Which of the words in hidden places are still in a file.
         private static string[] Left(byte[] bytes) =>
             [.. HidingFixture.Words.Where(word => !PdfContentRedaction.FindSurvivingText(bytes, [word]).Succeeded)];

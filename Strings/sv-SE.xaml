@@ -50,7 +50,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Ta bort alla markeringar</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Maskera</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Ta bort allt under de markerade områdena permanent</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Sidan {0} har en skannad bild, en toning eller grafik under ett markerat område som inte kan tas bort separat.
+    <sys:String x:Key="Str_RasterWhy_Picture">En bild sträcker sig utanför området och kan inte ändras på plats.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">En toning sträcker sig utanför området och kan inte beskäras.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">En teckning sträcker sig utanför området och kan inte beskäras.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">En genomskinlighetseffekt ligger över området.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF kan inte läsa en del av sidans text och vet därför inte om den texten ligger i området.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">Sidan har en dold kopia av något i området; själva området kan finnas på en annan sida.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">Sidan är uppbyggd på ett sätt som KillerPDF inte kan ta isär.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Sidan {0} kan inte maskeras utan att den ersätts med en bild.
+
+{1}
 
 Sidan kan ersättas med en bild av sig själv där de markerade områdena är svärtade. Text utanför de markerade områdena förblir sökbar, men inget annat på sidan kan redigeras efteråt.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Ersätt sidan med en bild</sys:String>
@@ -597,7 +606,7 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Stamp_Cleared_One">Rensade området på {0} sida</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Det gick inte att rensa området: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Hoppa över borttagning på den här sidan</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Sidan {0} har en skannad bild, en toning eller grafik under området som inte kan tas bort separat.&#10;&#10;Sidan kan ersättas med en bild av sig själv där området är fyllt med färgen runt det. Text utanför området förblir sökbar, men inget annat på sidan kan redigeras efteråt.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Området på sidan {0} kan inte rensas utan att sidan ersätts med en bild.&#10;&#10;{1}&#10;&#10;Sidan kan ersättas med en bild av sig själv där området är fyllt med färgen runt det. Text utanför området förblir sökbar, men inget annat på sidan kan redigeras efteråt.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Stämpla sidor (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Stämpla sidor</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Nederst i mitten</sys:String>

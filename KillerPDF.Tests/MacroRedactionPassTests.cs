@@ -38,9 +38,9 @@ public sealed class MacroRedactionPassTests : IDisposable
 
         // The app asks and the user approves; the command line approves only with --rasterize.
         MacroRedactionPass.Outcome? app = MacroRedactionPass.Run(source, terms, [], WorkingPath(),
-            (pages, approved, _) => { approved.AddRange(pages); return true; }, _ => true, CancellationToken.None);
+            (pages, approved, _) => { approved.AddRange(pages.Select(page => page.PageIndex)); return true; }, _ => true, CancellationToken.None);
         MacroRedactionPass.Outcome? cli = MacroRedactionPass.Run(source, terms, [], WorkingPath(),
-            (pages, approved, _) => { approved.AddRange(pages); return true; }, null, CancellationToken.None);
+            (pages, approved, _) => { approved.AddRange(pages.Select(page => page.PageIndex)); return true; }, null, CancellationToken.None);
 
         Assert.NotNull(app);
         Assert.NotNull(cli);

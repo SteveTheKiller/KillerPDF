@@ -97,7 +97,7 @@ public sealed class StampClearAreaTests
 
         string redaction = ShellSource.Read("Controls", "Viewer", "PdfViewer.Redaction.cs");
         Assert.Contains("removeOnly: true", redaction);
-        Assert.Contains("ApproveRasterPages(plan.RasterPages, approved, skipped, clearing: true)", redaction);
+        Assert.Contains("ApproveRasterPages(RasterReasons.Pages(plan), approved, skipped, clearing: true)", redaction);
     }
 
     // Skipping a page in the clearing prompt skips only the removal; the stamps still go on, so the button says so.

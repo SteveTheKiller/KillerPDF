@@ -190,7 +190,10 @@ namespace KillerPDF.Features
                 foreach ((int step, HashSet<int> pages) in redaction.UnreadImages)
                     con.WriteLine(UnreadImagesWarning(pages, step));
             if (redaction.Blocked.Count > 0)
-                con.WriteLine($"No macro output was saved. {RasterPagesNeed(redaction.Blocked)}; add --rasterize to allow that.");
+            {
+                con.WriteLine($"No macro output was saved. {RasterPagesNeed(redaction.Blocked.Select(page => page.PageIndex))}; add --rasterize to allow that.");
+                con.WriteLine(RasterReasons.EnglishLines(redaction.Blocked));
+            }
             foreach ((int step, HashSet<int> pages) in redaction.Missing)
                 con.WriteLine("No macro output was saved. " + MissingContentRefusal(pages, step));
             if (result?.Succeeded != true || !outputsWritten) return 1;
@@ -314,7 +317,8 @@ namespace KillerPDF.Features
             internal int Areas;
             internal int Pages;
             internal int Rasterized;
-            internal HashSet<int> Blocked = [];
+            // The pages of the Redact step that stopped the macro.
+            internal IReadOnlyList<PdfRedactionPageAnalysis> Blocked = [];
             // Each Redact step's own input pages, by macro step number, since later steps can move pages.
             internal List<(int Step, HashSet<int> Pages)> UnreadImages = [];
             // Without --allow-missing, the steps that stopped because a page would lose content.
@@ -340,9 +344,10 @@ namespace KillerPDF.Features
                 MacroRedactionPass.Outcome? outcome = MacroRedactionPass.Run(data, redaction.Terms, redaction.Marked, path,
                     (rasterPages, approved, skipped) =>
                     {
-                        if (redaction.Rasterize) approved.AddRange(rasterPages);
-                        else skipped.UnionWith(rasterPages);
-                        redaction.Blocked.UnionWith(skipped);
+                        IEnumerable<int> pages = rasterPages.Select(page => page.PageIndex);
+                        if (redaction.Rasterize) approved.AddRange(pages);
+                        else skipped.UnionWith(pages);
+                        redaction.Blocked = [.. rasterPages.Where(page => skipped.Contains(page.PageIndex))];
                         if (skipped.Count > 0)
                             throw new InvalidOperationException($"Redaction requires rasterization on pages "
                                 + $"{string.Join(", ", skipped.Order().Select(page => page + 1))}; add --rasterize to allow that.");

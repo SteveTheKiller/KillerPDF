@@ -84,4 +84,13 @@ public sealed class LocaleWiringTests
         string relocalize = ShellSource.Between(panel, "partial void RelocalizeAppUi()", "private void RefreshOpenAnnotationBars()");
         Assert.Contains("PopulateRecentFilesList();", relocalize);
     }
+
+    // The Redact bar's buttons follow the language on their own, but its count is a sentence built in code.
+    [Fact]
+    public void ALanguageSwitchRewritesTheRedactionCount()
+    {
+        string panel = ShellSource.Read("Shell", "SettingsPanel.cs");
+        string bars = ShellSource.Between(panel, "private void RefreshOpenAnnotationBars(KillerPDF.Controls.PdfViewer viewer)", "private void AdjustZoomBoxWidth()");
+        Assert.Contains("viewer.UpdateRedactionCount();", bars);
+    }
 }

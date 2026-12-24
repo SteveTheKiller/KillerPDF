@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Hapus semua tanda</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Redaksi</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Hapus permanen semua yang ada di bawah area yang ditandai</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Halaman {0} memiliki gambar pindaian, gradasi, atau karya seni di bawah area yang ditandai yang tidak dapat dihapus secara terpisah.
+    <sys:String x:Key="Str_RasterWhy_Picture">Sebuah gambar melewati batas area dan tidak dapat diubah di tempatnya.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Sebuah gradasi melewati batas area dan tidak dapat dipotong.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Sebuah gambar garis atau bentuk melewati batas area dan tidak dapat dipotong.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Ada efek transparansi di atas area.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF tidak dapat membaca sebagian teks halaman, sehingga tidak tahu apakah teks itu ada di area.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">Halaman berisi salinan tersembunyi dari sesuatu di area; areanya sendiri bisa berada di halaman lain.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">Halaman dibuat dengan cara yang tidak dapat diurai KillerPDF.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Halaman {0} tidak dapat diredaksi tanpa menggantinya dengan gambar.
+
+{1}
 
 Halaman dapat diganti dengan gambar dari halaman itu sendiri dengan area yang ditandai dihitamkan. Teks di luar area yang ditandai tetap dapat dicari, tetapi tidak ada lagi yang dapat diedit di halaman itu setelahnya.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Ganti halaman dengan gambar</sys:String>
@@ -576,7 +585,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Stamp_Cleared">Area dibersihkan di {0} halaman</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Tidak dapat membersihkan area: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Lewati penghapusan di halaman ini</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Halaman {0} memiliki gambar pindaian, gradasi, atau karya seni di bawah area yang tidak dapat dihapus secara terpisah.&#10;&#10;Halaman dapat diganti dengan gambar dari halaman itu sendiri dengan area diisi warna di sekitarnya. Teks di luar area tetap dapat dicari, tetapi tidak ada lagi yang dapat diedit di halaman itu setelahnya.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Area di halaman {0} tidak dapat dibersihkan tanpa mengganti halaman dengan gambar.&#10;&#10;{1}&#10;&#10;Halaman dapat diganti dengan gambar dari halaman itu sendiri dengan area diisi warna di sekitarnya. Teks di luar area tetap dapat dicari, tetapi tidak ada lagi yang dapat diedit di halaman itu setelahnya.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Stempel Halaman (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Stempel Halaman</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Bawah Tengah</sys:String>

@@ -50,7 +50,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Rimuovi tutti i contrassegni</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Oscura</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Rimuovi definitivamente tutto ciò che si trova sotto le aree contrassegnate</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">La pagina {0} contiene, sotto un'area contrassegnata, un'immagine scansionata, una sfumatura o un'illustrazione che non può essere rimossa da sola.
+    <sys:String x:Key="Str_RasterWhy_Picture">Un'immagine si estende oltre l'area e non può essere modificata sul posto.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Una sfumatura si estende oltre l'area e non può essere tagliata.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Un disegno si estende oltre l'area e non può essere tagliato.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Un effetto di trasparenza copre l'area.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF non riesce a leggere parte del testo della pagina, quindi non sa se quel testo si trova nell'area.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">La pagina contiene una copia nascosta di qualcosa che si trova nell'area; l'area può essere su un'altra pagina.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">La pagina è costruita in un modo che KillerPDF non può scomporre.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">La pagina {0} non può essere oscurata senza sostituirla con un'immagine.
+
+{1}
 
 La pagina può essere sostituita da un'immagine di sé stessa con le aree contrassegnate annerite. Il testo fuori dalle aree contrassegnate resta ricercabile, ma nient'altro in quella pagina potrà più essere modificato.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Sostituisci la pagina con un'immagine</sys:String>
@@ -596,7 +605,7 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Stamp_Cleared_One">Area ripulita su {0} pagina</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Impossibile ripulire l'area: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Salta la rimozione su questa pagina</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">La pagina {0} contiene, sotto l'area, un'immagine scansionata, una sfumatura o un'illustrazione che non può essere rimossa da sola.&#10;&#10;La pagina può essere sostituita da un'immagine di sé stessa con l'area riempita del colore che la circonda. Il testo fuori dall'area resta ricercabile, ma nient'altro in quella pagina potrà più essere modificato.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">L'area della pagina {0} non può essere ripulita senza sostituire la pagina con un'immagine.&#10;&#10;{1}&#10;&#10;La pagina può essere sostituita da un'immagine di sé stessa con l'area riempita del colore che la circonda. Il testo fuori dall'area resta ricercabile, ma nient'altro in quella pagina potrà più essere modificato.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Timbra pagine (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Timbra pagine</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">In basso al centro</sys:String>

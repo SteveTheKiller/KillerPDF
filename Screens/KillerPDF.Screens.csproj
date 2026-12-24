@@ -46,6 +46,8 @@
     <Compile Include="..\Services\AppDataPaths.cs;..\Services\Signing\CertificateCatalog.cs" LinkBase="Desktop" />
     <!-- Which signatures a document still takes, and what a signature is worth, by the Windows app's rules. -->
     <Compile Include="..\Services\Signing\SigningChoices.cs;..\Services\SignatureStatus.cs" LinkBase="Desktop" />
+    <!-- What keeps a page from being redacted in place, in the Windows app's words. -->
+    <Compile Include="..\Services\RasterReasons.cs" LinkBase="Desktop" />
     <!-- The visible signature, drawn the same while it is placed and in the file, on every system. -->
     <Compile Include="..\Services\Signing\SignatureFace.cs;..\Services\Signing\SignatureLooks.cs;..\Services\BidiLine.cs" LinkBase="Desktop" />
     <Compile Include="..\Services\PdfMacroStore.cs;..\Services\PdfMacroExportFiles.cs" LinkBase="Desktop" />

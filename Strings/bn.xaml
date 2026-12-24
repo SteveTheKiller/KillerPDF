@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">সব চিহ্ন সরান</sys:String>
     <sys:String x:Key="Str_Redact_Apply">রিড্যাক্ট</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">চিহ্নিত এলাকার নিচের সবকিছু স্থায়ীভাবে মুছে ফেলুন</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">{0} নম্বর পৃষ্ঠায় একটি চিহ্নিত এলাকার নিচে স্ক্যান করা ছবি, গ্রেডিয়েন্ট বা চিত্র আছে যা আলাদাভাবে মোছা যায় না।
+    <sys:String x:Key="Str_RasterWhy_Picture">একটি ছবি এলাকার বাইরে পর্যন্ত গেছে এবং সেটি নিজের জায়গায় বদলানো যায় না।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">একটি গ্রেডিয়েন্ট এলাকার বাইরে পর্যন্ত গেছে এবং সেটি কাটা যায় না।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">একটি অঙ্কন এলাকার বাইরে পর্যন্ত গেছে এবং সেটি কাটা যায় না।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">এলাকার ওপর একটি স্বচ্ছতার প্রভাব আছে।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF পৃষ্ঠার কিছু লেখা পড়তে পারে না, তাই সেই লেখা এলাকার ভেতরে আছে কি না তা বলতে পারে না।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">পৃষ্ঠায় এলাকার কোনো কিছুর একটি লুকানো অনুলিপি আছে, আর এলাকাটি অন্য পৃষ্ঠায়ও হতে পারে।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">পৃষ্ঠাটি এমনভাবে তৈরি যে KillerPDF সেটিকে আলাদা অংশে ভাগ করতে পারে না।</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">{0} নম্বর পৃষ্ঠাটি ছবি দিয়ে না বদলে রিড্যাক্ট করা যায় না।
+
+{1}
 
 পৃষ্ঠাটিকে তার নিজের একটি ছবি দিয়ে বদলানো যায়, যেখানে চিহ্নিত এলাকাগুলো কালো করা থাকবে। চিহ্নিত এলাকার বাইরের লেখা অনুসন্ধানযোগ্য থাকবে, কিন্তু সেই পৃষ্ঠার আর কিছু পরে সম্পাদনা করা যাবে না।</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">পৃষ্ঠাটি ছবি দিয়ে বদলান</sys:String>
@@ -495,7 +504,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Stamp_Cleared">{0}টি পৃষ্ঠায় এলাকাটি পরিষ্কার করা হয়েছে</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">এলাকাটি পরিষ্কার করা যায়নি: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">এই পৃষ্ঠায় মোছা বাদ দিন</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0} নম্বর পৃষ্ঠায় এলাকার নিচে স্ক্যান করা ছবি, গ্রেডিয়েন্ট বা চিত্র আছে যা আলাদাভাবে মোছা যায় না।&#10;&#10;পৃষ্ঠাটিকে তার নিজের একটি ছবি দিয়ে বদলানো যায়, যেখানে এলাকাটি চারপাশের রঙে ভরে দেওয়া থাকবে। এলাকার বাইরের লেখা খোঁজা যাবে, কিন্তু সেই পৃষ্ঠার আর কিছু পরে সম্পাদনা করা যাবে না।</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0} নম্বর পৃষ্ঠাটি ছবি দিয়ে না বদলে তার এলাকাটি পরিষ্কার করা যায় না।&#10;&#10;{1}&#10;&#10;পৃষ্ঠাটিকে তার নিজের একটি ছবি দিয়ে বদলানো যায়, যেখানে এলাকাটি চারপাশের রঙে ভরে দেওয়া থাকবে। এলাকার বাইরের লেখা খোঁজা যাবে, কিন্তু সেই পৃষ্ঠার আর কিছু পরে সম্পাদনা করা যাবে না।</sys:String>
     <sys:String x:Key="Str_Pos_Custom">কাস্টম (প্রিভিউতে টেনে আনুন)</sys:String>
     <sys:String x:Key="Str_TT_StampTool">পৃষ্ঠা স্ট্যাম্প করুন (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">পৃষ্ঠা স্ট্যাম্প করুন</sys:String>

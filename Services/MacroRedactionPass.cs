@@ -18,12 +18,12 @@ internal static class MacroRedactionPass
 
     /// <summary>Fills <paramref name="approved"/> and <paramref name="skipped"/> for the pages that
     /// would have to become images, or returns false to stop the step.</summary>
-    internal delegate bool RasterDecision(IReadOnlyList<int> rasterPages, List<int> approved, HashSet<int> skipped);
+    internal delegate bool RasterDecision(IReadOnlyList<PdfRedactionPageAnalysis> rasterPages, List<int> approved, HashSet<int> skipped);
 
     /// <summary>Null when nothing matched, so the step passes the document on unchanged.</summary>
     internal static Outcome? Run(ReadOnlyMemory<byte> source, IReadOnlyCollection<string> terms,
         IEnumerable<PdfRedactionRegion> marked, string workingPath, RasterDecision decide,
-        Func<IReadOnlyList<int>, bool>? approveMore, CancellationToken token,
+        Func<IReadOnlyList<PdfRedactionPageAnalysis>, bool>? approveMore, CancellationToken token,
         Func<IReadOnlyList<int>, bool>? acceptUnreadImages = null)
     {
         File.WriteAllBytes(workingPath, source.ToArray());
@@ -40,7 +40,8 @@ internal static class MacroRedactionPass
             PdfEngineIntegration.OpenForReading(source), regions);
         var approved = new List<int>();
         var skipped = new HashSet<int>();
-        if (plan.RasterPages.Count > 0 && !decide(plan.RasterPages, approved, skipped))
+        IReadOnlyList<PdfRedactionPageAnalysis> rasterPages = RasterReasons.Pages(plan);
+        if (rasterPages.Count > 0 && !decide(rasterPages, approved, skipped))
             throw new OperationCanceledException(token);
         regions.RemoveAll(region => skipped.Contains(region.PageIndex));
         if (regions.Count == 0) return null;

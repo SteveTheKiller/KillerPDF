@@ -349,6 +349,7 @@ namespace KillerPDF.Shell
                 }
 
                 RebuildCropBarForLocale();
+                viewer.UpdateRedactionCount();
             });
         }
 

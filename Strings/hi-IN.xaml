@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">सभी चिह्न हटाएँ</sys:String>
     <sys:String x:Key="Str_Redact_Apply">रिडैक्ट करें</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">चिह्नित क्षेत्रों के नीचे की हर चीज़ स्थायी रूप से हटाएँ</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">पृष्ठ {0} पर एक चिह्नित क्षेत्र के नीचे स्कैन की गई छवि, ग्रेडिएंट या आर्टवर्क है, जिसे अलग से नहीं हटाया जा सकता।
+    <sys:String x:Key="Str_RasterWhy_Picture">एक चित्र क्षेत्र से बाहर तक जाता है और उसे उसी जगह बदला नहीं जा सकता।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">एक ग्रेडिएंट क्षेत्र से बाहर तक जाता है और उसे काटा नहीं जा सकता।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">एक रेखाचित्र क्षेत्र से बाहर तक जाता है और उसे काटा नहीं जा सकता।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">क्षेत्र के ऊपर एक पारदर्शिता प्रभाव है।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF पृष्ठ का कुछ टेक्स्ट नहीं पढ़ सकता, इसलिए वह नहीं बता सकता कि वह टेक्स्ट क्षेत्र में है या नहीं।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">पृष्ठ में क्षेत्र की किसी चीज़ की छिपी हुई प्रति है, और वह क्षेत्र किसी दूसरे पृष्ठ पर हो सकता है।</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">पृष्ठ इस तरह बना है कि KillerPDF उसे अलग-अलग हिस्सों में नहीं बाँट सकता।</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">पृष्ठ {0} को छवि से बदले बिना रिडैक्ट नहीं किया जा सकता।
+
+{1}
 
 पृष्ठ को उसकी ही एक छवि से बदला जा सकता है, जिसमें चिह्नित क्षेत्र काले कर दिए जाते हैं। चिह्नित क्षेत्रों के बाहर का टेक्स्ट खोजने योग्य रहता है, लेकिन उसके बाद उस पृष्ठ पर और कुछ संपादित नहीं किया जा सकता।</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">पृष्ठ को छवि से बदलें</sys:String>
@@ -576,7 +585,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Stamp_Cleared">{0} पृष्ठ पर क्षेत्र साफ़ किया गया</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">क्षेत्र साफ़ नहीं किया जा सका: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">इस पृष्ठ पर हटाना छोड़ें</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">पृष्ठ {0} पर क्षेत्र के नीचे स्कैन की गई छवि, ग्रेडिएंट या आर्टवर्क है, जिसे अलग से नहीं हटाया जा सकता।&#10;&#10;पृष्ठ को उसकी ही एक छवि से बदला जा सकता है, जिसमें क्षेत्र को आसपास के रंग से भर दिया जाता है। क्षेत्र के बाहर का टेक्स्ट खोजने योग्य रहता है, लेकिन उसके बाद उस पृष्ठ पर और कुछ संपादित नहीं किया जा सकता।</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">पृष्ठ {0} को छवि से बदले बिना उस पर का क्षेत्र साफ़ नहीं किया जा सकता।&#10;&#10;{1}&#10;&#10;पृष्ठ को उसकी ही एक छवि से बदला जा सकता है, जिसमें क्षेत्र को आसपास के रंग से भर दिया जाता है। क्षेत्र के बाहर का टेक्स्ट खोजने योग्य रहता है, लेकिन उसके बाद उस पृष्ठ पर और कुछ संपादित नहीं किया जा सकता।</sys:String>
     <sys:String x:Key="Str_TT_StampTool">पृष्ठ स्टैंप करें (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">पृष्ठ स्टैंप करें</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">नीचे बीच में</sys:String>

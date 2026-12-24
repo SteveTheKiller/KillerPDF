@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Usuń wszystkie zaznaczenia</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Zaczernij</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Trwale usuń wszystko spod zaznaczonych obszarów</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Strona {0} zawiera pod zaznaczonym obszarem zeskanowany obraz, gradient lub grafikę, których nie da się usunąć osobno.
+    <sys:String x:Key="Str_RasterWhy_Picture">Obraz wychodzi poza obszar i nie można go zmienić w miejscu.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Gradient wychodzi poza obszar i nie można go przyciąć.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Rysunek wychodzi poza obszar i nie można go przyciąć.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Na obszarze leży efekt przezroczystości.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF nie może odczytać części tekstu strony, więc nie wie, czy ten tekst znajduje się w obszarze.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">Strona zawiera ukrytą kopię czegoś z obszaru, który może być na innej stronie.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">Strona jest zbudowana w sposób, którego KillerPDF nie potrafi rozłożyć na części.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Strony {0} nie można zaczernić bez zastąpienia jej obrazem.
+
+{1}
 
 Stronę można zastąpić jej obrazem z zaczernionymi zaznaczonymi obszarami. Tekst poza zaznaczonymi obszarami pozostanie możliwy do wyszukania, ale niczego innego na tej stronie nie będzie można później edytować.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Zastąp stronę obrazem</sys:String>
@@ -584,7 +593,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Stamp_Cleared_One">Wyczyszczono obszar na {0} stronie</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Nie udało się wyczyścić obszaru: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Pomiń usuwanie na tej stronie</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Strona {0} zawiera pod obszarem zeskanowany obraz, gradient lub grafikę, których nie da się usunąć osobno.&#10;&#10;Stronę można zastąpić jej obrazem z obszarem wypełnionym kolorem jego otoczenia. Tekst poza obszarem pozostanie możliwy do wyszukania, ale niczego innego na tej stronie nie będzie można później edytować.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Obszaru na stronie {0} nie można wyczyścić bez zastąpienia strony obrazem.&#10;&#10;{1}&#10;&#10;Stronę można zastąpić jej obrazem z obszarem wypełnionym kolorem jego otoczenia. Tekst poza obszarem pozostanie możliwy do wyszukania, ale niczego innego na tej stronie nie będzie można później edytować.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Ostempluj strony (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Ostempluj strony</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Dolny środek</sys:String>

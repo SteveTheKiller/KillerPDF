@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">تمام نشانات ہٹائیں</sys:String>
     <sys:String x:Key="Str_Redact_Apply">سیاہ کاری</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">نشان زد علاقوں کے نیچے موجود ہر چیز مستقل طور پر ہٹائیں</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">صفحہ {0} پر نشان زد علاقے کے نیچے اسکین شدہ تصویر، گریڈیئنٹ یا آرٹ ورک موجود ہے جسے الگ سے ہٹایا نہیں جا سکتا۔
+    <sys:String x:Key="Str_RasterWhy_Picture">ایک تصویر علاقے سے باہر تک جاتی ہے اور اسے اپنی جگہ پر بدلا نہیں جا سکتا۔</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">ایک گریڈیئنٹ علاقے سے باہر تک جاتا ہے اور اسے کاٹا نہیں جا سکتا۔</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">ایک ڈرائنگ علاقے سے باہر تک جاتی ہے اور اسے کاٹا نہیں جا سکتا۔</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">علاقے کے اوپر شفافیت کا اثر موجود ہے۔</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF صفحے کا کچھ متن نہیں پڑھ سکتا، اس لیے یہ نہیں بتا سکتا کہ وہ متن علاقے میں ہے یا نہیں۔</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">صفحے میں علاقے کی کسی چیز کی چھپی ہوئی نقل ہے، اور وہ علاقہ کسی دوسرے صفحے پر ہو سکتا ہے۔</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">صفحہ اس طرح بنا ہے کہ KillerPDF اسے حصوں میں الگ نہیں کر سکتا۔</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">صفحہ {0} کو تصویر سے بدلے بغیر اس پر سیاہ کاری نہیں ہو سکتی۔
+
+{1}
 
 صفحے کو اسی کی ایسی تصویر سے بدلا جا سکتا ہے جس میں نشان زد علاقے سیاہ کر دیے گئے ہوں۔ نشان زد علاقوں سے باہر کا متن قابلِ تلاش رہتا ہے، لیکن اس صفحے پر اس کے بعد کوئی اور چیز قابلِ ترمیم نہیں رہے گی۔</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">صفحے کو تصویر سے بدلیں</sys:String>
@@ -580,7 +589,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Stamp_Cleared">{0} صفحات پر علاقہ صاف کر دیا گیا</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">علاقہ صاف نہیں کیا جا سکا: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">اس صفحے پر ہٹانا چھوڑ دیں</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">صفحہ {0} پر اس علاقے کے نیچے اسکین شدہ تصویر، گریڈیئنٹ یا آرٹ ورک موجود ہے جسے الگ سے ہٹایا نہیں جا سکتا۔
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">صفحہ {0} کو تصویر سے بدلے بغیر اس پر موجود علاقہ صاف نہیں کیا جا سکتا۔&#10;&#10;{1}
 
 صفحے کو اسی کی ایسی تصویر سے بدلا جا سکتا ہے جس میں علاقہ اپنے گرد کے رنگ سے بھرا ہو۔ علاقے سے باہر کا متن قابلِ تلاش رہتا ہے، لیکن اس صفحے پر اس کے بعد کچھ اور ترمیم نہیں ہو سکے گی۔</sys:String>
     <sys:String x:Key="Str_TT_StampTool">صفحات پر مہر (S)</sys:String>

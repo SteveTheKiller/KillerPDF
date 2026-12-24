@@ -50,7 +50,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Alle Markierungen entfernen</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Schwärzen</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Alles unter den markierten Bereichen dauerhaft entfernen</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Seite {0} enthält unter einem markierten Bereich ein gescanntes Bild, einen Verlauf oder eine Grafik, die sich nicht einzeln entfernen lassen.
+    <sys:String x:Key="Str_RasterWhy_Picture">Ein Bild reicht über den Bereich hinaus und lässt sich nicht an Ort und Stelle ändern.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Ein Verlauf reicht über den Bereich hinaus und lässt sich nicht zuschneiden.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Eine Zeichnung reicht über den Bereich hinaus und lässt sich nicht zuschneiden.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Über dem Bereich liegt ein Transparenzeffekt.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF kann einen Teil des Textes auf der Seite nicht lesen und weiß deshalb nicht, ob er im Bereich liegt.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">Die Seite enthält eine verborgene Kopie von etwas im Bereich, der auch auf einer anderen Seite liegen kann.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">Die Seite ist so aufgebaut, dass KillerPDF sie nicht zerlegen kann.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Seite {0} lässt sich nur schwärzen, wenn sie durch ein Bild ersetzt wird.
+
+{1}
 
 Die Seite kann durch ein Bild ihrer selbst ersetzt werden, in dem die markierten Bereiche geschwärzt sind. Text außerhalb der markierten Bereiche bleibt durchsuchbar, aber sonst lässt sich auf dieser Seite danach nichts mehr bearbeiten.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Seite durch Bild ersetzen</sys:String>
@@ -516,7 +525,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Stamp_Cleared_One">Bereich auf {0} Seite geleert</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Der Bereich konnte nicht geleert werden: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Entfernen auf dieser Seite überspringen</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Seite {0} enthält unter dem Bereich ein gescanntes Bild, einen Verlauf oder eine Grafik, die sich nicht einzeln entfernen lassen.&#10;&#10;Die Seite kann durch ein Bild ihrer selbst ersetzt werden, in dem der Bereich mit der Farbe seiner Umgebung gefüllt ist. Text außerhalb des Bereichs bleibt durchsuchbar, aber sonst lässt sich auf dieser Seite danach nichts mehr bearbeiten.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Der Bereich auf Seite {0} lässt sich nur leeren, wenn die Seite durch ein Bild ersetzt wird.&#10;&#10;{1}&#10;&#10;Die Seite kann durch ein Bild ihrer selbst ersetzt werden, in dem der Bereich mit der Farbe seiner Umgebung gefüllt ist. Text außerhalb des Bereichs bleibt durchsuchbar, aber sonst lässt sich auf dieser Seite danach nichts mehr bearbeiten.</sys:String>
     <sys:String x:Key="Str_Pos_Custom">Benutzerdefiniert (in der Vorschau ziehen)</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Seiten stempeln (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Seiten stempeln</sys:String>

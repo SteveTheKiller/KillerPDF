@@ -11,10 +11,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - On Windows, setup and in-app updates no longer stop with "The requested installation folder is invalid" because of an extra, missing or changed file in KillerPDF's folder. Setup keeps your files, replaces damaged KillerPDF files, and names what's in the way if it still can't go on (#577).
-- Redacting text no longer asks to replace the page with an image because of a plain page background, or a table's straight lines, frames and shaded rows. They're cut at the edge of the marked area, and a line or frame that only runs near or around it is left alone (#576).
+- Redacting text no longer asks to replace the page with an image because of a plain page background, or a table's straight lines, frames and shaded rows. They're cut at the edge of the marked area, and a line or frame that only runs near or around it is left alone. When a page still needs an image, the question and the `redact` command name what's in the way (#576).
 - An intact signature is no longer called "Invalid" because its certificate isn't trusted, was revoked or isn't valid yet. The signatures panel, the report and the command line say which it is, and "Invalid" means the signature doesn't match the document or can't be read. On Android, the check mark is dim when a PDF can't be signed.
 - The text a visible signature starts with is four lines instead of one long one. Messages such as the one for a file that changed on disk show their paragraphs instead of running together, which happened to nearly every longer message in Slovenian. The small boxes in the signing and print windows no longer cut off the bottom of letters.
 - On Android, touching a radio button in a form picks it. Before, nothing happened.
+- On Android, clearing an area for a stamp asks before it turns a page with a line there into an image, instead of failing.
 - On Android, Clear all Data also deletes the app's copy of the certificate file you signed with.
 - On Windows, the file picker's icon view no longer downloads pictures that OneDrive keeps online. It also turns phone photos the right way up and shows sharper pictures.
 - On Linux, a picture too thin or too large to shrink no longer opens an error window when the file picker shows it. The picker also turns phone photos the right way up, keeps small pictures at their own size, and shows a picture again after it's overwritten.

@@ -178,7 +178,7 @@ namespace KillerPDF.Controls
         internal bool IsInRedactionBar(object? source) =>
             _redactBar is not null && source is DependencyObject element && IsDescendantOf(element, _redactBar);
 
-        private void UpdateRedactionCount()
+        internal void UpdateRedactionCount()
         {
             if (_redactCountText is null) return;
             int pages = _redactMarks.Select(mark => mark.PageIndex).Distinct().Count();
@@ -629,7 +629,7 @@ namespace KillerPDF.Controls
 
             var approved = new List<int>();
             var skipped = new HashSet<int>();
-            if (!ApproveRasterPages(plan.RasterPages, approved, skipped)) return;
+            if (!ApproveRasterPages(RasterReasons.Pages(plan), approved, skipped)) return;
             if (skipped.Count > 0) regions.RemoveAll(region => skipped.Contains(region.PageIndex));
             if (regions.Count == 0)
             {
@@ -805,7 +805,7 @@ namespace KillerPDF.Controls
         /// no region of their own (they share covered content), so they cannot be skipped: every one is approved or
         /// the redaction is cancelled.
         /// </summary>
-        internal bool ApproveEveryRasterPage(IReadOnlyList<int> rasterPages, Window? reviewOwner = null,
+        internal bool ApproveEveryRasterPage(IReadOnlyList<PdfRedactionPageAnalysis> rasterPages, Window? reviewOwner = null,
             bool clearing = false)
         {
             var approved = new List<int>();
@@ -825,14 +825,14 @@ namespace KillerPDF.Controls
                 Loc(clearing ? "Str_Stamp_Suffix" : "Str_Lbl_Redact")) == 0;
 
         // clearing: the Stamp window's Remove content in area asks, so the area takes the page's color, not black.
-        internal bool ApproveRasterPages(IReadOnlyList<int> rasterPages, List<int> approved, HashSet<int> skipped,
+        internal bool ApproveRasterPages(IReadOnlyList<PdfRedactionPageAnalysis> rasterPages, List<int> approved, HashSet<int> skipped,
             Window? reviewOwner = null, bool clearing = false)
         {
             bool approveRest = false;
             Window? owner = reviewOwner ?? Window.GetWindow(this);
             for (int index = 0; index < rasterPages.Count; index++)
             {
-                int page = rasterPages[index];
+                int page = rasterPages[index].PageIndex;
                 if (approveRest) { approved.Add(page); continue; }
                 bool more = index < rasterPages.Count - 1;
                 // Clearing skips only the removal on that page; its stamps still go on.
@@ -841,7 +841,8 @@ namespace KillerPDF.Controls
                     ? [Loc("Str_Redact_ConvertPage"), Loc("Str_Redact_ConvertAll"), skip, Loc("Str_Btn_Cancel")]
                     : [Loc("Str_Redact_ConvertPage"), skip, Loc("Str_Btn_Cancel")];
                 int choice = KillerDialog.ShowChoices(owner,
-                    string.Format(Loc(clearing ? "Str_Stamp_ClearRasterPrompt" : "Str_Redact_RasterPrompt"), page + 1),
+                    string.Format(Loc(clearing ? "Str_Stamp_ClearRasterPrompt" : "Str_Redact_RasterPrompt"), page + 1,
+                        RasterReasons.Lines([rasterPages[index]], Loc)),
                     labels, 0, Loc(clearing ? "Str_Stamp_Suffix" : "Str_Lbl_Redact"));
                 if (!more && choice >= 1) choice++;   // align the two-button layout with the four-button one
                 switch (choice)
@@ -896,7 +897,7 @@ namespace KillerPDF.Controls
             }
             var approved = new List<int>();
             var skipped = new HashSet<int>();
-            if (!ApproveRasterPages(plan.RasterPages, approved, skipped, clearing: true)) return false;
+            if (!ApproveRasterPages(RasterReasons.Pages(plan), approved, skipped, clearing: true)) return false;
             regions.RemoveAll(region => skipped.Contains(region.PageIndex));
             if (regions.Count == 0) return true;
 

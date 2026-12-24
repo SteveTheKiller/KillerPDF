@@ -75,7 +75,7 @@ public partial class MainWindow
                         PdfContentRedactionPlan plan = await Task.Run(() => PdfEngineIntegration.AnalyzeRedaction(PdfDocument.Open(source), regions), token);
                         Current(token);
                         var approved = new List<int>(); var skipped = new HashSet<int>();
-                        if (!sourceViewer.ApproveRasterPages(plan.RasterPages, approved, skipped, owner)) throw new OperationCanceledException();
+                        if (!sourceViewer.ApproveRasterPages(RasterReasons.Pages(plan), approved, skipped, owner)) throw new OperationCanceledException();
                         Current(token);
                         regions.RemoveAll(region => skipped.Contains(region.PageIndex));
                         if (regions.Count == 0) throw new InvalidOperationException(Loc("Str_Guided_NoSelection"));

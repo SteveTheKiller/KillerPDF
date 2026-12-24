@@ -50,7 +50,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Remover todas as marcas</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Tarjar</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Remover permanentemente tudo o que estiver sob as áreas marcadas</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">A página {0} tem uma imagem digitalizada, um degradê ou uma ilustração sob uma área marcada que não pode ser removida sozinha.
+    <sys:String x:Key="Str_RasterWhy_Picture">Uma imagem ultrapassa a área e não pode ser alterada no lugar.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Um degradê ultrapassa a área e não pode ser cortado.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Um desenho ultrapassa a área e não pode ser cortado.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Há um efeito de transparência sobre a área.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">O KillerPDF não consegue ler parte do texto da página e, por isso, não sabe se esse texto está na área.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">A página contém uma cópia oculta de algo que está na área; a área pode estar em outra página.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">A página foi construída de um jeito que o KillerPDF não consegue desmontar.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">A página {0} não pode ser tarjada sem ser substituída por uma imagem.
+
+{1}
 
 A página pode ser substituída por uma imagem dela mesma com as áreas marcadas em preto. O texto fora das áreas marcadas continua pesquisável, mas nada mais nessa página poderá ser editado depois.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Substituir a página por imagem</sys:String>
@@ -596,7 +605,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Stamp_Cleared_One">Área limpa em {0} página</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Não foi possível limpar a área: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Pular a remoção nesta página</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">A página {0} tem uma imagem digitalizada, um degradê ou uma ilustração sob a área que não pode ser removida sozinha.&#10;&#10;A página pode ser substituída por uma imagem dela mesma com a área preenchida com a cor ao redor dela. O texto fora da área continua pesquisável, mas nada mais nessa página poderá ser editado depois.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">A área da página {0} não pode ser limpa sem substituir a página por uma imagem.&#10;&#10;{1}&#10;&#10;A página pode ser substituída por uma imagem dela mesma com a área preenchida com a cor ao redor dela. O texto fora da área continua pesquisável, mas nada mais nessa página poderá ser editado depois.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Carimbar páginas (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Carimbar páginas</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Inferior central</sys:String>

@@ -49,7 +49,16 @@
     <sys:String x:Key="Str_Redact_ClearTip">Видалити всі позначки</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Приховати</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Остаточно видалити все під позначеними областями</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">На сторінці {0} під позначеною областю є відскановане зображення, градієнт або графіка, які не можна видалити окремо.
+    <sys:String x:Key="Str_RasterWhy_Picture">Зображення виходить за межі області, і його не можна змінити на місці.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Градієнт виходить за межі області, і його не можна обрізати.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Малюнок виходить за межі області, і його не можна обрізати.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">На область накладено ефект прозорості.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF не може прочитати частину тексту на сторінці й тому не знає, чи є цей текст в області.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">Сторінка містить приховану копію чогось з області; сама область може бути на іншій сторінці.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">Сторінку побудовано так, що KillerPDF не може розібрати її на частини.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">Приховати вміст на сторінці {0} можна, лише замінивши її зображенням.
+
+{1}
 
 Сторінку можна замінити її зображенням із зафарбованими позначеними областями. Текст поза позначеними областями залишиться доступним для пошуку, але нічого іншого на цій сторінці редагувати вже не можна буде.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Замінити сторінку зображенням</sys:String>
@@ -575,7 +584,7 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Stamp_Cleared">Область очищено на сторінках: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Не вдалося очистити область: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Пропустити видалення на цій сторінці</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">На сторінці {0} під областю є відскановане зображення, градієнт або графіка, які не можна видалити окремо.&#10;&#10;Сторінку можна замінити її зображенням, на якому область залито кольором навколо неї. Текст поза областю залишиться доступним для пошуку, але нічого іншого на цій сторінці згодом редагувати не можна.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">Очистити область на сторінці {0} можна, лише замінивши сторінку зображенням.&#10;&#10;{1}&#10;&#10;Сторінку можна замінити її зображенням, на якому область залито кольором навколо неї. Текст поза областю залишиться доступним для пошуку, але нічого іншого на цій сторінці згодом редагувати не можна.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Штамп на сторінках (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Штамп на сторінках</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Знизу по центру</sys:String>

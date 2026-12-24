@@ -490,7 +490,7 @@ Windows параметрлері - Әдепкі қолданбалар ашыл�
     <sys:String x:Key="Str_Stamp_Cleared">{0} бетте аймақ тазартылды</sys:String>
     <sys:String x:Key="Str_Stamp_ClearFailed">Аймақты тазарту мүмкін болмады: {0}</sys:String>
     <sys:String x:Key="Str_Stamp_SkipRemoval">Бұл беттегі жоюды өткізіп жіберу</sys:String>
-    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0}-беттегі аймақтың астында бөлек жоюға болмайтын сканерленген сурет, градиент немесе графика бар.&#10;&#10;Бетті аймағы айналасындағы түспен толтырылған өз суретімен ауыстыруға болады. Аймақтан тыс мәтін іздеуге қолжетімді болып қалады, бірақ осы беттегі басқа ештеңені кейін өңдеу мүмкін болмайды.</sys:String>
+    <sys:String x:Key="Str_Stamp_ClearRasterPrompt" xml:space="preserve">{0}-беттегі аймақты бетті суретпен ауыстырмай тазарту мүмкін емес.&#10;&#10;{1}&#10;&#10;Бетті аймағы айналасындағы түспен толтырылған өз суретімен ауыстыруға болады. Аймақтан тыс мәтін іздеуге қолжетімді болып қалады, бірақ осы беттегі басқа ештеңені кейін өңдеу мүмкін болмайды.</sys:String>
     <sys:String x:Key="Str_TT_StampTool">Беттерге мөр (S)</sys:String>
     <sys:String x:Key="Str_Ctx_StampPages">Беттерге мөр</sys:String>
     <sys:String x:Key="Str_Pos_BottomCenter">Төменгі ортасы</sys:String>
@@ -1574,7 +1574,16 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_Redact_ClearTip">Барлық белгілерді алып тастау</sys:String>
     <sys:String x:Key="Str_Redact_Apply">Жасыру</sys:String>
     <sys:String x:Key="Str_Redact_ApplyTip">Белгіленген аймақтардың астындағының бәрін біржола жою</sys:String>
-    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">{0}-беттегі белгіленген аймақтың астында бөлек жоюға болмайтын сканерленген сурет, градиент немесе графика бар.
+    <sys:String x:Key="Str_RasterWhy_Picture">Сурет аймақтан шығып тұр және оны орнында өзгерту мүмкін емес.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Gradient">Градиент аймақтан шығып тұр және оны қию мүмкін емес.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Drawing">Сызба аймақтан шығып тұр және оны қию мүмкін емес.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Transparency">Аймақтың үстінде мөлдірлік әсері бар.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Text">KillerPDF беттегі мәтіннің бір бөлігін оқи алмайды, сондықтан ол мәтіннің аймақта бар-жоғын білмейді.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Shared">Бетте аймақтағы бір нәрсенің жасырын көшірмесі бар; аймақ басқа бетте болуы мүмкін.</sys:String>
+    <sys:String x:Key="Str_RasterWhy_Page">Бет KillerPDF бөлшектей алмайтын түрде құрылған.</sys:String>
+    <sys:String x:Key="Str_Redact_RasterPrompt" xml:space="preserve">{0}-беттегі мазмұнды бетті суретпен ауыстырмай жасыру мүмкін емес.
+
+{1}
 
 Бетті белгіленген аймақтары қараланған өз суретімен ауыстыруға болады. Белгіленген аймақтардан тыс мәтін іздеуге қолжетімді болып қалады, бірақ осы беттегі басқа ештеңені кейін өңдеу мүмкін болмайды.</sys:String>
     <sys:String x:Key="Str_Redact_ConvertPage">Бетті суретпен ауыстыру</sys:String>
