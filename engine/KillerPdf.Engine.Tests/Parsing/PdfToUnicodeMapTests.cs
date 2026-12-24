@@ -35,6 +35,33 @@ public sealed class PdfToUnicodeMapTests
         Assert.Equal("Su", string.Concat(map.Decode([0x00, 0x36, 0x00, 0x58]).Select(item => item.Text)));
     }
 
+    // Issue 583: Aspose.Words writes all of a font's mappings in one block. Past 2,048 characters or
+    // 1,365 ranges that broke the operand limit for page content, and the font was drawn as Helvetica.
+    [Theory]
+    [InlineData("bfchar", 3578)]
+    [InlineData("bfrange", 3578)]
+    [InlineData("bfchar", 65536)]
+    public void ParseFont_ReadsAWholeFontInOneBlock(string kind, int count)
+    {
+        var text = new StringBuilder($"1 begincodespacerange <0000> <FFFF> endcodespacerange {count} begin{kind}\n");
+        for (int code = 0; code < count; code++)
+            text.Append(kind == "bfchar" ? $"<{code:X4}> <0041>\n" : $"<{code:X4}> <{code:X4}> <0041>\n");
+        byte[] source = Encoding.ASCII.GetBytes(text.Append($"end{kind}").ToString());
+        byte[] last = [(byte)((count - 1) >> 8), (byte)(count - 1)];
+
+        Assert.Equal("A", Assert.Single(PdfToUnicodeMap.Parse(source).Decode(last)).Text);
+        Assert.Equal("A", Assert.Single(PdfToUnicodeMap.ParseWithCompatibilityRecovery(source).Decode(last)).Text);
+    }
+
+    [Fact]
+    public void ParseFont_StillBoundsTheEntriesInOneBlock()
+    {
+        string entries = string.Concat(Enumerable.Repeat("<0041> <0041> ", 65537));
+
+        Assert.Throws<FormatException>(() => PdfToUnicodeMap.Parse(Encoding.ASCII.GetBytes(
+            "1 begincodespacerange <0000> <FFFF> endcodespacerange 65537 beginbfchar " + entries + "endbfchar")));
+    }
+
     // Looking for words run together must not slow down the tables that have none, which is nearly all of
     // them: a page of many fonts reads each one's table this way.
     [Fact]

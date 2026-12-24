@@ -803,7 +803,8 @@ public static class PdfFontResourceReader
         bool vertical = inherited?.Vertical ?? false;
         PdfPredefinedCMaps? baseMap = inherited?.Base;
         foreach (var instruction in PdfContentStreamReader.Read(
-            PdfCMapMetadata.WithoutDictionaries(data, compatibilityRecovery)))
+            PdfCMapMetadata.WithoutDictionaries(data, compatibilityRecovery),
+            maximumOperands: 65536 * 3)) // A block may hold every mapping, at up to three operands each.
         {
             var values = instruction.Operands;
             if (instruction.Operator == "usecmap")

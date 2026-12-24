@@ -1071,6 +1071,18 @@ public sealed class PdfFontResourceReaderTests
     }
 
     [Fact]
+    public void CustomCidMappingReadsAWholeFontInOneBlock()
+    {
+        var descendant = D(("Subtype", N("CIDFontType2")), ("W", new PdfArray([
+            new PdfInteger(3000), new PdfInteger(3000), new PdfInteger(600)])));
+        string entries = string.Concat(Enumerable.Range(0, 3578).Select(code => $"<{code:X4}> {code} "));
+        var font = Read(Type0(descendant,
+            Stream("1 begincodespacerange <0000> <FFFF> endcodespacerange 3578 begincidchar " + entries + "endcidchar"),
+            Stream("1 begincodespacerange <0000> <FFFF> endcodespacerange 1 beginbfchar <0BB8> <0041> endbfchar")));
+        Assert.Equal(600, font.GetWidth(3000));
+    }
+
+    [Fact]
     public void EmbeddedFontSuppliesMissingSimpleWidthsAndCidUnicodeFallback()
     {
         var descriptor = D(("FontFile2", new PdfStream(D(), TrueTypeFontTests.BuildTestFont(false))));

@@ -124,7 +124,10 @@ public sealed class PdfToUnicodeMap
         var localMappings = new HashSet<(uint Code, int Length)>();
         string? block = null;
         int count = 0;
-        foreach (var instruction in PdfContentStreamReader.Read(source))
+        // Every entry of a block is an operand of its end operator. Some writers put a whole font in one
+        // block (issue 583), so allow as many operands as the mapping limit does, at up to three per entry.
+        int maximumOperands = (int)Math.Clamp(maximumMappings * 3L, 4096, int.MaxValue);
+        foreach (var instruction in PdfContentStreamReader.Read(source, maximumOperands: maximumOperands))
         {
             string op = instruction.Operator;
             var operands = instruction.Operands;
