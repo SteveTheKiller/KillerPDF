@@ -1,5 +1,5 @@
-// 2.0.2's texts in every language: signing on the page, certifying and locking, the name on comments, and why a
-// redaction asks to replace a page with an image.
+// 2.0.2's texts in every language: signing on the page, certifying and locking, the name on comments, the tool a PDF
+// opens with, and why a redaction asks to replace a page with an image.
 // The English text is in help.html, technical.html and index.html.
 // Arabic, Hebrew, Persian, Urdu, Hindi and Indonesian arrive in their own files the first time they are
 // picked (kp-i18n-load.js), so their strings are added right after that file loads, not before.
@@ -392,9 +392,39 @@
     "fa": "وقتی اطلاعات یک صفحه را فقط به صورت تصویر می‌توان پوشاند، <code>--redact</code> و ماکروها بدون <code>--rasterize</code> چیزی ذخیره نمی‌کنند و دلیل را برای هر صفحه می‌گویند.",
     "ur": "جب کسی صفحے پر سیاہ کاری صرف تصویر کی صورت میں ہو سکتی ہو تو <code>--redact</code> اور میکرو <code>--rasterize</code> کے بغیر کچھ محفوظ نہیں کرتے، اور ہر صفحے کی وجہ بتاتے ہیں۔"
   };
+  var startTool = {
+    "es": "<b>Herramienta al abrir un PDF</b>, en <b>Configuración de la aplicación</b>, es <b>Seleccionar</b> o <b>Mano</b>. Con <b>Mano</b>, al arrastrar se mueve la página, un clic sigue abriendo enlaces, rellenando formularios y seleccionando marcas, y un doble clic copia la palabra que hay debajo.",
+    "fr": "<b>Outil à l'ouverture d'un PDF</b>, dans <b>Paramètres de l'application</b>, est <b>Sélectionner</b> ou <b>Main</b>. Avec <b>Main</b>, glisser déplace la page, un clic suit toujours les liens, remplit les formulaires et sélectionne les marques, et un double-clic copie le mot sous le pointeur.",
+    "de": "<b>Werkzeug beim Öffnen einer PDF</b> in den <b>App-Einstellungen</b> ist <b>Auswählen</b> oder <b>Hand</b>. Mit <b>Hand</b> verschiebt Ziehen die Seite, ein Klick folgt weiterhin Links, füllt Formulare aus und wählt Markierungen, und ein Doppelklick kopiert das Wort darunter.",
+    "it": "<b>Strumento all'apertura di un PDF</b>, in <b>Impostazioni app</b>, è <b>Seleziona</b> o <b>Mano</b>. Con <b>Mano</b>, il trascinamento sposta la pagina, un clic apre comunque i link, compila i moduli e seleziona i segni, e un doppio clic copia la parola sotto il puntatore.",
+    "pt": "<b>Ferramenta ao abrir um PDF</b>, em <b>Configurações do aplicativo</b>, é <b>Selecionar</b> ou <b>Mão</b>. Com <b>Mão</b>, arrastar move a página, um clique continua seguindo links, preenchendo formulários e selecionando marcas, e um clique duplo copia a palavra sob o ponteiro.",
+    "pl": "<b>Narzędzie po otwarciu pliku PDF</b> w oknie <b>Ustawienia aplikacji</b> to <b>Wybierz</b> lub <b>Rączka</b>. Przy narzędziu <b>Rączka</b> przeciąganie przesuwa stronę, kliknięcie nadal otwiera łącza, wypełnia formularze i zaznacza adnotacje, a dwukrotne kliknięcie kopiuje słowo pod wskaźnikiem.",
+    "cs": "<b>Nástroj při otevření PDF</b> v okně <b>Nastavení aplikace</b> je <b>Výběr</b> nebo <b>Ručička</b>. S nástrojem <b>Ručička</b> tažení posouvá stránku, kliknutí dál otevírá odkazy, vyplňuje formuláře a vybírá značky a dvojité kliknutí zkopíruje slovo pod ukazatelem.",
+    "sl": "<b>Orodje ob odprtju PDF-ja</b> v oknu <b>Nastavitve aplikacije</b> je <b>Izberi</b> ali <b>Roka</b>. Z orodjem <b>Roka</b> vlečenje premakne stran, klik še vedno odpre povezave, izpolnjuje obrazce in izbere oznake, dvojni klik pa kopira besedo pod kazalcem.",
+    "hu": "Az <b>Eszköz PDF megnyitásakor</b> az <b>Alkalmazásbeállítások</b> ablakban <b>Kijelölés</b> vagy <b>Kéz</b>. A <b>Kéz</b> eszközzel a húzás a lapot mozgatja, a kattintás továbbra is követi a hivatkozásokat, kitölti az űrlapokat és kijelöli a jelöléseket, a dupla kattintás pedig másolja a mutató alatti szót.",
+    "ru": "<b>Инструмент при открытии PDF</b> в окне <b>Параметры приложения</b>: <b>Выделить</b> или <b>Рука</b>. С инструментом <b>Рука</b> перетаскивание двигает страницу, щелчок по-прежнему открывает ссылки, заполняет формы и выделяет пометки, а двойной щелчок копирует слово под указателем.",
+    "uk": "<b>Інструмент під час відкриття PDF</b> у вікні <b>Параметри застосунку</b>: <b>Вибір</b> або <b>Рука</b>. З інструментом <b>Рука</b> перетягування рухає сторінку, клацання й далі відкриває посилання, заповнює форми та вибирає позначки, а подвійне клацання копіює слово під вказівником.",
+    "kk": "<b>Қолданба параметрлері</b> терезесіндегі <b>PDF ашылғандағы құрал</b>: <b>Таңдау</b> немесе <b>Қол</b>. <b>Қол</b> құралымен сүйреу бетті жылжытады, шерту бұрынғыдай сілтемелерді ашады, пішіндерді толтырады және белгілерді таңдайды, ал екі рет шерту көрсеткіш астындағы сөзді көшіреді.",
+    "tr": "<b>Uygulama Ayarları</b> içindeki <b>PDF açıldığında seçili araç</b>, <b>Seç</b> ya da <b>El</b> olabilir. <b>El</b> ile sürüklemek sayfayı taşır, tıklamak yine bağlantıları açar, formları doldurur ve işaretleri seçer, çift tıklamak ise altındaki sözcüğü kopyalar.",
+    "vi": "<b>Công cụ khi mở PDF</b> trong <b>Cài đặt ứng dụng</b> là <b>Chọn</b> hoặc <b>Bàn tay</b>. Với <b>Bàn tay</b>, kéo sẽ di chuyển trang, nhấp vẫn mở liên kết, điền biểu mẫu và chọn dấu, còn nhấp đúp sẽ sao chép từ bên dưới con trỏ.",
+    "id": "<b>Alat saat PDF dibuka</b> di <b>Pengaturan Aplikasi</b> adalah <b>Pilih</b> atau <b>Tangan</b>. Dengan <b>Tangan</b>, menyeret akan menggeser halaman, klik tetap membuka tautan, mengisi formulir, dan memilih tanda, dan klik ganda menyalin kata di bawahnya.",
+    "nb": "<b>Verktøy når en PDF åpnes</b> i <b>Appinnstillinger</b> er <b>Marker</b> eller <b>Hånd</b>. Med <b>Hånd</b> flytter du siden ved å dra, et klikk åpner fortsatt lenker, fyller ut skjemaer og velger merker, og et dobbeltklikk kopierer ordet under pekeren.",
+    "sv": "<b>Verktyg när en PDF öppnas</b> i <b>Appinställningar</b> är <b>Markera</b> eller <b>Hand</b>. Med <b>Hand</b> flyttar du sidan genom att dra, ett klick öppnar fortfarande länkar, fyller i formulär och väljer markeringar, och ett dubbelklick kopierar ordet under pekaren.",
+    "ja": "<b>アプリの設定</b>の<b>PDF を開いたときのツール</b>は、<b>選択</b>または<b>手のひら</b>です。<b>手のひら</b>ではドラッグでページが動き、クリックでは今までどおりリンクを開き、フォームに入力し、マークを選択できます。ダブルクリックすると、その場所の単語がコピーされます。",
+    "ko": "<b>앱 설정</b>의 <b>PDF를 열 때의 도구</b>는 <b>선택</b> 또는 <b>손</b>입니다. <b>손</b>에서는 끌면 페이지가 움직이고, 클릭하면 그대로 링크를 열고 양식을 채우고 표시를 선택하며, 두 번 클릭하면 그 자리의 단어가 복사됩니다.",
+    "zh-cn": "<b>应用设置</b>中的<b>打开 PDF 时的工具</b>可以是<b>选取</b>或<b>抓手</b>。使用<b>抓手</b>时，拖动会移动页面，单击仍可打开链接、填写表单和选中标记，双击会复制指针下的单词。",
+    "zh": "<b>應用程式設定</b>中的<b>開啟 PDF 時的工具</b>可以是<b>選取</b>或<b>手形</b>。使用<b>手形</b>時，拖曳會移動頁面，按一下仍可開啟連結、填寫表單和選取標記，按兩下會複製指標下的單字。",
+    "bn": "<b>অ্যাপ সেটিংস</b>-এ <b>PDF খোলার সময়ের টুল</b> হলো <b>নির্বাচন</b> বা <b>হাত</b>। <b>হাত</b> টুলে টানলে পৃষ্ঠা সরে, ক্লিক করলে আগের মতোই লিঙ্ক খোলে, ফর্ম পূরণ হয় ও চিহ্ন নির্বাচিত হয়, আর ডাবল-ক্লিক করলে নিচের শব্দটি কপি হয়।",
+    "hi": "<b>ऐप सेटिंग</b> में <b>PDF खुलने पर टूल</b> <b>चुनें</b> या <b>हैंड</b> होता है। <b>हैंड</b> में खींचने से पृष्ठ खिसकता है, क्लिक पहले की तरह लिंक खोलता है, फ़ॉर्म भरता है और निशान चुनता है, और डबल-क्लिक नीचे का शब्द कॉपी करता है।",
+    "ar": "<b>الأداة عند فتح ملف PDF</b> في <b>إعدادات التطبيق</b> هي <b>تحديد</b> أو <b>يد</b>. مع أداة <b>يد</b> يحرّك السحب الصفحة، ويظل النقر يفتح الروابط ويملأ النماذج ويحدد العلامات، وينسخ النقر المزدوج الكلمة الموجودة تحت المؤشر.",
+    "he": "<b>הכלי בעת פתיחת PDF</b> ב<b>הגדרות היישום</b> הוא <b>בחירה</b> או <b>יד</b>. עם <b>יד</b>, גרירה מזיזה את העמוד, לחיצה עדיין פותחת קישורים, ממלאת טפסים ובוחרת סימונים, ולחיצה כפולה מעתיקה את המילה שמתחת לסמן.",
+    "fa": "<b>ابزار هنگام باز شدن PDF</b> در <b>تنظیمات برنامه</b> یکی از <b>انتخاب</b> یا <b>دست</b> است. با <b>دست</b>، کشیدن صفحه را جابه‌جا می‌کند، کلیک همچنان پیوندها را باز می‌کند، فرم‌ها را پر می‌کند و نشانه‌ها را برمی‌گزیند و دوبار کلیک واژه زیر نشانگر را کپی می‌کند.",
+    "ur": "<b>ایپ کی ترتیبات</b> میں <b>PDF کھلنے پر ٹول</b> <b>منتخب کریں</b> یا <b>ہاتھ</b> ہوتا ہے۔ <b>ہاتھ</b> کے ساتھ گھسیٹنے سے صفحہ ہلتا ہے، کلک پہلے کی طرح لنک کھولتا، فارم بھرتا اور نشان منتخب کرتا ہے، اور ڈبل کلک نیچے کا لفظ کاپی کرتا ہے۔"
+  };
   function merge(locale) {
     if (!window.I18N || !I18N[locale] || !texts[locale]) return;
     keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
+    I18N[locale]["ph202_start_tool"] = startTool[locale];
     I18N[locale]["ph202_redact_why"] = redactWhy[locale];
     I18N[locale]["pt202_redact_why"] = redactWhyCommand[locale];
   }
