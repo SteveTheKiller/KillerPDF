@@ -74,6 +74,7 @@ public sealed class PdfLargeUnicodeTableTests
 
     [Theory]
     [InlineData("cidchar", 2049)]
+    [InlineData("cidchar", 3578)]
     [InlineData("cidrange", 1366)]
     public void AnEncodingBlockMayHoldAsManyEntriesAsTheMap(string kind, int entries)
     {
