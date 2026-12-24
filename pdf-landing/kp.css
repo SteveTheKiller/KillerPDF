@@ -645,7 +645,6 @@ body img.help-wm {
   object-fit: contain;
 }
 body img.tb-wm { height: 47.2266px; margin: -0.5143px 0 -0.5034px; }  /* the canvas above and below the lettering takes no room in the bar */
-body img.also-wm { height: 65.3906px; }
 body .engine-lockup img.wm-logo { height: 81.7383px; }
 @media (max-width: 600px) {
   body img.tb-wm { height: 38.1445px; margin: -0.4154px 0 -0.4066px; }

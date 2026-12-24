@@ -26,18 +26,36 @@
 .outline a:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 8%, transparent); filter: none; }
 .outline a.on { color: var(--accent-text); border-left-color: var(--accent); background: var(--accent); }
 @media (max-width: 765px) { .outline { display:flex; flex-direction:row; flex-wrap:wrap; padding:8px; gap:4px; } .outline a { border-left:0; border-radius:5px; padding:6px 10px; } .outline a.on { border-left:0; } }
-/* Also try (cross-promo): chrome follows the page theme, wordmark swaps light/dark */
-.also-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 4px; }
+/* Also try (cross-promo): chrome follows the page theme, wordmark swaps light/dark.
+   Every wordmark file has the same height around the same size of lettering, so one height makes
+   "Killer" equal in every row. The widest, The Killendar (8887 x 1860), decides the columns: at
+   65.39px its card is 429px wide, so the list has as many 429px columns as fit, and no name shrinks
+   to make room for one. The space under the letters in the file is empty, except for KillerPDF's
+   drip, so the description moves up into it. */
+#also { container: also / inline-size; }
 #also h2 { white-space: nowrap; }
+.also-grid, body #also.about-card .also-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(429px, 100%), 1fr)); gap: 12px; margin-top: 4px; }
 .also-card { display: flex; align-items: center; gap: 16px; padding: 10px 12px; border-radius: 10px; transition: background 0.15s; }
 .also-card:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); filter: none; }
 .also-icon { width: 76px; height: 76px; border-radius: 14px; flex-shrink: 0; }
-.also-body { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0; }
-.also-wm { height: 36px; width: auto; display: block; max-width: 100%; object-fit: contain; object-position: left center; }
+.also-body { display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-width: 0; container-type: inline-size; }
+body img.also-wm { height: 65.39px; width: auto; margin: -1px 0 -3px; display: block; }
 .also-wm.light { display: none; }
 html[data-theme="light"] .also-wm.dark { display: none; }
 html[data-theme="light"] .also-wm.light { display: block; }
 .also-tag { font-size: 12.5px; color: var(--muted); }
+/* A smaller icon with less space around it makes a card 391px wide. That fits the names at full size
+   where one 429px card doesn't (phones), and a second column where two don't (small tablets). */
+@container also (max-width: 428.99px) or ((min-width: 770px) and (max-width: 869.99px)) {
+  body #also.about-card .also-grid { grid-template-columns: repeat(auto-fill, minmax(min(391px, 100%), 1fr)); margin-inline: -12px; }
+  .also-card { gap: 10px; padding-inline: 6px; }
+  .also-icon { width: 56px; height: 56px; border-radius: 10px; }
+}
+/* Too narrow for that too: all names shrink together to the size at which The Killendar fits. Keep
+   cqi inside this query. From 766px up the page is scaled, and Safari applies that scale to cqi twice. */
+@container also (max-width: 366.99px) {
+  body img.also-wm { height: 20.9cqi; }
+}
 </style>
 </head>
 <body class="compact-sidebar" data-tabs="about">
