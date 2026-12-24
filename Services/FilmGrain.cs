@@ -7,7 +7,8 @@ namespace KillerPDF.Services
     /// in the application resources, which outrank every theme dictionary, so each grain layer
     /// bound to it disappears whatever theme or accent is active. A layer drawn at a fixed
     /// strength (the content pane's own grain) follows FilmGrainVisibility instead. The theme is then
-    /// applied again so surfaces that take their grain when the theme changes redraw too.
+    /// applied again so surfaces that take their grain when the theme changes redraw too, and so a theme
+    /// that has it only on its white fields (98SE's FieldGrainOpacity) builds them with it or without.
     /// Alt+Shift+G toggles it in every app (Shell/ThemeFlyout.cs).
     /// </summary>
     internal static class FilmGrain
@@ -24,7 +25,25 @@ namespace KillerPDF.Services
             Enabled = ThemeManager.GetSetting(SettingKey) != "0";
             SystemParameters.StaticPropertyChanged -= OnSystemColorsChanged;
             SystemParameters.StaticPropertyChanged += OnSystemColorsChanged;
+            // Last of the app's tokens, so its own white fields are there too. The theme on show was built before this.
+            ThemeManager.AppDerivedTokens -= GrainFields;
+            ThemeManager.AppDerivedTokens += GrainFields;
             Publish();
+            if (Visible) RebuildFields();
+        }
+
+        private static bool Visible => Enabled && !SystemParameters.HighContrast;
+
+        private static void GrainFields(ResourceDictionary theme, Theme name, Accent accent)
+        {
+            if (Visible) Controls.GrainTexture.GrainFields(theme);
+        }
+
+        /// <summary>Builds the theme again when it is one whose white fields carry the grain.</summary>
+        private static void RebuildFields()
+        {
+            if (Application.Current?.TryFindResource("FieldGrainOpacity") is double strength && strength > 0)
+                ThemeManager.LoadDict(ThemeManager.Current);
         }
 
         private static void OnSystemColorsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
@@ -37,6 +56,7 @@ namespace KillerPDF.Services
             {
                 System.Threading.Interlocked.Exchange(ref _refreshPending, 0);
                 Publish();
+                RebuildFields();
             }));
         }
 
@@ -55,10 +75,9 @@ namespace KillerPDF.Services
         {
             var resources = Application.Current?.Resources;
             if (resources == null) return;
-            bool visible = Enabled && !SystemParameters.HighContrast;
-            if (visible) resources.Remove("GrainOpacity");
+            if (Visible) resources.Remove("GrainOpacity");
             else resources["GrainOpacity"] = 0.0;
-            resources["FilmGrainVisibility"] = visible ? Visibility.Visible : Visibility.Collapsed;
+            resources["FilmGrainVisibility"] = Visible ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 }

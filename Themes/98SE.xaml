@@ -97,6 +97,10 @@
     <!-- Selected DataGrid cell text: white on the solid navy selection block. -->
     <SolidColorBrush x:Key="GridSelectedTextBrush" Color="#ffffff" po:Freeze="True"/>
 
+    <!-- Film grain is only on the white fields here: lists, trees, edit fields, white sidebars and content panes. The gray
+         surfaces, buttons, menus and bars take GrainOpacity and stay flat. This is how strong it is on white; 0 turns it
+         off. Controls/GrainTexture.cs puts it into the white brushes themselves and lists their names. -->
+    <sys:Double x:Key="FieldGrainOpacity">0.20</sys:Double>
     <sys:Double x:Key="GrainOpacity" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">0</sys:Double>
     <sys:Double x:Key="IconShadowOpacity" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">0</sys:Double>
 

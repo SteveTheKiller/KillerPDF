@@ -84,7 +84,9 @@ namespace KillerPDF.Controls
         }
 
         /// <summary>Generates the tile, leaning toward <paramref name="lean"/> when given. Frozen.</summary>
-        internal static BitmapSource Generate(Color? lean, bool highlightsOnly = false)
+        internal static BitmapSource Generate(Color? lean, bool highlightsOnly = false) => Picture(Specks(lean, highlightsOnly));
+
+        private static byte[] Specks(Color? lean, bool highlightsOnly)
         {
             var pixels = new byte[Size * Size * 4];
             for (int i = 0; i < Shades.Length; i++)
@@ -105,12 +107,80 @@ namespace KillerPDF.Controls
                 // Fade midtones on near-black surfaces without dimming the brightest specks.
                 pixels[p + 3] = highlightsOnly ? (byte)Math.Round(Alpha * Math.Pow(shade / 255.0, 6)) : Alpha;
             }
+            return pixels;
+        }
 
+        private static BitmapSource Picture(byte[] pixels)
+        {
             var bmp = new WriteableBitmap(Size, Size, 96, 96, PixelFormats.Bgra32, null);
             bmp.WritePixels(new Int32Rect(0, 0, Size, Size), pixels, Size * 4, 0);
             bmp.Freeze();
             return bmp;
         }
+
+        private static ImageBrush Tiled(BitmapSource picture)
+        {
+            var tile = new ImageBrush(picture)
+            {
+                TileMode = TileMode.Tile,
+                ViewportUnits = BrushMappingMode.Absolute,
+                Viewport = new Rect(0, 0, Size, Size),
+                Stretch = Stretch.Fill   // the same size in WPF; Avalonia leaves gaps above 100% with None
+            };
+            tile.Freeze();
+            return tile;
+        }
+
+        // The brushes that paint a field: lists, trees, edit fields, sidebars and content panes, the kit's own and then the
+        // apps'. The last two of the kit's are patches that have to vanish into the field behind them.
+        private static readonly string[] FieldKeys =
+        [
+            "TextFieldBrush", "SearchFieldBrush", "ComboFieldBrush", "ComboFieldHoverBrush", "ComboPopupBrush", "ListPaneBrush", "SidebarPaneBrush",
+            "FileDialogPaneBrush", "AboutPanelBrush", "EditorBackgroundBrush", "ToolContentBrush", "ToolTreeBrush", "TableRowBrush",
+            "TreeChevronMaskBrush", "TabSeamPatchBrush",
+            "PaneBrush", "ContentPaneBrush", "BgCanvas", "InputFieldBrush", "EditorPaneBrush", "GraphCanvasBrush", "ScanContentPaneBrush",
+            "WatchLogBrush", "ReportCardBrush", "ReportMetricBrush", "FooterZoomSurfaceBrush"
+        ];
+        private static (int Lean, double Strength, ImageBrush Brush)? _field;
+        // Finds a field brush again after the theme has moved on, without keeping its picture.
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BitmapSource, object> FieldPictures = new();
+
+        /// <summary>
+        /// Puts the grain into the white fields of a theme that states FieldGrainOpacity (98SE), before the theme is shown.
+        /// Each field brush the theme makes plain white becomes white with the grain already on it, so it lies under the
+        /// text, can't double where one white field stands on another, and never reaches a gray surface. A theme without
+        /// the value is left as it is. Services/FilmGrain.cs calls this while film grain is on.
+        /// </summary>
+        internal static void GrainFields(ResourceDictionary theme)
+        {
+            if (!theme.Contains("FieldGrainOpacity") || theme["FieldGrainOpacity"] is not double strength || strength <= 0) return;
+            var lean = LeanFor(PlainColor(theme["PrimaryBrush"]) ?? Colors.Gray, PlainColor(theme["BackgroundBrush"]) ?? Colors.Gray);
+            foreach (string key in FieldKeys)
+                if (theme.Contains(key) && theme[key] is SolidColorBrush { Opacity: 1 } plain && plain.Color == Colors.White)
+                    theme[key] = FieldBrush(lean, strength);
+        }
+
+        private static ImageBrush FieldBrush(Color? lean, double strength)
+        {
+            int key = lean is Color c ? (c.R << 16) | (c.G << 8) | c.B : -1;
+            if (_field is { } kept && kept.Lean == key && kept.Strength == strength) return kept.Brush;
+            double share = Alpha / 255.0 * strength;
+            byte[] pixels = Specks(lean, highlightsOnly: false);
+            for (int i = 0; i < pixels.Length; i++)
+                pixels[i] = i % 4 == 3 ? (byte)255 : (byte)Math.Round(255 - (255 - pixels[i]) * share);
+            var picture = Picture(pixels);
+            FieldPictures.Add(picture, key);
+            var brush = Tiled(picture);
+            _field = (key, strength, brush);
+            return brush;
+        }
+
+        /// <summary>The one color a brush stands for: a plain brush's own, white for a field with grain on it, and null for
+        /// anything else. Code that turns a theme brush into a color asks here.</summary>
+        internal static Color? PlainColor(object? brush) =>
+            brush is SolidColorBrush plain ? plain.Color
+            : brush is ImageBrush { ImageSource: BitmapSource picture } && FieldPictures.TryGetValue(picture, out _) ? Colors.White
+            : null;
 
         /// <summary>
         /// The secondary color the grain leans toward: the complement of the accent hue, or of the
@@ -175,15 +245,7 @@ namespace KillerPDF.Controls
 
             // The keyed resource brush is frozen, so its ImageSource cannot be set in place. Swap in
             // a fresh frozen brush instead; DynamicResource consumers re-resolve automatically.
-            var tile = new ImageBrush(bmp)
-            {
-                TileMode = TileMode.Tile,
-                ViewportUnits = BrushMappingMode.Absolute,
-                Viewport = new Rect(0, 0, Size, Size),
-                Stretch = Stretch.Fill   // the same size in WPF; Avalonia leaves gaps above 100% with None
-            };
-            tile.Freeze();
-            if (Application.Current != null) Application.Current.Resources["GrainTileBrush"] = tile;
+            if (Application.Current != null) Application.Current.Resources["GrainTileBrush"] = Tiled(bmp);
 
             TileSource.ImageSource = bmp;
             return bmp;
