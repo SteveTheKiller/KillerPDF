@@ -536,6 +536,7 @@
 <p data-i18n="pt195_sec_4">A password-protected save gets a random document identifier, so the identifier gives away nothing about the content. A password typed for a file whose protection could not be read is forgotten after two minutes, a certificate loaded from a .pfx file cannot have its private key exported while it signs, and the Signatures panel shows <b>Certification broken</b> for a document certified to allow no changes that was changed afterward. The crash window's Report on GitHub link carries no folder names, and OCR languages download from a fixed version of the Tesseract language files.</p>
 <h3 id="command-line-defaults" data-i18n="pt195_cli_h">Command-line defaults</h3>
 <p data-i18n="pt195_cli"><code>--redact</code> removes hidden information by default and fails when a redacted word survives anywhere in the file; <code>--no-sanitize</code> skips that step and <code>--sanitize</code> with a list chooses what is removed. <code>--attachments</code> leaves files already in the output folder alone unless <code>--overwrite</code> is given, and <code>--batch-render</code> takes <code>--secrets-stdin</code>, so an owner password stays out of the process list.</p>
+<p data-i18n="pt202_redact_why">When a page can only be redacted as an image, <code>--redact</code> and a macro save nothing unless <code>--rasterize</code> is given, and they name the reason for each page.</p>
 </div>
 
 <div class="tech-sec" id="conformance">
@@ -651,7 +652,7 @@
 <script src="landing-side-tabs.js?v=1"></script>
 <script src="kp-i18n.js?v=40"></script>
 <script src="kp-i18n-load.js?v=9"></script>
-<script src="kp-i18n-signing.js?v=1"></script>
+<script src="kp-i18n-signing.js?v=2"></script>
 <script src="privacy-app-i18n.js?v=1"></script>
 <script src="privacy-i18n.js?v=1"></script>
 <script src="kp-i18n-privacy.js?v=1"></script>

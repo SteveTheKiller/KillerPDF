@@ -1,4 +1,5 @@
-// Signing on the page, certifying and locking, and the name on comments, in every language.
+// 2.0.2's texts in every language: signing on the page, certifying and locking, the name on comments, and why a
+// redaction asks to replace a page with an image.
 // The English text is in help.html, technical.html and index.html.
 // Arabic, Hebrew, Persian, Urdu, Hindi and Indonesian arrive in their own files the first time they are
 // picked (kp-i18n-load.js), so their strings are added right after that file loads, not before.
@@ -331,9 +332,71 @@
     "نئے تبصرے کا مصنف صرف تب ہوتا ہے جب لکھنے کے لیے کوئی نام ہو۔ بغیر مصنف کا انتخاب کرنے پر تشریح میں یہ اندراج نہیں ہوتا۔ کمانڈ لائن اسے صرف <code>--author</code> کے ساتھ لکھتی ہے۔"
   ]
   };
+  // What the question about replacing a page with an image names, in the guide and on the technical page.
+  var redactWhy = {
+    "es": "La pregunta dice qué lo impide: una imagen, un degradado o un dibujo que sobrepasa el área, un efecto de transparencia sobre ella, texto que KillerPDF no puede leer, una copia oculta de algo que está en el área o una página que KillerPDF no puede desmontar. El comando <code>redact</code> dice lo mismo de cada página.",
+    "fr": "La question indique ce qui bloque : une image, un dégradé ou un dessin qui dépasse de la zone, un effet de transparence qui la recouvre, du texte que KillerPDF ne peut pas lire, une copie masquée d'un élément de la zone ou une page que KillerPDF ne peut pas décomposer. La commande <code>redact</code> le dit aussi pour chaque page.",
+    "de": "Die Rückfrage nennt den Grund: ein Bild, ein Verlauf oder eine Zeichnung, die über den Bereich hinausreicht, ein Transparenzeffekt darüber, Text, den KillerPDF nicht lesen kann, eine verborgene Kopie von etwas im Bereich oder eine Seite, die KillerPDF nicht zerlegen kann. Der Befehl <code>redact</code> nennt ihn für jede Seite ebenfalls.",
+    "it": "La domanda dice che cosa lo impedisce: un'immagine, una sfumatura o un disegno che si estende oltre l'area, un effetto di trasparenza che la copre, testo che KillerPDF non riesce a leggere, una copia nascosta di qualcosa che si trova nell'area o una pagina che KillerPDF non può scomporre. Il comando <code>redact</code> lo dice per ogni pagina.",
+    "pt": "A pergunta diz o que está impedindo: uma imagem, um degradê ou um desenho que ultrapassa a área, um efeito de transparência sobre ela, texto que o KillerPDF não consegue ler, uma cópia oculta de algo que está na área ou uma página que o KillerPDF não consegue desmontar. O comando <code>redact</code> diz o mesmo para cada página.",
+    "pl": "Pytanie podaje, co przeszkadza: obraz, gradient lub rysunek wychodzący poza obszar, efekt przezroczystości na nim, tekst, którego KillerPDF nie może odczytać, ukryta kopia czegoś z obszaru albo strona, której KillerPDF nie potrafi rozłożyć na części. Polecenie <code>redact</code> podaje to samo dla każdej strony.",
+    "cs": "Dotaz uvádí, co překáží: obrázek, barevný přechod nebo kresba přesahující oblast, efekt průhlednosti přes ni, text, který KillerPDF nedokáže přečíst, skrytá kopie něčeho z oblasti nebo stránka, kterou KillerPDF nedokáže rozebrat. Příkaz <code>redact</code> uvádí totéž pro každou stránku.",
+    "sl": "Vprašanje pove, kaj je v napoto: slika, preliv ali risba, ki sega čez območje, učinek prosojnosti čezenj, besedilo, ki ga KillerPDF ne more prebrati, skrita kopija nečesa iz območja ali stran, ki je KillerPDF ne more razstaviti. Ukaz <code>redact</code> pove enako za vsako stran.",
+    "hu": "A kérdés megnevezi az akadályt: a területen túlnyúló kép, színátmenet vagy rajz, a területet fedő átlátszósági effektus, a KillerPDF számára olvashatatlan szöveg, a területen lévő elem rejtett másolata, vagy olyan oldal, amelyet a KillerPDF nem tud részekre bontani. A <code>redact</code> parancs minden oldalnál ugyanezt írja ki.",
+    "ru": "В запросе сказано, что мешает: изображение, градиент или рисунок, выходящий за пределы области, эффект прозрачности поверх неё, текст, который KillerPDF не может прочитать, скрытая копия чего-то из области или страница, которую KillerPDF не может разобрать на части. Команда <code>redact</code> сообщает то же для каждой страницы.",
+    "uk": "У запиті сказано, що заважає: зображення, градієнт або малюнок, який виходить за межі області, ефект прозорості поверх неї, текст, який KillerPDF не може прочитати, прихована копія чогось з області або сторінка, яку KillerPDF не може розібрати на частини. Команда <code>redact</code> повідомляє те саме для кожної сторінки.",
+    "kk": "Сұрау не кедергі екенін айтады: аймақтан шығып тұрған сурет, градиент немесе сызба, оның үстіндегі мөлдірлік әсері, KillerPDF оқи алмайтын мәтін, аймақтағы бір нәрсенің жасырын көшірмесі немесе KillerPDF бөлшектей алмайтын бет. <code>redact</code> пәрмені де әр бет үшін соны айтады.",
+    "tr": "Soru, neyin engel olduğunu söyler: alanın dışına taşan bir resim, renk geçişi veya çizim, alanın üzerindeki bir saydamlık efekti, KillerPDF'in okuyamadığı metin, alandaki bir öğenin gizli kopyası ya da KillerPDF'in parçalarına ayıramadığı bir sayfa. <code>redact</code> komutu da her sayfa için aynısını söyler.",
+    "vi": "Lời nhắc cho biết điều gì cản trở: hình ảnh, dải chuyển màu hoặc hình vẽ vượt ra ngoài vùng, hiệu ứng trong suốt nằm trên vùng, văn bản mà KillerPDF không đọc được, bản sao ẩn của nội dung trong vùng, hoặc trang mà KillerPDF không thể tách rời. Lệnh <code>redact</code> cũng cho biết điều đó với từng trang.",
+    "id": "Pertanyaan itu menyebutkan penghalangnya: gambar, gradasi, atau gambar garis yang melewati batas area, efek transparansi di atasnya, teks yang tidak dapat dibaca KillerPDF, salinan tersembunyi dari sesuatu di area, atau halaman yang tidak dapat diurai KillerPDF. Perintah <code>redact</code> menyebutkan hal yang sama untuk setiap halaman.",
+    "nb": "Spørsmålet sier hva som er i veien: et bilde, en fargeovergang eller en tegning som går ut over området, en gjennomsiktighetseffekt over det, tekst KillerPDF ikke kan lese, en skjult kopi av noe i området, eller en side KillerPDF ikke kan ta fra hverandre. Kommandoen <code>redact</code> sier det samme for hver side.",
+    "sv": "Frågan säger vad som är i vägen: en bild, en toning eller en teckning som sträcker sig utanför området, en genomskinlighetseffekt över det, text som KillerPDF inte kan läsa, en dold kopia av något i området eller en sida som KillerPDF inte kan ta isär. Kommandot <code>redact</code> säger samma sak för varje sida.",
+    "ja": "確認では、何が妨げになっているかが示されます。範囲の外まで続く画像、グラデーション、図形、範囲に重なる透明効果、KillerPDF が読み取れないテキスト、範囲内にあるものの隠れたコピー、KillerPDF が分解できないページのいずれかです。<code>redact</code> コマンドもページごとに同じ理由を表示します。",
+    "ko": "확인 창은 무엇이 문제인지 알려 줍니다. 영역 밖까지 이어진 그림, 그라데이션 또는 도형, 영역 위의 투명 효과, KillerPDF가 읽을 수 없는 텍스트, 영역 안에 있는 항목의 숨겨진 사본, KillerPDF가 분리할 수 없는 페이지 중 하나입니다. <code>redact</code> 명령도 페이지마다 같은 이유를 알려 줍니다.",
+    "zh-cn": "提示会说明是什么造成了阻碍：超出该区域的图片、渐变或图形，区域上方的透明效果，KillerPDF 无法读取的文本，区域内某些内容的隐藏副本，或 KillerPDF 无法拆分的页面。<code>redact</code> 命令也会逐页说明。",
+    "zh": "提示會說明是什麼造成了阻礙：超出該區域的圖片、漸層或圖形，區域上方的透明效果，KillerPDF 無法讀取的文字，區域內某些內容的隱藏副本，或 KillerPDF 無法拆解的頁面。<code>redact</code> 命令也會逐頁說明。",
+    "bn": "প্রশ্নটি বলে দেয় কী বাধা দিচ্ছে: এলাকার বাইরে পর্যন্ত যাওয়া একটি ছবি, গ্রেডিয়েন্ট বা অঙ্কন, এলাকার ওপর স্বচ্ছতার প্রভাব, KillerPDF পড়তে পারে না এমন লেখা, এলাকার কোনো কিছুর লুকানো অনুলিপি, অথবা এমন পৃষ্ঠা যা KillerPDF আলাদা অংশে ভাগ করতে পারে না। <code>redact</code> কমান্ডও প্রতিটি পৃষ্ঠার জন্য একই কথা বলে।",
+    "hi": "प्रश्न बताता है कि रुकावट क्या है: क्षेत्र से बाहर तक जाने वाला चित्र, ग्रेडिएंट या रेखाचित्र, उसके ऊपर पारदर्शिता प्रभाव, ऐसा टेक्स्ट जिसे KillerPDF नहीं पढ़ सकता, क्षेत्र की किसी चीज़ की छिपी हुई प्रति, या ऐसा पृष्ठ जिसे KillerPDF हिस्सों में नहीं बाँट सकता। <code>redact</code> कमांड भी हर पृष्ठ के लिए यही बताता है।",
+    "ar": "يوضح السؤال ما الذي يمنع ذلك: صورة أو تدرج لوني أو رسم يتجاوز حدود المنطقة، أو تأثير شفافية فوقها، أو نص لا يستطيع KillerPDF قراءته، أو نسخة مخفية من شيء داخل المنطقة، أو صفحة لا يستطيع KillerPDF تفكيكها. ويذكر الأمر <code>redact</code> السبب نفسه لكل صفحة.",
+    "he": "השאלה אומרת מה מפריע: תמונה, מעבר צבעים או ציור שחורגים מהאזור, אפקט שקיפות מעליו, טקסט ש-KillerPDF לא מצליח לקרוא, עותק מוסתר של משהו שנמצא באזור, או עמוד ש-KillerPDF לא יכול לפרק. הפקודה <code>redact</code> אומרת את אותו הדבר לגבי כל עמוד.",
+    "fa": "این پرسش می‌گوید چه چیزی مانع است: تصویر، گرادیان یا طرحی که از ناحیه بیرون زده است، جلوه شفافیت روی آن، متنی که KillerPDF نمی‌تواند بخواند، نسخه‌ای پنهان از چیزی درون ناحیه، یا صفحه‌ای که KillerPDF نمی‌تواند اجزایش را از هم جدا کند. فرمان <code>redact</code> هم همین را برای هر صفحه می‌گوید.",
+    "ur": "سوال بتاتا ہے کہ رکاوٹ کیا ہے: علاقے سے باہر تک جاتی تصویر، گریڈیئنٹ یا ڈرائنگ، اس کے اوپر شفافیت کا اثر، ایسا متن جسے KillerPDF نہیں پڑھ سکتا، علاقے کی کسی چیز کی چھپی ہوئی نقل، یا ایسا صفحہ جسے KillerPDF حصوں میں الگ نہیں کر سکتا۔ <code>redact</code> کمانڈ بھی ہر صفحے کے لیے یہی بتاتی ہے۔"
+  };
+  // The same on the command line, on the technical page.
+  var redactWhyCommand = {
+    "es": "Cuando una página solo se puede censurar como imagen, <code>--redact</code> y las macros no guardan nada sin <code>--rasterize</code>, e indican el motivo de cada página.",
+    "fr": "Quand une page ne peut être caviardée que sous forme d'image, <code>--redact</code> et les macros n'enregistrent rien sans <code>--rasterize</code> et donnent la raison pour chaque page.",
+    "de": "Lässt sich eine Seite nur als Bild schwärzen, speichern <code>--redact</code> und Makros ohne <code>--rasterize</code> nichts und nennen für jede Seite den Grund.",
+    "it": "Quando una pagina si può oscurare solo come immagine, <code>--redact</code> e le macro non salvano nulla senza <code>--rasterize</code> e indicano il motivo per ogni pagina.",
+    "pt": "Quando uma página só pode ser tarjada como imagem, <code>--redact</code> e as macros não salvam nada sem <code>--rasterize</code> e informam o motivo de cada página.",
+    "pl": "Gdy stronę można zaczernić tylko jako obraz, <code>--redact</code> i makra bez <code>--rasterize</code> niczego nie zapisują i podają powód dla każdej strony.",
+    "cs": "Pokud lze stránku začernit jen jako obrázek, <code>--redact</code> ani makra bez <code>--rasterize</code> nic neuloží a u každé stránky uvedou důvod.",
+    "sl": "Kadar je stran mogoče prekriti samo kot sliko, <code>--redact</code> in makri brez <code>--rasterize</code> ne shranijo ničesar in za vsako stran navedejo razlog.",
+    "hu": "Ha egy oldal csak képként takarható ki, a <code>--redact</code> és a makrók a <code>--rasterize</code> nélkül semmit sem mentenek, és minden oldalnál megadják az okot.",
+    "ru": "Если скрыть содержимое страницы можно только в виде изображения, <code>--redact</code> и макросы без <code>--rasterize</code> ничего не сохраняют и называют причину для каждой страницы.",
+    "uk": "Якщо приховати вміст сторінки можна лише у вигляді зображення, <code>--redact</code> і макроси без <code>--rasterize</code> нічого не зберігають і називають причину для кожної сторінки.",
+    "kk": "Бетті тек сурет түрінде жасыруға болатын кезде <code>--redact</code> мен макростар <code>--rasterize</code> болмаса ештеңе сақтамайды және әр бет үшін себебін айтады.",
+    "tr": "Bir sayfa yalnızca görüntü olarak karartılabiliyorsa, <code>--redact</code> ve makrolar <code>--rasterize</code> olmadan hiçbir şey kaydetmez ve her sayfa için nedenini bildirir.",
+    "vi": "Khi một trang chỉ có thể che dưới dạng hình ảnh, <code>--redact</code> và macro không lưu gì nếu thiếu <code>--rasterize</code>, và nêu lý do cho từng trang.",
+    "id": "Jika sebuah halaman hanya dapat diredaksi sebagai gambar, <code>--redact</code> dan makro tidak menyimpan apa pun tanpa <code>--rasterize</code>, dan menyebutkan alasannya untuk setiap halaman.",
+    "nb": "Når en side bare kan sladdes som bilde, lagrer <code>--redact</code> og makroer ingenting uten <code>--rasterize</code>, og de oppgir grunnen for hver side.",
+    "sv": "När en sida bara kan maskeras som bild sparar <code>--redact</code> och makron ingenting utan <code>--rasterize</code>, och de anger orsaken för varje sida.",
+    "ja": "画像としてしか墨消しできないページがある場合、<code>--redact</code> とマクロは <code>--rasterize</code> がなければ何も保存せず、ページごとに理由を表示します。",
+    "ko": "이미지로만 교정할 수 있는 페이지가 있으면 <code>--redact</code>와 매크로는 <code>--rasterize</code> 없이는 아무것도 저장하지 않고 페이지마다 이유를 알려 줍니다.",
+    "zh-cn": "如果某页只能以图像形式涂黑，<code>--redact</code> 和宏在没有 <code>--rasterize</code> 时不会保存任何内容，并会逐页说明原因。",
+    "zh": "如果某頁只能以影像形式塗黑，<code>--redact</code> 和巨集在沒有 <code>--rasterize</code> 時不會儲存任何內容，並會逐頁說明原因。",
+    "bn": "কোনো পৃষ্ঠা শুধু ছবি হিসেবে রিড্যাক্ট করা গেলে <code>--rasterize</code> ছাড়া <code>--redact</code> ও ম্যাক্রো কিছুই সংরক্ষণ করে না, এবং প্রতিটি পৃষ্ঠার কারণ জানায়।",
+    "hi": "जब कोई पृष्ठ केवल छवि के रूप में रिडैक्ट हो सकता है, तो <code>--rasterize</code> के बिना <code>--redact</code> और मैक्रो कुछ भी सहेजते नहीं हैं और हर पृष्ठ का कारण बताते हैं।",
+    "ar": "عندما لا يمكن حجب صفحة إلا كصورة، لا يحفظ <code>--redact</code> ولا وحدات الماكرو أي شيء دون <code>--rasterize</code>، ويُذكر السبب لكل صفحة.",
+    "he": "כשאפשר להשחיר עמוד רק כתמונה, <code>--redact</code> ופקודות המאקרו לא שומרים דבר בלי <code>--rasterize</code>, ומציינים את הסיבה לכל עמוד.",
+    "fa": "وقتی اطلاعات یک صفحه را فقط به صورت تصویر می‌توان پوشاند، <code>--redact</code> و ماکروها بدون <code>--rasterize</code> چیزی ذخیره نمی‌کنند و دلیل را برای هر صفحه می‌گویند.",
+    "ur": "جب کسی صفحے پر سیاہ کاری صرف تصویر کی صورت میں ہو سکتی ہو تو <code>--redact</code> اور میکرو <code>--rasterize</code> کے بغیر کچھ محفوظ نہیں کرتے، اور ہر صفحے کی وجہ بتاتے ہیں۔"
+  };
   function merge(locale) {
     if (!window.I18N || !I18N[locale] || !texts[locale]) return;
     keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
+    I18N[locale]["ph202_redact_why"] = redactWhy[locale];
+    I18N[locale]["pt202_redact_why"] = redactWhyCommand[locale];
   }
   Object.keys(texts).forEach(merge);
   // A language that loads later gets its strings once its own file is in, before the page is translated.
