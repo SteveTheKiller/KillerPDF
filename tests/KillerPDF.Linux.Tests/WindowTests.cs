@@ -227,6 +227,44 @@ namespace KillerPDF.Linux.Tests
             window.Close();
         });
 
+        // An X11 desktop forgets a window's state and its normal place as it hides. A window in this test keeps them, so the test takes them away.
+        [Theory]
+        [InlineData(WindowState.Maximized, false)]
+        [InlineData(WindowState.Maximized, true)]
+        [InlineData(WindowState.Normal, false)]
+        public void AWindowComesBackFromTheTrayAsItWas(WindowState before, bool minimized) => Run(() =>
+        {
+            var window = new AppWindow { Width = 200, Height = 100, Position = new PixelPoint(10, 20) };
+            var tray = CloseToTray.Attach(window, "KillerPDF", key => key, () => false);
+            window.Show();
+            Wait(50);
+            window.PropertyChanged += (_, e) =>
+            {
+                if (e.Property != Visual.IsVisibleProperty || window.IsVisible) return;
+                if (before == WindowState.Maximized) window.Position = new PixelPoint(0, 0);
+                window.WindowState = WindowState.Normal;
+            };
+            window.WindowState = before;
+            if (before == WindowState.Maximized) (window.Width, window.Height) = (1600, 900);   // as the desktop does
+            Wait(50);
+            foreach (string time in new[] { "first", "second" })
+            {
+                if (minimized) window.WindowState = WindowState.Minimized;
+                tray.Hide();
+                Wait(50);
+                Assert.Equal((time, false, before), (time, window.IsVisible, tray.State));   // what logging out now saves
+                tray.ShowWindow();
+                Wait(50);
+                Assert.Equal((time, true, before), (time, window.IsVisible, window.WindowState));
+                // One that asks for its normal size just then is drawn smaller than the desktop makes it.
+                if (before == WindowState.Maximized) Assert.Equal(1600, window.Width);
+            }
+            window.WindowState = WindowState.Normal;
+            Wait(50);
+            Assert.Equal((10, 20, 200, 100), (window.Left, window.Top, window.Width, window.Height));
+            window.Close();
+        });
+
         // In a right-to-left language the theme menu opened off the screen, and the language menu lost half its names.
         [Theory]
         [InlineData("EnUS")]

@@ -237,6 +237,10 @@ CUT['Shell/WindowChrome.cs'] = CUT.get('Shell/WindowChrome.cs', []) + [('       
     ('            // Second pass (our own Close after the fade)', '            if (_tray.HideInstead(e)) return;'),('            // Fade the whole app out before it really closes', '        }\n    }\n}')]
 # The kit's HideInstead stands for an app with no tray and never hides (Kit/Later.cs). The real one is Platform/CloseToTray.cs.
 LINES['Shell/WindowChrome.cs'] = LINES.get('Shell/WindowChrome.cs', []) + [(re.compile(r'\b_tray\.HideInstead\('), '_tray.HideToTray(')]
+# A logout can end the window while it is in the tray, where the desktop has forgotten that it was maximized.
+LINES['Shell/MainWindow.xaml.cs'] = LINES.get('Shell/MainWindow.xaml.cs', []) + [
+    (re.compile(r'App\.SetSetting\("WindowState", WindowState\.ToString\(\)\)'), 'App.SetSetting("WindowState", _tray.State.ToString())'),
+    (re.compile(r'^(\s*)if \(WindowState == WindowState\.Normal\)$'), r'\1if (_tray.State == WindowState.Normal)')]
 # What another launch hands over (Platform/SingleInstance.cs). Nothing here uninstalls the app, and bringing the window forward is in Platform/MainWindow.Startup.cs.
 CUT['App.xaml.cs'] = CUT.get('App.xaml.cs', []) + [('                if (string.Equals(path, UninstallCloseCommand', '                mw.RestoreAndActivate();\n                if (!string.IsNullOrEmpty(path))')]
 CUT['Shell/ExternalOpen.cs'] = [('        public void RestoreAndActivate()', '    }\n}')]

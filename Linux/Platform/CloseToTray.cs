@@ -22,6 +22,7 @@ internal sealed partial class CloseToTray
     private static KeptTrayIcon? _icon;   // one for all windows
     private bool _exitRequested;
     private WindowState _before;   // the window's state when it was last not minimized
+    private Rect? _normalPlace;   // where a window that hid while it was maximized goes back to once it isn't maximized anymore
 
     /// <summary>Whether this desktop shows icons from apps.</summary>
     internal static bool Available { get; private set; }
@@ -36,7 +37,9 @@ internal sealed partial class CloseToTray
         if (window.WindowState != WindowState.Minimized) _before = window.WindowState;
         window.PropertyChanged += (_, e) =>
         {
-            if (e.Property == Window.WindowStateProperty && window.WindowState != WindowState.Minimized) _before = window.WindowState;
+            if (e.Property != Window.WindowStateProperty || window.WindowState == WindowState.Minimized) return;
+            if (window.WindowState == WindowState.Normal) TakeNormalPlace();
+            if (_normalPlace == null || window.IsVisible) _before = window.WindowState;   // what a hidden window is told is not what it was
         };
         // A prompt that was turned down leaves the window open, and what the user does next ends the exit: the next close hides again.
         window.AddHandler(Avalonia.Input.InputElement.PointerPressedEvent, (_, _) => _exitRequested = false, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -97,8 +100,27 @@ internal sealed partial class CloseToTray
         if (e is WindowClosingEventArgs { CloseReason: WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown }) return false;
         if (!ShowIcon()) return false;
         e.Cancel = true;
-        _window.Hide();
+        Hide();
         return true;
+    }
+
+    internal void Hide()
+    {
+        _normalPlace = _before == WindowState.Maximized ? _normalPlace ?? _window.RestoreBounds : null;
+        _window.Hide();
+    }
+
+    /// <summary>The window's state, or the one it comes back in.</summary>
+    internal WindowState State => _normalPlace != null ? WindowState.Maximized : _window.WindowState;
+
+    /// <summary>Puts the window in its normal place, which the desktop no longer knows once it was hidden. It moves while it is
+    /// hidden, and gets its size back when it stops being maximized.</summary>
+    private void TakeNormalPlace()
+    {
+        if (_normalPlace is not { } normal) return;
+        if (!_window.IsVisible) { _window.Position = new((int)normal.X, (int)normal.Y); return; }
+        _normalPlace = null;
+        (_window.Width, _window.Height) = (normal.Width, normal.Height);
     }
 
     /// <summary>Brings the window back from the tray, the taskbar or behind other windows.</summary>
@@ -107,7 +129,14 @@ internal sealed partial class CloseToTray
     internal void ShowWindow()
     {
         bool away = !_window.IsVisible;
-        if (away) { _window.Show(); Restore(); }
+        if (away)
+        {
+            // The desktop forgets the maximizing as the window hides, and reads it again as it appears. The window keeps the size it
+            // hid with: one that asks for its normal size just then is drawn smaller than the desktop makes it.
+            if (_normalPlace != null) _window.WindowState = WindowState.Maximized;
+            _window.Show();
+            Restore();
+        }
         _window.Activate();
         if (_window.WindowState == WindowState.Minimized) DispatcherTimer.RunOnce(() => { if (_window.IsVisible) Restore(); }, TimeSpan.FromSeconds(0.5));
     }
