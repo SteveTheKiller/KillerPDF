@@ -289,7 +289,7 @@
   function hero() {
     var tag = docId === 'overview' ? 'h1' : 'div';
     var kicker = (L10N && L10N.ui && L10N.ui.devguide) || 'Developer guide';
-    document.getElementById('engineHero').innerHTML = '<span class="page-title" id="devGuideTitle">' + esc(kicker) + '</span><div class="engine-doc-hero"><img class="engine-doc-mark" src="../killerpdf-engine-icon.png?v=2" alt=""><' + tag + ' class="engine-doc-brand"><span>The</span><img class="wm-logo engine-doc-wordmark" src="../brand/killerpdf-logo-dark-green.svg" alt="KillerPDF"><span>Engine</span></' + tag + '></div>';
+    document.getElementById('engineHero').innerHTML = '<span class="page-title" id="devGuideTitle">' + esc(kicker) + '</span><div class="engine-doc-hero"><img class="engine-doc-mark" src="../killerpdf-engine-icon.png?v=3" alt=""><' + tag + ' class="engine-doc-brand"><span>The</span><img class="wm-logo engine-doc-wordmark" src="../brand/killerpdf-logo-dark-green.svg" alt="KillerPDF"><span>Engine</span></' + tag + '></div>';
   }
 
   function loadSharedScript(source) {
