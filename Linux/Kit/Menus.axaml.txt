@@ -30,6 +30,7 @@
 <Style Selector="^ /template/ TextBlock#Check, ^ /template/ TextBlock#Gesture, ^ /template/ TextBlock#SubArrow"><Setter Property="Foreground" Value="{DynamicResource MenuHoverTextBrush}"/></Style><Style Selector="^ /template/ ContentPresenter#IconPresenter"><Setter Property="Foreground" Value="{DynamicResource MenuHoverTextBrush}"/></Style></Style>
 <Style Selector="^:checked"><Style Selector="^ /template/ TextBlock#Check"><Setter Property="IsVisible" Value="True"/></Style><Style Selector="^ /template/ ContentPresenter#IconPresenter"><Setter Property="IsVisible" Value="False"/></Style></Style>
 <Style Selector="^[FlowDirection=RightToLeft] /template/ TextBlock#SubArrow"><Setter Property="Text" Value="&#xE76B;"/></Style>
+<Style Selector="^[FlowDirection=RightToLeft] /template/ Popup#PART_Popup"><Setter Property="HorizontalOffset" Value="24"/></Style>
 <Style Selector="^:empty /template/ TextBlock#SubArrow"><Setter Property="IsVisible" Value="False"/></Style>
 <Style Selector="^:disabled /template/ Border#MenuBd"><Setter Property="Opacity" Value="0.4"/></Style>
 </ControlTheme>

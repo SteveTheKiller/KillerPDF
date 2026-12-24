@@ -14,7 +14,7 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
     static ContextMenu()
     {
         // The menu's place is worked out before its theme applies, so the halo's offset is the property's own default.
-        HorizontalOffsetProperty.OverrideDefaultValue<ContextMenu>(-17);
+        HorizontalOffsetProperty.OverrideMetadata<ContextMenu>(new StyledPropertyMetadata<double>(-17, coerce: (menu, x) => ((ContextMenu)menu).Sideways(x)));
         VerticalOffsetProperty.OverrideDefaultValue<ContextMenu>(-13);
         // An open menu has the keyboard, whatever is in it, so Escape and the arrows reach it.
         FocusableProperty.OverrideDefaultValue<ContextMenu>(true);
@@ -32,6 +32,7 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         // A menu made in code has no theme of its own until it opens, and the card code reads its font before that.
         base.Opened += (s, e) => { OpenNow.Remove(this); OpenNow.Add(this); };
         base.Closed += (_, _) => OpenNow.Remove(this);
+        Opening += (_, _) => CoerceValue(HorizontalOffsetProperty);   // a right-click opens it from Avalonia's side
         // An open menu is outside the window's tree, so a theme picked from it has to be passed on.
         void Pass(object? sender, ResourcesChangedEventArgs e) => (TopLevel.GetTopLevel(this) as Avalonia.LogicalTree.ILogical)?.NotifyResourcesChanged(e);
         base.Opened += (_, _) => ((IResourceHost)Avalonia.Application.Current!).ResourcesChanged += Pass;
@@ -96,11 +97,14 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         {
             if (value == base.IsOpen) return;
             if (!value) { _closing = true; try { Close(); } finally { _closing = false; } return; }
+            CoerceValue(HorizontalOffsetProperty);
             if (Owners.TryGetValue(this, out var owner)) Open(owner);
             else if (PlacementTarget is { } target) Open(target);
         }
     }
     public new CustomPopupPlacementCallback? CustomPopupPlacementCallback { get; set { field = value; base.CustomPopupPlacementCallback = CustomPlacement.Wrap(value, () => PlacementTarget); } }
+    /// <summary>The offset as the window it opens on sees it. The menu itself is in no window before that.</summary>
+    private double Sideways(double x) => CustomPlacement.Sideways(x, Placement, Owners.TryGetValue(this, out var owner) ? owner : PlacementTarget);
     public object? InputHitTest(Point at) => Avalonia.Input.InputExtensions.InputHitTest(this, at);
 }
 
@@ -135,6 +139,7 @@ public class MenuItem : PeeredMenuItem
 /// <summary>WPF's popup: closed by a click outside only when StaysOpen is off.</summary>
 public class Popup : Avalonia.Controls.Primitives.Popup
 {
+    static Popup() => HorizontalOffsetProperty.OverrideMetadata<Popup>(new StyledPropertyMetadata<double>(coerce: (popup, x) => CustomPlacement.Sideways(x, ((Popup)popup).Placement, (Popup)popup)));
     public Popup()
     {
         // WPF's Relative measures from the target's top left corner. Near the screen's edge the compositor mirrors it to the other side.
@@ -158,7 +163,11 @@ public class Popup : Avalonia.Controls.Primitives.Popup
     /// <summary>A popup made in code belongs to no window, so it has no colors or theme: it joins the one it opens on.</summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        if (change.Property == IsOpenProperty && IsOpen && Parent == null && PlacementTarget is { } target) ((Avalonia.Controls.ISetLogicalParent)this).SetParent(target);
+        if (change.Property == IsOpenProperty && IsOpen)
+        {
+            if (Parent == null && PlacementTarget is { } target) ((Avalonia.Controls.ISetLogicalParent)this).SetParent(target);
+            CoerceValue(HorizontalOffsetProperty);
+        }
         base.OnPropertyChanged(change);
     }
     public bool AllowsTransparency { get => true; set { } }
@@ -175,6 +184,10 @@ public readonly record struct CustomPopupPlacement(Point Point, PopupPrimaryAxis
 public delegate CustomPopupPlacement[] CustomPopupPlacementCallback(Size popupSize, Size targetSize, Point offset);
 internal static class CustomPlacement
 {
+    /// <summary>In a right-to-left window Avalonia opens a popup from the opposite corner but adds the offset as it is, so it is turned around
+    /// here. A place the app works out itself is final.</summary>
+    internal static double Sideways(double x, Avalonia.Controls.PlacementMode placement, Avalonia.Controls.Control? on) =>
+        placement != Avalonia.Controls.PlacementMode.Custom && on?.FlowDirection == Avalonia.Media.FlowDirection.RightToLeft ? -x : x;
     internal static Avalonia.Controls.Primitives.PopupPositioning.CustomPopupPlacementCallback? Wrap(CustomPopupPlacementCallback? place, Func<Avalonia.Controls.Control?> target) => place == null ? null : at =>
     {
         // A right-click hands Avalonia the exact element under the pointer; the app's placement is about its own target.

@@ -253,9 +253,84 @@ namespace KillerPDF.Linux.Tests
                 Wait(200);
                 window.Close();
             }
+        });
 
-            // A control's own left side is its right one on screen when it reads right to left.
-            static Rect OnScreen(Control shown) => new Rect(shown.PointToScreen(default).ToPoint(1), shown.PointToScreen(new Point(shown.Bounds.Width, shown.Bounds.Height)).ToPoint(1)).Normalize();
+        // A control's own left side is its right one on screen when it reads right to left.
+        private static Rect OnScreen(Control shown) =>
+            new Rect(shown.PointToScreen(default).ToPoint(1), shown.PointToScreen(new Point(shown.Bounds.Width, shown.Bounds.Height)).ToPoint(1)).Normalize();
+
+        // A place with an offset is the same place seen in a mirror when the window reads right to left. Only the corner changed
+        // sides, so a menu was twice its offset away from the pointer. The same menus stay when somebody picks another language.
+        [Fact]
+        public void AMenuWithAnOffsetOpensAsCloseInBothReadingDirections() => Run(() =>
+        {
+            var button = new Border { Width = 100, Height = 40, Background = Avalonia.Media.Brushes.Gray, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
+            Avalonia.Controls.Templates.FuncControlTemplate<KillerFamily.Compat.ContextMenu> card = new((_, _) => new Border { Width = 120, Height = 60 });
+            var asked = new KillerFamily.Compat.ContextMenu { Template = card };
+            var flyout = new KillerFamily.Compat.ContextMenu { Template = card, PlacementTarget = button, Placement = PlacementMode.RightEdgeAlignedTop };
+            var under = new Border { Width = 90, Height = 60 };
+            var popup = new AppPopup { PlacementTarget = button, Placement = PlacementMode.BottomEdgeAlignedLeft, HorizontalOffset = -14, Child = under };
+            foreach (var menu in new[] { asked, flyout }) menu.Items.Add("A row");
+            button.ContextMenu = asked;
+            var window = new AppWindow { Width = 800, Height = 300, Content = button };
+            window.Show();
+            var places = new List<(double, double, double)>();
+            foreach (var direction in new[] { Avalonia.Media.FlowDirection.LeftToRight, Avalonia.Media.FlowDirection.RightToLeft, Avalonia.Media.FlowDirection.LeftToRight })
+            {
+                window.FlowDirection = direction;
+                Wait(50);
+                var pointer = new Point(400, 150);
+                window.MouseMove(pointer);
+                window.MouseDown(pointer, MouseButton.Right);
+                window.MouseUp(pointer, MouseButton.Right);
+                Wait(100);
+                double first = OnScreen(asked).Left;
+                asked.IsOpen = false;
+                flyout.IsOpen = true;
+                Wait(100);
+                double second = OnScreen(flyout).Left;
+                flyout.IsOpen = false;
+                popup.IsOpen = true;
+                Wait(100);
+                places.Add((first, second, OnScreen(under).Left));
+                popup.IsOpen = false;
+                Wait(50);
+            }
+            window.Close();
+            // The button is 350 to 450, a menu's shadow is 17 wide, and the pointer is one pixel.
+            (double, double, double) usual = (400 - 17, 450 - 17, 350 - 14), mirrored = (401 + 17 - 120, 350 + 17 - 120, 450 + 14 - 90);
+            Assert.Equal([usual, mirrored, usual], places);
+        });
+
+        [Theory]
+        [InlineData("EnUS")]
+        [InlineData("FaIR")]
+        public void TheTitleBarsMenuOpensAtThePointerInBothReadingDirections(string language) => Run(() =>
+        {
+            var window = new MainWindow(Array.Empty<string>()) { Width = 1200, Height = 900 };
+            window.Show();
+            try
+            {
+                LocaleManager.Apply(Enum.Parse<Locale>(language));
+                Wait(1000);
+                var pointer = new Point(600, 14);
+                window.MouseMove(pointer);
+                window.MouseDown(pointer, MouseButton.Right);
+                window.MouseUp(pointer, MouseButton.Right);
+                Wait(500);
+                var menu = Assert.Single(KillerFamily.Compat.ContextMenu.OpenNow);
+                Rect at = OnScreen(menu);
+                // The card's edge is at the pointer, so its shadow reaches a little past it.
+                double past = language == "FaIR" ? at.Right - 600 : 600 - at.Left;
+                Assert.InRange(past, 10, 24);
+                menu.IsOpen = false;
+            }
+            finally
+            {
+                LocaleManager.Apply(Locale.EnUS);
+                Wait(200);
+                window.Close();
+            }
         });
 
         // Exit asks about unsaved work, and a question over a minimized window is one nobody sees.

@@ -151,7 +151,7 @@ public sealed partial class MainWindow
         menu.PlacementGravity = PopupGravity.BottomRight;
         menu.PlacementRect = new Rect(at, new Size(1, 1));
         // The card's edge goes to the pointer, not its shadow's.
-        menu.HorizontalOffset = FlowDirection == FlowDirection.RightToLeft ? CardHalo.Left : -CardHalo.Left;
+        menu.HorizontalOffset = -CardHalo.Left;
         menu.VerticalOffset = -CardHalo.Top;
         if (keyboard && _sysMenuTiles is { } tiles)
             menu.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
