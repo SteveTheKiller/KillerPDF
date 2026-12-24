@@ -78,7 +78,7 @@ public sealed class ReplacementMoveTests
     {
         string api = Viewer("PdfViewer.Api.cs").Replace("\r\n", "\n");
         string handBack = Between(api, "internal void FocusReadingSurfaceExt()", "private void FocusDocumentView()");
-        Assert.Contains("if (PagePreviewPanel.IsKeyboardFocusWithin) return;", handBack);
+        Assert.Contains("if (PagePreviewPanel.IsKeyboardFocusWithin && !onPage) return;", handBack);
         Assert.DoesNotContain("if (IsKeyboardFocusWithin) return;", handBack);
 
         string annotations = Viewer("PdfViewer.Annotations.cs").Replace("\r\n", "\n");

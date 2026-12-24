@@ -26,7 +26,7 @@ public sealed class ExportImagesScaleTests
     public void AScreenReaderStartsOnTheReadableDocument()
     {
         string api = Read("Controls", "Viewer", "PdfViewer.Api.cs");
-        Assert.Contains("AutomationEvents.AutomationFocusChanged", api, StringComparison.Ordinal);
+        Assert.Contains("ScreenReader.IsRunning", api, StringComparison.Ordinal);
         Assert.Contains("DocSurfacePad.Focus()", api, StringComparison.Ordinal);
         Assert.Contains("FocusDocumentView();", Read("Controls", "Viewer", "PdfViewer.Viewport.cs"), StringComparison.Ordinal);
     }

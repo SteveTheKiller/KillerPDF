@@ -412,7 +412,10 @@ namespace KillerPDF.Controls
         {
             // The page, not the viewer: the tool bar is docked inside the viewer, so the keyboard sitting in its Font box
             // or a layer toggle is "within" too, and the arrows went there instead of to the selection (#467).
-            if (PagePreviewPanel.IsKeyboardFocusWithin) return;
+            // With the keyboard on the page or its text it is asked again, since a screen reader can start or stop
+            // meanwhile (#582). On Linux nothing tells whether one runs, so the text keeps the keyboard there.
+            bool onPage = OperatingSystem.IsWindows() && (PagePreviewPanel.IsKeyboardFocused || DocSurfacePad.IsKeyboardFocused);
+            if (PagePreviewPanel.IsKeyboardFocusWithin && !onPage) return;
             if (PagePreviewPanel.IsVisible) FocusDocumentView();
             else Focus();
         }
@@ -421,9 +424,7 @@ namespace KillerPDF.Controls
         // reading surface instead, because only that exposes the page text.
         private void FocusDocumentView()
         {
-            bool screenReader = System.Windows.Automation.Peers.AutomationPeer.ListenerExists(
-                System.Windows.Automation.Peers.AutomationEvents.AutomationFocusChanged);
-            if (!screenReader || DocSurfacePad.Source is null || !DocSurfacePad.Focus())
+            if (!Services.ScreenReader.IsRunning || DocSurfacePad.Source is null || !DocSurfacePad.Focus())
                 PagePreviewPanel.Focus();
         }
         internal void PageListSelectionChangedExt(object? sender, SelectionChangedEventArgs e)

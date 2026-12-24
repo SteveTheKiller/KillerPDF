@@ -324,6 +324,7 @@
     <Compile Include="..\Services\EditableTextShortcutPolicy.cs" Link="Services\EditableTextShortcutPolicy.cs" />
     <Compile Include="..\Services\TextEnterKeys.cs" Link="Services\TextEnterKeys.cs" />
     <Compile Include="..\Services\PointerFocus.cs" Link="Services\PointerFocus.cs" />
+    <Compile Include="..\Services\ScreenReader.cs" Link="Services\ScreenReader.cs" />
     <Compile Include="..\Services\SingleFlight.cs" Link="Services\SingleFlight.cs" />
     <Compile Include="..\Services\FormFieldTypeAhead.cs" Link="Services\FormFieldTypeAhead.cs" />
     <Compile Include="..\Services\TextLineGathering.cs" Link="Services\TextLineGathering.cs" />
