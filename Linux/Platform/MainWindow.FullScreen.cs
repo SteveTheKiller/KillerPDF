@@ -49,13 +49,14 @@ public sealed partial class MainWindow
         DrawWindowEdge();
     }
 
-    /// <summary>The desktop can end full screen by itself. Its answers while it switches are not that, so this looks again once it is done.</summary>
+    /// <summary>The desktop can end full screen by itself. Its answers while it switches are not that, so this looks again once it is done.
+    /// Nor is what it says of a window in the tray: that one comes back in full screen (CloseToTray).</summary>
     private void FollowDesktopOutOfFullScreen()
     {
-        if (!_fullScreen || WindowState is WindowState.FullScreen or WindowState.Minimized) return;
+        if (!_fullScreen || !IsVisible || WindowState is WindowState.FullScreen or WindowState.Minimized) return;
         Avalonia.Threading.DispatcherTimer.RunOnce(() =>
         {
-            if (!_fullScreen || _fsAnimating || WindowState is WindowState.FullScreen or WindowState.Minimized) return;
+            if (!_fullScreen || !IsVisible || _fsAnimating || WindowState is WindowState.FullScreen or WindowState.Minimized) return;
             _fsPrevState = WindowState;
             ApplyFullScreen(false);
         }, TimeSpan.FromMilliseconds(500));

@@ -227,10 +227,36 @@ namespace KillerPDF.Linux.Tests
             window.Close();
         });
 
-        // An X11 desktop forgets a window's state and its normal place as it hides. A window in this test keeps them, so the test takes them away.
+        /// <summary>Does what an X11 desktop does with the window: it fills the screen and puts the window back where it was, and it
+        /// forgets the window's state and its normal place as it hides. A window in a test has no desktop and keeps them.</summary>
+        private static void ActAsDesktop(Window window)
+        {
+            PixelPoint normal = window.Position;
+            window.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == Visual.IsVisibleProperty && !window.IsVisible && window.WindowState != WindowState.Normal)
+                {
+                    window.Position = new PixelPoint(0, 0);
+                    window.WindowState = WindowState.Normal;
+                }
+                if (e.Property != Window.WindowStateProperty) return;
+                if (window.WindowState == WindowState.Normal)
+                {
+                    if (window.IsVisible) window.Position = normal;
+                }
+                else if (e.OldValue is WindowState.Normal)
+                {
+                    normal = window.Position;
+                    (window.Position, window.Width, window.Height) = (new PixelPoint(0, 0), 1600, 900);
+                }
+            };
+        }
+
         [Theory]
         [InlineData(WindowState.Maximized, false)]
         [InlineData(WindowState.Maximized, true)]
+        [InlineData(WindowState.FullScreen, false)]
+        [InlineData(WindowState.FullScreen, true)]
         [InlineData(WindowState.Normal, false)]
         public void AWindowComesBackFromTheTrayAsItWas(WindowState before, bool minimized) => Run(() =>
         {
@@ -238,14 +264,8 @@ namespace KillerPDF.Linux.Tests
             var tray = CloseToTray.Attach(window, "KillerPDF", key => key, () => false);
             window.Show();
             Wait(50);
-            window.PropertyChanged += (_, e) =>
-            {
-                if (e.Property != Visual.IsVisibleProperty || window.IsVisible) return;
-                if (before == WindowState.Maximized) window.Position = new PixelPoint(0, 0);
-                window.WindowState = WindowState.Normal;
-            };
+            ActAsDesktop(window);
             window.WindowState = before;
-            if (before == WindowState.Maximized) (window.Width, window.Height) = (1600, 900);   // as the desktop does
             Wait(50);
             foreach (string time in new[] { "first", "second" })
             {
@@ -257,12 +277,75 @@ namespace KillerPDF.Linux.Tests
                 Wait(50);
                 Assert.Equal((time, true, before), (time, window.IsVisible, window.WindowState));
                 // One that asks for its normal size just then is drawn smaller than the desktop makes it.
-                if (before == WindowState.Maximized) Assert.Equal(1600, window.Width);
+                if (before != WindowState.Normal) Assert.Equal(1600, window.Width);
             }
             window.WindowState = WindowState.Normal;
             Wait(50);
             Assert.Equal((10, 20, 200, 100), (window.Left, window.Top, window.Width, window.Height));
             window.Close();
+        });
+
+        // F11, then the close button with the tray option on. It came back as a normal window as big as the screen.
+        [Theory]
+        [InlineData(WindowState.Normal)]
+        [InlineData(WindowState.Maximized)]
+        public void AFullScreenWindowComesBackFromTheTrayInFullScreen(WindowState before) => InFullScreen(before, window =>
+        {
+            foreach (string time in new[] { "first", "second" })
+            {
+                ToTheTrayAndBack(window);
+                Assert.Equal((time, true, WindowState.FullScreen, false),
+                    (time, window.IsVisible, window.WindowState, window.TitleBarBorder.IsVisible));
+            }
+            window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
+            Wait(1000);
+            Assert.Equal((before, true), (window.WindowState, window.TitleBarBorder.IsVisible));
+            window.WindowState = WindowState.Normal;
+            Wait(50);
+            Assert.Equal((10, 20, 1200, 900), (window.Left, window.Top, window.Width, window.Height));
+        });
+
+        // The app looks half a second later whether the desktop meant it, and by then the window can be in the tray.
+        [Fact]
+        public void AFullScreenTheDesktopEndedJustBeforeTheTrayStaysEnded() => InFullScreen(WindowState.Normal, window =>
+        {
+            window.WindowState = WindowState.Normal;
+            ToTheTrayAndBack(window);
+            Assert.Equal((true, WindowState.Normal, true), (window.IsVisible, window.WindowState, window.TitleBarBorder.IsVisible));
+        });
+
+        private static void ToTheTrayAndBack(MainWindow window)
+        {
+            window.Close();
+            Wait(900);   // longer than the app takes to follow a desktop that ends full screen
+            Assert.False(window.IsVisible);
+            window.RestoreAndActivate();
+            Wait(900);
+        }
+
+        private static void InFullScreen(WindowState before, Action<MainWindow> check) => Run(() =>
+        {
+            App.SetSetting(CloseToTray.SettingName, "1");
+            CloseToTray.Changed(true);   // a test has no desktop to say that it shows icons
+            var window = new MainWindow(Array.Empty<string>()) { Width = 1200, Height = 900, Position = new PixelPoint(10, 20) };
+            try
+            {
+                window.Show();
+                Wait(1500);
+                ActAsDesktop(window);
+                window.WindowState = before;
+                Wait(50);
+                window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
+                Wait(1000);
+                Assert.Equal((WindowState.FullScreen, false), (window.WindowState, window.TitleBarBorder.IsVisible));
+                check(window);
+            }
+            finally
+            {
+                App.SetSetting(CloseToTray.SettingName, "0");
+                CloseToTray.Changed(false);
+                window.Close();
+            }
         });
 
         // In a right-to-left language the theme menu opened off the screen, and the language menu lost half its names.

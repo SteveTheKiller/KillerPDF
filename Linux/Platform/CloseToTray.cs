@@ -22,7 +22,7 @@ internal sealed partial class CloseToTray
     private static KeptTrayIcon? _icon;   // one for all windows
     private bool _exitRequested;
     private WindowState _before;   // the window's state when it was last not minimized
-    private Rect? _normalPlace;   // where a window that hid while it was maximized goes back to once it isn't maximized anymore
+    private Rect? _normalPlace;   // where a window that hid while it was maximized or in full screen goes back to once it is normal again
 
     /// <summary>Whether this desktop shows icons from apps.</summary>
     internal static bool Available { get; private set; }
@@ -106,15 +106,15 @@ internal sealed partial class CloseToTray
 
     internal void Hide()
     {
-        _normalPlace = _before == WindowState.Maximized ? _normalPlace ?? _window.RestoreBounds : null;
+        _normalPlace = _before == WindowState.Normal ? null : _normalPlace ?? _window.RestoreBounds;
         _window.Hide();
     }
 
     /// <summary>The window's state, or the one it comes back in.</summary>
-    internal WindowState State => _normalPlace != null ? WindowState.Maximized : _window.WindowState;
+    internal WindowState State => _normalPlace != null ? _before : _window.WindowState;
 
     /// <summary>Puts the window in its normal place, which the desktop no longer knows once it was hidden. It moves while it is
-    /// hidden, and gets its size back when it stops being maximized.</summary>
+    /// hidden, and gets its size back when it stops being maximized or in full screen.</summary>
     private void TakeNormalPlace()
     {
         if (_normalPlace is not { } normal) return;
@@ -131,9 +131,9 @@ internal sealed partial class CloseToTray
         bool away = !_window.IsVisible;
         if (away)
         {
-            // The desktop forgets the maximizing as the window hides, and reads it again as it appears. The window keeps the size it
-            // hid with: one that asks for its normal size just then is drawn smaller than the desktop makes it.
-            if (_normalPlace != null) _window.WindowState = WindowState.Maximized;
+            // The desktop forgets that the window was maximized or in full screen as it hides, and reads it again as it appears. The
+            // window keeps the size it hid with: one that asks for its normal size just then is drawn smaller than the desktop makes it.
+            if (_normalPlace != null) _window.WindowState = _before;
             _window.Show();
             Restore();
         }

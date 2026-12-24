@@ -114,6 +114,7 @@ public sealed partial class MainWindow
     {
         base.OnPropertyChanged(change);
         if (change.Property == ActualTransparencyLevelProperty && _resizeEdges is not null) DrawWindowEdge();
+        if (change.Property == IsVisibleProperty) FollowDesktopOutOfFullScreen();   // it can have ended full screen just before the window hid
     }
 
     protected override void OnStateChanged(EventArgs e)
