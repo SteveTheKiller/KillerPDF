@@ -37,6 +37,8 @@ namespace KillerPDF.Tests
                 Selected = (startPage, startCaret, endPage, endCaret);
             public (int StartPage, int StartCaret, int EndPage, int EndCaret)? Selection => Selected;
             public void ScrollToPage(int page) => ScrolledTo = page;
+            public Func<int, int?> Turn = _ => null;
+            public int? SpreadTurn(int direction) => Turn(direction);
             public event Action? TextChanged { add { } remove { } }
             public event Action? SelectionChanged { add { } remove { } }
         }
@@ -198,6 +200,27 @@ namespace KillerPDF.Tests
             Assert.True(peer.IsKeyboardFocusable());
             Assert.IsAssignableFrom<IInvokeProvider>(peer.GetPattern(PatternInterface.Invoke)).Invoke();
             Assert.Equal(1, followed);
+        });
+
+        // In Two Page view the keys turn both pages while the page's text has the keyboard (issue 582).
+        [Theory]
+        [InlineData(System.Windows.Input.Key.PageDown, 1, 4, 4)]
+        [InlineData(System.Windows.Input.Key.PageUp, -1, 0, 0)]
+        [InlineData(System.Windows.Input.Key.PageDown, 1, -1, -1)]     // the last spread stays
+        [InlineData(System.Windows.Input.Key.PageDown, 1, null, 3)]    // the other views go one page
+        public void APageKeyGoesWhereTheViewTurns(System.Windows.Input.Key key, int direction, int? turn, int expected) => OnSta(() =>
+        {
+            var source = new FakeSource(["One"], ["Two"], ["Three"], ["Four"], ["Five"], ["Six"])
+                { CurrentPage = 2, Turn = asked => asked == direction ? turn : 99 };
+            var surface = new DocumentSurface { Source = source };
+            // A message-only window takes the keyboard and is never on a screen.
+            using var window = new System.Windows.Interop.HwndSource(
+                new System.Windows.Interop.HwndSourceParameters("keys") { ParentWindow = new IntPtr(-3), WindowStyle = 0 })
+                { RootVisual = surface };
+            Assert.Same(surface, System.Windows.Input.Keyboard.Focus(surface));
+            surface.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, window, 0, key)
+                { RoutedEvent = System.Windows.Input.Keyboard.KeyDownEvent });
+            Assert.Equal(expected, source.ScrolledTo);
         });
 
         private static void OnSta(Action test)

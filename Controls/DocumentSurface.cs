@@ -28,6 +28,9 @@ namespace KillerPDF.Controls
         /// <summary>The current text selection as page carets, or null.</summary>
         (int StartPage, int StartCaret, int EndPage, int EndCaret)? Selection { get; }
         void ScrollToPage(int page);
+        /// <summary>In Two Page view, the first page of the spread that Page Down (1) or Page Up (-1) turns to, or -1 with none left.
+        /// Null in the other views, where those keys go one page.</summary>
+        int? SpreadTurn(int direction) => null;
         void ScrollToCaret(int page, int caret, bool? alignToTop = null) => ScrollToPage(page);
         /// <summary>Raised when the document, its text or the selection changes.</summary>
         event Action? TextChanged;
@@ -125,6 +128,12 @@ namespace KillerPDF.Controls
             bool control = modifiers.HasFlag(ModifierKeys.Control);
             if (!extend && current.StartPosition != current.EndPosition && e.Key is Key.Left or Key.Right)
                 target = e.Key == Key.Left ? current.StartPosition : current.EndPosition;
+            // Both pages of a spread turn, as they do when the keyboard is anywhere else (#582).
+            else if (!extend && e.Key is Key.PageUp or Key.PageDown && source.SpreadTurn(e.Key == Key.PageUp ? -1 : 1) is { } spread)
+            {
+                if (spread < 0) { e.Handled = true; return; }
+                target = new TextPosition(spread, 0);
+            }
             else if (e.Key == Key.Home)
                 target = control ? model.Start : model.Enclosing(caret, ReadingUnit.Line).Start;
             else if (e.Key == Key.End)

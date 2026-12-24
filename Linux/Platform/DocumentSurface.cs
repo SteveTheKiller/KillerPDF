@@ -24,6 +24,9 @@ internal interface IDocumentReadingSource
     void Select(int startPage, int startCaret, int endPage, int endCaret);
     (int StartPage, int StartCaret, int EndPage, int EndCaret)? Selection { get; }
     void ScrollToPage(int page);
+    /// <summary>In Two Page view, the first page of the spread that Page Down (1) or Page Up (-1) turns to, or -1 with none left.
+    /// Null in the other views, where those keys go one page.</summary>
+    int? SpreadTurn(int direction) => null;
     void ScrollToCaret(int page, int caret, bool? alignToTop = null) => ScrollToPage(page);
     event Action? TextChanged;
     event Action? SelectionChanged;
@@ -121,6 +124,12 @@ internal sealed class DocumentSurface : Border
         ReadingUnit unit = e.Key is Key.PageUp or Key.PageDown ? ReadingUnit.Page : e.Key is Key.Up or Key.Down ? ReadingUnit.Line
             : e.Key is Key.Home or Key.End ? ReadingUnit.Character : control ? ReadingUnit.Word : ReadingUnit.Character;
         if (!extend && start != end && e.Key is Key.Left or Key.Right) target = e.Key == Key.Left ? start : end;
+        // Both pages of a spread turn, as they do when the keyboard is anywhere else (#582).
+        else if (!extend && e.Key is Key.PageUp or Key.PageDown && source.SpreadTurn(e.Key == Key.PageUp ? -1 : 1) is { } spread)
+        {
+            if (spread < 0) { e.Handled = true; return; }
+            target = new TextPosition(spread, 0);
+        }
         else if (e.Key == Key.Home) target = control ? model.Start : model.Enclosing(caret, ReadingUnit.Line).Start;
         else if (e.Key == Key.End)
         {

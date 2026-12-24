@@ -291,6 +291,8 @@ namespace KillerPDF.Controls
                 if (page >= 0 && page < PageCount && page != viewer._currentPage) viewer.NavigateToPageExt(page);
             }
 
+            public int? SpreadTurn(int direction) => viewer._viewMode == ViewMode.TwoPage ? viewer.PageStepTarget(direction) : null;
+
             public void ScrollToCaret(int page, int caret, bool? alignToTop = null)
             {
                 if (page < 0 || page >= PageCount) return;
