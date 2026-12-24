@@ -2039,16 +2039,15 @@ namespace KillerPDF
             }
         }
 
-        // iconPath: which install location to drop it in. Parameterized for the machine-wide
-        // install, which writes into Program Files rather than the per-user folder.
+        // iconPath: which install location to drop it in, under the name the icon has inside the program.
+        // Parameterized for the machine-wide install, which writes into Program Files rather than the per-user folder.
         private static void ExtractFileIcon(string iconPath)
         {
             try
             {
                 var asm = Assembly.GetExecutingAssembly();
                 var rn  = Array.Find(asm.GetManifestResourceNames(),
-                    n => n.Contains("pdf-file", StringComparison.OrdinalIgnoreCase)
-                         && n.EndsWith(".ico", StringComparison.OrdinalIgnoreCase));
+                    n => n.EndsWith("." + Path.GetFileName(iconPath), StringComparison.OrdinalIgnoreCase));
                 if (rn == null) return; // dev build running from bin/ without the embedded icon
 
                 using var rs = asm.GetManifestResourceStream(rn)!;
@@ -2062,15 +2061,10 @@ namespace KillerPDF
         /// Register KillerPDF under either HKCU for a per-user install or HKLM for a machine-wide
         /// install. This advertises the handler without changing any user's chosen PDF default.
         /// </summary>
-        private static void RegisterFileHandler(RegistryKey root, string exePath, string iconPath, bool machine)
+        private static void RegisterFileHandler(RegistryKey root, string exePath, bool machine)
         {
-            // Prefer the dedicated PDF file icon; fall back to the app icon if extraction didn't run
-            string iconRef = File.Exists(iconPath)
-                ? $"\"{iconPath}\",0"
-                : $"{exePath},0";
-
             // The image verb's label is plain registry text, written in the user's language.
-            Services.FileAssociationRegistry.Register(root, exePath, iconRef, AppName,
+            Services.FileAssociationRegistry.Register(root, exePath, AppName,
                 Services.ProtocolRegistrar.Scheme,
                 InstallLanguageText("Str_Shell_SaveAsKillerPdf", Services.FileAssociationRegistry.ImageVerbEnglishLabel),
                 // #513's command handler is HKLM only: elevated callers never read per-user COM classes.
@@ -2158,7 +2152,6 @@ namespace KillerPDF
                 ?? throw new InvalidOperationException("The installed application path is unavailable."));
             string installDirectory = Path.GetDirectoryName(exePath)
                 ?? throw new InvalidOperationException("The installed application folder is unavailable.");
-            string iconPath = Path.Combine(installDirectory, "pdf-file.ico");
             string startMenuShortcut = machine ? MachineStartMenuLnk : StartMenuLnk;
             RegistryKey registryRoot = machine ? Registry.LocalMachine : Registry.CurrentUser;
 
@@ -2201,8 +2194,12 @@ namespace KillerPDF
                 catch (Exception ex) when (ex is not OutOfMemoryException) { desktopProblem = ex.Message; }
             }
 
-            if (!File.Exists(iconPath)) ExtractFileIcon(iconPath);
-            RegisterFileHandler(registryRoot, exePath, iconPath, machine);
+            foreach (var type in Services.FileAssociationRegistry.Types)
+            {
+                string iconPath = Path.Combine(installDirectory, type.IconFile);
+                if (!File.Exists(iconPath)) ExtractFileIcon(iconPath);
+            }
+            RegisterFileHandler(registryRoot, exePath, machine);
             Services.ProtocolRegistrar.Register(registryRoot, exePath);
             // "killerpdf" from any new terminal runs the command line of this copy.
             Services.CommandLinePath.Register(installDirectory, Path.GetFileName(exePath), machine);

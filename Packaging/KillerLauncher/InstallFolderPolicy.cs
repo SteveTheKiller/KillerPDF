@@ -19,7 +19,8 @@ namespace KillerLauncher
         {
             foreach (string own in defaultFolders)
                 if (string.Equals(folder, own, StringComparison.OrdinalIgnoreCase))
-                    return new HashSet<string>(StringComparer.OrdinalIgnoreCase) { OldExecutable, executable, "pdf-file.ico" };
+                    return new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                        { OldExecutable, executable, "pdf-file.ico", "epub-file.ico", "djvu-file.ico" };
             return null;
         }
 

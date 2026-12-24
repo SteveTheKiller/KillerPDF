@@ -1,3 +1,4 @@
+using System.IO;
 using Microsoft.Win32;
 
 namespace KillerPDF.Services;
@@ -8,16 +9,16 @@ namespace KillerPDF.Services;
 /// </summary>
 internal static class FileAssociationRegistry
 {
-    /// <summary>A file type KillerPDF advertises, with the ProgID that opens it.</summary>
-    internal sealed record FileType(string Extension, string ProgId, string Description);
+    /// <summary>A file type KillerPDF advertises, with the ProgID that opens it and the file its icon is in.</summary>
+    internal sealed record FileType(string Extension, string ProgId, string Description, string IconFile);
 
     /// <summary>The file types KillerPDF opens.</summary>
     internal static readonly IReadOnlyList<FileType> Types =
     [
-        new(".pdf", "KillerPDF.pdf", "PDF Document"),
-        new(".epub", "KillerPDF.epub", "EPUB Book"),
-        new(".djvu", "KillerPDF.djvu", "DjVu Document"),
-        new(".djv", "KillerPDF.djvu", "DjVu Document")
+        new(".pdf", "KillerPDF.pdf", "PDF Document", "pdf-file.ico"),
+        new(".epub", "KillerPDF.epub", "EPUB Book", "epub-file.ico"),
+        new(".djvu", "KillerPDF.djvu", "DjVu Document", "djvu-file.ico"),
+        new(".djv", "KillerPDF.djvu", "DjVu Document", "djvu-file.ico")
     ];
 
     /// <summary>The ProgID that lists KillerPDF under Open with for images (#480). It opens them as a new PDF.</summary>
@@ -30,13 +31,13 @@ internal static class FileAssociationRegistry
     internal const string ImageVerbEnglishLabel = "Save as KillerPDF";
 
     /// <summary>Registers every type under <paramref name="root"/> (HKCU or HKLM, or a test key).</summary>
-    /// <param name="pdfIconReference">The icon for PDF documents; other types use the app icon.</param>
+    /// <param name="exePath">The installed program. The icon files are beside it.</param>
     /// <param name="imageVerbLabel">The menu text of the Save as KillerPDF verb on images.</param>
     /// <param name="commandHandler">Whether the open verb starts KillerPDF's command handler (#513). Only a
     /// machine install passes true: an elevated caller ignores per-user COM classes, so a per-user handler
     /// would fail there with "Class not registered" and open nothing.</param>
-    internal static void Register(RegistryKey root, string exePath, string pdfIconReference,
-        string appName, string urlScheme, string imageVerbLabel = ImageVerbEnglishLabel, bool commandHandler = false)
+    internal static void Register(RegistryKey root, string exePath, string appName, string urlScheme,
+        string imageVerbLabel = ImageVerbEnglishLabel, bool commandHandler = false)
     {
         string command = $"\"{exePath}\" \"%1\"";
         if (commandHandler) RegisterExplorerOpen(root, exePath);
@@ -46,7 +47,7 @@ internal static class FileAssociationRegistry
             using (var k = root.CreateSubKey(@"Software\Classes\" + type.ProgId))
                 k.SetValue("", type.Description);
             using (var k = root.CreateSubKey(@"Software\Classes\" + type.ProgId + @"\DefaultIcon"))
-                k.SetValue("", type.Extension == ".pdf" ? pdfIconReference : $"{exePath},0");
+                k.SetValue("", IconReference(exePath, type.IconFile));
             RegisterOpenVerb(root, @"Software\Classes\" + type.ProgId, command, commandHandler);
             if (type.Extension == ".pdf") RegisterPrintVerbs(root, @"Software\Classes\" + type.ProgId, exePath, pdfOnly: false);
             // Adds KillerPDF to the extension's Open with list.
@@ -88,6 +89,13 @@ internal static class FileAssociationRegistry
 
         using (var k = root.CreateSubKey(@"Software\RegisteredApplications"))
             k.SetValue(appName, @"Software\KillerPDF\Capabilities");
+    }
+
+    // The program's own icon stands in for a file that is missing.
+    private static string IconReference(string exePath, string iconFile)
+    {
+        string icon = Path.Combine(Path.GetDirectoryName(exePath) ?? "", iconFile);
+        return File.Exists(icon) ? $"\"{icon}\",0" : $"{exePath},0";
     }
 
     // Images only gain choices: KillerPDF joins their Open with list and their right-click menu, and the

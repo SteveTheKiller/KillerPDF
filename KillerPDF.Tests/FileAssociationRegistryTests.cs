@@ -1,3 +1,4 @@
+using System.IO;
 using KillerPDF.Services;
 using Microsoft.Win32;
 using Xunit;
@@ -20,7 +21,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     [InlineData(".djv", "KillerPDF.djvu")]
     public void RegisteredTypesOpenInKillerPdfFromOpenWithAndDefaultApps(string extension, string progId)
     {
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf");
 
         using (var openWith = _root.OpenSubKey(@"Software\Classes\" + extension + @"\OpenWithProgids"))
             Assert.Contains(progId, openWith!.GetValueNames());
@@ -32,13 +33,44 @@ public sealed class FileAssociationRegistryTests : IDisposable
             Assert.Equal(progId, capabilities!.GetValue(extension));
     }
 
+    // Each kind of document has a picture of its own, in a file beside the program. A kind whose file is missing shows
+    // the program's icon, and so do images, which have no picture.
+    [Theory]
+    [InlineData("KillerPDF.pdf", "pdf-file.ico")]
+    [InlineData("KillerPDF.epub", "epub-file.ico")]
+    [InlineData("KillerPDF.djvu", "djvu-file.ico")]
+    public void EachKindOfDocumentShowsItsOwnIcon(string progId, string icon)
+    {
+        string folder = Directory.CreateTempSubdirectory("kp-file-icons").FullName;
+        try
+        {
+            string exe = Path.Combine(folder, "KillerPDF.App.exe");
+            File.WriteAllText(Path.Combine(folder, icon), "");
+
+            FileAssociationRegistry.Register(_root, exe, "KillerPDF", "killerpdf");
+
+            foreach (string kind in new[] { "KillerPDF.pdf", "KillerPDF.epub", "KillerPDF.djvu", "KillerPDF.image" })
+                using (var shown = _root.OpenSubKey(@"Software\Classes\" + kind + @"\DefaultIcon"))
+                    Assert.Equal(kind == progId ? "\"" + Path.Combine(folder, icon) + "\",0" : exe + ",0", shown!.GetValue(""));
+        }
+        finally { Directory.Delete(folder, recursive: true); }
+    }
+
+    // An installed copy writes a missing icon file from the one inside the program.
+    [Theory]
+    [InlineData("pdf-file.ico")]
+    [InlineData("epub-file.ico")]
+    [InlineData("djvu-file.ico")]
+    public void TheProgramCarriesEveryDocumentIcon(string icon)
+        => Assert.Contains("<EmbeddedResource Include=\"Resources\\" + icon + "\" />", ShellSource.Read("KillerPDF.csproj"));
+
     // Windows asks the file type's shell verbs how to print: right-click Print, Start-Process -Verb Print and mail
     // clients printing an attachment use "print", and a print to a named printer uses "printto" with the printer as %2.
     // Both run KillerPDF's own headless print, which reads PDFs only.
     [Fact]
     public void PdfDocumentsPrintThroughKillerPdfFromTheShell()
     {
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf");
 
         using (var print = _root.OpenSubKey(@"Software\Classes\KillerPDF.pdf\shell\print\command"))
             Assert.Equal("\"" + Exe + "\" --print \"%1\" --shell", print?.GetValue(""));
@@ -54,7 +86,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     [InlineData("KillerPDF.App.exe")]
     public void ApplicationPrintVerbsApplyToPdfFilesOnly(string application)
     {
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf");
 
         string shell = @"Software\Classes\Applications\" + application + @"\shell\";
         foreach (string verb in new[] { "print", "printto" })
@@ -73,7 +105,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     [InlineData("KillerPDF.djvu")]
     public void BooksHaveNoPrintVerb(string progId)
     {
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf");
 
         Assert.Null(_root.OpenSubKey(@"Software\Classes\" + progId + @"\shell\print"));
         Assert.Null(_root.OpenSubKey(@"Software\Classes\" + progId + @"\shell\printto"));
@@ -84,7 +116,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     {
         using (var other = _root.CreateSubKey(@"Software\Classes\.epub\OpenWithProgids"))
             other.SetValue("OtherReader.epub", Array.Empty<byte>(), RegistryValueKind.None);
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf");
 
         FileAssociationRegistry.Unregister(_root, "KillerPDF");
 
@@ -105,7 +137,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     [InlineData(@"Software\Classes\Applications\KillerPDF.App.exe")]
     public void OpeningFromExplorerGoesThroughTheCommandHandler(string classKey)
     {
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf", commandHandler: true);
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf", commandHandler: true);
 
         using (var open = _root.OpenSubKey(classKey + @"\shell\open"))
             Assert.Equal("Player", open!.GetValue("MultiSelectModel"));
@@ -129,9 +161,9 @@ public sealed class FileAssociationRegistryTests : IDisposable
     [InlineData(@"Software\Classes\Applications\KillerPDF.App.exe")]
     public void APerUserCopyOpensThroughTheCommandLine(string classKey)
     {
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf", commandHandler: true);
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf", commandHandler: true);
 
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf");
 
         using (var command = _root.OpenSubKey(classKey + @"\shell\open\command"))
         {
@@ -149,7 +181,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     {
         using (var shared = _root.CreateSubKey(@"Software\Classes\.pdf\OpenWithProgids"))
             shared.SetValue("Other.pdf", Array.Empty<byte>(), RegistryValueKind.None);
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf");
 
         FileAssociationRegistry.Unregister(_root, "KillerPDF");
 
@@ -170,7 +202,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     [Fact]
     public void UnregisterRemovesTheCommandHandler()
     {
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf", commandHandler: true);
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf", commandHandler: true);
 
         FileAssociationRegistry.Unregister(_root, "KillerPDF");
 
@@ -188,7 +220,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     {
         using (var type = _root.CreateSubKey(@"Software\Classes\" + extension))
             type.SetValue("", "OtherViewer.image");
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf");
 
         using (var type = _root.OpenSubKey(@"Software\Classes\" + extension))
             Assert.Equal("OtherViewer.image", type!.GetValue(""));
@@ -210,7 +242,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     [MemberData(nameof(ImageExtensions))]
     public void ImagesHaveASaveAsKillerPdfVerb(string extension)
     {
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf", "Als KillerPDF speichern");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf", "Als KillerPDF speichern");
 
         using var verb = _root.OpenSubKey(@"Software\Classes\SystemFileAssociations\" + extension + @"\shell\KillerPDF.ImagesToPdf");
         Assert.Equal("Als KillerPDF speichern", verb!.GetValue("MUIVerb"));
@@ -223,7 +255,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     [Fact]
     public void SaveAsKillerPdfHasAnEnglishLabelByDefault()
     {
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf");
 
         using var verb = _root.OpenSubKey(@"Software\Classes\SystemFileAssociations\.png\shell\KillerPDF.ImagesToPdf");
         Assert.Equal("Save as KillerPDF", verb!.GetValue("MUIVerb"));
@@ -236,7 +268,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
             other.SetValue("OtherViewer.jpg", Array.Empty<byte>(), RegistryValueKind.None);
         using (var other = _root.CreateSubKey(@"Software\Classes\SystemFileAssociations\.jpg\shell\OtherEdit\command"))
             other.SetValue("", "other.exe \"%1\"");
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf");
 
         FileAssociationRegistry.Unregister(_root, "KillerPDF");
 
@@ -256,7 +288,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     [Fact]
     public void UnregisterLeavesNoImageKeyOnAFreshRoot()
     {
-        FileAssociationRegistry.Register(_root, Exe, "\"pdf.ico\",0", "KillerPDF", "killerpdf");
+        FileAssociationRegistry.Register(_root, Exe, "KillerPDF", "killerpdf");
 
         FileAssociationRegistry.Unregister(_root, "KillerPDF");
 

@@ -49,6 +49,7 @@ public sealed class InstallFolderPolicyTests : IDisposable
     // 1.7 was one file with no list, and an uninstall leaves the user's own files behind without one.
     [Theory]
     [InlineData("KillerPDF.exe", "pdf-file.ico")]
+    [InlineData("KillerPDF.exe", "pdf-file.ico", "epub-file.ico", "djvu-file.ico")]
     [InlineData("KillerPDF.exe", "pdf-file.ico", "notes.txt")]
     [InlineData("notes.txt")]
     public void TheDefaultFolderIsTakenWithoutAList(params string[] files)

@@ -32,6 +32,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Changed
 
 - In the Hand tool, a click follows links, fills in forms and picks marks, and a double-click copies a word, so it works for reading without changing tools. App Settings chooses whether PDFs open with Select or Hand (#574).
+- The app icon is redrawn as a redacted page in a signed folder. On Windows, PDFs, EPUB books and DjVu documents that open with KillerPDF have new icons of their own.
 - On Linux, scrolling follows KDE's wheel setting, drags start at the distance set on the desktop, and long tab titles stay still when the desktop has animations off. The tray menu has pictures, and the KillerPDF name has the same raised lettering as on Windows.
 - German wording is clearer in several places (#579) (Thanks @Mr-Update)
 - The Trash Polka theme's name is translated in Arabic, Hebrew, Hindi, Indonesian, Persian and Urdu, and so are the other theme names in Persian.

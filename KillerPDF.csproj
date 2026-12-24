@@ -169,6 +169,8 @@
 	<Resource Include="Resources\open_hand.cur" />
 	<Resource Include="Resources\closed_hand.cur" />
     <EmbeddedResource Include="Resources\pdf-file.ico" />
+    <EmbeddedResource Include="Resources\epub-file.ico" />
+    <EmbeddedResource Include="Resources\djvu-file.ico" />
     <!-- The What's new card reads this version's notes from it (Services/ReleaseNotes.cs). -->
     <EmbeddedResource Include="CHANGELOG.md" LogicalName="CHANGELOG.md" />
   </ItemGroup>
