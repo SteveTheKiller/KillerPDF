@@ -15,6 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Fixed
 
 - On Windows, setup and in-app updates no longer stop with "The requested installation folder is invalid" because of an extra, missing or changed file in KillerPDF's folder: your files stay and damaged KillerPDF files are replaced (#577). Setup also closes a KillerPDF that got stuck without a window, and says why when it can't install for everyone instead of showing only a number like 1618.
+- PDFs from Aspose.Words, such as Vietnamese Word documents, show their words in their own font instead of wrong letters. A font whose table for searching and copying text can't be read still draws the page (#583).
 - Redacting text no longer asks to turn the page into an image because of a plain page background or a table's straight lines, frames and shaded rows, which are cut at the edge of the marked area. When a page still needs an image, the question and the `redact` command name what's in the way, and clearing an area for a stamp on Android asks too instead of failing (#576).
 - An intact signature is no longer called "Invalid" because its certificate isn't trusted, was revoked or isn't valid yet. The signatures panel, the report and the command line say which it is.
 - On Android, touching a radio button in a form picks it. Before, nothing happened.

@@ -10,6 +10,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
+- `PdfToUnicodeMap` and a font's encoding CMap read one block with as many entries as the whole map may have, 65,536, instead of 2,048. Aspose.Words writes a large table as one block, and its font was replaced with Helvetica (#583).
+- In compatibility recovery, a `/ToUnicode` table that can't be read no longer costs a font whose embedded program can draw. The font goes without the table and says so in its `Diagnostics`.
 - `PdfContentRedaction` cuts level and upright lines and plain rectangles at the edge of a region instead of reporting `Vector`, and measures any shape by where its edges and its pen go instead of the box around it, so a frame or card around a region and a drawing beside it stay as they are. A curve or a slanted edge that comes into a region, a pattern, a soft mask, and a shape a clip ends inside a region still need a page image, and so does a thick line that lies only partly under a region (#576).
 - `PdfOnnxOcrRuntime` turns off the usage reporting that ONNX Runtime has on by default. On Linux and macOS its library sent the reports to Microsoft itself, and on Windows it handed them to the system. Code that uses ONNX Runtime directly, or starts it before the engine does, has to turn it off itself.
 - A signature in a field with a `/Lock` names the catalog as its FieldMDP `/Data`, which ISO 32000 requires.

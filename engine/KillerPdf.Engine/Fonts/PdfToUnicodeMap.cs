@@ -108,6 +108,10 @@ public sealed class PdfToUnicodeMap
         => ParseCore(PdfCMapMetadata.WithoutDictionaries(source, compatibilityRecovery), 65536, simpleFont,
             compatibilityRecovery, inherited, identityFont);
 
+    /// <summary>The operands of one block that holds every mapping a map may have, at three for each range. Aspose.Words writes
+    /// a whole table as one block (issue 583).</summary>
+    internal static int BlockOperands(int maximumMappings) => (int)Math.Clamp(maximumMappings * 3L, 4096, int.MaxValue);
+
     private static PdfToUnicodeMap ParseCore(ReadOnlyMemory<byte> source, int maximumMappings,
         bool simpleFont, bool compatibilityRecovery = false, PdfToUnicodeMap? inherited = null,
         bool identityFont = false)
@@ -124,7 +128,7 @@ public sealed class PdfToUnicodeMap
         var localMappings = new HashSet<(uint Code, int Length)>();
         string? block = null;
         int count = 0;
-        foreach (var instruction in PdfContentStreamReader.Read(source))
+        foreach (var instruction in PdfContentStreamReader.Read(source, maximumOperands: BlockOperands(maximumMappings)))
         {
             string op = instruction.Operator;
             var operands = instruction.Operands;

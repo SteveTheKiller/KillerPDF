@@ -1098,9 +1098,10 @@ public sealed class PdfFontResourceReaderTests
     [InlineData(")", true, true)]
     [InlineData("\u0080)", true, true)]
     [InlineData(")", false, false)]
-    [InlineData("1 beginbfchar <0001> ) endbfchar", true, false)]
-    [InlineData("1 begincodespacerange <0000> ) endcodespacerange", true, false)]
-    public void UnreadableUnicodeMapRecoveryRequiresEmbeddedIdentityFont(
+    [InlineData("1 beginbfchar <0001> ) endbfchar", true, true)]
+    [InlineData("1 begincodespacerange <0000> ) endcodespacerange", true, true)]
+    [InlineData("1 beginbfchar <0001> ) endbfchar", false, false)]
+    public void UnreadableUnicodeMapRecoveryRequiresAnEmbeddedFont(
         string map, bool embedded, bool recoverable)
     {
         var descriptor = embedded

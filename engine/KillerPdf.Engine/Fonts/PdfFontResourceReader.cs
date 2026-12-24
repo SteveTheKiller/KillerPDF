@@ -220,13 +220,12 @@ public static class PdfFontResourceReader
                 }
             }
 
-            PdfToUnicodeMap unicode = Get(font, "ToUnicode") is PdfStream unicodeStream
-                ? ReadToUnicode(unicodeStream, !composite,
-                    document.UsesCompatibilityRecovery && composite && embeddedData is not null
-                    && embedded is { HasUnicodeCharacterMap: true }
-                    && encodingName is "Identity-H" or "Identity-V",
-                    composite && encodingName is "Identity-H" or "Identity-V")
-                : encodingSpaces ?? PdfToUnicodeMap.Create(simpleText, codeLength);
+            // The table only says what the text is. One that can't be read must not cost an embedded font that can draw.
+            bool drawsWithoutUnicode = embeddedData is not null && (embedded is not null || cff is not null) || type1 is not null;
+            PdfToUnicodeMap unicode = (Get(font, "ToUnicode") is PdfStream unicodeStream
+                    ? ReadToUnicode(unicodeStream, !composite, document.UsesCompatibilityRecovery && drawsWithoutUnicode,
+                        composite && encodingName is "Identity-H" or "Identity-V") : null)
+                ?? encodingSpaces ?? PdfToUnicodeMap.Create(simpleText, codeLength);
             string? UnicodeText(uint code) => unicode.Lookup(code, codeLength)
                 ?? Enumerable.Range(1, 4).Where(length => length != codeLength)
                     .Select(length => unicode.Lookup(code, length))
@@ -598,23 +597,29 @@ public static class PdfFontResourceReader
             catch (FormatException) { return null; }
         }
 
-        private PdfToUnicodeMap ReadToUnicode(PdfStream stream, bool simpleFont, bool allowUnreadableMap,
+        /// <summary>The font's Unicode table, or null for one that can't be read when the font is allowed to go without it.</summary>
+        private PdfToUnicodeMap? ReadToUnicode(PdfStream stream, bool simpleFont, bool allowUnreadableMap,
             bool identityFont)
         {
             var seen = new HashSet<PdfStream>(ReferenceEqualityComparer.Instance);
-            return ReadToUnicode(stream, simpleFont, seen, 0, allowUnreadableMap, identityFont);
+            try { return ReadToUnicode(stream, simpleFont, seen, 0, identityFont); }
+            catch (Exception error) when (allowUnreadableMap
+                && error is FormatException or NotSupportedException or KillerPdf.Engine.Filters.PdfFilterException)
+            {
+                _ignoredUnicodeMap = true;
+                return null;
+            }
         }
 
         private PdfToUnicodeMap ReadToUnicode(PdfStream stream, bool simpleFont,
-            HashSet<PdfStream> seen, int depth, bool allowUnreadableMap = false, bool identityFont = false)
+            HashSet<PdfStream> seen, int depth, bool identityFont)
         {
             if (depth >= 32 || !seen.Add(stream))
                 throw new FormatException("ToUnicode map inheritance cycle.");
             PdfToUnicodeMap? inherited = Get(stream.Dictionary, "UseCMap") switch
             {
                 null => null,
-                PdfStream baseStream => ReadToUnicode(baseStream, simpleFont, seen, depth + 1,
-                    identityFont: identityFont),
+                PdfStream baseStream => ReadToUnicode(baseStream, simpleFont, seen, depth + 1, identityFont),
                 PdfName name => PdfPredefinedCMaps.FindUnicodeMap(name.ValueAsLatin1())
                     ?? throw new NotSupportedException(
                         $"Inherited ToUnicode map /{name.ValueAsLatin1()} is not supported."),
@@ -630,20 +635,8 @@ public static class PdfFontResourceReader
                 ]), decoded);
                 decoded = PdfStreamDecoder.Decode(compressed, 32 * 1024 * 1024);
             }
-            PdfToUnicodeMap map;
-            try
-            {
-                map = PdfToUnicodeMap.ParseFont(decoded, simpleFont,
-                    document.UsesCompatibilityRecovery, inherited, identityFont);
-            }
-            catch (KillerPdf.Engine.Syntax.PdfSyntaxException) when (allowUnreadableMap
-                && inherited is null && decoded.AsSpan().IndexOf("begin"u8) < 0
-                && decoded.AsSpan().IndexOf("end"u8) < 0
-                && decoded.AsSpan().IndexOf("usecmap"u8) < 0)
-            {
-                _ignoredUnicodeMap = true;
-                map = PdfToUnicodeMap.Create(new Dictionary<uint, string>(), 2);
-            }
+            PdfToUnicodeMap map = PdfToUnicodeMap.ParseFont(decoded, simpleFont,
+                document.UsesCompatibilityRecovery, inherited, identityFont);
             seen.Remove(stream);
             return map;
         }
@@ -803,7 +796,8 @@ public static class PdfFontResourceReader
         bool vertical = inherited?.Vertical ?? false;
         PdfPredefinedCMaps? baseMap = inherited?.Base;
         foreach (var instruction in PdfContentStreamReader.Read(
-            PdfCMapMetadata.WithoutDictionaries(data, compatibilityRecovery)))
+            PdfCMapMetadata.WithoutDictionaries(data, compatibilityRecovery),
+            maximumOperands: PdfToUnicodeMap.BlockOperands(65536)))
         {
             var values = instruction.Operands;
             if (instruction.Operator == "usecmap")
