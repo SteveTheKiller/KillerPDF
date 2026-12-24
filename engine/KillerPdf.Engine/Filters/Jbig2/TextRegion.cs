@@ -1,6 +1,5 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
-#nullable disable
 
 namespace KillerPdf.Engine.Filters.Jbig2
 {
@@ -13,7 +12,10 @@ namespace KillerPdf.Engine.Filters.Jbig2
     /// </summary>
     internal sealed class TextRegion : IRegion
     {
-        private SubInputStream subInputStream;
+        private readonly SubInputStream subInputStream;
+
+        // The segments this region refers to. Empty for one that a symbol dictionary sets up.
+        private readonly SegmentHeader[] rtSegments;
 
         // Text region segment flags, 7.4.3.1.1
         private short sbrTemplate;
@@ -37,8 +39,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
         private short sbHuffFS;
 
         // Text region refinement AT flags, 7.4.3.1.3
-        private short[] sbrATX;
-        private short[] sbrATY;
+        private short[] sbrATX = [];
+        private short[] sbrATY = [];
 
         // Number of symbol instances, 7.4.3.1.4
         private long amountOfSymbolInstances;
@@ -48,57 +50,65 @@ namespace KillerPdf.Engine.Filters.Jbig2
         private int sbStrips;
         private int amountOfSymbols;
 
-        private Jbig2Bitmap regionBitmap;
         private List<Jbig2Bitmap> symbols = [];
 
-        private ArithmeticDecoder arithmeticDecoder;
-        private ArithmeticIntegerDecoder integerDecoder;
-        private GenericRefinementRegion genericRefinementRegion;
+        // Only set where they are used: a Huffman coded region has no arithmetic decoder, for example
+        private ArithmeticDecoder? arithmeticDecoder;
+        private ArithmeticIntegerDecoder? integerDecoder;
+        private GenericRefinementRegion? genericRefinementRegion;
 
-        private CX cxIADT;
-        private CX cxIAFS;
-        private CX cxIADS;
-        private CX cxIAIT;
-        private CX cxIARI;
-        private CX cxIARDW;
-        private CX cxIARDH;
-        private CX cxIAID;
-        private CX cxIARDX;
-        private CX cxIARDY;
-        private CX cx;
+        private CX? cxIADT;
+        private CX? cxIAFS;
+        private CX? cxIADS;
+        private CX? cxIAIT;
+        private CX? cxIARI;
+        private CX? cxIARDW;
+        private CX? cxIARDH;
+        private CX? cxIAID;
+        private CX? cxIARDX;
+        private CX? cxIARDY;
+        private CX? cx;
 
         // codeTable including a code to each symbol used in that region
         private int symbolCodeLength;
-        private FixedSizeTable symbolCodeTable;
-        private SegmentHeader segmentHeader;
+        private FixedSizeTable? symbolCodeTable;
 
         // User-supplied tables
-        private HuffmanTable fsTable;
-        private HuffmanTable dsTable;
-        private HuffmanTable table;
-        private HuffmanTable rdwTable;
-        private HuffmanTable rdhTable;
-        private HuffmanTable rdxTable;
-        private HuffmanTable rdyTable;
-        private HuffmanTable rSizeTable;
+        private HuffmanTable? fsTable;
+        private HuffmanTable? dsTable;
+        private HuffmanTable? table;
+        private HuffmanTable? rdwTable;
+        private HuffmanTable? rdhTable;
+        private HuffmanTable? rdxTable;
+        private HuffmanTable? rdyTable;
+        private HuffmanTable? rSizeTable;
 
         // Region segment information field, 7.4.1
-        public RegionSegmentInformation RegionInfo { get; private set; }
+        public RegionSegmentInformation RegionInfo { get; } = new();
 
-        public TextRegion()
+        /// <summary>A region that a symbol dictionary sets up with <see cref="SetContexts"/> and <see cref="SetParameters"/>.</summary>
+        public TextRegion(SubInputStream subInputStream)
+            : this(subInputStream, [])
         {
         }
 
-        public TextRegion(SubInputStream subInputStream, SegmentHeader segmentHeader)
+        private TextRegion(SubInputStream subInputStream, SegmentHeader[] rtSegments)
         {
             this.subInputStream = subInputStream;
-            RegionInfo = new RegionSegmentInformation(subInputStream);
-            this.segmentHeader = segmentHeader;
+            this.rtSegments = rtSegments;
+        }
+
+        /// <summary>The region of a segment of its own, with its header read.</summary>
+        internal static TextRegion Read(SubInputStream data, SegmentHeader header)
+        {
+            var region = new TextRegion(data, header.RtSegments);
+            region.ParseHeader();
+            return region;
         }
 
         private void ParseHeader()
         {
-            RegionInfo.ParseHeader();
+            RegionInfo.ParseHeader(subInputStream);
 
             ReadRegionFlags();
 
@@ -226,7 +236,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
         private void GetSymbols()
         {
-            if (segmentHeader.RtSegments != null)
+            if (rtSegments.Length > 0)
             {
                 InitSymbols();
             }
@@ -276,8 +286,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 SetCodingStatistics();
             }
 
-            CreateRegionBitmap();
-            DecodeSymbolInstances();
+            Jbig2Bitmap regionBitmap = CreateRegionBitmap();
+            DecodeSymbolInstances(regionBitmap);
 
             // 4)
             return regionBitmap;
@@ -310,16 +320,26 @@ namespace KillerPdf.Engine.Filters.Jbig2
             integerDecoder ??= new ArithmeticIntegerDecoder(arithmeticDecoder);
         }
 
-        private void CreateRegionBitmap()
+        private Jbig2Bitmap CreateRegionBitmap()
         {
             // 6.4.5
-            regionBitmap = new Jbig2Bitmap(RegionInfo.BitmapWidth, RegionInfo.BitmapHeight);
+            Jbig2Bitmap regionBitmap =new Jbig2Bitmap(RegionInfo.BitmapWidth, RegionInfo.BitmapHeight);
 
             // 1)
             if (defaultPixel != 0)
             {
                 regionBitmap.ByteArray.AsSpan().Fill(0xff);
             }
+
+            return regionBitmap;
+        }
+
+        /// <summary>Reads one number with the statistics that <see cref="SetCodingStatistics"/> has made ready.</summary>
+        private long DecodeInteger(CX? context)
+        {
+            return integerDecoder is not null && context is not null
+                ? integerDecoder.Decode(context)
+                : throw new Jbig2Exception("The JBIG2 text region has no arithmetic decoder.");
         }
 
         private long DecodeStripT()
@@ -356,13 +376,13 @@ namespace KillerPdf.Engine.Filters.Jbig2
             }
             else
             {
-                stripT = integerDecoder.Decode(cxIADT);
+                stripT = DecodeInteger(cxIADT);
             }
 
             return stripT * -sbStrips;
         }
 
-        private void DecodeSymbolInstances()
+        private void DecodeSymbolInstances(Jbig2Bitmap regionBitmap)
         {
             long stripT = DecodeStripT();
 
@@ -425,7 +445,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     Jbig2Bitmap ib = DecodeIb(r, id);
 
                     // vi)
-                    Blit(ib, t);
+                    Blit(ib, t, regionBitmap);
 
                     instanceCounter++;
                 }
@@ -441,7 +461,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
             {
                 if (sbHuffDT == 3)
                 {
-                    dT = table.Decode(subInputStream);
+                    // DecodeStripT has read the table by now.
+                    dT = (table ?? throw MissingTable()).Decode(subInputStream);
                 }
                 else
                 {
@@ -450,7 +471,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             }
             else
             {
-                dT = integerDecoder.Decode(cxIADT);
+                dT = DecodeInteger(cxIADT);
             }
 
             return dT * sbStrips;
@@ -469,7 +490,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return StandardTables.GetTable(6 + sbHuffFS).Decode(subInputStream);
             }
 
-            return integerDecoder.Decode(cxIAFS);
+            return DecodeInteger(cxIAFS);
         }
 
         private long DecodeIdS()
@@ -495,7 +516,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return StandardTables.GetTable(8 + sbHuffDS).Decode(subInputStream);
             }
 
-            return integerDecoder.Decode(cxIADS);
+            return DecodeInteger(cxIADS);
         }
 
         private long DecodeCurrentT()
@@ -507,7 +528,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     return subInputStream.ReadBits(logSBStrips);
                 }
 
-                return integerDecoder.Decode(cxIAIT);
+                return DecodeInteger(cxIAIT);
             }
 
             return 0;
@@ -525,7 +546,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return symbolCodeTable.Decode(subInputStream);
             }
 
-            return integerDecoder.DecodeIAID(cxIAID, symbolCodeLength);
+            return integerDecoder is not null && cxIAID is not null
+                ? integerDecoder.DecodeIAID(cxIAID, symbolCodeLength)
+                : throw new Jbig2Exception("The JBIG2 text region has no arithmetic decoder.");
         }
 
         private long DecodeRI()
@@ -537,7 +560,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     return subInputStream.ReadBit();
                 }
 
-                return integerDecoder.Decode(cxIARI);
+                return DecodeInteger(cxIARI);
             }
 
             return 0;
@@ -632,7 +655,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return StandardTables.GetTable(14 + sbHuffRDWidth).Decode(subInputStream);
             }
 
-            return integerDecoder.Decode(cxIARDW);
+            return DecodeInteger(cxIARDW);
         }
 
         private long DecodeRdh()
@@ -673,7 +696,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return StandardTables.GetTable(14 + sbHuffRDHeight).Decode(subInputStream);
             }
 
-            return integerDecoder.Decode(cxIARDH);
+            return DecodeInteger(cxIARDH);
         }
 
         private long DecodeRdx()
@@ -719,7 +742,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return StandardTables.GetTable(14 + sbHuffRDX).Decode(subInputStream);
             }
 
-            return integerDecoder.Decode(cxIARDX);
+            return DecodeInteger(cxIARDX);
         }
 
         private long DecodeRdy()
@@ -769,7 +792,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return StandardTables.GetTable(14 + sbHuffRDY).Decode(subInputStream);
             }
 
-            return integerDecoder.Decode(cxIARDY);
+            return DecodeInteger(cxIARDY);
         }
 
         private long DecodeSymInRefSize()
@@ -824,7 +847,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             return rSizeTable.Decode(subInputStream);
         }
 
-        private void Blit(Jbig2Bitmap ib, long t)
+        private void Blit(Jbig2Bitmap ib, long t, Jbig2Bitmap regionBitmap)
         {
             if (isTransposed == 0 && (referenceCorner == 2 || referenceCorner == 3))
             {
@@ -885,7 +908,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
         private void InitSymbols()
         {
-            foreach (SegmentHeader segment in segmentHeader.RtSegments)
+            foreach (SegmentHeader segment in rtSegments)
             {
                 if (segment.SegmentType == 0)
                 {
@@ -904,7 +927,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         {
             int tableCounter = 0;
 
-            foreach (SegmentHeader referredToSegmentHeader in segmentHeader.RtSegments)
+            foreach (SegmentHeader referredToSegmentHeader in rtSegments)
             {
                 if (referredToSegmentHeader.SegmentType == 53)
                 {
@@ -917,7 +940,12 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     tableCounter++;
                 }
             }
-            return null;
+            throw MissingTable();
+        }
+
+        private static Jbig2Exception MissingTable()
+        {
+            return new Jbig2Exception("The JBIG2 text region uses a Huffman table that the file does not have.");
         }
 
         private void SymbolIDCodeLengths()
@@ -997,15 +1025,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
         }
 
-        public void Init(SegmentHeader header, SubInputStream sis)
-        {
-            segmentHeader = header;
-            subInputStream = sis;
-            RegionInfo = new RegionSegmentInformation(subInputStream);
-            ParseHeader();
-        }
-
-        internal void SetContexts(CX cx, CX cxIADT, CX cxIAFS, CX cxIADS, CX cxIAIT, CX cxIAID,
+        internal void SetContexts(CX? cx, CX cxIADT, CX cxIAFS, CX cxIADS, CX cxIAIT, CX? cxIAID,
                 CX cxIARDW, CX cxIARDH, CX cxIARDX, CX cxIARDY)
         {
             this.cx = cx;
@@ -1023,8 +1043,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
             this.cxIARDY = cxIARDY;
         }
 
-        internal void SetParameters(ArithmeticDecoder arithmeticDecoder,
-                ArithmeticIntegerDecoder iDecoder, bool isHuffmanEncoded, bool sbRefine, int sbw,
+        internal void SetParameters(ArithmeticDecoder? arithmeticDecoder,
+                ArithmeticIntegerDecoder? iDecoder,bool isHuffmanEncoded, bool sbRefine, int sbw,
                 int sbh, long sbNumInstances, int sbStrips, int sbNumSyms, short sbDefaultPixel,
                 short sbCombinationOperator, short transposed, short refCorner, short sbdsOffset,
                 short sbHuffFS, short sbHuffDS, short sbHuffDT, short sbHuffRDWidth,

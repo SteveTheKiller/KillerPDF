@@ -1,6 +1,5 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
-#nullable disable
 
 namespace KillerPdf.Engine.Filters.Jbig2
 {
@@ -9,7 +8,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
     /// </summary>
     internal sealed class Jbig2Bitmap
     {
-        private static readonly System.Threading.AsyncLocal<AllocationBudget> ActiveBudget = new();
+        private static readonly System.Threading.AsyncLocal<AllocationBudget?> ActiveBudget = new();
 
         /// <summary>
         /// The height of the bitmap in pixels.
@@ -70,7 +69,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBitmapBytes);
             ArgumentOutOfRangeException.ThrowIfLessThan(maximumTotalBytes, maximumBitmapBytes);
 
-            AllocationBudget previousBudget = ActiveBudget.Value;
+            AllocationBudget? previousBudget = ActiveBudget.Value;
             long availableTotalBytes = previousBudget is null
                 ? maximumTotalBytes
                 : System.Math.Min(previousBudget.RemainingBytes, maximumTotalBytes);
@@ -82,9 +81,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
             return new AllocationLimitScope(previousBudget, budget);
         }
 
-        private sealed class AllocationLimitScope(Jbig2Bitmap.AllocationBudget previousBudget, Jbig2Bitmap.AllocationBudget budget) : System.IDisposable
+        private sealed class AllocationLimitScope(Jbig2Bitmap.AllocationBudget? previousBudget,Jbig2Bitmap.AllocationBudget budget) : System.IDisposable
         {
-            private readonly AllocationBudget previousBudget = previousBudget;
+            private readonly AllocationBudget? previousBudget = previousBudget;
             private readonly AllocationBudget budget = budget;
             private bool disposed;
 

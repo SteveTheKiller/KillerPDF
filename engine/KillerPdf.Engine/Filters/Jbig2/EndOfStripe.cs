@@ -1,8 +1,6 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
 
-#nullable disable
-
 namespace KillerPdf.Engine.Filters.Jbig2
 {
     /// <summary>
@@ -10,18 +8,11 @@ namespace KillerPdf.Engine.Filters.Jbig2
     /// </summary>
     internal sealed class EndOfStripe : ISegmentData
     {
-        private SubInputStream subInputStream;
-        private int lineNumber;
+        private readonly int lineNumber;
 
-        private void ParseHeader()
+        public EndOfStripe(SubInputStream subInputStream)
         {
             lineNumber = (int)(subInputStream.ReadBits(32) & 0xffffffff);
-        }
-
-        public void Init(SegmentHeader header, SubInputStream sis)
-        {
-            subInputStream = sis;
-            ParseHeader();
         }
 
         public int GetLineNumber()

@@ -1,6 +1,5 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
-#nullable disable
 
 namespace KillerPdf.Engine.Filters.Jbig2
 {
@@ -9,7 +8,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
     /// </summary>
     internal sealed class Table : ISegmentData
     {
-        private SubInputStream subInputStream;
+        private readonly SubInputStream subInputStream;
 
         // Code table flags, B.2.1, page 87
         public int HtOutOfBand { get; private set; }
@@ -46,9 +45,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
             HtHigh = (int)subInputStream.ReadBits(32);
         }
 
-        public void Init(SegmentHeader header, SubInputStream sis)
+        public Table(SubInputStream subInputStream)
         {
-            subInputStream = sis;
+            this.subInputStream = subInputStream;
             ParseHeader();
         }
 

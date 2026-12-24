@@ -1,8 +1,6 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
 
-#nullable disable
-
 namespace KillerPdf.Engine.Filters.Jbig2
 {
     using System;
@@ -14,7 +12,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
     /// </summary>
     internal sealed class SymbolDictionary : IJbigDictionary
     {
-        private SubInputStream subInputStream;
+        private readonly SubInputStream subInputStream;
 
         // Symbol dictionary flags, 7.4.2.1.1
         private short sdrTemplate;
@@ -29,12 +27,12 @@ namespace KillerPdf.Engine.Filters.Jbig2
         private bool isHuffmanEncoded;
 
         // Symbol dictionary AT flags, 7.4.2.1.2
-        private short[] sdATX;
-        private short[] sdATY;
+        private short[] sdATX = [];
+        private short[] sdATY = [];
 
         // Symbol dictionary refinement AT flags, 7.4.2.1.3
-        private short[] sdrATX;
-        private short[] sdrATY;
+        private short[] sdrATX = [];
+        private short[] sdrATY = [];
 
         // Number of exported symbols, 7.4.2.1.4
         private int amountOfExportSymbolss;
@@ -43,50 +41,50 @@ namespace KillerPdf.Engine.Filters.Jbig2
         private int amountOfNewSymbols;
 
         // Further parameters
-        private SegmentHeader segmentHeader;
+        private readonly SegmentHeader segmentHeader;
         private int amountOfImportedSymbolss;
-        private List<Jbig2Bitmap> importSymbols;
+        private readonly List<Jbig2Bitmap> importSymbols = [];
         private int amountOfDecodedSymbols;
-        private Jbig2Bitmap[] newSymbols;
+        private Jbig2Bitmap[] newSymbols = [];
 
         // User-supplied tables
-        private HuffmanTable dhTable;
-        private HuffmanTable dwTable;
-        private HuffmanTable bmSizeTable;
-        private HuffmanTable aggInstTable;
+        private HuffmanTable? dhTable;
+        private HuffmanTable? dwTable;
+        private HuffmanTable? bmSizeTable;
+        private HuffmanTable? aggInstTable;
 
         // Return value of that segment
-        private List<Jbig2Bitmap> exportSymbols;
-        private List<Jbig2Bitmap> sbSymbols;
+        private List<Jbig2Bitmap>? exportSymbols;
 
-        private ArithmeticDecoder arithmeticDecoder;
-        private ArithmeticIntegerDecoder iDecoder;
+        // The imported symbols, and after them the new ones as they are decoded, 6.5.8.2.4
+        private readonly List<Jbig2Bitmap> sbSymbols = [];
 
-        private TextRegion textRegion;
-        private GenericRegion genericRegion;
-        private GenericRefinementRegion genericRefinementRegion;
-        private CX cx;
+        // Only set where they are used: a Huffman coded dictionary has no arithmetic decoder, for example
+        private ArithmeticDecoder? arithmeticDecoder;
+        private ArithmeticIntegerDecoder? iDecoder;
 
-        private CX cxIADH;
-        private CX cxIADW;
-        private CX cxIAAI;
-        private CX cxIAEX;
-        private CX cxIARDX;
-        private CX cxIARDY;
-        private CX cxIADT;
+        private TextRegion? textRegion;
+        private GenericRegion? genericRegion;
+        private GenericRefinementRegion? genericRefinementRegion;
+        private CX? cx;
 
-        internal CX cxIAID;
+        private CX? cxIADH;
+        private CX? cxIADW;
+        private CX? cxIAAI;
+        private CX? cxIAEX;
+        private CX? cxIARDX;
+        private CX? cxIARDY;
+        private CX? cxIADT;
+
+        internal CX? cxIAID;
         private int sbSymCodeLen;
-        private SymbolDictionary lastSymbolDictionary;
-
-        public SymbolDictionary()
-        {
-        }
+        private SymbolDictionary? lastSymbolDictionary;
 
         public SymbolDictionary(SubInputStream subInputStream, SegmentHeader segmentHeader)
         {
             this.subInputStream = subInputStream;
             this.segmentHeader = segmentHeader;
+            ParseHeader();
         }
 
         private void ParseHeader()
@@ -96,24 +94,22 @@ namespace KillerPdf.Engine.Filters.Jbig2
             SetRefinementAtPixels();
             ReadAmountOfExportedSymbols();
             ReadAmountOfNewSymbols();
-            SetInSyms();
+            RetrieveImportSymbols();
+            sbSymbols.AddRange(importSymbols);
 
             bool isContextAvailable = false;
             SegmentHeader[] rtSegments = segmentHeader.RtSegments;
-            if (rtSegments != null)
+            for (int i = rtSegments.Length - 1; i >= 0; i--)
             {
-                for (int i = rtSegments.Length - 1; i >= 0; i--)
+                if (rtSegments[i].SegmentType == 0)
                 {
-                    if (rtSegments[i].SegmentType == 0)
+                    lastSymbolDictionary = (SymbolDictionary)rtSegments[i].GetSegmentData();
+                    if (isCodingContextUsed && lastSymbolDictionary.isCodingContextRetained)
                     {
-                        lastSymbolDictionary = (SymbolDictionary)rtSegments[i].GetSegmentData();
-                        if (isCodingContextUsed && lastSymbolDictionary.isCodingContextRetained)
-                        {
-                            ValidateContextValues(lastSymbolDictionary);
-                            isContextAvailable = true;
-                        }
-                        break;
+                        ValidateContextValues(lastSymbolDictionary);
+                        isContextAvailable = true;
                     }
+                    break;
                 }
             }
 
@@ -227,21 +223,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
             amountOfNewSymbols = (int)subInputStream.ReadBits(32);
         }
 
-        private void SetInSyms()
+        private static CX AdoptRetainedCodingContexts(SymbolDictionary? sd)
         {
-            if (segmentHeader.RtSegments != null)
-            {
-                RetrieveImportSymbols();
-            }
-            else
-            {
-                importSymbols = [];
-            }
-        }
-
-        private void AdoptRetainedCodingContexts(SymbolDictionary sd)
-        {
-            cx = sd.cx.Copy();
+            return (sd?.cx ?? throw new Jbig2Exception("The JBIG2 symbol dictionary to continue from kept no coding contexts.")).Copy();
         }
 
         private void ValidateContextValues(SymbolDictionary sd)
@@ -266,7 +250,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return true;
             }
 
-            if (left is null || right is null || left.Length != right.Length)
+            if (left.Length != right.Length)
             {
                 return false;
             }
@@ -332,13 +316,11 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     sbSymCodeLen = GetSbSymCodeLen();
                 }
 
-                SetSymbolsArray();
-
                 if (!isHuffmanEncoded || useRefinementAggregation)
                 {
                     if (isCodingContextUsed)
                     {
-                        AdoptRetainedCodingContexts(lastSymbolDictionary);
+                        cx = AdoptRetainedCodingContexts(lastSymbolDictionary);
                     }
                     else
                     {
@@ -356,7 +338,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 newSymbols = new Jbig2Bitmap[amountOfNewSymbols];
 
                 // 6.5.5 2)
-                int[] newSymbolsWidths = null;
+                int[] newSymbolsWidths = [];
                 if (isHuffmanEncoded && !useRefinementAggregation)
                 {
                     Jbig2Bitmap.ReserveAuxiliary(32L + (long)amountOfNewSymbols * sizeof(int));
@@ -365,6 +347,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
                 // 6.5.5 3)
                 int heightClassHeight = 0;
+                int emptyHeightClasses = 0;
                 amountOfDecodedSymbols = 0;
 
                 // 6.5.5 4 a)
@@ -419,6 +402,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
                         amountOfDecodedSymbols++;
                     }
 
+                    emptyHeightClasses = amountOfDecodedSymbols == heightClassFirstSymbolIndex ? emptyHeightClasses + 1 : 0;
+                    StopIfEndless(emptyHeightClasses);
+
                     // 6.5.5 4 d)
                     if (isHuffmanEncoded && !useRefinementAggregation)
                     {
@@ -450,7 +436,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 int[] exFlags = GetToExportFlags();
 
                 // 6.5.10 6) - 8)
-                SetExportedSymbols(exFlags);
+                exportSymbols = ChooseExportedSymbols(exFlags);
             }
 
             return exportSymbols;
@@ -477,6 +463,14 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
             arithmeticDecoder = new ArithmeticDecoder(subInputStream);
             iDecoder = new ArithmeticIntegerDecoder(arithmeticDecoder);
+        }
+
+        /// <summary>Reads one number with the statistics that <see cref="SetCodingStatistics"/> has made ready.</summary>
+        private long DecodeInteger(CX? context)
+        {
+            return iDecoder is not null && context is not null
+                ? iDecoder.Decode(context)
+                : throw new Jbig2Exception("The JBIG2 symbol dictionary has no arithmetic decoder.");
         }
 
         private void DecodeHeightClassBitmap(Jbig2Bitmap heightClassCollectiveBitmap,
@@ -509,7 +503,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             }
             else
             {
-                amountOfRefinementAggregationInstances = iDecoder.Decode(cxIAAI);
+                amountOfRefinementAggregationInstances = DecodeInteger(cxIAAI);
             }
 
             if (amountOfRefinementAggregationInstances > 1)
@@ -563,7 +557,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         {
             if (textRegion is null)
             {
-                textRegion = new TextRegion(subInputStream, null);
+                textRegion = new TextRegion(subInputStream);
 
                 textRegion.SetContexts(cx, // default context
                         new CX(512, 1), // IADT
@@ -577,9 +571,6 @@ namespace KillerPdf.Engine.Filters.Jbig2
                         new CX(512, 1) // IARDY
                 );
             }
-
-            // 6.5.8.2.4 Concatenating the array used as parameter later.
-            SetSymbolsArray();
 
             // 6.5.8.2 2) Parameters set according to Table 17, page 36
             textRegion.SetParameters(arithmeticDecoder, iDecoder, isHuffmanEncoded, true, symbolWidth,
@@ -614,13 +605,14 @@ namespace KillerPdf.Engine.Filters.Jbig2
             else
             {
                 // 2) - 4)
-                id = iDecoder.DecodeIAID(cxIAID, sbSymCodeLen);
-                rdx = (int)iDecoder.Decode(cxIARDX);
-                rdy = (int)iDecoder.Decode(cxIARDY);
+                id = iDecoder is not null && cxIAID is not null
+                    ? iDecoder.DecodeIAID(cxIAID, sbSymCodeLen)
+                    : throw new Jbig2Exception("The JBIG2 symbol dictionary has no arithmetic decoder.");
+                rdx = (int)DecodeInteger(cxIARDX);
+                rdy = (int)DecodeInteger(cxIARDY);
             }
 
             // 6)
-            SetSymbolsArray();
             Jbig2Bitmap ibo = sbSymbols[id];
             DecodeNewSymbols(symbolWidth, heightClassHeight, ibo, rdx, rdy);
 
@@ -703,7 +695,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             }
             else
             {
-                return iDecoder.Decode(cxIADW);
+                return DecodeInteger(cxIADW);
             }
             return 0;
         }
@@ -716,7 +708,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             }
             else
             {
-                return iDecoder.Decode(cxIADH);
+                return DecodeInteger(cxIADH);
             }
         }
 
@@ -768,10 +760,10 @@ namespace KillerPdf.Engine.Filters.Jbig2
             }
         }
 
-        private void SetExportedSymbols(int[] toExportFlags)
+        private List<Jbig2Bitmap> ChooseExportedSymbols(int[] toExportFlags)
         {
             Jbig2Bitmap.ReserveAuxiliary(64L + (long)amountOfExportSymbolss * IntPtr.Size);
-            exportSymbols = new List<Jbig2Bitmap>(amountOfExportSymbolss);
+            var chosen = new List<Jbig2Bitmap>(amountOfExportSymbolss);
 
             for (int i = 0; i < amountOfImportedSymbolss + amountOfNewSymbols; i++)
             {
@@ -779,13 +771,27 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 {
                     if (i < amountOfImportedSymbolss)
                     {
-                        exportSymbols.Add(importSymbols[i]);
+                        chosen.Add(importSymbols[i]);
                     }
                     else
                     {
-                        exportSymbols.Add(newSymbols[i - amountOfImportedSymbolss]);
+                        chosen.Add(newSymbols[i - amountOfImportedSymbolss]);
                     }
                 }
+            }
+
+            return chosen;
+        }
+
+        /// <summary>
+        /// Arithmetic coded data never runs out, so a damaged dictionary can go on in steps that bring no symbol. One such
+        /// step after another is pointless in a real file, and this many of them in a row are never going to end.
+        /// </summary>
+        private static void StopIfEndless(int emptyStepsInARow)
+        {
+            if (emptyStepsInARow > 1000)
+            {
+                throw new Jbig2Exception("The JBIG2 symbol dictionary never reaches its last symbol.");
             }
         }
 
@@ -795,6 +801,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             Jbig2Bitmap.ReserveAuxiliary(32L + ((long)amountOfImportedSymbolss + amountOfNewSymbols) * sizeof(int));
             int[] exportFlags = new int[amountOfImportedSymbolss + amountOfNewSymbols];
 
+            int emptyRuns = 0;
             long exRunLength;
             for (int exportIndex = 0; exportIndex < amountOfImportedSymbolss
                     + amountOfNewSymbols; exportIndex += (int)exRunLength)
@@ -805,11 +812,16 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    exRunLength = iDecoder.Decode(cxIAEX);
+                    exRunLength = DecodeInteger(cxIAEX);
                 }
 
-                if (exRunLength != 0)
+                if (exRunLength == 0)
                 {
+                    StopIfEndless(++emptyRuns);
+                }
+                else
+                {
+                    emptyRuns = 0;
                     if (exRunLength < 0 || exRunLength > exportFlags.Length - exportIndex)
                     {
                         throw new InvalidOperationException("JBIG2 symbol export flags exceed the dictionary symbol count.");
@@ -866,24 +878,10 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
 
         /// <summary>
-        /// 6.5.8.2.4 - Setting SBSYMS
-        /// </summary>
-        private void SetSymbolsArray()
-        {
-            if (importSymbols is null)
-            {
-                RetrieveImportSymbols();
-            }
-
-            sbSymbols ??= [.. importSymbols];
-        }
-
-        /// <summary>
         /// Concatenates symbols from all referred-to segments.
         /// </summary>
         private void RetrieveImportSymbols()
         {
-            importSymbols = [];
             foreach (SegmentHeader referredToSegmentHeader in segmentHeader.RtSegments)
             {
                 if (referredToSegmentHeader.SegmentType == 0)
@@ -914,14 +912,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     tableCounter++;
                 }
             }
-            return null;
-        }
-
-        public void Init(SegmentHeader header, SubInputStream sis)
-        {
-            subInputStream = sis;
-            segmentHeader = header;
-            ParseHeader();
+            throw new Jbig2Exception("The JBIG2 symbol dictionary uses a Huffman table that the file does not have.");
         }
     }
 }

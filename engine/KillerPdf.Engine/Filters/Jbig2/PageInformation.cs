@@ -1,6 +1,5 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
-#nullable disable
 
 namespace KillerPdf.Engine.Filters.Jbig2
 {
@@ -9,7 +8,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
     /// </summary>
     internal sealed class PageInformation : ISegmentData
     {
-        private SubInputStream subInputStream;
+        private readonly SubInputStream subInputStream;
 
         // Page bitmap width, four bytes, 7.4.8.1
         public int BitmapWidth { get; private set; }
@@ -150,9 +149,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
             BitmapHeight = (int)subInputStream.ReadBits(32);
         }
 
-        public void Init(SegmentHeader header, SubInputStream sis)
+        public PageInformation(SubInputStream subInputStream)
         {
-            subInputStream = sis;
+            this.subInputStream = subInputStream;
             ParseHeader();
         }
     }

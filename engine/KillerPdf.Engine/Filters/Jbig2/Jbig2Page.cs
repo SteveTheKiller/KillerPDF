@@ -1,9 +1,6 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
 
-#nullable disable
-
-
 namespace KillerPdf.Engine.Filters.Jbig2
 {
     using System.Collections.Generic;
@@ -20,7 +17,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         private readonly int pageNumber;
 
         // The page bitmap that represents the page buffer
-        private Jbig2Bitmap pageBitmap;
+        private Jbig2Bitmap? pageBitmap;
 
         private int finalHeight;
         private int finalWidth;
@@ -39,19 +36,17 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// This method searches for a segment specified by its number.
         /// </summary>
         /// <param name="number">Segment number of the segment to search for.</param>
-        /// <returns>The retrieved <see cref="SegmentHeader"/> or null.</returns>
+        /// <returns>The page's own <see cref="SegmentHeader"/> with that number, or else the document's.</returns>
         internal SegmentHeader GetSegment(int number)
         {
-            SegmentHeader s = segments.TryGetValue(number, out SegmentHeader value) ? value : null;
-
-            return s ?? document?.GetGlobalSegment(number);
+            return segments.TryGetValue(number, out SegmentHeader? value) ? value : document.GetGlobalSegment(number);
         }
 
         /// <summary>
         /// Returns the associated page information segment.
         /// </summary>
         /// <returns>The associated <see cref="PageInformation"/> segment or null if not available.</returns>
-        internal SegmentHeader GetPageInformationSegment()
+        internal SegmentHeader? GetPageInformationSegment()
         {
             foreach (SegmentHeader s in segments.Values)
             {
@@ -76,7 +71,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             {
                 ComposePageBitmap();
             }
-            return pageBitmap;
+            return pageBitmap ?? throw new Jbig2Exception("The JBIG2 page has no picture.");
         }
 
         /// <summary>
@@ -89,8 +84,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             if (pageNumber > 0)
             {
                 // Page 79, 1) Decoding the page information segment
-                PageInformation pageInformation = (PageInformation)GetPageInformationSegment()
-                        .GetSegmentData();
+                PageInformation pageInformation = GetPageInformation();
                 CreatePage(pageInformation);
                 ClearSegmentData();
             }
@@ -355,7 +349,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
         private PageInformation GetPageInformation()
         {
-            return (PageInformation)GetPageInformationSegment().GetSegmentData();
+            SegmentHeader segment = GetPageInformationSegment()
+                ?? throw new Jbig2Exception("The JBIG2 page has no page information segment.");
+            return (PageInformation)segment.GetSegmentData();
         }
 
         public override string ToString()

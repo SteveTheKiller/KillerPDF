@@ -1,9 +1,6 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
 
-#nullable disable
-
-
 namespace KillerPdf.Engine.Filters.Jbig2
 {
     using System;
@@ -60,14 +57,14 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// <summary>
         /// Holds a load of segments, that aren't associated with a page.
         /// </summary>
-        public Jbig2Globals GlobalSegments { get; private set; }
+        public Jbig2Globals GlobalSegments { get; }
 
         public Jbig2Document(IImageInputStream input)
             : this(input, null)
         {
         }
 
-        public Jbig2Document(IImageInputStream input, Jbig2Globals globals)
+        public Jbig2Document(IImageInputStream input, Jbig2Globals? globals)
         {
             if (input == null)
             {
@@ -75,7 +72,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             }
 
             subInputStream = new SubInputStream(input, 0, input.Length);
-            GlobalSegments = globals;
+            GlobalSegments = globals ?? new Jbig2Globals();
 
             MapStream();
         }
@@ -88,17 +85,17 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// <returns>The requested <see cref="SegmentHeader"/>.</returns>
         internal SegmentHeader GetGlobalSegment(int segmentNumber)
         {
-            return GlobalSegments?.GetSegment(segmentNumber);
+            return GlobalSegments.GetSegment(segmentNumber);
         }
 
         /// <summary>
         /// Retrieves a <see cref="Jbig2Page"/> specified by the given page number.
         /// </summary>
         /// <param name="pageNumber">The page number of the requested <see cref="Jbig2Page"/>.</param>
-        /// <returns>The requested <see cref="Jbig2Page"/>.</returns>
-        public Jbig2Page GetPage(int pageNumber)
+        /// <returns>The requested <see cref="Jbig2Page"/>, or null when the document has no such page.</returns>
+        public Jbig2Page? GetPage(int pageNumber)
         {
-            return pages.TryGetValue(pageNumber, out Jbig2Page value) ? value : null;
+            return pages.GetValueOrDefault(pageNumber);
         }
 
         /// <summary>
@@ -146,8 +143,6 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 offset += fileHeaderLength;
             }
 
-            GlobalSegments ??= new Jbig2Globals();
-
             // If organisation type is random-access: walk through the segment headers until EOF segment
             // appears (specified with segment number 51)
             while (segmentType != 51 && !ReachedEndOfStream(offset))
@@ -162,7 +157,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
                 if (associatedPage != 0)
                 {
-                    Jbig2Page page = GetPage(associatedPage);
+                    Jbig2Page? page = GetPage(associatedPage);
                     if (page is null)
                     {
                         page = new Jbig2Page(this, associatedPage);

@@ -1,6 +1,5 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
-#nullable disable
 
 namespace KillerPdf.Engine.Filters.Jbig2
 {

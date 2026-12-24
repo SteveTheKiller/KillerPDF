@@ -1,9 +1,6 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
 
-#nullable disable
-
-
 namespace KillerPdf.Engine.Filters.Jbig2
 {
     using System;
@@ -60,15 +57,15 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
             }
 
-            internal Code UncompressGetCode(Code[] table)
+            internal Code? UncompressGetCode(Code?[] table)
             {
                 return UncompressGetCodeLittleEndian(table);
             }
 
-            private Code UncompressGetCodeLittleEndian(Code[] table)
+            private Code? UncompressGetCodeLittleEndian(Code?[] table)
             {
                 int code = UncompressGetNextCodeLittleEndian() & 0xffffff;
-                Code result = table[code >> CODE_OFFSET - FIRST_LEVEL_TABLE_SIZE];
+                Code? result =table[code >> CODE_OFFSET - FIRST_LEVEL_TABLE_SIZE];
 
                 // perform second-level lookup
                 if (null != result && null != result.SubTable)
@@ -218,7 +215,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
         private sealed class Code
         {
-            internal Code[] SubTable { get; set; }
+            internal Code?[]? SubTable { get; init; }
 
             internal int BitLength { get; }
             internal int CodeWord { get; }
@@ -236,7 +233,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return BitLength + "/" + CodeWord + "/" + RunLength;
             }
 
-            public override bool Equals(object obj)
+            public override bool Equals(object? obj)
             {
                 return obj is Code code &&
                         code.BitLength == BitLength &&
@@ -252,21 +249,12 @@ namespace KillerPdf.Engine.Filters.Jbig2
         private static readonly int SECOND_LEVEL_TABLE_SIZE = 5;
         private static readonly int SECOND_LEVEL_TABLE_MASK = (1 << SECOND_LEVEL_TABLE_SIZE) - 1;
 
-        private static Code[] WhiteTable = null;
-        private static Code[] BlackTable = null;
-        private static Code[] ModeTable = null;
+        // Made with the type, so two pictures decoded at once can't see one table without the others. They use the sizes above.
+        private static readonly Code?[] WhiteTable = CreateLittleEndianTable(MMRConstants.WhiteCodes);
+        private static readonly Code?[] BlackTable = CreateLittleEndianTable(MMRConstants.BlackCodes);
+        private static readonly Code?[] ModeTable = CreateLittleEndianTable(MMRConstants.ModeCodes);
 
         private readonly RunData data;
-
-        private static void InitTables()
-        {
-            if (WhiteTable is null)
-            {
-                WhiteTable = CreateLittleEndianTable(MMRConstants.WhiteCodes);
-                BlackTable = CreateLittleEndianTable(MMRConstants.BlackCodes);
-                ModeTable = CreateLittleEndianTable(MMRConstants.ModeCodes);
-            }
-        }
 
         private static int Uncompress2D(RunData runData, int[] referenceOffsets, int refRunLength,
             int[] runOffsets, int width)
@@ -276,7 +264,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             int currentLineBitPosition = 0;
 
             bool whiteRun = true; // Always start with a white run
-            Code code = null; // Storage var for current code being processed
+            Code? code = null; // Storage var for current code being processed
 
             referenceOffsets[refRunLength] = referenceOffsets[refRunLength + 1] = width;
             referenceOffsets[refRunLength + 2] = referenceOffsets[refRunLength + 3] = width + 1;
@@ -494,8 +482,6 @@ namespace KillerPdf.Engine.Filters.Jbig2
             this.height = height;
 
             data = new RunData(stream);
-
-            InitTables();
         }
 
         public Jbig2Bitmap Uncompress()
@@ -540,7 +526,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         {
             while (true)
             {
-                Code code = data.UncompressGetCode(ModeTable);
+                Code? code = data.UncompressGetCode(ModeTable);
                 if (null != code && code.RunLength == MMRConstants.EOL)
                 {
                     data.Offset += code.BitLength;
@@ -596,21 +582,15 @@ namespace KillerPdf.Engine.Filters.Jbig2
         {
             bool whiteRun = true;
             int iBitPos = 0;
-            Code code = null;
+            Code? code = null;
             int refOffset = 0;
 
             while (iBitPos < width)
             {
                 while (true)
                 {
-                    if (whiteRun)
-                    {
-                        code = runData.UncompressGetCode(WhiteTable);
-                    }
-                    else
-                    {
-                        code = runData.UncompressGetCode(BlackTable);
-                    }
+                    code = runData.UncompressGetCode(whiteRun ? WhiteTable : BlackTable)
+                        ?? throw new Jbig2Exception("The JBIG2 MMR data holds a code that does not exist.");
 
                     runData.Offset += code.BitLength;
 
@@ -653,9 +633,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
         ///  "c" denotes a code word bit
         ///  "v" denotes a variant bit
         /// </summary>
-        private static Code[] CreateLittleEndianTable(int[][] codes)
+        private static Code?[] CreateLittleEndianTable(int[][] codes)
         {
-            var firstLevelTable = new Code[FIRST_LEVEL_TABLE_MASK + 1];
+            var firstLevelTable = new Code?[FIRST_LEVEL_TABLE_MASK + 1];
             for (int i = 0; i < codes.Length; i++)
             {
                 var code = new Code(codes[i]);
@@ -677,19 +657,16 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     int firstLevelIndex = (int)((uint)code.CodeWord >> code.BitLength
                             - FIRST_LEVEL_TABLE_SIZE);
 
-                    if (firstLevelTable[firstLevelIndex] == null)
+                    Code?[]? secondLevelTable = firstLevelTable[firstLevelIndex]?.SubTable;
+                    if (secondLevelTable is null)
                     {
-                        var firstLevelCode = new Code(new int[3])
-                        {
-                            SubTable = new Code[SECOND_LEVEL_TABLE_MASK + 1]
-                        };
-                        firstLevelTable[firstLevelIndex] = firstLevelCode;
+                        secondLevelTable = new Code?[SECOND_LEVEL_TABLE_MASK + 1];
+                        firstLevelTable[firstLevelIndex] = new Code(new int[3]) { SubTable = secondLevelTable };
                     }
 
                     // fill second level table
                     if (code.BitLength <= FIRST_LEVEL_TABLE_SIZE + SECOND_LEVEL_TABLE_SIZE)
                     {
-                        Code[] secondLevelTable = firstLevelTable[firstLevelIndex].SubTable;
                         int variantLength = FIRST_LEVEL_TABLE_SIZE + SECOND_LEVEL_TABLE_SIZE
                                 - code.BitLength;
                         int baseWord = code.CodeWord << variantLength & SECOND_LEVEL_TABLE_MASK;

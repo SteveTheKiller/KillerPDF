@@ -1,8 +1,6 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
 
-#nullable disable
-
 namespace KillerPdf.Engine.Filters.Jbig2
 {
     using System;
@@ -13,21 +11,21 @@ namespace KillerPdf.Engine.Filters.Jbig2
     /// </summary>
     internal sealed class SegmentHeader
     {
-        private static ISegmentData CreateSegmentData(int segmentType)
+        private ISegmentData CreateSegmentData(SubInputStream data)
         {
-            return segmentType switch
+            return SegmentType switch
             {
-                0 => new SymbolDictionary(),
-                4 or 6 or 7 => new TextRegion(),
-                16 => new PatternDictionary(),
-                20 or 22 or 23 => new HalftoneRegion(),
-                36 or 38 or 39 => new GenericRegion(),
-                40 or 42 or 43 => new GenericRefinementRegion(),
-                48 => new PageInformation(),
-                50 => new EndOfStripe(),
+                0 => new SymbolDictionary(data, this),
+                4 or 6 or 7 => TextRegion.Read(data, this),
+                16 => new PatternDictionary(data),
+                20 or 22 or 23 => new HalftoneRegion(data, this),
+                36 or 38 or 39 => GenericRegion.Read(data),
+                40 or 42 or 43 => GenericRefinementRegion.Read(data, this),
+                48 => new PageInformation(data),
+                50 => new EndOfStripe(data),
                 52 => new Profiles(),
-                53 => new Table(),
-                _ => throw new InvalidOperationException($"No segment class for type {segmentType}."),
+                53 => new Table(data),
+                _ => throw new InvalidOperationException($"No segment class for type {SegmentType}."),
             };
         }
 
@@ -35,9 +33,10 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
         private byte pageAssociationFieldSize;
 
-        private WeakReference<ISegmentData> segmentData;
+        private WeakReference<ISegmentData>? segmentData;
 
-        public SegmentHeader[] RtSegments { get; private set; }
+        /// <summary>The segments this one refers to. Empty when it refers to none.</summary>
+        public SegmentHeader[] RtSegments { get; private set; } = [];
 
         public int SegmentNumber { get; private set; }
 
@@ -187,7 +186,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
             if (countOfReferredToSegments > 0)
             {
-                Jbig2Page page = document.GetPage(PageAssociation);
+                Jbig2Page? page = document.GetPage(PageAssociation);
                 for (int i = 0; i < countOfReferredToSegments; i++)
                 {
                     RtSegments[i] = null != page ? page.GetSegment(referredToSegmentNumbers[i])
@@ -236,7 +235,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// </summary>
         public ISegmentData GetSegmentData()
         {
-            ISegmentData segmentDataPart = null;
+            ISegmentData? segmentDataPart = null;
 
             segmentData?.TryGetTarget(out segmentDataPart);
 
@@ -244,8 +243,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             {
                 try
                 {
-                    segmentDataPart = CreateSegmentData(SegmentType);
-                    segmentDataPart.Init(this, GetDataInputStream());
+                    segmentDataPart = CreateSegmentData(GetDataInputStream());
 
                     segmentData = new WeakReference<ISegmentData>(segmentDataPart);
                 }
@@ -268,7 +266,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         {
             StringBuilder stringBuilder = new();
 
-            if (RtSegments != null)
+            if (RtSegments.Length > 0)
             {
                 foreach (SegmentHeader s in RtSegments)
                 {

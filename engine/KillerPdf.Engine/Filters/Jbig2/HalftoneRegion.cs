@@ -1,9 +1,6 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
 
-#nullable disable
-
-
 namespace KillerPdf.Engine.Filters.Jbig2
 {
     using System;
@@ -17,21 +14,21 @@ namespace KillerPdf.Engine.Filters.Jbig2
     {
         private static readonly double log2 = Math.Log(2);
 
-        private SubInputStream subInputStream;
-        private SegmentHeader segmentHeader;
+        private readonly SubInputStream subInputStream;
+        private readonly SegmentHeader segmentHeader;
         private readonly long dataHeaderOffset = 0;
         private long dataHeaderLength;
         private long dataOffset;
         private long dataLength;
 
         // Decoded data
-        private Jbig2Bitmap halftoneRegionBitmap;
+        private Jbig2Bitmap? halftoneRegionBitmap;
 
         // Previously decoded data from other regions or dictionaries, stored to use as patterns in this region.
-        private List<Jbig2Bitmap> patterns;
+        private List<Jbig2Bitmap>? patterns;
 
         // Region segment information field, 7.4.1
-        public RegionSegmentInformation RegionInfo { get; private set; }
+        public RegionSegmentInformation RegionInfo { get; } = new();
 
         // Halftone segment information field, 7.4.5.1.1
         public byte HDefaultPixel { get; private set; }
@@ -56,26 +53,16 @@ namespace KillerPdf.Engine.Filters.Jbig2
         // Vertical coordinate of the halftone grod vector, 7.4.5.1.3.2
         public int HRegionY { get; private set; }
 
-        public HalftoneRegion()
-        {
-        }
-
-        public HalftoneRegion(SubInputStream subInputStream)
-        {
-            this.subInputStream = subInputStream;
-            RegionInfo = new RegionSegmentInformation(subInputStream);
-        }
-
         public HalftoneRegion(SubInputStream subInputStream, SegmentHeader segmentHeader)
         {
             this.subInputStream = subInputStream;
             this.segmentHeader = segmentHeader;
-            RegionInfo = new RegionSegmentInformation(subInputStream);
+            ParseHeader();
         }
 
         private void ParseHeader()
         {
-            RegionInfo.ParseHeader();
+            RegionInfo.ParseHeader(subInputStream);
 
             // Bit 7
             HDefaultPixel = (byte)subInputStream.ReadBit();
@@ -139,11 +126,11 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
 
                 // 2)
-                Jbig2Bitmap hSkip = null;
+                Jbig2Bitmap? hSkip = null;
                 if (HSkipEnabled)
                 {
                     Jbig2Bitmap firstPattern = patterns[0];
-                    hSkip = ComputeHSkip(firstPattern.Width, firstPattern.Height);
+                    hSkip = ComputeHSkip(firstPattern.Width, firstPattern.Height, halftoneRegionBitmap);
                 }
 
                 // 3)
@@ -153,7 +140,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 int[][] grayScaleValues = GrayScaleDecoding(bitsPerValue, hSkip);
 
                 // 5), rendering the pattern, described in 6.6.5.2
-                RenderPattern(grayScaleValues);
+                RenderPattern(grayScaleValues, patterns, halftoneRegionBitmap);
             }
             // 6)
             return halftoneRegionBitmap;
@@ -162,7 +149,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// <summary>
         /// This method draws the pattern into the region bitmap({ @code htReg}), as described in 6.6.5.2, page 42
         /// </summary>
-        private void RenderPattern(int[][] grayScaleValues)
+        private void RenderPattern(int[][] grayScaleValues, List<Jbig2Bitmap> patterns, Jbig2Bitmap target)
         {
             // 1)
             for (int m = 0; m < HGridHeight; m++)
@@ -176,7 +163,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
                     // ii)
                     Jbig2Bitmap patternJbig2Bitmap = patterns[grayScaleValues[m][n]];
-                    Jbig2Bitmaps.Blit(patternJbig2Bitmap, halftoneRegionBitmap, x, y,
+                    Jbig2Bitmaps.Blit(patternJbig2Bitmap, target, x, y,
                             HCombinationOperator);
                 }
             }
@@ -184,6 +171,11 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
         private List<Jbig2Bitmap> GetPatterns()
         {
+            if (segmentHeader.RtSegments.Length == 0)
+            {
+                throw new Jbig2Exception("The JBIG2 halftone region refers to no pattern dictionary.");
+            }
+
             var patterns = new List<Jbig2Bitmap>();
 
             foreach (SegmentHeader s in segmentHeader.RtSegments)
@@ -202,10 +194,10 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// Gray-scale image decoding procedure is special for halftone region decoding
         /// and is described in Annex C.5 on page 98.
         /// </summary>
-        private int[][] GrayScaleDecoding(int bitsPerValue, Jbig2Bitmap hSkip)
+        private int[][] GrayScaleDecoding(int bitsPerValue, Jbig2Bitmap? hSkip)
         {
-            short[] gbAtX = null;
-            short[] gbAtY = null;
+            short[] gbAtX = [];
+            short[] gbAtY = [];
 
             if (!IsMMREncoded)
             {
@@ -320,7 +312,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             return ShiftAndFill(HGridY + m * HRegionX - n * HRegionY);
         }
 
-        private Jbig2Bitmap ComputeHSkip(int patternWidth, int patternHeight)
+        private Jbig2Bitmap ComputeHSkip(int patternWidth, int patternHeight, Jbig2Bitmap target)
         {
             var hSkip = new Jbig2Bitmap(HGridWidth, HGridHeight);
             for (int m = 0; m < HGridHeight; m++)
@@ -329,8 +321,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 {
                     int x = ComputeX(m, n);
                     int y = ComputeY(m, n);
-                    if (x + patternWidth <= 0 || x >= halftoneRegionBitmap.Width
-                        || y + patternHeight <= 0 || y >= halftoneRegionBitmap.Height)
+                    if (x + patternWidth <= 0 || x >= target.Width
+                        || y + patternHeight <= 0 || y >= target.Height)
                     {
                         hSkip.SetPixel(n, m, 1);
                     }
@@ -358,14 +350,6 @@ namespace KillerPdf.Engine.Filters.Jbig2
             }
 
             return value;
-        }
-
-        public void Init(SegmentHeader header, SubInputStream sis)
-        {
-            segmentHeader = header;
-            subInputStream = sis;
-            RegionInfo = new RegionSegmentInformation(subInputStream);
-            ParseHeader();
         }
     }
 }

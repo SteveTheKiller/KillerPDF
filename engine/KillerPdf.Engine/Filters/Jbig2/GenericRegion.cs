@@ -1,9 +1,6 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
 
-#nullable disable
-
-
 namespace KillerPdf.Engine.Filters.Jbig2
 {
     /// <summary>
@@ -13,7 +10,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
     /// </summary>
     internal sealed class GenericRegion : IRegion
     {
-        private SubInputStream subInputStream;
+        private readonly SubInputStream subInputStream;
         private readonly long dataHeaderOffset = 0;
         private long dataHeaderLength;
         private long dataOffset;
@@ -26,39 +23,43 @@ namespace KillerPdf.Engine.Filters.Jbig2
         public bool IsMMREncoded { get; private set; }
 
         // Generic region segment AT flags, 7.4.6.3
-        public short[] GbAtX { get; private set; }
-        public short[] GbAtY { get; private set; }
-        private bool[] gbAtOverride;
+        public short[] GbAtX { get; private set; } = [];
+        public short[] GbAtY { get; private set; } = [];
+        private bool[] gbAtOverride = [];
 
         // If true, AT pixels are not on their nominal location and have to be overridden
         private bool isOverride;
 
         // Decoded data as pixel values (use row stride/width to wrap line)
-        private Jbig2Bitmap regionBitmap;
+        private Jbig2Bitmap? regionBitmap;
 
-        private ArithmeticDecoder arithDecoder;
-        private CX cx;
+        private ArithmeticDecoder? arithDecoder;
+        private CX? cx;
 
-        private MMRDecompressor mmrDecompressor;
+        private MMRDecompressor? mmrDecompressor;
         private bool useSkip;
-        private Jbig2Bitmap hSkip;
+        private Jbig2Bitmap? hSkip;
 
         // Region segment information field, 7.4.1
-        public RegionSegmentInformation RegionInfo { get; private set; }
+        public RegionSegmentInformation RegionInfo { get; private set; } = new();
 
-        public GenericRegion()
-        {
-        }
-
+        /// <summary>A region that another segment sets up with one of the SetParameters methods.</summary>
         public GenericRegion(SubInputStream subInputStream)
         {
             this.subInputStream = subInputStream;
-            RegionInfo = new RegionSegmentInformation(subInputStream);
+        }
+
+        /// <summary>The region of a segment of its own, with its header read.</summary>
+        internal static GenericRegion Read(SubInputStream data)
+        {
+            var region = new GenericRegion(data);
+            region.ParseHeader();
+            return region;
         }
 
         private void ParseHeader()
         {
-            RegionInfo.ParseHeader();
+            RegionInfo.ParseHeader(subInputStream);
 
             // Bit 5-7
             subInputStream.ReadBits(3); // Dirty read...
@@ -169,7 +170,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                         // 6.2.5.7 - 3 b)
                         if (IsTPGDon)
                         {
-                            ltp ^= DecodeSLTP();
+                            ltp ^= DecodeSLTP(arithDecoder, cx);
                         }
 
                         // 6.2.5.7 - 3 c)
@@ -177,13 +178,14 @@ namespace KillerPdf.Engine.Filters.Jbig2
                         {
                             if (line > 0)
                             {
-                                CopyLineAbove(line);
+                                CopyLineAbove(line, regionBitmap);
                             }
                         }
                         else
                         {
                             // 3 d)
-                            DecodeLine(line, regionBitmap.Width, regionBitmap.RowStride, paddedWidth);
+                            DecodeLine(line, regionBitmap.Width, regionBitmap.RowStride, paddedWidth,
+                                regionBitmap, arithDecoder, cx);
                         }
                     }
                 }
@@ -193,7 +195,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             return regionBitmap;
         }
 
-        private int DecodeSLTP()
+        private int DecodeSLTP(ArithmeticDecoder arithDecoder, CX cx)
         {
             switch (GbTemplate)
             {
@@ -213,7 +215,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
             return arithDecoder.Decode(cx);
         }
 
-        private void DecodeLine(int lineNumber, int width, int rowStride, int paddedWidth)
+        private void DecodeLine(int lineNumber, int width, int rowStride, int paddedWidth,
+                Jbig2Bitmap regionBitmap, ArithmeticDecoder arithDecoder, CX cx)
         {
             int byteIndex = regionBitmap.GetByteIndex(0, lineNumber);
             int idx = byteIndex - rowStride;
@@ -223,21 +226,21 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 case 0:
                     if (!UseExtTemplates)
                     {
-                        DecodeTemplate0a(lineNumber, width, rowStride, paddedWidth, byteIndex, idx);
+                        DecodeTemplate0a(lineNumber, width, rowStride, paddedWidth, byteIndex, idx, regionBitmap, arithDecoder, cx);
                     }
                     else
                     {
-                        DecodeTemplate0b(lineNumber, width, rowStride, paddedWidth, byteIndex, idx);
+                        DecodeTemplate0b(lineNumber, width, rowStride, paddedWidth, byteIndex, idx, regionBitmap, arithDecoder, cx);
                     }
                     break;
                 case 1:
-                    DecodeTemplate1(lineNumber, width, rowStride, paddedWidth, byteIndex, idx);
+                    DecodeTemplate1(lineNumber, width, rowStride, paddedWidth, byteIndex, idx, regionBitmap, arithDecoder, cx);
                     break;
                 case 2:
-                    DecodeTemplate2(lineNumber, width, rowStride, paddedWidth, byteIndex, idx);
+                    DecodeTemplate2(lineNumber, width, rowStride, paddedWidth, byteIndex, idx, regionBitmap, arithDecoder, cx);
                     break;
                 case 3:
-                    DecodeTemplate3(lineNumber, width, paddedWidth, byteIndex, idx);
+                    DecodeTemplate3(lineNumber, width, paddedWidth, byteIndex, idx, regionBitmap, arithDecoder, cx);
                     break;
             }
         }
@@ -247,7 +250,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// will be -1, doesn't exist).
         /// </summary>
         /// <param name="lineNumber">Coordinate of the row that should be set.</param>
-        private void CopyLineAbove(int lineNumber)
+        /// <param name="regionBitmap">The picture the rows belong to.</param>
+        private static void CopyLineAbove(int lineNumber, Jbig2Bitmap regionBitmap)
         {
             int targetByteIndex = lineNumber * regionBitmap.RowStride;
             int sourceByteIndex = targetByteIndex - regionBitmap.RowStride;
@@ -260,11 +264,11 @@ namespace KillerPdf.Engine.Filters.Jbig2
         }
 
         private void DecodeTemplate0a(int lineNumber, int width, int rowStride,
-                int paddedWidth, int byteIndex, int idx)
+                int paddedWidth, int byteIndex, int idx, Jbig2Bitmap regionBitmap, ArithmeticDecoder arithDecoder, CX cx)
         {
             if (!isOverride && !useSkip)
             {
-                DecodeTemplate0aFast(lineNumber, width, rowStride, paddedWidth, byteIndex, idx);
+                DecodeTemplate0aFast(lineNumber, width, rowStride, paddedWidth, byteIndex, idx, regionBitmap, arithDecoder, cx);
                 return;
             }
 
@@ -312,7 +316,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     if (isOverride)
                     {
                         overriddenContext = OverrideAtTemplate0a(context, x + minorX, lineNumber,
-                                result, minorX, toShift);
+                                result, minorX, toShift, regionBitmap);
                         cx.Index = overriddenContext;
                     }
                     else
@@ -320,7 +324,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                         cx.Index = context;
                     }
 
-                    int bit = DecodePixel(x + minorX, lineNumber);
+                    int bit = DecodePixel(x + minorX, lineNumber, arithDecoder, cx);
 
                     result = (byte)(result | bit << toShift);
 
@@ -334,7 +338,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         }
 
         private void DecodeTemplate0aFast(int lineNumber, int width, int rowStride,
-                int paddedWidth, int byteIndex, int idx)
+                int paddedWidth, int byteIndex, int idx, Jbig2Bitmap regionBitmap, ArithmeticDecoder arithDecoder, CX cx)
         {
             int line1 = lineNumber >= 1 ? regionBitmap.GetByteAsInteger(idx) : 0;
             int line2 = lineNumber >= 2 ? regionBitmap.GetByteAsInteger(idx - rowStride) << 6 : 0;
@@ -370,7 +374,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         }
 
         private void DecodeTemplate0b(int lineNumber, int width, int rowStride,
-                int paddedWidth, int byteIndex, int idx)
+                int paddedWidth, int byteIndex, int idx, Jbig2Bitmap regionBitmap, ArithmeticDecoder arithDecoder, CX cx)
         {
             int context;
             int overriddenContext;
@@ -416,7 +420,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     if (isOverride)
                     {
                         overriddenContext = OverrideAtTemplate0b(context, x + minorX, lineNumber,
-                                result, minorX, toShift);
+                                result, minorX, toShift, regionBitmap);
                         cx.Index = overriddenContext;
                     }
                     else
@@ -424,7 +428,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                         cx.Index = context;
                     }
 
-                    int bit = DecodePixel(x + minorX, lineNumber);
+                    int bit = DecodePixel(x + minorX, lineNumber, arithDecoder, cx);
 
                     result = (byte)(result | bit << toShift);
 
@@ -438,7 +442,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         }
 
         private void DecodeTemplate1(int lineNumber, int width, int rowStride,
-                int paddedWidth, int byteIndex, int idx)
+                int paddedWidth, int byteIndex, int idx, Jbig2Bitmap regionBitmap, ArithmeticDecoder arithDecoder, CX cx)
         {
             int context;
             int overriddenContext;
@@ -483,7 +487,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     if (isOverride)
                     {
                         overriddenContext = OverrideAtTemplate1(context, x + minorX, lineNumber, result,
-                                minorX);
+                                minorX, regionBitmap);
                         cx.Index = overriddenContext;
                     }
                     else
@@ -491,7 +495,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                         cx.Index = context;
                     }
 
-                    int bit = DecodePixel(x + minorX, lineNumber);
+                    int bit = DecodePixel(x + minorX, lineNumber, arithDecoder, cx);
 
                     result = (byte)(result | bit << 7 - minorX);
 
@@ -506,7 +510,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         }
 
         private void DecodeTemplate2(int lineNumber, int width, int rowStride,
-                int paddedWidth, int byteIndex, int idx)
+                int paddedWidth, int byteIndex, int idx, Jbig2Bitmap regionBitmap, ArithmeticDecoder arithDecoder, CX cx)
         {
             int context;
             int overriddenContext;
@@ -551,7 +555,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     if (isOverride)
                     {
                         overriddenContext = OverrideAtTemplate2(context, x + minorX, lineNumber, result,
-                                minorX);
+                                minorX, regionBitmap);
                         cx.Index = overriddenContext;
                     }
                     else
@@ -559,7 +563,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                         cx.Index = context;
                     }
 
-                    int bit = DecodePixel(x + minorX, lineNumber);
+                    int bit = DecodePixel(x + minorX, lineNumber, arithDecoder, cx);
 
                     result = (byte)(result | bit << 7 - minorX);
 
@@ -574,7 +578,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         }
 
         private void DecodeTemplate3(int lineNumber, int width,
-                int paddedWidth, int byteIndex, int idx)
+                int paddedWidth, int byteIndex, int idx, Jbig2Bitmap regionBitmap, ArithmeticDecoder arithDecoder, CX cx)
         {
             int context;
             int overriddenContext;
@@ -607,7 +611,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     if (isOverride)
                     {
                         overriddenContext = OverrideAtTemplate3(context, x + minorX, lineNumber, result,
-                                minorX);
+                                minorX, regionBitmap);
                         cx.Index = overriddenContext;
                     }
                     else
@@ -615,7 +619,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                         cx.Index = context;
                     }
 
-                    int bit = DecodePixel(x + minorX, lineNumber);
+                    int bit = DecodePixel(x + minorX, lineNumber, arithDecoder, cx);
 
                     result = (byte)(result | bit << 7 - minorX);
                     context = (context & 0x1f7) << 1 | bit | line1 >> 8 - minorX & 0x010;
@@ -628,12 +632,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
         private void UpdateOverrideFlags()
         {
-            if (GbAtX is null || GbAtY is null)
-            {
-                return;
-            }
-
-            if (GbAtX.Length != GbAtY.Length)
+            if (GbAtX.Length == 0 || GbAtX.Length != GbAtY.Length)
             {
                 return;
             }
@@ -755,9 +754,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
             }
         }
 
-        private int DecodePixel(int x, int y)
+        private int DecodePixel(int x, int y, ArithmeticDecoder arithDecoder, CX cx)
         {
-            return useSkip && hSkip.GetPixel(x, y) == 1
+            return useSkip && hSkip is not null && hSkip.GetPixel(x, y) == 1
                 ? 0
                 : arithDecoder.Decode(cx);
         }
@@ -769,7 +768,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         }
 
         private int OverrideAtTemplate0a(int context, int x, int y, int result,
-                int minorX, int toShift)
+                int minorX, int toShift, Jbig2Bitmap regionBitmap)
         {
             if (gbAtOverride[0])
             {
@@ -780,7 +779,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[0], y + GbAtY[0]) << 4;
+                    context |= GetPixel(regionBitmap, x +GbAtX[0], y + GbAtY[0]) << 4;
                 }
             }
 
@@ -793,7 +792,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[1], y + GbAtY[1]) << 10;
+                    context |= GetPixel(regionBitmap, x +GbAtX[1], y + GbAtY[1]) << 10;
                 }
             }
 
@@ -806,7 +805,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[2], y + GbAtY[2]) << 11;
+                    context |= GetPixel(regionBitmap, x +GbAtX[2], y + GbAtY[2]) << 11;
                 }
             }
 
@@ -819,14 +818,14 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[3], y + GbAtY[3]) << 15;
+                    context |= GetPixel(regionBitmap, x +GbAtX[3], y + GbAtY[3]) << 15;
                 }
             }
             return context;
         }
 
         private int OverrideAtTemplate0b(int context, int x, int y, int result,
-                int minorX, int toShift)
+                int minorX, int toShift, Jbig2Bitmap regionBitmap)
         {
             if (gbAtOverride[0])
             {
@@ -837,7 +836,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[0], y + GbAtY[0]) << 1;
+                    context |= GetPixel(regionBitmap, x +GbAtX[0], y + GbAtY[0]) << 1;
                 }
             }
 
@@ -850,7 +849,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[1], y + GbAtY[1]) << 13;
+                    context |= GetPixel(regionBitmap, x +GbAtX[1], y + GbAtY[1]) << 13;
                 }
             }
 
@@ -863,7 +862,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[2], y + GbAtY[2]) << 9;
+                    context |= GetPixel(regionBitmap, x +GbAtX[2], y + GbAtY[2]) << 9;
                 }
             }
 
@@ -876,7 +875,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[3], y + GbAtY[3]) << 14;
+                    context |= GetPixel(regionBitmap, x +GbAtX[3], y + GbAtY[3]) << 14;
                 }
             }
 
@@ -889,7 +888,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[4], y + GbAtY[4]) << 12;
+                    context |= GetPixel(regionBitmap, x +GbAtX[4], y + GbAtY[4]) << 12;
                 }
             }
 
@@ -902,7 +901,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[5], y + GbAtY[5]) << 5;
+                    context |= GetPixel(regionBitmap, x +GbAtX[5], y + GbAtY[5]) << 5;
                 }
             }
 
@@ -915,7 +914,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[6], y + GbAtY[6]) << 2;
+                    context |= GetPixel(regionBitmap, x +GbAtX[6], y + GbAtY[6]) << 2;
                 }
             }
 
@@ -928,7 +927,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[7], y + GbAtY[7]) << 3;
+                    context |= GetPixel(regionBitmap, x +GbAtX[7], y + GbAtY[7]) << 3;
                 }
             }
 
@@ -941,7 +940,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[8], y + GbAtY[8]) << 11;
+                    context |= GetPixel(regionBitmap, x +GbAtX[8], y + GbAtY[8]) << 11;
                 }
             }
 
@@ -954,7 +953,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[9], y + GbAtY[9]) << 4;
+                    context |= GetPixel(regionBitmap, x +GbAtX[9], y + GbAtY[9]) << 4;
                 }
             }
 
@@ -967,7 +966,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[10], y + GbAtY[10]) << 15;
+                    context |= GetPixel(regionBitmap, x +GbAtX[10], y + GbAtY[10]) << 15;
                 }
             }
 
@@ -980,14 +979,14 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 }
                 else
                 {
-                    context |= GetPixel(x + GbAtX[11], y + GbAtY[11]) << 10;
+                    context |= GetPixel(regionBitmap, x +GbAtX[11], y + GbAtY[11]) << 10;
                 }
             }
 
             return context;
         }
 
-        private int OverrideAtTemplate1(int context, int x, int y, int result, int minorX)
+        private int OverrideAtTemplate1(int context, int x, int y, int result, int minorX, Jbig2Bitmap regionBitmap)
         {
             context &= 0x1ff7;
             if (GbAtY[0] == 0 && GbAtX[0] >= -minorX)
@@ -995,10 +994,10 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return context | (result >> 7 - (minorX + GbAtX[0]) & 0x1) << 3;
             }
 
-            return context | GetPixel(x + GbAtX[0], y + GbAtY[0]) << 3;
+            return context | GetPixel(regionBitmap, x +GbAtX[0], y + GbAtY[0]) << 3;
         }
 
-        private int OverrideAtTemplate2(int context, int x, int y, int result, int minorX)
+        private int OverrideAtTemplate2(int context, int x, int y, int result, int minorX, Jbig2Bitmap regionBitmap)
         {
             context &= 0x3fb;
             if (GbAtY[0] == 0 && GbAtX[0] >= -minorX)
@@ -1006,10 +1005,10 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return context | (result >> 7 - (minorX + GbAtX[0]) & 0x1) << 2;
             }
 
-            return context | GetPixel(x + GbAtX[0], y + GbAtY[0]) << 2;
+            return context | GetPixel(regionBitmap, x +GbAtX[0], y + GbAtY[0]) << 2;
         }
 
-        private int OverrideAtTemplate3(int context, int x, int y, int result, int minorX)
+        private int OverrideAtTemplate3(int context, int x, int y, int result, int minorX, Jbig2Bitmap regionBitmap)
         {
             context &= 0x3ef;
             if (GbAtY[0] == 0 && GbAtX[0] >= -minorX)
@@ -1017,10 +1016,10 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 return context | (result >> 7 - (minorX + GbAtX[0]) & 0x1) << 4;
             }
 
-            return context | GetPixel(x + GbAtX[0], y + GbAtY[0]) << 4;
+            return context | GetPixel(regionBitmap, x +GbAtX[0], y + GbAtY[0]) << 4;
         }
 
-        private byte GetPixel(int x, int y)
+        private static byte GetPixel(Jbig2Bitmap regionBitmap, int x, int y)
         {
             if (x < 0 || x >= regionBitmap.Width)
             {
@@ -1071,8 +1070,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// <param name="arithmeticDecoder">the arithmetic decode to be used</param>
         internal void SetParameters(bool isMMREncoded, byte sdTemplate,
                 bool isTPGDon, bool useSkip, short[] sdATX, short[] sdATY,
-                int symWidth, int hcHeight, CX cx,
-                ArithmeticDecoder arithmeticDecoder)
+                int symWidth, int hcHeight, CX? cx,
+                ArithmeticDecoder? arithmeticDecoder)
         {
             IsMMREncoded = isMMREncoded;
             GbTemplate = sdTemplate;
@@ -1114,7 +1113,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// <param name="gbAtY">y values of gbA pixels</param>
         internal void SetParameters(bool isMMREncoded, long dataOffset,
                     long dataLength, int gbh, int gbw, byte gbTemplate,
-                    bool isTPGDon, bool useSkip, Jbig2Bitmap hSkip,
+                    bool isTPGDon, bool useSkip, Jbig2Bitmap? hSkip,
                     short[] gbAtX, short[] gbAtY)
         {
             this.dataOffset = dataOffset;
@@ -1137,13 +1136,6 @@ namespace KillerPdf.Engine.Filters.Jbig2
         internal void ResetBitmap()
         {
             regionBitmap = null;
-        }
-
-        public void Init(SegmentHeader header, SubInputStream sis)
-        {
-            subInputStream = sis;
-            RegionInfo = new RegionSegmentInformation(subInputStream);
-            ParseHeader();
         }
     }
 }

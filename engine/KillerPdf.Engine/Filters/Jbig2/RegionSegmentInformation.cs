@@ -1,6 +1,5 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
-#nullable disable
 
 namespace KillerPdf.Engine.Filters.Jbig2
 {
@@ -8,10 +7,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
     /// This class represents the "Region segment information" field, 7.4.1(page 50).
     /// Every region segment data starts with this part.
     /// </summary>
-    internal sealed class RegionSegmentInformation : ISegmentData
+    internal sealed class RegionSegmentInformation
     {
-        private readonly SubInputStream subInputStream;
-
         /// <summary>
         /// Region segment bitmap width, 7.4.1.1
         /// </summary>
@@ -37,9 +34,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// </summary>
         public CombinationOperator CombinationOperator { get; private set; }
 
-        public RegionSegmentInformation(SubInputStream subInputStream)
+        public RegionSegmentInformation()
         {
-            this.subInputStream = subInputStream;
         }
 
         public RegionSegmentInformation(int bitmapWidth, int bitmapHeight)
@@ -48,7 +44,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             BitmapHeight = bitmapHeight;
         }
 
-        public void ParseHeader()
+        public void ParseHeader(SubInputStream subInputStream)
         {
             BitmapWidth = (int)(subInputStream.ReadBits(32) & 0xffffffff);
             BitmapHeight = (int)(subInputStream.ReadBits(32) & 0xffffffff);
@@ -59,16 +55,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             subInputStream.ReadBits(5); // Dirty read... reserved bits are 0
 
             // Bit 0-2
-            ReadCombinationOperator();
-        }
-
-        private void ReadCombinationOperator()
-        {
             CombinationOperator = CombinationOperators.TranslateOperatorCodeToEnum((short)(subInputStream.ReadBits(3) & 0xf));
-        }
-
-        public void Init(SegmentHeader header, SubInputStream sis)
-        {
         }
     }
 }

@@ -1,8 +1,6 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
 
-#nullable disable
-
 using KillerPdf.Engine.Filters.Jbig2;
 
 namespace KillerPdf.Engine.Filters.Jbig2
@@ -18,8 +16,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
     {
         private readonly int depth;
 
-        private Node zero;
-        private Node one;
+        private Node? zero;
+        private Node? one;
 
         public InternalNode()
         {
@@ -115,7 +113,8 @@ namespace KillerPdf.Engine.Filters.Jbig2
         public override long Decode(IImageInputStream iis)
         {
             int b = iis.ReadBit();
-            Node n = b == 0 ? zero : one;
+            Node n = (b == 0 ? zero : one)
+                ?? throw new Jbig2Exception("The JBIG2 data holds a code that its Huffman table does not have.");
             return n.Decode(iis);
         }
 

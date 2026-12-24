@@ -1,6 +1,5 @@
 // Derived from Apache PDFBox JBIG2 ImageIO Plugin and its C# port.
 // Modified for the KillerPDF engine.
-#nullable disable
 
 namespace KillerPdf.Engine.Filters.Jbig2
 {
@@ -11,7 +10,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
     /// </summary>
     internal sealed class PatternDictionary : IJbigDictionary
     {
-        private SubInputStream subInputStream;
+        private readonly SubInputStream subInputStream;
 
         // Segment data structure (only necessary if MMR is used)
         private readonly long dataHeaderOffset = 0;
@@ -19,11 +18,11 @@ namespace KillerPdf.Engine.Filters.Jbig2
         private long dataOffset;
         private long dataLength;
 
-        private short[] gbAtX = null;
-        private short[] gbAtY = null;
+        private short[] gbAtX = [];
+        private short[] gbAtY = [];
 
         // Decoded bitmaps, stored to be used by segments, that refer to it
-        private List<Jbig2Bitmap> patterns;
+        private List<Jbig2Bitmap>? patterns;
 
         // Pattern dictionary flags, 7.4.4.1.1
         public bool IsMMREncoded { get; private set; }
@@ -123,18 +122,18 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 Jbig2Bitmap collectiveBitmap = genericRegion.GetRegionBitmap();
 
                 // 4)
-                ExtractPatterns(collectiveBitmap);
+                patterns = ExtractPatterns(collectiveBitmap);
             }
 
             return patterns;
         }
 
-        private void ExtractPatterns(Jbig2Bitmap collectiveBitmap)
+        private List<Jbig2Bitmap> ExtractPatterns(Jbig2Bitmap collectiveBitmap)
         {
             // 3)
             int gray = 0;
             Jbig2Bitmap.ReserveAuxiliary(64L + ((long)GrayMax + 1) * IntPtr.Size);
-            patterns = new List<Jbig2Bitmap>(GrayMax + 1);
+            var extracted = new List<Jbig2Bitmap>(GrayMax + 1);
 
             // 4)
             while (gray <= GrayMax)
@@ -142,11 +141,13 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 // 4) a) Retrieve a pattern bitmap by extracting it out of the collective bitmap
                 Jbig2Rectangle roi = new(HdpWidth * gray, 0, HdpWidth, HdpHeight);
                 Jbig2Bitmap patternBitmap = Jbig2Bitmaps.Extract(roi, collectiveBitmap);
-                patterns.Add(patternBitmap);
+                extracted.Add(patternBitmap);
 
                 // 4) b)
                 gray++;
             }
+
+            return extracted;
         }
 
         private void SetGbAtPixels()
@@ -173,9 +174,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
             }
         }
 
-        public void Init(SegmentHeader header, SubInputStream sis)
+        public PatternDictionary(SubInputStream subInputStream)
         {
-            subInputStream = sis;
+            this.subInputStream = subInputStream;
             ParseHeader();
         }
     }
