@@ -59,6 +59,8 @@ Honor the authenticated permission set in your application workflow. An owner pa
 
 `PdfDetachedSignatureWriter` prepares the PDF signature revision and calls your application back to produce the detached CMS value. Your application owns certificate selection, private-key access, and trust configuration. Set `RequestTimestamp` on `PdfSignatureOptions` to have the engine request an RFC 3161 timestamp from `TimestampServerUrl`, or from a caller-supplied `TimestampTransport`, and verify the token before embedding it. Signing keeps the source cross-reference format and can place a visible appearance on an existing signature widget.
 
+Set `CertificationPermission` to certify the document, which has to be its first signature, or `LockDocument` to have a regular signature lock every field and permit no later change. `VisibleAppearance` places the signature on a page, and its `Form` takes a drawing of your own with fonts, pictures, and lines. When you inspect the result, `Verdict` tells a signature that doesn't match its document from an intact one whose certificate isn't trusted.
+
 ```csharp
 using System.Security.Cryptography.Pkcs;
 using KillerPdf.Engine.Signing;
