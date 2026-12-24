@@ -1648,6 +1648,7 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Settings_Behavior">Virkemåte</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">Personvern</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Spør om åpne faner ved lukking</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">Verktøy når en PDF åpnes</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Advar før en side blir til et bilde</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Legg til i høyreklikkmenyen i GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Glem klarerte nettsteder</sys:String>

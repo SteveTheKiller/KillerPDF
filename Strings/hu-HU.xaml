@@ -1613,6 +1613,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Settings_Behavior">Működés</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">Adatvédelem</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Bezáráskor kérdezzen rá a megnyitott lapokra</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">Eszköz PDF megnyitásakor</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Figyelmeztessen, mielőtt egy oldal képpé alakul</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Hozzáadás a GNOME Files helyi menüjéhez</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Megbízható webhelyek elfelejtése</sys:String>

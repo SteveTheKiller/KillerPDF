@@ -654,7 +654,7 @@ namespace KillerPDF.Controls
             Exception? failure = null;
             PdfContentRedactionResult? result = null;
             HideRedactionBar();
-            SetTool(EditTool.Select);
+            LeaveTool();
             Mouse.OverrideCursor = Cursors.Wait;
             try
             {

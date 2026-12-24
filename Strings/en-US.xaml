@@ -1672,6 +1672,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Settings_Behavior">Behavior</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">Privacy</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Ask about open tabs when closing</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">Tool when a PDF opens</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Warn before a page becomes a picture</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Add to GNOME Files right-click menu</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Forget trusted sites</sys:String>

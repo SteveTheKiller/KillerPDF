@@ -1655,6 +1655,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Settings_Behavior">Поведение</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">Конфиденциальность</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Спрашивать об открытых вкладках при закрытии</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">Инструмент при открытии PDF</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Предупреждать, прежде чем страница станет изображением</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Добавить в контекстное меню GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Забыть доверенные сайты</sys:String>

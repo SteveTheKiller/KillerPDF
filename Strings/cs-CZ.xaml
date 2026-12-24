@@ -1611,6 +1611,7 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Settings_Behavior">Chování</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">Soukromí</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Při zavírání se ptát na otevřené karty</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">Nástroj při otevření PDF</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Upozornit, než se stránka změní na obrázek</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Přidat do místní nabídky GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Zapomenout důvěryhodné weby</sys:String>

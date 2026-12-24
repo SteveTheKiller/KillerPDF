@@ -1635,6 +1635,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Settings_Behavior">Perilaku</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">Privasi</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Tanyakan tentang tab yang terbuka saat menutup</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">Alat saat PDF dibuka</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Peringatkan sebelum halaman menjadi gambar</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Tambahkan ke menu klik kanan GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Lupakan situs tepercaya</sys:String>

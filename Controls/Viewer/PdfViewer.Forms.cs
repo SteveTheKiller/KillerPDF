@@ -51,7 +51,7 @@ namespace KillerPDF.Controls
         internal void RefreshFormDesignMode()
         {
             bool designMode = _currentTool == EditTool.FormField;
-            bool panMode = _isPanning || _spaceHeld || _currentTool == EditTool.Pan;
+            bool panMode = _isPanning || _spaceHeld;   // in the Hand tool a field is still there to be clicked (#574)
             Cursor panCursor = _isPanning ? DragCursors.Closed : DragCursors.Open;
             foreach (Canvas canvas in AllPageCanvases())
             foreach (FrameworkElement element in canvas.Children
@@ -79,7 +79,7 @@ namespace KillerPDF.Controls
                 element.Cursor = Cursors.SizeAll;
                 element.ForceCursor = true;
             }
-            else if (_isPanning || _spaceHeld || _currentTool == EditTool.Pan)
+            else if (_isPanning || _spaceHeld)
             {
                 element.Cursor = _isPanning ? DragCursors.Closed : DragCursors.Open;
                 element.ForceCursor = true;

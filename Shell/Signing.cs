@@ -30,7 +30,7 @@ namespace KillerPDF.Shell
             if (Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.Escape)
             {
                 HideSignaturePopup();
-                if (_currentTool == EditTool.Signature && !HasArmedPlacement) SetTool(EditTool.Select);
+                if (_currentTool == EditTool.Signature && !HasArmedPlacement) LeaveTool();
                 e.Handled = true;
                 return true;
             }
@@ -397,7 +397,7 @@ namespace KillerPDF.Shell
             {
                 HideSignaturePopup();
                 if (_currentTool == EditTool.Signature && !HasArmedPlacement)
-                    SetTool(EditTool.Select);
+                    LeaveTool();
             }
 
             // The family close X (DialogChrome.CloseGlyph, the About card's close): the glyph reddens

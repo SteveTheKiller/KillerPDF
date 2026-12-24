@@ -1629,6 +1629,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">Comportamiento</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">Privacidad</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Preguntar por las pestañas abiertas al cerrar</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">Herramienta al abrir un PDF</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Avisar antes de que una página se convierta en imagen</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Añadir al menú contextual de GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Olvidar los sitios de confianza</sys:String>

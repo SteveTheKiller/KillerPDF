@@ -1635,6 +1635,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">동작</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">개인 정보</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">닫을 때 열린 탭에 대해 묻기</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">PDF를 열 때의 도구</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">페이지가 그림으로 바뀌기 전에 경고</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">GNOME Files 오른쪽 클릭 메뉴에 추가</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">신뢰하는 사이트 잊기</sys:String>

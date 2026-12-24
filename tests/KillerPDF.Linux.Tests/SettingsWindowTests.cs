@@ -55,6 +55,29 @@ namespace KillerPDF.Linux.Tests
             owner.Close();
         });
 
+        [Fact]
+        public void TheStartToolRowSavesWhatIsChosenAndNothingWhenItOnlyOpens() => Run(() =>
+        {
+            var saved = new List<string>();
+            var owner = new KillerFamily.Compat.Window();
+            owner.Show();
+            var window = new AppSettingsDialog(owner);
+            window.StartToolChanged += saved.Add;
+            window.ShowStartTool(StartTool.Default);
+            window.ShowCommentName(null, null, "steve");
+            window.Show();
+            Wait(500);
+            Assert.Empty(saved);
+            window.StartTool.SelectedIndex = 1;
+            Wait(100);
+            Picture(window, "settings-hand");
+            window.StartTool.SelectedIndex = 0;
+            Wait(100);
+            Assert.Equal([StartTool.Hand, StartTool.Select], saved);
+            window.Close();
+            owner.Close();
+        });
+
         // The side panel named the kind of a comment without an author in the PDF's own word, "Text" or "Highlight".
         [Fact]
         public void TheSidePanelNamesACommentWithoutAnAuthorByWhatItIs() => Run(() =>

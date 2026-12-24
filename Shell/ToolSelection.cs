@@ -48,16 +48,24 @@ namespace KillerPDF.Shell
         // Alt+click in Measure turns snapping off and full screen stays put, so Alt+drag's window move stands aside for both.
         private void ApplyAltDrag() => Controls.AltDrag.SetIsEnabled(this, KillerPDF.Services.AltDragTools.MovesWindow(_currentTool, _fullScreen));
 
+        /// <summary>The tool a PDF opens with, chosen in App Settings (#574).</summary>
+        internal static EditTool ToolPdfsOpenWith => Services.StartTool.Parse(App.GetSetting(Services.StartTool.Setting));
+
+        /// <summary>A tool that is done, or that Escape puts away, goes back to the one PDFs open with. What places a mark
+        /// goes to Select instead, because the mark is still picked.</summary>
+        private void LeaveTool() => SetTool(ToolPdfsOpenWith);
+
         private void SetTool(EditTool tool, bool restoringPane = false)
         {
             if (_doc is null && !(tool == EditTool.Pan && HasReadingDocument)) tool = EditTool.Select;
 
             // A PDF whose owner restricts editing is view-only until its owner password is entered.
             // Choosing an editing tool asks for it; re-applying the tab's tool on open or a tab
-            // switch quietly falls back to Select instead of prompting.
+            // switch quietly falls back to the tool PDFs open with instead of prompting.
             if (tool is not (EditTool.Select or EditTool.Pan) && IsOwnerRestricted
                 && (restoringPane || tool == _currentTool || !UnlockOwnerRestrictions()))
-                tool = EditTool.Select;
+                tool = ToolPdfsOpenWith;
+            if (tool != EditTool.Select) _ocrRegionMode = false;   // the box for it is drawn with Select
 
             // Continuous view now supports annotation tools inline via per-page overlays.
             CommitActiveTextBox();

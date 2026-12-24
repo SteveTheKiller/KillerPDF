@@ -1669,6 +1669,7 @@
     <sys:String x:Key="Str_Settings_Behavior">السلوك</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">الخصوصية</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">السؤال عن علامات التبويب المفتوحة عند الإغلاق</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">الأداة عند فتح ملف PDF</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">التحذير قبل تحويل الصفحة إلى صورة</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">إضافة إلى قائمة النقر بزر الماوس الأيمن في GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">نسيان المواقع الموثوقة</sys:String>

@@ -87,8 +87,8 @@ public sealed partial class MainWindow
         if (_searchBar is { IsVisible: true }) { CloseSearchBar(); return true; }
         if (ActiveViewer.CancelSourceText()) return true;
         if (_fullScreen) { ToggleFullScreen(); return true; }
-        if (!HasReadingDocument|| _currentTool == EditTool.Select) return false;
-        SetTool(EditTool.Select);
+        if (!HasReadingDocument || _currentTool == ToolPdfsOpenWith) return false;
+        LeaveTool();
         return true;
     }
 

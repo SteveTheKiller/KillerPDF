@@ -8,7 +8,7 @@ using KillerPDF.Features.About;
 // the rail. It holds every app-wide choice the About card used to carry: Check for updates on startup, Show
 // changelog after updates, Restore last session, Close to system tray, Show Shortcuts in Menus, Confirm before
 // opening links, Don't remember recently opened files, Ask about open tabs when closing, Warn before a page becomes
-// a picture, the name on new comments, and Clear all Data.
+// a picture, the tool a PDF opens with, the name on new comments, and Clear all Data.
 namespace KillerPDF.Shell
 {
     public partial class MainWindow
@@ -75,6 +75,7 @@ namespace KillerPDF.Shell
             if (_appSettings != null)
             {
                 SyncForgetSites(_appSettings);
+                _appSettings.ShowStartTool(ToolPdfsOpenWith);
                 _appSettings.ShowCommentName(App.GetSetting(Services.CommentName.ModeSetting),
                     App.GetSetting(Services.CommentName.OwnSetting), Environment.UserName);
             }
@@ -118,6 +119,7 @@ namespace KillerPDF.Shell
             // Clicks only: the sync above sets the boxes without writing anything back.
             dlg.AskOpenTabs.Click += (_, _) => App.SetSetting(AskOpenTabsOffSetting, dlg.AskOpenTabs.IsChecked == true ? "0" : "1");
             dlg.RasterWarn.Click += (_, _) => App.SetSetting(RasterWarnOffSetting, dlg.RasterWarn.IsChecked == true ? "0" : "1");
+            dlg.StartToolChanged += tool => App.SetSetting(Services.StartTool.Setting, tool);
             dlg.CommentNameChanged += App.SetSetting;
             dlg.ForgetSites.Click += (_, _) =>
             {

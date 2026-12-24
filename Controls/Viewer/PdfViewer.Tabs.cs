@@ -787,6 +787,8 @@ namespace KillerPDF.Controls
             HideTextSettings();
             HideSignaturePopup();
             SetTool(EditTool.Select);
+            // A tab shown while its file still loads keeps the tool the file will open with.
+            if (_active is { LoadPending: true } loading) _currentTool = loading.Tool;
             if (Host != null)
             {
                 Host.CloseFileEnabled = false;
@@ -847,6 +849,7 @@ namespace KillerPDF.Controls
             target.PreviousProofPreferences = null;
             target.PreserveInitialProofOnLoad = false;
             target.LaunchPage = null;
+            target.Tool = Shell.MainWindow.ToolPdfsOpenWith;
             SetActiveSession(target);
             ApplySessionState(target);     // blank live fields (target has no document yet)
             target.LoadRollback = new TabLoadRollback(prev, createdNew);
@@ -1091,6 +1094,7 @@ namespace KillerPDF.Controls
                 RenderActiveSession();        // file vanished since last session - show the empty state
                 return;
             }
+            _currentTool = Shell.MainWindow.ToolPdfsOpenWith;
             OpenFile(path!);                  // loads into the live fields and renders the view
             if (!HasReadDocument)
             {
@@ -1100,6 +1104,7 @@ namespace KillerPDF.Controls
                 RenderActiveSession(); return;
             }
             CaptureSessionState(target);      // persist the now-loaded document back into the session
+            SetTool(_currentTool);            // sync the tool UI to this tab's tool
         }
 
         // Close a tab. Prompts to save if that tab has unsaved changes, then switches to a

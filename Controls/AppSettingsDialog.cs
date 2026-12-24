@@ -27,6 +27,7 @@ internal sealed class AppSettingsDialog : Window
     internal CheckBox NoRecent { get; }
     internal CheckBox AskOpenTabs { get; }
     internal CheckBox RasterWarn { get; }
+    internal ComboBox StartTool { get; }
     internal ComboBox CommentMode { get; }
     internal TextBox CommentName { get; }
     internal Button ForgetSites { get; }
@@ -64,19 +65,24 @@ internal sealed class AppSettingsDialog : Window
         RestoreSession.Items.Add(new ComboBoxItem { Tag = "never", Content = L("Str_RestoreSession_Never") });
         System.Windows.Automation.AutomationProperties.SetName(RestoreSession, L("Str_RestoreSession"));
         System.Windows.Automation.AutomationProperties.SetAutomationId(RestoreSession, "AppSettingsRestoreSession");
-        // The label starts where the boxes and the heading start.
-        var restoreRow = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 2, 0, 0) };
-        DockPanel.SetDock(RestoreSession, Dock.Right);
-        restoreRow.Children.Add(RestoreSession);
-        var restoreLabel = new TextBlock { Text = L("Str_RestoreSession"), FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-        restoreLabel.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-        restoreLabel.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
-        restoreRow.Children.Add(restoreLabel);
+        DockPanel restoreRow = Labeled("Str_RestoreSession", RestoreSession);
+        restoreRow.Margin = new Thickness(0, 2, 0, 0);
+
+        // #574: the tool a PDF opens with. Tags are the setting's own values.
+        StartTool = new ComboBox { FontSize = 11, MinWidth = 84, Height = 22, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+        StartTool.SetResourceReference(StyleProperty, "DarkComboBox");
+        StartTool.Items.Add(new ComboBoxItem { Tag = Services.StartTool.Select, Content = L("Str_Lbl_Select") });
+        StartTool.Items.Add(new ComboBoxItem { Tag = Services.StartTool.Hand, Content = L("Str_Lbl_Hand") });
+        StartTool.SelectionChanged += (_, _) => StartToolChosen();
+        System.Windows.Automation.AutomationProperties.SetName(StartTool, L("Str_Settings_StartTool"));
+        System.Windows.Automation.AutomationProperties.SetAutomationId(StartTool, "AppSettingsStartTool");
+        DockPanel startToolRow = Labeled("Str_Settings_StartTool", StartTool);
+        startToolRow.Margin = new Thickness(0, 2, 0, 0);
 
         // 8 px from the window's sides to the settings and the buttons, as Insert Pages and Macros.
         var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
 
-        // Two balanced columns, 4 px apart: Behavior's five rows on the left, Startup's three and Privacy's one on the
+        // Two balanced columns, 4 px apart: Behavior's six rows on the left,Startup's three and Privacy's one on the
         // right, then one button row under both. Tab runs down the left column, then the right, then the buttons.
         var columns = new Grid();
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -84,7 +90,7 @@ internal sealed class AppSettingsDialog : Window
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         TextBlock privacy = Heading("Str_Settings_Privacy");
         privacy.Margin = new Thickness(0, 8, 0, 5);
-        Place(columns, Column(Heading("Str_Settings_Behavior"), Rows(CloseToTray, ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn)), 0, 0);
+        Place(columns, Column(Heading("Str_Settings_Behavior"), Rows(CloseToTray, ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn, startToolRow)), 0, 0);
         Place(columns, Column(Heading("Str_Settings_Startup"), Rows(StartupUpdateCheck, WhatsNew, restoreRow), privacy, Rows(NoRecent)), 0, 2);
         body.Children.Add(columns);
 
@@ -101,13 +107,7 @@ internal sealed class AppSettingsDialog : Window
         CommentMode.SelectionChanged += (_, _) => CommentModeChosen();
         System.Windows.Automation.AutomationProperties.SetName(CommentMode, L("Str_Settings_CommentName"));
         System.Windows.Automation.AutomationProperties.SetAutomationId(CommentMode, "AppSettingsCommentMode");
-        var modeRow = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(CommentMode, Dock.Right);
-        modeRow.Children.Add(CommentMode);
-        var modeLabel = new TextBlock { Text = L("Str_Settings_CommentName"), FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-        modeLabel.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-        modeLabel.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
-        modeRow.Children.Add(modeLabel);
+        DockPanel modeRow = Labeled("Str_Settings_CommentName", CommentMode);
         CommentName = UiKit.Field();
         CommentName.Height = 22;
         CommentName.Padding = new Thickness(6, 0, 6, 0);
@@ -155,6 +155,25 @@ internal sealed class AppSettingsDialog : Window
 
         Content = DialogFrame.Frame(this, owner, Title, Close, body);
         Loaded += (_, _) => CloseToTray.Focus();
+    }
+
+    private EditTool _startTool;
+
+    /// <summary>The person chose the tool PDFs open with; the setting's new value.</summary>
+    internal event Action<string>? StartToolChanged;
+
+    /// <summary>Shows the tool PDFs open with. It raises nothing, so opening the window saves nothing.</summary>
+    internal void ShowStartTool(EditTool tool)
+    {
+        _startTool = tool;
+        StartTool.SelectedIndex = tool == EditTool.Pan ? 1 : 0;
+    }
+
+    private void StartToolChosen()
+    {
+        if (StartTool.SelectedItem is not ComboBoxItem { Tag: string name } || Services.StartTool.Parse(name) == _startTool) return;
+        _startTool = Services.StartTool.Parse(name);
+        StartToolChanged?.Invoke(name);
     }
 
     // What the name row shows: the choice, the name of your own, and the account's.
@@ -208,6 +227,19 @@ internal sealed class AppSettingsDialog : Window
         System.Windows.Automation.AutomationProperties.SetName(box, L(labelKey));
         System.Windows.Automation.AutomationProperties.SetAutomationId(box, automationId);
         return box;
+    }
+
+    // A list at the right and its label, which starts where the boxes and the heading start.
+    private static DockPanel Labeled(string labelKey, ComboBox list)
+    {
+        var row = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(list, Dock.Right);
+        row.Children.Add(list);
+        var label = new TextBlock { Text = L(labelKey), FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+        label.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+        label.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
+        row.Children.Add(label);
+        return row;
     }
 
     private static TextBlock Heading(string key)

@@ -1032,7 +1032,7 @@ namespace KillerPDF.Shell
                 FinishOpenFile(tempPath, tempPath);
                 SetStatus(Loc("Str_KS_NewBlank"));
                 CaptureSessionState(_active!);
-                SetTool(_currentTool);   // sync the tool UI to this (new) tab's tool
+                SetTool(EditTool.Select);   // a blank page has nothing to read yet, whichever tool PDFs open with
                 RebuildTabStrip();
             }
             catch (Exception ex)

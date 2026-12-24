@@ -1648,6 +1648,7 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Settings_Behavior">Comportamento</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">Privacy</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Chiedi delle schede aperte alla chiusura</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">Strumento all'apertura di un PDF</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Avvisa prima che una pagina diventi un'immagine</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Aggiungi al menu contestuale di GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Dimentica i siti attendibili</sys:String>

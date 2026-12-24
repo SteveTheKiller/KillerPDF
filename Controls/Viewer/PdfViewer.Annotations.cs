@@ -1296,7 +1296,7 @@ namespace KillerPDF.Controls
         internal void Canvas_MouseLeftButtonDown(object? sender, MouseButtonEventArgs e)
         {
             HideCommentTip();
-            if (_currentTool == EditTool.Pan) return;
+            // In the Hand tool only a press on a form field or on the picked mark comes this far (PageTakesHandPress).
             if (_doc is null)
             {
                 FollowNativeLinkAtPointer(sender, e);
@@ -1355,59 +1355,16 @@ namespace KillerPDF.Controls
             if (e.OriginalSource is DependencyObject formSrc && IsFormFieldElement(formSrc)
                 && !IsMarkOverFormButton(formSrc, e.GetPosition(_activeCanvas), _activeCanvas.Tag is int formPage ? formPage : _currentPage))
                 return;
-            // Check if click lands inside a PDF link overlay.
-            // We do an explicit bounds check rather than relying on WPF hit-testing through
-            // nested transparent canvases, which is unreliable. Links are only followed with the
-            // Select tool (so drawing/typing over a link region edits instead of navigating), and
-            // never when the click is on an annotation - annotations stay selectable over a link
-            // (those orphan-scan PDFs embed a page-spanning site link that otherwise eats every click).
-            if (_currentTool == EditTool.Select && _linkOverlays.Count > 0)
-            {
-                var clickPos = e.GetPosition(_activeCanvas);
-                int linkPage = _activeCanvas.Tag is int ltp ? ltp : _currentPage;
-                bool onAnnot = _annotations.TryGetValue(linkPage, out var lal)
-                               && lal.Any(a => HitTestAnnotation(a, clickPos, out _));
-                foreach (var lo in onAnnot ? Enumerable.Empty<Canvas>() : _linkOverlays)
-                {
-                    double lx = Canvas.GetLeft(lo);
-                    double ly = Canvas.GetTop(lo);
-                    if (clickPos.X >= lx && clickPos.X <= lx + lo.Width &&
-                        clickPos.Y >= ly && clickPos.Y <= ly + lo.Height)
-                    {
-                        var lTarget = lo.Tag is LinkAnnotInfo lai ? lai.Target : lo.Tag;
-                        FollowLinkTarget(lTarget);
-                        e.Handled = true;
-                        return;
-                    }
-                }
-            }
-            // Tiled views (continuous / grid / two-page): resolve link clicks by a position bounds-check
-            // against the page's stored rects. A per-link overlay can't be used here - it swallows the click
-            // but its own handler never fires - so no overlay exists; _continuousLinks is the source of truth.
-            // (Single-page view is handled by the _linkOverlays check above.)
-            if (_currentTool == EditTool.Select && _viewMode != ViewMode.Single)
-            {
-                var cpos = e.GetPosition(_activeCanvas);
-                int cpage = _activeCanvas.Tag is int cltp ? cltp : _currentPage;
-                bool cOnAnnot = _annotations.TryGetValue(cpage, out var clal)
-                                && clal.Any(a => HitTestAnnotation(a, cpos, out _));
-                if (!cOnAnnot && _continuousLinks.TryGetValue(cpage, out var clinks))
-                {
-                    const double pad = LinkHitPad;   // shared with hover + the single-page overlay so all views match
-                    foreach (var lnk in clinks)
-                    {
-                        if (cpos.X >= lnk.Cx - pad && cpos.X <= lnk.Cx + lnk.Cw + pad &&
-                            cpos.Y >= lnk.Cy - pad && cpos.Y <= lnk.Cy + lnk.Ch + pad)
-                        {
-                            FollowLinkTarget(lnk.Tag);
-                            e.Handled = true;
-                            return;
-                        }
-                    }
-                }
-            }
             var pos = e.GetPosition(_activeCanvas);
             int pageIdx = _activeCanvas.Tag is int tagPage ? tagPage : _currentPage;
+            // Links are only followed with the Select tool here, so drawing/typing over a link region edits instead of
+            // navigating. The Hand tool follows them when it lets go (PdfViewer.Hand.cs).
+            if (_currentTool == EditTool.Select && TryLinkAt(pageIdx, pos, out object? linkTarget))
+            {
+                FollowLinkTarget(linkTarget);
+                e.Handled = true;
+                return;
+            }
             if (pageIdx < 0) return;
             // Grid: ANY left interaction with a tile selects that page - drawing, highlighting, and
             // clicking or dragging an annotation, not just the plain empty-page click below (which
@@ -1540,6 +1497,7 @@ namespace KillerPDF.Controls
 
             switch (_currentTool)
             {
+                case EditTool.Pan:   // the picked mark: moved as in the Select tool
                 case EditTool.Select:
                     if (e.ClickCount == 2)
                     {
@@ -1989,7 +1947,7 @@ namespace KillerPDF.Controls
             // clickable overlay here - see Canvas_MouseLeftButtonDown - so hover is resolved by hit-testing
             // the stored rects, same 20px pad as the click).
             if (!_isPanning && !_spaceHeld
-                && _currentTool == EditTool.Select && _viewMode != ViewMode.Single && sender is Canvas linkHoverCv)
+                && _currentTool is EditTool.Select or EditTool.Pan && _viewMode != ViewMode.Single && sender is Canvas linkHoverCv)
             {
                 int hpage = linkHoverCv.Tag is int htp ? htp : -1;
                 var hpos = e.GetPosition(linkHoverCv);
@@ -2554,6 +2512,7 @@ namespace KillerPDF.Controls
                     if (dragW >= 4 && dragH >= 4)
                         OcrRegion(pageIdx, new Rect(Math.Min(pos.X, _selectStart.X), Math.Min(pos.Y, _selectStart.Y), dragW, dragH));
                     else SetStatus(Loc("Str_St_OcrRegionCanceled"));
+                    LeaveTool();
                     return;
                 }
 

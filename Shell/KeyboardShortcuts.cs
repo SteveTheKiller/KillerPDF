@@ -849,12 +849,12 @@ namespace KillerPDF.Shell
                 SetTrueZoom(1.0);
                 e.Handled = true;
             }
-            else if (key == Key.Escape && HasReadingDocument && _currentTool != EditTool.Select)
+            else if (key == Key.Escape && HasReadingDocument && _currentTool != ToolPdfsOpenWith)
             {
-                // 1.6.6 (#127 Phase 3): Esc with nothing left to cancel drops back to the Select
-                // tool, Acrobat-style. With Select already active it does nothing, as in other
+                // 1.6.6 (#127 Phase 3): Esc with nothing left to cancel drops back to the tool PDFs
+                // open with, Acrobat-style. With that one already active it does nothing, as in other
                 // Windows apps.
-                SetTool(EditTool.Select);
+                LeaveTool();
                 e.Handled = true;
             }
             else if (key == Key.Space && !_spaceHeld)

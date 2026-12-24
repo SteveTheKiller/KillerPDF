@@ -27,11 +27,11 @@ namespace KillerPDF.Controls
         }
 
         // The other tools draw on the page and reach it through a button, which the page itself paints.
-        private bool FormButtonsTakeThePointer => _currentTool is EditTool.Select or EditTool.FormField;
+        private bool FormButtonsTakeThePointer => _currentTool is EditTool.Select or EditTool.Pan or EditTool.FormField;
 
         private void PressFormButton(FormFieldInfo field, int pageIndex, IReadOnlyList<PdfFormButtonStep> steps)
         {
-            if (_currentTool != EditTool.Select || _doc is null) return;
+            if (_currentTool is not (EditTool.Select or EditTool.Pan) || _doc is null) return;
             if (FormButtons.ToRun(steps) is not { } run)
             {
                 SetStatus(Loc("Str_FormButton_Unsupported"));
@@ -78,7 +78,7 @@ namespace KillerPDF.Controls
         // A mark that lies on a button is picked up first, as one on a link is.
         private bool IsMarkOverFormButton(object source, Point position, int pageIndex)
         {
-            if (_currentTool != EditTool.Select) return false;
+            if (_currentTool is not (EditTool.Select or EditTool.Pan)) return false;
             for (DependencyObject? at = source as DependencyObject; at is not null; at = GetAnyParent(at))
                 if (at is FormPushButton)
                     return _annotations.TryGetValue(pageIndex, out var marks)

@@ -59,6 +59,7 @@
     <Compile Include="..\Models\RedactionMark.cs" Link="Models\RedactionMark.cs" />
     <Compile Include="..\Services\RedactionPageEdit.cs" Link="Services\RedactionPageEdit.cs" />
     <Compile Include="..\Services\TextMarkupToolPolicy.cs" Link="Services\TextMarkupToolPolicy.cs" />
+    <Compile Include="..\Services\StartTool.cs" Link="Services\StartTool.cs" />
     <Compile Include="..\Services\LiftedPicture.cs" Link="Services\LiftedPicture.cs" />
     <Compile Include="..\Services\ThumbnailOverlay.cs" Link="Services\ThumbnailOverlay.cs" />
     <Compile Include="..\Services\FieldZMark.cs" Link="Services\FieldZMark.cs" />

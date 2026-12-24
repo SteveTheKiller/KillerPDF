@@ -17,6 +17,14 @@ public sealed class PanModeTests
     public void AltDragMovesWindowUnlessFullScreenWhenPanIsActive(EditTool tool, bool fullScreen, bool expected)
         => Assert.Equal(expected, AltDragTools.MovesWindow(tool, fullScreen));
 
+    // Nobody who hasn't chosen is asked or written down, so the one line that says the default speaks for them.
+    [Theory]
+    [InlineData("hand", EditTool.Pan)]
+    [InlineData("select", EditTool.Select)]
+    [InlineData(null, StartTool.Default)]
+    [InlineData("anything else", StartTool.Default)]
+    public void AMissingStartToolIsTheDefault(string? saved, EditTool expected) => Assert.Equal(expected, StartTool.Parse(saved));
+
     [Fact]
     public void PanToolHasNoDockedOptionsBar()
     {
@@ -103,8 +111,8 @@ public sealed class PanModeTests
         Assert.Contains("LostMouseCapture=\"PagePreviewPanel_LostMouseCapture\"", xaml, StringComparison.Ordinal);
 
         string annotations = ViewerSourcePin.Viewer("PdfViewer.Annotations.cs");
-        string canvasDown = ViewerSourcePin.Between(annotations, "internal void Canvas_MouseLeftButtonDown(", "if (_doc is null)");
-        Assert.Contains("if (_currentTool == EditTool.Pan) return;", canvasDown);
+        // A click reaches the page once the button is up, after the pan has let the mouse go (#574).
+        Assert.Contains("ClickInHand(press);", up[up.IndexOf("EndPanExt();", StringComparison.Ordinal)..]);
 
         string move = ViewerSourcePin.Between(annotations, "internal void Canvas_MouseMove(", "// Brush cursor:");
         Assert.Contains("!_isPanning && !_spaceHeld", move);
@@ -129,7 +137,7 @@ public sealed class PanModeTests
         string shortcuts = ShellSource.Read("Shell", "KeyboardShortcuts.cs");
         Assert.Contains("if (key == Key.P) { SetTool(EditTool.Pan); return true; }", shortcuts, StringComparison.Ordinal);
         Assert.Contains("if (key == Key.V) { SetTool(EditTool.Select); return true; }", shortcuts, StringComparison.Ordinal);
-        Assert.Contains("key == Key.Escape && HasReadingDocument && _currentTool != EditTool.Select", shortcuts, StringComparison.Ordinal);
+        Assert.Contains("key == Key.Escape && HasReadingDocument && _currentTool != ToolPdfsOpenWith", shortcuts, StringComparison.Ordinal);
         Assert.Contains("Viewer.SyncPanCursorExt();", shortcuts, StringComparison.Ordinal);
 
         string main = ShellSource.Read("Shell", "MainWindow.xaml.cs");

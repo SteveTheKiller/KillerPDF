@@ -1669,6 +1669,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Settings_Behavior">برتاؤ</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">رازداری</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">بند کرتے وقت کھلے ٹیبز کے بارے میں پوچھیں</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">PDF کھلنے پر ٹول</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">صفحہ تصویر بننے سے پہلے خبردار کریں</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">GNOME Files کے رائٹ کلک مینو میں شامل کریں</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">قابلِ اعتماد سائٹس بھول جائیں</sys:String>

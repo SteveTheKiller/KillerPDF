@@ -110,18 +110,52 @@ namespace KillerPDF.Controls
 
         private void FollowNativeLinkAtPointer(object? sender, MouseButtonEventArgs e)
         {
-            if (_nativeDoc is null || _currentTool != EditTool.Select || sender is not Canvas canvas) return;
+            if (_currentTool != EditTool.Select || sender is not Canvas canvas) return;
+            if (FollowNativeLinkAt(canvas, e.GetPosition(canvas))) e.Handled = true;
+        }
+
+        private bool FollowNativeLinkAt(Canvas canvas, Point position)
+        {
+            if (_nativeDoc is null) return false;
             int page = canvas.Tag is int index ? index : _currentPage;
-            if (!_renderDims.TryGetValue(page, out var dimensions)) return;
-            var position = e.GetPosition(canvas);
+            if (!_renderDims.TryGetValue(page, out var dimensions)) return false;
             foreach (var link in GetPageLinks(page, dimensions.w, dimensions.h))
             {
                 if (position.X < link.Cx - LinkHitPad || position.X > link.Cx + link.Cw + LinkHitPad
                     || position.Y < link.Cy - LinkHitPad || position.Y > link.Cy + link.Ch + LinkHitPad) continue;
-                e.Handled = true;
                 FollowLinkTarget(link.Tag);
-                return;
+                return true;
             }
+            return false;
+        }
+
+        /// <summary>
+        /// The link at a place on a page, for a click. We do an explicit bounds check rather than relying on WPF
+        /// hit-testing through nested transparent canvases, which is unreliable. A mark over a link takes the click, so
+        /// marks stay selectable (orphan-scan PDFs embed a page-spanning site link that otherwise eats every click).
+        /// </summary>
+        private bool TryLinkAt(int page, Point at, out object? target)
+        {
+            target = null;
+            if (_annotations.TryGetValue(page, out var marks) && marks.Any(mark => HitTestAnnotation(mark, at, out _))) return false;
+            foreach (var overlay in _linkOverlays)
+            {
+                double left = Canvas.GetLeft(overlay), top = Canvas.GetTop(overlay);
+                if (at.X < left || at.X > left + overlay.Width || at.Y < top || at.Y > top + overlay.Height) continue;
+                target = overlay.Tag is LinkAnnotInfo info ? info.Target : overlay.Tag;
+                return true;
+            }
+            // Tiled views (continuous / grid / two-page) have no overlay: a per-link overlay swallows the click there but its
+            // own handler never fires, so the page's stored rects are the source of truth.
+            if (_viewMode == ViewMode.Single || !_continuousLinks.TryGetValue(page, out var links)) return false;
+            const double pad = LinkHitPad;   // shared with hover + the single-page overlay so all views match
+            foreach (var link in links)
+                if (at.X >= link.Cx - pad && at.X <= link.Cx + link.Cw + pad && at.Y >= link.Cy - pad && at.Y <= link.Cy + link.Ch + pad)
+                {
+                    target = link.Tag;
+                    return true;
+                }
+            return false;
         }
 
         /// <summary>Follows an owner-bound native target, PDF page, or scheme-checked external URI.</summary>
@@ -344,7 +378,7 @@ namespace KillerPDF.Controls
                     Width            = lnk.Cw + LinkHitPad * 2,
                     Height           = lnk.Ch + LinkHitPad * 2,
                     Background       = Brushes.Transparent,
-                    Cursor           = (_isPanning || _spaceHeld || _currentTool == EditTool.Pan)
+                    Cursor           = (_isPanning || _spaceHeld)
                         ? (_isPanning ? DragCursors.Closed : DragCursors.Open)
                         : Cursors.Hand,
                     ToolTip          = lnk.Tip,

@@ -1608,6 +1608,7 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Settings_Behavior">行為</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">隱私</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">關閉時詢問開啟的分頁</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">開啟 PDF 時的工具</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">頁面變成圖片前發出警告</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">加入 GNOME Files 右鍵選單</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">忘記受信任的網站</sys:String>

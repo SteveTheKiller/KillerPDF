@@ -42,6 +42,7 @@ public partial class PdfViewer
     /// <summary>Scrolling or zooming took over from a press that had begun drawing or selecting. Nothing of it stays on the page.</summary>
     private void DropHalfDone()
     {
+        _handPress = null;   // the Hand tool's press is no click any more
         if (_isDrawing)
         {
             _isDrawing = false;

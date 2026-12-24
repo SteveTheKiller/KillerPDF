@@ -182,6 +182,7 @@ namespace KillerPDF.Controls
         // ── Methods still on the window ──────────────────────────────────────────────────────
         private void MarkDirty(bool dirty = true) => Host!.MarkDirty(this, dirty);
         private void SetTool(EditTool t) => Host!.SetTool(t);
+        private void LeaveTool() => SetTool(Shell.MainWindow.ToolPdfsOpenWith);
         private void SaveTempAndReload(bool keepAnnotations = false, bool preserveZoom = false,
             Action<string>? finalizeSavedFile = null,
             Action<Dictionary<int, int>>? remapRotations = null,

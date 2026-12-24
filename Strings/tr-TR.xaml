@@ -1606,6 +1606,7 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Settings_Behavior">Davranış</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">Gizlilik</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Kapatırken açık sekmeleri sor</sys:String>
+    <sys:String x:Key="Str_Settings_StartTool">PDF açıldığında seçili araç</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Bir sayfa resme dönüşmeden önce uyar</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">GNOME Files sağ tık menüsüne ekle</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Güvenilen siteleri unut</sys:String>

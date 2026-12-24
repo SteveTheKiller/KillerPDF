@@ -347,6 +347,8 @@ namespace KillerPDF.Controls
             if (PressIsOnScrollBar(e)) return;
 
             bool spaceDown = Keyboard.IsKeyDown(Key.Space);
+            bool hand = e.ChangedButton == MouseButton.Left && !spaceDown && _currentTool == EditTool.Pan;
+            if (hand && PageTakesHandPress(e)) return;
             if (e.ChangedButton == MouseButton.Middle ||
                 (e.ChangedButton == MouseButton.Left && (spaceDown || _currentTool == EditTool.Pan)))
             {
@@ -356,8 +358,11 @@ namespace KillerPDF.Controls
                     Keyboard.ClearFocus();
                     PagePreviewPanel.Focus();
                 }
-                BeginPan(e.GetPosition(PagePreviewPanel));
+                HideCommentTip();
                 e.Handled = true;
+                if (hand && PickWordInHand(e)) return;
+                BeginPan(e.GetPosition(PagePreviewPanel));
+                if (hand) BeginHandPress(e);
             }
             // Crop: allow starting the selection OUTSIDE the page - catch margin clicks, route them to the
             // nearest page overlay, and clamp the start to the page edge so the crop rect stays on the page.
@@ -486,9 +491,10 @@ namespace KillerPDF.Controls
         {
             if (!_isPanning) return;
             var pos = e.GetPosition(PagePreviewPanel);
+            e.Handled = true;
+            if (HandPressRests(pos)) return;
             PagePreviewPanel.ScrollToHorizontalOffset(_panScrollH - (pos.X - _panStart.X));
             PagePreviewPanel.ScrollToVerticalOffset(_panScrollV - (pos.Y - _panStart.Y));
-            e.Handled = true;
         }
 
         private void BeginPan(Point startInViewport)
@@ -503,6 +509,7 @@ namespace KillerPDF.Controls
 
         internal void EndPanExt()
         {
+            _handPress = null;
             if (!_isPanning) return;
             _isPanning = false;
             if (PagePreviewPanel.IsMouseCaptured)
@@ -530,7 +537,7 @@ namespace KillerPDF.Controls
                 overlay.Cursor = surfaceCursor;
             foreach (var link in _linkOverlays)
                 if (link.IsHitTestVisible)
-                    link.Cursor = _isPanning ? DragCursors.Closed : (panReady ? DragCursors.Open : Cursors.Hand);
+                    link.Cursor = _isPanning ? DragCursors.Closed : (_spaceHeld ? DragCursors.Open : Cursors.Hand);
             RefreshFormDesignMode();
         }
 
@@ -538,8 +545,10 @@ namespace KillerPDF.Controls
         {
             if (!_isPanning) return;
             if (e.ChangedButton != MouseButton.Middle && e.ChangedButton != MouseButton.Left) return;
+            var click = e.ChangedButton == MouseButton.Left ? _handPress : null;
             EndPanExt();
             e.Handled = true;
+            if (click is { } press) ClickInHand(press);   // last: a link can open a dialog
         }
 
         private void PagePreviewPanel_LostMouseCapture(object sender, MouseEventArgs e)

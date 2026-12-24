@@ -547,7 +547,7 @@ namespace KillerPDF.Controls
                 }
 
                 HideCropConfirmBar();
-                SetTool(EditTool.Select);
+                LeaveTool();
                 SaveTempAndReload(keepAnnotations: true, preserveZoom: true,
                     path => PdfEngineIntegration.ApplyCropBoxes(path, crops));
                 SetStatus(string.Format(Services.Counted.Loc("Str_Cropped", pageIndices.Length), pageIndices.Length));
@@ -570,7 +570,7 @@ namespace KillerPDF.Controls
                     .ToDictionary(pi => pi,
                         _ => (PdfEngineIntegration.PageRectangle?)null);
                 HideCropConfirmBar();
-                SetTool(EditTool.Select);
+                LeaveTool();
                 SaveTempAndReload(keepAnnotations: true,
                     finalizeSavedFile: path => PdfEngineIntegration.ApplyCropBoxes(path, crops));
                 SetStatus(string.Format(Services.Counted.Loc("Str_RemovedCrop", pageIndices.Length), pageIndices.Length));
