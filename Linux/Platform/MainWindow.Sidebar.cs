@@ -33,7 +33,8 @@ public sealed partial class MainWindow
         "SidebarOuterGrid" => _sidebar, "SidebarBorder" => SidebarBorder, "SidebarToggleStrip" => SidebarToggleStrip,
         _ => SidebarSplitter,
     };
-    private Avalonia.Controls.Grid SidebarParts => (Avalonia.Controls.Grid)_sidebar.Content!;
+    /// <summary>Found by what it holds: with an app size set, the sidebar's content is the grid that scales it.</summary>
+    private Avalonia.Controls.Grid SidebarParts => (Avalonia.Controls.Grid)SidebarToggleStrip.Parent!;
 
     private Grid BesideSidebar(Avalonia.Controls.Control content)
     {

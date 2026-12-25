@@ -56,6 +56,9 @@ namespace KillerPDF.Controls
     /// with SetVisibleHead: a top sidebar's menus then sit eight pixels below the card's top
     /// instead of over the tabs (2026-11-26).
     ///
+    /// While an autohide rail is out over the pane (RailAutohide), the pane starts at the rail's inner
+    /// edge for every rule here, so its menus open where they open beside a rail that stays.
+    ///
     /// Fixed placements for menus that are not rail flyouts, measured against the pane itself:
     ///     AttachTopLeft(popup)                  the pane's top-left corner
     ///     AttachTopRight(menu)                  8px in from the pane's top-right (title bar menus)
@@ -142,6 +145,33 @@ namespace KillerPDF.Controls
         internal static void SetVisibleHead(FrameworkElement pane, Func<FrameworkElement, double>? head)
             => pane.SetValue(VisibleHeadProperty, head);
 
+        /// <summary>The icon rail while it is out over the pane (RailAutohide): given the root, the rail's bounds there,
+        /// or null while it isn't. Rail flyouts then open beside the rail instead of under it.</summary>
+        internal static readonly DependencyProperty RailOverProperty = DependencyProperty.RegisterAttached(
+            "RailOver", typeof(Func<FrameworkElement, Rect?>), typeof(FlyoutPlacement), new PropertyMetadata(null));
+
+        internal static void SetRailOver(FrameworkElement pane, Func<FrameworkElement, Rect?>? rail)
+            => pane.SetValue(RailOverProperty, rail);
+
+        /// <summary>Whether the flyout placed last is open.</summary>
+        internal static bool Showing => _last != null && _last.TryGetTarget(out var flyout)
+            && (flyout is Popup { IsOpen: true } || flyout is ContextMenu { IsOpen: true });
+        private static WeakReference<FrameworkElement>? _last;
+
+        private static Rect BesideRail(FrameworkElement pane, FrameworkElement root, Rect bounds)
+        {
+            if (pane.GetValue(RailOverProperty) is not Func<FrameworkElement, Rect?> over || over(root) is not { } rail) return bounds;
+            double left = bounds.Left, top = bounds.Top, right = bounds.Right, bottom = bounds.Bottom;
+            switch (_side)
+            {
+                case SidebarSide.Left: left = Math.Max(left, rail.Right); break;
+                case SidebarSide.Right: right = Math.Min(right, rail.Left); break;
+                case SidebarSide.Top: top = Math.Max(top, rail.Bottom); break;
+                default: bottom = Math.Min(bottom, rail.Top); break;
+            }
+            return new Rect(left, top, Math.Max(0, right - left), Math.Max(0, bottom - top));
+        }
+
         /// <summary>The pane in the root's DIPs, its foot raised to the visible foot when the pane
         /// gives one. A top sidebar's corner is at the pane's top, so its foot is left alone and
         /// its top drops to the visible head instead.</summary>
@@ -161,11 +191,12 @@ namespace KillerPDF.Controls
                 double y = foot(root);
                 if (!double.IsNaN(y) && y > bounds.Top && y < bounds.Bottom) bounds = new Rect(bounds.X, bounds.Y, bounds.Width, y - bounds.Top);
             }
-            return bounds;
+            return BesideRail(pane, root, bounds);
         }
 
         internal static void Attach(Popup popup, UIElement? anchor)
         {
+            _last = new WeakReference<FrameworkElement>(popup);
             popup.PlacementTarget = Root;
             popup.Placement = PlacementMode.Custom;
             popup.HorizontalOffset = popup.VerticalOffset = 0;
@@ -175,6 +206,7 @@ namespace KillerPDF.Controls
 
         internal static void Attach(ContextMenu menu, UIElement? anchor)
         {
+            _last = new WeakReference<FrameworkElement>(menu);
             menu.PlacementTarget = Root;
             menu.Placement = PlacementMode.Custom;
             menu.HorizontalOffset = menu.VerticalOffset = 0;
@@ -318,6 +350,7 @@ namespace KillerPDF.Controls
         {
             var pane = _pane;
             if (pane is null) { Attach(menu, button); return; }
+            _last = new WeakReference<FrameworkElement>(menu);
             menu.PlacementTarget = pane;
             menu.Placement = PlacementMode.Custom;
             menu.HorizontalOffset = 0;
@@ -325,9 +358,11 @@ namespace KillerPDF.Controls
             menu.CustomPopupPlacementCallback = (popupSize, targetSize, _) =>
             {
                 var halo = FlyoutCardHalo();
+                var beside = BesideRail(pane, pane, new Rect(pane.RenderSize));
+                double scaleX = pane.ActualWidth > 0 ? targetSize.Width / pane.ActualWidth : 1;
                 double x = _side != SidebarSide.Left
-                    ? targetSize.Width - popupSize.Width + halo.Right - Inset
-                    : Inset - halo.Left;
+                    ? beside.Right * scaleX - popupSize.Width + halo.Right - Inset
+                    : beside.Left * scaleX + Inset - halo.Left;
                 // Popup target sizes include the app's layout scale. TranslatePoint returns
                 // pane-local coordinates, so its height is converted to the callback's units.
                 double scaleY = pane.ActualHeight > 0 ? targetSize.Height / pane.ActualHeight : 1;

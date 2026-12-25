@@ -1096,6 +1096,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Sidebar_Top">Top</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">Bottom</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">Two-page thumbnails</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Autohide rail</sys:String>
     <sys:String x:Key="Str_Rail_Flip">Move icons to the other side</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">Toggle sidebar</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">Toolbar appearance</sys:String>

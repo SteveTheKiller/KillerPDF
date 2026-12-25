@@ -88,13 +88,15 @@ public sealed partial class MainWindow
 internal static class TreeStrip
 {
     private static readonly FuncTemplate<Avalonia.Controls.Panel?> Columns = new(() => new ColumnFlowPanel());
-    private static readonly Avalonia.Styling.Style Branches = new(x => Avalonia.Styling.Selectors.OfType<Avalonia.Controls.TreeViewItem>(x))
-        { Setters = { new Avalonia.Styling.Setter(Avalonia.Controls.ItemsControl.ItemsPanelProperty, Columns) } };
+    // A style belongs to one tree at a time, and every window has trees of its own.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TreeView, Avalonia.Styling.Style> Branches = new();
+    private static Avalonia.Styling.Style BranchesOf(TreeView tree) => Branches.GetValue(tree, static _ => new(x => Avalonia.Styling.Selectors.OfType<Avalonia.Controls.TreeViewItem>(x))
+        { Setters = { new Avalonia.Styling.Setter(Avalonia.Controls.ItemsControl.ItemsPanelProperty, Columns) } });
     internal static void Set(TreeView tree, bool strip)
     {
         tree.Tag = strip ? "strip" : null;
-        tree.Styles.Remove(Branches);
-        if (strip) { tree.ItemsPanel = Columns; tree.Styles.Add(Branches); }
+        tree.Styles.Remove(BranchesOf(tree));
+        if (strip) { tree.ItemsPanel = Columns; tree.Styles.Add(BranchesOf(tree)); }
         else tree.ClearValue(Avalonia.Controls.ItemsControl.ItemsPanelProperty);
     }
 }

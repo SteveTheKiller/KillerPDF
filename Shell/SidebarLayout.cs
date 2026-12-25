@@ -59,6 +59,9 @@ namespace KillerPDF.Shell
                 FindName("SbContentRow") is not RowDefinition sbContentRow ||
                 FindName("SbToggleRow") is not RowDefinition sbToggleRow)
                 return;
+            // An autohide rail goes back into its track first, and leaves again from the new one.
+            bool railOut = _railAutohide?.IsOut == true;
+            ShowRail();
             // Every rail flyout, the kit's theme and language menus included, opens on the rail's
             // side from the first open of the session (Shell/FlyoutPlacement.cs wiring).
             FlyoutPlacement.UsePane(ContentPane, _sidebarSide);
@@ -158,8 +161,7 @@ namespace KillerPDF.Shell
             Grid.SetRow(sbToggle, strip && !railFirst ? 1 : 0);
             ApplySidebarOrientation(strip);
             ApplyRailIconsEnd();
-            Dock? railEdge = _sidebarSide == SidebarSide.Top ? Dock.Top
-                : _sidebarSide == SidebarSide.Bottom ? Dock.Bottom : null;
+            Dock? railEdge = RailEdge();
             Viewer.SetRailShadowEdge(railEdge);
             ViewerB.SetRailShadowEdge(railEdge);
 
@@ -211,6 +213,7 @@ namespace KillerPDF.Shell
                 // and the card share an edge by construction.
             }
 
+            HideRail(shown: railOut);
             UpdateSidebarToggleGlyph();
             UpdateTabStripFade();
             // The column swap repositions the document pane; re-anchor the footer shadow once layout
@@ -232,6 +235,7 @@ namespace KillerPDF.Shell
         // instead of being split by a hairline under the active tab. With no tabs open the band is
         // collapsed and the -1 just eats a pixel against the toolbar. Below a top sidebar the
         // card meets the rail instead, which it must not tuck under, so the top is 0 there.
+        // While an autohide rail is away, its side is a window edge like the other one.
         private Thickness DocPaneInsetMargin()
         {
             // This is layout geometry, not a palette value. Keep the zero-inset exception scoped
@@ -239,6 +243,7 @@ namespace KillerPDF.Shell
             double inset = Services.ThemeManager.Current == Services.Theme.SE98 ? 0 : 4;
             return _sidebarSide switch
             {
+                _ when RailAway => new Thickness(inset, -1, inset, 0),
                 SidebarSide.Right => new Thickness(inset, -1, 0, 0),
                 SidebarSide.Top => new Thickness(inset, 0, inset, 0),
                 SidebarSide.Bottom => new Thickness(inset, -1, inset, 0),
@@ -821,7 +826,7 @@ namespace KillerPDF.Shell
                 || MainContentGrid.ActualHeight <= 0) return;
             double rail = SbPx(StripRailHeight);
             double maximum = Math.Max(rail, MainContentGrid.ActualHeight - rail);
-            double minimum = Math.Min(SbPx(_sidebarCollapsed ? SidebarRailSize : SidebarMinOpen), maximum);
+            double minimum = Math.Min(RailAway ? 0 : SbPx(_sidebarCollapsed ? SidebarRailSize : SidebarMinOpen), maximum);
             _constrainingStripHeight = true;
             try
             {

@@ -482,6 +482,8 @@ if __name__=='__main__':
         e=next(g for g in page.getElementsByTagName(tag) if g.getAttribute('x:Name')==root)
         for k in('Grid.Row','Grid.RowSpan','Grid.Column','Panel.ZIndex'):
             if e.hasAttribute(k): e.removeAttribute(k)
+        # The sidebar's code sets the panes' margin. A theme's own would replace it here, at the start and at every theme change.
+        if root=='ContentPane': e.removeAttribute('Margin')
         if holds:
             grid=next(g for g in e.getElementsByTagName('Grid') if g.getAttribute('x:Name')=='RootGrid'); grid.removeAttribute('Opacity')   # Windows fades it in
             for k in kids(grid):

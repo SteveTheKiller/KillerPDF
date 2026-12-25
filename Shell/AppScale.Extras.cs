@@ -77,6 +77,7 @@ namespace KillerPDF.Shell
                     if (col.MinWidth > 0) col.MinWidth *= f;
                     if (!double.IsPositiveInfinity(col.MaxWidth)) col.MaxWidth *= f;
                 }
+                if (RailAway) HideRail(Autohide.IsOut);   // the rail itself got thicker or thinner
             }
         }
 

@@ -1069,6 +1069,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Sidebar_Top">بالا</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">پایین</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">تصاویر کوچک دوصفحه‌ای</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">پنهان کردن خودکار نمادها</sys:String>
     <sys:String x:Key="Str_Rail_Flip">انتقال نمادها به سمت دیگر</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">نمایش یا پنهان کردن نوار کناری</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">ظاهر نوار ابزار</sys:String>

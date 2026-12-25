@@ -960,6 +960,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Sidebar_Top">উপরে</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">নিচে</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">পাশাপাশি দুই পৃষ্ঠার থাম্বনেইল</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">আইকন আপনাআপনি লুকান</sys:String>
     <sys:String x:Key="Str_Rail_Flip">আইকন অন্য পাশে সরান</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">সাইডবার টগল করুন</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">টুলবারের চেহারা</sys:String>

@@ -231,11 +231,13 @@ namespace KillerPDF.Shell
                 {
                     _sidebarBorder.Visibility = Visibility.Collapsed;
                     EndSidebarSlide();
+                    HideRail(shown: true);
                 });
                 // Splitter stays enabled so the user can grab it and drag the sidebar back open.
             }
             else
             {
+                ShowRail();
                 _sidebarBorder.Visibility = Visibility.Visible;
                 double restore = SavedSidebarWidth();
                 // Slide in at full size: content fixed at the target width from the first
@@ -411,6 +413,7 @@ namespace KillerPDF.Shell
             _sidebarCol.Width = new GridLength(SbPx(SidebarRailSize));
             _sidebarCol.MinWidth = SbPx(SidebarRailSize);
             UpdateSidebarToggleGlyph();   // splitter stays enabled so it can be dragged back open
+            HideRail(shown: IsLoaded);    // at startup the rail is simply away
         }
 
         // The rail auto-collapses when no PDF is open and re-opens when one is (2026-07-23): with

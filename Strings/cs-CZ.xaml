@@ -1038,6 +1038,7 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Sidebar_Top">Nahoře</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">Dole</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">Miniatury dvou stran vedle sebe</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Automaticky skrývat ikony</sys:String>
     <sys:String x:Key="Str_Rail_Flip">Přesunout ikony na druhou stranu</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">Přepnout postranní panel</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">Vzhled panelu nástrojů</sys:String>

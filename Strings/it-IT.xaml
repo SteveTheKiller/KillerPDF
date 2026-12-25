@@ -1081,6 +1081,7 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Sidebar_Top">In alto</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">In basso</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">Miniature di due pagine affiancate</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Nascondi icone automaticamente</sys:String>
     <sys:String x:Key="Str_Rail_Flip">Sposta le icone sull'altro lato</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">Attiva/disattiva barra laterale</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">Aspetto della barra strumenti</sys:String>

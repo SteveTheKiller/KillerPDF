@@ -962,6 +962,7 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Sidebar_Top">頂部</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">底部</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">雙頁並排縮圖</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">自動隱藏圖示</sys:String>
     <sys:String x:Key="Str_Rail_Flip">將圖示移至另一側</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">切換側邊欄</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">工具列外觀</sys:String>

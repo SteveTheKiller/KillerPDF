@@ -1069,6 +1069,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Sidebar_Top">למעלה</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">למטה</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">תמונות ממוזערות של שני עמודים</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">הסתרה אוטומטית של הסמלים</sys:String>
     <sys:String x:Key="Str_Rail_Flip">העברת הסמלים לצד השני</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">הצגה או הסתרה של סרגל הצד</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">מראה סרגל הכלים</sys:String>

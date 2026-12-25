@@ -185,6 +185,7 @@ namespace System.Windows.Input
     {
         public static MouseDevice PrimaryDevice => MouseDevice.Primary;
         public static MouseButtonState LeftButton => KillerFamily.Compat.PointerCapture.Last is { } last && last.GetCurrentPoint(null).Properties.IsLeftButtonPressed ? MouseButtonState.Pressed : MouseButtonState.Released;
+        public static MouseButtonState RightButton => KillerFamily.Compat.PointerCapture.Last is { } last && last.GetCurrentPoint(null).Properties.IsRightButtonPressed ? MouseButtonState.Pressed : MouseButtonState.Released;
         /// <summary>The last mouse event a shared handler was given, for code that raises one of its own.</summary>
         public static MouseEventArgs LastMove => new(KillerFamily.Compat.PointerCapture.Last!);
         public static object? DirectlyOver => KillerFamily.Compat.PointerCapture.Last?.Source;

@@ -990,6 +990,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Sidebar_Top">Zgoraj</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">Spodaj</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">Sličici dveh strani druga ob drugi</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Samodejno skrij ikone</sys:String>
     <sys:String x:Key="Str_Rail_Flip">Premakni ikone na drugo stran</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">Preklopi stransko vrstico</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">Videz orodne vrstice</sys:String>

@@ -982,6 +982,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Sidebar_Top">Arriba</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">Abajo</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">Miniaturas de dos páginas en paralelo</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Ocultar iconos automáticamente</sys:String>
     <sys:String x:Key="Str_Rail_Flip">Mover los iconos al otro lado</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">Mostrar/ocultar barra lateral</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">Apariencia de la barra de herramientas</sys:String>

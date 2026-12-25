@@ -914,6 +914,7 @@ namespace KillerPDF.Shell
                 custom.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
                 custom.ClearValue(ContextMenu.HorizontalOffsetProperty);
                 custom.ClearValue(ContextMenu.VerticalOffsetProperty);
+                Autohide.KeepFor(custom);
                 custom.IsOpen = true;
                 e.Handled = true;
                 return;
@@ -933,15 +934,16 @@ namespace KillerPDF.Shell
             AppendSidebarSideSection(menu);
             menu.PlacementTarget = (FrameworkElement?)sender;
             menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+            Autohide.KeepFor(menu);
             menu.IsOpen = true;
             e.Handled = true;
         }
 
         // The sidebar-side picker rides the bottom of the sidebar's own right-click card (it moved out of the
-        // Settings panel, like the toolbar picker moved onto the toolbar): Left, Right, Top and Bottom as one row of
-        // four smaller tiles, the current side filled (Steve 2026-11-19). Each tile shows its own Ctrl+Alt+Shift+arrow
-        // chord, the arrow pointing at that side. In a two-page view, Two-page thumbnails and Book layout join them as two
-        // rows of three full-size tiles (Steve 2026-11-23).
+        // Settings panel, like the toolbar picker moved onto the toolbar): Left, Right and Top in one row, Bottom and
+        // Autohide rail sharing the next, the current side filled. Each side shows its own Ctrl+Alt+Shift+arrow chord,
+        // the arrow pointing at that side. In a two-page view, Two-page thumbnails, Book layout and Autohide rail come
+        // first, then the four sides as one row of smaller tiles.
         // The shortcut table's cap for each side (Services/ShortcutTable.cs).
         private static string SidebarSideShortcut(SidebarSide side) => side switch
         {
@@ -975,13 +977,11 @@ namespace KillerPDF.Shell
                 menu.Items.Add(header);
             }
             bool twoPage = _viewMode is ViewMode.TwoPage or ViewMode.TwoPageContinuous;
-            // In a two-page view Top finishes the first row, and Left, Bottom and Right make the second, laid out like
-            // the arrow keys (Steve 2026-11-23).
-            SidebarSide[] order = twoPage
-                ? [SidebarSide.Top, SidebarSide.Left, SidebarSide.Bottom, SidebarSide.Right]
-                : [SidebarSide.Left, SidebarSide.Right, SidebarSide.Top, SidebarSide.Bottom];
-            CardTile[] tiles = [.. order.Select(side => new CardTile(side.TileGlyph(), Loc(side.StringKey()),
+            SidebarSide[] order = [SidebarSide.Left, SidebarSide.Right, SidebarSide.Top, SidebarSide.Bottom];
+            CardTile[] sides = [.. order.Select(side => new CardTile(side.TileGlyph(), Loc(side.StringKey()),
                 SidebarSideShortcut(side), () => SelectSidebarSide(side), false, true) { Checked = side == _sidebarSide })];
+            var autohide = new CardTile("\uE77A", Loc("Str_Sidebar_AutohideRail"), null, ToggleRailAutohide, false, true) { Checked = RailAutohides };
+            FrameworkElement strip;
             if (twoPage)
             {
                 bool paired = App.GetSetting("TwoPageThumbnails") == "1";
@@ -991,22 +991,24 @@ namespace KillerPDF.Shell
                     ApplyPageThumbnailLayout();
                 }, false, !_sidebarStripLayout) { Checked = paired };
                 var book = new CardTile("\uE736", Loc("Str_View_BookMode"), "B", ToggleBookMode, false, true) { Checked = Controls.PdfViewer.BookMode };
-                // Two rows of three in a two-page view: Two-page thumbnails, Book layout and Top, then Left, Bottom and
-                // Right (Steve 2026-11-23).
-                tiles = [toggle, book, .. tiles];
+                var views = QuickStrip(menu, 3, toggle, book, autohide);
+                views.Name = "SidebarViewTiles";
+                System.Windows.Automation.AutomationProperties.SetName(views, Loc("Str_Card_Sidebar"));
+                menu.Items.Add(CardSlot(views, new Thickness(0)));
+                strip = QuickStrip(menu, sides.Length, sides);
             }
-            var strip = QuickStrip(menu, twoPage ? 3 : order.Length, tiles);
+            else strip = TileGroups(menu, sides[..3], [sides[3], autohide]);
             strip.Name = "SidebarSideTiles";
             System.Windows.Automation.AutomationProperties.SetName(strip, Loc("Str_Card_Sidebar"));
             foreach (var button in strip is Border { Child: { } row } ? LogicalTreeHelper.GetChildren(row).OfType<Button>() : [])
             {
                 // Four across are smaller than a card tile so they fit the card's width; three across keep full size.
-                if (!twoPage) button.Padding = new Thickness(1, 5, 1, 4);
+                if (twoPage) button.Padding = new Thickness(1, 5, 1, 4);
                 bool flip = order.Any(side => side.FlipsTileGlyph() && System.Windows.Automation.AutomationProperties.GetName(button) == Loc(side.StringKey()));
                 button.Loaded += (_, _) =>
                 {
                     if (button.Template?.FindName("Glyph", button) is not TextBlock glyph) return;
-                    if (!twoPage) glyph.FontSize = 14;
+                    if (twoPage) glyph.FontSize = 14;
                     if (!flip) return;
                     glyph.RenderTransformOrigin = new Point(0.5, 0.5);
                     glyph.RenderTransform = new ScaleTransform(1, -1);

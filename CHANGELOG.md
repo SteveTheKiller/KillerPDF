@@ -31,6 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, a fast spin of the mouse wheel scrolls pages, lists and dialogs the whole way, instead of losing turns while KillerPDF is busy.
 - On Linux, KillerPDF's window fits the screen when the last one was bigger or is unplugged, a maximized or full screen window that was minimized or in the tray comes back as it was and keeps its normal size, and closing one window no longer drops the selected text in another. On Windows, moving a maximized window with Win+Shift+an arrow key fits it to the monitor it lands on.
 - On Linux, the theme and language menus open beside their buttons in Arabic, Hebrew, Persian and Urdu instead of off the edge of the window, right-click menus and submenus open as close there as in other languages, and a sentence that ends in a name such as Windows has its period on the left. A drop-down opens again on the first click after you pick something in it, instead of the second. Dragging a box over pages in the page list no longer makes the document jump.
+- On Linux, after you change the app size, moving the sidebar, picking another theme and leaving full screen work again, and a second window opens when the sidebar is at the top or bottom. The pictures for Top and Bottom on the sidebar's card are no longer swapped.
 - On Linux, picking Black while the desktop asks for high contrast saves it. The default viewer offer no longer mentions Windows Settings, and New Window in the dock icon's menu is in your language.
 - Longer messages keep their paragraphs and a visible signature's text its four lines, instead of running together. Small boxes in the signing and print windows no longer cut off the bottom of letters.
 - The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE. On Windows, the yellow and orange links in About have their gray outline in Light.
@@ -51,6 +52,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A visible signature is dragged into place and resized on the page, and shows there as it will look before you sign. A handwritten signature you saved can go inside it, and its text, size and handwriting can be saved as a look for next time (#581).
 - Signing can certify a PDF and set what may still change: nothing, filling in forms and signing, or comments as well. A regular signature can lock the document instead, and the command line has `--certify` and `--lock` (#580).
 - App Settings sets the name on new comments and replies: your user name, another name, or no author at all. On Android, comments have no author until you set a name (#573).
+- On Windows and Linux, the sidebar's right-click card has Autohide rail: a collapsed sidebar's icons slide out of the window and come back over the page when the mouse rests at that edge.
 - On Android, About links to the privacy policy.
 
 ## [2.0.1] - 2026-12-21

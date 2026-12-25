@@ -127,13 +127,14 @@ public sealed class CardMenuTests
         Assert.Contains("RotatePages_Click(180", rotate);
         Assert.Contains("Str_Ctx_RotateCWShort", rotate);
         Assert.DoesNotContain("RotateRow(", card);
-        // The sidebar sides are one row of four smaller tiles on the card, the current side filled; no Sidebar row or
-        // flyout (Steve 2026-11-19). In a two-page view, Two-page thumbnails and Book layout lead a grid of two rows of
-        // three with Top, then Left, Bottom and Right like the arrow keys (Steve 2026-11-23).
+        // Left, Right and Top share a row and Bottom sits beside Autohide rail, the current side filled; no Sidebar row or
+        // flyout. In a two-page view, Two-page thumbnails, Book layout and Autohide rail come first, then the four sides.
         string side = Between(Read("Shell", "ContextMenu.cs"), "private void AppendSidebarSideSection(", "private ContextMenu MakeThemedMenu(");
-        Assert.Contains("QuickStrip(menu, twoPage ? 3 : order.Length, tiles)", side);
-        Assert.Contains("? [SidebarSide.Top, SidebarSide.Left, SidebarSide.Bottom, SidebarSide.Right]", side);
-        Assert.Contains("tiles = [toggle, book, .. tiles]", side);
+        Assert.Contains("[SidebarSide.Left, SidebarSide.Right, SidebarSide.Top, SidebarSide.Bottom]", side);
+        Assert.Contains("TileGroups(menu, sides[..3], [sides[3], autohide])", side);
+        Assert.Contains("QuickStrip(menu, 3, toggle, book, autohide)", side);
+        Assert.Contains("QuickStrip(menu, sides.Length, sides)", side);
+        Assert.Contains("{ Checked = RailAutohides }", side);
         Assert.Contains("{ Checked = side == _sidebarSide }", side);
         Assert.Contains("{ Checked = paired }", side);
         Assert.Contains("SidebarSideShortcut(side)", side);   // each side tile shows its own chord

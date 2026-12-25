@@ -1081,6 +1081,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Sidebar_Top">Em cima</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">Embaixo</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">Miniaturas de duas páginas lado a lado</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Ocultar ícones automaticamente</sys:String>
     <sys:String x:Key="Str_Rail_Flip">Mover os ícones para o outro lado</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">Alternar barra lateral</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">Aparência da barra de ferramentas</sys:String>

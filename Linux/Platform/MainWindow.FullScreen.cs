@@ -21,6 +21,7 @@ public sealed partial class MainWindow
     private void ApplyFullScreen(bool entering)
     {
         if (_fullScreen == entering) return;
+        if (entering) ShowRail();   // an autohide rail goes back into its track, and leaves again at the end (ApplySidebarSide)
         _fullScreen = entering;
         ApplyAltDrag();   // which must not move a full-screen window
         TitleBarBorder.IsVisible = FooterBorder.IsVisible = ResizeGripDots.IsVisible = _sidebar.IsVisible = !entering;

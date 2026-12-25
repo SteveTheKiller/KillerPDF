@@ -73,6 +73,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         ShareGrain();
         ToneToolbar();
         SizeTabBands();
+        if (!_fullScreen) ContentPane.Margin = DocPaneInsetMargin();   // 98SE's pane reaches the frame
         SpaceWhatsNewNotes();
         ClipWhatsNewNotes();
         foreach (var pane in Panes)

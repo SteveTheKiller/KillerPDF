@@ -1060,6 +1060,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Sidebar_Top">Atas</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">Bawah</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">Gambar mini dua halaman</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Sembunyikan ikon otomatis</sys:String>
     <sys:String x:Key="Str_Rail_Flip">Pindahkan ikon ke sisi lain</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">Tampilkan/sembunyikan bilah samping</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">Tampilan bilah alat</sys:String>

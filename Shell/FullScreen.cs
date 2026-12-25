@@ -70,6 +70,7 @@ namespace KillerPDF.Shell
         {
             // The split panes keep their RATIO across the size jump - OnSplitHostResized handles
             // every non-interactive resize (full screen included), so nothing extra is needed here.
+            if (entering) ShowRail();   // an autohide rail goes back into its track, whose size is remembered below
             _fullScreen = entering;
             var v = entering ? Visibility.Collapsed : Visibility.Visible;
 
@@ -170,6 +171,7 @@ namespace KillerPDF.Shell
                 _sidebarCol.MinWidth = _fsSidebarMin;
                 _sidebarCol.Width = _fsSidebarCol;
                 MainContentGrid.ColumnDefinitions[1].Width = _fsSplitterCol;
+                HideRail(shown: false);
                 DocPaneBorder.SetResourceReference(Border.BackgroundProperty, "ContentPaneBrush");
                 SetResourceReference(BackgroundProperty, "SurfaceBrush");   // undo the black grow-backdrop
 

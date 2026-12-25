@@ -927,6 +927,7 @@ Windows параметрлері - Әдепкі қолданбалар ашыл�
     <sys:String x:Key="Str_Sidebar_Top">Жоғары</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">Төмен</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">Екі беттің нобайларын қатар көрсету</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">Белгішелерді автоматты жасыру</sys:String>
     <sys:String x:Key="Str_Rail_Flip">Белгішелерді екінші жаққа жылжыту</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">Бүйірлік панельді ауыстыру</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">Құралдар тақтасының түрі</sys:String>

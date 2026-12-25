@@ -1060,6 +1060,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_Sidebar_Top">위쪽</sys:String>
     <sys:String x:Key="Str_Sidebar_Bottom">아래쪽</sys:String>
     <sys:String x:Key="Str_Sidebar_TwoPageThumbnails">두 페이지 축소판</sys:String>
+    <sys:String x:Key="Str_Sidebar_AutohideRail">아이콘 자동 숨기기</sys:String>
     <sys:String x:Key="Str_Rail_Flip">아이콘을 반대쪽으로 이동</sys:String>
     <sys:String x:Key="Str_KS_ToggleSidebar">사이드바 표시/숨기기</sys:String>
     <sys:String x:Key="Str_KS_ToolbarStyle">도구 모음 모양</sys:String>
