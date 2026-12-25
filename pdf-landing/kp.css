@@ -138,10 +138,10 @@ html[data-theme="light"] .acc[data-accent="yellow"] { background: #EAD900 !impor
 .lang-item:hover { background: var(--accent-dim); }
 .lang-item[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
 /* Language menu never runs past the bottom of the window; it scrolls on its own.
-   A window shorter than 860px, or 731px where the page draws at 85%, gets two columns with a faded
+   A window shorter than 1130px, or 960px where the page draws at 85%, gets two columns with a faded
    divider, 8px from the frame to every highlight, 8px each side of the divider, 8px inside each row. */
-#langMenu { max-width: calc(100vw / var(--ui-scale, 1) - 16px); max-height: calc(100dvh / var(--ui-scale, 1) - 80px); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-@media (max-height: 731px), (max-height: 860px) and (max-width: 765px) {
+#langMenu { max-width: calc(100vw / var(--ui-scale, 1) - 16px); max-height: calc(100dvh / var(--ui-scale, 1) - 80px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-height: 960px), (max-height: 1130px) and (max-width: 765px) {
   #langMenu:not([hidden]) { display: grid; grid-template-columns: repeat(2, max-content); width: max-content; column-gap: 17px; padding: 7px; }
   #langMenu .lang-item { padding: 7px 8px; }
   #langMenu .lang-code { padding-left: 8px; }
@@ -156,9 +156,10 @@ html[data-theme="light"] .acc[data-accent="yellow"] { background: #EAD900 !impor
 #langMenu .lang-item[aria-pressed="true"] .lang-name::after { content: " \2713"; }
 /* On a phone the menu anchors to the full-width top bar instead of the button,
    so it sits at the right edge wherever each page puts the language button. */
-@media (max-height: 860px) and (max-width: 420px) {
+@media (max-height: 1130px) and (max-width: 420px) {
   .lang-switch { position: static; }
   #langMenu { right: 0; top: calc(100% - 2px); }
+  #langMenu .lang-code { display: none; }   /* no room for them beside two columns of names */
 }
 
 /* ---- App body: content + right-hand sidebar ---- */
@@ -1294,5 +1295,5 @@ html[dir="rtl"] .lang-menu { right: auto; left: 0; }
 html[dir="rtl"] #langMenu .lang-item:nth-child(odd)::after { right: auto; left: -9px; }
 html[dir="rtl"] .lang-item { text-align: right; }
 html[dir="rtl"] .lang-code { margin-left: 0; margin-right: auto; padding-left: 0; padding-right: 12px; }
-@media (max-height: 731px), (max-height: 860px) and (max-width: 765px) { html[dir="rtl"] #langMenu .lang-code { padding-left: 0; padding-right: 8px; } }
+@media (max-height: 960px), (max-height: 1130px) and (max-width: 765px) { html[dir="rtl"] #langMenu .lang-code { padding-left: 0; padding-right: 8px; } }
 html[dir="rtl"] .topbar .tgrp { right: auto; left: 12px; }
