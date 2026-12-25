@@ -205,6 +205,8 @@ namespace KillerPDF.Controls
         public static void PlayWhenShown(Border clip) => clip.Loaded += async (_, _) =>
         {
             await System.Threading.Tasks.Task.Delay(1000);
+            // It starts on its own, so it honors the desktop's animation switch, as on Windows.
+            if (!SystemParameters.ClientAreaAnimation) return;
             if (!clip.IsVisible || TitleIn(clip) is not TextBlock title || GetHoverSource(clip) is { IsMouseOver: true }) return;
             double overflow = Overflow(clip, title);
             if (overflow <= 0) return;

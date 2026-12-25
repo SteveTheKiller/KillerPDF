@@ -13,12 +13,19 @@ internal static class FolderNameRule
 {
     private const int MaximumLength = 255;
 
+#if NET48 || WINDOWS
     private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "CON", "PRN", "AUX", "NUL",
         "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
         "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
     };
+
+    private static bool IsReserved(string name) => ReservedNames.Contains(name.Split('.')[0]);
+#else
+    // Linux keeps no names for itself. The characters stay the same, so a folder on a USB disk or in a cloud also opens on Windows.
+    private static bool IsReserved(string name) => false;
+#endif
 
     internal static string Clean(string name) => name.Trim();
 
@@ -30,8 +37,7 @@ internal static class FolderNameRule
         if (cleaned.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || cleaned.IndexOfAny(['<', '>', ':', '"', '/', '\\', '|', '?', '*']) >= 0)
             return FolderNameProblem.InvalidCharacters;
         if (cleaned[cleaned.Length - 1] is '.' or ' ') return FolderNameProblem.TrailingDotOrSpace;
-        string stem = cleaned.Split('.')[0];
-        if (ReservedNames.Contains(stem)) return FolderNameProblem.Reserved;
+        if (IsReserved(cleaned)) return FolderNameProblem.Reserved;
         if (cleaned.Length > MaximumLength) return FolderNameProblem.TooLong;
         return exists(cleaned) ? FolderNameProblem.Exists : FolderNameProblem.None;
     }
