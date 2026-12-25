@@ -222,7 +222,9 @@ public static class ShellExtensions
     public static void SetBinding(this Avalonia.Controls.Control target, AvaloniaProperty property, System.Windows.Data.MultiBinding binding) => BindingOperations.SetBinding(target, property, binding);
     extension(RoutedEventArgs e) { public object? OriginalSource => e.Source; }
     extension(StyledElement e) { public Style? Style { get => e.Theme; set => e.Theme = value as Avalonia.Styling.ControlTheme; } }
+#if !NO_TABLES
     extension(DataGrid grid) { public Avalonia.Styling.IStyle? ColumnHeaderStyle { get => grid.ColumnHeaderTheme; set => grid.ColumnHeaderTheme = value as Avalonia.Styling.ControlTheme; } }
+#endif
     extension(TextRenderingMode) { public static TextRenderingMode Grayscale => TextRenderingMode.Antialias; /// <summary>Gray smoothing, as the main window and menus have (Menus.cs); subpixel text fringes on anything not opaque.</summary>
         public static TextRenderingMode ClearType => TextRenderingMode.Antialias; }
     extension(Vector v) { public double LengthSquared => v.SquaredLength; }
@@ -793,4 +795,10 @@ public static class ToolTipService
 }
 public sealed class RoutedPropertyChangedEventArgs<T>(T old, T now) : RoutedEventArgs { public T OldValue => old; public T NewValue => now; }
 public sealed class ContextMenuEventArgs(ContextRequestedEventArgs e) { /// <summary>Minus one when the keyboard asked, as in WPF.</summary>
-    public double CursorLeft => e.TryGetPosition(null, out var at) ? at.X : -1; public double CursorTop => e.TryGetPosition(null, out var at) ? at.Y : -1; public object? OriginalSource => e.Source; public object? Source => (e.Source as Visual)?.FindAncestorOfType<DataGrid>(true) ?? e.Source; public bool Handled { get => e.Handled; set => e.Handled = value; } }
+    public double CursorLeft => e.TryGetPosition(null, out var at) ? at.X : -1; public double CursorTop => e.TryGetPosition(null, out var at) ? at.Y : -1; public object? OriginalSource => e.Source; public bool Handled { get => e.Handled; set => e.Handled = value; }
+#if NO_TABLES
+    public object? Source => e.Source;
+#else
+    public object? Source => (e.Source as Visual)?.FindAncestorOfType<DataGrid>(true) ?? e.Source;
+#endif
+}

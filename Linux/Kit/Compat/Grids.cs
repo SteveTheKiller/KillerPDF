@@ -3,13 +3,16 @@ using System.Windows;
 using Avalonia.VisualTree;
 namespace KillerFamily.Compat;
 
+#if !NO_TABLES
 public sealed class RowFinder(Avalonia.Controls.Control owner)
 {
     public Avalonia.Controls.Control? ContainerFromItem(object item) => owner is ItemsControl list ? list.ContainerFromItem(item)
         : owner.GetVisualDescendants().OfType<DataGridRow>().FirstOrDefault(r => r.IsVisible && ReferenceEquals(r.DataContext, item));
 }
+#endif
 public static class GridExtensions
 {
+#if !NO_TABLES
     extension(DataGridRow row) { public object? Item => row.DataContext; }
     extension(ItemsControl)
     {
@@ -22,6 +25,7 @@ public static class GridExtensions
         public DataGridColumn? Column => header.Content is { } shown ? header.FindAncestorOfType<DataGrid>()?.Columns.FirstOrDefault(c => Equals(c.Header, shown)) : null;
     }
     extension(DataGrid grid) { public void ScrollIntoView(object item) => grid.ScrollIntoView(item, null); }
+#endif
     extension(ScrollViewer viewer) { public bool CanContentScroll { get => false; set { } } }
     /// <summary>Lists here always scroll by the pixel, which is what turning content scrolling off asks WPF for.</summary>
     extension(ScrollViewer) { public static void SetCanContentScroll(AvaloniaObject e, bool on) { } }

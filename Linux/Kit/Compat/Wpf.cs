@@ -25,6 +25,7 @@ public static class WpfExtensions
         public double ActualWidth => element.Bounds.Width / (element is Grid g ? g.Scale : 1);
         public double ActualHeight => element.Bounds.Height / (element is Grid g ? g.Scale : 1);
     }
+#if !NO_TABLES
     extension(DataGridColumn column)
     {
         public Visibility Visibility
@@ -38,6 +39,7 @@ public static class WpfExtensions
         public FontStretch FontStretch => TextElement(grid);
     }
     private static FontStretch TextElement(DataGrid grid) => grid.GetValue(Avalonia.Controls.Documents.TextElement.FontStretchProperty);
+#endif
 
     // Avalonia brushes and drawings have no freezing step.
     [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
@@ -409,6 +411,7 @@ public sealed class BooleanToVisibilityConverter : Avalonia.Data.Converters.IVal
         value is true || value is Visibility.Visible;
 }
 
+#if !NO_TABLES   // an app without tables defines this and leaves out Avalonia.Controls.DataGrid
 // ---- Collection views: one shared view per collection, as WPF's default view is ----
 public sealed class ListCollectionView(IEnumerable source) : IEnumerable, System.Collections.Specialized.INotifyCollectionChanged
 {
@@ -512,6 +515,7 @@ public class SharedDataGrid : Avalonia.Controls.DataGrid
     public RowFinder ItemContainerGenerator => new(this);
     public new ContextMenu? ContextMenu { get => (ContextMenu?)base.ContextMenu; set => base.ContextMenu = value; }
 }
+#endif
 
 // ---- Drawing ----
 public enum PenLineCap { Flat, Square, Round, Triangle }

@@ -23,10 +23,13 @@ global using FontWeights = System.Windows.FontWeights;
 global using FormattedText = System.Windows.Media.FormattedText;
 global using GlyphRun = System.Windows.Media.GlyphRun;
 global using FrameworkElement = Avalonia.Controls.Control;
+#if !NO_TABLES
+global using DataGrid = KillerFamily.Compat.SharedDataGrid;
 global using ICollectionView = KillerFamily.Compat.ListCollectionView;
+global using ListCollectionView = KillerFamily.Compat.ListCollectionView;
+#endif
 global using IMultiValueConverter = KillerFamily.Compat.IMultiValueConverter;
 global using IValueConverter = KillerFamily.Compat.IValueConverter;
-global using ListCollectionView = KillerFamily.Compat.ListCollectionView;
 global using Pen = KillerFamily.Compat.Pen;
 global using PenLineCap = KillerFamily.Compat.PenLineCap;
 global using ResourceDictionary = System.Windows.ResourceDictionary;
@@ -87,7 +90,6 @@ global using ScrollContentPresenter = Avalonia.Controls.Presenters.ScrollContent
 global using StreamGeometryContext = KillerFamily.Compat.FigureContext;
 global using TextOptions = KillerFamily.Compat.TextOptions;
 global using ToolTipService = KillerFamily.Compat.ToolTipService;
-global using DataGrid = KillerFamily.Compat.SharedDataGrid;
 global using ContextMenu = KillerFamily.Compat.ContextMenu;
 global using KeyEventHandler = System.Action<object, Avalonia.Input.KeyEventArgs>;
 global using Mouse = System.Windows.Input.Mouse;
