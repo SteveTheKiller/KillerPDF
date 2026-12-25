@@ -36,7 +36,7 @@ Object.assign(I18N["id"] = I18N["id"] || {}, {
 "pa_kn": "Buku catatan terenkripsi sumber terbuka untuk Windows, Linux, dan Android",
 "pa_kd": "Kalender terenkripsi sumber terbuka untuk Windows, Linux, dan Android",
 "pa_kb": "Bangku kerja diagnosis dan perbaikan sumber terbuka untuk Windows",
-"pa_kst": "Album tangkapan layar terenkripsi sumber terbuka untuk Windows dan Linux",
+"pa_kst": "Album tangkapan layar terenkripsi dan kamera virtual sumber terbuka untuk Windows dan Linux",
 "pa_25": "Tentang",
 "pa_26": "Pembuatnya",
 "pa_27": "Aplikasinya",
