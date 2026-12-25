@@ -158,6 +158,33 @@ namespace KillerPDF.Controls
             && (flyout is Popup { IsOpen: true } || flyout is ContextMenu { IsOpen: true });
         private static WeakReference<FrameworkElement>? _last;
 
+        /// <summary>
+        /// A second click on the button closes its menu. The press itself closes an open menu, as a press anywhere
+        /// outside does, and WPF then hands that same press to the button, whose click would find the menu closed and
+        /// open it again. The button leaves that one press alone, and so does a right click. Call it once, before the
+        /// button's own ContextMenuOpening handler is added, since the first one that handles it is the last to see it.
+        /// </summary>
+        internal static void CloseOnSecondClick(ContextMenu menu, FrameworkElement button)
+        {
+#if NET48 || WINDOWS
+            int? closing = null;   // the time stamp of the press that closed the menu
+            bool rightClosed = false;
+            System.Windows.Input.Mouse.AddPreviewMouseDownOutsideCapturedElementHandler(menu, (_, e) => closing = e.Timestamp);
+            button.PreviewMouseLeftButtonDown += (_, e) =>
+            {
+                if (closing == e.Timestamp) e.Handled = true;
+                closing = null;
+            };
+            // A right click opens the menu on its release, and the menu key has no pointer place (-1).
+            button.PreviewMouseRightButtonDown += (_, e) => { rightClosed = closing == e.Timestamp; closing = null; };
+            button.ContextMenuOpening += (_, e) =>
+            {
+                if (rightClosed && e.CursorLeft >= 0) e.Handled = true;
+                rightClosed = false;
+            };
+#endif
+        }
+
         private static Rect BesideRail(FrameworkElement pane, FrameworkElement root, Rect bounds)
         {
             if (pane.GetValue(RailOverProperty) is not Func<FrameworkElement, Rect?> over || over(root) is not { } rail) return bounds;

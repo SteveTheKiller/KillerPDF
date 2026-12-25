@@ -74,6 +74,7 @@ namespace KillerPDF.Controls
             _menu = menu;
             _button = button;
             _pane = contentPane;
+            FlyoutPlacement.CloseOnSecondClick(_menu, _button);
             if (_button is FrameworkElement themeButton)
                 themeButton.ContextMenuOpening += (_, e) => { e.Handled = true; Toggle(); };
         }
