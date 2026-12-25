@@ -36,7 +36,7 @@ internal static class XlsxConverter
 
     private sealed record CellFormat(
         int NumberFormat, int Font, OfficeColor? Fill, BorderEdge? Left, BorderEdge? Right, BorderEdge? Top, BorderEdge? Bottom,
-        string? Horizontal, string? Vertical, bool Wrap, int Indent);
+        string? Horizontal, string? Vertical, bool Wrap, int Indent, bool? RightToLeft = null);
 
     private enum CellKind { Text, Number, Boolean, Error }
 
@@ -188,7 +188,8 @@ internal static class XlsxConverter
                     edges.Left, edges.Right, edges.Top, edges.Bottom,
                     Attr(alignment, "horizontal"), Attr(alignment, "vertical"),
                     Attr(alignment, "wrapText") is "1" or "true",
-                    int.TryParse(Attr(alignment, "indent"), out int indent) ? indent : 0));
+                    int.TryParse(Attr(alignment, "indent"), out int indent) ? indent : 0,
+                    Attr(alignment, "readingOrder") switch { "1" => false, "2" => true, _ => null }));
             }
         }
 
@@ -309,6 +310,8 @@ internal static class XlsxConverter
             bool gridLines = Attr(printOptions, "gridLines") is "1" or "true";
             bool centerHorizontally = Attr(printOptions, "horizontalCentered") is "1" or "true";
             bool centerVertically = Attr(printOptions, "verticalCentered") is "1" or "true";
+            // Such a sheet has its first column on the right.
+            bool mirrored = Attr(Child(Child(root, "sheetViews"), "sheetView"), "rightToLeft") is "1" or "true";
 
             double ColumnWidth(int column)
             {
@@ -326,7 +329,7 @@ internal static class XlsxConverter
                 {
                     if (cell.Kind != CellKind.Text || cell.Raw.Length == 0 || merges.ContainsKey((cell.Row, cell.Column))) continue;
                     CellFormat format = Format(cell.Style);
-                    if (format.Wrap || format.Horizontal is not (null or "general" or "left")) continue;
+                    if (format.Wrap || format.Horizontal is not (null or "general") && format.Horizontal != (mirrored ? "right" : "left")) continue;
                     FontStyle font = Font(format.Font);
                     double needed = fonts.Measure(cell.Raw, new OfficeRunStyle(font.Name, font.Size, font.Bold, font.Italic)) + 4;
                     int column = cell.Column;
@@ -403,9 +406,16 @@ internal static class XlsxConverter
                     double[] ys = new double[r1 - r0 + 2];
                     for (int column = c0; column <= c1; column++) xs[column - c0 + 1] = xs[column - c0] + ColumnWidth(column) * scale;
                     for (int row = r0; row <= r1; row++) ys[row - r0 + 1] = ys[row - r0] + RowHeight(row) * scale;
-                    double originX = left + (centerHorizontally ? Math.Max(0, (printableWidth - xs[^1]) / 2) : 0);
+                    double originX = (mirrored ? right : left) + (centerHorizontally ? Math.Max(0, (printableWidth - xs[^1]) / 2) : 0);
                     double originY = top + (centerVertically ? Math.Max(0, (printableHeight - ys[^1]) / 2) : 0);
-                    double X(int column) => originX + xs[Math.Clamp(column - c0, 0, xs.Length - 1)];
+                    // Where a column starts: its left edge, or its right one in a mirrored sheet.
+                    double X(int column)
+                    {
+                        double x = originX + xs[Math.Clamp(column - c0, 0, xs.Length - 1)];
+                        return mirrored ? pageWidth - x : x;
+                    }
+                    double Left(int column) => X(mirrored ? column + 1 : column);
+                    double Right(int column) => X(mirrored ? column : column + 1);
                     double Y(int row) => originY + ys[Math.Clamp(row - r0, 0, ys.Length - 1)];
 
                     var fillsOps = new List<OfficeDrawOp>();
@@ -440,7 +450,8 @@ internal static class XlsxConverter
                                 lastMergeRow = Math.Min(merge.LastRow, r1);
                                 lastMergeColumn = Math.Min(merge.LastColumn, c1);
                             }
-                            double x1 = X(column), x2 = X(lastMergeColumn + 1), y1 = Y(row), y2 = Y(lastMergeRow + 1);
+                            double x1 = Left(mirrored ? lastMergeColumn : column), x2 = Right(mirrored ? column : lastMergeColumn),
+                                y1 = Y(row), y2 = Y(lastMergeRow + 1);
                             if (format.Fill is OfficeColor fill) fillsOps.Add(new OfficeRectOp(x1, y1, x2 - x1, y2 - y1, fill));
                             if (format.Top is BorderEdge borderTop) lineOps.Add(new OfficeLineOp(x1, y1, x2, y1, borderTop.Width, borderTop.Color));
                             if (format.Bottom is BorderEdge borderBottom) lineOps.Add(new OfficeLineOp(x1, y2, x2, y2, borderBottom.Width, borderBottom.Color));
@@ -454,6 +465,13 @@ internal static class XlsxConverter
                             var runStyle = new OfficeRunStyle(font.Name, font.Size * scale, font.Bold, font.Italic, font.Underline,
                                 font.Strike, font.Color);
                             string horizontal = format.Horizontal ?? "general";
+                            bool rightToLeft = format.RightToLeft ?? OfficeFonts.StartsRightToLeft(text);
+                            // Text starts on the side it is read from. A long one in an ordinary sheet keeps to the left,
+                            // where it can run on over the empty cells beside it.
+                            bool wrap = format.Wrap || horizontal == "justify";
+                            if (cell.Kind == CellKind.Text && horizontal is "general" or "justify" && (mirrored || rightToLeft
+                                && (wrap || fonts.Measure(text, runStyle) <= x2 - x1 - 4 * scale)))
+                                horizontal = "right";
                             if (horizontal == "general")
                                 horizontal = cell.Kind switch
                                 {
@@ -465,7 +483,6 @@ internal static class XlsxConverter
                             if (horizontal == "fill") horizontal = "left";
                             double padding = 2 * scale + format.Indent * 9 * scale;
                             double cellWidth = x2 - x1;
-                            bool wrap = format.Wrap || horizontal == "justify";
                             List<string> lines = wrap ? Wrap(text, runStyle, cellWidth - 4 * scale, fonts) : [text];
 
                             if (cell.Kind == CellKind.Number && !wrap && fonts.Measure(text, runStyle) > cellWidth - 2 * scale)
@@ -481,12 +498,12 @@ internal static class XlsxConverter
                             if (!wrap && cell.Kind == CellKind.Text && lastMergeColumn == column)
                             {
                                 double needed = fonts.Measure(lines[0], runStyle) + padding * 2;
+                                int step = mirrored ? -1 : 1;
+                                bool Free(int other) => other >= c0 && other <= c1 && clipRight - clipLeft < needed && !Occupied(row, other);
                                 if (horizontal is "left" or "center")
-                                    for (int next = column + 1; next <= c1 && clipRight - clipLeft < needed && !Occupied(row, next); next++)
-                                        clipRight = X(next + 1);
+                                    for (int other = column + step; Free(other); other += step) clipRight = Right(other);
                                 if (horizontal is "right" or "center")
-                                    for (int previous = column - 1; previous >= c0 && clipRight - clipLeft < needed && !Occupied(row, previous); previous--)
-                                        clipLeft = X(previous);
+                                    for (int other = column - step; Free(other); other -= step) clipLeft = Left(other);
                             }
 
                             TrueTypeFont primary = fonts.Primary(runStyle);
@@ -503,8 +520,8 @@ internal static class XlsxConverter
                             var inner = new List<OfficeDrawOp>();
                             for (int index = 0; index < lines.Count; index++)
                             {
-                                string line = lines[index];
-                                double width = fonts.Measure(line, runStyle);
+                                List<OfficePiece> pieces = fonts.Line(lines[index], runStyle, rightToLeft, text);
+                                double width = pieces.Sum(piece => piece.Width);
                                 double baseline = firstTop + lineHeight * index + (metrics.Ascent + metrics.Gap) * runStyle.Size;
                                 double x = horizontal switch
                                 {
@@ -512,10 +529,10 @@ internal static class XlsxConverter
                                     "center" => x1 + (cellWidth - width) / 2,
                                     _ => x1 + padding
                                 };
-                                foreach ((string piece, TrueTypeFont face) in fonts.Segments(line, runStyle))
+                                foreach (OfficePiece piece in pieces)
                                 {
-                                    inner.Add(new OfficeTextOp(x, baseline, piece, face, runStyle.Size, runStyle.Color));
-                                    x += OfficeFonts.Width(piece, face, runStyle.Size);
+                                    inner.Add(OfficeFonts.Op(piece, runStyle, x, baseline));
+                                    x += piece.Width;
                                 }
                                 if (runStyle.Underline)
                                     inner.Add(new OfficeLineOp(x - width, baseline + runStyle.Size * 0.12, x, baseline + runStyle.Size * 0.12,

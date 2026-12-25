@@ -18,7 +18,42 @@ public readonly record struct PdfBidiRun(string Text, bool RightToLeft);
 /// </summary>
 public static class PdfBidiText
 {
-    private enum Kind { L, R, EN, AN, ES, ET, CS, NSM, WS, S, ON }
+    private enum Kind { L, R, AL, EN, AN, ES, ET, CS, NSM, WS, S, ON }
+
+    /// <summary>The embedding level of every UTF-16 unit of a paragraph that reads in the given direction. Text on
+    /// an even level runs from left to right, text on an odd one from right to left. Unlike in
+    /// <see cref="VisualRuns(string)"/>, Arabic and every other right-to-left script counts as such, so this is for a
+    /// caller that joins the letters itself. Two brackets that belong together take one direction. Embedding marks have no
+    /// rules of their own.</summary>
+    /// <param name="paragraph">The whole paragraph, before it is broken into lines.</param>
+    /// <param name="rightToLeft">The paragraph's own direction.</param>
+    /// <param name="marked">True for the units whose spaces and signs the document marks as right to left, as a Word
+    /// run with <c>w:rtl</c> does.</param>
+    public static int[] Levels(string paragraph, bool rightToLeft, Func<int, bool>? marked = null)
+    {
+        ArgumentNullException.ThrowIfNull(paragraph);
+        return ResolveLevels(paragraph, out _, rightToLeft, arabic: true, marked);
+    }
+
+    /// <summary>The indexes of one line's pieces in the order they are drawn from left to right, from the level of each
+    /// piece (UAX #9 L2).</summary>
+    public static int[] DrawnOrder(IReadOnlyList<int> levels)
+    {
+        ArgumentNullException.ThrowIfNull(levels);
+        int count = levels.Count;
+        int[] order = [.. Enumerable.Range(0, count)];
+        // From the highest level down to 1, reverse every stretch at that level or above.
+        for (int level = count == 0 ? 0 : levels.Max(); level >= 1; level--)
+            for (int i = 0; i < count; i++)
+            {
+                if (levels[order[i]] < level) continue;
+                int end = i;
+                while (end < count && levels[order[end]] >= level) end++;
+                Array.Reverse(order, i, end - i);
+                i = end - 1;
+            }
+        return order;
+    }
 
     /// <summary>The runs of a line that is a whole paragraph, in visual order.</summary>
     public static IReadOnlyList<PdfBidiRun> VisualRuns(string line)
@@ -56,17 +91,7 @@ public static class PdfBidiText
             else reset = false;
         }
 
-        // L2: from the highest level down to 1, reverse every stretch at that level or above.
-        var order = Enumerable.Range(0, count).ToArray();
-        for (int level = lineLevels.Max(); level >= 1; level--)
-            for (int i = 0; i < count; i++)
-            {
-                if (lineLevels[order[i]] < level) continue;
-                int end = i;
-                while (end < count && lineLevels[order[end]] >= level) end++;
-                Array.Reverse(order, i, end - i);
-                i = end - 1;
-            }
+        int[] order = DrawnOrder(lineLevels);
 
         var runs = new List<PdfBidiRun>();
         for (int i = 0; i < count;)
@@ -117,17 +142,27 @@ public static class PdfBidiText
         return false;
     }
 
-    // Embedding levels per UTF-16 index for a paragraph, from rules W1 to I1.
-    private static int[] ResolveLevels(string paragraph, out Kind[] originalByChar)
+    // Embedding levels per UTF-16 index for a paragraph, from rules W1 to I2.
+    private static int[] ResolveLevels(string paragraph, out Kind[] originalByChar,
+        bool rightToLeft = false, bool arabic = false, Func<int, bool>? marked = null)
     {
         List<(int Start, string Text)> elements = Elements(paragraph);
         int count = elements.Count;
-        var original = elements.Select(element => Classify(element.Text)).ToArray();
+        Kind own = rightToLeft ? Kind.R : Kind.L;
+        var original = elements.Select(element => Classify(element.Text, arabic)).ToArray();
         var kinds = (Kind[])original.Clone();
 
         // W1: a mark with no base takes the kind of what it follows.
         for (int i = 0; i < count; i++)
-            if (kinds[i] == Kind.NSM) kinds[i] = i == 0 ? Kind.L : kinds[i - 1];
+            if (kinds[i] == Kind.NSM) kinds[i] = i == 0 ? own : kinds[i - 1];
+        // W2 and W3: a European number after an Arabic letter counts as an Arabic one, and the letter is right-to-left text.
+        bool afterArabic = false;
+        for (int i = 0; i < count; i++)
+        {
+            if (kinds[i] is Kind.L or Kind.R or Kind.AL) afterArabic = kinds[i] == Kind.AL;
+            else if (kinds[i] == Kind.EN && afterArabic) kinds[i] = Kind.AN;
+            if (kinds[i] == Kind.AL) kinds[i] = Kind.R;
+        }
         // W4: one separator between two numbers of a kind joins them.
         for (int i = 1; i + 1 < count; i++)
         {
@@ -150,31 +185,34 @@ public static class PdfBidiText
         for (int i = 0; i < count; i++)
             if (kinds[i] is Kind.ES or Kind.ET or Kind.CS) kinds[i] = Kind.ON;
         // W7: a European number after left-to-right text is left-to-right text.
-        Kind strong = Kind.L;
+        Kind strong = own;
         for (int i = 0; i < count; i++)
         {
             if (kinds[i] is Kind.L or Kind.R) strong = kinds[i];
             else if (kinds[i] == Kind.EN && strong == Kind.L) kinds[i] = Kind.L;
+            else if (kinds[i] is Kind.WS or Kind.S or Kind.ON && marked?.Invoke(elements[i].Start) == true) kinds[i] = Kind.R;
         }
+        if (arabic) PairBrackets(elements, kinds, own);
         // N1 and N2: neutrals between text of one direction take it (numbers count as right-to-left),
-        // and the rest follow the left-to-right paragraph.
+        // and the rest follow the paragraph.
         for (int i = 0; i < count; i++)
         {
             if (kinds[i] is not (Kind.WS or Kind.S or Kind.ON)) continue;
             int end = i;
             while (end < count && kinds[end] is Kind.WS or Kind.S or Kind.ON) end++;
-            Kind before = i == 0 ? Kind.L : Direction(kinds[i - 1]);
-            Kind after = end == count ? Kind.L : Direction(kinds[end]);
-            for (int j = i; j < end; j++) kinds[j] = before == after ? before : Kind.L;
+            Kind before = i == 0 ? own : Direction(kinds[i - 1]);
+            Kind after = end == count ? own : Direction(kinds[end]);
+            for (int j = i; j < end; j++) kinds[j] = before == after ? before : own;
             i = end - 1;
         }
 
-        // I1: right-to-left text sits one level up and numbers two.
+        // I1 and I2: right-to-left text is on level 1, numbers are on level 2, and left-to-right text is on level 0, or on
+        // level 2 inside a right-to-left paragraph.
         var levels = new int[paragraph.Length];
         originalByChar = new Kind[paragraph.Length];
         for (int i = 0; i < count; i++)
         {
-            int level = kinds[i] switch { Kind.R => 1, Kind.EN or Kind.AN => 2, _ => 0 };
+            int level = kinds[i] switch { Kind.R => 1, Kind.EN or Kind.AN => 2, _ => rightToLeft ? 2 : 0 };
             for (int c = elements[i].Start; c < elements[i].Start + elements[i].Text.Length; c++)
             {
                 levels[c] = level;
@@ -182,6 +220,48 @@ public static class PdfBidiText
             }
         }
         return levels;
+    }
+
+    // N0: two brackets that belong together take one direction, the paragraph's when the text between them has any of it.
+    // With only the other direction between them, they take it if the text before them has it too.
+    private static void PairBrackets(List<(int Start, string Text)> elements, Kind[] kinds, Kind own)
+    {
+        const int DeepestNesting = 63;   // BD16 gives up beyond it
+        var open = new List<int>();
+        var pairs = new List<(int Open, int Close)>();
+        for (int i = 0; i < kinds.Length; i++)
+        {
+            if (kinds[i] != Kind.ON || elements[i].Text.Length != 1) continue;
+            char bracket = elements[i].Text[0];
+            UnicodeCategory category = char.GetUnicodeCategory(bracket);
+            if (category == UnicodeCategory.OpenPunctuation && MirrorPairs.ContainsKey(bracket))
+            {
+                if (open.Count == DeepestNesting) break;
+                open.Add(i);
+            }
+            else if (category == UnicodeCategory.ClosePunctuation && MirrorPairs.TryGetValue(bracket, out char opening))
+            {
+                int match = open.FindLastIndex(index => elements[index].Text[0] == opening);
+                if (match < 0) continue;
+                pairs.Add((open[match], i));
+                open.RemoveRange(match, open.Count - match);
+            }
+        }
+        pairs.Sort();
+        foreach ((int first, int last) in pairs)
+        {
+            Kind? direction = null;
+            for (int i = first + 1; i < last && direction != own; i++)
+                if (Direction(kinds[i]) is Kind.L or Kind.R) direction = Direction(kinds[i]);
+            if (direction is not Kind inside) continue;
+            if (inside != own)
+            {
+                int before = first - 1;
+                while (before >= 0 && Direction(kinds[before]) is not (Kind.L or Kind.R)) before--;
+                if (before < 0 || Direction(kinds[before]) != inside) inside = own;
+            }
+            kinds[first] = kinds[last] = inside;
+        }
     }
 
     private static List<(int Start, string Text)> Elements(string text)
@@ -195,10 +275,29 @@ public static class PdfBidiText
     private static Kind Direction(Kind kind) => kind is Kind.EN or Kind.AN ? Kind.R : kind;
 
     // A text element takes the class of its first scalar; a lone surrogate reads as U+FFFD.
-    private static Kind Classify(string element)
+    private static Kind Classify(string element, bool arabic = false)
     {
         Rune.DecodeFromUtf16(element, out Rune rune, out _);
-        return Classify(rune);
+        return arabic && ArabicKind(rune) is Kind kind ? kind : Classify(rune);
+    }
+
+    // The classes of Arabic, Syriac, Thaana and the other right-to-left scripts, from the Unicode DerivedBidiClass data.
+    // Null leaves the character to the general rules, which know Hebrew, digits and marks.
+    private static Kind? ArabicKind(Rune rune)
+    {
+        int value = rune.Value;
+        if (value is >= 0x0600 and <= 0x0605 or 0x06DD or 0x0890 or 0x0891 or 0x08E2 or >= 0x10D30 and <= 0x10D39
+            or >= 0x10E60 and <= 0x10E7E) return Kind.AN;
+        if (value is 0x0609 or 0x060A or 0x066A) return Kind.ET;
+        if (value == 0x060C) return Kind.CS;
+        if (value is 0x0606 or 0x0607 or 0x060E or 0x060F or 0x06DE or 0x06E9 or >= 0xFD3E and <= 0xFD4F or 0xFDCF
+            or >= 0xFDFD and <= 0xFDFF) return Kind.ON;
+        if (value is >= 0x0660 and <= 0x0669 or 0x066B or 0x066C or >= 0x06F0 and <= 0x06F9
+            || Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark) return null;
+        if (value is >= 0x0600 and <= 0x07BF or >= 0x0860 and <= 0x08FF or >= 0xFB50 and <= 0xFDFC or >= 0xFE70 and <= 0xFEFE
+            or >= 0x10D00 and <= 0x10D3F or >= 0x10F30 and <= 0x10F6F or >= 0x1EC70 and <= 0x1ECBF or >= 0x1ED00 and <= 0x1ED4F
+            or >= 0x1EE00 and <= 0x1EEFF) return Kind.AL;
+        return value is >= 0x07C0 and <= 0x085F or >= 0x10800 and <= 0x10FFF or >= 0x1E800 and <= 0x1EFFF ? Kind.R : null;
     }
 
     private static Kind Classify(Rune rune)

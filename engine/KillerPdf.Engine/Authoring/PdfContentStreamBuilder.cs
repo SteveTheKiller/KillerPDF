@@ -1012,8 +1012,24 @@ public sealed class PdfContentStreamBuilder
         IReadOnlyList<FontGlyphMapping> glyphs = usage.Font.MapText(glyphText);
         if (glyphs.Count != 1 || glyphs[0].Glyph == 0)
             throw new ArgumentException($"Font {usage.Font.PostScriptName} has no single glyph for {glyphText}.", nameof(glyphText));
+        return ShowGlyph(glyphs[0].Glyph, actualText);
+    }
+
+    /// <summary>
+    /// Draws one glyph of the selected embedded font at the text position, which then moves on by the glyph's width, and
+    /// records <paramref name="actualText"/> for it in the ToUnicode map. This is for letters a text shaper chose, such as
+    /// joined Arabic; <see cref="DrawGlyphCluster"/> is for glyphs that need places of their own.
+    /// </summary>
+    public PdfContentStreamBuilder ShowGlyph(ushort glyphId, string actualText)
+    {
+        RequireText();
+        ArgumentException.ThrowIfNullOrEmpty(actualText);
+        EmbeddedFontUsage usage = _activeEmbeddedFont
+            ?? throw new InvalidOperationException("Select an embedded TrueType font before writing a glyph.");
+        if (glyphId == 0 || glyphId >= usage.Font.GlyphCount)
+            throw new ArgumentOutOfRangeException(nameof(glyphId), "A glyph ID must be nonzero and belong to the font.");
         RecordPaintedContent();
-        ushort characterCode = usage.AddSubstituteMapping(glyphs[0].Glyph, actualText);
+        ushort characterCode = usage.AddSubstituteMapping(glyphId, actualText);
         _output.WriteByte((byte)'<');
         WriteHexByte((byte)(characterCode >> 8));
         WriteHexByte((byte)characterCode);

@@ -40,6 +40,8 @@ internal sealed class OfficeParagraph : OfficeBlock
     internal OfficeLineRule LineRule { get; set; }
     internal bool PageBreakBefore { get; set; }
     internal bool ContextualSpacing { get; set; }
+    /// <summary>The paragraph reads from right to left. Then its left indent, alignment and tabs count from the right.</summary>
+    internal bool RightToLeft { get; set; }
     internal string? StyleId { get; set; }
     internal string? Label { get; set; }
     internal OfficeRunStyle? LabelStyle { get; set; }
@@ -80,6 +82,8 @@ internal sealed class OfficeTable : OfficeBlock
     internal List<double> Columns { get; } = [];
     internal List<OfficeTableRow> Rows { get; } = [];
     internal double Indent { get; set; }
+    /// <summary>The first column is on the right. Then left and right mean the other side everywhere in the table.</summary>
+    internal bool RightToLeft { get; set; }
     internal OfficeAlignment Alignment { get; set; }
     internal OfficeBorder? Top { get; set; }
     internal OfficeBorder? Bottom { get; set; }
@@ -343,6 +347,7 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
         {
             lefts[index] = x;
             x += widths[index];
+            if (table.RightToLeft) lefts[index] = width - x;
         }
         return new OfficeTableGeometry(left, lefts, widths);
     }
@@ -356,6 +361,7 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
         {
             int first = Math.Clamp(cell.Column, 0, geometry.ColumnWidths.Length - 1);
             int last = Math.Clamp(cell.Column + cell.Span - 1, first, geometry.ColumnWidths.Length - 1);
+            if (table.RightToLeft) (first, last) = (last, first);
             double x = geometry.ColumnLefts[first];
             double cellWidth = geometry.ColumnLefts[last] + geometry.ColumnWidths[last] - x;
             double inner = Math.Max(4, cellWidth - table.PaddingLeft - table.PaddingRight);
@@ -406,7 +412,7 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
             double y = offset;
             for (int strip = start; strip < start + count; strip++)
             {
-                OfficeDraw.AddMoved(inner, cell.Content[strip].Ops, cell.X + table.PaddingLeft, y);
+                OfficeDraw.AddMoved(inner, cell.Content[strip].Ops, cell.X + (table.RightToLeft ? table.PaddingRight : table.PaddingLeft), y);
                 y += cell.Content[strip].Height;
             }
             if (table.Rows[layout.Index].ExactHeight)
@@ -426,6 +432,7 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
                 : source.Bottom is { } b ? b.Border : lastRow ? table.Bottom : table.InsideHorizontal;
             OfficeBorder? left = source.Left is { } l ? l.Border : firstColumn ? table.Left : table.InsideVertical;
             OfficeBorder? right = source.Right is { } r ? r.Border : lastColumn ? table.Right : table.InsideVertical;
+            if (table.RightToLeft) (left, right) = (right, left);
             double x1 = cell.X, x2 = cell.X + cell.Width;
             if (top is not null) ops.Add(new OfficeLineOp(x1, 0, x2, 0, top.Width, top.Color));
             if (bottom is not null) ops.Add(new OfficeLineOp(x1, height, x2, height, bottom.Width, bottom.Color));
@@ -517,6 +524,10 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
         internal TrueTypeFont? Font { get; init; }
         internal required OfficeRunStyle Style { get; init; }
         internal double Width { get; set; }
+        /// <summary>The embedding level: text on an odd one runs from right to left.</summary>
+        internal int Level { get; set; }
+        /// <summary>The letters in drawn order, for text that isn't simply one letter after the other.</summary>
+        internal IReadOnlyList<OfficeCluster>? Clusters { get; init; }
         internal bool Glue { get; set; }
         internal PdfImage? Image { get; init; }
         internal double ImageHeight { get; init; }
@@ -532,6 +543,8 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
     private sealed class Line
     {
         internal List<Placed> Items { get; } = [];
+        /// <summary>How many items stand before each tab. Text never trades places across one.</summary>
+        internal List<int> Tabs { get; } = [];
         internal List<(double From, double To, char Leader, OfficeRunStyle Style)> Leaders { get; } = [];
         internal bool HardEnd { get; set; }
         internal bool BreakBefore { get; set; }
@@ -557,11 +570,7 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
                 {
                     if (word.Length == 0) return;
                     string value = word.ToString();
-                    atoms.Add(new Atom
-                    {
-                        Kind = AtomKind.Text, Text = value, Font = font, Style = style,
-                        Width = OfficeFonts.Width(value, font, style.DrawSize), Glue = !breakable
-                    });
+                    atoms.Add(new Atom { Kind = AtomKind.Text, Text = value, Font = font, Style = style, Glue = !breakable });
                     breakable = false;
                     word.Clear();
                 }
@@ -637,7 +646,54 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
                     break;
             }
         }
-        return atoms;
+        return Measured(atoms, paragraph.RightToLeft);
+    }
+
+    // Works out which way every piece of the paragraph runs, parts a word where that changes, and measures the pieces.
+    private List<Atom> Measured(List<Atom> atoms, bool rightToLeft)
+    {
+        var text = new System.Text.StringBuilder();
+        var marked = new List<bool>();
+        foreach (Atom atom in atoms)
+        {
+            text.Append(atom.Kind switch
+            {
+                AtomKind.Text or AtomKind.Space => atom.Text,
+                AtomKind.Tab => "\t",
+                AtomKind.Picture => "\uFFFC",
+                _ => "\u2028"
+            });
+            while (marked.Count < text.Length) marked.Add(atom.Style.RightToLeft);
+        }
+        string whole = text.ToString();
+        int[] levels = rightToLeft || marked.Contains(true) || OfficeFonts.MayRunLeft(whole)
+            ? PdfBidiText.Levels(whole, rightToLeft, index => marked[index]) : new int[whole.Length];
+
+        var measured = new List<Atom>(atoms.Count);
+        int start = 0;
+        foreach (Atom atom in atoms)
+        {
+            if (atom.Kind == AtomKind.Text && atom.Font is not null)
+            {
+                bool glue = atom.Glue;
+                foreach ((string run, int level) in OfficeFonts.Runs(atom.Text, levels, start))
+                {
+                    OfficePiece piece = _fonts.Piece(run, atom.Font, atom.Style.DrawSize, level);
+                    measured.Add(new Atom
+                    {
+                        Kind = AtomKind.Text, Text = run, Font = atom.Font, Style = atom.Style, Glue = glue,
+                        Level = level, Clusters = piece.Clusters, Width = piece.Width
+                    });
+                    glue = true;
+                }
+                start += atom.Text.Length;
+                continue;
+            }
+            atom.Level = levels[start];
+            measured.Add(atom);
+            start++;
+        }
+        return measured;
     }
 
     private List<Line> BreakLines(OfficeParagraph paragraph, List<Atom> atoms, double width)
@@ -696,6 +752,7 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
                 {
                     ResolvePending();
                     line.HasTab = true;
+                    line.Tabs.Add(line.Items.Count);
                     if (atom.Absolute is OfficeTabKind absolute)
                     {
                         double stopAbsolute = absolute switch
@@ -766,19 +823,19 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
                 pieces.Add(atom);
                 continue;
             }
-            bool first = true;
-            foreach (System.Text.Rune rune in atom.Text.EnumerateRunes())
+            int before = pieces.Count;
+            void Add(string text, double width, IReadOnlyList<OfficeCluster>? clusters) => pieces.Add(new Atom
             {
-                string text = rune.ToString();
-                pieces.Add(new Atom
-                {
-                    Kind = AtomKind.Text, Text = text, Font = atom.Font, Style = atom.Style,
-                    Width = OfficeFonts.Width(text, atom.Font, atom.Style.DrawSize),
-                    Glue = first && index == start && atom.Glue
-                });
-                first = false;
-            }
-            changed |= atom.Text.Length > 1 || index > start;
+                Kind = AtomKind.Text, Text = text, Font = atom.Font, Style = atom.Style, Width = width,
+                Level = atom.Level, Clusters = clusters, Glue = pieces.Count == before && index == start && atom.Glue
+            });
+            if (atom.Clusters is null)
+                foreach (System.Text.Rune rune in atom.Text.EnumerateRunes())
+                    Add(rune.ToString(), OfficeFonts.Width(rune.ToString(), atom.Font, atom.Style.DrawSize), null);
+            else   // joined letters keep the shape they have in the word
+                foreach (OfficeCluster cluster in atom.Level % 2 == 1 ? atom.Clusters.Reverse() : atom.Clusters)
+                    Add(cluster.Text, cluster.Advance, [cluster]);
+            changed |= pieces.Count > before + 1 || index > start;
         }
         if (!changed) return false;
         atoms.RemoveRange(start, end - start);
@@ -826,6 +883,29 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
         if (after > 0) strips.Add(new Strip { Height = after, Spacer = true });
         if (paragraph.PageBreakBefore && strips.Count > 0) strips[0].BreakBefore = true;
         return strips;
+    }
+
+    // Puts the text between two tabs in the order it is seen, counted from the side the paragraph starts on. Every item
+    // takes the room it has with it, so the wider spaces of a line set to both edges stay between the same words.
+    private static void Reorder(Line line, int own)
+    {
+        if (line.Items.All(item => item.Atom.Level == own)) return;
+        int start = 0;
+        foreach (int end in line.Tabs.Append(line.Items.Count))
+        {
+            List<Placed> items = line.Items.GetRange(start, end - start);
+            for (int index = items.Count - 1; index >= 0 && items[index].Atom.Kind == AtomKind.Space; index--) items[index].Atom.Level = own;
+            double[] room = [.. items.Select((item, index) => (index + 1 < items.Count ? items[index + 1].X : item.X + item.Atom.Width) - item.X)];
+            double x = items.Count > 0 ? items[0].X : 0;
+            int place = start;
+            foreach (int index in PdfBidiText.DrawnOrder([.. items.Select(item => item.Atom.Level - own)]))
+            {
+                items[index].X = x;
+                x += room[index];
+                line.Items[place++] = items[index];
+            }
+            start = end;
+        }
     }
 
     private Strip DrawLine(OfficeParagraph paragraph, Line line, double width, bool lastLine)
@@ -899,10 +979,24 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
             }
         }
 
+        Reorder(line, paragraph.RightToLeft ? 1 : 0);
+        // The spaces after the last word are never seen, and nothing under or behind them is drawn.
+        line.Items.RemoveRange(lastContent + 1, line.Items.Count - lastContent - 1);
+        double shadeLeft = paragraph.IndentLeft;
+        if (paragraph.RightToLeft)
+        {
+            // Everything so far counts from the side the paragraph starts on, which is the right one.
+            foreach (Placed placed in line.Items) placed.X = width - placed.X - placed.Atom.Width;
+            line.Items.Reverse();
+            for (int index = 0; index < line.Leaders.Count; index++)
+                line.Leaders[index] = line.Leaders[index] with { From = width - line.Leaders[index].To, To = width - line.Leaders[index].From };
+            shadeLeft = paragraph.IndentRight;
+        }
+
         var background = new List<OfficeDrawOp>();
         var foreground = new List<OfficeDrawOp>();
         if (paragraph.Shading is OfficeColor shade)
-            background.Add(new OfficeRectOp(paragraph.IndentLeft, 0, Math.Max(0, right - paragraph.IndentLeft), height, shade));
+            background.Add(new OfficeRectOp(shadeLeft, 0, Math.Max(0, right - paragraph.IndentLeft), height, shade));
 
         foreach ((double from, double to, char leader, OfficeRunStyle style) in line.Leaders)
         {
@@ -934,7 +1028,6 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
                 i++;
                 continue;
             }
-            var text = new System.Text.StringBuilder(atom.Text);
             double runEnd = placed.X + atom.Width;
             int j = i + 1;
             while (j < line.Items.Count)
@@ -943,19 +1036,19 @@ internal sealed class OfficeFlowLayout(OfficeFonts fonts, double defaultTab)
                 if (other.Atom.Kind is not (AtomKind.Text or AtomKind.Space) || !ReferenceEquals(other.Atom.Font, atom.Font)
                     || other.Atom.Style != atom.Style || Math.Abs(other.X - runEnd) > 0.01)
                     break;
-                text.Append(other.Atom.Text);
                 runEnd = other.X + other.Atom.Width;
                 j++;
             }
-            bool trailing = j > lastContent;
-            string value = trailing ? text.ToString().TrimEnd(' ') : text.ToString();
-            double runWidth = trailing ? OfficeFonts.Width(value, atom.Font, atom.Style.DrawSize) : runEnd - placed.X;
+            double runWidth = runEnd - placed.X;
             OfficeRunStyle style = atom.Style;
             double y = baseline - style.Rise;
             if (style.Highlight is OfficeColor highlight && runWidth > 0)
                 background.Add(new OfficeRectOp(placed.X, Math.Max(0, baseline - ascent), runWidth, ascent + descent, highlight));
-            if (value.Length > 0)
-                foreground.Add(new OfficeTextOp(placed.X, y, value, atom.Font, style.DrawSize, style.Color));
+            List<Atom> run = [.. line.Items.GetRange(i, j - i).Select(item => item.Atom)];
+            foreground.Add(run.All(item => item.Clusters is null)
+                ? new OfficeTextOp(placed.X, y, string.Concat(run.Select(item => item.Text)), atom.Font, style.DrawSize, style.Color)
+                : new OfficeGlyphsOp(placed.X, y, [.. run.SelectMany(item => item.Clusters ?? OfficeFonts.Letters(item.Text, atom.Font, style.DrawSize))],
+                    atom.Font, style.DrawSize, style.Color));
             double thickness = Math.Max(0.5, style.DrawSize * 0.06);
             if (style.Underline && runWidth > 0)
                 foreground.Add(new OfficeLineOp(placed.X, y + style.DrawSize * 0.12, placed.X + runWidth, y + style.DrawSize * 0.12,

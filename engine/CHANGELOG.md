@@ -32,6 +32,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - `PdfIncrementalAnnotationEditor.SetAnnotationAuthorAt` changes only an annotation's author and keeps its flags, subject and dates.
 - `PdfDetachedSignatureWriter.RequestsFormAppearances` tells whether a form still has to be drawn, which rules out signing a document that is already signed.
 - `PdfContentRedaction.Analyze` has an overload with `removeOnly`, which plans for `PdfContentRedactionOptions.RemoveOnly`. Clearing an area leaves such shapes whole and still reports them.
+- `PdfBidiText.Levels` gives the embedding levels of a paragraph that reads in either direction, with Arabic and the other right-to-left scripts, and `PdfBidiText.DrawnOrder` puts a line's pieces in the order they are drawn. They are for code that shapes the letters itself; what the engine draws hasn't changed.
+- `PdfContentStreamBuilder.ShowGlyph` draws one glyph by its number in an open text object and records the text it stands for, for letters a text shaper chose.
+- `PdfDocumentBuilder.CompressPageContent` stores the content of the pages you add with Flate compression, as the EPUB and DjVu conversions do.
 
 ## [2.0.1] - 2026-12-20
 

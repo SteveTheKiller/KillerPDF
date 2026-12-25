@@ -205,8 +205,18 @@ namespace KillerPDF.Services
             => FaceBytes(family, false, false);
 
         /// <summary>Returns the closest installed face for a family as standalone font bytes.</summary>
-        internal static byte[]? FaceBytes(string family, bool bold, bool italic)
+        internal static byte[]? FaceBytes(string family, bool bold, bool italic) => FaceBytes(family, bold, italic, out _, out _);
+
+        /// <summary>A face as standalone font bytes, and the file it is in when it is an installed one.</summary>
+        internal readonly record struct FaceSource(byte[] Bytes, string? Path, int Index);
+
+        /// <summary>The closest installed face for a family, with where it came from.</summary>
+        internal static FaceSource? FindFace(string family, bool bold, bool italic) =>
+            FaceBytes(family, bold, italic, out string? path, out int index) is byte[] bytes ? new FaceSource(bytes, path, index) : null;
+
+        private static byte[]? FaceBytes(string family, bool bold, bool italic, out string? path, out int index)
         {
+            (path, index) = (null, 0);
             EnsureIndexed();
             if (string.IsNullOrWhiteSpace(family)) return null;
             if (!Families.TryGetValue(family, out var byStyle)) return null;
@@ -227,6 +237,7 @@ namespace KillerPDF.Services
             try
             {
                 byte[] bytes = File.ReadAllBytes(face.Path);
+                (path, index) = (face.Path, face.FaceIndex);
                 return IsCollection(bytes) ? ExtractTtcFace(bytes, face.FaceIndex) : bytes;
             }
             catch { return null; }

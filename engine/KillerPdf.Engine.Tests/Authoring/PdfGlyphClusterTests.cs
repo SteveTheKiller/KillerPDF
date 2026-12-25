@@ -30,6 +30,34 @@ public sealed class PdfGlyphClusterTests
         Assert.NotNull(reopened.GetGlyphOutline(1));
     }
 
+    // Joined letters at the font's own widths need no place of their own, only their shape and their text.
+    [Fact]
+    public void GlyphsShownInsideATextObjectFollowEachOtherAndKeepTheirText()
+    {
+        TrueTypeFont font = UnmappedFont();
+        byte[] content = new PdfContentStreamBuilder().BeginText().SetFont(font, 10).SetTextMatrix(1, 0, 0, 1, 10, 10)
+            .ShowGlyph(1, "fi").ShowGlyph(1, "x").ShowGlyph(1, "fi").EndText().Build();
+        var document = PdfDocument.Open(new PdfDocumentBuilder().AddPage(100, 100,
+            new PdfContentStreamBuilder().BeginText().SetFont(font, 10).SetTextMatrix(1, 0, 0, 1, 10, 10)
+                .ShowGlyph(1, "fi").ShowGlyph(1, "x").ShowGlyph(1, "fi").EndText()).Build());
+
+        Assert.Equal("fixfi", new PdfPageContentReader(document).Read(0).Text.Trim());
+        Assert.Single(Encoding.ASCII.GetString(content).Split(" Tm").Skip(1));
+    }
+
+    [Fact]
+    public void AGlyphIsShownOnlyInAnOpenTextObjectWithItsOwnText()
+    {
+        TrueTypeFont font = UnmappedFont();
+        Assert.Throws<InvalidOperationException>(() => new PdfContentStreamBuilder().ShowGlyph(1, "a"));
+        Assert.Throws<InvalidOperationException>(() => new PdfContentStreamBuilder().BeginText().ShowGlyph(1, "a"));
+        PdfContentStreamBuilder open = new PdfContentStreamBuilder().BeginText().SetFont(font, 10);
+        Assert.Throws<ArgumentOutOfRangeException>(() => open.ShowGlyph(0, "a"));
+        Assert.Throws<ArgumentOutOfRangeException>(() => open.ShowGlyph((ushort)font.GlyphCount, "a"));
+        Assert.Throws<ArgumentException>(() => open.ShowGlyph(1, ""));
+        Assert.Equal(new PdfContentStreamBuilder().BeginText().SetFont(font, 10).EndText().Build(), open.EndText().Build());
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

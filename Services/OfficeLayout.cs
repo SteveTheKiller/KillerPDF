@@ -30,7 +30,7 @@ internal enum OfficeVerticalPosition { Baseline, Superscript, Subscript }
 internal sealed record OfficeRunStyle(
     string Family, double Size, bool Bold = false, bool Italic = false, bool Underline = false,
     bool Strike = false, OfficeColor Color = default, OfficeColor? Highlight = null,
-    OfficeVerticalPosition Position = OfficeVerticalPosition.Baseline)
+    OfficeVerticalPosition Position = OfficeVerticalPosition.Baseline, bool RightToLeft = false)
 {
     /// <summary>The size glyphs are drawn at; raised and lowered text is smaller.</summary>
     internal double DrawSize => Position == OfficeVerticalPosition.Baseline ? Size : Size * 0.65;
@@ -46,6 +46,8 @@ internal sealed record OfficeRunStyle(
 
 internal abstract record OfficeDrawOp;
 internal sealed record OfficeTextOp(double X, double Baseline, string Text, TrueTypeFont Font, double Size, OfficeColor Color) : OfficeDrawOp;
+/// <summary>Letters that join, carry marks or run from right to left, in the order they are drawn from left to right.</summary>
+internal sealed record OfficeGlyphsOp(double X, double Baseline, IReadOnlyList<OfficeCluster> Clusters, TrueTypeFont Font, double Size, OfficeColor Color) : OfficeDrawOp;
 internal sealed record OfficeRectOp(double X, double Y, double Width, double Height, OfficeColor Color) : OfficeDrawOp;
 internal sealed record OfficeLineOp(double X1, double Y1, double X2, double Y2, double Thickness, OfficeColor Color) : OfficeDrawOp;
 internal sealed record OfficeImageOp(PdfImage Image, double X, double Y, double Width, double Height) : OfficeDrawOp;
@@ -63,6 +65,7 @@ internal static class OfficeDraw
     internal static OfficeDrawOp Move(OfficeDrawOp op, double dx, double dy) => op switch
     {
         OfficeTextOp text => text with { X = text.X + dx, Baseline = text.Baseline + dy },
+        OfficeGlyphsOp glyphs => glyphs with { X = glyphs.X + dx, Baseline = glyphs.Baseline + dy },
         OfficeRectOp rect => rect with { X = rect.X + dx, Y = rect.Y + dy },
         OfficeLineOp line => line with { X1 = line.X1 + dx, Y1 = line.Y1 + dy, X2 = line.X2 + dx, Y2 = line.Y2 + dy },
         OfficeImageOp image => image with { X = image.X + dx, Y = image.Y + dy },
@@ -82,7 +85,7 @@ internal static class OfficeDraw
     /// <summary>Writes the pages as a PDF; a document with no pages gets one blank Letter page.</summary>
     internal static byte[] Write(IReadOnlyList<OfficePage> pages)
     {
-        var builder = new PdfDocumentBuilder();
+        var builder = new PdfDocumentBuilder { CompressPageContent = true };
         if (pages.Count == 0)
         {
             builder.AddPage(612, 792, ReadOnlyMemory<byte>.Empty);
@@ -108,6 +111,33 @@ internal static class OfficeDraw
                     .SetTextMatrix(1, 0, 0, 1, text.X, pageHeight - text.Baseline)
                     .ShowUnicodeText(text.Text)
                     .EndText();
+                break;
+            case OfficeGlyphsOp glyphs:
+                content.SetFillRgb(glyphs.Color.R / 255d, glyphs.Color.G / 255d, glyphs.Color.B / 255d);
+                double x = glyphs.X, y = Place(pageHeight - glyphs.Baseline);
+                static double Place(double value) => Math.Round(value, 3);   // a thousandth of a point, not seventeen digits per letter
+                for (int index = 0; index < glyphs.Clusters.Count;)
+                {
+                    // Letters that follow each other at the font's own widths share one text object, which keeps the file small.
+                    if (OfficeFonts.IsPlain(glyphs.Clusters[index], glyphs.Font, glyphs.Size))
+                    {
+                        content.BeginText().SetFont(glyphs.Font, glyphs.Size).SetTextMatrix(1, 0, 0, 1, Place(x), y);
+                        for (double pen = x; index < glyphs.Clusters.Count && Math.Abs(pen - x) < 0.02
+                            && OfficeFonts.IsPlain(glyphs.Clusters[index], glyphs.Font, glyphs.Size); index++)
+                        {
+                            ushort letter = glyphs.Clusters[index].Glyphs[0].GlyphId;
+                            content.ShowGlyph(letter, glyphs.Clusters[index].Text);
+                            pen += glyphs.Font.GetPdfAdvanceWidth(letter) * glyphs.Size / 1000d;
+                            x += glyphs.Clusters[index].Advance;
+                        }
+                        content.EndText();
+                        continue;
+                    }
+                    OfficeCluster cluster = glyphs.Clusters[index++];
+                    content.DrawGlyphCluster(glyphs.Font, glyphs.Size, cluster.Text,
+                        [.. cluster.Glyphs.Select(glyph => glyph with { X = Place(x + glyph.X), Y = Place(y + glyph.Y) })]);
+                    x += cluster.Advance;
+                }
                 break;
             case OfficeRectOp rect when rect.Width > 0 && rect.Height > 0:
                 content.SetFillRgb(rect.Color.R / 255d, rect.Color.G / 255d, rect.Color.B / 255d)
@@ -146,7 +176,7 @@ internal readonly record struct OfficeFontMetrics(double Ascent, double Descent,
 /// it lacks, widths for measuring, and line metrics. Characters no installed face can draw are
 /// left out, because an unmapped glyph cannot be written, and <see cref="Missing"/> names them.
 /// </summary>
-internal sealed class OfficeFonts
+internal sealed partial class OfficeFonts
 {
     private readonly List<Rune> _missing = [];
 
@@ -172,13 +202,16 @@ internal sealed class OfficeFonts
         var key = (family, bold, italic);
         if (_faces.TryGetValue(key, out TrueTypeFont? cached)) return cached;
         TrueTypeFont? font = null;
-        byte[]? bytes = InstalledFontCatalog.FaceBytes(family, bold, italic);
-        if (bytes is not null)
+        if (InstalledFontCatalog.FindFace(family, bold, italic) is { } source)
         {
             try
             {
-                TrueTypeFont loaded = TrueTypeFont.Load(bytes);
-                if (loaded.EmbeddingAllowed) font = loaded;
+                TrueTypeFont loaded = TrueTypeFont.Load(source.Bytes);
+                if (loaded.EmbeddingAllowed)
+                {
+                    font = loaded;
+                    _shapers[loaded] = new Lazy<ScriptShaper?>(() => ScriptShaper.Open(source));
+                }
             }
             catch (Exception ex) when (ex is FormatException or ArgumentException or NotSupportedException
                 or IndexOutOfRangeException or OverflowException)
@@ -321,12 +354,7 @@ internal sealed class OfficeFonts
     }
 
     /// <summary>Measures text drawn in a style, across every face it falls back to.</summary>
-    internal double Measure(string text, OfficeRunStyle style)
-    {
-        double width = 0;
-        foreach ((string piece, TrueTypeFont font) in Segments(text, style)) width += Width(piece, font, style.DrawSize);
-        return width;
-    }
+    internal double Measure(string text, OfficeRunStyle style) => Line(text, style, false).Sum(piece => piece.Width);
 
     internal OfficeFontMetrics Metrics(TrueTypeFont font)
     {

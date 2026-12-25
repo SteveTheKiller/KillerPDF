@@ -32,9 +32,11 @@ internal static class DocxConverter
 
     private sealed class RunProps
     {
-        internal string? Font;
-        internal double? Size;
+        internal string? Font, ScriptFont;
+        internal double? Size, ScriptSize;
         internal bool? Bold, Italic, Underline, Strike, Caps, Hidden;
+        // Word keeps a second font, size and style for Arabic, Hebrew and the like, and uses it for the runs marked so.
+        internal bool? ScriptBold, ScriptItalic, Script, RightToLeft;
         internal OfficeColor? Color;
         internal OfficeColor? Highlight;
         internal OfficeVerticalPosition? Position;
@@ -55,7 +57,17 @@ internal static class DocxConverter
                         if (themeFont is not null)
                             font = themeFont.StartsWith("major", StringComparison.OrdinalIgnoreCase) ? theme.MajorFont : theme.MinorFont;
                         if (!string.IsNullOrWhiteSpace(font)) Font = font;
+                        // A theme's font for these scripts goes by the document's language, so the usual one stands in for it.
+                        if (Attr(element, "cstheme") is not null) ScriptFont = null;
+                        else if (Attr(element, "cs") is { } scriptFont && !string.IsNullOrWhiteSpace(scriptFont)) ScriptFont = scriptFont;
                         break;
+                    case "szCs":
+                        if (Number(Attr(element, "val")) is double scriptSize && scriptSize > 0) ScriptSize = scriptSize / 2;
+                        break;
+                    case "bCs": ScriptBold = Toggle(element); break;
+                    case "iCs": ScriptItalic = Toggle(element); break;
+                    case "cs": Script = Toggle(element); break;
+                    case "rtl": RightToLeft = Toggle(element); break;
                     case "sz":
                         if (Number(Attr(element, "val")) is double halfPoints && halfPoints > 0) Size = halfPoints / 2;
                         break;
@@ -107,9 +119,13 @@ internal static class DocxConverter
             }
         }
 
-        internal OfficeRunStyle ToStyle() => new(
-            Font ?? "Times New Roman", Size ?? 10, Bold == true, Italic == true, Underline == true, Strike == true,
-            Color ?? OfficeColor.Black, Highlight, Position ?? OfficeVerticalPosition.Baseline);
+        internal OfficeRunStyle ToStyle()
+        {
+            bool script = RightToLeft == true || Script == true;
+            return new OfficeRunStyle((script ? ScriptFont : null) ?? Font ?? "Times New Roman", (script ? ScriptSize : null) ?? Size ?? 10,
+                (script ? ScriptBold : Bold) == true, (script ? ScriptItalic : Italic) == true, Underline == true, Strike == true,
+                Color ?? OfficeColor.Black, Highlight, Position ?? OfficeVerticalPosition.Baseline, RightToLeft == true);
+        }
     }
 
     private sealed class ParaProps
@@ -118,7 +134,7 @@ internal static class DocxConverter
         internal double? IndentLeft, IndentRight, FirstLine;
         internal double? Before, After, Line;
         internal OfficeLineRule? Rule;
-        internal bool? PageBreakBefore, Contextual;
+        internal bool? PageBreakBefore, Contextual, RightToLeft;
         internal int? NumId, Level;
         internal OfficeColor? Shading;
         internal List<OfficeTabStop> Tabs = [];
@@ -169,6 +185,7 @@ internal static class DocxConverter
                         break;
                     case "pageBreakBefore": PageBreakBefore = Toggle(element); break;
                     case "contextualSpacing": Contextual = Toggle(element); break;
+                    case "bidi": RightToLeft = Toggle(element); break;
                     case "numPr":
                         XElement? numId = Child(element, "numId");
                         XElement? level = Child(element, "ilvl");
@@ -587,6 +604,7 @@ internal static class DocxConverter
                 LineRule = para.Rule ?? OfficeLineRule.Multiple,
                 PageBreakBefore = para.PageBreakBefore == true,
                 ContextualSpacing = para.Contextual == true,
+                RightToLeft = para.RightToLeft == true,
                 Shading = para.Shading
             };
             paragraph.Tabs.AddRange(para.Tabs);
@@ -1077,6 +1095,7 @@ internal static class DocxConverter
                     "right" or "end" => OfficeAlignment.Right,
                     _ => OfficeAlignment.Left
                 };
+            if (Child(tblPr, "bidiVisual") is XElement mirrored) table.RightToLeft = Toggle(mirrored);
             if (Child(tblPr, "tblCellMar") is XElement margins)
             {
                 double? Margin(params string[] names)

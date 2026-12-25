@@ -45,10 +45,10 @@ public sealed partial class PdfDocumentBuilder
     private readonly HashSet<byte[]> _flatePageContent = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>
-    /// When set, the content of pages added from then on is stored Flate-compressed. Book conversions set it:
+    /// When set, the content of pages added from then on is stored Flate-compressed. Book and Office conversions set it:
     /// their pages are mostly text operators, which compress many times over.
     /// </summary>
-    internal bool CompressPageContent { get; set; }
+    public bool CompressPageContent { get; set; }
 
     private byte[] PageContent(byte[] content)
     {

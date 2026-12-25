@@ -381,6 +381,8 @@
     <Compile Include="..\Services\DeferredActionGate.cs" Link="Services\DeferredActionGate.cs" />
     <Compile Include="..\Services\UndoHistoryBudget.cs" Link="Services\UndoHistoryBudget.cs" />
     <Compile Include="..\Services\OfficeLayout.cs" Link="Services\OfficeLayout.cs" />
+    <Compile Include="..\Services\OfficeFonts.Letters.cs" Link="Services\OfficeFonts.Letters.cs" />
+    <Compile Include="..\Services\ScriptShaper.cs" Link="Services\ScriptShaper.cs" />
     <Compile Include="..\Services\OfficeFlowLayout.cs" Link="Services\OfficeFlowLayout.cs" />
     <Compile Include="..\Services\DocxConverter.cs" Link="Services\DocxConverter.cs" />
     <Compile Include="..\Services\XlsxConverter.cs" Link="Services\XlsxConverter.cs" />
