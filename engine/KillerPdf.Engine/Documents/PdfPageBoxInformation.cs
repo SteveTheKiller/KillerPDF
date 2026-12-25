@@ -56,6 +56,8 @@ public sealed record PdfPageBoxInformation
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, whole.Count);
             return whole[pageIndex];
         }
+        if (!document.HasCachedPageTree && PdfPageLookup.Find(document, pageIndex) is { } found)
+            return ReadPage(document, found);
         IReadOnlyList<PdfPageTreeEntry> pages = PdfPageTree.Read(document, allowCycleRecovery: true).Pages;
         ArgumentOutOfRangeException.ThrowIfNegative(pageIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, pages.Count);

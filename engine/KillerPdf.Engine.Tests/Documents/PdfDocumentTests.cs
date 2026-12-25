@@ -584,22 +584,10 @@ public sealed class PdfDocumentTests
     }
 
     [Theory]
-    [InlineData(256, true)]
-    [InlineData(257, false)]
-    public void PageTree_EnforcesDeclaredNestingLimit(int nodeCount, bool accepted)
-    {
-        PdfDocument document = PdfDocument.Open(DeepPageTreePdf(nodeCount));
-
-        if (accepted)
-        {
-            Assert.Equal(1, new PdfIncrementalPageEditor(document).PageCount);
-            return;
-        }
-
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(
-            () => new PdfIncrementalPageEditor(document));
-        Assert.Contains("nesting depth", error.Message, StringComparison.Ordinal);
-    }
+    [InlineData(256)]
+    [InlineData(257)]
+    public void PageTree_HasNoNestingLimit(int nodeCount) =>
+        Assert.Equal(1, new PdfIncrementalPageEditor(PdfDocument.Open(DeepPageTreePdf(nodeCount))).PageCount);
 
     private static byte[] StreamLengthChainPdf(int referenceCount)
     {

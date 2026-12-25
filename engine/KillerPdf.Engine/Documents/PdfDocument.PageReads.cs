@@ -32,6 +32,10 @@ public sealed partial class PdfDocument
         Volatile.Read(ref _pageBoxes) is { } cached && cached.Version == Volatile.Read(ref _pageStructureVersion)
             ? cached.Value : null;
 
+    /// <summary>Whether the whole page tree was already read and is still current.</summary>
+    internal bool HasCachedPageTree => Volatile.Read(ref _cycleTolerantPageTree) is { } cached
+        && cached.Version == Volatile.Read(ref _pageStructureVersion);
+
     private T ReadOnce<T>(ref PageReadSlot<T>? slot, Func<T> read)
     {
         PageReadSlot<T>? cached = Volatile.Read(ref slot);

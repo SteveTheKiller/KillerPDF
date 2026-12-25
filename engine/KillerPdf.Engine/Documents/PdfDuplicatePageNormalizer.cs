@@ -42,7 +42,7 @@ internal sealed class PdfDuplicatePageNormalizer(PdfDocument document)
     internal IReadOnlyDictionary<int, PdfObject>? Normalize(PdfIndirectReference root,
         PdfDictionary catalog)
     {
-        Visit(root, new Dictionary<PdfName, PdfObject>(), new HashSet<int>(), 0);
+        VisitPages(root);
         if (!_groups.Values.Any(group => group.Count > 1)) return null;
         ValidateAnnotationOwners();
         foreach (Occurrence page in _pages)
@@ -107,27 +107,39 @@ internal sealed class PdfDuplicatePageNormalizer(PdfDocument document)
         }
     }
 
-    private void Visit(PdfIndirectReference reference, Dictionary<PdfName, PdfObject> inherited,
-        HashSet<int> active, int depth)
+    // The nodes whose kids are still being read wait on a stack of their own, so a tree may be as deep as it has pages.
+    private void VisitPages(PdfIndirectReference root)
     {
-        Bound(depth);
-        reference = FinalReference(reference);
-        if (!active.Add(reference.ObjectNumber)) throw Refuse("A repeated page-tree path contains a cycle.");
-        if (!_visitedNodes.Add(reference.ObjectNumber)) HasDuplicateOccurrences = true;
-        try
+        var active = new HashSet<int>();
+        var open = new Stack<(int Number, IEnumerator<PdfObject> Kids, Dictionary<PdfName, PdfObject> Inherited)>();
+        Enter(root, []);
+        while (open.TryPeek(out var current))
         {
+            if (!current.Kids.MoveNext())
+            {
+                active.Remove(current.Number);
+                open.Pop();
+                continue;
+            }
+            if (current.Kids.Current is not PdfIndirectReference child)
+                throw Refuse("A repeated page-tree child is not an indirect reference.");
+            Enter(child, current.Inherited);
+        }
+
+        void Enter(PdfIndirectReference reference, Dictionary<PdfName, PdfObject> inherited)
+        {
+            Bound(0);
+            reference = FinalReference(reference);
+            if (active.Contains(reference.ObjectNumber)) throw Refuse("A repeated page-tree path contains a cycle.");
+            if (!_visitedNodes.Add(reference.ObjectNumber)) HasDuplicateOccurrences = true;
             PdfDictionary node = Dictionary(reference);
             var effective = new Dictionary<PdfName, PdfObject>(inherited);
             foreach (string key in new[] { "Resources", "MediaBox", "CropBox", "Rotate" })
                 if (node.TryGetValue(Name(key), out PdfObject? value)) effective[Name(key)] = value;
             if (Get(node, "Kids") is PdfObject kids)
             {
-                foreach (PdfObject child in Array(kids))
-                {
-                    if (child is not PdfIndirectReference childReference)
-                        throw Refuse("A repeated page-tree child is not an indirect reference.");
-                    Visit(childReference, effective, active, depth + 1);
-                }
+                active.Add(reference.ObjectNumber);
+                open.Push((reference.ObjectNumber, ((IEnumerable<PdfObject>)Array(kids)).GetEnumerator(), effective));
                 return;
             }
             if (_pages.Count >= 4096) throw Refuse("The projected page count exceeds the recovery budget.");
@@ -139,7 +151,6 @@ internal sealed class PdfDuplicatePageNormalizer(PdfDocument document)
             group.Add(occurrence);
             _pages.Add(occurrence);
         }
-        finally { active.Remove(reference.ObjectNumber); }
     }
 
     private void PrepareAnnotations(Occurrence page)
