@@ -109,6 +109,33 @@ namespace KillerPDF.Linux.Tests
             window.Close();
         });
 
+        // A caption that was taken out of the button went on naming it as soon as its words changed, with the language for example.
+        [Fact]
+        public void ACaptionThatIsGoneNoLongerNamesTheButton() => Run(() =>
+        {
+            static StackPanel Captioned(TextBlock caption) => new() { Children = { new TextBlock { Text = "\uE7A7" }, caption } };
+            TextBlock first = new() { Text = "Undo" }, second = new() { Text = "Redo" };
+            var button = new Button { Content = Captioned(first) };
+            ToolTip.SetTip(button, "Takes the last change back");
+            var window = new AppWindow { Width = 200, Height = 100, Content = button };
+            window.Show();
+            Wait(50);
+            var peer = ControlAutomationPeer.CreatePeerForElement(button);
+            Assert.Equal("Undo", peer.GetName());
+            button.Content = Captioned(second);
+            first.Text = "Annuler";
+            Wait(50);
+            Assert.Equal("Redo", peer.GetName());
+            second.Text = "Rétablir";
+            Wait(50);
+            Assert.Equal("Rétablir", peer.GetName());
+            button.Content = new Border { Width = 10, Height = 10 };
+            second.Text = "Redo";
+            Wait(50);
+            Assert.Equal("Takes the last change back", peer.GetName());
+            window.Close();
+        });
+
         // The tip can be there before the caption, and then the button kept the tip's words.
         [Fact]
         public void AButtonThatGetsACaptionReadsAsItsCaption() => Run(() =>

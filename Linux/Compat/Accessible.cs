@@ -9,8 +9,9 @@ namespace KillerFamily.Accessibility;
 /// <summary>The Linux half of AccessibleControls: the family focus ring for every control, and names for the icon-only ones.</summary>
 internal static class AccessibleControls
 {
-    // The names this gave: the words of a tip, or the caption the name follows.
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.Control, object> Given = new();
+    // The names this gave: the words of a tip, or the caption the name follows until it's let go.
+    private sealed record Gave(object Words, IDisposable? Follows);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.Control, Gave> Given = new();
     private static bool _initialized;
 
     internal static void Initialize()
@@ -56,7 +57,7 @@ internal static class AccessibleControls
         if (control is not (Avalonia.Controls.Button or Avalonia.Controls.ListBoxItem or Avalonia.Controls.TabItem or Avalonia.Controls.TextBox
             or Avalonia.Controls.ComboBox or RangeBase)) return;
         string? now = AutomationProperties.GetName(control);
-        bool ours = Given.TryGetValue(control, out object? given) && Text(given) == now;
+        bool ours = Given.TryGetValue(control, out var given) && Text(given.Words) == now;
         if (!ours && Readable(now)) return;
         object? content = control is HeaderedContentControl headed ? headed.Header : (control as AnyContent)?.Content;
         // The toolkit takes the first text in the content for the name. With a picture beside the caption that is the picture, a
@@ -64,11 +65,12 @@ internal static class AccessibleControls
         if (content is Avalonia.Controls.Control and not Avalonia.Controls.TextBlock && Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants((Avalonia.LogicalTree.ILogical)content)
                 .OfType<Avalonia.Controls.TextBlock>().FirstOrDefault(block => Readable(Text(block))) is { } caption)
         {
-            if (ours && given == caption) return;
-            Given.AddOrUpdate(control, caption);
-            control.Bind(AutomationProperties.NameProperty, caption.GetObservable(Avalonia.Controls.TextBlock.TextProperty, _ => Text(caption)));
+            if (ours && given?.Words == caption) return;
+            given?.Follows?.Dispose();
+            Given.AddOrUpdate(control, new(caption, control.Bind(AutomationProperties.NameProperty, caption.GetObservable(Avalonia.Controls.TextBlock.TextProperty, _ => Text(caption)))));
             return;
         }
+        given?.Follows?.Dispose();
         // WithHint puts its shortcut behind a marker; the name is what comes before it.
         string tip = Tip(control).Split(KillerFamily.Layout.ShortcutHints.HintMarker)[0].Trim();
         if (Readable(Text(content)) || !Readable(tip))
@@ -77,7 +79,7 @@ internal static class AccessibleControls
             if (ours) { Given.Remove(control); control.ClearValue(AutomationProperties.NameProperty); }
             return;
         }
-        Given.AddOrUpdate(control, tip);
+        Given.AddOrUpdate(control, new(tip, null));
         AutomationProperties.SetName(control, tip);
     }
 
