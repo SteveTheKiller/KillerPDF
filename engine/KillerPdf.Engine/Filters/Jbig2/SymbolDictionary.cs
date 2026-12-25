@@ -45,6 +45,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
         private int amountOfImportedSymbolss;
         private readonly List<Jbig2Bitmap> importSymbols = [];
         private int amountOfDecodedSymbols;
+
+        // The pixels of the symbols begun after the coded data ended
+        private long madeUpPixels;
         private Jbig2Bitmap[] newSymbols = [];
 
         // User-supplied tables
@@ -383,6 +386,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                         // 4 c) ii)
                         if (!isHuffmanEncoded || useRefinementAggregation)
                         {
+                            StopIfTooLarge(symbolWidth, heightClassHeight);
                             if (!useRefinementAggregation)
                             {
                                 // 6.5.8.1 - Direct coded
@@ -792,6 +796,21 @@ namespace KillerPdf.Engine.Filters.Jbig2
             if (emptyStepsInARow > 1000)
             {
                 throw new Jbig2Exception("The JBIG2 symbol dictionary never reaches its last symbol.");
+            }
+        }
+
+        /// <summary>
+        /// A damaged dictionary can name symbols of many million pixels, and making them up took up to half a minute before the
+        /// memory limit refused the picture. A scan can hold its whole page as one symbol, so a large one isn't wrong by
+        /// itself. But a real dictionary has no large symbol left when its coded data has ended.
+        /// </summary>
+        private void StopIfTooLarge(int width, int height)
+        {
+            long pixels = (long)width * height;
+            if (arithmeticDecoder is { DataEnded: true }) madeUpPixels += pixels;
+            if (madeUpPixels > 1_000_000 || pixels > Jbig2Bitmap.LargestPart)
+            {
+                throw new Jbig2Exception("The JBIG2 symbol dictionary has symbols larger than a picture can use.");
             }
         }
 

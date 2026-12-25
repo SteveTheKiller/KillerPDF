@@ -133,7 +133,24 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// The procedure is described in 6.2.5.7, page 17.
         /// </summary>
         /// <returns>The decoded <see cref="Jbig2Bitmap"/>.</returns>
-        public Jbig2Bitmap GetRegionBitmap()
+        public Jbig2Bitmap GetRegionBitmap() => GetRegionBitmap(RegionInfo.BitmapHeight);
+
+        /// <summary>
+        /// The region as a page with room for this many rows needs it. A damaged height can ask for a billion rows more, and
+        /// the ones on the page are right without them. A width can't be cut, because each row needs the whole one before it.
+        /// </summary>
+        internal Jbig2Bitmap GetPageRegionBitmap(long rows)
+        {
+            int height = (int)Math.Min(Math.Max(rows, 0), RegionInfo.BitmapHeight);
+            if ((long)RegionInfo.BitmapWidth * height > Jbig2Bitmap.LargestPart)
+            {
+                throw new Jbig2Exception("The JBIG2 region is larger than a picture can use.");
+            }
+
+            return GetRegionBitmap(height);
+        }
+
+        private Jbig2Bitmap GetRegionBitmap(int height)
         {
             if (regionBitmap is null)
             {
@@ -141,7 +158,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                 {
                     // MMR DECODER CALL
                     mmrDecompressor ??= new MMRDecompressor(RegionInfo.BitmapWidth,
-                                RegionInfo.BitmapHeight,
+                                height,
                                 new SubInputStream(subInputStream, dataOffset, dataLength));
 
                     // 6.2.6
@@ -160,7 +177,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     cx ??= new CX(65536, 1);
 
                     // 6.2.5.7 - 2)
-                    regionBitmap = new Jbig2Bitmap(RegionInfo.BitmapWidth, RegionInfo.BitmapHeight);
+                    regionBitmap = new Jbig2Bitmap(RegionInfo.BitmapWidth, height);
 
                     int paddedWidth = regionBitmap.Width + 7 & -8;
 

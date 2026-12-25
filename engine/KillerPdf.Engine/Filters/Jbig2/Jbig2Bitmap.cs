@@ -69,6 +69,18 @@ namespace KillerPdf.Engine.Filters.Jbig2
         /// </summary>
         internal static void KeepUntilDecoded(object part) => ActiveBudget.Value?.Parts.Add(part);
 
+        /// <summary>Tells how many pixels the picture being decoded has.</summary>
+        internal static void SetPicturePixels(long pixels)
+        {
+            if (ActiveBudget.Value is { } budget) budget.PicturePixels = pixels;
+        }
+
+        /// <summary>
+        /// The most pixels a part of the picture can have: those of the picture, and at least those of a sheet of 8000 by
+        /// 8000, because parts can be shared with larger pictures.
+        /// </summary>
+        internal static long LargestPart => Math.Max(64_000_000, ActiveBudget.Value?.PicturePixels ?? 0);
+
         internal static System.IDisposable BeginAllocationLimit(
             int maximumBitmapBytes, long maximumTotalBytes)
         {
@@ -109,6 +121,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
         private sealed class AllocationBudget(long maximumBitmapBytes, long maximumTotalBytes)
         {
             public HashSet<object> Parts { get; } = new(ReferenceEqualityComparer.Instance);
+            public long PicturePixels { get; set; }
             public long AllocatedBytes { get; private set; }
             public long MaximumBitmapBytes { get; } = maximumBitmapBytes;
             public long RemainingBytes { get; private set; } = maximumTotalBytes;

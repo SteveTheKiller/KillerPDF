@@ -48,6 +48,9 @@ namespace KillerPdf.Engine.Filters.Jbig2
 
         public long C { get; private set; }
 
+        /// <summary>The coded data is used up. What is decoded from here on is made up, apart from the last few bits.</summary>
+        public bool DataEnded { get; private set; }
+
         public ArithmeticDecoder(IImageInputStream iis)
         {
             this.iis = iis;
@@ -110,6 +113,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             if (b == 0xFF)
             {
                 int b1 = iis.Read();
+                DataEnded |= b1 is > 0x8f or < 0;
                 if (b1 > 0x8f)
                 {
                     C += 0xff00;
@@ -125,6 +129,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
             else
             {
                 b = iis.Read();
+                DataEnded |= b < 0;
                 C += b << 8;
                 ct = 8;
             }

@@ -63,6 +63,7 @@ internal static class PdfJbig2Decoder
                 "A striped JBIG2 image requires a PDF Height entry.");
         EnsureDimensions(pageInformation.BitmapWidth, checkedHeight,
             maximumDecodedBytes, expectedWidth, expectedHeight);
+        Jbig2Bitmap.SetPicturePixels((long)pageInformation.BitmapWidth * checkedHeight);
 
         Jbig2Bitmap bitmap = page.GetBitmap();
         EnsureDimensions(bitmap.Width, bitmap.Height,

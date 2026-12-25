@@ -134,16 +134,16 @@ namespace KillerPdf.Engine.Filters.Jbig2
                             refinementRegion.SetPageBitmap(pageBitmap);
                         }
 
-                        Jbig2Bitmap regionBitmap = r.GetRegionBitmap();
+                        RegionSegmentInformation regionInfo = r.RegionInfo;
 
-                        if (FitsPage(pageInformation, regionBitmap))
+                        if (FitsPage(pageInformation, regionInfo))
                         {
-                            pageBitmap = regionBitmap;
+                            pageBitmap = r.GetRegionBitmap();
                         }
                         else
                         {
+                            Jbig2Bitmap regionBitmap = Decode(r, (long)pageInformation.BitmapHeight - regionInfo.Y);
                             pageBitmap ??= new Jbig2Bitmap(pageInformation.BitmapWidth, pageInformation.BitmapHeight);
-                            RegionSegmentInformation regionInfo = r.RegionInfo;
                             CombinationOperator op = GetCombinationOperator(pageInformation,
                                     regionInfo.CombinationOperator);
                             Jbig2Bitmaps.Blit(regionBitmap, pageBitmap, regionInfo.X,
@@ -157,16 +157,22 @@ namespace KillerPdf.Engine.Filters.Jbig2
             pageBitmap ??= new Jbig2Bitmap(pageInformation.BitmapWidth, pageInformation.BitmapHeight);
         }
 
+        /// <summary>The region's picture, of a generic region only the rows that the page has room for.</summary>
+        private static Jbig2Bitmap Decode(IRegion region, long rows)
+        {
+            return region is GenericRegion generic ? generic.GetPageRegionBitmap(rows) : region.GetRegionBitmap();
+        }
+
         /// <summary>
         /// Check if we have only one region that forms the complete page. If the dimension equals the page's dimension set
         /// the region's bitmap as the page's bitmap. Otherwise we have to blit the smaller region's bitmap into the page's
         /// bitmap.
         /// </summary>
-        private bool FitsPage(PageInformation pageInformation, Jbig2Bitmap regionBitmap)
+        private bool FitsPage(PageInformation pageInformation, RegionSegmentInformation region)
         {
             return CountRegions() == 1 && pageInformation.DefaultPixelValue == 0
-                    && pageInformation.BitmapWidth == regionBitmap.Width
-                    && pageInformation.BitmapHeight == regionBitmap.Height;
+                    && pageInformation.BitmapWidth == region.BitmapWidth
+                    && pageInformation.BitmapHeight == region.BitmapHeight;
         }
 
         private void CreateStripedPage(PageInformation pageInformation)
@@ -187,7 +193,7 @@ namespace KillerPdf.Engine.Filters.Jbig2
                     IRegion r = (IRegion)sd;
                     RegionSegmentInformation regionInfo = r.RegionInfo;
                     CombinationOperator op = GetCombinationOperator(pageInformation, regionInfo.CombinationOperator);
-                    Jbig2Bitmaps.Blit(r.GetRegionBitmap(), pageBitmap, regionInfo.X, startLine, op);
+                    Jbig2Bitmaps.Blit(Decode(r, (long)finalHeight - startLine), pageBitmap, regionInfo.X, startLine, op);
                 }
             }
         }
