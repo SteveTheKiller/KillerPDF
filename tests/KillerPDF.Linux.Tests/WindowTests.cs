@@ -208,8 +208,9 @@ namespace KillerPDF.Linux.Tests
         [Fact]
         public void TheAppListensForTheAnimationSetting()
         {
-            string folder = AppContext.BaseDirectory;
-            while (!File.Exists(Path.Combine(folder, "KillerPDF.sln"))) folder = Path.GetDirectoryName(folder) ?? throw new DirectoryNotFoundException("KillerPDF.sln");
+            // From this file's own place, because the build's output can lie outside the repository.
+            static string Here([System.Runtime.CompilerServices.CallerFilePath] string file = "") => file;
+            string folder = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", ".."));
             Assert.Contains("KillerFamily.Accessibility.DesktopMotion.Watch();", File.ReadAllText(Path.Combine(folder, "Linux", "App.cs")));
         }
 
@@ -474,8 +475,8 @@ namespace KillerPDF.Linux.Tests
                 var menu = Assert.Single(KillerFamily.Compat.ContextMenu.OpenNow);
                 Rect at = OnScreen(menu);
                 // The card's edge is at the pointer, so its shadow reaches a little past it.
-                double past = language == "FaIR" ? at.Right - 600 : 600 - at.Left;
-                Assert.InRange(past, 10, 24);
+                double clicked = window.PointToScreen(pointer).X, past = language == "FaIR" ? at.Right - clicked : clicked - at.Left;
+                Assert.True(past is >= 10 and <= 24, $"{past} past the pointer at {clicked}: menu {at}, window at {window.Position}");
                 menu.IsOpen = false;
             }
             finally
