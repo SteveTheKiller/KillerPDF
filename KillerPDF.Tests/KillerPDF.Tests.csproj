@@ -230,6 +230,8 @@
     <Compile Include="..\Features\Cli\BatchRenderTally.cs" Link="Features\Cli\BatchRenderTally.cs" />
     <Compile Include="..\Features\Cli\CountText.cs" Link="Features\Cli\CountText.cs" />
     <Compile Include="..\Services\PdfFonts.cs" Link="Services\PdfFonts.cs" />
+    <Compile Include="..\Services\PdfFonts.Epub.cs" Link="Services\PdfFonts.Epub.cs" />
+    <Compile Include="..\Services\PdfEngineIntegration.EpubFonts.cs" Link="Services\PdfEngineIntegration.EpubFonts.cs" />
     <Compile Include="..\Services\PdfEngineIntegration.cs" Link="Services\PdfEngineIntegration.cs" />
     <Compile Include="..\Services\LocalizedReports.cs" Link="Services\LocalizedReports.cs" />
     <Compile Include="..\Services\PdfEngineIntegration.DamagedSave.cs" Link="Services\PdfEngineIntegration.DamagedSave.cs" />

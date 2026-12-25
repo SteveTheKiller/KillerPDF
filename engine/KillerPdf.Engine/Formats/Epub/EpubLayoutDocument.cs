@@ -37,6 +37,12 @@ public sealed record EpubLayoutOptions(double PageWidth, double PageHeight, True
     /// </summary>
     public IReadOnlyList<EpubFontFamily> NoticeFallbackFamilies { get; init; } = [];
     /// <summary>
+    /// Gets an optional callback that names the families to try, best first and through the face resolver, for a chapter's
+    /// characters that neither its own families nor the default faces have, such as Chinese or emoji. It gets the chapter's
+    /// whole text and the book's language, and is asked at most once for each chapter. Families the page can't draw are passed over.
+    /// </summary>
+    public Func<string, string, IReadOnlyList<EpubFontFamily>>? TextFallbackFamilies { get; init; }
+    /// <summary>
     /// Gets an optional callback that layout invokes on its own thread after each spine item, laid out or
     /// isolated, with the number of completed spine items and the spine's length.
     /// </summary>

@@ -33,6 +33,12 @@ public sealed record EpubPdfConversionOptions(TrueTypeFont DefaultFont)
     /// default font nor the host's default face maps, such as a heading in a script those faces lack.
     /// </summary>
     public IReadOnlyList<EpubFontFamily> NoticeFallbackFamilies { get; init; } = [];
+    /// <summary>
+    /// Gets an optional callback that names the families to try, best first and through the face resolver, for a chapter's
+    /// characters that neither its own families nor the default faces have, such as Chinese or emoji. It gets the chapter's
+    /// whole text and the book's language, and is asked at most once for each chapter. Every family has to permit embedding.
+    /// </summary>
+    public Func<string, string, IReadOnlyList<EpubFontFamily>>? TextFallbackFamilies { get; init; }
 
     /// <summary>Reports whether a PDF reader accepts this page size in points.</summary>
     /// <remarks>ISO 32000-1 annex C.2: without UserUnit each side is 3 to 14,400 default user units (200 in, 5,080 mm).</remarks>

@@ -27,7 +27,8 @@ public partial class MainWindow
                     FontFaceResolver = PdfEngineIntegration.EpubFontFaceResolver(face.Family),
                     IsolateChapterFailures = true,
                     UnavailableChapterLabel = unavailable,
-                    NoticeFallbackFamilies = NativePdfConversion.NoticeFallbackFamilies(face.Family, unavailable)
+                    NoticeFallbackFamilies = NativePdfConversion.NoticeFallbackFamilies(face.Family, unavailable),
+                    TextFallbackFamilies = PdfEngineIntegration.EpubTextFamilies(face.Family)
                 };
             }
         }

@@ -129,7 +129,8 @@ internal static class NativeDocumentDiagnostics
                 chapter.Shown.Add(what);
                 chapter.Report.Add(what);
             }
-            chapter.Shown.Add(reason);
+            // Each missing character has a note of its own, and all of them read the same here.
+            if (namesWhat || !chapter.Shown.Contains(reason)) chapter.Shown.Add(reason);
             chapter.Report.Add(reason + " (" + diagnostic.Message + ")");
         }
 

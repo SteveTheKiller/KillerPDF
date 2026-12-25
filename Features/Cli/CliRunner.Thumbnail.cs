@@ -87,7 +87,8 @@ namespace KillerPDF.Features
                 {
                     FontFaceResolver = PdfEngineIntegration.EpubFontFaceResolver(face.Family),
                     IsolateChapterFailures = true,
-                    UnavailableChapterLabel = CliText("Str_Epub_ChapterUnavailable")
+                    UnavailableChapterLabel = CliText("Str_Epub_ChapterUnavailable"),
+                    TextFallbackFamilies = PdfEngineIntegration.EpubTextFamilies(face.Family)
                 };
             }
             using var source = NativeOpen.Open(path, layout, inBackground: true);

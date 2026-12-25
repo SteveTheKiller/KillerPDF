@@ -77,7 +77,8 @@ namespace KillerPDF.Features
                         FontFaceResolver = resolver,
                         IsolateChapterFailures = true,
                         UnavailableChapterLabel = unavailable,
-                        NoticeFallbackFamilies = NativePdfConversion.NoticeFallbackFamilies(face.Family, unavailable)
+                        NoticeFallbackFamilies = NativePdfConversion.NoticeFallbackFamilies(face.Family, unavailable),
+                        TextFallbackFamilies = PdfEngineIntegration.EpubTextFamilies(face.Family)
                     };
                     var omitted = new List<EpubChapterDiagnostic>();
                     var conversion = NativePdfConversion.EpubOptions(face.Font, resolver,

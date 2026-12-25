@@ -49,7 +49,8 @@ internal static class NativePdfConversion
         FontFaceResolver = faceResolver,
         IsolateChapterFailures = true,
         UnavailableChapterLabel = unavailableChapterLabel,
-        NoticeFallbackFamilies = defaultFamily is null ? [] : NoticeFallbackFamilies(defaultFamily, unavailableChapterLabel)
+        NoticeFallbackFamilies = defaultFamily is null ? [] : NoticeFallbackFamilies(defaultFamily, unavailableChapterLabel),
+        TextFallbackFamilies = defaultFamily is null ? null : PdfEngineIntegration.EpubTextFamilies(defaultFamily)
     };
 
     /// <summary>

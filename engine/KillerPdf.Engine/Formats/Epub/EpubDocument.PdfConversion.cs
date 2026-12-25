@@ -49,7 +49,8 @@ public sealed partial class EpubDocument
             TableFlowWorkLimit = options.TableFlowWorkLimit,
             IsolateChapterFailures = options.IsolateChapterFailures,
             UnavailableChapterLabel = options.UnavailableChapterLabel,
-            NoticeFallbackFamilies = options.NoticeFallbackFamilies
+            NoticeFallbackFamilies = options.NoticeFallbackFamilies,
+            TextFallbackFamilies = options.TextFallbackFamilies
         }, AddPage, cancellationToken);
         layoutReference = new WeakReference(layout);
         foreach (var (pageIndex, placement) in linkRuns)

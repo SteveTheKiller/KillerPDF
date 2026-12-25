@@ -57,8 +57,8 @@ public sealed class CliConvertBookTests : IDisposable
     [Fact]
     public void AMissingGlyphKeepsItsChapterAndIsNotCalledLeftOut()
     {
-        // Ulysses prints U+2720, which no font the conversion uses draws; the chapter converts with a box for it.
-        string book = Write("glyph.epub", NativeDiagnosticsTests.Book("<p>William ✠ wrote</p>"));
+        // U+1FBFA belongs to no character yet, so no font draws it; the chapter converts with a box for it.
+        string book = Write("glyph.epub", NativeDiagnosticsTests.Book("<p>William \U0001FBFA wrote</p>"));
         string pdf = Path.Combine(folder, "glyph.pdf");
 
         var (exit, output) = Run("--convert-book", book, pdf);
@@ -66,9 +66,21 @@ public sealed class CliConvertBookTests : IDisposable
         Assert.True(exit == 0, output);
         string[] lines = output.Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal("Warning: Chapter 1: EPUB/c1.xhtml: No available font has some of its characters. "
-            + "(No available font has a glyph for U+2720, so a missing-glyph box is shown.)", Assert.Single(lines[1..]));
+            + "(No available font has a glyph for U+1FBFA, so a missing-glyph box is shown.)", Assert.Single(lines[1..]));
         Assert.DoesNotContain("left out", output, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(1, PageCount(pdf));
+    }
+
+    [Fact]
+    public void AChapterWithOneEmojiOrChineseLetterConvertsWhole()
+    {
+        // Ulysses prints U+2720 too, which only the symbol font has.
+        string book = Write("letters.epub", NativeDiagnosticsTests.Book("<p>Hello \U0001F600</p>", "<p>天地玄黄</p>", "<p>William ✠ wrote</p>"));
+
+        var (exit, output) = Run("--convert-book", book, Path.Combine(folder, "letters.pdf"));
+
+        Assert.True(exit == 0, output);
+        Assert.DoesNotContain("Warning", output, StringComparison.Ordinal);
     }
 
     [Fact]

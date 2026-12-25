@@ -267,7 +267,7 @@ public sealed class EpubTextAlignmentTests
 
     [Theory]
     [InlineData("&#x05D0;")]
-    [InlineData("&#x4E00;")]
+    [InlineData("&#x0E01;")]
     [InlineData("&#x202E;")]
     public void AlignmentDoesNotSilentlyEnableUnsupportedShaping(string scalar)
     {

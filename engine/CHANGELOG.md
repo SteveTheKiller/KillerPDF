@@ -10,6 +10,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Fixed
 
+- EPUB layout draws emoji and Chinese, Japanese and Korean text, and ends lines where those scripts allow it, instead of refusing the whole chapter for one such character. It also draws fonts with PostScript (CFF) outlines, which it passed over, and holds up to 256 MB of fonts per book instead of 64.
+- A PDF written with a CID-keyed CFF font, as some Chinese and Japanese fonts are, asks for each letter by its CID and holds the bare CFF table. Before, it named the glyph's place, so other readers could show a wrong letter or none.
 - `PdfToUnicodeMap` and a font's encoding CMap read one block with as many entries as the whole map may have, 65,536, instead of 2,048. Aspose.Words writes a large table as one block, and its font was replaced with Helvetica (#583).
 - In compatibility recovery, a `/ToUnicode` table that can't be read no longer costs a font whose embedded program can draw. The font goes without the table and says so in its `Diagnostics`.
 - `JBIG2Decode` refuses a symbol dictionary that never reaches its last symbol. A damaged one could count in empty steps and be decoded forever.
@@ -26,6 +28,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Added
 
+- `EpubLayoutOptions.TextFallbackFamilies` and `EpubPdfConversionOptions.TextFallbackFamilies` name the font families for characters a book's own fonts lack. Each gets the chapter's text and the book's language.
 - `PdfSignatureInspectionEntry.Verdict` tells a signature that doesn't match its document from an intact one whose certificate isn't trusted, was revoked or isn't valid yet.
 - `PdfSignatureOptions.LockDocument` lets an approval signature lock every field and permit no later change, in a new field or a prepared one (#580).
 - `PdfSignatureAppearance.Form` takes a drawing of your own for a visible signature, with embedded fonts, pictures and lines, instead of the plain text appearance (#581).

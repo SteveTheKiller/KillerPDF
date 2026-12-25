@@ -37,9 +37,15 @@ internal sealed class TrueTypeOutlineReader
     private TrueTypeHinter? _hinter;
     private bool _hinterTried;
 
-    internal TrueTypeOutlineReader(TrueTypeFont font, string? requestedName = null)
+    private readonly PdfCffGlyphReader? _cff;
+
+    /// <param name="font">The font to read.</param>
+    /// <param name="requestedName">The name a document gives the font, when it has one.</param>
+    /// <param name="cff">Reads PostScript (CFF) outlines too. A PDF page reads those with <see cref="PdfCffGlyphReader"/> itself.</param>
+    internal TrueTypeOutlineReader(TrueTypeFont font, string? requestedName = null, bool cff = false)
     {
         _font = font;
+        if (cff && font.HasCffOutlines) _cff = PdfCffGlyphReader.TryRead(font.FontData);
         _tricky = TrueTypeHinter.IsTricky(requestedName) || TrueTypeHinter.IsTricky(font.PostScriptName);
         var data = font.FontData.Span;
         // Take table locations from the loaded face: a collection face's directory is not at
@@ -54,8 +60,12 @@ internal sealed class TrueTypeOutlineReader
             : _locaLength >= (font.GlyphCount + 1) * 4;
     }
 
+    /// <summary>False for a font with PostScript outlines this reader wasn't asked to read or can't.</summary>
+    internal bool HasReadableOutlines => _cff is not null || !_font.HasCffOutlines;
+
     internal PdfGlyphBounds? Bounds(ushort glyph)
     {
+        if (_cff is not null) return _cff.GetBounds(glyph);
         // A stroke font's glyf box surrounds the strokes before its instructions move them, so
         // redaction and text boxes take the box of the outline that is actually drawn.
         if (_tricky && Outline(glyph) is { } drawn)
@@ -85,6 +95,8 @@ internal sealed class TrueTypeOutlineReader
 
     internal PdfGlyphOutline? Outline(ushort glyph)
     {
+        // A damaged PostScript glyph is left blank.
+        if (_cff is not null) return _cff.GetOutline(glyph) ?? new PdfGlyphOutline([]);
         lock (_outlineLock)
         {
             if (_outlineCache.TryGetValue(glyph, out PdfGlyphOutline? cached))

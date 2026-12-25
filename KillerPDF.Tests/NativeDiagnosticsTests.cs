@@ -26,12 +26,14 @@ public sealed class NativeDiagnosticsTests
     {
         // U+2720 (the Maltese cross Ulysses prints) is in no font the test layout has, so the chapter shows a
         // missing-glyph box and keeps everything else; the row names the reason without claiming an item was left out.
-        using var owner = NativeWorkingDocument.OpenEpub(Book("<p>A ✠ B</p>"),
+        // A second missing character has nothing to add there, and the copied report names both.
+        using var owner = NativeWorkingDocument.OpenEpub(Book("<p>A ✠ B 天</p>"),
             NativeOpenTests.Options() with { IsolateChapterFailures = true });
         var row = Assert.Single(NativeDocumentDiagnostics.Build(owner, key => Wording[key]));
         Assert.Equal("Chapter 1", row.Heading);
         Assert.Equal(new[] { "Why: missing glyph" }, row.Lines);
         Assert.Contains("U+2720", NativeDocumentDiagnostics.Report([row]));
+        Assert.Contains("U+5929", NativeDocumentDiagnostics.Report([row]));
     }
 
     [Fact]

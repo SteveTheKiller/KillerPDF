@@ -5,7 +5,7 @@ using static KillerPdf.Engine.Tests.Formats.Epub.EpubCompatibilityTests;
 namespace KillerPdf.Engine.Tests.Formats.Epub;
 
 // ZWNJ, LRM and RLM advance nothing and draw nothing; U+2028 and U+2029 are line and paragraph breaks. Characters that
-// change joining or direction (ZWJ and the embedding, override and isolate controls) stay refused.
+// change direction (the embedding, override and isolate controls) stay refused.
 public sealed class EpubFormatCharacterTests
 {
     private static (double Left, double Top, double Width)[] Placements(string body)
@@ -47,7 +47,6 @@ public sealed class EpubFormatCharacterTests
     }
 
     [Theory]
-    [InlineData("\u200D")]
     [InlineData("\u202A")]
     [InlineData("\u202B")]
     [InlineData("\u202C")]
@@ -57,7 +56,7 @@ public sealed class EpubFormatCharacterTests
     [InlineData("\u2067")]
     [InlineData("\u2068")]
     [InlineData("\u2069")]
-    public void JoiningAndDirectionControlsStayRefused(string mark)
+    public void DirectionControlsStayRefused(string mark)
     {
         var layout = Layout(new Book { Chapters = { Chapter("<p>A" + mark + "A</p>") } });
 

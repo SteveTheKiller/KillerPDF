@@ -126,9 +126,7 @@ public sealed class EpubUnicodeLayoutTests
     [InlineData("\u05D0", "05D0")]
     [InlineData("\u0627", "0627")]
     [InlineData("\u0915", "0915")]
-    [InlineData("\u200D", "200D")]
     [InlineData("\u202E", "202E")]
-    [InlineData("\uFE0F", "FE0F")]
     public void MappedComplexTextRequiresExplicitShapingOrDirectionSupport(string text, string codePoint)
     {
         Assert.Equal((ushort)1, Font().GetGlyphId(char.ConvertToUtf32(text, 0)));

@@ -49,6 +49,8 @@ namespace KillerPDF.Services
             "Ebrima", "Gadugi", "Myanmar Text", "Microsoft Himalaya", "Mongolian Baiti", "Microsoft Yi Baiti", "Microsoft Tai Le",
             "Microsoft New Tai Lue", "Microsoft PhagsPa", "Javanese Text", "MV Boli", "Segoe UI Historic", "Cambria Math",
             "DejaVu Sans", "Noto Sans Symbols2", "Noto Sans Symbols", "Noto Sans Math"];
+        // Linux' usual Noto Color Emoji has pictures only, which can't be drawn as text; these two have outlines.
+        private static readonly string[] ChainEmoji     = ["Segoe UI Emoji", "Noto Emoji", "Symbola"];
 
         /// <summary>The family to draw <paramref name="text"/> with: the user's choice when it
         /// covers everything, otherwise the first family in the script's chain that does. Falls
@@ -74,6 +76,41 @@ namespace KillerPDF.Services
         internal static IEnumerable<string> FamiliesFor(string text, string? context = null)
         {
             foreach (var family in ChainFor(text, context)) yield return family;
+        }
+
+        /// <summary>The installed families that together have what <paramref name="preferred"/> lacks of a book's chapter, in the
+        /// order they are needed. Chinese characters look different in each language, so the book's language decides, then the
+        /// text. A family that <paramref name="usable"/> turns down is passed over.</summary>
+        internal static IReadOnlyList<string> FamiliesToAdd(string preferred, string text, string? language, Func<string, bool> usable)
+        {
+            var added = new List<string>();
+            var seen = new HashSet<int>();
+            List<string>? eastAsian = null;
+            foreach (int cp in CodePoints(text))
+            {
+                if (cp < 0x80 || cp is >= 0xD800 and <= 0xDFFF || !seen.Add(cp)) continue;
+                string letter = char.ConvertFromUtf32(cp);
+                if (Covers(preferred, letter) || added.Any(family => Covers(family, letter))) continue;
+                // One font for all emoji, because the few that Segoe UI Symbol has too look different there.
+                IEnumerable<string> families = cp is >= 0x1F000 and <= 0x1FAFF ? ChainEmoji.Concat(ChainDefault)
+                    : EastAsian(cp) ? eastAsian ??= [.. EastAsianChains(ChainNamed(language) ?? LanguageOf(text)).Distinct()]
+                    : ChainFor(letter, null);
+                if (families.FirstOrDefault(family => Covers(family, letter) && usable(family)) is { } found) added.Add(found);
+            }
+            return added;
+        }
+
+        // The chain for a language code as a book gives it, such as "ja", "zh-TW" or "zh-Hant".
+        private static string[]? ChainNamed(string? language)
+        {
+            string[] parts = (language ?? "").Trim().ToLowerInvariant().Split('-', '_');
+            return parts[0] switch
+            {
+                "ja" => ChainJapanese,
+                "ko" => ChainKorean,
+                "zh" => parts.Intersect(["hant", "tw", "hk", "mo"]).Any() ? ChainTraditional : ChainSimplified,
+                _ => null
+            };
         }
 
         /// <summary>True when no installed family in the text's chain can render all of it, so the
@@ -124,10 +161,11 @@ namespace KillerPDF.Services
                 or >= 0x20000 and <= 0x323AF;
 
         // The language's own families first, then the other three's, which have what it misses.
-        private static IEnumerable<string> EastAsianChains(string text, string? context)
+        private static IEnumerable<string> EastAsianChains(string text, string? context) => EastAsianChains(LanguageOf(text) ?? LanguageOf(context));
+
+        private static IEnumerable<string> EastAsianChains(string[]? first)
         {
-            string[] first = LanguageOf(text) ?? LanguageOf(context) ?? ChainSimplified;
-            return first.Concat(ChainJapanese).Concat(ChainSimplified).Concat(ChainTraditional).Concat(ChainKorean).Concat(ChainDefault);
+            return (first ?? ChainSimplified).Concat(ChainJapanese).Concat(ChainSimplified).Concat(ChainTraditional).Concat(ChainKorean).Concat(ChainDefault);
         }
 
         // Kana is only Japanese, Hangul only Korean, and Bopomofo only Traditional Chinese. Chinese characters on their own

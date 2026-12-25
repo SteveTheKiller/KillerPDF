@@ -50,7 +50,7 @@ public sealed partial class EpubDocument
         var anchors = new List<(int SpineIndex, string Id, int Offset)>();
         var cellAnchors = new Dictionary<(int SpineIndex, string Id, int Offset), EpubNavigationDestination>();
         var anchorLimitedChapters = new HashSet<int>();
-        var reader = new TrueTypeOutlineReader(options.DefaultFont);
+        var reader = OutlinesOf(options.DefaultFont);
         var familyFonts = new Dictionary<EpubFontFamily, TrueTypeFont?>();
         var faceFonts = new Dictionary<EpubFontFaceRequest, EpubFontFaceResult?>();
         var retainedFonts = new HashSet<TrueTypeFont> { options.DefaultFont };
@@ -69,6 +69,8 @@ public sealed partial class EpubDocument
         var chapterImageBoxes = new Dictionary<int, Dictionary<string, (double Width, double Height)?>>();
         var images = new EpubImageStore(key => DecodeNativeImage(key, CancellationToken.None));
         var bookReaders = new Dictionary<TrueTypeFont, TrueTypeOutlineReader>(ReferenceEqualityComparer.Instance) { [options.DefaultFont] = reader };
+        // The host's families for the characters a chapter's own fonts lack, kept so that a page laid out alone gets the same.
+        var textFallbacks = new Dictionary<int, IReadOnlyList<EpubFontFamily>>();
         var chapterDiagnostics = new List<EpubChapterDiagnostic>();
         var contentDiagnostics = new List<EpubChapterDiagnostic>();
         var ignoredDeclarations = new List<EpubIgnoredDeclarations>();
@@ -155,7 +157,7 @@ public sealed partial class EpubDocument
                 {
                     int ignored = AppendNativeSpinePages(spineIndex, options, contentWidth, reader, pages, anchors, cellAnchors,
                         ref remainingTextLength, ref remainingStylesheetBytes, ref remainingStylesheetReferences,
-                        imageBoxes, images, bookReaders, ResolveFamily, contentDiagnostics, chargedStylesheets, token,
+                        imageBoxes, images, bookReaders, textFallbacks, ResolveFamily, contentDiagnostics, chargedStylesheets, token,
                         resumePoints: points, anchorLimitedChapters: anchorLimitedChapters, boxesBefore: boxesBefore);
                     if (ignored > 0) ignoredDeclarations.Add(new(spineIndex, Spine[spineIndex].Item.Href, ignored));
                     laidOut = true;
@@ -271,7 +273,7 @@ public sealed partial class EpubDocument
                 AppendNativeSpinePages(spineIndex, options, contentWidth, reader, again,
                     new List<(int SpineIndex, string Id, int Offset)>(),
                     new Dictionary<(int SpineIndex, string Id, int Offset), EpubNavigationDestination>(),
-                    ref text, ref stylesheetBytes, ref stylesheetReferences, chapterBoxes, images, bookReaders, ResolveFamily,
+                    ref text, ref stylesheetBytes, ref stylesheetReferences, chapterBoxes, images, bookReaders, textFallbacks, ResolveFamily,
                     new List<EpubChapterDiagnostic>(), new HashSet<string>(StringComparer.Ordinal), relayoutToken,
                     stopAfterPages, resume,
                     // Where the page after the last one asked for begins, so glyphs past it are not shaped.
@@ -297,10 +299,9 @@ public sealed partial class EpubDocument
                 if (faceFonts.Count >= 256) return null;
                 var result = resolveFace(request);
                 layoutToken.ThrowIfCancellationRequested();
-                // EP-BF-021: CFF-outline faces cannot be drawn yet, so they are passed over like a missing face.
-                if (result?.Font is { HasCffOutlines: true }) result = null;
-                // A face beyond the retained-font budget falls back the same way instead of refusing the chapter.
-                if (result?.Font is { } candidate && !CanRetain(candidate)) result = null;
+                // EP-BF-021: a face beyond the retained-font budget or with PostScript outlines that can't be read is passed
+                // over like a missing face, instead of refusing the chapter.
+                if (result?.Font is { } candidate && !(CanRetain(candidate) && IsReadable(candidate))) result = null;
                 if (result is not null)
                 {
                     if (result.Font is null || !double.IsFinite(result.ActualWeight) || result.ActualWeight is < 1 or > 1000
@@ -318,25 +319,38 @@ public sealed partial class EpubDocument
             if (familyFonts.Count >= 256) return null;
             var selected = options.FontFamilyResolver(family);
             layoutToken.ThrowIfCancellationRequested();
-            if (selected is { HasCffOutlines: true } || selected is not null && !CanRetain(selected)) selected = null;
+            if (selected is not null && !(CanRetain(selected) && IsReadable(selected))) selected = null;
             if (selected is not null) RetainFace(selected);
             familyFonts.Add(key, selected);
             return selected;
         }
 
+        bool IsReadable(TrueTypeFont selected)
+        {
+            if (!selected.HasCffOutlines || bookReaders.ContainsKey(selected)) return true;
+            var outlines = OutlinesOf(selected);
+            if (outlines.HasReadableOutlines) bookReaders.Add(selected, outlines);
+            return outlines.HasReadableOutlines;
+        }
+
         bool CanRetain(TrueTypeFont selected) => retainedFonts.Contains(selected)
-            || retainedFonts.Count < 64 && retainedFontBytes + selected.FontData.Length <= 64L << 20;
+            || retainedFonts.Count < 64 && retainedFontBytes + selected.FontData.Length <= RetainedFontLimit;
 
         void RetainFace(TrueTypeFont selected)
         {
             if (retainedFonts.Add(selected))
             {
                 retainedFontBytes += selected.FontData.Length;
-                if (retainedFonts.Count > 64 || retainedFontBytes > 64L << 20)
+                if (retainedFonts.Count > 64 || retainedFontBytes > RetainedFontLimit)
                     throw new InvalidDataException("Native EPUB exceeds its retained font limit.");
             }
         }
     }
+
+    // Room for Chinese in both scripts, Japanese and Korean, regular and bold: about 130 MB of fonts on Windows.
+    private const long RetainedFontLimit = 256L << 20;
+
+    private static TrueTypeOutlineReader OutlinesOf(TrueTypeFont font) => new(font, cff: true);
 
     // The one place a chapter refusal is sorted into its stable category; the message stays the English detail.
     private static EpubOmissionReason OmissionReason(Exception error) => error switch
@@ -446,7 +460,6 @@ public sealed partial class EpubDocument
                     hostFacesAsked[index] = true;
                     try { hostFaces[index] = resolveFace(index == 0 ? null : options.NoticeFallbackFamilies[index - 1]); }
                     catch (Exception error) when (error is not (OperationCanceledException or OutOfMemoryException)) { hostFaces[index] = null; }
-                    if (hostFaces[index] is { HasCffOutlines: true }) hostFaces[index] = null;
                 }
                 if (hostFaces[index] is { } hostFace && hostFace.GetGlyphId(scalar) is var hostGlyph and not 0)
                     return (hostFace, hostGlyph);
@@ -496,7 +509,7 @@ public sealed partial class EpubDocument
                     if (!ReferenceEquals(face, first.Font) || (glyph == 0) != missing || (missing && end > at)) break;
                     if (!missing)
                     {
-                        if (!readers.TryGetValue(face, out var faceReader)) readers.Add(face, faceReader = new TrueTypeOutlineReader(face));
+                        if (!readers.TryGetValue(face, out var faceReader)) readers.Add(face, faceReader = OutlinesOf(face));
                         if (faceReader.Outline(glyph) is { } outline)
                             glyphs.Add(new NativeGlyphPaint(outline, x, baseline, size / 1000, options.TextColor) { SourceOffset = runStart });
                     }
@@ -526,7 +539,7 @@ public sealed partial class EpubDocument
         ref int remainingTextLength,
         ref int remainingStylesheetBytes, ref int remainingStylesheetReferences,
         Dictionary<string, (double Width, double Height)> imageBoxes, EpubImageStore images,
-        Dictionary<TrueTypeFont, TrueTypeOutlineReader> bookReaders,
+        Dictionary<TrueTypeFont, TrueTypeOutlineReader> bookReaders, Dictionary<int, IReadOnlyList<EpubFontFamily>> textFallbacks,
         Func<EpubFontFamily?, double, EpubFontStyle, TrueTypeFont?> resolveFamily,
         List<EpubChapterDiagnostic> contentDiagnostics, HashSet<string> chargedStylesheets, CancellationToken cancellationToken,
         int stopAfterPages = int.MaxValue, EpubResumePoint? resume = null, List<EpubResumePoint?>? resumePoints = null,
@@ -616,8 +629,11 @@ public sealed partial class EpubDocument
         var blankAdvances = new Dictionary<int, double>();
         var missingGlyphs = new HashSet<int>();
         var reportedMissing = new HashSet<int>();
+        const int NamedMissing = 20;
+        var standIns = new Dictionary<(int Scalar, double Weight, EpubFontStyle Style), TrueTypeFont?>();
         var inlineOffsets = content.Inlines.Select(item => item.Offset).ToHashSet();
         int shapingWork = 0;
+        var breaks = new EpubLineBreaks(text);
         var coverage = new Dictionary<IReadOnlyList<OpenTypeGlyphSubstitution.SubstitutionRule>,
             ILookup<ushort, OpenTypeGlyphSubstitution.SubstitutionRule>>(ReferenceEqualityComparer.Instance);
         // Per-chapter work caps scale with the chapter's own character bound so long chapters fit.
@@ -668,7 +684,7 @@ public sealed partial class EpubDocument
                 {
                     // No font maps it: the missing-glyph box stands in, and the chapter reports the character once.
                     missingGlyphs.Add(runEnd);
-                    if (reportedMissing.Add(scalar.Value))
+                    if (reportedMissing.Add(scalar.Value) && reportedMissing.Count <= NamedMissing)
                         contentDiagnostics.Add(new(spineIndex, resource.Href,
                             $"No available font has a glyph for U+{scalar.Value:X4}, so a missing-glyph box is shown.")
                         { Reason = EpubOmissionReason.MissingGlyph });
@@ -754,6 +770,10 @@ public sealed partial class EpubDocument
             }
             runStart = runEnd;
         }
+        if (reportedMissing.Count > NamedMissing)
+            contentDiagnostics.Add(new(spineIndex, resource.Href,
+                $"No available font has a glyph for {reportedMissing.Count - NamedMissing} more characters, so missing-glyph boxes are shown.")
+            { Reason = EpubOmissionReason.MissingGlyph });
         // A page laid out alone needs glyphs only from the block its layout resumes at through the text its last line can
         // reach: the inline content holding the first character after the stopping page (whose first line ends that page)
         // and, when that character is in a table, the whole table, which is measured before any of it is placed. Runs
@@ -843,18 +863,50 @@ public sealed partial class EpubDocument
             if (spaceFallback is not null) return spaceFallback;
             // With no face for the requested weight or style, text uses the default face, as a
             // user agent falls back when a family lacks a face, instead of refusing the chapter.
-            return options.DefaultFont;
+            return scalar is null || Accept(options.DefaultFont) ? options.DefaultFont : StandIn(scalar.Value, style) ?? options.DefaultFont;
+        }
+        // The first of the host's families that can draw a character the chapter's own fonts lack. Chinese and emoji fonts have
+        // no slanted face and often no bold one, so the upright and the regular face are tried after the one asked for.
+        TrueTypeFont? StandIn(int scalar, EpubNativeContent.Style style)
+        {
+            if (options.TextFallbackFamilies is null) return null;
+            if (standIns.TryGetValue((scalar, style.FontWeight, style.FontStyle), out var known)) return known;
+            if (!textFallbacks.TryGetValue(spineIndex, out var families))
+                textFallbacks.Add(spineIndex, families = options.TextFallbackFamilies(text, Metadata.Language));
+            TrueTypeFont? found = null;
+            foreach (var family in families)
+            {
+                foreach (var (weight, slant) in new[] { (style.FontWeight, style.FontStyle), (style.FontWeight, EpubFontStyle.Normal), (400, EpubFontStyle.Normal) }.Distinct())
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (resolveFamily(family, weight, slant) is { } face && face.GetGlyphId(scalar) is var glyph and not 0 && Draws(face, glyph))
+                    {
+                        found = face;
+                        break;
+                    }
+                }
+                if (found is not null) break;
+            }
+            standIns.Add((scalar, style.FontWeight, style.FontStyle), found);
+            return found;
+        }
+        // A color emoji font can map a character and have only a picture of it, or an empty outline.
+        bool Draws(TrueTypeFont face, ushort glyph)
+        {
+            if (!readers.TryGetValue(face, out var faceReader)) readers.Add(face, faceReader = OutlinesOf(face));
+            try { return faceReader.Outline(glyph) is { Contours.Count: > 0 }; }
+            catch (FormatException) { return false; }
         }
         // Unicode 16 chapter 6, table 6-2 widths in em. Figure and punctuation spaces take the font's digit and
         // period advances; hair space, defined only as narrower than thin (1/5), is 1/10. Soft hyphen, zero-width
-        // space and zero-width no-break space advance nothing. All of them draw no ink.
+        // space, zero-width no-break space and the signs that only change an emoji advance nothing. All of them draw no ink.
         static double? BlankAdvance(int scalar, TrueTypeFont selected)
         {
             return scalar switch
             {
                 0x00AD or 0x200B or 0x200C or 0x200E or 0x200F or 0x2060 or 0xFEFF => 0,
                 0x2000 or 0x2002 => .5,
-                0x2001 or 0x2003 => 1,
+                0x2001 or 0x2003 or 0x3000 => 1,
                 0x2004 => 1d / 3,
                 0x2005 => .25,
                 0x2006 => 1d / 6,
@@ -862,7 +914,7 @@ public sealed partial class EpubDocument
                 0x2008 => Advance('.', .25),
                 0x2009 => .2,
                 0x200A => .1,
-                _ => null
+                _ => EpubEastAsianText.IsSilent(scalar) ? 0 : null
             };
             double Advance(char model, double fallback) => selected.GetGlyphId(model) is var glyph and not 0
                 ? selected.GetAdvanceWidth(glyph) / (double)selected.UnitsPerEm : fallback;
@@ -872,7 +924,7 @@ public sealed partial class EpubDocument
             ushort glyph = selected.GetGlyphId(' ');
             if (glyph == 0) return 0;
             if (!readers.TryGetValue(selected, out var selectedReader))
-                readers.Add(selected, selectedReader = new TrueTypeOutlineReader(selected));
+                readers.Add(selected, selectedReader = OutlinesOf(selected));
             return selectedReader.Outline(glyph) is { Contours.Count: 0 } ? glyph : (ushort)0;
         }
         Rune ReadScalar(int index)
@@ -910,6 +962,7 @@ public sealed partial class EpubDocument
                 && category is not (UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark
                     or UnicodeCategory.EnclosingMark or UnicodeCategory.Format or UnicodeCategory.Control
                     or UnicodeCategory.OtherNotAssigned)) return scalar;
+            if (EpubEastAsianText.StandsAlone(value)) return scalar;
             throw new NotSupportedException($"Native EPUB layout requires unsupported shaping or bidirectional processing for U+{value:X4}.");
         }
 
@@ -1712,6 +1765,13 @@ public sealed partial class EpubDocument
                             {
                                 wordWidth += Tracking(wordPrevious, style) + InlineAdvance(cluster, style, false);
                                 wordPrevious = style;
+                                // A Chinese column can be as narrow as one letter with the signs that belong to it.
+                                if (NextLetter(sequence, at, cluster) is { } next && next <= last && MayWrap(sequence, at, next))
+                                {
+                                    minimum = Math.Max(minimum, wordWidth);
+                                    wordWidth = 0;
+                                    wordPrevious = null;
+                                }
                             }
                             previous = style;
                         }
@@ -1831,7 +1891,7 @@ public sealed partial class EpubDocument
                     if (glyph == 0 && character != ' ' && !cluster.Blank && !cluster.Missing)
                         throw new NotSupportedException("The native EPUB font has no glyph for this cluster.");
                     if (!readers.TryGetValue(cluster.Font, out var selectedReader))
-                        readers.Add(cluster.Font, selectedReader = new TrueTypeOutlineReader(cluster.Font));
+                        readers.Add(cluster.Font, selectedReader = OutlinesOf(cluster.Font));
                     PdfGlyphOutline? outline = cluster.Blank ? null : selectedReader.Outline(glyph)
                         ?? throw new NotSupportedException("The native EPUB glyph outline format is not implemented.");
                     double width = InlineAdvance(cluster, style, character == ' ');
@@ -1903,11 +1963,14 @@ public sealed partial class EpubDocument
                         width = InlineAdvance(cluster, style, false);
                     }
                     // UAX #14: soft hyphen, zero-width space and the fixed-width spaces other than figure space allow
-                    // a break after them; the line breaks there when the following segment does not fit.
-                    if (atom.HasSource && BreakAfter(text[index]) && at < last && !IsSpace(sequence.Atoms[at + 1])
-                        && sequence.Atoms[at + 1].Reference is null)
+                    // a break after them, as Chinese, Japanese and Korean letters and emoji do on either side; the line
+                    // breaks there when the following segment does not fit.
+                    int following = NextLetter(sequence, at, cluster);
+                    if (atom.HasSource && following <= last && !IsSpace(sequence.Atoms[following])
+                        && sequence.Atoms[following].Reference is null
+                        && (BreakAfter(text[index]) || MayWrap(sequence, at, following)))
                     {
-                        double segment = WordWidth(at + 1, style.LetterSpacing, out double segmentTracking, out int segmentHyphen);
+                        double segment = WordWidth(following, style.LetterSpacing, out double segmentTracking, out int segmentHyphen);
                         // Breaking at the next soft hyphen would show a hyphen there, so the segment needs its width too.
                         if (segmentHyphen >= 0) segment += HyphenWidth(segmentHyphen);
                         if (left + segmentTracking + segment > contentRight)
@@ -1915,7 +1978,7 @@ public sealed partial class EpubDocument
                             if (text[index] == (char)0x00AD) ShowHyphen(index, style);
                             FlushLine(finalLine: false);
                             left = contentLeft;
-                            lineStart = sequence.Atoms[at + 1].Offset;
+                            lineStart = sequence.Atoms[following].Offset;
                             firstIndentedWord = false;
                         }
                     }
@@ -1932,7 +1995,7 @@ public sealed partial class EpubDocument
                     ushort glyph = face.GetGlyphId(0x2010) is var dash and not 0 ? dash : face.GetGlyphId('-');
                     if (glyph == 0) return;
                     if (!readers.TryGetValue(face, out var faceReader))
-                        readers.Add(face, faceReader = new TrueTypeOutlineReader(face));
+                        readers.Add(face, faceReader = OutlinesOf(face));
                     if (faceReader.Outline(glyph) is not { } outline) return;
                     double advance = face.GetAdvanceWidth(glyph) / (double)face.UnitsPerEm;
                     clusters[at] = new(at, blank.Length, face, [new(glyph, advance, 0, 0)], substituted: true);
@@ -1983,6 +2046,7 @@ public sealed partial class EpubDocument
                                 if (text[nextAtom.Offset] == (char)0x00AD) softHyphen = nextAtom.Offset;
                                 break;
                             }
+                            if (NextLetter(sequence, next, nextCluster) is { } after && after <= last && MayWrap(sequence, next, after)) break;
                         }
                     }
                     return wordWidth;
@@ -2008,6 +2072,20 @@ public sealed partial class EpubDocument
             }
 
             EpubNativeContent.Style StyleAt(int index) => content.Characters[index]?.Style ?? content.DefaultStyle;
+
+            // The atom after a cluster. The later parts of a ligature or of a surrogate pair have atoms of their own and no place.
+            static int NextLetter(EpubFormattingTree.InlineSequence sequence, int at, EpubGlyphCluster cluster)
+            {
+                do at++;
+                while (at < sequence.Atoms.Count && sequence.Atoms[at] is { HasSource: true, Reference: null } part
+                    && part.Offset < cluster.Start + cluster.Length);
+                return at;
+            }
+
+            // Whether a line may end between two letters because of the script one of them is in.
+            bool MayWrap(EpubFormattingTree.InlineSequence sequence, int at, int next) =>
+                sequence.Atoms[at] is { HasSource: true } && sequence.Atoms[next] is { HasSource: true, HardBreak: false, Reference: null } letter
+                && breaks.Allowed(sequence.Atoms[at].Offset, letter.Offset);
 
             EpubGlyphCluster? InlineCluster(EpubFormattingTree.Atom atom)
             {
@@ -2307,7 +2385,7 @@ public sealed partial class EpubDocument
                 string marker = ListMarkerText(ordinal, item.Source.ListType) + ".";
                 var markerFont = FontFor(style);
                 if (!readers.TryGetValue(markerFont, out var markerReader))
-                    readers.Add(markerFont, markerReader = new TrueTypeOutlineReader(markerFont));
+                    readers.Add(markerFont, markerReader = OutlinesOf(markerFont));
                 double unit = style.FontSize / markerFont.UnitsPerEm;
                 double width = markerFont.GetAdvanceWidth(markerFont.GetGlyphId(' ')) * unit;
                 foreach (char character in marker) width += markerFont.GetAdvanceWidth(markerFont.GetGlyphId(character)) * unit;

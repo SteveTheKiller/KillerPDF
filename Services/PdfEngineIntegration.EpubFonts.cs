@@ -32,17 +32,32 @@ internal static partial class PdfEngineIntegration
         }
     };
 
-    internal static TrueTypeFont? ResolveEpubFontFamily(EpubFontFamily family)
+    /// <summary>Names the installed families for what a chapter's own fonts lack, such as Chinese letters or emoji. The reader and
+    /// the conversion to PDF both use it, so a book looks the same in both.</summary>
+    internal static Func<string, string, IReadOnlyList<EpubFontFamily>> EpubTextFamilies(string defaultFamily) => (text, language) =>
+        [.. FontCoverage.FamiliesToAdd(defaultFamily, text, language, GoesIntoAPdf).Select(family => new EpubFontFamily(family))];
+
+    // A font that forbids embedding would fail the whole conversion, and one whose outlines can't be read draws nothing.
+    private static bool GoesIntoAPdf(string family) => EpubUsable.GetOrAdd(family, name =>
+        InstalledFontCatalog.RegularFaceBytes(name) is { } bytes && TryLoad(bytes) is { EmbeddingAllowed: true } font
+            && (!font.HasCffOutlines || PdfCffGlyphReader.TryRead(bytes) is not null));
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> EpubUsable = new(StringComparer.OrdinalIgnoreCase);
+
+    private static TrueTypeFont? TryLoad(byte[] bytes)
     {
-        string name = EpubFamilyName(family);
-        byte[]? bytes = InstalledFontCatalog.RegularFaceBytes(name);
-        if (bytes is null) return null;
         try { return TrueTypeFont.Load(bytes); }
         catch (Exception error) when (error is FormatException or NotSupportedException
             or ArgumentException or InvalidDataException or InvalidOperationException)
         {
             return null;
         }
+    }
+
+    internal static TrueTypeFont? ResolveEpubFontFamily(EpubFontFamily family)
+    {
+        string name = EpubFamilyName(family);
+        return InstalledFontCatalog.RegularFaceBytes(name) is { } bytes ? TryLoad(bytes) : null;
     }
 
     private static string EpubFamilyName(EpubFontFamily family) => family.IsGeneric ? family.Name.ToLowerInvariant() switch
