@@ -334,6 +334,9 @@ namespace KillerPDF
             LoadPendingUpdateRestart();
             var mainWindow = new MainWindow();
             StartupTrace.Mark("MainWindow constructed");
+            // Started from the Run value: open minimized on the taskbar.
+            if (KillerFamily.Deployment.StartupRegistration.HasMinimizedArgument(e.Args))
+                KillerFamily.Deployment.StartupRegistration.StartMinimized(mainWindow);
             mainWindow.Show();
             _windowOpened = true;
             // #551: COM starts the open verb's process, not Explorer, so Windows does not bring its first
