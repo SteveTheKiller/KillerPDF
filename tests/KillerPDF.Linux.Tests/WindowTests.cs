@@ -38,7 +38,8 @@ namespace KillerPDF.Linux.Tests
                 App.SetSetting(name, value.ToString());
             var window = new MainWindow(Array.Empty<string>());
             window.Show();
-            Wait(1500);
+            Wait(500);
+            Rest();
             return window;
         }
 
@@ -153,6 +154,37 @@ namespace KillerPDF.Linux.Tests
             Assert.True(list.IsOpen);
             window.Close();
         });
+
+        // The click that picks closes the list itself, and the box went on thinking it was open, so the next click did nothing.
+        [Theory]
+        [InlineData("DarkComboBox")]
+        [InlineData("FooterZoomCombo")]
+        public void ADropDownOpensOnTheFirstClickAfterAPick(string look) => Run(() =>
+        {
+            var box = new ComboBox { Theme = (Avalonia.Styling.ControlTheme)Application.Current!.FindResource(look)!, Width = 100, Height = 24, SelectedIndex = 0 };
+            foreach (string item in new[] { "One", "Two" }) box.Items.Add(new ComboBoxItem { Content = item });
+            var window = new AppWindow { Width = 300, Height = 300, Content = box };
+            window.Show();
+            Wait(50);
+            foreach (int pick in new[] { 1, 1, 0 })
+            {
+                Click(window, box);
+                Assert.True(box.GetVisualDescendants().OfType<AppPopup>().Single().IsOpen);
+                Click(window, (ComboBoxItem)box.Items[pick]!);
+                Assert.False(box.GetVisualDescendants().OfType<AppPopup>().Single().IsOpen);
+                Assert.Equal(pick, box.SelectedIndex);
+            }
+            window.Close();
+        });
+
+        private static void Click(AppWindow window, Control target)
+        {
+            Point at = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(at);
+            window.MouseDown(at, MouseButton.Left);
+            window.MouseUp(at, MouseButton.Left);
+            Wait(100);
+        }
 
         [Fact]
         public void TheWheelAndDragsFollowTheDesktop() => Run(() =>

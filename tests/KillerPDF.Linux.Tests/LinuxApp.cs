@@ -31,6 +31,18 @@ namespace KillerPDF.Linux.Tests
             Dispatcher.UIThread.PushFrame(frame);
         }
 
+        /// <summary>Lets the app go on until nothing has held it up for a second, which takes longer on a busy computer.</summary>
+        internal static void Rest()
+        {
+            var limit = System.Diagnostics.Stopwatch.StartNew();
+            for (int quiet = 0; quiet < 10 && limit.Elapsed < TimeSpan.FromSeconds(30);)
+            {
+                var slice = System.Diagnostics.Stopwatch.StartNew();
+                Wait(100);
+                quiet = slice.ElapsedMilliseconds < 200 ? quiet + 1 : 0;
+            }
+        }
+
         private static Thread Start()
         {
             // A KDE desktop where a turn of the wheel is five lines and a drag starts after nine pixels.

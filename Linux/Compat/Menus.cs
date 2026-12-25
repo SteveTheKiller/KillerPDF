@@ -173,7 +173,12 @@ public class Popup : Avalonia.Controls.Primitives.Popup
             }
         };
         Opened += (_, _) => { OpenNow.Remove(this); OpenNow.Add(this); };
-        Closed += (_, _) => OpenNow.Remove(this);
+        Closed += (_, _) =>
+        {
+            OpenNow.Remove(this);
+            // Avalonia's drop-down closes its list on a pick and expects the list to tell it.
+            if (TemplatedParent is Avalonia.Controls.ComboBox box) box.SetCurrentValue(Avalonia.Controls.ComboBox.IsDropDownOpenProperty, false);
+        };
     }
     private static readonly List<Popup> OpenNow = [];
     internal static void CloseOn(TopLevel window)
