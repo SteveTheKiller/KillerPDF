@@ -145,8 +145,11 @@ public sealed class LocalizationParityTests
         }
 
         var csharpUiLiteral = new Regex(
-            @"\b(?:Text|Content|Header|ToolTip|Title)\s*=(?!=)\s*(?:[^;\r\n]*\?[^:\r\n]*:\s*)?\$?""([^""\r\n]*[A-Za-z][^""\r\n]*)""");
+            // A constant that happens to be called Text, such as an icon's name, is no label.
+            @"(?<!\bconst\s+string\s[^;\r\n]*)\b(?:Text|Content|Header|ToolTip|Title)\s*=(?!=)\s*(?:[^;\r\n]*\?[^:\r\n]*:\s*)?\$?""([^""\r\n]*[A-Za-z][^""\r\n]*)""");
         Assert.Single(csharpUiLiteral.Matches("new TextBlock { Text = \"Untranslated label\" };"));
+        Assert.Single(csharpUiLiteral.Matches("const string Name = \"a\"; label.Text = \"Untranslated label\";"));
+        Assert.Empty(csharpUiLiteral.Matches("const string Folder = \"folder_icon\", Text = \"text_document_icon\";"));
         Assert.Empty(csharpUiLiteral.Matches("run.Text == \"PDF\" ? \"AccentLogo\" : \"ChromeTextBrush\""));
 
         foreach (string file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories)
