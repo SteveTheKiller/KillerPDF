@@ -32,7 +32,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, the theme and language menus open beside their buttons in Arabic, Hebrew, Persian and Urdu instead of off the edge of the window, right-click menus and submenus open as close there as in other languages, and a sentence that ends in a name such as Windows has its period on the left. A drop-down opens again on the first click after you pick something in it, instead of the second. Dragging a box over pages in the page list no longer makes the document jump.
 - On Linux, picking Black while the desktop asks for high contrast saves it. The default viewer offer no longer mentions Windows Settings, and New Window in the dock icon's menu is in your language.
 - Longer messages keep their paragraphs and a visible signature's text its four lines, instead of running together. Small boxes in the signing and print windows no longer cut off the bottom of letters.
-- The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE.
+- The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE. On Windows, the yellow and orange links in About have their gray outline in Light.
+- On Windows and Linux, the window's gray border in the 98SE theme is even on every side. It was missing around the title bar, most of all beside the window buttons.
 
 ### Changed
 

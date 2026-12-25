@@ -429,13 +429,14 @@
     <SolidColorBrush x:Key="FrameInnerDarkBrush" Color="#808080" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
 
     <!-- The frame face is flat button-face gray, as the Win98 frame is: 2px of #c0c0c0 between
-         the 2px outer bevel pair and the caption/client (WindowFramePadding), 4px in all, the
-         Win98 sizing frame. Not a gradient. -->
+         the 2px outer bevel pair and the caption/client, 4px in all, the Win98 sizing frame. Not
+         a gradient. WindowFramePadding counts from the window's edge, so it is all 4 of them; at 2
+         the title bar covered the gray (tests/ClassicFrame). -->
     <SolidColorBrush x:Key="WindowFrameBrush" Color="#c0c0c0" po:Freeze="True"/>
 
     <Thickness x:Key="WindowFrameMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">2</Thickness>
 
-    <Thickness x:Key="WindowFramePadding" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">2</Thickness>
+    <Thickness x:Key="WindowFramePadding" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">4</Thickness>
 
     <Thickness x:Key="TitleBarBleed" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0</Thickness>
 

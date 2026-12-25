@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 #if NET48 || WINDOWS
+using System.Windows.Documents;
 using System.Windows.Media.Effects;
 #endif
 
@@ -135,6 +136,8 @@ namespace KillerFamily.Theming
         /// previous theme wanted none.</summary>
         internal static void Refresh()
         {
+            foreach (var weak in LinkTexts.ToArray())
+                if (weak.TryGetTarget(out var known)) UpdateLinks(known); else LinkTexts.Remove(weak);
             if (!ThemeWantsOutline()) return;
             var pending = Waiting.ToArray();
             Waiting.Clear();
@@ -152,6 +155,8 @@ namespace KillerFamily.Theming
                 if (BindingOperations.IsDataBound(text, UIElement.EffectProperty)
                     && text.GetValue(ScaleProperty) is double last && last != VisualTreeHelper.GetDpi(text).DpiScaleX)
                     text.GetBindingExpression(UIElement.EffectProperty)?.UpdateTarget();
+                // Words may have come after the text was first laid out.
+                if (ThemeWantsOutline()) TrackLinks(text);
                 return;
             }
             text.SetValue(TrackedProperty, true);
@@ -184,6 +189,114 @@ namespace KillerFamily.Theming
                 Converter = Converter,
                 ConverterParameter = text,
             });
+            TrackLinks(text);
+        }
+
+        // A link inside a sentence is no element of its own, and an effect takes the whole text block. So its rim is its
+        // letters' outline, stroked in the rim color and laid behind the sentence as its background, as every rim is on Linux.
+        private static readonly List<WeakReference<TextBlock>> LinkTexts = new List<WeakReference<TextBlock>>();
+        private static readonly DependencyProperty LinkRimProperty = DependencyProperty.RegisterAttached(
+            "LinkRim", typeof(LinkRim), typeof(AccentShadow), new PropertyMetadata(null));
+
+        private sealed class LinkRim
+        {
+            internal EventHandler? OnLayout;
+            internal string Shape = "";
+            internal Brush? Drawn;
+        }
+
+        private static void TrackLinks(TextBlock text)
+        {
+            // Asked through the logical tree, since reading Inlines turns a plain string into them.
+            if (text.GetValue(LinkRimProperty) != null || !HasLink(LogicalTreeHelper.GetChildren(text))) return;
+            text.SetValue(LinkRimProperty, new LinkRim());
+            LinkTexts.Add(new WeakReference<TextBlock>(text));
+            UpdateLinks(text);
+        }
+
+        private static bool HasLink(System.Collections.IEnumerable inlines)
+        {
+            foreach (object inline in inlines)
+                if (inline is Hyperlink || inline is Span span && HasLink(span.Inlines)) return true;
+            return false;
+        }
+
+        /// <summary>Draws the rims where the links stand now, again after every layout pass that moved one, and takes them away
+        /// when the theme wants none.</summary>
+        private static void UpdateLinks(TextBlock text)
+        {
+            if (!(text.GetValue(LinkRimProperty) is LinkRim rim)) return;
+            bool wanted = ThemeWantsOutline();
+            if (wanted && rim.OnLayout == null) text.LayoutUpdated += rim.OnLayout = (_, _) => UpdateLinks(text);
+            else if (!wanted && rim.OnLayout != null) { text.LayoutUpdated -= rim.OnLayout; rim.OnLayout = null; }
+            if (wanted && (!text.IsVisible || !text.IsMeasureValid || !text.IsArrangeValid)) return;
+
+            var words = new List<LinkWord>();
+            // Text with an effect of its own keeps it, as standing text does.
+            if (wanted && text.Effect == null) AddLinks(text.Inlines, false, words);
+            double dpi = VisualTreeHelper.GetDpi(text).PixelsPerDip;
+            string shape = words.Count == 0 ? "" : string.Join("|", words) + dpi + text.RenderSize + text.FlowDirection;
+            if (shape == rim.Shape || text.Background != null && !ReferenceEquals(text.Background, rim.Drawn)) return;
+            rim.Shape = shape;
+            rim.Drawn = words.Count == 0 ? null : DrawLinks(text, words, dpi);
+            if (rim.Drawn == null) text.ClearValue(TextBlock.BackgroundProperty);
+            else text.Background = rim.Drawn;
+        }
+
+        /// <summary>The part of a link that stands on one line.</summary>
+        private sealed class LinkWord
+        {
+            internal readonly Run Run;
+            internal readonly double Top;
+            internal double Left;
+            internal string Text = "";
+            internal LinkWord(Run run, Rect first) { Run = run; Top = first.Top; Left = first.Left; }
+            public override string ToString() => string.Format(CultureInfo.InvariantCulture, "{0} {1:0.##} {2:0.##} {3} {4} {5}",
+                Text, Left, Top, Run.FontFamily, Run.FontSize, Run.FontWeight);
+        }
+
+        private static void AddLinks(InlineCollection inlines, bool inLink, List<LinkWord> words)
+        {
+            foreach (Inline inline in inlines)
+            {
+                if (inline is Span span) AddLinks(span.Inlines, inLink || span is Hyperlink, words);
+                if (!inLink || !(inline is Run run) || !Applies(run.Foreground)) continue;
+                LinkWord? word = null;
+                for (int i = 0; i < run.Text.Length; i++)
+                {
+                    Rect letter = run.ContentStart.GetPositionAtOffset(i).GetCharacterRect(LogicalDirection.Forward);
+                    if (letter.IsEmpty) continue;
+                    if (word == null || Math.Abs(word.Top - letter.Top) > 0.5) words.Add(word = new LinkWord(run, letter));
+                    word.Text += run.Text[i];
+                    word.Left = Math.Min(word.Left, letter.Left);
+                }
+            }
+        }
+
+        private static Brush DrawLinks(TextBlock text, List<LinkWord> words, double dpi)
+        {
+            var letters = new GeometryGroup { FillRule = FillRule.Nonzero };
+            foreach (var word in words)
+            {
+                var line = new FormattedText(word.Text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+                    new Typeface(word.Run.FontFamily, word.Run.FontStyle, word.Run.FontWeight, word.Run.FontStretch),
+                    word.Run.FontSize, Brushes.Black, null, TextOptions.GetTextFormattingMode(text), dpi);
+                var one = new GeometryGroup { FillRule = FillRule.Nonzero };
+                one.Children.Add(line.BuildGeometry(new Point()));
+                // Text written from right to left is laid out mirrored, so its letters are turned back around, from their far edge.
+                one.Transform = text.FlowDirection == FlowDirection.RightToLeft
+                    ? new MatrixTransform(-1, 0, 0, 1, word.Left + line.WidthIncludingTrailingWhitespace, word.Top)
+                    : (Transform)new TranslateTransform(word.Left, word.Top);
+                letters.Children.Add(one);
+            }
+            var bounds = new Rect(text.RenderSize);
+            var drawing = new DrawingGroup();
+            // The clear face keeps the drawing the size of the text, so nothing is stretched or moved.
+            drawing.Children.Add(new GeometryDrawing(Brushes.Transparent, null, new RectangleGeometry(bounds)));
+            drawing.Children.Add(new GeometryDrawing(null, new Pen(new SolidColorBrush(RimColor), RimWidth * 2) { LineJoin = PenLineJoin.Round }, letters));
+            var brush = new DrawingBrush(drawing) { Stretch = Stretch.None, ViewboxUnits = BrushMappingMode.Absolute, Viewbox = bounds, ViewportUnits = BrushMappingMode.Absolute, Viewport = bounds };
+            brush.Freeze();
+            return brush;
         }
 
 #endif
