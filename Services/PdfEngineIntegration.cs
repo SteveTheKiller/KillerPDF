@@ -2812,7 +2812,8 @@ internal static partial class PdfEngineIntegration
         ArgumentNullException.ThrowIfNull(edit);
         PdfTextLineEditResult result = ReadMendingDamage(File.ReadAllBytes(path),
             source => PdfTextLineEditor.Replace(PdfDocument.Open(source), edit));
-        ReplaceWithBuiltResult(path, result.Document);
+        // Without this every edit leaves a copy of the page, and the old words, in the file.
+        ReplaceWithBuiltResult(path, PdfRevisionConsolidation.Consolidate(result.Document));
         return result;
     }
 
@@ -2844,7 +2845,7 @@ internal static partial class PdfEngineIntegration
         var move = new PdfTextMove(pageIndex, pick.Region, offsetX, offsetY) { WholeArea = pick.Paragraph };
         PdfTextMoveResult result = ReadMendingDamage(File.ReadAllBytes(path),
             source => PdfTextMover.Move(PdfDocument.Open(source), move));
-        ReplaceWithBuiltResult(path, result.Document);
+        ReplaceWithBuiltResult(path, PdfRevisionConsolidation.Consolidate(result.Document));
     }
 
     /// <summary>Rewrites several lines in place, one after another, and swaps in the result.
@@ -2864,8 +2865,10 @@ internal static partial class PdfEngineIntegration
             {
                 failed.Add(index);
             }
+            // Each edit reads the whole file again, so it must not grow, and a file takes 1,024 revisions at most.
+            if (index % 100 == 99) current = PdfRevisionConsolidation.Consolidate(current);
         }
-        if (failed.Count < edits.Count) ReplaceWithBuiltResult(path, current);
+        if (failed.Count < edits.Count) ReplaceWithBuiltResult(path, PdfRevisionConsolidation.Consolidate(current));
         return failed;
     }
 

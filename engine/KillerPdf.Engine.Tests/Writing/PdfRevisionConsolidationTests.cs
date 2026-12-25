@@ -32,6 +32,23 @@ public sealed class PdfRevisionConsolidationTests
     }
 
     [Fact]
+    public void APackedDocumentStaysPacked()
+    {
+        var builder = new PdfDocumentBuilder();
+        for (int page = 0; page < 200; page++) builder.AddBlankPage();
+        byte[] packed = PdfDocumentWriter.Write(PdfDocument.Open(builder.Build()), new PdfDocumentWriteOptions
+        {
+            CrossReferenceFormat = PdfCrossReferenceFormat.Stream, UseObjectStreams = true, CompressStructuralStreams = true
+        });
+        byte[] incremental = new PdfIncrementalPageEditor(PdfDocument.Open(packed)).RemovePage(1).Build();
+
+        byte[] consolidated = PdfRevisionConsolidation.Consolidate(incremental);
+
+        Assert.True(consolidated.Length <= packed.Length * 1.1, $"{packed.Length} bytes became {consolidated.Length}.");
+        Assert.Equal(199, PdfPageInformation.Read(PdfDocument.Open(consolidated)).Count);
+    }
+
+    [Fact]
     public void ASignedDocumentKeepsItsIncrementalSave()
     {
         byte[] signed = PdfDetachedSignatureWriter.Sign(

@@ -198,12 +198,14 @@ public sealed class DamagedObjectTests : IDisposable
         ["Controls/AccessibilityReviewDialog.cs"] = 1,       // the mended review snapshot
         ["Controls/ParagraphEditDialog.cs"] = 1,             // a preview the editor wrote
         ["Controls/ProductionPreviewDialog.cs"] = 1,         // a layout the app wrote
-        ["Controls/Viewer/PdfViewer.SourceImages.cs"] = 2,   // edits run by SaveTempAndReload
+        ["Controls/SignDocumentDialog.cs"] = 1,              // mended bytes
+        ["Controls/Viewer/PdfViewer.SourceImages.cs"] = 2,  // edits run by SaveTempAndReload
         ["Features/Cli/BatchRunner.cs"] = 1,                 // the conformance resave, which reports damage
         ["Features/Cli/CliProtectionGate.cs"] = 1,           // a decrypted file, which is never mended
         ["Features/Cli/CliRunner.Content.cs"] = 5,           // mended bytes and edits run by CliWriteEditedCopy
         ["Features/Cli/CliRunner.Convert.cs"] = 1,           // a converted file the app wrote
-        ["Features/Cli/CliRunner.Structure.cs"] = 1,         // an edit run by CliWriteEditedCopy
+        ["Features/Cli/CliRunner.Sign.cs"] = 1,              // mended bytes
+        ["Features/Cli/CliRunner.Structure.cs"] = 1,        // an edit run by CliWriteEditedCopy
         ["Services/AccessibilityReviewSource.cs"] = 1,       // the mended review snapshot
         ["Services/PageSplit.cs"] = 1,                       // the mended saved copy
         ["Services/PageTransformGeometry.cs"] = 1,           // an edit run by SaveTempAndReload

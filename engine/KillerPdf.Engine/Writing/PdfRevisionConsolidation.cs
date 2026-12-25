@@ -1,3 +1,4 @@
+using KillerPdf.Engine.CrossReference;
 using KillerPdf.Engine.Documents;
 
 namespace KillerPdf.Engine.Writing;
@@ -22,8 +23,16 @@ public static class PdfRevisionConsolidation
         ArgumentNullException.ThrowIfNull(data);
         try
         {
-            return PdfDocumentWriter.Write(PdfDocument.Open(data),
-                new PdfDocumentWriteOptions { PruneUnreachableObjects = true });
+            PdfDocument document = PdfDocument.Open(data);
+            // A file that keeps its objects packed grows several times over when they are written out one by one.
+            bool packed = document.CrossReferences.Values.Any(entry => entry.Type == PdfCrossReferenceEntryType.Compressed);
+            return PdfDocumentWriter.Write(document, new PdfDocumentWriteOptions
+            {
+                PruneUnreachableObjects = true,
+                CrossReferenceFormat = packed ? PdfCrossReferenceFormat.Stream : PdfCrossReferenceFormat.Table,
+                UseObjectStreams = packed,
+                CompressStructuralStreams = packed
+            });
         }
         catch (Exception error) when (error is InvalidOperationException or FormatException
             or NotSupportedException)
