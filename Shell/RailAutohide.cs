@@ -97,6 +97,9 @@ namespace KillerPDF.Shell
             _grain.SetResourceReference(Border.BackgroundProperty, "GrainTileBrush");
             _grain.SetResourceReference(UIElement.OpacityProperty, "GrainOpacity");
             _line.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
+            // Trash Polka on Linux inks every plain surface that can be clicked, at the place it has when the window opens.
+            // These two start outside the window and move.
+            _surface.IsHitTestVisible = _behind.IsHitTestVisible = false;
             var behind = new Canvas { ClipToBounds = true };
             behind.Children.Add(_behind);
             foreach (var layer in new FrameworkElement[] { _surface, behind, _grain, _line }) _plate.Children.Add(layer);
@@ -104,7 +107,7 @@ namespace KillerPDF.Shell
             _plate.SizeChanged += (_, _) => Fit();
             Ground = host;
             _ticker.Tick += (_, _) => Step();
-            foreach (var part in rail) part.GotFocus += (_, _) => Look();
+            foreach (var part in rail) part.GotFocus += (_, _) => { KeyUsed(); Look(); };
             KeyboardInside = KeyboardIn;
             Pointer = MouseNow;
         }
@@ -256,7 +259,7 @@ namespace KillerPDF.Shell
             if (!pressed) _grabbed = false;
             else if (!_pressed) _grabbed = _reach.Out && over;   // one of its icons is being pressed or dragged
             _pressed = pressed;
-            bool keys = KeyboardInside();
+            bool keys = KeyboardInside() && !MouseSince(pointer?.At);
             bool was = _reach.Out;
             if (!was && keys) _reach.Set(true);
             _reach.Step(_clock.Elapsed, edge, over, pressed, keys || _grabbed || FlyoutPlacement.Showing || MenuOpen(), bar);
@@ -277,6 +280,20 @@ namespace KillerPDF.Shell
         private bool MenuOpen() => _menus.Any(one => one.TryGetTarget(out var menu) && menu.IsOpen);
 
         private bool KeyboardIn() => InputManager.Current.MostRecentInputDevice is KeyboardDevice && _rail.Any(part => part.IsKeyboardFocusWithin);
+
+        // Where the mouse was at the last key. Once it has moved from there, the keyboard doesn't keep the rail any more:
+        // a menu closed with Esc leaves the keyboard on its icon.
+        private Point? _mouseAtKey;
+        private bool _mouseSince;
+
+        private void KeyUsed() { _mouseAtKey = Pointer()?.At; _mouseSince = false; }
+
+        private bool MouseSince(Point? now)
+        {
+            if (_mouseAtKey is not { } then) _mouseAtKey = now;
+            else if (now is not { } at || Math.Abs(at.X - then.X) + Math.Abs(at.Y - then.Y) > 4) _mouseSince = true;
+            return _mouseSince;
+        }
 
         private void ComeOut()
         {
@@ -366,11 +383,14 @@ namespace KillerPDF.Shell
         {
             double width = _plate.ActualWidth, height = _plate.ActualHeight;
             if (_restore == null || width <= 0 || height <= 0 || SlotIn(_host) is not { } slot) return;
-            Point ground = _ground.TranslatePoint(new Point(), _host);
-            _behind.Width = _ground.ActualWidth;
-            _behind.Height = _ground.ActualHeight;
-            Canvas.SetLeft(_behind, ground.X - slot.Left);
-            Canvas.SetTop(_behind, ground.Y - slot.Top);
+            // Both corners, because the app size can scale the host and not the ground. By way of the window: between two
+            // elements beside each other, the Linux one leaves that scale out.
+            Point InHost(Point at) => _window == null ? _ground.TranslatePoint(at, _host) : _window.TranslatePoint(_ground.TranslatePoint(at, _window), _host);
+            Point one = InHost(new Point()), other = InHost(new Point(_ground.ActualWidth, _ground.ActualHeight));
+            _behind.Width = Math.Abs(other.X - one.X);
+            _behind.Height = Math.Abs(other.Y - one.Y);
+            Canvas.SetLeft(_behind, Math.Min(one.X, other.X) - slot.Left);
+            Canvas.SetTop(_behind, Math.Min(one.Y, other.Y) - slot.Top);
             _plate.Clip = new RectangleGeometry(_side switch
             {
                 SidebarSide.Left => new Rect(0, 0, width + ShadowReach, height),
@@ -430,10 +450,23 @@ namespace KillerPDF.Shell
             _window.PreviewMouseMove += Moved;
             _window.MouseLeave += Moved;
             _window.PreviewMouseDown += Pressed;
+            _window.PreviewKeyDown += Typed;
 #if NET48 || WINDOWS
-            (PresentationSource.FromVisual(_window) as HwndSource)?.AddHook(Frame);
+            if (PresentationSource.FromVisual(_window) is HwndSource source) source.AddHook(Frame);
+            else _window.SourceInitialized += WindowMade;   // folded before the window is there
 #endif
         }
+
+#if NET48 || WINDOWS
+        private void WindowMade(object? sender, EventArgs e)
+        {
+            if (_window == null) return;
+            _window.SourceInitialized -= WindowMade;
+            (PresentationSource.FromVisual(_window) as HwndSource)?.AddHook(Frame);
+        }
+#endif
+
+        private void Typed(object? sender, KeyEventArgs e) => KeyUsed();
 
         private void HostLoaded(object? sender, RoutedEventArgs e)
         {
@@ -447,7 +480,9 @@ namespace KillerPDF.Shell
             _window.PreviewMouseMove -= Moved;
             _window.MouseLeave -= Moved;
             _window.PreviewMouseDown -= Pressed;
+            _window.PreviewKeyDown -= Typed;
 #if NET48 || WINDOWS
+            _window.SourceInitialized -= WindowMade;
             (PresentationSource.FromVisual(_window) as HwndSource)?.RemoveHook(Frame);
 #endif
             _window = null;
