@@ -94,8 +94,10 @@ internal sealed class TiffFile : PictureFrames
             foreach (long length in lengths) have += Math.Max(0, length);
             if (have < need) throw new ArgumentException("This TIFF file was cut short.");
         }
+        // A JPEG brings its own colors, and most programs store them as brightness and two differences (6).
+        if (compression == 7 && photometric is not (0 or 1 or 2 or 5 or 6)) throw Unknown($"color kind {photometric}");
         byte[] pixels = new byte[checked(width * height * 4)];
-        var colors = new Colors(this, page, photometric, bits, samples);
+        var colors = compression == 7 ? null : new Colors(this, page, photometric, bits, samples);
         // One plane at a time would need the whole page at once, so the planes of a block are read together.
         for (int block = 0; block < Math.Min(perPlane, starts.Length / planes); block++)
         {
@@ -115,7 +117,7 @@ internal sealed class TiffFile : PictureFrames
                 parts[plane] = Unpack(page, data, compression, across, rows, checked(stride * rows));
                 if (Int(page, 317, 1) is var predictor and not 1) Unpredict(parts[plane], predictor, across, rows, held, bits, stride);
             }
-            if (compression == 7) continue;
+            if (colors is null) continue;
             for (int y = 0; y < Math.Min(rows, height - top); y++)
                 for (int x = 0; x < Math.Min(across, width - left); x++)
                     colors.Write(parts, y * stride, separate ? x : x * samples, separate, pixels.AsSpan(((top + y) * width + left + x) * 4, 4));
@@ -137,7 +139,8 @@ internal sealed class TiffFile : PictureFrames
         {
             1 => data.ToArray(),
             2 => Filter("CCITTFaxDecode", data, ("K", 0), ("Columns", across), ("Rows", rows), ("BlackIs1", true), ("EncodedByteAlign", true), ("EndOfBlock", false)),
-            3 => Filter("CCITTFaxDecode", data, ("K", (Int(page, 292, 0) & 1) != 0 ? 1 : 0), ("Columns", across), ("Rows", rows), ("BlackIs1", true), ("EncodedByteAlign", (Int(page, 292, 0) & 4) != 0), ("EndOfBlock", false)),
+            // Fill bits (4 in the options) make each end of line end on a byte, not each row begin on one. The filter skips them.
+            3 => Filter("CCITTFaxDecode", data, ("K", (Int(page, 292, 0) & 1) != 0 ? 1 : 0), ("Columns", across), ("Rows", rows), ("BlackIs1", true), ("EndOfBlock", false)),
             4 => Filter("CCITTFaxDecode", data, ("K", -1), ("Columns", across), ("Rows", rows), ("BlackIs1", true), ("EndOfBlock", false)),
             5 => Filter("LZWDecode", data),
             8 or 32946 => Filter("FlateDecode", data),
