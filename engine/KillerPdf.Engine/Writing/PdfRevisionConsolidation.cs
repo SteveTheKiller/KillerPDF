@@ -25,21 +25,37 @@ public static class PdfRevisionConsolidation
         {
             PdfDocument document = PdfDocument.Open(data);
             // A file that keeps its objects packed grows several times over when they are written out one by one.
-            bool packed = document.CrossReferences.Values.Any(entry => entry.Type == PdfCrossReferenceEntryType.Compressed);
-            return PdfDocumentWriter.Write(document, new PdfDocumentWriteOptions
+            if (document.CrossReferences.Values.Any(entry => entry.Type == PdfCrossReferenceEntryType.Compressed))
             {
-                PruneUnreachableObjects = true,
-                CrossReferenceFormat = packed ? PdfCrossReferenceFormat.Stream : PdfCrossReferenceFormat.Table,
-                UseObjectStreams = packed,
-                CompressStructuralStreams = packed
-            });
+                try
+                {
+                    return Write(document, packed: true);
+                }
+                catch (Exception error) when (IsRefusal(error))
+                {
+                    // Such a file can still call itself older than PDF 1.5, which the packed form needs. Written out
+                    // one by one it gets larger, but what the edit removed is gone.
+                }
+            }
+            return Write(document, packed: false);
         }
-        catch (Exception error) when (error is InvalidOperationException or FormatException
-            or NotSupportedException)
+        catch (Exception error) when (IsRefusal(error))
         {
             // Signed files and graphs the writer cannot rewrite (some damaged or encrypted files) keep the
             // incremental save, which still makes the edit itself.
             return data;
         }
     }
+
+    private static byte[] Write(PdfDocument document, bool packed) =>
+        PdfDocumentWriter.Write(document, new PdfDocumentWriteOptions
+        {
+            PruneUnreachableObjects = true,
+            CrossReferenceFormat = packed ? PdfCrossReferenceFormat.Stream : PdfCrossReferenceFormat.Table,
+            UseObjectStreams = packed,
+            CompressStructuralStreams = packed
+        });
+
+    private static bool IsRefusal(Exception error) =>
+        error is InvalidOperationException or FormatException or NotSupportedException;
 }

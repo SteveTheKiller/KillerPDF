@@ -49,6 +49,25 @@ public sealed class PdfRevisionConsolidationTests
     }
 
     [Fact]
+    public void APackedDocumentThatSaysItIsOlderStillLosesTheRemovedPage()
+    {
+        byte[] packed = PdfDocumentWriter.Write(
+            PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage().AddBlankPage().Build()), new PdfDocumentWriteOptions
+            {
+                CrossReferenceFormat = PdfCrossReferenceFormat.Stream, UseObjectStreams = true, CompressStructuralStreams = true
+            });
+        // "%PDF-1.4" in the header, as some programs write it over a file that needs 1.5.
+        "%PDF-1.4"u8.CopyTo(packed);
+        byte[] incremental = new PdfIncrementalPageEditor(PdfDocument.Open(packed)).RemovePage(1).Build();
+        Assert.Equal(2, Count(incremental, "%%EOF"));
+
+        byte[] consolidated = PdfRevisionConsolidation.Consolidate(incremental);
+
+        Assert.Equal(1, Count(consolidated, "%%EOF"));
+        Assert.Single(PdfPageInformation.Read(PdfDocument.Open(consolidated)));
+    }
+
+    [Fact]
     public void ASignedDocumentKeepsItsIncrementalSave()
     {
         byte[] signed = PdfDetachedSignatureWriter.Sign(
