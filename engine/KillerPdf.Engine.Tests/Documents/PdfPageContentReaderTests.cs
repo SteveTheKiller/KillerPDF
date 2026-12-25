@@ -405,6 +405,31 @@ public sealed class PdfPageContentReaderTests
         Assert.Equal(new PdfContentBounds(10, 20, 40, 60), shading.BoundingBox);
     }
 
+    [Theory]
+    [InlineData(4, "/BitsPerFlag 8", 6)]
+    [InlineData(5, "/VerticesPerRow 2", 5)]
+    [InlineData(6, "/BitsPerFlag 8", 37)]
+    [InlineData(7, "/BitsPerFlag 8", 45)]
+    public void ReadsTheTextOfAPageThatPaintsAMeshShading(int shadingType, string entries, int length)
+    {
+        // Types 4 to 7 keep their mesh data in a stream, so the resource is a stream and not a dictionary.
+        PdfPageContent page = Read(
+            "BT /F1 12 Tf 10 20 Td (Before) Tj ET q 10 20 30 40 re W n /Mesh sh Q BT /F1 12 Tf 10 80 Td (After) Tj ET",
+            extraResources: "/Shading << /Mesh 6 0 R >>",
+            extras:
+            [
+                $"<< /ShadingType {shadingType} /ColorSpace /DeviceRGB /BitsPerCoordinate 8 /BitsPerComponent 8 " +
+                $"/Decode [0 100 0 100 0 1 0 1 0 1] {entries} /Length {length} >>\nstream\n" +
+                new string('0', length) + "\nendstream"
+            ]);
+
+        Assert.Equal("Before After", page.Text);
+        PdfExtractedShading shading = Assert.Single(page.Shadings);
+        Assert.Equal("Mesh", shading.ResourceName);
+        Assert.Equal(shadingType, shading.ShadingType);
+        Assert.Equal(new PdfContentBounds(10, 20, 40, 60), shading.BoundingBox);
+    }
+
     [Fact]
     public void ReadsAPageWithNoMediaBoxAsUsLetterUnderRecovery()
     {
