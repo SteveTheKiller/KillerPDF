@@ -113,7 +113,7 @@ namespace KillerFamily.Shell
         // The global shortcut that brings the window forward, shown on the Open tile; null for none.
         private Func<string?>? _openKeys;
 
-        // The app's logo and wordmark, centered over the tiles (Steve, 2026-11-22); null for no top row.
+        // The app's logo and wordmark, centered over the tiles; null for no top row.
         private Func<UIElement>? _brand;
 
         private readonly Func<bool>? _canExit;
@@ -326,7 +326,7 @@ namespace KillerFamily.Shell
         internal System.Windows.Controls.ContextMenu BuildMenu()
         {
             var menu = KillerFamily.Controls.CardBuilder.Menu(TrayCardWidth);
-            // The app's logo and wordmark centered on top, and a one-word Open caption (Steve, 2026-11-22): "Open
+            // The app's logo and wordmark centered on top, and a one-word Open caption: "Open
             // <App>" wrapped to two lines, which stretched every tile in the row and left Exit's hover a tall
             // empty box. The full name stays the tile's accessible name and tooltip.
             if (_brand?.Invoke() is { } brand)
@@ -355,7 +355,7 @@ namespace KillerFamily.Shell
         private const double BrandLeadSize = 15;
         private const double BrandAccentSize = 22.5;
 
-        /// <summary>The family tray brand (Steve, 2026-11-22): the app's icon and its two-word wordmark side by side,
+        /// <summary>The family tray brand: the app's icon and its two-word wordmark side by side,
         /// the lead word in the text color and the accent word in the logo font and color, with the title bar's soft
         /// shadow. <paramref name="icon"/> is the app's icon element; it is sized here and centered on the letters.</summary>
         internal static UIElement Brand(UIElement icon, string lead, string accent)

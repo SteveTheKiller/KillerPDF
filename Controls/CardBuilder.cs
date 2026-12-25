@@ -16,8 +16,8 @@ namespace KillerFamily.Controls
 {
     /// <summary>
     /// A tile's shortcut line: the keys in brackets, and a long chord ("Ctrl+Alt+Shift+Left") split after the
-    /// plus nearest its middle onto two lines, so the shortcut never sets the tile's width or gets cut off
-    /// (Steve 2026-11-19). Short chords like "Ctrl+Shift+G" stay on one line.
+    /// plus nearest its middle onto two lines, so the shortcut never sets the tile's width or gets cut off.
+    /// Short chords like "Ctrl+Shift+G" stay on one line.
     /// </summary>
     public sealed class TileKeysConverter : IValueConverter
     {
@@ -74,7 +74,7 @@ namespace KillerFamily.Controls
     }
 
     /// <summary>
-    /// Makes a card's tile grid customizable (Steve 2026-11-19). A small pencil in the card's top-right corner turns
+    /// Makes a card's tile grid customizable. A small pencil in the card's top-right corner turns
     /// on edit mode: the card stays open with an accent border, a Hidden drawer two tiles wide slides out on the right,
     /// and tiles move by dragging: a tile under the pointer shows an open hand, the hand closes as the tile is picked
     /// up, the tile follows the pointer, and the other tiles slide aside to show where it will land, on the card in any
@@ -152,7 +152,7 @@ namespace KillerFamily.Controls
 
         /// <summary>
         /// The card's header: an optional icon at the left, the title, up to two dim lines under it, and a
-        /// divider between it and the tiles (Steve 2026-11-28). The divider is left off when the header ends the
+        /// divider between it and the tiles. The divider is left off when the header ends the
         /// card or a quick strip, which rules itself, comes next. <paramref name="actions"/> docks at the right
         /// end, for an app's header button such as Delete.
         /// </summary>
@@ -229,7 +229,7 @@ namespace KillerFamily.Controls
 
         /// <summary>
         /// The mask every card divider and menu separator draws through: it fades the line out over its first
-        /// and last 15%, so a divider never stops hard at the card's edge (Steve 2026-11-28). Controls.xaml's
+        /// and last 15%, so a divider never stops hard at the card's edge. Controls.xaml's
         /// Separator style uses it too.
         /// </summary>
         public static readonly Brush DividerFade = MakeDividerFade();
@@ -318,21 +318,21 @@ namespace KillerFamily.Controls
             return Strip(card, name, grid, list);
         }
 
-        /// <summary>The family card width in tiles: three across, the page cards' width (Steve 2026-11-19).</summary>
+        /// <summary>The family card width in tiles: three across, the page cards' width.</summary>
         public const int CardColumns = 3;
 
         /// <summary>
-        /// The family card grid. Rules (Steve 2026-11-19), which this method enforces so apps don't relearn them:
+        /// The family card grid. Its rules, which this method enforces so apps don't relearn them:
         /// 1. Aim for three tiles across (CardColumns), so every card is the page cards' width. A long caption wraps
-        ///    inside its tile; it never widens the card, unless one word is wider than a caption (FitLongestWord,
-        ///    Steve 2026-11-28). The other exception (Steve 2026-11-23): a fixed card of exactly
+        ///    inside its tile; it never widens the card, unless one word is wider than a caption
+        ///    (FitLongestWord). The other exception: a fixed card of exactly
         ///    four tiles that would leave a tile alone on a row is one row of four instead, wider by one tile, since a
         ///    lone tile with two empty spots beside it looks wrong. A fixed card of one or two tiles is only as wide as
-        ///    its tiles (Steve 2026-12-10), so no card has empty cells beside a short first row.
+        ///    its tiles, so no card has empty cells beside a short first row.
         /// 2. Related tiles are one group and share a row: Copy, Cut and Paste; the turns; Save and Replace; Raise and
         ///    Lower. A group never shares a row with another group, and a group longer than a row continues on the
         ///    next row. Two or more tiles on an unfilled row share its whole width, and one alone sits in the middle, so
-        ///    no row ends in a blank tile and none borrows a tile from the next group (Steve 2026-12-12).
+        ///    no row ends in a blank tile and none borrows a tile from the next group.
         /// 3. Groups run most used first: the clipboard row leads, a destructive tile (Clear) goes last, and Delete on
         ///    a card for one thing sits in the header, not in the grid.
         /// 4. A tile that only sometimes applies keeps its spot dimmed (Paste with nothing to paste), so the rows
@@ -357,7 +357,7 @@ namespace KillerFamily.Controls
             }
             else if (columns == CardColumns && lists.Sum(l => l.Count) is var count and > 0 and < CardColumns)
             {
-                // Fewer tiles than a row: the card is only as wide as its tiles, with no empty cells (Steve 2026-12-10).
+                // Fewer tiles than a row: the card is only as wide as its tiles, with no empty cells.
                 if (card.MaxWidth is > 44 and < double.PositiveInfinity)
                     card.MinWidth = card.MaxWidth = (card.MaxWidth - 44) / CardColumns * count + 44;
                 lists = [lists.SelectMany(l => l).ToList()];
@@ -482,7 +482,7 @@ namespace KillerFamily.Controls
             }
             var all = lists.SelectMany(g => g).GroupBy(t => t.Key).Select(g => g.First()).ToList();
             var byKey = all.ToDictionary(t => t.Key);
-            // The card's tiles in the order they show (Steve 2026-11-19: drag a tile anywhere, no gaps). Every other
+            // The card's tiles in the order they show. One can be dragged anywhere and leaves no gap. Every other
             // tile is in the drawer. Locked tiles always show. The default order is the groups one after another.
             var defaultOrder = all.Where(t => edit.Locked(t) || !edit.DefaultHidden(t)).Select(t => t.Key).ToList();
             var order = LoadOrder(edit.Load());
@@ -524,7 +524,7 @@ namespace KillerFamily.Controls
             var gridHost = new Border();
             root.Children.Add(gridHost);
             var pencil = SmallButton("", edit.EditTip);
-            // Top right, on the side the drawer slides out from (Steve 2026-11-19).
+            // Top right, on the side the drawer slides out from.
             pencil.HorizontalAlignment = HorizontalAlignment.Right;
             pencil.VerticalAlignment = VerticalAlignment.Top;
             root.Children.Add(pencil);
@@ -697,7 +697,7 @@ namespace KillerFamily.Controls
             // Which side of the card the drawer opens on. It opens on the right; a card too near the right edge of its
             // monitor for the drawer to fit there gets it on the left instead, mirrored, so it still slides out from
             // behind the card's own edge. The side is chosen here rather than left to WPF's flip, which moved the
-            // drawer left of the card's shadow halo while it still slid in from the left (Steve 2026-11-26).
+            // drawer left of the card's shadow halo while it still slid in from the left.
             bool onLeft = false;
             void PlaceDrawer()
             {
@@ -739,7 +739,7 @@ namespace KillerFamily.Controls
                     ? new CornerRadius(Math.Max(0, radius.TopLeft - 1), 0, 0, Math.Max(0, radius.BottomLeft - 1))
                     : new CornerRadius(0, Math.Max(0, radius.TopRight - 1), Math.Max(0, radius.BottomRight - 1), 0);
                 // The drawer's column of pixels next to the card lies over the card's border; it is clipped away so the
-                // card's border shows unbroken between the card and the drawer (Steve 2026-11-19).
+                // card's border shows unbroken between the card and the drawer.
                 if (onLeft)
                 {
                     double seam = face?.BorderThickness.Left ?? 0;
@@ -1270,7 +1270,7 @@ namespace KillerFamily.Controls
         }
 
         // A bare icon button for a card's corner control (the edit pencil): no face and no hover box, only the glyph,
-        // dim at rest and in the accent color under the pointer (Steve 2026-11-19: the gray hover box sat off center).
+        // dim at rest and in the accent color under the pointer. A gray hover box sat off center.
         private static Button SmallButton(string glyph, string tip)
         {
             var bd = new FrameworkElementFactory(typeof(Border));
@@ -1314,7 +1314,7 @@ namespace KillerFamily.Controls
 
         // The family's small-window close X (OverlayCloseButton with the AboutClose glyph, as the dialogs and About use):
         // the glyph alone reddens on hover, never a filled red block, which is the main window's caption treatment and
-        // read wrong on a drawer floating over the app (Steve 2026-11-21). The card drives the hover itself while it
+        // read wrong on a drawer floating over the app. The card drives the hover itself while it
         // holds the mouse (HotDone).
         internal static Button CloseButton(string tip)
         {
@@ -1467,7 +1467,7 @@ namespace KillerFamily.Controls
         /// A caption wraps between words, but a single word wider than the caption (Russian "администратора", German
         /// "Eingabeaufforderung") would break mid-word. Rather than cut it, the card's captions widen to the longest
         /// word, through the card's CardCaptionWidth resource, and the card grows by the same amount per column, so
-        /// every column stays equal (Steve 2026-11-28, the one exception to "a caption never widens the card").
+        /// every column stays equal (the one exception to "a caption never widens the card").
         /// English cards never hit this and keep the family width.
         /// </summary>
         private static void FitLongestWord(ContextMenu card, IEnumerable<string> captions, int across)
@@ -1710,7 +1710,7 @@ namespace KillerFamily.Controls
             TextOptions.SetTextRenderingMode(flyout, TextRenderingMode.Grayscale);
             var lists = groups.Select(g => g.ToList()).Where(g => g.Count > 0).ToList();
             // The tiles close the card, not the flyout, so picking one ends the whole menu. Four tiles are two rows of
-            // two, never three and a lone one beside two empty spots (Steve 2026-11-29). One or two tiles narrow the flyout
+            // two, never three and a lone one beside two empty spots. One or two tiles narrow the flyout
             // to their own width instead of leaving empty cells beside them.
             int count = lists.Sum(l => l.Count);
             int columns = count == RowOfFour ? 2 : Math.Max(1, Math.Min(count, CardColumns));

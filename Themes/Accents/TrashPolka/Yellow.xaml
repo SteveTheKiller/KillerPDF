@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
-    <!-- Trash Polka family - YELLOW accent overlay. A real yellow, never ochre or gold (Steve 2026-11-23): a dark yellow
+    <!-- Trash Polka family - YELLOW accent overlay. A real yellow, never ochre or gold: a dark yellow
          reads brown, so a selected row is the bright yellow itself with dark text, as on Light and 98SE. -->
     <SolidColorBrush x:Key="PrimaryBrush"        Color="#EED500" po:Freeze="True"/>
     <SolidColorBrush x:Key="PrimaryHoverBrush"   Color="#EED500" po:Freeze="True"/>

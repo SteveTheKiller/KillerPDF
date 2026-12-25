@@ -57,7 +57,7 @@ using FamilyTile = KillerFamily.Controls.CardTile;
 // ToolbarCaptionShedRank order (lowest first), until fits() says the bar fits. ApplyToolbarStyle
 // puts every caption back, so widening the window restores them.
 //
-// THE PICKER is a fixed family card (CardBuilder, Steve 2026-11-19), three tiles across and not
+// THE PICKER is a fixed family card (CardBuilder), three tiles across and not
 // customizable: Small icons, Large icons and Text only, then No text, Text beside and Text under,
 // then the app's own tiles (KillerPDF's Customize, Hide toolbar and tool menu placement) through
 // AddToolbarMenuTiles. The six look tiles stay open on click, so modes can be compared without

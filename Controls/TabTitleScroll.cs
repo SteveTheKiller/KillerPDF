@@ -162,8 +162,8 @@ namespace KillerPDF.Controls
 #if NET48 || WINDOWS
         /// <summary>
         /// For a card header line (CardBuilder.LineScroll): a second after the clip is shown, a cut-off line
-        /// scrolls to its end, holds there, and slides back, so the whole line is read without hovering
-        /// (Steve 2026-11-28). Hovering still scrolls it as a tab title does, and takes over a run in progress.
+        /// scrolls to its end, holds there, and slides back, so the whole line is read without hovering.
+        /// Hovering still scrolls it as a tab title does, and takes over a run in progress.
         /// </summary>
         public static void PlayWhenShown(Border clip)
         {

@@ -12,7 +12,7 @@ namespace KillerFamily.Controls
     /// copyright, which links to thekiller.net. All three are <see cref="FooterLink"/>s with the same hover
     /// and press look. The spacing lives here so no app can drift from it: 12 px after the version and
     /// after the portable link, and 25 px after the copyright, which ends the text 8 px before the corner
-    /// grip's 13 px canvas, set 4 px in from the edge (steve-rules: the same 8 px in every app). The cell
+    /// grip's 13 px canvas, set 4 px in from the edge (the same 8 px in every app). The cell
     /// margin, its padding and the 98SE bevel come from the theme (FooterCellMargin, FooterCornerPadding,
     /// FooterBevel*). The app sets <see cref="VersionText"/>'s text, handles <see cref="VersionClick"/> and
     /// <see cref="PortableClick"/>, and shows <see cref="PortableText"/> when it runs portable.

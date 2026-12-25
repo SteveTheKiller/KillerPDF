@@ -9,7 +9,7 @@ namespace KillerPDF.Controls
     internal enum TrashPolkaLayout { FullSleeve, CornerCluster, Chrome }
 
     /// <summary>
-    /// The Trash Polka motif from Steve's forearm piece, as one frozen drawing on a 340 by 210 canvas: a cluster of
+    /// The Trash Polka motif from a real forearm tattoo, as one frozen drawing on a 340 by 210 canvas: a cluster of
     /// solid black hexagons where some cells are hollow bone rings with a circuit trace ending in a node and some hold
     /// a single accent or bone dot (one cell is filled with the accent), a halftone run of accent dots shrinking in
     /// staggered rows, accent and black ink spatter, faint technical linework, and accent brush slashes. A fixed seed
@@ -28,7 +28,7 @@ namespace KillerPDF.Controls
         private static readonly Color CellEdge = Color.FromRgb(0x3A, 0x3A, 0x3A);
 
         /// <summary>How strongly the chrome panes show their piece: about what showed through 82 percent charcoal in the
-        /// mockup Steve liked, so the panes stay quiet raised cards.</summary>
+        /// mockup, so the panes stay quiet raised cards.</summary>
         internal const double ChromeOpacity = 0.18;
 
         /// <summary>Device-independent pixels per motif unit: the 340 by 210 piece draws 476 by 294.</summary>
@@ -43,8 +43,7 @@ namespace KillerPDF.Controls
         internal static DrawingBrush Compose(Color baseColor, Drawing motif, Rect paneInWindow, Size window, bool anchorRight = false,
             double opacity = 1, double? scale = null)
         {
-            // A fixed, small scale: stretching the piece to cover the window blew every dot and hex up to poster size
-            // (Steve, 2026-11-16: "everything is way too big").
+            // A fixed, small scale: stretching the piece to cover the window blew every dot and hex up to poster size.
             double s = scale ?? MotifScale;
             double left = anchorRight ? window.Width - Width * s : 0;
             var pane = new Rect(0, 0, paneInWindow.Width, paneInWindow.Height);
@@ -81,7 +80,7 @@ namespace KillerPDF.Controls
                 // cluster in the corner where the bars meet the sidebar running down the side, a halftone run along
                 // the top band, spatter down the side and a slash across the top. Each pane paints its own part.
                 // The sidebar carries the circuit block down most of its height and a halftone run below it, with no
-                // spatter (Steve, 2026-11-16: "more hex and dots to the sidebar, not that weird splat").
+                // spatter.
                 canvas.Hexes(6, 6, 3, 11, 8.5, 0.1);
                 canvas.Halftone(3, 150, 5, 6, 10, 4.4, 0.7);
                 canvas.Halftone(46, 4, 26, 2, 11, 3.6, 0.12);
@@ -95,7 +94,7 @@ namespace KillerPDF.Controls
                 // left behind the sidebar, the hex circuit block down the right, spatter and linework between them.
                 canvas.Halftone(0, 0, 10, 20, 11, 4.6, 0.42);
                 canvas.Hexes(228, 12, 6, 10, 13, 0.12);
-                // No spatter anywhere (Steve, 2026-11-16: "the splatters look terrible").
+                // No spatter anywhere.
                 canvas.Linework(292, 178, 30);
                 canvas.Slash("M0,120 L120,60 L130,70 L0,140 Z", 0.6);
                 canvas.Slash("M250,0 L340,0 L340,14 L232,24 Z", 0.5);
@@ -128,7 +127,7 @@ namespace KillerPDF.Controls
                 return this;
             }
 
-            // The mockup's linear congruential sequence, so the app draws what Steve approved.
+            // The mockup's linear congruential sequence, so the app draws the mockup's own picture.
             private double Next()
             {
                 // 64-bit: the product passes int's range and would wrap negative, skipping most hexagons.
@@ -218,7 +217,7 @@ namespace KillerPDF.Controls
                     }
             }
 
-            // A real ink splatter (Steve: "it should look like a real splatter of ink"): one irregular main drop with a
+            // A real ink splatter: one irregular main drop with a
             // lumpy edge, tapered streaks flung out of it that each end in a teardrop, and satellite drops that get
             // smaller and more stretched the farther out they land, all leaning along their direction of flight.
             internal void Spatter(double cx, double cy, int drops, double spread, double largest, bool ink)

@@ -701,7 +701,7 @@
     <sys:Double x:Key="TitleIconSize" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">19</sys:Double>
 
     <!-- 19 in the 20px band, 1 down and (DialogTitleBarPadding) 1 in, so the icon fills the band
-         and sits square in its corner (Steve 2026-11-28: 16 read too small, 18 left room under
+         and sits square in its corner (16 read too small, 18 left room under
          it). The art is flush top-left in every ico frame with 1-2px of clear padding at its
          right and bottom, so a 19px box shows about 1px of band below the art, as above it. -->
     <Thickness x:Key="TitleIconMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,1,4,0</Thickness>

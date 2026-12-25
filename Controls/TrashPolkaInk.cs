@@ -7,9 +7,9 @@ using KillerPDF.Services;
 namespace KillerPDF.Controls
 {
     /// <summary>
-    /// Trash Polka's document-canvas piece, the E7 mockup Steve picked on 2026-11-16: his hexagons (black and accent,
+    /// Trash Polka's document-canvas piece, after the E7 mockup: hexagons (black and accent,
     /// filled and outlined) layered with dry-brush slashes, smeared accent bars, ink splatter with drips, wavy and
-    /// swept halftone and thin linework as one image across the whole canvas, with his tattoo (honeycomb band, circuit
+    /// swept halftone and thin linework as one image across the whole canvas, with a real tattoo (honeycomb band, circuit
     /// traces, gauge ring) leading, plus bubble halos, dot clumps and streak splatter. Drawn to the pane's real
     /// size at 1:1 from a fixed seed, so the same pane size always gives the same piece.
     /// </summary>
@@ -21,13 +21,13 @@ namespace KillerPDF.Controls
         /// <summary>A different seed for the second pane in split view, so the two panes are two pieces.</summary>
         internal const int SplitSeed = 161;
 
-        /// <summary>The piece draws this much larger than its design units (Steve, 2026-11-16: "a bit larger").</summary>
+        /// <summary>The piece draws this much larger than its design units.</summary>
         internal const double Scale = 1.25;
 
         /// <summary>A third seed for the window background and its chrome, a different image from the panes on it.</summary>
         internal const int BackgroundSeed = 162;
 
-        /// <summary>The panes' piece, toned down a little (Steve, 2026-11-16: "lower the opacity of the design a little").</summary>
+        /// <summary>The panes' piece, toned down a little.</summary>
         internal static double PaneOpacity { get; set; } = 0.41;
 
         /// <summary>The background piece sits under the toolbar and sidebar, so it stays faint enough to read them over.</summary>
@@ -48,13 +48,13 @@ namespace KillerPDF.Controls
         /// app can let the user set it and call ThemeMotif.Retune.</summary>
         internal static double PageOpacity { get; set; } = 0.32;
 
-        /// <summary>The rendered view beside the note (ThemeMotif.Preview), set apart from the note (Steve, 2026-11-21:
-        /// the note screen lower, the rendered view a bit more).</summary>
+        /// <summary>The rendered view beside the note (ThemeMotif.Preview), set apart from the note, so each
+        /// can be tuned without the other.</summary>
         internal static double PreviewOpacity { get; set; } = 0.32;
 
         // Every accent-colored mark draws with one of these shared brushes, keyed by its alpha (in 5% steps) and whether
         // it is the darkened shade. Switching accents recolors these few brushes instead of redrawing the pieces, which
-        // took seconds per switch (Steve, 2026-11-16). They stay unfrozen for that, so the pieces are never frozen.
+        // took seconds per switch. They stay unfrozen for that, so the pieces are never frozen.
         private static readonly Dictionary<(int Alpha, bool Dark), SolidColorBrush> AccentBrushes = [];
         private static Color _accent;
 
@@ -156,8 +156,8 @@ namespace KillerPDF.Controls
                 double right = area.Right, top = area.Top, bottom = area.Bottom, left = area.Left;
                 // Back layer: a faint ground so no part of the canvas is bare.
                 dc.PushOpacity(0.35);
-                // One continuous image across the whole canvas, behind the page too (Steve, 2026-11-16: "a large image
-                // that continues throughout a full screen"), so every layer spreads over the full width.
+                // One continuous image across the whole canvas, behind the page too, so every layer
+                // spreads over the full width.
                 int across = Math.Max(3, (int)(area.Width / 300));
                 for (int i = 0; i < across * 3; i++)
                 {
@@ -241,7 +241,7 @@ namespace KillerPDF.Controls
                 HalftoneArc(new Point(s.X + 20, s.Y + 120), 70, 120, 20, 140, Black);
                 Splatter(new Point(s.X + 90, s.Y + 170), 30, accent);
                 dc.DrawEllipse(null, new Pen(B(Black, 0.85), 1.4), s, 120, 112);
-                // Steve's own tattoo on top of everything: the honeycomb band with its gauge ring, big enough to lead,
+                // The tattoo on top of everything: the honeycomb band with its gauge ring, big enough to lead,
                 // one across the center behind the page and one down the right.
                 var t1 = new Point(left + area.Width * 0.38, top + area.Height * 0.18);
                 BubbleHalo(new Point(t1.X + 180, t1.Y + 260), 300);
@@ -262,7 +262,7 @@ namespace KillerPDF.Controls
                 }
             }
 
-            // ---- Steve's tattoo ---------------------------------------------------------------------------------------
+            // ---- The tattoo -------------------------------------------------------------------------------------------
 
             /// <summary>
             /// The tattoo itself: a gauge ring at the top, then a diagonal band of solid ink hexes with thin gaps, cell

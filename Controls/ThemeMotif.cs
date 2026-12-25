@@ -836,7 +836,7 @@ namespace KillerPDF.Controls
             // Every part carries a full ink piece (TrashPolkaInk): the document canvas and the split pane their own, the
             // window background and its chrome (title bar, toolbar, sidebar, frame) a third one, so the raised panes never
             // continue the background's image. Each is drawn ONCE at screen size and pinned to the window, so resizing
-            // only shows more or less of the same image (Steve, 2026-11-16: "the images scrunch up and change").
+            // only shows more or less of the same image, and never squeezes or changes it.
             // An accent switch only recolors the shared accent brushes; the pieces are redrawn only for a new screen size.
             Drawing piece;
             if (layers is not null && !(RasterPieces.TryGetValue(layers, out var state) && state.Failed))

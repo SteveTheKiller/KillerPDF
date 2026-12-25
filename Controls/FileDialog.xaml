@@ -497,7 +497,7 @@
 
             <!-- Main: quick places on the left, folder contents on the right. The panes sit 8 px
                  from the card's sides and from each other; the rows around them sit 16 in, as
-                 dialog content does. The 4 px window gutter looked cramped here (Steve 2026-11-26). -->
+                 dialog content does. The 4 px window gutter looked cramped here. -->
             <Grid Grid.Row="3" Margin="8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="170"/>
@@ -655,8 +655,8 @@
                     <!-- The places list's scroll cues: the family scroll shadow (ScrollTopCue and
                          ScrollBottomCue), shown only while there is more past that edge and ramped in
                          by SyncPlacesEdgeFades. They used to be a band of the flat pane color, which on
-                         Trash Polka covered the ink and read as a dead chin under the list (Steve
-                         2026-11-26). The shadow runs under the scrollbar to the pane's edges. -->
+                         Trash Polka covered the ink and read as a dead chin under the list.
+                         The shadow runs under the scrollbar to the pane's edges. -->
                     <Border x:Name="PlacesFadeTop" Grid.Row="2" Height="24" Opacity="0"
                             VerticalAlignment="Top" IsHitTestVisible="False">
                         <Border Style="{StaticResource ScrollTopCue}" Height="24"

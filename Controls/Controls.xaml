@@ -1231,7 +1231,7 @@
                         <!-- Grain goes over the row's background and under its words and icons.
                              The popup's own grain sits under the rows, so a resting (transparent)
                              row shows it; this one only appears on a highlighted row, laid over the
-                             solid hover fill so that row keeps the texture (steve-rules, menu grain). -->
+                             solid hover fill so that row keeps the texture. -->
                         <Border x:Name="RowGrain" IsHitTestVisible="False" Visibility="Collapsed"
                                 CornerRadius="{DynamicResource ControlCornerRadius}"
                                 Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
