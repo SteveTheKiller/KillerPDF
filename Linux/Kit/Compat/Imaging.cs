@@ -20,7 +20,7 @@ namespace System.Windows.Media.Imaging
         public object[] Frames { get; private init; } = [];
         public static BitmapDecoder Create(Uri file, BitmapCreateOptions create, BitmapCacheOption cache) => new() { Frames = [file] };
         /// <summary>A stream holds a picture to read, so its frames are real pictures (Pictures.cs).</summary>
-        public static PictureDecoder Create(Stream stream, BitmapCreateOptions create, BitmapCacheOption cache) => PictureDecoder.For(BitmapFrame.ReadAll(stream), cache);
+        public static PictureDecoder Create(Stream stream, BitmapCreateOptions create, BitmapCacheOption cache) => PictureDecoder.For(BitmapFrame.ReadAll(stream), create, cache);
     }
     public enum PngInterlaceOption { Off }
     [Flags] public enum BitmapCreateOptions { None = 0, IgnoreImageCache = 1, PreservePixelFormat = 2, DelayCreation = 4, IgnoreColorProfile = 8 }
@@ -39,13 +39,19 @@ namespace System.Windows.Media.Imaging
         public void EndInit()
         {
             // The whole file is read before EndInit returns, as WPF's OnLoad does, so the caller may close its stream.
-            var file = new MemoryStream(StreamSource is { } stream ? BitmapFrame.ReadAll(stream) : File.ReadAllBytes(UriSource!.LocalPath));
-            _bitmap = new(file);
+            byte[] bytes = StreamSource is { } stream ? BitmapFrame.ReadAll(stream) : File.ReadAllBytes(UriSource!.LocalPath);
+            var file = new MemoryStream(bytes);
+            var converted = PictureColors.InSrgb(bytes, CreateOptions);
+            _bitmap = converted ?? new(file);
             int width = _bitmap.PixelSize.Width, height = _bitmap.PixelSize.Height;
-            if (DecodePixelWidth > 0 && width > DecodePixelWidth)
-            { file.Position = 0; _bitmap.Dispose(); _bitmap = Avalonia.Media.Imaging.Bitmap.DecodeToWidth(file, DecodePixelWidth); }
-            else if (DecodePixelWidth <= 0 && DecodePixelHeight > 0 && height > DecodePixelHeight)
-            { file.Position = 0; _bitmap.Dispose(); _bitmap = Avalonia.Media.Imaging.Bitmap.DecodeToHeight(file, DecodePixelHeight); }
+            bool wide = DecodePixelWidth > 0 && width > DecodePixelWidth, high = DecodePixelWidth <= 0 && DecodePixelHeight > 0 && height > DecodePixelHeight;
+            if (!wide && !high) return;
+            using var whole = _bitmap;
+            file.Position = 0;
+            // One whose colors were converted is in hand already, so it is made smaller instead of read again.
+            _bitmap = converted != null ? converted.CreateScaledBitmap(wide ? new PixelSize(DecodePixelWidth, Math.Max(1, (int)((long)height * DecodePixelWidth / width)))
+                    : new PixelSize(Math.Max(1, (int)((long)width * DecodePixelHeight / height)), DecodePixelHeight), Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality)
+                : wide ? Avalonia.Media.Imaging.Bitmap.DecodeToWidth(file, DecodePixelWidth) : Avalonia.Media.Imaging.Bitmap.DecodeToHeight(file, DecodePixelHeight);
         }
         public void Freeze() { }
         public bool IsFrozen => true;

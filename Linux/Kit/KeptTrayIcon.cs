@@ -15,9 +15,11 @@ namespace KillerFamily.Shell;
 /// <param name="openGlyph">The Killer Icons glyph beside the Open row, the one its tile has on the Windows tray card. Null for no picture.</param>
 /// <param name="exitGlyph">The glyph beside the Exit row.</param>
 /// <param name="rowGlyphs">The app's own rows' glyphs, by index. Each is asked again whenever the rows are, so Record can become Stop.</param>
+/// <param name="tip">The icon's tooltip, asked again whenever the rows are. Null for the app's name.</param>
+/// <param name="click">What a click on the icon itself does, or null to open the app.</param>
 internal sealed class KeptTrayIcon(string appName, Uri picture, Action open, Action exit, IReadOnlyList<(Func<string> Text, Action Run)>? rows = null,
     Func<int, bool>? enabled = null, Func<string?>? openKeys = null, IReadOnlyList<Func<string?>?>? rowKeys = null,
-    string? openGlyph = null, string? exitGlyph = null, IReadOnlyList<Func<string?>?>? rowGlyphs = null)
+    string? openGlyph = null, string? exitGlyph = null, IReadOnlyList<Func<string?>?>? rowGlyphs = null, Func<string>? tip = null, Action? click = null)
 {
     private TrayIcon? _icon;
     private readonly IReadOnlyList<(Func<string> Text, Action Run)> _rows = rows ?? [];
@@ -57,8 +59,10 @@ internal sealed class KeptTrayIcon(string appName, Uri picture, Action open, Act
         try
         {
             string[] texts = [openText, .. _rows.Select(r => r.Text()), exitText];
+            string said = tip?.Invoke() ?? appName;
             if (_icon != null)
             {
+                _icon.ToolTipText = said;
                 if (_icon.Menu is { } shown)
                     foreach (var (i, row) in shown.Items.OfType<NativeMenuItem>().Index())
                     {
@@ -84,8 +88,8 @@ internal sealed class KeptTrayIcon(string appName, Uri picture, Action open, Act
                 menu.Items.Add(row);
             }
             using var file = AssetLoader.Open(picture);
-            _icon = new TrayIcon { Icon = new WindowIcon(file), ToolTipText = appName, Menu = menu };
-            _icon.Clicked += (_, _) => open();
+            _icon = new TrayIcon { Icon = new WindowIcon(file), ToolTipText = said, Menu = menu };
+            _icon.Clicked += (_, _) => (click ?? open)();
             TrayIcon.SetIcons(Application.Current!, [_icon]);   // it reaches the desktop only as the application's own icon
             return true;
         }

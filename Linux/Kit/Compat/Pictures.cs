@@ -326,11 +326,12 @@ namespace System.Windows.Media.Imaging
     public sealed class BitmapFrame
     {
         private readonly byte[]? _file;
+        private readonly BitmapCreateOptions _create;
         private AvBitmap? _picture;
 
-        private BitmapFrame(byte[] file, BitmapCacheOption cache)
+        private BitmapFrame(byte[] file, BitmapCreateOptions create, BitmapCacheOption cache)
         {
-            _file = file;
+            (_file, _create) = (file, create);
             var header = PictureHeader.Read(file);
             Format = header.Format;
             Metadata = header.Orientation is { } turn ? new BitmapMetadata(turn) : null;
@@ -352,7 +353,7 @@ namespace System.Windows.Media.Imaging
             get
             {
                 if (_picture != null) return _picture;
-                using var decoded = new AvBitmap(new MemoryStream(_file!));
+                using var decoded = PictureColors.InSrgb(_file!, _create) ?? new AvBitmap(new MemoryStream(_file!));
                 _picture = new FormatConvertedBitmap(decoded, Format, null, 0);
                 PixelWidth = _picture.PixelSize.Width;
                 PixelHeight = _picture.PixelSize.Height;
@@ -376,9 +377,9 @@ namespace System.Windows.Media.Imaging
         public static implicit operator AvBitmap(BitmapFrame frame) => frame.Picture;
 
         public static BitmapFrame Create(AvBitmap picture) => new(picture);
-        public static BitmapFrame Create(Stream stream, BitmapCreateOptions create, BitmapCacheOption cache) => new(ReadAll(stream), cache);
-        public static BitmapFrame Create(Uri file, BitmapCreateOptions create, BitmapCacheOption cache) => new(File.ReadAllBytes(file.LocalPath), cache);
-        internal static BitmapFrame FromFile(byte[] file, BitmapCacheOption cache) => new(file, cache);
+        public static BitmapFrame Create(Stream stream, BitmapCreateOptions create, BitmapCacheOption cache) => new(ReadAll(stream), create, cache);
+        public static BitmapFrame Create(Uri file, BitmapCreateOptions create, BitmapCacheOption cache) => new(File.ReadAllBytes(file.LocalPath), create, cache);
+        internal static BitmapFrame FromFile(byte[] file, BitmapCreateOptions create, BitmapCacheOption cache) => new(file, create, cache);
 
         internal static byte[] ReadAll(Stream stream)
         {
@@ -388,6 +389,52 @@ namespace System.Windows.Media.Imaging
             stream.CopyTo(copy);
             return copy.ToArray();
         }
+    }
+
+    /// <summary>A picture file can name a color profile, as a phone's wide-gamut photo does. WPF turns its colors into sRGB as it
+    /// decodes, unless it is told to ignore the profile. Avalonia never looks at it, and the colors would come out dull.</summary>
+    internal static class PictureColors
+    {
+        /// <summary>The picture in sRGB, or null when Avalonia's decoder shows the right colors: it has no other profile, one that
+        /// can't be read, or the caller wants them as they are. A TIFF, which that decoder can't read, always comes from here.</summary>
+        internal static AvBitmap? InSrgb(byte[] file, BitmapCreateOptions create)
+        {
+            bool stay = (create & BitmapCreateOptions.IgnoreColorProfile) != 0;
+            if (TiffReader.Is(file)) return Tiff(file, stay);
+            if (stay) return null;
+            using var data = SkiaSharp.SKData.CreateCopy(file);
+            using var codec = SkiaSharp.SKCodec.Create(data);
+            if (codec?.Info is not { ColorSpace: { IsSrgb: false } } stored) return null;
+            bool solid = stored.AlphaType == SkiaSharp.SKAlphaType.Opaque;
+            using var srgb = SkiaSharp.SKColorSpace.CreateSrgb();
+            var info = new SkiaSharp.SKImageInfo(stored.Width, stored.Height, SkiaSharp.SKColorType.Bgra8888,
+                solid ? SkiaSharp.SKAlphaType.Opaque : SkiaSharp.SKAlphaType.Premul, srgb);
+            using var pixels = new SkiaSharp.SKBitmap(info);
+            // A file that was cut short still shows what there is of it, as Avalonia's own decoder does.
+            if (codec.GetPixels(info, pixels.GetPixels()) is not (SkiaSharp.SKCodecResult.Success or SkiaSharp.SKCodecResult.IncompleteInput)) return null;
+            return Made(pixels);
+        }
+
+        private static AvBitmap? Tiff(byte[] file, bool stay)
+        {
+            if (TiffReader.Read(file) is not { } picture) return null;
+            using var srgb = SkiaSharp.SKColorSpace.CreateSrgb();
+            using var profile = stay || picture.Profile == null ? null : SkiaSharp.SKColorSpace.CreateIcc(picture.Profile);
+            var stored = new SkiaSharp.SKImageInfo(picture.Width, picture.Height, SkiaSharp.SKColorType.Bgra8888,
+                picture.Solid ? SkiaSharp.SKAlphaType.Opaque : SkiaSharp.SKAlphaType.Unpremul, profile ?? srgb);
+            using var pixels = new SkiaSharp.SKBitmap(stored.WithAlphaType(picture.Solid ? SkiaSharp.SKAlphaType.Opaque : SkiaSharp.SKAlphaType.Premul).WithColorSpace(srgb));
+            var pin = GCHandle.Alloc(picture.Bgra, GCHandleType.Pinned);
+            try
+            {
+                using var from = new SkiaSharp.SKPixmap(stored, pin.AddrOfPinnedObject(), stored.RowBytes);
+                return from.ReadPixels(pixels.Info, pixels.GetPixels(), pixels.RowBytes) ? Made(pixels) : null;
+            }
+            finally { pin.Free(); }
+        }
+
+        private static AvBitmap Made(SkiaSharp.SKBitmap pixels) =>
+            new(AvFormat.Bgra8888, pixels.AlphaType == SkiaSharp.SKAlphaType.Opaque ? AvAlpha.Opaque : AvAlpha.Premul, pixels.GetPixels(),
+                new PixelSize(pixels.Width, pixels.Height), new Vector(96, 96), pixels.RowBytes);
     }
 
     /// <summary>The EXIF tags a JPEG or TIFF states, read by WPF's query names: "/app1/ifd/{ushort=N}"
@@ -408,9 +455,9 @@ namespace System.Windows.Media.Imaging
         private protected PictureDecoder(BitmapFrame frame) => Frames = [frame];
         public IReadOnlyList<BitmapFrame> Frames { get; }
 
-        internal static PictureDecoder For(byte[] file, BitmapCacheOption cache)
+        internal static PictureDecoder For(byte[] file, BitmapCreateOptions create, BitmapCacheOption cache)
         {
-            var frame = BitmapFrame.FromFile(file, cache);
+            var frame = BitmapFrame.FromFile(file, create, cache);
             return file switch
             {
                 [0x89, (byte)'P', (byte)'N', (byte)'G', ..] => new PngBitmapDecoder(frame),
@@ -450,8 +497,11 @@ namespace System.Windows.Media.Imaging
                     return new(f[6] | f[7] << 8, f[8] | f[9] << 8, PixelFormats.Bgra32, null);
                 if (f.Length > 26 && f[0] == 'B' && f[1] == 'M')
                     return new(BitConverter.ToInt32(f, 18), Math.Abs(BitConverter.ToInt32(f, 22)), f[28] == 32 ? PixelFormats.Bgra32 : PixelFormats.Bgr32, null);
-                if (f.Length > 8 && (f[0] == 'I' && f[1] == 'I' || f[0] == 'M' && f[1] == 'M'))
-                    return new(0, 0, PixelFormats.Bgra32, ExifOrientation(f, 0, f.Length));
+                if (TiffReader.Is(f))
+                {
+                    var (width, height) = TiffReader.Size(f);
+                    return new(width, height, PixelFormats.Bgra32, ExifOrientation(f, 0, f.Length));
+                }
             }
             catch (IndexOutOfRangeException) { }
             catch (ArgumentException) { }

@@ -50,13 +50,29 @@ namespace KillerFamily.Deployment
             {
                 string entry = Entry(appName);
                 if (!enabled) { File.Delete(entry); return true; }
-                // Inside the quotes of an Exec line these four are escaped, and the file format takes each backslash twice; % starts a field.
-                string exe = string.Concat(Program().Select(c => c switch { '\\' => @"\\\\", '"' or '`' or '$' => @"\\" + c, '%' => "%%", _ => c.ToString() }));
                 Directory.CreateDirectory(Path.GetDirectoryName(entry)!);
-                File.WriteAllText(entry, $"[Desktop Entry]\nType=Application\nName={appName}\nExec=\"{exe}\" {arguments}\nIcon={IconName ?? appName.ToLowerInvariant()}\nTerminal=false\n");
+                File.WriteAllText(entry, $"[Desktop Entry]\nType=Application\nName={appName}\n{Exec(arguments)}\nIcon={IconName ?? appName.ToLowerInvariant()}\nTerminal=false\n");
                 return true;
             }
             catch { return false; }
+        }
+        // Inside the quotes of an Exec line these four are escaped, and the file format takes each backslash twice; % starts a field.
+        private static string Exec(string arguments) =>
+            $"Exec=\"{string.Concat(Program().Select(c => c switch { '\\' => @"\\\\", '"' or '`' or '$' => @"\\" + c, '%' => "%%", _ => c.ToString() }))}\" {arguments}";
+        /// <summary>When the app starts at login, points the entry at the copy that is running now, so it follows an AppImage or a
+        /// folder that was moved. The entry's other lines stay, and one the desktop switched off is left alone.</summary>
+        internal static void Refresh(string appName, string arguments = MinimizedArgument)
+        {
+            try
+            {
+                if (!IsEnabled(appName)) return;
+                string[] lines = File.ReadAllLines(Entry(appName));
+                int at = Array.FindIndex(lines, line => line.StartsWith("Exec=", StringComparison.Ordinal));
+                if (at < 0 || lines[at] == Exec(arguments)) return;
+                lines[at] = Exec(arguments);
+                File.WriteAllLines(Entry(appName), lines);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }   // the old entry still starts something or nothing
         }
     }
 }
