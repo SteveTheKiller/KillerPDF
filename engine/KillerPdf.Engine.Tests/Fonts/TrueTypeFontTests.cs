@@ -445,7 +445,7 @@ public sealed class TrueTypeFontTests
     internal static byte[] BuildTestFont(
         bool format12, ushort embeddingFlags = 0, bool includeOutlines = false,
         bool cffOutlines = false, byte[]? cmap = null, bool includeCompound = false,
-        bool symbolCmap = false, byte[]? post = null)
+        bool symbolCmap = false, byte[]? post = null, byte[]? cff = null)
     {
         int glyphCount = includeCompound ? 3 : 2;
         var tables = new Dictionary<string, byte[]>
@@ -475,7 +475,7 @@ public sealed class TrueTypeFontTests
             ["name"] = NameTable()
         };
         if (cffOutlines)
-            tables["CFF "] = [1, 0, 4, 1];
+            tables["CFF "] = cff ?? [1, 0, 4, 1];
         if (post is not null)
             tables["post"] = post;
         if (embeddingFlags != 0)

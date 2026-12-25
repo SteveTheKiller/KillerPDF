@@ -37,6 +37,10 @@ public sealed class PdfCffGlyphReader
     public int FindGlyph(string name) => _names.GetValueOrDefault(name, -1);
     /// <summary>Finds a CID-keyed glyph, returning -1 when absent.</summary>
     public int FindCid(uint cid) => _cids.GetValueOrDefault(cid, -1);
+    /// <summary>True when the font numbers its glyphs instead of naming them.</summary>
+    internal bool IsCidKeyed => _cid;
+    /// <summary>Gets the number of a glyph in a CID-keyed font.</summary>
+    internal int CidOf(int glyph) => glyph < _charset.Length ? _charset[glyph] : 0;
     /// <summary>Finds a name-keyed glyph by its Unicode scalar, returning -1 when absent.</summary>
     public int FindUnicode(int scalar) => _unicode.GetValueOrDefault(scalar, -1);
     /// <summary>Gets the number of glyph programs.</summary>

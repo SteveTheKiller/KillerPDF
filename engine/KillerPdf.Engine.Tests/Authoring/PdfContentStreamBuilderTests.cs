@@ -477,6 +477,33 @@ public sealed class PdfContentStreamBuilderTests
         Assert.Equal(embedded.FontData.ToArray(), PdfStreamDecoder.Decode(fontFile));
     }
 
+    // Chinese and Japanese fonts can number their letters apart from the glyphs' places, and a PDF asks for the number.
+    // Only the bare CFF table goes in: Poppler and other readers look in a whole OpenType file by place.
+    [Fact]
+    public void ANumberedCffFontIsAskedForALetterByItsNumber()
+    {
+        byte[] cff = PdfCffGlyphReaderTests.BuildCid((42, [14]));
+        TrueTypeFont font = TrueTypeFont.Load(TrueTypeFontTests.BuildTestFont(format12: false, cffOutlines: true, cff: cff));
+        var content = new PdfContentStreamBuilder().BeginText().SetFont(font, 12).ShowUnicodeText("A").EndText();
+        PdfDocument document = PdfDocument.Open(new PdfDocumentBuilder().AddPage(100, 100, content).Build());
+
+        PdfDictionary page = Resolved<PdfDictionary>(Resolved<PdfArray>(Resolved<PdfDictionary>(
+            Resolved<PdfDictionary>(document.Trailer[Name("Root")])[Name("Pages")])[Name("Kids")])[0]);
+        PdfDictionary type0 = Resolved<PdfDictionary>(Resolved<PdfDictionary>(
+            Resolved<PdfDictionary>(page[Name("Resources")])[Name("Font")])[Name("F1")]);
+        PdfDictionary cidFont = Resolved<PdfDictionary>(Resolved<PdfArray>(type0[Name("DescendantFonts")])[0]);
+        PdfStream program = Resolved<PdfStream>(Resolved<PdfDictionary>(cidFont[Name("FontDescriptor")])[Name("FontFile3")]);
+
+        Assert.Equal("CIDFontType0C", Resolved<PdfName>(program.Dictionary[Name("Subtype")]).ValueAsLatin1());
+        Assert.Equal(cff, PdfStreamDecoder.Decode(program));
+        Assert.Equal(1, font.GetGlyphId('A'));
+        Assert.Equal(42, Resolved<PdfInteger>(Resolved<PdfArray>(cidFont[Name("W")])[0]).Value);
+        Assert.Contains("> 42\n", Encoding.ASCII.GetString(PdfStreamDecoder.Decode(Resolved<PdfStream>(type0[Name("Encoding")]))));
+
+        T Resolved<T>(PdfObject value) where T : PdfObject =>
+            Assert.IsType<T>(value is PdfIndirectReference reference ? document.Resolve(reference) : value);
+    }
+
     [Fact]
     public void SetFont_RejectsRestrictedTrueTypeEmbedding()
     {

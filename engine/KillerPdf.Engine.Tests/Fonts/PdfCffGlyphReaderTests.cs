@@ -288,6 +288,21 @@ public sealed class PdfCffGlyphReaderTests
         return [1, 0, 4, 4, .. name, .. Index(dict), 0, 0, 0, 0, .. charset,
             .. charstrings, 141, 19, 0, 0];
     }
+    // Builds a CFF whose glyphs have numbers instead of names, as Chinese and Japanese fonts do.
+    internal static byte[] BuildCid(params (int Cid, byte[] Program)[] glyphs)
+    {
+        byte[] name = Index("CIDExample"u8.ToArray());
+        byte[] charset = [0, .. glyphs.SelectMany(glyph => new byte[] { (byte)(glyph.Cid >> 8), (byte)glyph.Cid })];
+        byte[] fdSelect = [0, .. new byte[glyphs.Length + 1]];
+        byte[] fdArray = Index([.. Numbers(0), 3]);   // one part, with a family name
+        int charsetOffset = 4 + name.Length + Index(new byte[31]).Length + 4;
+        int fdSelectOffset = charsetOffset + charset.Length;
+        int fdArrayOffset = fdSelectOffset + fdSelect.Length;
+        byte[] top = [139, 139, 139, 12, 30, .. Offset(charsetOffset), 15, .. Offset(fdArrayOffset + fdArray.Length), 17,
+            .. Offset(fdArrayOffset), 12, 36, .. Offset(fdSelectOffset), 12, 37];
+        return [1, 0, 4, 4, .. name, .. Index(top), 0, 0, 0, 0,
+            .. charset, .. fdSelect, .. fdArray, .. Index([[14], .. glyphs.Select(glyph => glyph.Program)])];
+    }
     // Builds a name-keyed CFF with a custom Encoding table, as TeX Type1C subsets carry.
     internal static byte[] BuildEncoded(string[] strings, byte[] encoding,
         params (int Sid, byte[] Program)[] glyphs)

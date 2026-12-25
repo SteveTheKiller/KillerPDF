@@ -17,6 +17,12 @@ internal static class PdfEmbeddedTrueTypeFontFactory
     {
         byte[] fontProgram = font.FontData.ToArray();
         bool subset = false;
+        // A CID-keyed font, such as a Chinese one, is asked for a letter by its number, which isn't always the glyph's place.
+        // It goes in as the bare CFF table, because other readers look in a whole OpenType file by place.
+        PdfCffGlyphReader? numbered = font.HasCffOutlines && PdfCffGlyphReader.TryRead(font.FontData) is { IsCidKeyed: true } cff ? cff : null;
+        if (numbered is not null && font.TryGetTableRange("CFF ", out int cffOffset, out int cffLength))
+            fontProgram = fontProgram.AsSpan(cffOffset, cffLength).ToArray();
+        int CidOf(ushort glyph) => numbered?.CidOf(glyph) ?? glyph;
         if (!font.HasCffOutlines && font.SubsettingAllowed && mappings.Count > 0)
         {
             try
@@ -34,7 +40,7 @@ internal static class PdfEmbeddedTrueTypeFontFactory
             baseName = $"{TrueTypeSubsetter.Prefix(font.FontData.ToArray(), mappings.Values.Select(mapping => mapping.Glyph))}+{baseName}";
         PdfName baseFont = Name(baseName);
         PdfDictionary fontFileDictionary = font.HasCffOutlines
-            ? Dictionary(("Subtype", Name("OpenType")), ("Filter", Name("FlateDecode")))
+            ? Dictionary(("Subtype", Name(numbered is null ? "OpenType" : "CIDFontType0C")), ("Filter", Name("FlateDecode")))
             : Dictionary(("Length1", new PdfInteger(fontProgram.Length)),
                 ("Filter", Name("FlateDecode")));
         var fontFile = new PdfStream(fontFileDictionary, Compress(fontProgram));
@@ -60,9 +66,9 @@ internal static class PdfEmbeddedTrueTypeFontFactory
         PdfDictionary descriptor = Dictionary([.. descriptorEntries]);
 
         var widths = new List<PdfObject>();
-        foreach (ushort glyph in mappings.Values.Select(mapping => mapping.Glyph).Distinct().Order())
+        foreach (ushort glyph in mappings.Values.Select(mapping => mapping.Glyph).Distinct().OrderBy(CidOf))
         {
-            widths.Add(new PdfInteger(glyph));
+            widths.Add(new PdfInteger(CidOf(glyph)));
             widths.Add(new PdfArray([Number(font.GetAdvanceWidth(glyph) * 1000d / font.UnitsPerEm)]));
         }
         var cidEntries = new List<(string Name, PdfObject Value)>
@@ -87,8 +93,8 @@ internal static class PdfEmbeddedTrueTypeFontFactory
             ("CIDSystemInfo", Dictionary(
                 ("Registry", Latin1String("Adobe")), ("Ordering", Latin1String("Identity")),
                 ("Supplement", new PdfInteger(0)))),
-            ("Filter", Name("FlateDecode"))), Compress(BuildEncodingMap(mappings)));
-        PdfObject type0Encoding = mappings.All(mapping => mapping.Key == mapping.Value.Glyph)
+            ("Filter", Name("FlateDecode"))), Compress(BuildEncodingMap(mappings, CidOf)));
+        PdfObject type0Encoding = mappings.All(mapping => mapping.Key == CidOf(mapping.Value.Glyph))
             ? Name("Identity-H") : encodingReference;
         PdfDictionary type0 = Dictionary(
             ("Type", Name("Font")), ("Subtype", Name("Type0")),
@@ -123,7 +129,7 @@ internal static class PdfEmbeddedTrueTypeFontFactory
     }
 
     private static byte[] BuildEncodingMap(
-        IReadOnlyDictionary<ushort, EmbeddedCharacterMapping> mappings)
+        IReadOnlyDictionary<ushort, EmbeddedCharacterMapping> mappings, Func<ushort, int> cidOf)
     {
         var text = new StringBuilder(
             "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n" +
@@ -135,7 +141,7 @@ internal static class PdfEmbeddedTrueTypeFontFactory
             text.Append(chunk.Length).Append(" begincidchar\n");
             foreach ((ushort code, EmbeddedCharacterMapping mapping) in chunk)
                 text.Append('<').Append(code.ToString("X4", CultureInfo.InvariantCulture))
-                    .Append("> ").Append(mapping.Glyph).Append('\n');
+                    .Append("> ").Append(cidOf(mapping.Glyph)).Append('\n');
             text.Append("endcidchar\n");
         }
         text.Append("endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n");
