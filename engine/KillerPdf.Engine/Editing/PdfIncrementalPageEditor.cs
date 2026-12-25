@@ -10888,9 +10888,7 @@ public sealed class PdfIncrementalPageEditor
                         $"{description} entry /Name") is not PdfString)
                     throw new InvalidOperationException(
                         $"{description} entry /Name is not a string.");
-                if (group.TryGetValue(Name("Usage"), out PdfObject? usage))
-                    ValidateOptionalContentUsage(document, usage,
-                        $"{description} entry /Usage");
+                // /Usage only advises when to show the layer. It goes along unchecked, as the page reader treats it.
                 if (!group.TryGetValue(Name("Intent"), out PdfObject? intent)) continue;
                 PdfObject resolvedIntent = ResolveCatalogValue(
                     document, intent, $"{description} entry /Intent");
@@ -14312,10 +14310,6 @@ public sealed class PdfIncrementalPageEditor
                 throw new InvalidOperationException($"{description} OCG has no string /Name.");
             if (property.TryGetValue(Name("Intent"), out PdfObject? intent))
                 ValidateNameOrNameArray(intent, "Intent");
-            if (property.TryGetValue(Name("Usage"), out PdfObject? usage)
-                )
-                ValidateOptionalContentUsage(document, usage,
-                    $"{description} OCG /Usage");
             return;
         }
         if (type != "OCMD") return;
@@ -14380,126 +14374,6 @@ public sealed class PdfIncrementalPageEditor
                     ?? throw new InvalidOperationException($"{description} OCMD /VE operand is not an OCG or expression."),
                     $"{description} OCMD /VE operand");
             }
-        }
-    }
-
-    private static void ValidateOptionalContentUsage(
-        PdfDocument document, PdfObject value, string description)
-    {
-        PdfObject Resolve(PdfObject item) => ResolveCatalogValue(
-            document, item, description);
-        PdfDictionary usage = Resolve(value) as PdfDictionary
-            ?? throw new InvalidOperationException($"{description} is not a dictionary.");
-        foreach (var entry in usage)
-        {
-            string category = entry.Key.ValueAsLatin1();
-            PdfDictionary criteria = Resolve(entry.Value) as PdfDictionary
-                ?? throw new InvalidOperationException(
-                    $"{description} /{category} entry is not a dictionary.");
-            switch (category)
-            {
-                case "CreatorInfo":
-                    RequireString(criteria, "Creator", category);
-                    RequireName(criteria, "Subtype", category);
-                    break;
-                case "Language":
-                    RequireString(criteria, "Lang", category);
-                    ValidateOnOff(criteria, "Preferred", category);
-                    break;
-                case "Export":
-                    ValidateOnOff(criteria, "ExportState", category, required: true);
-                    break;
-                case "Print":
-                    if (criteria.ContainsKey(Name("Subtype")))
-                        RequireName(criteria, "Subtype", category);
-                    ValidateOnOff(criteria, "PrintState", category, required: true);
-                    break;
-                case "View":
-                    ValidateOnOff(criteria, "ViewState", category, required: true);
-                    break;
-                case "Zoom":
-                    ValidateOptionalNumber(criteria, "min", category);
-                    ValidateOptionalNumber(criteria, "max", category);
-                    if (TryGetNumber(criteria, "min", out double minimum)
-                        && TryGetNumber(criteria, "max", out double maximum)
-                        && minimum > maximum)
-                        throw new InvalidOperationException(
-                            $"{description} /Zoom minimum exceeds its maximum.");
-                    break;
-                case "User":
-                    string userType = RequireName(criteria, "Type", category);
-                    if (userType is not ("Ind" or "Ttl" or "Org"))
-                        throw new InvalidOperationException(
-                            $"{description} /User /Type value /{userType} is not defined.");
-                    if (!criteria.TryGetValue(Name("Name"), out PdfObject? userNames))
-                        throw new InvalidOperationException(
-                            $"{description} /User has no /Name value.");
-                    PdfObject resolvedNames = Resolve(userNames);
-                    if (resolvedNames is not PdfString
-                        && (resolvedNames is not PdfArray names || names.Count == 0
-                            || names.Any(item => Resolve(item) is not PdfString)))
-                        throw new InvalidOperationException(
-                            $"{description} /User /Name is not a string or nonempty string array.");
-                    break;
-                case "PageElement":
-                    RequireName(criteria, "Subtype", category);
-                    break;
-            }
-        }
-
-        string RequireName(PdfDictionary dictionary, string key, string category)
-        {
-            if (!dictionary.TryGetValue(Name(key), out PdfObject? item)
-                || Resolve(item) is not PdfName name)
-                throw new InvalidOperationException(
-                    $"{description} /{category} has no name /{key} value.");
-            return name.ValueAsLatin1();
-        }
-        void RequireString(PdfDictionary dictionary, string key, string category)
-        {
-            if (!dictionary.TryGetValue(Name(key), out PdfObject? item)
-                || Resolve(item) is not PdfString)
-                throw new InvalidOperationException(
-                    $"{description} /{category} has no string /{key} value.");
-        }
-        void ValidateOnOff(
-            PdfDictionary dictionary, string key, string category, bool required = false)
-        {
-            if (!dictionary.TryGetValue(Name(key), out PdfObject? item))
-            {
-                if (required)
-                    throw new InvalidOperationException(
-                        $"{description} /{category} has no /{key} value.");
-                return;
-            }
-            string state = (Resolve(item) as PdfName)?.ValueAsLatin1()
-                ?? throw new InvalidOperationException(
-                    $"{description} /{category} /{key} value is not a name.");
-            if (state is not ("ON" or "OFF"))
-                throw new InvalidOperationException(
-                    $"{description} /{category} /{key} value /{state} is not defined.");
-        }
-        void ValidateOptionalNumber(PdfDictionary dictionary, string key, string category)
-        {
-            if (dictionary.TryGetValue(Name(key), out PdfObject? item)
-                && (!TryUsageNumber(Resolve(item), out double number)
-                    || !double.IsFinite(number)))
-                throw new InvalidOperationException(
-                    $"{description} /{category} /{key} value is not a finite number.");
-        }
-        bool TryGetNumber(PdfDictionary dictionary, string key, out double number)
-        {
-            if (dictionary.TryGetValue(Name(key), out PdfObject? item))
-                return TryUsageNumber(Resolve(item), out number);
-            number = 0;
-            return false;
-        }
-        static bool TryUsageNumber(PdfObject item, out double number)
-        {
-            if (item is PdfInteger integer) { number = integer.Value; return true; }
-            if (item is PdfReal real) { number = real.Value; return true; }
-            number = 0;
-            return false;
         }
     }
 

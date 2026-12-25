@@ -4232,7 +4232,7 @@ public sealed class PdfIncrementalPageEditorTests
     }
 
     [Fact]
-    public void Build_RejectsMalformedImportedOptionalContentUsage()
+    public void Build_KeepsAPageWhoseLayerHasAnUndefinedUsageValue()
     {
         PdfDocument source = PdfDocument.Open(new PdfDocumentBuilder()
             .AddBlankPage(200, 300)
@@ -4258,13 +4258,11 @@ public sealed class PdfIncrementalPageEditorTests
             .ReplaceObject(references[0].ObjectNumber, invalidPage)
             .Build());
 
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() =>
-            new PdfIncrementalPageEditor(PdfDocument.Open(new PdfDocumentBuilder().Build()))
-                .AddImportedPage(source, 0)
-                .Build());
+        byte[] output = new PdfIncrementalPageEditor(PdfDocument.Open(new PdfDocumentBuilder().Build()))
+            .AddImportedPage(source, 0)
+            .Build();
 
-        Assert.Contains("/Usage /View /ViewState value /Maybe is not defined",
-            error.Message, StringComparison.Ordinal);
+        Assert.Single(PdfPageInformation.Read(PdfDocument.Open(output)));
     }
 
     [Fact]

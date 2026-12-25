@@ -51,6 +51,40 @@ public sealed class PdfImportRobustnessTests
         Assert.Equal(2, PdfPageInformation.Read(PdfDocument.Open(output)).Count);
     }
 
+    // A layer's /Usage only advises when to show it, and the page reader passes over what it can't use there.
+    [Theory]
+    [InlineData("View", null, null)]
+    [InlineData("View", "ViewState", "Maybe")]
+    [InlineData("Print", "Subtype", "Watermark")]
+    [InlineData("Export", null, null)]
+    [InlineData("PageElement", null, null)]
+    public void MergingALayerWithAnIncompleteUsageKeepsItAsItIs(string category, string? key, string? value)
+    {
+        byte[] Part(string name) => Update(OnePage(), (document, update, root, catalog) =>
+        {
+            PdfDictionary hint = key is null ? Dictionary() : Dictionary((key, Name(value!)));
+            PdfIndirectReference layer = update.AddObject(Dictionary(("Type", Name("OCG")), ("Name", Text(name)),
+                ("Usage", Dictionary((category, hint)))));
+            ReplacePage(document, update, page => Replace(page, "Resources",
+                Dictionary(("Properties", Dictionary(("L", layer))))));
+            return Replace(catalog, "OCProperties", Dictionary(("OCGs", new PdfArray([layer])),
+                ("D", Dictionary(("ON", new PdfArray([layer]))))));
+        });
+
+        PdfDocument merged = PdfDocument.Open(new PdfIncrementalPageEditor(PdfDocument.Open(Part("Open")))
+            .AddImportedDocument(PdfDocument.Open(Part("Added"))).Build());
+
+        Assert.Equal(2, PdfPageInformation.Read(merged).Count);
+        PdfDictionary catalog = Resolve(merged, merged.Trailer[Name("Root")]);
+        var layers = Assert.IsType<PdfArray>(Resolve(merged, catalog[Name("OCProperties")])[Name("OCGs")]);
+        Assert.Equal(2, layers.Count);
+        Assert.All(layers, layer =>
+        {
+            PdfDictionary hint = Resolve(merged, Resolve(merged, Resolve(merged, layer)[Name("Usage")])[Name(category)]);
+            Assert.Equal(value, key is null ? null : Assert.IsType<PdfName>(hint[Name(key)]).ValueAsLatin1());
+        });
+    }
+
     [Fact]
     public void ImportingACompleteDocumentWithWidgetsButNoAcroFormSucceeds()
     {

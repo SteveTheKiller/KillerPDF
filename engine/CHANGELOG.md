@@ -15,6 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - `PdfToUnicodeMap` and a font's encoding CMap read one block with as many entries as the whole map may have, 65,536, instead of 2,048. Aspose.Words writes a large table as one block, and its font was replaced with Helvetica (#583).
 - `PdfRevisionConsolidation.Consolidate` keeps a file that stores its objects in object streams that way. Before, it wrote every object out alone, and such a file could come out several times larger (#586).
 - `PdfPageContentReader` reads a page that paints a mesh shading (types 4 to 7), whose dictionary is a stream, instead of refusing the whole page (#585) (Thanks @Claniel)
+- `PdfIncrementalPageEditor` keeps a layer's `/Usage` dictionary as it is when it imports pages, instead of refusing the document for an incomplete or undefined entry such as a `/View` without `/ViewState`.
 - In compatibility recovery, a `/ToUnicode` table that can't be read no longer costs a font whose embedded program can draw. The font goes without the table and says so in its `Diagnostics`.
 - `JBIG2Decode` refuses a symbol dictionary that never reaches its last symbol. A damaged one could count in empty steps and be decoded forever.
 - `JBIG2Decode` refuses symbols and regions far larger than their picture, and leaves out the rows of a generic region below its page. A few damaged bytes could ask for hundreds of millions of pixels and take up to a minute.
