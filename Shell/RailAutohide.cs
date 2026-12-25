@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 #if NET48 || WINDOWS
+using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using System.Windows.Media.Effects;
 #endif
@@ -87,7 +88,6 @@ namespace KillerPDF.Shell
         private Window? _window;
         private int _slide;
         private bool _clipped, _pending, _pressed, _grabbed;
-        private bool _onFrame;   // over the window's resize border, where the content hears nothing
 
         internal RailAutohide(Grid host, FrameworkElement pane, Func<double> thickness, params FrameworkElement[] rail)
         {
@@ -515,10 +515,9 @@ namespace KillerPDF.Shell
             (PresentationSource.FromVisual(_window) as HwndSource)?.RemoveHook(Frame);
 #endif
             _window = null;
-            _onFrame = false;
         }
 
-        private void Moved(object? sender, MouseEventArgs e) { _onFrame = false; Look(); }
+        private void Moved(object? sender, MouseEventArgs e) => Look();
 
         // A finger doesn't hover, so a tap at the edge brings the rail, and only that.
         private void Pressed(object? sender, MouseButtonEventArgs e)
@@ -538,19 +537,45 @@ namespace KillerPDF.Shell
 
         private (Point, bool)? MouseNow()
         {
-            if (_window == null || !_window.IsMouseOver && !_onFrame) return null;
+            if (_window == null) return null;
+#if NET48 || WINDOWS
+            if (!_window.IsMouseOver) return MouseOnFrame();
+#else
+            if (!_window.IsMouseOver) return null;
+#endif
             var inWindow = Mouse.GetPosition(_window);
-            if (inWindow.X < 0 || inWindow.Y < 0 || inWindow.X > _window.ActualWidth || inWindow.Y > _window.ActualHeight) { _onFrame = false; return null; }
+            if (inWindow.X < 0 || inWindow.Y < 0 || inWindow.X > _window.ActualWidth || inWindow.Y > _window.ActualHeight) return null;
             return (Mouse.GetPosition(_host), Mouse.LeftButton == MouseButtonState.Pressed || Mouse.RightButton == MouseButtonState.Pressed);
         }
 
 #if NET48 || WINDOWS
+        // Over the window's resize border the content hears nothing, and WPF doesn't know where the mouse is. Windows does.
+        private (Point, bool)? MouseOnFrame()
+        {
+            const int Left = 1, Right = 2;
+            if (PresentationSource.FromVisual(_host) is not HwndSource source || !GetCursorPos(out var at) || WindowFromPoint(at) != source.Handle) return null;
+            return (_host.PointFromScreen(new Point(at.X, at.Y)), GetAsyncKeyState(Left) < 0 || GetAsyncKeyState(Right) < 0);
+        }
+
         private IntPtr Frame(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             const int NonClientMove = 0x00A0, FirstBorder = 10, LastBorder = 17;   // HTLEFT to HTBOTTOMRIGHT
-            if (message == NonClientMove && wParam.ToInt32() is >= FirstBorder and <= LastBorder) { _onFrame = true; Look(); }
+            if (message == NonClientMove && wParam.ToInt32() is >= FirstBorder and <= LastBorder) Look();
             return IntPtr.Zero;
         }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct ScreenPoint { internal int X, Y; }
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetCursorPos(out ScreenPoint at);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr WindowFromPoint(ScreenPoint at);
+
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int key);
 #endif
     }
 }
