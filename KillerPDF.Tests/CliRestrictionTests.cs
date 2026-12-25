@@ -325,6 +325,12 @@ public sealed class CliRestrictionTests : IDisposable
         Assert.False(CliProtectionGate.IsUnknownSwitch([ExplorerOpenServer.Switch, "-Embedding"]));
         Assert.False(CliProtectionGate.IsUnknownSwitch([RenderFailureRecovery.RecoverySwitch, "1", "manifest", "session", "--a-note"]));
         Assert.False(CliProtectionGate.IsUnknownSwitch(["/silent"]));
+        // The sign-in entry's own switch, read from the file that writes the entry. Refused, KillerPDF printed its usage
+        // to nobody at sign-in and ended.
+        var signIn = System.Text.RegularExpressions.Regex.Match(ShellSource.Read("Services", "StartupRegistration.cs"),
+            "MinimizedArgument = \"([^\"]+)\"");
+        Assert.True(signIn.Success);
+        Assert.False(CliProtectionGate.IsUnknownSwitch([signIn.Groups[1].Value]));
     }
 
     // R3-017: a locked or damaged file is not an owner's print limit.
