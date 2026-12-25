@@ -44,6 +44,18 @@ public sealed class SignatureFaceTests
         finally { Directory.Delete(directory, recursive: true); }
     }
 
+    /// <summary>One font can't write Chinese and Hebrew together, none has a private letter, and a tab is a space.</summary>
+    [Theory]
+    [InlineData("\u4E2D \u05D0", "? \u05D0")]
+    [InlineData("A\U000F0000B", "A?B")]
+    [InlineData("A\tB", "A B")]
+    public void ALetterNoFontHasIsAQuestionMarkAndNotAnError(string typed, string shown)
+    {
+        var picture = SignatureFace.Picture(300, 60, Look(typed, 12), 600);
+
+        Assert.Equal(SignatureFace.Picture(300, 60, Look(shown, 12), 600).Pixels.ToArray(), picture.Pixels.ToArray());
+    }
+
     [Theory]
     [InlineData(0, false)]
     [InlineData(90, false)]

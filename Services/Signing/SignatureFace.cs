@@ -190,7 +190,8 @@ namespace KillerPDF.Services.Signing
         // Every line is shown. A text that doesn't fit gets smaller, and a word is only broken when it still doesn't.
         private static void Write(PdfContentStreamBuilder content, string text, VisibleLook look, double x, double y, double w, double h)
         {
-            var paragraphs = text.Split('\n').Select(p => (Text: p, Font: p.Length == 0 ? null : Usable(look.Font(p)))).ToList();
+            var paragraphs = text.Split('\n').Select(p => (Text: p, Font: p.Length == 0 ? null : Usable(look.Font(p))))
+                .Select(p => (Text: Drawable(p.Text, p.Font), p.Font)).ToList();
             double size = Math.Clamp(look.FontSize, MinFontSize, MaxFontSize);
             List<(string Paragraph, int Start, int Length, TrueTypeFont? Font)> lines;
             while (true)
@@ -213,6 +214,30 @@ namespace KillerPDF.Services.Signing
         }
 
         private static TrueTypeFont? Usable(TrueTypeFont? font) => font is { EmbeddingAllowed: true } ? font : null;
+
+        // The text with a question mark for every letter the font lacks, because a font can't draw those at all. Marks
+        // that show nothing by themselves are left out instead.
+        private static string Drawable(string text, TrueTypeFont? font)
+        {
+            if (font is null) return text;
+            var shown = new StringBuilder(text.Length);
+            bool kept = false;
+            foreach (Rune letter in text.EnumerateRunes())
+            {
+                // It picks a form of the letter before it and needs no glyph of its own.
+                if (letter.Value is >= 0xFE00 and <= 0xFE0F or >= 0xE0100 and <= 0xE01EF)
+                {
+                    if (kept) shown.Append(letter);
+                    continue;
+                }
+                kept = font.GetGlyphId(letter.Value) != 0;
+                if (kept) shown.Append(letter);
+                else if (Rune.IsWhiteSpace(letter)) shown.Append(' ');
+                else if (Rune.GetUnicodeCategory(letter) is not (UnicodeCategory.Format or UnicodeCategory.Control
+                    or UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark)) shown.Append('?');
+            }
+            return shown.ToString();
+        }
 
         private static void Line(PdfContentStreamBuilder content, string paragraph, int start, int length, TrueTypeFont? font,
             double size, double x, double baseline)
