@@ -13,6 +13,7 @@ namespace KillerPDF.Tests;
 public sealed class CliConvertBookTests : IDisposable
 {
     private readonly string folder = Path.Combine(Path.GetTempPath(), "killerpdf-cli-book-" + Guid.NewGuid().ToString("N"));
+    private readonly System.Collections.Generic.Dictionary<string, string> environment = [];
 
     public CliConvertBookTests() => Directory.CreateDirectory(folder);
 
@@ -81,6 +82,38 @@ public sealed class CliConvertBookTests : IDisposable
 
         Assert.True(exit == 0, output);
         Assert.DoesNotContain("Warning", output, StringComparison.Ordinal);
+    }
+
+    // Noto Sans CJK, on many Linux computers the only Chinese font, is a collection with PostScript outlines.
+    [Fact]
+    public void ABookIsSetInAnInstalledCollectionWithPostScriptOutlines()
+    {
+        // Two faces with a square each. The second is named Noto Sans Symbols2, so it is asked for U+1FBFA, which no other font has.
+        const string packed = "eNqdUkFrE0EUfrO7WRNZEhNDEKxllTVoPQhBxUPBlmBQC0kwOfRmN83WRHazIVkhAQ+9WcjBghcP4h/w4rGU9ODdoycFQQ8ioje1iQrrN7ubti5Uat/sm5nvm/d23jw+x1leIUbcBHgay0apWi1RjFZJpGP5QkH9WhjGcLYBL5UqF3Pz6fxbImYCLy1bepumxxeQdwm43jD0ut7KP8V5FPhKA0Qkw34A3wDWGpbTExb5dWwOU9TSe20Sy5x4AZdbumXI91KXcf4KeKVtdx3Uwct7gkklQiwwI4kRY0xZaJqm0Sk0O4gDTmwNRpvjcmSYGLxJvUxySqrZPe9C9pBEwCPHR1/i3reVGa2Ny7/X5Dh5PYA/Lz77fCcx+51E8ROFLYcqssKQeAWCT/lv8XNF1b0aMHX2LejqrjEShUW2ThE6iDFhD7gGozlSXXffeNWbRZqBMymG2054mO8FigP5e5kylKUFapKJYVAHmQWgDnXJodtg7tJ9nOhg9kbtxvj3+D7F/xqsR7HOkuRVImFw3q8Ys/s+6IfizeeCqoWgctXrD/v103POi/9uT1ij6+aSjJKqOFo9uEbF14fVaFRLP8Yz+WsehDU60WayaDt2RW91K32rZpvdHCdPj06OpgbKdKDTU0Suq5x5l/ignN2OKtrHJAmMyfH5ul0zbtaNltN0+rw35/327Stg/Dq6qWQH2+nURMv6o1vX/0fLIf1of+lH29GPitwi2VCCjX0FSmlBF3zXJ4tqYE3gXEhLk4xJfCj6Dw17uwc=";
+        Directory.CreateDirectory(Path.Combine(folder, "Microsoft", "Windows", "Fonts"));
+        using (var font = new System.IO.Compression.ZLibStream(new MemoryStream(Convert.FromBase64String(packed)), System.IO.Compression.CompressionMode.Decompress))
+        using (var file = File.Create(Path.Combine(folder, "Microsoft", "Windows", "Fonts", "two.ttc"))) font.CopyTo(file);
+        // The user's own fonts, and a portable copy's data folder for the list of them.
+        environment["LOCALAPPDATA"] = folder;
+        environment["KILLERPDF_LAUNCHER_PATH"] = Write("KillerPDF-Portable.exe", []);
+        string book = Write("squares.epub", NativeDiagnosticsTests.Book("<p>A \U0001FBFA</p>")), pdf = Path.Combine(folder, "squares.pdf");
+
+        // The second time, the fonts come from the saved list.
+        foreach (int _ in new[] { 1, 2 })
+        {
+            var (exit, output) = Run("--convert-book", book, pdf, "--overwrite");
+
+            Assert.True(exit == 0, output);
+            Assert.DoesNotContain("Warning", output, StringComparison.Ordinal);
+            Assert.Contains("CIDFontType0C", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(pdf)));
+        }
+        Assert.True(File.Exists(Path.Combine(folder, "KillerPDF-Data", "font-index.txt")));
+
+        // Such a font goes into a PDF whole, so a Word file isn't set in one.
+        string word = Write("squares.docx", OfficeConversionTests.Docx("<w:p><w:r><w:t>A \U0001FBFA</w:t></w:r></w:p>"));
+        var (converted, said) = Run("--convert-office", word, pdf, "--overwrite");
+        Assert.True(converted == 0, said);
+        Assert.DoesNotContain("CIDFontType0C", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(pdf)));
     }
 
     [Fact]
@@ -298,6 +331,7 @@ public sealed class CliConvertBookTests : IDisposable
             WorkingDirectory = folder
         };
         foreach (string argument in arguments) start.ArgumentList.Add(argument);
+        foreach (var (name, value) in environment) start.Environment[name] = value;
         using Process process = Process.Start(start)!;
         Task<string> output = process.StandardOutput.ReadToEndAsync(), error = process.StandardError.ReadToEndAsync();
         if (!process.WaitForExit(120_000))

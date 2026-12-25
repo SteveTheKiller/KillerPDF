@@ -22,8 +22,9 @@ namespace KillerPDF.Services
     //
     // NOTE ON FILE SIZE: embedded fonts are SUBSET (PdfTrueTypeFont /PdfCIDFont
     // call CreateFontSubSet), so a few Japanese characters cost tens of KB in
-    // the output, not megabytes. This catalog keeps its existing TrueType-only
-    // registration policy; CFF outlines are not registered by metadata lookup.
+    // the output, not megabytes. A font with PostScript outlines (CFF) goes in
+    // whole, so typed text, stamps and Office files are never set in one: the
+    // catalog keeps those faces in a list of their own, for books.
     // ============================================================
     internal static partial class InstalledFontCatalog
     {
@@ -35,7 +36,10 @@ namespace KillerPDF.Services
         private static bool _indexed;
         // Faces in registration order, so the persisted index replays the same first-wins choices.
         private static readonly List<(string Family, FaceStyle Style, string Path, int FaceIndex)> Order = [];
-        private const string IndexFormat = "killerpdf-font-index-3";
+        // The faces with PostScript outlines, which only books are set in. Noto Sans CJK is one, on many Linux computers the
+        // only font with Chinese.
+        private static readonly List<(string Family, FaceStyle Style, string Path, int FaceIndex)> PostScript = [];
+        private const string IndexFormat = "killerpdf-font-index-4";
 
         private readonly record struct FaceFile(string Path, int FaceIndex);
         private enum FaceStyle { Regular, Bold, Italic, BoldItalic }
@@ -61,8 +65,8 @@ namespace KillerPDF.Services
                 foreach (var dir in dirs)
                 {
                     // .ttf first, then .ttc, then .otf - AddFace keeps the first face registered
-                    // for a (family, style), so this order is the preference order. An .otf file
-                    // may contain TrueType outlines; CFF faces remain excluded by the reader.
+                    // for a (family, style), so this order is the preference order. A .ttc or an
+                    // .otf can hold either kind of outlines.
                     foreach (var pattern in new[] { "*.ttf", "*.ttc", "*.otf" })
                     {
                         string[] files;
@@ -117,10 +121,10 @@ namespace KillerPDF.Services
                 for (int i = 1; i < lines.Length; i++)
                 {
                     string[] parts = lines[i].Split('\t');
-                    if (parts.Length != 4 || !Enum.TryParse(parts[1], out FaceStyle style)
-                        || !int.TryParse(parts[2], out int faceIndex) || !File.Exists(parts[3]))
+                    if (parts.Length != 5 || !Enum.TryParse(parts[1], out FaceStyle style)
+                        || !int.TryParse(parts[2], out int faceIndex) || !File.Exists(parts[3]) || !bool.TryParse(parts[4], out bool postScript))
                         throw new InvalidDataException("Stale font index.");
-                    AddFace(parts[0], style, parts[3], faceIndex);
+                    AddFace(parts[0], style, parts[3], faceIndex, postScript);
                 }
                 return true;
             }
@@ -129,6 +133,7 @@ namespace KillerPDF.Services
                 Faces.Clear();
                 Families.Clear();
                 Order.Clear();
+                PostScript.Clear();
                 return false;
             }
         }
@@ -137,12 +142,13 @@ namespace KillerPDF.Services
         {
             try
             {
-                if (Order.Any(face => face.Family.Contains('\t') || face.Family.Contains('\n') || face.Family.Contains('\r')))
+                if (Order.Concat(PostScript).Any(face => face.Family.Contains('\t') || face.Family.Contains('\n') || face.Family.Contains('\r')))
                     return;
                 Directory.CreateDirectory(Path.GetDirectoryName(IndexPath)!);
-                var lines = new List<string>(Order.Count + 1) { signature };
-                foreach (var (family, style, path, faceIndex) in Order)
-                    lines.Add(family + "\t" + style + "\t" + faceIndex + "\t" + path);
+                var lines = new List<string>(Order.Count + PostScript.Count + 1) { signature };
+                foreach (var faces in new[] { Order, PostScript })
+                    foreach (var (family, style, path, faceIndex) in faces)
+                        lines.Add(family + "\t" + style + "\t" + faceIndex + "\t" + path + "\t" + (faces == PostScript));
                 File.WriteAllLines(IndexPath, lines);
             }
             catch { /* best effort: the next launch simply scans again */ }
@@ -181,11 +187,12 @@ namespace KillerPDF.Services
                 _ => FaceStyle.Regular,
             };
 
-            AddFace(family, style, path, face.FaceIndex);
+            AddFace(family, style, path, face.FaceIndex, face.PostScript);
         }
 
-        private static void AddFace(string family, FaceStyle style, string path, int faceIndex)
+        private static void AddFace(string family, FaceStyle style, string path, int faceIndex, bool postScript)
         {
+            if (postScript) { PostScript.Add((family, style, path, faceIndex)); return; }
             string faceKey = family + "#" + style + "#" + faceIndex + "#" + Path.GetFileName(path);
             if (!Faces.ContainsKey(faceKey)) Faces[faceKey] = new FaceFile(path, faceIndex);
 

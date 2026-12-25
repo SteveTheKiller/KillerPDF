@@ -90,12 +90,12 @@ namespace KillerPDF.Services
             {
                 if (cp < 0x80 || cp is >= 0xD800 and <= 0xDFFF || !seen.Add(cp)) continue;
                 string letter = char.ConvertFromUtf32(cp);
-                if (Covers(preferred, letter) || added.Any(family => Covers(family, letter))) continue;
+                if (CoversInABook(preferred, letter) || added.Any(family => CoversInABook(family, letter))) continue;
                 // One font for all emoji, because the few that Segoe UI Symbol has too look different there.
                 IEnumerable<string> families = cp is >= 0x1F000 and <= 0x1FAFF ? ChainEmoji.Concat(ChainDefault)
                     : EastAsian(cp) ? eastAsian ??= [.. EastAsianChains(ChainNamed(language) ?? LanguageOf(text)).Distinct()]
                     : ChainFor(letter, null);
-                if (families.FirstOrDefault(family => Covers(family, letter) && usable(family)) is { } found) added.Add(found);
+                if (families.FirstOrDefault(family => CoversInABook(family, letter) && usable(family)) is { } found) added.Add(found);
             }
             return added;
         }
@@ -184,11 +184,16 @@ namespace KillerPDF.Services
         // ── Coverage ──────────────────────────────────────────────────────────────────────────
 
         private static readonly Dictionary<string, CmapCoverage?> Cache = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, CmapCoverage?> BookCache = new(StringComparer.OrdinalIgnoreCase);
         private static readonly Lock Gate = new();
 
-        internal static bool Covers(string family, string text)
+        internal static bool Covers(string family, string text) => Covers(CoverageFor(family), text);
+
+        // A book can be set in a font with PostScript outlines too.
+        private static bool CoversInABook(string family, string text) => Covers(CoverageFor(family, BookCache, InstalledFontCatalog.BookFaceBytes), text);
+
+        private static bool Covers(CmapCoverage? cov, string text)
         {
-            var cov = CoverageFor(family);
             if (cov is null) return false;   // not installed / unreadable: cannot promise anything
             foreach (int cp in CodePoints(text))
                 if (!cov.Covers(cp) && !IsIgnorable(cp)) return false;
@@ -199,19 +204,21 @@ namespace KillerPDF.Services
         private static bool IsIgnorable(int cp) =>
             cp is 0x09 or 0x0A or 0x0D or 0x20 or 0xA0 or 0x200B or 0x200C or 0x200D or 0xFEFF;
 
-        private static CmapCoverage? CoverageFor(string family)
+        private static CmapCoverage? CoverageFor(string family) => CoverageFor(family, Cache, InstalledFontCatalog.RegularFaceBytes);
+
+        private static CmapCoverage? CoverageFor(string family, Dictionary<string, CmapCoverage?> cache, Func<string, byte[]?> face)
         {
             lock (Gate)
             {
-                if (Cache.TryGetValue(family, out var hit)) return hit;
+                if (cache.TryGetValue(family, out var hit)) return hit;
                 CmapCoverage? cov = null;
                 try
                 {
-                    var bytes = InstalledFontCatalog.RegularFaceBytes(family);
+                    var bytes = face(family);
                     if (bytes is not null) cov = CmapCoverage.Parse(bytes);
                 }
                 catch { cov = null; }
-                Cache[family] = cov;
+                cache[family] = cov;
                 return cov;
             }
         }

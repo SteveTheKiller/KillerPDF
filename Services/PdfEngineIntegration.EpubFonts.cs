@@ -14,6 +14,7 @@ internal static partial class PdfEngineIntegration
             var selected = InstalledFontCatalog.EpubFaceBytes(name, request.Weight, request.Style);
             if (selected is null) return null;
             var font = TrueTypeFont.Load(selected.Value.Bytes);
+            if (font.HasCffOutlines && !font.EmbeddingAllowed) return null;   // it would fail the whole conversion
             EpubFontStyle? actualStyle = font.DeclaredStyle switch
             {
                 TrueTypeFontStyle.Normal => EpubFontStyle.Normal,
@@ -39,7 +40,7 @@ internal static partial class PdfEngineIntegration
 
     // A font that forbids embedding would fail the whole conversion, and one whose outlines can't be read draws nothing.
     private static bool GoesIntoAPdf(string family) => EpubUsable.GetOrAdd(family, name =>
-        InstalledFontCatalog.RegularFaceBytes(name) is { } bytes && TryLoad(bytes) is { EmbeddingAllowed: true } font
+        InstalledFontCatalog.BookFaceBytes(name) is { } bytes && TryLoad(bytes) is { EmbeddingAllowed: true } font
             && (!font.HasCffOutlines || PdfCffGlyphReader.TryRead(bytes) is not null));
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> EpubUsable = new(StringComparer.OrdinalIgnoreCase);

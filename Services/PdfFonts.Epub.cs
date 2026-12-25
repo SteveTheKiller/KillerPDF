@@ -6,7 +6,11 @@ namespace KillerPDF.Services;
 
 internal static partial class InstalledFontCatalog
 {
-    /// <summary>Chooses a real installed face by CSS style and weight without changing the editor's Boolean-style lookup.</summary>
+    /// <summary>A family's regular face as a book gets it, or null when the family is not installed.</summary>
+    internal static byte[]? BookFaceBytes(string family) => RegularFaceBytes(family) ?? EpubFaceBytes(family, 400, EpubFontStyle.Normal)?.Bytes;
+
+    /// <summary>Chooses a real installed face by CSS style and weight without changing the editor's Boolean-style lookup. A face
+    /// with PostScript outlines is taken when no other one fits as well.</summary>
     internal static (byte[] Bytes, int Weight)? EpubFaceBytes(string family, double requestedWeight, EpubFontStyle requestedStyle)
     {
         if (string.IsNullOrWhiteSpace(family) || !double.IsFinite(requestedWeight)
@@ -15,7 +19,7 @@ internal static partial class InstalledFontCatalog
         FaceFile? best = null;
         int bestWeight = 0, candidates = 0;
         (int Group, double Distance) bestRank = (int.MaxValue, double.MaxValue);
-        foreach (var entry in Order)
+        foreach (var entry in Order.Concat(PostScript))
         {
             if (!entry.Family.Equals(family, StringComparison.OrdinalIgnoreCase)) continue;
             if (++candidates > 256) throw new InvalidDataException("The EPUB font family exceeds its 256 installed-face limit.");

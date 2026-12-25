@@ -84,7 +84,6 @@ public sealed class InstalledFontMetadataTests(ITestOutputHelper output)
     [InlineData("name-odd")]
     [InlineData("name-surrogate")]
     [InlineData("count-overflow")]
-    [InlineData("cff")]
     public void MalformedRequiredMetadataDoesNotRegisterAFace(string scenario)
     {
         byte[] font = Font(0x40, 0, (3, 1, 0x409, 1, "Safety Family"));
@@ -102,10 +101,20 @@ public sealed class InstalledFontMetadataTests(ITestOutputHelper output)
             case "name-odd": U16(font, name + 14, 1); break;
             case "name-surrogate": U16(font, name + 18, 0xd800); break;
             case "count-overflow": U16(font, 4, ushort.MaxValue); break;
-            case "cff": "OTTO"u8.CopyTo(font); break;
         }
         using var input = new MemoryStream(font);
         Assert.Empty(InstalledFontMetadata.Read(input));
+    }
+
+    // Only books can be set in one, so the list keeps them apart.
+    [Fact]
+    public void AFaceWithPostScriptOutlinesIsMarked()
+    {
+        byte[] trueType = Font(0x40, 0, (3, 1, 0x409, 1, "Plain Family")), postScript = Font(0x40, 0, (3, 1, 0x409, 1, "Post Family"));
+        "OTTO"u8.CopyTo(postScript);
+        using var input = new MemoryStream(Collection(trueType, postScript));
+
+        Assert.Equal([("Plain Family", false), ("Post Family", true)], InstalledFontMetadata.Read(input).Select(face => (face.Family, face.PostScript)));
     }
 
     [Theory]

@@ -4,10 +4,11 @@ using System.Text;
 
 namespace KillerPDF.Services;
 
-/// <summary>The name, four-style selection and original collection index of an installed face.</summary>
-internal sealed record InstalledFontFace(string Family, bool Bold, bool Italic, int FaceIndex);
+/// <summary>The name, four-style selection and original collection index of an installed face, and whether its outlines are
+/// PostScript ones (CFF).</summary>
+internal sealed record InstalledFontFace(string Family, bool Bold, bool Italic, int FaceIndex, bool PostScript = false);
 
-/// <summary>Reads only the metadata needed by the installed TrueType font catalog.</summary>
+/// <summary>Reads only the metadata needed by the installed font catalog.</summary>
 internal static class InstalledFontMetadata
 {
     private static readonly Encoding Unicode = new UnicodeEncoding(true, false, true);
@@ -64,8 +65,8 @@ internal static class InstalledFontMetadata
         Span<byte> header = stackalloc byte[12];
         if (!ReadAt(input, faceOffset, header)) return null;
         uint signature = U32(header);
-        // CFF faces were not registered by the existing TrueType catalog.
-        if (signature is not (0x00010000 or 0x74727565)) return null;
+        bool postScript = signature == 0x4F54544F;   // 'OTTO'
+        if (!postScript && signature is not (0x00010000 or 0x74727565)) return null;
         int count = U16(header[4..]);
         if (count is < 1 or > 512 || faceOffset > input.Length - 12L - 16L * count) return null;
         budget.Records(count);
@@ -108,7 +109,7 @@ internal static class InstalledFontMetadata
             style = (ushort)(((macStyle & 1) != 0 ? 0x20 : 0) | ((macStyle & 2) != 0 ? 1 : 0));
         }
         return string.IsNullOrWhiteSpace(family) ? null
-            : new InstalledFontFace(family, (style & 0x20) != 0, (style & 1) != 0, faceIndex);
+            : new InstalledFontFace(family, (style & 0x20) != 0, (style & 1) != 0, faceIndex, postScript);
     }
 
     private static string? ReadFamily(Stream input, Table table, Budget budget)
