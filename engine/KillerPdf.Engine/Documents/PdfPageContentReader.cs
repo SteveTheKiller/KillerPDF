@@ -514,9 +514,14 @@ public sealed class PdfPageContentReader
                         Image(ctm, clip, null, true, inlineImage, current, ordinal: rootOrdinal);
                         continue;
                     case "sh":
+                        // Mesh shadings (types 4 to 7) are streams; the other types are plain dictionaries.
                         if (args.Count != 1 || args[0] is not PdfName shadingName
-                            || Resolve(Resource(current, "Shading", shadingName))
-                                is not PdfDictionary shading
+                            || Resolve(Resource(current, "Shading", shadingName)) switch
+                            {
+                                PdfDictionary dictionary => dictionary,
+                                PdfStream mesh => mesh.Dictionary,
+                                _ => null
+                            } is not { } shading
                             || !shading.TryGetValue(Name("ShadingType"),
                                 out PdfObject? shadingTypeValue)
                             || Resolve(shadingTypeValue) is not PdfInteger shadingType
