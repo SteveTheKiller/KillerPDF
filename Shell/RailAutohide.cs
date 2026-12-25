@@ -77,10 +77,12 @@ namespace KillerPDF.Shell
         private readonly Stopwatch _clock = Stopwatch.StartNew();
         private readonly List<WeakReference<ContextMenu>> _menus = new();
         private readonly TranslateTransform _move = new();
+        private readonly ScaleTransform _scale = new(1, 1);
         private readonly Grid _plate = new() { IsHitTestVisible = false };
         private readonly Border _surface = new(), _behind = new(), _grain = new(), _line = new();
         private List<Action>? _restore;
         private Geometry? _clip;
+        private Size _clipFor;
         private SidebarSide _side;
         private Window? _window;
         private int _slide;
@@ -102,9 +104,15 @@ namespace KillerPDF.Shell
             _surface.IsHitTestVisible = _behind.IsHitTestVisible = false;
             var behind = new Canvas { ClipToBounds = true };
             behind.Children.Add(_behind);
+            _behind.RenderTransform = _scale;
+#if !(NET48 || WINDOWS)
+            _behind.RenderTransformOrigin = Avalonia.RelativePoint.TopLeft;
+#endif
             foreach (var layer in new FrameworkElement[] { _surface, behind, _grain, _line }) _plate.Children.Add(layer);
             _plate.RenderTransform = _move;
             _plate.SizeChanged += (_, _) => Fit();
+            // The window can be resized while the rail is out, and a theme picked from it can change the toolbar's height.
+            _plate.LayoutUpdated += (_, _) => { if (IsOut) { Align(); Clip(true); } };
             Ground = host;
             _ticker.Tick += (_, _) => Step();
             foreach (var part in rail) part.GotFocus += (_, _) => { KeyUsed(); Look(); };
@@ -362,10 +370,12 @@ namespace KillerPDF.Shell
         // content's shadow on the other sides stays.
         private void Clip(bool on)
         {
-            if (on == _clipped) return;
-            _clipped = on;
-            if (!on) { _host.Clip = _clip; _clip = null; return; }
-            _clip = _host.Clip;
+            var size = new Size(_host.ActualWidth, _host.ActualHeight);
+            if (on == _clipped && (!on || size == _clipFor)) return;
+            if (!on) { _clipped = false; _host.Clip = _clip; _clip = null; return; }
+            if (!_clipped) _clip = _host.Clip;
+            _clipped = true;
+            _clipFor = size;
             const double far = 100000;
             double width = _host.ActualWidth > 0 ? _host.ActualWidth : far, height = _host.ActualHeight > 0 ? _host.ActualHeight : far;
             _host.Clip = new RectangleGeometry(_side switch
@@ -382,15 +392,8 @@ namespace KillerPDF.Shell
         private void Fit()
         {
             double width = _plate.ActualWidth, height = _plate.ActualHeight;
-            if (_restore == null || width <= 0 || height <= 0 || SlotIn(_host) is not { } slot) return;
-            // Both corners, because the app size can scale the host and not the ground. By way of the window: between two
-            // elements beside each other, the Linux one leaves that scale out.
-            Point InHost(Point at) => _window == null ? _ground.TranslatePoint(at, _host) : _window.TranslatePoint(_ground.TranslatePoint(at, _window), _host);
-            Point one = InHost(new Point()), other = InHost(new Point(_ground.ActualWidth, _ground.ActualHeight));
-            _behind.Width = Math.Abs(other.X - one.X);
-            _behind.Height = Math.Abs(other.Y - one.Y);
-            Canvas.SetLeft(_behind, Math.Min(one.X, other.X) - slot.Left);
-            Canvas.SetTop(_behind, Math.Min(one.Y, other.Y) - slot.Top);
+            if (_restore == null || width <= 0 || height <= 0 || SlotIn(_host) is null) return;
+            Align();
             _plate.Clip = new RectangleGeometry(_side switch
             {
                 SidebarSide.Left => new Rect(0, 0, width + ShadowReach, height),
@@ -398,6 +401,22 @@ namespace KillerPDF.Shell
                 SidebarSide.Top => new Rect(0, 0, width, height + ShadowReach),
                 _ => new Rect(0, -ShadowReach, width, height + ShadowReach),
             });
+        }
+
+        // The app size can scale the host and not the ground. The background keeps the ground's own size and is scaled as a
+        // whole, because Trash Polka's ink is a brush with a fixed size. By way of the window: between two elements beside
+        // each other, the Linux one leaves that scale out. Rounded, so that a rail sliding by fractions lays nothing out.
+        private void Align()
+        {
+            if (SlotIn(_host) is not { } slot || _ground.ActualWidth <= 0 || _ground.ActualHeight <= 0) return;
+            Point InHost(Point at) => _window == null ? _ground.TranslatePoint(at, _host) : _window.TranslatePoint(_ground.TranslatePoint(at, _window), _host);
+            Point one = InHost(new Point()), other = InHost(new Point(_ground.ActualWidth, _ground.ActualHeight));
+            _behind.Width = _ground.ActualWidth;
+            _behind.Height = _ground.ActualHeight;
+            _scale.ScaleX = Math.Round((other.X - one.X) / _ground.ActualWidth, 5);
+            _scale.ScaleY = Math.Round((other.Y - one.Y) / _ground.ActualHeight, 5);
+            Canvas.SetLeft(_behind, Math.Round(one.X - slot.Left, 2));
+            Canvas.SetTop(_behind, Math.Round(one.Y - slot.Top, 2));
         }
 
         /// <summary>The surface and shadow of the theme on show. The shadow is the family menus', falling on the content:
