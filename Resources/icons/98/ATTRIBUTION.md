@@ -41,7 +41,7 @@ Paths are inside `Icons/Chicago95/`. The rule: 16, 24, 32, and 48 px from the fi
 | `music_folder_icon` | `places/16/folder-music`, `places/32/folder-music`, `places/48/folder-music` | 24 px is drawn from the 16 px one |
 | `videos_folder_icon` | `places/16/folder-videos`, `places/24/folder-videos`, `places/32/folder-videos`, `places/48/folder-videos` | none |
 | `downloads_folder_icon` | `places/16/folder-download`, `places/32/folder-download`, `places/48/folder-download` | 24 px is the pack's plain folder, `places/24/folder`, with the letter drawn here |
-| `favorites_folder_icon` | `places/16/user-bookmarks`, `places/24/user-bookmarks`, `places/32/user-bookmarks`, `places/48/user-bookmarks` | none |
+| `favorites_folder_icon` | `places/16/user-bookmarks`, `places/24/user-bookmarks`, `places/48/user-bookmarks` | 30 to 40 px are drawn from the 24 px one |
 | `program_files_icon` | `categories/16/applications-other`, `categories/24/applications-other`, `categories/32/applications-other`, `categories/48/applications-accessories` | none |
 | `windows_folder_icon` | `places/16/distributor-logo`, `places/24/start-here`, `places/32/distributor-logo`, `places/48/distributor-logo` | none |
 | `recents_icon` | `places/16/folder-recent`, `places/24/folder-recent`, `places/32/folder-recent`, `places/48/folder-recent` | none |
@@ -49,9 +49,9 @@ Paths are inside `Icons/Chicago95/`. The rule: 16, 24, 32, and 48 px from the fi
 | `term_icon` | `apps/16/utilities-terminal`, `apps/24/utilities-terminal`, `apps/32/utilities-terminal`, `apps/48/utilities-terminal` | none |
 | `admin_term_icon` | `apps/16/gksu-root-terminal`, `apps/24/gksu-root-terminal`, `apps/32/gksu-root-terminal`, `apps/48/gksu-root-terminal` | none |
 | `dead_shell_icon` | `apps/16/utilities-terminal`, `apps/24/utilities-terminal`, `apps/32/utilities-terminal`, `apps/48/utilities-terminal`, each with a stop sign on it | the sign is `actions/32/process-stop` at 32 px and drawn here at the other sizes. No blood |
-| `text_document_icon` | `mimes/16/text-x-generic`, `mimes/32/text-x-generic`, `mimes/48/text-x-generic-template` | 24 px is drawn from the 16 px one |
+| `text_document_icon` | `mimes/16/text-x-generic`, `mimes/32/text-x-generic`, `mimes/48/text-x-generic-template` | 24 px is drawn from the 16 px one, and 20 and 24 px sit two columns further right |
 | `text_editor_icon` | `apps/16/accessories-text-editor`, `apps/24/accessories-text-editor`, `apps/32/accessories-text-editor`, `apps/48/accessories-text-editor` | none |
-| `event_viewer` | `apps/16/logviewer`, `apps/32/logviewer`, `apps/48/logviewer` | 24 px is drawn from the 16 px one |
+| `event_viewer` | `apps/16/logviewer`, `apps/48/logviewer` | 24 px is drawn from the 16 px one; 30 to 40 px are drawn from the 24 px one |
 | `task_manager` | `apps/16/utilities-system-monitor`, `apps/24/utilities-system-monitor`, `apps/32/utilities-system-monitor`, `apps/48/utilities-system-monitor` | none |
 | `registry_editor_icon` | `apps/16/dconf-editor`, `apps/32/dconf-editor`, `apps/48/dconf` | 24 px is made from the 48 px one |
 | `perf_icon` | `apps/16/xfce4-cpugraph-plugin`, `apps/24/xfce4-cpufreq-plugin`, `apps/32/xfce4-cpugraph-plugin`, `apps/48/xfce4-cpufreq-plugin` | none |

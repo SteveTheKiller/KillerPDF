@@ -4,7 +4,7 @@ namespace KillerPDF.Services;
 
 internal static class ShellIcons
 {
-    private static readonly HashSet<string> Pictures = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp" };
+    private static readonly HashSet<string> Pictures = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".tif", ".tiff" };
     private static readonly Dictionary<(string, int, long, long), IImage?> Thumbs = [];
     private static readonly Lazy<IImage> Folder = new(() => Draw(
         ("M1,3 H6 L7.5,4.5 H15 V13 H1 Z", "#D9A521"), ("M1,6 H15 V13.5 H1 Z", "#FFD84A")));
@@ -22,8 +22,9 @@ internal static class ShellIcons
     internal static IReadOnlyDictionary<string, string> Specials => Known.Value;
 
     // The Killer icons come first (Icons/KillerIcons.cs), then the desktop's.
-    internal static IImage? Small(string path, bool isFolder) => KillerIcons.For(path, isFolder, 16) ?? Of(path, isFolder, 16);
-    internal static IImage? Large(string path, bool isFolder) => KillerIcons.For(path, isFolder, 32) ?? Of(path, isFolder, 32);
+    internal static IImage? Sized(string path, bool isFolder, int size) => KillerIcons.For(path, isFolder, size) ?? Of(path, isFolder, size);
+    internal static IImage? Small(string path, bool isFolder) => Sized(path, isFolder, 16);
+    internal static IImage? Large(string path, bool isFolder) => Sized(path, isFolder, 32);
 
     /// <summary>
     /// Reads a listing's icons ahead, at both the list's size and the large view's, on the worker that listed it. Each is
@@ -120,28 +121,53 @@ internal static class ShellIcons
 
     private static Avalonia.Media.Imaging.Bitmap? Read(string path, int px)
     {
+        if (Path.GetExtension(path).StartsWith(".tif", StringComparison.OrdinalIgnoreCase)) return ReadTiff(File.ReadAllBytes(path), px);
         int width, height, turn;
         // The header alone, for the stored size and the way up; the pixels are read once, below.
         using (var header = SkiaSharp.SKCodec.Create(path))
         {
             if (header == null) return null;
-            (width, height) = (header.Info.Width, header.Info.Height);
-            // Avalonia throws when a long strip shrinks to less than one pixel across.
-            int side = Math.Max(width, height);
-            if ((long)Math.Min(width, height) * Math.Min(px, side) < side) return null;
-            // The mirrored ways up are left as they are: a flipped photo reads better than a sideways one.
-            turn = header.EncodedOrigin switch
-            {
-                SkiaSharp.SKEncodedOrigin.BottomRight => 180,
-                SkiaSharp.SKEncodedOrigin.RightTop => 90,
-                SkiaSharp.SKEncodedOrigin.LeftBottom => 270,
-                _ => 0,
-            };
+            (width, height, turn) = (header.Info.Width, header.Info.Height, Turn(header.EncodedOrigin));
+            if (!Fits(width, height, px)) return null;
         }
         using var file = File.OpenRead(path);
         var picture = width >= height
             ? Avalonia.Media.Imaging.Bitmap.DecodeToWidth(file, Math.Min(px, width))
             : Avalonia.Media.Imaging.Bitmap.DecodeToHeight(file, Math.Min(px, height));
+        if (turn == 0) return picture;
+        using (picture) return Turned(picture, turn);
+    }
+
+    // Avalonia throws when a long strip shrinks to less than one pixel across.
+    private static bool Fits(int width, int height, int px)
+    {
+        int side = Math.Max(width, height);
+        return side > 0 && (long)Math.Min(width, height) * Math.Min(px, side) >= side;
+    }
+
+    // The mirrored ways up are left as they are: a flipped photo reads better than a sideways one.
+    private static int Turn(SkiaSharp.SKEncodedOrigin way) => way switch
+    {
+        SkiaSharp.SKEncodedOrigin.BottomRight => 180,
+        SkiaSharp.SKEncodedOrigin.RightTop => 90,
+        SkiaSharp.SKEncodedOrigin.LeftBottom => 270,
+        _ => 0,
+    };
+
+    // Skia doesn't know TIFF. The kit's reader (Compat/Tiff.cs) hands over the whole picture, and it is shrunk here.
+    private static Avalonia.Media.Imaging.Bitmap? ReadTiff(byte[] file, int px)
+    {
+        var (width, height) = KillerFamily.Compat.TiffReader.Size(file);
+        if (!Fits(width, height, px) || KillerFamily.Compat.TiffReader.Read(file) is not { } stored) return null;
+        int side = Math.Max(width, height), longest = Math.Min(px, side);
+        using var whole = new SkiaSharp.SKBitmap(new SkiaSharp.SKImageInfo(width, height, SkiaSharp.SKColorType.Bgra8888, SkiaSharp.SKAlphaType.Unpremul));
+        System.Runtime.InteropServices.Marshal.Copy(stored.Bgra, 0, whole.GetPixels(), stored.Bgra.Length);
+        using var small = whole.Resize(new SkiaSharp.SKImageInfo((int)((long)width * longest / side), (int)((long)height * longest / side), SkiaSharp.SKColorType.Bgra8888, SkiaSharp.SKAlphaType.Premul),
+            new SkiaSharp.SKSamplingOptions(SkiaSharp.SKFilterMode.Linear, SkiaSharp.SKMipmapMode.Linear));
+        var picture = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Premul,
+            small.GetPixels(), new PixelSize(small.Width, small.Height), new Vector(96, 96), small.RowBytes);
+        // TIFF numbers the ways up as Exif does, which took them from it.
+        int turn = Turn((SkiaSharp.SKEncodedOrigin)KillerFamily.Compat.TiffReader.Way(file));
         if (turn == 0) return picture;
         using (picture) return Turned(picture, turn);
     }

@@ -1,8 +1,5 @@
 using System;
-using System.Collections.Generic;
-using System.Windows;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace KillerPDF.Services
 {
@@ -61,7 +58,7 @@ namespace KillerPDF.Services
         internal static Func<string, string> FileOf { get; set; } = name => name;
 
         /// <summary>The Killer icon of a file or folder, or null when it has none or they are turned off.</summary>
-        /// <param name="size">The size it is shown at, before scaling. Only the pixel pack for 98SE has a drawing for each.</param>
+        /// <param name="size">The size it is shown at, before scaling. A PixelImage finds the picture for the pixels it covers.</param>
         internal static ImageSource? For(string path, bool isFolder, int size)
             => Named(isFolder ? IconNames.OfFolder(path) : IconNames.OfFile(path), size);
 
@@ -72,36 +69,7 @@ namespace KillerPDF.Services
         /// and null means that it has neither.</summary>
         internal static ImageSource? Picture(string? name, int size)
             => name == null ? null
-             : (ThemeManager.Current == Theme.SE98 ? Controls.PixelArt.Picture(name, size) : Loaded(FileOf(name)))
+             : Controls.PixelArt.Picture(ThemeManager.Current == Theme.SE98 ? Controls.PixelArt.For98SE + name : FileOf(name), size)
                ?? Picture(IconNames.Plainer(name), size);
-
-        private static readonly Dictionary<string, ImageSource?> Pictures = new(StringComparer.Ordinal);
-
-        private static ImageSource? Loaded(string file)
-        {
-            lock (Pictures)
-            {
-                if (!Pictures.TryGetValue(file, out var picture)) Pictures[file] = picture = Load(file);
-                return picture;
-            }
-        }
-
-        private static BitmapImage? Load(string file)
-        {
-            System.IO.Stream? stream;
-            try { stream = Application.GetResourceStream(new Uri($"/Resources/icons/{file}.png", UriKind.Relative))?.Stream; }
-            catch (System.IO.IOException) { return null; }          // the app has no picture by that name
-            if (stream == null) return null;
-            using (stream)
-            {
-                var picture = new BitmapImage();
-                picture.BeginInit();
-                picture.StreamSource = stream;
-                picture.CacheOption = BitmapCacheOption.OnLoad;
-                picture.EndInit();
-                picture.Freeze();          // frozen, so a list's background thread can ask for one
-                return picture;
-            }
-        }
     }
 }

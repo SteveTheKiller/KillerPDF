@@ -7,37 +7,47 @@ using System.Windows.Media.Imaging;
 namespace KillerPDF.Controls
 {
     /// <summary>
-    /// A picture that shows 98SE's icons in the drawing made for the pixels it covers, starting on a whole one, so that no
-    /// scaling stretches or smears it. It is asked for at its size before scaling, such as 16, and at 125% it draws the 20.
-    /// Any other picture is drawn as usual, except that one larger than its place always shrinks smoothly. So a place can keep
-    /// the hard edges that Windows' own small icons need, and still show a Killer icon, which is drawn large.
+    /// A picture that shows a Killer icon in the drawing made for the pixels it covers (PixelArt.cs), starting on a whole one, so
+    /// that no scaling stretches or smears it. It is asked for at its size before scaling, such as 16, and at 125% it draws the
+    /// 20. Any other picture is drawn as usual, except that one larger than its place always shrinks smoothly. So a place can
+    /// keep the hard edges that Windows' own small icons need, and still show a picture that is drawn large.
     /// </summary>
     public class PixelImage : Image
     {
         private string? _name;
         private (Rect Area, int Pixels) _drawn;
 
+        // Changed where it is when the icon moves. Asking WPF to draw the control again would lay out the whole window for it,
+        // once for each icon in a list that scrolls. The empty guidelines keep SnapsToDevicePixels from moving its edges.
+        private readonly DrawingGroup _icon = new() { GuidelineSet = new GuidelineSet() };
+
         /// <summary>Scrolling and a changed text size move an icon without asking it to draw itself again.</summary>
-        public PixelImage() => LayoutUpdated += (_, _) => { if (_name != null && Spot() != _drawn) InvalidateVisual(); };
+        public PixelImage() => LayoutUpdated += (_, _) => { if (_name != null && Spot() is var spot && spot != _drawn) Place(_name, spot); };
 
         protected override void OnRender(DrawingContext dc)
         {
             _name = PixelArt.NameOf(Source);
-            _drawn = _name != null ? Spot() : default;
-            if (_drawn.Pixels > 0 && PixelArt.Picture(_name!, _drawn.Pixels) is { } exact)
-                // The empty guidelines keep SnapsToDevicePixels from moving its edges once more.
-                Draw(dc, exact, _drawn.Area, BitmapScalingMode.NearestNeighbor, new GuidelineSet());
+            if (_name != null)
+            {
+                Place(_name, Spot());
+                dc.DrawDrawing(_icon);
+            }
             else if (Source is BitmapSource large && large.PixelWidth > RenderSize.Width * VisualTreeHelper.GetDpi(this).DpiScaleX * 1.5)
-                Draw(dc, large, new Rect(RenderSize), BitmapScalingMode.HighQuality, null);
+            {
+                var shrunk = new DrawingGroup { Children = { new ImageDrawing(large, new Rect(RenderSize)) } };
+                RenderOptions.SetBitmapScalingMode(shrunk, BitmapScalingMode.HighQuality);
+                dc.DrawDrawing(shrunk);
+            }
             else base.OnRender(dc);
         }
 
-        private static void Draw(DrawingContext dc, ImageSource picture, Rect area, BitmapScalingMode scaling, GuidelineSet? guides)
+        private void Place(string name, (Rect Area, int Pixels) spot)
         {
-            var icon = new DrawingGroup { GuidelineSet = guides };
-            RenderOptions.SetBitmapScalingMode(icon, scaling);
-            icon.Children.Add(new ImageDrawing(picture, area));
-            dc.DrawDrawing(icon);
+            _drawn = spot;
+            _icon.Children.Clear();
+            if (spot.Pixels == 0 || PixelArt.Picture(name, spot.Pixels) is not BitmapSource icon) return;
+            RenderOptions.SetBitmapScalingMode(_icon, icon.PixelWidth == spot.Pixels ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
+            _icon.Children.Add(new ImageDrawing(icon, spot.Area));
         }
 
         /// <summary>The whole pixels of the screen nearest to this picture's place, in its own units, and how many there are across.</summary>

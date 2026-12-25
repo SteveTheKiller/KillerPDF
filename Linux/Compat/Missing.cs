@@ -240,6 +240,7 @@ namespace KillerFamily.Compat
         private readonly BitmapSource _made = Make(source, transform.Value);
         public int PixelWidth => _made.PixelSize.Width;
         public int PixelHeight => _made.PixelSize.Height;
+        public void CopyPixels(byte[] to, int stride, int offset) => _made.CopyPixels(to, stride, offset);
         public void Freeze() { }
         public static implicit operator BitmapSource(TransformedBitmap bitmap) => bitmap._made;
         private static BitmapSource Make(BitmapSource source, Avalonia.Matrix matrix)

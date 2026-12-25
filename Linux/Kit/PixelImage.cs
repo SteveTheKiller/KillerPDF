@@ -3,7 +3,7 @@ using Avalonia.Media.Imaging;
 namespace KillerPDF.Controls;
 
 /// <summary>
-/// The Linux twin of Icons/PixelImage.cs: a picture that shows 98SE's icons in the drawing made for the pixels it covers,
+/// The Linux twin of Icons/PixelImage.cs: a picture that shows a Killer icon in the drawing made for the pixels it covers,
 /// starting on a whole one. Avalonia's Image can't be drawn differently, so this is a control of its own.
 /// </summary>
 public sealed class PixelImage : Avalonia.Controls.Control
@@ -37,13 +37,13 @@ public sealed class PixelImage : Avalonia.Controls.Control
         if (Source is not { } picture || Bounds.Width <= 0 || Bounds.Height <= 0) return;
         _name = PixelArt.NameOf(picture);
         _drawn = _name != null ? Spot() : default;
-        if (_drawn.Pixels > 0 && PixelArt.Picture(_name!, _drawn.Pixels) is { } exact)
+        // Shrinking a large picture in Avalonia's usual way skips most of its pixels, which leaves a jagged one.
+        if (_drawn.Pixels > 0 && PixelArt.Picture(_name!, _drawn.Pixels) is { } icon)
         {
-            using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.None }))
-                context.DrawImage(exact, new Rect(exact.Size), _drawn.Area);
+            using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = icon.Size.Width == _drawn.Pixels ? BitmapInterpolationMode.None : BitmapInterpolationMode.HighQuality }))
+                context.DrawImage(icon, new Rect(icon.Size), _drawn.Area);
             return;
         }
-        // A Killer icon is drawn large. Avalonia's usual way skips most of its pixels, which leaves a jagged one.
         bool large = picture.Size.Width > Bounds.Width * (TopLevel.GetTopLevel(this)?.RenderScaling ?? 1) * 1.5;
         using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = large ? BitmapInterpolationMode.HighQuality : BitmapInterpolationMode.Unspecified }))
             context.DrawImage(picture, new Rect(picture.Size), new Rect(Bounds.Size));
