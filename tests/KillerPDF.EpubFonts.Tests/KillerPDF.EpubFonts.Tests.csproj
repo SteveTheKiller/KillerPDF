@@ -17,6 +17,8 @@
     <Compile Include="../../Services/PdfFonts.cs" Link="Services/PdfFonts.cs" />
     <Compile Include="../../Services/PdfFonts.Epub.cs" Link="Services/PdfFonts.Epub.cs" />
     <Compile Include="../../Services/PdfEngineIntegration.EpubFonts.cs" Link="Services/PdfEngineIntegration.EpubFonts.cs" />
+    <Compile Include="../../Services/CmapCoverage.cs" Link="Services/CmapCoverage.cs" />
+    <Compile Include="../../Services/FontCoverage.cs" Link="Services/FontCoverage.cs" />
     <Compile Include="../../Services/AppDataPaths.cs" Link="Services/AppDataPaths.cs" />
     <ProjectReference Include="../../engine/KillerPdf.Engine/KillerPdf.Engine.csproj" />
   </ItemGroup>
