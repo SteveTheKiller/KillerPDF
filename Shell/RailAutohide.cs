@@ -313,7 +313,17 @@ namespace KillerPDF.Shell
         private void Go()
         {
             // An icon clicked with the mouse still has the keyboard. Left there, the next key would call the rail back.
-            if (_rail.Any(part => part.IsKeyboardFocusWithin)) Keyboard.ClearFocus();
+            if (_rail.Any(part => part.IsKeyboardFocusWithin))
+            {
+#if NET48 || WINDOWS
+                // The window takes it: with the keyboard nowhere, Windows sends no keys at all and the app's shortcuts stop.
+                // It has to forget the icon first, or it hands the keyboard right back to it.
+                if (_window != null) FocusManager.SetFocusedElement(_window, null);
+                if (_window?.Focus() != true) Keyboard.ClearFocus();
+#else
+                Keyboard.ClearFocus();   // gives it to the window
+#endif
+            }
             foreach (var part in _rail) part.IsHitTestVisible = false;
             Slide(0, Off(), Hide);
         }
