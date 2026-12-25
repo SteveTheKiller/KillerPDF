@@ -323,6 +323,10 @@ public sealed partial class PdfPageRenderer
         // Untagged process inks display through this render's working CMYK profile, including
         // on parallel row workers, which inherit the scope.
         using PdfCmykDisplayTable.Scope workingCmyk = PdfCmykDisplayTable.Use(options.WorkingCmykProfile);
+        var (Left, Top, Right, Bottom) = region ?? (Left: 0, Top: 0, Right: options.Width, Bottom: options.Height);
+        int rasterWidth = Right - Left, rasterHeight = Bottom - Top;
+        using FunctionWork.Scope functionWork = FunctionWork.Enter(
+            (long)rasterWidth * rasterHeight, FunctionWorkLimit, cancellationToken);
         bool pageHasGroup = _tree.Pages[pageIndex].Dictionary.TryGetValue(Name("Group"), out _);
         // Compositing an RGB or gray page group on a transparent backdrop and imposing it on
         // the paper afterward only changes the result when something blends against that
@@ -337,8 +341,6 @@ public sealed partial class PdfPageRenderer
                     nativeOnly: true)
                 : PageBlendsAgainstBackdrop(pageIndex, options, cancellationToken));
         byte background = options.TransparentBackground || isolatePageGroup ? (byte)0 : (byte)255;
-        var (Left, Top, Right, Bottom) = region ?? (Left: 0, Top: 0, Right: options.Width, Bottom: options.Height);
-        int rasterWidth = Right - Left, rasterHeight = Bottom - Top;
         var pixels = new RasterSurface(destination ?? GC.AllocateUninitializedArray<byte>(
             checked(rasterWidth * rasterHeight * 4)), Left, Top, rasterWidth, rasterHeight,
             _pdf20BlendEndpoints) { PreciseRgb = preciseRgb, PreciseCmyk = preciseRgb is null ? null : preciseCmyk,
@@ -680,7 +682,8 @@ public sealed partial class PdfPageRenderer
                         catch (Exception exception) when (_document.UsesCompatibilityRecovery
                             && (exception is NotSupportedException or FormatException))
                         {
-                            diagnostics.Add("An invalid fill color space was replaced with DeviceGray.");
+                            diagnostics.Add(exception is FunctionWorkException ? exception.Message
+                                : "An invalid fill color space was replaced with DeviceGray.");
                             fillSpace = new ImageColorSpace(1, null)
                                 .ForDestination(pixels, state.BlackPointCompensation, diagnostics);
                         }
@@ -690,7 +693,7 @@ public sealed partial class PdfPageRenderer
                         state = state with
                         {
                             FillColorSpace = fillSpace,
-                            Fill = fillSpace.InitialPaint(out double[]? initialFill),
+                            Fill = ReadInitialPaint(fillSpace, diagnostics, out double[]? initialFill),
                             FillComponents = initialFill,
                             FillOperands = null,
                             FillPatternSpace = false,
@@ -751,7 +754,8 @@ public sealed partial class PdfPageRenderer
                         catch (Exception exception) when (_document.UsesCompatibilityRecovery
                             && (exception is NotSupportedException or FormatException))
                         {
-                            diagnostics.Add("An invalid stroke color space was replaced with DeviceGray.");
+                            diagnostics.Add(exception is FunctionWorkException ? exception.Message
+                                : "An invalid stroke color space was replaced with DeviceGray.");
                             strokeSpace = new ImageColorSpace(1, null)
                                 .ForDestination(pixels, state.BlackPointCompensation, diagnostics);
                         }
@@ -761,7 +765,7 @@ public sealed partial class PdfPageRenderer
                         state = state with
                         {
                             StrokeColorSpace = strokeSpace,
-                            Stroke = strokeSpace.InitialPaint(out double[]? initialStroke),
+                            Stroke = ReadInitialPaint(strokeSpace, diagnostics, out double[]? initialStroke),
                             StrokeComponents = initialStroke,
                             StrokeOperands = null,
                             StrokePatternSpace = false,
@@ -3611,9 +3615,10 @@ public sealed partial class PdfPageRenderer
             diagnostic = CompressionDiagnostic(error);
             return false;
         }
-        catch (NotSupportedException)
+        catch (NotSupportedException error)
         {
-            diagnostic = "The image color space or sample depth is not implemented.";
+            diagnostic = error is FunctionWorkException ? error.Message
+                : "The image color space or sample depth is not implemented.";
             return false;
         }
         if (!imageMask && blackPointCompensation) colorSpace = colorSpace.ForDestination(target, true, diagnostics);
@@ -3803,15 +3808,23 @@ public sealed partial class PdfPageRenderer
             && softMask is { Bits: 8, DecodeStart: 0, DecodeEnd: 1 } opaqueMask
             && opaqueMask.Samples.AsSpan().IndexOfAnyExcept((byte)255) < 0
                 ? null : softMask;
-        PaintImage(target, targetWidth, targetHeight, scaleX, scaleY,
-            transform, samples, sampleWidth, sampleHeight,
-            components, bits, clips,
-            imageMask, imageMask && StencilPaintsOne(stream.Dictionary), paintSoftMask, decode,
-            colorKeyMask, colorSpace, stencilColor, stencilAlpha, blendMode,
-            preblendMatte,
-            softMask is not null || colorKeyMask is not null ? null : graphicsSoftMask, knockout, overprint, alphaIsShape,
-            explicitMask is not null, jpeg2000Shape is not null,
-            ReadImageInterpolation(stream.Dictionary), cancellationToken);
+        try
+        {
+            PaintImage(target, targetWidth, targetHeight, scaleX, scaleY,
+                transform, samples, sampleWidth, sampleHeight,
+                components, bits, clips,
+                imageMask, imageMask && StencilPaintsOne(stream.Dictionary), paintSoftMask, decode,
+                colorKeyMask, colorSpace, stencilColor, stencilAlpha, blendMode,
+                preblendMatte,
+                softMask is not null || colorKeyMask is not null ? null : graphicsSoftMask, knockout, overprint, alphaIsShape,
+                explicitMask is not null, jpeg2000Shape is not null,
+                ReadImageInterpolation(stream.Dictionary), cancellationToken);
+        }
+        catch (FunctionWorkException spent)
+        {
+            diagnostic = spent.Message;
+            return false;
+        }
         return true;
     }
 
@@ -4832,19 +4845,24 @@ public sealed partial class PdfPageRenderer
             || Enumerable.Range(0, outputCount).Any(index =>
                 range[index * 2] > range[index * 2 + 1]))
             throw new FormatException($"A {description} domain or range is invalid.");
-        byte[] program = _document.DecodeStream(stream, 1024 * 1024);
-        var tokenizer = new PdfTokenizer(program);
-        if (tokenizer.Read().Kind != PdfTokenKind.BraceStart)
-            throw new FormatException($"A {description} program is invalid.");
-        CalculatorProgram compiled = CalculatorProgram.Compile(tokenizer, description);
-        if (tokenizer.Read().Kind != PdfTokenKind.EndOfInput)
-            throw new FormatException($"A {description} program has trailing content.");
+        FunctionWork work = FunctionWork.Current;
+        CalculatorProgram compiled = work.Program(stream, description,
+            () => _document.DecodeStream(stream, 1024 * 1024), program =>
+        {
+            var tokenizer = new PdfTokenizer(program);
+            if (tokenizer.Read().Kind != PdfTokenKind.BraceStart)
+                throw new FormatException($"A {description} program is invalid.");
+            CalculatorProgram read = CalculatorProgram.Compile(tokenizer, description);
+            if (tokenizer.Read().Kind != PdfTokenKind.EndOfInput)
+                throw new FormatException($"A {description} program has trailing content.");
+            return read;
+        });
 
         return (inputs, outputs) =>
         {
             if (inputs.Length != inputCount)
                 throw new InvalidOperationException("A calculator function received the wrong input count.");
-            compiled.Evaluate(inputs, domain, range, outputs);
+            compiled.Evaluate(inputs, domain, range, outputs, work);
         };
     }
 
@@ -5135,6 +5153,11 @@ public sealed partial class PdfPageRenderer
                     }
                 }
             }
+        }
+        catch (FunctionWorkException spent)
+        {
+            diagnostic = spent.Message;
+            return false;
         }
         catch (NotSupportedException)
         {
@@ -9018,9 +9041,28 @@ public sealed partial class PdfPageRenderer
         var components = new double[colorSpace.Components];
         for (int index = 0; index < components.Length; index++)
             components[index] = Number(Resolve(operands[index]));
-        Color result = colorSpace.Convert(components);
+        Color result;
+        try { result = colorSpace.Convert(components); }
+        catch (FunctionWorkException spent)
+        {
+            // The rest of the page still shows, in the color that was set before.
+            diagnostics.Add(spent.Message);
+            return current;
+        }
         sourceComponents = colorSpace.HasProcessColorants ? components : null;
         return result;
+    }
+
+    private static Color ReadInitialPaint(ImageColorSpace colorSpace,
+        ICollection<string> diagnostics, out double[]? components)
+    {
+        try { return colorSpace.InitialPaint(out components); }
+        catch (FunctionWorkException spent)
+        {
+            diagnostics.Add(spent.Message);
+            components = null;
+            return Color.Gray(0);
+        }
     }
 
     private readonly record struct GraphicsState(

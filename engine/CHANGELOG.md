@@ -8,8 +8,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 2.0.2 redacts tables without a page image, lets a signature lock the document, and turns off ONNX Runtime's usage reporting to Microsoft.
 
+### Security
+
+- A calculator function (type 4) whose procedure ran itself ended the process with a stack overflow, and one that copied its procedures doubled its work with every line. A procedure now runs only where `if` or `ifelse` stands right behind it, as ISO 32000 requires, so one evaluation takes each instruction once at most.
+- The functions of one render share a limit on the instructions they run. `PdfPageRenderer` then stops them, draws the rest of the page and says so in the page's `Diagnostics`. A long function also stops as soon as the render is cancelled.
+
 ### Fixed
 
+- The page tree may be as deep as the file makes it. It was refused past 256 levels. Loops, repeated nodes and wrong `/Count` values are still found.
+- A calculator function may have more than 4,096 instructions, and runs about twice as fast. Its program may still take 1 MB.
+- `idiv` and `mod` by zero in a calculator function are a `FormatException`, as other invalid values are.
 - EPUB layout draws emoji and Chinese, Japanese and Korean text, and ends lines where those scripts allow it, instead of refusing the whole chapter for one such character. It also draws fonts with PostScript (CFF) outlines, which it passed over, and holds up to 256 MB of fonts per book instead of 64.
 - A PDF written with a CID-keyed CFF font, as some Chinese and Japanese fonts are, asks for each letter by its CID and holds the bare CFF table. Before, it named the glyph's place, so other readers could show a wrong letter or none.
 - `PdfToUnicodeMap` and a font's encoding CMap read one block with as many entries as the whole map may have, 65,536, instead of 2,048. Aspose.Words writes a large table as one block, and its font was replaced with Helvetica (#583).

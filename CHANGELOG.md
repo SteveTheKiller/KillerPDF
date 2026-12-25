@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ### Security
 
+- A PDF made to cause harm can no longer crash KillerPDF or keep a page drawing forever with the color functions in it. A page whose functions ask for too much work shows without what they paint.
 - On Android, Clear all Data also deletes the app's copy of the certificate file you signed with.
 
 ### Fixed
@@ -21,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - PDFs from Aspose.Words, such as Vietnamese Word documents, show their words in their own font instead of wrong letters. A font whose table for searching and copying text can't be read still draws the page (#583).
 - Text on a page with a mesh gradient, a kind of shading some drawing programs write, can be read, searched and copied (#585) (Thanks @Claniel)
 - A PDF whose layers leave out an optional detail merges, inserts and extracts instead of stopping with a message about `/ViewState`. Merge PDFs lists an open document you haven't saved yet as "Untitled" or under its suggested name, instead of a temporary file's name.
+- A PDF opens however deep its pages are nested, instead of being refused past 256 levels, and long color functions draw.
 - A damaged black and white scan no longer keeps its page loading for half a minute or forever, or shows one time and stays blank the next. An intact one no longer comes out blank in rare cases, when it was one of several pages KillerPDF read at once just after it started.
 - On Linux, a photo saved as a TIFF with JPEG compression becomes a PDF instead of being refused, and a fax saved as a TIFF is no longer garbled in some cases.
 - On Windows, the arrow keys keep turning pages after a click on the page, and Page Up and Page Down turn both pages in Two Page view instead of one. Once a menu, a list such as the footer's zoom levels, or a tooltip had opened, KillerPDF acted as if a screen reader was running and moved a reading position in the text instead (#582). With a real screen reader, Page Up and Page Down now turn both pages too.
