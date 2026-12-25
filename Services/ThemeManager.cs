@@ -492,16 +492,21 @@ namespace KillerPDF.Services
             // transparent would have removed the red hover from all twelve non-flat themes the
             // moment ChromeCloseButton started binding them. 98SE states its own - a transparent
             // hover and a black glyph, because a Win98 close button reacted only to being pressed.
-            // #e04444 is DangerRed's literal from Controls.xaml. It cannot be read from the
-            // palette - DangerRed is a control-level resource, not a theme key, so
-            // combined.Contains would always be false and the default would silently fall to
-            // transparent, removing the red hover everywhere.
+            // #e04444 in every theme, and not the theme's DangerRed: that one is a color for words, and
+            // white doesn't read on its lighter reds.
             if (!combined.Contains("CaptionCloseHoverBrush"))
             {
                 var red = new SolidColorBrush(Color.FromRgb(0xE0, 0x44, 0x44)); red.Freeze();
                 combined["CaptionCloseHoverBrush"] = red;
             }
-            // The system menu's Close glyph: DangerRed's red on the dark menus, and a theme with a light gray menu
+            // The red of a delete button, an error and a card's X under the pointer, for a theme that states none. It's
+            // here and not in Controls.xaml, because the app loads that after the theme and it would hide the theme's red.
+            if (!combined.Contains("DangerRed"))
+            {
+                var danger = new SolidColorBrush(Color.FromRgb(0xE0, 0x44, 0x44)); danger.Freeze();
+                combined["DangerRed"] = danger;
+            }
+            // The system menu's Close glyph: #e04444 on the dark menus, and a theme with a light gray menu
             // (Light, 98SE) states a darker red so the glyph keeps 3:1 on it.
             if (!combined.Contains("MenuDangerBrush"))
             {
@@ -1277,12 +1282,7 @@ namespace KillerPDF.Services
                 // bottom margin lifts the centered glyph by 1.5. The MDL2 X on 98SE needs none.
                 combined["AboutCloseGlyphMargin"] = flat ? new Thickness(0) : new Thickness(0, 0, 0, 3);
                 combined["AboutCloseFg"] = flat ? combined["CaptionCloseBrush"] : combined["MutedTextBrush"];
-                if (flat) combined["AboutCloseHoverFg"] = combined["CaptionCloseBrush"];
-                else
-                {
-                    var closeRed = new SolidColorBrush(Color.FromRgb(0xE0, 0x44, 0x44)); closeRed.Freeze();
-                    combined["AboutCloseHoverFg"] = closeRed;
-                }
+                combined["AboutCloseHoverFg"] = flat ? combined["CaptionCloseBrush"] : combined["DangerRed"];
 
                 // The About wordmark's hard 1px WHITE offset copy - the Win98 chiseled
                 // letterpress, only on a flat theme whose blurred shadow copy is off.

@@ -161,6 +161,9 @@
     <SolidColorBrush x:Key="KsCatTabs"      Color="#a67c00" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatHelp"      Color="#128c07" po:Freeze="True"/>
 
+    <!-- The danger red - see Dark.xaml. -->
+    <SolidColorBrush x:Key="DangerRed"      Color="#a81c1c" po:Freeze="True"/>
+
     <SolidColorBrush x:Key="PrimaryBrush" Color="#004f00" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
 
     <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#3a7d44" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
@@ -226,7 +229,7 @@
     <sys:Boolean x:Key="EditorSelectionOverlay" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">True</sys:Boolean>
 
     <SolidColorBrush x:Key="MenuBackgroundBrush" Color="#c0c0c0" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <!-- System menu Close glyph: darker than DangerRed so it keeps 3:1 on this gray menu. -->
+    <!-- System menu Close glyph: DangerRed's red, which keeps 3:1 on this gray menu. -->
     <SolidColorBrush x:Key="MenuDangerBrush" Color="#A81C1C" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
 
     <SolidColorBrush x:Key="MenuBorderBrush" Color="#808080" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />

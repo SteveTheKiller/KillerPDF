@@ -270,7 +270,6 @@ namespace KillerPDF.Services
             Alias("FooterZoomSurfaceBrush", "MenuBackgroundBrush");
             Alias("KeyboardKeyBrush", "PaneBrush");
             Alias("SelectionButtonBorderBrush", "PrimaryBrush");
-            Default("DangerRed", new SolidColorBrush(Color.FromRgb(0xef, 0x44, 0x44)));
             Default("BgOverlay", new SolidColorBrush(Color.FromArgb(0xbb, 0, 0, 0)));
             Default("HeaderShadowOpacity", 0.5);
             // Inactive tabs sit straight on the window background, with no shade under the strip, and the active tab

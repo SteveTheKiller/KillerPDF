@@ -2033,10 +2033,9 @@
         </Setter>
     </Style>
 
-    <SolidColorBrush x:Key="DangerRed" Color="#e04444"/>
-    <!-- Fixed, non-theme status colors, alongside DangerRed above - a severity dot has to read
-         the same regardless of which theme or accent is active, the way DangerRed already does
-         for a Processes tab. Added for the Event Viewer's Level column (Tools/EventViewerControl.cs). -->
+    <!-- Fixed, non-theme status colors - a severity dot has to read the same regardless of which
+         theme or accent is active. Added for the Event Viewer's Level column (Tools/EventViewerControl.cs).
+         DangerRed is a theme's (Themes, ThemeManager). A key here would win over the theme's. -->
     <SolidColorBrush x:Key="WarningAmber" Color="#e0a83f"/>
     <SolidColorBrush x:Key="InfoBlue" Color="#4a90d9"/>
 

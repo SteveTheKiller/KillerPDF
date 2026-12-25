@@ -90,12 +90,16 @@
          map's keycap borders (KeyboardMapOverlay.cs), so a key's color tells you what it does
          before you read the caption. -->
     <SolidColorBrush x:Key="KsCatFile"      Color="#00fff9" po:Freeze="True"/>
-    <SolidColorBrush x:Key="KsCatNav"       Color="#8c1eff" po:Freeze="True"/>
+    <SolidColorBrush x:Key="KsCatNav"       Color="#c38aff" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatView"      Color="#f222ff" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatSearch"    Color="#00b3ff" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatEdit"      Color="#ff2975" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatTabs"      Color="#ffd319" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatHelp"      Color="#39ff14" po:Freeze="True"/>
+
+    <!-- The red of a delete button, an error and a card's X under the pointer. A theme that states none takes the one in
+         ThemeManager. tests/CardColors measures it and the violet above on every theme's surfaces. -->
+    <SolidColorBrush x:Key="DangerRed"      Color="#ff6666" po:Freeze="True"/>
 
     <CornerRadius x:Key="WindowCornerRadius" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">7</CornerRadius>
 

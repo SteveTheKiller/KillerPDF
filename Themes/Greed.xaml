@@ -74,12 +74,15 @@
 
     <!-- Shortcut categories - see Dark.xaml. -->
     <SolidColorBrush x:Key="KsCatFile"      Color="#00fff9" po:Freeze="True"/>
-    <SolidColorBrush x:Key="KsCatNav"       Color="#8c1eff" po:Freeze="True"/>
+    <SolidColorBrush x:Key="KsCatNav"       Color="#c68eff" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatView"      Color="#f222ff" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatSearch"    Color="#00b3ff" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatEdit"      Color="#ff2975" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatTabs"      Color="#ffd319" po:Freeze="True"/>
     <SolidColorBrush x:Key="KsCatHelp"      Color="#39ff14" po:Freeze="True"/>
+
+    <!-- The danger red - see Dark.xaml. -->
+    <SolidColorBrush x:Key="DangerRed"      Color="#ff6666" po:Freeze="True"/>
 
     <CornerRadius x:Key="WindowCornerRadius" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">7</CornerRadius>
 

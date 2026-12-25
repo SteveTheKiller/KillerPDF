@@ -165,6 +165,9 @@ namespace KillerFamily.Accessibility
             Brushes(highlightTextBrush, "CaptionCloseHoverFgBrush", "AboutCloseHoverFg", "CaptionPressedTextBrush",
                 "DatabaseSelectionTextBrush", "TextSelectionTextBrush", "GridSelectedTextBrush", "GridSelectedTypeTextBrush", "CheckMarkBrush",
                 "CheckBoxCheckBrush", "OnOutlineBtnBrush");
+            // The family's default red. A theme's own is picked for that theme's surfaces, and they're gone here.
+            var danger = new SolidColorBrush(Color.FromRgb(0xE0, 0x44, 0x44)); danger.Freeze();
+            Brushes(danger, "DangerRed");
             Brushes(System.Windows.Media.Brushes.Transparent, "CaptionButtonBrush");
             d["WindowFrameThickness"] = new Thickness(1);
             d["WindowFramePadding"] = new Thickness(1);

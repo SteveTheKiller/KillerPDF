@@ -13,7 +13,6 @@
     <SolidColorBrush x:Key="InstallBtnBg"   Color="#1ea54c" po:Freeze="True"/>
     <SolidColorBrush x:Key="DropBorder"     Color="#303030" po:Freeze="True"/>
     <SolidColorBrush x:Key="SettingsOpenRowBg" Color="#404040" po:Freeze="True"/>
-    <SolidColorBrush x:Key="DangerRed"      Color="#ef4444" po:Freeze="True"/>
     <SolidColorBrush x:Key="BgDragHandle"   Color="#555555" po:Freeze="True"/>
     <SolidColorBrush x:Key="DragLine"       Color="#363636" po:Freeze="True"/>
     <SolidColorBrush x:Key="BgOverlay"      Color="#BB000000" po:Freeze="True"/>
