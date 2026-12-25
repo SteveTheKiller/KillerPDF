@@ -5,8 +5,9 @@ using Xunit;
 
 namespace KillerPDF.Tests;
 
-// #582: a program that listens for accessibility events passed for a screen reader, so a click on the page left the
-// keyboard on the page's text, where the arrows turn no page.
+// #582: whoever listens for accessibility events passed for a screen reader, and Windows itself does as soon as a menu, a
+// list or a tooltip has opened. A zoom level picked in the footer and then a click or a wheel turn over the page left the
+// keyboard on the page's text, where Page Down turned one page of two and the arrows none.
 public class ScreenReaderTests
 {
     [Fact]

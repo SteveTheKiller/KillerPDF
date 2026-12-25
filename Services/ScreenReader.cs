@@ -5,8 +5,8 @@ using System.Threading;
 namespace KillerPDF.Services;
 
 /// <summary>
-/// Whether a screen reader is running. A listener for accessibility events is no sign of one, because other programs
-/// listen too, and Windows then says so until the app closes (#582).
+/// Whether a screen reader is running. A listener for accessibility events is no sign of one: Windows itself listens from
+/// the app's first menu, list or tooltip on, until the app closes, and other programs do too (#582).
 /// </summary>
 internal static class ScreenReader
 {

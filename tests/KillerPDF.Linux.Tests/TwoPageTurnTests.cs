@@ -69,6 +69,52 @@ namespace KillerPDF.Linux.Tests
             Leave(window, viewer);
         });
 
+        // Picking a zoom level in the footer takes the keyboard off the page, the level that was already on too. The next
+        // click or wheel turn over the page brings it back, and from then on the page keys turned one page.
+        [Theory]
+        [InlineData("nothing")]
+        [InlineData("a click")]
+        [InlineData("the wheel")]
+        public void ThePageKeysTurnBothPagesAfterAPickInTheZoomMenu(string between) => Run(() =>
+        {
+            var (window, viewer) = Open(book: false);
+            var zoom = window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "ZoomBox");
+            foreach (bool sameLevel in new[] { true, false })
+            {
+                viewer.NavigateToPageExt(2);
+                Wait(300);
+                Click(window, zoom);
+                Assert.True(zoom.IsDropDownOpen);
+                object level = sameLevel ? zoom.SelectedItem! : zoom.Items.OfType<ComboBoxItem>().First(item => item != zoom.SelectedItem);
+                Click(window, (ComboBoxItem)level);
+                Assert.False(zoom.IsDropDownOpen);
+                Assert.Same(level, zoom.SelectedItem);
+
+                if (between == "a click") Use(window, viewer, 2);
+                if (between == "the wheel")
+                {
+                    Turn(window, viewer, "wheel", 1);
+                    viewer.NavigateToPageExt(2);
+                    Wait(300);
+                }
+                foreach ((int by, int page) in new[] { (1, 4), (1, 6), (-1, 4) })
+                {
+                    Turn(window, viewer, "page down", by);
+                    Assert.Equal((sameLevel, page), (sameLevel, viewer.CurrentPageIndex));
+                }
+            }
+            Leave(window, viewer);
+        });
+
+        private static void Click(MainWindow window, Control target)
+        {
+            Point at = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(at);
+            window.MouseDown(at, MouseButton.Left);
+            window.MouseUp(at, MouseButton.Left);
+            Wait(400);
+        }
+
         private static void Turn(MainWindow window, PdfViewer viewer, string way, int by)
         {
             PhysicalKey key = way switch
