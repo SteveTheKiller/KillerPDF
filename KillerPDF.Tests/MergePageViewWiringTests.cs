@@ -33,6 +33,15 @@ public sealed class MergePageViewWiringTests
         Assert.Contains("OpenMerged([.. dlg.Paths], batch, skippedPictures, dlg.PageOrder);", merge, StringComparison.Ordinal);
     }
 
+    // A new, combined or downloaded document has no saved home, and its working copy's name means nothing to anyone.
+    [Fact]
+    public void AnUnsavedDocumentIsListedUnderItsOwnNameAndNotItsWorkingCopys()
+    {
+        string merge = Method(Source("Shell", "FileOperations.cs"), "private void Merge_Click(");
+        Assert.Contains("string shown = _originalFile ?? _suggestedName ?? Loc(\"Str_Untitled\") + \".pdf\";", merge, StringComparison.Ordinal);
+        Assert.DoesNotContain("_currentFile", merge, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ADropOfSeveralPdfsOffersPagesAndMergesInThatOrder()
     {

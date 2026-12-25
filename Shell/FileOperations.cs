@@ -1477,7 +1477,7 @@ namespace KillerPDF.Shell
                     CommitActiveTextBox();
                     SavedCopy copy = WriteSavedCopyToTemp();
                     skippedPictures = copy.SkippedPictures;
-                    string shown = _originalFile ?? _currentFile ?? copy.Path;
+                    string shown = _originalFile ?? _suggestedName ?? Loc("Str_Untitled") + ".pdf";
                     snapshotDirectory = App.MakeImportDirectory();
                     Directory.CreateDirectory(snapshotDirectory);
                     string snapshot = System.IO.Path.Combine(snapshotDirectory, System.IO.Path.GetFileName(shown));
