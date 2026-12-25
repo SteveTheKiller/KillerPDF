@@ -42,7 +42,7 @@
   <string key="CheckOptions">Орнату параметрлерін тексеріңіз</string>
   <string key="InstallRuntime">.NET 10 Desktop Runtime орнатып, содан кейін орнату бағдарламасына оралыңыз.</string>
   <string key="Installing">KillerPDF орнатылуда</string>
-  <string key="InstallingCopy">Аяқталуға жақын. Барлығын дайындап жатырмыз...</string>
+  <string key="InstallingCopy">Аяқталуға жақын. Барлығы дайындалып жатыр...</string>
   <string key="SetupReturned">Орнату бағдарламасы {0} кодын қайтарды.</string>
   <string key="InstallFailed">Орнату сәтсіз аяқталды</string>
   <string key="ShortcutSkipped">Жұмыс үстеліндегі таңбаша жасалмады</string>

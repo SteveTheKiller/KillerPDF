@@ -42,7 +42,7 @@
   <string key="CheckOptions">Zkontrolujte možnosti instalace</string>
   <string key="InstallRuntime">Nainstalujte .NET 10 Desktop Runtime a poté se vraťte do instalace.</string>
   <string key="Installing">Instalace KillerPDF</string>
-  <string key="InstallingCopy">Už to bude. Vše připravujeme...</string>
+  <string key="InstallingCopy">Už to bude. Vše se připravuje...</string>
   <string key="SetupReturned">Instalátor vrátil {0}.</string>
   <string key="InstallFailed">Instalace selhala</string>
   <string key="ShortcutSkipped">Zástupce na ploše nebyl vytvořen</string>

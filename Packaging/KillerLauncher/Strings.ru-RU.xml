@@ -42,7 +42,7 @@
   <string key="CheckOptions">Проверьте параметры установки</string>
   <string key="InstallRuntime">Установите .NET 10 Desktop Runtime, затем вернитесь к установке.</string>
   <string key="Installing">Установка KillerPDF</string>
-  <string key="InstallingCopy">Почти готово. Подготавливаем все необходимое...</string>
+  <string key="InstallingCopy">Почти готово. Подготавливается все необходимое...</string>
   <string key="SetupReturned">Программа установки вернула {0}.</string>
   <string key="InstallFailed">Ошибка установки</string>
   <string key="ShortcutSkipped">Ярлык на рабочем столе не создан</string>

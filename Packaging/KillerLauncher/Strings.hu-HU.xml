@@ -42,7 +42,7 @@
   <string key="CheckOptions">Ellenőrizze a telepítési beállításokat</string>
   <string key="InstallRuntime">Telepítse a .NET 10 Desktop Runtime csomagot, majd térjen vissza a telepítőhöz.</string>
   <string key="Installing">KillerPDF telepítése</string>
-  <string key="InstallingCopy">Mindjárt kész. Mindent a helyére teszünk...</string>
+  <string key="InstallingCopy">Mindjárt kész. Minden a helyére kerül...</string>
   <string key="SetupReturned">A telepítő visszatérési értéke: {0}.</string>
   <string key="InstallFailed">A telepítés sikertelen</string>
   <string key="ShortcutSkipped">Az asztali parancsikon nem jött létre</string>

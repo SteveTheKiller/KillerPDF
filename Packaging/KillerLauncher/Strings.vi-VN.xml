@@ -42,7 +42,7 @@
   <string key="CheckOptions">Kiểm tra tùy chọn cài đặt</string>
   <string key="InstallRuntime">Cài đặt .NET 10 Desktop Runtime, rồi quay lại trình thiết lập.</string>
   <string key="Installing">Đang cài đặt KillerPDF</string>
-  <string key="InstallingCopy">Sắp xong rồi. Chúng tôi đang đưa mọi thứ vào đúng chỗ...</string>
+  <string key="InstallingCopy">Sắp xong rồi. Đang đưa mọi thứ vào đúng chỗ...</string>
   <string key="SetupReturned">Trình thiết lập đã trả về {0}.</string>
   <string key="InstallFailed">Cài đặt thất bại</string>
   <string key="ShortcutSkipped">Chưa tạo lối tắt trên màn hình nền</string>

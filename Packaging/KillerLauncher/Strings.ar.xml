@@ -42,7 +42,7 @@
   <string key="CheckOptions">التحقق من خيارات التثبيت</string>
   <string key="InstallRuntime">ثبّت .NET 10 Desktop Runtime، ثم عُد إلى الإعداد.</string>
   <string key="Installing">جارٍ تثبيت KillerPDF</string>
-  <string key="InstallingCopy">اقتربنا. نضع كل شيء في مكانه...</string>
+  <string key="InstallingCopy">أوشك الأمر على الانتهاء. يجري وضع كل شيء في مكانه...</string>
   <string key="SetupReturned">أعاد الإعداد القيمة {0}.</string>
   <string key="InstallFailed">فشل التثبيت</string>
   <string key="ShortcutSkipped">لم يتم إنشاء اختصار سطح المكتب</string>

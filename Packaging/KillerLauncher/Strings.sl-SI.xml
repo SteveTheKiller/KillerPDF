@@ -42,7 +42,7 @@
   <string key="CheckOptions">Preverite možnosti namestitve</string>
   <string key="InstallRuntime">Namestite okolje .NET 10 Desktop Runtime, nato se vrnite v namestitveni program.</string>
   <string key="Installing">Nameščanje KillerPDF</string>
-  <string key="InstallingCopy">Skoraj končano. Vse postavljamo na svoje mesto...</string>
+  <string key="InstallingCopy">Skoraj končano. Vse se postavlja na svoje mesto...</string>
   <string key="SetupReturned">Namestitveni program je vrnil {0}.</string>
   <string key="InstallFailed">Namestitev ni uspela</string>
   <string key="ShortcutSkipped">Bližnjica na namizju ni bila ustvarjena</string>

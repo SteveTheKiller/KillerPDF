@@ -42,7 +42,7 @@
   <string key="CheckOptions">Kontroller installasjonsvalgene</string>
   <string key="InstallRuntime">Installer .NET 10 Desktop Runtime, og gå deretter tilbake til installasjonen.</string>
   <string key="Installing">Installerer KillerPDF</string>
-  <string key="InstallingCopy">Nesten ferdig. Vi setter alt på plass...</string>
+  <string key="InstallingCopy">Nesten ferdig. Alt settes på plass...</string>
   <string key="SetupReturned">Installasjonen returnerte {0}.</string>
   <string key="InstallFailed">Installasjonen mislyktes</string>
   <string key="ShortcutSkipped">Snarvei på skrivebordet ble ikke opprettet</string>

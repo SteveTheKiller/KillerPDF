@@ -42,7 +42,7 @@
   <string key="CheckOptions">Check installation options</string>
   <string key="InstallRuntime">Install the .NET 10 Desktop Runtime, then return to setup.</string>
   <string key="Installing">Installing KillerPDF</string>
-  <string key="InstallingCopy">Almost there. We're putting everything in place...</string>
+  <string key="InstallingCopy">Almost there. Putting everything in place...</string>
   <string key="SetupReturned">Setup returned {0}.</string>
   <string key="InstallFailed">Installation failed</string>
   <string key="ShortcutSkipped">Desktop shortcut not created</string>

@@ -42,7 +42,7 @@
   <string key="CheckOptions">Periksa opsi penginstalan</string>
   <string key="InstallRuntime">Instal .NET 10 Desktop Runtime, lalu kembali ke penyiapan.</string>
   <string key="Installing">Menginstal KillerPDF</string>
-  <string key="InstallingCopy">Hampir selesai. Kami sedang menata semuanya...</string>
+  <string key="InstallingCopy">Hampir selesai. Semuanya sedang ditata...</string>
   <string key="SetupReturned">Penyiapan mengembalikan {0}.</string>
   <string key="InstallFailed">Penginstalan gagal</string>
   <string key="ShortcutSkipped">Pintasan desktop tidak dibuat</string>

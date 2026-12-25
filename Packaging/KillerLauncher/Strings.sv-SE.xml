@@ -42,7 +42,7 @@
   <string key="CheckOptions">Kontrollera installationsalternativen</string>
   <string key="InstallRuntime">Installera .NET 10 Desktop Runtime och gå sedan tillbaka till installationen.</string>
   <string key="Installing">Installerar KillerPDF</string>
-  <string key="InstallingCopy">Snart klart. Vi lägger allt på plats...</string>
+  <string key="InstallingCopy">Snart klart. Allt läggs på plats...</string>
   <string key="SetupReturned">Installationen returnerade {0}.</string>
   <string key="InstallFailed">Installationen misslyckades</string>
   <string key="ShortcutSkipped">Genvägen på skrivbordet skapades inte</string>

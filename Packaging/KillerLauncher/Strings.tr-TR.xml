@@ -42,7 +42,7 @@
   <string key="CheckOptions">Kurulum seçeneklerini kontrol edin</string>
   <string key="InstallRuntime">.NET 10 Desktop Runtime'ı yükleyin, ardından kuruluma dönün.</string>
   <string key="Installing">KillerPDF yükleniyor</string>
-  <string key="InstallingCopy">Neredeyse bitti. Her şeyi hazırlıyoruz...</string>
+  <string key="InstallingCopy">Neredeyse bitti. Her şey hazırlanıyor...</string>
   <string key="SetupReturned">Kurulum {0} kodunu döndürdü.</string>
   <string key="InstallFailed">Kurulum başarısız oldu</string>
   <string key="ShortcutSkipped">Masaüstü kısayolu oluşturulmadı</string>

@@ -42,7 +42,7 @@
   <string key="CheckOptions">Sprawdź opcje instalacji</string>
   <string key="InstallRuntime">Zainstaluj .NET 10 Desktop Runtime, a następnie wróć do instalatora.</string>
   <string key="Installing">Instalowanie KillerPDF</string>
-  <string key="InstallingCopy">Już prawie gotowe. Przygotowujemy wszystko...</string>
+  <string key="InstallingCopy">Już prawie gotowe. Trwa przygotowywanie...</string>
   <string key="SetupReturned">Instalator zwrócił {0}.</string>
   <string key="InstallFailed">Instalacja nie powiodła się</string>
   <string key="ShortcutSkipped">Nie utworzono skrótu na pulpicie</string>

@@ -42,7 +42,7 @@
   <string key="CheckOptions">בדיקת אפשרויות ההתקנה</string>
   <string key="InstallRuntime">התקינו את ‎.NET 10 Desktop Runtime, ואז חזרו להתקנה.</string>
   <string key="Installing">מתקין את KillerPDF</string>
-  <string key="InstallingCopy">כמעט שם. אנחנו מסדרים הכול במקום...</string>
+  <string key="InstallingCopy">כמעט מוכן. הכול מוכנס למקום...</string>
   <string key="SetupReturned">ההתקנה החזירה {0}.</string>
   <string key="InstallFailed">ההתקנה נכשלה</string>
   <string key="ShortcutSkipped">קיצור הדרך בשולחן העבודה לא נוצר</string>

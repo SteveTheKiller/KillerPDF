@@ -42,7 +42,7 @@
   <string key="CheckOptions">انسٹالیشن کے اختیارات دیکھیں</string>
   <string key="InstallRuntime">.NET 10 Desktop Runtime انسٹال کریں، پھر سیٹ اپ پر واپس آئیں۔</string>
   <string key="Installing">KillerPDF انسٹال ہو رہا ہے</string>
-  <string key="InstallingCopy">بس ذرا سا انتظار۔ ہم سب کچھ ترتیب دے رہے ہیں...</string>
+  <string key="InstallingCopy">بس ذرا سا انتظار۔ سب کچھ ترتیب دیا جا رہا ہے...</string>
   <string key="SetupReturned">سیٹ اپ نے {0} واپس کیا۔</string>
   <string key="InstallFailed">انسٹالیشن ناکام ہو گئی</string>
   <string key="ShortcutSkipped">ڈیسک ٹاپ شارٹ کٹ نہیں بن سکا</string>
