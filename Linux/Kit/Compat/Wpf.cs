@@ -485,6 +485,23 @@ public class SharedDataGrid : Avalonia.Controls.DataGrid
         base.OnApplyTemplate(e);
         if (ColumnHeaderTheme != null && e.NameScope.Find<DataGridColumnHeader>("PART_TopRightCornerHeader") is { } corner) corner.Theme = ColumnHeaderTheme;
     }
+    /// <summary>How far so many notches of the wheel move a table of this height. WheelNotch.Register sets it; an app that doesn't
+    /// call that keeps Avalonia's 50 pixels a notch.</summary>
+    internal static Func<double, double, double>? WheelStep { get; set; }
+    // The table moves by 50 times what the event says, so it's handed the family's step in those terms and still does the rest itself.
+    protected override void OnPointerWheelChanged(Avalonia.Input.PointerWheelEventArgs e)
+    {
+        double notches = e.Delta.Y;
+        if (WheelStep == null || notches == 0 || notches != Math.Round(notches) || (e.KeyModifiers & (Avalonia.Input.KeyModifiers.Control | Avalonia.Input.KeyModifiers.Shift | Avalonia.Input.KeyModifiers.Alt)) != 0)
+        {
+            base.OnPointerWheelChanged(e);
+            return;
+        }
+        var longer = new Avalonia.Input.PointerWheelEventArgs(e.Source!, e.Pointer, this, e.GetPosition(this), e.Timestamp, e.Properties, e.KeyModifiers,
+            new Vector(e.Delta.X, WheelStep(notches, Bounds.Height) / 50)) { RoutedEvent = e.RoutedEvent, Handled = e.Handled };
+        base.OnPointerWheelChanged(longer);
+        e.Handled = longer.Handled;
+    }
     // Made narrower, or given a theme with a wider scroll bar, Avalonia's table can leave its star columns wider than the room and scroll sideways; they are fitted again.
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {

@@ -10,6 +10,10 @@ public sealed class Wpf : AvaloniaObject
     public static readonly AttachedProperty<object?> SwitchProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, object?>("Switch");
     /// <summary>A DataTrigger that tests for True.</summary>
     public static readonly AttachedProperty<object?> OnProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, object?>("On");
+    /// <summary>What a DataTrigger tests for being empty: nothing, or an empty text, gives the style class "blank".</summary>
+    public static readonly AttachedProperty<object?> BlankProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, object?>("Blank", defaultValue: "not looked at yet");
+    public static void SetBlank(StyledElement e, object? v) => e.SetValue(BlankProperty, v);
+    public static object? GetBlank(StyledElement e) => e.GetValue(BlankProperty);
     public static readonly AttachedProperty<bool> CompactProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, bool>("Compact");
     /// <summary>Title bar parts that take clicks; anywhere else on the bar drags the window.</summary>
     public static readonly AttachedProperty<bool> InChromeProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, bool>("InChrome");
@@ -91,6 +95,7 @@ public sealed class Wpf : AvaloniaObject
         ContentControl.ContentProperty.Changed.AddClassHandler<Avalonia.Controls.Button>((e, c) =>
             e.Classes.Set("glyph", Glyph.Convert(c.NewValue!, typeof(bool), null!, System.Globalization.CultureInfo.InvariantCulture) is true));
         OnProperty.Changed.AddClassHandler<StyledElement>((e, c) => e.Classes.Set("t-on", c.NewValue is true));
+        BlankProperty.Changed.AddClassHandler<StyledElement>((e, c) => e.Classes.Set("blank", c.NewValue is null or ""));
         // A style can't compare a Tag itself: it would turn the word into the Tag's type, and throw when that is a number.
         Avalonia.Controls.Control.TagProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((e, c) =>
         {

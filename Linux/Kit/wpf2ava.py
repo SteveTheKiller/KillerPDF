@@ -11,7 +11,7 @@ TYPES={**{'sys:'+t:'x:'+t for t in('Int32','Single','Byte','Char','Int64','Decim
  'DropShadowEffect':'DropShadowDirectionEffect','a11y:Glyph':'TextBlock','ContextMenu':'c:ContextMenu','MenuItem':'c:MenuItem','Popup':'c:Popup','Control':'TemplatedControl','Grid':'c:Grid','kl:UnclippedGrid':'c:Grid','controls:PickerBorder':'controls:PickerBorder','icons:AppIcon':'controls:AppIcon','BitmapImage':'c:PackagedPicture'}
 DROP_ATTR={'HasDropShadow','OverridesDefaultStyle','PopupAnimation','RenderOptions.EdgeMode','RecognizesAccessKey','po:Freeze','ColorInterpolationMode','SnapsToDevicePixels','AlternationCount','VirtualizingPanel.ScrollUnit','TextOptions.TextFormattingMode','TextOptions.TextRenderingMode',
  'ToolTipService.ShowDuration','SelectionOpacity','CanContentScroll','ScrollViewer.CanContentScroll','KeyboardNavigation.DirectionalNavigation','FocusVisualStyle',
- 'Stretch@ImageBrush','ViewportUnits','ViewboxUnits','KeyboardNavigation.TabIndex','WindowStyle','ResizeMode','mc:Ignorable','RenderOptions.BitmapScalingMode','HorizontalContentAlignment@ListBox','HorizontalContentAlignment@TreeViewItem','VerticalContentAlignment@TreeViewItem','LineStackingStrategy','QueryCursor','RenderingBias','RenderOptions.ClearTypeHint','PanningMode',
+ 'Stretch@ImageBrush','ViewportUnits','ViewboxUnits','WindowStyle','ResizeMode','mc:Ignorable','RenderOptions.BitmapScalingMode','HorizontalContentAlignment@ListBox','HorizontalContentAlignment@TreeViewItem','VerticalContentAlignment@TreeViewItem','LineStackingStrategy','QueryCursor','RenderingBias','RenderOptions.ClearTypeHint','PanningMode',
  'VirtualizingPanel.IsVirtualizing','VirtualizingPanel.VirtualizationMode','KeyboardNavigation.ControlTabNavigation',
  'VirtualizingStackPanel.IsVirtualizing','IsMoveToPointEnabled'}   # Avalonia's lists virtualize and its slider moves to the click on their own
 # WPF events Avalonia has no match for: hooked up in a generated C# file, so the handlers keep their signatures.
@@ -68,6 +68,16 @@ def needs_classes(s):
     conds=[c for t in trigs for c in conditions(t)]
     return len({c.getAttribute('Binding') for c in conds})>1 or any(t.tagName=='MultiDataTrigger' for t in trigs) or any(c.getAttribute('Value')=='{x:Null}' for c in conds)
 watching={}   # a page's own keyed styles: the classes an element that uses one has to carry
+hooked={}     # the same: the events a style's EventSetters hook. Avalonia's styles hook none, so the elements that use one do
+def style_events(page):
+    """Every keyed style an element of the page uses -> its events and those of the style it is based on."""
+    found={}
+    for s in page.getElementsByTagName('Style'):
+        if not s.getAttribute('x:Key'): continue
+        on=re.match(r'\{StaticResource (\w+)\}',s.getAttribute('BasedOn'))
+        found[s.getAttribute('x:Key')]=(found.get(on.group(1),[]) if on else [])+[(k.getAttribute('Event'),k.getAttribute('Handler')) for k in kids(s) if k.tagName=='EventSetter']
+    used={e.getAttribute('Style') for e in page.getElementsByTagName('*')}
+    return {k:v for k,v in found.items() if v and '{StaticResource %s}'%k in used}
 def point(v): return ','.join(f'{float(x)*100:g}%' for x in v.split(','))
 def val(v):
     v=v.replace('pack://application:,,,/KillerPDF;component/','avares://KillerPDF/').replace('/KillerPDF;component/','avares://KillerPDF/').replace('pack://application:,,,/','avares://KillerPDF/')
@@ -257,9 +267,16 @@ def style(e,key=None,classes=None):
             if x: ch.append(x)
         elif k.tagName=='Style.Triggers':
             for tr in kids(k):
-                if tr.tagName=='DataTrigger' and t=='DataGridCell': dropped['cell name for screen readers']+=1; continue
+                if tr.tagName=='DataTrigger' and t=='DataGridCell':
+                    # A blank cell's own look or name. No element carries a cell's classes, so the style binds what it watches.
+                    if tr.getAttribute('Value') not in('','{x:Null}'): dropped['cell data trigger']+=1; continue
+                    blank=El('Setter',{'Property':'c:Wpf.Blank','Value':tr.getAttribute('Binding')}); told=[x.a['Value'] for x in ch if x.a.get('Property')=='c:Wpf.Blank']
+                    if told and told!=[blank.a['Value']]: raise SystemExit('wpf2ava: a cell style watches two things for being blank')
+                    if not told: ch.append(blank); st.append(El('Style',{'Selector':'^.blank'},[x for x in(setter(s,t) for s in kids(tr) if s.tagName=='Setter') if x])); auto['triggers']+=1
+                    continue
                 st+=[El('Style',{'Selector':x.a['Selector'].replace(':selected','.t-on') if t=='DataGridCell' else x.a['Selector']},x.ch) for x in trigger(tr,'^',{},classes)]
-        elif k.tagName=='EventSetter': dropped['EventSetter '+k.getAttribute('Event')]+=1
+        elif k.tagName=='EventSetter':
+            if e.getAttribute('x:Key') not in hooked: dropped['EventSetter '+k.getAttribute('Event')]+=1
         elif k.tagName=='Style.Resources': hand['Style.Resources']+=1
     # A trigger whose binding is written out as an element watches the styled element itself, so the style sets the class.
     for b in e.getElementsByTagName('DataTrigger.Binding'): ch.append(El('Setter',{'Property':'c:Wpf.On'},[conv(x) for x in kids(b)]))
@@ -349,7 +366,8 @@ def conv(e,intemplate=False):
         return tm
     auto['elements']+=1
     a={}
-    for k,v in e.attributes.items():
+    used=re.match(r'\{StaticResource (\w+)\}',e.getAttribute('Style'))
+    for k,v in [*e.attributes.items(),*hooked.get(used.group(1) if used else '',[])]:
         if k=='ValueChanged' and tag=='Slider': k='ValueMoved'   # the kit's hook, with WPF's old and new value
         if k in EVENTS and in_data_template(e):   # each copy is hooked as it joins the page
             n=e.getAttribute('x:Name') or a.get('x:Name')
@@ -365,7 +383,6 @@ def conv(e,intemplate=False):
         if v=='{TemplateBinding HorizontalContentAlignment}' and template_of(e)=='TreeViewItem': v='Left'   # Avalonia's has no such property
         r=attr(tag,k,v)
         if r: a[r[0]]=r[1]
-    used=re.match(r'\{StaticResource (\w+)\}',e.getAttribute('Style'))
     if used and used.group(1) in WATCH: a.update(WATCH[used.group(1)])
     if used and used.group(1) in watching: a.update(watching[used.group(1)])
     if used and used.group(1)=='PickerRowContent': a.pop('Theme')   # an empty style
@@ -572,8 +589,9 @@ def hooks(p,ns,cls,init=False):
     write(p+'.Events.cs',f'// Generated from {p}.xaml by wpf2ava.py.\nnamespace {ns};\npartial class {cls}\n{{\n    private void HookEvents()\n    {{\n'+named+held+'    }\n'+('    private void InitializeComponent() { InitializeComponent(true); HookEvents(); }\n' if init else '')+'}\n')
 def begin(p):
     """Reads one page or window and starts its own list of events."""
-    events.clear(); tevents.clear(); watching.clear(); unnamed[0]=0
-    return load(p+'.xaml')
+    events.clear(); tevents.clear(); watching.clear(); hooked.clear(); unnamed[0]=0
+    page=load(p+'.xaml'); hooked.update(style_events(page))
+    return page
 def control(e):
     """A translated page's text, under the compat layer's UserControl."""
     return conv(e).out().replace('<UserControl','<c:UserControl '+HEAD,1).replace('</UserControl>','</c:UserControl>').replace('UserControl.Resources','c:UserControl.Resources')

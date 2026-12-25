@@ -40,6 +40,9 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         base.Opened += (s, e) => Opened?.Invoke(s!, e);
         base.Closed += (s, e) => Closed?.Invoke(s!, e);
         Closing += (_, e) => e.Cancel = StaysOpen && !_closing && (!Held || GetValue(KillerFamily.Controls.CardBuilder.IsEditingProperty) is true);
+        // The Menu key opens a card as it goes down, and Avalonia asks for a menu as it comes up. Asked from inside the open card, that
+        // reached the control the card belongs to, which closed it again.
+        AddHandler(Avalonia.Controls.Control.ContextRequestedEvent, (_, e) => { if (!e.TryGetPosition(this, out Point _)) e.Handled = true; });
         // A row whose click rebuilds the menu is no longer in it when Avalonia looks for the menu to close.
         AddHandler(Avalonia.Controls.MenuItem.ClickEvent, (_, e) =>
         {
@@ -103,6 +106,15 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         }
     }
     public new CustomPopupPlacementCallback? CustomPopupPlacementCallback { get; set { field = value; base.CustomPopupPlacementCallback = CustomPlacement.Wrap(value, () => PlacementTarget); } }
+    /// <summary>An open menu whose offset changes works out its place again, as WPF's does. Avalonia hands the place to the popup
+    /// the menu is in once, on the way up.</summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if ((change.Property != HorizontalOffsetProperty && change.Property != VerticalOffsetProperty) || !base.IsOpen || Parent is not Avalonia.Controls.Primitives.Popup popup) return;
+        popup.CustomPopupPlacementCallback = base.CustomPopupPlacementCallback;
+        (popup.HorizontalOffset, popup.VerticalOffset) = (HorizontalOffset, VerticalOffset);
+    }
     /// <summary>The offset as the window it opens on sees it. The menu itself is in no window before that.</summary>
     private double Sideways(double x) => CustomPlacement.Sideways(x, Placement, Owners.TryGetValue(this, out var owner) ? owner : PlacementTarget);
     public object? InputHitTest(Point at) => Avalonia.Input.InputExtensions.InputHitTest(this, at);

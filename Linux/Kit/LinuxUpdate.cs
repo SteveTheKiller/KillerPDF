@@ -102,7 +102,8 @@ namespace KillerPDF.Services
         /// <summary>Starts a helper that waits for this process to end, puts <paramref name="download"/> in the AppImage's place
         /// and opens it. It waits, because the app opens once: started while this one runs, it would hand over to it and end.
         /// When the swap fails it reopens the old copy and leaves a note (<see cref="TakeFailedSwap"/>).</summary>
-        internal static void StartSwap(string download)
+        /// <param name="version">The download's version, for the note.</param>
+        internal static void StartSwap(string download, string? version = null)
         {
             string image = AppImage() ?? throw new InvalidOperationException("This copy is not an AppImage.");
             var info = new ProcessStartInfo("sh") { UseShellExecute = false };
@@ -113,16 +114,27 @@ namespace KillerPDF.Services
             info.ArgumentList.Add(download);
             info.ArgumentList.Add(image);
             info.ArgumentList.Add(LinuxUpdateRules.FailedSwapNote(image));
+            info.ArgumentList.Add((version ?? "").TrimStart('v', 'V'));
             if (!Start(info)) throw new InvalidOperationException("The update helper didn't start.");
         }
 
         /// <summary>True once after a swap failed, and takes the note away: this copy then updates through the release page,
         /// so the user hears the update didn't land and isn't sent round the same failing swap.</summary>
-        internal static bool TakeFailedSwap()
+        internal static bool TakeFailedSwap() => TakeFailedSwap(out _);
+
+        /// <summary>Set by an app that told the user of the failed swap itself as it opened, which took the note away: Update
+        /// still goes to the release page for the rest of this run.</summary>
+        internal static bool FailedSwapTold { get; set; }
+
+        /// <summary>The same, for an app that says so itself when it opens again.</summary>
+        /// <param name="version">The version that didn't get in, or null when the note doesn't say.</param>
+        internal static bool TakeFailedSwap(out string? version)
         {
+            version = null;
             if (AppImage() is not { } image) return false;
             string note = LinuxUpdateRules.FailedSwapNote(image);
             if (!File.Exists(note)) return false;
+            try { version = LinuxUpdateRules.FailedSwapVersion(File.ReadAllText(note)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
             try { File.Delete(note); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
             return true;
         }
@@ -181,7 +193,7 @@ namespace KillerPDF.Services
         // The About card's calls (IAboutUpdateOperations), which on Linux go to the AppImage. Every other install takes
         // another way before it gets here (AboutController.OtherWay).
         internal static Task<string> DownloadAsync(string tag) => LinuxUpdate.DownloadAsync(tag);
-        internal static void StartSwap(string newExe, string? newVersion = null) => LinuxUpdate.StartSwap(newExe);
+        internal static void StartSwap(string newExe, string? newVersion = null) => LinuxUpdate.StartSwap(newExe, newVersion);
     }
 }
 
@@ -205,7 +217,7 @@ namespace KillerPDF.Features.About
             finally { _asking = false; }
             if (!_host.Window.IsVisible) return true;
             // After a swap that failed, an AppImage updates through the release page, as a tarball does.
-            if (kind == LinuxInstall.AppImage && LinuxUpdate.AppImageAsset != null && !LinuxUpdate.TakeFailedSwap()) return false;
+            if (kind == LinuxInstall.AppImage && LinuxUpdate.AppImageAsset != null && !LinuxUpdate.FailedSwapTold && !LinuxUpdate.TakeFailedSwap()) return false;
             string heading = string.Format(_host.Loc("Str_About_StartupUpdateHeading"), AppInfo.DisplayName, tag);
             string? command = kind is LinuxInstall.Deb or LinuxInstall.Rpm ? LinuxUpdate.Command(kind, package!) : null;
             var dlg = new ConfirmDialog(heading,

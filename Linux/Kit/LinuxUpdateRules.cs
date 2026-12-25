@@ -54,18 +54,22 @@ namespace KillerPDF.Services
             (repoKnown ? "" : $"sudo zypper addrepo -f {Repo}/killertools.repo && ") + $"sudo zypper refresh && sudo zypper update {package}";
 
         /// <summary>The swap, for <c>sh -c</c> with $1 the app's process id, $2 the checked download, $3 the AppImage and
-        /// $4 the file that says the swap failed. It waits for the app to end, then puts the download in the AppImage's
-        /// place and opens it. When it can't, it takes the download away, leaves the note, and opens the AppImage that is
-        /// still there, which then sends the user to the release page (LinuxUpdate.TakeFailedSwap). The note is written with
-        /// printf, not the : built-in: a failed redirect on a special built-in ends dash before the old copy reopens.</summary>
+        /// $4 the file that says the swap failed, and in it $5, the download's version. It waits for the app to end, then puts
+        /// the download in the AppImage's place and opens it. When it can't, it takes the download away, leaves the note, and
+        /// opens the AppImage that is still there, which then sends the user to the release page (LinuxUpdate.TakeFailedSwap).
+        /// The note is written with printf, not the : built-in: a failed redirect on a special built-in ends dash before the
+        /// old copy reopens.</summary>
         internal const string SwapScript =
             "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; "
             + "if mv -f \"$2\" \"$3\"; then exec \"$3\"; fi; "
-            + "rm -f \"$2\"; { printf '' > \"$4\"; } 2>/dev/null; exec \"$3\"";
+            + "rm -f \"$2\"; { printf '%s' \"$5\" > \"$4\"; } 2>/dev/null; exec \"$3\"";
 
         /// <summary>The note a failed swap leaves beside <paramref name="image"/>.</summary>
         internal static string FailedSwapNote(string image) =>
             Path.Combine(Path.GetDirectoryName(image)!, $".{Path.GetFileName(image)}.swap-failed");
+
+        /// <summary>The version a failed swap's note names, or null for a note that names none, as those of older copies.</summary>
+        internal static string? FailedSwapVersion(string note) => Version.TryParse(note.Trim(), out Version? version) ? version.ToString() : null;
 
         /// <summary>Downloads an earlier update left beside <paramref name="image"/>: ".KillerApp.AppImage.update-" and a
         /// 32-digit hex id, the names LinuxUpdate.DownloadAsync gives them.</summary>
