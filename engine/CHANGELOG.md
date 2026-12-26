@@ -17,6 +17,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - The page tree may be as deep as the file makes it. It was refused past 256 levels. Loops, repeated nodes and wrong `/Count` values are still found.
 - A calculator function may have more than 4,096 instructions, and runs about twice as fast. Its program may still take 1 MB.
+- In a document opened with compatibility recovery, a shading, color or image whose function is broken is left out with a note in `Diagnostics`, and the rest of the page draws. It ended the render with an exception before, on large pages an `AggregateException`.
 - `idiv` and `mod` by zero in a calculator function are a `FormatException`, as other invalid values are.
 - EPUB layout draws emoji and Chinese, Japanese and Korean text, and ends lines where those scripts allow it, instead of refusing the whole chapter for one such character. It also draws fonts with PostScript (CFF) outlines, which it passed over, and holds up to 256 MB of fonts per book instead of 64.
 - A PDF written with a CID-keyed CFF font, as some Chinese and Japanese fonts are, asks for each letter by its CID and holds the bare CFF table. Before, it named the glyph's place, so other readers could show a wrong letter or none.

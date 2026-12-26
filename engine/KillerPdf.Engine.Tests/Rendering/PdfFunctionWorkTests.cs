@@ -55,6 +55,33 @@ public sealed class PdfFunctionWorkTests
         Assert.Equal(new byte[] { 255, 0, 0, 255 }, page.Pixels.Slice(corner, 4).ToArray());
     }
 
+    private const string ShadingContent = "/Paint sh";
+    private const string ColorContent = "/Spots cs 0.5 0.5 scn 0 0 50 100 re f";
+    private const string ImageContent =
+        "q 100 0 0 100 0 0 cm BI /W 2 /H 2 /BPC 8 /CS /Spots /F /AHx ID 0010203040506070> EI Q";
+
+    // The first runs out of numbers, the second meets an if without a procedure, and the third isn't a program.
+    [Theory]
+    [InlineData(ShadingContent, 100, "{ pop pop pop }")]
+    [InlineData(ShadingContent, 600, "{ pop pop pop }")]
+    [InlineData(ShadingContent, 600, "{ { dup true exch if } dup true exch if }")]
+    [InlineData(ShadingContent, 100, "{ nonsense }")]
+    [InlineData(ColorContent, 100, "{ pop pop pop }")]
+    [InlineData(ColorContent, 100, "{ nonsense }")]
+    [InlineData(ImageContent, 100, "{ pop pop pop }")]
+    [InlineData(ImageContent, 600, "{ pop pop pop }")]
+    [InlineData(ImageContent, 100, "{ nonsense }")]
+    public void APageWithABrokenFunctionStillShowsTheRest(string content, int size, string function)
+    {
+        PdfDocument document = Page(content + "\n0 0 1 rg 90 0 10 10 re f", function);
+
+        PdfRenderedPage page = new PdfPageRenderer(document).Render(0, Options(size));
+
+        Assert.NotEmpty(page.Diagnostics);
+        int corner = ((size - 3) * size + size - 3) * 4;
+        Assert.Equal(new byte[] { 255, 0, 0, 255 }, page.Pixels.Slice(corner, 4).ToArray());
+    }
+
     [Fact]
     public void SettingTheSameColorSpaceAgainCostsNothingMore()
     {

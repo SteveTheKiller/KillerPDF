@@ -3820,9 +3820,9 @@ public sealed partial class PdfPageRenderer
                 explicitMask is not null, jpeg2000Shape is not null,
                 ReadImageInterpolation(stream.Dictionary), cancellationToken);
         }
-        catch (FunctionWorkException spent)
+        catch (Exception error) when (LeavesColorOut(error))
         {
-            diagnostic = spent.Message;
+            diagnostic = LeftOutNote(error);
             return false;
         }
         return true;
@@ -5162,6 +5162,11 @@ public sealed partial class PdfPageRenderer
         catch (NotSupportedException)
         {
             diagnostic = "The shading type or function is not implemented.";
+            return false;
+        }
+        catch (FormatException) when (_document.UsesCompatibilityRecovery)
+        {
+            diagnostic = "A damaged shading was omitted.";
             return false;
         }
     }
@@ -9043,23 +9048,23 @@ public sealed partial class PdfPageRenderer
             components[index] = Number(Resolve(operands[index]));
         Color result;
         try { result = colorSpace.Convert(components); }
-        catch (FunctionWorkException spent)
+        catch (Exception error) when (LeavesColorOut(error))
         {
             // The rest of the page still shows, in the color that was set before.
-            diagnostics.Add(spent.Message);
+            diagnostics.Add(LeftOutNote(error));
             return current;
         }
         sourceComponents = colorSpace.HasProcessColorants ? components : null;
         return result;
     }
 
-    private static Color ReadInitialPaint(ImageColorSpace colorSpace,
+    private Color ReadInitialPaint(ImageColorSpace colorSpace,
         ICollection<string> diagnostics, out double[]? components)
     {
         try { return colorSpace.InitialPaint(out components); }
-        catch (FunctionWorkException spent)
+        catch (Exception error) when (LeavesColorOut(error))
         {
-            diagnostics.Add(spent.Message);
+            diagnostics.Add(LeftOutNote(error));
             components = null;
             return Color.Gray(0);
         }

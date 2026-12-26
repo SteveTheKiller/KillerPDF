@@ -64,6 +64,6 @@ public sealed class PdfRowFailureSelectionTests
     public void UnexpectedFailuresStayAnAggregate()
     {
         Assert.Throws<AggregateException>(() => ForRanges(
-            () => new FormatException("a"), () => new KeyNotFoundException("b")));
+            () => new InvalidOperationException("a"), () => new KeyNotFoundException("b")));
     }
 }

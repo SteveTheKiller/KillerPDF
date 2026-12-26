@@ -406,7 +406,8 @@ public sealed partial class PdfPageRenderer
             // engine bug is not hidden behind a later range's refusal.
             Exception[] ordered = [.. failures.OrderBy(failure => failure.Chunk).Select(failure => failure.Error)];
             Exception? chosen = ordered.FirstOrDefault(error => error is OperationCanceledException)
-                ?? ordered.Take(1).FirstOrDefault(error => error is NotSupportedException or InvalidDataException or ArgumentException);
+                ?? ordered.Take(1).FirstOrDefault(error => error is NotSupportedException or FormatException
+                    or InvalidDataException or ArgumentException);
             if (chosen is not null)
                 System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(chosen).Throw();
             throw;

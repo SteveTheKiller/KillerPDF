@@ -92,6 +92,16 @@ public sealed partial class PdfPageRenderer
         }
     }
 
+    /// <summary>
+    /// Whether a color that can't be calculated is left out so the rest of the page shows: always when the work
+    /// is used up, and with recovery also when its function is broken.
+    /// </summary>
+    private bool LeavesColorOut(Exception error) => error is FunctionWorkException
+        || _document.UsesCompatibilityRecovery && error is FormatException or NotSupportedException;
+
+    private static string LeftOutNote(Exception error) => error is FunctionWorkException
+        ? error.Message : "A color with a damaged function was omitted.";
+
     /// <summary>Lets tests reach the end of a page's function work without spending it.</summary>
     internal long? FunctionWorkLimit { get; set; }
 }
