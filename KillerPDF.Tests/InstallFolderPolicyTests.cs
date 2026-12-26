@@ -109,6 +109,41 @@ public sealed class InstallFolderPolicyTests : IDisposable
         Assert.True(File.Exists(Path.Combine(staging, "Kept files", "notes.txt")));
     }
 
+    // The folder lists the newer file first or last, and either way the older one keeps its name. A just-me update puts
+    // only an old command file or program there.
+    [Theory]
+    [InlineData(true, "notes.txt", "notes (2).txt", false)]
+    [InlineData(true, "notes.txt", "notes (2).txt", true)]
+    [InlineData(true, "mine/plan.pdf", "mine/plan (2).pdf", false)]
+    [InlineData(true, "LICENSE", "LICENSE (2)", false)]
+    [InlineData(false, "KillerPDF.cmd", "KillerPDF (2).cmd", false)]
+    [InlineData(false, "KillerPDF.exe", "KillerPDF (2).exe", true)]
+    public void AFileKeptEarlierStaysBesideANewerOneWithItsName(bool machine, string name, string second, bool keptFirst)
+    {
+        string old = Folder("old", name.Replace('/', '\\'), @"Kept files\" + name.Replace('/', '\\'));
+        string staging = Folder("staging", "KillerPDF.App.exe");
+        string[] files = keptFirst ? ["Kept files/" + name, name] : [name, "Kept files/" + name];
+
+        InstallFolderPolicy.KeepFiles(old, staging, files, "KillerPDF.App.exe", machine);
+
+        Assert.Equal(@"old:Kept files\" + name.Replace('/', '\\'), File.ReadAllText(Path.Combine(staging, "Kept files", name)));
+        Assert.Equal("old:" + name.Replace('/', '\\'), File.ReadAllText(Path.Combine(staging, "Kept files", second)));
+    }
+
+    [Fact]
+    public void EveryUpdateKeepsOneMoreOfThem()
+    {
+        string old = Folder("old", "notes.txt", @"Kept files\notes.txt", @"Kept files\notes (2).txt");
+        string staging = Folder("staging", "KillerPDF.App.exe");
+
+        InstallFolderPolicy.KeepFiles(old, staging, ["notes.txt", "Kept files/notes.txt", "Kept files/notes (2).txt"],
+            "KillerPDF.App.exe", machine: true);
+
+        Assert.Equal(["notes (2).txt", "notes (3).txt", "notes.txt"],
+            Directory.GetFiles(Path.Combine(staging, "Kept files")).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.Equal("old:notes.txt", File.ReadAllText(Path.Combine(staging, "Kept files", "notes (3).txt")));
+    }
+
     // With a damaged file list every old KillerPDF file counts as unlisted, and none may come back.
     [Theory]
     [InlineData(false)]

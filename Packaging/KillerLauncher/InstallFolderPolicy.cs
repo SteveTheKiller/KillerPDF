@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace KillerLauncher
 {
@@ -61,11 +62,11 @@ namespace KillerLauncher
         /// Copies <paramref name="files"/> from the installed <paramref name="folder"/> into the new version in
         /// <paramref name="staging"/> before the two are swapped, so a copy that fails changes nothing. An all-users
         /// install puts them in a folder of their own: a DLL someone could once drop beside the program must not be
-        /// loaded by a protected copy.
+        /// loaded by a protected copy. A file already in there keeps its name, and a newer one with that name gets a number.
         /// </summary>
         internal static void KeepFiles(string folder, string staging, IEnumerable<string> files, string executable, bool machine)
         {
-            foreach (string relative in files)
+            foreach (string relative in files.OrderBy(file => IsKept(file) ? 0 : 1))
             {
                 string source = Path.Combine(folder, relative.Replace('/', Path.DirectorySeparatorChar));
                 bool command = string.Equals(relative, CommandFile, StringComparison.OrdinalIgnoreCase);
@@ -75,13 +76,24 @@ namespace KillerLauncher
                 if (File.Exists(Path.Combine(staging, relative.Replace('/', Path.DirectorySeparatorChar)))) continue;
                 // An old KillerPDF.exe beside the program would count as an installed copy after an uninstall.
                 bool apart = (machine || command || string.Equals(relative, OldExecutable, StringComparison.OrdinalIgnoreCase))
-                    && !relative.StartsWith(KeptFolder + "/", StringComparison.OrdinalIgnoreCase);
-                string target = Path.Combine(apart ? Path.Combine(staging, KeptFolder) : staging,
-                    relative.Replace('/', Path.DirectorySeparatorChar));
-                if (File.Exists(target)) continue;
+                    && !IsKept(relative);
+                string target = FreeName(Path.Combine(apart ? Path.Combine(staging, KeptFolder) : staging,
+                    relative.Replace('/', Path.DirectorySeparatorChar)));
                 Directory.CreateDirectory(Path.GetDirectoryName(target) ?? staging);
                 File.Copy(source, target);
             }
+        }
+
+        private static bool IsKept(string relative) => relative.StartsWith(KeptFolder + "/", StringComparison.OrdinalIgnoreCase);
+
+        // "notes.txt", then "notes (2).txt", "notes (3).txt" and so on.
+        private static string FreeName(string path)
+        {
+            string free = path;
+            for (int number = 2; File.Exists(free) || Directory.Exists(free); number++)
+                free = Path.Combine(Path.GetDirectoryName(path) ?? "",
+                    Path.GetFileNameWithoutExtension(path) + " (" + number + ")" + Path.GetExtension(path));
+            return free;
         }
 
         private static readonly string[] ProbePrefixes = { ".upd_write_", ".kp_write_" };
