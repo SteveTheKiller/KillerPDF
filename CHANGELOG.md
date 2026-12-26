@@ -43,7 +43,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A second click on the theme or language icon, or on the file picker's sort button, closes its menu instead of opening it again.
 - On Linux desktops without transparency effects, menus, tooltips and dialogs no longer have a white box around them.
 - The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE. On Windows, the yellow and orange links in About have their gray outline in Light.
-- On Windows and Linux, gray buttons such as Cancel stand out from the pane, card or window behind them in every theme. In most themes, they had the same color as the pane they were on.
+- On Windows and Linux, gray buttons such as Cancel stand out from the pane, card or window behind them, and every button changes under the mouse, in every theme. In most themes, gray buttons had the same color as the pane they were on, and some buttons hardly changed.
 - On Windows and Linux, the window's gray border in the 98SE theme is even on every side. It was missing around the title bar, most of all beside the window buttons.
 
 ### Changed
