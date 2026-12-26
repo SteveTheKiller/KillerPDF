@@ -51,9 +51,23 @@ public sealed class FileAssociationRegistryTests : IDisposable
 
             foreach (string kind in new[] { "KillerPDF.pdf", "KillerPDF.epub", "KillerPDF.djvu", "KillerPDF.image" })
                 using (var shown = _root.OpenSubKey(@"Software\Classes\" + kind + @"\DefaultIcon"))
-                    Assert.Equal(kind == progId ? "\"" + Path.Combine(folder, icon) + "\",0" : exe + ",0", shown!.GetValue(""));
+                    Assert.Equal(kind == progId ? "\"" + folder + @"\.\" + icon + "\",0" : exe + ",0", shown!.GetValue(""));
         }
         finally { Directory.Delete(folder, recursive: true); }
+    }
+
+    // Explorer remembers an icon by the text of its path. Windows that are open during an update show a redrawn icon
+    // only when that text is new. When a picture changes after 2.0.2 is out, add one more ".\" to
+    // FileAssociationRegistry.IconPathSpelling, then put the new hash and the new spelling here.
+    [Theory]
+    [InlineData("pdf-file.ico", "4F10027C47250679D0BDEFBA14AAE6747EE2BC0DFDE030EC8769559C3A4219B0")]
+    [InlineData("epub-file.ico", "96848E80DFB308BCAD2BF07516A508544EA9945A7A083D7A048867E3F095D243")]
+    [InlineData("djvu-file.ico", "E4683C4F545D3E42BB8870A50814502DB8D003F76560CE83D66F4B6A88FE0B5A")]
+    public void ARedrawnIconGetsAPathExplorerHasNotSeen(string icon, string picture)
+    {
+        Assert.Equal(@".\", FileAssociationRegistry.IconPathSpelling);
+        byte[] file = File.ReadAllBytes(Path.Combine(ShellSource.Root(), "Resources", icon));
+        Assert.Equal(picture, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(file)));
     }
 
     // An installed copy writes a missing icon file from the one inside the program.

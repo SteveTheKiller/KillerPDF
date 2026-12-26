@@ -91,11 +91,20 @@ internal static class FileAssociationRegistry
             k.SetValue(appName, @"Software\KillerPDF\Capabilities");
     }
 
+    /// <summary>
+    /// Stands between the folder and the icon's file name, and changes nothing about which file that is. Explorer
+    /// remembers an icon by the text of its path, so a window that is open during an update keeps the old picture
+    /// until that text is a new one. Telling it that the image or the file changed doesn't help. A version that
+    /// redraws an icon needs one more ".\" here.
+    /// </summary>
+    internal const string IconPathSpelling = @".\";
+
     // The program's own icon stands in for a file that is missing.
     private static string IconReference(string exePath, string iconFile)
     {
-        string icon = Path.Combine(Path.GetDirectoryName(exePath) ?? "", iconFile);
-        return File.Exists(icon) ? $"\"{icon}\",0" : $"{exePath},0";
+        string folder = Path.GetDirectoryName(exePath) ?? "";
+        return File.Exists(Path.Combine(folder, iconFile))
+            ? $"\"{Path.Combine(folder, IconPathSpelling + iconFile)}\",0" : $"{exePath},0";
     }
 
     // Images only gain choices: KillerPDF joins their Open with list and their right-click menu, and the
