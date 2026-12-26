@@ -61,9 +61,8 @@ public class ContextMenu : Avalonia.Controls.ContextMenu, Avalonia.Rendering.ICu
     /// a button that is seen through it. It is a press outside the menu: the menu closes, and another button under it is clicked.</summary>
     private void PressedBeside(object? sender, PointerPressedEventArgs e)
     {
-        if (sender is not Avalonia.Controls.Primitives.PopupRoot { ParentTopLevel: { } window } own
-            || this.GetVisualDescendants().OfType<Avalonia.Controls.Control>().FirstOrDefault(part => part.Name == "MenuRoot") is not { } card
-            || new Rect(card.Bounds.Size).Contains(e.GetPosition(card))) return;
+        // The card is whatever the menu's template draws, and a press on it lands on a part of the menu. Templates differ too much to look for one part.
+        if (sender is not Avalonia.Controls.Primitives.PopupRoot { ParentTopLevel: { } window } own || e.Source is Visual on && this.IsVisualAncestorOf(on)) return;
         e.Handled = true;
         PixelPoint at = Avalonia.VisualExtensions.PointToScreen(own, e.GetPosition(own));
         var kind = e.GetCurrentPoint(own).Properties.PointerUpdateKind;
