@@ -130,7 +130,7 @@ namespace KillerFamily.Accessibility
                 "CalendarOutsideMonthBrush", "CalendarWeekendBrush", "CalendarWeekendHeaderBrush", "CalendarDayHoverBrush",
                 "CalendarWeekendHoverBrush", "GraphCanvasBrush", "ListPaneBrush", "OutlineFaceBrush", "TextFieldBrush",
                 "SearchFieldBrush", "ScrollTrackBrush", "RadioWellBrush", "ChipFaceBrush", "ChipHoverBrush", "ChipHoverFaceBrush", "ChipBrush",
-                "ButtonFaceBrush", "ButtonHoverFaceBrush", "DangerFaceBrush",
+                "ToolHoverFaceBrush", "ButtonFaceBrush", "ButtonHoverFaceBrush", "DangerFaceBrush",
                 "IconButtonFaceBrush", "IconButtonHoverFaceBrush", "IconButtonPressedFaceBrush",
                 "ConsoleSurfaceBrush", "ReportCardBrush", "WatchLogBrush", "TableRowBrush", "TopologyNodeBrush",
                 "TopologyNodeHoverBrush", "EditorBackgroundBrush", "TerminalBackgroundBrush", "ToolContentBrush",
@@ -157,10 +157,10 @@ namespace KillerFamily.Accessibility
             Brushes(highlightBrush, "PrimaryBrush", "PrimaryHoverBrush", "PrimaryPressedBrush",
                 "PrimaryFillBaseBrush", "PrimaryFillBrush", "PrimaryButtonFaceBrush", "SelectionBg", "RowSelectedBrush", "SelectionAccent",
                 "OutlineHoverBrush", "OutlineHoverFillBrush", "CaptionHoverBrush", "CaptionCloseHoverBrush",
-                "CalendarViewSelectedBrush", "MenuHoverBrush");
+                "CalendarViewSelectedBrush", "MenuHoverBrush", "ChipHoverEdgeBrush");
             Brushes(highlightBrush, "DatabaseSelectionBrush", "TextSelectionBrush", "TabActiveRingBrush",
                 "CheckBoxCheckedBackgroundBrush", "CheckBoxCheckedBrush", "FocusedPaneBrush", "SettingsOpenRowBg");
-            Brushes(highlightTextBrush, "OnPrimaryBrush", "PrimaryButtonTextBrush", "SelectionFg", "OutlineHoverTextBrush",
+            Brushes(highlightTextBrush, "OnPrimaryBrush", "PrimaryButtonTextBrush", "ToggleOnTextBrush", "SelectionFg", "OutlineHoverTextBrush",
                 "ComboHighlightTextBrush", "CaptionHoverTextBrush", "CaptionCloseHoverTextBrush", "MenuHoverTextBrush",
                 "MenuTrackTextBrush");
             Brushes(highlightTextBrush, "CaptionCloseHoverFgBrush", "AboutCloseHoverFg", "CaptionPressedTextBrush",

@@ -231,7 +231,7 @@ namespace KillerPDF.Controls
                 template.Triggers.Add(resting);
             }
             var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-            hover.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("RowHoverBrush"), "face"));
+            hover.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("ToolHoverFaceBrush"), "face"));
             hover.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, "grain"));
             hover.Setters.Add(new Setter(Border.BorderThicknessProperty,
                 new DynamicResourceExtension("ToolHoverBevelLightThickness"), "bevelLight"));

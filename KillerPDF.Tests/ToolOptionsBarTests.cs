@@ -98,7 +98,7 @@ public sealed class ToolOptionsBarTests
 
                 var triggers = c.Template.Triggers.OfType<Trigger>().ToList();
                 Trigger hover = triggers.Single(t => t.Property == UIElement.IsMouseOverProperty);
-                Assert.Equal("RowHoverBrush", SetterKey(hover, "face", Border.BackgroundProperty));
+                Assert.Equal("ToolHoverFaceBrush", SetterKey(hover, "face", Border.BackgroundProperty));
                 Assert.Contains(hover.Setters.OfType<Setter>(), s => s.TargetName == "grain" && Equals(s.Value, Visibility.Visible));
                 Trigger pressed = triggers.Single(t => t.Property == System.Windows.Controls.Primitives.ButtonBase.IsPressedProperty);
                 Assert.Equal("SelectionBg", SetterKey(pressed, "face", Border.BackgroundProperty));

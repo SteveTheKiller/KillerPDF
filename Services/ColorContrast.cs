@@ -74,14 +74,85 @@ namespace KillerPDF.Services
             if (hover is not SolidColorBrush wash || theme["ChipFaceBrush"] is not SolidColorBrush face
                 || theme["TextBrush"] is not SolidColorBrush text) return hover;
             double rest = Lightness(face.Color);
-            if (rest > 50 || Lightness(wash.Color) >= rest + 3) return hover;
-            for (double more = 6; more > 0; more -= 0.1)
+            if (rest > 50 || Lightness(wash.Color) >= rest + HoverSteps) return hover;
+            for (double more = HoverSteps; more > 0; more -= 0.1)
             {
                 var fill = new SolidColorBrush(Lighter(wash.Color, rest + more));
                 fill.Freeze();
                 if (Contrast(text.Color, fill.Color) >= 4.5) return fill;
             }
             return face;
+        }
+
+        // How far a hovered fill is from the one at rest. KillerUI's tests/ButtonHover asks for 6.
+        private const double HoverSteps = 6.2;
+
+        /// <summary>The hovered fill of a button without a face of its own, on a toolbar or a title bar: the theme's own
+        /// hover, or the gray button's face where that hover can't be told from what the button lies on.</summary>
+        internal static object? ToolHover(System.Windows.ResourceDictionary theme)
+        {
+            object? hover = theme.Contains("SurfaceHoverBrush") ? theme["SurfaceHoverBrush"] : null;
+            if (hover is not SolidColorBrush wash) return hover;
+            double own = Lightness(wash.Color);
+            foreach (string key in new[] { "BackgroundBrush", "TitleBarBrush", "FooterBackgroundBrush", "SurfaceBrush", "PaneBrush", "ContentPaneBrush", "MenuBackgroundBrush" })
+            {
+                object? surface = theme.Contains(key) ? theme[key] : null;
+                if (surface is SolidColorBrush solid && solid.Color.A == 255 && Math.Abs(own - Lightness(solid.Color)) < HoverSteps)
+                    return theme["ChipFaceBrush"];
+                if (surface is GradientBrush gradient)
+                    foreach (GradientStop stop in gradient.GradientStops)
+                        if (Math.Abs(own - Lightness(stop.Color)) < HoverSteps) return theme["ChipFaceBrush"];
+            }
+            return hover;
+        }
+
+        private static Color[] ColorsOf(object? brush) => brush switch
+        {
+            SolidColorBrush solid => new[] { solid.Color },
+            GradientBrush gradient => System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(gradient.GradientStops, stop => stop.Color)),
+            _ => new Color[0],
+        };
+
+        /// <summary>The words on a toggle that is on: the accent's own text color, moved only as far as it takes to read
+        /// on the middle of the accent fill.</summary>
+        internal static Brush ToggleOnText(System.Windows.ResourceDictionary theme)
+        {
+            Color[] fills = ColorsOf(theme["PrimaryFillBrush"]);
+            if (theme["OnPrimaryBrush"] is not SolidColorBrush text || fills.Length == 0) return Brushes.White;
+            return Frozen(ReadableOn(text.Color, Mix(fills[0], fills[fills.Length - 1], 0.5), 4.5));
+        }
+
+        /// <summary>What lies over an accent fill while its button is hovered: as little white as shows, or black where the
+        /// accent is too light for white to show or white would make the words hard to read.</summary>
+        internal static Brush AccentHoverTint(System.Windows.ResourceDictionary theme, string fillKey, string textKey)
+        {
+            Color[] fills = ColorsOf(theme[fillKey]);
+            Color text = (theme[textKey] as SolidColorBrush)?.Color ?? Colors.White;
+            Color best = Colors.White;
+            double most = 0;
+            foreach (Color tint in new[] { Colors.White, Colors.Black })
+                for (double part = 0.18; part <= 0.5; part += 0.01)
+                {
+                    double shown = double.MaxValue;
+                    bool readable = true;
+                    foreach (Color fill in fills)
+                    {
+                        Color lit = Mix(fill, tint, part);
+                        shown = Math.Min(shown, Math.Abs(Lightness(lit) - Lightness(fill)));
+                        readable &= Contrast(text, lit) >= Math.Min(4.5, Contrast(text, fill));
+                    }
+                    if (!readable) break;
+                    if (shown > most) { most = shown; best = Color.FromArgb((byte)Math.Round(part * 255), tint.R, tint.G, tint.B); }
+                    if (shown >= HoverSteps) return Frozen(best);
+                }
+            return Frozen(most > 0 ? best : Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF));
+        }
+
+        private static Brush Frozen(Color color)
+        {
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
         }
 
         internal static double Contrast(Color a, Color b)

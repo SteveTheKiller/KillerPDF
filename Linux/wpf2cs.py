@@ -497,9 +497,8 @@ CUT['Shell/SignaturePlacement.cs'] = [('    private void InitializeSignaturePlac
 LINES['Shell/SignaturePlacement.cs'] = [(re.compile(r'^\s*(?:private bool SignatureDropIsCurrent|_signatureDragOrigin is \{ \} origin && Ref|&& SignatureDragIsCurrent\(origin\) && ReferenceEquals\(e\.Data).*'), '')]
 # Reading a color off the screen goes through the desktop and takes as long as the user does (Platform/ScreenColor.cs).
 CUT['Controls/ColorPickerDialog.cs'] = [('        private void RunEyedropperCore()', '        private static List<Color> LoadSaved()'), ('        [StructLayout(LayoutKind.Sequential)]', '    }\n}')]
-LINES['Controls/ColorPickerDialog.cs'] = [(re.compile(r'RunEyedropperCore\(\);'), 'if (await KillerPDF.Services.ScreenColor.PickAsync(this) is { } picked && IsVisible) SetFromColor(picked);'), (re.compile(r'private void RunEyedropper\(\)'), 'private async void RunEyedropper()'), (re.compile(r'_eyedropArmed = true;'), 'if (_eyedropArmed) return; _eyedropArmed = true;'),
-    (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 0\)'), r'GradientPoint.Along(\1, \2)'), (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 90\)'), r'GradientPoint.Down(\1, \2)'),
-    (re.compile(r'in new\[\] \{ \(Border'), 'in new (AvaloniaProperty, string)[] { (Border')]
+LINES['Controls/ColorPickerDialog.cs'] = [(re.compile(r'RunEyedropperCore\(\);'), 'if (await KillerPDF.Services.ScreenColor.PickAsync(this) is { } picked && IsVisible) SetFromColor(picked);'), (re.compile(r'private void RunEyedropper\(\)'), 'private async void RunEyedropper()'),
+    (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 0\)'), r'GradientPoint.Along(\1, \2)'), (re.compile(r'new LinearGradientBrush\((Color.*?\)), (Color.*?\)), 90\)'), r'GradientPoint.Down(\1, \2)')]
 # App Settings shows the choices that do something here (Platform/MainWindow.AppSettings.cs): no updates yet, and the tray only where the desktop has one.
 CUT['Shell/AppSettings.cs'] = [('        private static void Bind(', '    }\n}')]
 LINES['Shell/AppSettings.cs'] = [(re.compile(r'^\s*new Binding\(nameof\(ComboBox\.SelectedIndex\).*'), ''),

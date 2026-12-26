@@ -26,12 +26,15 @@ namespace KillerPDF.Tests
         }
 
         [Fact]
-        public void ArmedColorPickerChipsTakeTheCheckedText()
+        public void ArmedColorPickerButtonsTakeTheKitsOnState()
         {
+            // The kit's own "on" fill comes with the text that reads on it: SurfaceToggle for Replace, SurfaceButton's
+            // Tag for the eyedropper. Neither paints itself.
             string picker = Source("Controls", "ColorPickerDialog.cs");
-            Assert.Contains("private static Brush SelectedFillText()", picker);
-            Assert.Contains("CrosshairIcon(SelectedFillText())", picker);
-            Assert.Contains("_replaceArmed ? SelectedFillText() : R(\"TextBrush\")", picker);
+            Assert.Contains("\"SurfaceToggle\"", picker);
+            Assert.Contains("_eyedropBtn.Tag = \"on\"", picker);
+            Assert.Contains("CrosshairIcon(\"SelectionFg\")", picker);
+            Assert.DoesNotContain("MouseEnter", picker);
         }
     }
 }

@@ -91,7 +91,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource PaneBrush}"/>
+                                <Setter Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter Property="Background" Value="{DynamicResource SelectionBg}"/>
@@ -138,7 +138,7 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                                <Setter Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
                                 <Setter TargetName="ToolbarGrain" Property="Visibility" Value="Visible"/>
                                 <Setter TargetName="ToolbarBevelLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
                                 <Setter TargetName="ToolbarBevelDark" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
@@ -204,10 +204,15 @@
                             <Border x:Name="SplitGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}" Margin="0,0,7,0"/>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
                                               ToolTip="{TemplateBinding ToolTip}"/>
+                            <!-- 98SE's raised edge on hover, as on ToolbarButton. 0 on every other theme. -->
+                            <Border x:Name="SplitBevelLight" IsHitTestVisible="False" Margin="0,0,7,0" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource ToolBevelLightThickness}"/>
+                            <Border x:Name="SplitBevelDark" IsHitTestVisible="False" Margin="0,0,7,0" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource ToolBevelDarkThickness}"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
+                                <Setter TargetName="SplitBevelLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
+                                <Setter TargetName="SplitBevelDark" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
                                 <Setter TargetName="SplitGrain" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
@@ -251,6 +256,9 @@
                                 ToolTip="{TemplateBinding ToolTip}"/>
                             <Border x:Name="ToggleGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                             <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <!-- 98SE's raised edge on hover, as on ToolbarButton. 0 on every other theme. -->
+                            <Border x:Name="ToggleBevelLight" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource ToolBevelLightThickness}"/>
+                            <Border x:Name="ToggleBevelDark" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource ToolBevelDarkThickness}"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
@@ -259,7 +267,9 @@
                                 <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                                <Setter TargetName="ToggleBevelLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
+                                <Setter TargetName="ToggleBevelDark" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
                                 <Setter TargetName="ToggleGrain" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
@@ -573,10 +583,15 @@
                         <Border x:Name="TabNewGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                         <Border>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border></Grid>
+                        </Border>
+                        <!-- 98SE's raised edge on hover, as on ToolbarButton. 0 on every other theme. -->
+                        <Border x:Name="TabNewBevelLight" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource ToolBevelLightThickness}"/>
+                        <Border x:Name="TabNewBevelDark" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource ToolBevelDarkThickness}"/></Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
+                                <Setter TargetName="TabNewBevelLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
+                                <Setter TargetName="TabNewBevelDark" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
                                 <Setter TargetName="TabNewGrain" Property="Visibility" Value="Visible"/>
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                             </Trigger>
@@ -979,7 +994,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Face" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                                <Setter TargetName="Face" Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
                                 <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
                                 <Setter TargetName="Grain" Property="Visibility" Value="Visible"/>
                             </Trigger>
@@ -1078,10 +1093,15 @@
                                            TextWrapping="WrapWithOverflow" TextTrimming="CharacterEllipsis"
                                            LineStackingStrategy="BlockLineHeight" LineHeight="12.5" MaxHeight="25"/>
                             </StackPanel>
-                        </Border></Grid>
+                        </Border>
+                        <!-- 98SE's raised edge on hover, as on ToolbarButton. 0 on every other theme. -->
+                        <Border x:Name="ToolRowBevelLight" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource ToolBevelLightThickness}"/>
+                        <Border x:Name="ToolRowBevelDark" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource ToolBevelDarkThickness}"/></Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
+                                <Setter TargetName="ToolRowBevelLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
+                                <Setter TargetName="ToolRowBevelDark" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
                                 <Setter TargetName="ToolRowGrain" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
@@ -1889,14 +1909,21 @@
                                   IsChecked="{Binding IsOpen, ElementName=OverflowPopup, Mode=TwoWay}">
                         <ToggleButton.Template>
                             <ControlTemplate TargetType="ToggleButton">
+                                <Grid>
                                 <Border x:Name="cb" Background="Transparent" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="2">
                                     <TextBlock Text="&#xE712;" FontFamily="Segoe MDL2 Assets" FontSize="14"
                                                Foreground="{DynamicResource MutedTextBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
+                                <!-- 98SE's raised edge on hover, as on ToolbarButton. 0 on every other theme. -->
+                                <Border x:Name="MoreBevelLight" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource ToolBevelLightThickness}"/>
+                                <Border x:Name="MoreBevelDark" IsHitTestVisible="False" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource ToolBevelDarkThickness}"/>
+                                </Grid>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="cb" Property="Background" Value="{DynamicResource PaneBrush}"/>
+                                        <Setter TargetName="cb" Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
+                                        <Setter TargetName="MoreBevelLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
+                                        <Setter TargetName="MoreBevelDark" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>

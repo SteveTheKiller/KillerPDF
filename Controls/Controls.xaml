@@ -122,7 +122,7 @@
                             <Setter TargetName="bevels" Property="Margin" Value="1"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="tint" Property="Background" Value="#2EFFFFFF"/>
+                            <Setter TargetName="tint" Property="Background" Value="{DynamicResource PrimaryButtonHoverTintBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="tint" Property="Background" Value="#38000000"/>
@@ -308,6 +308,7 @@
                              dark panel and the button reads as dead. -->
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="border" Property="Background" Value="{DynamicResource ChipHoverFaceBrush}"/>
+                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource ChipHoverEdgeBrush}"/>
                             <Setter TargetName="ink" Property="Visibility" Value="Collapsed"/>
                             <Setter TargetName="SurfaceGrain" Property="Visibility" Value="Visible"/>
                             <Setter TargetName="tbLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
@@ -364,6 +365,88 @@
                             <Setter TargetName="border" Property="Background" Value="{DynamicResource SelectionBg}"/>
                             <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
                         </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- SurfaceButton that stays on or off: a mode chip, or Replace in a color picker. The same face, edge, hover
+         and press, and announced as on or off. On is an accent FILL and never only an accent outline, which is
+         the confirm button's (OutlineButton). -->
+    <Style x:Key="SurfaceToggle" TargetType="ToggleButton">
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
+        <Setter Property="Background" Value="{DynamicResource ChipFaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Padding" Value="9,5"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ChipEdgeBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid>
+                    <Border x:Name="borderRing" IsHitTestVisible="False" CornerRadius="{Binding CornerRadius, ElementName=border}" BorderThickness="{Binding BorderThickness, ElementName=border}" BorderBrush="{Binding Background, ElementName=border}" Margin="{Binding Margin, ElementName=border}" Visibility="{Binding Visibility, ElementName=border}" Opacity="{Binding Opacity, ElementName=border}"/><Border x:Name="border" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ControlCornerRadius}"/>
+                    <Border x:Name="ink" IsHitTestVisible="False" Margin="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ControlCornerRadius}"
+                            kui:ThemeMotif.Part="Chrome" kui:ThemeMotif.BaseBrush="ChipFaceBrush"/>
+                    <Border x:Name="SurfaceGrain" IsHitTestVisible="False" Visibility="Collapsed"
+                            CornerRadius="{DynamicResource ControlCornerRadius}"
+                            Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
+                    <Border x:Name="tint" IsHitTestVisible="False" Visibility="Collapsed"
+                            CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource ToggleOnHoverTintBrush}"/>
+                    <Border BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border x:Name="rbLight" IsHitTestVisible="False"
+                            BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
+                    <Border x:Name="rbInnerLight" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
+                            BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
+                    <Border x:Name="rbDark" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
+                            BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/>
+                    <Border x:Name="rbOuterDark" IsHitTestVisible="False"
+                            BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource ChipHoverFaceBrush}"/>
+                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource ChipHoverEdgeBrush}"/>
+                            <Setter TargetName="ink" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="SurfaceGrain" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                            <Setter TargetName="rbLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
+                            <Setter TargetName="rbInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
+                            <Setter TargetName="rbDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
+                            <Setter TargetName="rbOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                        </Trigger>
+                        <!-- After the pointer, so an "on" button stays on under it. The tint is its hover, as on PrimaryButton. -->
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="ink" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="SurfaceGrain" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource PrimaryFillBrush}"/>
+                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource ToggleOnTextBrush}"/>
+                            <Setter TargetName="rbLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
+                            <Setter TargetName="rbInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
+                            <Setter TargetName="rbDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
+                            <Setter TargetName="rbOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsChecked" Value="True"/>
+                                <Condition Property="IsMouseOver" Value="True"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="tint" Property="Visibility" Value="Visible"/>
+                        </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.4"/>
                             <Setter Property="Cursor" Value="Arrow"/>
@@ -3456,8 +3539,13 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
                             <Setter TargetName="AnnotationGrain" Property="Visibility" Value="Visible"/>
+                            <!-- 98SE raises a toolbar button's edge under the pointer. 0 on every other theme. -->
+                            <Setter TargetName="bTopLeft" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                            <Setter TargetName="bTopLeft" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
+                            <Setter TargetName="bBotRight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
+                            <Setter TargetName="bBotRight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
                         </Trigger>
                         <!-- RowSelectedBrush is see-through on several themes, so the bar's grain
                              already shows through it; the button's own grain would double it. -->
@@ -3613,14 +3701,24 @@
                     <!-- Grain over the hover fill, under the glyph, as on menu rows and card tiles. -->
                     <Border x:Name="ToolbarGrain" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="{DynamicResource SmallCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                     <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <!-- 98SE raises a toolbar button's edge under the pointer and sinks it on press. 0 on every
+                         other theme. -->
+                    <Border x:Name="tbLight" IsHitTestVisible="False"
+                            BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource ToolBevelLightThickness}"/>
+                    <Border x:Name="tbDark" IsHitTestVisible="False"
+                            BorderBrush="{DynamicResource BevelDarkBrush}"  BorderThickness="{DynamicResource ToolBevelDarkThickness}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
                             <Setter TargetName="ToolbarGrain" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="tbLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
+                            <Setter TargetName="tbDark"  Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                            <Setter TargetName="tbLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
+                            <Setter TargetName="tbDark"  Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.4"/>

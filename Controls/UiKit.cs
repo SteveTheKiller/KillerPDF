@@ -656,20 +656,20 @@ namespace KillerPDF
 
             private void ApplyBrushes()
             {
+                bool hover = IsMouseOver;
                 if (Classic)
                 {
-                    SetResourceReference(BackgroundProperty, "ChipFaceBrush");
+                    SetResourceReference(BackgroundProperty, hover ? "ChipHoverFaceBrush" : "ChipFaceBrush");
                     SetResourceReference(ForegroundProperty, "TextBrush");
                     BorderBrush = Brushes.Transparent;
                     return;
                 }
-                bool hover = IsMouseOver;
                 SetResourceReference(BackgroundProperty, _accent
                     ? hover ? "OutlineHoverBrush" : "OutlineFaceBrush" : hover ? "ButtonHoverFaceBrush" : "ButtonFaceBrush");
                 SetResourceReference(ForegroundProperty, _accent
                     ? hover ? "OutlineHoverTextBrush" : "OutlineTextBrush" : "TextBrush");
                 SetResourceReference(BorderBrushProperty, _accent
-                    ? hover ? "OutlineHoverBrush" : "OutlineRestBrush" : "CardBorderBrush");
+                    ? hover ? "OutlineHoverBrush" : "OutlineRestBrush" : hover ? "ChipHoverEdgeBrush" : "CardBorderBrush");
             }
         }
 

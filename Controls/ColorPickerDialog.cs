@@ -38,7 +38,6 @@ namespace KillerPDF
         private TextBox _rBox = null!, _gBox = null!, _bBox = null!, _hexBox = null!;
         private Border _newSwatch = null!;
         private System.Windows.Controls.Primitives.UniformGrid _savedRow = null!;
-        private Border _replaceBtn = null!;
         private System.Windows.Controls.Primitives.ToggleButton _replaceToggle = null!;
         private bool _replaceArmed;            // when on, the next swatch click is overwritten, not selected
         public event Action? SwatchesChanged;  // raised when the shared palette is edited, so the bar can live-update
@@ -168,17 +167,11 @@ namespace KillerPDF
 
             _eyedropBtn = new Button
             {
+                Style = Application.Current.TryFindResource("SurfaceButton") as Style,
                 Height = SwatchRowHeight, HorizontalAlignment = HorizontalAlignment.Stretch,
-                Background = R("BgCanvas"), BorderBrush = R("CardBorderBrush"), BorderThickness = new Thickness(1),
-                // No Cursor here: the crosshair belongs to the CAPTURE window that opens on click.
-                // On the button it appeared on hover, before the pick had started (2026-08-01).
-                Content = CrosshairIcon(), ToolTip = L("Str_Color_EyedropTT"),
-                Template = MakeBtnTemplate()
+                // The crosshair cursor belongs to the CAPTURE window that opens on click.
+                Content = CrosshairIcon("PrimaryBrush"), ToolTip = L("Str_Color_EyedropTT")
             };
-            // Same hover treatment as the dialog's chips (grayer fill), and RunEyedropper holds the
-            // armed tint + accent border for as long as the capture is live (2026-08-01).
-            _eyedropBtn.MouseEnter += (_, _) => { if (!_eyedropArmed) _eyedropBtn.Background = R("CardBorderBrush"); };
-            _eyedropBtn.MouseLeave += (_, _) => { if (!_eyedropArmed) _eyedropBtn.Background = R("BgCanvas"); };
             _eyedropBtn.Click += (_, _) => RunEyedropper();
             Grid.SetColumn(_eyedropBtn, 2);
             topRow.Children.Add(_eyedropBtn);
@@ -194,13 +187,11 @@ namespace KillerPDF
             swActions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             swActions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(InputGap) });
             swActions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            _replaceBtn = Chip(L("Str_Color_Replace"), L("Str_Color_ReplaceTT"));
-            // Real buttons around the drawn chips, so Tab, Space and Enter reach them and a screen
-            // reader hears Replace as a toggle (BF-U005).
-            _replaceToggle = Pressable(new System.Windows.Controls.Primitives.ToggleButton(), _replaceBtn, L("Str_Color_Replace"),
+            // The kit's gray button and its on or off twin, so they look and hover like every other button, Tab,
+            // Space and Enter reach them and a screen reader hears Replace as a toggle (BF-U005).
+            _replaceToggle = Chip(new System.Windows.Controls.Primitives.ToggleButton(), "SurfaceToggle", L("Str_Color_Replace"), L("Str_Color_ReplaceTT"),
                 () => { _replaceArmed = !_replaceArmed; UpdateReplaceChip(); RebuildSavedRow(); });
-            var resetBtn = Chip(L("Str_Color_Reset"), L("Str_Color_ResetTT"));
-            var reset = Pressable(new Button(), resetBtn, L("Str_Color_Reset"),
+            var reset = Chip(new Button(), "SurfaceButton", L("Str_Color_Reset"), L("Str_Color_ResetTT"),
                 () => { StoreSaved([.. DefaultSwatches]); _replaceArmed = false; UpdateReplaceChip(); RebuildSavedRow(); SwatchesChanged?.Invoke(); });
             Grid.SetColumn(reset, 2);
             swActions.Children.Add(_replaceToggle);
@@ -267,14 +258,14 @@ namespace KillerPDF
 
         private void RunEyedropper()
         {
-            // Armed look while the capture is live: accent border + selected-row tint, so the
-            // active state is visible even with the crosshair off in another corner of the screen.
+            // SurfaceButton's "on" look while the capture is live, so the active state is visible even
+            // with the crosshair off in another corner of the screen.
+            if (_eyedropArmed) return;   // one capture at a time
             _eyedropArmed = true;
             if (_eyedropBtn != null)
             {
-                _eyedropBtn.SetResourceReference(Button.BackgroundProperty,  "RowSelectedBrush");
-                _eyedropBtn.SetResourceReference(Button.BorderBrushProperty, "PrimaryBrush");
-                _eyedropBtn.Content = CrosshairIcon(SelectedFillText());
+                _eyedropBtn.Tag = "on";
+                _eyedropBtn.Content = CrosshairIcon("SelectionFg");
             }
             try { RunEyedropperCore(); }
             finally
@@ -282,9 +273,8 @@ namespace KillerPDF
                 _eyedropArmed = false;
                 if (_eyedropBtn != null)
                 {
-                    _eyedropBtn.Background  = R("BgCanvas");
-                    _eyedropBtn.BorderBrush = R("CardBorderBrush");
-                    _eyedropBtn.Content = CrosshairIcon();
+                    _eyedropBtn.Tag = null;
+                    _eyedropBtn.Content = CrosshairIcon("PrimaryBrush");
                 }
             }
         }
@@ -330,12 +320,7 @@ namespace KillerPDF
             App.SetSetting(SavedKey, string.Join(",", list.Take(SwatchMax).Select(c => $"#{c.R:X2}{c.G:X2}{c.B:X2}")));
         private void UpdateReplaceChip()
         {
-            if (_replaceBtn is null) return;
             if (_replaceToggle is not null) _replaceToggle.IsChecked = _replaceArmed;
-            _replaceBtn.Background = _replaceArmed ? R("RowSelectedBrush") : R("ChipFaceBrush");
-            if (_replaceBtn.Child is TextBlock label)
-                label.Foreground = _replaceArmed ? SelectedFillText() : R("TextBrush");
-            _replaceBtn.SetResourceReference(Border.BorderBrushProperty, _replaceArmed ? "PrimaryBrush" : "CardBorderBrush");
         }
         private void RebuildSavedRow()
         {
@@ -399,15 +384,11 @@ namespace KillerPDF
             return box;
         }
         // A crosshair/target glyph drawn in vectors, to match the KillerPDF look.
-        // Text on the armed RowSelectedBrush fill: a theme whose fill is solid (Trash Polka Yellow, 98SE) states it.
-        private static Brush SelectedFillText()
-            => Application.Current.Resources["TileCheckedTextBrush"] as Brush ?? R("TextBrush");
-
-        private static Grid CrosshairIcon(Brush? color = null)
+        private static Grid CrosshairIcon(string color)
         {
             // Big and in the accent at rest, so the eyedropper reads as a tool instead of a stray glyph.
             var g = new Grid { Width = 26, Height = 26 };
-            var fg = color ?? R("PrimaryBrush");
+            var fg = R(color);
             g.Children.Add(new Rectangle { Width = 2, Fill = fg, HorizontalAlignment = HorizontalAlignment.Center });
             g.Children.Add(new Rectangle { Height = 2, Fill = fg, VerticalAlignment = VerticalAlignment.Center });
             g.Children.Add(new Ellipse { Width = 15, Height = 15, Stroke = fg, StrokeThickness = 2,
@@ -431,17 +412,20 @@ namespace KillerPDF
             return button;
         }
 
-        private Border Chip(string text, string tip)
+        // Replace and Reset: the kit's gray button, as tall as the fields above.
+        private static T Chip<T>(T button, string style, string text, string tip, Action click)
+            where T : System.Windows.Controls.Primitives.ButtonBase
         {
-            var b = new Border { Height = FieldHeight, MinWidth = 22, CornerRadius = UiKit.RadControl, Cursor = Cursors.Hand,
-                BorderBrush = R("CardBorderBrush"), BorderThickness = new Thickness(1), Background = R("ChipFaceBrush"),
-                Padding = new Thickness(6, 0, 6, 0), ToolTip = tip,
-                Child = new TextBlock { Text = text, Foreground = R("TextBrush"), FontSize = 11,
-                    HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
-            // Unified hover with the Cancel button (grayer fill), respecting Replace's armed highlight.
-            b.MouseEnter += (_, _) => { if (b != _replaceBtn || !_replaceArmed) b.Background = R("ChipHoverBrush"); };
-            b.MouseLeave += (_, _) => { b.Background = (b == _replaceBtn && _replaceArmed) ? R("RowSelectedBrush") : R("ChipFaceBrush"); };
-            return b;
+            button.Style = Application.Current.TryFindResource(style) as Style;
+            button.Content = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis };
+            button.Height = FieldHeight;
+            button.HorizontalAlignment = HorizontalAlignment.Stretch;
+            button.Padding = new Thickness(6, 0, 6, 0);
+            button.FontSize = 11;
+            button.ToolTip = tip;
+            System.Windows.Automation.AutomationProperties.SetName(button, text);
+            button.Click += (_, _) => click();
+            return button;
         }
         // OK and Cancel are the family's default and secondary buttons on every theme: the default is hollow in the
         // accent and fills on hover, Trash Polka's sit on the ink, and 98SE's are beveled.
@@ -450,18 +434,6 @@ namespace KillerPDF
             var btn = UiKit.Make(text, primary);
             btn.Height = 28; btn.MinWidth = 74; btn.Padding = new Thickness(12, 0, 12, 0);
             return btn;
-        }
-        private static ControlTemplate MakeBtnTemplate()
-        {
-            var bf = new FrameworkElementFactory(typeof(Border));
-            foreach (var (dp, prop) in new[] { (Border.BackgroundProperty, "Background"), (Border.BorderBrushProperty, "BorderBrush"), (Border.BorderThicknessProperty, "BorderThickness") })
-                bf.SetBinding(dp, new Binding(prop) { RelativeSource = new RelativeSource(RelativeSourceMode.TemplatedParent) });
-            bf.SetValue(Border.CornerRadiusProperty, UiKit.RadControl);
-            var cp = new FrameworkElementFactory(typeof(ContentPresenter));
-            cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-            cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
-            bf.AppendChild(cp);
-            return new ControlTemplate(typeof(Button)) { VisualTree = bf };
         }
         private static LinearGradientBrush HueStripBrush()
         {
