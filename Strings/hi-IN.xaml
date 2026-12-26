@@ -306,7 +306,8 @@
     <sys:String x:Key="Str_Print_PagesAndOf">पृष्ठ {0} और {1} / {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">पृष्ठ {0} / {1}  ({2} लिंक)</sys:String>
     <sys:String x:Key="Str_PageFormFields">{1} में से पृष्ठ {0} पर भरने योग्य फ़ॉर्म फ़ील्ड हैं</sys:String>
-    <sys:String x:Key="Str_PageRenderError">पृष्ठ {0} रेंडर नहीं हो सका</sys:String>
+    <sys:String x:Key="Str_PageRenderError">पृष्ठ {0} नहीं दिखाया जा सकता, क्योंकि फ़ाइल क्षतिग्रस्त है या उसमें कुछ ऐसा है जिसे KillerPDF नहीं बना सकता।</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">पृष्ठ {0} का एक हिस्सा गायब है या गलत दिखता है, क्योंकि फ़ाइल क्षतिग्रस्त है या उसमें कुछ ऐसा है जिसे KillerPDF नहीं बना सकता।</sys:String>
     <sys:String x:Key="Str_RenderError">रेंडर त्रुटि: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0} पृष्ठ घुमाए गए</sys:String>
     <sys:String x:Key="Str_Cropped">{0} पृष्ठ क्रॉप किए गए</sys:String>

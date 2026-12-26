@@ -306,7 +306,8 @@ Bagian-bagian itu akan hilang setelah halaman-halaman tersebut diubah menjadi ga
     <sys:String x:Key="Str_Print_PagesAndOf">Halaman {0} dan {1} dari {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Halaman {0} dari {1}  ({2} tautan)</sys:String>
     <sys:String x:Key="Str_PageFormFields">Halaman {0} dari {1} berisi bidang formulir yang dapat diisi</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Halaman {0} tidak dapat dirender</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Halaman {0} tidak dapat ditampilkan, karena file rusak atau memakai sesuatu yang tidak dapat digambar KillerPDF.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Sebagian halaman {0} hilang atau tampak salah, karena file rusak atau memakai sesuatu yang tidak dapat digambar KillerPDF.</sys:String>
     <sys:String x:Key="Str_RenderError">Kesalahan render: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0} halaman diputar</sys:String>
     <sys:String x:Key="Str_Cropped">{0} halaman dipangkas</sys:String>

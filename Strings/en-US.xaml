@@ -322,7 +322,8 @@ Those parts will be missing once the pages are turned into images.</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Pages {0} and {1} of {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Page {0} of {1}  ({2} link(s))</sys:String>
     <sys:String x:Key="Str_PageFormFields">Page {0} of {1} contains fillable form fields</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Page {0} could not be rendered</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Page {0} can't be shown, because the file is damaged or uses something KillerPDF can't draw.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Part of page {0} is missing or looks wrong, because the file is damaged or uses something KillerPDF can't draw.</sys:String>
     <sys:String x:Key="Str_RenderError">Render error: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">Rotated {0} pages</sys:String>
     <sys:String x:Key="Str_Rotated_One">Rotated {0} page</sys:String>

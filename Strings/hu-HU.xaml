@@ -305,7 +305,8 @@ Ezek a részek hiányozni fognak, miután az oldalak képpé alakulnak.</sys:Str
     <sys:String x:Key="Str_Print_PagesAndOf">{0}. és {1}. oldal / {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">{0}. oldal / {1}  ({2} hivatkozás)</sys:String>
     <sys:String x:Key="Str_PageFormFields">{0}. oldal / {1} - ez az oldal kitölthető űrlapmezőket tartalmaz</sys:String>
-    <sys:String x:Key="Str_PageRenderError">{0}. oldal - nem sikerült megjeleníteni</sys:String>
+    <sys:String x:Key="Str_PageRenderError">A(z) {0}. oldal nem jeleníthető meg, mert a fájl sérült, vagy olyasmit használ, amit a KillerPDF nem tud megrajzolni.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">A(z) {0}. oldal egy része hiányzik vagy hibásan jelenik meg, mert a fájl sérült, vagy olyasmit használ, amit a KillerPDF nem tud megrajzolni.</sys:String>
     <sys:String x:Key="Str_RenderError">Megjelenítési hiba: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0} oldal elforgatva</sys:String>
     <sys:String x:Key="Str_Cropped">{0} oldal levágva</sys:String>

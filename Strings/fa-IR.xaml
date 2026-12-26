@@ -306,7 +306,8 @@
     <sys:String x:Key="Str_Print_PagesAndOf">صفحه‌های {0} و {1} از {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">صفحه {0} از {1}  ({2} پیوند)</sys:String>
     <sys:String x:Key="Str_PageFormFields">صفحه {0} از {1} فیلدهای فرم قابل پر کردن دارد</sys:String>
-    <sys:String x:Key="Str_PageRenderError">صفحه {0} نمایش داده نشد</sys:String>
+    <sys:String x:Key="Str_PageRenderError">صفحه {0} نمایش داده نمی‌شود، چون فایل آسیب دیده است یا از چیزی استفاده می‌کند که KillerPDF نمی‌تواند رسم کند.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">بخشی از صفحه {0} نیست یا درست دیده نمی‌شود، چون فایل آسیب دیده است یا از چیزی استفاده می‌کند که KillerPDF نمی‌تواند رسم کند.</sys:String>
     <sys:String x:Key="Str_RenderError">خطای نمایش: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0} صفحه چرخانده شد</sys:String>
     <sys:String x:Key="Str_Cropped">{0} صفحه برش داده شد</sys:String>

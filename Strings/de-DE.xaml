@@ -297,7 +297,8 @@ Diese Teile fehlen, sobald die Seiten in Bilder umgewandelt sind.</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Seiten {0} und {1} von {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Seite {0} von {1}  ({2} Link(s))</sys:String>
     <sys:String x:Key="Str_PageFormFields">Seite {0} von {1} - diese Seite enthält ausfüllbare Formularfelder</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Seite {0} konnte nicht dargestellt werden</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Seite {0} kann nicht angezeigt werden, weil die Datei beschädigt ist oder etwas verwendet, das KillerPDF nicht zeichnen kann.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Ein Teil von Seite {0} fehlt oder sieht falsch aus, weil die Datei beschädigt ist oder etwas verwendet, das KillerPDF nicht zeichnen kann.</sys:String>
     <sys:String x:Key="Str_RenderError">Darstellungsfehler: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0} Seiten gedreht</sys:String>
     <sys:String x:Key="Str_Rotated_One">{0} Seite gedreht</sys:String>

@@ -316,7 +316,8 @@ De delarna saknas när sidorna görs om till bilder.</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Sidor {0} och {1} av {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Sida {0} av {1}  ({2} länk/länkar)</sys:String>
     <sys:String x:Key="Str_PageFormFields">Sida {0} av {1} innehåller ifyllbara formulärfält</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Sida {0} kunde inte återges</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Sida {0} kan inte visas, eftersom filen är skadad eller använder något som KillerPDF inte kan rita.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">En del av sida {0} saknas eller ser fel ut, eftersom filen är skadad eller använder något som KillerPDF inte kan rita.</sys:String>
     <sys:String x:Key="Str_RenderError">Återgivningsfel: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">Roterade {0} sidor</sys:String>
     <sys:String x:Key="Str_Rotated_One">Roterade {0} sida</sys:String>

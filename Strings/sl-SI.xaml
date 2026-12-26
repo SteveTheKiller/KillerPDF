@@ -281,7 +281,8 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Strani {0} in {1} od {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Stran {0} od {1}  (povezave: {2})</sys:String>
     <sys:String x:Key="Str_PageFormFields">Stran {0} od {1} vsebuje izpolnljiva polja obrazca</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Strani {0} ni bilo mogoče izrisati</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Strani {0} ni mogoče prikazati, ker je datoteka poškodovana ali uporablja nekaj, česar KillerPDF ne zna izrisati.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Del strani {0} manjka ali je videti napačno, ker je datoteka poškodovana ali uporablja nekaj, česar KillerPDF ne zna izrisati.</sys:String>
     <sys:String x:Key="Str_RenderError">Napaka pri izrisu: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">Zavrtene strani: {0}</sys:String>
     <sys:String x:Key="Str_Cropped">Obrezane strani: {0}</sys:String>

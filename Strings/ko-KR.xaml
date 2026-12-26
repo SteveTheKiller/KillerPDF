@@ -306,7 +306,8 @@
     <sys:String x:Key="Str_Print_PagesAndOf">{2}페이지 중 {0} 및 {1}페이지</sys:String>
     <sys:String x:Key="Str_PageOfLinks">{1}페이지 중 {0}페이지  (링크 {2}개)</sys:String>
     <sys:String x:Key="Str_PageFormFields">{1}페이지 중 {0}페이지에 입력 가능한 양식 필드가 있습니다</sys:String>
-    <sys:String x:Key="Str_PageRenderError">{0}페이지를 렌더링할 수 없습니다</sys:String>
+    <sys:String x:Key="Str_PageRenderError">파일이 손상되었거나 KillerPDF가 그릴 수 없는 항목을 사용하여 {0}페이지를 표시할 수 없습니다.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">파일이 손상되었거나 KillerPDF가 그릴 수 없는 항목을 사용하여 {0}페이지의 일부가 없거나 잘못 표시됩니다.</sys:String>
     <sys:String x:Key="Str_RenderError">렌더링 오류: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0}개 페이지를 회전했습니다</sys:String>
     <sys:String x:Key="Str_Cropped">{0}개 페이지를 잘랐습니다</sys:String>

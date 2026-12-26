@@ -45,8 +45,7 @@ public partial class PdfViewer
         if (RenderWarnings.TryGetValue(bitmap, out var result))
         {
             if (result.Message.Length > 0)
-                warning = string.Format(Loc("Str_RenderError"),
-                    string.Format(Loc("Str_PageRenderError"), page + 1) + ": " + result.Message);
+                warning = PageProblem.Incomplete(page, Loc);
             if (proofKeys.Page is { } proofKey)
             {
                 string proofNotice = Loc(proofKey);

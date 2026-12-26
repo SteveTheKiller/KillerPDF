@@ -315,7 +315,8 @@ De delene mangler når sidene gjøres om til bilder.</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Sidene {0} og {1} av {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Side {0} av {1}  ({2} lenke(r))</sys:String>
     <sys:String x:Key="Str_PageFormFields">Side {0} av {1} - denne siden har fyllbare skjemafelt</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Side {0} - kunne ikke gjengis</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Side {0} kan ikke vises, fordi filen er skadet eller bruker noe KillerPDF ikke kan tegne.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">En del av side {0} mangler eller ser feil ut, fordi filen er skadet eller bruker noe KillerPDF ikke kan tegne.</sys:String>
     <sys:String x:Key="Str_RenderError">Gjengivelsesfeil: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">Roterte {0} sider</sys:String>
     <sys:String x:Key="Str_Rotated_One">Roterte {0} side</sys:String>

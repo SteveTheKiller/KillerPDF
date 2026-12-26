@@ -305,7 +305,8 @@ Po převodu stránek na obrázky budou tyto části chybět.</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Stránky {0} a {1} z {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Stránka {0} z {1}  (odkazů: {2})</sys:String>
     <sys:String x:Key="Str_PageFormFields">Stránka {0} z {1} - tato stránka obsahuje vyplnitelná pole formuláře</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Stránka {0} - nelze vykreslit</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Stránku {0} nelze zobrazit, protože soubor je poškozený nebo používá něco, co KillerPDF neumí vykreslit.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Část stránky {0} chybí nebo vypadá špatně, protože soubor je poškozený nebo používá něco, co KillerPDF neumí vykreslit.</sys:String>
     <sys:String x:Key="Str_RenderError">Chyba vykreslení: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">Otočeno stránek: {0}</sys:String>
     <sys:String x:Key="Str_Cropped">Oříznuto stránek: {0}</sys:String>

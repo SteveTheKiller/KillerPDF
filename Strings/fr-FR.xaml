@@ -315,7 +315,8 @@ Ces parties manqueront une fois les pages converties en images.</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Pages {0} et {1} sur {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Page {0} sur {1} ({2} lien(s))</sys:String>
     <sys:String x:Key="Str_PageFormFields">Page {0} sur {1} - cette page contient des champs de formulaire</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Impossible d'afficher la page {0}</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Impossible d'afficher la page {0}, car le fichier est endommagé ou utilise quelque chose que KillerPDF ne sait pas dessiner.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Une partie de la page {0} manque ou s'affiche mal, car le fichier est endommagé ou utilise quelque chose que KillerPDF ne sait pas dessiner.</sys:String>
     <sys:String x:Key="Str_RenderError">Erreur d'affichage : {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0} pages pivotées</sys:String>
     <sys:String x:Key="Str_Rotated_One">{0} page pivotée</sys:String>

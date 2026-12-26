@@ -315,7 +315,8 @@
     <sys:String x:Key="Str_Print_PagesAndOf">Страницы {0} и {1} из {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Страница {0} из {1}  ({2} ссылка(и))</sys:String>
     <sys:String x:Key="Str_PageFormFields">Страница {0} из {1} - эта страница содержит поля формы, которые можно заполнить</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Страница {0} - не удалось отрендерить</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Не удается показать страницу {0}, потому что файл поврежден или в нем есть то, что KillerPDF не может нарисовать.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Часть страницы {0} отсутствует или выглядит неправильно, потому что файл поврежден или в нем есть то, что KillerPDF не может нарисовать.</sys:String>
     <sys:String x:Key="Str_RenderError">Ошибка рендеринга: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">Повернуто {0} страниц</sys:String>
     <sys:String x:Key="Str_Rotated_One">Повернута {0} страница</sys:String>

@@ -183,6 +183,8 @@
     <Compile Include="..\Services\DocStateHistory.cs" Link="Services\DocStateHistory.cs" />
     <Compile Include="..\Services\MacroRedactionPass.cs" Link="Services\MacroRedactionPass.cs" />
     <Compile Include="..\Services\RasterReasons.cs" Link="Services\RasterReasons.cs" />
+    <Compile Include="..\Services\PageProblem.cs" Link="Services\PageProblem.cs" />
+    <Compile Include="..\Controls\Viewer\SignFieldLabel.cs" Link="Controls\Viewer\SignFieldLabel.cs" />
     <Compile Include="..\Services\PerspectiveWarp.cs" Link="Services\PerspectiveWarp.cs" />
     <Compile Include="..\Services\PdfFontStyle.cs" Link="Services\PdfFontStyle.cs" />
     <Compile Include="..\Services\PdfPageRenderSession.cs" Link="Services\PdfPageRenderSession.cs" />

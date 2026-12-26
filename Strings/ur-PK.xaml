@@ -306,7 +306,8 @@
     <sys:String x:Key="Str_Print_PagesAndOf">صفحات {0} اور {1} از {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">صفحہ {0} از {1}  ({2} روابط)</sys:String>
     <sys:String x:Key="Str_PageFormFields">صفحہ {0} از {1} میں قابلِ پُر فارم فیلڈز موجود ہیں</sys:String>
-    <sys:String x:Key="Str_PageRenderError">صفحہ {0} رینڈر نہیں ہو سکا</sys:String>
+    <sys:String x:Key="Str_PageRenderError">صفحہ {0} نہیں دکھایا جا سکتا، کیونکہ فائل خراب ہے یا اس میں کچھ ایسا ہے جسے KillerPDF نہیں بنا سکتا۔</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">صفحہ {0} کا کچھ حصہ غائب ہے یا غلط دکھائی دیتا ہے، کیونکہ فائل خراب ہے یا اس میں کچھ ایسا ہے جسے KillerPDF نہیں بنا سکتا۔</sys:String>
     <sys:String x:Key="Str_RenderError">رینڈر کی خرابی: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0} صفحات گھمائے گئے</sys:String>
     <sys:String x:Key="Str_Cropped">{0} صفحات تراشے گئے</sys:String>

@@ -311,7 +311,8 @@ Tych części zabraknie po zamianie stron na obrazy.</sys:String>
     <sys:String x:Key="Str_Print_PagesAndOf">Strony {0} i {1} z {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Strona {0} z {1} (linki: {2})</sys:String>
     <sys:String x:Key="Str_PageFormFields">Strona {0} z {1} - ta strona zawiera pola formularza do wypełnienia</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Nie można wyrenderować strony {0}</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Nie można pokazać strony {0}, ponieważ plik jest uszkodzony lub używa czegoś, czego KillerPDF nie potrafi narysować.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Brakuje części strony {0} lub wygląda ona źle, ponieważ plik jest uszkodzony lub używa czegoś, czego KillerPDF nie potrafi narysować.</sys:String>
     <sys:String x:Key="Str_RenderError">Błąd renderowania: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">Obrócono {0} stron</sys:String>
     <sys:String x:Key="Str_Rotated_One">Obrócono {0} stronę</sys:String>

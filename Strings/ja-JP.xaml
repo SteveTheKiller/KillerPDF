@@ -305,7 +305,8 @@
     <sys:String x:Key="Str_Print_PagesAndOf">{0} ページと {1} ページ / {2} ページ</sys:String>
     <sys:String x:Key="Str_PageOfLinks">{0} / {1} ページ  ({2} リンク)</sys:String>
     <sys:String x:Key="Str_PageFormFields">{0} / {1} ページ - このページには入力可能なフォームフィールドが含まれています</sys:String>
-    <sys:String x:Key="Str_PageRenderError">ページ {0} - レンダリングできませんでした</sys:String>
+    <sys:String x:Key="Str_PageRenderError">ページ {0} を表示できません。ファイルが破損しているか、KillerPDF が描画できないものが使われています。</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">ページ {0} の一部が欠けているか、正しく表示されていません。ファイルが破損しているか、KillerPDF が描画できないものが使われています。</sys:String>
     <sys:String x:Key="Str_RenderError">レンダリングエラー : {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0} ページを回転しました</sys:String>
     <sys:String x:Key="Str_Cropped">{0} ページをトリミングしました</sys:String>

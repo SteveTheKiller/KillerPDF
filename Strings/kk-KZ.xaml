@@ -213,7 +213,8 @@
     <sys:String x:Key="Str_Print_PagesAndOf">{0} және {1} беттер / {2} бет</sys:String>
     <sys:String x:Key="Str_PageOfLinks">{0} / {1} бет  ({2} сілтеме)</sys:String>
     <sys:String x:Key="Str_PageFormFields">{0} / {1} бет - бұл бетте толтырылатын пішін өрістері бар</sys:String>
-    <sys:String x:Key="Str_PageRenderError">{0} бет - көрсетілмеді</sys:String>
+    <sys:String x:Key="Str_PageRenderError">{0}-бетті көрсету мүмкін емес, себебі файл зақымдалған немесе KillerPDF сала алмайтын нәрсені қолданады.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">{0}-беттің бір бөлігі жоқ немесе қате көрінеді, себебі файл зақымдалған немесе KillerPDF сала алмайтын нәрсені қолданады.</sys:String>
     <sys:String x:Key="Str_RenderError">Көрсету қатесі: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0} бет бұрылды</sys:String>
     <sys:String x:Key="Str_Cropped">{0} бет қиылды</sys:String>

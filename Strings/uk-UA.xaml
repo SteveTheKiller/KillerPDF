@@ -305,7 +305,8 @@
     <sys:String x:Key="Str_Print_PagesAndOf">Сторінки {0} і {1} з {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Сторінка {0} з {1}  (посилань: {2})</sys:String>
     <sys:String x:Key="Str_PageFormFields">Сторінка {0} з {1} - ця сторінка містить поля форми для заповнення</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Сторінка {0} - не вдалося відобразити</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Не вдається показати сторінку {0}, бо файл пошкоджено або в ньому є те, що KillerPDF не може намалювати.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Частина сторінки {0} відсутня або має неправильний вигляд, бо файл пошкоджено або в ньому є те, що KillerPDF не може намалювати.</sys:String>
     <sys:String x:Key="Str_RenderError">Помилка відображення: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">Повернуто сторінок: {0}</sys:String>
     <sys:String x:Key="Str_Cropped">Обрізано сторінок: {0}</sys:String>

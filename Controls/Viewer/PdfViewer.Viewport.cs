@@ -1322,7 +1322,7 @@ namespace KillerPDF.Controls
             {
                 if (!Current()) return;
                 PageImage.Source = null;
-                SetStatus(string.Format(Loc("Str_RenderError"), ex.Message));
+                SetStatus(PageProblem.CannotShow(ex, pageIndex, Loc));
             }
         }
 

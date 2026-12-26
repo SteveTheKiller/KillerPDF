@@ -315,7 +315,8 @@ Quelle parti mancheranno una volta convertite le pagine in immagini.</sys:String
     <sys:String x:Key="Str_Print_PagesAndOf">Pagine {0} e {1} / {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Pagina {0} / {1}  ({2} collegamento/i)</sys:String>
     <sys:String x:Key="Str_PageFormFields">Pagina {0} / {1} - questa pagina contiene campi modulo compilabili</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Pagina {0} - impossibile rasterizzare</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Impossibile mostrare la pagina {0}, perché il file è danneggiato o usa qualcosa che KillerPDF non può disegnare.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Una parte della pagina {0} manca o appare sbagliata, perché il file è danneggiato o usa qualcosa che KillerPDF non può disegnare.</sys:String>
     <sys:String x:Key="Str_RenderError">Errore renderizzazione: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0} pagine ruotate</sys:String>
     <sys:String x:Key="Str_Rotated_One">{0} pagina ruotata</sys:String>

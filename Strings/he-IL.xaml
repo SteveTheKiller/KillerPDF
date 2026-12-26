@@ -306,7 +306,8 @@
     <sys:String x:Key="Str_Print_PagesAndOf">עמודים {0} ו-{1} מתוך {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">עמוד {0} מתוך {1}  ({2} קישורים)</sys:String>
     <sys:String x:Key="Str_PageFormFields">עמוד {0} מתוך {1} מכיל שדות טופס למילוי</sys:String>
-    <sys:String x:Key="Str_PageRenderError">לא ניתן היה להציג את עמוד {0}</sys:String>
+    <sys:String x:Key="Str_PageRenderError">אי אפשר להציג את עמוד {0}, כי הקובץ פגום או משתמש במשהו ש-KillerPDF לא יכול לצייר.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">חלק מעמוד {0} חסר או נראה שגוי, כי הקובץ פגום או משתמש במשהו ש-KillerPDF לא יכול לצייר.</sys:String>
     <sys:String x:Key="Str_RenderError">שגיאת עיבוד: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">עמודים שסובבו: {0}</sys:String>
     <sys:String x:Key="Str_Cropped">עמודים שנחתכו: {0}</sys:String>

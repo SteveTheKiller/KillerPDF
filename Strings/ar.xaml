@@ -306,7 +306,8 @@
     <sys:String x:Key="Str_Print_PagesAndOf">الصفحتان {0} و{1} من {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">الصفحة {0} من {1}  ({2} من الروابط)</sys:String>
     <sys:String x:Key="Str_PageFormFields">تحتوي الصفحة {0} من {1} على حقول نموذج قابلة للتعبئة</sys:String>
-    <sys:String x:Key="Str_PageRenderError">تعذر عرض الصفحة {0}</sys:String>
+    <sys:String x:Key="Str_PageRenderError">تعذّر عرض الصفحة {0}، لأن الملف تالف أو يستخدم شيئًا لا يستطيع KillerPDF رسمه.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">جزء من الصفحة {0} مفقود أو يظهر بشكل خاطئ، لأن الملف تالف أو يستخدم شيئًا لا يستطيع KillerPDF رسمه.</sys:String>
     <sys:String x:Key="Str_RenderError">خطأ في العرض: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">تم تدوير {0} من الصفحات</sys:String>
     <sys:String x:Key="Str_Cropped">تم اقتصاص {0} من الصفحات</sys:String>

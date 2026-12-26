@@ -287,7 +287,8 @@ Sayfalar görüntüye dönüştürüldüğünde bu bölümler eksik olacak.</sys
     <sys:String x:Key="Str_Print_PagesAndOf">Sayfa {0} ve {1} / {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Sayfa {0} / {1}  ({2} bağlantı)</sys:String>
     <sys:String x:Key="Str_PageFormFields">Sayfa {0} / {1} - bu sayfa doldurulabilir form alanları içeriyor</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Sayfa {0} - görüntülenemedi</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Dosya hasarlı olduğu veya KillerPDF'nin çizemediği bir şey kullandığı için sayfa {0} gösterilemiyor.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Dosya hasarlı olduğu veya KillerPDF'nin çizemediği bir şey kullandığı için sayfa {0} üzerinde bir bölüm eksik ya da yanlış görünüyor.</sys:String>
     <sys:String x:Key="Str_RenderError">Görüntüleme hatası: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">{0} sayfa döndürüldü</sys:String>
     <sys:String x:Key="Str_Cropped">{0} sayfa kırpıldı</sys:String>

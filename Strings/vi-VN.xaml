@@ -305,7 +305,8 @@ Các phần đó sẽ bị thiếu sau khi các trang được chuyển thành �
     <sys:String x:Key="Str_Print_PagesAndOf">Trang {0} và {1} / {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Trang {0} / {1}  ({2} liên kết)</sys:String>
     <sys:String x:Key="Str_PageFormFields">Trang {0} / {1} - trang này chứa các trường biểu mẫu có thể điền</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Trang {0} - không thể kết xuất</sys:String>
+    <sys:String x:Key="Str_PageRenderError">Không thể hiển thị trang {0} vì tệp bị hỏng hoặc dùng thứ mà KillerPDF không vẽ được.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Một phần của trang {0} bị thiếu hoặc hiển thị sai vì tệp bị hỏng hoặc dùng thứ mà KillerPDF không vẽ được.</sys:String>
     <sys:String x:Key="Str_RenderError">Lỗi kết xuất: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">Đã xoay {0} trang</sys:String>
     <sys:String x:Key="Str_Cropped">Đã cắt {0} trang</sys:String>

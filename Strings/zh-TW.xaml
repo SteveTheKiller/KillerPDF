@@ -289,7 +289,8 @@
     <sys:String x:Key="Str_Print_PagesAndOf">第 {0} 頁和第 {1} 頁，共 {2} 頁</sys:String>
     <sys:String x:Key="Str_PageOfLinks">第 {0} 頁，共 {1} 頁（{2} 個連結）</sys:String>
     <sys:String x:Key="Str_PageFormFields">第 {0} 頁，共 {1} 頁 - 此頁面包含可填寫的表單欄位</sys:String>
-    <sys:String x:Key="Str_PageRenderError">第 {0} 頁 - 無法呈現</sys:String>
+    <sys:String x:Key="Str_PageRenderError">無法顯示第 {0} 頁，因為檔案已損壞，或使用了 KillerPDF 無法繪製的內容。</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">第 {0} 頁有一部分缺失或顯示不正確，因為檔案已損壞，或使用了 KillerPDF 無法繪製的內容。</sys:String>
     <sys:String x:Key="Str_RenderError">呈現錯誤：{0}</sys:String>
     <sys:String x:Key="Str_Rotated">已旋轉 {0} 頁</sys:String>
     <sys:String x:Key="Str_Cropped">已裁切 {0} 頁</sys:String>

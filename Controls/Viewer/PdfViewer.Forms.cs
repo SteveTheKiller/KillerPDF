@@ -1441,16 +1441,8 @@ namespace KillerPDF.Controls
                 CornerRadius    = new CornerRadius(2),
                 Cursor          = Cursors.Hand,
                 ToolTip         = Loc(initials ? "Str_Form_ClickInitials" : "Str_Form_ClickSign"),
-                Child = new TextBlock
-                {
-                    Text                = Loc(initials ? "Str_Form_Initial" : "Str_Sign_Sign"),
-                    FontSize            = Math.Max(8, Math.Min(f.Ch * 0.45, 12)),
-                    FontWeight          = FontWeights.SemiBold,
-                    Foreground          = new SolidColorBrush(accent),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment   = VerticalAlignment.Center,
-                    IsHitTestVisible    = false,
-                },
+                Child = SignFieldLabel.Build(Loc(initials ? "Str_Form_Initial" : "Str_Sign_Sign"), f.Ch, f.Scale,
+                    new SolidColorBrush(accent)),
             };
             double zx = f.Cx, zy = f.Cy, zw = f.Cw, zh = f.Ch; int zp = pageIndex, zo = f.ObjNum;
             zone.MouseLeftButtonDown += (_, e) => { e.Handled = true; FillSignField(initials, zo, zp, zx, zy, zw, zh); };

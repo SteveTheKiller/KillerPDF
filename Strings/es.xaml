@@ -297,7 +297,8 @@ Esas partes faltarán cuando las páginas se conviertan en imágenes.</sys:Strin
     <sys:String x:Key="Str_Print_PagesAndOf">Páginas {0} y {1} de {2}</sys:String>
     <sys:String x:Key="Str_PageOfLinks">Página {0} de {1}  ({2} enlace(s))</sys:String>
     <sys:String x:Key="Str_PageFormFields">Página {0} de {1} - esta página contiene campos de formulario rellenables</sys:String>
-    <sys:String x:Key="Str_PageRenderError">Página {0} - no se pudo renderizar</sys:String>
+    <sys:String x:Key="Str_PageRenderError">No se puede mostrar la página {0}, porque el archivo está dañado o usa algo que KillerPDF no puede dibujar.</sys:String>
+    <sys:String x:Key="Str_PageIncomplete">Falta una parte de la página {0} o se ve mal, porque el archivo está dañado o usa algo que KillerPDF no puede dibujar.</sys:String>
     <sys:String x:Key="Str_RenderError">Error de renderizado: {0}</sys:String>
     <sys:String x:Key="Str_Rotated">Rotadas {0} páginas</sys:String>
     <sys:String x:Key="Str_Rotated_One">Rotada {0} página</sys:String>
