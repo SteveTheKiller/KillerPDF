@@ -677,12 +677,25 @@ body .outline a { font-family: var(--kt-font-ui); font-size: var(--kt-nav-size);
 body .outline a.sub { font-size: 12px; }
 
 
-/* Light theme, Yellow accent: the accent stays the apps' yellow (#F2C500), and a thin gray
-   outline (#5A5A5A) around yellow text and icons keeps it readable on the light surfaces, as in the
-   apps. kp.js sets data-yellow-outline on <html> while Light and Yellow are both chosen. Text on a
-   yellow fill turns dark instead and draws no outline. */
+/* Light theme, Yellow and Orange accents: both are too bright to read as text on the light surfaces, so
+   text that would take the accent turns dark. Headings get the accent as a highlighter strip behind them and
+   links get it as an underline. kp.js sets data-yellow-outline on <html> while Light and one of the two are
+   chosen. */
 html[data-yellow-outline] { --accent-text: #24231C; --btn-text: #24231C; }
-html[data-yellow-outline] a,
+:where(html[data-yellow-outline]) a { color: var(--accent-text); }
+html[data-yellow-outline] .fx h3,
+html[data-yellow-outline] .lin h3,
+html[data-yellow-outline] .lin-term .p,
+html[data-yellow-outline] .lin-copy,
+html[data-yellow-outline] .kp-tabbed .acc-grid .acc-head,
+html[data-yellow-outline] .kp-tabbed .t-card h3,
+html[data-yellow-outline] .about-card h3,
+html[data-yellow-outline] .mcp-ask,
+html[data-yellow-outline] .kp-tabbed .mcp-install-side > .about-card > h2,
+html[data-yellow-outline] .kp-tabbed .corpus-sec > h2,
+html[data-yellow-outline] .engine-doc .t-card > h2,
+html[data-yellow-outline] .kp-side .t-flow li::before,
+html[data-yellow-outline] .foldable > .baseline-head:hover h2,
 html[data-yellow-outline] .help-link,
 html[data-yellow-outline] .icon-link:hover,
 html[data-yellow-outline] .lang-item[aria-pressed="true"],
@@ -690,7 +703,6 @@ html[data-yellow-outline] .mcp-limit-list li::marker,
 html[data-yellow-outline] .sb-tabs .on,
 html[data-yellow-outline] .statusbar a:hover,
 html[data-yellow-outline] .tb-nav a.on,
-html[data-yellow-outline] .tb-mcp-accent,
 html[data-yellow-outline] .hero-info .k,
 html[data-yellow-outline] .b-facts .k,
 html[data-yellow-outline] .b-links a,
@@ -734,20 +746,38 @@ html[data-yellow-outline] .package-commands .manager,
 html[data-yellow-outline] .brochure-link,
 html[data-yellow-outline] .mcp-github:hover,
 html[data-yellow-outline] .mcp-github:focus-visible,
-html[data-yellow-outline] .killermcp-wordmark .killermcp-accent,
 html[data-yellow-outline] .install-steps li::before,
 html[data-yellow-outline] .connection-action,
 html[data-yellow-outline] .mcp-title-row .mcp-github:hover,
 html[data-yellow-outline] .mcp-title-row .mcp-github:focus-visible,
 html[data-yellow-outline] .ol-chev:hover,
-html[data-yellow-outline] [style*="color:var(--accent)"],
-html[data-yellow-outline] [style*="color: var(--accent)"] {
-  text-shadow: -1px -1px 0 #5A5A5A, 0px -1px 0 #5A5A5A, 1px -1px 0 #5A5A5A, -1px 0px 0 #5A5A5A, 1px 0px 0 #5A5A5A, -1px 1px 0 #5A5A5A, 0px 1px 0 #5A5A5A, 1px 1px 0 #5A5A5A !important;
+html[data-yellow-outline] [style*="color:var(--accent)"]:not(.killermcp-accent),
+html[data-yellow-outline] [style*="color: var(--accent)"]:not(.killermcp-accent) {
+  color: var(--accent-text) !important; text-shadow: none !important;
 }
-html[data-yellow-outline] .contact-grid svg {
-  filter: drop-shadow(1px 0px 0 #5A5A5A) drop-shadow(-1px 0px 0 #5A5A5A) drop-shadow(0px 1px 0 #5A5A5A) drop-shadow(0px -1px 0 #5A5A5A) !important;
+html[data-yellow-outline] .contact-grid svg { fill: var(--accent-text); }
+/* The highlighter strip. */
+html[data-yellow-outline] :is(.fx, .lin, .blurb, .feature-card, .tech-sec, .engine-doc, .result, .corpus-sec) h3,
+html[data-yellow-outline] .kp-tabbed .t-card h3,
+html[data-yellow-outline] .about-card h3:not(:has(.killermcp-wordmark)),
+html[data-yellow-outline] .kp-tabbed .acc-grid .acc-head,
+html[data-yellow-outline] .kp-tabbed .mcp-install-side > .about-card > h2,
+html[data-yellow-outline] .kp-tabbed .corpus-sec > h2,
+html[data-yellow-outline] .engine-doc .t-card > h2,
+html[data-yellow-outline] :is(.help-cat, .engine-kicker, .page-hero .eyebrow, .results-hero .eyebrow, .kbd-group h4) {
+  width: fit-content; padding: 1px 6px; border-radius: 3px; background: var(--accent);
 }
-/* Text the site colors with something other than the accent keeps no outline. */
+html[data-yellow-outline] .page-hero .eyebrow { margin-inline: auto; }
+html[data-yellow-outline] .kp-tabbed .acc-grid .acc-head { margin-bottom: 8px; }
+html[data-yellow-outline] .kp-tabbed .acc-grid .acc-head .kbd { color: var(--accent-text); }
+/* The top bar's KillerMCP is too small for the bright letters, so its MCP gets the strip too. */
+html[data-yellow-outline] .tb-mcp-accent { padding: 0 3px; border-radius: 3px; background: var(--accent); color: var(--accent-text); }
+/* Links in running text and the hero. */
+html[data-yellow-outline][data-theme="light"] :is(.content p a, .content li a) { color: var(--accent-text); }
+html[data-yellow-outline] :is(.b-links a > span, .b-links a:not(:has(> span)), .sums-open, .content p a, .content li a, .tb-nav a.on, .statusbar a:hover) {
+  text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px;
+}
+/* Text the site colors with something other than the accent has no shadow either. */
 html[data-yellow-outline] body,
 html[data-yellow-outline] .page-title,
 html[data-yellow-outline] .tb-home,
