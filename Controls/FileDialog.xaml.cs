@@ -382,6 +382,7 @@ namespace KillerPDF.Controls
             _mode = mode;
             InitializeComponent();
             Closed += (_, _) => CloseDirectoryListing();
+            FlyoutPlacement.CloseOnSecondClick(SortMenu, SortButton);
             if (!DialogChrome.SetTitleIcon(TitleIcon)) TitleIcon.Visibility = Visibility.Collapsed;
             ApplyAppName();
             Loaded += (_, _) => Anim.FadeIn(RootFade);
