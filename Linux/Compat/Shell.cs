@@ -395,7 +395,8 @@ public class DrawnBorder : PeeredDecorator, Avalonia.Rendering.ICustomHitTest
     protected Point TranslatePoint(Point point, Visual to) => ShellExtensions.TranslatePoint(this, point, to);
     protected Style? FocusVisualStyle { set { } }
     protected bool SnapsToDevicePixels { set { } }
-    protected virtual HitTestResult? HitTestCore(PointHitTestParameters at) => new(this);
+    /// <summary>Avalonia asks about points outside the border too, and a yes there puts it over whatever lies beside it.</summary>
+    protected virtual HitTestResult? HitTestCore(PointHitTestParameters at) => new Rect(RenderSize).Contains(at.HitPoint) ? new(this) : null;
     bool Avalonia.Rendering.ICustomHitTest.HitTest(Point point) => HitTestCore(new(point)) != null;
     protected virtual void OnRender(DrawingContext dc)
     {
@@ -520,7 +521,7 @@ public class Window : Avalonia.Controls.Window
     /// ends the whole session over one left open. Closing and Hide do it by themselves.</summary>
     internal void CloseWhatHangsOnIt() { KillerFamily.Compat.ContextMenu.CloseOn(this); Popup.CloseOn(this); OpenTips.CloseOn(this); }
     public override void Hide() { CloseWhatHangsOnIt(); base.Hide(); }
-    static Window() => OpenTips.Watch();
+    static Window() { OpenTips.Watch(); KillerFamily.Windowing.CutOut.Watch(); }
     protected virtual void OnStateChanged(EventArgs e) { }
     protected virtual void OnPropertyChanged(DependencyPropertyChangedEventArgs e) { }
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

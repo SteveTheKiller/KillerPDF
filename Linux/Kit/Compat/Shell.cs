@@ -424,7 +424,8 @@ public class DrawnBorder : PeeredDecorator, Avalonia.Rendering.ICustomHitTest
     protected Point TranslatePoint(Point point, Visual to) => ShellExtensions.TranslatePoint(this, point, to);
     protected Style? FocusVisualStyle { set { } }
     protected bool SnapsToDevicePixels { set { } }
-    protected virtual HitTestResult? HitTestCore(PointHitTestParameters at) => new(this);
+    /// <summary>Avalonia asks about points outside the border too, and a yes there puts it over whatever lies beside it.</summary>
+    protected virtual HitTestResult? HitTestCore(PointHitTestParameters at) => new Rect(RenderSize).Contains(at.HitPoint) ? new(this) : null;
     bool Avalonia.Rendering.ICustomHitTest.HitTest(Point point) => HitTestCore(new(point)) != null;
     protected virtual void OnRender(DrawingContext dc)
     {
@@ -544,8 +545,11 @@ public class Window : Avalonia.Controls.Window
     public new EventHook<DependencyPropertyChangedEventArgs> IsVisibleChanged { get => ((Avalonia.Controls.Control)this).IsVisibleChanged; set { } }
     public double ActualWidth => Bounds.Width;
     public double ActualHeight => Bounds.Height;
-    public double Left { get => Position.X; set => Position = new((int)value, Position.Y); }
-    public double Top { get => Position.Y; set => Position = new(Position.X, (int)value); }
+    public double Left { get => Place.X; set => Position = new((int)value, Position.Y); }
+    public double Top { get => Place.Y; set => Position = new(Position.X, (int)value); }
+    /// <summary>A closed window still says where it was, as in WPF, for an app that saves its place then. Avalonia's says 0, 0.</summary>
+    private PixelPoint Place => _closedAt ?? Position;
+    private PixelPoint? _closedAt;
     /// <summary>Where the window is when it is not maximized, minimized or full screen. Avalonia writes the maximized size
     /// into Width and Height, so the normal one is kept here.</summary>
     public Rect RestoreBounds => WindowState == WindowState.Normal ? BoundsNow : _normalBounds ?? BoundsNow;
@@ -567,6 +571,7 @@ public class Window : Avalonia.Controls.Window
         OnClosing((System.ComponentModel.CancelEventArgs)e);
         base.OnClosing(e);
         if (e.Cancel) return;
+        _closedAt = Position;
         CloseWhatHangsOnIt();
         LeaveKeyboard();
     }
@@ -581,7 +586,7 @@ public class Window : Avalonia.Controls.Window
     internal void CloseWhatHangsOnIt() { KillerFamily.Compat.ContextMenu.CloseOn(this); Popup.CloseOn(this); OpenTips.CloseOn(this); }
     /// <summary>GNOME ends the app's connection over a tooltip that outlives its window, and the app is then running but dead.</summary>
     public override void Hide() { CloseWhatHangsOnIt(); base.Hide(); }
-    static Window() => OpenTips.Watch();
+    static Window() { OpenTips.Watch(); KillerFamily.Windowing.CutOut.Watch(); }
     protected virtual void OnStateChanged(EventArgs e) => StateChanged?.Invoke(this, e);
     public event EventHandler? StateChanged;
     public EventHook<MouseWheelEventArgs> PreviewMouseWheel { get => ((Avalonia.Controls.Control)this).PreviewMouseWheel; set { } }
@@ -801,4 +806,31 @@ public sealed class ContextMenuEventArgs(ContextRequestedEventArgs e) { /// <sum
 #else
     public object? Source => (e.Source as Visual)?.FindAncestorOfType<DataGrid>(true) ?? e.Source;
 #endif
+}
+
+/// <summary>Keeps the app's own HarfBuzz apart from the system's. When the system reads a font that was installed since its last look,
+/// FreeType opens the system's HarfBuzz for the whole process. The app's copy then calls into that one, which is another version, and
+/// the app ends at once. Loaded before that, with everything it calls settled as it loads, it keeps to itself.</summary>
+internal static partial class OwnHarfBuzz
+{
+    private const int Now = 2;   // RTLD_NOW
+    [System.Runtime.InteropServices.DllImport("libdl.so.2", EntryPoint = "dlopen")]
+    private static extern IntPtr Open([System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPUTF8Str)] string path, int flags);
+
+#pragma warning disable CA2255   // this is an app's file, not a library's
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void Load()
+#pragma warning restore CA2255
+    {
+        if (!OperatingSystem.IsLinux()) return;
+        string cpu = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
+        foreach (string folder in new[] { "", $"runtimes/linux-{cpu}/native" })
+        {
+            string file = System.IO.Path.Combine(AppContext.BaseDirectory, folder, "libHarfBuzzSharp.so");
+            if (!System.IO.File.Exists(file)) continue;
+            // Without it the app still starts, and loads its copy when it first needs it.
+            try { Open(file, Now); } catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+            return;
+        }
+    }
 }

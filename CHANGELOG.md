@@ -38,7 +38,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, after you change the app size, moving the sidebar, picking another theme and leaving full screen work again, and a second window opens when the sidebar is at the top or bottom. The pictures for Top and Bottom on the sidebar's card are no longer swapped.
 - On Linux, picking Black while the desktop asks for high contrast saves it. The default viewer offer no longer mentions Windows Settings, and New Window in the dock icon's menu is in your language.
 - Longer messages keep their paragraphs and a visible signature's text its four lines, instead of running together. Small boxes in the signing and print windows no longer cut off the bottom of letters, and the word "Sign" on an empty signature field is large enough to read.
-- On Windows, a second click on the theme or language icon closes its menu instead of opening it again.
+- A second click on the theme or language icon closes its menu instead of opening it again.
+- On Linux desktops without transparency effects, menus, tooltips and dialogs no longer have a white box around them.
 - The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE. On Windows, the yellow and orange links in About have their gray outline in Light.
 - On Windows and Linux, the window's gray border in the 98SE theme is even on every side. It was missing around the title bar, most of all beside the window buttons.
 

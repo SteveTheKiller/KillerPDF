@@ -409,6 +409,29 @@ namespace KillerPDF.Linux.Tests
             }
         });
 
+        // A frame the app draws itself took the mouse beyond its edges, so a button beside it couldn't be pressed.
+        [Fact]
+        public void AButtonBesideADrawnFrameTakesTheClick() => Run(() =>
+        {
+            int presses = 0;
+            var button = new Button { Width = 60, Height = 30, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top };
+            button.Click += (_, _) => presses++;
+            var frame = new KillerFamily.Compat.DrawnBorder { Background = Avalonia.Media.Brushes.Gray, Margin = new Thickness(100, 0, 0, 0) };
+            var window = new AppWindow { Width = 400, Height = 300, Content = new Panel { Children = { button, frame } } };
+            window.Show();
+            Wait(100);
+            foreach (var at in new[] { new Point(30, 15), new Point(200, 150) })
+            {
+                window.MouseMove(at);
+                window.MouseDown(at, MouseButton.Left);
+                window.MouseUp(at, MouseButton.Left);
+            }
+            object? inside = window.InputHitTest(new Point(200, 150));
+            window.Close();
+            Assert.Equal(1, presses);
+            Assert.Same(frame, inside);
+        });
+
         // The press closed the open menu and the same press then clicked the button, which opened it again.
         [Theory]
         [InlineData("theme", MouseButton.Left)]
