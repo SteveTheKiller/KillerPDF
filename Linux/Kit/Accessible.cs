@@ -82,11 +82,13 @@ internal static class AccessibleControls
         var ring = new FocusRing();
         ring.AttachedToVisualTree += (_, _) =>
         {
+            AdornerLayer.SetIsClipEnabled(ring, false);
+            var around = AdornerLayer.GetAdornedElement(ring) as Avalonia.Controls.Control;
+            if (around != null && KillerFamily.Compat.Wpf.GetRing(around) is { } own) { ring.Inset = 0; ring.Margin = own; return; }
             // An icon-sized control has no room inside, so its ring goes just outside it.
-            var size = AdornerLayer.GetAdornedElement(ring)?.Bounds.Size ?? default;
+            var size = around?.Bounds.Size ?? default;
             ring.Inset = size.Width is > 0 and < 21 || size.Height is > 0 and < 21 ? -3 : 2;
             ring.Margin = new Avalonia.Thickness(ring.Inset);
-            AdornerLayer.SetIsClipEnabled(ring, false);
         };
         return ring;
     }

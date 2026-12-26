@@ -97,9 +97,11 @@ public class ContextMenu : Avalonia.Controls.ContextMenu, Avalonia.Rendering.ICu
     /// <summary>In a card the arrow keys go to the nearest tile or button that way, which WPF does by itself.</summary>
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (!e.Handled && e.KeyModifiers == KeyModifiers.None && e.Key is Key.Left or Key.Right or Key.Up or Key.Down && IntoCard(e.Source)) { e.Handled = true; return; }
         if (!e.Handled && e.KeyModifiers == KeyModifiers.None && e.Source is Avalonia.Controls.Control from and not Avalonia.Controls.MenuItem and not Avalonia.Controls.TextBox and not RangeBase)
         {
             (int x, int y) = e.Key switch { Key.Left => (-1, 0), Key.Right => (1, 0), Key.Up => (0, -1), Key.Down => (0, 1), _ => (0, 0) };
+            if (FlowDirection == FlowDirection.RightToLeft) x = -x;   // places in the menu are counted from its right edge then
             if ((x, y) != (0, 0) && Place(from) is { } at)
             {
                 Avalonia.Controls.Control? best = null; double least = double.MaxValue;
@@ -115,6 +117,17 @@ public class ContextMenu : Avalonia.Controls.ContextMenu, Avalonia.Rendering.ICu
             }
         }
         base.OnKeyDown(e);
+    }
+    /// <summary>A card opens with the keyboard on the menu, or on the row that holds the whole card. The first arrow goes to the
+    /// option that's in use, or to the first one.</summary>
+    private bool IntoCard(object? from)
+    {
+        if ((from == this ? ContainerFromIndex(0) : from as Avalonia.Controls.MenuItem) is not { } row || row.Parent != this) return false;
+        var stops = row.GetVisualDescendants().OfType<Avalonia.Controls.Control>().Where(stop => stop is not Avalonia.Controls.MenuItem && stop.Focusable && stop.IsEffectivelyEnabled && stop.IsEffectivelyVisible).ToList();
+        if (stops.Count == 0) return false;
+        SelectedIndex = IndexFromContainer(row);   // a row that isn't selected yet takes the keyboard back from what's in it
+        (stops.OfType<Avalonia.Controls.RadioButton>().FirstOrDefault(option => option.IsChecked == true) ?? stops[0]).Focus(NavigationMethod.Directional);
+        return true;
     }
     private Rect? Place(Avalonia.Controls.Control c) => Avalonia.VisualExtensions.TransformToVisual(c, this) is { } map ? new Rect(c.Bounds.Size).TransformToAABB(map) : null;
     protected override Type StyleKeyOverride => typeof(ContextMenu);

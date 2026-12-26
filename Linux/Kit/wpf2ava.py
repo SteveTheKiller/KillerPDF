@@ -120,6 +120,9 @@ def attr(tag,k,v):
     return k2,v
 def setter(s,of=''):
     p=s.getAttribute('Property')
+    # A focus style with a place of its own for the ring keeps the place; the kit draws the ring (Accessible.cs).
+    for r in s.getElementsByTagName('a11y:FocusRing') if p=='FocusVisualStyle' else ():
+        if r.getAttribute('Margin'): return El('Setter',{'Property':'c:Wpf.Ring','Value':r.getAttribute('Margin')})
     if p in DROP_ATTR or f'{p}@{of}' in DROP_ATTR or p=='ContextMenu' or s.getAttribute('Value')=='{Binding}' or p.startswith(('kl:','snap:','a11y:')): dropped['setter '+p]+=1; return None
     if 'kl:ComboDrop.' in s.getAttribute('Value'): return El('Setter',{'Property':'c:Wpf.Square','Value':'Top' if 'SquareTop' in s.getAttribute('Value') else 'Bottom'})
     if p=='AutomationProperties.Name' and 'ToolTip' in s.getAttribute('Value'): dropped['name read from tooltip']+=1; return None

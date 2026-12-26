@@ -38,6 +38,11 @@ public sealed class Wpf : AvaloniaObject
     public static void SetSquare(Border e, string? v) => e.SetValue(SquareProperty, v);
     public static string? GetSquare(Border e) => e.GetValue(SquareProperty);
 
+    /// <summary>Where a control's focus ring goes, from the FocusRing in its FocusVisualStyle. Without one it goes by the control's size.</summary>
+    public static readonly AttachedProperty<Thickness?> RingProperty = AvaloniaProperty.RegisterAttached<Wpf, Avalonia.Controls.Control, Thickness?>("Ring");
+    public static void SetRing(Avalonia.Controls.Control e, Thickness? v) => e.SetValue(RingProperty, v);
+    public static Thickness? GetRing(Avalonia.Controls.Control e) => e.GetValue(RingProperty);
+
     /// <summary>A named element's theme references, "Property=Key" joined by semicolons. They go through the follower, so
     /// a value the code sets later stays, as it does in WPF; a plain DynamicResource would write over it at the next move.</summary>
     public static readonly AttachedProperty<string?> FollowProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, string?>("Follow");
