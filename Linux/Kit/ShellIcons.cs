@@ -4,7 +4,7 @@ namespace KillerPDF.Services;
 
 internal static class ShellIcons
 {
-    private static readonly HashSet<string> Pictures = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".tif", ".tiff" };
+    private static readonly HashSet<string> Pictures = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".jpe", ".jfif", ".bmp", ".gif", ".webp", ".tif", ".tiff" };
     private static readonly Dictionary<(string, int, long, long), IImage?> Thumbs = [];
     private static readonly Lazy<IImage> Folder = new(() => Draw(
         ("M1,3 H6 L7.5,4.5 H15 V13 H1 Z", "#D9A521"), ("M1,6 H15 V13.5 H1 Z", "#FFD84A")));
@@ -117,6 +117,14 @@ internal static class ShellIcons
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
         return made;
+    }
+
+    /// <summary>A picture for a preview pane, read as <see cref="Thumbnail"/> reads one but not kept: at a pane's size
+    /// a folder of them would fill the memory. Null when there is nothing to show.</summary>
+    internal static IImage? Preview(string path, int px)
+    {
+        try { return CanThumbnail(path) && File.Exists(path) ? Read(path, px) : null; }
+        catch (Exception error) when (error is not OutOfMemoryException) { return null; }
     }
 
     private static Avalonia.Media.Imaging.Bitmap? Read(string path, int px)

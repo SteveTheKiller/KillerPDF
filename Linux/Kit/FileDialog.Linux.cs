@@ -4,28 +4,51 @@ namespace KillerPDF.Controls;
 
 public partial class FileDialog
 {
-    /// <summary>The folders bookmarked in the desktop's own file manager (GTK keeps them in a plain file, and others read it too).</summary>
-    private static List<(string Label, string Path)> ExplorerQuickAccessPlaces()
+    /// <summary>The folders bookmarked in the desktop's own file manager. Others read GNOME's and KDE's lists too.</summary>
+    private static void ReadShortcuts(IProgress<(string Label, string Path)> found)
     {
-        var places = new List<(string, string)>();
-        try
+        string config = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify);
+        string data = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify);
+        foreach (var (file, read) in new (string, Func<string, IEnumerable<(string, string)>>)[]
         {
-            string file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "gtk-3.0", "bookmarks");
-            if (!File.Exists(file)) return places;
-            foreach (string line in File.ReadLines(file))
-            {
-                string[] parts = line.Split(' ', 2);
-                if (Uri.TryCreate(parts[0], UriKind.Absolute, out var uri) && uri.IsFile && Directory.Exists(uri.LocalPath))
-                    places.Add((parts.Length > 1 ? parts[1].Trim() : "", uri.LocalPath.Length > 1 ? uri.LocalPath.TrimEnd('/') : uri.LocalPath));
-            }
-        }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
-        return places;
+            (Path.Combine(config, "gtk-3.0", "bookmarks"), GtkBookmarks),
+            (Path.Combine(data, "user-places.xbel"), KdePlaces),
+        })
+            try { if (File.Exists(file)) foreach (var place in read(File.ReadAllText(file))) found.Report(place); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            catch (System.Xml.XmlException) { }
     }
 
+    /// <summary>One "address name" on each line. Addresses on a server are left out.</summary>
+    internal static IEnumerable<(string Label, string Path)> GtkBookmarks(string text)
+    {
+        foreach (string line in text.Split('\n'))
+        {
+            string[] parts = line.Trim().Split(' ', 2);
+            if (LocalFolder(parts[0]) is { } folder) yield return (parts.Length > 1 ? parts[1].Trim() : "", folder);
+        }
+    }
+
+    /// <summary>KDE's places. It lists the disk itself there too, which this list has among the drives, and marks the ones
+    /// hidden from its own sidebar.</summary>
+    internal static IEnumerable<(string Label, string Path)> KdePlaces(string text)
+    {
+        using var reader = System.Xml.XmlReader.Create(new StringReader(text),
+            new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Ignore, XmlResolver = null });
+        return [.. from place in System.Xml.Linq.XDocument.Load(reader).Descendants("bookmark")
+                   where !place.Descendants("IsHidden").Any(hidden => hidden.Value.Trim() == "true")
+                   let folder = LocalFolder((string?)place.Attribute("href"))
+                   where folder is not (null or "/")
+                   select (((string?)place.Element("title") ?? "").Trim(), folder)];
+    }
+
+    private static string? LocalFolder(string? address) =>
+        !Uri.TryCreate(address, UriKind.Absolute, out var uri) || !uri.IsFile || uri.IsUnc ? null
+        : uri.LocalPath.Length > 1 ? uri.LocalPath.TrimEnd('/') : uri.LocalPath;
+
     /// <summary>The system's own disk and whatever is mounted for people, as Windows lists its drives.</summary>
-    /// <param name="localDisk">Str_QA_LocalDisk, read by the caller on the interface's thread: this runs on a worker.</param>
+    /// <param name="localDisk">Str_QA_LocalDisk.</param>
     private static List<(string? Label, string Path)> MountedPlaces(string localDisk)
     {
         try { return MountedPlaces(File.ReadLines("/proc/self/mounts"), VolumeLabels(), Device, localDisk); }
@@ -76,9 +99,9 @@ public partial class FileDialog
         return places;
     }
 
-    /// <summary>The roots of the folder tree: the same disks as the places list, named the same way.</summary>
+    /// <summary>The disks as the roots of a folder tree or list, named as in the places list.</summary>
     internal static List<FolderNode> MountedRoots(string localDisk) =>
-        [.. MountedPlaces(localDisk).Select(p => FolderNode.Disk(p.Path, p.Label ?? (p.Path == "/" ? "/" : Path.GetFileName(p.Path))))];
+        [.. MountedPlaces(localDisk).Select(p => FolderNode.Disk(p.Path, p.Label ?? Path.GetFileName(p.Path)))];
 
     /// <summary>Volume names by device, from udev's links in /dev/disk/by-label.</summary>
     private static Dictionary<string, string> VolumeLabels()

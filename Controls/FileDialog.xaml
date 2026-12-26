@@ -736,9 +736,8 @@
                   <Control Panel.ZIndex="20" Style="{StaticResource PaneBevelOverlay}"/>
                 </Grid>
 
-                <!-- Image-only pickers opt into this pane. Keeping it in the shared dialog makes
-                     Insert Image, image signatures, image stamps, and image-to-PDF import behave
-                     identically without changing ordinary Open/Save dialogs. -->
+                <!-- The selected picture, in every dialog that opens for pictures alone (ShowImagePreview).
+                     Ordinary Open and Save dialogs don't have it. -->
                 <Grid x:Name="ImagePreviewHost" Grid.Column="4" Visibility="Collapsed">
                     <Border Background="{DynamicResource FileDialogPaneBrush}"
                             CornerRadius="{DynamicResource ControlCornerRadius}"

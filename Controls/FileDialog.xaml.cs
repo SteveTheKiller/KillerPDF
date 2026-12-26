@@ -10,7 +10,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media.Imaging;
 using KillerPDF.Services;
 
 namespace KillerPDF.Controls
@@ -90,9 +89,15 @@ namespace KillerPDF.Controls
         /// answer and nothing is remembered.</summary>
         public bool AcceptHighlightedFolder { get; set; }
 
-        /// <summary>Show a live preview pane for image-selection workflows. The pane is opt-in so
-        /// ordinary Open and Save dialogs keep their compact layout.</summary>
-        public bool ShowImagePreview { get; set; }
+        /// <summary>A pane with the selected picture. It is there by itself when the dialog opens for pictures
+        /// alone; set it to have it, or to leave it out, whatever the file types are. Every other Open
+        /// and Save dialog keeps its compact layout.</summary>
+        public bool ShowImagePreview
+        {
+            get => _showImagePreview ?? (_mode == FileDialogMode.Open && PickerEntry.OnlyPictures(Filter, FilterIndex));
+            set => _showImagePreview = value;
+        }
+        private bool? _showImagePreview;
 
         /// <summary>The kit's older name for <see cref="ShowImagePreview"/>, kept for its callers.</summary>
         public bool ShowPreview { get => ShowImagePreview; set => ShowImagePreview = value; }
@@ -284,11 +289,6 @@ namespace KillerPDF.Controls
         private bool _sortAsc = true;
         private int _imagePreviewGeneration;
 
-        private static readonly HashSet<string> PreviewImageExtensions = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff"
-        };
-
         // Per-filter-entry patterns, parallel to FilterCombo's items. Empty list = show all.
         private readonly List<string[]> _filterPatterns = [];
         private int _declaredFilters;   // how many entries of the combo are the caller's own
@@ -309,7 +309,7 @@ namespace KillerPDF.Controls
         private const string SortKeyKey    = "FileDlgSortKey";
         private const string SortAscKey    = "FileDlgSortAsc";
 
-        // Image pickers (every caller with ShowImagePreview) remember their own folder, separate
+        // Image pickers (every dialog with the preview pane) remember their own folder, separate
         // from the document open/save memory. One shared key meant Insert Image always started
         // wherever the last PDF was opened from, never where the user last picked an image.
         private string LastDirKey =>
@@ -650,108 +650,54 @@ namespace KillerPDF.Controls
         // ── Quick places (pinned + drives) ───────────────────────────────────────
 
         /// <summary>
-        /// Pinned folders first (persisted, user-editable via right-click), then the ready
-        /// drives. Drives are enumerated live every build - they come and go with USB sticks -
-        /// and are not pinned, so they carry no remove menu.
+        /// Pinned folders first (persisted, user-editable via right-click), then the ones pinned in the
+        /// desktop's own file manager, then the drives, which come and go with USB sticks. Only the
+        /// first kind is pinned here, so only those carry a remove menu. PlaceFiller has the order of
+        /// things: nothing in this list waits for anything else in it.
         /// </summary>
         private void BuildPlaces()
         {
-            int build = ++_placesBuild;
-            _ = FillPlacesAsync(build, PinnedPaths());
-        }
-
-        private int _placesBuild;
-
-        /// <summary>
-        /// Drive readiness and folder existence are probed on a worker: a dropped mapped drive or an
-        /// unreachable pinned share blocks for the network timeout, and on the UI thread that would
-        /// keep the dialog from ever appearing. The list fills in when the probe is done, and a newer
-        /// build supersedes an older one.
-        /// </summary>
-        private async Task FillPlacesAsync(int build, List<string> pinnedPaths)
-        {
-            List<(string? Label, string Path, bool Pinned)> found;
-            // A probe that fails or hangs still leaves the pinned folders to choose from.
-            try
+            _placeFiller ??= new PlaceFiller(Places)
             {
-                // Collecting the names touches no pinned folder. Each folder's existence is then
-                // checked on its own worker under its own timeout, so one dead share drops only itself.
-                string localDisk = Loc("Str_QA_LocalDisk");
-                var candidates = await OnStaWorker(() => CollectPlaces(pinnedPaths, localDisk), ProbeTimeout, "places");
-                found = await KeepExistingPlacesAsync(candidates, PlaceExists, ProbeTimeout);
-            }
-            catch { found = pinnedPaths.Select(path => ((string?)null, path, true)).ToList(); }
-            if (build != _placesBuild) return;
-
-            // Quick Access names its folders in the Windows language, so the standard ones are named here instead.
-            Places.Clear();
-            foreach (var place in found)
-                Places.Add(new PickerPlace(StandardLabel(place.Path) ?? place.Label ?? LabelFor(place.Path), place.Path, place.Pinned));
-            SyncPlacesSelection();
+                Drives = () => ListDrives(_placeFiller!.LocalDisk),
+                AskDrive = AskDriveAsync,
+                Shortcuts = found => OnStaWorker(() => { ReadShortcuts(found); return true; }, ProbeTimeout),
+#if NET48 || WINDOWS
+                BelowPictures = OneDriveFolders.Find,
+                Pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+#endif
+                Exists = path => OnStaWorker(() => PlaceExists(path), ProbeTimeout, ProbeKey(PlaceExists, path)),
+                // Quick Access names its folders in the Windows language, so the standard ones are named here instead.
+                NameOf = (path, given) => StandardLabel(path) ?? given ?? LabelFor(path),
+                Changed = SyncPlacesSelection,
+            };
+            _placeFiller.LocalDisk = Loc("Str_QA_LocalDisk");
+            _ = _placeFiller.FillAsync(PinnedPaths());
         }
 
-        /// <summary>The candidates whose folder has to be checked (Check) are kept only when it exists, each
-        /// on its own worker under its own timeout; the rest are kept as they are. Order is preserved.</summary>
-        internal static async Task<List<(string? Label, string Path, bool Pinned)>> KeepExistingPlacesAsync(
-            List<(string? Label, string Path, bool Pinned, bool Check)> candidates, Func<string, bool> exists, TimeSpan timeout)
+        private PlaceFiller? _placeFiller;
+
+        /// <summary>The drives there are. Asks none of them anything: a mapped drive whose server is away
+        /// answers only after the network gives up.</summary>
+        private static List<(string Path, string? Label, DriveType Type)> ListDrives(string localDisk)
         {
-            var checkedPaths = await ExistingFoldersAsync(candidates.Where(c => c.Check).Select(c => c.Path), exists, timeout);
-            var keep = new HashSet<string>(checkedPaths, PathNames.Comparer);
-            return candidates.Where(c => !c.Check || keep.Contains(c.Path))
-                             .Select(c => (c.Label, c.Path, c.Pinned)).ToList();
-        }
-
-        /// <summary>Runs on a worker, so it touches no WPF state; a null label means "name it from the path".
-        /// Pinned folders and drive roots come back marked for an existence check, which the caller does.</summary>
-        private static List<(string? Label, string Path, bool Pinned, bool Check)> CollectPlaces(List<string> pinnedPaths, string localDisk)
-        {
-            var found = new List<(string? Label, string Path, bool Pinned, bool Check)>();
-            var added = new HashSet<string>(PathNames.Comparer);
-
-            foreach (var p in pinnedPaths)
-                if (added.Add(p.TrimEnd('\\'))) found.Add((null, p, true, true));
-
-            foreach (var place in ExplorerQuickAccessPlaces())
-                if (added.Add(place.Path.TrimEnd('\\'))) found.Add((place.Label.Length > 0 ? place.Label : null, place.Path, false, false));
-
 #if !(NET48 || WINDOWS)
-            foreach (var (label, path) in MountedPlaces(localDisk))
-                if (added.Add(path)) found.Add((label, path, false, true));
-            return found;
+            // Every kernel mount is a "drive" to DriveInfo here; the disks people use are listed instead.
+            return [.. MountedPlaces(localDisk).Select(p => (p.Path, (string?)(p.Label ?? LabelFor(p.Path)), DriveType.Fixed))];
 #else
-            try
-            {
-                foreach (var d in DriveInfo.GetDrives().Where(d => d.IsReady))
-                {
-                    string? volume = null;
-                    try { volume = d.VolumeLabel; }
-                    catch { /* a drive that won't give its name is listed without one */ }
-                    if (added.Add(d.RootDirectory.FullName.TrimEnd('\\')))
-                        found.Add((PickerPlace.DriveLabel(d.Name, volume, d.DriveType, localDisk), d.RootDirectory.FullName, false, true));
-                }
-            }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
-
-            // OneDrive goes right below Pictures (or after the pins when Pictures is not listed);
-            // the folder name is its label. One the user pinned stays where they put it.
-            string pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
-            int at = found.FindIndex(f => OneDriveFolders.SameFolder(f.Path, pictures)) + 1;
-            if (at == 0) at = found.FindLastIndex(f => f.Pinned) + 1;
-            foreach (var folder in OneDriveFolders.Find())
-            {
-                if (pinnedPaths.Any(p => OneDriveFolders.SameFolder(p, folder))) continue;
-                int listed = found.FindIndex(f => OneDriveFolders.SameFolder(f.Path, folder));
-                if (listed >= 0)
-                {
-                    found.RemoveAt(listed);
-                    if (listed < at) at--;
-                }
-                found.Insert(at++, (null, folder, false, true));
-            }
-            return found;
+            try { return [.. DriveInfo.GetDrives().Select(d => (d.RootDirectory.FullName, (string?)null, d.DriveType))]; }
+            catch (IOException) { return []; }
+            catch (UnauthorizedAccessException) { return []; }
 #endif
         }
+
+        private static Task<(bool Ready, string? Volume)> AskDriveAsync(string drive) => OnStaWorker(() =>
+        {
+            var info = new DriveInfo(drive);
+            if (!info.IsReady) return (false, null);
+            try { return (true, (string?)info.VolumeLabel); }
+            catch (Exception) { return (true, null); }   // one that won't give its name is listed without it
+        }, ProbeTimeout, "drive " + drive);
 
         private static bool PlaceExists(string path) => !string.IsNullOrEmpty(path) && Directory.Exists(path);
 
@@ -805,26 +751,23 @@ namespace KillerPDF.Controls
         /// <summary>
         /// Explorer's Quick Access entries, read through the Shell.Application COM object.
         ///
-        /// Returns a materialized list rather than an iterator so the whole body can sit inside a
-        /// real try/catch: a yield-return method is only allowed a finally, so every failure here
-        /// used to escape into BuildPlaces and take the Open dialog down with it. Each call below
-        /// is late-bound COM and can fail outright - Wine and CrossOver register the
-        /// Shell.Application ProgID but implement no NameSpace, so the ProgID null check passes
-        /// and the binder then throws RuntimeBinderException. Quick Access is a convenience, so
-        /// any failure just drops it and leaves the pinned folders and the drives.
+        /// Each one is reported as it is read. Every call below is late-bound COM and can fail
+        /// outright - Wine and CrossOver register the Shell.Application ProgID but implement no
+        /// NameSpace, so the ProgID null check passes and the binder then throws
+        /// RuntimeBinderException. Quick Access is a convenience, so any failure just drops it and
+        /// leaves the pinned folders and the drives.
         /// </summary>
-        private static List<(string Label, string Path)> ExplorerQuickAccessPlaces()
+        private static void ReadShortcuts(IProgress<(string Label, string Path)> found)
         {
             const string QuickAccess = "shell:::{679f85cb-0220-4080-b29b-5540cc05aab6}";
-            var places = new List<(string Label, string Path)>();
             object? shell = null, folder = null, items = null;
             try
             {
                 var type = Type.GetTypeFromProgID("Shell.Application");
-                if (type == null) return places;
+                if (type == null) return;
                 shell = Activator.CreateInstance(type);
                 folder = ((dynamic)shell!).NameSpace(QuickAccess);
-                if (folder == null) return places;
+                if (folder == null) return;
                 items = ((dynamic)folder).Items();
                 int count = ((dynamic)items).Count;
                 for (int i = 0; i < count; i++)
@@ -838,7 +781,9 @@ namespace KillerPDF.Controls
                         if (!Convert.ToBoolean(quickItem.IsFolder)) continue;
                         string path = Convert.ToString(quickItem.Path) ?? "";
                         string name = Convert.ToString(quickItem.Name) ?? "";
-                        if (Directory.Exists(path)) places.Add((name, path));
+                        // Windows also puts folders you use often in there. Only the pinned ones belong here.
+                        if (quickItem.ExtendedProperty("System.Home.IsPinned") is false) continue;
+                        found.Report((name, path));
                     }
                     catch { /* one unreadable entry must not lose the rest */ }
                     finally { if (item != null && Marshal.IsComObject(item)) Marshal.FinalReleaseComObject(item); }
@@ -851,7 +796,6 @@ namespace KillerPDF.Controls
                 if (folder != null && Marshal.IsComObject(folder)) Marshal.FinalReleaseComObject(folder);
                 if (shell != null && Marshal.IsComObject(shell)) Marshal.FinalReleaseComObject(shell);
             }
-            return places;
         }
 #endif
 
@@ -1011,16 +955,14 @@ namespace KillerPDF.Controls
 
         // ── Folder tree (ported from KillerShell, see Controls/FolderTree.cs) ────
 
-        /// <summary>Ready drives only - an empty optical drive or a dropped mapping would sit
-        /// there as a node that throws the moment anyone touches it. The drives are probed on a
-        /// worker, because a dropped mapping can block for the network timeout, and the roots fill
-        /// in when it is done.</summary>
+        /// <summary>The same drives as the places list, there at once and named as each one answers. An
+        /// empty card reader or disc drive is left out until there is something in it.</summary>
         private void InitTree()
         {
             if (TreeRoots.Count > 0 || _treeStarted) return;
             _treeStarted = true;
             FolderTreeCtl.ItemsSource = TreeRoots;
-            _ = FillTreeRootsAsync();
+            FillTreeRoots();
 
             // Edge fades follow the scroll position (KillerShell TreePanel.cs). ScrollChanged is
             // handled at the TreeView rather than dug out of its template: it bubbles, so the
@@ -1041,39 +983,32 @@ namespace KillerPDF.Controls
 
         private bool _treeStarted;
 
-        private async Task FillTreeRootsAsync()
+        private void FillTreeRoots()
         {
-            List<FolderNode> roots;
-            string localDisk = Loc("Str_QA_LocalDisk");
-            try { roots = await OnStaWorker(() => ReadyDriveNodes(localDisk), ProbeTimeout, "drives"); }
-            catch { _treeStarted = false; return; }
-            foreach (var root in roots) TreeRoots.Add(root);
-            // The first listing may have finished before the roots existed, leaving nothing revealed.
-            if (_currentDir.Length > 0) _ = RevealInTree(_currentDir, _navigationVersion);
+            foreach (var (path, label, type) in ListDrives(Loc("Str_QA_LocalDisk")))
+            {
+                bool known = PlaceFiller.Knows(path, out string? volume);
+                var root = FolderNode.Disk(path, label ?? FolderNode.DriveLabel(path, volume));
+                if (label != null || known || !PlaceFiller.MayBeEmpty(type)) TreeRoots.Add(root);
+                if (label == null) _ = AskTreeRootAsync(root, type);
+            }
         }
 
-        /// <summary>Runs on a worker; FolderNode is plain data, so the nodes can be built there.</summary>
-        private static List<FolderNode> ReadyDriveNodes(string localDisk)
+        private async Task AskTreeRootAsync(FolderNode root, DriveType type)
         {
-#if !(NET48 || WINDOWS)
-            // Every kernel mount is a "drive" to DriveInfo here; the tree starts at the disks people use.
-            return MountedRoots(localDisk);
-#else
-            var roots = new List<FolderNode>();
-            DriveInfo[] drives;
-            try { drives = DriveInfo.GetDrives(); }
-            catch (IOException) { return roots; }
-
-            foreach (var d in drives)
+            (bool Ready, string? Volume) answer;
+            try { answer = await AskDriveAsync(root.Path); }
+            catch (Exception) { return; }   // no answer: its letter stays
+            if (!answer.Ready)
             {
-                bool ready;
-                try { ready = d.IsReady; }
-                catch (IOException) { continue; }
-                catch (UnauthorizedAccessException) { continue; }
-                if (ready) roots.Add(new FolderNode(d));
+                if (PlaceFiller.MayBeEmpty(type)) TreeRoots.Remove(root);
+                return;
             }
-            return roots;
-#endif
+            root.Name = FolderNode.DriveLabel(root.Path, answer.Volume);
+            if (TreeRoots.Contains(root)) return;
+            TreeRoots.Insert(TreeRoots.TakeWhile(r => string.CompareOrdinal(r.Path, root.Path) < 0).Count(), root);
+            // The first listing may have finished before this root existed, leaving nothing revealed.
+            if (_currentDir.Length > 0) _ = RevealInTree(_currentDir, _navigationVersion);
         }
 
         /// <summary>Places-list twin of SyncTreeEdgeFades: same ramp, same rules.</summary>
@@ -1502,37 +1437,17 @@ namespace KillerPDF.Controls
             ImagePreview.Source = null;
             ImagePreviewPlaceholder.Visibility = Visibility.Visible;
 
-            if (!ShowImagePreview || entry == null || entry.IsFolder ||
-                !PreviewImageExtensions.Contains(Path.GetExtension(entry.FullPath)))
-                return;
+            if (!ShowImagePreview || entry == null || entry.IsFolder || !Services.ShellIcons.CanThumbnail(entry.FullPath)) return;
 
-            string path = entry.FullPath;
-            try
-            {
-                // BitmapCacheOption.OnLoad closes the file after decoding, and DecodePixelWidth
-                // caps memory for camera images while retaining enough detail for this pane.
-                var bitmap = await Task.Run(() =>
-                {
-                    var image = new BitmapImage();
-                    image.BeginInit();
-                    image.CacheOption = BitmapCacheOption.OnLoad;
-                    image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-                    image.DecodePixelWidth = 900;
-                    image.UriSource = new Uri(path, UriKind.Absolute);
-                    image.EndInit();
-                    image.Freeze();
-                    return image;
-                });
-
-                if (generation != _imagePreviewGeneration) return;
-                ImagePreview.Source = bitmap;
-                ImagePreviewPlaceholder.Visibility = Visibility.Collapsed;
-            }
-            catch
-            {
-                // Corrupt, unsupported, or transiently unavailable image: leave the neutral
-                // placeholder visible and keep the picker fully usable.
-            }
+            // An arrow key held down passes many pictures. Only one the selection rests on is read.
+            await Task.Delay(60);
+            if (generation != _imagePreviewGeneration) return;
+            // 900 is sharp in this pane on a scaled display, and small in memory for any photo.
+            var picture = await Task.Run(() => Services.ShellIcons.Preview(entry.FullPath, 900));
+            // One that can't be read keeps the picture sign.
+            if (generation != _imagePreviewGeneration || picture == null) return;
+            ImagePreview.Source = picture;
+            ImagePreviewPlaceholder.Visibility = Visibility.Collapsed;
         }
 
         private void Files_DoubleClick(object sender, MouseButtonEventArgs e)

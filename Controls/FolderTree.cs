@@ -48,7 +48,13 @@ namespace KillerPDF.Controls
         internal static bool ShowHidden;
 
         public string Path { get; }
-        public string Name { get; }
+        private string _name = "";
+        /// <summary>A drive shows its letter until it has answered with its name.</summary>
+        public string Name
+        {
+            get => _name;
+            internal set { if (_name != value) { _name = value; Raise(); } }
+        }
 
         // Drives get their own treatment: always expandable, never disappear mid-session, and
         // their label is "Local Disk (C:)" rather than a bare folder name.
@@ -66,32 +72,10 @@ namespace KillerPDF.Controls
         /// <summary>A disk at the top of the tree, under the name given.</summary>
         internal static FolderNode Disk(string path, string name) => new(path, name, true) { IsDrive = true };
 
-        public FolderNode(DriveInfo d)
-        {
-            Path    = d.RootDirectory.FullName;
-            IsDrive = true;
-            Name    = DriveLabel(d);
-            Children.Add(Placeholder);
-        }
-
-        /// <summary>"Local Disk (C:)" style label, or the bare letter when the volume cannot be read.</summary>
-        internal static string DriveLabel(DriveInfo d)
-        {
-            string letter = d.Name.TrimEnd('\\');
-            try
-            {
-                // VolumeLabel throws on a drive that is not ready (empty optical, disconnected
-                // share), which is exactly when we still want to show the letter.
-                if (d.IsReady && !string.IsNullOrWhiteSpace(d.VolumeLabel))
-                    return DriveLabel(letter, d.VolumeLabel);
-            }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
-            return letter;
-        }
-
-        // The marks keep the colon after the letter inside a right-to-left name.
-        internal static string DriveLabel(string letter, string volume) => volume + " (" + Services.BidiText.LeftToRight(letter) + ")";
+        /// <summary>"Data (D:)", or the bare letter when the drive has no name or hasn't answered. The marks keep the
+        /// colon after the letter inside a right-to-left name.</summary>
+        internal static string DriveLabel(string drive, string? volume) => string.IsNullOrWhiteSpace(volume)
+            ? drive.TrimEnd('\\') : volume + " (" + Services.BidiText.LeftToRight(drive.TrimEnd('\\')) + ")";
 
         public bool IsLoaded { get; private set; }
 

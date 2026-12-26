@@ -73,7 +73,7 @@ namespace KillerPDF.Services
         private static readonly LinkedList<string> ThumbnailOrder = new();
 
         private static readonly HashSet<string> ThumbExts = new(StringComparer.OrdinalIgnoreCase)
-        { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tif", ".tiff", ".ico" };
+        { ".png", ".jpg", ".jpeg", ".jpe", ".jfif", ".gif", ".bmp", ".dib", ".webp", ".tif", ".tiff", ".ico", ".wdp" };
 
         /// <summary>True when the file is a raster image we can render a real thumbnail for.</summary>
         internal static bool CanThumbnail(string path) =>
@@ -132,38 +132,7 @@ namespace KillerPDF.Services
                 }
                 // A picture that will not decode is remembered as having none, under the same key,
                 // so a corrupt file or a missing codec is tried once, not on every redraw.
-                // Read through a stream this code closes: when a decode FAILS, a UriSource load
-                // keeps its own handle until a garbage collection, so the broken file stays locked
-                // and cannot be renamed or deleted.
-                try
-                {
-                    using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                    // The header alone, for the stored size and the way up; the pixels are read once, below.
-                    var frame = BitmapFrame.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
-                    int width = frame.PixelWidth, height = frame.PixelHeight, turn = TurnOf(frame);
-                    stream.Position = 0;
-                    var bmp = new BitmapImage();
-                    bmp.BeginInit();
-                    bmp.StreamSource = stream;
-                    // A picture already smaller than this keeps its size: made larger, it is only soft.
-                    if (Math.Max(width, height) > px)
-                    {
-                        if (width >= height) bmp.DecodePixelWidth = px;
-                        else bmp.DecodePixelHeight = px;
-                    }
-                    bmp.CacheOption = BitmapCacheOption.OnLoad;
-                    // Not IgnoreImageCache: it looks the picture up by its address, and with a stream, which
-                    // has none, every decode throws. WPF keeps no copy of a picture read from a stream anyway.
-                    bmp.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-                    bmp.EndInit();
-                    bmp.Freeze();
-                    img = bmp;
-                    if (turn != 0)
-                    {
-                        img = new TransformedBitmap(bmp, new RotateTransform(turn));
-                        img.Freeze();
-                    }
-                }
+                try { img = Read(path, px); }
                 catch { img = null; }
                 lock (CacheGate)
                 {
@@ -178,6 +147,48 @@ namespace KillerPDF.Services
             }
             catch { img = null; }   // unreadable, corrupt, or not really an image - fall back to the type icon
             return img;
+        }
+
+        /// <summary>A picture for a preview pane, read as <see cref="Thumbnail"/> reads one but not kept: at a
+        /// pane's size a folder of them would fill the memory. Null when there is nothing to show.</summary>
+        internal static ImageSource? Preview(string path, int px)
+        {
+            try
+            {
+                var file = new FileInfo(path);
+                return CanThumbnail(path) && file.Exists && !IsOnlineOnly(file.Attributes) ? Read(path, px) : null;
+            }
+            catch { return null; }
+        }
+
+        // Read through a stream this code closes: when a decode FAILS, a UriSource load keeps its own handle
+        // until a garbage collection, so the broken file stays locked and cannot be renamed or deleted.
+        private static ImageSource Read(string path, int px)
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            // The header alone, for the stored size and the way up; the pixels are read once, below.
+            var frame = BitmapFrame.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+            int width = frame.PixelWidth, height = frame.PixelHeight, turn = TurnOf(frame);
+            stream.Position = 0;
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.StreamSource = stream;
+            // A picture already smaller than this keeps its size: made larger, it is only soft.
+            if (Math.Max(width, height) > px)
+            {
+                if (width >= height) bmp.DecodePixelWidth = px;
+                else bmp.DecodePixelHeight = px;
+            }
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            // Not IgnoreImageCache: it looks the picture up by its address, and with a stream, which
+            // has none, every decode throws. WPF keeps no copy of a picture read from a stream anyway.
+            bmp.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+            bmp.EndInit();
+            bmp.Freeze();
+            if (turn == 0) return bmp;
+            var upright = new TransformedBitmap(bmp, new RotateTransform(turn));
+            upright.Freeze();
+            return upright;
         }
 
         /// <summary>The clockwise turn a photo's EXIF orientation asks for, in degrees. The mirrored

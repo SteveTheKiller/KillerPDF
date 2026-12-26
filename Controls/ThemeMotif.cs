@@ -633,9 +633,14 @@ namespace KillerPDF.Controls
                     var exited = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                     child.Exited += (_, _) => exited.TrySetResult(true);
                     if (!child.Start()) return;
+                    // It ends with the app, or closing the app would leave this exe running with no window. The next start
+                    // builds what is still missing.
+                    void End(object? sender, EventArgs e) { try { child.Kill(); } catch (Exception) { } }
+                    AppDomain.CurrentDomain.ProcessExit += End;
                     try { child.PriorityClass = System.Diagnostics.ProcessPriorityClass.Idle; } catch (Exception) { }
                     if (child.HasExited) exited.TrySetResult(true);
                     await exited.Task;
+                    AppDomain.CurrentDomain.ProcessExit -= End;
                 });
             });
         }
