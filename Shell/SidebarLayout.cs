@@ -861,6 +861,7 @@ namespace KillerPDF.Shell
         // The panel and window buttons can be dragged into any order above them.
         private void InitRailOrder()
         {
+            Controls.FlyoutPlacement.CloseOnSecondRightClick(SidebarToggleStrip);
             foreach (var (button, _) in RailPanelButtons())
                 button.SetBinding(VisibilityProperty, new System.Windows.Data.Binding(nameof(IsEnabled))
                 {

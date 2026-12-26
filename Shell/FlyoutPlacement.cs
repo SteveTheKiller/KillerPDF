@@ -177,6 +177,8 @@ namespace KillerPDF.Controls
             };
             // A right click opens the menu on its release, and the menu key has no pointer place (-1).
             button.PreviewMouseRightButtonDown += (_, e) => { rightClosed = closing == e.Timestamp; closing = null; };
+            // Some rails open the menu from the release itself, before a menu is asked for.
+            button.PreviewMouseRightButtonUp += (_, e) => { if (rightClosed) e.Handled = true; };
             button.ContextMenuOpening += (_, e) =>
             {
                 if (rightClosed && e.CursorLeft >= 0) e.Handled = true;
@@ -203,6 +205,105 @@ namespace KillerPDF.Controls
             }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 #endif
         }
+
+        /// <summary>
+        /// The same for a right click anywhere on the rail: the card it opened closes on a second one at the same place,
+        /// whether the app keeps one card or builds one for each click. The press closes the card, and its release, which
+        /// would open it again, is left alone. A right click on another icon still opens what belongs there. Call it once
+        /// for each rail, at startup.
+        /// </summary>
+        internal static void CloseOnSecondRightClick(FrameworkElement rail)
+        {
+            DependencyObject? pressed = null, opener = null;   // the icon, or the rail itself between them
+            bool swallow = false;
+#if NET48 || WINDOWS
+            WatchMenus();
+            int? closing = null;   // the time stamp of the press that closed the card
+            rail.PreviewMouseRightButtonDown += (_, e) =>
+            {
+                pressed = RailSpot(e.OriginalSource as DependencyObject, rail);
+                swallow = closing == e.Timestamp && ReferenceEquals(pressed, opener);
+                closing = null;
+            };
+            rail.PreviewMouseRightButtonUp += (_, e) =>
+            {
+                // A card opens at the pointer, and the press that closes it can land in the room for its shadow, which is the
+                // card's own window. The rail then gets the release alone.
+                if (closing != null) swallow = ReferenceEquals(RailSpot(e.OriginalSource as DependencyObject, rail), opener);
+                closing = null;
+                if (swallow) { e.Handled = true; swallow = false; return; }
+                Action<ContextMenu> opened = menu =>
+                {
+                    opener = pressed;
+                    void Outside(object sender, System.Windows.Input.MouseButtonEventArgs press) => closing = press.Timestamp;
+                    void Closed(object sender, RoutedEventArgs closed)
+                    {
+                        System.Windows.Input.Mouse.RemovePreviewMouseDownOutsideCapturedElementHandler(menu, Outside);
+                        menu.Closed -= Closed;
+                    }
+                    System.Windows.Input.Mouse.AddPreviewMouseDownOutsideCapturedElementHandler(menu, Outside);
+                    menu.Closed += Closed;
+                };
+                _rightClickOpens = opened;
+                rail.Dispatcher.BeginInvoke(new Action(() => { if (_rightClickOpens == opened) _rightClickOpens = null; }),
+                    System.Windows.Threading.DispatcherPriority.ContextIdle);
+            };
+#else
+            ContextMenu? card = null;
+            bool closing = false;   // set while the press that closed the card is on its way, as in CloseOnSecondClick
+            rail.PreviewMouseRightButtonDown += (_, e) =>
+            {
+                pressed = RailSpot(e.OriginalSource as DependencyObject, rail);
+                swallow = (closing || card?.IsOpen == true) && ReferenceEquals(pressed, opener);
+                if (swallow && card?.IsOpen == true) card.IsOpen = false;
+            };
+            rail.AddHandler(Avalonia.Input.InputElement.PointerReleasedEvent, (_, e) =>
+            {
+                if (e.InitialPressMouseButton != Avalonia.Input.MouseButton.Right) return;
+                if (swallow) { e.Handled = true; swallow = false; return; }
+                var before = ContextMenu.OpenNow.ToArray();
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    if (ContextMenu.OpenNow.LastOrDefault() is not { } menu || before.Contains(menu)) return;
+                    (card, opener) = (menu, pressed);
+                    void Closed(object? sender, Avalonia.Interactivity.RoutedEventArgs closed)
+                    {
+                        menu.Closed -= Closed;
+                        card = null;
+                        closing = true;
+                        Avalonia.Threading.Dispatcher.UIThread.Post(() => closing = false, Avalonia.Threading.DispatcherPriority.Send);
+                    }
+                    menu.Closed += Closed;
+                });
+            }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+#endif
+        }
+
+        /// <summary>The icon at this place on the rail, or the rail itself where there is none.</summary>
+        private static DependencyObject RailSpot(DependencyObject? at, FrameworkElement rail)
+        {
+            for (; at != null && !ReferenceEquals(at, rail); at = at is Visual ? VisualTreeHelper.GetParent(at) : LogicalTreeHelper.GetParent(at))
+                if (at is ButtonBase || at is FrameworkElement { ContextMenu: not null }) return at;
+            return rail;
+        }
+
+#if NET48 || WINDOWS
+        // The next menu to open is the one the rail's right click asked for.
+        private static Action<ContextMenu>? _rightClickOpens;
+        private static bool _watchingMenus;
+
+        private static void WatchMenus()
+        {
+            if (_watchingMenus) return;
+            _watchingMenus = true;
+            EventManager.RegisterClassHandler(typeof(ContextMenu), ContextMenu.OpenedEvent, new RoutedEventHandler((menu, _) =>
+            {
+                var opened = _rightClickOpens;
+                _rightClickOpens = null;
+                opened?.Invoke((ContextMenu)menu);
+            }), handledEventsToo: true);
+        }
+#endif
 
         private static Rect BesideRail(FrameworkElement pane, FrameworkElement root, Rect bounds)
         {
