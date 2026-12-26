@@ -29,4 +29,6 @@
 .sums-close { min-width: 80px; padding: 5px 16px; border: 1px solid var(--accent); border-radius: 4px; background: transparent; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
 .sums-close:hover { background: var(--accent); color: var(--accent-text); }
 .sums-close:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent); }
-html[dir="rtl"] .sum .hash, html[dir="rtl"] .sum-file { direction: ltr; text-align: right; }
+/* Yellow and Orange on the Light theme keep the gray outline the rest of the page gives them. */
+html[data-yellow-outline] .sums-open:not(:hover):not(:focus-visible), html[data-yellow-outline] .sum-file, html[data-yellow-outline] .sums-close:not(:hover) { text-shadow: -1px -1px 0 #5A5A5A, 0 -1px 0 #5A5A5A, 1px -1px 0 #5A5A5A, -1px 0 0 #5A5A5A, 1px 0 0 #5A5A5A, -1px 1px 0 #5A5A5A, 0 1px 0 #5A5A5A, 1px 1px 0 #5A5A5A; }
+html[dir="rtl"] .sum .hash,html[dir="rtl"] .sum-file { direction: ltr; text-align: right; }
