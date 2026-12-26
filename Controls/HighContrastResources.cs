@@ -155,7 +155,7 @@ namespace KillerFamily.Accessibility
                 "ComparisonBarForegroundBrush", "AnnotationBarBorderBrush", "WindowFrameBrush", "FooterAccentBrush", "DropBorder");
             // Menu hover is a selection, so it takes the Highlight pair the way Windows' own menus do.
             Brushes(highlightBrush, "PrimaryBrush", "PrimaryHoverBrush", "PrimaryPressedBrush",
-                "PrimaryFillBaseBrush", "PrimaryFillBrush", "AccentFillBrush", "PrimaryButtonFaceBrush", "SelectionBg", "RowSelectedBrush", "SelectionAccent",
+                "PrimaryFillBaseBrush", "PrimaryFillBrush", "AccentFillBrush", "OutlineFillBrush", "PrimaryButtonFaceBrush", "SelectionBg", "RowSelectedBrush", "SelectionAccent",
                 "OutlineHoverBrush", "OutlineHoverFillBrush", "CaptionHoverBrush", "CaptionCloseHoverBrush",
                 "CalendarViewSelectedBrush", "MenuHoverBrush", "ChipHoverEdgeBrush");
             Brushes(highlightBrush, "DatabaseSelectionBrush", "TextSelectionBrush", "SelectionFillBrush", "TabActiveRingBrush", "TabFootLineBrush",

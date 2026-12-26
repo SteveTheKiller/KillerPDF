@@ -76,7 +76,11 @@ internal static class MarkerStroke
         return shapes;
     }
 
-    private static List<double[]> Shapes(double w, double h, string key, double fray, double back)
+    /// <summary>The stroke behind a tab's name. A tab has little room beside its words, so both ends stay within 7 px on the
+    /// left and 8 on the right, and the body reaches the whole name.</summary>
+    internal static List<double[]> Behind(double w, double h, string key) => Shapes(w, h, key, 0, 0, true);
+
+    private static List<double[]> Shapes(double w, double h, string key, double fray, double back, bool close = false)
     {
         double[] v = Look(key);
         var r = Random(Hash("ends " + key));
@@ -86,6 +90,7 @@ internal static class MarkerStroke
         double top = stray ? Math.Max(1.6, h * (.095 + .035 * fray)) : .6;
         bool word = back > 0;
         double left = word ? back - 2 : 3 + h * (.3 + .15 * fray), right = word ? WordPast(TitleSize) - 1.5 : (4 + h * (.55 + .32 * fray)) * 1.15, tilt = v[6] * Math.Min(h * .1, w * .02);
+        if (close) { left = 7; right = 8; }
         void Add(params double[] p)
         {
             for (int i = 0; i < p.Length; i += 2) p[i + 1] = Within(p[i + 1] + tilt * (.5 - p[i] / w), 0, h);
@@ -108,6 +113,7 @@ internal static class MarkerStroke
             double step = (h - 2 * top) / m, root = a == 1 ? x1 : x0, sign = a == 1 ? 1 : -1;
             double longest = a == 1 ? (4 + h * (.55 + .32 * fray)) * v[1] : Math.Min(left, left * v[0]);
             if (word) longest = a == 1 ? right : left;
+            else if (close) longest = (a == 1 ? right : left) / (shape == 5 ? 1.2 : 1.05);
             // A heading sits at least 8 px in from its card's edge, and the longest strand stays within that.
             else if (a == 0) longest = Math.Min(longest, Inset / (shape == 5 ? 1.2 : 1.05));
             int odd = r() < .5 ? 0 : 1, lone = (int)(r() * m);
@@ -147,7 +153,8 @@ internal static class InkTheme
     {
         void Give(string key, object? value) { if (!theme.Contains(key)) theme[key] = value; }
         Give("AccentFillBrush", theme["PrimaryBrush"]);        // a flat accent fill; the ink on Light
-        Give("AccentEdgeBrush", Brushes.Transparent);          // the edge an ink button gets under the pointer
+        Give("OutlineFillBrush", theme[theme["MarkerBrush"] is SolidColorBrush ? "MarkerBrush" : "OutlineBtnBrush"]);   // a fill in the outline's own color
+        Give("AccentEdgeBrush", Brushes.Transparent);         // the edge an ink button gets under the pointer
         Give("AccentPressTintBrush", new SolidColorBrush(Color.FromArgb(0x38, 0, 0, 0)));
         bool ink = theme["MarkerBrush"] is SolidColorBrush;
         // What a link has under it: a thick line of ink on Light, elsewhere whatever the app gives it.

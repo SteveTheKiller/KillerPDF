@@ -285,7 +285,7 @@ namespace KillerFamily.Theming
             if (SystemParameters.HighContrast || !(Ink is SolidColorBrush ink) || ActualWidth < 24 || string.IsNullOrEmpty(Words)) return;
             var pieces = new StreamGeometry { FillRule = FillRule.Nonzero };
             using (var pen = pieces.Open())
-                foreach (double[] p in MarkerStroke.Shapes(ActualWidth, ActualHeight, Words, 0))
+                foreach (double[] p in MarkerStroke.Behind(ActualWidth, ActualHeight, Words))
                 {
                     pen.BeginFigure(new Point(p[0], p[1]), true, true);
                     for (int k = 2; k < p.Length; k += 2) pen.LineTo(new Point(p[k], p[k + 1]), false, false);

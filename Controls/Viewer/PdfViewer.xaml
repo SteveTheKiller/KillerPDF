@@ -220,7 +220,7 @@
                                                      The kit's TabTitleScroll sets the fade and runs the scroll. -->
                                                 <Grid>
                                                 <!-- The active tab's name stands on a marker stroke where the theme has ink. -->
-                                                <theme:MarkerBack x:Name="tabMark" Words="{Binding TabLabel}" Margin="-7,-3,-8,-3" Visibility="Collapsed"/>
+                                                <theme:MarkerBack x:Name="tabMark" Words="{Binding TabLabel}" Margin="-7,-3,-4,-3" Visibility="Collapsed"/>
                                                 <Border x:Name="tabLblClip" ClipToBounds="True" VerticalAlignment="Center"
                                                         Margin="{DynamicResource TabLabelInset}"
                                                         local:TabTitleScroll.HoverSource="{Binding ElementName=tabBd}">

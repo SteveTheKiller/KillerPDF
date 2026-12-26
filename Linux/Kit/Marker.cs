@@ -266,7 +266,7 @@ public sealed class MarkerBack : Avalonia.Controls.Control
         using (var pen = pieces.Open())
         {
             pen.SetFillRule(Avalonia.Media.FillRule.NonZero);
-            foreach (double[] p in MarkerStroke.Shapes(Bounds.Width, Bounds.Height, words, 0))
+            foreach (double[] p in MarkerStroke.Behind(Bounds.Width, Bounds.Height, words))
             {
                 pen.BeginFigure(new Avalonia.Point(p[0], p[1]), true);
                 for (int k = 2; k < p.Length; k += 2) pen.LineTo(new Avalonia.Point(p[k], p[k + 1]));
