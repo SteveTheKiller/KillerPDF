@@ -379,6 +379,7 @@
     <Thickness x:Key="ToolHoverBevelLightThickness">1,1,0,0</Thickness>
     <Thickness x:Key="ToolHoverBevelDarkThickness">0,0,1,1</Thickness>
     <SolidColorBrush x:Key="ToolHoverFaceBrush" Color="#c0c0c0" po:Freeze="True"/>
+    <SolidColorBrush x:Key="ChipHoverFaceBrush" Color="#c0c0c0" po:Freeze="True"/>
 
     <Thickness x:Key="DetailsPaneBorderThickness" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0</Thickness>
 

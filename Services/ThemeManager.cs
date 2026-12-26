@@ -540,11 +540,10 @@ namespace KillerPDF.Services
             // different tier and is #787878 on Black, which would have put a bright gray box
             // round every secondary button.
             Mirror("ChipEdgeBrush", "PaneBorderBrush");
-            // SurfaceButton's EXISTING face and hover - PaneBrush filling, RowHoverBrush on hover.
-            // ChipFaceBrush had been mirroring SurfaceBrush, which is a different tier and would
-            // have restyled every secondary button in the app.
-            Mirror("ChipFaceBrush", "PaneBrush");
-            Mirror("ChipHoverBrush", "RowHoverBrush");
+            // A gray button is lighter than anything it can stand on, so it shows on a pane, a card, a
+            // dialog or a flyout alike.
+            if (!combined.Contains("ChipFaceBrush")) combined["ChipFaceBrush"] = ColorContrast.ButtonFace(combined);
+            if (!combined.Contains("ChipHoverBrush")) combined["ChipHoverBrush"] = ColorContrast.ButtonHover(combined, "RowHoverBrush");
             // #490: a theme that names one face (98SE's Microsoft Sans Serif) has no CJK glyphs,
             // so Chinese and Japanese file names fell to the system default face. The face keeps
             // its look for Latin text and hands CJK to the language's own face at full size, like the
@@ -1077,10 +1076,13 @@ namespace KillerPDF.Services
             // opaque tile. 98SE states #c0c0c0 - there, a toolbar button IS a raised button.
             SetIfAbsent("SortButtonBrush", Transparent);
             Mirror("SurfaceHoverBrush", "RowHoverBrush");
-            // A plain (non-accent) dialog button's face and hovered face. Every theme keeps the
-            // pane and surface wash it always had; Trash Polka states black with a gray hover.
-            Mirror("ButtonFaceBrush", "PaneBrush");
-            Mirror("ButtonHoverFaceBrush", "SurfaceHoverBrush");
+            // A plain (non-accent) dialog button built in code takes the gray button's face and hover.
+            // Trash Polka states a see-through face with a gray hover.
+            Mirror("ButtonFaceBrush", "ChipFaceBrush");
+            Mirror("ButtonHoverFaceBrush", "ChipHoverBrush");
+            // The danger button stays on the pane color: its red outline already tells it apart, and a
+            // lighter face would make its red words harder to read.
+            Mirror("DangerFaceBrush", "PaneBrush");
             // A dialog list well's tint, drawn at half opacity. Trash Polka states black so its motif
             // darkens behind the rows the way the app's panels do, instead of washing gray.
             Mirror("WellFillBrush", "PaneBrush");
@@ -1089,8 +1091,10 @@ namespace KillerPDF.Services
             Mirror("ToolHoverFaceBrush", "SurfaceHoverBrush");
             // An icon-only SurfaceButton's faces (Controls.xaml): the chip face, hover and pressed fills
             // every SurfaceButton already had. 98SE states them transparent, a Win98 toolbar button.
+            // The hovered face is SurfaceButton's own: a toolbar button has no face at rest, so its wash can be darker.
+            if (!combined.Contains("ChipHoverFaceBrush")) combined["ChipHoverFaceBrush"] = ColorContrast.ButtonHover(combined, "ToolHoverFaceBrush");
             Mirror("IconButtonFaceBrush", "ChipFaceBrush");
-            Mirror("IconButtonHoverFaceBrush", "ToolHoverFaceBrush");
+            Mirror("IconButtonHoverFaceBrush", "ChipHoverFaceBrush");
             Mirror("IconButtonPressedFaceBrush", "SurfaceBrush");
             // The selection's EXISTING values, moved into the contract rather than replaced by
             // it: DarkTextBox drew a PrimaryBrush selection at 0.3. TextFieldBrush itself is

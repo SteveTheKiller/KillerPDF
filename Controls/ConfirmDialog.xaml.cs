@@ -173,7 +173,7 @@ namespace KillerPDF.Controls
             var pressed = new SolidColorBrush(Color.FromArgb(c.A,
                 (byte)(c.R * 0.72), (byte)(c.G * 0.72), (byte)(c.B * 0.72)));
             pressed.Freeze();
-            if (button.TryFindResource("ButtonFaceBrush") is Brush face)
+            if (button.TryFindResource("DangerFaceBrush") is Brush face)
                 button.Resources["OutlineFaceBrush"] = face;
             button.Resources["OutlineRestBrush"] = red;
             button.Resources["OutlineTextBrush"] = red;

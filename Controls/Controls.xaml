@@ -243,10 +243,10 @@
     </Style>
 
     <!-- Surface Button (secondary): fill one tier lighter than what it sits on, a dim border, and a
-         hover that dims rather than colors. Accent on hover belongs to OutlineButton and
+         gray hover, not a colored one. Accent on hover belongs to OutlineButton and
          PrimaryButton; a secondary button that lights up accent reads as the primary action. -->
-    <!-- ChipFaceBrush: the pane tier on every ordinary theme, a raised #c0c0c0 Win98 button face
-         on a flat one. Its hover follows ChipHoverBrush for the same reason. -->
+    <!-- ChipFaceBrush: lighter than every surface of the theme (ThemeManager's ButtonFace), a raised
+         #c0c0c0 Win98 button face on a flat one. ChipHoverFaceBrush is its hover. -->
     <Style x:Key="SurfaceButton" TargetType="Button">
         <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="AutomationProperties.Name" Value="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}"/>
@@ -307,7 +307,7 @@
                         <!-- A real fill change, not an opacity fade - the fade is invisible on a
                              dark panel and the button reads as dead. -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="{DynamicResource ToolHoverFaceBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource ChipHoverFaceBrush}"/>
                             <Setter TargetName="ink" Property="Visibility" Value="Collapsed"/>
                             <Setter TargetName="SurfaceGrain" Property="Visibility" Value="Visible"/>
                             <Setter TargetName="tbLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
@@ -329,7 +329,7 @@
                              white list or a gray bar alike and raises its 1px edge only under the pointer,
                              like Explorer's Back and Copy. Background goes on the button itself, so a face
                              the button sets locally still wins. The three faces mirror ChipFaceBrush,
-                             ToolHoverFaceBrush and SurfaceBrush on every other theme, so nothing changes there. -->
+                             ChipHoverFaceBrush and SurfaceBrush on every other theme, so nothing changes there. -->
                         <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource IsGlyphContent}}" Value="True">
                             <Setter Property="Background" Value="{DynamicResource IconButtonFaceBrush}"/>
                             <Setter TargetName="rbLight" Property="Visibility" Value="Collapsed"/>
@@ -1493,6 +1493,21 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <!-- The keyboard focus ring outlines the same lit row as the hover fill (-8,0,2,0). The automatic
+             one starts inside the layout bounds and cuts through the circle. -->
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style TargetType="Control">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="Control">
+                                <a11y:FocusRing Margin="-8,0,2,0"/>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">

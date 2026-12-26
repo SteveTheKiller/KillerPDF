@@ -1240,7 +1240,7 @@
 
         <!-- General-purpose themed text button -->
         <Style x:Key="DarkButton" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource PaneBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ChipFaceBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>

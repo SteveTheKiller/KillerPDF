@@ -115,6 +115,11 @@
     <sys:Double x:Key="PaneShadowOpacity">0.6</sys:Double>
     <SolidColorBrush x:Key="SurfaceHoverBrush"   Color="#FF404040" po:Freeze="True"/>
     <SolidColorBrush x:Key="ButtonFaceBrush"      Color="#00000000" po:Freeze="True"/>
+    <SolidColorBrush x:Key="DangerFaceBrush"      Color="#00000000" po:Freeze="True"/>
+    <!-- The gray button wears the lighter polka and its gray outline tells it apart, so its fill stays the pane's. -->
+    <SolidColorBrush x:Key="ChipFaceBrush"        Color="#FF3A3A3A" po:Freeze="True"/>
+    <SolidColorBrush x:Key="ChipHoverBrush"       Color="#FF404040" po:Freeze="True"/>
+    <SolidColorBrush x:Key="ChipHoverFaceBrush"   Color="#FF404040" po:Freeze="True"/>
     <SolidColorBrush x:Key="ButtonHoverFaceBrush" Color="#FF5A5A5A" po:Freeze="True"/>
     <SolidColorBrush x:Key="WellFillBrush"        Color="#FF000000" po:Freeze="True"/>
     <sys:Double x:Key="TitleBarHeight">29</sys:Double>

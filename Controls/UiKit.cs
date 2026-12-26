@@ -569,7 +569,7 @@ namespace KillerPDF
                     }
                     else
                     {
-                        button.SetResourceReference(Control.BackgroundProperty, "ButtonFaceBrush");
+                        button.SetResourceReference(Control.BackgroundProperty, "DangerFaceBrush");
                     }
                 }
                 painting = false;

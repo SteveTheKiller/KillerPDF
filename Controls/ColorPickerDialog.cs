@@ -332,7 +332,7 @@ namespace KillerPDF
         {
             if (_replaceBtn is null) return;
             if (_replaceToggle is not null) _replaceToggle.IsChecked = _replaceArmed;
-            _replaceBtn.Background = _replaceArmed ? R("RowSelectedBrush") : R("PaneBrush");
+            _replaceBtn.Background = _replaceArmed ? R("RowSelectedBrush") : R("ChipFaceBrush");
             if (_replaceBtn.Child is TextBlock label)
                 label.Foreground = _replaceArmed ? SelectedFillText() : R("TextBrush");
             _replaceBtn.SetResourceReference(Border.BorderBrushProperty, _replaceArmed ? "PrimaryBrush" : "CardBorderBrush");
@@ -434,13 +434,13 @@ namespace KillerPDF
         private Border Chip(string text, string tip)
         {
             var b = new Border { Height = FieldHeight, MinWidth = 22, CornerRadius = UiKit.RadControl, Cursor = Cursors.Hand,
-                BorderBrush = R("CardBorderBrush"), BorderThickness = new Thickness(1), Background = R("PaneBrush"),
+                BorderBrush = R("CardBorderBrush"), BorderThickness = new Thickness(1), Background = R("ChipFaceBrush"),
                 Padding = new Thickness(6, 0, 6, 0), ToolTip = tip,
                 Child = new TextBlock { Text = text, Foreground = R("TextBrush"), FontSize = 11,
                     HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
             // Unified hover with the Cancel button (grayer fill), respecting Replace's armed highlight.
-            b.MouseEnter += (_, _) => { if (b != _replaceBtn || !_replaceArmed) b.Background = R("CardBorderBrush"); };
-            b.MouseLeave += (_, _) => { b.Background = (b == _replaceBtn && _replaceArmed) ? R("RowSelectedBrush") : R("PaneBrush"); };
+            b.MouseEnter += (_, _) => { if (b != _replaceBtn || !_replaceArmed) b.Background = R("ChipHoverBrush"); };
+            b.MouseLeave += (_, _) => { b.Background = (b == _replaceBtn && _replaceArmed) ? R("RowSelectedBrush") : R("ChipFaceBrush"); };
             return b;
         }
         // OK and Cancel are the family's default and secondary buttons on every theme: the default is hollow in the
