@@ -31,7 +31,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Android, touching a radio button in a form picks it. Before, nothing happened.
 - On Linux, the update command KillerPDF shows works on a new Ubuntu, which has no curl, and openSUSE keeps finding the versions after it.
 - The file picker no longer downloads pictures that OneDrive keeps online on Windows, and no longer opens an error window over a very thin or very large picture on Linux. On both, phone photos are the right way up.
-- Screen readers announce messages such as why a PDF is read-only, and the results in dialogs such as Export table and Guided tasks. On Linux, they also name each control as you move to it with the keyboard, and find the words on the page line by line, the document under its file's name, and every button under its caption, which the toolbar's and the footer's view buttons didn't have.
+- Screen readers announce messages such as why a PDF is read-only, and the results in dialogs such as Export table and Guided tasks. On Linux, they also name each control as you move to it with the keyboard, and find the words on the page line by line, the document under its file's name, and every button under its caption, which the toolbar's and the footer's view buttons didn't have. The arrow keys walk the language and theme menus from the first press there.
 - On Windows, a fast spin of the mouse wheel scrolls pages, lists and dialogs the whole way, instead of losing turns while KillerPDF is busy.
 - On Linux, KillerPDF's window fits the screen when the last one was bigger or is unplugged, a maximized or full screen window that was minimized or in the tray comes back as it was and keeps its normal size, and closing one window no longer drops the selected text in another. On Windows, moving a maximized window with Win+Shift+an arrow key fits it to the monitor it lands on.
 - On Linux, the theme and language menus open beside their buttons in Arabic, Hebrew, Persian and Urdu instead of off the edge of the window, right-click menus and submenus open as close there as in other languages, and a sentence that ends in a name such as Windows has its period on the left. A drop-down opens again on the first click after you pick something in it, instead of the second. Dragging a box over pages in the page list no longer makes the document jump.
@@ -41,6 +41,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A second click on the theme or language icon, or on the file picker's sort button, closes its menu instead of opening it again.
 - On Linux desktops without transparency effects, menus, tooltips and dialogs no longer have a white box around them.
 - The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE. On Windows, the yellow and orange links in About have their gray outline in Light.
+- On Windows and Linux, gray buttons such as Cancel stand out from the pane, card or window behind them in every theme. In most themes, they had the same color as the pane they were on.
 - On Windows and Linux, the window's gray border in the 98SE theme is even on every side. It was missing around the title bar, most of all beside the window buttons.
 
 ### Changed
