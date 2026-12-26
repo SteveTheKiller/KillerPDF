@@ -1,5 +1,6 @@
 <UserControl x:Class="KillerPDF.Controls.PdfViewer"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:theme="clr-namespace:KillerFamily.Theming"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:KillerPDF.Controls"
              xmlns:a11y="clr-namespace:KillerFamily.Accessibility"
@@ -217,6 +218,9 @@
                                                 <!-- A title too long for the tab fades out on the right, and
                                                      scrolls to its end while the pointer is on the tab (#528).
                                                      The kit's TabTitleScroll sets the fade and runs the scroll. -->
+                                                <Grid>
+                                                <!-- The active tab's name stands on a marker stroke where the theme has ink. -->
+                                                <theme:MarkerBack x:Name="tabMark" Words="{Binding TabLabel}" Margin="-7,-3,-8,-3" Visibility="Collapsed"/>
                                                 <Border x:Name="tabLblClip" ClipToBounds="True" VerticalAlignment="Center"
                                                         Margin="{DynamicResource TabLabelInset}"
                                                         local:TabTitleScroll.HoverSource="{Binding ElementName=tabBd}">
@@ -232,6 +236,7 @@
                                                         </TextBlock>
                                                     </StackPanel>
                                                 </Border>
+                                                </Grid>
                                             </DockPanel>
                                             <Border x:Name="tabActiveRetroOuterOutline" IsHitTestVisible="False" Panel.ZIndex="3"
                                                     Margin="{DynamicResource TabActiveOuterOutlineMargin}"
@@ -260,7 +265,7 @@
                                             <!-- The accent line on the active tab's foot, fading out at both ends (#528). -->
                                             <Border x:Name="tabAccentLine" IsHitTestVisible="False" Panel.ZIndex="7"
                                                     Height="2" VerticalAlignment="Bottom" Margin="9,0,6,-2"
-                                                    Background="{DynamicResource TabActiveRingBrush}"
+                                                    Background="{DynamicResource TabFootLineBrush}"
                                                     SnapsToDevicePixels="True" Visibility="Collapsed">
                                                 <Border.OpacityMask>
                                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
@@ -358,6 +363,7 @@
                                             <Setter TargetName="tabBd" Property="Padding" Value="{DynamicResource TabActivePadding}"/>
                                             <Setter TargetName="tabBd" Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}"/>
                                             <Setter TargetName="tabAccentLine" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="tabMark" Property="Visibility" Value="Visible"/>
                                             <Setter TargetName="tabLbl" Property="Foreground" Value="{DynamicResource TextBrush}"/>
                                             <Setter TargetName="tabBevelDark" Property="BorderThickness" Value="{DynamicResource TabActiveBevelDarkThickness}"/>
                                             <Setter TargetName="tabBevelDark" Property="Margin" Value="{DynamicResource TabActiveBevelDarkMargin}"/>
@@ -689,7 +695,7 @@
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
-                                        <TextBlock Text="{DynamicResource Str_RecentHeading}" FontFamily="{DynamicResource UiFont}"
+                                        <TextBlock Text="{DynamicResource Str_RecentHeading}" theme:Marker.Enabled="True" FontFamily="{DynamicResource UiFont}"
                                                    FontSize="11" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource PrimaryBrush}"/>
                                     </DockPanel>

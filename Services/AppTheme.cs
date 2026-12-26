@@ -142,7 +142,7 @@ namespace KillerPDF.Services
                 Add(ownAccent);
                 // The theme file's Install fill is its base accent; a colored accent takes over.
                 if (own?.Contains("InstallBtnBg") == true && ownAccent?.Contains("InstallBtnBg") != true)
-                    palette["InstallBtnBg"] = palette["PrimaryBrush"];
+                    palette["InstallBtnBg"] = palette["AccentFillBrush"];
             }
 
             CompleteAppPalette(palette);
@@ -154,7 +154,7 @@ namespace KillerPDF.Services
 
         private static void ApplyComparisonBarPalette(ResourceDictionary resources, Theme theme, Accent accent)
         {
-            object? background = resources["PrimaryBrush"];
+            object? background = resources["AccentFillBrush"];
             object? foreground = resources["OnPrimaryBrush"];
             object? effect = null;
 
@@ -178,12 +178,7 @@ namespace KillerPDF.Services
                     else foreground = Solid(0x24, 0x21, 0x2b);
                     break;
                 case Theme.Light:
-                    if (accent == Accent.Orange) foreground = Solid(0x1e, 0x1f, 0x22);
-                    else
-                    {
-                        foreground = resources["OnPrimaryBrush"];
-                        effect = resources["TextStroke"];
-                    }
+                    foreground = resources["OnPrimaryBrush"];
                     break;
                 case Theme.Blood:
                     background = Solid(0x8f, 0x3f, 0x46);
@@ -260,7 +255,10 @@ namespace KillerPDF.Services
             // Bars sitting on the document take the menu tier, like the active tab above them.
             Alias("AnnotationBarBrush", "MenuBackgroundBrush");
             Alias("AnnotationBarBorderBrush", "PaneBorderBrush");
-            Alias("InstallBtnBg", "PrimaryBrush");
+            Alias("InstallBtnBg", "AccentFillBrush");
+            // The rail's open panel lies on ink where the theme has it, and so do selected words on a page.
+            d["RailOnFaceBrush"] = d.Contains("MarkerBrush") ? d["MarkerBrush"] : Brushes.Transparent;
+            d["SelectionFillBrush"] = d.Contains("MarkerBrush") ? d["MarkerBrush"] : d["SelectionAccent"];
             Alias("DropBorder", "PaneBorderBrush");
             Alias("SettingsOpenRowBg", "RowHoverBrush");
             Alias("BgDragHandle", "PaneBorderBrush");

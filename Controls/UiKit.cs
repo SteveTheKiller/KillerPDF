@@ -617,6 +617,8 @@ namespace KillerPDF
             private bool Classic => GetValue(ClassicProperty) is true;
             private CornerRadius Radius => GetValue(RadiusProperty) is CornerRadius radius ? radius : new CornerRadius(4);
 
+            private int _edge = 1;
+
             internal ThemedButton(object content, bool accent)
             {
                 _accent = accent;
@@ -633,6 +635,20 @@ namespace KillerPDF
                 MouseLeave += (_, _) => ApplyBrushes();
                 Refresh();
             }
+
+#if WINDOWS
+            protected override void OnIsPressedChanged(DependencyPropertyChangedEventArgs args)
+            {
+                base.OnIsPressedChanged(args);
+                ApplyBrushes();
+            }
+#else
+            protected override void OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs args)
+            {
+                base.OnPropertyChanged(args);
+                if (args.Property == IsPressedProperty) ApplyBrushes();
+            }
+#endif
 
             private static void RefreshTheme(DependencyObject target, DependencyPropertyChangedEventArgs _)
                 => ((ThemedButton)target).Refresh();
@@ -657,6 +673,17 @@ namespace KillerPDF
             private void ApplyBrushes()
             {
                 bool hover = IsMouseOver;
+                // On Light the ink never gets darker: its edge appears under the mouse and gets thicker when pressed.
+                bool ink = KillerFamily.Theming.Marker.ThemeHasInk();
+                int edge = _accent && ink && hover && IsPressed ? 2 : 1;
+                if (edge != _edge)
+                {
+                    // The thicker edge comes out of the padding, so the button keeps its size.
+                    int more = edge - _edge;
+                    _edge = edge;
+                    BorderThickness = new Thickness(edge);
+                    Padding = new Thickness(Math.Max(0, Padding.Left - more), Math.Max(0, Padding.Top - more), Math.Max(0, Padding.Right - more), Math.Max(0, Padding.Bottom - more));
+                }
                 if (Classic)
                 {
                     SetResourceReference(BackgroundProperty, hover ? "ChipHoverFaceBrush" : "ChipFaceBrush");
@@ -669,7 +696,7 @@ namespace KillerPDF
                 SetResourceReference(ForegroundProperty, _accent
                     ? hover ? "OutlineHoverTextBrush" : "OutlineTextBrush" : "TextBrush");
                 SetResourceReference(BorderBrushProperty, _accent
-                    ? hover ? "OutlineHoverBrush" : "OutlineRestBrush" : hover ? "ChipHoverEdgeBrush" : "CardBorderBrush");
+                    ? !hover ? "OutlineRestBrush" : ink ? "AccentEdgeBrush" : "OutlineHoverBrush" : hover ? "ChipHoverEdgeBrush" : "CardBorderBrush");
             }
         }
 

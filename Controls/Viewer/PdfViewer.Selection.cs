@@ -328,7 +328,7 @@ namespace KillerPDF.Controls
             {
                 var rect = new Rectangle
                 {
-                    Opacity = 60.0 / 255.0,
+                    Opacity = KillerFamily.Theming.Marker.ThemeHasInk() ? 0.3 : 60.0 / 255.0,
                     Width = r.Width,
                     Height = r.Height,
                     IsHitTestVisible = false,
@@ -336,7 +336,7 @@ namespace KillerPDF.Controls
                 };
                 // Live theme binding: a plain brush snapshot will not follow a theme
                 // switch) - the quads recolor the moment the theme or accent changes.
-                rect.SetResourceReference(Shape.FillProperty, "SelectionAccent");
+                rect.SetResourceReference(Shape.FillProperty, "SelectionFillBrush");
                 Canvas.SetLeft(rect, r.X);
                 Canvas.SetTop(rect, r.Y);
                 canvas.Children.Add(rect);

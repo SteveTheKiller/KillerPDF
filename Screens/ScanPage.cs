@@ -104,7 +104,7 @@ namespace KillerPDF.Screens
             if (_shots.Count == 0) return;
             var count = K.Text(_shots.Count.ToString(System.Globalization.CultureInfo.CurrentCulture), 14, "OnPrimaryBrush");
             (count.HorizontalAlignment, count.VerticalAlignment) = (HorizontalAlignment.Center, VerticalAlignment.Center);
-            var shade = new Border { Background = K.P["PrimaryBrush"], Opacity = 0.85, Width = 22, Height = 22, CornerRadius = new(11), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Child = count };
+            var shade = new Border { Background = K.P.Fill, Opacity = 0.85, Width = 22, Height = 22, CornerRadius = new(11), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Child = count };
             _last.Child = new Panel { Children = { new Image { Source = Small(_shots[^1]), Stretch = Stretch.UniformToFill }, shade } };
         }
 

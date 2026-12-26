@@ -11,7 +11,7 @@
         <GradientStop Offset="0.55" Color="#12000000"/>
         <GradientStop Offset="1.0" Color="#3c000000"/>
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="InstallBtnBg"   Color="#1b5e20" po:Freeze="True"/>
+    <SolidColorBrush x:Key="InstallBtnBg"   Color="#6BE45C" po:Freeze="True"/>
     <SolidColorBrush x:Key="DropBorder"     Color="#a8a8a8" po:Freeze="True"/>
     <SolidColorBrush x:Key="SettingsOpenRowBg" Color="#b2b2b2" po:Freeze="True"/>
     <SolidColorBrush x:Key="BgDragHandle"   Color="#707070" po:Freeze="True"/>

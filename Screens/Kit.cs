@@ -145,7 +145,7 @@ namespace KillerPDF.Screens
                 tap.BorderThickness = new(1);
                 tap.Colors(ink?[Ink.Button] ?? P["BackgroundBrush"], P["PrimaryBrush"]);
             }
-            else tap.Colors(P["PrimaryBrush"], Pressed(P.Color("PrimaryBrush")));
+            else tap.Colors(P.Fill, Pressed(P.FillColor));
             return tap;
         }
 
@@ -194,7 +194,8 @@ namespace KillerPDF.Screens
             return chip;
         }
 
-        private static IBrush Pressed(Color color) => new ImmutableSolidColorBrush(Palette.Luminance(color) > 0.5
+        // Ink gets paler, never darker.
+        private IBrush Pressed(Color color) => new ImmutableSolidColorBrush(P.HasInk ? Palette.Mix(color, Colors.White, 0.5) : Palette.Luminance(color) > 0.5
             ? new Color(color.A, (byte)(color.R * 0.8), (byte)(color.G * 0.8), (byte)(color.B * 0.8))
             : new Color(color.A, (byte)(color.R + (255 - color.R) / 5), (byte)(color.G + (255 - color.G) / 5), (byte)(color.B + (255 - color.B) / 5)));
 
@@ -212,7 +213,7 @@ namespace KillerPDF.Screens
                 FontSize = size,
                 Foreground = P.Flat("TextBrush"),
                 CaretBrush = P.Flat("PrimaryBrush"),
-                SelectionBrush = new ImmutableSolidColorBrush(P.Color("PrimaryBrush"), 0.35),
+                SelectionBrush = new ImmutableSolidColorBrush(P.FillColor, P.HasInk ? 0.6 : 0.35),
                 VerticalContentAlignment = VerticalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
@@ -276,7 +277,7 @@ namespace KillerPDF.Screens
             void Draw()
             {
                 bool isOn = toggle.IsChecked == true;
-                track.Background = isOn ? P["PrimaryBrush"] : Brushes.Transparent;
+                track.Background = isOn ? P.Fill : Brushes.Transparent;
                 track.BorderBrush = isOn ? P["PrimaryBrush"] : P.Flat("DimTextBrush");
                 knob.Width = knob.Height = isOn ? 16 : 12;
                 knob.Fill = isOn ? P.Flat("OnPrimaryBrush") : P.Flat("DimTextBrush");

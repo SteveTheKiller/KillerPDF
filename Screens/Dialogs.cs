@@ -143,7 +143,7 @@ namespace KillerPDF.Screens
             var tap = K.Button(K.Icon(icon, 22, isOn ? K.OnPrimary : "TextBrush"), name, action);
             if (isOn)
             {
-                tap.Colors(K.P["PrimaryBrush"], K.P["PrimaryBrush"]);
+                tap.Colors(K.P.Fill, K.P.Fill);
                 AutomationProperties.SetItemStatus(tap, W["Phone_Chosen"]);
             }
             return tap;
@@ -505,7 +505,7 @@ namespace KillerPDF.Screens
                 var sample = new Border
                 {
                     Width = 28, Height = 28, CornerRadius = new(14), Background = colors.Flat("PaneBrush"), BorderBrush = k.P.Flat("DimTextBrush"), BorderThickness = new(1),
-                    Child = new Ellipse { Width = 12, Height = 12, Fill = colors.Flat("PrimaryBrush") },
+                    Child = new Ellipse { Width = 12, Height = 12, Fill = colors.Fill },
                 };
                 var row = k.Row(w["Theme_" + theme], () => Again(theme, null), isChosen: theme == k.P.Theme, before: sample);
                 row.Padding = new(8, 4, 28, 4);   // a little room between the names and the accents

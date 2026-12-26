@@ -64,6 +64,15 @@ namespace KillerPDF.Screens
 
         internal IBrush this[string name] => Brush(name);
 
+        /// <summary>Whether the theme writes its accents in highlighter ink, as Light does: things are filled with the ink, and
+        /// thin things and words are dark.</summary>
+        internal bool HasInk => _brushes.ContainsKey("MarkerBrush");
+
+        /// <summary>The accent where it fills something, and what is behind OnPrimaryBrush.</summary>
+        internal IBrush Fill => Brush(HasInk ? "AccentFillBrush" : "PrimaryBrush");
+
+        internal Color FillColor => Color(HasInk ? "AccentFillBrush" : "PrimaryBrush");
+
         internal Color Color(string name) => Brush(name) switch
         {
             ISolidColorBrush solid => solid.Color,

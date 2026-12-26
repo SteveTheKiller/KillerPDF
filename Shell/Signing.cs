@@ -376,7 +376,7 @@ namespace KillerPDF.Shell
             // document area (position is remembered). Wrapped in a transparent Border so the whole
             // title strip is grabbable, not just the text glyphs.
             var sigHeaderGrid = new Grid();
-            var sigTitleText = new TextBlock
+            var sigTitleText = Marked(new TextBlock
             {
                 Text = Loc("Str_Sig_Title"),
                 Foreground = (Brush)FindResource(classicCaption ? "ChromeTextBrush" : "PrimaryBrush"),
@@ -390,8 +390,8 @@ namespace KillerPDF.Shell
                 FontSize = classicCaption ? 11 : 18,
                 Margin = classicCaption ? new Thickness(0) : new Thickness(4, 0, 4, -4),
                 VerticalAlignment = VerticalAlignment.Center,
-                Effect = classicCaption ? null : new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 2, ShadowDepth = 1, Direction = 270, Opacity = 0.7 }
-            };
+                Effect = classicCaption || KillerFamily.Theming.Marker.ThemeHasInk() ? null : new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 2, ShadowDepth = 1, Direction = 270, Opacity = 0.7 }
+            });
             Grid.SetColumn(sigTitleText, 0);
             void ClosePicker()
             {
@@ -582,7 +582,7 @@ namespace KillerPDF.Shell
                 // Initials is its peer, so it gets the title's Lacquer face too (#508); on the classic
                 // themes both stay in the chrome font.
                 if (sectionTitle is not null)
-                stack.Children.Add(new TextBlock
+                stack.Children.Add(Marked(new TextBlock
                 {
                     Text = sectionTitle,
                     Foreground = (Brush)FindResource(classicCaption ? "MutedTextBrush" : "PrimaryBrush"),
@@ -590,8 +590,8 @@ namespace KillerPDF.Shell
                     FontWeight = classicCaption ? FontWeights.SemiBold : FontWeights.Normal,
                     FontSize = classicCaption ? 11 : 18,
                     Margin = classicCaption ? new Thickness(4, 6, 4, 2) : new Thickness(4, 6, 4, -2),
-                    Effect = classicCaption ? null : new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 2, ShadowDepth = 1, Direction = 270, Opacity = 0.7 }
-                });
+                    Effect = classicCaption || KillerFamily.Theming.Marker.ThemeHasInk() ? null : new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 2, ShadowDepth = 1, Direction = 270, Opacity = 0.7 }
+                }));
 
                 var items = _signatureStore.Signatures.Where(x => x.Kind == kind).ToList();
                 if (items.Count > 0)

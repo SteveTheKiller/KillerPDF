@@ -1,0 +1,166 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Media;
+
+namespace KillerFamily.Theming;
+
+/// <summary>The marker stroke's outline in layout units: the same numbers for WPF, Avalonia and the sites' script.
+/// Every heading gets its own stroke, picked from its own words.</summary>
+internal static class MarkerStroke
+{
+    /// <summary>0 is the lighter fraying, up to 13 px; 1 is the heavy one, from 20 px.</summary>
+    internal static double Fray(double fontSize) => Within((fontSize - 13) / 7, 0, 1);
+
+    // .NET Framework has no Math.Clamp.
+    private static double Within(double value, double least, double most) => Math.Max(least, Math.Min(most, value));
+
+    /// <summary>How far the stroke may reach past the words: left, above and below, right.</summary>
+    internal static (double Left, double Edge, double Right) Reach(double lineHeight, double fray)
+    {
+        double h = lineHeight + 4;
+        return (Math.Round(4 + h * (.3 + .13 * fray)), Math.Round(1 + h * .07), Math.Round((5 + h * (.5 + .3 * fray)) * 1.15));
+    }
+
+    private static uint Hash(string s) { uint h = 2166136261; foreach (char c in s) h = unchecked((h ^ c) * 16777619); return h; }
+
+    private static Func<double> Random(uint start)
+    {
+        uint q = start;
+        return () => { unchecked { q += 0x6D2B79F5; uint t = (q ^ q >> 15) * (1 | q); t = t + (t ^ t >> 7) * (61 | t) ^ t; return (t ^ t >> 14) / 4294967296.0; } };
+    }
+
+    /// <summary>What the eye sees: 0, 1 length of the left and right end; 2, 3 how much of the strands;
+    /// 4, 5 the shape of each end; 6 tilt; 7, 8 streaks above and below.</summary>
+    internal static double[] Look(string key)
+    {
+        var r = Random(Hash(key));
+        double rough = r(), left = rough < .35 ? 1 + .2 * r() : .6 + .4 * r(), right = rough < .35 ? .55 + .15 * r() : .8 + .35 * r();
+        return [left, right, .7 + .3 * r(), .7 + .3 * r(), Math.Floor(r() * 6), Math.Floor(r() * 6), (r() < .5 ? -1 : 1) * (.25 + .75 * r()), Math.Floor(r() * 4), Math.Floor(r() * 4)];
+    }
+
+    internal static bool Alike(double[] a, double[] b)
+    {
+        double d = Math.Abs(a[0] - b[0]) * 1.6 + Math.Abs(a[1] - b[1]) * 1.6 + Math.Abs(a[2] - b[2]) + Math.Abs(a[3] - b[3]) + Math.Abs(a[6] - b[6]) * .5;
+        d += (a[4] != b[4] ? .35 : 0) + (a[5] != b[5] ? .5 : 0) + (a[7] != b[7] ? .15 : 0) + (a[8] != b[8] ? .15 : 0);
+        return d < 1;
+    }
+
+    /// <summary>A look too close to one of the headings beside it is passed over for the next.</summary>
+    internal static string Pick(string key, IReadOnlyList<double[]> near)
+    {
+        string k = key;
+        for (int n = 1; n < 40 && (near.Any(o => Alike(Look(k), o)) || near.Skip(near.Count - 3).Any(o => o[5] == Look(k)[5])); n++) k = key + "#" + n;
+        return k;
+    }
+
+    /// <summary>Closed shapes as x, y, x, y. Width and height include the reach.</summary>
+    internal static List<double[]> Shapes(double w, double h, string key, double fray) => Shapes(w, h, key, fray, 0);
+
+    private const double TitleSize = 22.52, Inset = 8;
+
+    /// <summary>How far a wordmark's stroke reaches back under the word before it, and past its own end.</summary>
+    internal static double WordBack(double size) => size * .82;
+    internal static double WordPast(double size) => size * .4;
+
+    /// <summary>The stroke of a wordmark, from the left edge of its marked word: the same at every size. Its streaks run
+    /// back under the last letters of the word before it, and its right end stays clear of what follows.</summary>
+    internal static List<double[]> Wordmark(double wide, double high, double size, string key)
+    {
+        double k = size / TitleSize, back = WordBack(TitleSize);
+        var shapes = Shapes(wide / k + back + WordPast(TitleSize), high / k, key, .2, back);
+        foreach (double[] p in shapes)
+            for (int i = 0; i < p.Length; i += 2) { p[i] = (p[i] - back) * k; p[i + 1] *= k; }
+        return shapes;
+    }
+
+    private static List<double[]> Shapes(double w, double h, string key, double fray, double back)
+    {
+        double[] v = Look(key);
+        var r = Random(Hash("ends " + key));
+        double U(double a, double b) => a + (b - a) * r();
+        var shapes = new List<double[]>();
+        bool stray = h >= 18;
+        double top = stray ? Math.Max(1.6, h * (.095 + .035 * fray)) : .6;
+        bool word = back > 0;
+        double left = word ? back - 2 : 3 + h * (.3 + .15 * fray), right = word ? WordPast(TitleSize) - 1.5 : (4 + h * (.55 + .32 * fray)) * 1.15, tilt = v[6] * Math.Min(h * .1, w * .02);
+        void Add(params double[] p)
+        {
+            for (int i = 0; i < p.Length; i += 2) p[i + 1] = Within(p[i + 1] + tilt * (.5 - p[i] / w), 0, h);
+            shapes.Add(p);
+        }
+
+        // The body, solid behind the words.
+        double x0 = left, x1 = w - right;
+        int n = Math.Max(3, (int)((x1 - x0) / 18));
+        var body = new List<double>();
+        for (int i = 0; i <= n; i++) { body.Add(x0 + (x1 - x0) * i / n); body.Add(top + (i == 0 || i == n ? 0 : U(-.6, .4))); }
+        for (int i = n; i >= 0; i--) { body.Add(x0 + (x1 - x0) * i / n); body.Add(h - top + (i == 0 || i == n ? 0 : U(-.4, .6))); }
+        Add(body.ToArray());
+
+        double Round(double x) => Math.Floor(x + .5);
+        double most = Math.Min(9 + Round(2 * fray), Math.Max(5, Round((h - 2 * top) / 2.1)));
+        for (int a = 0; a < 2; a++)
+        {
+            int m = (int)Math.Max(4, Round(most * v[2 + a])), shape = (int)v[4 + a];
+            double step = (h - 2 * top) / m, root = a == 1 ? x1 : x0, sign = a == 1 ? 1 : -1;
+            double longest = a == 1 ? (4 + h * (.55 + .32 * fray)) * v[1] : Math.Min(left, left * v[0]);
+            if (word) longest = a == 1 ? right : left;
+            // A heading sits at least 8 px in from its card's edge, and the longest strand stays within that.
+            else if (a == 0) longest = Math.Min(longest, Inset / (shape == 5 ? 1.2 : 1.05));
+            int odd = r() < .5 ? 0 : 1, lone = (int)(r() * m);
+            for (int i = 0; i < m; i++)
+            {
+                double t = (double)i / (m - 1), c = Math.Abs(2 * t - 1);
+                double e = shape switch { 0 => U(.2, 1), 1 => 1.05 - .65 * t, 2 => .4 + .65 * t, 3 => 1.05 - .6 * c, 4 => .45 + .6 * c, _ => i == lone ? 1.2 : U(.25, .6) };
+                if (shape is > 0 and < 5) e *= i % 2 == odd ? U(.4, .6) : U(.85, 1.05);
+                if (i == 0 || i == m - 1) e = Math.Min(e, .85);
+                if (word) e = shape == 5 && i != lone ? U(.35, .8) : Within(e, .3, 1);
+                // The left end is drawn the other way round, so both ends turn like the body and overlaps never cut a hole.
+                double y = top + step * (i + .5), tip = root + sign * longest * e, half = step * .53 * sign, end = step * (.3 - .05 * fray) * sign, neck = root + sign * longest * Math.Min(.12, e * .5);
+                Add(root - sign, y - half, neck, y - half, tip - sign, y - end, tip, y, tip - sign, y + end, neck, y + half, root - sign, y + half);
+            }
+        }
+
+        // Thin streaks beside the upper and lower edge.
+        if (stray)
+            for (int below = 0; below < 2; below++)
+                for (int k = 0; k < (int)v[7 + below]; k++)
+                {
+                    double a = U(x0, x0 + (x1 - x0) * .7), b = Math.Min(x1, a + (x1 - x0) * U(.15, .5)), t = .9;
+                    double y = k % 2 == 0 ? top - .5 : .1;
+                    if (below == 1) y = h - y - t;
+                    Add(a, y + t / 2, a + 3, y, b - 3, y, b, y + t / 2, b - 3, y + t, a + 3, y + t);
+                }
+        return shapes;
+    }
+}
+
+/// <summary>A theme that names a MarkerBrush, which only Light does, writes its accents in highlighter ink: fills are the flat
+/// ink with dark words and never get darker. Every other theme only gets the keys the styles ask for.</summary>
+internal static class InkTheme
+{
+    /// <summary>Run on a theme once its accent and its button brushes are in place.</summary>
+    internal static void Finish(ResourceDictionary theme)
+    {
+        void Give(string key, object? value) { if (!theme.Contains(key)) theme[key] = value; }
+        Give("AccentFillBrush", theme["PrimaryBrush"]);        // a flat accent fill; the ink on Light
+        Give("AccentEdgeBrush", Brushes.Transparent);          // the edge an ink button gets under the pointer
+        Give("AccentPressTintBrush", new SolidColorBrush(Color.FromArgb(0x38, 0, 0, 0)));
+        bool ink = theme["MarkerBrush"] is SolidColorBrush;
+        // What a link has under it: a thick line of ink on Light, elsewhere whatever the app gives it.
+        var line = ink && theme["MarkerBrush"] is Brush marker ? Marker.Line(marker) : new TextDecorationCollection();
+        theme["LinkLine"] = line;
+        theme["LinkUnderline"] = ink ? line : TextDecorations.Underline;
+        // The open tab's name stands on a stroke there, so the line at the tab's foot goes.
+        theme["TabFootLineBrush"] = ink ? Brushes.Transparent : theme["TabActiveRingBrush"];
+        if (!ink) return;
+        theme["PrimaryFillBrush"] = theme["PrimaryButtonFaceBrush"] = theme["PrimaryFillBaseBrush"];
+        theme["OutlineHoverBrush"] = theme["OutlinePressedFillBrush"] = theme["OutlineHoverFillBaseBrush"];
+        if (theme["CaptionHoverBrush"] is GradientBrush) theme["CaptionHoverBrush"] = theme["OutlineHoverFillBaseBrush"];
+        theme["ToggleOnTextBrush"] = theme["OnPrimaryBrush"];
+        theme["PrimaryButtonHoverTintBrush"] = theme["ToggleOnHoverTintBrush"] = theme["AccentHoverTintBrush"];
+    }
+}

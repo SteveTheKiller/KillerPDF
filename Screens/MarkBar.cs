@@ -152,7 +152,7 @@ namespace KillerPDF.Screens
             tap.BorderThickness = default;
             if (isOn)
             {
-                tap.Colors(k.P["PrimaryBrush"], k.P["PrimaryBrush"]);
+                tap.Colors(k.P.Fill, k.P.Fill);
                 AutomationProperties.SetItemStatus(tap, k.W["Phone_Chosen"]);
             }
             else

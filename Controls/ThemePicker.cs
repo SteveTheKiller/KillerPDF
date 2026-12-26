@@ -389,8 +389,8 @@ namespace KillerPDF.Controls
         {
             Theme.Light =>
             [
-                (Accent.Red, "#931A1A"), (Accent.Orange, "#C7710F"), (Accent.Yellow, "#EAD900"), (Accent.Green, "#1B5E20"),
-                (Accent.Teal, "#0D827E"), (Accent.Blue, "#18608E"), (Accent.Purple, "#5A1690"), (Accent.Magenta, "#A60070")
+                (Accent.Red, "#FF6F61"), (Accent.Orange, "#FF9F33"), (Accent.Yellow, "#FFE81A"), (Accent.Green, "#6BE45C"),
+                (Accent.Teal, "#38DCCB"), (Accent.Blue, "#5CC4FF"), (Accent.Purple, "#BB80FF"), (Accent.Magenta, "#FF7AD0")
             ],
             Theme.Black =>
             [

@@ -1174,7 +1174,7 @@ namespace KillerPDF.Screens
             bool on = _reading.Book;
             _bookButton.IsVisible = _thumbsButton.IsVisible && _reading.TwoThumbs;
             _bookButton.Content = k.Icon("books", 20, on ? k.OnPrimary : "TextBrush");
-            if (on) _bookButton.Colors(k.P["PrimaryBrush"], k.P["PrimaryBrush"]);
+            if (on) _bookButton.Colors(k.P.Fill, k.P.Fill);
             else _bookButton.Colors(null, k.Veil(0.14));
             AutomationProperties.SetItemStatus(_bookButton, on ? k.W["Phone_Chosen"] : "");
         }

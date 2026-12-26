@@ -1032,6 +1032,7 @@
                                 <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="Tag" Value="on">
+                                <Setter TargetName="Face" Property="Background" Value="{DynamicResource RailOnFaceBrush}"/>
                                 <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
@@ -1743,7 +1744,7 @@
                         </StackPanel>
                         <TextBlock Margin="1,2,0,0" Opacity="{DynamicResource WordmarkAccentShadowOpacity}" IsHitTestVisible="False"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="Transparent"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock theme:Bevel.Enabled="True"><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="{DynamicResource TextBrush}"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
+                            <TextBlock theme:Bevel.Enabled="True" theme:Marker.Key="KillerPDF" theme:Marker.Enabled="True"><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="{DynamicResource TextBrush}"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}" theme:Marker.Word="True"/></TextBlock>
                         </StackPanel>
                     </Grid>
                 </StackPanel>
@@ -2107,7 +2108,7 @@
                         <StackPanel x:Name="SidebarHeaderStack" DockPanel.Dock="Top">
                         <!-- 1 above, so the page box sits 1px under the toolbar's hover faces (Steve 2026-11-25). -->
                         <DockPanel DockPanel.Dock="Top" LastChildFill="False" Height="20" Margin="10,1,8,0">
-                            <TextBlock x:Name="SidebarPanelTitle" Text="{DynamicResource Str_TabPages}"
+                            <TextBlock x:Name="SidebarPanelTitle" theme:Marker.Enabled="True" Text="{DynamicResource Str_TabPages}"
                                        DockPanel.Dock="Left"
                                        FontFamily="{DynamicResource BrandSansFont}" FontSize="14"
                                        Padding="2,2,8,2"
@@ -3176,11 +3177,12 @@
                 </Border>
                 <!-- No rule on the top scroll cue: under the card's own edge it read as a doubled, too-thick top
                      (Steve 2026-11-26). The top fade now matches the bottom one. -->
-                <ScrollViewer x:Name="ShortcutScroll" Grid.Row="1" Style="{StaticResource OverlayScrollViewer}" BorderBrush="Transparent" Padding="18,14,18,18"
+                <ScrollViewer x:Name="ShortcutScroll" Grid.Row="1" Style="{StaticResource OverlayScrollViewer}" BorderBrush="Transparent" Padding="4,14,18,18"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">
-                <StackPanel>
+                <!-- The left room is inside, where the page doesn't cut off the title's marker stroke. -->
+                <StackPanel Margin="14,0,0,0">
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -3190,7 +3192,7 @@
                         <!-- Family overlay title, KillerShell's SectionHeader recipe: Consolas 13
                              SemiBold in PrimaryBrush. HeaderLineBrush was the rule color, dark on
                              dark and unreadable, and the shadow rasterized the text. -->
-                        <TextBlock Text="{DynamicResource Str_KS_Title}"
+                        <TextBlock Text="{DynamicResource Str_KS_Title}" theme:Marker.Enabled="True"
                                    FontFamily="{DynamicResource UiFont}" FontSize="13" FontWeight="SemiBold"
                                    Foreground="{DynamicResource PrimaryBrush}"
                                    HorizontalAlignment="Left" VerticalAlignment="Center"
@@ -3204,7 +3206,7 @@
                                     Content="{DynamicResource Str_KS_ViewKeyboard}" Click="KsViewKeyboard_Click"/>
                         </StackPanel>
                         <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" MaxWidth="210" TextAlignment="Right" FontFamily="{DynamicResource UiFont}" FontSize="11" TextWrapping="Wrap" Margin="0,0,24,0">
-                            <Hyperlink Click="OnlineHelp_Click" Foreground="{DynamicResource PrimaryBrush}"
+                            <Hyperlink Click="OnlineHelp_Click" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="{DynamicResource LinkUnderline}"
                                        Focusable="True" ToolTip="https://killerpdf.net/help.html#shortcuts"><Run Text="{DynamicResource Str_KS_OnlineHelp}"/></Hyperlink>
                         </TextBlock>
                     </Grid>
@@ -3345,7 +3347,7 @@
                                     <TextBlock.Effect><BlurEffect Radius="2"/></TextBlock.Effect>
                                 </TextBlock>
                                 <TextBlock FontFamily="{DynamicResource WordmarkFont}" FontSize="16.43" Margin="1,2,0,0" IsHitTestVisible="False" Opacity="{DynamicResource WordmarkAccentShadowOpacity}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="16.43" Foreground="Transparent"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="24.68" Foreground="#D8000000"/></TextBlock>
-                                <TextBlock x:Name="AboutLogoBlock" theme:Bevel.Enabled="True"
+                                <TextBlock x:Name="AboutLogoBlock" theme:Bevel.Enabled="True" theme:Marker.Key="KillerPDF"
                                            FontFamily="{DynamicResource WordmarkFont}" FontSize="16.43" Cursor="Hand"/>
                             </Grid>
                             <!-- Tagline (populated in code-behind with hyperlinks). The header is as wide as
@@ -3406,7 +3408,7 @@
                                 <TextBlock x:Name="AboutAkaBlock" Visibility="Collapsed"
                                            FontFamily="{DynamicResource UiFont}" FontSize="11"
                                            Foreground="{DynamicResource MutedTextBrush}" Margin="0,3,0,0"><Run Text="{DynamicResource Str_About_Aka}"/><Run Text=" "/><Hyperlink NavigateUri="https://thekiller.net" RequestNavigate="AboutLink_Navigate"
-                                               Foreground="{DynamicResource PrimaryBrush}" TextDecorations="{x:Null}" ToolTip="thekiller.net"><Run x:Name="AboutAkaRun"/></Hyperlink></TextBlock>
+                                               Foreground="{DynamicResource PrimaryBrush}" TextDecorations="{DynamicResource LinkLine}" ToolTip="thekiller.net"><Run x:Name="AboutAkaRun"/></Hyperlink></TextBlock>
                             </StackPanel>
                             <StackPanel Margin="0,0,0,10">
                                 <TextBlock Text="{DynamicResource Str_About_Thumbprint}" Foreground="{DynamicResource MutedTextBrush}"
@@ -3543,7 +3545,7 @@
                             </StackPanel>
                             <TextBlock Margin="1,2,0,0" Opacity="{DynamicResource WordmarkAccentShadowOpacity}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="Transparent"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock theme:Bevel.Enabled="True"><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="{DynamicResource TextBrush}"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
+                                <TextBlock theme:Bevel.Enabled="True" theme:Marker.Key="KillerPDF" theme:Marker.Enabled="True"><Run Text="Killer" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}" Foreground="{DynamicResource TextBrush}"/><Run Text="PDF" FontFamily="{DynamicResource WordmarkFontPdf}" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}" theme:Marker.Word="True"/></TextBlock>
                             </StackPanel>
                         </Grid>
                     </StackPanel>

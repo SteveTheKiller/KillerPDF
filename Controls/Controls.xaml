@@ -115,6 +115,8 @@
                          BevelOuterDarkBrush is black on 98SE and transparent on every other theme. -->
                     <Border x:Name="defaultRing" IsHitTestVisible="False" Visibility="Collapsed"
                             BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="1"/>
+                    <Border x:Name="inkEdge" IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
+                            BorderBrush="{DynamicResource AccentEdgeBrush}" BorderThickness="0"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsDefault" Value="True">
@@ -122,10 +124,12 @@
                             <Setter TargetName="bevels" Property="Margin" Value="1"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="1"/>
                             <Setter TargetName="tint" Property="Background" Value="{DynamicResource PrimaryButtonHoverTintBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="tint" Property="Background" Value="#38000000"/>
+                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="2"/>
+                            <Setter TargetName="tint" Property="Background" Value="{DynamicResource AccentPressTintBrush}"/>
                             <!-- Sunken on 98SE, the Windows 98 pressed button: black and gray on the top and
                                  left, white and light gray on the bottom and right. The bevel brushes are
                                  transparent on every other theme, so nothing changes there. -->
@@ -192,6 +196,8 @@
                          BevelOuterDarkBrush is black on 98SE and transparent on every other theme. -->
                     <Border x:Name="defaultRing" IsHitTestVisible="False" Visibility="Collapsed"
                             BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="1"/>
+                    <Border x:Name="inkEdge" IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
+                            BorderBrush="{DynamicResource AccentEdgeBrush}" BorderThickness="0"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsDefault" Value="True">
@@ -204,12 +210,14 @@
                              ThemeManager derives this one against the actual fill, after the
                              accent overlay, so it clears AA on every theme and every accent. -->
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="1"/>
                             <Setter TargetName="border" Property="Background" Value="{DynamicResource OutlineHoverBrush}"/>
                             <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource OutlineHoverBrush}"/>
                             <Setter Property="Foreground" Value="{DynamicResource OutlineHoverTextBrush}"/>
                             <Setter TargetName="label" Property="Effect" Value="{x:Null}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="2"/>
                             <!-- Pressed is a deeper shade of the accent fill (ThemeManager derives
                                  OutlinePressedFillBrush). The old OutlinePressedBrush wash went gray. -->
                             <Setter TargetName="border" Property="Background" Value="{DynamicResource OutlinePressedFillBrush}"/>
@@ -413,6 +421,8 @@
                             BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/>
                     <Border x:Name="rbOuterDark" IsHitTestVisible="False"
                             BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
+                    <Border x:Name="inkEdge" IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
+                            BorderBrush="{DynamicResource AccentEdgeBrush}" BorderThickness="0"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -446,6 +456,14 @@
                                 <Condition Property="IsMouseOver" Value="True"/>
                             </MultiTrigger.Conditions>
                             <Setter TargetName="tint" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="1"/>
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsChecked" Value="True"/>
+                                <Condition Property="IsPressed" Value="True"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="2"/>
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.4"/>

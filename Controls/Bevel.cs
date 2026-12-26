@@ -48,6 +48,7 @@ namespace KillerFamily.Theming
         private static void Refresh(object? sender, RoutedEventArgs args)
         {
             if (sender is not FrameworkElement target) return;
+            if (target is TextBlock name) Marker.FindWordmark(name);
             Apply(target);
             // A window the element sits in tells it when it moves to a monitor with another scale.
             if (Window.GetWindow(target) is { } window && window.GetValue(WindowHookedProperty) is not true)
@@ -88,10 +89,10 @@ namespace KillerFamily.Theming
         private static void Apply(FrameworkElement target)
         {
 #if !(NET48 || WINDOWS)
-            if (target is TextBlock lettering) Rims.Put(lettering, GetEnabled(lettering) && !SystemParameters.HighContrast);
+            if (target is TextBlock lettering) Rims.Put(lettering, GetEnabled(lettering) && !SystemParameters.HighContrast && !Marker.ThemeHasInk());
 #else
             double size = target is TextBlock text ? text.FontSize : 14;
-            target.Effect = SystemParameters.HighContrast ? null : For(target, size);
+            target.Effect = SystemParameters.HighContrast || Marker.ThemeHasInk() ? null : For(target, size);   // ink themes keep letters flat
 #endif
         }
 

@@ -23,6 +23,16 @@ namespace KillerPDF.Screens.Tests
             Assert.Equal(Regex.Matches(list, @"Theme\.(\w+)").Select(m => m.Groups[1].Value == "SE98" ? "98SE" : m.Groups[1].Value), Palette.Themes);
         }
 
+        /// <summary>On Light the accent's words are dark, so what is filled takes the ink and not the accent.</summary>
+        [Fact]
+        public void WordsOnAFilledButtonCanBeReadWithEveryLightAccent() =>
+            Assert.All(Palette.Accents, accent =>
+            {
+                var palette = new Palette("Light", accent);
+                Assert.True(palette.HasInk);
+                Assert.True(Palette.Contrast(palette.FillColor, palette.Color("OnPrimaryBrush")) >= 4.5, accent);
+            });
+
         /// <summary>A color a screen asks for that a theme lacks stops that screen from opening.</summary>
         [Fact]
         public void EveryThemeHasEveryColorTheScreensAskFor()

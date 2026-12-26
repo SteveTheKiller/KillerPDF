@@ -134,7 +134,7 @@ namespace KillerFamily.Accessibility
                 "IconButtonFaceBrush", "IconButtonHoverFaceBrush", "IconButtonPressedFaceBrush",
                 "ConsoleSurfaceBrush", "ReportCardBrush", "WatchLogBrush", "TableRowBrush", "TopologyNodeBrush",
                 "TopologyNodeHoverBrush", "EditorBackgroundBrush", "TerminalBackgroundBrush", "ToolContentBrush",
-                "ToolTreeBrush", "SolidBackgroundBrush", "TabInactiveBrush", "TabSeamPatchBrush", "SidebarRailBrush",
+                "ToolTreeBrush", "SolidBackgroundBrush", "TabInactiveBrush", "TabSeamPatchBrush", "SidebarRailBrush", "RailOnFaceBrush",
                 "ComparisonBarBrush", "ComparisonBarHoverBrush", "AnnotationBarBrush", "KeyboardKeyBrush", "TabActiveBrush",
                 "BgCanvas", "BgRecentPanel", "BgDragHandle",
                 "FooterZoomSurfaceBrush", "FooterZoomClosedBrush", "SortButtonBrush", "MonitorCellBrush", "MonitorHoverBrush");
@@ -155,10 +155,10 @@ namespace KillerFamily.Accessibility
                 "ComparisonBarForegroundBrush", "AnnotationBarBorderBrush", "WindowFrameBrush", "FooterAccentBrush", "DropBorder");
             // Menu hover is a selection, so it takes the Highlight pair the way Windows' own menus do.
             Brushes(highlightBrush, "PrimaryBrush", "PrimaryHoverBrush", "PrimaryPressedBrush",
-                "PrimaryFillBaseBrush", "PrimaryFillBrush", "PrimaryButtonFaceBrush", "SelectionBg", "RowSelectedBrush", "SelectionAccent",
+                "PrimaryFillBaseBrush", "PrimaryFillBrush", "AccentFillBrush", "PrimaryButtonFaceBrush", "SelectionBg", "RowSelectedBrush", "SelectionAccent",
                 "OutlineHoverBrush", "OutlineHoverFillBrush", "CaptionHoverBrush", "CaptionCloseHoverBrush",
                 "CalendarViewSelectedBrush", "MenuHoverBrush", "ChipHoverEdgeBrush");
-            Brushes(highlightBrush, "DatabaseSelectionBrush", "TextSelectionBrush", "TabActiveRingBrush",
+            Brushes(highlightBrush, "DatabaseSelectionBrush", "TextSelectionBrush", "SelectionFillBrush", "TabActiveRingBrush", "TabFootLineBrush",
                 "CheckBoxCheckedBackgroundBrush", "CheckBoxCheckedBrush", "FocusedPaneBrush", "SettingsOpenRowBg");
             Brushes(highlightTextBrush, "OnPrimaryBrush", "PrimaryButtonTextBrush", "ToggleOnTextBrush", "SelectionFg", "OutlineHoverTextBrush",
                 "ComboHighlightTextBrush", "CaptionHoverTextBrush", "CaptionCloseHoverTextBrush", "MenuHoverTextBrush",

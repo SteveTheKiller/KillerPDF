@@ -1,21 +1,16 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
-    <!-- Light family - RED accent overlay. -->
-    <SolidColorBrush x:Key="PrimaryBrush"        Color="#931A1A" po:Freeze="True"/>
-    <SolidColorBrush x:Key="PrimaryHoverBrush"   Color="#931A1A" po:Freeze="True"/>
-    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#931A1A" po:Freeze="True"/>
-    <SolidColorBrush x:Key="HeaderLineBrush"     Color="#931A1A" po:Freeze="True"/>
-    <SolidColorBrush x:Key="OutlineBtnBrush"     Color="#931A1A" po:Freeze="True"/>
-    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#931A1A" po:Freeze="True"/>
-    <SolidColorBrush x:Key="RowSelectedBrush"    Color="#931A1A" po:Freeze="True"/>
-    <LinearGradientBrush x:Key="SelectionBg"        po:Freeze="True" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#A63636" Offset="0"/><GradientStop Color="#800E0E" Offset="1"/></LinearGradientBrush>
-    <SolidColorBrush x:Key="SelectionFg"        Color="#FFFFFF" po:Freeze="True"/>
-    <SolidColorBrush x:Key="OutlinePressedBrush" Color="#F5D6D6" po:Freeze="True"/>
-    <SolidColorBrush x:Key="ScrollThumbBrush"    Color="#88931A1A" po:Freeze="True"/>
-    <SolidColorBrush x:Key="TabEdgeBrush"        Color="#66931A1A" po:Freeze="True"/>
-    <SolidColorBrush x:Key="ComboHighlightTextBrush" Color="#1A1A1A"/>
-    <SolidColorBrush x:Key="AccentLogo"        Color="#931A1A" po:Freeze="True"/>
-    <SolidColorBrush x:Key="SelectionAccent" Color="#931A1A" po:Freeze="True"/>
-    <SolidColorBrush x:Key="RadioAccent"     Color="#931A1A" po:Freeze="True"/>
+    <!-- Light family - RED ink. What is thin or stands on the ink is dark in every accent and lives in Light.xaml. -->
+    <SolidColorBrush x:Key="MarkerBrush" Color="#FF6F61" po:Freeze="True"/>
+    <SolidColorBrush x:Key="AccentFillBrush" Color="#FF6F61" po:Freeze="True"/>
+    <SolidColorBrush x:Key="PrimaryFillBaseBrush" Color="#FF6F61" po:Freeze="True"/>
+    <SolidColorBrush x:Key="OutlineHoverFillBaseBrush" Color="#FF6F61" po:Freeze="True"/>
+    <SolidColorBrush x:Key="OutlinePressedBrush" Color="#FF6F61" po:Freeze="True"/>
+    <SolidColorBrush x:Key="RowSelectedBrush" Color="#FF6F61" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SelectionBg" Color="#FF6F61" po:Freeze="True"/>
+    <SolidColorBrush x:Key="CheckBoxCheckedBackgroundBrush" Color="#FF6F61" po:Freeze="True"/>
+    <SolidColorBrush x:Key="TextSelectionBrush" Color="#FF6F61" po:Freeze="True"/>
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="AccentLogo" Color="#24231C" po:Freeze="True"/>
 </ResourceDictionary>

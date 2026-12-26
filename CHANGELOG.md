@@ -42,7 +42,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Longer messages keep their paragraphs and a visible signature's text its four lines, instead of running together. Small boxes in the signing and print windows no longer cut off the bottom of letters, and the word "Sign" on an empty signature field is large enough to read.
 - A second click on the theme or language icon, or on the file picker's sort button, closes its menu instead of opening it again. So does a second right-click on the sidebar's icons.
 - On Linux desktops without transparency effects, menus, tooltips and dialogs no longer have a white box around them.
-- The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE. On Windows, the yellow and orange links in About have their gray outline in Light.
+- The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE.
 - On Windows and Linux, gray buttons such as Cancel stand out from the pane, card or window behind them, and every button changes under the mouse, in every theme. In most themes, gray buttons had the same color as the pane they were on, and some buttons hardly changed.
 - On Windows and Linux, the window's gray border in the 98SE theme is even on every side. It was missing around the title bar, most of all beside the window buttons.
 
@@ -50,6 +50,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - In the Hand tool, a click follows links, fills in forms and picks marks, and a double-click copies a word, so it works for reading without changing tools. App Settings chooses whether PDFs open with Select or Hand (#574).
 - On Windows and Linux, the file picker, the recent files and the lists of open documents show Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
+- The Light theme's accent colors are highlighter inks. Buttons, switches and selected rows are filled with the ink, headings, the open tab's name and the app's name stand on a marker stroke, and links, icons and small text are dark, so every accent is easy to read.
 - The app icon is redrawn as a redacted page in a signed folder. On Windows, PDFs, EPUB books and DjVu documents that open with KillerPDF have new icons of their own.
 - On Linux, scrolling follows KDE's wheel setting, drags start at the distance set on the desktop, and long tab titles stay still when the desktop has animations off. The tray menu has pictures, and the KillerPDF name has the same raised lettering as on Windows.
 - Film Grain works in the 98SE theme too. It's on the white areas, such as the sidebar and the text boxes, and the gray surfaces stay clean.

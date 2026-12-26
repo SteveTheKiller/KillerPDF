@@ -35,9 +35,11 @@ namespace KillerFamily.Theming
             {
                 text.ClearValue(TextBlock.ForegroundProperty);
                 text.ClearValue(UIElement.EffectProperty);
+                Marker.SetEnabled(text, false);
                 return;
             }
             text.SetResourceReference(TextBlock.ForegroundProperty, "AccentLogo");
+            Marker.SetEnabled(text, true);
             text.SetBinding(UIElement.EffectProperty, new Binding(nameof(TextBlock.Foreground))
             {
                 RelativeSource = RelativeSource.Self,
@@ -56,7 +58,7 @@ namespace KillerFamily.Theming
             public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
             {
                 // Raised lettering in the heading's own color, not a dark edge around it (Bevel.cs).
-                if (SystemParameters.HighContrast || value is not SolidColorBrush || parameter is not TextBlock text) return null;
+                if (SystemParameters.HighContrast || Marker.ThemeHasInk() || value is not SolidColorBrush || parameter is not TextBlock text) return null;
                 return Bevel.For(text, text.FontSize);
             }
 
@@ -76,6 +78,7 @@ namespace KillerFamily.Theming
             if (args.NewValue is true) text.SetResourceReference(Avalonia.Controls.TextBlock.ForegroundProperty, "AccentLogo");
             else text.ClearValue(Avalonia.Controls.TextBlock.ForegroundProperty);
             Bevel.SetEnabled(text, args.NewValue is true);
+            Marker.SetEnabled(text, args.NewValue is true);
         });
 
         public static bool GetEnabled(Avalonia.AvaloniaObject element) => element.GetValue(EnabledProperty);
@@ -136,6 +139,7 @@ namespace KillerFamily.Theming
         /// previous theme wanted none.</summary>
         internal static void Refresh()
         {
+            Bevel.RefreshAll();   // an ink theme keeps its letters flat
             foreach (var weak in LinkTexts.ToArray())
                 if (weak.TryGetTarget(out var known)) UpdateLinks(known); else LinkTexts.Remove(weak);
             if (!ThemeWantsOutline()) return;

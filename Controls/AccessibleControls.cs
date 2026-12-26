@@ -520,7 +520,8 @@ namespace KillerFamily.Accessibility
                 // pixel outside the ring's bounds, in the gap the outline leaves to the control's edge, so the
                 // whole ring reaches no further in than three pixels and covers no text. Each line is a closed
                 // rectangle, corners included, so the black never reads as a shadow along two sides.
-                Frame(dc, Brushes.Black, -1, px, py, ox, oy, w, h);
+                // On Light the ring itself is dark, and a black line beside it would only make it a thick bar.
+                if (TryFindResource("MarkerBrush") == null) Frame(dc, Brushes.Black, -1, px, py, ox, oy, w, h);
                 Frame(dc, Stroke, 0, px, py, ox, oy, w, h);
                 Frame(dc, Stroke, 1, px, py, ox, oy, w, h);
                 Frame(dc, Brushes.White, 2, px, py, ox, oy, w, h);

@@ -1271,7 +1271,7 @@ namespace KillerPDF
             pressed.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("SelectionFg")));
             template.Triggers.Add(pressed);
             var on = new Trigger { Property = System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, Value = true };
-            on.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("SelectionAccent"), "face"));
+            on.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("SelectionFillBrush"), "face"));
             on.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("OnPrimaryBrush")));
             template.Triggers.Add(on);
             var focus = new Trigger { Property = UIElement.IsKeyboardFocusedProperty, Value = true };

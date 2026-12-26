@@ -239,7 +239,12 @@ namespace KillerPDF
                     {
                         foreach (var run in Runs(text).OfType<System.Windows.Documents.Run>())
                             if ((run.Text == lead || run.Text == "PDF") != showWordmark) run.Foreground = Brushes.Transparent;
-                        if (showWordmark) KillerFamily.Theming.Bevel.SetEnabled(text, true);
+                        if (!showWordmark) continue;
+                        KillerFamily.Theming.Bevel.SetEnabled(text, true);
+                        if (Runs(text).OfType<System.Windows.Documents.Run>().FirstOrDefault(r => r.Text == "PDF") is not { } word) continue;
+                        KillerFamily.Theming.Marker.SetWord(word, true);
+                        KillerFamily.Theming.Marker.SetKey(text, brand);
+                        KillerFamily.Theming.Marker.SetEnabled(text, true);
                     }
                 TextOptions.SetTextFormattingMode(textLayer, TextFormattingMode.Ideal);
                 TextOptions.SetTextRenderingMode(textLayer, TextRenderingMode.ClearType);

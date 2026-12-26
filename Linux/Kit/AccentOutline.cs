@@ -29,6 +29,7 @@ internal static partial class AccentShadow
     /// <summary>Call after a theme change.</summary>
     internal static void Refresh()
     {
+        Bevel.RefreshAll();   // an ink theme keeps its letters flat
         bool was = _on;
         _on = ThemeWantsOutline();
         if (!_on && !was) return;

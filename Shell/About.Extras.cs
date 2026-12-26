@@ -274,15 +274,18 @@ namespace KillerPDF.Shell
                 FontWeight = FontWeights.Normal,
                 Foreground = Res("TextBrush")
             });
-            linkRuns.Add(new Run("PDF")
+            var word = new Run("PDF")
             {
                 FontFamily = UiKit.WordmarkFontPdf,
                 FontSize   = 31.83,
                 FontWeight = FontWeights.Normal,
                 Foreground = Res("AccentLogo")
-            });
+            };
+            KillerFamily.Theming.Marker.SetWord(word, true);
+            linkRuns.Add(word);
             hl.Click += (_, _) => WebLink.Open("https://killerpdf.net");
             logoRuns.Add(hl);
+            KillerFamily.Theming.Marker.SetEnabled(AboutLogoBlock, true);
 
             // The shadow copy mirrors the real runs exactly (sizes, weights, fonts), so the blur
             // sits directly behind each letter instead of smearing above the word - a flat
@@ -378,7 +381,14 @@ namespace KillerPDF.Shell
 
         private Brush Res(string key) => (Brush)FindResource(key);
 
-        /// <summary>An accent-colored hyperlink with no underline - the family's one treatment for
+        /// <summary>A heading in the accent, on a marker stroke where the theme has ink.</summary>
+        private static TextBlock Marked(TextBlock heading)
+        {
+            KillerFamily.Theming.Marker.SetEnabled(heading, true);
+            return heading;
+        }
+
+        /// <summary>An accent-colored hyperlink, underlined only where the theme has ink - the family's one treatment for
         /// "this is clickable" on a card.</summary>
         private Hyperlink AccentLink(string text, System.Action onClick)
         {
@@ -387,6 +397,7 @@ namespace KillerPDF.Shell
                 Foreground      = Res("PrimaryBrush"),
                 TextDecorations = null
             };
+            hl.SetResourceReference(Inline.TextDecorationsProperty, "LinkLine");
             hl.Click += (_, _) => onClick();
             return hl;
         }

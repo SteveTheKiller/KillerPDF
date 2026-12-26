@@ -11,12 +11,28 @@
          and dark text on light surfaces needs no legibility stroke anyway. -->
     <x:Null x:Key="TextStroke"/>
     <x:Null x:Key="TextStrokeSoft"/>
-    <SolidColorBrush x:Key="PrimaryBrush" Color="#1b5e20" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#1b5e20" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#1b5e20" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="HeaderLineBrush" Color="#1b5e20" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="OnPrimaryBrush" Color="#ffffff" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="OutlineBtnBrush" Color="#1b5e20" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
+    <!-- The accent is a highlighter ink: it fills things and draws the marker strokes, and an accent overlay changes
+         only the ink. Everything thin, and every word on the ink, is this dark in all eight accents. -->
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="HeaderLineBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="OnPrimaryBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="OutlineBtnBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="OnOutlineBtnBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="OutlineHoverTextBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="AccentEdgeBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="CheckBoxCheckedBorderBrush" Color="#24231C" po:Freeze="True"/>
+    <!-- The ink. Under the pointer it gets paler, never darker. -->
+    <SolidColorBrush x:Key="MarkerBrush" Color="#6BE45C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="AccentFillBrush" Color="#6BE45C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="PrimaryFillBaseBrush" Color="#6BE45C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="OutlineHoverFillBaseBrush" Color="#6BE45C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="CheckBoxCheckedBackgroundBrush" Color="#6BE45C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="TextSelectionBrush" Color="#6BE45C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="AccentHoverTintBrush" Color="#80FFFFFF" po:Freeze="True"/>
+    <SolidColorBrush x:Key="AccentPressTintBrush" Color="#00FFFFFF" po:Freeze="True"/>
+    <sys:Double x:Key="TextSelectionOpacity">0.6</sys:Double>
     <SolidColorBrush x:Key="InputHoverBrush" Color="#8a8a8a" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
     <SolidColorBrush x:Key="TextFooter"          Color="#505050" po:Freeze="True"/>
 
@@ -38,12 +54,9 @@
 
     <SolidColorBrush x:Key="RowAltBrush" Color="#14000000" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
     <SolidColorBrush x:Key="RowHoverBrush" Color="#b2b2b2" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <!-- SelectionBg's color. This was #c8f5d8, the pale mint that belongs on a focused button
-         (OutlinePressedBrush, below) - as a selected-row fill it read as a highlighter stripe.
-         Light's selection is DARK on light. -->
-    <SolidColorBrush x:Key="RowSelectedBrush"    Color="#1b5e20" po:Freeze="True"/>
-    <LinearGradientBrush x:Key="SelectionBg" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"  StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#37753C" Offset="0"/><GradientStop Color="#0F4E14" Offset="1"/></LinearGradientBrush>
-    <SolidColorBrush x:Key="SelectionFg" Color="#ffffff" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
+    <SolidColorBrush x:Key="RowSelectedBrush"    Color="#6BE45C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SelectionBg" Color="#6BE45C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SelectionFg" Color="#24231C" po:Freeze="True"/>
 
 <SolidColorBrush x:Key="InputBorderBrush" Color="#a8a8a8" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
     <SolidColorBrush x:Key="MenuBackgroundBrush" Color="#d6d6d6" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
@@ -52,11 +65,11 @@
 <SolidColorBrush x:Key="MenuBorderBrush" Color="#a8a8a8" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
     <SolidColorBrush x:Key="MenuTextBrush"       Color="#1a1a1a" po:Freeze="True"/>
     <SolidColorBrush x:Key="MenuHoverBrush" Color="#b2b2b2" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="OutlinePressedBrush" Color="#c8f5d8" po:Freeze="True"/>
-    <SolidColorBrush x:Key="ScrollThumbBrush"    Color="#8818843d" po:Freeze="True"/>
+    <SolidColorBrush x:Key="OutlinePressedBrush" Color="#6BE45C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush"    Color="#88707070" po:Freeze="True"/>
     <!-- Resting accent edge - see Dark.xaml. -->
-    <SolidColorBrush x:Key="TabEdgeBrush"        Color="#661b5e20" po:Freeze="True"/>
-    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#1b5e20" po:Freeze="True"/>
+    <SolidColorBrush x:Key="TabEdgeBrush"        Color="#6624231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#24231C" po:Freeze="True"/>
 
     <!-- Device-type label colors (darkened, for the light pane) -->
     <SolidColorBrush x:Key="TypeRouter"     Color="#B06000" po:Freeze="True"/>
@@ -121,11 +134,11 @@
     <SolidColorBrush x:Key="AppBorderBrush" Color="#b0b0b0" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
 
     <SolidColorBrush x:Key="OutlineRestBrush" Color="#777777" po:Freeze="True"/>
-    <SolidColorBrush x:Key="ComboHighlightTextBrush" Color="#1A1A1A"/>
-    <SolidColorBrush x:Key="GridSelectedTextBrush" Color="#ffffff" po:Freeze="True"/>
-    <SolidColorBrush x:Key="AccentLogo"     Color="#1b5e20" po:Freeze="True"/>
-    <SolidColorBrush x:Key="RadioAccent"    Color="#1b5e20" po:Freeze="True"/>
-    <SolidColorBrush x:Key="SelectionAccent" Color="#1b5e20" po:Freeze="True"/>
+    <SolidColorBrush x:Key="ComboHighlightTextBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="GridSelectedTextBrush" Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="AccentLogo"     Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="RadioAccent"    Color="#24231C" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SelectionAccent" Color="#24231C" po:Freeze="True"/>
     <sys:Double x:Key="PaneShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.6</sys:Double>
     <sys:Double x:Key="EdgeShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.4</sys:Double>
     <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#FFB2B2B2" po:Freeze="True"/>
@@ -134,7 +147,7 @@
     <SolidColorBrush x:Key="DialogTitleBarBrush" Color="Transparent" po:Freeze="True"/>
     <SolidColorBrush x:Key="FooterBackgroundBrush" Color="#FFCCCCCC" po:Freeze="True"/>
     <sys:Double x:Key="FlyoutShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.55</sys:Double>
-    <sys:Double x:Key="WordmarkShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.12</sys:Double>
+    <sys:Double x:Key="WordmarkShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0</sys:Double>
     <SolidColorBrush x:Key="MenuSeparatorBrush" Color="#FFC0C0C0" po:Freeze="True"/>
     <sys:Double x:Key="TitleWordmarkBoldSize" xmlns:sys="clr-namespace:System;assembly=mscorlib">22.52</sys:Double>
     <sys:Double x:Key="TitleWordmarkSize" xmlns:sys="clr-namespace:System;assembly=mscorlib">15</sys:Double>

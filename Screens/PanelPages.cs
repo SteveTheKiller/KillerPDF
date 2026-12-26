@@ -91,7 +91,7 @@ namespace KillerPDF.Screens
             {
                 var chip = K.Button(K.Text(W[key], 14, value == Filter ? K.OnPrimary : "TextBrush", TextWrapping.NoWrap), W[key], () => Show(value), 40);
                 chip.Padding = new(14, 0);
-                if (value == Filter) chip.Colors(K.P["PrimaryBrush"], K.P["PrimaryBrush"]);
+                if (value == Filter) chip.Colors(K.P.Fill, K.P.Fill);
                 _filter.Children.Add(chip);
             }
 
