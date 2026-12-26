@@ -37,6 +37,7 @@ internal static class AccessibleControls
         AutomationProperties.NameProperty.Changed.AddClassHandler<Avalonia.Controls.Control>((control, change) =>
             Avalonia.Automation.Peers.ControlAutomationPeer.FromElement(control)?.RaisePropertyChangedEvent(AutomationElementIdentifiers.NameProperty, change.OldValue, change.NewValue));
         Avalonia.Controls.Control.LoadedEvent.AddClassHandler<Avalonia.Controls.RadioButton>((radio, _) => OneTabStop(radio));
+        ScreenReader.FollowFocus();
     }
 
     /// <summary>The same rule as on Windows: a group of radio buttons in a window is one Tab stop, on the option that's picked,

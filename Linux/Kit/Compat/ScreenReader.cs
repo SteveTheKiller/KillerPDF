@@ -9,7 +9,8 @@ namespace KillerFamily.Accessibility;
 /// What Avalonia 12 leaves out for Orca, the Linux screen reader. Its bridge to the desktop's accessibility bus (AT-SPI, in
 /// Avalonia.FreeDesktop.AtSpi) never announces a live region that changed, and only the X11 backend starts it, so under
 /// Wayland a screen reader finds no app at all. <see cref="Say"/> sends the announcement over that same bridge, because a
-/// screen reader has to find the window it came from there. The bridge is internal to Avalonia: tests/LinuxScreenReader
+/// screen reader has to find the window it came from there. It also tells of the focus only in controls a screen reader has
+/// already walked to, which Orca doesn't do by itself, so <see cref="FollowFocus"/> readies the others. The bridge is internal to Avalonia: tests/LinuxScreenReader
 /// fails when an update renames a part of it, and an app then runs on without spoken messages.
 /// </summary>
 internal static class ScreenReader
@@ -23,7 +24,9 @@ internal static class ScreenReader
     private static readonly MethodInfo? Add = Type.GetType("Avalonia.FreeDesktop.AtSpi.AtSpiServer, Avalonia.FreeDesktop.AtSpi")?.GetMethod("AddWindow", Any, [typeof(Avalonia.Automation.Peers.AutomationPeer)]);
     private static readonly MethodInfo? Remove = Type.GetType("Avalonia.FreeDesktop.AtSpi.AtSpiServer, Avalonia.FreeDesktop.AtSpi")?.GetMethod("RemoveWindow", Any, [typeof(Avalonia.Automation.Peers.AutomationPeer)]);
     private static readonly MethodInfo? Find = Type.GetType("Avalonia.FreeDesktop.AtSpi.AtSpiServer, Avalonia.FreeDesktop.AtSpi")?.GetMethod("TryGetAttachedNode", Any, [typeof(Avalonia.Automation.Peers.AutomationPeer)]);
-    private static readonly PropertyInfo? Events = Type.GetType("Avalonia.FreeDesktop.AtSpi.AtSpiNode, Avalonia.FreeDesktop.AtSpi")?.GetProperty("EventObjectHandler", Any);
+    private static readonly PropertyInfo? Heard = Type.GetType("Avalonia.FreeDesktop.AtSpi.AtSpiServer, Avalonia.FreeDesktop.AtSpi")?.GetProperty("HasEventListeners", Any);
+    private static readonly MethodInfo? Children = Type.GetType("Avalonia.FreeDesktop.AtSpi.AtSpiNode, Avalonia.FreeDesktop.AtSpi")?.GetMethod("EnsureChildren", Any, Type.EmptyTypes);
+    private static readonly PropertyInfo? Events =Type.GetType("Avalonia.FreeDesktop.AtSpi.AtSpiNode, Avalonia.FreeDesktop.AtSpi")?.GetProperty("EventObjectHandler", Any);
     private static readonly MethodInfo? Send = Type.GetType("Avalonia.FreeDesktop.AtSpi.Handlers.AtSpiEventObjectHandler, Avalonia.FreeDesktop.AtSpi")?.GetMethod("EmitSignal", Any, [typeof(string), typeof(object[])]);
     private static readonly MethodInfo? NoProperties = Type.GetType("Avalonia.FreeDesktop.AtSpi.Handlers.AtSpiEventObjectHandler, Avalonia.FreeDesktop.AtSpi")?.GetMethod("EmptyProperties", BindingFlags.Static | BindingFlags.NonPublic);
     private static readonly ConstructorInfo? Variant = Type.GetType("Avalonia.DBus.DBusVariant, Avalonia.FreeDesktop.AtSpi")?.GetConstructor([typeof(object)]);
@@ -35,7 +38,7 @@ internal static class ScreenReader
     private static object? _wayland;   // the bridge this class started
 
     /// <summary>False when an Avalonia update has changed a part of its bridge that this class uses.</summary>
-    internal static bool Works => Server != null && Start != null && Add != null && Remove != null && Find != null && Events != null
+    internal static bool Works => Server != null && Start != null && Add != null && Remove != null && Find != null && Heard != null && Children != null && Events != null
         && Send != null && NoProperties != null && Variant != null && X11Server != null && Services != null && Service != null;
 
     /// <summary>Puts the app's windows on the accessibility bus. Call once on the UI thread, before the first window opens, and only under Wayland.</summary>
@@ -52,6 +55,27 @@ internal static class ScreenReader
             else if (Open.Remove(window)) Tell(Remove, window);
         });
         Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = ConnectAsync(), DispatcherPriority.ContextIdle);
+    }
+
+    /// <summary>Has a screen reader hear where the focus goes, on X11 and Wayland. AccessibleControls calls it once.</summary>
+    internal static void FollowFocus() => Avalonia.Input.InputElement.GettingFocusEvent.AddClassHandler<Avalonia.Controls.Control>((control, e) =>
+    {
+        // Before the focus moves, so Avalonia finds the control on the bus and tells of it as always.
+        if (ReferenceEquals(e.Source, control)) Ready(control);
+    }, handledEventsToo: true);
+
+    /// <summary>Puts a control on the accessibility bus, with everything between it and its window. Without a screen reader it does nothing.</summary>
+    private static void Ready(Avalonia.Controls.Control control)
+    {
+        try
+        {
+            if (!Works || Bridge() is not { } bridge || Heard!.GetValue(bridge) is not true) return;
+            var way = new Stack<Avalonia.Automation.Peers.AutomationPeer>();
+            for (Avalonia.Automation.Peers.AutomationPeer? peer = ControlAutomationPeer.CreatePeerForElement(control); peer != null; peer = peer.GetParent()) way.Push(peer);
+            // Each one brings its children in, from the window down.
+            while (way.TryPop(out var next) && way.Count > 0 && Find!.Invoke(bridge, [next]) is { } node) Children!.Invoke(node, null);
+        }
+        catch (Exception e) { System.Diagnostics.Trace.WriteLine($"KillerPDF: the focus wasn't told to the accessibility bus: {(e.InnerException ?? e).Message}"); }
     }
 
     /// <summary>
