@@ -1609,7 +1609,12 @@ namespace KillerPDF.Services
             // What lies over that face under the pointer, picked for each accent so it shows on all of them.
             if (!combined.Contains("PrimaryButtonHoverTintBrush"))
                 combined["PrimaryButtonHoverTintBrush"] = ColorContrast.AccentHoverTint(combined, "PrimaryButtonFaceBrush", "PrimaryButtonTextBrush");
-            // The same for a SurfaceToggle that is on, which is filled with the accent in every theme.
+            // An accent icon on a gray button, such as the color picker's crosshair: the accent, moved only as far as
+            // it takes to be seen on that gray. Under the pointer the icon takes TextBrush.
+            if (combined["PrimaryBrush"] is SolidColorBrush iconAccent && combined["ChipFaceBrush"] is SolidColorBrush iconFace)
+                combined["ChipAccentBrush"] = Frozen(ColorContrast.ReadableOn(iconAccent.Color, iconFace.Color, 3));
+            else combined["ChipAccentBrush"] = combined["PrimaryBrush"];
+            // PrimaryButton's text and hover tint again, for a SurfaceToggle that is on, which is filled with the accent in every theme.
             combined["ToggleOnTextBrush"] = ColorContrast.ToggleOnText(combined);
             combined["ToggleOnHoverTintBrush"] = ColorContrast.AccentHoverTint(combined, "PrimaryFillBrush", "ToggleOnTextBrush");
 

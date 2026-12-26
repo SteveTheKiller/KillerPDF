@@ -170,8 +170,10 @@ namespace KillerPDF
                 Style = Application.Current.TryFindResource("SurfaceButton") as Style,
                 Height = SwatchRowHeight, HorizontalAlignment = HorizontalAlignment.Stretch,
                 // The crosshair cursor belongs to the CAPTURE window that opens on click.
-                Content = CrosshairIcon("PrimaryBrush"), ToolTip = L("Str_Color_EyedropTT")
+                Content = CrosshairIcon("ChipAccentBrush"), ToolTip = L("Str_Color_EyedropTT")
             };
+            _eyedropBtn.MouseEnter += (_, _) => { if (!_eyedropArmed) _eyedropBtn.Content = CrosshairIcon("TextBrush"); };
+            _eyedropBtn.MouseLeave += (_, _) => { if (!_eyedropArmed) _eyedropBtn.Content = CrosshairIcon("ChipAccentBrush"); };
             _eyedropBtn.Click += (_, _) => RunEyedropper();
             Grid.SetColumn(_eyedropBtn, 2);
             topRow.Children.Add(_eyedropBtn);
@@ -274,7 +276,7 @@ namespace KillerPDF
                 if (_eyedropBtn != null)
                 {
                     _eyedropBtn.Tag = null;
-                    _eyedropBtn.Content = CrosshairIcon("PrimaryBrush");
+                    _eyedropBtn.Content = CrosshairIcon("ChipAccentBrush");
                 }
             }
         }
