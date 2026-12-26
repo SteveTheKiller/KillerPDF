@@ -123,14 +123,15 @@ internal static class AccessibleControls
     private static string Tip(ContentControl control)
     {
         object? tip = Avalonia.Controls.ToolTip.GetTip(control);
-        if (tip is not TextBlock { Parent: null } block) return Text(tip);
-        // A block has no parent until its tooltip opens, and without one its localized runs are empty, so the button read
-        // as its shortcut alone. The control stands in as the parent while the text is read.
+        if (tip is not (TextBlock or Avalonia.Controls.Panel) || tip is not Avalonia.Controls.Control { Parent: null } words) return Text(tip);
+        // A text, or a panel with the words above their shortcut, has no parent until its tooltip opens, and without one its
+        // localized words are empty, so the button read as its shortcut alone. The control stands in as the parent while the
+        // text is read.
         control.ResourcesChanged -= Reread;
         control.ResourcesChanged += Reread;
-        ((ISetLogicalParent)block).SetParent(control);
-        try { return Text(block); }
-        finally { ((ISetLogicalParent)block).SetParent(null); }
+        ((ISetLogicalParent)words).SetParent(control);
+        try { return Text(words); }
+        finally { ((ISetLogicalParent)words).SetParent(null); }
     }
 
     private static void Reread(object? sender, ResourcesChangedEventArgs e) => Name((ContentControl)sender!);
