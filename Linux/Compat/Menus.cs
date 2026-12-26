@@ -7,8 +7,14 @@ using Avalonia.VisualTree;
 namespace KillerFamily.Compat;
 
 /// <summary>WPF's context menu: opened by IsOpen, placed against PlacementTarget, kept up by StaysOpen.</summary>
-public class ContextMenu : Avalonia.Controls.ContextMenu
+public class ContextMenu : Avalonia.Controls.ContextMenu, Avalonia.Rendering.ICustomHitTest
 {
+    /// <summary>A menu with a window of its own fills it, the see-through room for the shadow included, where a press would otherwise
+    /// reach nothing. A menu drawn in the app's window leaves that room to what is under it.</summary>
+    bool Avalonia.Rendering.ICustomHitTest.HitTest(Point point) => _own != null && new Rect(Bounds.Size).Contains(point);
+    private Avalonia.Controls.Primitives.PopupRoot? _own;
+    /// <summary>The button this menu belongs to, where that is not the control it is placed against.</summary>
+    internal Avalonia.Controls.Control? Opener { get; set; }
     /// <summary>What each menu is attached to. The pages of every tab share one, and it opens only on something that has it.</summary>
     /// Held weakly: the shared menu outlives every tab, and a closed tab's pages must not be kept alive by it.
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Controls.ContextMenu, List<WeakReference<Avalonia.Controls.Control>>> Owners = new();
@@ -52,6 +58,37 @@ public class ContextMenu : Avalonia.Controls.ContextMenu
         {
             if (e.Source is Avalonia.Controls.MenuItem { StaysOpenOnClick: false, ItemCount: 0, Parent: null } && !StaysOpen) IsOpen = false;
         }, handledEventsToo: true);
+        base.Opened += (_, _) => { _own = TopLevel.GetTopLevel(this) as Avalonia.Controls.Primitives.PopupRoot; _own?.AddHandler(PointerPressedEvent, PressedBeside, RoutingStrategies.Tunnel); };
+        base.Closed += (_, _) => { _own?.RemoveHandler(PointerPressedEvent, PressedBeside); _own = null; };
+    }
+    /// <summary>The room for the shadow around the card belongs to the menu's own window, which gets every press there, also one on
+    /// a button that is seen through it. It is a press outside the menu: the menu closes, and another button under it is clicked.</summary>
+    private void PressedBeside(object? sender, PointerPressedEventArgs e)
+    {
+        // Every menu's template begins with its card, whose margin is that room. The theme and language menus have a template of their own.
+        if (sender is not Avalonia.Controls.Primitives.PopupRoot { ParentTopLevel: { } window } own
+            || this.GetVisualChildren().OfType<Avalonia.Controls.Control>().FirstOrDefault() is not { } card
+            || new Rect(card.Bounds.Size).Contains(e.GetPosition(card))) return;
+        e.Handled = true;
+        PixelPoint at = Avalonia.VisualExtensions.PointToScreen(own, e.GetPosition(own));
+        var kind = e.GetCurrentPoint(own).Properties.PointerUpdateKind;
+        var opener = Opener ?? OpensOn;
+        Close();
+        if (IsOpen) return;
+        if (kind == PointerUpdateKind.RightButtonPressed)
+        {
+            // The button comes up over the window behind, which would open the menu again.
+            void Up(object? s, PointerReleasedEventArgs up) { if (up.InitialPressMouseButton == Avalonia.Input.MouseButton.Right) up.Handled = true; Done(); }
+            void Down(object? s, PointerPressedEventArgs down) => Done();
+            void Done() { window.RemoveHandler(PointerReleasedEvent, Up); window.RemoveHandler(PointerPressedEvent, Down); }
+            window.AddHandler(PointerReleasedEvent, Up, RoutingStrategies.Tunnel);
+            window.AddHandler(PointerPressedEvent, Down, RoutingStrategies.Tunnel);
+        }
+        // The app runs through X11 on a Wayland desktop too, so where the windows are is always known.
+        if (kind != PointerUpdateKind.LeftButtonPressed) return;
+        var under = window.InputHitTest(Avalonia.VisualExtensions.PointToClient(window, at)) as Visual;
+        if (under?.FindAncestorOfType<Avalonia.Controls.Button>(includeSelf: true) is { IsEffectivelyEnabled: true } button && button != opener && !button.IsVisualAncestorOf(opener))
+            button.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
     }
     /// <summary>Closes every menu that hangs on this window, the newest first.</summary>
     internal static void CloseOn(TopLevel window) { foreach (var menu in OpenNow.ToArray().Reverse()) if (RootOf(menu) == window) menu.IsOpen = false; }

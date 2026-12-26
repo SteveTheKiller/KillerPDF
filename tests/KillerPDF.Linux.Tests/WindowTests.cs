@@ -409,6 +409,36 @@ namespace KillerPDF.Linux.Tests
             }
         });
 
+        // The press closed the open menu and the same press then clicked the button, which opened it again.
+        [Theory]
+        [InlineData("theme", MouseButton.Left)]
+        [InlineData("theme", MouseButton.Right)]
+        [InlineData("language", MouseButton.Left)]
+        [InlineData("language", MouseButton.Right)]
+        public void ASecondClickOnTheIconClosesItsMenu(string icon, MouseButton click) => Run(() =>
+        {
+            var window = new MainWindow(Array.Empty<string>()) { Width = 1200, Height = 900 };
+            window.Show();
+            try
+            {
+                Wait(1000);
+                Control button = icon == "theme" ? window.ThemeButton : window.LangButton;
+                KillerFamily.Compat.ContextMenu menu = icon == "theme" ? window.ThemeMenu : window.LangMenu;
+                Point at = button.TranslatePoint(button.Bounds.WithX(0).WithY(0).Center, window)!.Value;
+                var seen = new List<bool>();
+                for (int i = 0; i < 4; i++)
+                {
+                    window.MouseMove(at);
+                    window.MouseDown(at, click);
+                    window.MouseUp(at, click);
+                    Wait(400);
+                    seen.Add(menu.IsOpen);
+                }
+                Assert.Equal([true, false, true, false], seen);
+            }
+            finally { window.Close(); }
+        });
+
         // A control's own left side is its right one on screen when it reads right to left.
         private static Rect OnScreen(Control shown) =>
             new Rect(shown.PointToScreen(default).ToPoint(1), shown.PointToScreen(new Point(shown.Bounds.Width, shown.Bounds.Height)).ToPoint(1)).Normalize();
