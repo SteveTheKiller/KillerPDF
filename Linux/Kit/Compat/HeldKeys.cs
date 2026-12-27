@@ -39,9 +39,9 @@ internal static class HeldKeys
     /// <summary>A key went down. Whether it was down already.</summary>
     internal static bool Pressed(Key key)
     {
-        // A key that is still held goes on repeating soon, and only as long as no other key is pressed.
-        bool still = Unsure.Remove(key) && Environment.TickCount64 - _since < RepeatsWithin;
-        if (!IsModifier(key)) Unsure.Clear();
+        // A key that is still held goes on repeating soon, and only as long as no other key is pressed, Ctrl and Shift included.
+        bool still = Unsure.Contains(key) && Environment.TickCount64 - _since < RepeatsWithin;
+        Unsure.Clear();
         return !Keyboard.Down.Add(key) || still;
     }
 
