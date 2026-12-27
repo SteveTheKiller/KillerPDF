@@ -34,10 +34,12 @@ def gear(p):
         for d,r in((-14,900),(14,900),(18,700),(27,700)): a=math.radians(k*45+d); pts.append((1024+r*math.cos(a),960+r*math.sin(a)))
     poly(p,pts); poly(p,circ(1024,960,330),True)
 def check(p): line(p,(260,1000),(760,500),(1788,1528),w=150)
-def close(p): stroke(p,(300,300),(1748,1748),110); stroke(p,(300,1748),(1748,300),110)
-def minimize(p): rect(p,256,969,1792,1079)
-def maximize(p): box(p,256,256,1792,1792,110)
-def restore(p): box(p,256,256,1480,1480,110); rect(p,568,1682,1792,1792); rect(p,1682,568,1792,1792); rect(p,568,1480,678,1792); rect(p,1480,568,1792,678)
+def cancel(p): stroke(p,(333,333),(1715,1715),127); stroke(p,(333,1715),(1715,333),127)
+# The title bar's marks fill the whole square with lines a tenth of it wide, so in the size title bars use (10) each line is one whole pixel.
+def close(p): stroke(p,(145,145),(1903,1903),205); stroke(p,(145,1903),(1903,145),205)
+def minimize(p): rect(p,0,1024,2048,1229)
+def maximize(p): box(p,0,0,2048,2048,205)
+def restore(p): box(p,0,0,1638,1638,205); rect(p,410,1843,2048,2048); rect(p,1843,410,2048,1843); rect(p,410,1638,615,1843); rect(p,1638,410,1843,615)
 def history(p): arc(p,1060,1000,800,-150,150); line(p,(1060,1480),(1060,960),(1440,960)); line(p,(130,1480),(368,1400),(440,1640))
 def importing(p): stroke(p,(1024,1900),(1024,800)); line(p,(600,1180),(1024,760),(1448,1180)); rect(p,192,192,320,900); rect(p,1728,192,1856,900); rect(p,192,192,1856,320)
 def chart(p): rect(p,192,192,320,1856); rect(p,192,192,1856,320); line(p,(480,700),(860,1180),(1220,860),(1740,1560))
@@ -89,7 +91,7 @@ def openlocal(p): line(p,(330,1000),(330,1856),(1650,1856),(1650,700)); line(p,(
 def openfile(p): line(p,(1180,192),(300,192),(300,1856),(1150,1856),(1640,1366),(1640,960)); line(p,(1150,1856),(1150,1366),(1640,1366),w=110); arrowin(p,1660)
 def repeat(p): arc(p,760,1024,700,95,235); line(p,(740,1660),(1500,1660)); arc(p,1288,1024,700,-85,55); line(p,(1308,388),(548,388)); line(p,(1230,1930),(1520,1660),(1230,1390),w=120); line(p,(818,658),(528,388),(818,118),w=120)
 def stopwatch(p): ring(p,1024,900,800); line(p,(1024,1340),(1024,840),(1340,840)); rect(p,700,1840,1348,1960); rect(p,964,1660,1084,1880); stroke(p,(1540,1500),(1760,1720),120)
-G={0xE70D:down,0xE711:close,0xE712:more,0xE72E:lock,0xE785:lambda p:lock(p,True),0xE734:star,0xE7C3:sheet,0xE7EF:admin,0xE7FB:wide,0xE823:clock,0xE838:opened,0xE8A1:preview,0xE8BF:day,0xE8C0:week,0xE8D1:today,
+G={0xE70D:down,0xE711:cancel,0xE712:more,0xE72E:lock,0xE785:lambda p:lock(p,True),0xE734:star,0xE7C3:sheet,0xE7EF:admin,0xE7FB:wide,0xE823:clock,0xE838:opened,0xE8A1:preview,0xE8BF:day,0xE8C0:week,0xE8D1:today,
  0xE8A4:lambda p:lines(p,[(448,1640),(960,1230),(1440,820),(448,410)]),0xE8BC:lambda p:lines(p,[(448,1700),(448,1330),(448,700),(448,330)]),0xE8D7:key,0xE8DA:openlocal,0xE8E5:openfile,0xE8EE:repeat,0xE916:stopwatch,0xE97E:lambda p:letter(p,380,200,1288,130),0xE71C:funnel,0xE707:pin,0xE896:export,0xE701:wifi,0xE839:ether,0xE713:gear,0xE73E:check,0xE76B:left,0xE76C:right,0xE8BB:close,0xE921:minimize,0xE922:maximize,0xE923:restore,
  0xE81C:history,0xE8B5:importing,0xE9D2:chart,0xF2B7:language,0xE790:palette,0xE74A:up_,0xE74B:down_,0xE756:prompt,0xE772:devices,0xE9D9:pulse,0xE8FD:listing,0xE90C:lambda p:dock(p,128),0xE90D:lambda p:dock(p,1360),
  0xE80F:home,0xE821:office,0xE719:shop,0xE7BE:school,0xE968:network,0xE753:cloud,0xE710:add,0xE774:globe}
@@ -144,7 +146,7 @@ def tiles9(p): [box(p,x,y,x+440,y+440,100) for x in(180,804,1428) for y in(180,8
 def layers(p):
     poly(p,[(1024,1860),(1920,1400),(1024,940),(128,1400)]); poly(p,[(1024,1720),(1640,1400),(1024,1080),(408,1400)],True)
     for y in(1040,680): line(p,(170,y),(1024,y-440),(1878,y),w=110)
-def eraser(p): close(p)
+def clear(p): stroke(p,(109,109),(1939,1939),127); stroke(p,(109,1939),(1939,109),127)
 def page(p): poly(p,[(384,1888),(1230,1888),(1664,1454),(1664,160),(384,160)]); poly(p,[(504,1768),(1130,1768),(1130,1354),(1544,1354),(1544,280),(504,280)],True); rect(p,680,960,1368,1060); rect(p,680,640,1368,740)
 def newwin(p): line(p,(900,1600),(256,1600),(256,192),(1664,192),(1664,860)); line(p,(1180,1840),(1840,1840),(1840,1180)); stroke(p,(860,860),(1780,1780))
 def columns(p): box(p,160,256,1888,1792); rect(p,680,256,780,1792); rect(p,1268,256,1368,1792); rect(p,160,1380,1888,1480)
@@ -189,7 +191,7 @@ def ringnodes(p): ring(p,1024,1024,640,90); [poly(p,circ(1024+640*math.cos(math.
 def apple(p): poly(p,circ(760,900,560,60,300)+circ(1288,900,560,-120,120)); poly(p,[(1040,1500),(1080,1760),(1340,1900),(1300,1640)])
 G2={0xE12B:globe,0xE700:menu3,0xE704:tower,0xE70B:note,0xE70E:chevup,0xE70F:pencil,0xE714:video,0xE718:pinned,0xE71A:square,0xE71B:link,0xE71E:zoomin,0xE721:lens,0xE72A:fwd,0xE72B:back,0xE72C:refresh,0xE737:tabs,0xE738:minus,
  0xE73A:checks,0xE743:resize,0xE749:printer,0xE74D:bin_,0xE74E:save,0xE77A:lambda p:pinned(p,True),0xE77B:person,0xE77F:paste,0xE786:play,0xE787:calendar,0xE799:grow,0xE7A7:sCurve,0xE7AD:rotate,0xE7B3:lambda p:(eye(p),poly(p,circ(1024,1024,170),True)),0xE7C2:move,0xE7E8:power,
- 0xE7F4:monitor,0xE7F8:tv,0xE80A:tiles9,0xE81E:layers,0xE890:lambda p:eye(p),0xE894:eraser,0xE8A5:page,0xE8A7:newwin,0xE8A9:columns,0xE8AC:rename,0xE8B2:film,0xE8B3:selectall,0xE8B7:folder,0xE8C6:cut,0xE8C8:copy,0xE8CB:sort,0xE8CE:nas,
+ 0xE7F4:monitor,0xE7F8:tv,0xE80A:tiles9,0xE81E:layers,0xE890:lambda p:eye(p),0xE894:clear,0xE8A5:page,0xE8A7:newwin,0xE8A9:columns,0xE8AC:rename,0xE8B2:film,0xE8B3:selectall,0xE8B7:folder,0xE8C6:cut,0xE8C8:copy,0xE8CB:sort,0xE8CE:nas,
  0xE8D2:font,0xE8E9:fontsize,0xE8EA:phone,0xE8EC:tag,0xE8F1:library,0xE8F4:newfolder,0xE902:group,0xE90E:lambda p:(box(p,128,320,1920,1728),rect(p,128,320,1920,880)),0xE91B:picture,0xE943:code,0xE946:info,0xE95A:radial,0xE965:router,
  0xE977:desktop,0xE9A6:width,0xE9A9:chip,0xE9CE:unknown,0xE9F9:report,0xEA18:shield,0xEA3B:dot,0xEB9F:picture,0xECA5:tilesbig,0xED1A:hidden,0xEDA2:server,0xEDE1:export,0xF003:tree,0xF0E2:grid4,0xF16A:ringnodes}
 G.update(G2)
