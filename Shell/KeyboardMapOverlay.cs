@@ -26,7 +26,7 @@ namespace KillerPDF.Shell
         private TextBlock? _kbHoverAct;   // caption of the key under the mouse (marquee restart on layer switch)
         private string? _kbHoverId;
         private readonly Dictionary<string, (Border Cap, TextBlock Act, Rectangle Bar)> _kbKeys = [];
-        private readonly Dictionary<KbLayer, Button> _kbLayerBtns = [];
+        private readonly Dictionary<KbLayer, System.Windows.Controls.Primitives.ToggleButton> _kbLayerBtns = [];
 
         private const string KsViewSetting = "ShortcutView";   // "list" (default) | "keyboard"
 
@@ -168,17 +168,12 @@ namespace KillerPDF.Shell
             var layerRow = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
             foreach (var layer in KbLayerButtons)
             {
-                // Use the shared command-button factory. In 98SE this supplies the raised two-tone
-                // face and inverted pressed bevel; the old hand-built flat template bypassed it.
-                var b = UiKit.Make(KbLayerCaption(layer), accent: false);
-                b.SetResourceReference(FontFamilyProperty, "UiFont");
-                b.FontSize = 11;
-                b.Padding = new Thickness(10, 4, 10, 4);
-                b.Margin = new Thickness(0, 0, 8, 0);
-                b.BorderThickness = new Thickness(1);
-                b.FocusVisualStyle = null;
-                b.SetResourceReference(ForegroundProperty, "MutedTextBrush");
-                b.SetResourceReference(BorderBrushProperty, "CardBorderBrush");
+                // The kit's gray button that stays on or off, with 98SE's raised and sunken edge.
+                var b = new System.Windows.Controls.Primitives.ToggleButton
+                {
+                    Content = KbLayerCaption(layer), FontSize = 11, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 8, 0),
+                };
+                b.SetResourceReference(StyleProperty, "SurfaceToggle");
                 var l = layer;
                 b.Click += (_, _2) => SetKbLayer(l);
                 _kbLayerBtns[layer] = b;
@@ -385,11 +380,7 @@ namespace KillerPDF.Shell
                 if (_kbKeys.TryGetValue(m, out var vis))
                     vis.Cap.SetResourceReference(Border.BorderBrushProperty,
                         System.Array.IndexOf(KbLayerMods[layer], m) >= 0 ? "PrimaryBrush" : "CardBorderBrush");
-            foreach (var kv in _kbLayerBtns)
-            {
-                kv.Value.SetResourceReference(ForegroundProperty, kv.Key == layer ? "PrimaryBrush" : "MutedTextBrush");
-                kv.Value.SetResourceReference(BorderBrushProperty, kv.Key == layer ? "PrimaryBrush" : "CardBorderBrush");
-            }
+            foreach (var kv in _kbLayerBtns) kv.Value.IsChecked = kv.Key == layer;
             // Layer changed while a key is hovered (holding Ctrl / Shift / Alt): restart that key's
             // marquee for its NEW caption - MouseEnter alone never re-fires. Deferred one layout
             // pass so the caption text and size reflect the new layer before measuring.
