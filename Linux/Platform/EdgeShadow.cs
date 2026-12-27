@@ -12,10 +12,10 @@ public sealed class EdgeShadow : AvaloniaObject
     static EdgeShadow() => FromProperty.Changed.AddClassHandler<Border>((border, e) =>
     {
         if (e.NewValue is not Avalonia.Media.DropShadowEffectBase shadow) { border.BoxShadow = default; return; }
-        // WPF turns Direction the other way: 270 falls down the screen.
+        // Both kinds count down the screen: a Direction of 270 gives an OffsetY above zero.
         var (x, y) = shadow switch
         {
-            Avalonia.Media.DropShadowDirectionEffect d => (d.OffsetX, -d.OffsetY),
+            Avalonia.Media.DropShadowDirectionEffect d => (d.OffsetX, d.OffsetY),
             Avalonia.Media.DropShadowEffect d => (d.OffsetX, d.OffsetY),
             _ => (0d, 0d),
         };

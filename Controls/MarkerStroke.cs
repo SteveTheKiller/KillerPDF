@@ -62,11 +62,12 @@ internal static class MarkerStroke
     private const double TitleSize = 22.52, Inset = 8;
 
     /// <summary>How far a wordmark's stroke reaches back under the word before it, and past its own end.</summary>
-    internal static double WordBack(double size) => size * .82;
+    internal static double WordBack(double size) => size * .38;
     internal static double WordPast(double size) => size * .4;
 
-    /// <summary>The stroke of a wordmark, from the left edge of its marked word: the same at every size. Its streaks run
-    /// back under the last letters of the word before it, and its right end stays clear of what follows.</summary>
+    /// <summary>The stroke of a wordmark, from the left edge of its marked word: the same at every size. The solid ink begins
+    /// at that edge. Only a few thin strands run back under the last letter of the word before it, so that letter stays easy
+    /// to read. The right end stays clear of what follows.</summary>
     internal static List<double[]> Wordmark(double wide, double high, double size, string key)
     {
         double k = size / TitleSize, back = WordBack(TitleSize);
@@ -89,7 +90,7 @@ internal static class MarkerStroke
         bool stray = h >= 18;
         double top = stray ? Math.Max(1.6, h * (.095 + .035 * fray)) : .6;
         bool word = back > 0;
-        double left = word ? back - 2 : 3 + h * (.3 + .15 * fray), right = word ? WordPast(TitleSize) - 1.5 : (4 + h * (.55 + .32 * fray)) * 1.15, tilt = v[6] * Math.Min(h * .1, w * .02);
+        double left = word ? back : 3 + h * (.3 + .15 * fray), right = word ? WordPast(TitleSize) - 1.5 : (4 + h * (.55 + .32 * fray)) * 1.15, tilt = v[6] * Math.Min(h * .1, w * .02);
         if (close) { left = 7; right = 8; }
         void Add(params double[] p)
         {
@@ -126,6 +127,13 @@ internal static class MarkerStroke
                 if (word) e = shape == 5 && i != lone ? U(.35, .8) : Within(e, .3, 1);
                 // The left end is drawn the other way round, so both ends turn like the body and overlaps never cut a hole.
                 double y = top + step * (i + .5), tip = root + sign * longest * e, half = step * .53 * sign, end = step * (.3 - .05 * fray) * sign, neck = root + sign * longest * Math.Min(.12, e * .5);
+                if (word && a == 0)
+                {
+                    // Every other strand is only a tooth of the ink's edge. The rest are thin from the start, with clear gaps.
+                    if (shape == 5 ? i != lone && i % 2 == odd : i % 2 == odd) { Add(root + 1, y + step * .5, root - 1.2, y, root + 1, y - step * .5); continue; }
+                    Add(root + 1, y + step * .5, root - 1.4, y + .55, tip, y + .3, tip, y - .3, root - 1.4, y - .55, root + 1, y - step * .5);
+                    continue;
+                }
                 Add(root - sign, y - half, neck, y - half, tip - sign, y - end, tip, y, tip - sign, y + end, neck, y + half, root - sign, y + half);
             }
         }

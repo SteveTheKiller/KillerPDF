@@ -262,7 +262,8 @@ namespace KillerFamily.Theming
 
     /// <summary>
     /// A stroke that lies behind something else, for a title whose own box is measured, such as a tab's. It is as wide as
-    /// the space it is given, and its margin says how far it reaches past the words.
+    /// the title that comes after it in the same panel, at most as wide as its space, and its margin says how far it
+    /// reaches past the words.
     /// </summary>
     public sealed class MarkerBack : FrameworkElement
     {
@@ -280,12 +281,21 @@ namespace KillerFamily.Theming
             SetResourceReference(InkProperty, "MarkerBrush");
         }
 
+        /// <summary>A short name in a wide tab gets a short stroke. The four units are room for the right end's strands.</summary>
+        private double Wide()
+        {
+            if (!(VisualTreeHelper.GetParent(this) is Panel panel)) return ActualWidth;
+            int next = panel.Children.IndexOf(this) + 1;
+            return next == 0 || next >= panel.Children.Count ? ActualWidth
+                : Math.Min(ActualWidth, Math.Max(24, panel.Children[next].DesiredSize.Width - Margin.Left - Margin.Right + 4));
+        }
+
         protected override void OnRender(DrawingContext context)
         {
             if (SystemParameters.HighContrast || !(Ink is SolidColorBrush ink) || ActualWidth < 24 || string.IsNullOrEmpty(Words)) return;
             var pieces = new StreamGeometry { FillRule = FillRule.Nonzero };
             using (var pen = pieces.Open())
-                foreach (double[] p in MarkerStroke.Behind(ActualWidth, ActualHeight, Words))
+                foreach (double[] p in MarkerStroke.Behind(Wide(), ActualHeight, Words))
                 {
                     pen.BeginFigure(new Point(p[0], p[1]), true, true);
                     for (int k = 2; k < p.Length; k += 2) pen.LineTo(new Point(p[k], p[k + 1]), false, false);

@@ -259,6 +259,16 @@ public sealed class MarkerBack : Avalonia.Controls.Control
         Bind(InkProperty, this.GetResourceObservable("MarkerBrush"));
     }
 
+    /// <summary>As wide as the title that comes after it in the same panel, at most as wide as its space, so a short name in
+    /// a wide tab gets a short stroke. The four units are room for the right end's strands.</summary>
+    private double Wide()
+    {
+        if (this.GetVisualParent() is not Avalonia.Controls.Panel panel) return Bounds.Width;
+        int next = panel.Children.IndexOf(this) + 1;
+        return next == 0 || next >= panel.Children.Count ? Bounds.Width
+            : Math.Min(Bounds.Width, Math.Max(24, panel.Children[next].DesiredSize.Width - Margin.Left - Margin.Right + 4));
+    }
+
     public override void Render(Avalonia.Media.DrawingContext context)
     {
         if (System.Windows.SystemParameters.HighContrast || Ink is not Avalonia.Media.ISolidColorBrush ink || Bounds.Width < 24 || Words is not { Length: > 0 } words) return;
@@ -266,7 +276,7 @@ public sealed class MarkerBack : Avalonia.Controls.Control
         using (var pen = pieces.Open())
         {
             pen.SetFillRule(Avalonia.Media.FillRule.NonZero);
-            foreach (double[] p in MarkerStroke.Behind(Bounds.Width, Bounds.Height, words))
+            foreach (double[] p in MarkerStroke.Behind(Wide(), Bounds.Height, words))
             {
                 pen.BeginFigure(new Avalonia.Point(p[0], p[1]), true);
                 for (int k = 2; k < p.Length; k += 2) pen.LineTo(new Avalonia.Point(p[k], p[k + 1]));
