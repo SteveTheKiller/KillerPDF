@@ -314,7 +314,20 @@ def ticked(p): box(p,0,0,2048,2048); line(p,(430,858),(768,520),(1605,1357))
 def spanner(p):
     for a,b in((60,193),(257,390)): arc(p,1472,1472,576,a,b)
     arc(p,338,338,334,135,315); stroke(p,(170,552),(950,1332)); stroke(p,(552,170),(1332,950)); line(p,(1690,1874),(1352,1536),(1536,1352),(1874,1690))
-G.update({0xE77B:person1,0xECA5:tilewall,0xE90A:quoted,0xE73A:ticked,0xE902:people3,0xE90F:spanner})
+def nocolor(p):
+    arc(p,1024,1024,1024,-7,180); arc(p,256,1024,256,180,296); arc(p,640,640,384,-26,116); arc(p,1024,256,256,154,290)
+    poly(p,[(366,793),(530,871),(475,987),(311,908)]); poly(p,[(986,474),(908,311),(793,366),(871,530)])   # the lines that touch both arcs
+    for x,y in((512,1280),(896,1536),(1408,1408)): poly(p,circ(x,y,128))
+    ring(p,1600,448,448); stroke(p,(1380,668),(1820,228))
+def wholeview(p):
+    box(p,0,256,2048,1792)
+    for x,y,s,t in((320,1472,1,-1),(1728,1472,-1,-1),(320,576,1,1),(1728,576,-1,1)): line(p,(x+256*s,y),(x,y),(x,y+256*t))
+def tabfolder(p):
+    poly(p,circ(128,1664,128,180,90,12)+circ(608,1560,232,90,46.4,8)+circ(928,1896,232,226.4,270,8)+circ(1920,1536,128,90,0,12)+[(2048,256),(0,256)])
+    poly(p,[(128,1664)]+circ(608,1487.5,176.5,90,39.6,8)+circ(608,1712.5,176.5,-39.6,-90,8)+[(128,1536)],True)
+    poly(p,[(128,1408)]+circ(608,1640,232,270,313.6,8)+circ(928,1304,232,133.6,90,8)+[(1920,1536),(1920,384),(128,384)],True)
+def leave(p): line(p,(1088,192),(192,192),(192,1984),(1088,1984)); stroke(p,(704,1088),(1780,1088)); line(p,(1408,1536),(1855,1088),(1408,640),w=113)
+G.update({0xE77B:person1,0xECA5:tilewall,0xE90A:quoted,0xE73A:ticked,0xE902:people3,0xE90F:spanner,0xF570:nocolor,0xE9A6:wholeview,0xF12B:tabfolder,0xF3B1:leave})
 fb=FontBuilder(U,isTTF=True); order=['.notdef']+['u%X'%c for c in G]; fb.setupGlyphOrder(order); fb.setupCharacterMap({c:'u%X'%c for c in G})
 gl={'.notdef':TTGlyphPen(None).glyph()}
 for c,f in G.items(): p=TTGlyphPen(None); f(p); gl['u%X'%c]=p.glyph()
