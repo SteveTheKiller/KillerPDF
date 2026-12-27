@@ -58,6 +58,24 @@ namespace KillerFamily.Controls
         FlipVertical,
         /// <summary>Settings of something that is kept over time: the Settings gear with the History icon's hands in its middle.</summary>
         GearClock,
+        /// <summary>A numbered list, or line numbers: two lines that begin with a 1 and a 2.</summary>
+        NumberedLines,
+        /// <summary>A line that bends: an arc with a handle at both ends.</summary>
+        ArcLine,
+        /// <summary>Half a turn: a page whose letter stands on its head.</summary>
+        UpsideDown,
+        /// <summary>As wide as what is in it: an arrow both ways between two edges.</summary>
+        FitWidth,
+        /// <summary>Record: a red dot in a ring. The ring has the glyph's color, and the dot stays red in every theme.</summary>
+        RecordDot,
+        /// <summary>A map of blocks told apart by color: one filled, one half filled, and one empty.</summary>
+        MapBlocks,
+        /// <summary>Trust taken back: the Trust shield with a line through it.</summary>
+        ShieldOff,
+        /// <summary>Spelling: the letters abc over a check mark. The icon font of Windows 10 before version 2004 has none.</summary>
+        Spelling,
+        /// <summary>The PC's power: a mains plug with its cord.</summary>
+        Plug,
     }
 
     /// <summary>One chip or segment on a card row. On is its current state.</summary>
@@ -103,10 +121,11 @@ namespace KillerFamily.Controls
         private readonly IconDrawing _drawing;
         private (double X, double Y, double Unit) _drawn;
 
-        public DrawnIcon(IconDrawing drawing)
+        /// <param name="size">How wide and high it is, like a glyph's font size.</param>
+        public DrawnIcon(IconDrawing drawing, double size = 16)
         {
             _drawing = drawing;
-            Width = Height = 16;
+            Width = Height = size;
             IsHitTestVisible = false;
             // A mirrored card would turn the picture and its mirror image around.
             FlowDirection = FlowDirection.LeftToRight;
@@ -141,7 +160,8 @@ namespace KillerFamily.Controls
         protected override void OnRender(DrawingContext drawingContext)
         {
             _drawn = At();
-            var (x, y, unit) = _drawn;
+            var (x, y, pixels) = _drawn;
+            double unit = pixels * Width / 16;   // a sixteenth of the icon, in the screen's pixels
             if (_drawing == IconDrawing.None || BorderBrush is not { } ink || !(unit > 0)) return;
             int Whole(double units) => Math.Max(1, (int)Math.Floor(units * unit + 0.501));
             // At 100% a half is 6 by 11 and stands 1 from the mirror, which is 1 thick and 2 longer than it at both ends.
@@ -151,16 +171,23 @@ namespace KillerFamily.Controls
             bool down = _drawing == IconDrawing.FlipVertical;
             if (down) (left, top) = (Math.Round(x) + (box - tall) / 2, Math.Round(y) + (box - along) / 2);
             // Along is the way across the mirror. Turned on its side the whole picture is the other one.
-            Point Px(double a, double b) => new((left + (down ? b : a) - x) / unit, (top + (down ? a : b) - y) / unit);
+            Point Px(double a, double b) => new((left + (down ? b : a) - x) / pixels, (top + (down ? a : b) - y) / pixels);
 
-            var shape = new StreamGeometry();
+            // Tinted is a second part, for another color or for lines that overlap the first.
+            StreamGeometry shape = new(), tinted = new();
+            using (var others = tinted.Open())
             using (var figures = shape.Open())
             {
+                var into = figures;
                 void Figure(params Point[] corners)
                 {
-                    figures.BeginFigure(corners[0], true, true);
-                    foreach (var corner in corners.Skip(1)) figures.LineTo(corner, false, false);
+                    into.BeginFigure(corners[0], true, true);
+                    foreach (var corner in corners.Skip(1)) into.LineTo(corner, false, false);
                 }
+                // A place in the icon's box, in pixels from its corner, and a rectangle there.
+                Point At(double across, double under) => new((Math.Round(x) + across - x) / pixels, (Math.Round(y) + under - y) / pixels);
+                void Block(double from, double under, double across, double tall) =>
+                    Figure(At(from, under), At(from + across, under), At(from + across, under + tall), At(from, under + tall));
                 if (_drawing == IconDrawing.GearClock)
                 {
                     // The gear is the Settings glyph's, in units of a sixteenth. Its second figure is the hole that leaves the outline.
@@ -170,14 +197,144 @@ namespace KillerFamily.Controls
                         {
                             bool atTip = i % 4 is 1 or 2;
                             double turn = (i / 4 * 45 + 22.5 + (atTip ? tipHalf : rootHalf) * (i % 4 < 2 ? -1 : 1)) * Math.PI / 180, far = (atTip ? tip : root) * unit;
-                            return new Point((middleX + far * Math.Cos(turn)) / unit, (middleY + far * Math.Sin(turn)) / unit);
+                            return new Point((middleX + far * Math.Cos(turn)) / pixels, (middleY + far * Math.Sin(turn)) / pixels);
                         })];
                     Figure(Teeth(8.1, 5.94, 11.54, 19.8));
                     Figure(Teeth(7.12, 5.07, 7.1, 14.15));
                     // One hand up and one down to the right, as in the History icon. The upright one is on whole pixels.
-                    double handX = Math.Round(x) + Whole(8) - x, handY = Math.Round(y) + Whole(8) - y, reach = 2.85 * unit, bend = 0.29 * line, side = Math.Sqrt(0.5) * line;
-                    Point At(double across, double under) => new((handX + across) / unit, (handY + under) / unit);
-                    Figure(At(-line, -Whole(4)), At(0, -Whole(4)), At(0, bend), At(reach, bend + reach), At(reach - side, bend + reach + side), At(-line, bend + Math.Sqrt(2) * line - line));
+                    double reach = 2.85 * unit, bend = 0.29 * line, side = Math.Sqrt(0.5) * line;
+                    int axis = Whole(8);
+                    Figure(At(axis - line, axis - Whole(4)), At(axis, axis - Whole(4)), At(axis, axis + bend), At(axis + reach, axis + bend + reach), At(axis + reach - side, axis + bend + reach + side),
+                        At(axis - line, axis + bend + Math.Sqrt(2) * line - line));
+                }
+                else if (_drawing == IconDrawing.NumberedLines)
+                {
+                    // The numbers are made of squares as large as a line is thick, so they are sharp at every scale.
+                    int second = Whole(8), from = Whole(6);
+                    Figure(At(line, line), At(2 * line, line), At(2 * line, 5 * line), At(3 * line, 5 * line), At(3 * line, 6 * line), At(0, 6 * line),
+                        At(0, 5 * line), At(line, 5 * line), At(line, 3 * line), At(0, 3 * line), At(0, 2 * line), At(line, 2 * line));
+                    Block(from, 3 * line, box - from, line);
+                    foreach (var (column, row, cells) in new[] { (0, 1, 2), (2, 2, 1), (1, 3, 1), (0, 4, 1), (0, 5, 3) }) Block(column * line, second + row * line, cells * line, line);
+                    Block(from, second + 3 * line, box - from, line);
+                }
+                else if (_drawing == IconDrawing.ArcLine)
+                {
+                    int end = Whole(3), under = Whole(11), peak = Whole(3);
+                    double half = box / 2.0, reach = half - (end - line) / 2;
+                    Point Bow(double degrees, double thick) => At(half + (reach - thick) * Math.Cos(degrees * Math.PI / 180), under - (under - peak - thick) * Math.Sin(degrees * Math.PI / 180));
+                    Figure([.. Enumerable.Range(0, 37).Select(i => Bow(i * 5, 0)), .. Enumerable.Range(0, 37).Select(i => Bow(180 - i * 5, line))]);
+                    Block(0, under, end, end);
+                    Block(box - end, under, end, end);
+                }
+                else if (_drawing == IconDrawing.UpsideDown)
+                {
+                    int side = Whole(2), bar = Whole(6);
+                    double half = box / 2.0, high4 = 4 * unit, low = 11.6 * unit, tip = 10.1 * unit;
+                    Block(side, 0, box - 2 * side, box);
+                    Block(side + line, line, box - 2 * (side + line), box - 2 * line);
+                    // The letter, with the hole above its bar. In is how far a leg's inner edge is from the middle at a height.
+                    double In(double at) => 2.4 * unit * (tip - at) / (tip - high4);
+                    Figure(At(half - 3.6 * unit, high4), At(half - In(high4), high4), At(half - In(bar), bar), At(half + In(bar), bar), At(half + In(high4), high4), At(half + 3.6 * unit, high4),
+                        At(half + 0.6 * unit, low), At(half - 0.6 * unit, low));
+                    Figure(At(half - In(bar + line), bar + line), At(half + In(bar + line), bar + line), At(half, tip));
+                }
+                else if (_drawing == IconDrawing.FitWidth)
+                {
+                    int end = Whole(3), head = Whole(3), from = 2 * line, half = box / 2;
+                    Block(0, end, line, box - 2 * end);
+                    Block(box - line, end, line, box - 2 * end);
+                    Figure(At(from, half), At(from + head, half - head), At(from + head, half - line), At(box - from - head, half - line), At(box - from - head, half - head),
+                        At(box - from, half), At(box - from - head, half + head), At(box - from - head, half + line), At(from + head, half + line), At(from + head, half + head));
+                }
+                else if (_drawing == IconDrawing.RecordDot)
+                {
+                    double half = box / 2.0;
+                    void Circle(double far) => Figure([.. Enumerable.Range(0, 90).Select(i => At(half + far * Math.Cos(i * Math.PI / 45), half + far * Math.Sin(i * Math.PI / 45)))]);
+                    Circle(half);
+                    Circle(half - line);
+                    into = others;
+                    Circle(5 * unit);
+                }
+                else if (_drawing == IconDrawing.ShieldOff)
+                {
+                    // The outline is that of the Trust glyph, 15 wide, and the line goes from corner to corner of the box.
+                    double wide15 = Whole(15), middle = wide15 / 2, across = wide15 / 15, root = Math.Sqrt(0.5) * line, clear = 3.2 * root;
+                    // The right half as bends of three points, counted from the middle, so many pixels inside the outline.
+                    List<(double X, double Y)> Half(int inside)
+                    {
+                        double x1 = inside / across, y1 = inside / unit;
+                        (double X, double Y)[] p = [(0, y1), (1.5 - 0.4 * x1, y1), (2.8 - 0.58 * x1, 0.84 + 0.82 * y1), (4.7 - 0.6 * x1, 2 + 0.87 * y1), (7.5 - x1, 2 + 0.98 * y1),
+                            (7.5 - x1, 4), (7.5 - x1, 6), (7.5 - x1, 11.6 - 0.7 * y1), (0, 16 - 1.18 * y1)];
+                        return [.. from bend in new[] { 0, 2, 4, 6 } from i in Enumerable.Range(0, 12) let t = i / 12.0
+                            select ((1 - t) * (1 - t) * p[bend].X + 2 * t * (1 - t) * p[bend + 1].X + t * t * p[bend + 2].X, (1 - t) * (1 - t) * p[bend].Y + 2 * t * (1 - t) * p[bend + 1].Y + t * t * p[bend + 2].Y), p[8]];
+                    }
+                    // What an outline has on one side of the line, clear of it, from end to end. Side is 1 for above it and -1 for below.
+                    List<Point> Part(int inside, int side)
+                    {
+                        var half = Half(inside);
+                        var all = half.Select(p => (X: middle + p.X * across, Y: p.Y * unit)).Concat(half.Skip(1).Take(half.Count - 2).Reverse().Select(p => (X: middle - p.X * across, Y: p.Y * unit))).ToList();
+                        double Over((double X, double Y) p) => side * (p.X - p.Y) - clear;
+                        List<Point> kept = [];
+                        int start = Enumerable.Range(0, all.Count).First(i => Over(all[i]) < 0 && Over(all[(i + 1) % all.Count]) >= 0);
+                        for (int i = start; i < start + all.Count; i++)
+                        {
+                            var (from, to) = (all[i % all.Count], all[(i + 1) % all.Count]);
+                            double a = Over(from), b = Over(to);
+                            if (a >= 0) kept.Add(At(from.X, from.Y));
+                            if (a >= 0 != b >= 0) kept.Add(At(from.X + (to.X - from.X) * a / (a - b), from.Y + (to.Y - from.Y) * a / (a - b)));
+                        }
+                        return kept;
+                    }
+                    foreach (int side in new[] { 1, -1 }) Figure([.. Part(0, side), .. Enumerable.Reverse(Part(line, side))]);
+                    double first = 0.5 * unit, last = 15.5 * unit;
+                    Figure(At(first, first), At(first + root, first), At(last, last - root), At(last, last), At(last - root, last), At(first, first + root));
+                }
+                else if (_drawing == IconDrawing.Spelling)
+                {
+                    int wide4 = Whole(4), low = Whole(7), mean = Whole(2);
+                    double ry = (low - mean) / 2.0, rx = wide4 / 2.0;
+                    // A bowl from one angle to another, as thick as a stem.
+                    void Bowl(int from, double begin, double end)
+                    {
+                        Point On(double turn, double thick) => At(from + rx + (rx - thick) * Math.Cos(turn * Math.PI / 180), mean + ry + (ry - thick) * Math.Sin(turn * Math.PI / 180));
+                        Figure([.. Enumerable.Range(0, 37).Select(i => On(begin + (end - begin) * i / 36, 0)), .. Enumerable.Range(0, 37).Select(i => On(end + (begin - end) * i / 36, line))]);
+                    }
+                    Bowl(Whole(1), 0, 360);
+                    Bowl(Whole(6), 0, 360);
+                    Bowl(Whole(11), 45, 315);
+                    double root = Math.Sqrt(0.5) * line, turnX = 7 * unit, turnY = 15.2 * unit, heel = 3.7 * unit, tip = 6.2 * unit;
+                    Figure(At(turnX - heel, turnY - heel), At(turnX, turnY), At(turnX + tip, turnY - tip), At(turnX + tip - root, turnY - tip - root), At(turnX, turnY - 2 * root), At(turnX - heel + root, turnY - heel - root));
+                    // The stems overlap the bowls, so they are a shape of their own.
+                    into = others;
+                    Block(Whole(1) + wide4 - line, mean, line, low - mean);
+                    Block(Whole(6), 0, line, low);
+                }
+                else if (_drawing == IconDrawing.Plug)
+                {
+                    // Everything is counted from the cord, so both sides are the same at every scale.
+                    int cord = Whole(7), prong = Whole(3), side = Whole(5), neck = Whole(4), bend = Whole(7), foot = Whole(12);
+                    double centerX = cord + line / 2.0, far = side + line / 2.0;
+                    // The body: straight sides under a flat top, round at the foot.
+                    void Body(double inside) => Figure([At(centerX - far + inside, neck + inside), At(centerX + far - inside, neck + inside),
+                        .. Enumerable.Range(0, 37).Select(i => i * Math.PI / 36).Select(turn => At(centerX + (far - inside) * Math.Cos(turn), bend + (foot + line - inside - bend) * Math.Sin(turn)))]);
+                    Body(0);
+                    Body(line);
+                    Block(cord - prong, 0, line, neck);
+                    Block(cord + prong, 0, line, neck);
+                    into = others;
+                    Block(cord, foot, line, box - foot);
+                }
+                else if (_drawing == IconDrawing.MapBlocks)
+                {
+                    int edge = Whole(1), foot = box - edge, wall = Whole(8), floor = Whole(7), inset = 2 * line;
+                    Block(0, edge, box, foot - edge);
+                    Block(line, edge + line, wall - line, foot - edge - 2 * line);
+                    Block(wall + line, edge + line, box - wall - 2 * line, floor - edge - line);
+                    Block(wall + line, floor + line, box - wall - 2 * line, foot - floor - 2 * line);
+                    // Each block has as much room around it as a line is thick.
+                    Block(inset, edge + inset, wall - inset - line, foot - edge - 2 * inset);
+                    into = others;
+                    Block(wall + inset, edge + inset, box - wall - 2 * inset, floor - edge - inset - line);
                 }
                 else
                 {
@@ -195,10 +352,25 @@ namespace KillerFamily.Controls
             drawingContext.PushGuidelineSet(NoGuides);
 #endif
             drawingContext.DrawGeometry(ink, null, shape);
+            if (_drawing == IconDrawing.RecordDot)
+            {
+                // Where words are pale the ground is dark, so the red is a bright one. White on a dark hover color is pale too.
+                bool pale = Pale(TryFindResource("TextBrush")) || Pale(ink);
+                drawingContext.DrawGeometry(new SolidColorBrush(pale ? Color.FromRgb(0xFF, 0x3B, 0x30) : Color.FromRgb(0xD4, 0, 0)), null, tinted);
+            }
+            else if (_drawing is IconDrawing.Spelling or IconDrawing.Plug) drawingContext.DrawGeometry(ink, null, tinted);
+            else if (_drawing == IconDrawing.MapBlocks)
+            {
+                drawingContext.PushOpacity(0.43);
+                drawingContext.DrawGeometry(ink, null, tinted);
+                drawingContext.Pop();
+            }
 #if NET48 || WINDOWS
             drawingContext.Pop();
 #endif
         }
+
+        private static bool Pale(object? brush) => brush is SolidColorBrush { Color: var c } && 0.299 * c.R + 0.587 * c.G + 0.114 * c.B > 150;
 
 #if NET48 || WINDOWS
         private static readonly GuidelineSet NoGuides = (GuidelineSet)new GuidelineSet().GetAsFrozen();
@@ -915,10 +1087,21 @@ namespace KillerFamily.Controls
 
             void ResetLayout() { order.Clear(); order.AddRange(defaultOrder); Persist(); Rebuild(); }
 
+            // What was saved when the pencil opened editing. Every move is saved as it is made, so Esc puts this back.
+            string? savedBefore = null;
+            void CancelEditing()
+            {
+                order.Clear();
+                order.AddRange(LoadOrder(savedBefore));
+                edit.Save(savedBefore);
+                SetEditing(false);
+            }
+
             void SetEditing(bool on, bool animate = true)
             {
                 EndDrag();
                 SetCursor(null);
+                if (on && !editing) savedBefore = edit.Load();
                 // Another grid on the card that is being edited ends first, since the card has one edit flag.
                 if (on)
                     foreach (var other in grids.Where(g => g.Key != edit.Key).Select(g => g.Value).ToList())
@@ -927,7 +1110,7 @@ namespace KillerFamily.Controls
                 card.SetValue(IsEditingProperty, on);
                 card.StaysOpen = true;
                 lingering = !on;
-                // The pencil opens editing; while editing it steps aside and the drawer's X is the one way out.
+                // The pencil opens editing; while editing it steps aside, and the drawer's X or Esc is the way out.
                 pencil.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
                 HotDone(false);
                 Rebuild();
@@ -1369,8 +1552,17 @@ namespace KillerFamily.Controls
                         Aim(Ring()[0]);
                         e.Handled = true;
                     }
+                    // Editing leaves the card open until the next click, and WPF's own Esc stops at such a card.
+                    else if (e.Key == Key.Escape && lingering)
+                    {
+                        lingering = false;
+                        card.StaysOpen = false;
+                        card.IsOpen = false;
+                        e.Handled = true;
+                    }
                     return;
                 }
+                if (e.Key == Key.Escape) { CancelEditing(); FocusOn(pencil); e.Handled = true; return; }
                 if (e.Key == Key.Tab) { Step((Keyboard.Modifiers & ModifierKeys.Shift) != 0); e.Handled = true; return; }
                 // On a card tile the root's handler moves it; here only the drawer's spots, where the cursor is.
                 if (e.Key is not (Key.Enter or Key.Space) || cursor is null) return;
