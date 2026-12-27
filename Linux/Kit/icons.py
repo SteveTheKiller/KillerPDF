@@ -300,6 +300,18 @@ def spelling(p):
     ring(p,390,1430,240,100); stroke(p,(600,1240),(600,1630),100); stroke(p,(860,1240),(860,1940),100); ring(p,1070,1430,240,100); arc(p,1660,1430,240,50,310,100); line(p,(560,600),(960,200),(1660,900),w=140)
 G.update({0xE1D0:calc,0xE720:mic,0xE723:clip,0xE751:enter,0xE75C:eraser,0xE767:lambda p:speaker(p,3),0xE773:searchall,0xE783:wrong,0xE7BA:warning,0xE81D:target,0xE895:sync,0xE89A:facing,
  0xE8A0:paneopen,0xE8D3:lettercolor,0xE8DB:italic,0xE8DD:bold,0xE929:handwriting,0xE993:lambda p:speaker(p,1),0xE995:lambda p:speaker(p,3),0xEA37:lambda p:bars3(p,(1500,1792,1150)),0xEDE0:strike,0xF87B:spelling})
+# Icons that show the same picture as Windows' own, at its size (tests/Test-LinuxIconShapes.py).
+def person1(p): ring(p,1024,1408,640); arc(p,1024,0,896,0,180)
+def people3(p):
+    ring(p,1024,1024,384); arc(p,1024,256,512,0,180)
+    for x,a,b in((384,12,180),(1664,0,168)): ring(p,x,1536,256); arc(p,x,1024,384,a,b)
+def tilewall(p):
+    for x0,y0,x1,y1 in((0,1152,1280,1792),(1408,1152,2048,1792),(0,384,640,1024),(768,384,2048,1024)): box(p,x0,y0,x1,y1)
+def quoted(p):
+    poly(p,[(0,1920),(2048,1920),(2048,512),(741,512),(256,27),(256,512),(0,512)]); poly(p,[(128,1792),(1920,1792),(1920,640),(688,640),(384,336),(384,640),(128,640)],True)
+    for x in(640,1152): poly(p,[(x,1408),(x+256,1408)]+circ(x+128,1152,128,0,-90,12)+[(x+128,1152),(x,1152)])
+def ticked(p): box(p,0,0,2048,2048); line(p,(430,858),(768,520),(1605,1357))
+G.update({0xE77B:person1,0xECA5:tilewall,0xE90A:quoted,0xE73A:ticked,0xE902:people3})
 fb=FontBuilder(U,isTTF=True); order=['.notdef']+['u%X'%c for c in G]; fb.setupGlyphOrder(order); fb.setupCharacterMap({c:'u%X'%c for c in G})
 gl={'.notdef':TTGlyphPen(None).glyph()}
 for c,f in G.items(): p=TTGlyphPen(None); f(p); gl['u%X'%c]=p.glyph()
