@@ -75,7 +75,7 @@ namespace KillerPDF.Controls
                 {
                     if (!from.TryGetValue(item, out var was))
                     {
-                        if (fresh.Contains(item)) Appear(tab);
+                        if (fresh.Contains(item)) Appear(strip, item, tab);
                         continue;
                     }
                     if (Anim.Travel <= 0) continue;
@@ -118,9 +118,7 @@ namespace KillerPDF.Controls
                 {
                     // Also for a tab that is gone, as a list can use it again for another item.
                     tab.BeginAnimation(UIElement.OpacityProperty, null);
-#if !NET48 && !WINDOWS
-                    tab.ClearValue(UIElement.OpacityProperty);   // there the fade's last value stays on the tab
-#endif
+                    tab.ClearValue(UIElement.OpacityProperty);   // Linux keeps the fade's last value, and a tab closed as it opened is still unseen
                     tab.IsHitTestVisible = clickable;
                 }
             };
@@ -150,9 +148,25 @@ namespace KillerPDF.Controls
         }
 
         // A new tab fades in where it is. The fade lets go of the opacity when it ends, as closing and dragging set it too.
-        private static void Appear(UIElement tab)
-            => tab.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Anim.Length())
-            { FillBehavior = FillBehavior.Stop, EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+        // The next frame lays out the tab's page as well, which can take as long as the whole fade, so the tab waits unseen
+        // until that frame is done.
+        private static void Appear(ItemsControl strip, object item, UIElement tab)
+        {
+            tab.Opacity = 0;
+            CompositionTarget.Rendering += Wait;
+            void Wait(object? sender, EventArgs e)
+            {
+                CompositionTarget.Rendering -= Wait;
+                tab.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Start));
+            }
+            void Start()
+            {
+                if (Closing.TryGetValue(strip, out var closing) && closing.Contains(item)) return;
+                tab.ClearValue(UIElement.OpacityProperty);
+                tab.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Anim.Length())
+                { FillBehavior = FillBehavior.Stop, EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+            }
+        }
 
         // Where each tab is drawn now, part-way through a glide or a drag's shift included: that is where it starts from.
         private static Dictionary<object, Point> Places(ItemsControl strip, List<(object Item, UIElement Tab)> tabs)

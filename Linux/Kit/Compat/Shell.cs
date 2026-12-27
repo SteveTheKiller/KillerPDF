@@ -537,6 +537,8 @@ public class Window : Avalonia.Controls.Window
     protected virtual void OnPreviewKeyDown(KeyEventArgs e) { }
     public Window()
     {
+        // Gray smoothing, as on Windows. Left to itself X11 colors the edges of the letters.
+        Avalonia.Media.TextOptions.SetTextRenderingMode(this, TextRenderingMode.Antialias);
         AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = e.KeyModifiers; OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
         PositionChanged += (_, _) => { KeepNormalBounds(); LocationChanged?.Invoke(this, EventArgs.Empty); };
         Opened += (_, _) => FitScreen();
@@ -611,7 +613,13 @@ public class Window : Avalonia.Controls.Window
     internal void CloseWhatHangsOnIt() { KillerFamily.Compat.ContextMenu.CloseOn(this); Popup.CloseOn(this); OpenTips.CloseOn(this); }
     /// <summary>GNOME ends the app's connection over a tooltip that outlives its window, and the app is then running but dead.</summary>
     public override void Hide() { CloseWhatHangsOnIt(); base.Hide(); }
-    static Window() { OpenTips.Watch(); KillerFamily.Windowing.CutOut.Watch(); }
+    static Window()
+    {
+        OpenTips.Watch(); KillerFamily.Windowing.CutOut.Watch();
+        // Tooltips and drop-down lists are windows of their own, which Avalonia makes. Gray smoothing for them too.
+        IsVisibleProperty.Changed.AddClassHandler<Avalonia.Controls.Primitives.PopupRoot>((root, _) =>
+            Avalonia.Media.TextOptions.SetTextRenderingMode(root, TextRenderingMode.Antialias));
+    }
     protected virtual void OnStateChanged(EventArgs e) => StateChanged?.Invoke(this, e);
     public event EventHandler? StateChanged;
     public EventHook<MouseWheelEventArgs> PreviewMouseWheel { get => ((Avalonia.Controls.Control)this).PreviewMouseWheel; set { } }
