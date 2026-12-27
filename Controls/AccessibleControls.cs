@@ -466,7 +466,43 @@ namespace KillerFamily.Accessibility
             double radius = TryFindResource("ControlCornerRadius") is CornerRadius corner ? corner.TopLeft : 0;
             // An outline inside the control sits on a smaller curve, one outside it on a larger one.
             _radius = radius <= 0 ? 0 : Math.Max(0, radius - Inset);
+            _corner = radius;
+            FindButton();
             InvalidateVisual();
+        }
+
+        private double _corner;
+        private Button? _button;
+        private bool _gray;
+
+        // The button this ring marks, when it's one of the three dialog buttons in Controls.xaml. They are filled up to a round
+        // edge, so a square ring inside them reads as a box in a box. The gray one has this ring in its own template as well,
+        // for the button that Enter presses.
+        private void FindButton()
+        {
+            _button = TemplatedParent as Button;
+#if NET48 || WINDOWS
+            for (DependencyObject? d = this; _button == null && d != null; d = VisualTreeHelper.GetParent(d))
+                if (d is Adorner adorner) { _button = adorner.AdornedElement as Button; break; }
+            bool Has(string part) => _button?.Template?.FindName(part, _button) != null;
+#else
+            _button ??= Avalonia.Controls.Primitives.AdornerLayer.GetAdornedElement(this) as Button;
+            bool Has(string part) => _button != null && Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(_button).Any(v => v is Avalonia.StyledElement named && named.Name == part);
+#endif
+            // An icon-sized one has its ring outside, as every small control does.
+            if (Inset < 0 || !Has("defaultRing")) _button = null;
+            _gray = Has("defaultFrame");
+        }
+
+        // One frame on the button's own edge and corners, two pixels thick. A gray button's has the focus color. The accent can't
+        // be seen on the accent, so a filled button's has the color of the window's text, which is seen on every window.
+        private void ButtonFrame(DrawingContext dc, double px, double py)
+        {
+            if ((_gray ? Stroke : TryFindResource("TextBrush") as Brush ?? Stroke) is not { } color) return;
+            double t = Math.Max(1, Math.Round(2 / px)) * px, u = Math.Max(1, Math.Round(2 / py)) * py;
+            double left = Margin.Left, top = Margin.Top, r = Math.Max(0, _corner - t / 2);
+            var edge = new Rect(-left + t / 2, -top + u / 2, Math.Max(0, ActualWidth + left + Margin.Right - t), Math.Max(0, ActualHeight + top + Margin.Bottom - u));
+            dc.DrawRoundedRectangle(null, new Pen(color, t), edge, r, r);
         }
 
         // The dots are placed on whole device pixels rather than drawn with a dashed pen, whose
@@ -515,6 +551,7 @@ namespace KillerFamily.Accessibility
             int skip = _radius > 0 ? 1 : 0;
             if (!Dotted && w >= 7 && h >= 7)
             {
+                if (_button != null) { ButtonFrame(dc, px, py); return; }
                 // As Windows 11 draws it: black on the outer pixel, the ring two pixels deep, white on the inner
                 // pixel, so it reads on a white page, a dark page and every theme. The black pixel sits one
                 // pixel outside the ring's bounds, in the gap the outline leaves to the control's edge, so the
