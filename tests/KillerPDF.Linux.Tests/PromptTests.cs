@@ -67,6 +67,56 @@ namespace KillerPDF.Linux.Tests
             owner.Close();
         });
 
+        // Delete is filled with red, darker under the pointer. Trash Polka fills only then, and 98SE never does.
+        [Theory]
+        [InlineData(Theme.Dark, true, true)]
+        [InlineData(Theme.Light, true, true)]
+        [InlineData(Theme.Decay, true, true)]
+        [InlineData(Theme.TrashPolka, false, true)]
+        [InlineData(Theme.SE98, false, false)]
+        public void TheDeleteButtonIsFilledWithRed(Theme theme, bool rest, bool hover) => Run(() =>
+        {
+            ThemeManager.Apply(theme);
+            var delete = UiKit.Danger(UiKit.Make("Delete", accent: false));
+            var kit = new Button { Content = "Delete", Width = 80, Height = 26 };
+            var row = UiKit.ButtonRow(UiKit.Make("Cancel", accent: false), delete, kit, UiKit.Make("OK", accent: true));
+            row.Margin = new Thickness(20);
+            row.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+            var window = new KillerFamily.Compat.Window { Width = 420, Height = 90, Content = row };
+            window.Background = Application.Current!.FindResource("BackgroundBrush") as IBrush;
+            window.Show();
+            KillerFamily.Theming.DangerButton.Paint(kit);
+            Wait(300);
+            foreach (var button in new Button[] { delete, kit })
+            {
+                window.MouseMove(new Point(2, 2));
+                Wait(200);
+                Color before = Face(window, button, $"red-{theme}-{(button == kit ? "kit" : "app")}");
+                window.MouseMove(button.TranslatePoint(new Point(8, 8), window)!.Value);
+                Wait(200);
+                Color after = Face(window, button, $"red-{theme}-{(button == kit ? "kit" : "app")}-over");
+                Assert.Equal((rest, hover), (Red(before), Red(after)));
+                if (rest) Assert.True(after.R < before.R - 15, $"{before} to {after}");
+            }
+            window.Close();
+            ThemeManager.Apply(Theme.Dark);
+        });
+
+        private static bool Red(Color c) => c.R > 90 && c.R > 2 * c.G && c.R > 2 * c.B;
+
+        // The button's fill beside its words, from a picture of the window.
+        private static Color Face(Window window, Button button, string name)
+        {
+            using var frame = window.CaptureRenderedFrame()!;
+            if (Environment.GetEnvironmentVariable("KP_LINUX_PNG_DIR") is { Length: > 0 } folder)
+                frame.Save(Path.Combine(folder, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            var at = button.TranslatePoint(new Point(8, button.Bounds.Height / 2), window)!.Value * window.RenderScaling;
+            using var pixels = frame.Lock();
+            int argb = System.Runtime.InteropServices.Marshal.ReadInt32(pixels.Address, (int)at.Y * pixels.RowBytes + (int)at.X * 4);
+            var c = Color.FromUInt32((uint)argb);
+            return pixels.Format == Avalonia.Platform.PixelFormat.Rgba8888 ? Color.FromRgb(c.B, c.G, c.R) : c;
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]

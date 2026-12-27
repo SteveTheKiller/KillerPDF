@@ -543,69 +543,13 @@ namespace KillerPDF
         public static Button Make(object content, bool accent)
             => new ThemedButton(content, accent);
 
-        // A destructive action: a secondary button (Make(content, false)) in the danger red. At rest it is hollow, with
-        // a red outline and red words over the theme's own face (Trash Polka's painted ink shows through); on hover it
-        // fills with the red and the words take whichever of white or near-black reads on it. 98SE's beveled face has
-        // no outline or hover fill, so there the red is the words alone. The themed button repaints its own brushes
-        // when built, on every hover change and on a theme switch, one brush at a time, so the red goes back on after
-        // each of those changes. It goes back on from the dispatcher, ahead of the next frame: setting a brush from
-        // inside another brush's change notification is re-entrant and throws.
+        // A destructive action: the kit's red button (DangerButton), filled as the accent one is. In Trash Polka it is an
+        // outline over the artwork, and 98SE's gray raised button has red words.
         public static Button Danger(Button button)
         {
-            (button as ThemedButton)?.KeepOutline();
-            bool painting = false, queued = false;
-            void Paint()
-            {
-                queued = false;
-                if (painting) return;
-                painting = true;
-                button.SetResourceReference(Control.ForegroundProperty, "DangerRed");
-                if (button.TryFindResource("UseDialogCaption") is not true)
-                {
-                    button.SetResourceReference(Control.BorderBrushProperty, "DangerRed");
-                    if (button.IsMouseOver)
-                    {
-                        button.SetResourceReference(Control.BackgroundProperty, "DangerRed");
-                        button.Foreground = OnRed(button.TryFindResource("DangerRed") as SolidColorBrush);
-                    }
-                    else
-                    {
-                        button.SetResourceReference(Control.BackgroundProperty, "DangerFaceBrush");
-                    }
-                }
-                painting = false;
-            }
-            void Repaint(object? sender, EventArgs e)
-            {
-                if (painting || queued) return;
-                queued = true;
-                button.Dispatcher.BeginInvoke(Paint, System.Windows.Threading.DispatcherPriority.Normal);
-            }
-            var watched = new[]
-            {
-                System.ComponentModel.DependencyPropertyDescriptor.FromProperty(Control.ForegroundProperty, typeof(Button)),
-                System.ComponentModel.DependencyPropertyDescriptor.FromProperty(Control.BackgroundProperty, typeof(Button)),
-                System.ComponentModel.DependencyPropertyDescriptor.FromProperty(Control.BorderBrushProperty, typeof(Button)),
-            };
-            Paint();
-            foreach (var d in watched) d.AddValueChanged(button, Repaint);
-            // The descriptors hold the button strongly, so the hooks come off when the window closes.
-            button.Unloaded += (_, _) => { foreach (var d in watched) d.RemoveValueChanged(button, Repaint); };
+            if (button is ThemedButton themed) themed.MakeDanger();
+            else KillerFamily.Theming.DangerButton.Paint(button);
             return button;
-        }
-
-        // White or near-black, whichever has the higher contrast on the theme's danger red.
-        private static Brush OnRed(SolidColorBrush? red)
-        {
-            Color c = red?.Color ?? Color.FromRgb(0xef, 0x44, 0x44);
-            static double Channel(byte v) { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }
-            double l = 0.2126 * Channel(c.R) + 0.7152 * Channel(c.G) + 0.0722 * Channel(c.B);
-            Color dark = Color.FromRgb(0x14, 0x14, 0x14);
-            double darkL = 0.2126 * Channel(dark.R) + 0.7152 * Channel(dark.G) + 0.0722 * Channel(dark.B);
-            if (1.05 / (l + 0.05) >= (l + 0.05) / (darkL + 0.05)) return Brushes.White;
-            var onRed = new SolidColorBrush(dark);
-            onRed.Freeze();
-            return onRed;
         }
 
         private sealed class ThemedButton : Button
@@ -618,9 +562,10 @@ namespace KillerPDF
             private bool Classic => GetValue(ClassicProperty) is true;
             private CornerRadius Radius => GetValue(RadiusProperty) is CornerRadius radius ? radius : new CornerRadius(4);
 
-            // A delete button is a secondary one with a red outline around its dark face.
-            private bool _outlined;
-            internal void KeepOutline() { _outlined = true; Refresh(); }
+            // The button that deletes or replaces something. A Windows contrast theme keeps its own colors.
+            private bool _danger;
+            private bool Red => _danger && !SystemParameters.HighContrast && !KillerFamily.Accessibility.HighContrastResources.GetIsActive(this);
+            internal void MakeDanger() { _danger = true; Refresh(); }
 
             internal ThemedButton(object content, bool accent)
             {
@@ -661,9 +606,8 @@ namespace KillerPDF
                 // Keep the same action control while its decorative template follows live
                 // classic/radius resources. No application-wide theme subscription retains it.
                 Template = Classic ? BeveledButtonTemplate()
-                    : SeeThroughFace() ? ButtonTemplate(radius: Radius, ink: true, accent: _accent)
-                    : _outlined ? ButtonTemplate(outlined: true, radius: Radius)
-                    : WholeFaceTemplate(Radius, tinted: _accent);
+                    : SeeThroughFace() ? ButtonTemplate(radius: Radius, ink: true, accent: _accent || Red)
+                    : WholeFaceTemplate(Radius, Red ? "Danger" : _accent ? "PrimaryButton" : null);
                 ApplyBrushes();
             }
 
@@ -680,8 +624,17 @@ namespace KillerPDF
                 if (Classic)
                 {
                     SetResourceReference(BackgroundProperty, hover ? "ChipHoverFaceBrush" : "ChipFaceBrush");
-                    SetResourceReference(ForegroundProperty, "TextBrush");
+                    SetResourceReference(ForegroundProperty, Red ? "DangerRed" : "TextBrush");
                     BorderBrush = Brushes.Transparent;
+                    return;
+                }
+                if (Red)
+                {
+                    bool outline = SeeThroughFace();
+                    SetResourceReference(BackgroundProperty, !outline ? "DangerFillFaceBrush" : hover ? "DangerFillBrush" : "DangerFaceBrush");
+                    SetResourceReference(ForegroundProperty, outline && !hover ? "DangerRed" : "DangerFillTextBrush");
+                    if (outline) SetResourceReference(BorderBrushProperty, "DangerRed");
+                    else BorderBrush = Brushes.Transparent;
                     return;
                 }
                 if (!_accent)
@@ -707,9 +660,9 @@ namespace KillerPDF
         }
 
         // The face fills the button's bounds in one piece and the edge lies over it, as in the kit's SurfaceButton. A border
-        // with a clear edge would leave the face a pixel short on every side. A tinted one shows the pointer as the kit's
-        // PrimaryButton does, with a tint between its face and its words.
-        private static ControlTemplate WholeFaceTemplate(CornerRadius radius, bool tinted)
+        // with a clear edge would leave the face a pixel short on every side. One with tints shows the pointer as the kit's
+        // PrimaryButton does, with a tint between its face and its words. The name is the start of their keys.
+        private static ControlTemplate WholeFaceTemplate(CornerRadius radius, string? tints)
         {
             static Binding From(string property) => new(property) { RelativeSource = new RelativeSource(RelativeSourceMode.TemplatedParent) };
             var grid = new FrameworkElementFactory(typeof(Grid));
@@ -737,13 +690,13 @@ namespace KillerPDF
             edge.SetValue(Border.CornerRadiusProperty, radius);
             grid.AppendChild(edge);
             var template = new ControlTemplate(typeof(Button)) { VisualTree = grid };
-            if (tinted)
+            if (tints != null)
             {
                 var over = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-                over.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("PrimaryButtonHoverTintBrush"), "tint"));
+                over.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(tints + "HoverTintBrush"), "tint"));
                 template.Triggers.Add(over);
                 var pressed = new Trigger { Property = Button.IsPressedProperty, Value = true };
-                pressed.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("PrimaryButtonPressTintBrush"), "tint"));
+                pressed.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(tints + "PressTintBrush"), "tint"));
                 template.Triggers.Add(pressed);
             }
             var off = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };

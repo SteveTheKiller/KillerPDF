@@ -67,11 +67,22 @@ public sealed class DialogButtonRoleTests
         Match method = Regex.Match(source, @"public void DefaultToCancel\(\)\s*\{.*?\n        \}", RegexOptions.Singleline);
         Assert.True(method.Success, "DefaultToCancel was not found.");
         Assert.Contains("CancelButton.Style = (Style)FindResource(\"PrimaryButton\");", method.Value);
-        Assert.Contains("PaintDanger(OkButton);", method.Value);
-        Match paint = Regex.Match(source, @"private static void PaintDanger\(.*?\n        \}", RegexOptions.Singleline);
-        Assert.True(paint.Success, "PaintDanger was not found.");
-        foreach (string key in new[] { "OutlineRestBrush", "OutlineTextBrush", "OutlineHoverBrush", "OutlineHoverTextBrush" })
-            Assert.Contains($"button.Resources[\"{key}\"]", paint.Value);
+        Assert.Contains("DangerButton.Paint(OkButton);", method.Value);
+    }
+
+    // The red button is filled, as the accent one is, from the kit's keys, and it follows the pointer and the theme by itself.
+    [Fact]
+    public void TheRedButtonIsFilledFromTheKitsKeys()
+    {
+        string kit = Read("Controls", "UiKit.cs");
+        foreach (string key in new[] { "DangerFillFaceBrush", "DangerFillTextBrush" })
+        {
+            Assert.Contains($"\"{key}\"", kit);
+            Assert.Contains($"theme[\"{key}\"]", Read("Controls", "MarkerStroke.cs"));
+        }
+        Assert.Contains("Red ? \"Danger\"", kit);
+        foreach (string state in new[] { "DangerHoverTintBrush", "DangerPressTintBrush" })
+            Assert.Contains($"theme[\"{state}\"]", Read("Controls", "MarkerStroke.cs"));
     }
 
     // Checkbox and radio wells are a dark see-through fill on every ordinary theme, and the rows carry no grain.
@@ -119,8 +130,8 @@ public sealed class DialogButtonRoleTests
     public void TheMainButtonIsFilledWithTheAccent()
     {
         string kit = Read("Controls", "UiKit.cs");
-        foreach (string key in new[] { "PrimaryButtonFaceBrush", "PrimaryButtonTextBrush", "PrimaryButtonHoverTintBrush", "PrimaryButtonPressTintBrush" })
-            Assert.Contains($"\"{key}\"", kit);
+        foreach (string key in new[] { "\"PrimaryButtonFaceBrush\"", "\"PrimaryButtonTextBrush\"", "_accent ? \"PrimaryButton\"", "tints + \"HoverTintBrush\"", "tints + \"PressTintBrush\"" })
+            Assert.Contains(key, kit);
         Assert.Contains("UiKit.Danger(UiKit.Make(L(\"Str_Lbl_Delete\"), accent: false))", Read("Controls", "DeletePagesDialog.cs"));
     }
 

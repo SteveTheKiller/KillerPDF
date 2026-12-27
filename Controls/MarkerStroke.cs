@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using KillerPDF.Services;
 
@@ -174,6 +175,7 @@ internal static class InkTheme
         if (ink) Ink(theme);
         MainButton(theme);
         SecondaryButton.Finish(theme);
+        DangerButton.Finish(theme);
     }
 
     // The main button is its fill, with no edge. Trash Polka's buttons show their artwork, so there it is OutlineButton: see
@@ -281,4 +283,78 @@ internal static class SecondaryButton
 
     private static Color Gray(double lightness) => Enumerable.Range(0, 256).Select(v => Color.FromRgb((byte)v, (byte)v, (byte)v))
         .OrderBy(c => Math.Abs(ColorContrast.Lightness(c) - lightness)).First();
+}
+
+/// <summary>The button that deletes, discards or replaces something: the main button in red. DangerFillBrush is its red and
+/// everything else follows from it. A theme that names one gets that red. Trash Polka's stays an outline over its artwork, and
+/// 98SE's its gray raised button with red words, both in DangerRed.</summary>
+internal static class DangerButton
+{
+    // For a theme whose DangerRed is a pale one, made for words on a dark pane. White reads on this one at 4.5:1.
+    private static readonly Color Red = Color.FromRgb(0xD9, 0x3A, 0x3A);
+
+    private static readonly string[] Painted =
+    {
+        "PrimaryButtonFaceBrush", "PrimaryButtonTextBrush", "PrimaryButtonHoverTextBrush", "PrimaryButtonHoverTintBrush",
+        "PrimaryButtonPressTintBrush", "OutlineTextBrush", "OutlineHoverTextBrush", "OutlineFaceBrush", "OutlineRestBrush",
+        "OutlineHoverBrush", "OutlinePressedFillBrush",
+    };
+
+    /// <summary>Run on a theme once its accent button is in place.</summary>
+    internal static void Finish(ResourceDictionary theme)
+    {
+        if (!theme.Contains("DangerFillBrush"))
+            theme["DangerFillBrush"] = theme["DangerRed"] is SolidColorBrush own && ColorContrast.Contrast(Colors.White, own.Color) >= 4.5
+                ? own : Frozen(new SolidColorBrush(Red));
+        Color red = theme["DangerFillBrush"] is SolidColorBrush named ? named.Color : Red;
+        // Shaded from top to bottom where the accent button is, and never lighter than the red itself, for the words' sake.
+        theme["DangerFillFaceBrush"] = theme["PrimaryButtonFaceBrush"] is GradientBrush
+            ? Frozen(GradientPoint.Down(red, Darker(red, 0.8))) : theme["DangerFillBrush"];
+        theme["DangerFillTextBrush"] = On(red);
+        theme["DangerHoverTintBrush"] = Frozen(new SolidColorBrush(Color.FromArgb(0x38, 0, 0, 0)));
+        theme["DangerPressTintBrush"] = Frozen(new SolidColorBrush(Color.FromArgb(0x66, 0, 0, 0)));
+    }
+
+    /// <summary>Makes a button the red one. The styles read their brushes by key, so the button's own resources answer those
+    /// keys. They are copies: a window that stays open through a theme change paints its button again. A Windows contrast theme
+    /// keeps its own colors, so there it is the plain outline button.</summary>
+    internal static void Paint(Button button)
+    {
+        foreach (string key in Painted) button.Resources.Remove(key);
+        bool classic = button.TryFindResource("UseDialogCaption") is true;
+        bool artwork = button.TryFindResource("ThemeMotif") is true;
+        bool contrast = KillerFamily.Accessibility.HighContrastResources.GetIsActive(button) || SystemParameters.HighContrast;
+        button.Style = (Style)button.FindResource(classic || artwork || contrast ? "OutlineButton" : "PrimaryButton");
+        if (contrast) return;
+        void Take(string key, object? value) { if (value != null) button.Resources[key] = value; }
+        if (!classic && !artwork)
+        {
+            Take("PrimaryButtonFaceBrush", button.TryFindResource("DangerFillFaceBrush"));
+            Take("PrimaryButtonTextBrush", button.TryFindResource("DangerFillTextBrush"));
+            Take("PrimaryButtonHoverTextBrush", button.TryFindResource("DangerFillTextBrush"));
+            Take("PrimaryButtonHoverTintBrush", button.TryFindResource("DangerHoverTintBrush"));
+            Take("PrimaryButtonPressTintBrush", button.TryFindResource("DangerPressTintBrush"));
+            return;
+        }
+        if (button.TryFindResource("DangerRed") is not SolidColorBrush red) return;
+        Take("OutlineTextBrush", red);
+        Take("OutlineHoverTextBrush", classic ? red : button.TryFindResource("DangerFillTextBrush"));
+        if (classic || button.TryFindResource("DangerFillBrush") is not SolidColorBrush fill) return;
+        Take("OutlineFaceBrush", button.TryFindResource("DangerFaceBrush"));
+        Take("OutlineRestBrush", red);
+        // It fills with the red that its words read on, pressed as well.
+        Take("OutlineHoverBrush", fill);
+        Take("OutlinePressedFillBrush", Frozen(new SolidColorBrush(Darker(fill.Color, 0.72))));
+    }
+
+    // White, or near-black where that reads better.
+    private static Brush On(Color red)
+    {
+        var dark = Color.FromRgb(0x14, 0x14, 0x14);
+        return ColorContrast.Contrast(Colors.White, red) >= ColorContrast.Contrast(dark, red) ? Brushes.White : Frozen(new SolidColorBrush(dark));
+    }
+
+    private static Brush Frozen(Brush brush) { brush.Freeze(); return brush; }
+
+    private static Color Darker(Color c, double part) => Color.FromRgb((byte)(c.R * part), (byte)(c.G * part), (byte)(c.B * part));
 }

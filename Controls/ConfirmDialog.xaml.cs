@@ -34,6 +34,7 @@ namespace KillerPDF.Controls
                 TitleIcon.Visibility = Visibility.Collapsed;
             ApplyAppName();
             Loaded += (_, _) => Anim.FadeIn(RootBorder);
+            Closing += (_, e) => { if (!e.Cancel && Anim.FadeOutAndClose(this, ref _leaving)) e.Cancel = true; };
             Loaded += (_, _) => ApplyNotice();
             SourceInitialized += (_, _) =>
             {
@@ -136,7 +137,7 @@ namespace KillerPDF.Controls
             };
             button.SetResourceReference(HeightProperty, "DialogButtonHeight");
             button.SetResourceReference(MarginProperty, "ConfirmButtonGap");
-            button.Click += (_, _) => { Choice = id; Confirmed = false; Close(); };
+            button.Click += (_, _) => { if (_leaving) return; Choice = id; Confirmed = false; Close(); };
             ButtonRow.Children.Insert(ButtonRow.Children.IndexOf(OkButton), button);
         }
 
@@ -148,57 +149,13 @@ namespace KillerPDF.Controls
             CancelButton.Style = (Style)FindResource("PrimaryButton");
             CancelButton.IsDefault = true;
             CancelButton.IsCancel = true;
-            PaintDanger(OkButton);
+            KillerFamily.Theming.DangerButton.Paint(OkButton);
             Loaded += (_, _) => CancelButton.Focus();
         }
 
         /// <summary>For a prompt whose OK deletes or discards something: OK takes the danger red instead of the accent.
         /// Enter still answers OK. Use <see cref="DefaultToCancel"/> where there is no way back.</summary>
-        public void Destructive() => PaintDanger(OkButton);
-
-        // The danger button: OutlineButton's shape in the theme's danger red. At rest it is hollow, with a red outline
-        // and red words over the theme's button face; on hover and press it fills with the red and the words take
-        // whichever of white or near-black reads on it. 98SE's beveled gray button keeps its face and edge, and the
-        // red is the words alone. OutlineButton's template reads its brushes by key, so the button's own resources
-        // answer those keys. The dialog is modal, so the theme can't change under it. A Windows contrast theme keeps
-        // its own colors: no red, and the button stays the plain outline one.
-        private static void PaintDanger(Button button)
-        {
-            button.Style = (Style)button.FindResource("OutlineButton");
-            if (KillerFamily.Accessibility.HighContrastResources.GetIsActive(button) || SystemParameters.HighContrast) return;
-            if (button.TryFindResource("DangerRed") is not SolidColorBrush red) return;
-            var words = OnRed(red.Color);
-            if (button.TryFindResource("UseDialogCaption") is true)
-            {
-                button.Resources["OutlineTextBrush"] = red;
-                button.Resources["OutlineHoverTextBrush"] = red;
-                return;
-            }
-            Color c = red.Color;
-            var pressed = new SolidColorBrush(Color.FromArgb(c.A,
-                (byte)(c.R * 0.72), (byte)(c.G * 0.72), (byte)(c.B * 0.72)));
-            pressed.Freeze();
-            if (button.TryFindResource("DangerFaceBrush") is Brush face)
-                button.Resources["OutlineFaceBrush"] = face;
-            button.Resources["OutlineRestBrush"] = red;
-            button.Resources["OutlineTextBrush"] = red;
-            button.Resources["OutlineHoverBrush"] = red;
-            button.Resources["OutlinePressedFillBrush"] = pressed;
-            button.Resources["OutlineHoverTextBrush"] = words;
-        }
-
-        // White or near-black, whichever has the higher contrast on the danger red.
-        private static Brush OnRed(Color c)
-        {
-            static double Channel(byte v) { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : System.Math.Pow((s + 0.055) / 1.055, 2.4); }
-            double l = 0.2126 * Channel(c.R) + 0.7152 * Channel(c.G) + 0.0722 * Channel(c.B);
-            var dark = Color.FromRgb(0x14, 0x14, 0x14);
-            double darkL = 0.2126 * Channel(dark.R) + 0.7152 * Channel(dark.G) + 0.0722 * Channel(dark.B);
-            if (1.05 / (l + 0.05) >= (l + 0.05) / (darkL + 0.05)) return Brushes.White;
-            var onRed = new SolidColorBrush(dark);
-            onRed.Freeze();
-            return onRed;
-        }
+        public void Destructive() => KillerFamily.Theming.DangerButton.Paint(OkButton);
 
         // The wordmark and plain caption carry the app's own name: "Killer" plus the accent word
         // for a KillerX app, "The " plus the name otherwise (The Killendar).
@@ -306,14 +263,19 @@ namespace KillerPDF.Controls
             return true;
         }
 
+        // The dialog is answered and fading out. A second key or click in that time doesn't change the answer.
+        private bool _leaving;
+
         private void OK_Click(object sender, RoutedEventArgs e)
         {
+            if (_leaving) return;
             Confirmed = true;
             Close();
         }
 
         private void Cancel_Click(object sender, RoutedEventArgs e)
         {
+            if (_leaving) return;
             Confirmed = false;
             Close();
         }
