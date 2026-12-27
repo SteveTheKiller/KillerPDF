@@ -96,8 +96,7 @@ namespace KillerPDF.Linux.Tests
             for (int i = 0; i < 4; i += 2)
             {
                 Assert.Equal(Face(window, buttons[i], name), Face(window, buttons[i + 1], name));
-                double line = theme == Theme.SE98 ? 0.5 : 2.5;
-                Color plain = Face(window, buttons[i], name, line), framed = Face(window, buttons[i + 1], name, line);
+                Color plain = Face(window, buttons[i], name, 0.5), framed = Face(window, buttons[i + 1], name, 0.5);
                 Assert.NotEqual(plain, framed);
                 if (theme == Theme.SE98) Assert.Equal(Colors.Black, framed);
             }
