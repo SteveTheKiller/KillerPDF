@@ -52,7 +52,7 @@ public sealed class ActiveTabSurfaceTests
         foreach (var (key, value) in new[]
                  {
                      ("RetroTabActiveBevelLightMargin", "-7,-3,-4,-4"), ("RetroTabInactiveMargin", "0,5,0,1"),
-                     ("RetroTabInactivePadding", "8,6,5,1"), ("RetroTabInactiveBevelLightMargin", "-8,-5,-5,-1"),
+                     ("RetroTabInactivePadding", "8,6,5,1.05"), ("RetroTabInactiveBevelLightMargin", "-8,-5,-5,-1"),
                      ("RetroTabInactiveFirstBevelLightMargin", "-7,-5,-5,-1"), ("RetroTabInactiveBevelDarkMargin", "-8,-6,-5,-1"),
                      ("RetroTabInactiveOutlineMargin", "-8,-6,-6,-1"),
                  })

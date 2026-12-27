@@ -9,10 +9,12 @@
          an unfocused split pane a step darker (#9f9f9f, TabInactiveBrush). Steve, 2026-11-20. -->
     <SolidColorBrush x:Key="RetroDocumentFaceBrush" Color="#d4d4d4" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
     <!-- Document tabs above the page draw the pane's frame: #808080 outline outside, white one pixel in (PdfViewer.xaml).
-         Inactive tabs end a row above the band's gray seam, and their padding gives that row back. Steve, 2026-11-20. -->
+         Inactive tabs end a row above the band's gray seam, and their padding gives that row back. Steve, 2026-11-20.
+         At 150% Windows scaling the name's place there was exactly half a pixel. The padding's last 0.05 settles it
+         upward, toward the open tab's name (TabNameHeightTests). -->
     <Thickness x:Key="RetroTabActiveBevelLightMargin">-7,-3,-4,-4</Thickness>
     <Thickness x:Key="RetroTabInactiveMargin">0,5,0,1</Thickness>
-    <Thickness x:Key="RetroTabInactivePadding">8,6,5,1</Thickness>
+    <Thickness x:Key="RetroTabInactivePadding">8,6,5,1.05</Thickness>
     <!-- Left edges: a tab after another keeps its white on its first column, because the neighbor's two gray right-edge
          columns already sit beside it. Only the first tab, which stands on the pane's own left edge, puts its white one
          pixel in so its gray and white line up with the pane's. -->

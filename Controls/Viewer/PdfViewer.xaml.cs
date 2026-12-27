@@ -37,6 +37,7 @@ namespace KillerPDF.Controls
 
         public PdfViewer()
         {
+            Resources["TabNameRounding"] = true;   // until SetAppScale zooms the tabs
             InitializeComponent();
             // The window's monitor is only known once the viewer is on screen (PdfViewer.TabPlacement).
             Loaded += (_, _) => RefreshTabTuck();

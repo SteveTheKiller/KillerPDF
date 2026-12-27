@@ -371,6 +371,10 @@
                                         <DataTrigger Binding="{Binding UseRetroTabChrome}" Value="True">
                                             <Setter TargetName="tabBd" Property="Effect" Value="{x:Null}"/>
                                             <Setter TargetName="tabAccentLine" Property="Visibility" Value="Collapsed"/>
+                                            <!-- Off 100% the app size zooms the tab after its layout, and the open and
+                                                 the other tabs' names were rounded to whole units in opposite
+                                                 directions first: 6px apart at 150% instead of 4.5. -->
+                                            <Setter TargetName="tabContents" Property="UseLayoutRounding" Value="{DynamicResource TabNameRounding}"/>
                                         </DataTrigger>
                                         <MultiDataTrigger>
                                             <MultiDataTrigger.Conditions>

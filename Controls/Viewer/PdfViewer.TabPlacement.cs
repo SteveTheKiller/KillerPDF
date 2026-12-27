@@ -63,6 +63,7 @@ public partial class PdfViewer
     internal void SetAppScale(double scale)
     {
         _appScale = scale;
+        Resources["TabNameRounding"] = scale == 1;   // 98SE's tab names, see PdfViewer.xaml
         RefreshTabTuck();
     }
 
