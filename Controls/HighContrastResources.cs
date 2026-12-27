@@ -8,6 +8,9 @@ using System.Windows.Controls;
 
 namespace KillerFamily.Accessibility
 {
+    /// <summary>The Windows contrast color a theme color becomes.</summary>
+    internal enum ContrastColor { Window, WindowText, Highlight, HighlightText }
+
     /// <summary>Windows contrast colors override the app palette without saving a theme change.</summary>
     public static class HighContrastResources
     {
@@ -23,6 +26,15 @@ namespace KillerFamily.Accessibility
         private static ResourceDictionary? _owner;
         private static readonly Dictionary<string, object?> Originals = new();
         internal static event Action? SystemColorsRefreshed;
+
+        private static readonly Dictionary<string, ContrastColor> Added = new();
+
+        /// <summary>Hands in the names of colors only this app has, with the Windows color each becomes. Call it once at
+        /// startup, before the first theme is applied.</summary>
+        internal static void Add(ContrastColor color, params string[] names)
+        {
+            foreach (string name in names) Added[name] = color;
+        }
 
         internal static void Initialize()
         {
@@ -123,7 +135,7 @@ namespace KillerFamily.Accessibility
                 "ScanContentPaneBrush", "TableHeaderBrush", "TitleBarBrush", "FooterBackgroundBrush",
                 "OverlayWindowBrush", "MenuBackgroundBrush", "BgFlyout", "SidebarPaneBrush", "FileDialogPaneBrush",
                 "ComboFieldBrush", "ComboFieldHoverBrush", "ComboPopupBrush", "ComboButtonBrush",
-                "ComboButtonHoverBrush", "DropdownArrowBrush", "DialogTitleBarBrush", "RowAltBrush",
+                "ComboButtonHoverBrush", "DropdownArrowBrush", "DialogTitleBarBrush", "RowAltBrush", "GridRowAltBrush",
                 "RowHoverBrush", "SurfaceHoverBrush", "OutlinePressedBrush");
             Brushes(windowBrush, "AboutPanelBrush", "EditorPaneBrush", "InputFieldBrush", "KeyCapBrush",
                 "CalendarEvenColumnBrush", "CalendarOddColumnBrush", "CalendarEvenHeaderBrush", "CalendarOddHeaderBrush",
@@ -166,7 +178,7 @@ namespace KillerFamily.Accessibility
                 "MenuTrackTextBrush");
             Brushes(highlightTextBrush, "CaptionCloseHoverFgBrush", "AboutCloseHoverFg", "CaptionPressedTextBrush",
                 "DatabaseSelectionTextBrush", "TextSelectionTextBrush", "GridSelectedTextBrush", "GridSelectedTypeTextBrush", "CheckMarkBrush",
-                "CheckBoxCheckBrush", "OnOutlineBtnBrush");
+                "CheckBoxCheckBrush", "OnOutlineBtnBrush", "TileCheckedTextBrush");
             // The family's default red. A theme's own is picked for that theme's surfaces, and they're gone here.
             var danger = new SolidColorBrush(Color.FromRgb(0xE0, 0x44, 0x44)); danger.Freeze();
             Brushes(danger, "DangerRed");
@@ -181,6 +193,14 @@ namespace KillerFamily.Accessibility
             foreach (string key in new[] { "GrainOpacity", "PaneShadowOpacity", "BarShadowOpacity", "TabStripFadeOpacity",
                 "FlyoutShadowOpacity", "ShortcutShadowOpacity", "WordmarkShadowOpacity", "WordmarkEmbossOpacity",
                 "WordmarkAccentShadowOpacity", "IconShadowOpacity", "AboutShadowOpacity", "SelectedTileShadowOpacity" }) d[key] = 0.0;
+            foreach (var own in Added)
+                d[own.Key] = own.Value switch
+                {
+                    ContrastColor.Window => windowBrush,
+                    ContrastColor.WindowText => windowTextBrush,
+                    ContrastColor.Highlight => highlightBrush,
+                    _ => highlightTextBrush,
+                };
             _overlay = d;
             Publish();
         }
