@@ -406,12 +406,10 @@
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
                                     <!-- Win98's close X is pixel art, square 2px steps, not a smoothed diagonal. This is
-                                         its 8x7 glyph grown to 10x9 for the 20x18 button, drawn aliased so every pixel is hard. -->
-                                    <Path Width="10" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                         its 8x7 glyph grown to 10x9 for the 20x18 button, on whole pixels at every scale. -->
+                                    <ctrl:CaptionMark Width="10" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
                                           Margin="0,0,0,1" Fill="{TemplateBinding Foreground}"
-                                          SnapsToDevicePixels="True" RenderOptions.EdgeMode="Aliased"
-                                          Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"
-                                          Data="M0,0h2v1h-2z M8,0h2v1h-2z M1,1h2v1h-2z M7,1h2v1h-2z M2,2h2v1h-2z M6,2h2v1h-2z M3,3h4v1h-4z M4,4h2v1h-2z M3,5h4v1h-4z M2,6h2v1h-2z M6,6h2v1h-2z M1,7h2v1h-2z M7,7h2v1h-2z M0,8h2v1h-2z M8,8h2v1h-2z"/>
+                                          Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
                                     <!-- Grain OVER the hover fill, hover-only - same as ChromeButton. -->
                                     <Border x:Name="capGrain" IsHitTestVisible="False" Visibility="Collapsed"
                                             CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
@@ -468,11 +466,9 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
                                               Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
                             <!-- The same pixel X as ChromeCloseButton on a flat theme. -->
-                            <Path Width="10" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            <ctrl:CaptionMark Width="10" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
                                   Margin="0,0,0,1" Fill="{TemplateBinding Foreground}" IsHitTestVisible="False"
-                                  SnapsToDevicePixels="True" RenderOptions.EdgeMode="Aliased"
-                                  Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"
-                                  Data="M0,0h2v1h-2z M8,0h2v1h-2z M1,1h2v1h-2z M7,1h2v1h-2z M2,2h2v1h-2z M6,2h2v1h-2z M3,3h4v1h-4z M4,4h2v1h-2z M3,5h4v1h-4z M2,6h2v1h-2z M6,6h2v1h-2z M1,7h2v1h-2z M7,7h2v1h-2z M0,8h2v1h-2z M8,8h2v1h-2z"/>
+                                  Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -1797,12 +1793,9 @@
                             <a11y:Glyph Text="&#xE922;" FontFamily="Segoe MDL2 Assets" FontSize="10"
                                        FontWeight="{DynamicResource CaptionGlyphWeight}"
                                        Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
-                            <Grid Width="11" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Margin="0,0,0,1" SnapsToDevicePixels="True"
-                                  Visibility="{DynamicResource CaptionDrawnGlyphVisibility}">
-                                <Rectangle Stroke="{DynamicResource CaptionGlyphBrush}" StrokeThickness="1" Fill="Transparent"/>
-                                <Rectangle Height="2" Fill="{DynamicResource CaptionGlyphBrush}" VerticalAlignment="Top"/>
-                            </Grid>
+                            <ctrl:CaptionMark IsBox="True" Width="11" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Margin="0,0,0,1" Fill="{DynamicResource CaptionGlyphBrush}"
+                                  Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
                         </Grid>
                     </Button>
                     <Button Click="CloseBtn_Click" Style="{StaticResource ChromeCloseButton}" ToolTip="{DynamicResource Str_Sys_Close}"/>

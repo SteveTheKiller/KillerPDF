@@ -305,6 +305,8 @@
     <Compile Include="..\Controls\RetroTabLines.cs" Link="Controls\RetroTabLines.cs" />
     <Compile Include="..\Controls\PaneShade.cs" Link="Controls\PaneShade.cs" />
     <Compile Include="..\Controls\CrispPlus.cs" Link="Controls\CrispPlus.cs" />
+    <Compile Include="..\Controls\CaptionMark.cs" Link="Controls\CaptionMark.cs" />
+    <Compile Include="..\Controls\RetroCaptionFace.cs" Link="Controls\RetroCaptionFace.cs" />
     <Compile Include="..\Controls\TabDragPreview.cs" Link="Controls\TabDragPreview.cs" />
     <Compile Include="..\Controls\CardCorners.cs" Link="Controls\CardCorners.cs" />
     <Compile Include="..\Controls\CardBuilder.cs" Link="Controls\CardBuilder.cs" />
