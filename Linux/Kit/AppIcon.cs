@@ -36,9 +36,14 @@ public sealed class AppIcon : Avalonia.Controls.Control
     public override void Render(Avalonia.Media.DrawingContext context)
     {
         if (Bounds.Width <= 0 || Source == null) return;
-        double scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        // Pixels for one unit: the display's scale and the size a title bar has grown to. The picture lies on whole pixels.
+        var top = TopLevel.GetTopLevel(this);
+        double display = top?.RenderScaling ?? 1;
+        Matrix at = top != null && Avalonia.VisualExtensions.TransformToVisual(this, top) is { } found ? found : Matrix.Identity;
+        double unit = Math.Abs(at.M11) * display, x = at.M31 * display, y = at.M32 * display;
         // The app's own icon is set at startup, before any window.
-        var frame = Frame(Source as Uri ?? DialogChrome.IconUri!, Math.Max(1, (int)Math.Round(Bounds.Width * scale)));
-        context.DrawImage(frame, new Rect(0, 0, frame.PixelSize.Width, frame.PixelSize.Height), new Rect(Bounds.Size));
+        var frame = Frame(Source as Uri ?? DialogChrome.IconUri!, Math.Max(1, (int)Math.Round(Bounds.Width * unit)));
+        context.DrawImage(frame, new Rect(0, 0, frame.PixelSize.Width, frame.PixelSize.Height),
+            new Rect((Math.Round(x) - x) / unit * (at.M11 < 0 ? -1 : 1), (Math.Round(y) - y) / unit, frame.PixelSize.Width / unit, frame.PixelSize.Height / unit));
     }
 }

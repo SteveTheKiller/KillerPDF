@@ -2193,17 +2193,12 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                        <!-- Raised bevel. Zero-thickness and transparent on every theme but 98SE,
-                             so it costs nothing and draws nothing there. -->
-                        <Border x:Name="capLight" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
-                        <Border x:Name="capDark" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                BorderBrush="{DynamicResource BevelDarkBrush}"  BorderThickness="{DynamicResource BevelDarkThickness}"/>
-                        <Border x:Name="capInnerLight" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
-                        <Border x:Name="capOuterDark" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
+                        <!-- 98SE's gray face, raised edge and pixel marks (RetroCaptionFace.cs). A mark it draws replaces the
+                             content over it. -->
+                        <kui:RetroCaptionFace x:Name="face" Background="{Binding Background, ElementName=Bd}" BorderBrush="{TemplateBinding Foreground}"
+                                              Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource CaptionHoverBrush}"/><Setter Property="Foreground" Value="{DynamicResource OutlineHoverTextBrush}"/></Trigger>
@@ -2215,18 +2210,12 @@
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBg}"/>
                             <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
-                            <Setter TargetName="capLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
-                            <Setter TargetName="capDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
-                            <Setter TargetName="capInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
-                            <Setter TargetName="capOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                            <Setter TargetName="face" Property="IsSunken" Value="True"/>
                         </Trigger>
                         <Trigger Property="snap:SnapLayouts.IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBg}"/>
                             <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
-                            <Setter TargetName="capLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
-                            <Setter TargetName="capDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
-                            <Setter TargetName="capInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
-                            <Setter TargetName="capOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                            <Setter TargetName="face" Property="IsSunken" Value="True"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -2248,19 +2237,14 @@
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
                         <Grid Margin="{DynamicResource TitleNameInset}">
-                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ControlCornerRadius}"/>
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                    Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
+                            <kui:RetroCaptionFace x:Name="face" Background="{Binding Background, ElementName=Bd}" BorderBrush="{TemplateBinding Foreground}"
+                                                  Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
                             <!-- The footer dividers' color and strength: the pane edge color vanishes on some theme's bar. -->
                             <Border IsHitTestVisible="False" Opacity="0.4" CornerRadius="{DynamicResource ControlCornerRadius}"
                                     BorderBrush="{DynamicResource TextFooter}" BorderThickness="{DynamicResource TitleNameEdge}"/>
                             <ContentPresenter Margin="7,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            <Border x:Name="capLight" IsHitTestVisible="False"
-                                    BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
-                            <Border x:Name="capDark" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                    BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/>
-                            <Border x:Name="capInnerLight" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                    BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
-                            <Border x:Name="capOuterDark" IsHitTestVisible="False"
-                                    BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
                         </Grid>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -2271,10 +2255,7 @@
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBg}"/>
                             <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
-                            <Setter TargetName="capLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
-                            <Setter TargetName="capDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
-                            <Setter TargetName="capInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
-                            <Setter TargetName="capOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                            <Setter TargetName="face" Property="IsSunken" Value="True"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -2299,25 +2280,12 @@
                              DWM slices the overhang off, leaving a chewed edge on hover. Squares
                              itself on a flat theme, where the window is square too. -->
                         <Border x:Name="Bd" Background="{DynamicResource CaptionButtonBrush}"
-                                CornerRadius="{DynamicResource CaptionCloseCornerRadius}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                              Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
+                                CornerRadius="{DynamicResource CaptionCloseCornerRadius}" Visibility="{DynamicResource CaptionFontGlyphVisibility}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
-                        <!-- Win98's close X is pixel art, square 2px steps, not a smoothed diagonal. This is
-                             its 8x7 glyph grown to 10x9 for the 20x18 button, drawn aliased so every pixel is hard. -->
-                        <Path Width="10" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
-                              Margin="0,0,0,1" Fill="{TemplateBinding Foreground}" IsHitTestVisible="False"
-                              SnapsToDevicePixels="True" RenderOptions.EdgeMode="Aliased"
-                              Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"
-                              Data="M0,0h2v1h-2z M8,0h2v1h-2z M1,1h2v1h-2z M7,1h2v1h-2z M2,2h2v1h-2z M6,2h2v1h-2z M3,3h4v1h-4z M4,4h2v1h-2z M3,5h4v1h-4z M2,6h2v1h-2z M6,6h2v1h-2z M1,7h2v1h-2z M7,7h2v1h-2z M0,8h2v1h-2z M8,8h2v1h-2z"/>
-                        <Border x:Name="bevelLight" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
-                        <Border x:Name="bevelDark" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                BorderBrush="{DynamicResource BevelDarkBrush}"  BorderThickness="{DynamicResource BevelDarkThickness}"/>
-                        <Border x:Name="bevelInnerLight" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
-                        <Border x:Name="bevelOuterDark" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
+                        <!-- 98SE's button with its pixel X. -->
+                        <kui:RetroCaptionFace x:Name="face" IsClose="True" Background="{Binding Background, ElementName=Bd}" BorderBrush="{TemplateBinding Foreground}"
+                                              Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -2326,13 +2294,9 @@
                         </Trigger>
                         <!-- PRESSED: the bevel inverts, so the button visibly sinks. That is the
                              only feedback a Win98 caption button ever gave - it had no hover
-                             state at all. Both bevels are zero-thickness on
-                             every other theme, so this trigger does nothing there. -->
+                             state at all. Only 98SE shows this face. -->
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="bevelLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
-                            <Setter TargetName="bevelDark"  Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
-                            <Setter TargetName="bevelInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
-                            <Setter TargetName="bevelOuterDark"  Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                            <Setter TargetName="face" Property="IsSunken" Value="True"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -2401,36 +2365,22 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border Background="{DynamicResource CaptionButtonBrush}"/>
-                        <Border x:Name="bevelLight" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
-                        <Border x:Name="bevelDark" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                BorderBrush="{DynamicResource BevelDarkBrush}"  BorderThickness="{DynamicResource BevelDarkThickness}"/>
-                        <Border x:Name="bevelInnerLight" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
-                        <Border x:Name="bevelOuterDark" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
+                        <Border Background="{DynamicResource CaptionButtonBrush}" Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
                         <TextBlock kl:GlyphInk.Center="True" Text="{TemplateBinding Content}"
                                    FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}"
                                    FontWeight="{TemplateBinding FontWeight}" Foreground="{TemplateBinding Foreground}"
                                    TextOptions.TextFormattingMode="Ideal" HorizontalAlignment="Center" VerticalAlignment="Center"
                                    Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
-                        <!-- The same pixel X as ChromeCloseButton on a flat theme. -->
-                        <Path Width="10" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
-                              Margin="0,0,0,1" Fill="{TemplateBinding Foreground}" IsHitTestVisible="False"
-                              SnapsToDevicePixels="True" RenderOptions.EdgeMode="Aliased"
-                              Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"
-                              Data="M0,0h2v1h-2z M8,0h2v1h-2z M1,1h2v1h-2z M7,1h2v1h-2z M2,2h2v1h-2z M6,2h2v1h-2z M3,3h4v1h-4z M4,4h2v1h-2z M3,5h4v1h-4z M2,6h2v1h-2z M6,6h2v1h-2z M1,7h2v1h-2z M7,7h2v1h-2z M0,8h2v1h-2z M8,8h2v1h-2z"/>
+                        <!-- The same button and pixel X as ChromeCloseButton on a flat theme. -->
+                        <kui:RetroCaptionFace x:Name="face" IsClose="True" Background="{DynamicResource CaptionButtonBrush}" BorderBrush="{TemplateBinding Foreground}"
+                                              Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Foreground" Value="{DynamicResource AboutCloseHoverFg}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="bevelLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
-                            <Setter TargetName="bevelDark"  Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
-                            <Setter TargetName="bevelInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
-                            <Setter TargetName="bevelOuterDark"  Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                            <Setter TargetName="face" Property="IsSunken" Value="True"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
