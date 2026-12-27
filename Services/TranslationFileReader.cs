@@ -9,8 +9,9 @@ namespace KillerPDF.Services
     /// <summary>
     /// Reads an external translation file (--lang-file) as data only. XamlReader would build any
     /// object the markup names, so a translation is parsed as plain XML and accepted only when it is
-    /// the locale file shape: a ResourceDictionary of keyed sys:String and sys:Double entries whose
-    /// keys already exist in the built-in English strings.
+    /// the locale file shape: a ResourceDictionary of keyed sys:String and sys:Double entries. An entry
+    /// whose key the built-in English strings don't have, or no longer have, is checked like the others
+    /// and then left out, so a file outlives the texts an app drops.
     /// </summary>
     internal static class TranslationFileReader
     {
@@ -19,9 +20,24 @@ namespace KillerPDF.Services
         private const string XamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml";
         private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
 
-        /// <summary>Returns the entries, or throws <see cref="FormatException"/> naming the first problem.</summary>
-        internal static Dictionary<string, object> Read(Stream stream, ICollection<string> knownKeys)
+        /// <summary>The file is sound, but the English strings have none of its keys. The message says so and names them.</summary>
+        internal sealed class NothingKnownException(ICollection<string> keys)
+            : FormatException("None of the texts in this file are in the app: " + Names(keys));
+
+        /// <summary>The first keys of a list, and how many more there are, for a message.</summary>
+        internal static string Names(ICollection<string> keys)
         {
+            const int most = 10;
+            string named = string.Join(", ", System.Linq.Enumerable.Take(keys, most));
+            return keys.Count > most ? $"{named} and {keys.Count - most} more" : named;
+        }
+
+        /// <summary>Returns the entries, or throws <see cref="FormatException"/> naming the first problem.
+        /// The keys that were left out are added to <paramref name="skipped"/>.</summary>
+        internal static Dictionary<string, object> Read(Stream stream, ICollection<string> knownKeys, ICollection<string>? skipped = null)
+        {
+            skipped ??= new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
             if (stream.CanSeek && stream.Length > MaximumFileBytes)
                 throw new FormatException("The translation file is too large.");
             var settings = new XmlReaderSettings
@@ -60,16 +76,18 @@ namespace KillerPDF.Services
                 }
                 reader.MoveToElement();
                 if (key is null || key.Length == 0) throw new FormatException("Every entry needs an x:Key.");
-                if (!knownKeys.Contains(key)) throw new FormatException($"The key {key} is not in the English strings.");
-                if (entries.ContainsKey(key)) throw new FormatException($"The key {key} appears twice.");
+                if (!seen.Add(key)) throw new FormatException($"The key {key} appears twice.");
                 string text;
                 if (reader.IsEmptyElement) { text = string.Empty; reader.Read(); }
                 else text = ReadText(reader, key);
-                entries[key] = isString ? text
+                object value = isString ? text
                     : double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double number)
                         && !double.IsNaN(number) && !double.IsInfinity(number) ? number
                     : throw new FormatException($"The entry {key} is not a number.");
+                if (knownKeys.Contains(key)) entries[key] = value;
+                else skipped.Add(key);
             }
+            if (entries.Count == 0 && skipped.Count > 0) throw new NothingKnownException(skipped);
             return entries;
         }
 

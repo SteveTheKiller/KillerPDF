@@ -71,6 +71,10 @@ namespace KillerPDF.Services
         private static bool _externalLoadedOnce;
         private static ResourceDictionary? _lastExternal;
 
+        /// <summary>What the translator should know about the last read: the texts that were left out
+        /// because the English strings don't have them. Null when there is nothing to say.</summary>
+        private static string? _externalNote;
+
         /// <summary>Call once at startup, after ThemeManager.Initialize, to restore the saved locale,
         /// or on first run the one matching the Windows display language.</summary>
         public static void Initialize()
@@ -277,11 +281,19 @@ namespace KillerPDF.Services
             // Translator test mode wins over the chosen locale for the override slot.
             if (ExternalFile is not null)
             {
-                if (TryApplyExternal()) { EnsureWatcher(); return; }
+                bool first = !_externalLoadedOnce;
+                if (TryApplyExternal())
+                {
+                    EnsureWatcher();
+                    if (first && _externalNote is { } note) ShowExternalNotice("Some texts in the translation file are not in the app", note);
+                    return;
+                }
                 // Unreadable for a moment (mid-save): the last good file stays applied, as it
                 // does on a live reload, and the watcher picks up the finished save.
                 if (_lastExternal is not null) { SetOverride(_lastExternal); EnsureWatcher(); return; }
-                if (!_externalLoadedOnce) ShowExternalFailure();
+                if (!_externalLoadedOnce)
+                    ShowExternalNotice("Could not load the translation file",
+                        _externalNote ?? $"Check the path and the file's XML, then start {AppInfo.DisplayName} again.");
                 // Fall through to the normal locale so the app still comes up usable.
             }
 
@@ -330,19 +342,17 @@ namespace KillerPDF.Services
             return 2;
         }
 
-        /// <summary>The family dialog, not a raw MessageBox, for a --lang-file that will not load.
+        /// <summary>The family dialog, not a raw MessageBox, for a --lang-file that will not load or loads in part.
         /// It can come up during startup before any app window exists, so it carries the installer
         /// theme, and the app is kept from shutting down when this, its only window, closes.</summary>
-        private static void ShowExternalFailure()
+        private static void ShowExternalNotice(string heading, string detail)
         {
             var app = Application.Current;
             var mode = app?.ShutdownMode ?? ShutdownMode.OnLastWindowClose;
             if (app != null) app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             try
             {
-                new Controls.ConfirmDialog("Could not load the translation file",
-                    $"{ExternalFile}\n\nCheck the path and the file's XML, then start {AppInfo.DisplayName} again.",
-                    "OK", installer: true, notice: true).ShowDialog();
+                new Controls.ConfirmDialog(heading, $"{ExternalFile}\n\n{detail}", "OK", installer: true, notice: true).ShowDialog();
             }
             finally { if (app != null) app.ShutdownMode = mode; }
         }
@@ -352,13 +362,14 @@ namespace KillerPDF.Services
         /// text editor mid-save routinely produces momentarily unreadable or invalid XML.</summary>
         private static bool TryApplyExternal()
         {
+            _externalNote = null;
             try
             {
                 var merged = Application.Current.Resources.MergedDictionaries;
                 int baseIndex = StringsBaseIndex(merged);
                 if (merged.Count <= baseIndex) return false;
                 // Parsed as data, never as XAML: XamlReader would instantiate whatever the file
-                // names. Only keys the English base already has are accepted (TranslationFileReader).
+                // names. Only keys the English base already has are taken (TranslationFileReader).
                 var known = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
                 foreach (object key in merged[baseIndex].Keys) if (key is string name) known.Add(name);
                 using var fs = new FileStream(ExternalFile!, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
@@ -367,15 +378,18 @@ namespace KillerPDF.Services
                 // reverse) is left out, so the English value stays and no binding gets the wrong type.
                 // Text whose placeholders do not fit the English format ({2} where English has only
                 // {0} and {1}, or a stray brace) is left out too, so string.Format never throws on it.
-                foreach (var entry in TranslationFileReader.Read(fs, known))
+                var skipped = new System.Collections.Generic.List<string>();
+                foreach (var entry in TranslationFileReader.Read(fs, known, skipped))
                     if (merged[baseIndex][entry.Key] is { } english && english.GetType() == entry.Value.GetType()
                         && (entry.Value is not string text || FitsFormat((string)english, text)))
                         rd[entry.Key] = entry.Value;
                 SetOverride(rd);
                 _lastExternal = rd;
                 _externalLoadedOnce = true;
+                if (skipped.Count > 0) _externalNote = "These were left out, and the rest is loaded: " + TranslationFileReader.Names(skipped);
                 return true;
             }
+            catch (TranslationFileReader.NothingKnownException none) { _externalNote = none.Message; return false; }
             catch { return false; }
         }
 

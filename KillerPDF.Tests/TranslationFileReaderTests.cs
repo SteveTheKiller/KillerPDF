@@ -35,7 +35,6 @@ namespace KillerPDF.Tests
         [InlineData("<ObjectDataProvider x:Key=\"Str_A\" MethodName=\"Start\" />")]       // an object factory
         [InlineData("<sys:String x:Key=\"Str_A\" Text=\"x\">y</sys:String>")]             // extra attribute
         [InlineData("<sys:String x:Key=\"Str_A\"><Button /></sys:String>")]               // nested object
-        [InlineData("<sys:String x:Key=\"Str_Unknown\">y</sys:String>")]                  // unknown key
         [InlineData("<sys:String>y</sys:String>")]                                        // no key
         [InlineData("<sys:String x:Key=\"Str_A\">a</sys:String><sys:String x:Key=\"Str_A\">b</sys:String>")]
         [InlineData("<sys:Double x:Key=\"Num_C\">wide</sys:Double>")]
@@ -43,6 +42,23 @@ namespace KillerPDF.Tests
         public void RejectsAnythingButTheLocaleShape(string body)
         {
             Assert.Throws<FormatException>(() => Read(Head + body + "</ResourceDictionary>"));
+        }
+
+        [Fact]
+        public void ATextTheAppNoLongerHasIsSkippedAndTheRestLoads()
+        {
+            var entries = Read(Head + "<sys:String x:Key=\"Str_A\">a</sys:String><sys:String x:Key=\"Str_Unknown\">y</sys:String></ResourceDictionary>");
+
+            Assert.Equal("a", Assert.Single(entries).Value);
+        }
+
+        [Fact]
+        public void AFileWithOnlySuchTextsSaysSoAndNamesThem()
+        {
+            var refused = Assert.ThrowsAny<FormatException>(() => Read(Head + "<sys:String x:Key=\"Str_Unknown\">y</sys:String></ResourceDictionary>"));
+
+            Assert.Contains("None of the texts in this file", refused.Message);
+            Assert.Contains("Str_Unknown", refused.Message);
         }
 
         [Fact]
