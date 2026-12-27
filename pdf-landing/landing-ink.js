@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var root = document.documentElement, marked = [], waiting = 0;
-  var MAY = 'h1, h2, h3, h4, .acc-head, .help-cat, .eyebrow, .engine-kicker, .tb-mcp-accent, .killermcp-accent';
+  var MAY = 'h1, h2, h3, h4, .acc-head, .help-cat, .eyebrow, .engine-kicker, .tb-mcp-accent, .killermcp-accent, .on-marker';
   var INKS = { red: '#FF6F61', orange: '#FF9F33', yellow: '#FFE81A', green: '#6BE45C', teal: '#38DCCB', blue: '#5CC4FF', purple: '#BB80FF', magenta: '#FF7AD0' };
 
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
