@@ -726,6 +726,8 @@ namespace KillerPDF.Shell
                 .Where(path => !string.IsNullOrEmpty(path) && File.Exists(path)).Select(path => path!)];
         }
 
+        private WindowState _shownState;   // the window's state when it was last not minimized
+
         private void SaveWindowSettings()
         {
             try
@@ -745,13 +747,15 @@ namespace KillerPDF.Shell
                 }
                 else if (_ownsWindowGeometry)
                 {
-                    App.SetSetting("WindowState", WindowState.ToString());
-                    if (WindowState == WindowState.Normal)
+                    var (state, place) = Services.ClosingWindowPlacement.Decide(WindowState, _shownState,
+                        new Rect(Left, Top, ActualWidth, ActualHeight), RestoreBounds);
+                    App.SetSetting("WindowState", state.ToString());
+                    if (place is { } kept)
                     {
-                        App.SetSetting("WindowWidth",  ((int)ActualWidth).ToString());
-                        App.SetSetting("WindowHeight", ((int)ActualHeight).ToString());
-                        App.SetSetting("WindowTop",  ((int)Top).ToString());
-                        App.SetSetting("WindowLeft", ((int)Left).ToString());
+                        App.SetSetting("WindowWidth",  ((int)kept.Width).ToString());
+                        App.SetSetting("WindowHeight", ((int)kept.Height).ToString());
+                        App.SetSetting("WindowTop",  ((int)kept.Y).ToString());
+                        App.SetSetting("WindowLeft", ((int)kept.X).ToString());
                     }
                 }
                 App.SetSetting("FitMode",   _fitMode.ToString());

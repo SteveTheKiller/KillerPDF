@@ -113,6 +113,12 @@ internal sealed partial class CloseToTray
     /// <summary>The window's state, or the one it comes back in.</summary>
     internal WindowState State => _normalPlace != null ? _before : _window.WindowState;
 
+    /// <summary>The state it had when it was last not minimized.</summary>
+    internal WindowState ShownState => _before;
+
+    /// <summary>Where the window goes when it is normal again.</summary>
+    internal Rect NormalPlace => _normalPlace ?? _window.RestoreBounds;
+
     /// <summary>Puts the window in its normal place, which the desktop no longer knows once it was hidden. It moves while it is
     /// hidden, and gets its size back when it stops being maximized or in full screen.</summary>
     private void TakeNormalPlace()

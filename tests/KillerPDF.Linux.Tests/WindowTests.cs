@@ -43,6 +43,26 @@ namespace KillerPDF.Linux.Tests
             return window;
         }
 
+        // Closed while it was maximized or minimized, the window kept the size of an earlier close.
+        [Theory]
+        [InlineData(WindowState.Maximized, false)]
+        [InlineData(WindowState.Maximized, true)]
+        [InlineData(WindowState.Normal, true)]
+        public void AWindowMadeLargerKeepsThatSizeHoweverItCloses(WindowState state, bool minimized) => Run(() =>
+        {
+            WorkAreaFit.Monitors = _ => [new(new(0, 0, 1920, 1280), new(0, 0, 1920, 1240), 1)];
+            var window = Saved(700, 500, 100, 100);
+            (window.Width, window.Height) = (1000, 640);
+            Wait(100);
+            window.WindowState = state;
+            Wait(100);
+            if (minimized) window.WindowState = WindowState.Minimized;
+            Wait(100);
+            window.Close();
+            Assert.Equal((state.ToString(), "1000", "640"), (App.GetSetting("WindowState"), App.GetSetting("WindowWidth"), App.GetSetting("WindowHeight")));
+            App.SetSetting("WindowState", "Normal");
+        });
+
         [Fact]
         public void TheMainWindowOpensWithinTheScreenAndItsTitleBarInReach() => Run(() =>
         {

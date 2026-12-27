@@ -1,3 +1,4 @@
+using System.Windows;
 using KillerPDF.Services;
 using Xunit;
 
@@ -61,6 +62,33 @@ public sealed class StartupWindowPlacementTests
         StartupWindowPlacement placement = Decide(Saved(420, 160, 900, 600, "Maximized"));
 
         Assert.Equal(new StartupWindowPlacement(900, 600, 420, 160, true), placement);
+    }
+
+    private static readonly Rect Screen = new(0, 0, 1920, 1040), Normal = new(420, 160, 900, 600);
+
+    // Closed while maximized or minimized, a window kept the size of an earlier close, and one minimized from maximized
+    // opened at normal size.
+    [Theory]
+    [InlineData(WindowState.Maximized, WindowState.Maximized, WindowState.Maximized)]
+    [InlineData(WindowState.Minimized, WindowState.Maximized, WindowState.Maximized)]
+    [InlineData(WindowState.Minimized, WindowState.Normal, WindowState.Normal)]
+    public void AWindowClosedWhileItIsNotNormalKeepsItsNormalPlace(WindowState now, WindowState shown, WindowState saved)
+    {
+        Assert.Equal((saved, (Rect?)Normal), ClosingWindowPlacement.Decide(now, shown, Screen, Normal));
+    }
+
+    [Fact]
+    public void AWindowClosedWhileItIsNormalKeepsThePlaceItHas()
+    {
+        // Snapped to half the screen, Windows still remembers the size from before.
+        var half = new Rect(0, 0, 960, 1040);
+        Assert.Equal((WindowState.Normal, (Rect?)half), ClosingWindowPlacement.Decide(WindowState.Normal, WindowState.Normal, half, Normal));
+    }
+
+    [Fact]
+    public void AWindowThatWasNeverNormalLeavesTheSavedPlaceAlone()
+    {
+        Assert.Equal((WindowState.Maximized, (Rect?)null), ClosingWindowPlacement.Decide(WindowState.Maximized, WindowState.Maximized, Screen, Rect.Empty));
     }
 
     [Fact]

@@ -421,6 +421,8 @@ namespace KillerPDF.Shell
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);
+            // Not in OnStateChanged, which a window that opens maximized never gets for that.
+            if (e.Property == WindowStateProperty && WindowState != WindowState.Minimized) _shownState = WindowState;
             if (e.Property != FlowDirectionProperty) return;
             UpdateSidebarToggleGlyph();
             NameScrollButtons();

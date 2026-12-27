@@ -43,3 +43,18 @@ internal readonly record struct StartupWindowPlacement(double? Width, double? He
         return new StartupWindowPlacement(width, height, left, top, maximized);
     }
 }
+
+/// <summary>What a main window leaves in the saved window settings as it closes.</summary>
+internal static class ClosingWindowPlacement
+{
+    /// <param name="shown">The state the window had when it was last not minimized.</param>
+    /// <param name="place">Where the window is now.</param>
+    /// <param name="normal">Where it goes when it is normal again, or empty when nothing knows that.</param>
+    /// <returns>The state to open in, and the size and place to save. No place leaves the saved one as it is.</returns>
+    internal static (WindowState State, Rect? Place) Decide(WindowState now, WindowState shown, Rect place, Rect normal)
+    {
+        if (now == WindowState.Normal) return (now, place);
+        if (now == WindowState.Minimized) now = shown == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
+        return (now, normal.Width > 0 && normal.Height > 0 ? normal : null);
+    }
+}
