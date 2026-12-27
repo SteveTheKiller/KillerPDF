@@ -126,6 +126,7 @@ def setter(s,of=''):
     if p in DROP_ATTR or f'{p}@{of}' in DROP_ATTR or p=='ContextMenu' or s.getAttribute('Value')=='{Binding}' or p.startswith(('kl:','snap:','a11y:')): dropped['setter '+p]+=1; return None
     if 'kl:ComboDrop.' in s.getAttribute('Value'): return El('Setter',{'Property':'c:Wpf.Square','Value':'Top' if 'SquareTop' in s.getAttribute('Value') else 'Bottom'})
     if p=='AutomationProperties.Name' and 'ToolTip' in s.getAttribute('Value'): dropped['name read from tooltip']+=1; return None
+    if p=='Placement' and s.getAttribute('Value')=='Top': return El('Setter',{'Property':p,'Value':'TopEdgeAlignedLeft'})   # plain Top centers it
     if s.hasAttribute('Value'):
         r=attr('',p,s.getAttribute('Value'))
         if r is None: return None
@@ -158,7 +159,7 @@ def trigger(t,root,nm,classes=None):
         if t.tagName=='MultiDataTrigger': hand['MultiDataTrigger']+=1; return []
         key=(c.getAttribute('Property'),c.getAttribute('Value'))
         if key[0].startswith('snap:'): dropped['Windows snap layout state']+=1; return []
-        if key[0]=='kl:ComboDrop.OpensUp': dropped['list above its box']+=1; return []
+        if key[0]=='kl:ComboDrop.OpensUp': sel+='.opens-up'; continue   # set with the property (Compat/Shell.cs, RegisterAttached)
         sel+=pseudo(*key) or f'[{key[0]}={key[1]}]'
     groups=collections.OrderedDict()
     for s in kids(t):

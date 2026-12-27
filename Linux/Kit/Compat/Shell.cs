@@ -713,7 +713,13 @@ public static class PropertyRegistration
     extension(AvaloniaProperty)
     {
         public static AvaloniaProperty Register(string name, Type type, Type owner, PropertyMetadata? meta = null) => Make(name, owner, meta);
-        public static AvaloniaProperty RegisterAttached(string name, Type type, Type owner, PropertyMetadata? meta = null) => Make(name, owner, meta);
+        public static AvaloniaProperty RegisterAttached(string name, Type type, Type owner, PropertyMetadata? meta = null)
+        {
+            var property = Make(name, owner, meta);
+            // A style can't compare a value held as an object, so the drop-down's style looks for this class (wpf2ava.py).
+            if (name == "OpensUp") property.Changed.AddClassHandler<StyledElement>((e, c) => e.Classes.Set("opens-up", c.NewValue is true));
+            return property;
+        }
         public static DependencyPropertyKey RegisterReadOnly(string name, Type type, Type owner, PropertyMetadata? meta = null) => new(Make(name, owner, meta));
     }
     public static void SetValue(this AvaloniaObject element, DependencyPropertyKey key, object? value) => element.SetValue(key.DependencyProperty, value);
