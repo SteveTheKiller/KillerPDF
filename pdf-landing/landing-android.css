@@ -36,12 +36,13 @@ html .android .fx-list .feature-card + .feature-card { margin-top: 14px; }
   /* Stacked, the phones stay phone-sized instead of filling the whole card. */
   .android-phones { max-width: 640px; margin-inline: auto; }
 }
-/* On a phone the pictures would be too small to read side by side, so they slide. */
+/* On a phone all three scale down to the card's width, and a tap opens one large. */
 @media (max-width: 560px) {
   html[data-theme] body.kp-tabbed .content .android > .feature-stage,
   html[data-theme] body.kp-tabbed .content .android > .feature-stage:hover { padding: 18px 16px 20px; }
-  .android-phones { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 58%; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -16px; padding: 4px 16px 18px; }
-  .android-phones .fx-shot { scroll-snap-align: center; }
-  .android-phones .fx-shot:nth-child(2) { transform: none; }
+  .android { --phone-gap: 8px; }
+  .android-phones { margin-inline: -8px; padding-top: 10px; }
+  .android-phones .fx-shot:nth-child(2) { transform: translateY(-10px); }
+  .android-phones .fx-shot img { border-width: 2px; border-radius: 11px; box-shadow: 0 6px 12px rgba(0, 0, 0, .34); }
   .android-get .download-btn { width: 100%; }
 }
