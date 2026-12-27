@@ -71,6 +71,8 @@ namespace KillerPDF.Linux.Tests
             if (OperatingSystem.IsWindows()) thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
             ready.Task.GetAwaiter().GetResult();
+            // The app ends itself 15 seconds after its last window has closed (#587), and here that would end the run.
+            _ = App.Guard.Hold("the tests");
             return thread;
         }
     }
