@@ -25,6 +25,7 @@ public static class WaylandInput
     public static void KeepRunning()
     {
         if (Avalonia.Application.Current?.ApplicationLifetime is not Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime app) return;
+        WaylandDialogKeys.Follow(app.Windows);
         // Every window shares the one queue, so any that is shown will do.
         foreach (var window in app.Windows)
             if (window.PlatformImpl is { } shown && Sink?.DeclaringType!.IsInstanceOfType(shown) == true && Sink.GetValue(shown) is { } sink
