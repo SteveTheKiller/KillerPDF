@@ -1,3 +1,5 @@
+using System;
+
 namespace KillerPDF.Services
 {
     /// <summary>

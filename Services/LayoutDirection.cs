@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Input;
 
 namespace KillerPDF.Services
 {
@@ -20,8 +21,24 @@ namespace KillerPDF.Services
         /// windows size from that corner too: HTBOTTOMLEFT (16) there, HTBOTTOMRIGHT (17) otherwise.</summary>
         internal static int GripHitTest(FlowDirection direction) => direction == FlowDirection.RightToLeft ? 16 : 17;
 
+        /// <summary>A hit-test code worked out from a pointer position inside the window's own layout, turned into the
+        /// screen side Windows sizes. In a right-to-left window the layout's left edge is on screen at the right, so
+        /// left and right swap (HTLEFT 10 and HTRIGHT 11, HTTOPLEFT 13 and HTTOPRIGHT 14, HTBOTTOMLEFT 16 and
+        /// HTBOTTOMRIGHT 17); top, bottom and everything else stay as they are.</summary>
+        internal static int MirrorHit(int hit, FlowDirection direction)
+        {
+            if (direction != FlowDirection.RightToLeft) return hit;
+            return hit switch
+            {
+                10 => 11, 11 => 10,
+                13 => 14, 14 => 13,
+                16 => 17, 17 => 16,
+                _ => hit,
+            };
+        }
+
         /// <summary>The diagonal cursor over the resize grip. WPF mirrors the grip but not its cursor.</summary>
-        internal static System.Windows.Input.Cursor GripCursor(FlowDirection direction) =>
-            direction == FlowDirection.RightToLeft ? System.Windows.Input.Cursors.SizeNESW : System.Windows.Input.Cursors.SizeNWSE;
+        internal static Cursor GripCursor(FlowDirection direction) =>
+            direction == FlowDirection.RightToLeft ? Cursors.SizeNESW : Cursors.SizeNWSE;
     }
 }

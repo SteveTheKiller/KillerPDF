@@ -15,8 +15,14 @@ namespace KillerPDF.Services
         private const string AccountsKey = @"Software\Microsoft\OneDrive\Accounts";
         private const string NamespaceKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace";
 
+        // net48 has no Path.TrimEndingDirectorySeparator. This keeps a bare root ("C:\") whole, as that call does.
         internal static bool SameFolder(string a, string b) =>
-            Path.TrimEndingDirectorySeparator(a).Equals(Path.TrimEndingDirectorySeparator(b), StringComparison.OrdinalIgnoreCase);
+            TrimEndSeparator(a).Equals(TrimEndSeparator(b), StringComparison.OrdinalIgnoreCase);
+
+        private static string TrimEndSeparator(string path) =>
+            path.Length > 1 && (path[path.Length - 1] == '\\' || path[path.Length - 1] == '/') && Path.GetPathRoot(path) != path
+                ? path.Substring(0, path.Length - 1)
+                : path;
 
         /// <summary>Empty when OneDrive is not installed, signed in and on. Folder existence is the caller's check.</summary>
         internal static List<string> Find() => Shown(AccountFolders(), ExplorerEntries().Select(e => (e.Target, e.Pinned)));
@@ -45,8 +51,8 @@ namespace KillerPDF.Services
                 string? location = entry.Icon;
                 if (location is null) return null;
                 int comma = location.LastIndexOf(',');
-                if (comma < 0 || !int.TryParse(location.AsSpan(comma + 1), out int index)) return null;
-                return (location[..comma].Trim('"'), index);
+                if (comma < 0 || !int.TryParse(location.Substring(comma + 1), out int index)) return null;
+                return (location.Substring(0, comma).Trim('"'), index);
             }
             return null;
         }
