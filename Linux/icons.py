@@ -92,16 +92,13 @@ def side(p,at,up=False):
     e={0:200,1:964,2:1728}[at]; q(e,160,e+120,1888)
     for n,y in((1200,1120),(740,520)):
         x={0:420,1:1024-n/2,2:1628-n}[at]; q(x,y,x+n,y+400)
-G.update({0xE708:moon,0xE711:close,0xE712:lambda p:dots(p,[(x,1024) for x in(360,1024,1688)],130),0xE71F:zoomout,0xE723:clip,0xE728:star,0xE72E:lock,0xE736:book,0xE739:lambda p:box(p,224,224,1824,1824),
+# The title bar's marks and the plain X (0xE711) are the kit's.
+G.update({0xE708:moon,0xE712:lambda p:dots(p,[(x,1024) for x in(360,1024,1688)],130),0xE71F:zoomout,0xE723:clip,0xE728:star,0xE72E:lock,0xE736:book,0xE739:lambda p:box(p,224,224,1824,1824),
  0xE73F:inward,0xE740:outward,0xE751:enter,0xE75C:rubber,0xE768:tri,0xE769:pause,0xE76F:lines2,0xE771:brush,0xE776:access,0xE785:lambda p:lock(p,False),0xE792:saveas,0xE7A6:redo,0xE7A8:crop,0xE7B8:package,
  0xE7C3:sheet,0xE7C4:views,0xE7E6:marker,0xE7FB:screen1,0xE7FD:apart,0xE809:table,0xE838:openfolder,0xE895:halfturn,0xE898:upload,0xE89F:lambda p:panel(p,True),0xE8A0:lambda p:panel(p,False),0xE8A1:form,0xE8A3:zoomin,
  0xE8A4:outline,0xE8AB:swap,0xE8B0:arrow,0xE8B1:shuffle,0xE8B9:pictures,0xE8BD:bubble,0xE8D7:key,0xE8DA:openlocal,0xE8DC:under,0xE8E4:paragraph,0xE8E5:openfile,0xE8EF:calc,0xE8FE:scanner,0xE90A:comment,0xE927:swipe,0xE932:stamp,
  0xE945:bolt,0xE97A:reply,0xE97E:bigA,0xE9D5:checklist,0xEB95:certificate,0xECC8:plus,0xECC9:less,0xED56:pizza,0xED5E:ruler,0xED62:rubberall,0xED63:pen,0xEDE0:strike,0xEE40:height,0xEE56:sign,0xEE6F:recognize,
  0xF012:zipped,0xF168:grouped,0xF57B:sameh,0xF58D:samew,0xF590:spreadv,0xF596:spreadh,0xF59C:lambda p:side(p,0),0xF5A9:lambda p:side(p,1),0xF59D:lambda p:side(p,2),
  0xF59E:lambda p:side(p,2,True),0xF5A0:lambda p:side(p,1,True),0xF59F:lambda p:side(p,0,True)})
-# The window's own buttons fill their square, as Windows draws them, a tenth of it thick.
-def fullrestore(p): box(p,0,0,1638,1638,205); rect(p,410,1843,2048,2048); rect(p,1843,410,2048,1843); rect(p,410,1638,615,1843); rect(p,1638,410,1843,615)
-G.update({0xE921:lambda p:rect(p,0,819,2048,1024),0xE922:lambda p:box(p,0,0,2048,2048,205),0xE923:fullrestore,
- 0xE8BB:lambda p:(stroke(p,(104,104),(1944,1944),146),stroke(p,(104,1944),(1944,104),146))})
 os.chdir(HERE)
 exec(kit[DRAWN_BY:])
