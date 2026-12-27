@@ -2866,8 +2866,13 @@
     </Style>
     <!-- The top cue draws no rule of its own: under a content border, a 1px rule along the
          clipped edge doubled that border while scrolled. A host with no border above it (the
-         Shortcuts card) asks for one through the viewer's BorderThickness. -->
+         Shortcuts card) asks for one through the viewer's BorderThickness.
+         Where a page meets its open tab the two are one surface, so the top and the bottom cue
+         leave the tab's width out. The app answers ScrollTopCueMask or ScrollBottomCueMask in the
+         viewer's own resources with a brush that is clear across the tab and moves it with the tab.
+         Without an answer there is no mask. -->
     <Style x:Key="ScrollTopCue" TargetType="Border" BasedOn="{StaticResource ScrollCueBase}">
+        <Setter Property="OpacityMask" Value="{DynamicResource ScrollTopCueMask}"/>
         <Setter Property="Height" Value="24"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="Background">
@@ -2885,9 +2890,8 @@
         <GradientStop Color="#38000000" Offset="0.65"/>
         <GradientStop Color="#80000000" Offset="1"/>
     </LinearGradientBrush>
-    <!-- An app whose list sits over a bottom tab strip hides this cue there and draws one shadow
-         from the list's foot on through the active tab instead, so the shade never stops at the join. -->
     <Style x:Key="ScrollBottomCue" TargetType="Border" BasedOn="{StaticResource ScrollCueBase}">
+        <Setter Property="OpacityMask" Value="{DynamicResource ScrollBottomCueMask}"/>
         <Setter Property="Height" Value="28"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
         <Setter Property="Background" Value="{DynamicResource ScrollBottomCueBrush}"/>
