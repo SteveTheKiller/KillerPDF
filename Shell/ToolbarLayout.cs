@@ -54,6 +54,7 @@ namespace KillerPDF.Shell
             ["colorcorrection"],
             ["measure"],
             ["redact"],
+            [MenuCommandGroup],
             ["undo", "redo", "clear", "search"],
             ["shape"],
             ["draw"],
@@ -61,6 +62,16 @@ namespace KillerPDF.Shell
             ["highlight"],
             ["formfield"],
             ["text"],
+        ];
+
+        // Stands for the menu commands somebody put on the bar, which leave one at a time, the last one first.
+        private const string MenuCommandGroup = "menu commands";
+
+        private List<string[]> ToolbarShedGroups() =>
+        [
+            .. ToolbarShedOrder.SelectMany(group => group[0] != MenuCommandGroup ? [group]
+                : _toolbarLayout.Left.Concat(_toolbarLayout.Right).Where(id => MenuCommands.Find(id) is not null)
+                    .Reverse().Select(id => new[] { id }).ToArray()),
         ];
 
         private static readonly string[] ToolbarLastResortShedOrder = ["flatten", "print", "close", "new", "transform", "pan"];
@@ -78,12 +89,7 @@ namespace KillerPDF.Shell
         {
             _toolbarUnits.Clear();
             void Add(string id, FrameworkElement bar, Button main, Button? overflow, string glyph, string label,
-                string? cap, RoutedEventHandler click)
-            {
-                overflow ??= MakeOverflowRow(glyph, label, click);
-                overflow.SetBinding(UIElement.IsEnabledProperty, new Binding(nameof(IsEnabled)) { Source = main });
-                _toolbarUnits.Add(new ToolbarUnit(id, bar, main, overflow, glyph, label, cap));
-            }
+                string? cap, RoutedEventHandler click) => AddToolbarUnit(id, bar, main, overflow, glyph, label, cap, click);
             Add("new", NewBlankBtn, NewBlankBtn, null, "\uE7C3", "Str_Lbl_New", "Ctrl:N", New_Click);
             Add("close", CloseFileBtn, CloseFileBtn, null, "\uE711", "Str_Lbl_Close", "Ctrl:W", CloseFile_Click);
             Add("open", GrpOpen, OpenFileBtn, null, "\uE8DA", "Str_Lbl_Open", "Ctrl:O", Open_Click);
@@ -132,7 +138,20 @@ namespace KillerPDF.Shell
                     new KeyboardFocusChangedEventHandler((_, _) => ScheduleToolbarAvailabilityRefresh()),
                     handledEventsToo: true);
             }
+            PreviewMouseUp += (_, _) => RefreshQuietMenuCommands();
+            PreviewKeyUp += (_, _) => RefreshQuietMenuCommands();
+            Activated += (_, _) => RefreshQuietMenuCommands();
             RefreshToolbarAvailability();
+        }
+
+        private void AddToolbarUnit(string id, FrameworkElement bar, Button main, Button? overflow, string glyph, string label,
+            string? cap, RoutedEventHandler click)
+        {
+            overflow ??= MakeOverflowRow(glyph, label, click);
+            // The rows written in XAML start their icon at the left of its 24 pixels, the ones made here center it.
+            if (overflow.Content is StackPanel row && row.Children[0] is TextBlock icon) icon.TextAlignment = TextAlignment.Center;
+            overflow.SetBinding(UIElement.IsEnabledProperty, new Binding(nameof(IsEnabled)) { Source = main });
+            _toolbarUnits.Add(new ToolbarUnit(id, bar, main, overflow, glyph, label, cap));
         }
 
         private void ScheduleToolbarAvailabilityRefresh()
@@ -158,7 +177,17 @@ namespace KillerPDF.Shell
             }
             var edit = EditAvailability();
             var state = new ToolbarAvailability.State(hasDoc, edit.Undo, edit.Redo, edit.Clear,
-                SelectedPageRows.Count, PageList.SelectedIndex, _doc?.PageCount ?? 0, hasReadingDocument);
+                SelectedPageRows.Count, PageList.SelectedIndex, _doc?.PageCount ?? 0, hasReadingDocument)
+            {
+                IsBook = ActiveViewer.NativeDocumentRef is not null,
+                CanRemovePassword = CanRemovePassword,
+                CanPaste = HasMenuCommandButton("paste") && CanPasteInView(),   // asks the clipboard, so only for its button
+                HasMarkSelected = SelectionCount() > 0,
+                CanClearPage = CanClearPage(PageList.SelectedIndex),
+                CanGoBack = _navBack.Count > 0,
+                CanGoForward = _navForward.Count > 0,
+                TwoPageView = _viewMode is ViewMode.TwoPage or ViewMode.TwoPageContinuous,
+            };
             foreach (ToolbarUnit unit in _toolbarUnits)
             {
                 unit.Bar.IsEnabled = ToolbarAvailability.GroupEnabled(unit.Id, state);
@@ -217,13 +246,14 @@ namespace KillerPDF.Shell
 
         /// <summary>
         /// Drops unknown and repeated ids and puts back any button the saved layout does not
-        /// mention (one a later version added) where the default layout has it. Separators never
-        /// start or end a side or sit side by side.
+        /// mention (one a later version added) where the default layout has it. A menu command stays
+        /// where it was put, and one that isn't mentioned stays off. Separators never start or end a
+        /// side or sit side by side.
         /// </summary>
         internal static ToolbarLayout NormalizeToolbarLayout(ToolbarLayout layout)
         {
             var known = DefaultToolbarLayout.Left.Concat(DefaultToolbarLayout.Right)
-                .Concat(DefaultToolbarLayout.More)
+                .Concat(DefaultToolbarLayout.More).Concat(MenuCommands.All.Select(command => command.Id))
                 .Where(id => id != ToolbarSeparatorToken).ToHashSet();
             var seen = new HashSet<string>();
             List<string> Clean(IEnumerable<string> ids, bool separators)
@@ -257,15 +287,22 @@ namespace KillerPDF.Shell
             string formatted = FormatToolbarLayout(_toolbarLayout);
             if (formatted == FormatToolbarLayout(DefaultToolbarLayout)) App.RemoveSetting(ToolbarLayoutSetting);
             else App.SetSetting(ToolbarLayoutSetting, formatted);
-            ApplyToolbarLayout();
+            if (ApplyToolbarLayout())
+            {
+                ApplyToolbarStyle();
+                ApplyShortcutTooltips();
+                RefreshToolbarAvailability();
+            }
             InvalidateToolbarReflow();
             ReflowToolbar();
         }
 
         /// <summary>Puts every unit on its bar in layout order, with separators between groups,
-        /// and orders the More menu: the user's choices first, then the rest in toolbar order.</summary>
-        private void ApplyToolbarLayout()
+        /// and orders the More menu: the user's choices first, then the rest in toolbar order. True
+        /// when a menu command got a button or lost it.</summary>
+        private bool ApplyToolbarLayout()
         {
+            bool changed = SyncMenuCommandButtons();
             var byId = _toolbarUnits.ToDictionary(unit => unit.Id);
             foreach (ToolbarUnit unit in _toolbarUnits)
                 (unit.Bar.Parent as Panel)?.Children.Remove(unit.Bar);
@@ -296,6 +333,7 @@ namespace KillerPDF.Shell
                 .Where(byId.ContainsKey).Select(id => (UIElement)byId[id].Overflow).ToList();
             foreach (UIElement row in rows) OverflowMenuPanel.Children.Remove(row);
             for (int index = 0; index < rows.Count; index++) OverflowMenuPanel.Children.Insert(index, rows[index]);
+            return changed;
         }
 
         private Rectangle MakeToolbarSeparator()
@@ -336,9 +374,9 @@ namespace KillerPDF.Shell
         /// <summary>Customize toolbar, from the toolbar's right-click menu and Search Tools.</summary>
         private void OpenCustomizeToolbar()
         {
-            var dialog = new Controls.CustomizeToolbarDialog(this, _toolbarUnits, _toolbarLayout,
+            var dialog = new Controls.CustomizeToolbarDialog(this, ToolbarChoices(), _toolbarLayout,
                 DefaultToolbarLayout, (glyph, size) => MakeToolbarGlyph(glyph, size),
-                key => WithoutShortcut(Loc(key)));
+                key => WithoutShortcut(Loc(key)).TrimEnd('.', '…').TrimEnd());
             if (dialog.ShowDialog() == true && dialog.Result is { } layout) SetToolbarLayout(layout);
         }
     }

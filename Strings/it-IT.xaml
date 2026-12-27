@@ -191,6 +191,9 @@ Quelle parti mancheranno una volta convertite le pagine in immagini.</sys:String
     <sys:String x:Key="Str_CustomizeToolbar_More">Menu Altro</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Sposta nel menu Altro</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Sposta nella barra</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">Lingua OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Comandi dei menu</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Togli dalla barra</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Aggiungi separatore</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Rimuovi separatore</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Sopra il lato sinistro, sotto il destro</sys:String>

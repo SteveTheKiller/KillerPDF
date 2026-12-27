@@ -592,9 +592,10 @@ namespace KillerPDF.Shell
                 // First defense against a narrow bar (and the long-standing behavior): move whole
                 // low-priority groups into the More menu, KEEPING captions on whatever stays. This
                 // is what runs at normal widths - captions stay, extras move to the chevron.
+                List<string[]> shedGroups = ToolbarShedGroups();
                 if (LeftBar.DesiredSize.Width + RightContainer.DesiredSize.Width > avail)
                 {
-                    foreach (string[] group in ToolbarShedOrder)
+                    foreach (string[] group in shedGroups)
                     {
                         bool moved = false;
                         foreach (string id in group)
@@ -643,7 +644,7 @@ namespace KillerPDF.Shell
 
                 // Shedding whole groups can leave room for individual tools. Restore every
                 // tool that fits, in priority order, while preserving explicit More choices.
-                foreach (string id in ToolbarShedOrder.Reverse().SelectMany(group => group))
+                foreach (string id in Enumerable.Reverse(shedGroups).SelectMany(group => group))
                 {
                     if (chosen.Contains(id) || !units.TryGetValue(id, out ToolbarUnit? unit)
                         || unit.Bar.Visibility == Visibility.Visible) continue;

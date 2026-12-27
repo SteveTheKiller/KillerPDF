@@ -182,6 +182,9 @@ Sayfalar görüntüye dönüştürüldüğünde bu bölümler eksik olacak.</sys
     <sys:String x:Key="Str_CustomizeToolbar_More">Diğer menüsü</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Diğer menüsüne taşı</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Araç çubuğuna taşı</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR dili</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Menülerdeki komutlar</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Araç çubuğundan kaldır</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Ayırıcı ekle</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Ayırıcıyı kaldır</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Üstte sol taraf, altta sağ taraf</sys:String>

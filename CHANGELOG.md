@@ -62,6 +62,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - A visible signature is dragged into place and resized on the page, and shows there as it will look before you sign. A handwritten signature you saved can go inside it, and its text, size and handwriting can be saved as a look for next time (#581).
 - Signing can certify a PDF and set what may still change: nothing, filling in forms and signing, or comments as well. A regular signature can lock the document instead, and the command line has `--certify` and `--lock` (#580).
+- On Windows and Linux, Customize Toolbar also lists the commands from the Open, Save and OCR menus and a page's right-click menu, such as Scan, Save As, OCR Region and Make Searchable PDF. Put any of them on the toolbar or in the More menu as a button of its own (#588).
 - App Settings sets the name on new comments and replies: your user name, another name, or no author at all. On Android, comments have no author until you set a name (#573).
 - On Windows and Linux, the sidebar's right-click card has Autohide rail: a collapsed sidebar's icons slide out of the window and come back over the page when the mouse rests at that edge.
 - On Android, About links to the privacy policy.

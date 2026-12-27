@@ -187,6 +187,9 @@
     <sys:String x:Key="Str_CustomizeToolbar_More">منوی بیشتر</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">انتقال به منوی بیشتر</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">انتقال به نوار ابزار</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">زبان OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">فرمان‌های منوها</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">برداشتن از نوار ابزار</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">افزودن جداکننده</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">حذف جداکننده</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">سمت راست بالا، سمت چپ پایین</sys:String>

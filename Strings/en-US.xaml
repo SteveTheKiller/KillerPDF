@@ -193,6 +193,9 @@ Those parts will be missing once the pages are turned into images.</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_More">More menu</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Move to More menu</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Move to toolbar</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR language</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Commands from the menus</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Take off the toolbar</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Add separator</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Remove separator</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Left side above, right side below</sys:String>

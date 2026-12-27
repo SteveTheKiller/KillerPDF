@@ -187,6 +187,9 @@
     <sys:String x:Key="Str_CustomizeToolbar_More">더 보기 메뉴</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">더 보기 메뉴로 이동</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">도구 모음으로 이동</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR 언어</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">메뉴의 명령</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">도구 모음에서 제거</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">구분 기호 추가</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">구분 기호 제거</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">위는 왼쪽, 아래는 오른쪽</sys:String>

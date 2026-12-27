@@ -9,24 +9,27 @@ using KillerPDF.Services;
 namespace KillerPDF.Controls;
 
 // Customize toolbar: the toolbar's buttons in order, with a marker where the left side ends and
-// the right side begins, beside the More menu (the overflow chevron). Buttons move between the two
-// lists and up and down by button, double-click or drag, and separators can be added and removed.
-// Nothing changes until OK.
+// the right side begins, beside the More menu (the overflow chevron) and, below that, the menu
+// commands that are on neither (#588). Buttons move between the lists and up and down by button,
+// double-click or drag, and separators can be added and removed. Nothing changes until OK.
 internal sealed class CustomizeToolbarDialog : Window
 {
     private enum EntryKind { Button, Separator, Space }
 
-    private sealed record Entry(EntryKind Kind, MainWindow.ToolbarUnit? Unit = null);
+    private sealed record Entry(EntryKind Kind, MainWindow.ToolbarChoice? Unit = null);
 
     private readonly ListBox _bar = new();
     private readonly ListBox _more = new();
+    private readonly ListBox _commands = new();
     private readonly Button _toMore;
     private readonly Button _toBar;
+    private readonly Button _toCommands;
     private readonly Button _up;
     private readonly Button _down;
     private readonly Button _addSeparator;
     private readonly Button _removeSeparator;
-    private readonly IReadOnlyDictionary<string, MainWindow.ToolbarUnit> _units;
+    private readonly IReadOnlyList<MainWindow.ToolbarChoice> _choices;
+    private readonly IReadOnlyDictionary<string, MainWindow.ToolbarChoice> _units;
     private readonly Func<string, double, FrameworkElement> _glyph;
     private readonly Func<string, string> _label;
     private ListBox _active;
@@ -36,11 +39,12 @@ internal sealed class CustomizeToolbarDialog : Window
 
     internal MainWindow.ToolbarLayout? Result { get; private set; }
 
-    internal CustomizeToolbarDialog(Window owner, IReadOnlyList<MainWindow.ToolbarUnit> units,
+    internal CustomizeToolbarDialog(Window owner, IReadOnlyList<MainWindow.ToolbarChoice> choices,
         MainWindow.ToolbarLayout layout, MainWindow.ToolbarLayout defaults,
         Func<string, double, FrameworkElement> glyph, Func<string, string> label)
     {
-        _units = units.ToDictionary(unit => unit.Id);
+        _choices = choices;
+        _units = choices.ToDictionary(choice => choice.Id);
         _glyph = glyph;
         _label = label;
         _active = _bar;
@@ -79,14 +83,15 @@ internal sealed class CustomizeToolbarDialog : Window
         body.Children.Add(buttons);
 
         // The moves between and within the lists are a strip of icons between them, named in their tooltips.
-        _toMore = SideButton("Str_CustomizeToolbar_ToMore", 0xE72A, () => MoveAcross(_bar, _more));
-        _toBar = SideButton("Str_CustomizeToolbar_ToBar", 0xE72B, () => MoveAcross(_more, _bar));
+        _toMore = SideButton("Str_CustomizeToolbar_ToMore", 0xE72A, () => MoveAcross(_active, _more));
+        _toBar = SideButton("Str_CustomizeToolbar_ToBar", 0xE72B, () => MoveAcross(_active, _bar));
+        _toCommands = SideButton("Str_CustomizeToolbar_ToMenus", 0xE896, () => MoveAcross(_active, _commands));
         _up = SideButton("Str_Ctx_BmMoveUp", 0xE74A, () => MoveSelected(-1));
         _down = SideButton("Str_Ctx_BmMoveDown", 0xE74B, () => MoveSelected(+1));
         _addSeparator = SideButton("Str_CustomizeToolbar_AddSeparator", 0xE710, AddSeparator);
         _removeSeparator = SideButton("Str_CustomizeToolbar_RemoveSeparator", 0xE711, RemoveSeparator);
         var side = new StackPanel { Margin = new Thickness(8, 26, 8, 0) };
-        foreach (Button button in new[] { _toMore, _toBar })
+        foreach (Button button in new[] { _toMore, _toBar, _toCommands })
             side.Children.Add(button);
         side.Children.Add(new Border { Height = 14 });
         foreach (Button button in new[] { _up, _down })
@@ -100,7 +105,14 @@ internal sealed class CustomizeToolbarDialog : Window
         lists.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         lists.ColumnDefinitions.Add(new ColumnDefinition());
         FrameworkElement barColumn = ListColumn("Str_CustomizeToolbar_Toolbar", _bar);
-        FrameworkElement moreColumn = ListColumn("Str_CustomizeToolbar_More", _more);
+        // The More menu holds few buttons and the menus many commands, so the lower list gets more of the height.
+        var moreColumn = new Grid();
+        moreColumn.RowDefinitions.Add(new RowDefinition { Height = new GridLength(2, GridUnitType.Star) });
+        moreColumn.RowDefinitions.Add(new RowDefinition { Height = new GridLength(3, GridUnitType.Star) });
+        moreColumn.Children.Add(ListColumn("Str_CustomizeToolbar_More", _more));
+        FrameworkElement commands = ListColumn("Str_CustomizeToolbar_Menus", _commands);
+        Grid.SetRow(commands, 1);
+        moreColumn.Children.Add(commands);
         Grid.SetColumn(side, 1);
         Grid.SetColumn(moreColumn, 2);
         lists.Children.Add(barColumn);
@@ -130,7 +142,7 @@ internal sealed class CustomizeToolbarDialog : Window
                 _buttonRowHover.Freeze();
             }
         }
-        foreach (ListBox list in new[] { _bar, _more })
+        foreach (ListBox list in new[] { _bar, _more, _commands })
             foreach (var item in list.Items.OfType<ListBoxItem>())
             {
                 item.Resources.Remove("RowHoverBrush");
@@ -192,9 +204,9 @@ internal sealed class CustomizeToolbarDialog : Window
         };
         list.MouseDoubleClick += (_, e) =>
         {
-            if (ItemUnder(list, e.OriginalSource) is null) return;
-            if (ReferenceEquals(list, _bar)) MoveAcross(_bar, _more);
-            else MoveAcross(_more, _bar);
+            if (ItemUnder(list, e.OriginalSource) is not { } clicked) return;
+            // Off the toolbar, a menu command goes back to its own list and any other button to the More menu.
+            MoveAcross(list, !ReferenceEquals(list, _bar) ? _bar : IsMenuCommand(clicked) ? _commands : _more);
         };
         list.PreviewMouseLeftButtonDown += (_, e) =>
         {
@@ -224,13 +236,7 @@ internal sealed class CustomizeToolbarDialog : Window
             ListBoxItem? target = ItemUnder(list, e.OriginalSource);
             int index = target is null ? list.Items.Count : list.Items.IndexOf(target);
             if (target is not null && e.GetPosition(target).Y > target.ActualHeight / 2) index++;
-            int from = source.Items.IndexOf(dragged);
-            source.Items.Remove(dragged);
-            if (ReferenceEquals(source, list) && from < index) index--;
-            list.Items.Insert(Math.Clamp(index, 0, list.Items.Count), dragged);
-            list.SelectedItem = dragged;
-            Activate(list);
-            SyncButtons();
+            Place(dragged, source, list, index);
         };
         // The lists sit in the family well: the pane color, its edge, rounded corners, grain and the pane shadow.
         Grid well = DialogParts.Well(list);
@@ -239,9 +245,32 @@ internal sealed class CustomizeToolbarDialog : Window
         return column;
     }
 
-    // Separators and the side marker belong to the toolbar list only.
+    // Separators and the side marker belong to the toolbar list only, and the lower list takes only menu commands.
     private bool CanDrop(ListBoxItem dragged, ListBox target) =>
-        ReferenceEquals(target, _bar) || (dragged.Tag is Entry { Kind: EntryKind.Button });
+        ReferenceEquals(target, _bar) || (ReferenceEquals(target, _commands) ? IsMenuCommand(dragged)
+            : dragged.Tag is Entry { Kind: EntryKind.Button });
+
+    private static bool IsMenuCommand(ListBoxItem? row) => row?.Tag is Entry { Unit.FromMenu: true };
+
+    // Where a dragged row lands: before the row at this index.
+    private void Place(ListBoxItem row, ListBox source, ListBox list, int index)
+    {
+        int from = source.Items.IndexOf(row);
+        source.Items.Remove(row);
+        if (!ReferenceEquals(source, list)) row = Row((Entry)row.Tag!);   // on Linux a row can't show in a second list
+        else if (from < index) index--;
+        list.Items.Insert(ReferenceEquals(list, _commands) ? MenuOrder(row) : Math.Clamp(index, 0, list.Items.Count), row);
+        list.SelectedItem = row;
+        Activate(list);
+        SyncButtons();
+    }
+
+    // The menu commands keep the order of their menus, since their list isn't saved.
+    private int MenuOrder(ListBoxItem row)
+    {
+        int Order(ListBoxItem? item) => (item?.Tag as Entry)?.Unit is { } unit ? _choices.TakeWhile(choice => choice.Id != unit.Id).Count() : 0;
+        return _commands.Items.OfType<ListBoxItem>().Count(item => Order(item) < Order(row));
+    }
 
     private static ListBoxItem? ItemUnder(ListBox list, object? source)
     {
@@ -255,7 +284,8 @@ internal sealed class CustomizeToolbarDialog : Window
     {
         if (ReferenceEquals(_active, list)) return;
         _active = list;
-        (ReferenceEquals(list, _bar) ? _more : _bar).SelectedItem = null;
+        foreach (ListBox other in new[] { _bar, _more, _commands })
+            if (!ReferenceEquals(other, list)) other.SelectedItem = null;
         SyncButtons();
     }
 
@@ -263,11 +293,15 @@ internal sealed class CustomizeToolbarDialog : Window
     {
         _bar.Items.Clear();
         _more.Items.Clear();
+        _commands.Items.Clear();
         foreach (string id in layout.Left) AddBarEntry(id);
         _bar.Items.Add(Row(new Entry(EntryKind.Space)));
         foreach (string id in layout.Right) AddBarEntry(id);
         foreach (string id in layout.More)
             if (_units.TryGetValue(id, out var unit)) _more.Items.Add(Row(new Entry(EntryKind.Button, unit)));
+        var placed = layout.Left.Concat(layout.Right).Concat(layout.More).ToHashSet();
+        foreach (var choice in _choices.Where(choice => choice.FromMenu && !placed.Contains(choice.Id)))
+            _commands.Items.Add(Row(new Entry(EntryKind.Button, choice)));
         _active = _bar;
         SyncButtons();
         UpdateRowHover();
@@ -387,32 +421,35 @@ internal sealed class CustomizeToolbarDialog : Window
     private void SyncButtons()
     {
         Entry? entry = SelectedEntry;
-        bool inBar = ReferenceEquals(_active, _bar);
+        bool inBar = ReferenceEquals(_active, _bar), inCommands = ReferenceEquals(_active, _commands);
         int index = _active.SelectedIndex;
-        _toMore.IsEnabled = inBar && entry?.Kind == EntryKind.Button;
+        _toMore.IsEnabled = !ReferenceEquals(_active, _more) && entry?.Kind == EntryKind.Button;
         _toBar.IsEnabled = !inBar && entry is not null;
-        _up.IsEnabled = entry is not null && index > 0;
-        _down.IsEnabled = entry is not null && index >= 0 && index < _active.Items.Count - 1;
+        _toCommands.IsEnabled = !inCommands && IsMenuCommand(_active.SelectedItem as ListBoxItem);
+        _up.IsEnabled = !inCommands && entry is not null && index > 0;
+        _down.IsEnabled = !inCommands && entry is not null && index >= 0 && index < _active.Items.Count - 1;
         _addSeparator.IsEnabled = inBar;
         _removeSeparator.IsEnabled = inBar && entry?.Kind == EntryKind.Separator;
     }
 
-    /// <summary>Moves the selected button to the other list: into the More menu at the end, or
-    /// onto the toolbar just above the side marker, the end of the left side.</summary>
+    /// <summary>Moves the selected button to another list: into the More menu at the end, onto the
+    /// toolbar just above the side marker, the end of the left side, or back among the menu commands.</summary>
     private void MoveAcross(ListBox from, ListBox to)
     {
         if (from.SelectedItem is not ListBoxItem { Tag: Entry { Kind: EntryKind.Button } } item) return;
         int index = from.SelectedIndex;
         from.Items.Remove(item);
+        item = Row((Entry)item.Tag!);   // as in Place
         if (ReferenceEquals(to, _bar))
         {
             int space = _bar.Items.Cast<ListBoxItem>().ToList().FindIndex(row => row.Tag is Entry { Kind: EntryKind.Space });
             _bar.Items.Insert(space < 0 ? _bar.Items.Count : space, item);
         }
-        else to.Items.Add(item);
+        else to.Items.Insert(ReferenceEquals(to, _commands) ? MenuOrder(item) : to.Items.Count, item);
         if (from.Items.Count > 0) from.SelectedIndex = Math.Min(index, from.Items.Count - 1);
         to.SelectedItem = item;
         Activate(to);
+        to.UpdateLayout();   // the row has no place yet
         to.ScrollIntoView(item);
         SyncButtons();
     }

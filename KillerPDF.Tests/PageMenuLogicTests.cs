@@ -55,7 +55,8 @@ public sealed class PageMenuLogicTests
         Assert.DoesNotContain("UndoBtn.IsEnabled", nav);
 
         // Clear Page Annotations is a tile, enabled only while the page has marks or one is still being drawn.
-        string canClear = ShellSource.Between(PageMenuBody, "bool canClearPage =", ";");
+        Assert.Contains("bool canClearPage = CanClearPage(pageIdx);", PageMenuBody);
+        string canClear = ShellSource.Between(ShellSource.Read("Shell", "MenuCommandButtons.cs"), "private bool CanClearPage(int pageIdx)", ";");
         Assert.Contains("pageMarks.Count > 0", canClear);
         Assert.Contains("ActiveViewer.HasPendingAnnotationExt", canClear);
         // The tile clears the page that was right-clicked, the same page its enabled state reads (BF-C001).

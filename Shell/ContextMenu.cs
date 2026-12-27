@@ -232,7 +232,7 @@ namespace KillerPDF.Shell
 
             // The page's tools as tiles (Steve: go all out on the icons). Field presets, Compare and the Page tools
             // open their rows beside the tile. Four across, the width of the place strip above.
-            bool canClearPage = (_annotations.TryGetValue(pageIdx, out var pageMarks) && pageMarks.Count > 0) || ActiveViewer.HasPendingAnnotationExt;
+            bool canClearPage = CanClearPage(pageIdx);
             // Most used first: the three turns lead, as on the thumbnail card (Steve 2026-11-19), then Paste, Select All
             // and Delete, then working on this page's content, then the page's tools. Twelve tiles by default, four full
             // rows: Delete and Paste keep their spots (dimmed when they can't act), and Compare PDFs, a whole-document

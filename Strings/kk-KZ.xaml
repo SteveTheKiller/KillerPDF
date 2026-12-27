@@ -94,6 +94,9 @@
     <sys:String x:Key="Str_CustomizeToolbar_More">Қосымша мәзір</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Қосымша мәзірге жылжыту</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Тақтаға жылжыту</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR тілі</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Мәзір командалары</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Тақтадан алып тастау</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Бөлгіш қосу</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Бөлгішті алып тастау</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Жоғарыда сол жақ, төменде оң жақ</sys:String>

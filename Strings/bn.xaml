@@ -182,6 +182,9 @@
     <sys:String x:Key="Str_CustomizeToolbar_More">আরও মেনু</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">আরও মেনুতে সরান</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">টুলবারে সরান</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR ভাষা</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">মেনুর কমান্ড</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">টুলবার থেকে সরান</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">বিভাজক যোগ করুন</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">বিভাজক সরান</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">উপরে বাম দিক, নিচে ডান দিক</sys:String>

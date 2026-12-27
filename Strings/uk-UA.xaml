@@ -186,6 +186,9 @@
     <sys:String x:Key="Str_CustomizeToolbar_More">Меню «Ще»</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Перенести до меню «Ще»</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Перенести на панель</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">Мова OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Команди з меню</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Прибрати з панелі</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Додати роздільник</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Видалити роздільник</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Вище ліва сторона, нижче права</sys:String>

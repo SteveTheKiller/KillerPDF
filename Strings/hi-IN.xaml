@@ -187,6 +187,9 @@
     <sys:String x:Key="Str_CustomizeToolbar_More">और मेनू</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">और मेनू में ले जाएँ</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">टूलबार में ले जाएँ</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR भाषा</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">मेनू के कमांड</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">टूलबार से हटाएँ</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">विभाजक जोड़ें</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">विभाजक हटाएँ</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">ऊपर बायाँ पक्ष, नीचे दायाँ पक्ष</sys:String>

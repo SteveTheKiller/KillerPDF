@@ -9,7 +9,7 @@ namespace KillerPDF.Shell;
 public sealed partial class MainWindow
 {
     string IShellServices.Loc(string key) => Loc(key);
-    internal static string Loc(string key) => Avalonia.Application.Current is { } app && app.TryFindResource(key) is string text ? text : key;
+    internal static string Loc(string key) => key.StartsWith(ButtonCaption) ? MenuCommandCaption(key[1..]) : Avalonia.Application.Current is { } app && app.TryFindResource(key) is string text ? text : key;
     void IShellServices.SetStatus(string text) => SetStatus(text);
     public int CurrentPageIndex => ActiveViewer.State.CurrentPage;
 

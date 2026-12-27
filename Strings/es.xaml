@@ -187,6 +187,9 @@ Esas partes faltarán cuando las páginas se conviertan en imágenes.</sys:Strin
     <sys:String x:Key="Str_CustomizeToolbar_More">Menú Más</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Mover al menú Más</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Mover a la barra</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">Idioma de OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Comandos de los menús</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Quitar de la barra</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Agregar separador</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Quitar separador</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Arriba el lado izquierdo, abajo el derecho</sys:String>

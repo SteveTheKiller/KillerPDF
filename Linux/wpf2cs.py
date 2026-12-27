@@ -221,7 +221,9 @@ CUT['Shell/AppScale.cs'] = [('        // The wordmark is a client hit (for the w
 LINES['Shell/AppScale.Extras.cs'] = [(re.compile(r'^(\s*)FitRailToColumn\(\);'), r'\1SizeTabBands(); FitRailToColumn();')]
 LINES['Shell/ThemeFlyout.cs'] = [(re.compile(r'^\s*Controls\.ThemeMotif\.FinishComposes\(\);'), '')]   # the kit's ink is drawn with the window here
 LINES['Shell/ToolbarLayout.cs'] = [(re.compile(r'new TextChangedEventHandler\('), 'new EventHandler<TextChangedEventArgs>('), (re.compile(r'Keyboard\.LostKeyboardFocusEvent'), 'InputElement.LostFocusEvent'),
-    (re.compile(r'new KeyboardFocusChangedEventHandler\('), 'new EventHandler<FocusChangedEventArgs>('), (re.compile(r'button\.Click \+= click;'), 'button.Click += (s, e) => click(s!, e);')]
+    (re.compile(r'new KeyboardFocusChangedEventHandler\('), 'new EventHandler<FocusChangedEventArgs>('), (re.compile(r'button\.Click \+= click;'), 'button.Click += (s, e) => click(s!, e);'),
+    (re.compile(r'\bPreviewKeyUp \+='), 'KeyUp +='), (re.compile(r'^(\s*)PreviewMouseUp \+='), r'\1this.PreviewMouseUp +=')]
+LINES['Shell/ToolbarStyle.Extras.cs'] = [(re.compile(r'RenderTransformOrigin = new Point\(0\.5, 0\.5\)'), 'RenderTransformOrigin = RelativePoint.Center')]
 # Rows are dragged inside the window, so that needs no desktop drag (Platform/CustomizeToolbarDialog.Drag.cs).
 CUT['Controls/CustomizeToolbarDialog.cs'] = [('        list.PreviewMouseMove += (_, e) =>', '        // The lists sit in the family well')]
 LINES['Controls/CustomizeToolbarDialog.cs'] = [(re.compile(r'sealed class CustomizeToolbarDialog'), 'sealed partial class CustomizeToolbarDialog'), (re.compile(r'list\.AllowDrop = true;'), 'DragRows(list);'),

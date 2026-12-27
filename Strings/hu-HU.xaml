@@ -186,6 +186,9 @@ Ezek a részek hiányozni fognak, miután az oldalak képpé alakulnak.</sys:Str
     <sys:String x:Key="Str_CustomizeToolbar_More">Továbbiak menü</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Áthelyezés a Továbbiak menübe</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Áthelyezés az eszköztárra</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR-nyelv</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">A menük parancsai</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Levétel az eszköztárról</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Elválasztó hozzáadása</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Elválasztó eltávolítása</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Fent a bal oldal, lent a jobb</sys:String>

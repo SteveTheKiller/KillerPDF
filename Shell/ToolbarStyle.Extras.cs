@@ -84,7 +84,9 @@ namespace KillerPDF.Shell
             {
                 if (bar is null) continue;
                 foreach (var btn in DescendantButtons(bar))
-                    if (ReferenceEquals(btn, ToolPanBtn))
+                    if (_toolbarUnits.FirstOrDefault(unit => ReferenceEquals(unit.Main, btn) && Services.MenuCommands.Find(unit.Id) is not null) is { } command)
+                        _toolbarButtons.Add((btn, command.Glyph, ButtonCaption + command.LabelKey));
+                    else if (ReferenceEquals(btn, ToolPanBtn))
                         _toolbarButtons.Add((btn, PanGlyph, "Str_Lbl_Hand"));
                     else if (ReferenceEquals(btn, ToolRotateBtn))
                         _toolbarButtons.Add((btn, TransformGlyph, "Str_Lbl_Rotate"));
@@ -200,14 +202,21 @@ namespace KillerPDF.Shell
             }
             if (glyph != TransformGlyph)
             {
-                return new Glyph
+                bool turnLeft = glyph == TurnLeftGlyph;
+                var typeset = new Glyph
                 {
-                    Text = glyph,
                     FontFamily = UiKit.IconFont,
                     FontSize = glyphSize,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 };
+                Controls.SideArrow.SetGlyph(typeset, turnLeft ? "\uE7AD" : glyph);   // Back and Forward turn around right to left
+                if (turnLeft)
+                {
+                    typeset.RenderTransformOrigin = new Point(0.5, 0.5);
+                    typeset.RenderTransform = new ScaleTransform(-1, 1);
+                }
+                return typeset;
             }
 
             var icon = new Grid { Width = glyphSize + 2, Height = glyphSize + 2 };

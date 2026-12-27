@@ -187,6 +187,9 @@ Bagian-bagian itu akan hilang setelah halaman-halaman tersebut diubah menjadi ga
     <sys:String x:Key="Str_CustomizeToolbar_More">Menu Lainnya</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Pindahkan ke menu Lainnya</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Pindahkan ke bilah alat</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">Bahasa OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Perintah dari menu</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Hapus dari bilah alat</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Tambahkan pemisah</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Hapus pemisah</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Sisi kiri di atas, sisi kanan di bawah</sys:String>

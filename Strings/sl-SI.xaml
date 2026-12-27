@@ -170,6 +170,9 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_More">Meni Več</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Premakni v meni Več</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Premakni v orodno vrstico</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">Jezik OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Ukazi iz menijev</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Odstrani iz orodne vrstice</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Dodaj ločilo</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Odstrani ločilo</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Leva stran zgoraj, desna stran spodaj</sys:String>

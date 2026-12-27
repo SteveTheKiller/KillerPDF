@@ -157,6 +157,7 @@ namespace KillerPDF.Shell
                 + " / " + GestureFor("CtrlShift:Minus") + " / " + GestureFor("CtrlShift:D0"));
 
             _replaceToggleBtn?.ToolTip = ShortcutTip("Str_Replace_ToggleTT", "Ctrl:H");
+            ApplyMenuCommandTips();
 
             ApplyOverflowGestures();
         }

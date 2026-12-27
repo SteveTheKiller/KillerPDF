@@ -186,6 +186,9 @@
     <sys:String x:Key="Str_CustomizeToolbar_More">その他メニュー</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">その他メニューへ移動</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">ツールバーへ移動</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR 言語</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">メニューのコマンド</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">ツールバーから外す</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">区切り線を追加</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">区切り線を削除</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">上が左側、下が右側</sys:String>

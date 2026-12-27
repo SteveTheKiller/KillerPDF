@@ -182,6 +182,9 @@
     <sys:String x:Key="Str_CustomizeToolbar_More">“更多”菜单</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">移到“更多”菜单</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">移到工具栏</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR 语言</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">菜单中的命令</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">从工具栏移除</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">添加分隔符</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">删除分隔符</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">上方为左侧，下方为右侧</sys:String>

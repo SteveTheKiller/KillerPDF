@@ -990,7 +990,7 @@ namespace KillerPDF.Shell
 
         /// <summary>Look up a localized string. Falls back to the key name if missing.</summary>
         private static string Loc(string key)
-            => Application.Current.TryFindResource(key) as string ?? key;
+            => key.StartsWith(ButtonCaption) ? MenuCommandCaption(key[1..]) : Application.Current.TryFindResource(key) as string ?? key;
 
         // A "held" status message briefly wins over routine updates: scrolling the logo to
         // resize the app must show "App size N%", but the chrome resize immediately re-runs

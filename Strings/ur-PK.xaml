@@ -187,6 +187,9 @@
     <sys:String x:Key="Str_CustomizeToolbar_More">مزید مینو</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">مزید مینو میں منتقل کریں</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">ٹول بار میں منتقل کریں</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR کی زبان</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">مینو کی کمانڈز</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">ٹول بار سے ہٹائیں</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">الگ کرنے والی لکیر شامل کریں</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">الگ کرنے والی لکیر ہٹائیں</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">اوپر دائیں جانب، نیچے بائیں جانب</sys:String>

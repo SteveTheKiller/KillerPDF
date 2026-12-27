@@ -186,6 +186,9 @@ Po převodu stránek na obrázky budou tyto části chybět.</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_More">Nabídka Další</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Přesunout do nabídky Další</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Přesunout na panel nástrojů</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">Jazyk OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Příkazy z nabídek</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Odebrat z panelu nástrojů</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Přidat oddělovač</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Odebrat oddělovač</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Nahoře levá strana, dole pravá</sys:String>

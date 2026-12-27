@@ -23,6 +23,7 @@ internal static class ToolbarCard
         "compare" => "\uE7C4",
         "transform" => "\uE7C2",
         "formfield" => "\uE70F",
+        "rotateleft" => "\uE7AD",   // the tile flips it, as the menus do
         _ => glyph,
     };
 

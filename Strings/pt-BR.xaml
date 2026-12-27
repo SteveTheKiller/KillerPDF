@@ -191,6 +191,9 @@ Essas partes vão faltar quando as páginas forem convertidas em imagens.</sys:S
     <sys:String x:Key="Str_CustomizeToolbar_More">Menu Mais</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Mover para o menu Mais</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Mover para a barra</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">Idioma do OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Comandos dos menus</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Tirar da barra</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Adicionar separador</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Remover separador</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Acima o lado esquerdo, abaixo o direito</sys:String>

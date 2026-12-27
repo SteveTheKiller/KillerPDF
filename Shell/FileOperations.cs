@@ -1400,7 +1400,7 @@ namespace KillerPDF.Shell
                 // open file actually had a password/encryption. A regular save keeps the encryption,
                 // so this is the one command that takes it off.
                 string unlockGlyph = ("");
-                bool canUnlock = _openedFromProtected && !_restrictedByCertificate;
+                bool canUnlock = CanRemovePassword;
                 string lockGlyph = ((""));
                 var tiles = QuickStrip(menu, 3,
                     Tile(Short("Str_Menu_Save"), "Ctrl:S", SaveInPlace, saveGlyph),

@@ -187,6 +187,9 @@
     <sys:String x:Key="Str_CustomizeToolbar_More">القائمة المزيد</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">نقل إلى القائمة المزيد</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">نقل إلى شريط الأدوات</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">لغة OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">أوامر من القوائم</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">إزالة من شريط الأدوات</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">إضافة فاصل</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">إزالة الفاصل</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">الجانب الأيمن أعلاه، والجانب الأيسر أدناه</sys:String>

@@ -187,6 +187,9 @@
     <sys:String x:Key="Str_CustomizeToolbar_More">תפריט נוספים</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">העברה לתפריט נוספים</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">העברה לסרגל הכלים</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">שפת OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">פקודות מהתפריטים</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">הסרה מסרגל הכלים</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">הוספת מפריד</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">הסרת מפריד</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">הצד הימני למעלה, הצד השמאלי למטה</sys:String>

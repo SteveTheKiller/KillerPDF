@@ -191,6 +191,9 @@ De delene mangler når sidene gjøres om til bilder.</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_More">Mer-meny</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Flytt til Mer-menyen</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Flytt til verktøylinjen</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR-språk</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Kommandoer fra menyene</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Fjern fra verktøylinjen</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Legg til skillelinje</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Fjern skillelinje</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Venstre side over, høyre side under</sys:String>

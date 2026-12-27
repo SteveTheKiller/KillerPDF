@@ -5,7 +5,18 @@ namespace KillerPDF.Services;
 internal static class ToolbarAvailability
 {
     internal readonly record struct State(bool HasDocument, bool CanUndo, bool CanRedo, bool CanClear,
-        int SelectedCount, int SelectedIndex, int PageCount, bool HasReadingDocument = false);
+        int SelectedCount, int SelectedIndex, int PageCount, bool HasReadingDocument = false)
+    {
+        // What the menu commands' buttons need beside that (MenuCommands.cs).
+        public bool IsBook { get; init; }
+        public bool CanRemovePassword { get; init; }
+        public bool CanPaste { get; init; }
+        public bool HasMarkSelected { get; init; }
+        public bool CanClearPage { get; init; }
+        public bool CanGoBack { get; init; }
+        public bool CanGoForward { get; init; }
+        public bool TwoPageView { get; init; }
+    }
 
     /// <summary>Whether a toolbar unit's main button runs its command.</summary>
     internal static bool MainEnabled(string id, State state) => id switch
@@ -21,6 +32,19 @@ internal static class ToolbarAvailability
         "delete" => state.HasDocument && state.SelectedCount > 0 && state.SelectedCount < state.PageCount,
         "moveup" => state.HasDocument && state.SelectedIndex > 0,
         "movedown" => state.HasDocument && state.SelectedIndex >= 0 && state.SelectedIndex < state.PageCount - 1,
+        // The menu commands, each as in its menu.
+        "import" or "scan" or "convertoffice" => true,
+        "selectall" or "fullscreen" => state.HasReadingDocument || state.HasDocument,
+        "bookmode" => (state.HasReadingDocument || state.HasDocument) && state.TwoPageView,
+        "back" => state.CanGoBack,
+        "forward" => state.CanGoForward,
+        "converttopdf" => state.IsBook,
+        "removepassword" => state.HasDocument && state.CanRemovePassword,
+        "paste" => state.HasDocument && state.CanPaste,
+        "deleteselected" => state.HasDocument && state.HasMarkSelected,
+        "clearpage" => state.HasDocument && state.SelectedCount > 0 && state.CanClearPage,
+        "exporttable" or "rotateleft" or "upsidedown" or "rotateright" or "duplicate" or "insertblank" or "insertpages" or "exportpage"
+            or "rasterize" or "extractimage" or "paragraph" => state.HasDocument && state.SelectedCount > 0,
         _ => state.HasDocument,
     };
 

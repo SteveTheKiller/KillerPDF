@@ -51,11 +51,7 @@ namespace KillerPDF.Shell
                 // The thumbnails' own Ctrl+Shift+O: every selected page, not only the clicked one.
                 new("\uEE6F", Loc("Str_Ctx_OcrPage"), "CtrlShift:O", OcrSelectedPagesToClipboard, false, true),
                 // #207: the shared export dialog, scoped to the clicked selection (still editable).
-                new("\uEB9F", Loc("Str_Ctx_ExportPageImage"), null, () =>
-                {
-                    var nums = SelectedPageThumbnails.Select(vm => vm.PageIndex + 1).OrderBy(n => n);
-                    _ = ExportImagesFlow(string.Join(",", nums));
-                }, false, true),
+                new("\uEB9F", Loc("Str_Ctx_ExportPageImage"), null, ExportSelectedPagesAsImages, false, true),
                 new("\uE932", Loc("Str_Ctx_StampPages"), "S", () => OpenStampTool(), false, true),
             ];
 
@@ -107,6 +103,9 @@ namespace KillerPDF.Shell
             FocusFirstActionFromKeyboard(menu, strip);
             return menu;
         }
+
+        private void ExportSelectedPagesAsImages()
+            => _ = ExportImagesFlow(string.Join(",", SelectedPageThumbnails.Select(vm => vm.PageIndex + 1).OrderBy(n => n)));
 
         // The kit's card header (KillerUI CardBuilder.Header) with the page's thumbnail as its icon.
         private MenuItem PageCardHeader(ContextMenu menu, int page, int selected, PageThumbnailVm? row)

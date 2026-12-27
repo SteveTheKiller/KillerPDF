@@ -192,6 +192,9 @@ De delarna saknas när sidorna görs om till bilder.</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_More">Menyn Mer</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Flytta till menyn Mer</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Flytta till verktygsfältet</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">OCR-språk</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Kommandon från menyerna</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Ta bort från verktygsfältet</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Lägg till avgränsare</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Ta bort avgränsare</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Vänster sida ovanför, höger sida nedanför</sys:String>

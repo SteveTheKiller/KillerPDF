@@ -186,6 +186,9 @@ Tych części zabraknie po zamianie stron na obrazy.</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_More">Menu Więcej</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Przenieś do menu Więcej</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Przenieś na pasek</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">Język OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Polecenia z menu</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Usuń z paska</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Dodaj separator</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Usuń separator</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Wyżej lewa strona, niżej prawa</sys:String>

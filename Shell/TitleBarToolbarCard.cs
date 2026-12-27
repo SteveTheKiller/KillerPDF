@@ -53,7 +53,7 @@ namespace KillerPDF.Shell
                     Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
                     {
                         if (target.IsEnabled) target.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, target));
-                    })), false, target.IsEnabled));
+                    })), unit.Glyph == TurnLeftGlyph, target.IsEnabled));
             }
             CardTile[] bar =
             [

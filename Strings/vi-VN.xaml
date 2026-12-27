@@ -186,6 +186,9 @@ Các phần đó sẽ bị thiếu sau khi các trang được chuyển thành �
     <sys:String x:Key="Str_CustomizeToolbar_More">Menu Thêm</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToMore">Chuyển vào menu Thêm</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_ToBar">Chuyển lên thanh công cụ</sys:String>
+    <sys:String x:Key="Str_Ocr_LanguageButton">Ngôn ngữ OCR</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_Menus">Lệnh trong các menu</sys:String>
+    <sys:String x:Key="Str_CustomizeToolbar_ToMenus">Gỡ khỏi thanh công cụ</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_AddSeparator">Thêm dấu phân cách</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_RemoveSeparator">Xóa dấu phân cách</sys:String>
     <sys:String x:Key="Str_CustomizeToolbar_Space">Bên trên là bên trái, bên dưới là bên phải</sys:String>
