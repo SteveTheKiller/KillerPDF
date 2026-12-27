@@ -11,6 +11,11 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Input;
 using System.Windows.Threading;
+#if NET48 || WINDOWS
+using BorderBase = System.Windows.Controls.Border;
+#else
+using BorderBase = KillerFamily.Compat.DrawnBorder;   // Avalonia seals its own Border's drawing
+#endif
 
 namespace KillerFamily.Controls
 {
@@ -43,6 +48,16 @@ namespace KillerFamily.Controls
     /// family shortcut rule).</summary>
     public sealed record CardAction(string Glyph, string Caption, string Tip, string? Gesture, Action Run, bool Enabled = true);
 
+    /// <summary>The icons that Segoe MDL2 Assets doesn't have and the kit draws itself (DrawnIcon).</summary>
+    public enum IconDrawing
+    {
+        None,
+        /// <summary>Left and right change places: a picture and its mirror image, side by side.</summary>
+        FlipHorizontal,
+        /// <summary>Top and bottom change places: a picture and its mirror image, one above the other.</summary>
+        FlipVertical,
+    }
+
     /// <summary>One chip or segment on a card row. On is its current state.</summary>
     public sealed record CardChoice(string Text, string Tip, string? Gesture, bool On, Action Run, bool Enabled = true);
 
@@ -56,6 +71,7 @@ namespace KillerFamily.Controls
     /// one flyout: the rows as a list above the tiles.
     /// Checked: an on/off command, filled while on. KeepsOpen: the tile flips in place and the card stays open.
     /// GlyphColor: the glyph drawn in this color instead of the theme's, for a tile whose icon is a status light.
+    /// Drawing: an icon the icon font doesn't have, shown in the glyph's place. The glyph still names the tile.
     /// </summary>
     public sealed record CardTile(string Glyph, string Caption, string? Keys, Action? Run, bool Mirror = false, bool Enabled = true)
     {
@@ -67,10 +83,103 @@ namespace KillerFamily.Controls
         public bool? Checked { get; init; }
         public bool KeepsOpen { get; init; }
         public Brush? GlyphColor { get; init; }
+        public IconDrawing Drawing { get; init; }
         /// <summary>The tile's stable name for a customized card (CardEdit). Defaults to the glyph, plus "~" when
         /// mirrored, which is unique on a card because two tiles never share a glyph unless one is mirrored.</summary>
         public string? Id { get; init; }
         internal string Key => Id ?? (Glyph + (Mirror ? "~" : ""));
+    }
+
+    /// <summary>
+    /// An icon the kit draws because the icon font has none like it, 16 by 16 like the glyphs beside it. It is worked out in
+    /// the screen's own pixels at every scale, so its straight lines are never blurred and are as thick as a glyph's. On a
+    /// card tile set CardTile.Drawing. As a menu row's icon, put one in MenuItem.Icon: it has the color of the text around it
+    /// until BorderBrush says another.
+    /// </summary>
+    public sealed class DrawnIcon : BorderBase
+    {
+        private readonly IconDrawing _drawing;
+        private (double X, double Y, double Unit) _drawn;
+
+        public DrawnIcon(IconDrawing drawing)
+        {
+            _drawing = drawing;
+            Width = Height = 16;
+            IsHitTestVisible = false;
+            // A mirrored card would turn the picture and its mirror image around.
+            FlowDirection = FlowDirection.LeftToRight;
+#if NET48 || WINDOWS
+            SetBinding(BorderBrushProperty, new Binding { Path = new PropertyPath(System.Windows.Documents.TextElement.ForegroundProperty), RelativeSource = RelativeSource.Self });
+#else
+            this[!BorderBrushProperty] = this[!Avalonia.Controls.Documents.TextElement.ForegroundProperty];
+#endif
+            // It can come to stand elsewhere between two pixels without being laid out again.
+            LayoutUpdated += (_, _) => { if (RenderSize.Width > 0 && !At().Equals(_drawn)) InvalidateVisual(); };
+        }
+
+        /// <summary>Where it starts on the screen, in pixels, and how many of them one of its units is.</summary>
+        private (double X, double Y, double Unit) At()
+        {
+            Visual root = this;
+            double slidX = 0, slidY = 0;
+            while (true)
+            {
+                // A tile that slides to its place is drawn for where it comes to rest.
+                if (root is FrameworkElement { RenderTransform: TranslateTransform slide }) { slidX += slide.X; slidY += slide.Y; }
+                if (VisualTreeHelper.GetParent(root) is not Visual up) break;
+                root = up;
+            }
+            double dpi = VisualTreeHelper.GetDpi(this).DpiScaleX;
+            GeneralTransform toRoot = TransformToVisual(root);
+            Point corner = toRoot.Transform(new Point(0, 0)), across = toRoot.Transform(new Point(1, 0));
+            double unit = Math.Abs(across.X - corner.X) * dpi;
+            return (Math.Round(corner.X * dpi - slidX * unit, 3), Math.Round(corner.Y * dpi - slidY * unit, 3), Math.Round(unit, 5));
+        }
+
+        protected override void OnRender(DrawingContext drawingContext)
+        {
+            _drawn = At();
+            var (x, y, unit) = _drawn;
+            if (_drawing == IconDrawing.None || BorderBrush is not { } ink || !(unit > 0)) return;
+            int Whole(double units) => Math.Max(1, (int)Math.Floor(units * unit + 0.501));
+            // At 100% a half is 6 by 11 and stands 1 from the mirror, which is 1 thick and 2 longer than it at both ends.
+            int line = Whole(1), gap = line, wide = Whole(6), high = Whole(11), over = Whole(2), box = Whole(16);
+            int along = 2 * (wide + gap) + line, tall = high + 2 * over;
+            double left = Math.Round(x) + (box - along) / 2, top = Math.Round(y) + (box - tall) / 2;
+            bool down = _drawing == IconDrawing.FlipVertical;
+            if (down) (left, top) = (Math.Round(x) + (box - tall) / 2, Math.Round(y) + (box - along) / 2);
+            // Along is the way across the mirror. Turned on its side the whole picture is the other one.
+            Point Px(double a, double b) => new((left + (down ? b : a) - x) / unit, (top + (down ? a : b) - y) / unit);
+
+            var shape = new StreamGeometry();
+            using (var figures = shape.Open())
+            {
+                void Figure(params Point[] corners)
+                {
+                    figures.BeginFigure(corners[0], true, true);
+                    foreach (var corner in corners.Skip(1)) figures.LineTo(corner, false, false);
+                }
+                double mirror = wide + gap, image = mirror + line + gap, foot = over + high;
+                Figure(Px(mirror, 0), Px(mirror + line, 0), Px(mirror + line, tall), Px(mirror, tall));
+                Figure(Px(wide, over), Px(wide, foot), Px(0, foot));
+                Figure(Px(image, over), Px(image, foot), Px(image + wide, foot));
+                // The outline is as thick on its slope as on its side and its foot. Inside another figure this one is a hole.
+                double slope = Math.Sqrt(wide * wide + high * high) * line;
+                Figure(Px(image + line, over + (high * line + slope) / wide), Px(image + line, foot - line), Px(image + (wide * (high - line) - slope) / high, foot - line));
+            }
+#if NET48 || WINDOWS
+            // The edges are on whole pixels already, and WPF's own rounding would move them.
+            drawingContext.PushGuidelineSet(NoGuides);
+#endif
+            drawingContext.DrawGeometry(ink, null, shape);
+#if NET48 || WINDOWS
+            drawingContext.Pop();
+#endif
+        }
+
+#if NET48 || WINDOWS
+        private static readonly GuidelineSet NoGuides = (GuidelineSet)new GuidelineSet().GetAsFrozen();
+#endif
     }
 
     /// <summary>
@@ -1524,6 +1633,7 @@ namespace KillerFamily.Controls
                     {
                         if (button.Template?.FindName("Glyph", button) is TextBlock g) g.Foreground = glyphColor;
                     };
+                if (tile.Drawing != IconDrawing.None) ShowDrawing(button, tile.Drawing);
                 if (tile.Flyout is not null || tile.FlyoutTiles is not null)
                 {
                     ContextMenu? flyout = null;
@@ -1573,6 +1683,18 @@ namespace KillerFamily.Controls
             AutomationProperties.SetName(strip, name);
             return strip;
         }
+
+        // The drawing stands in the glyph's place in the tile, and takes whatever color the glyph has at the time: the theme's,
+        // the one under the pointer, a checked tile's or the tile's own.
+        private static void ShowDrawing(Button button, IconDrawing drawing) => button.Loaded += (_, _) =>
+        {
+            if (button.Template?.FindName("Glyph", button) is not TextBlock glyph || VisualTreeHelper.GetParent(glyph) is not Panel place
+                || place.Children.OfType<DrawnIcon>().Any()) return;
+            var icon = new DrawnIcon(drawing) { HorizontalAlignment = HorizontalAlignment.Center };
+            icon.SetBinding(Border.BorderBrushProperty, new Binding(nameof(TextBlock.Foreground)) { Source = glyph });
+            place.Children.Insert(place.Children.IndexOf(glyph), icon);
+            glyph.Visibility = Visibility.Collapsed;
+        };
 
         // An on/off tile is filled with the selected-row color while it is on (the template paints its Background).
         // Most themes make that color a faint wash, so the glyph and caption keep their colors. A theme that makes
