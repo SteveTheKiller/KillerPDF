@@ -348,13 +348,19 @@ public static class ShellExtensions
         element.IsSet(property) ? element.GetValue(property) : AvaloniaProperty.UnsetValue;
     // Declared on Control, one step closer than Avalonia's own on Visual, so the shared files get WPF's answers.
     public static MatrixTransform TransformToVisual(this Avalonia.Controls.Control element, Visual to) =>
-        new(Avalonia.VisualExtensions.TransformToVisual(element, to) ?? throw new InvalidOperationException());
+        new(Between(element, to) ?? throw new InvalidOperationException());
+    // Avalonia (12.2.2) puts the two halves of the way in the wrong order when neither element holds the other, so a place
+    // came out wrong between two parts with different places and a scale. Up to what holds both it is right.
+    private static Matrix? Between(Visual from, Visual to) =>
+        Avalonia.VisualTree.VisualExtensions.FindCommonVisualAncestor(from, to) is { } both
+        && Avalonia.VisualExtensions.TransformToVisual(from, both) is { } up && Avalonia.VisualExtensions.TransformToVisual(to, both) is { } other
+        && other.TryInvert(out Matrix down) ? up * down : null;
     public static MatrixTransform TransformToAncestor(this Visual element, Visual ancestor) =>
         new(Avalonia.VisualExtensions.TransformToVisual(element, ancestor) ?? throw new InvalidOperationException());
     public static MatrixTransform TransformToDescendant(this Visual element, Visual child) => element.TransformToAncestor(child);
     public static Point Transform(this Transform transform, Point point) => transform.Value.Transform(point);
     public static Rect TransformBounds(this Transform transform, Rect area) => area.TransformToAABB(transform.Value);
-    public static Point TranslatePoint(this Avalonia.Controls.Control element, Point point, Visual to) => Avalonia.VisualExtensions.TranslatePoint(element, point, to) ?? point;
+    public static Point TranslatePoint(this Avalonia.Controls.Control element, Point point, Visual to) => Between(element, to)?.Transform(point) ?? point;
 }
 
 public sealed class FontFamilyMap { public string Target => ""; public string Unicode => ""; public double Scale => 1; }
