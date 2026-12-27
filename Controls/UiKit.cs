@@ -687,7 +687,7 @@ namespace KillerPDF
             edge.SetBinding(Border.BorderThicknessProperty, From("BorderThickness"));
             edge.SetValue(Border.CornerRadiusProperty, radius);
             if (tints != "Danger") grid.AppendChild(edge);   // the red button is its fill and nothing else
-            if (tints == null) grid.AppendChild(DefaultFrame());
+            grid.AppendChild(DefaultFrame(gray: tints == null));
             var template = new ControlTemplate(typeof(Button)) { VisualTree = grid };
             if (tints == null) template.Triggers.Add(WhenDefault());
             else
@@ -706,19 +706,24 @@ namespace KillerPDF
         }
 
         // A gray button that Enter presses, such as Cancel beside a red Delete, has the keyboard's focus frame, as the kit's
-        // SurfaceButton does.
-        private static FrameworkElementFactory DefaultFrame()
+        // SurfaceButton does. FocusRing knows the kit's dialog buttons by the names of these two parts, and draws one frame on
+        // their own edge. A filled button has only the first, for the frame it gets from the keyboard.
+        private static FrameworkElementFactory DefaultFrame(bool gray)
         {
-            var frame = new FrameworkElementFactory(typeof(KillerFamily.Accessibility.FocusRing)) { Name = "default" };
+            var ring = new FrameworkElementFactory(typeof(Border)) { Name = "defaultRing" };
+            ring.SetValue(UIElement.IsHitTestVisibleProperty, false);
+            ring.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
+            if (!gray) return ring;
+            var frame = new FrameworkElementFactory(typeof(KillerFamily.Accessibility.FocusRing)) { Name = "defaultFrame" };
             frame.SetValue(FrameworkElement.MarginProperty, new Thickness(2));
-            frame.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
-            return frame;
+            ring.AppendChild(frame);
+            return ring;
         }
 
         private static Trigger WhenDefault()
         {
             var enter = new Trigger { Property = Button.IsDefaultProperty, Value = true };
-            enter.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, "default"));
+            enter.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, "defaultRing"));
             return enter;
         }
 
@@ -743,7 +748,7 @@ namespace KillerPDF
             grid.AppendChild(dark);
             if (gray)
             {
-                var ring = new FrameworkElementFactory(typeof(Border)) { Name = "default" };
+                var ring = new FrameworkElementFactory(typeof(Border)) { Name = "defaultRing" };
                 ring.SetValue(Border.BorderBrushProperty, Brushes.Black);
                 ring.SetValue(Border.BorderThicknessProperty, new Thickness(1));
                 ring.SetValue(UIElement.IsHitTestVisibleProperty, false);
@@ -817,7 +822,7 @@ namespace KillerPDF
                 content.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
                 face.AppendChild(content);
                 grid.AppendChild(face);
-                if (!accent) grid.AppendChild(DefaultFrame());
+                grid.AppendChild(DefaultFrame(gray: !accent));
                 var inked = new ControlTemplate(typeof(Button)) { VisualTree = grid };
                 if (!accent) inked.Triggers.Add(WhenDefault());
                 var off = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
