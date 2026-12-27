@@ -694,6 +694,11 @@ internal static class OpenTips
         {
             if (TopLevel.GetTopLevel(owner) is { IsVisible: false }) opening.Cancel = true;
         });
+        // The mouse goes through a tip, as on Windows. Else a row under the tip of the row above it takes no click under Wayland.
+        Avalonia.Controls.Primitives.Popup.ChildProperty.Changed.AddClassHandler<Avalonia.Controls.Primitives.Popup>((popup, change) =>
+        {
+            if (change.NewValue is Avalonia.Controls.ToolTip) popup.IsHitTestVisible = false;
+        });
     }
     internal static void CloseOn(TopLevel window)
     {
