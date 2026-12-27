@@ -37,6 +37,8 @@ public class ContextMenu : Avalonia.Controls.ContextMenu, Avalonia.Rendering.ICu
         }
     });
     }
+    /// <summary>Whether a menu fades in as it opens. Anim.Enabled sets it, and the menu's style looks for the class.</summary>
+    public static bool Fades { get; set; } = true;
     /// <summary>Every menu on screen, the newest last.</summary>
     internal static readonly List<ContextMenu> OpenNow = [];
     public ContextMenu()
@@ -45,7 +47,7 @@ public class ContextMenu : Avalonia.Controls.ContextMenu, Avalonia.Rendering.ICu
         // A menu made in code has no theme of its own until it opens, and the card code reads its font before that.
         base.Opened += (s, e) => { OpenNow.Remove(this); OpenNow.Add(this); };
         base.Closed += (_, _) => OpenNow.Remove(this);
-        Opening += (_, _) => CoerceValue(HorizontalOffsetProperty);   // a right-click opens it from Avalonia's side
+        Opening += (_, _) => BeforeOpening();   // a right-click opens it from Avalonia's side
         // An open menu is outside the window's tree, so a theme picked from it has to be passed on.
         void Pass(object? sender, ResourcesChangedEventArgs e) => (TopLevel.GetTopLevel(this) as Avalonia.LogicalTree.ILogical)?.NotifyResourcesChanged(e);
         base.Opened += (_, _) => ((IResourceHost)Avalonia.Application.Current!).ResourcesChanged += Pass;
@@ -141,10 +143,11 @@ public class ContextMenu : Avalonia.Controls.ContextMenu, Avalonia.Rendering.ICu
         {
             if (value == base.IsOpen) return;
             if (!value) { _closing = true; try { Close(); } finally { _closing = false; } return; }
-            CoerceValue(HorizontalOffsetProperty);
+            BeforeOpening();
             if (OpensOn is { } target) Open(target);
         }
     }
+    private void BeforeOpening() { CoerceValue(HorizontalOffsetProperty); Classes.Set("still", !Fades); }
     /// <summary>What the menu opens on: the newest thing on screen it is attached to, or else its placement target.</summary>
     private Avalonia.Controls.Control? OpensOn
     {

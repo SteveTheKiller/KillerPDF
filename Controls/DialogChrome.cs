@@ -215,7 +215,7 @@ namespace KillerPDF.Controls
             // Avalonia lets a text block have no list of runs. The words then show in one style.
             if (tb.Inlines is { } runs) { runs.Add(neutral); runs.Add(accent); runs.Add(sub); }
             else tb.Text = name + sub.Text;
-            if (flat == null && accent.Text.Length > 0)
+            if (flat == null && accent.Text is { Length: > 0 })
             {
                 // Light's marker stroke, as behind the main window's name. Marked by hand, because a color picker's name
                 // starts with a word that Marker.FindWordmark doesn't know.

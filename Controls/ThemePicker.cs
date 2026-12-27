@@ -86,9 +86,7 @@ namespace KillerPDF.Controls
             FlyoutPlacement.UsePane(_pane);
             FlyoutPlacement.Attach(_menu, null);   // a big menu: always the pane corner
             _menu.IsOpen = true;
-            _menu.BeginAnimation(UIElement.OpacityProperty,
-                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
-                { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+            Anim.FadeIn(_menu);
         }
 
         internal void Refresh()
@@ -228,11 +226,11 @@ namespace KillerPDF.Controls
 
             _accentHost = BuildAccentStrip(family);
             panel.Children.Add(_accentHost);
-            if (!animate) return;
+            if (!animate || !Anim.Enabled) return;
 
             _accentHost.Width = 0;
             _accentHost.ClipToBounds = true;
-            var slide = new DoubleAnimation(0, AccentStripWidth, TimeSpan.FromMilliseconds(AccentSlideMs))
+            var slide = new DoubleAnimation(0, AccentStripWidth, Anim.Length(AccentSlideMs))
             { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
             slide.Completed += (_, _) =>
             {
@@ -351,9 +349,9 @@ namespace KillerPDF.Controls
                 if (dot.RenderTransform is ScaleTransform scale)
                 {
                     scale.BeginAnimation(ScaleTransform.ScaleXProperty,
-                        new DoubleAnimation(pop ? 1.06 : 1, TimeSpan.FromMilliseconds(100)));
+                        new DoubleAnimation(pop ? 1.06 : 1, Anim.Length(100)));
                     scale.BeginAnimation(ScaleTransform.ScaleYProperty,
-                        new DoubleAnimation(pop ? 1.03 : 1, TimeSpan.FromMilliseconds(100)));
+                        new DoubleAnimation(pop ? 1.03 : 1, Anim.Length(100)));
                 }
             }
         }

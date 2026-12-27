@@ -75,7 +75,26 @@ namespace KillerPDF.Controls
             child.Arrange(new Rect(0, 0, width, arrangeSize.Height));
             child.RenderTransform = _shift;
             ClipToBounds = _limited;
+            NameInTooltip(arrangeSize.Width);
             return arrangeSize;
+        }
+
+        private string? _named;   // the tooltip put here, so that only that one is taken off again
+
+        /// <summary>With animations off a cut-off title doesn't scroll, so it says the whole name in a tooltip.</summary>
+        private void NameInTooltip(double width)
+        {
+            string? name = !Anim.Enabled && _limited && _natural - width >= 1 ? TextIn(Child) : null;
+            if (name == _named || (this.ToolTip is not null && !Equals(this.ToolTip, _named))) return;
+            this.ToolTip = _named = name;   // "this", because on Linux ToolTip alone is the class
+        }
+
+        private static string? TextIn(DependencyObject? node)
+        {
+            if (node is null or TextBlock) return (node as TextBlock)?.Text;
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+                if (TextIn(VisualTreeHelper.GetChild(node, i)) is { Length: > 0 } text) return text;
+            return null;
         }
 
         private void OnHoverSourceChanged(UIElement? oldSource, UIElement? newSource)
@@ -95,7 +114,8 @@ namespace KillerPDF.Controls
         private void HoverStarted(object sender, MouseEventArgs e)
         {
             double overflow = _natural - ActualWidth;
-            if (!_limited || overflow < 1) return;
+            NameInTooltip(_natural - overflow);
+            if (!_limited || overflow < 1 || !Anim.Enabled) return;
             _scrolling = true;
             InvalidateMeasure();
             double travel = overflow / PixelsPerSecond;

@@ -5,6 +5,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace KillerPDF.Shell
 {
@@ -23,6 +25,8 @@ namespace KillerPDF.Shell
     /// </summary>
     internal sealed class RailOrder
     {
+        private const int GlideMs = 140;   // as long as a tab takes to make room for one that's dragged
+
         private readonly Panel _rail;
         private readonly FrameworkElement[] _edge;
         private readonly FrameworkElement[] _movable;
@@ -181,8 +185,12 @@ namespace KillerPDF.Shell
             return Math.Abs(a.X - b.X) > Math.Abs(a.Y - b.Y);
         }
 
-        private Point Center(FrameworkElement element)
-            => element.TranslatePoint(new Point(element.ActualWidth / 2, element.ActualHeight / 2), _rail);
+        // The middle of a button's slot, also while the button is still gliding to it.
+        private static Point Center(FrameworkElement element)
+        {
+            Vector at = VisualTreeHelper.GetOffset(element);
+            return new Point(at.X + element.ActualWidth / 2, at.Y + element.ActualHeight / 2);
+        }
 
         private void OnPress(object sender, MouseButtonEventArgs e)
         {
@@ -214,11 +222,45 @@ namespace KillerPDF.Shell
             int current = movable.IndexOf(_pressed);
             if (target < 0 || target == current) return;
 
-            movable.RemoveAt(current);
-            movable.Insert(target, _pressed);
+            MoveTo(_pressed, target);
+        }
+
+        /// <summary>Takes a movable button to another movable button's slot, counted the way the rail shows them. The
+        /// buttons that change places glide there.</summary>
+        internal void MoveTo(FrameworkElement button, int slot)
+        {
+            var shown = Shown();
+            var movable = shown.Where(s => _movable.Contains(s)).ToList();
+            movable.Remove(button);
+            movable.Insert(slot, button);
             int next = 0;
             var wanted = shown.Select(s => _movable.Contains(s) ? movable[next++] : s).ToList();
-            Place(wanted, _pressed);
+            var from = movable.ToDictionary(m => m, m => VisualTreeHelper.GetOffset(m) + Glided(m));
+            Place(wanted, button);
+            _rail.UpdateLayout();
+            foreach (FrameworkElement moved in movable) Glide(moved, from[moved] - VisualTreeHelper.GetOffset(moved));
+        }
+
+        // How far a button is from its slot while it glides there.
+        private static Vector Glided(FrameworkElement button)
+            => button.RenderTransform is TranslateTransform on ? new Vector(on.X, on.Y) : new Vector();
+
+        // Starts a button off its slot and lets it glide in. One turned round on the way goes on from where it is.
+        private static void Glide(FrameworkElement button, Vector off)
+        {
+            if (!Controls.Anim.Enabled || Controls.Anim.Travel <= 0 || Math.Abs(off.X) + Math.Abs(off.Y) < 0.5)
+            {
+                if (button.RenderTransform is TranslateTransform) button.RenderTransform = null;
+                return;
+            }
+            var slide = new TranslateTransform(off.X, off.Y);
+            button.RenderTransform = slide;
+            DoubleAnimation To(double start) => new(start, 0, Controls.Anim.Length(GlideMs))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
+            var across = To(off.X);
+            across.Completed += (_, _) => Controls.Anim.EndSlide(button, slide);
+            slide.BeginAnimation(TranslateTransform.XProperty, across);
+            slide.BeginAnimation(TranslateTransform.YProperty, To(off.Y));
         }
 
         private void OnRelease(object sender, MouseButtonEventArgs e)

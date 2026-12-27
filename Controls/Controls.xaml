@@ -15,6 +15,10 @@
                     xmlns:cm="clr-namespace:System.ComponentModel;assembly=System"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
+    <!-- How drop-downs open. Anim.Enabled (Anim.cs) puts None in its place while animations are off, so a Popup
+         takes this and never the word Fade. -->
+    <PopupAnimation x:Key="PopupFade">Fade</PopupAnimation>
+
     <ImageBrush x:Key="GrainTileBrush" TileMode="Tile"
                 ViewportUnits="Absolute" Viewport="0,0,256,256" Stretch="None"/>
 
@@ -670,7 +674,7 @@
                             </ToggleButton.Template>
                         </ToggleButton>
                         <Popup x:Name="PART_Popup" IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
-                               Placement="Bottom" VerticalOffset="-1" AllowsTransparency="True" PopupAnimation="Fade">
+                               Placement="Bottom" VerticalOffset="-1" AllowsTransparency="True" PopupAnimation="{DynamicResource PopupFade}">
                             <!-- ComboPopupBrush: MenuBackgroundBrush everywhere, WHITE on 98SE -
                                  a Win98 dropdown list is a white well with the navy highlight. -->
                             <!-- Marked here, not left to ThemeMotif's popup pass: WPF only sends Loaded into a subtree
@@ -964,7 +968,7 @@
                                     </ControlTemplate>
                                 </Button.Template>
                             </Button>
-                            <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" StaysOpen="False" PopupAnimation="Fade"/>
+                            <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" StaysOpen="False" PopupAnimation="{DynamicResource PopupFade}"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -1380,7 +1384,7 @@
                                        Visibility="Collapsed"/>
                             <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Right"
                                    PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
-                                   HorizontalOffset="-2" VerticalOffset="-3" Focusable="False" PopupAnimation="Fade"
+                                   HorizontalOffset="-2" VerticalOffset="-3" Focusable="False" PopupAnimation="{DynamicResource PopupFade}"
                                    IsOpen="{TemplateBinding IsSubmenuOpen}">
                                 <!-- WPF places the child render bounds; the outer halo needs no offset.
                                       Native row-relative placement retains handedness and edge flipping. -->
@@ -3978,7 +3982,7 @@
                              box by itself, margin excluded, so no horizontal offset is needed. -->
                         <Popup x:Name="PART_Popup" AllowsTransparency="True"
                                IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False"
-                               PopupAnimation="Fade" Placement="Bottom" VerticalOffset="-1">
+                               PopupAnimation="{DynamicResource PopupFade}" Placement="Bottom" VerticalOffset="-1">
                             <!-- ComboPopupBrush (the menu surface), not PaneBrush: ThemeMotif paints ComboPopupBrush with the
                                  popup piece, so an open list under Trash Polka carries the art like a menu does. Marked
                                  here: WPF never sends Loaded into the list, so the popup pass could not find it. -->

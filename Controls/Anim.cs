@@ -30,12 +30,11 @@ using System.Windows.Media.Animation;
 //
 // Two fade-outs, for two shapes of close:
 //   - FadeOutAndClose(window, ref flag): call from an OnClosing override; it cancels that close,
-//     fades the whole window, then closes for real. The default for a Window.
-//   - FadeOut(element, done): fades a named element and runs a callback. For a dialog that must
-//     hold its DialogResult until after the fade: assigning DialogResult is itself a close
-//     request, and WPF resets DialogResult to null whenever a close is canceled, so such a
-//     dialog records the result, fades, and assigns it in the callback (see KillerPDF's
-//     FileDialog.OnClosing).
+//     fades the whole window, then closes for real. The default for a Window. A DialogResult the
+//     window was closed with survives: WPF resets it to null whenever a close is canceled, so the
+//     close after the fade gives it again.
+//   - FadeOut(element, done): fades a named element and runs a callback. For a dialog that does
+//     more than close once it's gone, such as the file picker (FileDialog.OnClosing).
 // ============================================================
 namespace KillerPDF.Controls
 {
@@ -44,9 +43,26 @@ namespace KillerPDF.Controls
         /// <summary>Standard fade duration in milliseconds, shared by all surfaces.</summary>
         public const int FadeMs = 150;
 
-        /// <summary>False turns every animation here into an instant change: the user chose no motion, or Windows'
-        /// own "Animation effects" is off. An app sets it from its settings; the kit default is on.</summary>
-        public static bool Enabled = true;
+        private static bool _enabled = true;
+
+        /// <summary>False turns every animation into an instant change, because the user turned animations off in the app's
+        /// Settings (AnimationSwitch.cs). It is the only thing an animation asks: never the system's own animation setting.</summary>
+        public static bool Enabled
+        {
+            get => _enabled;
+            set
+            {
+                _enabled = value;
+#if NET48 || WINDOWS
+                // Drop-downs and tooltips are faded in by WPF itself, which reads these two (Controls.xaml, PopupFade).
+                if (Application.Current is not { } app) return;
+                app.Resources["PopupFade"] = app.Resources[SystemParameters.ToolTipPopupAnimationKey] =
+                    value ? System.Windows.Controls.Primitives.PopupAnimation.Fade : System.Windows.Controls.Primitives.PopupAnimation.None;
+#else
+                KillerFamily.Compat.ContextMenu.Fades = value;
+#endif
+            }
+        }
 
         /// <summary>How fast motion runs: 2 is twice as fast, 0.5 half. An app sets it from its settings.</summary>
         public static double Speed = 1;
@@ -139,17 +155,18 @@ namespace KillerPDF.Controls
         /// wire it to a close button; it returns true if it took over the close, in which case
         /// the caller must cancel this one and do nothing else.
         ///
-        /// Driven per composition frame rather than with a DoubleAnimation, matching the palette
-        /// fade in each app's ThemeManager and for the same reason: Timeline-based animation is
-        /// suppressed outright in some environments (remote sessions, "show animations in
-        /// Windows" turned off) and fails silently when it is, which reads as a window that
-        /// vanishes instead of fading. A per-frame opacity write always runs.
+        /// Driven per composition frame rather than with a DoubleAnimation, so the fade ends in the close
+        /// itself and can't leave a window that is invisible and still open.
         /// </summary>
         public static bool FadeOutAndClose(Window window, ref bool alreadyFaded)
         {
+            // Closed again while it's fading: a Cancel button does that by itself, right after its own click.
+            // That close waits for the fade too, or Cancel would cut it short and OK wouldn't.
+            if (_leaving.ContainsKey(window)) return true;
             if (alreadyFaded || !window.IsLoaded || window.Opacity <= 0.01 || !Enabled) return false;
             double length = Length().TimeSpan.TotalMilliseconds;
             alreadyFaded = true;
+            _leaving[window] = window.DialogResult;
 
             // Release FadeIn's animation FIRST. It is a DoubleAnimation with the default
             // FillBehavior.HoldEnd, so it keeps holding Opacity after it finishes - and a held
@@ -190,17 +207,24 @@ namespace KillerPDF.Controls
             return true;
         }
 
+        // The windows that are fading out right now, each with the answer it was closed with. WPF forgets a
+        // DialogResult when the close it started is held, so the close after the fade gives it again.
+        [ThreadStatic] private static System.Collections.Generic.Dictionary<Window, bool?>? _leavingHere;
+        private static System.Collections.Generic.Dictionary<Window, bool?> _leaving => _leavingHere ??= new();
+
         /// <summary>The close that follows the fade. A close the window's own OnClosing cancels
         /// (an unsaved-changes prompt answered Cancel) leaves the window open, so it comes back at
         /// full opacity instead of sitting there invisible.</summary>
         internal static void FinishFadeClose(Window window)
         {
+            bool? answer = _leaving.TryGetValue(window, out var given) ? given : null;
+            _leaving.Remove(window);
             Window? owner = window.Owner;
             if (owner != null && owner.IsVisible) owner.Activate();
             bool closed = false;
             EventHandler onClosed = (_, _) => closed = true;
             window.Closed += onClosed;
-            try { window.Close(); }
+            try { if (answer != null && window.IsVisible) window.DialogResult = answer; else window.Close(); }
             finally { window.Closed -= onClosed; }
             if (!closed) window.Opacity = 1;
         }

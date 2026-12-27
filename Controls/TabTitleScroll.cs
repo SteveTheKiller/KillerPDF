@@ -84,7 +84,27 @@ namespace KillerPDF.Controls
         {
             FollowText(clip, title);
             UpdateFade(clip, title);
+            NameInTooltip(clip, title);
             if (GetHoverSource(clip) is not { IsMouseOver: true }) Reset(title, animate: false);
+        }
+
+        // The tooltip put on a hover source here, so that only that one is taken off again.
+        private static readonly DependencyProperty NamedHereProperty = DependencyProperty.RegisterAttached(
+            "NamedHere", typeof(string), typeof(TabTitleScroll), new PropertyMetadata(null));
+
+        /// <summary>
+        /// With animations off a cut-off title doesn't scroll, so its tab says the whole name in a tooltip, unless the tab
+        /// has a tooltip of its own.
+        /// </summary>
+        private static void NameInTooltip(Border clip, TextBlock title)
+        {
+            if (GetHoverSource(clip) is not FrameworkElement source) return;
+            bool ours = source.GetValue(NamedHereProperty) is string named && Equals(source.ToolTip, named);
+            if (source.ToolTip is not null && !ours) return;
+            string? name = !Anim.Enabled && Overflow(clip, title) > 0 ? title.Text : null;
+            if (name is null && !ours) return;
+            source.ToolTip = name;
+            source.SetValue(NamedHereProperty, name);
         }
 
         /// <summary>
@@ -142,8 +162,9 @@ namespace KillerPDF.Controls
         private static void OnEnter(object sender, MouseEventArgs e)
         {
             if (sender is not UIElement source || source.GetValue(ClipProperty) is not Border clip || TitleIn(clip) is not TextBlock title) return;
+            NameInTooltip(clip, title);
             double overflow = Overflow(clip, title);
-            if (overflow <= 0) return;
+            if (overflow <= 0 || !Anim.Enabled) return;
             // The scroll travels exactly the hidden width, so the name's last letter stops at the
             // clip's right edge. The fade moves to the left edge as the scroll starts.
             var slide = new DoubleAnimation(-overflow, TimeSpan.FromSeconds(overflow / PixelsPerSecond))
@@ -173,9 +194,7 @@ namespace KillerPDF.Controls
                 wait.Tick += (_, _) =>
                 {
                     wait.Stop();
-                    // The run starts on its own, so it honors Windows' animation effects switch; a
-                    // hover still scrolls the line, because the user asked for that motion.
-                    if (!SystemParameters.ClientAreaAnimation) return;
+                    if (!Anim.Enabled) return;
                     if (!clip.IsVisible || TitleIn(clip) is not TextBlock title || GetHoverSource(clip) is { IsMouseOver: true }) return;
                     double overflow = Overflow(clip, title);
                     if (overflow <= 0) return;
@@ -205,8 +224,7 @@ namespace KillerPDF.Controls
         public static void PlayWhenShown(Border clip) => clip.Loaded += async (_, _) =>
         {
             await System.Threading.Tasks.Task.Delay(1000);
-            // It starts on its own, so it honors the desktop's animation switch, as on Windows.
-            if (!SystemParameters.ClientAreaAnimation) return;
+            if (!Anim.Enabled) return;
             if (!clip.IsVisible || TitleIn(clip) is not TextBlock title || GetHoverSource(clip) is { IsMouseOver: true }) return;
             double overflow = Overflow(clip, title);
             if (overflow <= 0) return;
@@ -239,7 +257,7 @@ namespace KillerPDF.Controls
                 return;
             }
             shift.BeginAnimation(TranslateTransform.XProperty,
-                new DoubleAnimation(0, TimeSpan.FromMilliseconds(250)) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseOut } });
+                new DoubleAnimation(0, Anim.Length(250)) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseOut } });
         }
 
         private static TranslateTransform Shift(TextBlock title)

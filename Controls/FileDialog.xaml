@@ -390,7 +390,7 @@
                             Style="{StaticResource PickerViewBtn}" Margin="0,0,6,0"/>
                     <Popup x:Name="NewFolderPopup" PlacementTarget="{Binding ElementName=NewFolderButton}"
                            Placement="Bottom" StaysOpen="False" AllowsTransparency="True" VerticalOffset="2"
-                           Closed="NewFolderPopup_Closed">
+                           PopupAnimation="{DynamicResource PopupFade}" Closed="NewFolderPopup_Closed">
                         <Border Background="{DynamicResource FileDialogPaneBrush}" BorderBrush="{DynamicResource MenuBorderBrush}"
                                 BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8">
                             <StackPanel Width="260">
@@ -429,7 +429,7 @@
                          shares the box's bottom edge, the margin leaves the shadow room on the three
                          free sides, and RecentsPopup_Opened squares the corners where the two meet. -->
                     <Popup x:Name="RecentsPopup" PlacementTarget="{Binding ElementName=PathBox}"
-                           Placement="Bottom" VerticalOffset="-1" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
+                           Placement="Bottom" VerticalOffset="-1" StaysOpen="False" AllowsTransparency="True" PopupAnimation="{DynamicResource PopupFade}"
                            Opened="RecentsPopup_Opened" Closed="RecentsPopup_Closed">
                         <Border x:Name="RecentsBd" Width="{Binding ActualWidth, ElementName=PathBox}" MaxHeight="280"
                                 kui:ThemeMotif.Part="Popup" kui:ThemeMotif.BaseBrush="ComboPopupBrush"

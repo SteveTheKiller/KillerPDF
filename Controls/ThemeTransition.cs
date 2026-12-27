@@ -1,3 +1,4 @@
+#if NET48 || WINDOWS
 using System;
 using System.Windows;
 using System.Windows.Documents;
@@ -34,6 +35,7 @@ namespace KillerPDF.Controls
         /// </summary>
         internal static void CrossFade(FrameworkElement surface, Action applyTheme)
         {
+            if (!Anim.Enabled) { applyTheme(); return; }
             AdornerLayer? layer = AdornerLayer.GetAdornerLayer(surface);
             ImageSource? before = layer is null ? null : Snapshot(surface);
 
@@ -68,7 +70,7 @@ namespace KillerPDF.Controls
             // Animate the INNER blend, not the adorner's own Opacity. Fading the adorner as a
             // whole would dissolve both images toward the live window and reintroduce exactly
             // the live-text blending this class exists to avoid.
-            var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(DurationMs))
+            var fade = new DoubleAnimation(1, 0, Anim.Length(DurationMs))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
                 FillBehavior = FillBehavior.Stop
@@ -79,7 +81,7 @@ namespace KillerPDF.Controls
             // Belt and braces: Completed does not fire if the clock is detached (the adorner
             // removed, the layer torn down, the window closing), and a stranded adorner is a
             // frozen copy of the window over the live UI. Drop is idempotent.
-            var sweep = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(DurationMs + 250) };
+            var sweep = new DispatcherTimer { Interval = Anim.Length(DurationMs).TimeSpan + TimeSpan.FromMilliseconds(250) };
             sweep.Tick += (s, _) =>
             {
                 ((DispatcherTimer)s!).Stop();
@@ -162,3 +164,76 @@ namespace KillerPDF.Controls
         }
     }
 }
+#else
+using Avalonia.Animation;
+using Avalonia.Controls.Primitives;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Picture = Avalonia.Media.Imaging.RenderTargetBitmap;
+
+namespace KillerPDF.Controls;
+
+// The same crossfade on Avalonia's overlay layer. Both sides are pictures here too, so no live text takes part.
+internal static class ThemeTransition
+{
+    private const int DurationMs = 180;
+    private static readonly Dictionary<Avalonia.Controls.Control, Avalonia.Controls.Panel> Active = [];
+
+    internal static void CrossFade(Avalonia.Controls.Control surface, Action applyTheme)
+    {
+        // A second theme picked during a fade replaces the pair that is still up.
+        if (Active.TryGetValue(surface, out var running)) Drop(surface, running);
+        if (!Anim.Enabled) { applyTheme(); return; }
+        var layer = AdornerLayer.GetAdornerLayer(surface);
+        var before = layer == null ? null : Snapshot(surface);
+        applyTheme();
+        if (layer == null || before == null) return;
+        surface.UpdateLayout();
+        if (Snapshot(surface) is not { } after) { before.Dispose(); return; }
+
+        TimeSpan length = Anim.Length(DurationMs).TimeSpan;
+        var old = new Avalonia.Controls.Image
+        {
+            Source = before, Stretch = Avalonia.Media.Stretch.Fill,
+            Transitions = [new DoubleTransition { Property = Avalonia.Visual.OpacityProperty, Duration = length, Easing = new Avalonia.Animation.Easings.QuadraticEaseOut() }],
+        };
+        var pair = new Avalonia.Controls.Panel
+        {
+            IsHitTestVisible = false,
+            Children = { new Avalonia.Controls.Image { Source = after, Stretch = Avalonia.Media.Stretch.Fill }, old },
+        };
+        // The window's right-to-left mirror is outside the surface, so its picture lacks it, and an Image undoes it for
+        // itself. The pair can't carry the flip, because the layer sets that transform to place it.
+        if (surface.FlowDirection == Avalonia.Media.FlowDirection.RightToLeft)
+            foreach (var picture in pair.Children) picture.RenderTransform = new Avalonia.Media.ScaleTransform(-1, 1);
+        AdornerLayer.SetAdornedElement(pair, surface);
+        layer.Children.Add(pair);
+        Active[surface] = pair;
+        // Behind the work the new theme left for the window, which can take longer than the whole fade.
+        Dispatcher.UIThread.Post(() =>
+        {
+            old.Opacity = 0;
+            DispatcherTimer.RunOnce(() => Drop(surface, pair), length + TimeSpan.FromMilliseconds(120));
+        }, DispatcherPriority.Background);
+    }
+
+    /// <summary>Takes a pair down and frees its pictures. Asking again for the same pair does nothing.</summary>
+    private static void Drop(Avalonia.Controls.Control surface, Avalonia.Controls.Panel pair)
+    {
+        if (!Active.TryGetValue(surface, out var current) || !ReferenceEquals(current, pair)) return;
+        Active.Remove(surface);
+        (pair.Parent as Avalonia.Controls.Panel)?.Children.Remove(pair);
+        foreach (var image in pair.Children.OfType<Avalonia.Controls.Image>()) { (image.Source as IDisposable)?.Dispose(); image.Source = null; }
+    }
+
+    private static Picture? Snapshot(Avalonia.Controls.Control surface)
+    {
+        if (surface.Bounds.Width < 1 || surface.Bounds.Height < 1) return null;
+        double scale = Avalonia.Controls.TopLevel.GetTopLevel(surface)?.RenderScaling ?? 1;
+        var size = new Avalonia.PixelSize((int)Math.Ceiling(surface.Bounds.Width * scale), (int)Math.Ceiling(surface.Bounds.Height * scale));
+        var picture = new Picture(size, new Avalonia.Vector(96 * scale, 96 * scale));
+        picture.Render(surface);
+        return picture;
+    }
+}
+#endif
