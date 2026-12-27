@@ -10,8 +10,8 @@ namespace KillerFamily.Controls
     /// The right end of every app's footer: the version label, which opens the app's About card, the
     /// portable link, which opens the install dialog and shows only while the app runs portable, and the
     /// copyright, which links to thekiller.net. All three are <see cref="FooterLink"/>s with the same hover
-    /// and press look. The spacing lives here so no app can drift from it: 12 px after the version and
-    /// after the portable link, and 25 px after the copyright, which ends the text 8 px before the corner
+    /// and press look. The spacing lives here so no app can drift from it: a <see cref="FooterDivider"/>, 8 px clear on
+    /// each side, before the version and between the texts, and 25 px after the copyright, which ends the text 8 px before the corner
     /// grip's 13 px canvas, set 4 px in from the edge (the same 8 px in every app). The cell
     /// margin, its padding and the 98SE bevel come from the theme (FooterCellMargin, FooterCornerPadding,
     /// FooterBevel*). The app sets <see cref="VersionText"/>'s text, handles <see cref="VersionClick"/> and
@@ -19,9 +19,6 @@ namespace KillerFamily.Controls
     /// </summary>
     public sealed class FooterCorner : Grid
     {
-        /// <summary>Space between the version label and the copyright.</summary>
-        public const double VersionGap = 12;
-
         /// <summary>Space after the copyright: 8 px of it is clear of the 17 px the corner grip takes.</summary>
         public const double CornerGap = 25;
 
@@ -63,25 +60,25 @@ namespace KillerFamily.Controls
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             row.SetResourceReference(MarginProperty, "FooterCornerPadding");
 
-            // The footer's own text color, dimmed. The card and pane edge colors are picked against a card, and
-            // each one disappears into some theme's footer (Light, Malaise, Decay, Sepulchre).
-            var divider = new Border { Width = 1, Height = 14, Margin = new Thickness(5, 0, 8, 0), Opacity = 0.4, IsHitTestVisible = false };
-            divider.SetResourceReference(Border.BackgroundProperty, "TextFooter");
+            // 98SE's sunken cells already part the status from the version.
+            var divider = new FooterDivider { Margin = new Thickness(5, 0, FooterDivider.Gap, 0) };
             divider.SetResourceReference(VisibilityProperty, "FooterVersionDividerVisibility");
             row.Children.Add(divider);
 
-            VersionText = Text(VersionGap);
+            VersionText = Text(0);
             VersionText.SetResourceReference(ToolTipProperty, "Str_TT_About");
             FooterLink.SetIsLink(VersionText, true);
             VersionText.MouseLeftButtonDown += (sender, e) => VersionClick?.Invoke(sender, e);
             row.Children.Add(VersionText);
+            row.Children.Add(new FooterDivider());
 
-            PortableText = Text(VersionGap);
+            PortableText = Text(0);
             PortableText.Visibility = Visibility.Collapsed;
             PortableText.SetResourceReference(TextBlock.TextProperty, "Str_Portable");
             PortableText.SetResourceReference(ToolTipProperty, "Str_Portable_InstallTip");
             FooterLink.AddClickHandler(PortableText, (sender, e) => PortableClick?.Invoke(sender, e));
             row.Children.Add(PortableText);
+            row.Children.Add(new FooterDivider { Beside = PortableText });
 
             // The whole line is the link, so the pointer, the underline and the click all agree.
             Copyright = Text(CornerGap);
@@ -91,6 +88,18 @@ namespace KillerFamily.Controls
             row.Children.Add(Copyright);
 
             Children.Add(row);
+
+            // 98SE's text is at full strength, on a gray that swallows a paler one. Its sunken cell tells the theme here.
+            TextBlock[] texts = [VersionText, PortableText, Copyright];
+            double[]? usual = null;   // what the texts go back to, while 98SE is on
+            LayoutUpdated += (_, _) =>
+            {
+                bool classic = dark.BorderThickness.Left > 0;
+                if (classic == usual is not null) return;
+                double[]? back = usual;
+                usual = classic ? [FooterLink.GetRest(texts[0]), FooterLink.GetRest(texts[1]), FooterLink.GetRest(texts[2])] : null;
+                for (int i = 0; i < texts.Length; i++) FooterLink.SetRest(texts[i], back?[i] ?? 1);
+            };
         }
 
         private static TextBlock Text(double gap)

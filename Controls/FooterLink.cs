@@ -90,7 +90,18 @@ namespace KillerFamily.Controls
         /// <summary>That opacity, or null until the pointer has arrived once.</summary>
         private static double? Rest(DependencyObject el) => el.GetValue(RestOpacityProperty) is double rest && !double.IsNaN(rest) ? rest : null;
 
-        private static readonly DependencyProperty PressedProperty = DependencyProperty.RegisterAttached(
+        /// <summary>How strong the link is while nothing touches it.</summary>
+        public static double GetRest(FrameworkElement el) => Rest(el) ?? el.Opacity;
+
+        /// <summary>Changes that, also for a link the mouse was over before. Once it was, its Opacity alone doesn't last.</summary>
+        public static void SetRest(FrameworkElement el, double strength)
+        {
+            if (Rest(el) is null) { el.Opacity = strength; return; }
+            el.SetValue(RestOpacityProperty, strength);
+            Show(el);
+        }
+
+        private static readonly DependencyProperty PressedProperty =DependencyProperty.RegisterAttached(
             "Pressed", typeof(bool), typeof(FooterLink), new PropertyMetadata(false));
 
         private static readonly DependencyProperty RedIsLocalProperty = DependencyProperty.RegisterAttached(
