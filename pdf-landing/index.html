@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="landing-phone.css?v=1">
 <link rel="stylesheet" href="landing-android.css?v=4">
 <link rel="stylesheet" href="sums.css?v=6">
+<link rel="stylesheet" href="killersetup.css?v=1">
 <style>
 /* ---- Page-specific (landing) ---- */
 .content-inner { max-width: 1180px; margin: 0 auto; padding: 0 28px 50px; }
@@ -238,7 +239,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <img class="tb-icon" src="kp-icon.png" alt="KillerPDF" width="44" height="44">
 <img class="wm-logo tb-wm" src="brand/killerpdf-logo-dark-green.svg" alt="KillerPDF">
 </a>
-<a class="tb-dl" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF.exe"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="nav_dl">Download</span></a>
+<a class="tb-dl" href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-KillerPDF.exe"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="nav_dl">Download</span></a>
 <a class="tb-store" href="https://apps.microsoft.com/detail/XPDCHHP2XLG338" target="_blank" rel="noopener" title="Get KillerPDF from the Microsoft Store"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7zm5.5 3v3h3v-3h-3zm4 0v3h3v-3h-3zm-4 4v3h3v-3h-3zm4 0v3h3v-3h-3zM8 7V5.5a4 4 0 0 1 8 0V7h-2V5.5a2 2 0 0 0-4 0V7H8z"/></svg><span>Microsoft Store</span></a>
 <a class="tb-mcp-link" href="mcp.html" aria-label="KillerMCP"><img src="mcp.png" alt="" aria-hidden="true"><span class="tb-mcp-wordmark"><span>Killer</span><span class="tb-mcp-accent">MCP</span></span></a>
 <span class="tb-spacer"></span>
@@ -324,11 +325,12 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="hero2-copy">
 <p class="tagline" data-i18n="pi19_tagline">View, edit, redact, OCR, convert, organize, compare, fill, sign, and batch process PDFs<br>locally, privately, and without an account.</p>
 <div class="cta-row">
-<a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF.exe" class="download-btn"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span data-i18n="download">Download for Windows</span></a>
+<a href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-KillerPDF.exe" class="download-btn kset-get"><img src="brand/killersetup.png" alt="" width="40" height="40"><span><b data-i18n="kset_get">Download KillerSetup</b><small data-i18n="kset_for">For Windows, with KillerPDF selected</small></span></a>
 <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-Portable.exe" class="gh-btn"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="portable_download">Download portable version</span></a>
-<a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage" class="gh-btn"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="lin_get">Get it for Linux</span></a>
+<a href="#grp-6" class="gh-btn kset-linux"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="kset_linux">KillerSetup for Linux</span></a>
 <a href="#android" class="gh-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span data-i18n="and_get">Get it for Android</span></a>
 </div>
+<p class="kset-only"><span data-i18n="kset_only">Only KillerPDF, without KillerSetup</span><a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF.exe"><bdi dir="ltr">KillerPDF.exe</bdi></a><a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage"><bdi dir="ltr">AppImage</bdi></a><a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-amd64.deb"><bdi dir="ltr">.deb</bdi></a><a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-x86_64.rpm"><bdi dir="ltr">.rpm</bdi></a><a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-x86_64.tar.gz"><bdi dir="ltr">.tar.gz</bdi></a></p>
 <div class="package-commands">
 <img class="terminal-icon" src="brand/killerterminal.png" alt="KillerTerminal" width="56" height="56">
 <pre><code><span class="manager">winget</span> <span class="verb">install</span> killerpdf</code></pre>
@@ -420,10 +422,17 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <div class="tabpanel" data-panel="6" id="grp-6" role="tabpanel" aria-labelledby="grp-tab-6">
 <div class="lin">
 <div>
-<h3 data-i18n="lin_dl_t">Download</h3>
+<h3>KillerSetup</h3>
+<p class="lin-lead kset-lead" data-i18n="kset_lead">KillerSetup adds the Killer Tools repository, installs the apps you pick, and your system keeps them up to date.</p>
 <div class="lin-dl">
-<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-amd64.deb"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.deb</b><span>Ubuntu, Debian</span></a>
-<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-x86_64.rpm"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.rpm</b><span>Fedora, openSUSE Leap 16</span></a>
+<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-amd64.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.deb</b><span>Ubuntu, Debian</span></a>
+<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-x86_64.rpm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.rpm</b><span>Fedora, openSUSE Leap 16</span></a>
+<a class="lin-pkg main" href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-x86_64.AppImage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>AppImage</b><span data-i18n="lin_any">Any distribution</span></a>
+</div>
+<h4 class="kset-sub" data-i18n="kset_sub">Only KillerPDF</h4>
+<div class="lin-dl">
+<a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-amd64.deb"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.deb</b><span>Ubuntu, Debian</span></a>
+<a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-x86_64.rpm"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.rpm</b><span>Fedora, openSUSE Leap 16</span></a>
 <a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-x86_64.AppImage"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>AppImage</b><span data-i18n="lin_any">Any distribution</span></a>
 <a class="lin-pkg" href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-linux-x86_64.tar.gz"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><b>.tar.gz</b><span data-i18n="lin_any">Any distribution</span></a>
 </div>
@@ -595,6 +604,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 <script src="brand-layout.js?v=2"></script>
 <script src="engine/engine-site-facts.js?v=1.9.5"></script>
 <script src="kp-site-info.js?v=3"></script>
+<script src="killersetup.js?v=1" data-app="KillerPDF"></script>
 <script src="trash-polka.js?v=2"></script>
 <script src="kp.js?v=31"></script>
 <script src="sums.js?v=1"></script>

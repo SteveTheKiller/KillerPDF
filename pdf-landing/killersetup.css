@@ -1,0 +1,16 @@
+/* The KillerSetup download: the button with the box, the line of plain files under it, and its part of the
+   Linux tab. Family copy, keep every site's file identical. Load after the site's other stylesheets.
+   The texts in every language are in killersetup.js. */
+.kset-get { gap: 14px !important; text-align: start !important; }
+.kset-get img { flex: none; width: 40px; height: 40px; }
+.kset-get b, .kset-get small { display: block; color: inherit !important; line-height: 1.2; }
+.kset-get b { font-size: 1.12em; font-weight: inherit; }
+.kset-get small { margin-top: 2px; font-size: 13px; opacity: .86; }
+.hero2 .cta-row .kset-get { min-height: 62px; }
+.kset-only { max-width: var(--cta-w, none); margin: 12px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+.kset-only > span { display: block; }
+.kset-only a { color: var(--accent); white-space: nowrap; }
+.kset-only a:not(:last-child)::after { content: "\00B7"; display: inline-block; margin: 0 7px; color: var(--muted); }
+.lin .kset-lead { margin: 0 0 10px; }
+.lin .kset-lead + .lin-dl > :last-child { grid-column: 1 / -1; }
+.lin .kset-sub { margin: 18px 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
