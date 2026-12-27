@@ -29,6 +29,8 @@ namespace KillerPDF.Controls
                 Rect r = w.WindowState == WindowState.Normal
                     ? new Rect(w.Left, w.Top, w.Width, w.Height)
                     : w.RestoreBounds;
+                // A closed window has no restore bounds anymore, and its own size is then the screen's or a minimized stub's.
+                if (r.IsEmpty && w.WindowState != WindowState.Normal && Shown.TryGetValue(w, out var last) && last.Normal is { } normal) r = normal;
                 // A window that started maximized has no restore bounds until it has been normal
                 // once; its own left, top and size are what a restore should return it to.
                 if (r.IsEmpty && w.WindowState != WindowState.Normal
@@ -48,8 +50,9 @@ namespace KillerPDF.Controls
         }
 
         // A window minimized from maximized reports Minimized, and by the time it closes the state it
-        // will restore to is gone, so the last state it showed is kept as it changes.
-        private sealed class LastShown { public WindowState State; }
+        // will restore to is gone, so the last state it showed is kept as it changes. So is its normal place, while the window
+        // still knows it.
+        private sealed class LastShown { public WindowState State; public Rect? Normal; }
         private static readonly ConditionalWeakTable<Window, LastShown> Shown = new ConditionalWeakTable<Window, LastShown>();
 
         private static void Track(Window w)
@@ -64,6 +67,16 @@ namespace KillerPDF.Controls
                 if (w.WindowState != WindowState.Minimized) last.State = w.WindowState;
             };
             state.AddValueChanged(w, changed);
+            // As the close begins, since a maximized window can have gone to another monitor, and with each change of state for
+            // a close that raises no Closing.
+            void Keep()
+            {
+                if (w.WindowState == WindowState.Normal) return;
+                Rect place = w.RestoreBounds;
+                if (!place.IsEmpty) last.Normal = place;
+            }
+            w.StateChanged += (_, _) => Keep();
+            w.Closing += (_, _) => Keep();
             w.Closed += (_, _) => state.RemoveValueChanged(w, changed);
         }
 
