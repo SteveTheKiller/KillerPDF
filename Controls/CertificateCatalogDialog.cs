@@ -308,7 +308,7 @@ internal sealed class CertificateCatalogDialog : Window
         if (_busy || Selected is not { IsReadOnly: false } entry) return;
         if (KillerDialog.Show(this,
                 string.Format(CultureInfo.CurrentCulture, L("Str_CertCatalog_RemovePrompt"), entry.Subject),
-                Title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                Title, MessageBoxButton.YesNo, MessageBoxImage.Question, destructive: true) != MessageBoxResult.Yes) return;
         await UpdateCatalogAsync(() => _catalog.Remove(entry.Fingerprint));
     }
 

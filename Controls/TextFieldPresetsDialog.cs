@@ -236,7 +236,7 @@ internal sealed class TextFieldPresetsDialog : Window
             if (existing is not null)
             {
                 if (KillerDialog.Show(this, string.Format(L("Str_FieldPreset_Replace"), existing.Name),
-                        "KillerPDF", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                        "KillerPDF", MessageBoxButton.YesNo, MessageBoxImage.Question, destructive: true) != MessageBoxResult.Yes)
                     return;
                 _presets = _presets.Replace(existing.Name, preset);
             }

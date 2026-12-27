@@ -137,7 +137,7 @@ public partial class MainWindow
             destination += ".json";
             if (File.Exists(destination) && KillerDialog.Show(this,
                     string.Format(Loc("Str_Dlg_OverwriteMsg"), Path.GetFileName(destination)), title,
-                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                    MessageBoxButton.YesNo, MessageBoxImage.Question, destructive: true) != MessageBoxResult.Yes)
                 return;
         }
         string? snapshot = null;

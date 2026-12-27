@@ -2452,7 +2452,7 @@ namespace KillerPDF.Shell
             var approvedOverwrites = outputPaths.Where(System.IO.File.Exists).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (approvedOverwrites.Count > 0 && KillerDialog.Show(this,
                     string.Format(Loc("Str_Dlg_OverwriteMsg"), string.Join("\n", approvedOverwrites.Select(System.IO.Path.GetFileName))),
-                    Loc("Str_ExportImg_Suffix"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                    Loc("Str_ExportImg_Suffix"), MessageBoxButton.YesNo, MessageBoxImage.Question, destructive: true) != MessageBoxResult.Yes)
                 return;
 
             // The immutable output copy already carries the displayed page rotations.

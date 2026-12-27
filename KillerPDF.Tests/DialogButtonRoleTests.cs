@@ -99,6 +99,10 @@ public sealed class DialogButtonRoleTests
     [InlineData("Shell", "DocumentTools.cs", "Str_DataMerge_Overwrite")]
     [InlineData("Shell", "GuidedTasks.cs", "Str_Guided_Replace")]
     [InlineData("Shell", "PageOperations.cs", "Str_Split_ReplaceExisting")]
+    [InlineData("Controls", "CertificateCatalogDialog.cs", "Str_CertCatalog_RemovePrompt")]
+    [InlineData("Controls", "TextFieldPresetsDialog.cs", "Str_FieldPreset_Replace")]
+    [InlineData("Shell", "DataExchange.cs", "Str_Dlg_OverwriteMsg")]
+    [InlineData("Shell", "FileOperations.cs", "Str_ExportImg_Suffix")]
     public void DeletePromptsPaintTheActionRed(string folder, string file, string question)
     {
         string source = Read(folder, file);
