@@ -43,6 +43,37 @@ namespace KillerPDF.Linux.Tests
             owner.Close();
         });
 
+        // A click on the window behind a dialog leaves the keyboard with the dialog's text box, and Escape closes it.
+        [Fact]
+        public void ADialogsTextBoxKeepsTheKeyboardAfterAClickOnTheWindowBehindIt() => Run(() =>
+        {
+            var owner = new KillerFamily.Compat.Window { Width = 500, Height = 400 };
+            owner.Show();
+            string? typed = null;
+            var type = new DispatcherTimer(TimeSpan.FromMilliseconds(400), DispatcherPriority.Background, (timer, _) =>
+            {
+                if (owner.OwnedWindows.FirstOrDefault(w => w.IsVisible) is not { } dialog) return;
+                ((DispatcherTimer)timer!).Stop();
+                var box = dialog.GetVisualDescendants().OfType<Avalonia.Controls.TextBox>().Single();
+                box.Text = "";
+                dialog.KeyTextInput("first ");
+                owner.MouseDown(new(5, 5), Avalonia.Input.MouseButton.Left);
+                owner.MouseUp(new(5, 5), Avalonia.Input.MouseButton.Left);
+                dialog.KeyTextInput("second");
+                typed = box.Text;
+                if (Environment.GetEnvironmentVariable("KP_LINUX_PNG_DIR") is { Length: > 0 } folder)
+                    dialog.CaptureRenderedFrame()!.Save(Path.Combine(folder, "text-dialog.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                dialog.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            });
+
+            string? answer = KillerDialog.PromptText(owner, "Rename", "The new name:", "old", "OK");
+
+            type.Stop();
+            Assert.Equal("first second", typed);
+            Assert.Null(answer);
+            owner.Close();
+        });
+
         // The list of what a macro or a batch is about to write: Run is one Enter away, unless it replaces files.
         [Theory]
         [InlineData(false, true)]

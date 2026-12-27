@@ -52,9 +52,22 @@ public static class ShellExtensions
         PointerUpdateKind.MiddleButtonPressed or PointerUpdateKind.MiddleButtonReleased => MouseButton.Middle,
         _ => null,
     };
+    // The parts of the control's own look, such as the two halves of a slider's track, are the control itself.
+    private static bool OnPartWithItsOwnUse(Visual? at, Interactive e)
+    {
+        for (; at != null && at != e; at = at.GetVisualParent())
+            if (at is Avalonia.Controls.Button or Avalonia.Controls.TextBox or Avalonia.Controls.Primitives.ScrollBar or Avalonia.Controls.Slider or Avalonia.Controls.ComboBox
+                && (at as StyledElement)?.TemplatedParent != e) return true;
+        return false;
+    }
     private static EventHook<MouseButtonEventArgs> Button(Interactive e, string name, bool down, MouseButton? button, RoutingStrategies route, int clicks = 0) => new(e, name, handler =>
     {
-        void Pressed(object? s, PointerPressedEventArgs a) { if (Changed(a) is { } b && (button ?? b) == b && (clicks == 0 || a.ClickCount == clicks)) handler(s!, new(a, b, a.ClickCount)); }
+        void Pressed(object? s, PointerPressedEventArgs a)
+        {
+            if (Changed(a) is not { } b || (button ?? b) != b) return;
+            if (clicks > 0 && (a.ClickCount != clicks || OnPartWithItsOwnUse(a.Source as Visual, e))) return;
+            handler(s!, new(a, b, a.ClickCount));
+        }
         void Released(object? s, PointerReleasedEventArgs a) { if (Changed(a) is { } b && (button ?? b) == b) handler(s!, new(a, b, 1)); }
         // A double click is told to a control even after the row under it has taken the press, as in WPF.
         if (down) { e.AddHandler(InputElement.PointerPressedEvent, Pressed, route, handledEventsToo: clicks > 0); return () => e.RemoveHandler(InputElement.PointerPressedEvent, Pressed); }
@@ -91,7 +104,7 @@ public static class ShellExtensions
             });
             set { }
         }
-        public EventHook<MouseButtonEventArgs> MouseDoubleClick { get => Button(e, "double", true, null, RoutingStrategies.Bubble, clicks: 2); set { } }
+        public EventHook<MouseButtonEventArgs> MouseDoubleClick { get => Button(e, "double", true, MouseButton.Left,RoutingStrategies.Bubble, clicks: 2); set { } }
         public EventHook<MouseWheelEventArgs> MouseWheel
         {
             get => new(e, "wheel", handler =>
@@ -562,6 +575,11 @@ internal static class OpenTips
         Avalonia.Controls.ToolTip.ToolTipOpeningEvent.AddClassHandler<Avalonia.Controls.Control>((owner, opening) =>
         {
             if (TopLevel.GetTopLevel(owner) is { IsVisible: false }) opening.Cancel = true;
+        });
+        // The mouse goes through a tip, as on Windows. Else a row under the tip of the row above it takes no click under Wayland.
+        Avalonia.Controls.Primitives.Popup.ChildProperty.Changed.AddClassHandler<Avalonia.Controls.Primitives.Popup>((popup, change) =>
+        {
+            if (change.NewValue is Avalonia.Controls.ToolTip) popup.IsHitTestVisible = false;
         });
     }
     internal static void CloseOn(TopLevel window)
