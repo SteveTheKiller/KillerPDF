@@ -87,6 +87,23 @@ public sealed class UpdateDownloadTests
         finally { Directory.Delete(folder, recursive: true); }
     }
 
+    // The list of checksums is a few lines. A server that sends more than a megabyte isn't sending one.
+    [Fact]
+    public async Task AChecksumListOverAMegabyteIsRefused()
+    {
+        string folder = NewFolder();
+        try
+        {
+            using var http = new HttpClient(new Stub([1, 2, 3], declareLength: true, sums: new string(' ', 1024 * 1024 + 1)));
+            await Assert.ThrowsAsync<HttpDownloadSizeException>(() =>
+                UpdateService.DownloadVerifiedAsync(http, new Uri("https://example.invalid/KillerPDF.exe"),
+                    new Uri("https://example.invalid/SHA256SUMS.txt"), "KillerPDF.exe", isPackage: false, "v9.0.0",
+                    folder, 1024, TimeSpan.FromSeconds(30)));
+            Assert.Empty(Directory.GetFiles(folder));
+        }
+        finally { Directory.Delete(folder, recursive: true); }
+    }
+
     [Fact]
     public async Task AMissingChecksumEntryIsAVerificationFailure()
     {

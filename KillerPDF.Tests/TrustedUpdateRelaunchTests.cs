@@ -34,6 +34,7 @@ public sealed class TrustedUpdateRelaunchTests : IDisposable
         UpdateImagePublication.RememberVerified(staged, new string('A', 64), new string('B', 40));
         var start = TrustedUpdate.Publication(staged, target, "1.9.0", new string('C', 64), 4242, DateTime.UtcNow.Ticks, 4243, DateTime.UtcNow.Ticks, new string('B', 40));
 
+        Assert.True(start.Arguments.Length <= 30000, $"{start.Arguments.Length} characters, and Windows starts nothing over 32767.");
         string script = Decode(start.Arguments);
         int guard = script.IndexOf("'KillerUpdateGuard' -as [type]", StringComparison.Ordinal);
         // The Wait prologue, not the guard's own GetProcessById inside Launch.

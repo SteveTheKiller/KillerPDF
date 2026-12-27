@@ -283,7 +283,7 @@ namespace KillerPDF.Services
         internal static async Task<string> DownloadVerifiedAsync(HttpClient http, Uri exeUrl, Uri sumsUrl, string asset,
             bool isPackage, string tag, string directory, long maximumBytes, TimeSpan deadline)
         {
-            var sumsTxt = await http.GetStringAsync(sumsUrl).ConfigureAwait(false);
+            var sumsTxt = await DownloadMetadataAsync(http, sumsUrl, deadline).ConfigureAwait(false);
             string? expected = ChecksumFor(sumsTxt, asset);
             if (string.IsNullOrEmpty(expected)) throw new UpdateVerificationException("checksum entry not found");
 

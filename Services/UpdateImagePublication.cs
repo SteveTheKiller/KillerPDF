@@ -607,30 +607,50 @@ public static class KillerUpdateGuard {
             && subject.Length > 0 && string.Equals(subject, signer, StringComparison.OrdinalIgnoreCase);
     }
     public static bool Signature(string path, out string thumbprint, out string subject) {
+        return Signature(path, out thumbprint, out subject, null);
+    }
+    // beforeVerify is for the tests: it runs right before Windows checks the file.
+    public static bool Signature(string path, out string thumbprint, out string subject, Action beforeVerify) {
         thumbprint = ""; subject = "";
         IntPtr name = IntPtr.Zero, file = IntPtr.Zero, data = IntPtr.Zero;
         try {
-            using (var source = X509Certificate.CreateFromSignedFile(path))
-            using (var certificate = new X509Certificate2(source)) {
-                thumbprint = certificate.Thumbprint ?? "";
-                subject = certificate.GetNameInfo(X509NameType.SimpleName, false) ?? "";
-            }
             name = Marshal.StringToHGlobalUni(path);
             file = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(TrustFile)));
             data = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(TrustData)));
             var fileInfo = new TrustFile(); fileInfo.Size = (uint)Marshal.SizeOf(typeof(TrustFile)); fileInfo.Path = name;
             Marshal.StructureToPtr(fileInfo, file, false);
             var trust = new TrustData(); trust.Size = (uint)Marshal.SizeOf(typeof(TrustData));
-            trust.UiChoice = 2; trust.UnionChoice = 1; trust.File = file; trust.ProviderFlags = 0x1000;
+            trust.UiChoice = 2; trust.UnionChoice = 1; trust.File = file; trust.ProviderFlags = 0x1000; trust.StateAction = 1;
             Marshal.StructureToPtr(trust, data, false);
             var action = new Guid("00AAC56B-CD44-11d0-8CC2-00C04FC295EE");
-            return thumbprint.Length > 0 && WinVerifyTrust(IntPtr.Zero, ref action, data) == 0;
+            if (beforeVerify != null) beforeVerify();
+            bool valid = WinVerifyTrust(IntPtr.Zero, ref action, data) == 0;
+            // The signer is read from what that check kept, never from the file again.
+            trust = (TrustData)Marshal.PtrToStructure(data, typeof(TrustData));
+            try { ReadSigner(trust.StateData, ref thumbprint, ref subject); }
+            finally {
+                trust.StateAction = 2; Marshal.StructureToPtr(trust, data, false);
+                WinVerifyTrust(IntPtr.Zero, ref action, data);
+            }
+            return valid && thumbprint.Length > 0;
         }
         catch { return false; }
         finally {
             if (data != IntPtr.Zero) Marshal.FreeHGlobal(data);
             if (file != IntPtr.Zero) Marshal.FreeHGlobal(file);
             if (name != IntPtr.Zero) Marshal.FreeHGlobal(name);
+        }
+    }
+    private static void ReadSigner(IntPtr state, ref string thumbprint, ref string subject) {
+        IntPtr found = state == IntPtr.Zero ? state : WTHelperProvDataFromStateData(state);
+        if (found != IntPtr.Zero) found = WTHelperGetProvSignerFromChain(found, 0, false, 0);
+        if (found != IntPtr.Zero) found = WTHelperGetProvCertFromChain(found, 0);
+        // CRYPT_PROVIDER_CERT is its size, then the certificate at the next pointer boundary.
+        if (found != IntPtr.Zero) found = Marshal.ReadIntPtr(found, IntPtr.Size);
+        if (found == IntPtr.Zero) return;
+        using (var certificate = new X509Certificate2(found)) {
+            thumbprint = certificate.Thumbprint ?? "";
+            subject = certificate.GetNameInfo(X509NameType.SimpleName, false) ?? "";
         }
     }
     // Starts the published image and fails unless a process was actually created. An elevated
@@ -642,11 +662,18 @@ public static class KillerUpdateGuard {
             var start = new ProcessStartInfo(target, arguments);
             start.UseShellExecute = false; start.CreateNoWindow = true; start.WorkingDirectory = Path.GetDirectoryName(target);
             // The helper runs with PSModulePath cut down to PowerShell's own folder; the app gets the user's back.
-            string original = Environment.GetEnvironmentVariable("KillerOriginalPSModulePath");
-            if (!string.IsNullOrEmpty(original)) start.EnvironmentVariables["PSModulePath"] = original;
-            start.EnvironmentVariables.Remove("KillerOriginalPSModulePath");
-            using (var process = Process.Start(start))
-                if (process == null) throw new IOException("The updated application did not start.");
+            // .NET Framework's list of a new process's variables throws when two names differ only by case, such as HTTP_PROXY and
+            // http_proxy. Without that list the app inherits them all, so the helper's own two change for the start.
+            string original = Environment.GetEnvironmentVariable("KillerOriginalPSModulePath"), own = Environment.GetEnvironmentVariable("PSModulePath");
+            try {
+                if (!string.IsNullOrEmpty(original)) Environment.SetEnvironmentVariable("PSModulePath", original);
+                Environment.SetEnvironmentVariable("KillerOriginalPSModulePath", null);
+                using (var process = Process.Start(start))
+                    if (process == null) throw new IOException("The updated application did not start.");
+            } finally {
+                Environment.SetEnvironmentVariable("PSModulePath", own);
+                Environment.SetEnvironmentVariable("KillerOriginalPSModulePath", original);
+            }
             return;
         }
         uint shellPid;
@@ -734,6 +761,9 @@ public static class KillerUpdateGuard {
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, SetLastError = true)] private static extern SafeFileHandle CreateFile(string path, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("kernel32.dll", SetLastError = true)] private static extern bool GetFileInformationByHandle(SafeFileHandle file, out FileInformation information);
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("wintrust.dll", ExactSpelling = true, CharSet = CharSet.Unicode)] private static extern uint WinVerifyTrust(IntPtr window, ref Guid action, IntPtr data);
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("wintrust.dll", ExactSpelling = true)] private static extern IntPtr WTHelperProvDataFromStateData(IntPtr state);
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("wintrust.dll", ExactSpelling = true)] private static extern IntPtr WTHelperGetProvSignerFromChain(IntPtr provider, uint signer, [MarshalAs(UnmanagedType.Bool)] bool counterSigner, uint counterSignerIndex);
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("wintrust.dll", ExactSpelling = true)] private static extern IntPtr WTHelperGetProvCertFromChain(IntPtr signer, uint certificate);
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("kernel32.dll")] private static extern uint WTSGetActiveConsoleSessionId();
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("wtsapi32.dll", EntryPoint = "WTSQuerySessionInformationW", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool WTSQuerySessionInformation(IntPtr server, int session, int information, out IntPtr buffer, out int bytes);
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("wtsapi32.dll")] private static extern void WTSFreeMemory(IntPtr buffer);

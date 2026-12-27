@@ -12,11 +12,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 - A PDF made to cause harm can no longer crash KillerPDF or keep a page drawing forever with the color functions in it. A page whose functions ask for too much work shows without what they paint.
 - On Windows and Linux, editing a line or a paragraph, or replacing text, can no longer push words out from under a redaction mark you haven't applied yet. Text under a mark stays as it is until you remove the mark.
+- On Windows, an update takes the name of its signer from the same check that proved the signature, instead of reading the file a second time. It also refuses a checksum list that is far too long to be one.
 - On Android, Clear all Data also deletes the app's copy of the certificate file you signed with.
 
 ### Fixed
 
-- On Windows, setup and in-app updates no longer stop with "The requested installation folder is invalid" because of an extra, missing or changed file in KillerPDF's folder: your files stay and damaged KillerPDF files are replaced (#577). Setup also closes a KillerPDF that got stuck without a window, and says why when it can't install for everyone instead of showing only a number like 1618.
+- On Windows, setup and in-app updates no longer stop with "The requested installation folder is invalid" because of an extra, missing or changed file in KillerPDF's folder: your files stay and damaged KillerPDF files are replaced (#577). Setup also closes a KillerPDF that got stuck without a window, and says why when it can't install for everyone instead of showing only a number like 1618. After an update, KillerPDF opens again on a computer with both `HTTP_PROXY` and `http_proxy` set.
 - Editing, moving or replacing text on a page no longer makes the file many times bigger or leaves the old words behind in it, where another program could read them. Deleting pages or comments keeps a compact PDF compact too (#586).
 - On Windows and Linux, when a page can't take the line you edited, your text goes on top of the old line instead of being lost.
 - On Windows, when KillerPDF is installed both for you and for everyone, uninstalling one copy leaves your settings, and the other copy's shortcuts and file types, alone. When setup or KillerPDF itself removes the second copy, its desktop icon opens the copy that stays instead of disappearing.
