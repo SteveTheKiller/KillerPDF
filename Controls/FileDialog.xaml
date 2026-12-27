@@ -145,7 +145,7 @@
              SurfaceButton and OutlineButton exactly. -->
         <ControlTemplate x:Key="PickerClassicButtonTemplate" TargetType="Button">
             <Grid>
-                <Border Background="{DynamicResource ChipFaceBrush}" Padding="{TemplateBinding Padding}">
+                <Border x:Name="face" Background="{DynamicResource ChipFaceBrush}" Padding="{TemplateBinding Padding}">
                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <Border x:Name="outerLight" IsHitTestVisible="False"
@@ -158,6 +158,9 @@
                         BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
             </Grid>
             <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="face" Property="Background" Value="{DynamicResource ChipHoverFaceBrush}"/>
+                </Trigger>
                 <Trigger Property="IsPressed" Value="True">
                     <Setter TargetName="outerLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
                     <Setter TargetName="innerDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>

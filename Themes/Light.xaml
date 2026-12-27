@@ -21,7 +21,6 @@
     <SolidColorBrush x:Key="OutlineBtnBrush" Color="#24231C" po:Freeze="True"/>
     <SolidColorBrush x:Key="OnOutlineBtnBrush" Color="#24231C" po:Freeze="True"/>
     <SolidColorBrush x:Key="OutlineHoverTextBrush" Color="#24231C" po:Freeze="True"/>
-    <SolidColorBrush x:Key="AccentEdgeBrush" Color="#24231C" po:Freeze="True"/>
     <SolidColorBrush x:Key="CheckBoxCheckedBorderBrush" Color="#24231C" po:Freeze="True"/>
     <!-- The ink. Under the pointer it gets paler, never darker. -->
     <SolidColorBrush x:Key="MarkerBrush" Color="#6BE45C" po:Freeze="True"/>

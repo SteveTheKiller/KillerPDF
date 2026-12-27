@@ -552,6 +552,7 @@ namespace KillerPDF
         // inside another brush's change notification is re-entrant and throws.
         public static Button Danger(Button button)
         {
+            (button as ThemedButton)?.KeepOutline();
             bool painting = false, queued = false;
             void Paint()
             {
@@ -617,7 +618,9 @@ namespace KillerPDF
             private bool Classic => GetValue(ClassicProperty) is true;
             private CornerRadius Radius => GetValue(RadiusProperty) is CornerRadius radius ? radius : new CornerRadius(4);
 
-            private int _edge = 1;
+            // A delete button is a secondary one with a red outline around its dark face.
+            private bool _outlined;
+            internal void KeepOutline() { _outlined = true; Refresh(); }
 
             internal ThemedButton(object content, bool accent)
             {
@@ -659,7 +662,8 @@ namespace KillerPDF
                 // classic/radius resources. No application-wide theme subscription retains it.
                 Template = Classic ? BeveledButtonTemplate()
                     : SeeThroughFace() ? ButtonTemplate(radius: Radius, ink: true, accent: _accent)
-                    : ButtonTemplate(outlined: !_accent, radius: Radius);
+                    : _accent || _outlined ? ButtonTemplate(outlined: _outlined, radius: Radius)
+                    : WholeFaceTemplate(Radius);
                 ApplyBrushes();
             }
 
@@ -673,17 +677,6 @@ namespace KillerPDF
             private void ApplyBrushes()
             {
                 bool hover = IsMouseOver;
-                // On Light the ink never gets darker: its edge appears under the mouse and gets thicker when pressed.
-                bool ink = KillerFamily.Theming.Marker.ThemeHasInk();
-                int edge = _accent && ink && hover && IsPressed ? 2 : 1;
-                if (edge != _edge)
-                {
-                    // The thicker edge comes out of the padding, so the button keeps its size.
-                    int more = edge - _edge;
-                    _edge = edge;
-                    BorderThickness = new Thickness(edge);
-                    Padding = new Thickness(Math.Max(0, Padding.Left - more), Math.Max(0, Padding.Top - more), Math.Max(0, Padding.Right - more), Math.Max(0, Padding.Bottom - more));
-                }
                 if (Classic)
                 {
                     SetResourceReference(BackgroundProperty, hover ? "ChipHoverFaceBrush" : "ChipFaceBrush");
@@ -691,13 +684,51 @@ namespace KillerPDF
                     BorderBrush = Brushes.Transparent;
                     return;
                 }
-                SetResourceReference(BackgroundProperty, _accent
-                    ? hover ? "OutlineHoverBrush" : "OutlineFaceBrush" : hover ? "ButtonHoverFaceBrush" : "ButtonFaceBrush");
-                SetResourceReference(ForegroundProperty, _accent
-                    ? hover ? "OutlineHoverTextBrush" : "OutlineTextBrush" : "TextBrush");
-                SetResourceReference(BorderBrushProperty, _accent
-                    ? !hover ? "OutlineRestBrush" : ink ? "AccentEdgeBrush" : "OutlineHoverBrush" : hover ? "ChipHoverEdgeBrush" : "CardBorderBrush");
+                if (!_accent)
+                {
+                    // The kit's SurfaceButton: gray, dark words, no outline.
+                    SetResourceReference(BackgroundProperty, IsPressed ? "SecondaryPressedFaceBrush" : hover ? "SecondaryHoverFaceBrush" : "SecondaryFaceBrush");
+                    SetResourceReference(ForegroundProperty, "SecondaryTextBrush");
+                    SetResourceReference(BorderBrushProperty, hover ? "SecondaryHoverEdgeBrush" : "SecondaryEdgeBrush");
+                    return;
+                }
+                // On Light the ink never gets darker: pressed, it is paler.
+                string fill = hover && IsPressed && KillerFamily.Theming.Marker.ThemeHasInk() ? "OutlinePressedFillBrush" : "OutlineHoverBrush";
+                SetResourceReference(BackgroundProperty, hover ? fill : "OutlineFaceBrush");
+                SetResourceReference(ForegroundProperty, hover ? "OutlineHoverTextBrush" : "OutlineTextBrush");
+                SetResourceReference(BorderBrushProperty, hover ? fill : "OutlineRestBrush");
             }
+        }
+
+        // The face fills the button's bounds in one piece and the edge lies over it, as in the kit's SurfaceButton. A border
+        // with a clear edge would leave the face a pixel short on every side.
+        private static ControlTemplate WholeFaceTemplate(CornerRadius radius)
+        {
+            static Binding From(string property) => new(property) { RelativeSource = new RelativeSource(RelativeSourceMode.TemplatedParent) };
+            var grid = new FrameworkElementFactory(typeof(Grid));
+            var face = new FrameworkElementFactory(typeof(Border)) { Name = "bd" };
+            face.SetBinding(Border.BackgroundProperty, From("Background"));
+            face.SetBinding(Border.PaddingProperty, From("BorderThickness"));
+            face.SetValue(Border.CornerRadiusProperty, radius);
+            var inside = new FrameworkElementFactory(typeof(Border));
+            inside.SetBinding(Border.PaddingProperty, From("Padding"));
+            var content = new FrameworkElementFactory(typeof(ContentPresenter));
+            content.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            content.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+            inside.AppendChild(content);
+            face.AppendChild(inside);
+            grid.AppendChild(face);
+            var edge = new FrameworkElementFactory(typeof(Border)) { Name = "edge" };
+            edge.SetValue(UIElement.IsHitTestVisibleProperty, false);
+            edge.SetBinding(Border.BorderBrushProperty, From("BorderBrush"));
+            edge.SetBinding(Border.BorderThicknessProperty, From("BorderThickness"));
+            edge.SetValue(Border.CornerRadiusProperty, radius);
+            grid.AppendChild(edge);
+            var template = new ControlTemplate(typeof(Button)) { VisualTree = grid };
+            var off = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+            off.Setters.Add(new Setter(UIElement.OpacityProperty, 0.5));
+            template.Triggers.Add(off);
+            return template;
         }
 
         private static ControlTemplate BeveledButtonTemplate()

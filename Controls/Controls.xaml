@@ -115,8 +115,6 @@
                          BevelOuterDarkBrush is black on 98SE and transparent on every other theme. -->
                     <Border x:Name="defaultRing" IsHitTestVisible="False" Visibility="Collapsed"
                             BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="1"/>
-                    <Border x:Name="inkEdge" IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
-                            BorderBrush="{DynamicResource AccentEdgeBrush}" BorderThickness="0"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsDefault" Value="True">
@@ -124,11 +122,9 @@
                             <Setter TargetName="bevels" Property="Margin" Value="1"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="1"/>
                             <Setter TargetName="tint" Property="Background" Value="{DynamicResource PrimaryButtonHoverTintBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="2"/>
                             <Setter TargetName="tint" Property="Background" Value="{DynamicResource AccentPressTintBrush}"/>
                             <!-- Sunken on 98SE, the Windows 98 pressed button: black and gray on the top and
                                  left, white and light gray on the bottom and right. The bevel brushes are
@@ -196,8 +192,6 @@
                          BevelOuterDarkBrush is black on 98SE and transparent on every other theme. -->
                     <Border x:Name="defaultRing" IsHitTestVisible="False" Visibility="Collapsed"
                             BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="1"/>
-                    <Border x:Name="inkEdge" IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
-                            BorderBrush="{DynamicResource AccentEdgeBrush}" BorderThickness="0"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsDefault" Value="True">
@@ -210,16 +204,15 @@
                              ThemeManager derives this one against the actual fill, after the
                              accent overlay, so it clears AA on every theme and every accent. -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="1"/>
                             <Setter TargetName="border" Property="Background" Value="{DynamicResource OutlineHoverBrush}"/>
                             <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource OutlineHoverBrush}"/>
                             <Setter Property="Foreground" Value="{DynamicResource OutlineHoverTextBrush}"/>
                             <Setter TargetName="label" Property="Effect" Value="{x:Null}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="2"/>
                             <!-- Pressed is a deeper shade of the accent fill (ThemeManager derives
-                                 OutlinePressedFillBrush). The old OutlinePressedBrush wash went gray. -->
+                                 OutlinePressedFillBrush), and a paler one on Light, whose ink never gets darker.
+                                 The old OutlinePressedBrush wash went gray. -->
                             <Setter TargetName="border" Property="Background" Value="{DynamicResource OutlinePressedFillBrush}"/>
                             <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource OutlinePressedFillBrush}"/>
                             <Setter Property="Foreground" Value="{DynamicResource OutlineHoverTextBrush}"/>
@@ -250,38 +243,39 @@
         <Setter Property="BorderBrush" Value="Transparent"/>
     </Style>
 
-    <!-- Surface Button (secondary): fill one tier lighter than what it sits on, a dim border, and a
-         gray hover, not a colored one. Accent on hover belongs to OutlineButton and
+    <!-- Surface Button (secondary): the accent button without its color. The same shape, shading and dark
+         words on a gray, with no outline and a gray hover. Accent on hover belongs to OutlineButton and
          PrimaryButton; a secondary button that lights up accent reads as the primary action. -->
-    <!-- ChipFaceBrush: lighter than every surface of the theme (ThemeManager's ButtonFace), a raised
-         #c0c0c0 Win98 button face on a flat one. ChipHoverFaceBrush is its hover. -->
+    <!-- The gray is SecondaryGrayBrush (MarkerStroke.cs, SecondaryButton) and the Secondary keys follow from
+         it. 98SE keeps its raised #c0c0c0 face and Trash Polka its polka and its gray outline. An icon-only
+         button keeps the quieter ChipFaceBrush face. -->
     <Style x:Key="SurfaceButton" TargetType="Button">
         <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="AutomationProperties.Name" Value="{Binding RelativeSource={RelativeSource Self}, Path=ToolTip}"/>
-        <Setter Property="Background" Value="{DynamicResource ChipFaceBrush}"/>
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Background" Value="{DynamicResource SecondaryFaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="Padding" Value="9,5"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <!-- ChipEdgeBrush, defaulting to PaneBorderBrush: a button sitting ON a pane takes the
-             pane's own edge color (CardBorderBrush is #787878 on Black, which drew a bright gray
-             box round every button). 98SE sets it transparent - its bevel is the edge. -->
-        <Setter Property="BorderBrush" Value="{DynamicResource ChipEdgeBrush}"/>
+        <!-- Nothing but on Trash Polka, whose gray outline tells the button from its pane. -->
+        <Setter Property="BorderBrush" Value="{DynamicResource SecondaryEdgeBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                    <Border x:Name="borderRing" IsHitTestVisible="False" CornerRadius="{Binding CornerRadius, ElementName=border}" BorderThickness="{Binding BorderThickness, ElementName=border}" BorderBrush="{Binding Background, ElementName=border}" Margin="{Binding Margin, ElementName=border}" Visibility="{Binding Visibility, ElementName=border}" Opacity="{Binding Opacity, ElementName=border}"/><Border x:Name="border" Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource ControlCornerRadius}"/>
+                    <!-- The face fills the button's bounds in one piece and the edge lies over it. As one border they left a
+                         thin line between them at 125%. -->
+                    <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ControlCornerRadius}"/>
+                    <Border x:Name="edge" IsHitTestVisible="False" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource ControlCornerRadius}"/>
                     <!-- Trash Polka: the secondary button's face is the chrome panes' lighter polka, inset by the
                          edge so the gray outline stays. Hover, press and "on" hide it for their own fills.
                          ThemeMotif leaves it unpainted (empty) on every other theme. -->
                     <Border x:Name="ink" IsHitTestVisible="False" Margin="{TemplateBinding BorderThickness}"
                             CornerRadius="{DynamicResource ControlCornerRadius}"
                             kui:ThemeMotif.Part="Chrome" kui:ThemeMotif.BaseBrush="ChipFaceBrush"/>
-                    <!-- Grain over the hover fill, under the content, as on menu rows and card tiles. -->
+                    <!-- Grain over an icon-only button's hover fill, under the icon, as on menu rows and card tiles. -->
                     <Border x:Name="SurfaceGrain" IsHitTestVisible="False" Visibility="Collapsed"
                             CornerRadius="{DynamicResource ControlCornerRadius}"
                             Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
@@ -315,15 +309,14 @@
                         <!-- A real fill change, not an opacity fade - the fade is invisible on a
                              dark panel and the button reads as dead. -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="{DynamicResource ChipHoverFaceBrush}"/>
-                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource ChipHoverEdgeBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource SecondaryHoverFaceBrush}"/>
+                            <Setter TargetName="edge" Property="BorderBrush" Value="{DynamicResource SecondaryHoverEdgeBrush}"/>
                             <Setter TargetName="ink" Property="Visibility" Value="Collapsed"/>
-                            <Setter TargetName="SurfaceGrain" Property="Visibility" Value="Visible"/>
                             <Setter TargetName="tbLight" Property="BorderThickness" Value="{DynamicResource ToolHoverBevelLightThickness}"/>
                             <Setter TargetName="tbDark"  Property="BorderThickness" Value="{DynamicResource ToolHoverBevelDarkThickness}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource SecondaryPressedFaceBrush}"/>
                             <Setter TargetName="tbLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
                             <Setter TargetName="tbDark"  Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
                             <!-- Sunken: black and gray on the top and left, white and light gray on the
@@ -338,9 +331,12 @@
                              white list or a gray bar alike and raises its 1px edge only under the pointer,
                              like Explorer's Back and Copy. Background goes on the button itself, so a face
                              the button sets locally still wins. The three faces mirror ChipFaceBrush,
-                             ChipHoverFaceBrush and SurfaceBrush on every other theme, so nothing changes there. -->
+                             ChipHoverFaceBrush and SurfaceBrush on every other theme, with the light icon and
+                             the thin edge that go with them. -->
                         <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource IsGlyphContent}}" Value="True">
                             <Setter Property="Background" Value="{DynamicResource IconButtonFaceBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource ChipEdgeBrush}"/>
                             <Setter TargetName="rbLight" Property="Visibility" Value="Collapsed"/>
                             <Setter TargetName="rbInnerLight" Property="Visibility" Value="Collapsed"/>
                             <Setter TargetName="rbDark" Property="Visibility" Value="Collapsed"/>
@@ -352,6 +348,8 @@
                                 <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
                             </MultiDataTrigger.Conditions>
                             <Setter TargetName="border" Property="Background" Value="{DynamicResource IconButtonHoverFaceBrush}"/>
+                            <Setter TargetName="edge" Property="BorderBrush" Value="{DynamicResource ChipHoverEdgeBrush}"/>
+                            <Setter TargetName="SurfaceGrain" Property="Visibility" Value="Visible"/>
                         </MultiDataTrigger>
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>
@@ -374,7 +372,7 @@
                             <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.4"/>
+                            <Setter Property="Opacity" Value="0.5"/>
                             <Setter Property="Cursor" Value="Arrow"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -421,8 +419,6 @@
                             BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/>
                     <Border x:Name="rbOuterDark" IsHitTestVisible="False"
                             BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
-                    <Border x:Name="inkEdge" IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
-                            BorderBrush="{DynamicResource AccentEdgeBrush}" BorderThickness="0"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -456,14 +452,13 @@
                                 <Condition Property="IsMouseOver" Value="True"/>
                             </MultiTrigger.Conditions>
                             <Setter TargetName="tint" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="1"/>
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsChecked" Value="True"/>
                                 <Condition Property="IsPressed" Value="True"/>
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="inkEdge" Property="BorderThickness" Value="2"/>
+                            <Setter TargetName="tint" Property="Background" Value="{DynamicResource AccentPressTintBrush}"/>
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.4"/>

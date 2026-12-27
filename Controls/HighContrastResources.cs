@@ -132,6 +132,7 @@ namespace KillerFamily.Accessibility
                 "SearchFieldBrush", "ScrollTrackBrush", "RadioWellBrush", "ChipFaceBrush", "ChipHoverBrush", "ChipHoverFaceBrush", "ChipBrush",
                 "ToolHoverFaceBrush", "ButtonFaceBrush", "ButtonHoverFaceBrush", "DangerFaceBrush",
                 "IconButtonFaceBrush", "IconButtonHoverFaceBrush", "IconButtonPressedFaceBrush",
+                "SecondaryGrayBrush", "SecondaryFaceBrush", "SecondaryHoverFaceBrush", "SecondaryPressedFaceBrush",
                 "ConsoleSurfaceBrush", "ReportCardBrush", "WatchLogBrush", "TableRowBrush", "TopologyNodeBrush",
                 "TopologyNodeHoverBrush", "EditorBackgroundBrush", "TerminalBackgroundBrush", "ToolContentBrush",
                 "ToolTreeBrush", "SolidBackgroundBrush", "TabInactiveBrush", "TabSeamPatchBrush", "SidebarRailBrush", "RailOnFaceBrush",
@@ -149,7 +150,7 @@ namespace KillerFamily.Accessibility
                 "KsCatSearch", "KsCatHelp", "KsCatOcr", "KsCatAppt", "KsCatTabs");
             Brushes(windowTextBrush, "ChipAccentBrush", "CaptionCloseBrush", "AboutCloseFg", "OutlineTextBrush", "TitleMetaBrush",
                 "DatabaseActiveTextBrush", "DatabaseMetadataBrush", "InputEdgeBrush", "PaneEdgeBrush", "TabDividerFadeBrush", "TabHoverLineBrush", "TabAccentDimBrush", "BarEdgeBrush",
-                "BarSepBrush", "ChipEdgeBrush", "AboutPanelEdgeBrush", "ConsoleTextBrush",
+                "BarSepBrush", "ChipEdgeBrush", "SecondaryEdgeBrush", "SecondaryTextBrush", "AboutPanelEdgeBrush", "ConsoleTextBrush",
                 "ConsoleBorderBrush", "ReportMetricBrush", "TreeLineBrush", "TopologyNodeTextBrush", "TopologyNodeBorderBrush",
                 "TopologyNodeHoverTextBrush", "TerminalForegroundBrush", "MonitorTextBrush", "MonitorMutedBrush",
                 "ComparisonBarForegroundBrush", "AnnotationBarBorderBrush", "WindowFrameBrush", "FooterAccentBrush", "DropBorder");
@@ -157,7 +158,7 @@ namespace KillerFamily.Accessibility
             Brushes(highlightBrush, "PrimaryBrush", "PrimaryHoverBrush", "PrimaryPressedBrush",
                 "PrimaryFillBaseBrush", "PrimaryFillBrush", "AccentFillBrush", "OutlineFillBrush", "PrimaryButtonFaceBrush", "SelectionBg", "RowSelectedBrush", "SelectionAccent",
                 "OutlineHoverBrush", "OutlineHoverFillBrush", "CaptionHoverBrush", "CaptionCloseHoverBrush",
-                "CalendarViewSelectedBrush", "MenuHoverBrush", "ChipHoverEdgeBrush");
+                "CalendarViewSelectedBrush", "MenuHoverBrush", "ChipHoverEdgeBrush", "SecondaryHoverEdgeBrush");
             Brushes(highlightBrush, "DatabaseSelectionBrush", "TextSelectionBrush", "SelectionFillBrush", "TabActiveRingBrush", "TabFootLineBrush",
                 "CheckBoxCheckedBackgroundBrush", "CheckBoxCheckedBrush", "FocusedPaneBrush", "SettingsOpenRowBg");
             Brushes(highlightTextBrush, "OnPrimaryBrush", "PrimaryButtonTextBrush", "ToggleOnTextBrush", "SelectionFg", "OutlineHoverTextBrush",

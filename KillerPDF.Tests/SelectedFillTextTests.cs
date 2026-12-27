@@ -34,8 +34,9 @@ namespace KillerPDF.Tests
             Assert.Contains("\"SurfaceToggle\"", picker);
             Assert.Contains("_eyedropBtn.Tag = \"on\"", picker);
             Assert.Contains("CrosshairIcon(\"SelectionFg\")", picker);
-            // Under the pointer only the crosshair changes in code, to the words' color.
-            Assert.DoesNotContain("Background = R(", picker[picker.IndexOf("_eyedropBtn.MouseEnter", StringComparison.Ordinal)..picker.IndexOf("_eyedropBtn.Click", StringComparison.Ordinal)]);
+            // Off, the crosshair has the color of the words on a gray button, under the pointer too.
+            Assert.Contains("CrosshairIcon(\"SecondaryTextBrush\")", picker);
+            Assert.DoesNotContain("_eyedropBtn.MouseEnter", picker);
             Assert.DoesNotContain("CrosshairIcon(\"PrimaryBrush\")", picker);
         }
     }
