@@ -388,6 +388,8 @@
 
     <sys:Double x:Key="DetailsDividerWidth" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">0</sys:Double>
 
+    <!-- TabSurfaceBorder draws the tab above a page, with both top corners cut. -->
+    <sys:Boolean x:Key="TabRetroTopEdges" xmlns:sys="clr-namespace:System;assembly=mscorlib">True</sys:Boolean>
     <Thickness x:Key="TabMargin" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">0,5,0,0</Thickness>
     <!-- A selected Win98 tab spreads 2px over each neighbor, hiding the neighbor's facing edge:
          its white left edge lands on the left neighbor's #808080, and its #808080 and black
