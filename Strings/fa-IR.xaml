@@ -1997,6 +1997,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_RestoreSession_PromptOne">نشست قبلی بازیابی شود ({0} فایل)؟</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">بازیابی</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">رد کردن</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">KillerPDF که از قبل در حال اجرا بود پاسخ نمی‌دهد، بنابراین این پنجره جداگانه باز شد.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">این فایل‌ها دوباره باز نشدند، زیرا جابه‌جا یا حذف شده‌اند: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">«{0}» با گذرواژه محافظت می‌شود.</sys:String>
     <sys:String x:Key="Str_About_Aka">با نام دیگر</sys:String>

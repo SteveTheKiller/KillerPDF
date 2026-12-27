@@ -1995,6 +1995,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_RestoreSession_PromptOne">Restore last session ({0} file)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Restore</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Dismiss</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">The KillerPDF that was already running isn't responding, so this window opened separately.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Not reopened because they were moved or deleted: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}” is password protected.</sys:String>
     <sys:String x:Key="Str_About_Aka">AKA</sys:String>

@@ -221,7 +221,7 @@ public partial class App : Application
             // Copies a crashed run left, some of them decrypted, go now instead of at the next clean exit, as on Windows. A copy
             // that a running KillerPDF still holds stays.
             TempFiles.Value.CleanupStale();
-            var first = new Shell.MainWindow(Launches());
+            var first = new Shell.MainWindow(Launches()[TakenByOther..]);
             desktop.MainWindow = first;
             // File window icons are read for the screen's own pixels, as Windows hands them out for its scale.
             first.Opened += (_, _) => IconTheme.Scale = first.RenderScaling;
@@ -230,14 +230,26 @@ public partial class App : Application
             // asks for it by name instead (MainWindow's "defaultoffer").
             if (!Check.Running)
                 first.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => DefaultPdfApp.OfferOnce(first), Avalonia.Threading.DispatcherPriority.Background);
-            Instance?.Listen(message => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            bool opened = false;
+            first.Opened += (_, _) => Volatile.Write(ref opened, true);
+            Instance?.Listen(message =>
             {
-                if (message == EmptyNewWindow) new Shell.MainWindow(Array.Empty<LaunchTarget>()).Show();
-                else DeliverExternalOpen(Received(message));
-            }));
+                if (message != EmptyNewWindow) return TakeExternalOpen(Received(message));
+                if (PrimaryWindow() is null) return false;
+                new Shell.MainWindow(Array.Empty<LaunchTarget>()).Show();
+                return true;
+            }, starting: () => !Volatile.Read(ref opened) && SinceStartup.Elapsed < TimeSpan.FromSeconds(30));
             StartFolderAutomationIfConfigured();
             // The place is given up first, so a launch from here on opens a window of its own instead of one that is going away.
-            desktop.Exit += (_, _) => { Instance?.Dispose(); StopFolderAutomation(); DeleteTempFiles(); };
+            desktop.Exit += (_, _) =>
+            {
+                Instance?.Dispose();
+                Guard.Reached("stopping automatic folders");
+                StopFolderAutomation();
+                Guard.Reached("deleting temporary files");
+                DeleteTempFiles();
+                Guard.Reached("exited");
+            };
         }
         base.OnFrameworkInitializationCompleted();
     }
@@ -312,12 +324,9 @@ static class Program
         // A leading -- says that everything after it is a file to open, even a name that starts with a dash.
         if (!(args.Length > 0 && args[0] == "--") && Features.CliRunner.TryRunCli(args, out int result)) return result;
         windowCatchesItsOwn();
-        App.Instance = SingleInstance.Claim(App.Sent(), out bool failed);
-        if (App.Instance is null)
-        {
-            if (failed) Console.Error.WriteLine("KillerPDF is already running but does not answer.");
-            return failed ? 1 : 0;
-        }
+        App.Instance = SingleInstance.Claim(App.Sent(), out var start);
+        if (App.Instance is null) return 0;
+        App.Started(start);
         return AppBuilder.Configure<App>().UsePlatformDetect().With(Fonts).LogToTrace(Avalonia.Logging.LogEventLevel.Warning).StartWithClassicDesktopLifetime(args);
     }
 }

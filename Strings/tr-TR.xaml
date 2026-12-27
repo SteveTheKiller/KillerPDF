@@ -1925,6 +1925,7 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_RestoreSession_PromptOne">Son oturum geri yüklensin mi ({0} dosya)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Geri yükle</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Kapat</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">Zaten çalışan KillerPDF yanıt vermiyor, bu yüzden bu pencere ayrı olarak açıldı.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Taşındığı veya silindiği için yeniden açılmadı: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}” parola korumalıdır.</sys:String>
     <sys:String x:Key="Str_About_Aka">Diğer adıyla</sys:String>

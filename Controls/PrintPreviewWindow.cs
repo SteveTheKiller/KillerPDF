@@ -2071,6 +2071,7 @@ namespace KillerPDF
             var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             var thread = new System.Threading.Thread(() =>
             {
+                using var printing = App.Guard.Hold("printing");   // #587
                 var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
                 // WriteAsync completes back on this dispatcher, so it has to be pumping before the
                 // work starts - queue the job, then run the loop.

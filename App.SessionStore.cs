@@ -22,7 +22,8 @@ namespace KillerPDF
 
         /// <summary>True until the launch has decided what to do with the stored session. While the
         /// restore bar waits for an answer the empty window must not overwrite the list it offers.</summary>
-        internal static bool SessionWritesHeld { get; private set; } = true;
+        internal static bool SessionWritesHeld => Alongside || _sessionWritesHeld;
+        private static bool _sessionWritesHeld = true;
 
         internal static SessionRestoreMode SessionRestoreMode
             => SessionStore.ParseMode(GetSetting(SessionStore.ModeSetting));
@@ -39,7 +40,7 @@ namespace KillerPDF
             if (mode != SessionRestoreMode.Never) ScheduleSessionSave();
         }
 
-        internal static void ReleaseSessionWrites() => SessionWritesHeld = false;
+        internal static void ReleaseSessionWrites() => _sessionWritesHeld = false;
 
         /// <summary>The session a launch may restore: the store, or for an upgrade that has never
         /// written one, the older settings keys.</summary>

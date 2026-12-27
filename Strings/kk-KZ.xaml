@@ -1948,6 +1948,7 @@ KillerPDF жөндеуге әрекет жасасын ба? Жөнделген 
     <sys:String x:Key="Str_RestoreSession_PromptOne">Соңғы сеансты қалпына келтіру керек пе ({0} файл)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Қалпына келтіру</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Жабу</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">Бұрыннан іске қосылған KillerPDF жауап бермейді, сондықтан бұл терезе бөлек ашылды.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Жылжытылған немесе жойылған, сондықтан қайта ашылмады: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">«{0}» құпиясөзбен қорғалған.</sys:String>
     <sys:String x:Key="Str_About_Aka">Басқа аты</sys:String>

@@ -1975,6 +1975,7 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_RestoreSession_PromptOne">Восстановить последний сеанс ({0} файл)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Восстановить</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Закрыть</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">Уже запущенный KillerPDF не отвечает, поэтому это окно открыто отдельно.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Не открыты повторно, так как перемещены или удалены: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">«{0}» защищен паролем.</sys:String>
     <sys:String x:Key="Str_About_Aka">Также известен как</sys:String>

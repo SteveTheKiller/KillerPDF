@@ -1955,6 +1955,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_RestoreSession_PromptOne">Pulihkan sesi terakhir ({0} file)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Pulihkan</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Tutup</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">KillerPDF yang sudah berjalan tidak merespons, jadi jendela ini dibuka secara terpisah.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Tidak dibuka kembali karena dipindahkan atau dihapus: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}” dilindungi kata sandi.</sys:String>
     <sys:String x:Key="Str_About_Aka">ALIAS</sys:String>

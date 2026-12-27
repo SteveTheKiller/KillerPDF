@@ -1981,6 +1981,7 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_RestoreSession_PromptOne">Vill du återställa senaste session ({0} fil)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Återställ</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Avfärda</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">KillerPDF som redan kördes svarar inte, så det här fönstret öppnades separat.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Öppnades inte igen eftersom de har flyttats eller tagits bort: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}” är lösenordsskyddad.</sys:String>
     <sys:String x:Key="Str_About_Aka">Alias</sys:String>

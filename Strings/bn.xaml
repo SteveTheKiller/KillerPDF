@@ -1925,6 +1925,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_RestoreSession_PromptOne">শেষ সেশন পুনরুদ্ধার করবেন ({0}টি ফাইল)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">পুনরুদ্ধার করুন</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">বন্ধ করুন</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">আগে থেকে চালু থাকা KillerPDF সাড়া দিচ্ছে না, তাই এই উইন্ডোটি আলাদাভাবে খোলা হয়েছে।</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">সরানো বা মুছে ফেলার কারণে আবার খোলা হয়নি: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}” পাসওয়ার্ড দিয়ে সুরক্ষিত।</sys:String>
     <sys:String x:Key="Str_About_Aka">অন্য নাম</sys:String>

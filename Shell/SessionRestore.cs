@@ -40,8 +40,19 @@ namespace KillerPDF.Shell
             App.ScheduleSessionSave();
         }
 
+        // Held, because the document that opens next writes its own line.
+        private void TellAboutOtherCopy()
+        {
+            if (App.Alongside && _ownsWindowGeometry) SetStatusHeld(Loc("Str_St_OtherCopyStuck"), 10000);
+        }
+
         private void RestoreLastSession(string[] args)
         {
+            if (App.Alongside)
+            {
+                ShowEmptyStart();
+                return;
+            }
             SessionSnapshot? stored = _ownsWindowGeometry ? App.LoadStoredSession() : null;
             (SessionSnapshot present, IReadOnlyList<string> missing) = stored is null
                 ? (new SessionSnapshot([]), [])

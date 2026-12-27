@@ -1945,6 +1945,7 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_RestoreSession_PromptOne">Відновити останній сеанс ({0} файл)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Відновити</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Закрити</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">Уже запущений KillerPDF не відповідає, тому це вікно відкрито окремо.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Не відкрито повторно, бо файли переміщено або видалено: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">«{0}» захищено паролем.</sys:String>
     <sys:String x:Key="Str_About_Aka">AKA</sys:String>

@@ -1955,6 +1955,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_RestoreSession_PromptOne">पिछला सत्र पुनर्स्थापित करें ({0} फ़ाइल)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">पुनर्स्थापित करें</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">बंद करें</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">पहले से चल रहा KillerPDF प्रतिक्रिया नहीं दे रहा है, इसलिए यह विंडो अलग से खुली।</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">दोबारा नहीं खोली गईं क्योंकि उन्हें ले जाया या हटाया गया था: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}” पासवर्ड से सुरक्षित है।</sys:String>
     <sys:String x:Key="Str_About_Aka">उर्फ़</sys:String>

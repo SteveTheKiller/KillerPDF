@@ -1955,6 +1955,7 @@ Windows 설정의 기본 앱이 열립니다.</sys:String>
     <sys:String x:Key="Str_RestoreSession_PromptOne">마지막 세션(파일 {0}개)을 복원하시겠습니까?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">복원</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">무시</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">이미 실행 중인 KillerPDF가 응답하지 않아 이 창을 따로 열었습니다.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">이동되었거나 삭제되어 다시 열지 못한 파일: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}”은(는) 암호로 보호되어 있습니다.</sys:String>
     <sys:String x:Key="Str_About_Aka">별칭</sys:String>

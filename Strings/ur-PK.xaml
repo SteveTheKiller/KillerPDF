@@ -1997,6 +1997,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_RestoreSession_PromptOne">آخری سیشن بحال کریں ({0} فائل)؟</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">بحال کریں</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">رد کریں</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">پہلے سے چلنے والا KillerPDF جواب نہیں دے رہا، اس لیے یہ ونڈو الگ سے کھولی گئی۔</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">دوبارہ نہیں کھولی گئیں کیونکہ منتقل یا حذف کر دی گئی ہیں: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}” پاس ورڈ سے محفوظ ہے۔</sys:String>
     <sys:String x:Key="Str_About_Aka">عرف</sys:String>

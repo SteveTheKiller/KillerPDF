@@ -1997,6 +1997,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_RestoreSession_PromptOne">לשחזר את ההפעלה האחרונה (קובץ {0})?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">שחזור</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">סגירה</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">‏KillerPDF שכבר פעל אינו מגיב, ולכן החלון הזה נפתח בנפרד.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">לא נפתחו מחדש כי הועברו או נמחקו: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}” מוגן בסיסמה.</sys:String>
     <sys:String x:Key="Str_About_Aka">ידוע גם בשם</sys:String>

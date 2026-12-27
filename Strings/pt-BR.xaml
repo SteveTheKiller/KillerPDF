@@ -1971,6 +1971,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_RestoreSession_PromptOne">Restaurar a última sessão ({0} arquivo)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Restaurar</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Fechar</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">O KillerPDF que já estava em execução não está respondendo, por isso esta janela foi aberta separadamente.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Não reabertos porque foram movidos ou excluídos: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}” é protegido por senha.</sys:String>
     <sys:String x:Key="Str_About_Aka">AKA</sys:String>

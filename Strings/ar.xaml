@@ -1997,6 +1997,7 @@
     <sys:String x:Key="Str_RestoreSession_PromptOne">هل تريد استعادة الجلسة الأخيرة (ملف واحد: {0})؟</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">استعادة</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">تجاهل</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">لا تستجيب نسخة KillerPDF التي كانت تعمل بالفعل، لذلك فُتحت هذه النافذة بشكل منفصل.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">لم تتم إعادة فتحها لأنه جرى نقلها أو حذفها: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}” محمي بكلمة مرور.</sys:String>
     <sys:String x:Key="Str_About_Aka">المعروف أيضًا باسم</sys:String>

@@ -1927,6 +1927,7 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_RestoreSession_PromptOne">要還原上次工作階段（{0} 個檔案）嗎？</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">還原</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">關閉</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">已在執行的 KillerPDF 沒有回應，因此單獨開啟了此視窗。</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">以下檔案已移動或刪除，未重新開啟：{0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">「{0}」受密碼保護。</sys:String>
     <sys:String x:Key="Str_About_Aka">別名</sys:String>

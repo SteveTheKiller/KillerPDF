@@ -589,7 +589,7 @@ namespace KillerPDF.Shell
                     && Services.LaunchTarget.FromArguments(args[1..], File.Exists) is { } named
                     && File.Exists(named.Path) ? named : null;
                 // #513: the files of an Explorer open that started KillerPDF as its command handler.
-                IReadOnlyList<string> explorerFiles = App.TakeExplorerLaunch()?.Paths ?? [];
+                IReadOnlyList<string> explorerFiles = [.. (App.TakeExplorerLaunch()?.Paths ?? []).Skip(App.TakenByOther)];
                 // #267 follow-up: route every killerpdf: launch to OpenFromExternal, valid or not.
                 // Gating on a usable target here swallowed a refused handoff before anything could
                 // report it, and restored the last session instead, so a cold launch looked like a
@@ -647,7 +647,7 @@ namespace KillerPDF.Shell
                 {
                     // #480: images opened with KillerPDF become one new PDF, together with any that
                     // later launches of the same selection forward.
-                    foreach (string image in openedImages) OpenFromExternal(image);
+                    foreach (string image in openedImages.Skip(App.TakenByOther)) OpenFromExternal(image);
                 }
                 else if (launch is not null || args.Length > 1 && Services.ProtocolRegistrar.IsHandoffLaunch(args[1]))
                 {
@@ -665,6 +665,7 @@ namespace KillerPDF.Shell
                 OpenRenderRecovery();   // #456: no-op unless this launch replaced a failed window
                 if (App.TakeUpdateRestartReadFailure())
                     SetStatus(Loc("Str_UpdateRestartRestoreFailed"));
+                TellAboutOtherCopy();
 
                 RefreshPortableBadge();
 
@@ -763,7 +764,7 @@ namespace KillerPDF.Shell
                 // the bar offered.
                 bool keepStoredSession = App.SessionWritesHeld
                     || App.SessionRestoreMode == Services.SessionRestoreMode.Never;
-                if (rememberFiles && keepStoredSession)
+                if (App.Alongside || rememberFiles && keepStoredSession)
                 {
                     // Nothing about the open tabs is written: the older session keys stay as the
                     // store left them too, so an upgrade's first session is not lost either.

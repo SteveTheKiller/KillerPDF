@@ -1960,6 +1960,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_RestoreSession_PromptOne">Letzte Sitzung wiederherstellen ({0} Datei)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Wiederherstellen</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Schließen</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">Das bereits laufende KillerPDF reagiert nicht, deshalb wurde dieses Fenster separat geöffnet.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Nicht wieder geöffnet, weil verschoben oder gelöscht: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">„{0}“ ist passwortgeschützt.</sys:String>
     <sys:String x:Key="Str_About_Aka">Auch bekannt als</sys:String>

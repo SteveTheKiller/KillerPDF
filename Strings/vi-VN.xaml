@@ -1945,6 +1945,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_RestoreSession_PromptOne">Khôi phục phiên trước ({0} tệp)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Khôi phục</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Đóng</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">KillerPDF đang chạy từ trước không phản hồi, nên cửa sổ này được mở riêng.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Không mở lại vì đã bị di chuyển hoặc xóa: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">“{0}” được bảo vệ bằng mật khẩu.</sys:String>
     <sys:String x:Key="Str_About_Aka">CÒN GỌI LÀ</sys:String>

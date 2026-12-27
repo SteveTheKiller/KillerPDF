@@ -23,14 +23,17 @@ namespace KillerPDF.Shell
         private OperationHold? _busyHold;   // set by a page job that waits while the cancel prompt is open
         private Task? _busyCancelPrompt;    // completes when the open cancel prompt is answered
         private string _busyOpLabel = "operation";
+        private IDisposable? _busyWork;     // keeps the exit guard away until the operation has stopped (#587)
 
         // Registers a cancellable long-running operation and returns its token to thread through the work.
         // Disposing any prior source first keeps the strip->repair handoff (fire-and-forget) clean.
-        private CancellationToken BeginCancellableOp(string label)
+        private CancellationToken BeginCancellableOp(string label, [System.Runtime.CompilerServices.CallerMemberName] string name = "")
         {
             _busyCts?.Dispose();
             _busyCts = new CancellationTokenSource();
             _busyOpLabel = label;
+            _busyWork?.Dispose();
+            _busyWork = App.Guard.Hold(name);
             return _busyCts.Token;
         }
 
@@ -39,6 +42,8 @@ namespace KillerPDF.Shell
             if (_busyCts?.Token != expectedToken) return;
             _busyCts?.Dispose();
             _busyCts = null;
+            _busyWork?.Dispose();
+            _busyWork = null;
         }
 
         // ============================================================

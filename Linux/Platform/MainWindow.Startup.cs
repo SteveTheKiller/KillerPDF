@@ -44,6 +44,7 @@ public sealed partial class MainWindow
         else RestoreLastSession(["KillerPDF"]);   // the files named at launch are handled above
         // An unanswered bar keeps the stored session as it is, so the list it offers is not written over.
         if (!_sessionPromptPending) App.ReleaseSessionWrites();
+        TellAboutOtherCopy();
         Dispatcher.BeginInvoke(ShowWhatsNewAfterUpdate, System.Windows.Threading.DispatcherPriority.Background);
     }
 

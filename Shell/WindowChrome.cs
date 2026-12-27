@@ -651,6 +651,7 @@ namespace KillerPDF.Shell
             e.Cancel = true;
             _fadingOut = true;
             IsEnabled = false;
+            App.WindowIsGoing(this, "fading the window out");   // #587
             var anim = new System.Windows.Media.Animation.DoubleAnimation(
                 Opacity, 0, new Duration(TimeSpan.FromMilliseconds(WindowFx.FadeMs)))
             {

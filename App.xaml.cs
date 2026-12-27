@@ -266,32 +266,10 @@ namespace KillerPDF
             // Single instance: a second launch (e.g. double-clicking another PDF in Explorer)
             // forwards its file path to the already-running instance, which opens it as a new
             // tab, then this process exits. Without this, every launch spawned its own window.
-            bool isPrimary;
-            try { _instanceMutex = new Mutex(true, MutexName, out isPrimary); }
-            catch { isPrimary = true; }
-            if (!isPrimary)
+            // One that doesn't answer in a few seconds gets this launch a window of its own (#587).
+            if (!ClaimPlace(LaunchMessages(e.Args)))
             {
-                GrantPrimaryForegroundPermission();
-                // #513: an Explorer selection goes across one path per message. With Shift, each path
-                // is marked and the running window gathers them into one new window.
-                if (ExplorerLaunch is { } explorer)
-                {
-                    Shutdown(explorer.Paths.All(path => InstanceChannel.Value.TrySend(
-                        explorer.NewWindow ? Services.ShiftLaunch.Mark(path) : path)) ? 0 : 1);
-                    return;
-                }
-                // #480: every image of an Open with launch goes across, one message each, and the
-                // window gathers them into one new PDF.
-                if (Services.ImagesToPdfPlan.OpenWithImages(e.Args) is { Count: > 1 } images)
-                {
-                    Shutdown(images.All(image => InstanceChannel.Value.TrySend(Path.GetFullPath(image))) ? 0 : 1);
-                    return;
-                }
-                // #555: the page a launch names goes across in the message, as path#page=N. #513: a PDF
-                // opened with Shift held marks that whole message, page and all, to ask for a new window.
-                Services.LaunchTarget? target = Services.LaunchTarget.FromArguments(e.Args, File.Exists);
-                string? fwd = Services.ShiftLaunch.ForwardMessage(target, StartedWithShift, File.Exists, Path.GetFullPath);
-                Shutdown(InstanceChannel.Value.ForwardLaunch(fwd));
+                Shutdown(0);
                 return;
             }
             StartPipeServer();
@@ -300,14 +278,17 @@ namespace KillerPDF
             // Refresh the browser-extension handoff only after this process is known to be the
             // primary instance. A portable launch that merely forwards and exits must not take
             // the protocol handler from the installed copy (#267).
-            Services.ProtocolRegistrar.RemoveStaleRegistration(Registry.CurrentUser);
-            string registrationPath = GetPortableLauncherPath()
-                ?? Process.GetCurrentProcess().MainModule?.FileName
-                ?? Environment.ProcessPath
-                ?? throw new InvalidOperationException("The current executable path is unavailable.");
-            if (Services.ProtocolRegistrar.ShouldRefreshPerUser(
-                    Registry.CurrentUser, Registry.LocalMachine, registrationPath))
-                Services.ProtocolRegistrar.Register(Registry.CurrentUser, registrationPath);
+            if (!Alongside)
+            {
+                Services.ProtocolRegistrar.RemoveStaleRegistration(Registry.CurrentUser);
+                string registrationPath = GetPortableLauncherPath()
+                    ?? Process.GetCurrentProcess().MainModule?.FileName
+                    ?? Environment.ProcessPath
+                    ?? throw new InvalidOperationException("The current executable path is unavailable.");
+                if (Services.ProtocolRegistrar.ShouldRefreshPerUser(
+                        Registry.CurrentUser, Registry.LocalMachine, registrationPath))
+                    Services.ProtocolRegistrar.Register(Registry.CurrentUser, registrationPath);
+            }
             StartupTrace.Mark("Protocol registration refresh complete");
 
             ShutdownMode = ShutdownMode.OnLastWindowClose;
@@ -331,7 +312,7 @@ namespace KillerPDF
                 { try { LocaleManager.ExternalFile = Path.GetFullPath(e.Args[i + 1]); } catch { /* bad path: normal locale */ } }
             LocaleManager.Initialize();
             StartupTrace.Mark("Locale initialized");
-            LoadPendingUpdateRestart();
+            if (!Alongside) LoadPendingUpdateRestart();
             var mainWindow = new MainWindow();
             StartupTrace.Mark("MainWindow constructed");
             // Started from the Run value: open minimized on the taskbar.
@@ -385,8 +366,11 @@ namespace KillerPDF
             {
                 // The installer can close us while shell activation is still returning.
                 RetainUpdateRestartForExit();
+                Guard.Reached("stopping automatic folders");
                 StopFolderAutomation();
+                Guard.Reached("deleting temporary files");
                 if (SessionTempFiles.IsValueCreated) SessionTempFiles.Value.Dispose();
+                Guard.Reached("exited");
             }
             finally { base.OnExit(e); }
         }
@@ -400,10 +384,48 @@ namespace KillerPDF
             Process.GetCurrentProcess().SessionId));
         private static string MutexName => InstanceChannel.Value.MutexName;
         private const string UninstallCloseCommand = "::KILLERPDF_CLOSE_FOR_UNINSTALL::";
-        private Mutex? _instanceMutex;
+        // Set once, before the pipe's thread starts. Null when no place could be claimed: then nobody can reach this copy.
+        private Services.InstancePlace? _instancePlace;
+
+        // What this launch hands to a running copy, one message each. None only asks for the window.
+        private static string[] LaunchMessages(string[] args)
+        {
+            // #513: an Explorer selection goes across one path per message. With Shift, each path
+            // is marked and the running window gathers them into one new window.
+            if (ExplorerLaunch is { } explorer)
+                return [.. explorer.Paths.Select(path => explorer.NewWindow ? Services.ShiftLaunch.Mark(path) : path)];
+            // #480: every image of an Open with launch goes across, one message each, and the
+            // window gathers them into one new PDF.
+            if (Services.ImagesToPdfPlan.OpenWithImages(args) is { Count: > 1 } images)
+                return [.. images.Select(Path.GetFullPath)];
+            // #555: the page a launch names goes across in the message, as path#page=N. #513: a PDF
+            // opened with Shift held marks that whole message, page and all, to ask for a new window.
+            Services.LaunchTarget? target = Services.LaunchTarget.FromArguments(args, File.Exists);
+            return Services.ShiftLaunch.ForwardMessage(target, StartedWithShift, File.Exists, Path.GetFullPath) is { } message ? [message] : [];
+        }
+
+        // False once another copy has everything this launch asked for.
+        private bool ClaimPlace(string[] messages)
+        {
+            Services.InstancePlace[] places;
+            KillerFamily.Deployment.CopyStart start;
+            try
+            {
+                places = [new(InstanceChannel.Value), new(new("KillerPDF.Second", WindowsIdentity.GetCurrent().User!.Value,
+                    Process.GetCurrentProcess().SessionId))];
+                if (places.Any(place => place.IsHeld)) GrantPrimaryForegroundPermission();
+                start = KillerFamily.Deployment.RunningCopy.Start(places, messages, Services.InstancePlace.Patience);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return true; }   // no mutex to be had: open anyway
+            if (start.Role == KillerFamily.Deployment.CopyRole.HandedOver) return false;
+            Started(start);
+            _instancePlace = start.Place >= 0 ? places[start.Place] : null;
+            return true;
+        }
 
         private void StartPipeServer()
         {
+            if (_instancePlace is null) return;
             var t = new System.Threading.Thread(RunPipeServer)
             {
                 IsBackground = true,
@@ -415,18 +437,29 @@ namespace KillerPDF
         // Accepts forwarded file paths from secondary launches and hands them to the UI thread.
         private void RunPipeServer()
         {
+            if (_instancePlace?.Channel is not { } channel) return;
             while (true)
             {
                 try
                 {
                     // Disposed before the next accept, so a stalled or oversized sender is dropped
                     // after the message deadline instead of holding the only instance (BF-A008).
-                    using var server = InstanceChannel.Value.CreateServer();
+                    using var server = channel.CreateServer();
                     server.WaitForConnection();
                     string? path = SingleInstanceChannel.ReadMessage(server,
                         SingleInstanceChannel.MaximumMessageBytes, SingleInstanceChannel.MessageDeadline);
                     if (path is null) continue;
-                    Dispatcher.BeginInvoke(new Action(() => DeliverExternalOpen(path)));
+                    Func<bool> wanted = SingleInstanceChannel.Wanted(server, ref path);
+                    // The first window is still on its way, and the rest of an Explorer selection arrives meanwhile.
+                    if (!_windowOpened && SinceStartup.Elapsed < TimeSpan.FromSeconds(30))
+                    {
+                        Dispatcher.BeginInvoke(new Action(() => DeliverExternalOpen(path)));
+                        SingleInstanceChannel.Reply(server, true);
+                        continue;
+                    }
+                    SingleInstanceChannel.Reply(server, Dispatcher.HasShutdownStarted ? false
+                        : KillerFamily.Deployment.Handoff.Ask(work => Dispatcher.BeginInvoke(work),
+                            () => wanted() && TakeExternalOpen(path), Services.InstancePlace.AnswerLimit));
                 }
                 catch
                 {
@@ -443,6 +476,7 @@ namespace KillerPDF
 
         internal static bool RegisterDocumentWindow(MainWindow window)
         {
+            Guard.Disarm();
             bool first = !DocumentWindows.Any(other => !ReferenceEquals(other, window));
             if (first)
             {
@@ -479,7 +513,7 @@ namespace KillerPDF
         internal static MainWindow? PrimaryWindow(MainWindow? excluded = null)
         {
             MainWindow[] windows = Current?.Windows.OfType<MainWindow>()
-                .Where(window => !ReferenceEquals(window, excluded)).ToArray() ?? [];
+                .Where(window => !ReferenceEquals(window, excluded) && !window.IsLeaving).ToArray() ?? [];
             return windows.FirstOrDefault(window => window.IsActive) ?? windows.FirstOrDefault();
         }
 
@@ -535,9 +569,7 @@ namespace KillerPDF
         // down, no window is left (the "installed but it didn't come back" bug).
         internal void ReleaseInstanceMutex()
         {
-            try { _instanceMutex?.ReleaseMutex(); } catch { /* not owned on this thread / already released */ }
-            _instanceMutex?.Dispose();
-            _instanceMutex = null;
+            _instancePlace?.Dispose();
         }
 
         private static bool SendToPrimary(string? path) => InstanceChannel.Value.TrySend(path);
@@ -671,7 +703,7 @@ namespace KillerPDF
             try
             {
                 StopFolderAutomation();
-                _instanceMutex?.ReleaseMutex();
+                ReleaseInstanceMutex();
             }
             catch (Exception ex) when (ex is not OutOfMemoryException) { }
             CleanupSessionTemps();

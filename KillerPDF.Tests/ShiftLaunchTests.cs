@@ -94,7 +94,7 @@ public sealed class ShiftLaunchTests
         string app = ShellSource.Read("App.xaml.cs");
         string startup = ShellSource.Between(app, "protected override void OnStartup(", "if (e.Args.Length > 0");
         Assert.Contains("StartedWithShift = Program.StartedWithShift;", startup);
-        string secondary = ShellSource.Between(app, "if (!isPrimary)", "StartPipeServer();");
+        string secondary = ShellSource.Between(app, "private static string[] LaunchMessages(", "private bool ClaimPlace(");
         Assert.Contains("ShiftLaunch.Mark(", secondary);
     }
 }

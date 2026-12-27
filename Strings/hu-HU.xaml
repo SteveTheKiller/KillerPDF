@@ -1932,6 +1932,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_RestoreSession_PromptOne">Visszaállítja a legutóbbi munkamenetet ({0} fájl)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Visszaállítás</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Bezárás</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">A már futó KillerPDF nem válaszol, ezért ez az ablak külön nyílt meg.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Nem nyílt meg újra, mert áthelyezték vagy törölték: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">A(z) „{0}” jelszóval védett.</sys:String>
     <sys:String x:Key="Str_About_Aka">Más néven</sys:String>

@@ -1971,6 +1971,7 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_RestoreSession_PromptOne">Ripristinare l'ultima sessione ({0} file)?</sys:String>
     <sys:String x:Key="Str_RestoreSession_Restore">Ripristina</sys:String>
     <sys:String x:Key="Str_RestoreSession_Dismiss">Chiudi</sys:String>
+    <sys:String x:Key="Str_St_OtherCopyStuck">Il KillerPDF già in esecuzione non risponde, quindi questa finestra si è aperta separatamente.</sys:String>
     <sys:String x:Key="Str_St_SessionMissing">Non riaperti perché spostati o eliminati: {0}</sys:String>
     <sys:String x:Key="Str_PasswordProtected">'{0}' è protetto da password.</sys:String>
     <sys:String x:Key="Str_About_Aka">Conosciuto anche come</sys:String>
