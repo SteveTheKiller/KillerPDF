@@ -586,10 +586,13 @@ public static class PropertyRegistration
 {
     private sealed class Owner : AvaloniaObject;
     /// <summary>Values are held as objects: building a typed property from a Type needs code generation a native build has not got.
-    /// Avalonia warns here (AVP1001) that a property may only be made once. Each caller is a static field, which is.</summary>
+    /// A property may only be made once, so call this from a static field only.</summary>
+    private static readonly Func<string, object?, bool, Avalonia.Data.BindingMode, Func<object?, bool>?, Func<AvaloniaObject, object?, object?>?, AvaloniaProperty> New =
+        AvaloniaProperty.RegisterAttached<Owner, AvaloniaObject, object?>;
     private static AvaloniaProperty Make(string name, Type owner, PropertyMetadata? meta)
     {
-        var property = AvaloniaProperty.RegisterAttached<Owner, AvaloniaObject, object?>(owner.Name + "_" + name, meta?.Default, meta?.Options.HasFlag(FrameworkPropertyMetadataOptions.Inherits) == true);
+        var property = New(owner.Name + "_" + name, meta?.Default, meta?.Options.HasFlag(FrameworkPropertyMetadataOptions.Inherits) == true,
+            Avalonia.Data.BindingMode.OneWay, null, null);
         property.Changed.AddClassHandler<AvaloniaObject>((e, c) =>
         {
             meta?.Changed?.Invoke(e, new(property, c.OldValue, c.NewValue));
