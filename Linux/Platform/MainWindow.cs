@@ -45,9 +45,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         Deactivated += (_, _) =>
         {
             foreach (var pane in Panes) { pane.EndPanExt(); pane.SyncPanCursorExt(); }   // a lost mouse-up must not leave the page stuck to the cursor
-            // Nor a lost key-up a key held down: Space let go in another window would make every click here pan, and an arrow would
-            // fold the next nudge into the last one's undo step.
-            System.Windows.Input.Keyboard.Down.Clear();
+            // Nor a lost key-up fold the next arrow nudge into the last one's undo step. HeldKeys lets go of every other key.
             _heldArrow = Key.None;
         };
         AddHandler(KeyDownEvent, OnKeys, RoutingStrategies.Tunnel);
