@@ -12,6 +12,10 @@ internal static class RetroContrastFace
 {
     private const string FaceKey = "RetroDocumentFaceBrush";
 
+    /// <summary>The colors only KillerPDF has that take a Windows contrast color as they are: the name of a chosen radio
+    /// button or ticked box. Call it before the first theme is applied.</summary>
+    internal static void AddNames() => HighContrastResources.Add(ContrastColor.WindowText, "RadioAccentText");
+
     // The kit marks the window before it swaps the colors in, so this waits for the swap and still lands before the
     // next frame is drawn.
     internal static void Follow(FrameworkElement pane) =>

@@ -484,6 +484,8 @@ public class Window : Avalonia.Controls.Window
     protected virtual void OnPreviewKeyDown(KeyEventArgs e) { }
     public Window()
     {
+        // Gray smoothing, as on Windows. Left to itself X11 colors the edges of the letters.
+        Avalonia.Media.TextOptions.SetTextRenderingMode(this, TextRenderingMode.Antialias);
         AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = e.KeyModifiers; OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
         PositionChanged += (_, _) => KeepNormalBounds();
         Opened += (_, _) => FitScreen();
@@ -540,7 +542,13 @@ public class Window : Avalonia.Controls.Window
     /// ends the whole session over one left open. Closing and Hide do it by themselves.</summary>
     internal void CloseWhatHangsOnIt() { KillerFamily.Compat.ContextMenu.CloseOn(this); Popup.CloseOn(this); OpenTips.CloseOn(this); }
     public override void Hide() { CloseWhatHangsOnIt(); base.Hide(); }
-    static Window() { OpenTips.Watch(); KillerFamily.Windowing.CutOut.Watch(); }
+    static Window()
+    {
+        OpenTips.Watch(); KillerFamily.Windowing.CutOut.Watch();
+        // Tooltips and drop-down lists are windows of their own, which Avalonia makes. Gray smoothing for them too.
+        IsVisibleProperty.Changed.AddClassHandler<Avalonia.Controls.Primitives.PopupRoot>((root, _) =>
+            Avalonia.Media.TextOptions.SetTextRenderingMode(root, TextRenderingMode.Antialias));
+    }
     protected virtual void OnStateChanged(EventArgs e) { }
     protected virtual void OnPropertyChanged(DependencyPropertyChangedEventArgs e) { }
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

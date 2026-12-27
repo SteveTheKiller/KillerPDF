@@ -86,6 +86,21 @@ public sealed class HighContrastResourceTests
         Assert.Null(failure);
     }
 
+    // The name of a chosen radio button or ticked box kept the theme's accent, 1.3:1 on a black contrast theme. The colors
+    // have to be handed in before the first one is applied.
+    [Fact]
+    public void TheNameOfAChosenOptionTakesTheContrastTextColor()
+    {
+        string app = Path.GetDirectoryName(Path.GetDirectoryName(SourcePath()))!;
+        string names = File.ReadAllText(Path.Combine(app, "Controls", "RetroContrastFace.cs"));
+        Assert.Contains("HighContrastResources.Add(ContrastColor.WindowText, \"RadioAccentText\")", names);
+
+        string startup = File.ReadAllText(Path.Combine(app, "App.xaml.cs"));
+        int handedIn = startup.IndexOf("RetroContrastFace.AddNames();", StringComparison.Ordinal);
+        Assert.InRange(handedIn, startup.IndexOf("base.OnStartup(e);", StringComparison.Ordinal),
+            startup.IndexOf("AppTheme.Configure();", StringComparison.Ordinal));
+    }
+
     // The lighter gray is also how 98SE shows which split pane has focus. A contrast theme makes both panes one color, so
     // the open tab of the pane with focus takes the line the other themes draw there.
     [Fact]
