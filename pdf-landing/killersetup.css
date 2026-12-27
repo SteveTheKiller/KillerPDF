@@ -7,6 +7,8 @@
 .kset-get b { font-size: 1.12em; font-weight: inherit; }
 .kset-get small { margin-top: 2px; font-size: 13px; opacity: .86; }
 .hero2 .cta-row .kset-get { min-height: 62px; }
+/* Beside the Android button it has half the row, and the name still fits on one line. */
+.hero2 .cta-row .kset-linux { gap: 6px; padding-inline: 6px; }
 .kset-only { max-width: var(--cta-w, none); margin: 12px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
 .kset-only > span { display: block; }
 .kset-only a { color: var(--accent); white-space: nowrap; }

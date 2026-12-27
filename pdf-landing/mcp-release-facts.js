@@ -48,8 +48,6 @@
     var asset = (release.assets || []).find(function (item) { return item.name === "KillerMCP-Setup.exe"; });
     if (!asset) return;
     var version = String(release.tag_name || "").replace(/^v/, "");
-    var download = document.querySelector(".mcp-download");
-    if (download) download.href = asset.browser_download_url;
     if (metadata) {
       var values = metadata.querySelectorAll("span:not(.mcp-runtime)");
       if (values[0]) values[0].textContent = "Version " + version;
