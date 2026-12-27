@@ -225,10 +225,15 @@ def start_values(root,st,place):
     auto['start values']+=len(first)
     st[:0]=[El('Style',{'Selector':k},v) for k,v in starts.items()]
 def themed_visibility(ch,st):
-    """A part whose visibility one trigger takes from the theme uses c:Wpf.Visibility for its start value and in every
-    other trigger too. With IsVisible in some of them the part would stay as the first trigger left it."""
+    """A part whose visibility one trigger or its start value takes from the theme uses c:Wpf.Visibility for its start
+    value and in every trigger. With IsVisible in some of them the part would stay as the first one left it."""
     def part(s): return s.a.get('Selector','').rpartition('#')[2]
     parts={part(s) for s in st for k in s.ch if k.a.get('Property')=='c:Wpf.Visibility'}
+    def started(e):
+        if isinstance(e,str): return
+        if 'c:Wpf.Visibility' in e.a and e.a.get('x:Name'): parts.add(e.a['x:Name'])
+        for k in e.ch: started(k)
+    for e in ch: started(e)
     if not parts: return
     def turn(v): return {'True':'Visible','False':'Collapsed'}.get(v,v)
     for s in st:
