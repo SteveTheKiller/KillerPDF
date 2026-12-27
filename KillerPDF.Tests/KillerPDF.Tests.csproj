@@ -301,6 +301,7 @@
     <Compile Include="..\Controls\DocumentSurface.cs" Link="Controls\DocumentSurface.cs" />
     <Compile Include="..\Controls\LinkOverlay.cs" Link="Controls\LinkOverlay.cs" />
     <Compile Include="..\Controls\RetroTabBorder.cs" Link="Controls\RetroTabBorder.cs" />
+    <Compile Include="..\Controls\CrispPlus.cs" Link="Controls\CrispPlus.cs" />
     <Compile Include="..\Controls\TabDragPreview.cs" Link="Controls\TabDragPreview.cs" />
     <Compile Include="..\Controls\CardCorners.cs" Link="Controls\CardCorners.cs" />
     <Compile Include="..\Controls\CardBuilder.cs" Link="Controls\CardBuilder.cs" />

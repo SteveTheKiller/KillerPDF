@@ -87,10 +87,8 @@
                             Style="{DynamicResource ToolbarButton}" Padding="0"
                             Width="22" Height="20" Margin="2,4,2,3" VerticalAlignment="Center"
                             ToolTip="{DynamicResource Str_TT_NewBlank}" Click="NewTab_Click">
-                        <Path Width="11" Height="11" Stretch="None" IsHitTestVisible="False"
-                              SnapsToDevicePixels="True" UseLayoutRounding="True" RenderOptions.EdgeMode="Aliased"
-                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              Data="M5,0 H6 V5 H11 V6 H6 V11 H5 V6 H0 V5 H5 Z"/>
+                        <local:CrispPlus Width="11" Height="11" IsHitTestVisible="False"
+                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </Button>
                     <!-- Overflow chevron: only tabs collapsed out of this pane's strip
                          (TabOverflowMenu). Docked BEFORE the strip so the strip measures against

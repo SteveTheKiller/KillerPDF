@@ -31,6 +31,10 @@ public sealed class TabPlacementTests
                 foreach (var attribute in markup.DescendantsAndSelf().Attributes()
                              .Where(item => item.Name.NamespaceName.StartsWith("clr-namespace:KillerPDF", StringComparison.Ordinal)).ToList())
                     attribute.Remove();
+                // Light's marker stroke behind the name is the app's too, with its triggers. It takes no part in what's measured here.
+                foreach (var element in markup.Descendants().Where(item => (string?)item.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml")) == "tabMark"
+                             || (string?)item.Attribute("TargetName") == "tabMark").ToList())
+                    element.Remove();
                 // The face is the app's RetroTabBorder; this assembly reads it as the Border it derives from.
                 markup.Name = XName.Get("Border", "http://schemas.microsoft.com/winfx/2006/xaml/presentation");
                 markup.Attribute("RetroBottomEdges")?.Remove();
@@ -168,10 +172,9 @@ public sealed class TabPlacementTests
         Assert.Equal("{DynamicResource ToolbarButton}", (string?)button.Attribute("Style"));
         Assert.Equal("NewTab_Click", (string?)button.Attribute("Click"));
         Assert.Equal("{DynamicResource Str_TT_NewBlank}", (string?)button.Attribute("ToolTip"));
-        var path = Assert.Single(button.Elements(), item => item.Name.LocalName == "Path");
-        Assert.Equal("11", (string?)path.Attribute("Width"));
-        Assert.Equal("11", (string?)path.Attribute("Height"));
-        Assert.Equal("None", (string?)path.Attribute("Stretch"));
+        var plus = Assert.Single(button.Elements(), item => item.Name.LocalName == "CrispPlus");
+        Assert.Equal("11", (string?)plus.Attribute("Width"));
+        Assert.Equal("11", (string?)plus.Attribute("Height"));
     }
 
     [Fact]
