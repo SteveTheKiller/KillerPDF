@@ -167,10 +167,27 @@ namespace KillerPDF.Controls
                         new RectangleGeometry(new Rect(outer.Width - b.Right, rightStop, b.Right + 1, outer.Height - rightStop + 1)));
                 dc.DrawGeometry(BorderBrush, null, outline);
             }
+            // The face and the side column under each curve (DrawFlare) meet inside a pixel off 100%. Each covered only its part of
+            // that pixel, and the strip showed through as a thin line straight down through the foot. The page's color goes under it.
+            if (Outside is Brush under)
+            {
+                if (leftStop < outer.Height) dc.DrawRectangle(under, null, new Rect(b.Left - 0.5, leftStop, 1.5, outer.Height - leftStop));
+                if (rightStop < outer.Height)
+                {
+                    double from = outer.Width - b.Right - 1;
+                    dc.DrawRectangle(under, null, new Rect(from, rightStop, Math.Max(outer.Width, fw) - 0.5 - from, outer.Height - rightStop));
+                }
+            }
             if (Background != null) dc.DrawGeometry(Background, null, face);
             DrawFlare(dc, outer, b);
             return true;
         }
+
+        // The face inside a foot's curve lies outside the tab. A theme's painted face (Trash Polka's ink, ThemeMotif) is
+        // clipped to the tab's own rectangle and paints nothing there, so the card's top line under the next tab
+        // showed through and ran on to the tab's side (Steve 2026-11-26). Out there the face takes the pane's own
+        // solid color: the active tab's face is ContentPaneBrush, the base the painted face is laid over.
+        private Brush? Outside => Background is SolidColorBrush ? Background : TryFindResource("ContentPaneBrush") as SolidColorBrush ?? Background;
 
         /// <summary>
         /// The active tab's grain sits in the child and reaches past the padding to cover the
@@ -237,12 +254,7 @@ namespace KillerPDF.Controls
             // A fading outline (an unfocused pane) is all but gone at the foot, where the card's own edge runs up the
             // side beneath it, so the curve carries that edge on. A solid ring carries itself.
             Brush edge = BorderBrush is SolidColorBrush ? border : DividerBrush ?? border;
-            // The face inside the curve lies outside the tab. A theme's painted face (Trash Polka's ink, ThemeMotif) is
-            // clipped to the tab's own rectangle and paints nothing there, so the card's top line under the next tab
-            // showed through and ran on to the tab's side (Steve 2026-11-26). Out there the face takes the pane's own
-            // solid color: the active tab's face is ContentPaneBrush, the base the painted face is laid over.
-            Brush? outside = Background is SolidColorBrush ? Background
-                : TryFindResource("ContentPaneBrush") as SolidColorBrush ?? Background;
+            Brush? outside = Outside;
             if (FlareLeft && FootShape(CornerRadius.TopLeft, 0, -1, w, h) is { } left) Foot(left, _shadeLeft);
             if (FlareRight && FootShape(CornerRadius.TopRight, w - 1, 1, w, h) is { } right) Foot(right, _shadeRight);
 

@@ -205,6 +205,43 @@ public sealed class RetroTabBorderTests
         Assert.True(At(249, 20).B > 200, $"The side above the curve is {At(249, 20)}.");
     });
 
+    // Where the side column meets the rest of the face, a pixel is half one and half the other, and the strip showed through as a
+    // thin line straight down through the foot. The widths are what a tab gets when its sides are on whole pixels.
+    [Theory]
+    [InlineData(1.0, 200)]
+    [InlineData(1.1, 183)]
+    [InlineData(1.25, 209)]
+    [InlineData(1.25, 210)]
+    [InlineData(1.5, 250)]
+    [InlineData(1.5, 251)]
+    [InlineData(1.75, 289)]
+    [InlineData(1.75, 290)]
+    [InlineData(2.0, 330)]
+    public void NoLineRunsDownThroughTheFoot(double scale, int pixels) => OnSta(() =>
+    {
+        var tab = Tab(new CornerRadius(8, 8, 0, 0), new Thickness(1, 1, 1, 0), new Grid());
+        tab.Background = Brushes.White;
+        tab.BorderBrush = new SolidColorBrush(Color.FromRgb(0, 0, 255));
+        tab.Width = pixels / scale;
+        tab.Margin = new Thickness(20 / scale, 0, 0, 0);
+        tab.HorizontalAlignment = HorizontalAlignment.Left;
+        var host = new Grid { Width = 400, Height = 30, Background = Brushes.Black, LayoutTransform = new ScaleTransform(scale, scale) };
+        host.Children.Add(tab);
+        host.Measure(new Size(400 * scale, 30 * scale));
+        host.Arrange(new Rect(0, 0, 400 * scale, 30 * scale));
+        var bitmap = new RenderTargetBitmap((int)(400 * scale), (int)(30 * scale), 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(host);
+        var pixel = new byte[4];
+        // From the row where the curve is clear of the side down to the tab's last whole one, inward from each side.
+        for (int y = (int)Math.Ceiling(27 * scale); y < (int)(30 * scale); y++)
+            for (int off = 0; off <= 4; off++)
+                foreach (int x in new[] { 20 + off, 20 + pixels - 1 - off })
+                {
+                    bitmap.CopyPixels(new Int32Rect(x, y, 1, 1), pixel, 4, 0);
+                    Assert.True(pixel[0] >= 252 && pixel[1] >= 252 && pixel[2] >= 252, $"({x}, {y}), {off} in from the side, is ({pixel[2]}, {pixel[1]}, {pixel[0]}), not white.");
+                }
+    });
+
     [Fact]
     public void BelowTheCurvesStartTheSideIsTheFaceWithNoSeamOffAWholePixel() => OnSta(() =>
     {
