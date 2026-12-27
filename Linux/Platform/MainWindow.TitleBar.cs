@@ -178,6 +178,7 @@ public sealed partial class MainWindow
     private void Arm(int command)
     {
         _armedCommand = command;
+        if (command != 0) _beforeArmed = (Bounds.Width, Bounds.Height, Position);
         if (command == 0) ClearValue(CursorProperty);
         else Cursor = new Avalonia.Input.Cursor(command == SC_MOVE ? StandardCursorType.SizeAll : StandardCursorType.BottomRightCorner);
     }
@@ -196,11 +197,31 @@ public sealed partial class MainWindow
         ResizeByEdge(top ? left ? WindowEdge.NorthWest : WindowEdge.NorthEast : left ? WindowEdge.SouthWest : WindowEdge.SouthEast, e);
     }
 
-    /// <summary>Alt+Space opens the window card, and Escape lets go of its Move or Size before the next press.</summary>
+    private (double Width, double Height, PixelPoint At) _beforeArmed;
+
+    /// <summary>After the card's Move or Size, the arrow keys do it, one pixel at a time with Ctrl. Enter keeps it and Esc puts the
+    /// window back. On Wayland a window can't place itself, so there Move needs the mouse.</summary>
+    private bool ArmedKey(Key key, KeyModifiers held)
+    {
+        if (_armedCommand == 0) return false;
+        if (key is Key.Enter or Key.Escape)
+        {
+            if (key == Key.Escape) (Width, Height, Position) = _beforeArmed;
+            Arm(0);
+            return true;
+        }
+        int step = held.HasFlag(KeyModifiers.Control) ? 1 : 10;
+        int across = key == Key.Left ? -step : key == Key.Right ? step : 0, down = key == Key.Up ? -step : key == Key.Down ? step : 0;
+        if (across == 0 && down == 0) return false;
+        if (_armedCommand == SC_MOVE) Position += new PixelVector(across, down);
+        else (Width, Height) = (Math.Max(MinWidth, Bounds.Width + across), Math.Max(MinHeight, Bounds.Height + down));
+        return true;
+    }
+
+    /// <summary>Alt+Space opens the window card.</summary>
     private Action? WindowKey(KeyEventArgs e) => (e.KeyModifiers, e.Key) switch
     {
         (KeyModifiers.Alt, Key.Space) => () => ShowSystemMenu(new Point(FlowDirection == FlowDirection.RightToLeft ? Bounds.Width - 8 : 8, 36), keyboard: true),
-        (KeyModifiers.None, Key.Escape) when _armedCommand != 0 => () => Arm(0),
         _ => null,
     };
 

@@ -95,6 +95,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
     private void Zoom(int way) => ActiveViewer.StepZoomByUser(way > 0);
     private void OnKeys(object? sender, KeyEventArgs e)
     {
+        if (ArmedKey(e.Key, e.KeyModifiers)) { e.Handled = true; return; }
         if (WhatsNewOwnsKey(e) || HandleSignaturePickerKey(e) ||HandleToolSearchKey(e) || HandleDocumentToolsKey(e)) return;
         // The document's text takes these while it has the keyboard, but a selected mark moves with the arrow keys.
         if (DocumentSurface.Reading(e.Source) is not null && DocumentSurface.IsReadingNavigation(e.Key, e.KeyModifiers)

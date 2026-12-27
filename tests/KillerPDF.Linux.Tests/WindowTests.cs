@@ -318,6 +318,44 @@ namespace KillerPDF.Linux.Tests
             window.Close();
         });
 
+        /// <summary>After Size and Move in the window menu the arrow keys do it, as on Windows. Enter keeps it, and Esc puts the window back.</summary>
+        [Fact]
+        public void TheArrowKeysSizeAndMoveTheWindow() => Run(() =>
+        {
+            var window = new MainWindow(Array.Empty<string>()) { Width = 1200, Height = 900, Position = new PixelPoint(100, 120) };
+            void Press(PhysicalKey key, RawInputModifiers held = RawInputModifiers.None) { window.KeyPressQwerty(key, held); Wait(30); }
+            void Choose(string tile)
+            {
+                Press(PhysicalKey.Space, RawInputModifiers.Alt);
+                Wait(400);
+                var card = Assert.Single(KillerFamily.Compat.ContextMenu.OpenNow);
+                card.GetVisualDescendants().OfType<Avalonia.Controls.Button>()
+                    .Single(b => Avalonia.Automation.AutomationProperties.GetName(b)?.StartsWith(tile) == true)
+                    .RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
+                Wait(400);
+                Assert.Empty(KillerFamily.Compat.ContextMenu.OpenNow);
+            }
+            try
+            {
+                window.Show();
+                Wait(1500);
+                Choose("Size");
+                Press(PhysicalKey.ArrowRight);
+                Press(PhysicalKey.ArrowDown);
+                Press(PhysicalKey.ArrowDown, RawInputModifiers.Control);
+                Assert.Equal((1210, 911), (window.Width, window.Height));
+                Press(PhysicalKey.Escape);
+                Assert.Equal((1200, 900), (window.Width, window.Height));
+
+                Choose("Move");
+                Press(PhysicalKey.ArrowLeft);
+                Press(PhysicalKey.Enter);
+                Press(PhysicalKey.ArrowLeft);   // the pages have the keys again
+                Assert.Equal(new PixelPoint(90, 120), window.Position);
+            }
+            finally { window.Close(); }
+        });
+
         // F11, then the close button with the tray option on. It came back as a normal window as big as the screen.
         [Theory]
         [InlineData(WindowState.Normal)]
