@@ -242,6 +242,43 @@ public sealed class RetroTabBorderTests
                 }
     });
 
+    // The tab's width in units is seldom whole when the display is scaled. Rounded, the right foot stood up to half a unit off its side.
+    [Theory]
+    [InlineData(1.25, 205, 206)]
+    [InlineData(1.25, 205, 207)]
+    [InlineData(1.25, 205, 209)]
+    [InlineData(1.5, 249, 248)]
+    [InlineData(1.5, 249, 250)]
+    [InlineData(1.75, 287, 289)]
+    [InlineData(2.0, 330, 331)]
+    public void TheRightFootMeetsItsSideAtEveryWidth(double scale, int whole, int pixels) => OnSta(() =>
+    {
+        int columns = (int)(20 * scale), rows = (int)(30 * scale);
+        byte[] expected = Foot(whole), actual = Foot(pixels);
+        for (int i = 0; i < expected.Length; i++)
+            Assert.True(Math.Abs(expected[i] - actual[i]) <= 3, $"Row {i / 4 / columns}, column {i / 4 % columns}: {expected[i]} on a whole width and {actual[i]} on this one.");
+
+        // The foot with the tab's side always on the same pixel, so only the width's fraction differs.
+        byte[] Foot(int wide)
+        {
+            var tab = Tab(new CornerRadius(8, 8, 0, 0), new Thickness(1, 1, 1, 0), new Grid());
+            tab.Background = Brushes.White;
+            tab.BorderBrush = new SolidColorBrush(Color.FromRgb(0, 0, 255));
+            tab.Width = wide / scale;
+            tab.Margin = new Thickness((400 - wide) / scale, 0, 0, 0);
+            tab.HorizontalAlignment = HorizontalAlignment.Left;
+            var host = new Grid { Width = 400, Height = 30, Background = Brushes.Black, LayoutTransform = new ScaleTransform(scale, scale) };
+            host.Children.Add(tab);
+            host.Measure(new Size(400 * scale, rows));
+            host.Arrange(new Rect(0, 0, 400 * scale, 30 * scale));
+            var bitmap = new RenderTargetBitmap((int)(400 * scale), rows, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(host);
+            var foot = new byte[columns * rows * 4];
+            bitmap.CopyPixels(new Int32Rect(400 - columns / 2, 0, columns, rows), foot, columns * 4, 0);
+            return foot;
+        }
+    });
+
     [Fact]
     public void BelowTheCurvesStartTheSideIsTheFaceWithNoSeamOffAWholePixel() => OnSta(() =>
     {
