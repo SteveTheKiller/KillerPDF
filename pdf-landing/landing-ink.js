@@ -41,11 +41,13 @@
   /* How far the ends reach past the words. The fraying is light up to 13 px text and heavy from 20 px. */
   function reach(h, fray) { return [Math.round(4 + h * (.3 + .13 * fray)), Math.round((5 + h * (.5 + .3 * fray)) * 1.15)]; }
 
-  function stroke(w, h, key, fray, dx, dy) {
-    var v = look(key), r = random(hash('ends ' + key)), path = '';
+  /* back is for a name such as "MCP" after "Killer": the ink begins at the name, and only a few thin strands reach that far
+     under the letter before it. */
+  function stroke(w, h, key, fray, dx, dy, back) {
+    var v = look(key), r = random(hash('ends ' + key)), path = '', k = back / 8.56;
     function u(a, b) { return a + (b - a) * r(); }
     var streaks = h >= 18, top = streaks ? Math.max(1.6, h * (.095 + .035 * fray)) : .6;
-    var left = 3 + h * (.3 + .15 * fray), right = (4 + h * (.55 + .32 * fray)) * 1.15, tilt = v[6] * Math.min(h * .1, w * .02);
+    var left = back || 3 + h * (.3 + .15 * fray), right = (4 + h * (.55 + .32 * fray)) * 1.15, tilt = v[6] * Math.min(h * .1, w * .02);
     function add(p) {
       for (var i = 0; i < p.length; i += 2)
         path += (i ? 'L' : 'M') + (p[i] + dx).toFixed(1) + ' ' + (Math.min(h, Math.max(0, p[i + 1] + tilt * (.5 - p[i] / w))) + dy).toFixed(1);
@@ -66,7 +68,14 @@
           : shape === 3 ? 1.05 - .6 * c : shape === 4 ? .45 + .6 * c : i === lone ? 1.2 : u(.25, .6);
         if (shape > 0 && shape < 5) e *= i % 2 === odd ? u(.4, .6) : u(.85, 1.05);
         if (i === 0 || i === m - 1) e = Math.min(e, .85);
-        var y = top + step * (i + .5), tip = from + s * long * e, half = step * .53 * s, end = step * (.3 - .05 * fray) * s;
+        var y = top + step * (i + .5);
+        if (back && !a) {
+          var far = from - back * Math.min(1, Math.max(.35, e)), foot = [from + 1, y + step * .5], head = [from + 1, y - step * .5];
+          add(i % 2 === odd && !(shape === 5 && i === lone) ? foot.concat(from - 1.2 * k, y, head)
+            : foot.concat(from - 1.4 * k, y + .55 * k, far, y + .3 * k, far, y - .3 * k, from - 1.4 * k, y - .55 * k, head));
+          continue;
+        }
+        var tip = from + s * long * e, half = step * .53 * s, end = step * (.3 - .05 * fray) * s;
         var neck = from + s * long * Math.min(.12, e * .5);
         add([from - s, y - half, neck, y - half, tip - s, y - end, tip, y, tip - s, y + end, neck, y + half, from - s, y + half]);
       }
@@ -100,11 +109,12 @@
     var el = m.el, w = el.offsetWidth, h = el.offsetHeight;
     if (!w || !h) return;
     var size = parseFloat(getComputedStyle(el).fontSize), fray = Math.min(1, Math.max(0, (size - 13) / 7)), path = '';
-    var all = lines(el), one = all.length < 2, room = 0;
+    var all = lines(el), one = all.length < 2, room = 0, back = el.matches('.tb-mcp-accent, .killermcp-accent, .mcp-wordmark *') ? size * .38 : 0;
     all.forEach(function (at, i) {
       var top = one ? 0 : Math.max(0, at.t - 1), high = one ? h : Math.min(h, at.b + 1) - top, r = reach(high, fray);
+      if (back) r[0] = back;
       if (!room) room = r[1] + 8;
-      path += stroke(at.r - at.l + r[0] + r[1], high, m.key + (i ? ' line ' + i : ''), fray, at.l - r[0] + room, top);
+      path += stroke(at.r - at.l + r[0] + r[1], high, m.key + (i ? ' line ' + i : ''), fray, at.l - r[0] + room, top, back);
     });
     el.style.setProperty('--marker-room', -room + 'px');
     el.style.setProperty('--marker-stroke', 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
