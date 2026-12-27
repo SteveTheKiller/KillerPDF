@@ -38,7 +38,9 @@ internal static class Animator
         if (line == null) return;
         double from = line.Start ?? now;
         var slide = running[key] = new Slide(line, set, read, put);
-        if (line.Start != null || replaced) slide.Show(from);
+        // One without a length (animations switched off) is at its end before the next frame, as in WPF. Finish still comes later.
+        if (line.Span <= TimeSpan.Zero && line.Delay <= TimeSpan.Zero && !line.AutoReverse && !line.RepeatBehavior.IsForever) slide.Show(line.End);
+        else if (line.Start != null || replaced) slide.Show(from);
         bool started = false;
         var delay = line.Delay;
         double runs = line.AutoReverse ? 2 : 1;
