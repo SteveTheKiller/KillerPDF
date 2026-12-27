@@ -460,7 +460,7 @@ namespace System.Windows.Media.Animation
         public double From { get; set; }
         public double To { get; set; }
         public Duration Duration { get; set; }
-        public QuadraticEase? EasingFunction { get; set; }
+        public EasingFunctionBase? EasingFunction { get; set; }
         internal override double? Start => From;
         internal override double End => To;
         internal override TimeSpan Span => Duration.TimeSpan;
