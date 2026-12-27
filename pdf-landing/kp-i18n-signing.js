@@ -450,8 +450,38 @@
     "fa": "<b>پنهان کردن خودکار نمادها</b> در همان کارت، نمادهای نوار کناری جمع‌شده را از پنجره بیرون می‌برد. ماوس را در آن لبه نگه دارید تا روی صفحه برگردند.",
     "ur": "اسی کارڈ پر <b>آئیکنز خودکار طور پر چھپائیں</b> سمٹی ہوئی سائیڈ بار کے آئیکنز کو ونڈو سے باہر سرکا دیتا ہے۔ ماؤس کو اس کنارے پر ذرا روکیں تو وہ صفحے کے اوپر واپس آ جاتے ہیں۔"
   };
+  var animations = {
+    "es": "<b>Animaciones</b>, en <b>Configuración de la aplicación</b>, activa o desactiva el movimiento. Al desactivarlo, los menús, la barra lateral y los cuadros de diálogo aparecen de inmediato.",
+    "fr": "<b>Animations</b>, dans <b>Paramètres de l'application</b>, active ou désactive les mouvements. Sans elles, les menus, le panneau latéral et les boîtes de dialogue apparaissent aussitôt.",
+    "de": "<b>Animationen</b> in den <b>App-Einstellungen</b> schaltet die Bewegungen ein oder aus. Ohne sie erscheinen Menüs, Seitenleiste und Dialoge sofort.",
+    "it": "<b>Animazioni</b>, in <b>Impostazioni app</b>, attiva o disattiva i movimenti. Senza animazioni, i menu, la barra laterale e le finestre di dialogo compaiono subito.",
+    "pt": "<b>Animações</b>, em <b>Configurações do aplicativo</b>, liga ou desliga os movimentos. Sem elas, os menus, a barra lateral e as caixas de diálogo aparecem na hora.",
+    "pl": "<b>Animacje</b> w oknie <b>Ustawienia aplikacji</b> włącza lub wyłącza ruch. Bez animacji menu, panel boczny i okna dialogowe pojawiają się od razu.",
+    "cs": "<b>Animace</b> v okně <b>Nastavení aplikace</b> zapíná a vypíná pohyb. Bez animací se nabídky, postranní panel a dialogová okna zobrazí okamžitě.",
+    "sl": "<b>Animacije</b> v oknu <b>Nastavitve aplikacije</b> vklopi ali izklopi gibanje. Brez animacij se meniji, stranska vrstica in pogovorna okna prikažejo takoj.",
+    "hu": "Az <b>Animációk</b> az <b>Alkalmazásbeállítások</b> ablakban be- vagy kikapcsolja a mozgást. Animációk nélkül a menük, az oldalsáv és a párbeszédablakok azonnal megjelennek.",
+    "ru": "<b>Анимация</b> в окне <b>Параметры приложения</b> включает и выключает движение. Без анимации меню, боковая панель и диалоговые окна появляются сразу.",
+    "uk": "<b>Анімація</b> у вікні <b>Параметри застосунку</b> вмикає та вимикає рух. Без анімації меню, бічна панель і діалогові вікна з'являються одразу.",
+    "kk": "<b>Қолданба параметрлері</b> терезесіндегі <b>Анимациялар</b> қозғалысты қосады немесе өшіреді. Анимациясыз мәзірлер, бүйірлік панель және диалогтік терезелер бірден пайда болады.",
+    "tr": "<b>Uygulama Ayarları</b> içindeki <b>Animasyonlar</b> hareketleri açar veya kapatır. Kapalıyken menüler, kenar çubuğu ve iletişim kutuları anında görünür.",
+    "vi": "<b>Hoạt ảnh</b> trong <b>Cài đặt ứng dụng</b> bật hoặc tắt chuyển động. Khi tắt, menu, thanh bên và hộp thoại hiện ra ngay.",
+    "id": "<b>Animasi</b> di <b>Pengaturan Aplikasi</b> mengaktifkan atau menonaktifkan gerakan. Tanpa animasi, menu, bilah samping, dan kotak dialog langsung muncul.",
+    "nb": "<b>Animasjoner</b> i <b>Appinnstillinger</b> slår bevegelse på eller av. Uten animasjoner vises menyer, sidepanelet og dialogbokser med en gang.",
+    "sv": "<b>Animeringar</b> i <b>Appinställningar</b> slår på eller av rörelser. Utan animeringar visas menyer, sidofältet och dialogrutor direkt.",
+    "ja": "<b>アプリの設定</b>の<b>アニメーション</b>で、動きのオンとオフを切り替えます。オフにすると、メニュー、サイドバー、ダイアログがすぐに表示されます。",
+    "ko": "<b>앱 설정</b>의 <b>애니메이션</b>에서 움직임을 켜거나 끕니다. 끄면 메뉴, 사이드바, 대화 상자가 바로 나타납니다.",
+    "zh-cn": "<b>应用设置</b>中的<b>动画</b>可打开或关闭动态效果。关闭后，菜单、侧边栏和对话框会立即显示。",
+    "zh": "<b>應用程式設定</b>中的<b>動畫</b>可開啟或關閉動態效果。關閉後，選單、側邊欄和對話方塊會立即顯示。",
+    "bn": "<b>অ্যাপ সেটিংস</b>-এর <b>অ্যানিমেশন</b> নড়াচড়া চালু বা বন্ধ করে। বন্ধ থাকলে মেনু, সাইডবার ও ডায়ালগ সঙ্গে সঙ্গে দেখা যায়।",
+    "hi": "<b>ऐप सेटिंग</b> में <b>एनिमेशन</b> हलचल को चालू या बंद करता है। बंद होने पर मेनू, साइडबार और डायलॉग तुरंत दिखते हैं।",
+    "ar": "يشغّل خيار <b>الحركات</b> في <b>إعدادات التطبيق</b> الحركة أو يوقفها. عند إيقافه تظهر القوائم والشريط الجانبي ومربعات الحوار فورًا.",
+    "he": "<b>הנפשות</b> ב<b>הגדרות היישום</b> מפעיל או מכבה את התנועה. בלי הנפשות, התפריטים, סרגל הצד ותיבות הדו-שיח מופיעים מיד.",
+    "fa": "<b>پویانمایی‌ها</b> در <b>تنظیمات برنامه</b> حرکت را روشن یا خاموش می‌کند. وقتی خاموش باشد، منوها، نوار کناری و پنجره‌های گفتگو بی‌درنگ ظاهر می‌شوند.",
+    "ur": "<b>ایپ کی ترتیبات</b> میں <b>اینیمیشنز</b> حرکت کو آن یا آف کرتا ہے۔ آف ہونے پر مینو، سائیڈ بار اور ڈائیلاگ فوراً ظاہر ہوتے ہیں۔"
+  };
   function merge(locale) {
     if (!window.I18N || !I18N[locale] || !texts[locale]) return;
+    I18N[locale]["ph202_animations"] = animations[locale];
     I18N[locale]["ph202_rail_hide"] = railHide[locale];
     keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
     I18N[locale]["ph202_start_tool"] = startTool[locale];
