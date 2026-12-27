@@ -176,9 +176,11 @@ namespace KillerPDF.Controls
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
             };
-            // Completed fires even if the value is already 0, so the callback cannot be stranded.
-            a.Completed += (_, _) => done?.Invoke();
+            // With animations off the fade has no length, and one that starts right after another may never raise Completed.
+            // The callback comes after this call either way: a caller may be in the middle of closing.
+            if (Enabled) a.Completed += (_, _) => done?.Invoke();
             element.BeginAnimation(UIElement.OpacityProperty, a);
+            if (!Enabled) element.Dispatcher.BeginInvoke(new Action(() => done?.Invoke()));
         }
 
         /// <summary>

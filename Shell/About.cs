@@ -92,6 +92,16 @@ namespace KillerPDF.Shell
             bool handled = false;
             OverlayFadingOut(o, ref handled);
             if (handled) return;
+            if (!Anim.Enabled)
+            {
+                // Hidden here and now. A fade without a length that starts right after the one that opened the card
+                // may never raise Completed, and the card would stay over the window unseen and take its clicks.
+                _overlayFadesOut.Remove(o);
+                o.BeginAnimation(UIElement.OpacityProperty, null);
+                o.Visibility = Visibility.Collapsed;
+                OnOverlayHidden(o);
+                return;
+            }
             var a = new DoubleAnimation(o.Opacity, 0, Anim.Length())
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
