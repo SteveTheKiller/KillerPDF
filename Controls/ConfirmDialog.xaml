@@ -153,13 +153,10 @@
                     <Button x:Name="CancelButton" Content="{DynamicResource Str_Btn_Cancel}" Click="Cancel_Click" IsCancel="True"
                             Style="{StaticResource SurfaceButton}"
                             Height="{DynamicResource DialogButtonHeight}" MinWidth="80" Padding="14,2" FontSize="12" Margin="{DynamicResource ConfirmButtonGap}"/>
-                    <!-- OutlineButton, not PrimaryButton. A solid accent block sits in this card
-                         as a painted-on rectangle that never changes - PrimaryButton's hover is
-                         a translucent white tint over the accent, which on half the palettes is
-                         no visible feedback at all. Hollow with an accent fill on hover is the
-                         family's other confirm treatment and it reads as a button. -->
+                    <!-- Filled with the accent beside the gray Cancel. An answer that destroys something is red
+                         instead: Destructive() or DefaultToCancel(). -->
                     <Button x:Name="OkButton" Click="OK_Click" IsDefault="True"
-                            Style="{StaticResource OutlineButton}"
+                            Style="{StaticResource PrimaryButton}"
                             Height="{DynamicResource DialogButtonHeight}" MinWidth="80" Padding="14,2" FontSize="12"/>
                 </StackPanel>
             </Grid>

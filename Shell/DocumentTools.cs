@@ -374,7 +374,7 @@ public partial class MainWindow
             File.Exists(Path.Combine(outputDirectory, name)));
         if (collisions > 0 && KillerDialog.Show(this,
                 string.Format(Loc("Str_DataMerge_Overwrite"), collisions), "KillerPDF",
-                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, destructive: true) != MessageBoxResult.Yes)
             return;
 
         string previewText = string.Join("\n", plan.Profile.Mappings.Select(mapping => mapping.SourceField + " > " + mapping.TargetField))

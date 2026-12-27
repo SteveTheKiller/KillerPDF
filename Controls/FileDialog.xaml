@@ -140,9 +140,7 @@
 
         <!-- Cancel and Open on 98SE: a Win98 push button, a #c0c0c0 face with the four-layer raised
              edge (white and #dfdfdf top and left, black and #808080 bottom and right) that sinks on
-             press. SurfaceButton is a flat toolbar chip there and OutlineButton an accent outline,
-             so the picker's footer read as two different, wrong controls. Every other theme keeps
-             SurfaceButton and OutlineButton exactly. -->
+             press. Every other theme keeps SurfaceButton and PrimaryButton exactly. -->
         <ControlTemplate x:Key="PickerClassicButtonTemplate" TargetType="Button">
             <Grid>
                 <Border x:Name="face" Background="{DynamicResource ChipFaceBrush}" Padding="{TemplateBinding Padding}">
@@ -185,7 +183,7 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-        <Style x:Key="PickerAcceptButton" TargetType="Button" BasedOn="{StaticResource OutlineButton}">
+        <Style x:Key="PickerAcceptButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
             <Setter Property="Padding" Value="14,4"/>
             <Setter Property="FontSize" Value="12"/>
             <Style.Triggers>

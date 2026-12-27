@@ -69,7 +69,7 @@ internal sealed class DeletePagesDialog : Window
         var cancel = UiKit.Make(L("Str_Btn_Cancel"), accent: false);
         cancel.IsCancel = true;
         cancel.Click += (_, _) => Close();
-        _delete = UiKit.Make(L("Str_Lbl_Delete"), accent: true);
+        _delete = UiKit.Danger(UiKit.Make(L("Str_Lbl_Delete"), accent: false));
         _delete.IsDefault = true;
         _delete.Click += (_, _) => { if (_delete.IsEnabled) DialogResult = true; };
         var buttons = UiKit.ButtonRow(cancel, _delete);

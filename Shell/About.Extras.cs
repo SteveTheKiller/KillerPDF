@@ -412,7 +412,7 @@ namespace KillerPDF.Shell
             Window owner = (Window?)_appSettings ?? _aboutHost ?? this;
             var res = KillerDialog.Show(owner,
                 Loc("Str_ClearDataConfirm"),
-                Loc("Str_ClearAllData"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                Loc("Str_ClearAllData"), MessageBoxButton.YesNo, MessageBoxImage.Warning, destructive: true);
             if (res != MessageBoxResult.Yes) return;
 
             if (!App.ClearAllData())

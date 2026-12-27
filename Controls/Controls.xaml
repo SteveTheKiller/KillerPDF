@@ -88,11 +88,18 @@
                          PrimaryHoverBrush swap was invisible whenever a palette left hover ==
                          primary (which most did) - no per-palette hover brushes to sync now. -->
                     <Grid>
+                    <!-- Trash Polka: the window's darker polka under a see-through face, as on OutlineButton. ThemeMotif
+                         leaves it unpainted (empty) on every other theme. -->
+                    <Border x:Name="ink" IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
+                            kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="BackgroundBrush"/>
                     <Border x:Name="border" Background="{TemplateBinding Background}"
                             CornerRadius="{DynamicResource ControlCornerRadius}"
                             BorderBrush="{DynamicResource ButtonEdgeBrush}" BorderThickness="0">
                         <Grid>
                             <Border x:Name="tint" CornerRadius="{DynamicResource ControlCornerRadius}" Background="Transparent"/>
+                            <!-- Nothing but on Trash Polka, whose main button is an outline in the accent. -->
+                            <Border x:Name="edge" IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                    BorderBrush="{DynamicResource PrimaryButtonEdgeBrush}" BorderThickness="1"/>
                             <ContentPresenter x:Name="label" Margin="{TemplateBinding Padding}"
                                               HorizontalAlignment="Center" VerticalAlignment="Center"
                                               TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale"/>
@@ -123,9 +130,11 @@
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="tint" Property="Background" Value="{DynamicResource PrimaryButtonHoverTintBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonHoverTextBrush}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="tint" Property="Background" Value="{DynamicResource AccentPressTintBrush}"/>
+                            <Setter TargetName="tint" Property="Background" Value="{DynamicResource PrimaryButtonPressTintBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonHoverTextBrush}"/>
                             <!-- Sunken on 98SE, the Windows 98 pressed button: black and gray on the top and
                                  left, white and light gray on the bottom and right. The bevel brushes are
                                  transparent on every other theme, so nothing changes there. -->
@@ -381,31 +390,29 @@
         </Setter>
     </Style>
 
-    <!-- SurfaceButton that stays on or off: a mode chip, or Replace in a color picker. The same face, edge, hover
-         and press, and announced as on or off. On is an accent FILL and never only an accent outline, which is
-         the confirm button's (OutlineButton). -->
+    <!-- SurfaceButton that stays on or off: a mode chip, or Replace in a color picker. The same gray, hover and
+         press, and announced as on or off. On it is filled with the accent, as PrimaryButton is. -->
     <Style x:Key="SurfaceToggle" TargetType="ToggleButton">
         <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
-        <Setter Property="Background" Value="{DynamicResource ChipFaceBrush}"/>
-        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SecondaryFaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="9,5"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ChipEdgeBrush}"/>
+        <!-- Nothing but on Trash Polka, as on SurfaceButton. -->
+        <Setter Property="BorderBrush" Value="{DynamicResource SecondaryEdgeBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <Grid>
-                    <Border x:Name="borderRing" IsHitTestVisible="False" CornerRadius="{Binding CornerRadius, ElementName=border}" BorderThickness="{Binding BorderThickness, ElementName=border}" BorderBrush="{Binding Background, ElementName=border}" Margin="{Binding Margin, ElementName=border}" Visibility="{Binding Visibility, ElementName=border}" Opacity="{Binding Opacity, ElementName=border}"/><Border x:Name="border" Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource ControlCornerRadius}"/>
+                    <!-- The face in one piece and the edge over it, as on SurfaceButton. -->
+                    <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ControlCornerRadius}"/>
+                    <Border x:Name="edge" IsHitTestVisible="False" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource ControlCornerRadius}"/>
                     <Border x:Name="ink" IsHitTestVisible="False" Margin="{TemplateBinding BorderThickness}"
                             CornerRadius="{DynamicResource ControlCornerRadius}"
                             kui:ThemeMotif.Part="Chrome" kui:ThemeMotif.BaseBrush="ChipFaceBrush"/>
-                    <Border x:Name="SurfaceGrain" IsHitTestVisible="False" Visibility="Collapsed"
-                            CornerRadius="{DynamicResource ControlCornerRadius}"
-                            Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                     <Border x:Name="tint" IsHitTestVisible="False" Visibility="Collapsed"
                             CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource ToggleOnHoverTintBrush}"/>
                     <Border BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
@@ -422,13 +429,12 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="{DynamicResource ChipHoverFaceBrush}"/>
-                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource ChipHoverEdgeBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource SecondaryHoverFaceBrush}"/>
+                            <Setter TargetName="edge" Property="BorderBrush" Value="{DynamicResource SecondaryHoverEdgeBrush}"/>
                             <Setter TargetName="ink" Property="Visibility" Value="Collapsed"/>
-                            <Setter TargetName="SurfaceGrain" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource SecondaryPressedFaceBrush}"/>
                             <Setter TargetName="rbLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
                             <Setter TargetName="rbInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
                             <Setter TargetName="rbDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
@@ -437,9 +443,8 @@
                         <!-- After the pointer, so an "on" button stays on under it. The tint is its hover, as on PrimaryButton. -->
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="ink" Property="Visibility" Value="Collapsed"/>
-                            <Setter TargetName="SurfaceGrain" Property="Visibility" Value="Collapsed"/>
                             <Setter TargetName="border" Property="Background" Value="{DynamicResource PrimaryFillBrush}"/>
-                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            <Setter TargetName="edge" Property="BorderBrush" Value="Transparent"/>
                             <Setter Property="Foreground" Value="{DynamicResource ToggleOnTextBrush}"/>
                             <Setter TargetName="rbLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
                             <Setter TargetName="rbInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>

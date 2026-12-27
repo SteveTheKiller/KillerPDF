@@ -172,7 +172,25 @@ internal static class InkTheme
         // The open tab's name stands on a stroke there, so the line at the tab's foot goes.
         theme["TabFootLineBrush"] = ink ? Brushes.Transparent : theme["TabActiveRingBrush"];
         if (ink) Ink(theme);
+        MainButton(theme);
         SecondaryButton.Finish(theme);
+    }
+
+    // The main button is its fill, with no edge. Trash Polka's buttons show their artwork, so there it is OutlineButton: see
+    // through with an outline in the accent, filling under the pointer.
+    private static void MainButton(ResourceDictionary theme)
+    {
+        bool artwork = theme["ThemeMotif"] is true;
+        if (artwork)
+        {
+            theme["PrimaryButtonFaceBrush"] = Brushes.Transparent;
+            theme["PrimaryButtonTextBrush"] = theme["OutlineTextBrush"];
+            theme["PrimaryButtonHoverTintBrush"] = theme["OutlineHoverBrush"];
+        }
+        theme["PrimaryButtonEdgeBrush"] = artwork ? theme["OutlineRestBrush"] : Brushes.Transparent;
+        theme["PrimaryButtonPressTintBrush"] = theme[artwork ? "OutlinePressedFillBrush" : "AccentPressTintBrush"];
+        // The words of a toggle that is on, which has the same fill. OutlineHoverTextBrush isn't there yet.
+        theme["PrimaryButtonHoverTextBrush"] = theme[artwork ? "ToggleOnTextBrush" : "PrimaryButtonTextBrush"];
     }
 
     private static void Ink(ResourceDictionary theme)

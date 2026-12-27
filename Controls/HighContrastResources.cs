@@ -161,7 +161,7 @@ namespace KillerFamily.Accessibility
                 "CalendarViewSelectedBrush", "MenuHoverBrush", "ChipHoverEdgeBrush", "SecondaryHoverEdgeBrush");
             Brushes(highlightBrush, "DatabaseSelectionBrush", "TextSelectionBrush", "SelectionFillBrush", "TabActiveRingBrush", "TabFootLineBrush",
                 "CheckBoxCheckedBackgroundBrush", "CheckBoxCheckedBrush", "FocusedPaneBrush", "SettingsOpenRowBg");
-            Brushes(highlightTextBrush, "OnPrimaryBrush", "PrimaryButtonTextBrush", "ToggleOnTextBrush", "SelectionFg", "OutlineHoverTextBrush",
+            Brushes(highlightTextBrush, "OnPrimaryBrush", "PrimaryButtonTextBrush", "PrimaryButtonHoverTextBrush", "ToggleOnTextBrush", "SelectionFg", "OutlineHoverTextBrush",
                 "ComboHighlightTextBrush", "CaptionHoverTextBrush", "CaptionCloseHoverTextBrush", "MenuHoverTextBrush",
                 "MenuTrackTextBrush");
             Brushes(highlightTextBrush, "CaptionCloseHoverFgBrush", "AboutCloseHoverFg", "CaptionPressedTextBrush",
@@ -170,7 +170,10 @@ namespace KillerFamily.Accessibility
             // The family's default red. A theme's own is picked for that theme's surfaces, and they're gone here.
             var danger = new SolidColorBrush(Color.FromRgb(0xE0, 0x44, 0x44)); danger.Freeze();
             Brushes(danger, "DangerRed");
-            Brushes(System.Windows.Media.Brushes.Transparent, "CaptionButtonBrush");
+            Brushes(System.Windows.Media.Brushes.Transparent, "CaptionButtonBrush", "PrimaryButtonEdgeBrush");
+            // The main button under the pointer and pressed: a little of its words' color over the Highlight.
+            var over = highlightTextBrush.Clone(); over.Opacity = 0.22; over.Freeze();
+            Brushes(over, "PrimaryButtonHoverTintBrush", "PrimaryButtonPressTintBrush");
             d["WindowFrameThickness"] = new Thickness(1);
             d["WindowFramePadding"] = new Thickness(1);
             foreach (string key in new[] { "WindowFrameMargin", "FrameOuterLightThickness", "FrameOuterDarkThickness",

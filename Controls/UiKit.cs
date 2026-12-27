@@ -538,8 +538,8 @@ namespace KillerPDF
             return link;
         }
 
-        // Dialog/popup buttons. accent==true is the primary: hollow in the accent at rest, filled with the
-        // family button gradient on hover, the same as OutlineButton. false is secondary.
+        // Dialog/popup buttons. accent==true is the primary: filled with the accent, the same as PrimaryButton.
+        // false is secondary.
         public static Button Make(object content, bool accent)
             => new ThemedButton(content, accent);
 
@@ -662,8 +662,8 @@ namespace KillerPDF
                 // classic/radius resources. No application-wide theme subscription retains it.
                 Template = Classic ? BeveledButtonTemplate()
                     : SeeThroughFace() ? ButtonTemplate(radius: Radius, ink: true, accent: _accent)
-                    : _accent || _outlined ? ButtonTemplate(outlined: _outlined, radius: Radius)
-                    : WholeFaceTemplate(Radius);
+                    : _outlined ? ButtonTemplate(outlined: true, radius: Radius)
+                    : WholeFaceTemplate(Radius, tinted: _accent);
                 ApplyBrushes();
             }
 
@@ -692,32 +692,44 @@ namespace KillerPDF
                     SetResourceReference(BorderBrushProperty, hover ? "SecondaryHoverEdgeBrush" : "SecondaryEdgeBrush");
                     return;
                 }
-                // On Light the ink never gets darker: pressed, it is paler.
-                string fill = hover && IsPressed && KillerFamily.Theming.Marker.ThemeHasInk() ? "OutlinePressedFillBrush" : "OutlineHoverBrush";
-                SetResourceReference(BackgroundProperty, hover ? fill : "OutlineFaceBrush");
+                if (!SeeThroughFace())
+                {
+                    // The kit's PrimaryButton: filled with the accent, with a tint over it under the pointer (WholeFaceTemplate).
+                    SetResourceReference(BackgroundProperty, "PrimaryButtonFaceBrush");
+                    SetResourceReference(ForegroundProperty, "PrimaryButtonTextBrush");
+                    SetResourceReference(BorderBrushProperty, "PrimaryButtonEdgeBrush");
+                    return;
+                }
+                SetResourceReference(BackgroundProperty, hover ? "OutlineHoverBrush" : "OutlineFaceBrush");
                 SetResourceReference(ForegroundProperty, hover ? "OutlineHoverTextBrush" : "OutlineTextBrush");
-                SetResourceReference(BorderBrushProperty, hover ? fill : "OutlineRestBrush");
+                SetResourceReference(BorderBrushProperty, hover ? "OutlineHoverBrush" : "OutlineRestBrush");
             }
         }
 
         // The face fills the button's bounds in one piece and the edge lies over it, as in the kit's SurfaceButton. A border
-        // with a clear edge would leave the face a pixel short on every side.
-        private static ControlTemplate WholeFaceTemplate(CornerRadius radius)
+        // with a clear edge would leave the face a pixel short on every side. A tinted one shows the pointer as the kit's
+        // PrimaryButton does, with a tint between its face and its words.
+        private static ControlTemplate WholeFaceTemplate(CornerRadius radius, bool tinted)
         {
             static Binding From(string property) => new(property) { RelativeSource = new RelativeSource(RelativeSourceMode.TemplatedParent) };
             var grid = new FrameworkElementFactory(typeof(Grid));
             var face = new FrameworkElementFactory(typeof(Border)) { Name = "bd" };
             face.SetBinding(Border.BackgroundProperty, From("Background"));
-            face.SetBinding(Border.PaddingProperty, From("BorderThickness"));
             face.SetValue(Border.CornerRadiusProperty, radius);
+            grid.AppendChild(face);
+            var tint = new FrameworkElementFactory(typeof(Border)) { Name = "tint" };
+            tint.SetValue(Border.CornerRadiusProperty, radius);
+            grid.AppendChild(tint);
+            var room = new FrameworkElementFactory(typeof(Border));
+            room.SetBinding(Border.PaddingProperty, From("BorderThickness"));
             var inside = new FrameworkElementFactory(typeof(Border));
             inside.SetBinding(Border.PaddingProperty, From("Padding"));
             var content = new FrameworkElementFactory(typeof(ContentPresenter));
             content.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
             content.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
             inside.AppendChild(content);
-            face.AppendChild(inside);
-            grid.AppendChild(face);
+            room.AppendChild(inside);
+            grid.AppendChild(room);
             var edge = new FrameworkElementFactory(typeof(Border)) { Name = "edge" };
             edge.SetValue(UIElement.IsHitTestVisibleProperty, false);
             edge.SetBinding(Border.BorderBrushProperty, From("BorderBrush"));
@@ -725,6 +737,15 @@ namespace KillerPDF
             edge.SetValue(Border.CornerRadiusProperty, radius);
             grid.AppendChild(edge);
             var template = new ControlTemplate(typeof(Button)) { VisualTree = grid };
+            if (tinted)
+            {
+                var over = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+                over.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("PrimaryButtonHoverTintBrush"), "tint"));
+                template.Triggers.Add(over);
+                var pressed = new Trigger { Property = Button.IsPressedProperty, Value = true };
+                pressed.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("PrimaryButtonPressTintBrush"), "tint"));
+                template.Triggers.Add(pressed);
+            }
             var off = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
             off.Setters.Add(new Setter(UIElement.OpacityProperty, 0.5));
             template.Triggers.Add(off);

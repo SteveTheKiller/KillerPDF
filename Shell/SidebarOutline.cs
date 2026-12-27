@@ -805,7 +805,7 @@ namespace KillerPDF.Shell
                     ? string.Format(Loc("Str_Bm_DeleteKids"), total - 1)
                     : string.Format(Loc("Str_Bm_DeleteMulti"), total);
                 var r = KillerDialog.Show(this, msg, Loc("Str_Dlg_AppTitle"),
-                                          MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                                          MessageBoxButton.YesNo, MessageBoxImage.Warning, destructive: true);
                 if (r != MessageBoxResult.Yes) return;
             }
             var removed = new HashSet<(int ObjectNumber, int Generation)>(targets.Select(t => t.Identity));
@@ -841,7 +841,7 @@ namespace KillerPDF.Shell
             if (!CanEditBookmarks || _doc is null) return;
             if (ReadEngineBookmarks().Count == 0) return;
             var r = KillerDialog.Show(this, Loc("Str_Bm_DeleteAllConfirm"), Loc("Str_Dlg_AppTitle"),
-                                      MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                                      MessageBoxButton.YesNo, MessageBoxImage.Warning, destructive: true);
             if (r != MessageBoxResult.Yes) return;
             ApplyEngineBookmarkEdit(_ => []);
         }

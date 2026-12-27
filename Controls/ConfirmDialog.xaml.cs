@@ -145,12 +145,16 @@ namespace KillerPDF.Controls
         public void DefaultToCancel()
         {
             OkButton.IsDefault = false;
-            CancelButton.Style = (Style)FindResource("OutlineButton");
+            CancelButton.Style = (Style)FindResource("PrimaryButton");
             CancelButton.IsDefault = true;
             CancelButton.IsCancel = true;
             PaintDanger(OkButton);
             Loaded += (_, _) => CancelButton.Focus();
         }
+
+        /// <summary>For a prompt whose OK deletes or discards something: OK takes the danger red instead of the accent.
+        /// Enter still answers OK. Use <see cref="DefaultToCancel"/> where there is no way back.</summary>
+        public void Destructive() => PaintDanger(OkButton);
 
         // The danger button: OutlineButton's shape in the theme's danger red. At rest it is hollow, with a red outline
         // and red words over the theme's button face; on hover and press it fills with the red and the words take
@@ -160,6 +164,7 @@ namespace KillerPDF.Controls
         // its own colors: no red, and the button stays the plain outline one.
         private static void PaintDanger(Button button)
         {
+            button.Style = (Style)button.FindResource("OutlineButton");
             if (KillerFamily.Accessibility.HighContrastResources.GetIsActive(button) || SystemParameters.HighContrast) return;
             if (button.TryFindResource("DangerRed") is not SolidColorBrush red) return;
             var words = OnRed(red.Color);

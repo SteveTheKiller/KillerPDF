@@ -3555,7 +3555,7 @@
                                   Click="WhatsNewShowCheck_Click">
                             <TextBlock Text="{DynamicResource Str_WhatsNew_ShowAfterUpdates}"/>
                         </CheckBox>
-                        <Button x:Name="WhatsNewGotIt" Style="{StaticResource OutlineButton}" Padding="12,3" FontSize="12"
+                        <Button x:Name="WhatsNewGotIt" Style="{StaticResource PrimaryButton}" Padding="12,3" FontSize="12"
                                 VerticalAlignment="Center" Click="WhatsNewClose_Click">
                             <TextBlock Text="{DynamicResource Str_WhatsNew_GotIt}"
                                        FontFamily="{DynamicResource UiFont}" FontSize="12" FontWeight="SemiBold"

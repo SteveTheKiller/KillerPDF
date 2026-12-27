@@ -66,7 +66,7 @@ public sealed class DialogButtonRoleTests
         string source = Read("Controls", "ConfirmDialog.xaml.cs");
         Match method = Regex.Match(source, @"public void DefaultToCancel\(\)\s*\{.*?\n        \}", RegexOptions.Singleline);
         Assert.True(method.Success, "DefaultToCancel was not found.");
-        Assert.Contains("CancelButton.Style = (Style)FindResource(\"OutlineButton\");", method.Value);
+        Assert.Contains("CancelButton.Style = (Style)FindResource(\"PrimaryButton\");", method.Value);
         Assert.Contains("PaintDanger(OkButton);", method.Value);
         Match paint = Regex.Match(source, @"private static void PaintDanger\(.*?\n        \}", RegexOptions.Singleline);
         Assert.True(paint.Success, "PaintDanger was not found.");
@@ -89,6 +89,34 @@ public sealed class DialogButtonRoleTests
         }
     }
 
+    // Deleting something is never the inviting accent button.
+    [Theory]
+    [InlineData("Controls", "ImageAssetPickerDialog.cs", "Str_ImageAsset_DeleteConfirm")]
+    [InlineData("Controls", "MacroDialog.cs", "Str_Macro_DeleteConfirm")]
+    [InlineData("Shell", "SidebarOutline.cs", "Str_Bm_DeleteAllConfirm")]
+    [InlineData("Shell", "SidebarOutline.cs", "Str_Bm_DeleteMulti")]
+    [InlineData("Shell", "About.Extras.cs", "Str_ClearDataConfirm")]
+    [InlineData("Shell", "DocumentTools.cs", "Str_DataMerge_Overwrite")]
+    [InlineData("Shell", "GuidedTasks.cs", "Str_Guided_Replace")]
+    [InlineData("Shell", "PageOperations.cs", "Str_Split_ReplaceExisting")]
+    public void DeletePromptsPaintTheActionRed(string folder, string file, string question)
+    {
+        string source = Read(folder, file);
+        int asked = source.IndexOf($"\"{question}\"", StringComparison.Ordinal);
+        Assert.True(asked > 0, $"{question} was not found.");
+        Assert.Contains("destructive: true)", source[asked..source.IndexOf("MessageBoxResult.Yes", asked, StringComparison.Ordinal)]);
+    }
+
+    // The dialogs' main button is filled with the accent, as the kit's PrimaryButton, and Delete Pages' is red.
+    [Fact]
+    public void TheMainButtonIsFilledWithTheAccent()
+    {
+        string kit = Read("Controls", "UiKit.cs");
+        foreach (string key in new[] { "PrimaryButtonFaceBrush", "PrimaryButtonTextBrush", "PrimaryButtonHoverTintBrush", "PrimaryButtonPressTintBrush" })
+            Assert.Contains($"\"{key}\"", kit);
+        Assert.Contains("UiKit.Danger(UiKit.Make(L(\"Str_Lbl_Delete\"), accent: false))", Read("Controls", "DeletePagesDialog.cs"));
+    }
+
     // A message box whose Enter is moved onto the safe answer paints the action it was moved off in the danger red.
     [Fact]
     public void SafeDefaultPromptPaintsTheActionRed()
@@ -96,7 +124,8 @@ public sealed class DialogButtonRoleTests
         string source = Read("Controls", "KillerDialog.cs");
         Match maker = Regex.Match(source, @"Button MakeBtn\(string label, MessageBoxResult res, bool accent = false\)\s*\{.*?\n            \}", RegexOptions.Singleline);
         Assert.True(maker.Success, "KillerDialog.Show's MakeBtn was not found.");
-        Assert.Contains("if (accent && !isDefault) UiKit.Danger(btn);", maker.Value);
+        Assert.Contains("bool danger = accent && (destructive || !isDefault);", maker.Value);
+        Assert.Contains("if (danger) UiKit.Danger(btn);", maker.Value);
     }
 
     // The danger style lives in the kit, and App Settings uses it instead of a private copy.

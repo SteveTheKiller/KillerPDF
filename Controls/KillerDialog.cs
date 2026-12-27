@@ -139,7 +139,8 @@ namespace KillerPDF
             MessageBoxResult? defaultResult = null,
             bool checkboxInitial = false,
             string? confirmLabel = null,
-            string? cancelLabel = null)
+            string? cancelLabel = null,
+            bool destructive = false)
         {
             var result = MessageBoxResult.OK;
             bool boxChecked = checkboxInitial;
@@ -201,10 +202,11 @@ namespace KillerPDF
                 // default), and the accent highlight follows so the Enter target is obvious.
                 bool isDefault = defaultResult is MessageBoxResult dr ? res == dr : accent;
                 // Shared themed button (UiKit.Make) so this dialog matches the print dialog et al.
-                var btn = Sized(UiKit.Make(label, isDefault));
-                // When Enter is moved onto the safe answer, the action it was moved off is the destructive one, so it
-                // takes the danger red.
-                if (accent && !isDefault) UiKit.Danger(btn);
+                // An answer that deletes or replaces something takes the danger red instead of the accent. When Enter is
+                // moved onto the safe answer, the action it was moved off is that one.
+                bool danger = accent && (destructive || !isDefault);
+                var btn = Sized(UiKit.Make(label, isDefault && !danger));
+                if (danger) UiKit.Danger(btn);
                 btn.Margin = new Thickness(8, 0, 0, 0);
                 btn.IsDefault = isDefault;
                 btn.IsCancel  = res == MessageBoxResult.Cancel;   // Esc triggers Cancel where there is one

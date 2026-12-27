@@ -121,7 +121,7 @@ namespace KillerPDF.Shell
                 }
                 int existing = PageSplit.Existing(folder, parts).Count;
                 if (existing > 0 && (KillerDialog.Show(this, string.Format(Loc("Str_Split_ReplaceExisting"), existing),
-                        "KillerPDF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes || !sourceCurrent()))
+                        "KillerPDF", MessageBoxButton.YesNo, MessageBoxImage.Warning, destructive: true) != MessageBoxResult.Yes || !sourceCurrent()))
                     return;
                 fileTotal = parts.Count;
                 build = (copy, turns, progress, token) =>

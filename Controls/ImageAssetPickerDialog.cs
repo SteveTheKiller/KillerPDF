@@ -242,7 +242,7 @@ internal sealed class ImageAssetPickerDialog : Window
         if (asset is null) return;
         if (KillerDialog.Show(this,
                 string.Format(L("Str_ImageAsset_DeleteConfirm"), asset.Name), "KillerPDF",
-                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, destructive: true) != MessageBoxResult.Yes)
             return;
         try
         {

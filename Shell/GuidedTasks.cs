@@ -39,7 +39,7 @@ public partial class MainWindow
                 _ = PdfEngineIntegration.PlanBatchOutputs([sourcePath], destination);
                 bool overwrite = File.Exists(destination);
                 if (overwrite && KillerDialog.Show(owner, string.Format(Loc("Str_Guided_Replace"), destination), Loc("Str_Guided_Title"),
-                    MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) throw new OperationCanceledException();
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning, destructive: true) != MessageBoxResult.Yes) throw new OperationCanceledException();
                 Current(token);
                 if (request.Kind == GuidedTaskKind.Scan && request.Ocr
                     && !await EnsureOcrModelsReadyAsync(owner, token)) throw new OperationCanceledException();

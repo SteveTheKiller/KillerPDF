@@ -332,7 +332,7 @@ internal sealed class MacroDialog : Window
         if (_saved.SelectedItem is not PdfMacro macro) return;
         if (KillerDialog.Show(this,
                 string.Format(L("Str_Macro_DeleteConfirm"), macro.Name), "KillerPDF",
-                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, destructive: true) != MessageBoxResult.Yes)
             return;
         _store.Remove(macro.Name);
         _originalName = null;
