@@ -170,7 +170,7 @@ internal sealed class ShortcutCustomizeDialog : Window
         _keyButtons[ShortcutRemap.Name(command.Original)] = key;
 
         // Each row's reset is an icon beside the key it puts back, explained in its tooltip.
-        Button reset = DialogParts.IconAction("Str_KS_Reset", 0xE7A7, (_, _) =>
+        Button reset = DialogParts.IconAction("Str_KS_Reset", 0xE777, (_, _) =>
         {
             _remap.Reset(command.Original);
             RefreshKeys();

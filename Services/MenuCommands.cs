@@ -22,12 +22,12 @@ internal static class MenuCommands
         new("reducesize", "\uE73F", "Str_Menu_ReduceSize", "AltShift:Z"),
         new("zip", "\uF012", "Str_Menu_CompressZip", "AltShift:C"),
         new("exportimages", "\uE8B9", "Str_Menu_ExportImages", "AltShift:E"),
-        new("exportdocument", "\uE8D2", "Str_Menu_ExportDocument", "CtrlShift:E"),
+        new("exportdocument", "\uEDE1", "Str_Menu_ExportDocument", "CtrlShift:E"),
         new("exporttable", "\uE80A", "Str_TableExport_Title", "AltShift:T"),
         new("removepassword", "\uE785", "Str_Menu_RemovePassword"),
         new("protect", "\uE72E", "Str_Menu_ProtectDocument", "CtrlShift:P"),
         // OCR
-        new("ocrregion", "\uE721", "Str_Ocr_Region", "CtrlShift:I"),
+        new("ocrregion", "\uEF20", "Str_Ocr_Region", "CtrlShift:I"),
         new("searchablepdf", "\uE8A5", "Str_Ocr_SearchablePdf"),
         new("scantotext", "\uE70F", "Str_Ocr_ScanToText", "CtrlShift:R"),
         new("extracttext", "\uE8D2", "Str_Ocr_ExtractText"),
@@ -43,9 +43,9 @@ internal static class MenuCommands
         new("addblank", "\uE7C3", "Str_Ctx_AddBlankPage", "AltShift:A"),
         new("insertpages", "\uE710", "Str_Ctx_InsertPages"),
         new("exportpage", "\uEB9F", "Str_Ctx_ExportPageImage"),
-        new("fixorientation", "\uE7AD", "Str_Pages_FixOrientation", "AltShift:O"),
+        new("fixorientation", "\uE8B4", "Str_Pages_FixOrientation", "AltShift:O"),
         new("straighten", "\uE809", "Str_Pages_Straighten", "AltShift:S"),
-        new("dividespreads", "\uE89F", "Str_Pages_DivideSpreads", "AltShift:D"),
+        new("dividespreads", "\uEA3D", "Str_Pages_DivideSpreads", "AltShift:D"),
         new("reverse", "\uE8CB", "Str_Pages_Reverse", "AltShift:R"),
         new("rasterize", "\uE91B", "Str_Pages_RasterizeRegion", "AltShift:L"),
         new("extractimage", "\uEB9F", "Str_ExtractImage_Menu"),
@@ -56,7 +56,7 @@ internal static class MenuCommands
         new("deleteselected", "\uE74D", "Str_Ctx_DeleteSel", "Del"),
         new("bookmode", "\uE736", "Str_View_BookMode", "B"),
         new("fullscreen", "\uE740", "Str_Ctx_FullScreen", "F11"),
-        new("converttopdf", "\uE8AB", "Str_NativePdf_Convert"),
+        new("converttopdf", "\uEA90", "Str_NativePdf_Convert"),
     ];
 
     private static readonly Dictionary<string, MenuCommand> ById = All.ToDictionary(command => command.Id);

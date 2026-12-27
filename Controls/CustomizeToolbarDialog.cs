@@ -85,7 +85,7 @@ internal sealed class CustomizeToolbarDialog : Window
         // The moves between and within the lists are a strip of icons between them, named in their tooltips.
         _toMore = SideButton("Str_CustomizeToolbar_ToMore", 0xE72A, () => MoveAcross(_active, _more));
         _toBar = SideButton("Str_CustomizeToolbar_ToBar", 0xE72B, () => MoveAcross(_active, _bar));
-        _toCommands = SideButton("Str_CustomizeToolbar_ToMenus", 0xE896, () => MoveAcross(_active, _commands));
+        _toCommands = SideButton("Str_CustomizeToolbar_ToMenus", 0xF166, () => MoveAcross(_active, _commands));
         _up = SideButton("Str_Ctx_BmMoveUp", 0xE74A, () => MoveSelected(-1));
         _down = SideButton("Str_Ctx_BmMoveDown", 0xE74B, () => MoveSelected(+1));
         _addSeparator = SideButton("Str_CustomizeToolbar_AddSeparator", 0xE710, AddSeparator);

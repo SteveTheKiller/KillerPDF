@@ -20,10 +20,11 @@ internal static class ToolbarCard
     internal static string TileGlyph(string id, string glyph) => id switch
     {
         "pan" => "\uE927",
-        "compare" => "\uE7C4",
+        "compare" => "\uE89A",
         "transform" => "\uE7C2",
         "formfield" => "\uE70F",
         "rotateleft" => "\uE7AD",   // the tile flips it, as the menus do
+        "upsidedown" => "\uE895",   // the tile draws its own in the glyph's place, as the menus do
         _ => glyph,
     };
 

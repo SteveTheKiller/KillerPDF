@@ -98,9 +98,9 @@ namespace KillerPDF.Shell
             Add("flatten", FlattenBtn, FlattenBtn, null, "\uE8B9", "Str_Lbl_Flatten", "AltShift:F", SaveFlattened_Click);
             Add("print", PrintBtn, PrintBtn, null, "\uE749", "Str_Lbl_Print", "Ctrl:P", Print_Click);
             Add("compare", ComparePdfBtn, ComparePdfBtn, MiCompare, CompareGlyph, "Str_TT_ComparePDFs", "AltShift:V", ComparePdf_Click);
-            Add("merge", MergeBtn, MergeBtn, MiMerge, "\uE710", "Str_Lbl_Merge", "AltShift:B", Merge_Click);
-            Add("extract", ExtractPagesBtn, ExtractPagesBtn, MiExtract, "\uE8B1", "Str_Lbl_Extract", "AltShift:X", Split_Click);
-            Add("delete", DeletePagesBtn, DeletePagesBtn, MiDelete, "\uE8C6", "Str_Lbl_Delete", null, Delete_Click);
+            Add("merge", MergeBtn, MergeBtn, MiMerge, "\uEA3C", "Str_Lbl_Merge", "AltShift:B", Merge_Click);
+            Add("extract", ExtractPagesBtn, ExtractPagesBtn, MiExtract, "\uF572", "Str_Lbl_Extract", "AltShift:X", Split_Click);
+            Add("delete", DeletePagesBtn, DeletePagesBtn, MiDelete, "\uE74D", "Str_Lbl_Delete", null, Delete_Click);
             Add("moveup", MovePageUpBtn, MovePageUpBtn, MiMoveUp, "\uE74A", "Str_Lbl_MoveUp", null, MoveUp_Click);
             Add("movedown", MovePageDownBtn, MovePageDownBtn, MiMoveDown, "\uE74B", "Str_Lbl_MoveDown", null, MoveDown_Click);
             Add("pan", ToolPanBtn, ToolPanBtn, null, PanGlyph, "Str_Lbl_Hand", "P", ToolPan_Click);
@@ -116,7 +116,7 @@ namespace KillerPDF.Shell
             Add("transform", ToolRotateBtn, ToolRotateBtn, null, TransformGlyph, "Str_Lbl_Rotate", "R", ToolRotate_Click);
             Add("colorcorrection", ToolColorCorrectionBtn, ToolColorCorrectionBtn, MiColorCorrection, "\uE790", "Str_ColorCorrection", "E", ToolColorCorrection_Click);
             Add("measure", ToolMeasureBtn, ToolMeasureBtn, MiMeasure, "\uED5E", "Str_Lbl_Measure", "M", ToolMeasure_Click);
-            Add("redact", ToolRedactBtn, ToolRedactBtn, MiRedact, "\uED1A", "Str_Lbl_Redact", "X", ToolRedact_Click);
+            Add("redact", ToolRedactBtn, ToolRedactBtn, MiRedact, "\uE73B", "Str_Lbl_Redact", "X", ToolRedact_Click);
             Add("stamp", ToolStampBtn, ToolStampBtn, MiStamp, "\uE932", "Str_Lbl_Stamp", "S", ToolStamp_Click);
             Add("formfield", ToolFormFieldBtn, ToolFormFieldBtn, MiFormField, FormFieldGlyph, "Str_Lbl_FormField", "F", ToolFormField_Click);
             Add("undo", UndoBtn, UndoBtn, MiUndo, "\uE7A7", "Str_Lbl_Undo", "Ctrl:Z", Undo_Click);

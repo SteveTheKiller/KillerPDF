@@ -141,7 +141,7 @@ internal sealed class ColorManagementDialog : Window
         AutomationProperties.SetAutomationId(presetName, "ProofPresetName");
         AutomationProperties.SetName(presetName, L("Str_CM_PresetName"));
         // Load and Save are icons beside the preset list and the name they act on.
-        var loadPreset = IconButton("Str_CM_LoadPreset", "ProofLoadPreset", 0xE896);
+        var loadPreset = IconButton("Str_CM_LoadPreset", "ProofLoadPreset", 0xE8B5);
         var savePreset = IconButton("Str_CM_SavePreset", "ProofSavePreset", 0xE74E);
         // Enter in the name box saves the preset. Left alone it would press the default Apply button,
         // close the dialog and drop the typed name.

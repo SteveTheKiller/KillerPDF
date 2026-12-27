@@ -28,7 +28,7 @@ public partial class MainWindow
         if (ActiveViewer.NativeDocumentRef is not null)
             return
             [
-                new DocumentTool("Str_NativePdf_Convert", "\uE8AB", ConvertNativeDocumentToPdf, null),
+                new DocumentTool("Str_NativePdf_Convert", "\uEA90", ConvertNativeDocumentToPdf, null),
                 DocumentToolItem("Str_CM_Title", OpenColorManagement, "\uE790"),
                 DocumentToolItem("Str_DocumentTools_Macros", OpenMacroDialog, "\uE945"),
                 DocumentToolItem("Str_CertCatalog_Title", OpenCertificateCatalog, "\uEB95"),

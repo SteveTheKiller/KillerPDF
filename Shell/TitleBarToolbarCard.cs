@@ -53,12 +53,13 @@ namespace KillerPDF.Shell
                     Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
                     {
                         if (target.IsEnabled) target.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, target));
-                    })), unit.Glyph == TurnLeftGlyph, target.IsEnabled));
+                    })), unit.Glyph == TurnLeftGlyph, target.IsEnabled)
+                    { Drawing = unit.Glyph == TurnOverGlyph ? KillerFamily.Controls.IconDrawing.UpsideDown : KillerFamily.Controls.IconDrawing.None });
             }
             CardTile[] bar =
             [
                 new("\uE771", Loc("Str_Toolbar_Customize"), null, OpenCustomizeToolbar, false, true),
-                new("\uE73F", Loc("Str_Toolbar_Hide"), "Alt:M", ToggleToolbarHidden, false, true) { Checked = true },
+                new("\uE73F", Loc("Str_Toolbar_Hide"), "Alt:M", ToggleToolbarHidden, false, true) { Checked = true, Drawing = KillerFamily.Controls.IconDrawing.HideBar },
             ];
             // One group, so Customize and Hide fill out the last row instead of starting a short row of their own.
             // The drawn caption takes the language's listed breaks; the tile's accessible name and tooltip keep the

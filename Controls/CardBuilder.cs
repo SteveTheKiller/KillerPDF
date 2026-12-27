@@ -76,6 +76,29 @@ namespace KillerFamily.Controls
         Spelling,
         /// <summary>The PC's power: a mains plug with its cord.</summary>
         Plug,
+        /// <summary>A bar put out of sight: a window whose top bar is only dashes.</summary>
+        HideBar,
+        // The next four are in the icon font of Windows 11, as ED1A, E7C2, F012 and EDE0. Nothing proves them for Windows 10,
+        // where a missing one is an empty box, so they are drawn. Don't go back to the font for them.
+        /// <summary>Hidden: a crossed-out eye.</summary>
+        EyeOff,
+        /// <summary>Move: an arrow each way.</summary>
+        MoveArrows,
+        /// <summary>Size: an arrow from corner to corner with a head at both ends. The font's own Size icon doesn't say resize.</summary>
+        ResizeArrow,
+        /// <summary>A zip archive: a folder with a zipper.</summary>
+        ZippedFolder,
+        /// <summary>Text with a line through it.</summary>
+        Strikethrough,
+        /// <summary>Groups of notes: a stack of notes.</summary>
+        Groups,
+        /// <summary>Where groups are managed: the stack of notes with a pencil.</summary>
+        GroupsEdit,
+        /// <summary>Line numbers: a 1 and a 2 in a gutter, and lines of text beside it.</summary>
+        LineNumbers,
+        /// <summary>Copy a link: the Copy icon's two pages with a chain in front. On 16 of the screen's pixels or fewer the chain
+        /// would be a smudge, so there it is the two pages alone.</summary>
+        CopyLink,
     }
 
     /// <summary>One chip or segment on a card row. On is its current state.</summary>
@@ -113,7 +136,7 @@ namespace KillerFamily.Controls
     /// <summary>
     /// An icon the kit draws because the icon font has none like it, 16 by 16 like the glyphs beside it. It is worked out in
     /// the screen's own pixels at every scale, so its straight lines are never blurred and are as thick as a glyph's. On a
-    /// card tile set CardTile.Drawing. As a menu row's icon, put one in MenuItem.Icon: it has the color of the text around it
+    /// card tile set CardTile.Drawing. In XAML use DrawnIconHolder. As a menu row's icon, put one in MenuItem.Icon: it has the color of the text around it
     /// until BorderBrush says another.
     /// </summary>
     public sealed class DrawnIcon : BorderBase
@@ -175,6 +198,7 @@ namespace KillerFamily.Controls
 
             // Tinted is a second part, for another color or for lines that overlap the first.
             StreamGeometry shape = new(), tinted = new();
+            var layers = new List<StreamGeometry>();
             using (var others = tinted.Open())
             using (var figures = shape.Open())
             {
@@ -183,6 +207,15 @@ namespace KillerFamily.Controls
                 {
                     into.BeginFigure(corners[0], true, true);
                     foreach (var corner in corners.Skip(1)) into.LineTo(corner, false, false);
+                }
+                // A part of its own, for a drawing with many lines that cross. Inside one shape a crossing would be a hole.
+                void Layer(Action draw)
+                {
+                    var layer = new StreamGeometry();
+                    var before = into;
+                    using (var own = layer.Open()) { into = own; draw(); }
+                    into = before;
+                    layers.Add(layer);
                 }
                 // A place in the icon's box, in pixels from its corner, and a rectangle there.
                 Point At(double across, double under) => new((Math.Round(x) + across - x) / pixels, (Math.Round(y) + under - y) / pixels);
@@ -324,6 +357,178 @@ namespace KillerFamily.Controls
                     into = others;
                     Block(cord, foot, line, box - foot);
                 }
+                else if (_drawing == IconDrawing.HideBar)
+                {
+                    int bar = Whole(1), foot = Whole(15), under = Whole(6), dash = Whole(2), corner = dash + line;
+                    Block(0, under, box, foot - under);
+                    Block(line, under + line, box - 2 * line, foot - under - 2 * line);
+                    // The outer dashes go around the corner, and the inner two have the same room on every side.
+                    int apart = (box - 2 * corner - 2 * dash) / 3;
+                    foreach (int end in new[] { 0, box - line }) Block(end, bar, line, dash);
+                    Block(line, bar, dash, line);
+                    Block(box - corner, bar, dash, line);
+                    Block(corner + apart, bar, dash, line);
+                    Block(box - corner - apart - dash, bar, dash, line);
+                }
+                else if (_drawing == IconDrawing.EyeOff)
+                {
+                    // Part of a circle, as thick as a line inside its edge. Angles go clockwise from the right.
+                    void Arc(double centerX, double centerY, double far, double begin, double end) => Layer(() =>
+                    {
+                        Point On(double turn, double r) => At(centerX * unit + r * Math.Cos(turn * Math.PI / 180), centerY * unit + r * Math.Sin(turn * Math.PI / 180));
+                        Figure([.. Enumerable.Range(0, 73).Select(i => On(begin + (end - begin) * i / 72, far * unit)), .. Enumerable.Range(0, 73).Select(i => On(end + (begin - end) * i / 72, far * unit - line))]);
+                    });
+                    double lid = Math.Asin(0.8) * 180 / Math.PI;
+                    Arc(8, 14, 10, 270 - lid, 270 + lid);
+                    Arc(8, 2, 10, 90, 90 + lid);
+                    Arc(8, 8, 4, 90, 365);
+                    Layer(() => Figure([.. Enumerable.Range(0, 36).Select(i => i * Math.PI / 18).Select(turn => At((8 + Math.Cos(turn)) * unit, (8 + Math.Sin(turn)) * unit))]));
+                    // The sign for no. Its line ends inside the ring.
+                    Arc(12.5, 12.5, 3.5, 0, 360);
+                    double root = Math.Sqrt(0.5) * line / 2, reach = 3 * Math.Sqrt(0.5) * unit, middle = 12.5 * unit;
+                    Layer(() => Figure(At(middle - reach + root, middle - reach - root), At(middle + reach + root, middle + reach - root), At(middle + reach - root, middle + reach + root), At(middle - reach - root, middle - reach + root)));
+                }
+                else if (_drawing == IconDrawing.MoveArrows)
+                {
+                    // One arrow, turned three times around the middle of its shaft.
+                    int shaft = Whole(7), far = 2 * shaft + line, foot = Whole(5);
+                    double root = Math.Sqrt(0.5) * line, arm = 2.8 * unit;
+                    foreach (var turn in new Func<double, double, Point>[] { (a, b) => At(a, b), (a, b) => At(a, far - b), (a, b) => At(b, a), (a, b) => At(far - b, a) })
+                    {
+                        double middle = far / 2.0;
+                        Layer(() => Figure(turn(middle, 0), turn(middle + arm, arm), turn(middle + arm - root, arm + root), turn(middle, 2 * root), turn(middle - arm + root, arm + root), turn(middle - arm, arm)));
+                        Layer(() => Figure(turn(shaft, line), turn(shaft + line, line), turn(shaft + line, foot), turn(shaft, foot)));
+                    }
+                }
+                else if (_drawing == IconDrawing.ResizeArrow)
+                {
+                    int near = Whole(2), tip = box - near, head = Whole(5);
+                    double half = Math.Sqrt(0.5) * line, inset = near + line / 2.0;
+                    Layer(() => Block(near, tip - line, head, line));
+                    Layer(() => Block(near, tip - head, line, head));
+                    Layer(() => Block(tip - head, near, head, line));
+                    Layer(() => Block(tip - line, near, line, head));
+                    Layer(() => Figure(At(inset, box - inset - half), At(box - inset - half, inset), At(box - inset, inset + half), At(inset + half, box - inset)));
+                }
+                else if (_drawing == IconDrawing.ZippedFolder && box < 16)
+                {
+                    // Too few pixels for a pull and a tab: they would fill, and the folder would be darker than the icons beside it.
+                    int edge = Whole(2), end = Whole(13), teeth = Whole(5.5);
+                    Block(edge, 0, end - edge + line, line);
+                    Block(edge, line, line, box - 2 * line);
+                    Block(end, line, line, box - 2 * line);
+                    Block(edge, box - line, end - edge + line, line);
+                    for (int n = 0; (n + 2) * line <= box - line; n++) Block(teeth + n % 2 * line, (n + 1) * line, line, line);
+                }
+                else if (_drawing == IconDrawing.ZippedFolder)
+                {
+                    int left2 = Whole(2), tab = Whole(12), right = Whole(15), hang = Whole(5), wall = tab + (right - tab - line) / 2, teeth = Whole(5), pull = Whole(4);
+                    Block(left2, 0, right - left2, line);
+                    Block(left2, line, line, box - 2 * line);
+                    Block(left2, box - line, wall + line - left2, line);
+                    // The folder's tab at its upper right, and the wall below it.
+                    Block(tab, line, line, hang - line);
+                    Block(right - line, line, line, hang - line);
+                    Block(tab, hang, right - tab, line);
+                    Block(wall, hang + line, line, box - hang - 2 * line);
+                    // The zipper: its pull, and teeth that take turns.
+                    int across = 2 * (teeth - pull) + 2 * line;
+                    Block(pull, line, line, hang - 2 * line);
+                    Block(pull + across - line, line, line, hang - 2 * line);
+                    Block(pull, hang - line, across, line);
+                    for (int n = 0; hang + (n + 1) * line <= box - line; n++) Block(teeth + n % 2 * line, hang + n * line, line, line);
+                }
+                else if (_drawing == IconDrawing.Strikethrough)
+                {
+                    int foot = Whole(14), stem = Whole(8), end = Whole(7), struck = Whole(9), mean = Whole(5);
+                    void Bowl(double from, double to, double head, double bottom, double begin, double finish) => Layer(() =>
+                    {
+                        double rx = (to - from) / 2, ry = (bottom - head) / 2;
+                        Point On(double turn, double thick) => At(from + rx + (rx - thick) * Math.Cos(turn * Math.PI / 180), head + ry + (ry - thick) * Math.Sin(turn * Math.PI / 180));
+                        Figure([.. Enumerable.Range(0, 73).Select(i => On(begin + (finish - begin) * i / 72, 0)), .. Enumerable.Range(0, 73).Select(i => On(finish + (begin - finish) * i / 72, line))]);
+                    });
+                    // The a: a hook over a bowl that hangs from the line. The b: a stem and a bowl.
+                    Bowl(Whole(1), end, mean, mean + 6 * unit, 205, 360);
+                    Bowl(0.6 * unit, end, struck, foot, 0, 360);
+                    Layer(() => Block(end - line, mean + Whole(2), line, foot - mean - Whole(2)));
+                    Bowl(stem, box, mean, foot, 0, 360);
+                    Layer(() => Block(stem, Whole(1), line, foot - Whole(1)));
+                    Layer(() => Block(0, struck, box, line));
+                }
+                else if (_drawing is IconDrawing.Groups or IconDrawing.GroupsEdit)
+                {
+                    // The edges of two notes behind a third, which has writing on it. For the pencil the note stops short at its lower right.
+                    bool edit = _drawing == IconDrawing.GroupsEdit;
+                    int near = Whole(7), head = Whole(5), foot = Whole(15), rest = foot - head;
+                    if (!edit)
+                    {
+                        Block(0, head, box, rest);
+                        Block(line, head + line, box - 2 * line, rest - 2 * line);
+                    }
+                    else
+                    {
+                        Block(0, head, box, line);
+                        Block(0, head + line, line, rest - line);
+                        Block(line, foot - line, near - line, line);
+                        Block(box - line, head + line, line, line);
+                    }
+                    Block(Whole(1), head - 2 * line, box - 2 * Whole(1), line);
+                    Block(Whole(3), head - 4 * line, box - 2 * Whole(3), line);
+                    int free = (rest - 4 * line) / 3;   // above, between and below the two lines of writing
+                    Block(Whole(3), head + line + free, edit ? Whole(5) : box - 2 * Whole(3), line);
+                    Block(Whole(3), foot - 2 * line - free, edit ? Whole(3) : Whole(6), line);
+                    if (edit)
+                    {
+                        into = others;
+                        double half = 1.35 * unit * Math.Sqrt(0.5);
+                        Point Pen(double across, double under, int side) => At(across * unit + side * half, under * unit + side * half);
+                        Figure(Pen(15, 8, -1), Pen(15, 8, 1), Pen(10.2, 12.8, 1), At(8.2 * unit, 14.8 * unit), Pen(10.2, 12.8, -1));
+                    }
+                }
+                else if (_drawing == IconDrawing.LineNumbers)
+                {
+                    // The numbers of the numbered list, a line down the page, and text of four lengths.
+                    int second = Whole(8), gutter = Whole(5), from = Whole(8);
+                    Figure(At(line, line), At(2 * line, line), At(2 * line, 5 * line), At(3 * line, 5 * line), At(3 * line, 6 * line), At(0, 6 * line),
+                        At(0, 5 * line), At(line, 5 * line), At(line, 3 * line), At(0, 3 * line), At(0, 2 * line), At(line, 2 * line));
+                    foreach (var (column, row, cells) in new[] { (0, 1, 2), (2, 2, 1), (1, 3, 1), (0, 4, 1), (0, 5, 3) }) Block(column * line, second + row * line, cells * line, line);
+                    Block(gutter, 0, line, box);
+                    foreach (var (under, shorter) in new[] { (2, 0), (5, 3), (10, 1), (13, 4) }) Block(from, Whole(under), box - from - (shorter == 0 ? 0 : Whole(shorter)), line);
+                }
+                else if (_drawing == IconDrawing.CopyLink)
+                {
+                    // The Copy glyph's two pages. The chain covers the lower part of the front one, and at 16 pixels or fewer there is none.
+                    bool chained = box > 16;
+                    // So many lines would be darker than the glyphs beside it if one and a half pixels became two.
+                    line = gap = Math.Max(1, (int)Math.Floor(unit + 0.49));
+                    int back = Whole(1), page = Whole(5), head = Whole(3), end = Whole(15), backFoot = Whole(13);
+                    int chain = box - Whole(10), deep = 2 * Whole(2.5) + line, chainTop = box - deep, stop = chained ? chainTop - gap : box, backEnd = chained ? Math.Min(page, chain - gap) : page;
+                    int wider = line > unit ? 1 : 0, fold = Whole(4) + wider;   // where a line is rounded up the folded corner would fill
+                    double slant = Math.Sqrt(2) * line, cut = 7.71 * unit - wider, corner = end - 3.29 * unit - wider;
+                    Figure(At(back, 0), At(cut, 0), At(cut + head, head), At(cut + head - slant, head), At(cut + line - slant, line), At(back + line, line),
+                        At(back + line, backFoot - line), At(backEnd, backFoot - line), At(backEnd, backFoot), At(back, backFoot));
+                    Figure(At(page, head), At(corner, head), At(end, head + end - corner), At(end, stop), At(end - line, stop), At(end - line, head + end - line - corner + slant),
+                        At(corner + line - slant, head + line), At(page + line, head + line), At(page + line, stop), At(page, stop));
+                    Layer(() => Block(end - fold, head + line, line, fold - line));
+                    Layer(() => Block(end - fold, head + fold - line, fold, line));
+                    if (!chained) Block(page + line, box - line, end - page - 2 * line, line);
+                    else
+                    {
+                        // Two links with round ends, open toward each other, and the bar that joins them.
+                        double round = deep / 2.0, middle = chainTop + round;
+                        int half = (box - chain - line) / 2;
+                        void Link(double edge, int way)
+                        {
+                            Point Bow(double turn, double far) => At(edge + way * (round - far * Math.Cos(turn)), middle + far * Math.Sin(turn));
+                            double Turn(int i) => (i / 12.0 - 1) * Math.PI / 2;
+                            Figure([At(edge + way * half, chainTop), .. Enumerable.Range(0, 25).Select(i => Bow(Turn(i), round)), At(edge + way * half, box), At(edge + way * half, box - line),
+                                .. Enumerable.Range(0, 25).Select(i => Bow(Turn(24 - i), round - line)), At(edge + way * half, chainTop + line)]);
+                        }
+                        Link(chain, 1);
+                        Link(box, -1);
+                        Block(chain + 2 * line, chainTop + (deep - line) / 2, box - chain - 4 * line, line);
+                    }
+                }
                 else if (_drawing == IconDrawing.MapBlocks)
                 {
                     int edge = Whole(1), foot = box - edge, wall = Whole(8), floor = Whole(7), inset = 2 * line;
@@ -352,13 +557,14 @@ namespace KillerFamily.Controls
             drawingContext.PushGuidelineSet(NoGuides);
 #endif
             drawingContext.DrawGeometry(ink, null, shape);
+            foreach (var layer in layers) drawingContext.DrawGeometry(ink, null, layer);
             if (_drawing == IconDrawing.RecordDot)
             {
                 // Where words are pale the ground is dark, so the red is a bright one. White on a dark hover color is pale too.
                 bool pale = Pale(TryFindResource("TextBrush")) || Pale(ink);
                 drawingContext.DrawGeometry(new SolidColorBrush(pale ? Color.FromRgb(0xFF, 0x3B, 0x30) : Color.FromRgb(0xD4, 0, 0)), null, tinted);
             }
-            else if (_drawing is IconDrawing.Spelling or IconDrawing.Plug) drawingContext.DrawGeometry(ink, null, tinted);
+            else if (_drawing is IconDrawing.Spelling or IconDrawing.Plug or IconDrawing.GroupsEdit) drawingContext.DrawGeometry(ink, null, tinted);
             else if (_drawing == IconDrawing.MapBlocks)
             {
                 drawingContext.PushOpacity(0.43);
@@ -375,6 +581,34 @@ namespace KillerFamily.Controls
 #if NET48 || WINDOWS
         private static readonly GuidelineSet NoGuides = (GuidelineSet)new GuidelineSet().GetAsFrozen();
 #endif
+    }
+
+    /// <summary>
+    /// A DrawnIcon that can be written in XAML: &lt;kit:DrawnIconHolder Drawing="EyeOff" Size="14"/&gt;. It has the color of the
+    /// text around it, and no margin or alignment of its own, so a style can give it the place of the glyphs beside it.
+    /// </summary>
+    public sealed class DrawnIconHolder : Decorator
+    {
+        public static readonly DependencyProperty DrawingProperty = DependencyProperty.Register(
+            nameof(Drawing), typeof(IconDrawing), typeof(DrawnIconHolder), new PropertyMetadata(IconDrawing.None, (on, _) => ((DrawnIconHolder)on).Fill()));
+
+        /// <summary>How wide and high the icon is, like a glyph's font size.</summary>
+        public static readonly DependencyProperty SizeProperty = DependencyProperty.Register(
+            nameof(Size), typeof(double), typeof(DrawnIconHolder), new PropertyMetadata(16.0, (on, _) => ((DrawnIconHolder)on).Fill()));
+
+        public IconDrawing Drawing
+        {
+            get => (IconDrawing)GetValue(DrawingProperty)!;
+            set => SetValue(DrawingProperty, value);
+        }
+
+        public double Size
+        {
+            get => (double)GetValue(SizeProperty)!;
+            set => SetValue(SizeProperty, value);
+        }
+
+        private void Fill() => Child = Drawing == IconDrawing.None ? null : new DrawnIcon(Drawing, Size);
     }
 
     /// <summary>

@@ -221,7 +221,7 @@ namespace KillerPDF.Shell
                     };
                     if (clicked?.Tag is PdfAttachmentInfo attachment)
                         attachmentActions.Add(("\uE74E", Loc("Str_Btn_Save"), null, () => SaveAttachmentCopy(attachment), false, true));
-                    attachmentActions.Add(("\uE8B7", Loc("Str_DocumentTools_EditAttachments"), null, EditAttachments, false, true));
+                    attachmentActions.Add(("\uE723", Loc("Str_DocumentTools_EditAttachments"), null, EditAttachments, false, true));
                     Strip([.. attachmentActions]);
                     break;
                 case SidebarPanel.Comments:

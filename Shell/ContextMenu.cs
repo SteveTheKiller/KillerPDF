@@ -15,6 +15,7 @@ using System.Windows.Shapes;
 using Microsoft.Win32;
 using KillerPDF.Services;
 using KillerFamily.Accessibility;
+using IconDrawing = KillerFamily.Controls.IconDrawing;
 
 namespace KillerPDF.Shell
 {
@@ -180,7 +181,7 @@ namespace KillerPDF.Shell
             if (hasTextSel) take.Add(new("\uE8C8", Loc("Str_Ctx_Copy"), "Ctrl:C", CopySelectedText, false, true));
             if (hasTextRange)
             {
-                take.Add(new("\uED1A", Loc("Str_Lbl_Redact"), null, ActiveViewer.MarkTextSelectionForRedaction, false, true));
+                take.Add(new("\uE73B", Loc("Str_Lbl_Redact"), null, ActiveViewer.MarkTextSelectionForRedaction, false, true) { Saved = "\uED1A" });
                 take.Add(new("\uE90A", Loc("Str_Annot_Comment"), null, CommentOnSelectedText, false, true));
                 marks.Add(new("\uE7E6", Loc("Str_Lbl_Highlight"), null, () => ActiveViewer.AnnotateTextSelectionExt(EditTool.Highlight), false, true));
                 marks.Add(new("\uE8DC", Loc("Str_Lbl_Underline"), null, () => ActiveViewer.AnnotateTextSelectionExt(EditTool.Underline), false, true));
@@ -217,7 +218,7 @@ namespace KillerPDF.Shell
                 [
                     new("\ue7c2", Loc("Str_Lbl_Rotate"), "R", () => OpenTransformWindow(page: pageIdx), false, true),
                     new("\ue790", Loc("Str_ColorCorrection"), "E", () => OpenTransformWindow(TransformWindowMode.ColorCorrection, pageIdx), false, true),
-                    new("\ue7ad", Loc("Str_Pages_FixOrientation"), "AltShift:O", FixPageOrientation, false, true),
+                    new("\ue8b4", Loc("Str_Pages_FixOrientation"), "AltShift:O", FixPageOrientation, false, true),
                 ],
                 [
                     new("\ue91b", Loc("Str_Pages_RasterizeRegion"), "AltShift:L", () => RasterizeRegion(pageIdx), false, true),
@@ -241,7 +242,7 @@ namespace KillerPDF.Shell
             CardTile[] turns =
             [
                 new(GlyphText(0xE7AD), Loc("Str_Ctx_RotateCCWShort"), "Ctrl:L", () => RotatePages_Click(-90, pageIdx), true, true),
-                new(GlyphText(0xE895), Loc("Str_Ctx_UpsideDown"), "CtrlShift:U", () => RotatePages_Click(180, pageIdx), false, true),
+                new(GlyphText(0xE895), Loc("Str_Ctx_UpsideDown"), "CtrlShift:U", () => RotatePages_Click(180, pageIdx), false, true) { Drawing = IconDrawing.UpsideDown },
                 new(GlyphText(0xE7AD), Loc("Str_Ctx_RotateCWShort"), "Ctrl:R", () => RotatePages_Click(90, pageIdx), false, true),
             ];
             CardTile[] clipboard =
@@ -261,14 +262,14 @@ namespace KillerPDF.Shell
                 new("\uE932", Loc("Str_Ctx_StampPages"), "S", () => OpenStampTool(pageIdx), false, true),
                 FlyoutTile("\uE8A1", Loc("Str_FieldPreset_Menu"), null, BuildFieldPresetMenu(pt, pageIdx)),
                 TileGridTile("\uE7C3", Loc("Str_Card_PageTools"), pageTools),
-                FlyoutTile("\uE7C4", Loc("Str_TT_ComparePDFs"), "AltShift:V", BuildComparisonContextItem()),
+                FlyoutTile("\uE89A", Loc("Str_TT_ComparePDFs"), "AltShift:V", BuildComparisonContextItem()) with { Saved = "\uE7C4" },
             ];
             // Spares in the Hidden drawer: the Page tools rows as tiles of their own, plus Add Blank Page.
             CardTile[] spares =
             [
                 Spare("transform", new("\uE7C2", Loc("Str_Tf_Suffix"), "R", () => OpenTransformWindow(page: pageIdx), false, true)),
                 Spare("color", new("\uE790", Loc("Str_ColorCorrection"), "E", () => OpenTransformWindow(TransformWindowMode.ColorCorrection, pageIdx), false, true)),
-                Spare("fixorientation", new("\uE7AD", Loc("Str_Pages_FixOrientation"), "AltShift:O", FixPageOrientation, false, true)),
+                Spare("fixorientation", new("\uE8B4", Loc("Str_Pages_FixOrientation"), "AltShift:O", FixPageOrientation, false, true)),
                 Spare("rasterize", new("\uE91B", Loc("Str_Pages_RasterizeRegion"), null, () => RasterizeRegion(pageIdx), false, true)),
                 Spare("extractimage", new("\uEB9F", Loc("Str_ExtractImage_Menu"), null, () => ExtractImage(pageIdx), false, true)),
                 Spare("exporttable", new("\uE80A", Loc("Str_TableExport_Title"), null, () => ExportTable(pageIdx), false, true)),
@@ -306,7 +307,7 @@ namespace KillerPDF.Shell
             var book = new List<CardTile>();
             if (!string.IsNullOrEmpty(_selectedText)) book.Add(new("\uE8C8", Loc("Str_Ctx_Copy"), "Ctrl:C", CopySelectedText, false, true));
             book.Add(new("\uE8B3", Loc("Str_Ctx_SelectAll"), "Ctrl:A", SelectAllInView, false, true));
-            book.Add(new("\uE8AB", Loc("Str_NativePdf_Convert"), null, ConvertNativeDocumentToPdf, false, true));
+            book.Add(new("\uEA90", Loc("Str_NativePdf_Convert"), null, ConvertNativeDocumentToPdf, false, true));
             var bookStrip = TileGroups(_ctxMenu, book, ViewTiles());
             _ctxMenu.Items.Add(CardSlot(bookStrip, new Thickness(0)));
             FocusFirstActionFromKeyboard(_ctxMenu, bookStrip);
@@ -1053,14 +1054,14 @@ namespace KillerPDF.Shell
             CardTile[] pages =
             [
                 new("\uE7C3", Loc("Str_Ctx_AddBlankPage"), "AltShift:A", AddBlankPageAtEnd, false, true),
-                new("\uE710", Loc("Str_Lbl_Merge"), "AltShift:B", () => Merge_Click(this, new RoutedEventArgs()), false, true),
+                new("\uEA3C", Loc("Str_Lbl_Merge"), "AltShift:B", () => Merge_Click(this, new RoutedEventArgs()), false, true) { Saved = "\uE710" },
                 new("\uE932", Loc("Str_Ctx_StampPages"), "S", () => OpenStampTool(), false, true),
             ];
             CardTile[] fixes =
             [
-                new("\uE7AD", Loc("Str_Pages_FixOrientation"), "AltShift:O", FixPageOrientation, false, true),
+                new("\uE8B4", Loc("Str_Pages_FixOrientation"), "AltShift:O", FixPageOrientation, false, true) { Saved = "\uE7AD" },
                 new("\uE809", Loc("Str_Pages_Straighten"), "AltShift:S", StraightenScannedPages, false, true),
-                FlyoutTile("\uE7C4", Loc("Str_TT_ComparePDFs"), "AltShift:V", BuildComparisonContextItem()),
+                FlyoutTile("\uE89A", Loc("Str_TT_ComparePDFs"), "AltShift:V", BuildComparisonContextItem()) with { Saved = "\uE7C4" },
             ];
             // Nine tiles, three full rows: Paste always holds its spot (dimmed with nothing to paste), Full Screen
             // lives in the footer, and Book layout sits on the nav row beside zoom.
@@ -1068,7 +1069,7 @@ namespace KillerPDF.Shell
             CardTile[] spares =
             [
                 Spare("reverse", new("\uE8CB", Loc("Str_Pages_Reverse"), "AltShift:R", ReversePageOrder, false, true)),
-                Spare("dividespreads", new("\uE89F", Loc("Str_Pages_DivideSpreads"), "AltShift:D", DivideSpreads, false, true)),
+                Spare("dividespreads", new("\uEA3D", Loc("Str_Pages_DivideSpreads"), "AltShift:D", DivideSpreads, false, true)),
                 Spare("transform", new("\uE7C2", Loc("Str_Tf_Suffix"), "R", () => OpenTransformWindow(), false, true)),
                 Spare("color", new("\uE790", Loc("Str_ColorCorrection"), "E", () => OpenTransformWindow(TransformWindowMode.ColorCorrection), false, true)),
             ];

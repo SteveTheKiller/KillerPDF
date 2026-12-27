@@ -6,6 +6,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using IconDrawing = KillerFamily.Controls.IconDrawing;
 
 namespace KillerPDF.Shell
 {
@@ -29,7 +30,7 @@ namespace KillerPDF.Shell
             CardTile[] pageRow =
             [
                 new("\uE8C8", Loc("Str_Ctx_DuplicatePage"), null, () => DuplicatePage(page), false, true),
-                new("\uE8B1", Loc("Str_Ctx_ExtractPages"), "AltShift:X", () => Split_Click(this, new RoutedEventArgs()), false, true),
+                new("\uF572", Loc("Str_Ctx_ExtractPages"), "AltShift:X", () => Split_Click(this, new RoutedEventArgs()), false, true) { Saved = "\uE8B1" },
                 new("\uE7C3", Loc("Str_Ctx_InsertBlank"), null, () => InsertBlankPage(page), false, true),
             ];
             // Rotation is a row of the same tiles (the outline buttons stuck out, Steve 2026-11-14), and it comes first,
@@ -37,7 +38,7 @@ namespace KillerPDF.Shell
             CardTile[] turnRow =
             [
                 new(GlyphText(0xE7AD), Loc("Str_Ctx_RotateCCWShort"), "Ctrl:L", () => RotatePages_Click(-90), true, true),
-                new(GlyphText(0xE895), Loc("Str_Ctx_UpsideDown"), "CtrlShift:U", () => RotatePages_Click(180), false, true),
+                new(GlyphText(0xE895), Loc("Str_Ctx_UpsideDown"), "CtrlShift:U", () => RotatePages_Click(180), false, true) { Drawing = IconDrawing.UpsideDown },
                 new(GlyphText(0xE7AD), Loc("Str_Ctx_RotateCWShort"), "Ctrl:R", () => RotatePages_Click(90), false, true),
             ];
 
@@ -57,9 +58,9 @@ namespace KillerPDF.Shell
 
             // #436: with two or more pages selected these act on the selection, otherwise on the whole document.
             var cleanUp = MakeMenuItem(Loc("Str_Card_CleanUp"), (_, _) => { });
-            cleanUp.Items.Add(MakeMenuItem(Loc("Str_Pages_FixOrientation"), (_, _) => FixPageOrientation(), GestureFor("AltShift:O"), "\uE7AD"));
+            cleanUp.Items.Add(MakeMenuItem(Loc("Str_Pages_FixOrientation"), (_, _) => FixPageOrientation(), GestureFor("AltShift:O"), "\uE8B4"));
             cleanUp.Items.Add(MakeMenuItem(Loc("Str_Pages_Straighten"), (_, _) => StraightenScannedPages(), glyph: "\uE809"));
-            cleanUp.Items.Add(MakeMenuItem(Loc("Str_Pages_DivideSpreads"), (_, _) => DivideSpreads(), glyph: "\uE89F"));
+            cleanUp.Items.Add(MakeMenuItem(Loc("Str_Pages_DivideSpreads"), (_, _) => DivideSpreads(), glyph: "\uEA3D"));
 
             var fromPage = MakeMenuItem(Loc("Str_Card_FromPage"), (_, _) => { });
             fromPage.Items.Add(MakeMenuItem(Loc("Str_Pages_RasterizeRegion"), (_, _) => RasterizeRegion(page), glyph: "\uE91B"));
@@ -75,7 +76,7 @@ namespace KillerPDF.Shell
             // The three submenus are tiles with a chevron; each opens its rows beside it.
             CardTile[] groupRow =
             [
-                FlyoutTile("\uE771", Loc("Str_Card_CleanUp"), null, cleanUp),
+                FlyoutTile("\uEA99", Loc("Str_Card_CleanUp"), null, cleanUp) with { Saved = "\uE771" },
                 FlyoutTile("\uE8B9", Loc("Str_Card_FromPage"), null, fromPage),
                 // Not the Move row's old arrows: those are the Transform tile's, two tiles up.
                 FlyoutTile("\uE8AB", Loc("Str_Card_Move"), null, move),
@@ -83,9 +84,9 @@ namespace KillerPDF.Shell
             // Spares in the Hidden drawer: the submenus' rows as tiles of their own, plus Add Blank Page and Compare.
             CardTile[] spares =
             [
-                Spare("fixorientation", new("\uE7AD", Loc("Str_Pages_FixOrientation"), "AltShift:O", FixPageOrientation, false, true)),
+                Spare("fixorientation", new("\uE8B4", Loc("Str_Pages_FixOrientation"), "AltShift:O", FixPageOrientation, false, true)),
                 Spare("straighten", new("\uE809", Loc("Str_Pages_Straighten"), "AltShift:S", StraightenScannedPages, false, true)),
-                Spare("dividespreads", new("\uE89F", Loc("Str_Pages_DivideSpreads"), "AltShift:D", DivideSpreads, false, true)),
+                Spare("dividespreads", new("\uEA3D", Loc("Str_Pages_DivideSpreads"), "AltShift:D", DivideSpreads, false, true)),
                 Spare("rasterize", new("\uE91B", Loc("Str_Pages_RasterizeRegion"), null, () => RasterizeRegion(page), false, true)),
                 Spare("extractimage", new("\uEB9F", Loc("Str_ExtractImage_Menu"), null, () => ExtractImage(page), false, true)),
                 Spare("exporttable", new("\uE80A", Loc("Str_TableExport_Title"), null, () => ExportTable(page), false, true)),
@@ -94,7 +95,7 @@ namespace KillerPDF.Shell
                 Spare("movedown", new("\uE74B", Loc("Str_Lbl_MoveDown"), null, () => MoveDown_Click(this, new RoutedEventArgs()), false, true)),
                 Spare("reverse", new("\uE8CB", Loc("Str_Pages_Reverse"), "AltShift:R", ReversePageOrder, false, true)),
                 Spare("addblank", new("\uE7C3", Loc("Str_Ctx_AddBlankPage"), "AltShift:A", AddBlankPageAtEnd, false, true)),
-                Spare("compare", FlyoutTile("\uE7C4", Loc("Str_TT_ComparePDFs"), "AltShift:V", BuildComparisonContextItem())),
+                Spare("compare", FlyoutTile("\uE89A", Loc("Str_TT_ComparePDFs"), "AltShift:V", BuildComparisonContextItem())),
             ];
             // One customizable grid (KillerUI CardEdit): Duplicate, Extract and Insert Blank Page After always show,
             // every other tile starts on the card in five full rows, the turns first, and the spares start in the drawer.
@@ -204,11 +205,15 @@ namespace KillerPDF.Shell
             /// <summary>A spare tile's stable name: it starts in the Hidden drawer, is never locked, and its glyph may
             /// repeat one already on the card.</summary>
             public string? Id { get; init; }
+            /// <summary>Set when the tile's icon changed: the glyph it had in 2.0.1, which is the name a customized card
+            /// saved it under. The card goes on saving it as that, so it keeps its place and stays hidden if it was, and
+            /// the card's lists of locked and hidden tiles name it that way too.</summary>
+            public string? Saved { get; init; }
         }
 
         // A spare tile for a customizable card: an action that has its home elsewhere and starts in the Hidden drawer,
         // for anyone who wants it on the card.
-        private static CardTile Spare(string id, CardTile tile) => tile with { Id = "spare." + id };
+        private static CardTile Spare(string id, CardTile tile) => tile with { Id = SparePrefix + id };
 
         // A tile that opens the rows of a submenu built for a menu row (Compare, Fillable Field Preset, Clean up...).
         private static CardTile FlyoutTile(string glyph, string caption, string? gesture, MenuItem rows)
@@ -228,7 +233,8 @@ namespace KillerPDF.Shell
         // A big card the user can customize (KillerUI CardEdit, Steve 2026-11-19): a pencil in its corner hides and
         // shows tiles; the locked glyphs are the card's everyday actions and always show, and the hidden-by-default glyphs
         // start in the Hidden column (Reset returns there). Saved per card in settings.
-        // Spare tiles (Spare) start there too and are never locked.
+        // Spare tiles (Spare) start there too and are never locked. A tile is known by its glyph, or by CardTile.Saved.
+        private const string SparePrefix = "spare.";
         private FrameworkElement EditableTileGroups(ContextMenu menu, string card, string[] locked, string[] hiddenByDefault, params IEnumerable<CardTile>[] groups)
             => KillerFamily.Controls.CardBuilder.TileGroups(menu, Loc("Str_Card_Actions"), groups.Select(g => g.Select(KitTile)), CardEditFor(card, locked, hiddenByDefault));
 
@@ -236,8 +242,8 @@ namespace KillerPDF.Shell
             => new(() => App.GetSetting($"Card.{card}.Hidden"), value => App.SetSetting($"Card.{card}.Hidden", value ?? ""))
             {
                 Key = card,
-                Locked = t => t.Id is null && locked.Contains(t.Glyph),
-                DefaultHidden = t => t.Id is not null || hiddenByDefault.Contains(t.Glyph),
+                Locked = t => locked.Contains(t.Id ?? t.Glyph),
+                DefaultHidden = t => t.Id?.StartsWith(SparePrefix, StringComparison.Ordinal) == true || hiddenByDefault.Contains(t.Id ?? t.Glyph),
                 EditTip = Loc("Str_Card_Edit"),
                 DoneTip = Loc("Str_Card_EditDone"),
                 ResetTip = Loc("Str_Card_EditReset"),
@@ -261,7 +267,7 @@ namespace KillerPDF.Shell
                 Checked = t.Checked,
                 KeepsOpen = t.KeepsOpen,
                 Drawing = t.Drawing,
-                Id = t.Id,
+                Id = t.Id ?? t.Saved,
             };
         }
 

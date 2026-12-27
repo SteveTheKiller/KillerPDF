@@ -19,7 +19,7 @@ public sealed class PageMenuOrientationTests
         Assert.True(build >= 0 && end > build);
         string pageMenu = pageMenuFile[build..end];
         // On the page menu it sits in the Page tile's grid with the other page tools.
-        Assert.Contains("new(\"\\uE7AD\", Loc(\"Str_Pages_FixOrientation\"), \"AltShift:O\", FixPageOrientation", pageMenu, StringComparison.Ordinal);
+        Assert.Contains("new(\"\\uE8B4\", Loc(\"Str_Pages_FixOrientation\"), \"AltShift:O\", FixPageOrientation", pageMenu, StringComparison.Ordinal);
 
         // The page menu, the empty-area menu and the thumbnail card each offer it once, and the page and thumbnail
         // cards also keep a spare tile for it in their Hidden drawers.

@@ -100,11 +100,13 @@ public sealed class MenuIconConsistencyTests
             ("overflow", [OverflowGlyph("MiExtract")]));
 
     [Fact]
-    public void InsertPagesOnTheCardShowsTheToolbarMergeGlyph()
-        // Insert Pages (#529) took the Merge tile's place and still merges, at the page you pick.
-        => AllShow(Only(Toolbar, "\"Str_Lbl_Merge\""), "Merge",
-            ("page card", Glyphs(PageCard, "Loc(\"Str_Ctx_InsertPages\")")),
-            ("overflow", [OverflowGlyph("MiMerge")]));
+    public void MergeHasOneIconAndInsertPagesHasAnother()
+    {
+        // Merge joins whole PDFs at the end; Insert Pages (#529) adds pages where you clicked, so it has the plus.
+        string merge = Only(Toolbar, "\"Str_Lbl_Merge\"");
+        AllShow(merge, "Merge", ("sidebar menu", Glyphs(PageMenu, "Loc(\"Str_Lbl_Merge\")")), ("overflow", [OverflowGlyph("MiMerge")]));
+        Assert.NotEqual(merge, Only(PageCard, "Loc(\"Str_Ctx_InsertPages\")"));
+    }
 
     [Fact]
     public void InsertBlankPageOnTheCardShowsTheBlankPageGlyph()

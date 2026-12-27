@@ -41,7 +41,7 @@ namespace KillerPDF.Shell
             CardTile[] turns =
             [
                 new("\uE7AD", Loc("Str_Ctx_RotateCCWShort"), null, () => EditPicture(picture, placed, p => PictureTurn.Turn(p, 270)), true, canEdit),
-                new("\uE895", Loc("Str_Ctx_UpsideDown"), null, () => EditPicture(picture, placed, p => PictureTurn.Turn(p, 180)), false, canEdit),
+                new("\uE895", Loc("Str_Ctx_UpsideDown"), null, () => EditPicture(picture, placed, p => PictureTurn.Turn(p, 180)), false, canEdit) { Drawing = IconDrawing.UpsideDown },
                 new("\uE7AD", Loc("Str_Ctx_RotateCWShort"), null, () => EditPicture(picture, placed, p => PictureTurn.Turn(p, 90)), false, canEdit),
             ];
             CardTile[] changes =

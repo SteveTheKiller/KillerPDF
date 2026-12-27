@@ -15,15 +15,15 @@ internal static class CommandLauncher
         ["Str_Production_Manual"] = 0xE8CB,
         ["Str_Production_Poster"] = 0xE740,
         ["Str_Production_Bates"] = 0xE8EF,
-        // Form data: export and import are the family's upload and download arrows, which read apart at a glance.
-        ["Str_Exchange_ExportForms"] = 0xE898,
-        ["Str_Exchange_ImportForms"] = 0xE896,
+        // Form data: export and import are the family's own two icons, so neither looks like an upload or a download.
+        ["Str_Exchange_ExportForms"] = 0xEDE1,
+        ["Str_Exchange_ImportForms"] = 0xE8B5,
         ["Str_FormTools_Recognize"] = 0xE721,
         ["Str_FormTools_ConvertXfa"] = 0xE8AB,
         ["Str_FormTools_Flatten"] = 0xE81E,
         // Bookmark data
-        ["Str_Exchange_ExportBookmarks"] = 0xE898,
-        ["Str_Exchange_ImportBookmarks"] = 0xE896,
+        ["Str_Exchange_ExportBookmarks"] = 0xEDE1,
+        ["Str_Exchange_ImportBookmarks"] = 0xE8B5,
         // Preflight and its repairs. Preflight shows a report, so it has the report icon.
         ["Str_DocumentTools_Preflight"] = ReportGlyph,
         ["Str_DocumentTools_PreflightProfile"] = 0xE8E5,

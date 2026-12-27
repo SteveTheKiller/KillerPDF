@@ -75,8 +75,8 @@ namespace KillerPDF.Controls
         {
             if (Host is not { } host) return;
             string value = FormFieldValueText(field, element);
-            var copyName = new ViewerCardTile(GlyphText(0xE8EC), Loc("Str_Ctx_CopyFieldName"), null,
-                () => CopyFieldText(field.FieldName), true);
+            var copyName = new ViewerCardTile(GlyphText(0xE8C8), Loc("Str_Ctx_CopyFieldName"), null,
+                () => CopyFieldText(field.FieldName), true) { SavedGlyph = GlyphText(0xE8EC) };
             var copyValue = new ViewerCardTile(GlyphText(0xE8C8), Loc("Str_Ctx_CopyValue"), null,
                 () => CopyFieldText(value), value.Length > 0);
             var clear = new ViewerCardTile(GlyphText(0xE894), Loc("Str_Ctx_ClearValue"), null,

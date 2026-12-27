@@ -78,11 +78,12 @@ internal sealed class CertificateCatalogDialog : Window
         _empty = DialogParts.EmptyHint("Str_CertCatalog_Empty");
 
         // List actions are icons in the list's header, named in their tooltips; each keeps its automation id.
-        _import = ListAction("Str_CertCatalog_Import", 0xE896, "CertificateCatalogImport");
+        _import = ListAction("Str_CertCatalog_Import", 0xE8B5, "CertificateCatalogImport");
         _import.Click += async (_, _) => await ImportAsync();
         _trust = ListAction("Str_CertCatalog_Trust", 0xEA18, "CertificateCatalogTrust");
         _trust.Click += async (_, _) => await SetTrustAsync(true);
         _untrust = ListAction("Str_CertCatalog_Untrust", 0xEA18, "CertificateCatalogUntrust");
+        _untrust.Content = new KillerFamily.Controls.DrawnIcon(KillerFamily.Controls.IconDrawing.ShieldOff, 14);   // Trust's shield, crossed out
         _untrust.Click += async (_, _) => await SetTrustAsync(false);
         _remove = ListAction("Str_Protect_Remove", 0xE74D, "CertificateCatalogRemove");
         _remove.Click += async (_, _) => await RemoveAsync();

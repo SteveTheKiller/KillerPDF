@@ -69,7 +69,7 @@ internal sealed class MeasurementReportDialog : Window
                     "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         });
-        Button csv = DialogParts.IconAction("Str_MeasureReport_SaveCsv", 0xE898,
+        Button csv = DialogParts.IconAction("Str_MeasureReport_SaveCsv", 0xEDE1,
             (_, _) => Save("csv", "CSV|*.csv", () => PdfMeasurementReport.ToCsv(_results)));
         Button json = DialogParts.IconAction("Str_MeasureReport_SaveJson", 0xE74E,
             (_, _) => Save("json", "JSON|*.json", () => PdfMeasurementReport.ToJson(_results)));

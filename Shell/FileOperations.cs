@@ -1395,7 +1395,7 @@ namespace KillerPDF.Shell
                     => (glyph, caption, gesture, act, false, true);
                 var zip = (Tile(Short("Str_Menu_CompressZip"), "AltShift:C", () => CompressToZip_Click(this, new RoutedEventArgs()), ""));
                 var images = (Tile(Short("Str_Menu_ExportImages"), "AltShift:E", () => ExportImages_Click(this, new RoutedEventArgs()), ""));   // #132
-                var document = (Tile(Short("Str_Menu_ExportDocument"), "CtrlShift:E", () => ExportDocument_Click(this, new RoutedEventArgs()), ""));
+                var document = (Tile(Short("Str_Menu_ExportDocument"), "CtrlShift:E", () => ExportDocument_Click(this, new RoutedEventArgs()), "\uEDE1"));   // its old glyph: ""));
                 // #149: visible always (discoverability, the PDF Viewer Plus way), enabled only when the
                 // open file actually had a password/encryption. A regular save keeps the encryption,
                 // so this is the one command that takes it off.

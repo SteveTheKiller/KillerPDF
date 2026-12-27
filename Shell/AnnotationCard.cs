@@ -96,7 +96,7 @@ namespace KillerPDF.Shell
         private List<CardTile> MarkCardTopRow(PageAnnotation hit, bool multi)
         {
             CardTile copy = new("\uE8C8", Loc("Str_Ctx_Copy"), "Ctrl:C", CopySelectedAnnotations, false, true);
-            CardTile duplicate = new("\uE710", Loc("Str_Ctx_Duplicate"), null, () => DuplicateSelectedAnnotations(hit.PageIndex), false, true);
+            CardTile duplicate = new("\uF413", Loc("Str_Ctx_Duplicate"), null, () => DuplicateSelectedAnnotations(hit.PageIndex), false, true);
             if (!multi && CanEditAnnotation(hit))
                 return [new("\uE70F", Loc("Str_Ctx_Edit"), null, () => EditAnnotation(hit), false, true), duplicate, copy];
             if (multi) return [duplicate, copy, PasteTile(hit)];
@@ -104,7 +104,7 @@ namespace KillerPDF.Shell
             {
                 // A highlight or cover belongs to the text under it, so a second copy on top of it says nothing new.
                 CoverAnnotation or HighlightAnnotation { IsShape: false } => [copy, PasteTile(hit)],
-                MeasurementAnnotation m => [new("\uE8EF", Loc("Str_Ctx_CopyValue"), null, () => CopyMeasurementValue(m), false, true), copy, PasteTile(hit)],
+                MeasurementAnnotation m => [new("\uE8C8", Loc("Str_Ctx_CopyValue"), null, () => CopyMeasurementValue(m), false, true), copy, PasteTile(hit)],
                 _ => [duplicate, copy, PasteTile(hit)],
             };
         }
@@ -169,7 +169,7 @@ namespace KillerPDF.Shell
                     Tile(0xF0E2, "Str_Arrange_SameSize", Services.AnnotationArrange.Action.SameSize),
                 ],
                 [
-                    Tile(0xE8AC, "Str_Arrange_FitWidth", Services.AnnotationArrange.Action.FitWidth),
+                    Tile(0xE8AC, "Str_Arrange_FitWidth", Services.AnnotationArrange.Action.FitWidth) with { Drawing = IconDrawing.FitWidth },
                     Tile(0xEE40, "Str_Arrange_FitHeight", Services.AnnotationArrange.Action.FitHeight),
                     Tile(0xE9A6, "Str_Arrange_FitSize", Services.AnnotationArrange.Action.FitSize),
                 ],

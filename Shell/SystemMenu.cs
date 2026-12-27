@@ -196,8 +196,8 @@ namespace KillerPDF.Shell
         /// tile that does not apply stays in its spot, dimmed, as Windows grays it: no Restore for a normal window,
         /// no Maximize, Move or Size for a maximized one. Every codepoint was verified present in segmdl2.ttf by
         /// RENDERING it. E921/E922/E923 are the caption buttons' own glyphs, so the card and the caption agree; E7C2
-        /// is the four-way move arrow, E743 a window with its corner grip (E740, the diagonal arrow, is the apps'
-        /// full screen glyph), E8BB the caption's Close.
+        /// is the four-way move arrow, which the kit draws because Windows 10 may not have it. For Size the kit draws an arrow
+        /// from corner to corner, since E743, which still names the tile, doesn't say resize. E8BB is the caption's Close.
         /// </summary>
         internal static List<List<KillerFamily.Controls.CardTile>> SystemMenuTiles(bool maximized, Func<string, string, string> text, Action<int> send)
         {
@@ -211,8 +211,8 @@ namespace KillerPDF.Shell
                     Tile("Str_Sys_Restore",  "Restore",  SC_RESTORE,  0xE923, maximized),
                 ],
                 [
-                    Tile("Str_Sys_Move",  "Move",  SC_MOVE,  0xE7C2, !maximized),
-                    Tile("Str_Sys_Size",  "Size",  SC_SIZE,  0xE743, !maximized),
+                    Tile("Str_Sys_Move",  "Move",  SC_MOVE,  0xE7C2, !maximized) with { Drawing = KillerFamily.Controls.IconDrawing.MoveArrows },
+                    Tile("Str_Sys_Size",  "Size",  SC_SIZE,  0xE743, !maximized) with { Drawing = KillerFamily.Controls.IconDrawing.ResizeArrow },
                 ],
                 [
                     Tile("Str_Sys_Close", "Close", SC_CLOSE, 0xE8BB, true, "Alt+F4"),

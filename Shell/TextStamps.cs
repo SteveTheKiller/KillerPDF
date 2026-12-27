@@ -158,7 +158,7 @@ namespace KillerPDF.Shell
 
             var grid = new Grid();
             grid.Children.Add(tile);
-            grid.Children.Add(TileAction(char.ConvertFromUtf32(0xE711), Loc("Str_Ctx_BmDelete") + ": " + template.Name, "DeleteTextStamp_" + template.Id, 2,
+            grid.Children.Add(TileAction(char.ConvertFromUtf32(0xE74D), Loc("Str_Ctx_BmDelete") + ": " + template.Name, "DeleteTextStamp_" + template.Id, 2,
                 "DangerRed", () =>
                 {
                     _textStampStore.Library.Templates.Remove(template);

@@ -44,8 +44,8 @@ internal sealed class DataMergeDialog : Window
             Icon("Str_Merge_AddImage", 0xEB9F, () => AddImage()),
             Icon("Str_Redact_Properties", 0xE713, EditSelected),
             Icon("Str_Portfolio_Remove", 0xE711, RemoveSelected),
-            Icon("Str_Merge_LoadProfile", 0xE896, ImportProfile),
-            Icon("Str_Merge_SaveProfile", 0xE898, ExportProfile));
+            Icon("Str_Merge_LoadProfile", 0xE8B5, ImportProfile),
+            Icon("Str_Merge_SaveProfile", 0xEDE1, ExportProfile));
         DockPanel.SetDock(header, Dock.Top); body.Children.Add(header);
         _flatten = UiKit.CheckBox(L("Str_FormTools_Flatten"));
         Button profileSettings = DialogParts.LabeledAction("Str_Merge_Profile", 0xE713, (_, _) => Safely(EditProfile));

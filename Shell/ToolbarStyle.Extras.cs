@@ -44,9 +44,11 @@ namespace KillerPDF.Shell
             [""] = "Str_Lbl_Flatten",
             [""] = "Str_Lbl_Ocr",
             [""] = "Str_Lbl_Print",
-            [""] = "Str_Lbl_Merge",
-            [""] = "Str_Lbl_Extract",
-            [""] = "Str_Lbl_Delete",
+            ["\uEA3C"] = "Str_Lbl_Merge", ["\uF572"] = "Str_Lbl_Extract", ["\uE74D"] = "Str_Lbl_Delete",
+            // Their old glyphs:
+            // [""] = "Str_Lbl_Merge",
+            // [""] = "Str_Lbl_Extract",
+            // [""] = "Str_Lbl_Delete",
             [""] = "Str_Lbl_MoveUp",
             [""] = "Str_Lbl_MoveDown",
             [""] = "Str_Lbl_Select",
@@ -71,7 +73,7 @@ namespace KillerPDF.Shell
             [""] = "Str_Lbl_Stamp",     // page-number / watermark stamp tool
             [""] = "Str_Lbl_Shape",   // Shapes tool (rect / ellipse / polygon)
             ["\uED5E"] = "Str_Lbl_Measure",
-            ["\uED1A"] = "Str_Lbl_Redact",
+            ["\uE73B"] = "Str_Lbl_Redact",
             ["\uE790"] = "Str_ColorCorrection",
             [""] = "Str_Ctx_Redo",
         };
@@ -200,6 +202,16 @@ namespace KillerPDF.Shell
                 }
                 return documents;
             }
+            if (glyph == TurnOverGlyph)
+            {
+                var turned = new KillerFamily.Controls.DrawnIcon(KillerFamily.Controls.IconDrawing.UpsideDown, glyphSize)
+                    { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                turned.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding(nameof(Button.Foreground))
+                {
+                    RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(Button), 1)
+                });
+                return turned;
+            }
             if (glyph != TransformGlyph)
             {
                 bool turnLeft = glyph == TurnLeftGlyph;
@@ -278,7 +290,7 @@ namespace KillerPDF.Shell
         partial void AddToolbarMenuTiles(List<KillerFamily.Controls.CardTile> tiles)
         {
             tiles.Add(KitTile(new CardTile("\uE771", Loc("Str_Toolbar_Customize"), null, OpenCustomizeToolbar, false, true)));
-            tiles.Add(KitTile(new CardTile("\uE73F", Loc("Str_Toolbar_Hide"), "Alt:M", ToggleToolbarHidden, false, true)));
+            tiles.Add(KitTile(new CardTile("\uE73F", Loc("Str_Toolbar_Hide"), "Alt:M", ToggleToolbarHidden, false, true) { Drawing = KillerFamily.Controls.IconDrawing.HideBar }));
             tiles.Add(KitTile(new CardTile(ToolMenuFloating ? "\uE737" : "\uE8A7",
                 Loc(ToolMenuFloating ? "Str_ToolMenu_Docked" : "Str_ToolMenu_Floating"), "Alt:B", ToggleToolMenuFloating, false, true)));
         }

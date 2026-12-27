@@ -549,7 +549,7 @@ namespace KillerPDF.Shell
                 string Short(string key) => Loc(key).TrimEnd('.', '\u2026');
                 // Each command keeps the icon its row had. Make Searchable PDF had the Region magnifier, so it now
                 // shows a document; its old glyph is kept in the comment below because it cannot be edited out.
-                string regionGlyph = ((""));
+                string regionGlyph = "\uEF20";   // its old glyph: ((""));
                 // Make Searchable PDF's old row glyph:""));
                 string scanGlyph = ((""));
                 string textGlyph = ((""));

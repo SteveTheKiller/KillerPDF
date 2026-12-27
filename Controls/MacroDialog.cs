@@ -75,8 +75,8 @@ internal sealed class MacroDialog : Window
         // List actions are icons beside the list they act on, named in their tooltips (and to screen readers).
         Button create = IconAction("Str_Lbl_New", 0xE710, (sender, _) => ShowStarterMenu((Button)sender));
         Button duplicate = IconAction("Str_Macro_Duplicate", 0xE8C8, (_, _) => Duplicate());
-        Button import = IconAction("Str_Exchange_Import", 0xE896, (_, _) => Import());
-        Button export = IconAction("Str_ExportImg_Export", 0xE898, (_, _) => Export());
+        Button import = IconAction("Str_Exchange_Import", 0xE8B5, (_, _) => Import());
+        Button export = IconAction("Str_ExportImg_Export", 0xEDE1, (_, _) => Export());
         Button delete = IconAction("Str_Ctx_BmDelete", 0xE74D, (_, _) => Delete());
         Button save = IconAction("Str_DocInfo_Save", 0xE74E, (_, _) => SaveCurrent());
         Button add = IconAction("Str_AutoBookmarks_Include", 0xE710, (_, _) => AddStep());

@@ -16,12 +16,19 @@ namespace KillerPDF.Shell
         // In front of a label key: the caption a button has room for, without the dots its menu shows. Loc reads it.
         private const char ButtonCaption = '~';
         private const string TurnLeftGlyph = "TurnLeft";
+        private const string TurnOverGlyph = "TurnOver";
 
         private static string MenuCommandCaption(string labelKey)
             => TileCaptions.ShortKeys.TryGetValue(labelKey, out string? shorter) ? Loc(shorter) : Loc(labelKey).TrimEnd('.', '…').TrimEnd();
 
-        // The icon font has one turn arrow, so the left turn is that one flipped, as in the menus.
-        private static string MenuCommandGlyph(MenuCommand command) => command.Id == "rotateleft" ? TurnLeftGlyph : command.Glyph;
+        // The icon font has one turn arrow, so the left turn is that one flipped, as in the menus. It has nothing for half a turn,
+        // so that one is drawn.
+        private static string MenuCommandGlyph(MenuCommand command) => command.Id switch
+        {
+            "rotateleft" => TurnLeftGlyph,
+            "upsidedown" => TurnOverGlyph,
+            _ => command.Glyph,
+        };
 
         private List<ToolbarChoice> ToolbarChoices() =>
         [

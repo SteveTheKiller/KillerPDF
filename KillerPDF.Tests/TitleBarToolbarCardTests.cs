@@ -131,7 +131,7 @@ public sealed class TitleBarToolbarCardTests
         Assert.Contains("SplitToolsKeys(tileButton);", card);
         Assert.Contains("caption.IsHyphenationEnabled = true;", card);
         Assert.Contains("FitHyphenatedCaptions(menu,", card);
-        Assert.Contains("new(\"\\uE73F\", Loc(\"Str_Toolbar_Hide\"), \"Alt:M\", ToggleToolbarHidden, false, true) { Checked = true }", card);
+        Assert.Contains("new(\"\\uE73F\", Loc(\"Str_Toolbar_Hide\"), \"Alt:M\", ToggleToolbarHidden, false, true) { Checked = true, Drawing = KillerFamily.Controls.IconDrawing.HideBar }", card);
         Assert.Contains("FlyoutPlacement.AttachBelowRight(menu, TitleToolbarBtn)", card);
     }
 }

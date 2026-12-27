@@ -21,6 +21,9 @@ internal sealed class KeptTrayIcon(string appName, Uri picture, Action open, Act
     Func<int, bool>? enabled = null, Func<string?>? openKeys = null, IReadOnlyList<Func<string?>?>? rowKeys = null,
     string? openGlyph = null, string? exitGlyph = null, IReadOnlyList<Func<string?>?>? rowGlyphs = null, Func<string>? tip = null, Action? click = null)
 {
+    /// <summary>In place of a glyph: a red dot in a ring, the kit's IconDrawing.RecordDot on the Windows tray card.</summary>
+    internal const string RecordDot = "RecordDot";
+
     private TrayIcon? _icon;
     private readonly IReadOnlyList<(Func<string> Text, Action Run)> _rows = rows ?? [];
 
@@ -142,13 +145,24 @@ internal static class TrayPictures
     {
         if (Application.Current?.TryFindResource("KillerIcons", out object? found) != true || found is not FontFamily family
             || !FontManager.Current.TryGetGlyphTypeface(new Avalonia.Media.Typeface(family), out var font) || font.FamilyName != family.Name) return null;
-        ushort index = font.CharacterToGlyphMap.GetGlyph(char.ConvertToUtf32(glyph, 0));
-        if (index == 0) return null;   // the font has no such glyph
+        bool record = glyph == KeptTrayIcon.RecordDot;
+        ushort index = record ? (ushort)0 : font.CharacterToGlyphMap.GetGlyph(char.ConvertToUtf32(glyph, 0));
+        if (index == 0 && !record) return null;   // the font has no such glyph
         var ink = _scheme switch { 1 => Color.FromRgb(0xF2, 0xF2, 0xF2), 2 => Color.FromRgb(0x2B, 0x2B, 0x2B), _ => Color.FromRgb(0x89, 0x89, 0x89) };
         // MATE's own tray doesn't shrink a picture, so at 64 pixels the menu would be too tall for the screen.
         int size = (Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") ?? "").Split(':').Contains("MATE") ? 16 : Size;
         var picture = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize(size, size));
         using (var drawing = picture.CreateDrawingContext())
+        if (record)
+        {
+            // The same measures as the kit's own drawing: a ring as thick as a glyph's line, and a dot 10 of the 16 wide.
+            // The bright red reads on a dark menu and on a light one, so a desktop that says nothing gets it too.
+            var red = _scheme == 2 ? Color.FromRgb(0xD4, 0, 0) : Color.FromRgb(0xFF, 0x3B, 0x30);
+            double line = size / 16.0, half = size / 2.0, shown = usable ? 1 : 0.45;
+            drawing.DrawEllipse(null, new Avalonia.Media.Pen(new SolidColorBrush(ink, shown), line), new Point(half, half), half - line / 2, half - line / 2);
+            drawing.DrawEllipse(new SolidColorBrush(red, shown), null, new Point(half, half), 5 * line, 5 * line);
+        }
+        else
         {
             var run = new Avalonia.Media.GlyphRun(font, size, glyph.AsMemory(), [index], new Point(0, size));   // the font sits on its baseline
             drawing.DrawGeometry(new SolidColorBrush(ink, usable ? 1 : 0.45), null, run.BuildGeometry());

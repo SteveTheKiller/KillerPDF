@@ -917,7 +917,7 @@ namespace KillerPDF.Shell
                     var actions = QuickStrip(menu, 3,
                         ("\uE8AC", Loc("Str_Ctx_BmRename"), "F2", () => BeginInlineRename(tvi, nref), false, true),
                         ("\uE710", Loc("Str_Ctx_BmAddChild"), null, () => AddBookmarkInto(nref), false, true),
-                        ("\uE7B3", Loc("Str_Ctx_BmSetDest"), null, () => SetBookmarkDestination(nref), false, true),
+                        ("\uE707", Loc("Str_Ctx_BmSetDest"), null, () => SetBookmarkDestination(nref), false, true),
                         ("\uE74A", Loc("Str_Ctx_BmMoveUp"), null, () => MoveBookmark(nref, -1), false, idx > 0),
                         ("\uE74B", Loc("Str_Ctx_BmMoveDown"), null, () => MoveBookmark(nref, +1), false, idx >= 0 && idx < siblingCount - 1),
                         ("\uE74D", Loc("Str_Ctx_BmDelete"), "Del", () => DeleteSelectedBookmarks(nref), false, true));

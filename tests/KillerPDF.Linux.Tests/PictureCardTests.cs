@@ -9,7 +9,7 @@ using static KillerPDF.Linux.Tests.LinuxApp;
 
 namespace KillerPDF.Linux.Tests;
 
-/// <summary>A picture's right-click card opens, and its two flip tiles show the kit's mirror icons.</summary>
+/// <summary>A picture's right-click card opens, and its two flip tiles and Upside Down show the kit's drawn icons.</summary>
 public sealed class PictureCardTests
 {
     private const string OneDot = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -34,7 +34,7 @@ public sealed class PictureCardTests
             Wait(500);
             Assert.True(menu.IsOpen);
             var drawn = menu.GetVisualDescendants().OfType<DrawnIcon>().Where(i => i.IsEffectivelyVisible).ToList();
-            Assert.Equal(2, drawn.Count);
+            Assert.Equal(3, drawn.Count);   // the two flips and Upside Down
             // In the color of the icon each stands for, which is the other tiles' too.
             Assert.All(drawn, icon => Assert.Equal(Assert.IsAssignableFrom<Panel>(icon.GetVisualParent()).Children.OfType<TextBlock>().First(t => t.Name == "Glyph").Foreground, icon.BorderBrush));
             menu.Close();

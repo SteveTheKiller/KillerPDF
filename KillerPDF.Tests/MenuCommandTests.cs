@@ -98,8 +98,9 @@ public sealed class MenuCommandTests
             + ShellSource.Between(page, "private void AddPageMenuItems(", "private Button NavRowButton(")
             + ShellSource.Between(page, "private List<CardTile> ViewTiles()", "private void DuplicatePage(")
             + ShellSource.Between(card, "private ContextMenu BuildPageCard(", "private MenuItem PageCardHeader(");
-        // A few glyphs have a name: string saveAsGlyph = "...";
-        var named = Regex.Matches(menus, "string (\\w+Glyph) = \\(*\"(.)\"").ToDictionary(match => match.Groups[1].Value, match => match.Groups[2].Value);
+        // A few glyphs have a name: string saveAsGlyph = "..."; with the character itself or its code.
+        var named = Regex.Matches(menus, "string (\\w+Glyph) = \\(*\"(?:(.)|\\\\u([0-9A-Fa-f]{4}))\"").ToDictionary(match => match.Groups[1].Value,
+            match => match.Groups[2].Success ? match.Groups[2].Value : ((char)Convert.ToInt32(match.Groups[3].Value, 16)).ToString());
         foreach (string line in menus.Split('\n'))
         {
             if (!Regex.IsMatch(line, "new\\(|Tile\\(|MakeMenuItem\\(|NavRowButton\\(|\\(\\w+Glyph, ")) continue;

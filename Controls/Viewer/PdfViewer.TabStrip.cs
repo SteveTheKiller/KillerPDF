@@ -533,7 +533,7 @@ namespace KillerPDF.Controls
             host.FillCardMenu(menu, 3,
             [
                 new(GlyphText(0xE8BB), Loc("Str_Ctx_CloseTab"), "Ctrl:W", () => CloseTab(s), true),
-                new(GlyphText(0xED62), Loc("Str_Ctx_CloseOthers"), "CtrlShift:W", () => CloseOtherTabs(s),
+                new(GlyphText(0xEA39), Loc("Str_Ctx_CloseOthers"), "CtrlShift:W", () => CloseOtherTabs(s),
                     _sessions.Count(z => z.HasReadDocument || z.DeferredPath != null) > 1),
                 new(GlyphText(0xE894), Loc("Str_Ctx_CloseAllTabs"), "CtrlShift:Q", CloseAllTabs,
                     _sessions.Any(z => z.HasReadDocument || z.DeferredPath != null)),

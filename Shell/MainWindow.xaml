@@ -1851,9 +1851,9 @@
                             </Border>
                         </Grid>
                     </Button>
-                    <Button x:Name="MergeBtn" Content="&#xE710;" Style="{StaticResource ToolbarButton}" Click="Merge_Click" ToolTip="{DynamicResource Str_TT_MergePDFs}"/>
-                    <Button x:Name="ExtractPagesBtn" Content="&#xE8B1;" Style="{StaticResource ToolbarButton}" Click="Split_Click" ToolTip="{DynamicResource Str_TT_ExtractPages}"/>
-                    <Button x:Name="DeletePagesBtn" Content="&#xE8C6;" Style="{StaticResource ToolbarButton}" Click="Delete_Click" ToolTip="{DynamicResource Str_TT_DeletePages}"/>
+                    <Button x:Name="MergeBtn" Content="&#xEA3C;" Style="{StaticResource ToolbarButton}" Click="Merge_Click" ToolTip="{DynamicResource Str_TT_MergePDFs}"/>
+                    <Button x:Name="ExtractPagesBtn" Content="&#xF572;" Style="{StaticResource ToolbarButton}" Click="Split_Click" ToolTip="{DynamicResource Str_TT_ExtractPages}"/>
+                    <Button x:Name="DeletePagesBtn" Content="&#xE74D;" Style="{StaticResource ToolbarButton}" Click="Delete_Click" ToolTip="{DynamicResource Str_TT_DeletePages}"/>
                     <Button x:Name="MovePageUpBtn" Content="&#xE74A;" Style="{StaticResource ToolbarButton}" Click="MoveUp_Click" ToolTip="{DynamicResource Str_TT_MovePageUp}"/>
                     <Button x:Name="MovePageDownBtn" Content="&#xE74B;" Style="{StaticResource ToolbarButton}" Click="MoveDown_Click" ToolTip="{DynamicResource Str_TT_MovePageDown}"/>
                 </StackPanel>
@@ -1883,7 +1883,7 @@
                     </Button>
                     <Button x:Name="ToolColorCorrectionBtn" Content="&#xE790;" Style="{StaticResource ToolbarButton}" Click="ToolColorCorrection_Click" ToolTip="{DynamicResource Str_ColorCorrection}"/>
                     <Button x:Name="ToolMeasureBtn" Content="&#xED5E;" Style="{StaticResource ToolbarButton}" Click="ToolMeasure_Click" ToolTip="{DynamicResource Str_TT_MeasureTool}"/>
-                    <Button x:Name="ToolRedactBtn" Content="&#xED1A;" Style="{StaticResource ToolbarButton}" Click="ToolRedact_Click" ToolTip="{DynamicResource Str_TT_RedactTool}"/>
+                    <Button x:Name="ToolRedactBtn" Content="&#xE73B;" Style="{StaticResource ToolbarButton}" Click="ToolRedact_Click" ToolTip="{DynamicResource Str_TT_RedactTool}"/>
                     <Button x:Name="ToolStampBtn" Content="&#xE932;" Style="{StaticResource ToolbarButton}" Click="ToolStamp_Click" ToolTip="{DynamicResource Str_TT_StampTool}"/>
                     <Button x:Name="ToolFormFieldBtn" Style="{StaticResource ToolbarButton}" Padding="8,6" Click="ToolFormField_Click" ToolTip="{DynamicResource Str_TT_FormFieldTool}">
                         <Grid Width="18" Height="16">
@@ -1942,13 +1942,13 @@
                                     </StackPanel>
                                 </Button>
                                 <Button x:Name="MiMerge" Style="{StaticResource OverflowMenuButton}" Visibility="Collapsed" Click="Merge_Click">
-                                    <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="24" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="{DynamicResource Str_Lbl_Merge}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/></StackPanel>
+                                    <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xEA3C;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="24" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="{DynamicResource Str_Lbl_Merge}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/></StackPanel>
                                 </Button>
                                 <Button x:Name="MiExtract" Style="{StaticResource OverflowMenuButton}" Visibility="Collapsed" Click="Split_Click">
-                                    <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xE8B1;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="24" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="{DynamicResource Str_Lbl_Extract}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/></StackPanel>
+                                    <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xF572;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="24" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="{DynamicResource Str_Lbl_Extract}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/></StackPanel>
                                 </Button>
                                 <Button x:Name="MiDelete" Style="{StaticResource OverflowMenuButton}" Visibility="Collapsed" Click="Delete_Click">
-                                    <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xE8C6;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="24" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="{DynamicResource Str_Lbl_Delete}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/></StackPanel>
+                                    <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="24" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="{DynamicResource Str_Lbl_Delete}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/></StackPanel>
                                 </Button>
                                 <Button x:Name="MiMoveUp" Style="{StaticResource OverflowMenuButton}" Visibility="Collapsed" Click="MoveUp_Click">
                                     <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xE74A;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="24" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="{DynamicResource Str_Lbl_MoveUp}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/></StackPanel>
@@ -1996,7 +1996,7 @@
                                     <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xED5E;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="24" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="{DynamicResource Str_Lbl_Measure}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/></StackPanel>
                                 </Button>
                                 <Button x:Name="MiRedact" Style="{StaticResource OverflowMenuButton}" Visibility="Collapsed" Click="ToolRedact_Click">
-                                    <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xED1A;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="24" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="{DynamicResource Str_Lbl_Redact}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/></StackPanel>
+                                    <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xE73B;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="24" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="{DynamicResource Str_Lbl_Redact}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/></StackPanel>
                                 </Button>
                                 <Button x:Name="MiStamp" Style="{StaticResource OverflowMenuButton}" Visibility="Collapsed" Click="ToolStamp_Click">
                                     <StackPanel Orientation="Horizontal"><a11y:Glyph Text="&#xE932;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="24" Foreground="{DynamicResource TextBrush}"/><TextBlock Text="{DynamicResource Str_Lbl_Stamp}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/></StackPanel>
@@ -2387,7 +2387,7 @@
                             <Button x:Name="SidebarSignaturesTab" Style="{StaticResource RailPanelBtn}" Content="&#xEB95;"
                                     ToolTip="{DynamicResource Str_Rail_Signatures}" IsEnabled="False" Click="SidebarSignaturesTab_Click"/>
                             <!-- Document tools: enabled with nothing open too, since Macros and Certificates need no document. -->
-                            <Button x:Name="SidebarDocumentToolsTab" Style="{StaticResource RailPanelBtn}" Content="&#xE9D2;"
+                            <Button x:Name="SidebarDocumentToolsTab" Style="{StaticResource RailPanelBtn}" Content="&#xE90F;"
                                     ToolTip="{DynamicResource Str_Rail_DocumentTools}" Click="SidebarDocumentToolsTab_Click"/>
                             <Button x:Name="DocInfoRailBtn" Click="DocInfo_Click"
                                     Cursor="Hand" FocusVisualStyle="{x:Null}"
