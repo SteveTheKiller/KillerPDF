@@ -1937,6 +1937,7 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_St_TextMoveFailed">Não foi possível mover o texto: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">O texto precisa ficar na própria página, por isso voltou ao lugar.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">Há uma cobertura ou marcação de censura sobre este texto, por isso ele não pode ser movido.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">O texto sob uma marcação de censura não pode ser editado. Remova a marcação primeiro.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Esta linha é texto reconhecido sobre uma digitalização, então a edição a cobre em vez disso.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Esta linha não pode ser alterada na página, então a edição a cobre em vez disso.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">A impressora selecionada não informa suporte a impressão frente e verso.</sys:String>

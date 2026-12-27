@@ -1895,6 +1895,7 @@ KillerPDF 不会创建两个已安装的副本。</sys:String>
     <sys:String x:Key="Str_St_TextMoveFailed">无法移动文本：{0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">文本必须留在所在页面内，因此已回到原位。</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">此文本上有遮盖或涂黑标记，因此无法移动。</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">涂黑标记下的文本无法编辑。请先移除该标记。</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">此行是扫描件上的识别文本，因此编辑改为覆盖它。</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">此行无法在页面中更改，因此编辑改为覆盖它。</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">所选打印机未报告支持双面打印。</sys:String>

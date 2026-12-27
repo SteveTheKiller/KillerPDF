@@ -1911,6 +1911,7 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_St_TextMoveFailed">テキストを移動できませんでした: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">テキストはページの外に移動できないため、元の位置に戻しました。</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">このテキストにはカバーまたは墨消しマークが重なっているため、移動できません。</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">墨消しマークの下のテキストは編集できません。先にマークを削除してください。</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">この行はスキャン上の認識済みテキストのため、編集では代わりに覆い隠します。</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">この行はページ内で変更できないため、編集では代わりに覆い隠します。</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">選択したプリンターは両面印刷の対応状況を報告していません。</sys:String>

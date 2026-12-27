@@ -360,6 +360,13 @@ namespace KillerPDF.Controls
                     SetStatus(Loc("Str_St_LineAlreadyEdited"));
                     return;
                 }
+                var (pageLeft, pageBottom, pageRight, pageTop) = RedactionGeometry.CanvasToPage(lineRect,
+                    pdfW, pdfH, renderW, renderH, rotation);
+                if (IsUnderRedactionMark(pageIdx, new EngineDocs.PdfContentBounds(pageLeft, pageBottom, pageRight, pageTop)))
+                {
+                    SetStatus(Loc("Str_St_TextEditMarked"));
+                    return;
+                }
 
                 // Get actual font info from engine letter data
                 double canvasFontSize = cHeight * 0.75; // fallback
@@ -417,9 +424,7 @@ namespace KillerPDF.Controls
                 // glyphs leave the content stream and the new text takes their place, in the same font
                 // when that font can show it. Only text the page does not really draw, such as the
                 // recognized layer over a scan, falls back to a cover with new text on top.
-                var (pageLeft, pageBottom, pageRight, pageTop) = RedactionGeometry.CanvasToPage(lineRect,
-                    pdfW, pdfH, renderW, renderH, rotation);
-                var region = new EngineDocs.PdfContentBounds(pageLeft - 0.5, pageBottom - 0.5,
+                var region =new EngineDocs.PdfContentBounds(pageLeft - 0.5, pageBottom - 0.5,
                     pageRight + 0.5, pageTop + 0.5);
                 EngineDocs.PdfTextLineInspection? inspection =
                     PdfEngineIntegration.InspectTextLine(_currentFile, pageIdx, region);
@@ -758,12 +763,52 @@ namespace KillerPDF.Controls
 
         // Rewrites the edited line in the page content. Only what the user changed is passed on: the
         // new text, and a size, color, spacing, typeface or rule that differs from the line as found.
-        private void CommitDirectTextEdit(DirectTextEdit edit, string typed)
+        // False when the page could not take the line.
+        private bool CommitDirectTextEdit(DirectTextEdit edit, string typed)
         {
             var (request, restyled, family) = BuildDirectTextEditRequest(edit, typed, _textFontName,
                 _textBold, _textItalic, _textFontSize, _textColor, _textLetterSpacing, _textUnderline, _textStrike);
-            if (request is null) return;
-            ApplyDirectTextEdit(request, restyled, family);
+            return request is null || ApplyDirectTextEdit(request, restyled, family);
+        }
+
+        // Keeps what was typed when the page refuses the line: a cover over it with the text on top, as Find and
+        // Replace does. The box is already closed, often because the document is being saved or left.
+        private void KeepRefusedTextEdit(DirectTextEdit edit, TextBox box, Point turnedOrigin)
+        {
+            int page = edit.PageIndex;
+            if (!TryPageGeometry(page, out double pw, out double ph, out double cw, out double ch, out int rotation)) return;
+            Rect line = RedactionGeometry.PageToCanvas(edit.Region.Left, edit.Region.Bottom, edit.Region.Right,
+                edit.Region.Top, pw, ph, cw, ch, rotation);
+            var cover = new CoverAnnotation
+            {
+                PageIndex = page,
+                PairId = Guid.NewGuid().ToString("N"),
+                Bounds = new Rect(line.X - 3, line.Y - 3, line.Width + 6, line.Height + 6)
+            };
+            cover.SetColor(SampleCoverColor(page, line));
+            var kept = new List<PageAnnotation> { cover };
+            TextAnnotation? text = null;
+            string content = box.Text.Trim();
+            if (content.Length > 0)
+            {
+                if (double.IsNaN(box.Width))
+                {
+                    box.Width = Math.Max(box.MinWidth, content.Split('\n').Max(row =>
+                        MeasureLineWidth(row.TrimEnd('\r'), _textFontName, _textBold, _textItalic, box.FontSize)) + 12);
+                    if (edit.KeepRightEdge && EditBoxTurn(box) == 0) Canvas.SetLeft(box, line.Right - box.Width);
+                }
+                text = BuildCommittedTextAnnotation(box, page, content, turnedOrigin, cover.PairId, null);
+                text.SetFill(Colors.Transparent);   // the cover behind it is the backdrop
+                kept.Add(text);
+            }
+            bool wasDirty = _isDirty;
+            if (!_annotations.TryGetValue(page, out var annotations)) _annotations[page] = annotations = [];
+            annotations.AddRange(kept);
+            PushUndo(new UndoEntry(UndoKind.AnnotationGroup, page, WasDirty: wasDirty, AnnotGroup: kept));
+            MarkDirty();
+            RenderAllAnnotations(page);
+            ReportResult(Loc("Str_St_TextEditCoverOther"));
+            if (text is not null) WarnIfGlyphsWillBeLost(text);
         }
 
         private static (string Text, bool Restyled, bool Resized, bool Recolored, bool Spaced, bool Changed)
@@ -805,33 +850,33 @@ namespace KillerPDF.Controls
             return (request, restyled, substitute?.Family);
         }
 
-        private void ApplyDirectTextEdit(EngineDocs.PdfTextLineEdit request, bool restyled, string? family)
+        private bool ApplyDirectTextEdit(EngineDocs.PdfTextLineEdit request, bool restyled, string? family)
         {
             EngineDocs.PdfTextLineEditResult? result = null;
             Exception? failure = null;
             Mouse.OverrideCursor = Cursors.Wait;
             try
             {
-                SaveTempAndReload(keepAnnotations: true, preserveZoom: true, finalizeSavedFile: path =>
-                {
-                    try { result = PdfEngineIntegration.ReplaceTextLine(path, request); }
-                    catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException
-                        or FormatException or ArgumentException or IOException) { failure = ex; }
-                });
+                // A refusal has to leave this call as an error, so the document stays as it was.
+                SaveTempAndReload(keepAnnotations: true, preserveZoom: true,
+                    finalizeSavedFile: path => result = PdfEngineIntegration.ReplaceTextLine(path, request));
             }
-            catch (Exception ex) when (ex is InvalidOperationException or IOException) { failure ??= ex; }
+            catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException
+                or FormatException or ArgumentException or IOException) { failure = ex; }
             finally { Mouse.OverrideCursor = null; }
 
-            if (failure is not null || result is null)
+            if (failure is not null)
             {
-                ReportResult(string.Format(Loc("Str_St_TextEditFailed"), failure?.Message ?? string.Empty));
-                return;
+                ReportResult(string.Format(Loc("Str_St_TextEditFailed"), failure.Message));
+                return false;
             }
+            if (result is null) return true;   // the document may not be edited, which has been said
             string done = result.Font == EngineDocs.PdfTextLineFont.Original
                 ? Loc("Str_St_TextEditedInPage")
                 : string.Format(Loc(restyled ? "Str_St_TextEditedChosenFont" : "Str_St_TextEditedSubstitute"),
                     family ?? _textFontName);
             ReportResult(done);
+            return true;
         }
 
         // ============================================================
@@ -1393,7 +1438,7 @@ namespace KillerPDF.Controls
             {
                 // A line of the page's own text: the page content changes, no annotation is added.
                 _pendingDirectEdit = null;
-                CommitDirectTextEdit(direct, tb.Text);
+                if (!CommitDirectTextEdit(direct, tb.Text)) KeepRefusedTextEdit(direct, tb, turnedOrigin);
                 if (_currentTool != EditTool.Text) HideTextSettings();
                 return;
             }

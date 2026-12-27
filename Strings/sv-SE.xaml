@@ -1947,6 +1947,7 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_St_TextMoveFailed">Texten kunde inte flyttas: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">Texten måste stanna på sin sida, så den gick tillbaka till sin plats.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">En täckning eller maskeringsmarkering ligger över texten, så den kan inte flyttas.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">Text under en maskeringsmarkering kan inte redigeras. Ta bort markeringen först.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Den här raden är igenkänd text ovanpå en skanning, så redigeringen täcker den i stället.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Den här raden kan inte ändras i sidan, så redigeringen täcker den i stället.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Den valda skrivaren rapporterar inte stöd för dubbelsidig utskrift.</sys:String>

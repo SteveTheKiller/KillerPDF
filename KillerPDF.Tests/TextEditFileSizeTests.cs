@@ -43,7 +43,22 @@ public sealed class TextEditFileSizeTests
         Assert.Equal(1, Revisions(path));
     });
 
-    private static PdfTextLineEdit Edit(int line, string text) => new(0, Line(line), text);
+    [Fact]
+    public void EditingAParagraphLeavesNoCopyOfTheOldPage() => WithDocument(3, path =>
+    {
+        PdfDocument document = PdfDocument.Open(File.ReadAllBytes(path));
+        PdfParagraphCandidate paragraph = PdfParagraphEditor.FindParagraphs(document, 0)[0];
+        var font = PdfEngineIntegration.LoadParagraphFont(paragraph, "Changed")!.Value.Font;
+        PdfParagraphPlan plan = PdfParagraphEditor.PlanFitted(document, 0, paragraph, 612, 792, "Changed", font,
+            paragraph.FontSize, paragraph.Leading, PdfParagraphAlignment.Left);
+
+        File.WriteAllBytes(path, PdfEngineIntegration.ApplyParagraph(document, plan));
+
+        Assert.Equal(1, Revisions(path));
+        Assert.Contains("Changed", new PdfPageContentReader(PdfDocument.Open(File.ReadAllBytes(path))).Read(0).Text);
+    });
+
+    private static PdfTextLineEdit Edit(int line, string text) =>new(0, Line(line), text);
     private static PdfContentBounds Line(int line) => new(28, 767 - line * 12, 200, 779 - line * 12);
 
     private static int Revisions(string path) => Encoding.Latin1.GetString(File.ReadAllBytes(path)).Split("%%EOF").Length - 1;

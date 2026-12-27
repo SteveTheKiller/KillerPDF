@@ -1937,6 +1937,7 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_St_TextMoveFailed">Impossibile spostare il testo: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">Il testo deve restare sulla sua pagina, quindi è tornato al suo posto.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">Sopra questo testo c'è una copertura o un segno di oscuramento, quindi non può essere spostato.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">Il testo sotto un segno di oscuramento non può essere modificato. Rimuovi prima il segno.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Questa riga è testo riconosciuto sopra una scansione, quindi la modifica la copre.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Questa riga non può essere modificata nella pagina, quindi la modifica la copre.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">La stampante selezionata non dispone del supporto per la stampa fronte-retro.</sys:String>

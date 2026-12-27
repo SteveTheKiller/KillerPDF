@@ -1921,6 +1921,7 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_St_TextMoveFailed">Teks tidak dapat dipindahkan: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">Teks harus tetap di halamannya, jadi teks kembali ke tempat semula.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">Ada penutup atau tanda redaksi di atas teks ini, sehingga teks tidak dapat dipindahkan.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">Teks di bawah tanda redaksi tidak dapat diedit. Hapus tandanya terlebih dahulu.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Baris ini adalah teks hasil pengenalan di atas pindaian, sehingga hasil edit menutupinya.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Baris ini tidak dapat diubah di halaman, sehingga hasil edit menutupinya.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Printer yang dipilih tidak melaporkan dukungan cetak dua sisi.</sys:String>

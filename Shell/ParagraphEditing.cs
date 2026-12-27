@@ -56,7 +56,8 @@ public partial class MainWindow
             var pages = session.Pages;
             bool PageRotated(int index) => index >= 0 && index < pages.Count
                 && ((_pageRotations.TryGetValue(index, out int quarter) ? quarter : pages[index].Rotation) % 360 + 360) % 360 != 0;
-            var dialog = new ParagraphEditDialog(this, document, pageIndex, _appScale, point, inspection, PageRotated);
+            var dialog = new ParagraphEditDialog(this, document, pageIndex, _appScale, point, inspection, PageRotated,
+                ActiveViewer.IsUnderRedactionMark);
             dialog.ShowDialog();
             if (dialog.Result is not { } plan) return;
             pageIndex = dialog.PageIndex;
@@ -65,7 +66,7 @@ public partial class MainWindow
             {
                 SetStatus(Loc("Str_Paragraph_Changed")); return;
             }
-            byte[] edited = PdfParagraphEditor.Apply(document, plan);
+            byte[] edited = PdfEngineIntegration.ApplyParagraph(document, plan);
             SaveTempAndReload(keepAnnotations: true, preserveZoom: true,
                 finalizeSavedFile: path => AtomicFileOutput.Write(path, edited), selectedPageAfterReload: pageIndex);
             SetStatus(Loc("Str_St_TextEditedInPage"));

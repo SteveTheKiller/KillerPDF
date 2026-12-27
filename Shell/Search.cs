@@ -558,6 +558,7 @@ namespace KillerPDF.Shell
                 : string.Format(Loc("Str_Replace_Done"), result.Occurrences, result.Lines);
             if (result.SkippedTurnedLines > 0)
                 message += " " + string.Format(Loc("Str_Replace_SkippedTurned"), result.SkippedTurnedLines);
+            if (result.SkippedMarked) message += " " + Loc("Str_St_TextEditMarked");
             return message;
         }
 

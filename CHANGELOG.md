@@ -11,12 +11,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Security
 
 - A PDF made to cause harm can no longer crash KillerPDF or keep a page drawing forever with the color functions in it. A page whose functions ask for too much work shows without what they paint.
+- On Windows and Linux, editing a line or a paragraph, or replacing text, can no longer push words out from under a redaction mark you haven't applied yet. Text under a mark stays as it is until you remove the mark.
 - On Android, Clear all Data also deletes the app's copy of the certificate file you signed with.
 
 ### Fixed
 
 - On Windows, setup and in-app updates no longer stop with "The requested installation folder is invalid" because of an extra, missing or changed file in KillerPDF's folder: your files stay and damaged KillerPDF files are replaced (#577). Setup also closes a KillerPDF that got stuck without a window, and says why when it can't install for everyone instead of showing only a number like 1618.
 - Editing, moving or replacing text on a page no longer makes the file many times bigger or leaves the old words behind in it, where another program could read them. Deleting pages or comments keeps a compact PDF compact too (#586).
+- On Windows and Linux, when a page can't take the line you edited, your text goes on top of the old line instead of being lost.
 - Opening a PDF always gets you a window, even when a KillerPDF that stopped responding is still running: the file opens in a window of its own, and the footer says so. When KillerPDF gets stuck after you close its last window, it ends by itself (#587).
 - Converting a Word or Excel file no longer leaves out Lao, Khmer, and Chinese and Japanese punctuation, or writes Arabic and Hebrew backwards. Arabic letters join, and the marks of Hindi, Thai, Lao and Khmer stand where they belong. If no font on the computer has a character, the app and the `convert-office` command name it.
 - An EPUB chapter with an emoji or with Chinese, Japanese or Korean text opens and converts to PDF. Before, one such character put a notice in place of the whole chapter. Emoji show in one color, on Linux only with a font that has them as outlines, such as Symbola. Chapters in Arabic, Hebrew, Hindi or Thai still get the notice.

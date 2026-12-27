@@ -1960,6 +1960,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_St_TextMoveFailed">جابه‌جایی متن ممکن نبود: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">متن باید در صفحه خودش بماند، بنابراین به جای قبلی برگشت.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">یک پوشش یا علامت پوشاندن روی این متن قرار دارد، بنابراین نمی‌توان آن را جابه‌جا کرد.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">متن زیر علامت پوشاندن قابل ویرایش نیست. ابتدا علامت را بردارید.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">این خط متن تشخیص‌داده‌شده روی یک اسکن است، بنابراین ویرایش به‌جای آن، روی آن را می‌پوشاند.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">این خط را نمی‌توان در صفحه تغییر داد، بنابراین ویرایش به‌جای آن، روی آن را می‌پوشاند.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">چاپگر انتخاب‌شده پشتیبانی از چاپ دورو را گزارش نمی‌کند.</sys:String>

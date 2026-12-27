@@ -1960,6 +1960,7 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_St_TextMoveFailed">متن منتقل نہیں ہو سکا: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">متن کو اپنے صفحے پر ہی رہنا ہے، اس لیے یہ اپنی جگہ واپس چلا گیا۔</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">اس متن کے اوپر کور یا سیاہ کاری کا نشان ہے، اس لیے اسے منتقل نہیں کیا جا سکتا۔</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">سیاہ کاری کے نشان کے نیچے موجود متن میں ترمیم نہیں ہو سکتی۔ پہلے نشان ہٹائیں۔</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">یہ سطر اسکین پر شناخت شدہ متن ہے، اس لیے ترمیم اسے ڈھانپ دیتی ہے۔</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">اس سطر کو صفحے میں تبدیل نہیں کیا جا سکتا، اس لیے ترمیم اسے ڈھانپ دیتی ہے۔</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">منتخب پرنٹر دو طرفہ پرنٹنگ کی سہولت کی اطلاع نہیں دیتا۔</sys:String>

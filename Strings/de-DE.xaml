@@ -1926,6 +1926,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_St_TextMoveFailed">Der Text konnte nicht verschoben werden: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">Der Text muss auf seiner Seite bleiben und ist deshalb wieder an seinem alten Platz.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">Über diesem Text liegt eine Abdeckung oder eine Schwärzungsmarkierung, daher kann er nicht verschoben werden.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">Text unter einer Schwärzungsmarkierung kann nicht bearbeitet werden. Entfernen Sie zuerst die Markierung.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Diese Zeile ist erkannter Text über einem Scan, daher wird sie stattdessen abgedeckt.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Diese Zeile kann in der Seite nicht geändert werden, daher wird sie stattdessen abgedeckt.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Der ausgewählte Drucker meldet keine Unterstützung für beidseitigen Druck.</sys:String>

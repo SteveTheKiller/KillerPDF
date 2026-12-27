@@ -1802,6 +1802,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_St_TextMoveFailed">Besedila ni bilo mogoče premakniti: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">Besedilo mora ostati na svoji strani, zato se je vrnilo na svoje mesto.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">Nad tem besedilom je prekrivna ploskev ali oznaka za prikrivanje, zato ga ni mogoče premakniti.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">Besedila pod oznako za prikrivanje ni mogoče urejati. Najprej odstranite oznako.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Ta vrstica je prepoznano besedilo nad optično prebrano sliko, zato jo sprememba prekrije.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Te vrstice ni mogoče spremeniti neposredno na strani, zato jo sprememba prekrije.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Izbrani tiskalnik ne sporoča podpore obojestranskemu tiskanju.</sys:String>

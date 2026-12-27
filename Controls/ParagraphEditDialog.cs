@@ -20,6 +20,7 @@ internal sealed class ParagraphEditDialog : Window
     private readonly PdfDocument _document;
     private readonly IReadOnlyList<PdfPageInformation> _pages;
     private readonly Func<int, bool> _pageRotated;
+    private readonly Func<int, PdfContentBounds, bool> _redactionMarked;
     private int _pageIndex;
     private PdfPageInformation _page;
     private IReadOnlyList<PdfParagraphCandidate> _candidates;
@@ -63,9 +64,11 @@ internal sealed class ParagraphEditDialog : Window
         : this(owner, document, pageIndex, scale, pagePoint, PdfParagraphEditor.InspectCandidates(document, pageIndex)) { }
 
     internal ParagraphEditDialog(Window owner, PdfDocument document, int pageIndex, double scale, Point? pagePoint,
-        PdfParagraphCandidateInspection inspection, Func<int, bool>? pageRotated = null)
+        PdfParagraphCandidateInspection inspection, Func<int, bool>? pageRotated = null,
+        Func<int, PdfContentBounds, bool>? redactionMarked = null)
     {
         _document = document; _pageIndex = pageIndex;
+        _redactionMarked = redactionMarked ?? ((_, _) => false);
         _pageRotated = pageRotated ?? (_ => false);
         _pages = PdfPageInformation.Read(document);
         _page = _pages[pageIndex];
@@ -226,8 +229,7 @@ internal sealed class ParagraphEditDialog : Window
         _candidateBox.SelectedIndex = _candidates.Count > 0 ? 0 : -1;
         if (_candidates.Count == 0) _status.Text = RefusalMessage(inspection);
         if (pagePoint is Point pointOnPage) SelectAt(pointOnPage);
-        _preview.IsEnabled = _candidates.Count > 0;
-        _text.IsEnabled = _candidates.Count > 0;
+        AllowEditing();
         UpdatePageNavigation();
         Loaded += async (_, _) => { await LoadOriginalImage(); if (!_closed) _text.Focus(); };
         Closed += (_, _) => { _closed = true; _operation?.Cancel(); };
@@ -288,10 +290,18 @@ internal sealed class ParagraphEditDialog : Window
         if (_candidates.Count > 0) _candidateBox.SelectedIndex = 0;
         else _status.Text = _pageRotated(index)
             ? RefusalText(PdfParagraphRefusalCode.RotatedPage) : RefusalMessage(inspection);
-        _preview.IsEnabled = _text.IsEnabled = _candidates.Count > 0;
+        AllowEditing();
         UpdatePageNavigation();
         _ = LoadOriginalImage();
     }
+
+    private PdfParagraphCandidate? Selected =>
+        _candidateBox.SelectedIndex is >= 0 and var index && index < _candidates.Count ? _candidates[index] : null;
+
+    // Text under a redaction mark stays as it is, so no word leaves the area the mark removes.
+    private bool SelectedIsMarked => Selected is { } paragraph && _redactionMarked(_pageIndex, paragraph.SourceRegion);
+
+    private void AllowEditing() => _preview.IsEnabled = _text.IsEnabled = Selected is not null && !SelectedIsMarked;
 
     private void UpdatePageNavigation()
     {
@@ -323,6 +333,7 @@ internal sealed class ParagraphEditDialog : Window
         _boxEdited = false; _userEdited = false;
         ShowBox(PdfParagraphEditor.DefaultBox(candidate, _page.Width, _page.Height), candidate.FontSize, candidate.Leading);
         Invalidate();
+        AllowEditing();
     }
 
     private void ShowBox(PdfContentBounds box, double fontSize, double leading) =>
@@ -355,7 +366,7 @@ internal sealed class ParagraphEditDialog : Window
     {
         _operation?.Cancel(); _plan = null; _apply.IsEnabled = false; _editedImage = null;
         _image.Source = _originalImage; _original.IsChecked = true; _fontLabel.Text = "";
-        _status.Text = HyphenNote();
+        _status.Text = SelectedIsMarked ? L("Str_St_TextEditMarked") : HyphenNote();
         PlaceBox();
     }
 
@@ -381,7 +392,7 @@ internal sealed class ParagraphEditDialog : Window
 
     private async Task Preview()
     {
-        if (_operation is not null || _candidateBox.SelectedIndex < 0) return;
+        if (_operation is not null || _candidateBox.SelectedIndex < 0 || SelectedIsMarked) return;
         if (!TryNumbers(out double[] values)) { _status.Text = L("Str_Paragraph_Overflow"); return; }
         PdfParagraphCandidate candidate = _candidates[_candidateBox.SelectedIndex];
         values[4] = Unrounded(4, candidate.FontSize); values[5] = Unrounded(5, candidate.Leading);
@@ -428,7 +439,7 @@ internal sealed class ParagraphEditDialog : Window
         { if (!_closed) _status.Text = string.Format(L("Str_Paragraph_Refused"), error.Message); }
         catch (Exception error) when (error is not OutOfMemoryException)
         { if (!_closed) _status.Text = L("Str_Paragraph_Unsupported"); }
-        finally { _operation = null; cts.Dispose(); if (!_closed) { _preview.IsEnabled = true; UpdatePageNavigation(); } }
+        finally { _operation = null; cts.Dispose(); if (!_closed) { AllowEditing(); UpdatePageNavigation(); } }
     }
 
     private static BitmapSource Render(PdfDocument document, int pageIndex, PdfPageInformation source, CancellationToken cancellation)

@@ -1960,6 +1960,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_St_TextMoveFailed">לא ניתן היה להזיז את הטקסט: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">הטקסט חייב להישאר בעמוד שלו, ולכן הוא חזר למקומו.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">כיסוי או סימן השחרה מונח מעל טקסט זה, ולכן לא ניתן להזיז אותו.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">לא ניתן לערוך טקסט שמתחת לסימן השחרה. הסירו תחילה את הסימן.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">שורה זו היא טקסט שזוהה מעל סריקה, ולכן העריכה מכסה אותה במקום זאת.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">לא ניתן לשנות שורה זו בעמוד, ולכן העריכה מכסה אותה במקום זאת.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">המדפסת שנבחרה אינה מדווחת על תמיכה בהדפסה דו-צדדית.</sys:String>

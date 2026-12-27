@@ -1917,7 +1917,8 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_St_TextMoved">Tekst przeniesiony.</sys:String>
     <sys:String x:Key="Str_St_TextMoveFailed">Nie udało się przenieść tekstu: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">Tekst musi pozostać na swojej stronie, więc wrócił na miejsce.</sys:String>
-    <sys:String x:Key="Str_St_TextMoveCovered">Na tym tekście leży zakrycie lub oznaczenie redakcji, więc nie można go przenieść.</sys:String>
+    <sys:String x:Key="Str_St_TextMoveCovered">Na tym tekście leży zakrycie lub oznaczenie zaczernienia, więc nie można go przenieść.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">Tekstu pod oznaczeniem zaczernienia nie można edytować. Najpierw usuń oznaczenie.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Ten wiersz to rozpoznany tekst nad skanem, więc edycja zamiast tego go zakrywa.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Tego wiersza nie można zmienić na stronie, więc edycja zamiast tego go zakrywa.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Wybrana drukarka nie zgłasza obsługi drukowania dwustronnego.</sys:String>
@@ -2309,7 +2310,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Guided_Flatten">Spłaszcz pola formularza</sys:String>
     <sys:String x:Key="Str_Guided_Ocr">Umożliw wyszukiwanie w skanie</sys:String>
     <sys:String x:Key="Str_Guided_Search">Znajdź więcej tekstu do usunięcia</sys:String>
-    <sys:String x:Key="Str_Guided_Marks">Istniejące oznaczenia redakcji: {0}</sys:String>
+    <sys:String x:Key="Str_Guided_Marks">Istniejące oznaczenia zaczernienia: {0}</sys:String>
     <sys:String x:Key="Str_Guided_SaveMacro">Zapisz jako makro</sys:String>
     <sys:String x:Key="Str_Guided_MacroHint">Zadania dotyczące e-maili i skanów można zapisywać jako makra. OCR używa języka wybranego podczas uruchamiania makra. Redakcja i formularze wymagają sprawdzenia konkretnego dokumentu.</sys:String>
     <sys:String x:Key="Str_Guided_SavedMacro">Zapisane makro: {0}</sys:String>

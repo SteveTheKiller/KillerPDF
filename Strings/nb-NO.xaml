@@ -1937,6 +1937,7 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_St_TextMoveFailed">Teksten kunne ikke flyttes: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">Teksten må bli på siden sin, så den gikk tilbake til plassen sin.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">Et dekke eller sladdemerke ligger over denne teksten, så den kan ikke flyttes.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">Tekst under et sladdemerke kan ikke redigeres. Fjern merket først.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Denne linjen er gjenkjent tekst over en skanning, så redigeringen dekker den i stedet.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Denne linjen kan ikke endres på siden, så redigeringen dekker den i stedet.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Den valgte skriveren oppgir ikke støtte for tosidig utskrift.</sys:String>

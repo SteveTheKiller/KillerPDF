@@ -188,6 +188,12 @@ namespace KillerPDF.Controls
             ToolOptionsBar.RemeasureOwner(_redactCountText);   // a longer count must not push Apply off the row
         }
 
+        /// <summary>Whether a redaction mark lies over an area in page points. Editing the text there could carry
+        /// words out from under the mark, and they would stay in the file when it is applied.</summary>
+        internal bool IsUnderRedactionMark(int pageIndex, PdfContentBounds area) => SourceTextMove.IsCovered(area,
+            _redactMarks.Where(mark => mark.PageIndex == pageIndex)
+                .Select(mark => new PdfContentBounds(mark.Left, mark.Bottom, mark.Right, mark.Top)));
+
         private bool TryPageGeometry(int pageIndex, out double pageWidth, out double pageHeight,
             out double canvasWidth, out double canvasHeight, out int rotation)
         {

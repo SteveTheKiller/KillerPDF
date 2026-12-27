@@ -9,7 +9,8 @@ using EngineDocs = KillerPdf.Engine.Documents;
 namespace KillerPDF.Controls
 {
     /// <summary>What a Find and Replace pass changed.</summary>
-    internal readonly record struct TextReplaceResult(int Occurrences, int Lines, int SkippedTurnedLines, bool Failed = false);
+    internal readonly record struct TextReplaceResult(int Occurrences, int Lines, int SkippedTurnedLines, bool Failed = false,
+        bool SkippedMarked = false);
 
     // Find and Replace (#422). Each PDF line that contains the search text gets the same edit the
     // Text tool makes when a line is double-clicked: the line is rewritten in the page content, in
@@ -81,6 +82,7 @@ namespace KillerPDF.Controls
             replace ??= string.Empty;
 
             int occurrences = 0, lines = 0, skippedTurned = 0;
+            bool skippedMarked = false;
             var direct = new List<DirectReplacement>();
             var annotationEdits = new List<(int Page, TextAnnotation Original, string Content)>();
             using (var contentDoc = ContentDoc.Open(_currentFile, _protection))
@@ -141,6 +143,11 @@ namespace KillerPDF.Controls
                         if (coversOnPage.Any(cover => cover.IntersectsWith(plan.Bounds))) continue;
                         var (left, bottom, right, top) = RedactionGeometry.CanvasToPage(plan.Bounds,
                             frame.PdfWidth, frame.PdfHeight, frame.RenderWidth, frame.RenderHeight, frame.Rotation);
+                        if (IsUnderRedactionMark(pageIndex, new EngineDocs.PdfContentBounds(left, bottom, right, top)))
+                        {
+                            skippedMarked = true;
+                            continue;
+                        }
                         direct.Add(new DirectReplacement(pageIndex, frame, plan, levelSource[plan.WordIndices[0]],
                             new EngineDocs.PdfContentBounds(left - 0.5, bottom - 0.5, right + 0.5, top + 0.5)));
                         occurrences += plan.MatchBounds.Count;
@@ -179,7 +186,7 @@ namespace KillerPDF.Controls
                 foreach (var (name, value) in formEdits) _formTextValues[name] = value;
                 if (formEdits.Count > 0) RecalculateFormFields();
             }
-            var result = new TextReplaceResult(occurrences, lines, skippedTurned);
+            var result = new TextReplaceResult(occurrences, lines, skippedTurned, SkippedMarked: skippedMarked);
             if (direct.Count == 0 && annotationEdits.Count == 0 && formEdits.Count == 0) return result;
 
             if (direct.Count > 0)

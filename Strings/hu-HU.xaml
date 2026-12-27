@@ -1898,6 +1898,7 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_St_TextMoveFailed">A szöveget nem sikerült áthelyezni: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">A szövegnek a saját oldalán kell maradnia, ezért visszakerült a helyére.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">A szöveg fölött fedőréteg vagy kitakarási jelölés van, ezért nem helyezhető át.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">A kitakarási jelölés alatti szöveg nem szerkeszthető. Előbb távolítsa el a jelölést.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Ez a sor egy szkennelt kép fölötti felismert szöveg, ezért a szerkesztés inkább letakarja.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Ez a sor nem módosítható az oldalon, ezért a szerkesztés inkább letakarja.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">A kiválasztott nyomtató nem jelzi a kétoldalas nyomtatás támogatását.</sys:String>

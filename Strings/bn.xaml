@@ -1891,6 +1891,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_St_TextMoveFailed">টেক্সট সরানো যায়নি: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">টেক্সটকে তার পৃষ্ঠাতেই থাকতে হবে, তাই এটি আগের জায়গায় ফিরে গেছে।</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">এই টেক্সটের ওপর একটি কভার বা রেডাকশন চিহ্ন আছে, তাই এটি সরানো যায় না।</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">রেডাকশন চিহ্নের নিচের টেক্সট সম্পাদনা করা যায় না। আগে চিহ্নটি মুছে ফেলুন।</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">এই লাইনটি একটি স্ক্যানের উপর শনাক্ত করা লেখা, তাই সম্পাদনাটি এর বদলে এটিকে ঢেকে দেয়।</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">এই লাইনটি পৃষ্ঠায় বদলানো যায় না, তাই সম্পাদনাটি এর বদলে এটিকে ঢেকে দেয়।</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">নির্বাচিত প্রিন্টারটি দুই পাশে মুদ্রণের সমর্থন জানায় না।</sys:String>

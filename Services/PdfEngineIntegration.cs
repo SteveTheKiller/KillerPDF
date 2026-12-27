@@ -2805,6 +2805,10 @@ internal static partial class PdfEngineIntegration
         }
     }
 
+    /// <summary>Writes a prepared paragraph edit and returns the new file, without a copy of the old words.</summary>
+    internal static byte[] ApplyParagraph(PdfDocument document, PdfParagraphPlan plan) =>
+        PdfRevisionConsolidation.Consolidate(PdfParagraphEditor.Apply(document, plan));
+
     /// <summary>Rewrites a line of the page's own text in place and swaps in the result.</summary>
     internal static PdfTextLineEditResult ReplaceTextLine(string path, PdfTextLineEdit edit)
     {

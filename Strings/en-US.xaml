@@ -1961,6 +1961,7 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_St_TextMoveFailed">The text could not be moved: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">The text has to stay on its page, so it went back.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">A cover or redaction mark lies over this text, so it can't be moved.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">Text under a redaction mark can't be edited. Remove the mark first.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">This line is recognized text over a scan, so the edit covers it instead.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">This line can't be changed in the page, so the edit covers it instead.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">The selected printer doesn't report two-sided support.</sys:String>

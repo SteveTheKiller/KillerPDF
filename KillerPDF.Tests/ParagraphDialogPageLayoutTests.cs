@@ -57,7 +57,8 @@ public sealed class ParagraphDialogPageLayoutTests
     public void ApplyEditsThePageTheDialogEndedOn()
     {
         string source = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "Shell", "ParagraphEditing.cs"));
-        Assert.Contains("new ParagraphEditDialog(this, document, pageIndex, _appScale, point, inspection, PageRotated)", source);
+        Assert.Contains("new ParagraphEditDialog(this, document, pageIndex, _appScale, point, inspection, PageRotated,", source);
+        Assert.Contains("ActiveViewer.IsUnderRedactionMark);", source);
         int result = source.IndexOf("if (dialog.Result is not { } plan) return;", System.StringComparison.Ordinal);
         int page = source.IndexOf("pageIndex = dialog.PageIndex;", System.StringComparison.Ordinal);
         int reload = source.IndexOf("selectedPageAfterReload: pageIndex", System.StringComparison.Ordinal);

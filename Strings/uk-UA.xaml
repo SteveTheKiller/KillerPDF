@@ -1911,6 +1911,7 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_St_TextMoveFailed">Не вдалося перемістити текст: {0}</sys:String>
     <sys:String x:Key="Str_St_TextMoveOffPage">Текст має залишатися на своїй сторінці, тому він повернувся на місце.</sys:String>
     <sys:String x:Key="Str_St_TextMoveCovered">Поверх цього тексту лежить накладка або позначка приховування, тому його не можна перемістити.</sys:String>
+    <sys:String x:Key="Str_St_TextEditMarked">Текст під позначкою приховування не можна редагувати. Спочатку вилучіть позначку.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverScan">Цей рядок є розпізнаним текстом поверх скану, тому редагування натомість закриває його.</sys:String>
     <sys:String x:Key="Str_St_TextEditCoverOther">Цей рядок не можна змінити на сторінці, тому редагування натомість закриває його.</sys:String>
     <sys:String x:Key="Str_Print_NoTwoSidedSupport">Вибраний принтер не повідомляє про підтримку двостороннього друку.</sys:String>
