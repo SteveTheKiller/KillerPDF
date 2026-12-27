@@ -66,7 +66,7 @@ namespace KillerPDF.Shell
     /// </summary>
     internal sealed class RailAutohide
     {
-        private const double SlideMs = 160, ShadowReach = 26;
+        private const double ShadowReach = 26;
         private const int Above = 900;
 
         private readonly Grid _host;
@@ -363,7 +363,7 @@ namespace KillerPDF.Shell
                 landed?.Invoke();
             }
             if (!Anim.Enabled) { Land(); return; }
-            var glide = new DoubleAnimation(halfway ? now : from, to, Anim.Length(SlideMs)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
+            var glide = new DoubleAnimation(halfway ? now : from, to, Anim.Length(Anim.SlideMs)) { EasingFunction = Anim.SlideEase };
             glide.Completed += (_, _) => Land();
             _move.BeginAnimation(Axis(), glide);
         }

@@ -38,7 +38,6 @@ namespace KillerPDF.Controls
         // 7 gap from the divider, the 26px pill and its 2px right margin, with no slack, so the
         // pill's right edge lands 8px inside the card (the panel's 5 plus the 1px border).
         private const double AccentStripWidth = 35;
-        private const double AccentSlideMs = 170;
 
         private readonly Window _window;
         private readonly ContextMenu _menu;
@@ -230,7 +229,7 @@ namespace KillerPDF.Controls
 
             _accentHost.Width = 0;
             _accentHost.ClipToBounds = true;
-            var slide = new DoubleAnimation(0, AccentStripWidth, Anim.Length(AccentSlideMs))
+            var slide = new DoubleAnimation(0, AccentStripWidth, Anim.Length(Anim.TileMs))
             { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
             slide.Completed += (_, _) =>
             {
@@ -349,9 +348,9 @@ namespace KillerPDF.Controls
                 if (dot.RenderTransform is ScaleTransform scale)
                 {
                     scale.BeginAnimation(ScaleTransform.ScaleXProperty,
-                        new DoubleAnimation(pop ? 1.06 : 1, Anim.Length(100)));
+                        new DoubleAnimation(pop ? 1.06 : 1, Anim.Length(Anim.HoverMs)));
                     scale.BeginAnimation(ScaleTransform.ScaleYProperty,
-                        new DoubleAnimation(pop ? 1.03 : 1, Anim.Length(100)));
+                        new DoubleAnimation(pop ? 1.03 : 1, Anim.Length(Anim.HoverMs)));
                 }
             }
         }

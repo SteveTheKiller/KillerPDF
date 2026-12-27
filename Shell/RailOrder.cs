@@ -25,8 +25,6 @@ namespace KillerPDF.Shell
     /// </summary>
     internal sealed class RailOrder
     {
-        private const int GlideMs = 140;   // as long as a tab takes to make room for one that's dragged
-
         private readonly Panel _rail;
         private readonly FrameworkElement[] _edge;
         private readonly FrameworkElement[] _movable;
@@ -255,8 +253,7 @@ namespace KillerPDF.Shell
             }
             var slide = new TranslateTransform(off.X, off.Y);
             button.RenderTransform = slide;
-            DoubleAnimation To(double start) => new(start, 0, Controls.Anim.Length(GlideMs))
-                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
+            DoubleAnimation To(double start) => new(start, 0, Controls.Anim.Length(Controls.Anim.RoomMs)) { EasingFunction = Controls.Anim.SlideEase };
             var across = To(off.X);
             across.Completed += (_, _) => Controls.Anim.EndSlide(button, slide);
             slide.BeginAnimation(TranslateTransform.XProperty, across);

@@ -40,8 +40,47 @@ namespace KillerPDF.Controls
 {
     internal static class Anim
     {
-        /// <summary>Standard fade duration in milliseconds, shared by all surfaces.</summary>
+        // How long each kind of motion takes, in milliseconds. These are KillerPDF's, and every app moves at them: use the
+        // name through Length(), never a number of your own. A new kind of motion gets its name here first.
+
+        /// <summary>Fading in or out: dialogs, menus, cards, overlays, Find and notices.</summary>
         public const int FadeMs = 150;
+
+        /// <summary>A sidebar, toolbar or panel folding away and coming back, with everything beside it moving along (FoldEase).</summary>
+        public const int FoldMs = 280;
+
+        /// <summary>A part sliding in over or beside the page: the hidden rail, a split pane (SlideEase).</summary>
+        public const int SlideMs = 160;
+
+        /// <summary>One theme or accent fading into the next.</summary>
+        public const int ThemeMs = 180;
+
+        /// <summary>A card's tiles moving to new places, and the accent colors coming out beside the themes.</summary>
+        public const int TileMs = 170;
+
+        /// <summary>Tabs or rail icons making room for the one that is dragged, and that one settling where it is dropped.</summary>
+        public const int RoomMs = 140, SettleMs = 120;
+
+        /// <summary>A search box growing out of its button.</summary>
+        public const int GrowMs = 140;
+
+        /// <summary>A card's drawer coming out. It goes back in FadeMs.</summary>
+        public const int DrawerMs = 180;
+
+        /// <summary>A color dot growing under the mouse.</summary>
+        public const int HoverMs = 100;
+
+        /// <summary>A key on the keyboard map rising under the mouse, and going back down.</summary>
+        public const int LiftMs = 90, LowerMs = 130;
+
+        /// <summary>A long name that was scrolling going back to its start.</summary>
+        public const int ReturnMs = 250;
+
+        /// <summary>Starts and ends slowly, for a part that folds away and comes back.</summary>
+        public static EasingFunctionBase FoldEase => new CubicEase { EasingMode = EasingMode.EaseInOut };
+
+        /// <summary>Starts at once and ends slowly, for everything else that moves.</summary>
+        public static EasingFunctionBase SlideEase => new CubicEase { EasingMode = EasingMode.EaseOut };
 
         private static bool _enabled = true;
 
@@ -107,11 +146,11 @@ namespace KillerPDF.Controls
         private static bool _menusFollowed;
 
         /// <summary>
-        /// Every context menu and card the app opens fades in at the app's motion settings, and glides
-        /// <paramref name="rise"/> pixels out of where it was opened. 0 is the fade alone. Call once at startup. The menu
-        /// template's own fade (Controls.xaml, the MenuRoot storyboard) is what runs for an app that never calls this.
+        /// Every context menu and card the app opens fades in at the app's motion settings, in the place where it stays.
+        /// Call once at startup. The menu template's own fade (Controls.xaml, the MenuRoot storyboard) is what runs for an
+        /// app that never calls this.
         /// </summary>
-        public static void FollowMenus(double rise = 6)
+        public static void FollowMenus()
         {
             if (_menusFollowed) return;
             _menusFollowed = true;
@@ -120,17 +159,9 @@ namespace KillerPDF.Controls
                 {
                     var menu = (System.Windows.Controls.ContextMenu)sender;
                     if (menu.Template?.FindName("MenuRoot", menu) is not UIElement root) return;
-                    // Above the pointer it rises; below it, it drops.
-                    double from = rise;
-                    try
-                    {
-                        var pointer = System.Windows.Input.Mouse.GetPosition(menu);
-                        if (pointer.Y < menu.ActualHeight / 2) from = -rise;
-                    }
-                    catch (InvalidOperationException) { }
                     // After the template's own fade has started on this Loaded, so this one replaces it, and ahead of
-                    // the next frame: at a priority below rendering the menu showed in place, then jumped back to glide.
-                    root.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, new Action(() => SlideInY(root, from)));
+                    // the next frame.
+                    root.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, new Action(() => FadeIn(root)));
                 }));
         }
 #endif

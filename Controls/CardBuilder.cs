@@ -687,8 +687,9 @@ namespace KillerFamily.Controls
                     if (Math.Abs(dx) < 0.5 && Math.Abs(dy) < 0.5) continue;
                     var shift = new TranslateTransform(dx, dy);
                     el.RenderTransform = shift;
-                    shift.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(0, KillerPDF.Controls.Anim.Length(170)) { EasingFunction = ease });
-                    shift.BeginAnimation(TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(0, KillerPDF.Controls.Anim.Length(170)) { EasingFunction = ease });
+                    var length = KillerPDF.Controls.Anim.Length(KillerPDF.Controls.Anim.TileMs);
+                    shift.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(0, length) { EasingFunction = ease });
+                    shift.BeginAnimation(TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(0, length) { EasingFunction = ease });
                 }
             }
 
@@ -809,7 +810,7 @@ namespace KillerFamily.Controls
                     double width = drawerFace.DesiredSize.Width;
                     drawer.IsOpen = true;
                     // It comes out from behind the edge it joins: rightward on the right, leftward on the left.
-                    slide.BeginAnimation(TranslateTransform.XProperty, !Glides() ? null : new System.Windows.Media.Animation.DoubleAnimation(onLeft ? width : -width, 0, KillerPDF.Controls.Anim.Length(180))
+                    slide.BeginAnimation(TranslateTransform.XProperty, !Glides() ? null : new System.Windows.Media.Animation.DoubleAnimation(onLeft ? width : -width, 0, KillerPDF.Controls.Anim.Length(KillerPDF.Controls.Anim.DrawerMs))
                     { EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut } });
                 }
                 else
@@ -817,7 +818,7 @@ namespace KillerFamily.Controls
                     card.ClearValue(Control.BorderBrushProperty);
                     if (!animate || !Glides() || !drawer.IsOpen) { slide.BeginAnimation(TranslateTransform.XProperty, null); drawer.IsOpen = false; HoldMouse(); return; }
                     // Slides back in under the card, then closes.
-                    var tuck = new System.Windows.Media.Animation.DoubleAnimation(onLeft ? drawerFace.ActualWidth : -drawerFace.ActualWidth, KillerPDF.Controls.Anim.Length(150))
+                    var tuck = new System.Windows.Media.Animation.DoubleAnimation(onLeft ? drawerFace.ActualWidth : -drawerFace.ActualWidth, KillerPDF.Controls.Anim.Length())
                     { EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseIn } };
                     tuck.Completed += (_, _) => { if (!editing) { slide.BeginAnimation(TranslateTransform.XProperty, null); drawer.IsOpen = false; HoldMouse(); } };
                     slide.BeginAnimation(TranslateTransform.XProperty, tuck);

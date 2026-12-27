@@ -13,7 +13,6 @@ namespace KillerPDF.Controls
     /// <summary>Crossfades palette changes without entering the window's measure/arrange pass.</summary>
     internal static class ThemeTransition
     {
-        private const int DurationMs = 180;
         private static readonly Dictionary<FrameworkElement, Adorner> Active = [];
 
         /// <summary>
@@ -70,7 +69,7 @@ namespace KillerPDF.Controls
             // Animate the INNER blend, not the adorner's own Opacity. Fading the adorner as a
             // whole would dissolve both images toward the live window and reintroduce exactly
             // the live-text blending this class exists to avoid.
-            var fade = new DoubleAnimation(1, 0, Anim.Length(DurationMs))
+            var fade = new DoubleAnimation(1, 0, Anim.Length(Anim.ThemeMs))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
                 FillBehavior = FillBehavior.Stop
@@ -81,7 +80,7 @@ namespace KillerPDF.Controls
             // Belt and braces: Completed does not fire if the clock is detached (the adorner
             // removed, the layer torn down, the window closing), and a stranded adorner is a
             // frozen copy of the window over the live UI. Drop is idempotent.
-            var sweep = new DispatcherTimer { Interval = Anim.Length(DurationMs).TimeSpan + TimeSpan.FromMilliseconds(250) };
+            var sweep = new DispatcherTimer { Interval = Anim.Length(Anim.ThemeMs).TimeSpan + TimeSpan.FromMilliseconds(250) };
             sweep.Tick += (s, _) =>
             {
                 ((DispatcherTimer)s!).Stop();
@@ -176,7 +175,6 @@ namespace KillerPDF.Controls;
 // The same crossfade on Avalonia's overlay layer. Both sides are pictures here too, so no live text takes part.
 internal static class ThemeTransition
 {
-    private const int DurationMs = 180;
     private static readonly Dictionary<Avalonia.Controls.Control, Avalonia.Controls.Panel> Active = [];
 
     internal static void CrossFade(Avalonia.Controls.Control surface, Action applyTheme)
@@ -191,7 +189,7 @@ internal static class ThemeTransition
         surface.UpdateLayout();
         if (Snapshot(surface) is not { } after) { before.Dispose(); return; }
 
-        TimeSpan length = Anim.Length(DurationMs).TimeSpan;
+        TimeSpan length = Anim.Length(Anim.ThemeMs).TimeSpan;
         var old = new Avalonia.Controls.Image
         {
             Source = before, Stretch = Avalonia.Media.Stretch.Fill,

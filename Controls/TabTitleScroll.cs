@@ -203,7 +203,7 @@ namespace KillerPDF.Controls
                     var trip = new DoubleAnimationUsingKeyFrames();
                     trip.KeyFrames.Add(new EasingDoubleKeyFrame(-overflow, KeyTime.FromTimeSpan(there), new SineEase { EasingMode = EasingMode.EaseInOut }));
                     trip.KeyFrames.Add(new LinearDoubleKeyFrame(-overflow, KeyTime.FromTimeSpan(held)));
-                    trip.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(held + TimeSpan.FromMilliseconds(250)), new SineEase { EasingMode = EasingMode.EaseOut }));
+                    trip.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(held + TimeSpan.FromMilliseconds(Anim.ReturnMs)), new SineEase { EasingMode = EasingMode.EaseOut }));
                     // The fade sits on the left edge only while the line rests at its end, as during a hover.
                     bool atEnd = false;
                     trip.CurrentTimeInvalidated += (s, _) =>
@@ -257,7 +257,7 @@ namespace KillerPDF.Controls
                 return;
             }
             shift.BeginAnimation(TranslateTransform.XProperty,
-                new DoubleAnimation(0, Anim.Length(250)) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseOut } });
+                new DoubleAnimation(0, Anim.Length(Anim.ReturnMs)) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseOut } });
         }
 
         private static TranslateTransform Shift(TextBlock title)

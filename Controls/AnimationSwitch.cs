@@ -15,7 +15,7 @@ namespace KillerPDF.Controls
         {
             Anim.Enabled = On;
 #if NET48 || WINDOWS
-            Anim.FollowMenus(rise: 0);   // menus fade in place, and open at once with animations off
+            Anim.FollowMenus();  // menus fade in place, and open at once with animations off
 #endif
         }
 
