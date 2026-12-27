@@ -424,10 +424,9 @@ namespace KillerPDF.Tests
 
         private static string Value(string strings, string key)
         {
-            string open = "x:Key=\"" + key + "\">";
-            int start = strings.IndexOf(open, StringComparison.Ordinal);
+            int start = strings.IndexOf("x:Key=\"" + key + "\"", StringComparison.Ordinal);
             Assert.True(start >= 0, key + " is missing.");
-            start += open.Length;
+            start = strings.IndexOf('>', start) + 1;   // xml:space can follow the key
             return strings[start..strings.IndexOf("</sys:String>", start, StringComparison.Ordinal)];
         }
 
