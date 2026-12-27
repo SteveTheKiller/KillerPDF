@@ -135,20 +135,24 @@ namespace KillerPDF.Controls
             var parts = new List<(int, int, int, int)>();
             int x = 0, y = 0;
             void Add(int l, int t, int r, int b) => parts.Add((x + l * line, y + t * line, x + r * line, y + b * line));
+            // The bar over a window is two lines thick, and one where the button has no room for more.
+            int bar = 2;
             void Box(int l, int t, int r, int b)
             {
-                Add(l, t, r, t + 2);
-                Add(l, t + 2, l + 1, b);
-                Add(r - 1, t + 2, r, b);
+                Add(l, t, r, t + bar);
+                Add(l, t + bar, l + 1, b);
+                Add(r - 1, t + bar, r, b);
                 Add(l + 1, b - 1, r - 1, b);
             }
-            // Minimize, maximize and restore stand on one line, 4 above the button's foot.
-            int foot = height - Whole(4 * unit);
-            int w = Lines(11), h = Lines(10);
+            // Windows 98's own button is 16 by 14 and has smaller marks. An app can keep it in a low title bar.
+            bool small = height < 15.5 * unit;
+            // Minimize, maximize and restore stand on one line, 4 above the button's foot, or 3. The edge over them stays clear.
+            int foot = height - Whole((small ? 3 : 4) * unit);
+            int w = Lines(small ? 9 : 11), h = Math.Min(Lines(small ? 9 : 10), (foot - 2 * line) / line);
             switch (mark)
             {
                 case '\uE921':
-                    w = Lines(8);
+                    w = Lines(small ? 6 : 8);
                     (x, y) = ((width - w * line) / 2, foot - 2 * line);
                     Add(0, 0, w, 2);
                     break;
@@ -158,16 +162,17 @@ namespace KillerPDF.Controls
                     break;
                 case '\uE923':
                     // Two windows, the front one 3 lines lower. The one behind shows only where the front one leaves it.
-                    int off = Math.Max(3, Lines(3)), right = w - off, low = h - off;
+                    if (h < 7) bar = 1;
+                    int off = h < 7 ? 2 : Math.Max(3, Lines(3)), right = w - off, low = h - off;
                     (x, y) = ((width - w * line) / 2, foot - h * line);
-                    Add(off, 0, w, 2);
-                    Add(off, 2, off + 1, off);
-                    Add(w - 1, 2, w, low);
+                    Add(off, 0, w, bar);
+                    Add(off, bar, off + 1, off);
+                    Add(w - 1, bar, w, low);
                     Add(right, low - 1, w - 1, low);
                     Box(0, off, right, h);
                     break;
                 case '\uE8BB':
-                    int half = Lines(4);
+                    int half = Lines(small ? 3 : 4);
                     (w, h) = (2 * half + 2, 2 * half + 1);
                     (x, y) = ((width - w * line) / 2, (height - line - h * line) / 2);
                     for (int row = 0; row < h; row++)
