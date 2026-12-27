@@ -308,6 +308,7 @@
     <Compile Include="..\Controls\CaptionMark.cs" Link="Controls\CaptionMark.cs" />
     <Compile Include="..\Controls\RetroCaptionFace.cs" Link="Controls\RetroCaptionFace.cs" />
     <Compile Include="..\Controls\TabDragPreview.cs" Link="Controls\TabDragPreview.cs" />
+    <Compile Include="..\Controls\TabGlide.cs" Link="Controls\TabGlide.cs" />
     <Compile Include="..\Controls\CardCorners.cs" Link="Controls\CardCorners.cs" />
     <Compile Include="..\Controls\CardBuilder.cs" Link="Controls\CardBuilder.cs" />
     <Compile Include="..\Controls\Anim.cs" Link="Controls\Anim.cs" />

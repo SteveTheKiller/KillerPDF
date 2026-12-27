@@ -27,7 +27,9 @@ namespace KillerPDF.Controls
         /// <summary>Bind the strip to this pane's sessions. Called once, from InitSplitPanes.</summary>
         private void InitTabStrip()
         {
-            TabStrip?.ItemsSource = _sessions;
+            if (TabStrip == null) return;
+            TabStrip.ItemsSource = _sessions;
+            TabGlide.Follow(TabStrip);
         }
 
         /// <summary>
@@ -153,6 +155,8 @@ namespace KillerPDF.Controls
             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, (Action)UpdateFooterFade);
         }
 
+        private System.Windows.Threading.DispatcherTimer? _joinFollow;
+
         /// <summary>Route the classic pane's inner light bevel around the selected tab.</summary>
         private void UpdateRetroTabInnerJoin()
         {
@@ -176,6 +180,15 @@ namespace KillerPDF.Controls
             FrameworkElement? activeTab = TabContainer(_active);
             if (activeTab == null || activeTab.ActualWidth <= 0 || RetroTabInnerJoin.ActualWidth <= 0)
                 return;
+
+            // The lines break at the open tab, so they go along with it while it slides. The other tabs place their own
+            // lines by whole pixels on each layout, so the last of these comes when every tab stands still.
+            if (_sessions.Any(s => TabContainer(s)?.RenderTransform is { Value.IsIdentity: false }))
+            {
+                _joinFollow ??= new System.Windows.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(15),
+                    System.Windows.Threading.DispatcherPriority.Render, (_, _) => { _joinFollow?.Stop(); TabStrip.InvalidateArrange(); UpdateRetroTabInnerJoin(); }, Dispatcher);
+                _joinFollow.Start();
+            }
 
             // Off 100% the lines are placed by whole pixels, counted from the open tab's sides and the card's edge.
             FrameworkElement openFace = System.Windows.Media.VisualTreeHelper.GetChildrenCount(activeTab) > 0 &&
@@ -498,6 +511,7 @@ namespace KillerPDF.Controls
         /// <summary>#502: opens the most recently closed tab again, from any window (menu and Ctrl+Shift+T).</summary>
         internal void ReopenClosedTab()
         {
+            FinishClosingTabs();   // a tab counts as closed once it is out of the list
             if (Services.ClosedTabs.Take() is { } path) OpenInNewTab(path);
         }
 
@@ -773,6 +787,7 @@ namespace KillerPDF.Controls
         /// at that moment is its decision, not this one's.</summary>
         internal void DetachSessionExt(DocumentSession s)
         {
+            FinishClosingTabs();
             int idx = _sessions.IndexOf(s);
             if (idx < 0) return;
 

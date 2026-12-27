@@ -987,7 +987,7 @@ namespace KillerPDF.Controls
         // Cycle to the next (dir = +1) or previous (dir = -1) open document tab.
         private void CycleTab(int dir)
         {
-            var docTabs = _sessions.Where(t => t.HasReadDocument || t.DeferredPath != null).ToList();
+            var docTabs = _sessions.Where(t => (t.HasReadDocument || t.DeferredPath != null) && !_leaving.Contains(t)).ToList();
             if (docTabs.Count < 2 || _active == null) return;
             int i = docTabs.IndexOf(_active);
             if (i < 0) return;
@@ -1113,20 +1113,69 @@ namespace KillerPDF.Controls
         private void CloseOtherTabs(DocumentSession keep)
         {
             foreach (var s in _sessions.Where(z => !ReferenceEquals(z, keep) && (z.HasReadDocument || z.DeferredPath != null)).ToList())
-                CloseTab(s);
+                CloseTab(s, fade: false);
         }
 
         private bool _closingTab;
 
-        private void CloseTab(DocumentSession? s)
+        // Tabs that are closed for the user and still fade out. Each leaves _sessions when its fade ends.
+        private readonly HashSet<DocumentSession> _leaving = [];
+
+        private void CloseTab(DocumentSession? s) => CloseTab(s, fade: true);
+
+        private void CloseTab(DocumentSession? s, bool fade)
         {
-            if (s == null || _closingTab || !_sessions.Contains(s)) return;
+            if (s == null || _closingTab || _leaving.Contains(s) || !_sessions.Contains(s)) return;
             _closingTab = true;
-            try { CloseTabCore(s); }
+            try { CloseTabCore(s, fade); }
             finally { _closingTab = false; }
         }
 
-        private void CloseTabCore(DocumentSession s)
+        // Every question has been answered: fade the tab out, then let it go. It is never the open tab, so nothing can
+        // change its document meanwhile.
+        private void LetGo(DocumentSession s, bool fade)
+        {
+            _leaving.Add(s);
+            if (fade && TabStrip != null) TabGlide.Close(TabStrip, s, () => RemoveClosedTab(s));
+            else RemoveClosedTab(s);
+        }
+
+        /// <summary>Ends the fade of every tab that is closing, for a change that needs the list as it will be.</summary>
+        private void FinishClosingTabs()
+        {
+            foreach (var s in _leaving.ToList()) RemoveClosedTab(s);
+        }
+        internal void FinishClosingTabsExt() => FinishClosingTabs();
+
+        // Runs when the fade is over, so it looks at the tabs again. A tab somebody went back to meanwhile stays.
+        private void RemoveClosedTab(DocumentSession s)
+        {
+            if (!_leaving.Remove(s) || !_sessions.Contains(s) || ReferenceEquals(s, _active)) return;
+
+            CancelAndRelease(s.ThumbCts);
+            s.ThumbCts = null;
+            Services.TabRelease.Release(s.Doc, s.Protection);   // its key decrypts nothing more
+            s.NativeDoc?.Close();
+            s.NativeDoc = null;
+            _sessions.Remove(s);
+            App.ForgetClosedWindowFile(s.OriginalFile);
+            Services.ClosedTabs.Remember(s.OriginalFile ?? s.DeferredPath);
+            _renderLru.Remove(s);    // don't pin a closed tab's render cache in the LRU list
+            s.RenderCache.Clear();
+            s.RenderCacheSize.Clear();
+            CompactLohSoon();        // #122: give the freed bitmap memory back to the OS
+            ReleaseClosedTab(s);
+            RebuildTabStrip();
+        }
+
+        // The tab that opens when this one closes: the one to its right, or else the one to its left.
+        private DocumentSession? NextTo(DocumentSession s)
+        {
+            int idx = _sessions.IndexOf(s);
+            return _sessions.Skip(idx + 1).Concat(_sessions.Take(idx).Reverse()).FirstOrDefault(other => !_leaving.Contains(other));
+        }
+
+        private void CloseTabCore(DocumentSession s, bool fade)
         {
             EnsureInitialSession();
             if (!_sessions.Contains(s)) return;
@@ -1149,22 +1198,7 @@ namespace KillerPDF.Controls
             }
             if (!ReferenceEquals(s, _active))
             {
-                if (!_sessions.Contains(s) || ReferenceEquals(s, _active)) return;
-
-                CancelAndRelease(s.ThumbCts);
-                s.ThumbCts = null;
-                Services.TabRelease.Release(s.Doc, s.Protection);   // its key decrypts nothing more
-                s.NativeDoc?.Close();
-                s.NativeDoc = null;
-                _sessions.Remove(s);
-                App.ForgetClosedWindowFile(s.OriginalFile);
-                Services.ClosedTabs.Remember(s.OriginalFile ?? s.DeferredPath);
-                _renderLru.Remove(s);
-                s.RenderCache.Clear();
-                s.RenderCacheSize.Clear();
-                CompactLohSoon();
-                ReleaseClosedTab(s);
-                RebuildTabStrip();
+                if (_sessions.Contains(s)) LetGo(s, fade);
                 return;
             }
 
@@ -1186,10 +1220,24 @@ namespace KillerPDF.Controls
                 if (res == MessageBoxResult.Yes && !Host!.SaveActiveDocument()) { RebuildTabStrip(); return; }
             }
 
-            int idx = _sessions.IndexOf(s);
-            if (idx < 0 || !ReferenceEquals(_active, s)) return;
+            if (!_sessions.Contains(s) || !ReferenceEquals(_active, s)) return;
 
             CancelRenderWork();
+            if (NextTo(s) is { } next)
+            {
+                // The next document shows at once, and the closed one fades out as a tab in the background.
+                CaptureSessionState(s);
+                _leaving.Add(s);
+                SetActiveSession(next);
+                ApplySessionState(next);
+                if (!next.HasReadDocument && next.DeferredPath != null) MaterializeDeferred(next);
+                else RenderActiveSession();
+                RebuildTabStrip();
+                LetGo(s, fade);
+                return;
+            }
+
+            FinishClosingTabs();
             Services.TabRelease.Release(_doc, s.Protection);   // its key decrypts nothing more
             _doc = null;
             _nativeDoc?.Close();
@@ -1199,29 +1247,18 @@ namespace KillerPDF.Controls
             _sessions.Remove(s);
             App.ForgetClosedWindowFile(s.OriginalFile);
             Services.ClosedTabs.Remember(s.OriginalFile ?? s.DeferredPath);
-            _renderLru.Remove(s);    // don't pin a closed tab's render cache in the LRU list
+            _renderLru.Remove(s);
             s.RenderCache.Clear();
             s.RenderCacheSize.Clear();
-            CompactLohSoon();        // #122: give the freed bitmap memory back to the OS
+            CompactLohSoon();
 
-            if (_sessions.Count == 0)
-            {
-                App.RemoveSetting("LastFile");   // a manually emptied window won't reopen on launch
-                var blank = new DocumentSession();
-                _sessions.Add(blank);
-                SetActiveSession(blank);
-                ApplySessionState(blank);
-                ShowEmptyState();
-            }
-            else
-            {
-                var next = _sessions[Math.Min(idx, _sessions.Count - 1)];
-                SetActiveSession(next);
-                ApplySessionState(next);
-                if (!next.HasReadDocument && next.DeferredPath != null) MaterializeDeferred(next);
-                else RenderActiveSession();
-            }
-            // After the next tab is applied, so the live fields no longer name the closed tab's copies.
+            App.RemoveSetting("LastFile");   // a manually emptied window won't reopen on launch
+            var blank = new DocumentSession();
+            _sessions.Add(blank);
+            SetActiveSession(blank);
+            ApplySessionState(blank);
+            ShowEmptyState();
+            // After the blank tab is applied, so the live fields no longer name the closed tab's copies.
             ReleaseClosedTab(s);
             RebuildTabStrip();
         }
@@ -1255,6 +1292,7 @@ namespace KillerPDF.Controls
         // if anything is unsaved (rather than a prompt per tab).
         private void CloseAllTabs()
         {
+            FinishClosingTabs();
             EnsureInitialSession();
             CommitActiveTextBox();
             if (_active != null) CaptureSessionState(_active);

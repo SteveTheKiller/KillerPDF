@@ -68,7 +68,7 @@ public sealed class WorkingCopyReferencesTests
     public void ClosingATabAndSavingReleaseTheirCopies()
     {
         string tabs = ShellSource.Read("Controls", "Viewer", "PdfViewer.Tabs.cs");
-        string close = ShellSource.Between(tabs, "private void CloseTabCore(DocumentSession s)", "private void CloseAllTabs()");
+        string close = ShellSource.Between(tabs, "private void RemoveClosedTab(DocumentSession s)", "private void CloseAllTabs()");
         Assert.Equal(2, close.Split("ReleaseClosedTab(s)").Length - 1);
         string save = ShellSource.Read("Shell", "FileOperations.cs");
         Assert.Contains("DeleteWorkingCopy(tempEdited);", save);

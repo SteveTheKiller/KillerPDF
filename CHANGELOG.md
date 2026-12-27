@@ -72,7 +72,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, Customize Toolbar also lists the commands from the Open, Save and OCR menus and a page's right-click menu, such as Scan, Save As, OCR Region and Make Searchable PDF. Put any of them on the toolbar or in the More menu as a button of its own (#588).
 - App Settings sets the name on new comments and replies: your user name, another name, or no author at all. On Android, comments have no author until you set a name (#573).
 - On Windows and Linux, the sidebar's right-click card has Autohide rail: a collapsed sidebar's icons slide out of the window and come back over the page when the mouse rests at that edge.
-- On Windows and Linux, App Settings has an Animations switch. With it off, menus, the sidebar and dialogs appear at once. With it on, dialogs, Find and notices fade in as well.
+- On Windows and Linux, App Settings has an Animations switch. With it off, menus, the sidebar and dialogs appear at once. With it on, dialogs, Find and notices fade in as well, and a tab you close fades out before the others slide over.
 - On Android, About links to the privacy policy.
 
 ## [2.0.1] - 2026-12-21

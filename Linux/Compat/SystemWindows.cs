@@ -334,8 +334,11 @@ namespace System.Windows.Media.Animation
         internal abstract double? Start { get; }
         internal abstract double End { get; }
         internal abstract TimeSpan Span { get; }
-        internal virtual bool Forever => false;
-        internal virtual bool Returns => false;
+        public RepeatBehavior RepeatBehavior { get; set; }
+        /// <summary>Every other pass runs back to the start.</summary>
+        public bool AutoReverse { get; set; }
+        /// <summary>Stop gives the property back its own value at the end; HoldEnd leaves it at the last one.</summary>
+        public FillBehavior FillBehavior { get; set; }
         internal virtual TimeSpan Delay => TimeSpan.Zero;
         internal abstract double Ease(double t);
         internal virtual void Started() { }
@@ -356,15 +359,11 @@ namespace System.Windows.Media.Animation
     }
     public enum ClockState { Active, Filling, Stopped }
     public sealed record Clock(ClockState CurrentState);
-    public enum RepeatBehavior { Once, Forever }
+    public enum FillBehavior { HoldEnd, Stop }
+    public readonly record struct RepeatBehavior(bool IsForever) { public static RepeatBehavior Forever => new(true); }
     public sealed class DoubleAnimation(double to, TimeSpan length) : AnimationTimeline
     {
         public DoubleAnimation(double to, Duration length) : this(to, length.TimeSpan) { }
-        public RepeatBehavior RepeatBehavior { get; set; }
-        internal override bool Forever => RepeatBehavior == RepeatBehavior.Forever;
-        /// <summary>Every other pass runs back to the start.</summary>
-        public bool AutoReverse { get; set; }
-        internal override bool Returns => AutoReverse;
         public DoubleAnimation(double from, double to, TimeSpan length) : this(to, length) => From = from;
         public double? From { get; set; }
         public double To => to;

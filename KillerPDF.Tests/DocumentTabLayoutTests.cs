@@ -294,7 +294,7 @@ public sealed class DocumentTabLayoutTests
     {
         string source = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "Controls", "Viewer", "PdfViewer.Tabs.cs"))
             .Replace("\r\n", "\n", StringComparison.Ordinal);
-        int start = source.IndexOf("private void CloseTabCore(DocumentSession s)", StringComparison.Ordinal);
+        int start = source.IndexOf("private void RemoveClosedTab(DocumentSession s)", StringComparison.Ordinal);   // from here to where the open tab's own path begins
         int focus = source.IndexOf("Host?.FocusViewer(this);", start, StringComparison.Ordinal);
         Assert.True(start >= 0 && focus > start);
         string inactiveClose = source[start..focus];
@@ -307,7 +307,8 @@ public sealed class DocumentTabLayoutTests
         int save = inactiveClose.IndexOf("if (res == MessageBoxResult.Yes)", StringComparison.Ordinal);
         int switchTab = inactiveClose.IndexOf("SwitchToTab(s);", StringComparison.Ordinal);
         Assert.True(save >= 0 && switchTab > save);
-        Assert.Contains("if (!_sessions.Contains(s) || ReferenceEquals(s, _active)) return;", inactiveClose, StringComparison.Ordinal);
+        Assert.Contains("|| !_sessions.Contains(s) || ReferenceEquals(s, _active)) return;", inactiveClose, StringComparison.Ordinal);
+        Assert.Contains("if (_sessions.Contains(s)) LetGo(s, fade);\n                return;", inactiveClose, StringComparison.Ordinal);
         Assert.Contains("CancelAndRelease(s.ThumbCts);", inactiveClose, StringComparison.Ordinal);
         Assert.Contains("s.ThumbCts = null;", inactiveClose, StringComparison.Ordinal);
         Assert.Contains("Services.TabRelease.Release(s.Doc, s.Protection);", inactiveClose, StringComparison.Ordinal);
@@ -315,7 +316,7 @@ public sealed class DocumentTabLayoutTests
         Assert.Contains("_renderLru.Remove(s);", inactiveClose, StringComparison.Ordinal);
         Assert.Contains("s.RenderCache.Clear();", inactiveClose, StringComparison.Ordinal);
         Assert.Contains("s.RenderCacheSize.Clear();", inactiveClose, StringComparison.Ordinal);
-        Assert.Contains("RebuildTabStrip();\n                return;", inactiveClose, StringComparison.Ordinal);
+        Assert.Contains("ReleaseClosedTab(s);\n            RebuildTabStrip();", inactiveClose, StringComparison.Ordinal);
         foreach (string activeMutation in new[] { "CommitActiveTextBox(", "CancelTransientForSwitch(",
             "CaptureSessionState(", "SetActiveSession(", "ApplySessionState(", "RenderActiveSession(",
             "ShowEmptyState(", "CancelRenderWork(" })

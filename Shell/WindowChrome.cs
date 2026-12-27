@@ -540,6 +540,7 @@ namespace KillerPDF.Shell
             foreach (var pane in new[] { Viewer, ViewerB })
                 ((Features.IViewerHost)this).RunWithViewerContext(pane, () =>
                 {
+                    pane.FinishClosingTabsExt();
                     pane.CommitActiveTextBoxExt();
                     pane.RestoreTextToolDefaultsForExit();   // settings are saved next, and page ink must not be
                     pane.CaptureActiveIfAny();
