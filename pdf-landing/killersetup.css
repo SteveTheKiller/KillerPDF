@@ -1,8 +1,12 @@
-/* The KillerSetup download: the button with the box, the line of plain files under it, and its part of the
-   Linux tab. Family copy, keep every site's file identical. Load after the site's other stylesheets.
+/* The KillerSetup download: the box and the wordmark over the button, the line of plain files under it, and its
+   part of the Linux tab. Family copy, keep every site's file identical. Load after the site's other stylesheets.
    The texts in every language are in killersetup.js. */
-.kset-get { gap: 14px !important; text-align: start !important; }
-.kset-get img { flex: none; width: 40px; height: 40px; }
+.kset-mark { display: flex; align-items: center; justify-content: center; gap: 4px; max-width: var(--cta-w, none); margin: 2px 0 10px; direction: ltr; }
+.kset-mark img { flex: none; width: 50px; height: 50px; }
+/* 64px high, and smaller in a narrow column. The art has empty room under the ink, which the margin takes back. */
+.kset-mark .kset-wm { flex: 0 1 270px; width: 270px; min-width: 0; height: auto; margin-bottom: -10px; }
+html[data-theme="light"] .kset-wm { content: url("brand/killersetup-logo-brand-light.svg"); }
+.kset-get { justify-content: center; text-align: center !important; }
 .kset-get b, .kset-get small { display: block; color: inherit !important; line-height: 1.2; }
 .kset-get b { font-size: 1.12em; font-weight: inherit; }
 .kset-get small { margin-top: 2px; font-size: 13px; opacity: .86; }
