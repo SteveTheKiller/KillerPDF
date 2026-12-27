@@ -15,9 +15,11 @@ import sys
 
 from fontTools.ttLib import TTFont
 
-KEEP = {0xE000, 0xF8FF}
+KEEP = {0xE000, 0xF000, 0xF8FF}   # 0xF000 is a mask for the top four bits
 SKIP = {"bin", "obj", "gen", "engine", ".git", "node_modules"}
-CODE = re.compile(r"\\u([EF][0-9A-Fa-f]{3})|&#x([EF][0-9A-Fa-f]{3});|\(char\)0x([EF][0-9A-Fa-f]{3})|[(,]\s*0x([EF][0-9A-Fa-f]{3})\)")
+# Windows' own message numbers (SC_CLOSE = 0xF060), comparisons and masks come first and have no group: they are not icons.
+CODE = re.compile(r"\bSC_\w+\s*=\s*0x\w+|(?:(?<!=)[<>]=?|&|\|)\s*0x[EF]\w{3}\b"
+                  r"|\\u([EF][0-9A-Fa-f]{3})|&#x([EF][0-9A-Fa-f]{3});|\b0x([EF][0-9A-Fa-f]{3})\b")
 
 
 def used(root):
@@ -29,7 +31,7 @@ def used(root):
                 continue
             path = os.path.join(folder, name)
             text = open(path, encoding="utf-8", errors="ignore").read()
-            codes = [int(next(g for g in m.groups() if g), 16) for m in CODE.finditer(text)]
+            codes = [int(next(g for g in m.groups() if g), 16) for m in CODE.finditer(text) if any(m.groups())]
             codes += [ord(c) for c in text if 0xE000 <= ord(c) <= 0xF8FF]
             for code in codes:
                 if 0xE000 <= code <= 0xF8FF and code not in KEEP:
