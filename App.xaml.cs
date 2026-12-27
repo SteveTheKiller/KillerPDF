@@ -2253,13 +2253,6 @@ namespace KillerPDF
                     AppName, "UpdateStage"));
             }
             Services.CommandLinePath.Unregister(installedDirectory, machine: false);
-            try
-            {
-                using RegistryKey? run = Registry.CurrentUser.OpenSubKey(
-                    KillerFamily.Deployment.StartupRegistration.RunKeyPath, writable: true);
-                Services.OtherCopy.LeaveStartup(run, AppInfo.DisplayName, currentExe, stays);
-            }
-            catch { }
 
             // Machine-wide half. Only reachable when Add/Remove Programs launched the Program Files
             // copy, which Windows runs elevated from the HKLM uninstall entry - so these writes
