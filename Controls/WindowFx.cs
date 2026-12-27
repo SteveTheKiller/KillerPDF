@@ -38,7 +38,7 @@ namespace KillerPDF
                 {
                     EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
                 };
-                anim.Completed += (_, _) =>
+                Controls.AnimationEnd.WhenOver(anim, () =>
                 {
                     readyToClose = true;
                     // Setting the result of a modal dialog closes it with that result.
@@ -46,7 +46,7 @@ namespace KillerPDF
                         try { w.DialogResult = result; }
                         catch (InvalidOperationException) { }   // not shown as a dialog
                     if (!closed) w.Close();
-                };
+                });
                 w.BeginAnimation(UIElement.OpacityProperty, anim);
             };
         }

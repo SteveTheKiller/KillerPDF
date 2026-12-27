@@ -46,7 +46,7 @@ namespace KillerPDF.Shell
 
             var fadeIn = new DoubleAnimation(0, 1, Controls.Anim.Length(150))
             { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
-            fadeIn.Completed += (_, _2) =>
+            Controls.AnimationEnd.WhenOver(fadeIn, () =>
             {
                 ApplyFullScreen(entering);
                 // Reveal only after the resize/relayout has settled, so no edge of old layout flashes through.
@@ -54,15 +54,15 @@ namespace KillerPDF.Shell
                 {
                     var fadeOut = new DoubleAnimation(1, 0, Controls.Anim.Length(200))
                     { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
-                    fadeOut.Completed += (_, _3) =>
+                    Controls.AnimationEnd.WhenOver(fadeOut, () =>
                     {
                         RootGrid.Children.Remove(cover);
                         _fsAnimating = false;
                         if (entering) ShowFullScreenHint();
-                    };
+                    });
                     cover.BeginAnimation(UIElement.OpacityProperty, fadeOut);
                 }));
-            };
+            });
             cover.BeginAnimation(UIElement.OpacityProperty, fadeIn);
         }
 
@@ -256,7 +256,7 @@ namespace KillerPDF.Shell
             {
                 t.Stop();
                 var fade = new DoubleAnimation(1, 0, Controls.Anim.Length(400));
-                fade.Completed += (_, _3) => RootGrid.Children.Remove(toast);
+                Controls.AnimationEnd.WhenOver(fade, () => RootGrid.Children.Remove(toast));
                 toast.BeginAnimation(UIElement.OpacityProperty, fade);
             };
             t.Start();

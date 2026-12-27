@@ -658,7 +658,7 @@ namespace KillerPDF.Shell
                 EasingFunction = new System.Windows.Media.Animation.QuadraticEase
                 { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
             };
-            anim.Completed += (_, _) => Close();
+            Controls.AnimationEnd.WhenOver(anim, Close);
             BeginAnimation(OpacityProperty, anim);
         }
     }

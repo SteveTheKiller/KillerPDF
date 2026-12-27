@@ -60,13 +60,13 @@ namespace KillerPDF.Shell
             if (el.Visibility != Visibility.Visible) { done?.Invoke(); return; }
             var anim = new DoubleAnimation(1, 0, Controls.Anim.Length())
             { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
-            anim.Completed += (_, _) =>
+            Controls.AnimationEnd.WhenOver(anim, () =>
             {
                 el.Visibility = Visibility.Collapsed;
                 el.BeginAnimation(UIElement.OpacityProperty, null);
                 el.Opacity = 1;
                 done?.Invoke();
-            };
+            });
             el.BeginAnimation(UIElement.OpacityProperty, anim);
         }
 
@@ -77,11 +77,11 @@ namespace KillerPDF.Shell
             if (bar is null) return;
             var anim = new DoubleAnimation(bar.Opacity, 0, Controls.Anim.Length(90))
             { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
-            anim.Completed += (_, _) =>
+            Controls.AnimationEnd.WhenOver(anim, () =>
             {
                 bar.BeginAnimation(UIElement.OpacityProperty, null);
                 (bar.Parent as Panel)?.Children.Remove(bar);
-            };
+            });
             bar.BeginAnimation(UIElement.OpacityProperty, anim);
         }
 
@@ -465,7 +465,7 @@ namespace KillerPDF.Shell
             {
                 EasingFunction = Controls.Anim.FoldEase,
             };
-            anim.Completed += (_, _) =>
+            Controls.AnimationEnd.WhenOver(anim, () =>
             {
                 // A newer toggle took over mid-glide; it owns the row now.
                 if (generation != _toolbarSlideGeneration) return;
@@ -475,7 +475,7 @@ namespace KillerPDF.Shell
                 content.ClearValue(HeightProperty);
                 content.ClearValue(VerticalAlignmentProperty);
                 if (hide) row.Visibility = Visibility.Collapsed;
-            };
+            });
             row.BeginAnimation(HeightProperty, anim);
         }
 

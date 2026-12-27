@@ -282,10 +282,10 @@ namespace KillerPDF.Controls
                         new DoubleAnimation(46, Anim.Length(220))
                             { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn } });
                     var fade = new DoubleAnimation(0, Anim.Length(220));
-                    fade.Completed += (_, _) =>
+                    AnimationEnd.WhenOver(fade, () =>
                     {
                         if (hiding == _pageBadgeShows) PageBadge.Visibility = Visibility.Hidden;
-                    };
+                    });
                     PageBadge.BeginAnimation(OpacityProperty, fade);
                 };
             }
@@ -3103,7 +3103,7 @@ namespace KillerPDF.Controls
             var fadeOut = new DoubleAnimation(PagePreviewPanel.Opacity, 0,
                 Anim.Length(ViewFadeOutMs))
                 { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
-            fadeOut.Completed += (_, _) =>
+            AnimationEnd.WhenOver(fadeOut, () =>
             {
                 var target = _pendingViewMode ?? mode;
                 _pendingViewMode = null;
@@ -3119,7 +3119,7 @@ namespace KillerPDF.Controls
                         { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
                     PagePreviewPanel.BeginAnimation(UIElement.OpacityProperty, fadeIn);
                 }));
-            };
+            });
             PagePreviewPanel.BeginAnimation(UIElement.OpacityProperty, fadeOut);
         }
 

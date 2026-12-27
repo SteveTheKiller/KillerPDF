@@ -746,7 +746,7 @@ namespace KillerPDF.Controls
                 {
                     EasingFunction = Anim.SlideEase,
                 };
-                settle.Completed += (_, _) => CleanupTabTransforms();
+                AnimationEnd.WhenOver(settle, CleanupTabTransforms);
                 tt.BeginAnimation(TranslateTransform.XProperty, settle);
             }
             else CleanupTabTransforms();

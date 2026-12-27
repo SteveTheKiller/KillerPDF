@@ -370,14 +370,14 @@ namespace KillerPDF.Shell
                 // next open shows it cleanly.
                 var fade = new DoubleAnimation(bar.Opacity, 0, Controls.Anim.Length())
                     { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
-                fade.Completed += (_, _) =>
+                Controls.AnimationEnd.WhenOver(fade, () =>
                 {
                     if (!_searchBarLeaving) return;   // opened again meanwhile
                     _searchBarLeaving = false;
                     bar.Visibility = Visibility.Collapsed;
                     bar.BeginAnimation(UIElement.OpacityProperty, null);
                     bar.Opacity = 1;
-                };
+                });
                 bar.BeginAnimation(UIElement.OpacityProperty, fade);
             }
             _searchDebounce?.Stop();

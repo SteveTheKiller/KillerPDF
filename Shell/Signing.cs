@@ -230,7 +230,7 @@ namespace KillerPDF.Shell
                 var fade = new DoubleAnimation(popup.Opacity, 0,
                     Anim.Length(WindowFx.FadeMs))
                 { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
-                fade.Completed += (_, _) => previewGrid?.Children.Remove(popup);
+                AnimationEnd.WhenOver(fade, () => previewGrid?.Children.Remove(popup));
                 popup.BeginAnimation(UIElement.OpacityProperty, fade);
             }
         }

@@ -312,14 +312,14 @@ namespace KillerPDF.Shell
                 Duration = Anim.Length(Anim.FoldMs),
                 Easing   = Anim.FoldEase,
             };
-            anim.Completed += (_, _) =>
+            AnimationEnd.WhenOver(anim, () =>
             {
                 // An earlier clock can finish after a document starts the opposite transition.
                 if (generation != _sidebarAnimationGeneration) return;
                 _sidebarCol.BeginAnimation(null);
                 _sidebarCol.Width = new GridLength(target);
                 onDone?.Invoke();
-            };
+            });
             _sidebarCol.BeginAnimation(anim);
         }
 
