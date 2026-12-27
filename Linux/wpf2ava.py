@@ -437,7 +437,9 @@ if __name__=='__main__':
                 rest[n,p]='new TemplateTriggers.Set(%s, %s, %s)'%(n,prop(n,p),'TemplateTriggers.Unset' if a is None and p!='Visibility' else value(p,a or 'Visible'))
             whens.append('            new(() => %s, %s)'%(' && '.join(map(cond,conds)),', '.join(sets))); auto['triggers']+=1
         out=conv(body)
-        write('Controls/Viewer/ViewerTab.axaml',f'<c:UserControl {HEAD} x:Class="KillerPDF.Controls.ViewerTab" x:CompileBindings="False">\n'+out.out(1)+'</c:UserControl>\n')
+        # The open tab's foot curves out past the tab's own sides too, and this toolkit cuts a UserControl at its edge. 98SE has no
+        # curve and keeps the cut: UseDialogCaption is on only there.
+        write('Controls/Viewer/ViewerTab.axaml',f'<c:UserControl {HEAD} x:Class="KillerPDF.Controls.ViewerTab" x:CompileBindings="False" ClipToBounds="{{DynamicResource UseDialogCaption}}">\n'+out.out(1)+'</c:UserControl>\n')
         write('Controls/Viewer/ViewerTab.Events.cs','// Generated from PdfViewer.xaml by wpf2ava.py.\nnamespace KillerPDF.Controls;\npublic partial class ViewerTab : UserControl\n{\n    public ViewerTab() => InitializeComponent(true);\n    internal void Follow(PdfViewer.DocumentSession item)\n    {\n        DataContext = item;\n        var triggers = new TemplateTriggers(this, item,\n            [\n                '+',\n                '.join(rest.values())+'\n            ],\n'+',\n'.join(whens)+');\n        tabBd.PropertyChanged += (_, e) => { if (e.Property == IsPointerOverProperty || e.Property == RetroTabBorder.RetroBottomEdgesProperty) triggers.Apply(); };\n    }\n}\n')
         clicks=re.findall(r'x:Name="(\w+)"[^>]*? Click="(\w+)"',open(os.path.join(OUT,'Controls/Viewer/ViewerTab.axaml'),encoding='utf-8').read())
         path=os.path.join(OUT,'Controls/Viewer/ViewerTab.axaml'); txt=re.sub(r' Click="\w+"','',open(path,encoding='utf-8').read()); open(path,'w',encoding='utf-8').write(txt)
