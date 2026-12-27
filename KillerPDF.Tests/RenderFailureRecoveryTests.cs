@@ -195,10 +195,10 @@ namespace KillerPDF.Tests
             Assert.Contains("Loc(\"Str_Dlg_RenderRecoveryNoFolder\")", body);
 
             // A recovered editor lands where committing it would have: turned boxes re-anchored and
-            // the box kept on the page.
+            // the box kept on the page. The third caller keeps the words of an edit the page can't take.
             string editing = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(SourcePath()))!,
                 "Controls", "Viewer", "PdfViewer.TextEditing.cs"));
-            Assert.Equal(3, editing.Split("BuildCommittedTextAnnotation(").Length - 1);
+            Assert.Equal(4, editing.Split("BuildCommittedTextAnnotation(").Length - 1);
         }
 
         // With no recovery folder, the restart named an untitled document by a placeholder file that
