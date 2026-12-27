@@ -653,6 +653,7 @@ public static class MessageBox
         var frame = new DispatcherFrame();
         box.Closed += (_, _) => frame.Continue = false;
         if (owner != null) _ = box.ShowDialog(owner); else box.Show();
+        WaylandInput.KeepRunning();
         Dispatcher.UIThread.PushFrame(frame);
         return result;
     }

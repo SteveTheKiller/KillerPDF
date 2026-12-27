@@ -508,6 +508,7 @@ public class Window : Avalonia.Controls.Window
         // The button whose click opens this still has the mouse, and would take the first click here too.
         PointerCapture.Last?.Pointer.Capture(null);
         if (owner != null) _ = ShowDialog(owner); else Show();
+        WaylandInput.KeepRunning();
         Avalonia.Threading.Dispatcher.UIThread.PushFrame(frame);
         _modal = false;
         return DialogResult ?? false;
