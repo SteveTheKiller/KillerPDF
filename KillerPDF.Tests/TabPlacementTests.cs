@@ -35,8 +35,9 @@ public sealed class TabPlacementTests
                 foreach (var element in markup.Descendants().Where(item => (string?)item.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml")) == "tabMark"
                              || (string?)item.Attribute("TargetName") == "tabMark").ToList())
                     element.Remove();
-                // The face is the app's RetroTabBorder; this assembly reads it as the Border it derives from.
-                markup.Name = XName.Get("Border", "http://schemas.microsoft.com/winfx/2006/xaml/presentation");
+                // The face is the app's RetroTabBorder and its 98SE lines RetroTabLines; this assembly reads them as the Border they derive from.
+                foreach (var element in markup.DescendantsAndSelf().Where(item => item.Name.LocalName is "RetroTabBorder" or "RetroTabLines").ToList())
+                    element.Name = XName.Get("Border", "http://schemas.microsoft.com/winfx/2006/xaml/presentation");
                 markup.Attribute("RetroBottomEdges")?.Remove();
                 markup.Attribute("DividerBrush")?.Remove();
                 markup.Attribute("FootEdge")?.Remove();

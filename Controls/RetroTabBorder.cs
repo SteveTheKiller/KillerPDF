@@ -23,7 +23,7 @@ namespace KillerPDF.Controls
         {
             // The card's line can move without the tab being laid out again (the card's margin, the app size), so the
             // foot is measured after every layout pass while the tab is shown.
-            Loaded += (_, _) => { LayoutUpdated -= OnLayoutUpdated; LayoutUpdated += OnLayoutUpdated; MeasureFoot(); };
+            Loaded += (_, _) => { LayoutUpdated -= OnLayoutUpdated; LayoutUpdated += OnLayoutUpdated; OnLayoutUpdated(null, EventArgs.Empty); };
             Unloaded += (_, _) => LayoutUpdated -= OnLayoutUpdated;
         }
 
@@ -91,9 +91,22 @@ namespace KillerPDF.Controls
 
         protected override void OnRender(DrawingContext drawingContext)
         {
-            if (RetroBottomEdges || !DrawRoundedTop(drawingContext)) base.OnRender(drawingContext);
+            _retro = Retro();
+            if (_retro != null)
+            {
+                // 98SE off 100%: the face ends on the same whole pixels as the lines around it (RetroTabLines).
+                Thickness b = BorderThickness;
+                double w = RenderSize.Width, h = RenderSize.Height;
+                if (Background != null && w > b.Right) drawingContext.DrawRectangle(Background, null, _retro.Place(new Rect(0, 0, w - b.Right, h)));
+                if (BorderBrush != null && b.Right > 0 && w > b.Right) drawingContext.DrawRectangle(BorderBrush, null, _retro.Place(new Rect(w - b.Right, 0, b.Right, h)));
+            }
+            else if (RetroBottomEdges || !DrawRoundedTop(drawingContext)) base.OnRender(drawingContext);
             if (RetroBottomEdges) DrawRetroBottomEdges(drawingContext);
         }
+
+        // Where 98SE's lines go when a unit isn't a whole number of pixels. Null in the other themes and at 100%.
+        private RetroGrid? _retro;
+        private RetroGrid? Retro() => TryFindResource("RetroTabJoinVisibility") is Visibility.Visible ? RetroGrid.For(this, this, FootEdge) : null;
 
         /// <summary>
         /// The active tab: its outline rounds the top corners at CornerRadius and the face inside
@@ -338,7 +351,12 @@ namespace KillerPDF.Controls
         private (double Foot, double Row) Landing(double h)
             => double.IsNaN(_footLine) ? (h, 1) : (_footLine, _footRow);
 
-        private void OnLayoutUpdated(object? sender, EventArgs e) => MeasureFoot();
+        private void OnLayoutUpdated(object? sender, EventArgs e)
+        {
+            MeasureFoot();
+            RetroGrid? now = Retro();
+            if (now == null ? _retro != null : !now.Same(_retro)) InvalidateVisual();
+        }
 
         /// <summary>Finds the card's line in the tab's units, and re-lays the tab when it moved.</summary>
         private void MeasureFoot()
@@ -513,13 +531,14 @@ namespace KillerPDF.Controls
         {
             int w = (int)Math.Round(RenderSize.Width), h = (int)Math.Round(RenderSize.Height);
             if (w < 6 || h < 4) return;
-            // Drawn in screen orientation: undo the template's flip.
-            dc.PushTransform(new MatrixTransform(1, 0, 0, -1, 0, h));
+            // Drawn in screen orientation: undo the template's flip. On whole pixels the flip is undone line by line.
+            if (_retro == null) dc.PushTransform(new MatrixTransform(1, 0, 0, -1, 0, h));
             Brush light = (TryFindResource("BevelLightBrush") as Brush) ?? Brushes.White;
             Brush shadow = (TryFindResource("BevelDarkBrush") as Brush) ?? Brushes.Gray;
             Brush dark = (TryFindResource("BevelOuterDarkBrush") as Brush) ?? Brushes.Black;
             Brush face = (TryFindResource("BackgroundBrush") as Brush) ?? Brushes.Silver;
-            void Px(Brush b, int x, int y, int cw = 1, int ch = 1) => dc.DrawRectangle(b, null, new Rect(x, y, cw, ch));
+            void Px(Brush b, int x, int y, int cw = 1, int ch = 1) =>
+                dc.DrawRectangle(b, null, _retro == null ? new Rect(x, y, cw, ch) : _retro.Place(new Rect(x, h - y - ch, cw, ch)));
 
             // Cut corners show the strip behind the tab.
             Px(face, 0, h - 2, 1, 2); Px(face, 1, h - 1);
@@ -542,7 +561,7 @@ namespace KillerPDF.Controls
             Px(shadow, 2, h - 2, w - 4, 1);       // foot, inner
             Px(dark, 2, h - 1, w - 4, 1);         // foot, outer
             Px(dark, w - 2, h - 2);               // the shadow's diagonal
-            dc.Pop();
+            if (_retro == null) dc.Pop();
         }
     }
 }

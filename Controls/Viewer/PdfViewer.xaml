@@ -53,7 +53,7 @@
                 </Border>
                 <!-- The pane's outer gray perimeter continues beneath inactive tabs. The active
                      tab overlaps its segment and routes that same perimeter around its sides and top. -->
-                <Border x:Name="RetroTabJoinLine" Height="1" VerticalAlignment="Bottom"
+                <local:RetroTabLines x:Name="RetroTabJoinLine" Height="1" VerticalAlignment="Bottom"
                         Background="{DynamicResource PaneBorderBrush}"
                         Visibility="{DynamicResource RetroTabJoinVisibility}"
                         IsHitTestVisible="False"/>
@@ -63,13 +63,13 @@
                 <Canvas x:Name="RetroTabInnerJoin" Height="1" VerticalAlignment="Bottom"
                         Margin="1,0,2,-1" Visibility="{DynamicResource RetroTabJoinVisibility}"
                         IsHitTestVisible="False" SnapsToDevicePixels="True">
-                    <Border x:Name="RetroTabInnerJoinLeft" Height="1"
+                    <local:RetroTabLines x:Name="RetroTabInnerJoinLeft" Height="1"
                             Background="{DynamicResource BevelLightBrush}"/>
-                    <Border x:Name="RetroTabInnerJoinRight" Height="1"
+                    <local:RetroTabLines x:Name="RetroTabInnerJoinRight" Height="1"
                             Background="{DynamicResource BevelLightBrush}"/>
-                    <Border x:Name="RetroTabInnerJoinCorner" Height="1" Width="0"
+                    <local:RetroTabLines x:Name="RetroTabInnerJoinCorner" Height="1" Width="0"
                             Background="{DynamicResource BevelDarkBrush}"/>
-                    <Border x:Name="RetroTabInnerJoinLeftEdge" Height="1" Width="0"
+                    <local:RetroTabLines x:Name="RetroTabInnerJoinLeftEdge" Height="1" Width="0"
                             Background="{DynamicResource BevelLightBrush}"/>
                 </Canvas>
                 <!-- 98SE bottom strip only: the page foot's inner #808080 line, one row above the
@@ -77,10 +77,10 @@
                 <Canvas x:Name="RetroTabFootShade" Height="1" VerticalAlignment="Top"
                         Margin="0,-2,1,0" Visibility="Collapsed"
                         IsHitTestVisible="False" SnapsToDevicePixels="True">
-                    <Border x:Name="RetroTabFootShadeLeft" Height="1" Background="{DynamicResource BevelDarkBrush}"/>
-                    <Border x:Name="RetroTabFootShadeRight" Height="1" Background="{DynamicResource BevelDarkBrush}"/>
-                    <Border x:Name="RetroTabFootShadeCorner" Height="1" Width="0" Background="{DynamicResource BevelOuterDarkBrush}"/>
-                    <Border x:Name="RetroTabFootShadeLeftEdge" Height="1" Width="0" Background="{DynamicResource BevelLightBrush}"/>
+                    <local:RetroTabLines x:Name="RetroTabFootShadeLeft" Height="1" Background="{DynamicResource BevelDarkBrush}"/>
+                    <local:RetroTabLines x:Name="RetroTabFootShadeRight" Height="1" Background="{DynamicResource BevelDarkBrush}"/>
+                    <local:RetroTabLines x:Name="RetroTabFootShadeCorner" Height="1" Width="0" Background="{DynamicResource BevelOuterDarkBrush}"/>
+                    <local:RetroTabLines x:Name="RetroTabFootShadeLeftEdge" Height="1" Width="0" Background="{DynamicResource BevelLightBrush}"/>
                 </Canvas>
                 <DockPanel LastChildFill="True">
                     <Button x:Name="NewTabBtn" DockPanel.Dock="Right"
@@ -236,18 +236,18 @@
                                                 </Border>
                                                 </Grid>
                                             </DockPanel>
-                                            <Border x:Name="tabActiveRetroOuterOutline" IsHitTestVisible="False" Panel.ZIndex="3"
+                                            <local:RetroTabLines x:Name="tabActiveRetroOuterOutline" IsHitTestVisible="False" Panel.ZIndex="3"
                                                     Margin="{DynamicResource TabActiveOuterOutlineMargin}"
                                                     BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1,1,1,0"
                                                     SnapsToDevicePixels="True" Visibility="Collapsed"/>
-                                            <Border x:Name="tabInactiveRetroOuterOutline" IsHitTestVisible="False" Panel.ZIndex="3"
+                                            <local:RetroTabLines x:Name="tabInactiveRetroOuterOutline" IsHitTestVisible="False" Panel.ZIndex="3"
                                                     Margin="{DynamicResource TabInactiveOuterOutlineMargin}"
                                                     BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1,1,1,0"
                                                     SnapsToDevicePixels="True" Visibility="Collapsed"/>
-                                            <Border x:Name="tabBevelLight" IsHitTestVisible="False" Panel.ZIndex="4"
+                                            <local:RetroTabLines x:Name="tabBevelLight" IsHitTestVisible="False" Panel.ZIndex="4"
                                                     Margin="{DynamicResource TabBevelMargin}" SnapsToDevicePixels="True"
                                                     BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
-                                            <Border x:Name="tabBevelDark" IsHitTestVisible="False" Panel.ZIndex="4"
+                                            <local:RetroTabLines x:Name="tabBevelDark" IsHitTestVisible="False" Panel.ZIndex="4"
                                                     Margin="{DynamicResource TabBevelMargin}" SnapsToDevicePixels="True"
                                                     BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource TabInactiveBevelDarkThickness}"/>
                                             <!-- Second, inset highlight of the selected 98SE tab. Together
@@ -255,7 +255,7 @@
                                                  matching the pane's outer and inner highlights instead of
                                                  degenerating into a flat rule at the tab/pane join. Other
                                                  themes resolve these resources to a transparent zero edge. -->
-                                            <Border x:Name="tabActiveRetroInnerBevel" IsHitTestVisible="False" Panel.ZIndex="6"
+                                            <local:RetroTabLines x:Name="tabActiveRetroInnerBevel" IsHitTestVisible="False" Panel.ZIndex="6"
                                                     Margin="{DynamicResource TabActiveInnerBevelMargin}"
                                                     BorderBrush="{DynamicResource TabActiveInnerBevelBrush}"
                                                     BorderThickness="{DynamicResource TabActiveInnerBevelThickness}"

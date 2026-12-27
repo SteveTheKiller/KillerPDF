@@ -177,6 +177,16 @@ namespace KillerPDF.Controls
             if (activeTab == null || activeTab.ActualWidth <= 0 || RetroTabInnerJoin.ActualWidth <= 0)
                 return;
 
+            // Off 100% the lines are placed by whole pixels, counted from the open tab's sides and the card's edge.
+            FrameworkElement openFace = System.Windows.Media.VisualTreeHelper.GetChildrenCount(activeTab) > 0 &&
+                System.Windows.Media.VisualTreeHelper.GetChild(activeTab, 0) is FrameworkElement { ActualWidth: > 0 } shown ? shown : activeTab;
+            foreach (RetroTabLines line in new[]
+                     {
+                         RetroTabJoinLine, RetroTabInnerJoinLeft, RetroTabInnerJoinRight, RetroTabInnerJoinCorner, RetroTabInnerJoinLeftEdge,
+                         RetroTabFootShadeLeft, RetroTabFootShadeRight, RetroTabFootShadeCorner, RetroTabFootShadeLeftEdge,
+                     })
+                line.Follow(openFace, PaneBorder);
+
             if (!TabsAtBottom)
             {
                 Point activeOrigin = activeTab.TranslatePoint(new Point(0, 0), RetroTabInnerJoin);
@@ -198,9 +208,7 @@ namespace KillerPDF.Controls
             // them, and the tab's edges carry on up through both foot rows, so those pixels take
             // the tab's colors instead of the lines'. The shade starts one pixel in, leaving the
             // page's white left edge to meet the black foot.
-            if (System.Windows.Media.VisualTreeHelper.GetChildrenCount(activeTab) > 0 &&
-                System.Windows.Media.VisualTreeHelper.GetChild(activeTab, 0) is FrameworkElement face && face.ActualWidth > 0)
-                activeTab = face;
+            activeTab = openFace;
             Point origin = activeTab.TranslatePoint(new Point(0, 0), RetroTabInnerJoin);
             double width = RetroTabInnerJoin.ActualWidth;
             double left = Math.Max(0, Math.Min(width, Math.Round(origin.X)));

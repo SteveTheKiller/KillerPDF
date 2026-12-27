@@ -12,7 +12,7 @@ NAMES = open(os.path.join(HERE, 'wpfnames.txt'), encoding='utf-8').read().split(
 FULL = re.compile(r'(?:global::)?\bSystem\.Windows\.(?:[A-Z]\w*\.)*?(?=(?:%s)\b)' % '|'.join(NAMES))
 ALIAS = re.compile(r'^using (\w+) = System\.Windows\.[\w.]*?(\w+);', re.M)
 # Avalonia's Border is sealed against drawing, so a class that draws its own derives from the compat one.
-DRAWN = re.compile(r'(class RetroTabBorder : )Border\b')
+DRAWN = re.compile(r'(class RetroTab(?:Border|Lines) : )Border\b')
 PEER = 'protected override AutomationPeer OnCreateAutomationPeer()'
 # Avalonia's Rect, Point and Vector never change in place: their methods hand back a new value, so a bare call would
 # compile and do nothing. Each is put back into the variable it was called on.
