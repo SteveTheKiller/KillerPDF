@@ -38,9 +38,10 @@ namespace KillerPDF.Controls
 
         private void OnLayoutUpdated(object? sender, EventArgs e)
         {
-            if (RenderSize.Width <= 0) return;
-            ShowContent(Mark == NoMark);
-            if (!At().Equals(_drawn)) InvalidateVisual();
+            // Every theme but 98SE takes this out of the button, and then the content has to come back.
+            bool here = this.Visibility == Visibility.Visible && RenderSize.Width > 0;
+            ShowContent(!here || Mark == NoMark);
+            if (here && !At().Equals(_drawn)) InvalidateVisual();
         }
 
         private const char NoMark = '\0';
@@ -119,19 +120,23 @@ namespace KillerPDF.Controls
     }
 
     /// <summary>The marks as rectangles in the button's pixels. Everything is a whole number of lines: a line is 1 pixel
-    /// below 150%, 2 from there and 3 from 250%, and a mark's thick parts are two lines.</summary>
+    /// below 200%, 2 from there and 3 from 300%, and a mark's thick parts are two lines. In between only the shapes grow,
+    /// as Windows 98 draws a larger button. A line that came in early, at 150%, made the small button's X a blot.</summary>
     public static class RetroCaption
     {
         private static int Whole(double value) => (int)Math.Floor(value + 0.501);
+        private static int Full(double value) => (int)Math.Floor(value + 0.001);
 
-        public static int Line(double unit) => Math.Max(1, Whole(unit));
+        public static int Line(double unit) => Math.Max(1, Full(unit));
 
         /// <param name="unit">Pixels for one unit, the display's scale and the app size together. At 1 the button is 20 by 18.</param>
         public static IReadOnlyList<(int Left, int Top, int Right, int Bottom)> Mark(char mark, int width, int height, double unit)
         {
             int line = Line(unit);
-            // A length at 100% in lines at this size.
-            int Lines(double at100) => Math.Max(1, Whole(at100 * unit / line));
+            // A length at 100% in lines at this size, never a larger part of the button than it was.
+            int Lines(double at100) => Math.Max(1, Full(at100 * unit / line));
+            // Counted in lines too, so at 200% every mark stands where it does at 100%.
+            int Middle(int size, int mine) => (size / line - mine) / 2 * line;
             var parts = new List<(int, int, int, int)>();
             int x = 0, y = 0;
             void Add(int l, int t, int r, int b) => parts.Add((x + l * line, y + t * line, x + r * line, y + b * line));
@@ -153,18 +158,18 @@ namespace KillerPDF.Controls
             {
                 case '\uE921':
                     w = Lines(small ? 6 : 8);
-                    (x, y) = ((width - w * line) / 2, foot - 2 * line);
+                    (x, y) = (Middle(width, w), foot - 2 * line);
                     Add(0, 0, w, 2);
                     break;
                 case '\uE922':
-                    (x, y) = ((width - w * line) / 2, foot - h * line);
+                    (x, y) = (Middle(width, w), foot - h * line);
                     Box(0, 0, w, h);
                     break;
                 case '\uE923':
                     // Two windows, the front one 3 lines lower. The one behind shows only where the front one leaves it.
                     if (h < 7) bar = 1;
                     int off = h < 7 ? 2 : Math.Max(3, Lines(3)), right = w - off, low = h - off;
-                    (x, y) = ((width - w * line) / 2, foot - h * line);
+                    (x, y) = (Middle(width, w), foot - h * line);
                     Add(off, 0, w, bar);
                     Add(off, bar, off + 1, off);
                     Add(w - 1, bar, w, low);
@@ -172,9 +177,9 @@ namespace KillerPDF.Controls
                     Box(0, off, right, h);
                     break;
                 case '\uE8BB':
-                    int half = Lines(small ? 3 : 4);
+                    int half = (Lines(small ? 8 : 10) - 2) / 2;
                     (w, h) = (2 * half + 2, 2 * half + 1);
-                    (x, y) = ((width - w * line) / 2, (height - line - h * line) / 2);
+                    (x, y) = (Middle(width, w), Middle(height - line, h));
                     for (int row = 0; row < h; row++)
                     {
                         int from = Math.Min(row, h - 1 - row);

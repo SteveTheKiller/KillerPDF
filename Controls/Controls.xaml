@@ -648,7 +648,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
-                    <Grid>
+                    <Grid x:Name="root" Tag="{DynamicResource UseDialogCaption}">
                         <!-- The theme's radii, held here so the open triggers can square only the joined corners. -->
                         <Border x:Name="radius" CornerRadius="{DynamicResource ControlCornerRadius}" Visibility="Collapsed"/>
                         <Border x:Name="menuRadius" CornerRadius="{DynamicResource MenuCornerRadius}" Visibility="Collapsed"/>
@@ -679,6 +679,10 @@
                                 <Border IsHitTestVisible="False" BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
                                 <TextBlock x:Name="chev" Text="{DynamicResource ComboChevGlyph}" FontFamily="{DynamicResource ComboChevFont}" FontSize="8"
                                            Foreground="{DynamicResource DimTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{DynamicResource ComboChevGlyphMargin}"/>
+                                <!-- 98SE's arrow, as in DarkComboBox: an 8px letter came out as a smudge. -->
+                                <Path x:Name="classicArrow" Data="M 0,0 H 7 V 1 H 6 V 2 H 5 V 3 H 4 V 4 H 3 V 3 H 2 V 2 H 1 V 1 H 0 Z" Width="7" Height="4" Margin="4,0,0,0"
+                                      Fill="{DynamicResource TextBrush}" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"
+                                      UseLayoutRounding="True" SnapsToDevicePixels="True"/>
                             </Grid>
                         </Grid>
                         <ToggleButton Focusable="False" ClickMode="Press"
@@ -733,6 +737,10 @@
                             <Setter TargetName="border" Property="CornerRadius" Value="{Binding CornerRadius, ElementName=radius, Converter={x:Static kl:ComboDrop.SquareTop}}"/>
                             <Setter TargetName="PopupBd" Property="CornerRadius" Value="{Binding CornerRadius, ElementName=menuRadius, Converter={x:Static kl:ComboDrop.SquareBottom}}"/>
                         </MultiTrigger>
+                        <DataTrigger Binding="{Binding Tag, ElementName=root}" Value="True">
+                            <Setter TargetName="classicArrow" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="chev" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -3908,8 +3916,10 @@
                                     <Border x:Name="cbDark" Margin="{DynamicResource BevelInnerMargin}" BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource BevelDarkThickness}"/>
                                     <Border x:Name="cbInnerLight" Margin="{DynamicResource BevelInnerMargin}" BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
                                     <Border x:Name="cbOuterDark" BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
-                                    <TextBlock Text="{DynamicResource ComboChevGlyph}" FontFamily="{DynamicResource ComboChevFont}" FontSize="8"
-                                               Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <!-- Windows 98's arrow, rows of 7, 5, 3 and 1 pixels. As an 8px letter it was a smudge. -->
+                                    <Path Data="M 0,0 H 7 V 1 H 6 V 2 H 5 V 3 H 4 V 4 H 3 V 3 H 2 V 2 H 1 V 1 H 0 Z" Width="7" Height="4" Margin="4,0,0,0"
+                                          Fill="{DynamicResource TextBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                          UseLayoutRounding="True" SnapsToDevicePixels="True"/>
                                 </Grid>
                                 <ContentPresenter x:Name="ContentSite" Grid.Column="0"
                                                   Content="{TemplateBinding SelectionBoxItem}"
@@ -3962,7 +3972,9 @@
                                     MaxHeight="220"
                                     Effect="{DynamicResource ComboPopupShadow}">
                                 <Grid>
-                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <!-- An app with a long list sets ScrollViewer.CanContentScroll, and only the rows in sight are made. -->
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                                  CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}">
                                         <ItemsPresenter/>
                                     </ScrollViewer>
                                     <!-- Grain last, over the items, so a highlighted row keeps its texture. -->
