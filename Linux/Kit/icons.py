@@ -311,7 +311,10 @@ def quoted(p):
     poly(p,[(0,1920),(2048,1920),(2048,512),(741,512),(256,27),(256,512),(0,512)]); poly(p,[(128,1792),(1920,1792),(1920,640),(688,640),(384,336),(384,640),(128,640)],True)
     for x in(640,1152): poly(p,[(x,1408),(x+256,1408)]+circ(x+128,1152,128,0,-90,12)+[(x+128,1152),(x,1152)])
 def ticked(p): box(p,0,0,2048,2048); line(p,(430,858),(768,520),(1605,1357))
-G.update({0xE77B:person1,0xECA5:tilewall,0xE90A:quoted,0xE73A:ticked,0xE902:people3})
+def spanner(p):
+    for a,b in((60,193),(257,390)): arc(p,1472,1472,576,a,b)
+    arc(p,338,338,334,135,315); stroke(p,(170,552),(950,1332)); stroke(p,(552,170),(1332,950)); line(p,(1690,1874),(1352,1536),(1536,1352),(1874,1690))
+G.update({0xE77B:person1,0xECA5:tilewall,0xE90A:quoted,0xE73A:ticked,0xE902:people3,0xE90F:spanner})
 fb=FontBuilder(U,isTTF=True); order=['.notdef']+['u%X'%c for c in G]; fb.setupGlyphOrder(order); fb.setupCharacterMap({c:'u%X'%c for c in G})
 gl={'.notdef':TTGlyphPen(None).glyph()}
 for c,f in G.items(): p=TTGlyphPen(None); f(p); gl['u%X'%c]=p.glyph()
