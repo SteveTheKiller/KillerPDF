@@ -398,13 +398,18 @@ namespace KillerPDF.Services
             if (_watcher is not null) return;
             string dir  = Path.GetDirectoryName(ExternalFile!) is { Length: > 0 } d ? d : ".";
             string name = Path.GetFileName(ExternalFile!);
-            _watcher = new FileSystemWatcher(dir, name) { EnableRaisingEvents = true };
+            var watcher = new FileSystemWatcher(dir, name);
             // Editors save as write, replace, or delete-and-rename depending on the editor, so
             // watch every shape. Events arrive on a worker thread and usually several per save:
             // marshal to the UI thread and debounce into one re-apply.
-            _watcher.Changed += (_, _) => QueueExternalReload();
-            _watcher.Created += (_, _) => QueueExternalReload();
-            _watcher.Renamed += (_, _) => QueueExternalReload();
+            watcher.Changed += (_, _) => QueueExternalReload();
+            watcher.Created += (_, _) => QueueExternalReload();
+            watcher.Renamed += (_, _) => QueueExternalReload();
+            // A Linux account has a limited number of watchers. The file is loaded all the same, and a later save shows
+            // after a restart.
+            try { watcher.EnableRaisingEvents = true; }
+            catch (IOException) { watcher.Dispose(); return; }
+            _watcher = watcher;
         }
 
         private static void QueueExternalReload()
