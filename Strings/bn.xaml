@@ -1615,6 +1615,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Settings_Privacy">গোপনীয়তা</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">বন্ধ করার সময় খোলা ট্যাব সম্পর্কে জিজ্ঞাসা করুন</sys:String>
     <sys:String x:Key="Str_Settings_StartTool">PDF খোলার সময়ের টুল</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">অ্যানিমেশন</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">পৃষ্ঠা ছবিতে পরিণত হওয়ার আগে সতর্ক করুন</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">GNOME Files-এর রাইট-ক্লিক মেনুতে যোগ করুন</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">বিশ্বস্ত সাইটগুলো ভুলে যান</sys:String>

@@ -384,6 +384,7 @@ namespace KillerPDF.Controls
                 ]
             };
             bool returnFocus = false;
+            popup.Opened += (_, _) => Anim.FadeIn(frame);
             popup.Opened += (_, _) => frame.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input,
                 new Action(() => frame.MoveFocus(new TraversalRequest(FocusNavigationDirection.First))));
             frame.PreviewKeyDown += (_, e) =>

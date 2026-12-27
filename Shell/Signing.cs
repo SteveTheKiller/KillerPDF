@@ -228,7 +228,7 @@ namespace KillerPDF.Shell
                 }
                 // Fade out (it's a Border, not a Window, so WindowFx doesn't apply) then remove.
                 var fade = new DoubleAnimation(popup.Opacity, 0,
-                    new Duration(TimeSpan.FromMilliseconds(WindowFx.FadeMs)))
+                    Anim.Length(WindowFx.FadeMs))
                 { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
                 fade.Completed += (_, _) => previewGrid?.Children.Remove(popup);
                 popup.BeginAnimation(UIElement.OpacityProperty, fade);
@@ -754,7 +754,7 @@ namespace KillerPDF.Shell
                     EnablePanelDrag(sigHeader, popup, previewGrid, "SigPopup", () => FitTextStampList(popup, previewGrid));
                     popup.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
                     popup.BeginAnimation(UIElement.OpacityProperty,
-                        new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(110)))
+                        new DoubleAnimation(0, 1, Anim.Length(110))
                         { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
                 }));
             }

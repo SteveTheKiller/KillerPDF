@@ -1644,6 +1644,7 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Settings_Privacy">गोपनीयता</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">बंद करते समय खुले टैब के बारे में पूछें</sys:String>
     <sys:String x:Key="Str_Settings_StartTool">PDF खुलने पर टूल</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">एनिमेशन</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">पृष्ठ के चित्र बनने से पहले चेतावनी दें</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">GNOME Files के राइट-क्लिक मेनू में जोड़ें</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">विश्वसनीय साइटें भुला दें</sys:String>

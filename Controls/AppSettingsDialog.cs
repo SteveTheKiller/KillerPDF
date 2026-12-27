@@ -27,6 +27,7 @@ internal sealed class AppSettingsDialog : Window
     internal CheckBox NoRecent { get; }
     internal CheckBox AskOpenTabs { get; }
     internal CheckBox RasterWarn { get; }
+    internal CheckBox Animations { get; }
     internal ComboBox StartTool { get; }
     internal ComboBox CommentMode { get; }
     internal TextBox CommentName { get; }
@@ -56,6 +57,7 @@ internal sealed class AppSettingsDialog : Window
         NoRecent = Check("Str_NoRecentSetting", "AppSettingsNoRecent");
         AskOpenTabs = Check("Str_Settings_AskOpenTabs", "AppSettingsAskOpenTabs");
         RasterWarn = Check("Str_Settings_RasterWarn", "AppSettingsRasterWarn");
+        Animations = Check("Str_Settings_Animations", "AppSettingsAnimations");
 
         // #502: what a plain launch does with the last session's tabs. Tags are the setting's own values.
         RestoreSession = new ComboBox { FontSize = 11, MinWidth = 84, Height = 22, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
@@ -82,7 +84,7 @@ internal sealed class AppSettingsDialog : Window
         // 8 px from the window's sides to the settings and the buttons, as Insert Pages and Macros.
         var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
 
-        // Two balanced columns, 4 px apart: Behavior's six rows on the left,Startup's three and Privacy's one on the
+        // Two columns, 4 px apart: Behavior's seven rows on the left, Startup's three and Privacy's one on the
         // right, then one button row under both. Tab runs down the left column, then the right, then the buttons.
         var columns = new Grid();
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -90,7 +92,7 @@ internal sealed class AppSettingsDialog : Window
         columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         TextBlock privacy = Heading("Str_Settings_Privacy");
         privacy.Margin = new Thickness(0, 8, 0, 5);
-        Place(columns, Column(Heading("Str_Settings_Behavior"), Rows(CloseToTray, ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn, startToolRow)), 0, 0);
+        Place(columns, Column(Heading("Str_Settings_Behavior"), Rows(CloseToTray, ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn, Animations, startToolRow)), 0, 0);
         Place(columns, Column(Heading("Str_Settings_Startup"), Rows(StartupUpdateCheck, WhatsNew, restoreRow), privacy, Rows(NoRecent)), 0, 2);
         body.Children.Add(columns);
 

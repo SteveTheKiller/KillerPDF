@@ -63,7 +63,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         ThemeManager.ThemeChanged += OnThemeChanged;
         Closed += MainWindow_Closed;
         Activated += (_, _) => _lastUsed = ++_uses;
-        Opened += (_, _) => OpenStartupTabs(files, tornOut);
+        Opened += (_, _) => { OpenStartupTabs(files, tornOut); Controls.Anim.FadeIn(RootGrid); };
         SourceInitialized += (_, _) => KillerFamily.Windowing.WorkAreaFit.Fit(this);
     }
 

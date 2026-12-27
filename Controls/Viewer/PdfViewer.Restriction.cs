@@ -98,6 +98,7 @@ namespace KillerPDF.Controls
                 _restrictionUnlock.Visibility = _restrictedByCertificate ? Visibility.Collapsed : Visibility.Visible;
             RescaleRestrictionNotice();
             _restrictionNotice.Visibility = Visibility.Visible;
+            if (appearing) Anim.FadeIn(_restrictionNotice);
             if (appearing && _restrictionMessage is not null)
                 Dispatcher.BeginInvoke(() =>
                     UIElementAutomationPeer.CreatePeerForElement(_restrictionMessage)

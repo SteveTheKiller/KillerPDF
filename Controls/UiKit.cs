@@ -125,10 +125,10 @@ namespace KillerPDF
                 SnapsToDevicePixels = true,
             };
             b.MouseEnter += (_, _) => b.BeginAnimation(UIElement.OpacityProperty,
-                new DoubleAnimation(1.0, new Duration(TimeSpan.FromMilliseconds(110)))
+                new DoubleAnimation(1.0, Controls.Anim.Length(110))
                 { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
             b.MouseLeave += (_, _) => b.BeginAnimation(UIElement.OpacityProperty,
-                new DoubleAnimation(InlineFlyoutRestOpacity, new Duration(TimeSpan.FromMilliseconds(220)))
+                new DoubleAnimation(InlineFlyoutRestOpacity, Controls.Anim.Length(220))
                 { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
             return b;
         }

@@ -217,6 +217,8 @@ public partial class MainWindow
         ComparisonResultText.Text = Loc("Str_Compare_Comparing");
         WireComparisonBarDock();
         ComparisonBar.Visibility = Visibility.Visible;
+        // A fade and no slide: both documents are being laid out below it, and a slide would lay them out again at every step.
+        Anim.FadeIn(ComparisonBar);
         BalanceComparisonPanes();
         int page = Math.Max(0, Viewer.CurrentPageIndex);
         Viewer.EnterComparisonViewExt(page);

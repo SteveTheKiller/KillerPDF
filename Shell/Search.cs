@@ -77,9 +77,12 @@ namespace KillerPDF.Shell
 
         private void Search_Click(object? sender, RoutedEventArgs e) => ToggleSearchBar();
 
+        // True while the bar fades out. It still counts as visible then, and opening it again calls the fade off.
+        private bool _searchBarLeaving;
+
         private void ToggleSearchBar()
         {
-            if (_searchBar is not null && _searchBar.Visibility == Visibility.Visible)
+            if (_searchBar is { Visibility: Visibility.Visible } && !_searchBarLeaving)
             {
                 CloseSearchBar();
                 return;
@@ -91,7 +94,7 @@ namespace KillerPDF.Shell
         // EPUB or DjVu tab opens Find alone.
         private void ShowReplaceBar()
         {
-            if (_searchBar is not { Visibility: Visibility.Visible }) ShowSearchBar();
+            if (_searchBar is not { Visibility: Visibility.Visible } || _searchBarLeaving) ShowSearchBar();
             if (!Search.ReplaceAvailable) return;
             SetReplaceRowVisible(true);
             TextBox? target = string.IsNullOrEmpty(_searchBox?.Text) ? _searchBox : _replaceBox;
@@ -332,7 +335,9 @@ namespace KillerPDF.Shell
                 }
             }
 
+            _searchBarLeaving = false;
             _searchBar.Visibility = Visibility.Visible;
+            Controls.Anim.FadeIn(_searchBar);
             SetReplaceRowVisible(false);
             ShowReplaceToggle(Search.ReplaceAvailable);
             UpdateSearchOptionButtons();
@@ -358,14 +363,17 @@ namespace KillerPDF.Shell
 
         private void CloseSearchBar()
         {
-            if (_searchBar is { Visibility: Visibility.Visible } bar)
+            if (_searchBar is { Visibility: Visibility.Visible } bar && !_searchBarLeaving)
             {
+                _searchBarLeaving = true;
                 // Fade out rather than blink away. On completion, collapse and restore opacity so the
                 // next open shows it cleanly.
-                var fade = new DoubleAnimation(bar.Opacity, 0, new Duration(TimeSpan.FromMilliseconds(150)))
+                var fade = new DoubleAnimation(bar.Opacity, 0, Controls.Anim.Length())
                     { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
                 fade.Completed += (_, _) =>
                 {
+                    if (!_searchBarLeaving) return;   // opened again meanwhile
+                    _searchBarLeaving = false;
                     bar.Visibility = Visibility.Collapsed;
                     bar.BeginAnimation(UIElement.OpacityProperty, null);
                     bar.Opacity = 1;

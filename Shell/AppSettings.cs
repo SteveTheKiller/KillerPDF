@@ -72,8 +72,10 @@ namespace KillerPDF.Shell
             AskOpenTabsCheck.IsChecked = App.GetSetting(AskOpenTabsOffSetting) != "1";
             RasterWarnCheck.IsChecked = App.GetSetting(RasterWarnOffSetting) != "1";
             SyncRestoreSessionChoice();
+            Controls.Anim.Enabled = Controls.AnimationSwitch.On;   // Clear all Data brings them back
             if (_appSettings != null)
             {
+                _appSettings.Animations.IsChecked = Controls.Anim.Enabled;
                 SyncForgetSites(_appSettings);
                 _appSettings.ShowStartTool(ToolPdfsOpenWith);
                 _appSettings.ShowCommentName(App.GetSetting(Services.CommentName.ModeSetting),
@@ -119,6 +121,7 @@ namespace KillerPDF.Shell
             // Clicks only: the sync above sets the boxes without writing anything back.
             dlg.AskOpenTabs.Click += (_, _) => App.SetSetting(AskOpenTabsOffSetting, dlg.AskOpenTabs.IsChecked == true ? "0" : "1");
             dlg.RasterWarn.Click += (_, _) => App.SetSetting(RasterWarnOffSetting, dlg.RasterWarn.IsChecked == true ? "0" : "1");
+            dlg.Animations.Click += (_, _) => Controls.AnimationSwitch.On = dlg.Animations.IsChecked == true;
             dlg.StartToolChanged += tool => App.SetSetting(Services.StartTool.Setting, tool);
             dlg.CommentNameChanged += App.SetSetting;
             dlg.ForgetSites.Click += (_, _) =>

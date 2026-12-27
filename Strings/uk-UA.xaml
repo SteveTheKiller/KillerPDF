@@ -1634,6 +1634,7 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Settings_Privacy">Конфіденційність</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Запитувати про відкриті вкладки під час закриття</sys:String>
     <sys:String x:Key="Str_Settings_StartTool">Інструмент під час відкриття PDF</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Анімація</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Попереджати, перш ніж сторінка стане зображенням</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Додати до контекстного меню GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Забути довірені сайти</sys:String>

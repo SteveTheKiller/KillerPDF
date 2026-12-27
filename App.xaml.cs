@@ -302,6 +302,7 @@ namespace KillerPDF
             ThemeManager.Initialize();
             ThemeFollowUp.Initialize();
             FilmGrain.Initialize();   // Services/FilmGrain.cs - after the theme, before any window
+            AnimationSwitch.Start();   // Controls/AnimationSwitch.cs - the saved choice, before any window
             Controls.AltDrag.Register();   // Alt+left-drag moves any window, Alt+right-drag resizes it (family)
             StartupTrace.Mark("Theme initialized");
             // #211: translator test mode - load an external translation file as the language
@@ -874,7 +875,8 @@ namespace KillerPDF
                 MinHeight = 430,
                 ShowInTaskbar = owner is null
             };
-            DialogFrame.Configure(win, owner, resizable: true, fade: false);
+            // The error window: nothing it needs may depend on an animation running.
+            DialogFrame.Configure(win, owner, resizable: true, fade: false, fadeIn: false);
             // Use the family scroll host, including its transparent scrollbar intersection.
             win.Resources[typeof(ScrollViewer)] = win.FindResource("BareScrollViewer");
 

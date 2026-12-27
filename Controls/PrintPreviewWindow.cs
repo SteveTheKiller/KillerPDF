@@ -901,10 +901,10 @@ namespace KillerPDF
                     scaleRow.Visibility = Visibility.Visible;
                     scaleRow.BeginAnimation(UIElement.OpacityProperty,
                         new System.Windows.Media.Animation.DoubleAnimation(0, 1,
-                            new Duration(TimeSpan.FromMilliseconds(140))));
+                            Anim.Length(140)));
                     scaleSlide.BeginAnimation(TranslateTransform.YProperty,
                         new System.Windows.Media.Animation.DoubleAnimation(-8, 0,
-                            new Duration(TimeSpan.FromMilliseconds(140)))
+                            Anim.Length(140))
                         { EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut } });
                     _scaleBox.Focus();
                     _scaleBox.SelectAll();

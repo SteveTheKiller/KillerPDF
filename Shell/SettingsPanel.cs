@@ -51,14 +51,14 @@ namespace KillerPDF.Shell
             el.Opacity = 0;
             el.Visibility = Visibility.Visible;
             el.BeginAnimation(UIElement.OpacityProperty,
-                new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(110)))
+                new DoubleAnimation(0, 1, Controls.Anim.Length())
                 { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
         }
 
         private static void FadePanelOut(UIElement el, Action? done = null)
         {
             if (el.Visibility != Visibility.Visible) { done?.Invoke(); return; }
-            var anim = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(90)))
+            var anim = new DoubleAnimation(1, 0, Controls.Anim.Length())
             { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
             anim.Completed += (_, _) =>
             {
@@ -75,7 +75,7 @@ namespace KillerPDF.Shell
         private static void FadeOutAndRemoveBar(Border? bar)
         {
             if (bar is null) return;
-            var anim = new DoubleAnimation(bar.Opacity, 0, new Duration(TimeSpan.FromMilliseconds(90)))
+            var anim = new DoubleAnimation(bar.Opacity, 0, Controls.Anim.Length(90))
             { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
             anim.Completed += (_, _) =>
             {
@@ -462,7 +462,7 @@ namespace KillerPDF.Shell
             row.Height = from;
 
             var anim = new DoubleAnimation(from, hide ? 0 : full,
-                new Duration(TimeSpan.FromMilliseconds(ToolbarSlideMs)))
+                Controls.Anim.Length(ToolbarSlideMs))
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
             };

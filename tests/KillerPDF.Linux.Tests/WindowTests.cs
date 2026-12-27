@@ -194,25 +194,98 @@ namespace KillerPDF.Linux.Tests
             Assert.Equal(9, System.Windows.SystemParameters.MinimumVerticalDragDistance);
         });
 
+        // Find fades out as it closes. Asked for again in that moment, it stays, instead of going when the old fade ends.
         [Fact]
-        public void MotionStopsWhileTheDesktopHasAnimationsOff() => Run(() =>
+        public void FindOpenedAgainWhileItFadesStays() => Run(() =>
         {
-            Assert.True(System.Windows.SystemParameters.ClientAreaAnimation);
-            DesktopMotion.Heard("org.gnome.desktop.interface", "enable-animations", false);
-            try { Assert.False(System.Windows.SystemParameters.ClientAreaAnimation); }
-            finally { DesktopMotion.Heard("org.gnome.desktop.interface", "enable-animations", true); }
-            Assert.True(System.Windows.SystemParameters.ClientAreaAnimation);
+            string pdf = Path.Combine(Folder, "find-again.pdf");
+            File.WriteAllBytes(pdf, new KillerPdf.Engine.Authoring.PdfDocumentBuilder().AddBlankPage(612, 792).Build());
+            App.SetSetting("RememberChoiceLocked", "1");
+            var window = new Shell.MainWindow(new[] { pdf }) { Width = 1100, Height = 700 };
+            try
+            {
+                window.Show();
+                Wait(2500);
+                void Find() => window.KeyPress(Key.F, RawInputModifiers.Control, PhysicalKey.F, "f");
+                var host = (Features.IViewerHost)window;
+                Find();
+                Wait(400);
+                Assert.True(host.SearchBar is { IsVisible: true, Opacity: 1 }, $"{host.SearchBar?.IsVisible}, {host.SearchBar?.Opacity}");
+                Find();
+                Find();
+                Wait(600);
+                Assert.True(host.SearchBar is { IsVisible: true, Opacity: 1 }, $"{host.SearchBar?.IsVisible}, {host.SearchBar?.Opacity}");
+                Find();
+                Wait(600);
+                Assert.False(host.SearchBar!.IsVisible);
+            }
+            finally { window.Close(); }
         });
 
-        // SOURCE PIN: a test has no desktop portal to hear from, so this only checks that the app asks it.
-        [Fact]
-        public void TheAppListensForTheAnimationSetting()
+        // A dialog fades in and is solid in the end. With the Animations box off it's solid from its first moment.
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ADialogFadesInOnlyWithAnimationsOn(bool on) => Run(() =>
         {
-            // From this file's own place, because the build's output can lie outside the repository.
-            static string Here([System.Runtime.CompilerServices.CallerFilePath] string file = "") => file;
-            string folder = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", ".."));
-            Assert.Contains("KillerFamily.Accessibility.DesktopMotion.Watch();", File.ReadAllText(Path.Combine(folder, "Linux", "App.cs")));
-        }
+            Controls.Anim.Enabled = on;
+            var owner = new AppWindow { Width = 600, Height = 500 };
+            var dialog = new AppWindow { Width = 200, Height = 100, Content = new TextBlock { Text = "words" } };
+            try
+            {
+                owner.Show();
+                DialogFrame.Configure(dialog, owner);
+                var seen = new List<double>();
+                dialog.PropertyChanged += (_, e) => { if (e.Property == Visual.OpacityProperty) seen.Add(dialog.Opacity); };
+                dialog.Show();
+                Wait(600);
+                Assert.Equal(1, dialog.Opacity);
+                Assert.True(seen.Any(o => o < 0.9) == on, string.Join(" ", seen));
+            }
+            finally
+            {
+                Controls.Anim.Enabled = true;
+                dialog.Close();
+                Wait(400);
+                owner.Close();
+            }
+        });
+
+        // With the Animations box off the sidebar is at its end at once, and with it on it moves, whatever the desktop's own
+        // animation setting says.
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void TheAnimationsBoxDecidesWhatMoves(bool on) => Run(() =>
+        {
+            string pdf = Path.Combine(Folder, $"animations-{on}.pdf");
+            File.WriteAllBytes(pdf, new KillerPdf.Engine.Authoring.PdfDocumentBuilder().AddBlankPage(612, 792).Build());
+            App.SetSetting("RememberChoiceLocked", "1");
+            var window = new Shell.MainWindow(new[] { pdf }) { Width = 1100, Height = 700 };
+            try
+            {
+                window.Show();
+                Wait(2500);
+                DesktopMotion.Heard("org.gnome.desktop.interface", "enable-animations", !on);
+                Controls.AnimationSwitch.On = on;
+                var sidebar = window.GetVisualDescendants().OfType<Avalonia.Controls.Control>().First(c => c.Name == "SidebarOuterGrid");
+                double start = sidebar.Bounds.Width;   // open or shut, as the last window left it
+                var widths = new List<double>();
+                sidebar.LayoutUpdated += (_, _) => widths.Add(sidebar.Bounds.Width);
+                window.GetVisualDescendants().OfType<Button>().First(b => b.Name == "SidebarToggleBtn").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                Wait(900);
+                double end = sidebar.Bounds.Width;
+                Assert.True(Math.Abs(end - start) > 50, $"{start} to {end}");
+                bool moved = widths.Any(w => Math.Abs(w - start) > 5 && Math.Abs(w - end) > 5);
+                Assert.True(moved == on, $"{start} to {end} by {string.Join(" ", widths)}");
+            }
+            finally
+            {
+                Controls.AnimationSwitch.On = true;
+                DesktopMotion.Heard("org.gnome.desktop.interface", "enable-animations", true);
+                window.Close();
+            }
+        });
 
         // A window in which nothing was ever focused took the focus from the whole app as it closed.
         [Theory]

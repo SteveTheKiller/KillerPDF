@@ -653,7 +653,7 @@ namespace KillerPDF.Shell
             IsEnabled = false;
             App.WindowIsGoing(this, "fading the window out");   // #587
             var anim = new System.Windows.Media.Animation.DoubleAnimation(
-                Opacity, 0, new Duration(TimeSpan.FromMilliseconds(WindowFx.FadeMs)))
+                Opacity, 0, Controls.Anim.Length(WindowFx.FadeMs))
             {
                 EasingFunction = new System.Windows.Media.Animation.QuadraticEase
                 { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }

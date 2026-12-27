@@ -1072,7 +1072,7 @@ namespace KillerPDF.Controls
             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, (Action)(() =>
             {
                 var fade = new System.Windows.Media.Animation.DoubleAnimation(
-                    0, 1, new Duration(TimeSpan.FromMilliseconds(140)))
+                    0, 1, Anim.Length(140))
                 { EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut } };
                 fade.Completed += (_, _) =>
                 {

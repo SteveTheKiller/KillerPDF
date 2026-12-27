@@ -49,7 +49,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux desktops without transparency effects, menus, tooltips and dialogs no longer have a white box around them. On every Linux desktop, the page area casts its shadow on the footer, as on Windows.
 - The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE.
 - On Windows and Linux, the main button of a dialog is filled with the accent color, buttons that delete something or replace another file are filled with red, and the others, such as Cancel, are solid gray without an outline. They stand out from the pane, card or window behind them, and every button changes under the mouse, in every theme. In most themes, gray buttons had the same color as the pane they were on, and some buttons hardly changed.
-- On Windows and Linux, the window's gray border in the 98SE theme is even on every side. It was missing around the title bar, most of all beside the window buttons. On Linux, the X of the window's Close button is no longer paler than the marks beside it. With an app size other than 100%, the plus of the new tab button stays as thin as at 100% instead of doubling at some window widths.
+- On Windows and Linux, the window's gray border in the 98SE theme is even on every side. It was missing around the title bar, most of all beside the window buttons. On Linux, the X of the window's Close button is no longer paler than the marks beside it. With an app size such as 125%, the plus of the new tab button no longer gets thicker at some window widths.
 
 ### Changed
 
@@ -58,7 +58,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - The Light theme's accent colors are highlighter inks. Buttons, switches and selected rows are filled with the ink, headings, the open tab's name and the app's name stand on a marker stroke, and links, icons and small text are dark, so every accent is easy to read.
 - The app icon is redrawn as a redacted page in a signed folder. On Windows, PDFs, EPUB books and DjVu documents that open with KillerPDF have new icons of their own.
 - On Linux, the arrow keys size and move the window after you pick Size or Move in the window's menu (Alt+Space), as on Windows. Before, only the mouse could. On Wayland, moving still takes the mouse.
-- On Linux, scrolling follows KDE's wheel setting, drags start at the distance set on the desktop, and long tab titles stay still when the desktop has animations off. The tray menu has pictures, and the KillerPDF name has the same raised lettering as on Windows.
+- On Linux, scrolling follows KDE's wheel setting, and drags start at the distance set on the desktop. The tray menu has pictures, and the KillerPDF name has the same raised lettering as on Windows.
 - Film Grain works in the 98SE theme too. It's on the white areas, such as the sidebar and the text boxes, and the gray surfaces stay clean.
 - German wording is clearer in several places (#579) (Thanks @Mr-Update)
 - The Trash Polka theme's name is translated in Arabic, Hebrew, Hindi, Indonesian, Persian and Urdu, and so are the other theme names in Persian.
@@ -70,6 +70,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows and Linux, Customize Toolbar also lists the commands from the Open, Save and OCR menus and a page's right-click menu, such as Scan, Save As, OCR Region and Make Searchable PDF. Put any of them on the toolbar or in the More menu as a button of its own (#588).
 - App Settings sets the name on new comments and replies: your user name, another name, or no author at all. On Android, comments have no author until you set a name (#573).
 - On Windows and Linux, the sidebar's right-click card has Autohide rail: a collapsed sidebar's icons slide out of the window and come back over the page when the mouse rests at that edge.
+- On Windows and Linux, App Settings has an Animations switch. With it off, menus, the sidebar and dialogs appear at once. With it on, dialogs, Find and notices fade in as well.
 - On Android, About links to the privacy policy.
 
 ## [2.0.1] - 2026-12-21

@@ -70,7 +70,7 @@ CUT['Shell/ToolMenuIcons.cs'] = [('        private static Binding InheritedForeg
 LINES['Shell/ToolMenuIcons.cs'] = [(re.compile(r'(\w+)\.SetBinding\(Border\.(\w+), InheritedForeground\(\)\);'),
     r'\1.Bind(Border.\2, \1.GetObservable(Avalonia.Controls.Documents.TextElement.ForegroundProperty));')]
 LINES['Shell/SidebarSide.cs'] = LINES['Shell/ToolMenuIcons.cs'] + [WINDOWS_PART]
-LINES['Shell/ToolSelection.cs'] = [(re.compile(r'\b(From|To)( +)= new GridLength\((.*)\),'), r'\1\2= \3,'), (re.compile(r'= TimeSpan\.FromMilliseconds\(280\)'), '= new Duration(TimeSpan.FromMilliseconds(280))'), (re.compile(r'\bEasing( +)='), r'EasingFunction\1=')]
+LINES['Shell/ToolSelection.cs'] = [(re.compile(r'\b(From|To)( +)= new GridLength\((.*)\),'), r'\1\2= \3,'), (re.compile(r'\bEasing( +)='), r'EasingFunction\1=')]
 CUT['Shell/SidebarLayout.cs'] = [('            _pageColumnTemplate ??= PageList.ItemTemplate;', '            ApplyPageThumbnailLayout();\n            ScrollViewer.SetVertical')]
 LINES['Shell/SidebarLayout.cs'] = [(re.compile(r'FindName\("(Sidebar|Doc|Sb)'), r'SidebarPart("\1'), (re.compile(r'is not Grid sbOuter'), 'is not Sidebar sbOuter'),
     # The panes are a control of their own here, and that is what the sidebar stands beside.
@@ -507,7 +507,7 @@ LINES['Shell/AppSettings.cs'] = [(re.compile(r'^\s*new Binding\(nameof\(ComboBox
     (re.compile(r'dlg\.RestoreSession\.SetBinding\(Selector\.SelectedIndexProperty,'), 'Bind(dlg.RestoreSession, RestoreSessionCombo);')]
 CUT['Controls/AppSettingsDialog.cs'] = [('        ShowShortcuts.SetBinding(', '        LinkConfirm = Check(')]
 LINES['Controls/AppSettingsDialog.cs'] = [(re.compile(r'^(\s*)LinkConfirm = Check\('), r'\1Shell.MainWindow.BindShortcutHints(ShowShortcuts); LinkConfirm = Check('),
-    (re.compile(r'Rows\(CloseToTray, (ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn), startToolRow\)'), r'Rows(KillerFamily.Shell.CloseToTray.Available ? [CloseToTray, \1, GnomeFiles, startToolRow] : [\1, GnomeFiles, startToolRow])'),
+    (re.compile(r'Rows\(CloseToTray, (ShowShortcuts, LinkConfirm, AskOpenTabs, RasterWarn, Animations), startToolRow\)'), r'Rows(KillerFamily.Shell.CloseToTray.Available ? [CloseToTray, \1, GnomeFiles, startToolRow] : [\1, GnomeFiles, startToolRow])'),
     # Linux only: GNOME Files' right-click menu (Platform/NautilusScripts.cs), the last box in Behavior.
     (re.compile(r'^(\s*)RasterWarn = Check\((.*)$'), r'\1RasterWarn = Check(\2 var GnomeFiles = NautilusScripts.Box(Check("Str_Settings_GnomeFilesMenu", "AppSettingsGnomeFilesMenu"));'),
     (re.compile(r'Rows\(StartupUpdateCheck, WhatsNew, restoreRow\)'), 'Rows(WhatsNew, restoreRow)'),

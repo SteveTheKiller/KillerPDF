@@ -1667,6 +1667,7 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Settings_Privacy">Integritet</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Fråga om öppna flikar vid stängning</sys:String>
     <sys:String x:Key="Str_Settings_StartTool">Verktyg när en PDF öppnas</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Animeringar</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Varna innan en sida blir en bild</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Lägg till i högerklicksmenyn i GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Glöm betrodda webbplatser</sys:String>

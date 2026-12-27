@@ -548,7 +548,7 @@ namespace KillerPDF.Shell
                     {
                         RootGrid.Opacity = 1;
                         var reveal = new System.Windows.Media.Animation.DoubleAnimation(0, 1,
-                            new Duration(TimeSpan.FromMilliseconds(140)))
+                            Anim.Length(140))
                         { FillBehavior = FillBehavior.Stop };
                         RootGrid.BeginAnimation(OpacityProperty, reveal);
                         Services.StartupTrace.Mark("MainWindow ready");

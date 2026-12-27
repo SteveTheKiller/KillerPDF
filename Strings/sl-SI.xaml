@@ -1529,6 +1529,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">Zasebnost</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Ob zapiranju vprašaj o odprtih zavihkih</sys:String>
     <sys:String x:Key="Str_Settings_StartTool">Orodje ob odprtju PDF-ja</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Animacije</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Opozori, preden stran postane slika</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Dodaj v priročni meni GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Pozabi zaupanja vredna spletna mesta</sys:String>

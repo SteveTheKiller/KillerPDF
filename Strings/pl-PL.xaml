@@ -1642,6 +1642,7 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Settings_Privacy">Prywatność</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Pytaj o otwarte karty przy zamykaniu</sys:String>
     <sys:String x:Key="Str_Settings_StartTool">Narzędzie po otwarciu pliku PDF</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Animacje</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Ostrzegaj, zanim strona zmieni się w obraz</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Dodaj do menu kontekstowego GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Zapomnij zaufane witryny</sys:String>

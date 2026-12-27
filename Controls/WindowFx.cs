@@ -12,6 +12,14 @@ namespace KillerPDF
     {
         public const int FadeMs = 150;
 
+        /// <summary>Fades a window in as it opens. It's clear from the moment it has a window of its own until it's laid out,
+        /// so no frame shows it solid first; a window only drawn into a picture is never clear.</summary>
+        public static void EnableFadeOpen(Window w)
+        {
+            w.SourceInitialized += (_, _) => { if (Controls.Anim.Enabled && !w.IsLoaded) w.Opacity = 0; };
+            w.Loaded += (_, _) => { w.Opacity = 1; if (Controls.Anim.Enabled) Controls.Anim.FadeIn(w); };
+        }
+
         public static void EnableFadeClose(Window w, int ms = FadeMs)
         {
             bool fading = false;
@@ -26,7 +34,7 @@ namespace KillerPDF
                 e.Cancel = true;           // hold off the real close until the fade finishes
                 if (fading) return;        // already fading - ignore repeat triggers
                 fading = true;
-                var anim = new DoubleAnimation(w.Opacity, 0, new Duration(TimeSpan.FromMilliseconds(ms)))
+                var anim = new DoubleAnimation(w.Opacity, 0, Controls.Anim.Length(ms))
                 {
                     EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
                 };

@@ -1647,6 +1647,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Settings_Privacy">Datenschutz</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Beim Schließen nach offenen Tabs fragen</sys:String>
     <sys:String x:Key="Str_Settings_StartTool">Werkzeug beim Öffnen einer PDF</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Animationen</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Warnen, bevor eine Seite zum Bild wird</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Zum Kontextmenü von GNOME Files hinzufügen</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Vertrauenswürdige Websites vergessen</sys:String>

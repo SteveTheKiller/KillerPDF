@@ -615,7 +615,7 @@ namespace KillerPDF.Controls
             }
             tt.BeginAnimation(TranslateTransform.XProperty, null);
             var anim = new System.Windows.Media.Animation.DoubleAnimation(fromX, 0,
-                new Duration(TimeSpan.FromMilliseconds(140)))
+                Anim.Length(140))
             {
                 EasingFunction = new System.Windows.Media.Animation.CubicEase
                     { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut },
@@ -739,7 +739,7 @@ namespace KillerPDF.Controls
             if (cont?.RenderTransform is TranslateTransform tt && Math.Abs(tt.X) > 0.5)
             {
                 var settle = new System.Windows.Media.Animation.DoubleAnimation(0,
-                    new Duration(TimeSpan.FromMilliseconds(120)))
+                    Anim.Length(120))
                 {
                     EasingFunction = new System.Windows.Media.Animation.CubicEase
                         { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut },

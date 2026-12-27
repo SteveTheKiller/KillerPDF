@@ -66,6 +66,7 @@ namespace KillerPDF.Controls
             _nativeNoticeMessage?.SetResourceReference(TextBlock.TextProperty,
                 Services.NativeDocumentDiagnostics.WordingFor(native.Format).Notice);
             _nativeNotice.Visibility = Visibility.Visible;
+            if (appearing) Anim.FadeIn(_nativeNotice);
             if (appearing && _nativeNoticeMessage is not null)
                 Dispatcher.BeginInvoke(() =>
                     UIElementAutomationPeer.CreatePeerForElement(_nativeNoticeMessage)

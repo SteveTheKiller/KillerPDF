@@ -1678,6 +1678,7 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">حریم خصوصی</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">هنگام بستن درباره زبانه‌های باز پرسیده شود</sys:String>
     <sys:String x:Key="Str_Settings_StartTool">ابزار هنگام باز شدن PDF</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">پویانمایی‌ها</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">پیش از تبدیل شدن صفحه به تصویر هشدار داده شود</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">افزودن به منوی کلیک راست GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">فراموش کردن سایت‌های مورد اعتماد</sys:String>

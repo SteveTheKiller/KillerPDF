@@ -757,7 +757,7 @@
                                            Visibility="Collapsed"/>
                                 <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Right"
                                        PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
-                                       HorizontalOffset="-2" VerticalOffset="-3" Focusable="False" PopupAnimation="Fade"
+                                       HorizontalOffset="-2" VerticalOffset="-3" Focusable="False" PopupAnimation="{DynamicResource PopupFade}"
                                        IsOpen="{TemplateBinding IsSubmenuOpen}">
                                     <!-- WPF places the child render bounds; the outer halo needs no offset.
                                           Native row-relative placement retains handedness and edge flipping. -->
@@ -1434,7 +1434,7 @@
                             </Border>
                             <Popup x:Name="PART_Popup" AllowsTransparency="True"
                                    IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False"
-                                   PopupAnimation="Fade" Placement="Top" VerticalOffset="1">
+                                   PopupAnimation="{DynamicResource PopupFade}" Placement="Top" VerticalOffset="1">
                                 <!-- The zoom box sits at the window's foot, so its list opens upward and hangs
                                      straight off the box's top edge: the 1px offset shares that edge, the corners
                                      where they meet go square while open, and the margin leaves the family
@@ -1931,7 +1931,7 @@
                         </ToggleButton.Template>
                     </ToggleButton>
                     <Popup x:Name="OverflowPopup" PlacementTarget="{Binding ElementName=OverflowChevron}"
-                           Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                           PopupAnimation="{DynamicResource PopupFade}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
                         <Border Background="{DynamicResource MenuBackgroundBrush}" BorderBrush="{DynamicResource MenuBorderBrush}"
                                 BorderThickness="1" CornerRadius="{DynamicResource FlyoutCornerRadius}" Margin="0,2,6,6">
                             <Border.Effect>
@@ -2864,7 +2864,7 @@
                     </Grid>
                 </Border>
                 <Popup x:Name="ComparisonDetailsPopup" PlacementTarget="{Binding ElementName=ComparisonResultButton}"
-                       Placement="Top" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                       Placement="Top" StaysOpen="False" AllowsTransparency="True" PopupAnimation="{DynamicResource PopupFade}">
                     <!-- No right padding: the scrollbar runs against the card's right edge, and the text keeps
                          its 12px from the scrollbar instead. -->
                     <Border Width="430" MaxHeight="360" Margin="8" Padding="12,12,0,12"

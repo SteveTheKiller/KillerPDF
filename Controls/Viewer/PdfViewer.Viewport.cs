@@ -266,10 +266,10 @@ namespace KillerPDF.Controls
             _pageBadgeShows++;
             PageBadge.Visibility = Visibility.Visible;
             PageBadgeSlide.BeginAnimation(TranslateTransform.YProperty,
-                new DoubleAnimation(0, TimeSpan.FromMilliseconds(140))
+                new DoubleAnimation(0, Anim.Length(140))
                     { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
             PageBadge.BeginAnimation(OpacityProperty,
-                new DoubleAnimation(1, TimeSpan.FromMilliseconds(120)));
+                new DoubleAnimation(1, Anim.Length(120)));
             if (_pageBadgeTimer is null)
             {
                 _pageBadgeTimer = new System.Windows.Threading.DispatcherTimer
@@ -279,9 +279,9 @@ namespace KillerPDF.Controls
                     _pageBadgeTimer!.Stop();
                     int hiding = _pageBadgeShows;
                     PageBadgeSlide.BeginAnimation(TranslateTransform.YProperty,
-                        new DoubleAnimation(46, TimeSpan.FromMilliseconds(220))
+                        new DoubleAnimation(46, Anim.Length(220))
                             { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn } });
-                    var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(220));
+                    var fade = new DoubleAnimation(0, Anim.Length(220));
                     fade.Completed += (_, _) =>
                     {
                         if (hiding == _pageBadgeShows) PageBadge.Visibility = Visibility.Hidden;
@@ -3101,7 +3101,7 @@ namespace KillerPDF.Controls
 
             _pendingViewMode = mode;
             var fadeOut = new DoubleAnimation(PagePreviewPanel.Opacity, 0,
-                new Duration(TimeSpan.FromMilliseconds(ViewFadeOutMs)))
+                Anim.Length(ViewFadeOutMs))
                 { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
             fadeOut.Completed += (_, _) =>
             {
@@ -3115,7 +3115,7 @@ namespace KillerPDF.Controls
                 Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, (Action)(() =>
                 {
                     var fadeIn = new DoubleAnimation(0, 1,
-                        new Duration(TimeSpan.FromMilliseconds(ViewFadeInMs)))
+                        Anim.Length(ViewFadeInMs))
                         { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
                     PagePreviewPanel.BeginAnimation(UIElement.OpacityProperty, fadeIn);
                 }));

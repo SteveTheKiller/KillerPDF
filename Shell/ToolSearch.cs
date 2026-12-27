@@ -365,9 +365,9 @@ namespace KillerPDF.Shell
             _toolSearchBox.Visibility = Visibility.Visible;
 
             // The box grows out of the magnifier toward the file name, then the flyout drops from it.
-            if (SystemParameters.ClientAreaAnimation)
+            if (Controls.Anim.Enabled)
             {
-                var grow = new DoubleAnimation(buttonWidth, ToolSearchBoxWidth, TimeSpan.FromMilliseconds(140))
+                var grow = new DoubleAnimation(buttonWidth, ToolSearchBoxWidth, Controls.Anim.Length(140))
                 {
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
                 };

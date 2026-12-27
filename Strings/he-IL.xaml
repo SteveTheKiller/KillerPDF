@@ -1678,6 +1678,7 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">פרטיות</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">שאל על כרטיסיות פתוחות בעת הסגירה</sys:String>
     <sys:String x:Key="Str_Settings_StartTool">הכלי בעת פתיחת PDF</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">הנפשות</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">הזהר לפני שעמוד הופך לתמונה</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">הוספה לתפריט הלחיצה הימנית של GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">שכחת אתרים מהימנים</sys:String>

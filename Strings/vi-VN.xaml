@@ -1634,6 +1634,7 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Settings_Privacy">Quyền riêng tư</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">Hỏi về các tab đang mở khi đóng</sys:String>
     <sys:String x:Key="Str_Settings_StartTool">Công cụ khi mở PDF</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">Hoạt ảnh</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">Cảnh báo trước khi trang chuyển thành hình ảnh</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">Thêm vào menu chuột phải của GNOME Files</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">Quên các trang đáng tin cậy</sys:String>

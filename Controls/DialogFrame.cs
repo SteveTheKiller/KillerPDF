@@ -356,8 +356,8 @@ namespace KillerPDF
             return bar;
         }
 
-        // Borderless transparent window setup shared by every dialog.
-        public static void Configure(Window win, Window? owner, bool resizable = false, bool fade = true)
+        // Borderless transparent window setup shared by every dialog. "fade" is how it closes and "fadeIn" how it opens.
+        public static void Configure(Window win, Window? owner, bool resizable = false, bool fade = true, bool fadeIn = true)
         {
             win.Owner = owner;
             TaskbarIdentity.Track(win);
@@ -377,6 +377,7 @@ namespace KillerPDF
             win.Resources[typeof(ListBox)] = listStyle;
             TextOptions.SetTextFormattingMode(win, TextFormattingMode.Display);
             TextOptions.SetTextRenderingMode(win, TextRenderingMode.Grayscale);
+            if (fadeIn) WindowFx.EnableFadeOpen(win);
             if (fade) WindowFx.EnableFadeClose(win);
             if (!PaneCentered.TryGetValue(win, out _))
             {

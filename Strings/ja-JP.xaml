@@ -1634,6 +1634,7 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Settings_Privacy">プライバシー</sys:String>
     <sys:String x:Key="Str_Settings_AskOpenTabs">閉じるときに開いているタブについて確認する</sys:String>
     <sys:String x:Key="Str_Settings_StartTool">PDF を開いたときのツール</sys:String>
+    <sys:String x:Key="Str_Settings_Animations">アニメーション</sys:String>
     <sys:String x:Key="Str_Settings_RasterWarn">ページが画像に変換される前に警告する</sys:String>
     <sys:String x:Key="Str_Settings_GnomeFilesMenu">GNOME Files の右クリックメニューに追加</sys:String>
     <sys:String x:Key="Str_Settings_ForgetSites">信頼済みサイトを解除</sys:String>

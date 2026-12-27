@@ -1161,7 +1161,7 @@ namespace KillerPDF.Controls
                 // Fade in to the pill's translucent rest state (hover solidifies it from there).
                 bar.Opacity = 0;
                 bar.BeginAnimation(UIElement.OpacityProperty,
-                    new DoubleAnimation(0, UiKit.InlineFlyoutRestOpacity, new Duration(TimeSpan.FromMilliseconds(120)))
+                    new DoubleAnimation(0, UiKit.InlineFlyoutRestOpacity, Anim.Length(120))
                     { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
             }
         }

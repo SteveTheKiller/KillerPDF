@@ -107,11 +107,11 @@ namespace KillerPDF.Controls
         private static bool _menusFollowed;
 
         /// <summary>
-        /// Every context menu and card the app opens glides a few pixels out of where it was opened while it fades
-        /// in, at the app's motion settings. Call once at startup. The menu template's own fade (Controls.xaml, the
-        /// MenuRoot storyboard) is what runs for an app that never calls this.
+        /// Every context menu and card the app opens fades in at the app's motion settings, and glides
+        /// <paramref name="rise"/> pixels out of where it was opened. 0 is the fade alone. Call once at startup. The menu
+        /// template's own fade (Controls.xaml, the MenuRoot storyboard) is what runs for an app that never calls this.
         /// </summary>
-        public static void FollowMenus()
+        public static void FollowMenus(double rise = 6)
         {
             if (_menusFollowed) return;
             _menusFollowed = true;
@@ -121,16 +121,16 @@ namespace KillerPDF.Controls
                     var menu = (System.Windows.Controls.ContextMenu)sender;
                     if (menu.Template?.FindName("MenuRoot", menu) is not UIElement root) return;
                     // Above the pointer it rises; below it, it drops.
-                    double rise = 6;
+                    double from = rise;
                     try
                     {
                         var pointer = System.Windows.Input.Mouse.GetPosition(menu);
-                        if (pointer.Y < menu.ActualHeight / 2) rise = -6;
+                        if (pointer.Y < menu.ActualHeight / 2) from = -rise;
                     }
                     catch (InvalidOperationException) { }
                     // After the template's own fade has started on this Loaded, so this one replaces it, and ahead of
                     // the next frame: at a priority below rendering the menu showed in place, then jumped back to glide.
-                    root.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, new Action(() => SlideInY(root, rise)));
+                    root.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, new Action(() => SlideInY(root, from)));
                 }));
         }
 #endif

@@ -248,7 +248,7 @@ namespace KillerPDF.Shell
                         KbShowDetail(keyId);
                         if (KbMap[_kbLayer].ContainsKey(keyId))   // only keys with a binding lift; dummies stay put
                         {
-                            lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-3, TimeSpan.FromMilliseconds(90)));
+                            lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-3, Controls.Anim.Length(90)));
                             KbMarqueeStart(act);   // a cut-off caption scrolls, marquee-style
                         }
                     };
@@ -256,7 +256,7 @@ namespace KillerPDF.Shell
                     {
                         _kbHoverAct = null; _kbHoverId = null;
                         _kbDetail?.Text = " ";
-                        lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(130)));
+                        lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Controls.Anim.Length(130)));
                         KbMarqueeStop(act);
                     };
                     _kbKeys[id] = (key, act, bar);
@@ -297,7 +297,8 @@ namespace KillerPDF.Shell
         /// key is hovered. No-op when the full text already fits.</summary>
         private static void KbMarqueeStart(TextBlock act)
         {
-            if (act.Visibility != Visibility.Visible || act.Parent is not Border host) return;
+            // With animations off the line under the map still says the whole caption.
+            if (!Controls.Anim.Enabled || act.Visibility != Visibility.Visible || act.Parent is not Border host) return;
             // Measure with a probe TextBlock, NOT FormattedText: the probe inherits the same
             // text formatting mode as the live control, so its width matches what actually
             // renders. FormattedText measures Ideal-mode metrics and under-reports by a couple

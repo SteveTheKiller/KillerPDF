@@ -403,7 +403,7 @@ namespace KillerPDF.Shell
 
             _splitAnimating = true;
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            const double durationMs = 160;
+            double durationMs = Anim.Length(160).TimeSpan.TotalMilliseconds;   // none with animations off, so the first tick ends it
             _splitAnim = new System.Windows.Threading.DispatcherTimer
                 { Interval = TimeSpan.FromMilliseconds(15) };
             _splitAnim.Tick += (_, _) =>

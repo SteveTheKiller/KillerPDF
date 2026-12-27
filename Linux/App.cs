@@ -192,6 +192,7 @@ public partial class App : Application
             ThemeManager.Apply(chosen);
         RequestedThemeVariant = ThemeManager.Current is Theme.Light or Theme.SE98 ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark;
         FilmGrain.Initialize();   // the saved grain choice, after the theme and before any window, as on Windows
+        KillerPDF.Controls.AnimationSwitch.Start();   // and the saved Animations box
         // Linux desktops have no contrast palette to hand over, so while the desktop asks for high contrast the app shows
         // Black without grain, saving neither; the saved theme comes back when the desktop stops asking.
         KillerFamily.Accessibility.DesktopContrast.Changed += () =>
@@ -200,7 +201,6 @@ public partial class App : Application
             ThemeManager.StandIn(KillerFamily.Accessibility.DesktopContrast.High ? Theme.Black : null);
         };
         KillerFamily.Accessibility.DesktopContrast.Watch();
-        KillerFamily.Accessibility.DesktopMotion.Watch();   // whether the desktop has animations turned off
         DisplayProfiles.Watch();   // the monitor color profiles the desktop set, from colord
         TextBoxMenu.Watch();   // Cut, Copy, Paste and Select All on a text box's right-click
         IconTheme.Watch();   // the desktop's icon theme for the file window, which GNOME gives only through the portal
