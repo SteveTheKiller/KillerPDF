@@ -543,8 +543,8 @@ namespace KillerPDF
         public static Button Make(object content, bool accent)
             => new ThemedButton(content, accent);
 
-        // A destructive action: the kit's red button (DangerButton), filled as the accent one is. In Trash Polka it is an
-        // outline over the artwork, and 98SE's gray raised button has red words.
+        // A destructive action: the kit's red button (DangerButton), solid red in every theme but 98SE, whose gray raised
+        // button has red words.
         public static Button Danger(Button button)
         {
             if (button is ThemedButton themed) themed.MakeDanger();
@@ -605,8 +605,8 @@ namespace KillerPDF
             {
                 // Keep the same action control while its decorative template follows live
                 // classic/radius resources. No application-wide theme subscription retains it.
-                Template = Classic ? BeveledButtonTemplate()
-                    : SeeThroughFace() ? ButtonTemplate(radius: Radius, ink: true, accent: _accent || Red)
+                Template = Classic ? BeveledButtonTemplate(gray: !_accent && !Red)
+                    : SeeThroughFace() && !Red ? ButtonTemplate(radius: Radius, ink: true, accent: _accent)
                     : WholeFaceTemplate(Radius, Red ? "Danger" : _accent ? "PrimaryButton" : null);
                 ApplyBrushes();
             }
@@ -630,11 +630,9 @@ namespace KillerPDF
                 }
                 if (Red)
                 {
-                    bool outline = SeeThroughFace();
-                    SetResourceReference(BackgroundProperty, !outline ? "DangerFillFaceBrush" : hover ? "DangerFillBrush" : "DangerFaceBrush");
-                    SetResourceReference(ForegroundProperty, outline && !hover ? "DangerRed" : "DangerFillTextBrush");
-                    if (outline) SetResourceReference(BorderBrushProperty, "DangerRed");
-                    else BorderBrush = Brushes.Transparent;
+                    SetResourceReference(BackgroundProperty, "DangerFillFaceBrush");
+                    SetResourceReference(ForegroundProperty, "DangerFillTextBrush");
+                    BorderBrush = Brushes.Transparent;
                     return;
                 }
                 if (!_accent)
@@ -688,9 +686,11 @@ namespace KillerPDF
             edge.SetBinding(Border.BorderBrushProperty, From("BorderBrush"));
             edge.SetBinding(Border.BorderThicknessProperty, From("BorderThickness"));
             edge.SetValue(Border.CornerRadiusProperty, radius);
-            grid.AppendChild(edge);
+            if (tints != "Danger") grid.AppendChild(edge);   // the red button is its fill and nothing else
+            if (tints == null) grid.AppendChild(DefaultFrame());
             var template = new ControlTemplate(typeof(Button)) { VisualTree = grid };
-            if (tints != null)
+            if (tints == null) template.Triggers.Add(WhenDefault());
+            else
             {
                 var over = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
                 over.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(tints + "HoverTintBrush"), "tint"));
@@ -705,7 +705,24 @@ namespace KillerPDF
             return template;
         }
 
-        private static ControlTemplate BeveledButtonTemplate()
+        // A gray button that Enter presses, such as Cancel beside a red Delete, has the keyboard's focus frame, as the kit's
+        // SurfaceButton does.
+        private static FrameworkElementFactory DefaultFrame()
+        {
+            var frame = new FrameworkElementFactory(typeof(KillerFamily.Accessibility.FocusRing)) { Name = "default" };
+            frame.SetValue(FrameworkElement.MarginProperty, new Thickness(2));
+            frame.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
+            return frame;
+        }
+
+        private static Trigger WhenDefault()
+        {
+            var enter = new Trigger { Property = Button.IsDefaultProperty, Value = true };
+            enter.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, "default"));
+            return enter;
+        }
+
+        private static ControlTemplate BeveledButtonTemplate(bool gray)
         {
             var grid = new FrameworkElementFactory(typeof(Grid));
             var face = new FrameworkElementFactory(typeof(Border)) { Name = "face" };
@@ -724,7 +741,23 @@ namespace KillerPDF
             dark.SetResourceReference(Border.BorderBrushProperty, "BevelDarkBrush");
             dark.SetResourceReference(Border.BorderThicknessProperty, "ButtonBevelDarkThickness");
             grid.AppendChild(dark);
+            if (gray)
+            {
+                var ring = new FrameworkElementFactory(typeof(Border)) { Name = "default" };
+                ring.SetValue(Border.BorderBrushProperty, Brushes.Black);
+                ring.SetValue(Border.BorderThicknessProperty, new Thickness(1));
+                ring.SetValue(UIElement.IsHitTestVisibleProperty, false);
+                ring.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
+                grid.AppendChild(ring);
+            }
             var template = new ControlTemplate(typeof(Button)) { VisualTree = grid };
+            if (gray)
+            {
+                // A Windows 98 default button: a black frame, with the bevel one pixel in.
+                Trigger enter = WhenDefault();
+                foreach (string bevel in new[] { "light", "dark" }) enter.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(1), bevel));
+                template.Triggers.Add(enter);
+            }
             var pressed = new Trigger { Property = Button.IsPressedProperty, Value = true };
             pressed.Setters.Add(new Setter(Border.BorderBrushProperty, Brush("BevelDarkBrush"), "light"));
             pressed.Setters.Add(new Setter(Border.BorderBrushProperty, Brush("BevelLightBrush"), "dark"));
@@ -784,7 +817,9 @@ namespace KillerPDF
                 content.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
                 face.AppendChild(content);
                 grid.AppendChild(face);
+                if (!accent) grid.AppendChild(DefaultFrame());
                 var inked = new ControlTemplate(typeof(Button)) { VisualTree = grid };
+                if (!accent) inked.Triggers.Add(WhenDefault());
                 var off = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
                 off.Setters.Add(new Setter(UIElement.OpacityProperty, 0.45));
                 inked.Triggers.Add(off);

@@ -67,12 +67,50 @@ namespace KillerPDF.Linux.Tests
             owner.Close();
         });
 
-        // Delete is filled with red, darker under the pointer. Trash Polka fills only then, and 98SE never does.
+        // Cancel beside a red Delete stays gray when Enter presses it, and gets a frame: the keyboard's, or the black one of a
+        // Windows 98 default button.
+        [Theory]
+        [InlineData(Theme.Dark)]
+        [InlineData(Theme.Light)]
+        [InlineData(Theme.TrashPolka)]
+        [InlineData(Theme.SE98)]
+        public void AGrayButtonThatEnterPressesHasAFrame(Theme theme) => Run(() =>
+        {
+            ThemeManager.Apply(theme);
+            Button App(bool enter) { var b = UiKit.Make("Cancel", accent: false); b.IsDefault = enter; return b; }
+            Button Kit(bool enter)
+            {
+                var b = new Button { Content = "Cancel", Width = 80, Height = 26, IsDefault = enter };
+                b.Theme = (Avalonia.Styling.ControlTheme)Application.Current!.FindResource("SurfaceButton")!;
+                return b;
+            }
+            Button[] buttons = [App(false), App(true), Kit(false), Kit(true)];
+            var row = UiKit.ButtonRow(buttons);
+            row.Margin = new Thickness(20);
+            row.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+            var window = new KillerFamily.Compat.Window { Width = 460, Height = 90, Content = row };
+            window.Background = Application.Current!.FindResource("BackgroundBrush") as IBrush;
+            window.Show();
+            Wait(500);
+            string name = $"default-{theme}";
+            for (int i = 0; i < 4; i += 2)
+            {
+                Assert.Equal(Face(window, buttons[i], name), Face(window, buttons[i + 1], name));
+                double line = theme == Theme.SE98 ? 0.5 : 2.5;
+                Color plain = Face(window, buttons[i], name, line), framed = Face(window, buttons[i + 1], name, line);
+                Assert.NotEqual(plain, framed);
+                if (theme == Theme.SE98) Assert.Equal(Colors.Black, framed);
+            }
+            window.Close();
+            ThemeManager.Apply(Theme.Dark);
+        });
+
+        // Delete is filled with red, darker under the pointer. 98SE keeps its gray button.
         [Theory]
         [InlineData(Theme.Dark, true, true)]
         [InlineData(Theme.Light, true, true)]
         [InlineData(Theme.Decay, true, true)]
-        [InlineData(Theme.TrashPolka, false, true)]
+        [InlineData(Theme.TrashPolka, true, true)]
         [InlineData(Theme.SE98, false, false)]
         public void TheDeleteButtonIsFilledWithRed(Theme theme, bool rest, bool hover) => Run(() =>
         {
@@ -97,6 +135,8 @@ namespace KillerPDF.Linux.Tests
                 Color after = Face(window, button, $"red-{theme}-{(button == kit ? "kit" : "app")}-over");
                 Assert.Equal((rest, hover), (Red(before), Red(after)));
                 if (rest) Assert.True(after.R < before.R - 15, $"{before} to {after}");
+                // It is red out to its first row, with no line around it.
+                if (rest) Assert.True(Red(Face(window, button, $"red-{theme}-edge", 0.5)), "a line runs along the top");
             }
             window.Close();
             ThemeManager.Apply(Theme.Dark);
@@ -105,12 +145,12 @@ namespace KillerPDF.Linux.Tests
         private static bool Red(Color c) => c.R > 90 && c.R > 2 * c.G && c.R > 2 * c.B;
 
         // The button's fill beside its words, from a picture of the window.
-        private static Color Face(Window window, Button button, string name)
+        private static Color Face(Window window, Button button, string name, double? down = null)
         {
             using var frame = window.CaptureRenderedFrame()!;
             if (Environment.GetEnvironmentVariable("KP_LINUX_PNG_DIR") is { Length: > 0 } folder)
                 frame.Save(Path.Combine(folder, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
-            var at = button.TranslatePoint(new Point(8, button.Bounds.Height / 2), window)!.Value * window.RenderScaling;
+            var at = button.TranslatePoint(new Point(8, down ?? button.Bounds.Height / 2), window)!.Value * window.RenderScaling;
             using var pixels = frame.Lock();
             int argb = System.Runtime.InteropServices.Marshal.ReadInt32(pixels.Address, (int)at.Y * pixels.RowBytes + (int)at.X * 4);
             var c = Color.FromUInt32((uint)argb);

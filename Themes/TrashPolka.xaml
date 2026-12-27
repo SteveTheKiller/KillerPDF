@@ -115,9 +115,6 @@
     <sys:Double x:Key="PaneShadowOpacity">0.6</sys:Double>
     <SolidColorBrush x:Key="SurfaceHoverBrush"   Color="#FF404040" po:Freeze="True"/>
     <SolidColorBrush x:Key="ButtonFaceBrush"      Color="#00000000" po:Freeze="True"/>
-    <!-- The red button's word is read on the artwork, so the artwork is dimmed behind it and the red is the lighter one. -->
-    <SolidColorBrush x:Key="DangerRed"            Color="#ff6666" po:Freeze="True"/>
-    <SolidColorBrush x:Key="DangerFaceBrush"      Color="#80000000" po:Freeze="True"/>
     <!-- The gray button wears the lighter polka and its gray outline tells it apart, so its fill stays the pane's. -->
     <SolidColorBrush x:Key="ChipFaceBrush"        Color="#FF3A3A3A" po:Freeze="True"/>
     <!-- One gray hover for every button that isn't the default one, in XAML, in code or on a toolbar. -->

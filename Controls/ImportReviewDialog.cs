@@ -20,7 +20,7 @@ internal sealed class ImportReviewDialog : Window
         DialogFrame.Configure(this, owner);
         var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
         // Files that get replaced don't come back, so then Enter answers Cancel and the action is red.
-        var cancel = UiKit.Make(L("Str_Btn_Cancel"), accent: replacesFiles);
+        var cancel = UiKit.Make(L("Str_Btn_Cancel"), accent: false);
         cancel.IsCancel = true;
         cancel.IsDefault = replacesFiles;
         cancel.Click += (_, _) => Close();

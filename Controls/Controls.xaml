@@ -306,6 +306,7 @@
                          98SE window stands up at rest like Close beside it, and sinks on press. Drawn
                          over the bar-button edge so hover does not double it. Nothing on any theme
                          but 98SE. -->
+                    <Grid x:Name="bevels">
                     <Border x:Name="rbLight" IsHitTestVisible="False"
                             BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource BevelLightThickness}"/>
                     <!-- The inner light line under the inner dark one, so the bottom-right line takes the inner
@@ -317,7 +318,20 @@
                     <Border x:Name="rbOuterDark" IsHitTestVisible="False"
                             BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
                     </Grid>
+                    <!-- A gray button that Enter presses, such as Cancel beside a red Delete, stays gray and is marked with
+                         the keyboard's focus frame. 98SE has the black frame of a Windows 98 default button instead. -->
+                    <Border x:Name="defaultRing" IsHitTestVisible="False" Visibility="Collapsed"
+                            BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="1"/>
+                    <Border IsHitTestVisible="False" Visibility="{DynamicResource DefaultFrameVisibility}">
+                        <a11y:FocusRing x:Name="defaultFrame" Margin="2" Visibility="Collapsed"/>
+                    </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsDefault" Value="True">
+                            <Setter TargetName="defaultRing" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="defaultFrame" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="bevels" Property="Margin" Value="1"/>
+                        </Trigger>
                         <!-- Order matters: IsPressed after IsMouseOver so it wins. -->
                         <!-- A real fill change, not an opacity fade - the fade is invisible on a
                              dark panel and the button reads as dead. -->

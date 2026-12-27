@@ -176,6 +176,8 @@ internal static class InkTheme
         MainButton(theme);
         SecondaryButton.Finish(theme);
         DangerButton.Finish(theme);
+        // A gray button that Enter presses has the focus frame, except where a Windows 98 default button has its black one.
+        theme["DefaultFrameVisibility"] = theme["UseDialogCaption"] is true ? Visibility.Collapsed : Visibility.Visible;
     }
 
     // The main button is its fill, with no edge. Trash Polka's buttons show their artwork, so there it is OutlineButton: see
@@ -286,8 +288,8 @@ internal static class SecondaryButton
 }
 
 /// <summary>The button that deletes, discards or replaces something: the main button in red. DangerFillBrush is its red and
-/// everything else follows from it. A theme that names one gets that red. Trash Polka's stays an outline over its artwork, and
-/// 98SE's its gray raised button with red words, both in DangerRed.</summary>
+/// everything else follows from it. A theme that names one gets that red. 98SE keeps its gray raised button, with its words in
+/// DangerRed.</summary>
 internal static class DangerButton
 {
     // For a theme whose DangerRed is a pale one, made for words on a dark pane. White reads on this one at 4.5:1.
@@ -296,8 +298,7 @@ internal static class DangerButton
     private static readonly string[] Painted =
     {
         "PrimaryButtonFaceBrush", "PrimaryButtonTextBrush", "PrimaryButtonHoverTextBrush", "PrimaryButtonHoverTintBrush",
-        "PrimaryButtonPressTintBrush", "OutlineTextBrush", "OutlineHoverTextBrush", "OutlineFaceBrush", "OutlineRestBrush",
-        "OutlineHoverBrush", "OutlinePressedFillBrush",
+        "PrimaryButtonPressTintBrush", "PrimaryButtonEdgeBrush", "OutlineTextBrush", "OutlineHoverTextBrush",
     };
 
     /// <summary>Run on a theme once its accent button is in place.</summary>
@@ -322,29 +323,22 @@ internal static class DangerButton
     {
         foreach (string key in Painted) button.Resources.Remove(key);
         bool classic = button.TryFindResource("UseDialogCaption") is true;
-        bool artwork = button.TryFindResource("ThemeMotif") is true;
         bool contrast = KillerFamily.Accessibility.HighContrastResources.GetIsActive(button) || SystemParameters.HighContrast;
-        button.Style = (Style)button.FindResource(classic || artwork || contrast ? "OutlineButton" : "PrimaryButton");
+        button.Style = (Style)button.FindResource(classic || contrast ? "OutlineButton" : "PrimaryButton");
         if (contrast) return;
         void Take(string key, object? value) { if (value != null) button.Resources[key] = value; }
-        if (!classic && !artwork)
+        if (!classic)
         {
             Take("PrimaryButtonFaceBrush", button.TryFindResource("DangerFillFaceBrush"));
             Take("PrimaryButtonTextBrush", button.TryFindResource("DangerFillTextBrush"));
             Take("PrimaryButtonHoverTextBrush", button.TryFindResource("DangerFillTextBrush"));
             Take("PrimaryButtonHoverTintBrush", button.TryFindResource("DangerHoverTintBrush"));
             Take("PrimaryButtonPressTintBrush", button.TryFindResource("DangerPressTintBrush"));
+            Take("PrimaryButtonEdgeBrush", Brushes.Transparent);   // Trash Polka's main button is an outline in the accent
             return;
         }
-        if (button.TryFindResource("DangerRed") is not SolidColorBrush red) return;
-        Take("OutlineTextBrush", red);
-        Take("OutlineHoverTextBrush", classic ? red : button.TryFindResource("DangerFillTextBrush"));
-        if (classic || button.TryFindResource("DangerFillBrush") is not SolidColorBrush fill) return;
-        Take("OutlineFaceBrush", button.TryFindResource("DangerFaceBrush"));
-        Take("OutlineRestBrush", red);
-        // It fills with the red that its words read on, pressed as well.
-        Take("OutlineHoverBrush", fill);
-        Take("OutlinePressedFillBrush", Frozen(new SolidColorBrush(Darker(fill.Color, 0.72))));
+        Take("OutlineTextBrush", button.TryFindResource("DangerRed"));
+        Take("OutlineHoverTextBrush", button.TryFindResource("DangerRed"));
     }
 
     // White, or near-black where that reads better.

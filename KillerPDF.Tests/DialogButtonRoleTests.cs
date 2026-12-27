@@ -58,16 +58,19 @@ public sealed class DialogButtonRoleTests
         Assert.Contains("saveBtn.IsDefault = true;", source);
     }
 
-    // The Replace prompt moved Enter onto Cancel but left the accent on Replace; the accent follows Enter, and the
-    // destructive answer takes the danger red.
+    // Where Enter answers Cancel, Cancel stays gray and its style marks it, and the destructive answer takes the danger red.
     [Fact]
-    public void ReplacePromptPutsTheAccentOnCancel()
+    public void ReplacePromptKeepsCancelGray()
     {
         string source = Read("Controls", "ConfirmDialog.xaml.cs");
         Match method = Regex.Match(source, @"public void DefaultToCancel\(\)\s*\{.*?\n        \}", RegexOptions.Singleline);
         Assert.True(method.Success, "DefaultToCancel was not found.");
-        Assert.Contains("CancelButton.Style = (Style)FindResource(\"PrimaryButton\");", method.Value);
+        Assert.Contains("CancelButton.IsDefault = true;", method.Value);
+        Assert.DoesNotContain("CancelButton.Style", method.Value);
         Assert.Contains("DangerButton.Paint(OkButton);", method.Value);
+        // KillerPDF's own prompts do the same.
+        Assert.Contains("UiKit.Make(label, accent && !danger)", Read("Controls", "KillerDialog.cs"));
+        Assert.Contains("var cancel = UiKit.Make(L(\"Str_Btn_Cancel\"), accent: false);", Read("Controls", "ImportReviewDialog.cs"));
     }
 
     // The red button is filled, as the accent one is, from the kit's keys, and it follows the pointer and the theme by itself.

@@ -202,13 +202,13 @@ namespace KillerPDF
             {
                 // Enter triggers the primary action. Normally that's the accent button; a caller can
                 // override which button is the default (e.g. the quit prompt makes the safe "No" the
-                // default), and the accent highlight follows so the Enter target is obvious.
+                // default). That one stays gray, and its frame says that Enter presses it.
                 bool isDefault = defaultResult is MessageBoxResult dr ? res == dr : accent;
                 // Shared themed button (UiKit.Make) so this dialog matches the print dialog et al.
                 // An answer that deletes or replaces something takes the danger red instead of the accent. When Enter is
                 // moved onto the safe answer, the action it was moved off is that one.
                 bool danger = accent && (destructive || !isDefault);
-                var btn = Sized(UiKit.Make(label, isDefault && !danger));
+                var btn = Sized(UiKit.Make(label, accent && !danger));
                 if (danger) UiKit.Danger(btn);
                 btn.Margin = new Thickness(8, 0, 0, 0);
                 btn.IsDefault = isDefault;

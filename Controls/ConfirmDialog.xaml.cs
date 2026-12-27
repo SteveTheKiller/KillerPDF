@@ -141,12 +141,11 @@ namespace KillerPDF.Controls
             ButtonRow.Children.Insert(ButtonRow.Children.IndexOf(OkButton), button);
         }
 
-        /// <summary>Enter and Esc both answer Cancel, for a prompt whose OK replaces something. The accent follows
-        /// Enter onto Cancel, and OK takes the danger red.</summary>
+        /// <summary>Enter and Esc both answer Cancel, for a prompt whose OK replaces something. Cancel stays gray and its
+        /// style marks it as the one Enter presses, and OK takes the danger red.</summary>
         public void DefaultToCancel()
         {
             OkButton.IsDefault = false;
-            CancelButton.Style = (Style)FindResource("PrimaryButton");
             CancelButton.IsDefault = true;
             CancelButton.IsCancel = true;
             KillerFamily.Theming.DangerButton.Paint(OkButton);
