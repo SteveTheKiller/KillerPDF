@@ -46,6 +46,22 @@ internal static class InstalledShortcuts
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
+    /// <summary>Runs a removal that takes a desktop icon along with the copy it belongs to, and gives the icon to the copy that
+    /// stays. It then stands on the account's own desktop, unless everyone's desktop has one.</summary>
+    /// <param name="leaving">The icon of the copy that goes, one of the two that follow.</param>
+    /// <param name="stays">The program of the copy that stays.</param>
+    internal static void HandOver(string leaving, string own, string everyone, string stays, Action remove)
+    {
+        bool there = File.Exists(leaving);
+        try { remove(); }
+        finally
+        {
+            if (there && !File.Exists(own) && !File.Exists(everyone))
+                try { Create(own, stays); }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { }   // optional, as in an install
+        }
+    }
+
     internal static (string Target, string WorkingDirectory, string Icon, int IconIndex) Read(string linkPath)
     {
         object instance = new ShellLink();

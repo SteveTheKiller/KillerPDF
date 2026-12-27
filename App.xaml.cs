@@ -151,7 +151,8 @@ namespace KillerPDF
 
             if (e.Args.Any(a => string.Equals(a, "/remove-user-install", StringComparison.OrdinalIgnoreCase)))
             {
-                RemovePerUserInstall();
+                // Setup starts the copy for everyone with this, so that is the one that stays.
+                RemovePerUserInstall(Environment.ProcessPath ?? MachineInstallExe);
                 Shutdown(0);
                 return;
             }
@@ -1251,15 +1252,20 @@ namespace KillerPDF
 
             if (runningMachine)
             {
-                RemovePerUserInstall();
+                RemovePerUserInstall(current);
             }
             else
             {
                 try
                 {
-                    using var p = Process.Start(new ProcessStartInfo(current, "/remove-machine-conflict")
-                    { UseShellExecute = true, Verb = "runas" });
-                    p?.WaitForExit();
+                    // The icon is handed over here and not in the elevated half, which can be another account.
+                    string everyone = InstalledShortcuts.DesktopPath(machine: true);
+                    InstalledShortcuts.HandOver(everyone, DesktopLnk, everyone, current, () =>
+                    {
+                        using var p = Process.Start(new ProcessStartInfo(current, "/remove-machine-conflict")
+                        { UseShellExecute = true, Verb = "runas" });
+                        p?.WaitForExit();
+                    });
                 }
                 catch { /* declining UAC leaves both copies in place */ }
             }
@@ -1340,7 +1346,7 @@ namespace KillerPDF
             // Only ever one install: drop the per-user copy so there is a single Start Menu
             // entry and a single uninstall entry. This also removes per-user file and protocol
             // handlers that could shadow the machine registration. Settings remain intact.
-            if (allUsers) RemovePerUserInstall();
+            if (allUsers) RemovePerUserInstall(plan.TargetExe);
             string targetExe = plan.TargetExe;
 
             if (!IsDefaultPdfHandler())
@@ -1410,8 +1416,12 @@ namespace KillerPDF
 
         /// <summary>Remove a per-user install: files, shortcuts and its HKCU install markers.
         /// The settings are deliberately left alone so theme, accent, locale, recent files and
-        /// window placement survive the move to a machine-wide install.</summary>
-        private static void RemovePerUserInstall()
+        /// window placement survive the move to a machine-wide install. A desktop icon goes over
+        /// to the copy that stays.</summary>
+        private static void RemovePerUserInstall(string stays) =>
+            InstalledShortcuts.HandOver(DesktopLnk, DesktopLnk, InstalledShortcuts.DesktopPath(machine: true), stays, RemovePerUserCopy);
+
+        private static void RemovePerUserCopy()
         {
             string? registeredExe = ExistingRegisteredExecutable(Registry.CurrentUser);
             try { if (File.Exists(StartMenuLnk)) File.Delete(StartMenuLnk); } catch { }
