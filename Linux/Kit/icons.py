@@ -207,7 +207,7 @@ def calendar16(p):
     [cell(p,x,y) for y,xs in((7,(6,9,12)),(9,(3,6,9,12)),(11,(3,6,9,12)),(13,(3,6,9))) for x in xs]
 def gearline(p):
     def teeth(tip,root,a,b): return [(1024+r*math.cos(math.radians(k*45+22.5+d)),1024+r*math.sin(math.radians(k*45+22.5+d))) for k in range(8) for d,r in((-b,root),(-a,tip),(a,tip),(b,root))]
-    poly(p,teeth(1010,790,9,14)); poly(p,teeth(885,665,3.5,7.5),True); ring(p,1024,1024,400,120)
+    poly(p,teeth(1037,760,11.54,19.8)); poly(p,teeth(911,649,7.1,14.15),True); ring(p,1024,1024,376,112)
 def paletteline(p):
     poly(p,circ(1024,1024,960,190,-98)+[(790,200),(790,640),(640,800),(200,800)]); poly(p,circ(1024,1024,832,186,-96)+[(918,240),(918,690),(700,928)],True)
     [poly(p,circ(x,y,115)) for x,y in((576,1216),(960,1472),(1472,1344),(1600,832),(1344,448))]
@@ -351,7 +351,23 @@ def laptopscreen(p):
 def waves(p):
     f=lambda y,i: y-192*(1-math.cos(math.pi*i/24))
     for y,h in((1856,64),(1536,128),(1152,192),(768,256)): poly(p,[(2048*i/24,f(y,i)) for i in range(25)]+[(2048*i/24,f(y-h,i)) for i in range(24,-1,-1)])
-G.update({0xE736:openbook,0xE777:backtostart,0xE9F9:barsheet,0xEBC6:laptopscreen,0xEDA8:waves})
+def caster(p):
+    rect(p,128,1536,1152,1664); rect(p,0,384,128,1536); rect(p,128,256,1664,384); rect(p,1664,384,1792,1024)
+    for x,y,a in((128,1536,90),(128,384,180),(1664,384,270)): poly(p,circ(x,y,128,a,a+90,10)+[(x,y)])
+    for r in(256,512,768): arc(p,1280,1152,r,0,90)
+def pcscreen(p):
+    box(p,640,512,2048,1408)
+    for q in((1280,384,1408,512),(1024,256,1664,384),(0,256,128,1920),(128,1792,896,1920),(768,1408,896,1792),(128,256,896,384),(768,384,896,512),(256,1536,640,1664),(256,768,640,896),(256,512,640,640)): rect(p,*q)
+def laptop(p):
+    box(p,256,640,1792,1664); poly(p,[(256,731)]+circ(128,384,128,128,270,10)+circ(1920,384,128,-90,52,10)+[(1792,731)])
+    poly(p,[(347,640),(144,438),(128,384),(1920,384),(1904,438),(1701,640)],True)
+def fivenet(p):
+    for x,y in((384,384),(1664,384),(384,1664),(1664,1664),(1024,1024)): ring(p,x,y,256)
+    for x,y in((1,1),(1,-1),(-1,1),(-1,-1)): stroke(p,(1024+x*165,1024+y*165),(1024+x*485,1024+y*485))
+def heartbeat(p):
+    poly(p,[(347,1024),(308,1024),(1024,308),(1612,896),(1793,896),(1024,127),(159,991)]+bend((159,991),(82,1070),(50,1152))+[(293,1152),(576,1434),(1024,987),(1344,1306),(1499,1152)]
+        +circ(1504,1377,416,-32.7,140)+[(1024,1484)]+circ(544,1377,416,40,193.5)+circ(544,1377,543,190.3,53.5)+[(1024,1665)]+circ(1504,1377,543,126.5,-40.7)+[(1445,1024),(1344,1126),(1024,805),(576,1254)])
+G.update({0xEC15:caster,0xE977:pcscreen,0xE770:laptop,0xF0B9:fivenet,0xE95E:heartbeat,0xE736:openbook,0xE777:backtostart,0xE9F9:barsheet,0xEBC6:laptopscreen,0xEDA8:waves})
 G.update({0xE77B:person1,0xECA5:tilewall,0xE90A:quoted,0xE73A:ticked,0xE902:people3,0xE90F:spanner,0xF570:nocolor,0xE9A6:wholeview,0xF12B:tabfolder,0xF3B1:leave,
  0xE8AB:swaparrows,0xF7ED:addwindow,0xE839:wiredscreen})
 fb=FontBuilder(U,isTTF=True); order=['.notdef']+['u%X'%c for c in G]; fb.setupGlyphOrder(order); fb.setupCharacterMap({c:'u%X'%c for c in G})

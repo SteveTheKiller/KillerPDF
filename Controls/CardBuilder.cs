@@ -56,6 +56,8 @@ namespace KillerFamily.Controls
         FlipHorizontal,
         /// <summary>Top and bottom change places: a picture and its mirror image, one above the other.</summary>
         FlipVertical,
+        /// <summary>Settings of something that is kept over time: the Settings gear with the History icon's hands in its middle.</summary>
+        GearClock,
     }
 
     /// <summary>One chip or segment on a card row. On is its current state.</summary>
@@ -159,13 +161,34 @@ namespace KillerFamily.Controls
                     figures.BeginFigure(corners[0], true, true);
                     foreach (var corner in corners.Skip(1)) figures.LineTo(corner, false, false);
                 }
-                double mirror = wide + gap, image = mirror + line + gap, foot = over + high;
-                Figure(Px(mirror, 0), Px(mirror + line, 0), Px(mirror + line, tall), Px(mirror, tall));
-                Figure(Px(wide, over), Px(wide, foot), Px(0, foot));
-                Figure(Px(image, over), Px(image, foot), Px(image + wide, foot));
-                // The outline is as thick on its slope as on its side and its foot. Inside another figure this one is a hole.
-                double slope = Math.Sqrt(wide * wide + high * high) * line;
-                Figure(Px(image + line, over + (high * line + slope) / wide), Px(image + line, foot - line), Px(image + (wide * (high - line) - slope) / high, foot - line));
+                if (_drawing == IconDrawing.GearClock)
+                {
+                    // The gear is the Settings glyph's, in units of a sixteenth. Its second figure is the hole that leaves the outline.
+                    double middleX = Math.Round(x) + 8 * unit - x, middleY = Math.Round(y) + 8 * unit - y;
+                    Point[] Teeth(double tip, double root, double tipHalf, double rootHalf) =>
+                        [.. Enumerable.Range(0, 32).Select(i =>
+                        {
+                            bool atTip = i % 4 is 1 or 2;
+                            double turn = (i / 4 * 45 + 22.5 + (atTip ? tipHalf : rootHalf) * (i % 4 < 2 ? -1 : 1)) * Math.PI / 180, far = (atTip ? tip : root) * unit;
+                            return new Point((middleX + far * Math.Cos(turn)) / unit, (middleY + far * Math.Sin(turn)) / unit);
+                        })];
+                    Figure(Teeth(8.1, 5.94, 11.54, 19.8));
+                    Figure(Teeth(7.12, 5.07, 7.1, 14.15));
+                    // One hand up and one down to the right, as in the History icon. The upright one is on whole pixels.
+                    double handX = Math.Round(x) + Whole(8) - x, handY = Math.Round(y) + Whole(8) - y, reach = 2.85 * unit, bend = 0.29 * line, side = Math.Sqrt(0.5) * line;
+                    Point At(double across, double under) => new((handX + across) / unit, (handY + under) / unit);
+                    Figure(At(-line, -Whole(4)), At(0, -Whole(4)), At(0, bend), At(reach, bend + reach), At(reach - side, bend + reach + side), At(-line, bend + Math.Sqrt(2) * line - line));
+                }
+                else
+                {
+                    double mirror = wide + gap, image = mirror + line + gap, foot = over + high;
+                    Figure(Px(mirror, 0), Px(mirror + line, 0), Px(mirror + line, tall), Px(mirror, tall));
+                    Figure(Px(wide, over), Px(wide, foot), Px(0, foot));
+                    Figure(Px(image, over), Px(image, foot), Px(image + wide, foot));
+                    // The outline is as thick on its slope as on its side and its foot. Inside another figure this one is a hole.
+                    double slope = Math.Sqrt(wide * wide + high * high) * line;
+                    Figure(Px(image + line, over + (high * line + slope) / wide), Px(image + line, foot - line), Px(image + (wide * (high - line) - slope) / high, foot - line));
+                }
             }
 #if NET48 || WINDOWS
             // The edges are on whole pixels already, and WPF's own rounding would move them.
