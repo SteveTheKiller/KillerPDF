@@ -202,13 +202,13 @@ namespace KillerPDF.Tests
         }
 
         [Fact]
-        public void Search_ArxivPaperWithABadShading_KeepsItsReadablePages()
+        public void Search_ArxivPaperWithMeshShadings_ReadsEveryPage()
         {
             string path = CorpusFile("arxiv-cc-2025-01-08-to-14-batch3", "2501.04289v1.pdf");
             if (!System.IO.File.Exists(path)) return;
             var result = SearchService.Search(path, "the");
-            Assert.Equal(342, result.TotalHits);
-            Assert.NotEmpty(result.UnreadablePages);
+            Assert.Equal(424, result.TotalHits);
+            Assert.Empty(result.UnreadablePages);
         }
 
         // SearchController, the CLI and the viewer are not linked into this project, so what they do with
