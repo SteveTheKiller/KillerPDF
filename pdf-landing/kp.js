@@ -3,6 +3,8 @@
 (function () {
   var root = document.documentElement;
   var scriptBase = document.currentScript ? new URL('.', document.currentScript.src).href : '/';
+  // The highlighter ink of the Light theme, the same file on every site.
+  document.head.appendChild(document.createElement('script')).src = scriptBase + 'landing-ink.js?v=1';
   var THEMES = ['dark','light','hc','blood','greed','cyanotic','ectoplasm','decay','malaise','sepulchre','delirium','mourning','trashpolka'];
   // Themes that take an accent. Trash Polka keeps its own accent, stored apart from the others.
   var NEUTRAL = ['dark','light','hc','trashpolka'];
@@ -11,7 +13,7 @@
   // Per-family palette copied from the app: [ Accent (bright: text/links/logo/outlines), SelectionBg (darker fill: solid buttons, selected tab edges) ].
   var ACCENTS = {
     dark:  { red:['#FF7C77','#5E1C1C'], orange:['#E8962C','#F29A28'], yellow:['#EAD900','#F2E500'], green:['#22BB56','#1C5E38'], teal:['#1FB8A8','#1C5E5C'], blue:['#50AEE8','#1C3B5E'], purple:['#C08FE6','#411C5E'], magenta:['#FF6CD1','#FF2BBD'] },
-    light: { red:['#901A1A','#901A1A'], orange:['#E8962C','#E8962C'], yellow:['#F2C500','#F2C500'], green:['#18541D','#18541D'], teal:['#085250','#085250'], blue:['#134D73','#134D73'], purple:['#5A1690','#5A1690'], magenta:['#8F0061','#8F0061'] },
+    light: { red:['#FF6F61','#FF6F61'], orange:['#FF9F33','#FF9F33'], yellow:['#FFE81A','#FFE81A'], green:['#6BE45C','#6BE45C'], teal:['#38DCCB','#38DCCB'], blue:['#5CC4FF','#5CC4FF'], purple:['#BB80FF','#BB80FF'], magenta:['#FF7AD0','#FF7AD0'] },
     hc:    { red:['#FF3131','#FF3131'], orange:['#FF910A','#FF910A'], yellow:['#FFEB00','#FFEB00'], green:['#00FF66','#00FF66'], teal:['#0AFFE7','#0AFFE7'], blue:['#298DFF','#298DFF'], purple:['#C34AFF','#C34AFF'], magenta:['#FF2BBD','#FF2BBD'] },
     // Trash Polka: hover and pressed stay on the base color, like the app.
     trashpolka: { red:['#D7263D','#D7263D'], orange:['#EE7B22','#EE7B22'], yellow:['#EED500','#EED500'], green:['#7A9A3A','#7A9A3A'], teal:['#1E9A96','#1E9A96'], blue:['#3A6FD0','#3A6FD0'], purple:['#8A4CC2','#8A4CC2'], magenta:['#E4588E','#E4588E'] }
@@ -19,7 +21,7 @@
   // SelectionBg (muted accent) for inactive tab/card edges; brightens to accent on hover. Mirrors KillerTools themes.ts.
   var SEL = {
     dark:  { red:'#5E1C1C', orange:'#5E3B16', yellow:'#2A2908', green:'#1C5E38', teal:'#1C5E5C', blue:'#1C3B5E', purple:'#411C5E', magenta:'#2A0D24' },
-    light: { red:'#901A1A', orange:'#E8962C', yellow:'#F2C500', green:'#18541D', teal:'#085250', blue:'#134D73', purple:'#5A1690', magenta:'#8F0061' },
+    light: { red:'#FF6F61', orange:'#FF9F33', yellow:'#FFE81A', green:'#6BE45C', teal:'#38DCCB', blue:'#5CC4FF', purple:'#BB80FF', magenta:'#FF7AD0' },
     hc:    { red:'#380000', orange:'#4E2900', yellow:'#2E2B00', green:'#003314', teal:'#003832', blue:'#0A2C50', purple:'#250038', magenta:'#2E0022' },
     trashpolka: { red:'#4A1218', orange:'#55300E', yellow:'#EED500', green:'#303A1D', teal:'#153A39', blue:'#1D2D4A', purple:'#352346', magenta:'#502636' }
   };
@@ -125,13 +127,13 @@
       if ((neutralTheme === 'trashpolka') !== (fam === 'trashpolka')) return;
       var preview = ACCENTS[neutralTheme][name];
       if (preview) document.querySelectorAll('.sw-' + neutralTheme).forEach(function (dot) {
-        dot.style.setProperty('--sw-accent', neutralTheme === 'light' && name === 'yellow' ? 'linear-gradient(#FFF5A3, #FFD43B)' : fillOf(preview[0]));
+        dot.style.setProperty('--sw-accent', fillOf(preview[0]));
       });
     });
     curAccent = name;
     var pair = ACCENTS[fam][name];
     var neutral = NEUTRAL.indexOf(theme) >= 0;
-    root.toggleAttribute('data-yellow-outline', neutral && fam === 'light' && (name === 'yellow' || name === 'orange'));
+    root.toggleAttribute('data-yellow-outline', neutral && fam === 'light');
     if (neutral) {
       root.style.setProperty('--accent', pair[0]);
       root.style.setProperty('--btn', pair[1]);
@@ -149,13 +151,13 @@
     accDots.forEach(function (d) {
       var p = ACCENTS[fam][d.dataset.accent];
       if (p) {
-        var previewColor = fam === 'light' && d.dataset.accent === 'yellow' ? '#EAD900' : fillOf(p[0]);
+        var previewColor = fillOf(p[0]);
         d.style.background = previewColor;
         d.style.color = previewColor;
       }
       d.setAttribute('aria-pressed', d.dataset.accent === name ? 'true' : 'false');
     });
-    if (accToggle) { accToggle.style.background = fam === 'light' && name === 'yellow' ? '#EAD900' : fillOf(pair[0]); accToggle.title = 'Accent color'; }
+    if (accToggle) { accToggle.style.background = fillOf(pair[0]); accToggle.title = 'Accent color'; }
     try { localStorage.setItem(fam === 'trashpolka' ? TP_ACCENT_KEY : 'kpdf-accent', name); } catch (e) {}
     if (window.TrashPolka) { if (fam === 'trashpolka') window.TrashPolka.apply(pair[0]); else window.TrashPolka.clear(); }
     updateLogos();
