@@ -1037,6 +1037,8 @@ namespace KillerPDF.Services
             // Solid themes are unaffected - TextFieldBrush is BackgroundBrush there, the exact
             // value this key already had. 98SE states its own #ffffff and is untouched.
             Mirror("ComboFieldBrush", "TextFieldBrush");
+            // DarkComboBox, the other drop-down, is a pane-colored one. Light states its field color for it.
+            Mirror("DropDownFieldBrush", "PaneBrush");
 
             // A SOLID stand-in for the window background, for anything small that needs to read
             // as "the same color as what is behind me". BackgroundBrush itself cannot be used

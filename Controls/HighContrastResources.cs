@@ -134,7 +134,7 @@ namespace KillerFamily.Accessibility
             Brushes(windowBrush, "BackgroundBrush", "SurfaceBrush", "PaneBrush", "ContentPaneBrush",
                 "ScanContentPaneBrush", "TableHeaderBrush", "TitleBarBrush", "FooterBackgroundBrush",
                 "OverlayWindowBrush", "MenuBackgroundBrush", "BgFlyout", "SidebarPaneBrush", "FileDialogPaneBrush",
-                "ComboFieldBrush", "ComboFieldHoverBrush", "ComboPopupBrush", "ComboButtonBrush",
+                "ComboFieldBrush", "ComboFieldHoverBrush", "DropDownFieldBrush", "ComboPopupBrush", "ComboButtonBrush",
                 "ComboButtonHoverBrush", "DropdownArrowBrush", "DialogTitleBarBrush", "RowAltBrush", "GridRowAltBrush",
                 "RowHoverBrush", "SurfaceHoverBrush", "OutlinePressedBrush");
             Brushes(windowBrush, "AboutPanelBrush", "EditorPaneBrush", "InputFieldBrush", "KeyCapBrush",

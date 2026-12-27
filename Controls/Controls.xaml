@@ -3884,7 +3884,7 @@
 
     <Style x:Key="DarkComboBox" TargetType="ComboBox">
         <Setter Property="OverridesDefaultStyle" Value="True"/>
-        <Setter Property="Background" Value="{DynamicResource PaneBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource DropDownFieldBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>

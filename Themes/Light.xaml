@@ -33,7 +33,10 @@
     <SolidColorBrush x:Key="AccentPressTintBrush" Color="#00FFFFFF" po:Freeze="True"/>
     <sys:Double x:Key="TextSelectionOpacity">0.6</sys:Double>
     <SolidColorBrush x:Key="InputHoverBrush" Color="#8a8a8a" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
-    <SolidColorBrush x:Key="TextFooter"          Color="#505050" po:Freeze="True"/>
+    <!-- Text boxes, and with them search boxes and drop-downs: paler than every dialog and pane they stand on. -->
+    <SolidColorBrush x:Key="TextFieldBrush"      Color="#f2f2f2" po:Freeze="True"/>
+    <SolidColorBrush x:Key="DropDownFieldBrush"  Color="#f2f2f2" po:Freeze="True"/>
+    <SolidColorBrush x:Key="TextFooter"         Color="#505050" po:Freeze="True"/>
 
     <SolidColorBrush x:Key="BackgroundBrush" Color="#cccccc" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#e6e6e6" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />
