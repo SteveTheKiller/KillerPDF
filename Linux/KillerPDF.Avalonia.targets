@@ -1,7 +1,6 @@
 <Project>
-  <!-- The Windows app's own code and XAML, translated for Avalonia. The Linux app and the Android app both import this, so the
-       two run the same KillerPDF and can never take a different list of files. KpRoot is the repository, so the paths hold
-       from any project that imports this. -->
+  <!-- The Windows app's own code and XAML, translated for Avalonia. The Linux app imports this. The Android app doesn't: it
+       has its own screens. KpRoot is the repository, so the paths hold from any project that imports this. -->
   <PropertyGroup>
     <KpRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</KpRoot>
   </PropertyGroup>

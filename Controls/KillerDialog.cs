@@ -143,6 +143,9 @@ namespace KillerPDF
             bool destructive = false)
         {
             var result = MessageBoxResult.OK;
+            // Enter answers the safe button when the action deletes or replaces something. A caller whose action Undo
+            // brings back passes Yes or OK, and Enter answers that.
+            if (destructive) defaultResult ??= buttons == MessageBoxButton.YesNo ? MessageBoxResult.No : MessageBoxResult.Cancel;
             bool boxChecked = checkboxInitial;
 
             var win = new Window

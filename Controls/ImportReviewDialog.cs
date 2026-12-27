@@ -9,7 +9,7 @@ internal sealed class ImportReviewDialog : Window
     internal bool Option => _option.IsChecked == true;
 
     internal ImportReviewDialog(Window owner, string title, string report, string? optionLabel,
-        string? actionLabel = null)
+        string? actionLabel = null, bool replacesFiles = false)
     {
         Title = "KillerPDF - " + title;
         Width = 700;
@@ -19,11 +19,14 @@ internal sealed class ImportReviewDialog : Window
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
         var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
-        var cancel = UiKit.Make(L("Str_Btn_Cancel"), accent: false);
+        // Files that get replaced don't come back, so then Enter answers Cancel and the action is red.
+        var cancel = UiKit.Make(L("Str_Btn_Cancel"), accent: replacesFiles);
         cancel.IsCancel = true;
+        cancel.IsDefault = replacesFiles;
         cancel.Click += (_, _) => Close();
-        var apply = UiKit.Make(actionLabel ?? L("Str_Exchange_Import"), accent: true);
-        apply.IsDefault = true;
+        var apply = UiKit.Make(actionLabel ?? L("Str_Exchange_Import"), accent: !replacesFiles);
+        if (replacesFiles) UiKit.Danger(apply);
+        apply.IsDefault = !replacesFiles;
         apply.Click += (_, _) => { DialogResult = true; };
         // One footer row: the review's option, when it has one, on the left; Cancel and the action on the right.
         _option = UiKit.CheckBox(optionLabel ?? "");

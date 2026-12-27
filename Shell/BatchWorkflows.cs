@@ -57,7 +57,7 @@ public partial class MainWindow
                 + string.Join("\n", inputs.Select((input, index) => input + "\n"
                     + string.Join("\n", plannedFiles[index].Select(path => "  > " + path
                         + (overwrite.Contains(path) ? " (" + Loc("Str_Macro_Replace") + ")" : "")))));
-            var review = new ImportReviewDialog(this, title, preview, null, Loc("Str_Btn_Run"));
+            var review = new ImportReviewDialog(this, title, preview, null, Loc("Str_Btn_Run"), overwrite.Count > 0);
             if (review.ShowDialog() != true) return;
             if (macro.Steps.Any(step => step.Operation == PdfMacroOperation.Ocr)
                 && !await EnsureOcrModelsReadyAsync()) return;

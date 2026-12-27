@@ -69,7 +69,7 @@ public partial class MainWindow
             var overwrite = outputs.Where(File.Exists).ToHashSet(StringComparer.OrdinalIgnoreCase);
             string preview = string.Join("\n", inputs.Select((input, index) => input + "\n > " + outputs[index]
                 + (overwrite.Contains(outputs[index]) ? " (" + Loc("Str_Macro_Replace") + ")" : "")));
-            if (new ImportReviewDialog(this, title, preview, null, Loc("Str_Btn_Run")).ShowDialog() != true) return;
+            if (new ImportReviewDialog(this, title, preview, null, Loc("Str_Btn_Run"), overwrite.Count > 0).ShowDialog() != true) return;
             var busy = ShowBusyOverlay(title); CancellationToken token = BeginCancellableOp(title);
             var report = new System.Text.StringBuilder();
             try

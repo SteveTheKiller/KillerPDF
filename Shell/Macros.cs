@@ -107,7 +107,7 @@ public partial class MainWindow
             sourceName, string.Join(Environment.NewLine, plannedFiles.Select(path => path
                 + (overwrite.Contains(path) ? " (" + Loc("Str_Macro_Replace") + ")" : ""))), steps);
         if (KillerDialog.Show(this, message, Loc("Str_DocumentTools_Macros"),
-                MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
+                MessageBoxButton.YesNo, MessageBoxImage.Information, destructive: overwrite.Count > 0) != MessageBoxResult.Yes)
             return;
         if (!IsSourceCurrent()) return;
         if (macro.Steps.Any(step => step.Operation == PdfMacroOperation.Ocr)

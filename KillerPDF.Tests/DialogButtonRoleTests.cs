@@ -108,7 +108,10 @@ public sealed class DialogButtonRoleTests
         string source = Read(folder, file);
         int asked = source.IndexOf($"\"{question}\"", StringComparison.Ordinal);
         Assert.True(asked > 0, $"{question} was not found.");
-        Assert.Contains("destructive: true)", source[asked..source.IndexOf("MessageBoxResult.Yes", asked, StringComparison.Ordinal)]);
+        string prompt = source[asked..source.IndexOf("!= MessageBoxResult.Yes", asked, StringComparison.Ordinal)];
+        Assert.Contains("destructive: true)", prompt);
+        // Enter answers No, except where Undo brings the thing back.
+        Assert.Equal(question.StartsWith("Str_Bm_", StringComparison.Ordinal), prompt.Contains("defaultResult: MessageBoxResult.Yes", StringComparison.Ordinal));
     }
 
     // The dialogs' main button is filled with the accent, as the kit's PrimaryButton, and Delete Pages' is red.
