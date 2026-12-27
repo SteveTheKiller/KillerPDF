@@ -1,6 +1,7 @@
 """Draws KillerIcons.ttf: the icons the app uses, at Segoe MDL2 Assets' code points, since that font is Windows-only."""
 import math
 from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 U=2048
 def poly(p,pts,hole=False):
@@ -300,8 +301,22 @@ def spelling(p):
     ring(p,390,1430,240,100); stroke(p,(600,1240),(600,1630),100); stroke(p,(860,1240),(860,1940),100); ring(p,1070,1430,240,100); arc(p,1660,1430,240,50,310,100); line(p,(560,600),(960,200),(1660,900),w=140)
 G.update({0xE1D0:calc,0xE720:mic,0xE723:clip,0xE751:enter,0xE75C:eraser,0xE767:lambda p:speaker(p,3),0xE773:searchall,0xE783:wrong,0xE7BA:warning,0xE81D:target,0xE895:sync,0xE89A:facing,
  0xE8A0:paneopen,0xE8D3:lettercolor,0xE8DB:italic,0xE8DD:bold,0xE929:handwriting,0xE993:lambda p:speaker(p,1),0xE995:lambda p:speaker(p,3),0xEA37:lambda p:bars3(p,(1500,1792,1150)),0xEDE0:strike,0xF87B:spelling})
-fb=FontBuilder(U,isTTF=True); order=['.notdef']+['u%X'%c for c in G]; fb.setupGlyphOrder(order); fb.setupCharacterMap({c:'u%X'%c for c in G})
-gl={'.notdef':TTGlyphPen(None).glyph()}
-for c,f in G.items(): p=TTGlyphPen(None); f(p); gl['u%X'%c]=p.glyph()
-fb.setupGlyf(gl); fb.setupHorizontalMetrics({g:(U,getattr(gl[g],'xMin',0)) for g in order}); fb.setupHorizontalHeader(ascent=2048,descent=0)
-fb.setupNameTable({'familyName':'Killer Icons','styleName':'Regular'}); fb.setupOS2(sTypoAscender=2048,sTypoDescender=0,usWinAscent=2048,usWinDescent=0); fb.setupPost(); fb.save('KillerIcons.ttf')
+def save(G,style,weight,name,wide=()):
+    fb=FontBuilder(U,isTTF=True); order=['.notdef']+['u%X'%c for c in G]; fb.setupGlyphOrder(order); fb.setupCharacterMap({c:'u%X'%c for c in G})
+    gl={'.notdef':TTGlyphPen(None).glyph()}
+    for c,f in G.items(): p=TTGlyphPen(None); f(p); gl['u%X'%c]=p.glyph()
+    fb.setupGlyf(gl); fb.setupHorizontalMetrics({g:(2304 if g in ['u%X'%c for c in wide] else U,getattr(gl[g],'xMin',0)) for g in order}); fb.setupHorizontalHeader(ascent=2048,descent=0)
+    if weight==700: fb.updateHead(macStyle=1)
+    fb.setupNameTable({'familyName':'Killer Icons','styleName':style}); fb.setupOS2(sTypoAscender=2048,sTypoDescender=0,usWinAscent=2048,usWinDescent=0,usWeightClass=weight,fsSelection=0x20 if weight==700 else 0x40); fb.setupPost(); fb.save(name)
+# With a bold face in the folder Avalonia no longer thickens the regular one, so every icon is here as Avalonia's bold had it,
+# about 70 units heavier. 98SE has the title bar's marks 8 px large in bold. Windows makes that by drawing them twice, 1 px apart, so
+# they are 9 px wide and their sides 2 px. 256 units are 1 px there.
+def heavier(f): return lambda p:[f(TransformPen(p,(1,0,0,1,x,y))) for x in(-34,34) for y in(-34,34)]
+def boldmin(p): rect(p,0,1024,2304,1280)
+def boldbox(p,x0,y0,x1,y1): rect(p,x0,y0,x1,y1); rect(p,x0+512,y0+256,x1-512,y1-256,True)
+def boldmax(p): boldbox(p,0,0,2304,2048)
+def boldrestore(p): boldbox(p,0,0,1792,1536); rect(p,512,1792,2304,2048); rect(p,1792,512,2304,1792); rect(p,512,1536,1024,1792); rect(p,1792,512,2048,768)
+save(G,'Regular',400,'KillerIcons.ttf')
+def boldclose(p): [stroke(p,(145+x,145),(1903+x,1903),205) or stroke(p,(145+x,1903),(1903+x,145),205) for x in(0,256)]
+marks={0xE921:boldmin,0xE922:boldmax,0xE923:boldrestore,0xE8BB:boldclose}
+save({**{c:heavier(f) for c,f in G.items()},**marks},'Bold',700,'KillerIconsBold.ttf',marks)
