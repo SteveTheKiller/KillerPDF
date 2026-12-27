@@ -46,7 +46,7 @@
     <Shared Remove="$(KpRoot)Features\About\IUpdateRestartHandoff.cs;$(KpRoot)Features\About\InstalledUpdateCommand.cs" />
     <Shared Remove="$(KpRoot)Services\CodeSignature.cs;$(KpRoot)Services\PublisherChain.cs;$(KpRoot)Services\ReleaseIdentity.cs;$(KpRoot)Services\ExecutableDeployment.cs;$(KpRoot)Services\ShippedLanguages.cs" />
     <!-- What Windows setup and uninstall write: the registry, shortcuts and scripts. Nothing here calls them. -->
-    <Shared Remove="$(KpRoot)Services\FileAssociationRegistry.cs;$(KpRoot)Services\InstalledShortcuts.cs;$(KpRoot)Services\InstallPayloadOwnership.cs;$(KpRoot)Services\PreviewHandlerRegistration.cs;$(KpRoot)Services\ProtectedScriptFolder.cs;$(KpRoot)Services\InstallerExitCodes.cs" />
+    <Shared Remove="$(KpRoot)Services\FileAssociationRegistry.cs;$(KpRoot)Services\InstalledShortcuts.cs;$(KpRoot)Services\OtherCopy.cs;$(KpRoot)Services\InstallPayloadOwnership.cs;$(KpRoot)Services\PreviewHandlerRegistration.cs;$(KpRoot)Services\ProtectedScriptFolder.cs;$(KpRoot)Services\InstallerExitCodes.cs" />
     <!-- OneDrive's folders from the registry, and how File Explorer starts the app. -->
     <Shared Remove="$(KpRoot)Services\OneDriveFolders.cs;$(KpRoot)Services\ImageLaunchCollector.cs;$(KpRoot)Services\ExplorerOpenCommand.cs" />
     <!-- Compat/Missing.cs has this build's GradientPoint. -->

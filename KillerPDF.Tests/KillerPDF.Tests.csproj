@@ -90,6 +90,7 @@
     <Compile Include="..\Services\DropImport.cs" Link="Services\DropImport.cs" />
     <Compile Include="..\Services\RecentFilesList.cs" Link="Services\RecentFilesList.cs" />
     <Compile Include="..\Services\InstalledShortcuts.cs" Link="Services\InstalledShortcuts.cs" />
+    <Compile Include="..\Services\OtherCopy.cs" Link="Services\OtherCopy.cs" />
     <Compile Include="..\Services\PublishedFileStamp.cs" Link="Services\PublishedFileStamp.cs" />
     <Compile Include="..\Services\FileRevision.cs" Link="Services\FileRevision.cs" />
     <Compile Include="..\Services\RenderFailureRecovery.cs" Link="Services\RenderFailureRecovery.cs" />

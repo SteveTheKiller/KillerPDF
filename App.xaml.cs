@@ -2228,24 +2228,38 @@ namespace KillerPDF
                 return 1618;
             }
 
-            // Shortcuts
-            try { File.Delete(StartMenuLnk); } catch { }
-            try { Directory.Delete(StartMenuDir, recursive: false); } catch { }
-            try { File.Delete(DesktopLnk); } catch { }
-
-            // Registry cleanup
-            Services.PreviewHandlerRegistration.Unregister(Registry.CurrentUser);
-            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\KillerPDF"); } catch { }
-            Services.ProtocolRegistrar.Unregister();
-            try { Registry.CurrentUser.DeleteSubKeyTree(
-                @"Software\Microsoft\Windows\CurrentVersion\Uninstall\KillerPDF"); } catch { }
-            UnregisterFileHandler(Registry.CurrentUser);
             string installedDirectory = Path.GetDirectoryName(currentExe) ?? AppContext.BaseDirectory;
+            // The other installed copy, which keeps what the two share (Services/OtherCopy.cs).
+            string? stays = ExistingRegisteredExecutable(machine ? Registry.CurrentUser : Registry.LocalMachine);
+
+            // The account's half. When the copy for everyone goes and the account has its own, all of this is that copy's.
+            if (!machine || stays is null)
+            {
+                // Shortcuts
+                try { File.Delete(StartMenuLnk); } catch { }
+                try { Directory.Delete(StartMenuDir, recursive: false); } catch { }
+                try { File.Delete(DesktopLnk); } catch { }
+
+                // Registry cleanup
+                Services.PreviewHandlerRegistration.Unregister(Registry.CurrentUser);
+                try { Services.OtherCopy.RemoveSettings(Registry.CurrentUser, @"Software\KillerPDF", stays: stays is not null); } catch { }
+                Services.ProtocolRegistrar.Unregister();
+                try { Registry.CurrentUser.DeleteSubKeyTree(
+                    @"Software\Microsoft\Windows\CurrentVersion\Uninstall\KillerPDF"); } catch { }
+                UnregisterFileHandler(Registry.CurrentUser);
+                // The kit update stack's staging folders (Services/UpdateService.cs): per-user here,
+                // the elevated one under Program Files with the machine-wide half below.
+                TryDeleteDir(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    AppName, "UpdateStage"));
+            }
             Services.CommandLinePath.Unregister(installedDirectory, machine: false);
-            // The kit update stack's staging folders (Services/UpdateService.cs): per-user here,
-            // the elevated one under Program Files with the machine-wide half below.
-            TryDeleteDir(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                AppName, "UpdateStage"));
+            try
+            {
+                using RegistryKey? run = Registry.CurrentUser.OpenSubKey(
+                    KillerFamily.Deployment.StartupRegistration.RunKeyPath, writable: true);
+                Services.OtherCopy.LeaveStartup(run, AppInfo.DisplayName, currentExe, stays);
+            }
+            catch { }
 
             // Machine-wide half. Only reachable when Add/Remove Programs launched the Program Files
             // copy, which Windows runs elevated from the HKLM uninstall entry - so these writes
