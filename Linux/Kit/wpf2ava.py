@@ -140,6 +140,12 @@ def names(e,m):
         if n: m[n]=TYPES.get(k.tagName,k.tagName)
         names(k,m)
     return m
+ON_SWITCH='[(c|Wpf.Compact)=True]'
+def theme_switch(t,b):
+    """Whether a template's trigger asks if 98SE is on, through the Tag of one of the template's own parts."""
+    of=re.match(r'\{Binding Tag, ElementName=(\w+)\}$',b)
+    while of and t.nodeType==t.ELEMENT_NODE and t.tagName!='ControlTemplate': t=t.parentNode
+    return bool(of) and t.nodeType==t.ELEMENT_NODE and any(k.getAttribute('x:Name')==of.group(1) and k.getAttribute('Tag')=='{DynamicResource UseDialogCaption}' for k in t.getElementsByTagName('*'))
 def trigger(t,root,nm,classes=None):
     """A WPF trigger -> nested Avalonia styles. root is '^' in a theme. With classes, each thing a data trigger compares
     gets a style class of its own, and the bindings that set them are added there for the element to carry."""
@@ -150,10 +156,11 @@ def trigger(t,root,nm,classes=None):
         b=c.getAttribute('Binding')
         if classes is not None and b:
             k,bound=watched(b,c.getAttribute('Value')); classes['Classes.'+k]=bound; sel+='.'+k; continue
+        if theme_switch(t,b) and c.getAttribute('Value')=='True': sel+=ON_SWITCH; continue   # style() sets it
         if 'IsGlyphContent' in b: sel+='.glyph'; continue   # Wpf marks every button whose content is one icon
         if b.startswith('{Binding Visibility,'): sel+='.t-on'; continue   # On is bound to IsVisible
-        own=re.match(r'\{Binding (IsMouseOver|IsPressed), RelativeSource=\{RelativeSource Self\}\}$',b)
-        if own and sel.startswith('.glyph'): sel+=PSEUDO[(own.group(1),c.getAttribute('Value'))]; continue
+        own=re.match(r'\{Binding (IsMouseOver|IsPressed|IsDropDownOpen), RelativeSource=\{RelativeSource Self\}\}$',b)
+        if own and sel.startswith(('.glyph',ON_SWITCH)): sel+=PSEUDO[(own.group(1),c.getAttribute('Value'))]; continue
         if t.tagName=='DataTrigger' and 'Converter=' in b: raise SystemExit('wpf2ava: no rule for the trigger on '+b)
         if t.tagName=='DataTrigger': sel+='.t-on' if c.getAttribute('Value')=='True' else '.'+cls(c.getAttribute('Value')); continue
         if t.tagName=='MultiDataTrigger': hand['MultiDataTrigger']+=1; return []
@@ -299,7 +306,8 @@ def style(e,key=None,classes=None):
             if m and m.group(1) in late: st+=[El('Style',dict(z.a),z.ch) for z in late[m.group(1)]]
     if hk and any(d.getAttribute('Binding')==COMPACT for d in e.getElementsByTagName('DataTrigger')):
         if hk!='DialogPickerTextBox': ch.append(El('Setter',{'Property':'c:Wpf.Compact','Value':'{DynamicResource UseDialogCaption}'}))
-        for x in st: x.a['Selector']=x.a['Selector'].replace('.t-on','[(c|Wpf.Compact)=True]')   # the dialog's tag is the same theme switch
+        for x in st: x.a['Selector']=x.a['Selector'].replace('.t-on',ON_SWITCH)   # the dialog's tag is the same theme switch
+    elif hk not in HAND_STYLE and any(ON_SWITCH in x.a['Selector'] for x in st if isinstance(x,El)): ch.append(El('Setter',{'Property':'c:Wpf.Compact','Value':'{DynamicResource UseDialogCaption}'}))
     if hk=='MenuGlyph': ch.append(El('Setter',{'Property':'c:Wpf.On','Value':'{Binding IsSelected, RelativeSource={RelativeSource AncestorType=c:MenuItem}}'}))
     if hk in HAND_STYLE: st.append(HAND_STYLE[hk]); hand['lines in '+hk]+=HAND_STYLE[hk].count('\n')
     auto['styles']+=1
@@ -437,6 +445,9 @@ def conv(e,intemplate=False):
             if re.search(r'\{Binding(?![^{}]*(?:RelativeSource|ElementName|Source)=)',kids(k)[0].toxml()): one.a.update({'x:DataType':rows_of(e)} if rows_of(e) else {'x:CompileBindings':'False'})
             ch.append(El(own+'.ItemContainerTheme',{},[one])); continue
         if n.endswith('.Template'):
+            # A part whose own template asks for its Tag: the class has to be set on the part.
+            itself='{Binding Tag, RelativeSource={RelativeSource Self}}'
+            if e.getAttribute('Tag') and any(c.getAttribute('Binding')==itself and c.getAttribute('Value')=='True' for t in k.getElementsByTagName('DataTrigger') for c in conditions(t)): a.setdefault('c:Wpf.On',itself)
             tm,st=template(kids(k)[0],own); ch.append(El(n,{},[tm])); ch.append(El(own+'.Styles',{},st)); continue
         if n.endswith('.Style') and kids(k)[0].tagName=='Style':
             s=kids(k)[0]; on=re.match(r'\{StaticResource (\w+)\}',s.getAttribute('BasedOn'))
