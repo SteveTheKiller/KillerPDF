@@ -2295,21 +2295,17 @@ namespace KillerPDF
             string scripts = machine ? Services.ProtectedScriptFolder.Create() : Path.GetTempPath();
             string bat = Path.Combine(scripts, $"killerpdf_uninstall_{Guid.NewGuid():N}.bat");
             Services.InstallPayloadOwnership.WriteRemovalScript(bat, owned, removeFolder: machine);
-            Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"))
-            {
-                ArgumentList = { "/d", "/c", bat },
-                WorkingDirectory = Environment.SystemDirectory,
-                WindowStyle    = ProcessWindowStyle.Hidden,
-                CreateNoWindow = true,
-                UseShellExecute = false
-            });
-
-            if (!silent)
-            {
-                KillerDialog.Show(null,
+            Services.UninstallEnding.Finish(silent ? null : () => KillerDialog.Show(null,
                     SetupText("Str_Dlg_Uninstalled", "KillerPDF has been uninstalled."), AppName,
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            }
+                    MessageBoxButton.OK, MessageBoxImage.Information),
+                () => Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"))
+                {
+                    ArgumentList = { "/d", "/c", bat },
+                    WorkingDirectory = Environment.SystemDirectory,
+                    WindowStyle    = ProcessWindowStyle.Hidden,
+                    CreateNoWindow = true,
+                    UseShellExecute = false
+                }));
             return 0;
         }
     }

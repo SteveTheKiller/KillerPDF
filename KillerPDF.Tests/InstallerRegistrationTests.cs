@@ -1,4 +1,5 @@
 using System.IO;
+using KillerPDF.Services;
 using Xunit;
 
 namespace KillerPDF.Tests;
@@ -107,6 +108,41 @@ public sealed class InstallerRegistrationTests
             "Packaging", "KillerLauncher", "InstallerWizard.xaml.cs"));
         Assert.Contains("if (desktop && !Program.DesktopShortcutOpensInstalledCopy(machine, installDirectory))", wizard);
         Assert.Contains("LauncherStrings.Get(\"ShortcutSkipped\")", wizard);
+    }
+
+    // The program can't be deleted while it runs, and the script that deletes it gives up after about
+    // thirty seconds. Started before the last message, it left the folder behind when that stayed open.
+    [Fact]
+    public void FilesAreRemovedOnlyAfterTheLastUninstallMessageCloses()
+    {
+        var steps = new List<string>();
+        UninstallEnding.Finish(() => steps.Add("message"), () => steps.Add("remove"));
+        Assert.Equal(["message", "remove"], steps);
+    }
+
+    [Fact]
+    public void FilesAreRemovedEvenWhenTheLastUninstallMessageFails()
+    {
+        bool removed = false;
+        Assert.Throws<InvalidOperationException>(() =>
+            UninstallEnding.Finish(() => throw new InvalidOperationException(), () => removed = true));
+        Assert.True(removed);
+    }
+
+    [Fact]
+    public void SilentUninstallRemovesFilesWithoutAMessage()
+    {
+        int removed = 0;
+        UninstallEnding.Finish(null, () => removed++);
+        Assert.Equal(1, removed);
+
+        string source = AppSource();
+        string uninstall = source[source.IndexOf("private static int Uninstall(bool silent)", StringComparison.Ordinal)..];
+        Assert.Contains("UninstallEnding.Finish(silent ? null : () => KillerDialog.Show(null,", uninstall);
+        // The only place that starts the script is the step that runs after the message.
+        Assert.Equal(1, uninstall.Split("Process.Start(").Length - 1);
+        Assert.True(uninstall.IndexOf("Str_Dlg_Uninstalled\"", StringComparison.Ordinal)
+            < uninstall.IndexOf("Process.Start(", StringComparison.Ordinal));
     }
 
     // A declined or failed elevated uninstall used to exit 0.

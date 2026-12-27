@@ -352,6 +352,7 @@
     <Compile Include="..\Services\UpdateRestartStore.cs" Link="Services\UpdateRestartStore.cs" />
     <Compile Include="..\Services\PayloadIntegrityVerifier.cs" Link="Services\PayloadIntegrityVerifier.cs" />
     <Compile Include="..\Services\InstallPayloadOwnership.cs" Link="Services\InstallPayloadOwnership.cs" />
+    <Compile Include="..\Services\UninstallEnding.cs" Link="Services\UninstallEnding.cs" />
     <Compile Include="..\Services\UpdateImagePublication.cs" Link="Services\UpdateImagePublication.cs" />
     <Compile Include="..\Services\HttpDownload.cs" Link="Services\HttpDownload.cs" />
     <Compile Include="..\Services\UpdateService.cs" Link="Services\UpdateService.cs" />
