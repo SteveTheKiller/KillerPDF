@@ -150,7 +150,7 @@
     '-webkit-mask:var(--marker-stroke) 0 0/100% 100% no-repeat;mask:var(--marker-stroke) 0 0/100% 100% no-repeat}' +
     /* KillerMCP's name: the stroke goes under the "Killer" before it. */
     /* The MCP page gives it no height, so the stroke would have none. The margins keep its row as high as it was. */
-    ink + '.killermcp-accent{--marker:1;padding:0 3px;line-height:1!important;margin-block:-.5em!important;margin-inline-end:.4em!important;color:#24231C!important;text-shadow:none!important;-webkit-text-stroke:0!important}' +
+    ink + '.killermcp-accent{--marker:1;padding:0 3px;line-height:1!important;margin-block:-.5em!important;margin-inline-end:.2em!important;color:#24231C!important;text-shadow:none!important;-webkit-text-stroke:0!important}' +
     ':is(.tb-mcp-accent,.killermcp-accent)[data-marker]{isolation:auto}' +
     ':is(.tb-mcp-wordmark,.killermcp-wordmark):has([data-marker]){isolation:isolate}' +
     /* What is thin is dark, never ink: outlines, arrows, and the lines and words of a diagram. */
