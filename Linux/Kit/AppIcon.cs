@@ -12,6 +12,9 @@ public sealed class AppIcon : Avalonia.Controls.Control
     public object? Source { get; set; }
     public AppIcon() => RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
 
+    /// <summary>As in Avalonia's Image, a picture is never mirrored.</summary>
+    protected override bool BypassFlowDirectionPolicies => true;
+
     private static Bitmap Frame(Uri icon, int pixels)
     {
         if (Frames.TryGetValue((icon, pixels), out var made)) return made;

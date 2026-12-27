@@ -51,10 +51,37 @@ public partial class FileDialog
     /// <param name="localDisk">Str_QA_LocalDisk.</param>
     private static List<(string? Label, string Path)> MountedPlaces(string localDisk)
     {
-        try { return MountedPlaces(File.ReadLines("/proc/self/mounts"), VolumeLabels(), Device, localDisk); }
+        try { return [.. MountedPlaces(File.ReadLines("/proc/self/mounts"), VolumeLabels(), Device, localDisk), .. OpenedShares()]; }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
         return [(LocalDisk(localDisk), "/")];
+    }
+
+    /// <summary>The shares that were opened in the desktop's file manager. GVFS has a folder for each. Only the names are read here,
+    /// because a share whose server is away answers late.</summary>
+    private static List<(string? Label, string Path)> OpenedShares()
+    {
+        var shares = new List<(string?, string)>();
+        if (Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is not { Length: > 0 } own) return shares;
+        try
+        {
+            foreach (string folder in Directory.EnumerateFileSystemEntries(Path.Combine(own, "gvfs")))
+                if (ShareName(Path.GetFileName(folder)) is { } name) shares.Add((name, folder));
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        return shares;
+    }
+
+    /// <summary>What a share is called, from GVFS's folder name: "smb-share:server=nas,share=music" is "music (nas)".</summary>
+    internal static string? ShareName(string folder)
+    {
+        string? server = null, share = null;
+        foreach (string part in folder[(folder.IndexOf(':') + 1)..].Split(','))
+            if (part.Split('=', 2) is [var key, var value])
+                if (key is "server" or "host") server = Uri.UnescapeDataString(value);
+                else if (key == "share") share = Uri.UnescapeDataString(value);
+        return share == null ? server : server == null ? share : share + " (" + BidiText.LeftToRight(server) + ")";
     }
 
     // The device a mount comes from, past the links an encrypted or LVM disk is mounted through (/dev/mapper/...).
@@ -70,7 +97,7 @@ public partial class FileDialog
 
     /// <summary>
     /// The disks among the kernel's mounts, each with its volume name when it has one. The kernel lists its private
-    /// mounts too (/proc, /sys, snaps), so only the root and what is under /media, /mnt and /run/media are kept. A system
+    /// mounts too (/proc, /sys, snaps), so only the root, what is under /media, /mnt and /run/media, and network drives are kept. A system
     /// disk with no name is the local disk, as Windows names one; a mounted disk with none goes by its folder.
     /// </summary>
     internal static List<(string? Label, string Path)> MountedPlaces(IEnumerable<string> mounts, IReadOnlyDictionary<string, string> labels,
@@ -88,7 +115,8 @@ public partial class FileDialog
             // The kernel writes a space in a path as \040.
             string at = System.Text.RegularExpressions.Regex.Replace(parts[1], @"\\([0-7]{3})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 8)).ToString());
             bool root = at == "/";
-            if (!root && !at.StartsWith("/media/") && !at.StartsWith("/mnt/") && at != "/mnt" && !at.StartsWith("/run/media/")) continue;
+            bool network = parts.Length > 2 && parts[2] is "cifs" or "smb3" or "nfs" or "nfs4" or "fuse.sshfs" or "fuse.rclone" or "davfs" or "fuse.davfs";
+            if (!root && !network && !at.StartsWith("/media/") && !at.StartsWith("/mnt/") && at != "/mnt" && !at.StartsWith("/run/media/")) continue;
             labels.TryGetValue(parts[0], out string? label);
             if (label == null && parts[0].StartsWith('/')) labels.TryGetValue(device(parts[0]), out label);
             if (root) rootLabel = label;

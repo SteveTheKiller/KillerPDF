@@ -21,6 +21,8 @@ namespace KillerFamily.Compat
             Click?.Invoke(this, new RoutedEventArgs());
             if (NavigateUri != null) RequestNavigate?.Invoke(this, new(NavigateUri));
         }
+        /// <summary>The text around the link keeps the room it once made for it, so new words, as in another language, ask it to measure again.</summary>
+        protected override void OnMeasureInvalidated() { base.OnMeasureInvalidated(); (Avalonia.VisualTree.VisualExtensions.GetVisualParent(this) as TextBlock)?.InvalidateMeasure(); }
         protected override Size MeasureOverride(Size available) { var size = base.MeasureOverride(available); SetBaselineOffset(this, TextLayout.Baseline); return size; }
         protected override void OnPointerPressed(PointerPressedEventArgs e) { base.OnPointerPressed(e); if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) { e.Pointer.Capture(this); e.Handled = true; } }
         protected override void OnPointerReleased(PointerReleasedEventArgs e) { base.OnPointerReleased(e); if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Left && new Rect(Bounds.Size).Contains(e.GetPosition(this))) { e.Handled = true; Open(); } }
