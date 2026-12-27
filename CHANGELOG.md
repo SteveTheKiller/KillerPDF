@@ -50,7 +50,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux desktops without transparency effects, menus, tooltips and dialogs no longer have a white box around them. On every Linux desktop, the page area casts its shadow on the footer, as on Windows.
 - The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE.
 - On Windows and Linux, the main button of a dialog is filled with the accent color, buttons that delete something or replace another file are filled with red, and the others, such as Cancel, are solid gray without an outline. They stand out from the pane, card or window behind them, and every button changes under the mouse, in every theme. In most themes, gray buttons had the same color as the pane they were on, and some buttons hardly changed.
-- On Windows and Linux, the window's gray border in the 98SE theme is even on every side. It was missing around the title bar, most of all beside the window buttons. On Linux, the X of the window's Close button is no longer paler than the marks beside it. With an app size such as 125%, the plus of the new tab button no longer gets thicker at some window widths.
+- On Windows and Linux, the window's gray border in the 98SE theme is even on every side. It was missing around the title bar, most of all beside the window buttons. On Linux, drop-downs and sliders look like Windows 98's there, and the X of the window's Close button is no longer paler than the marks beside it. With an app size such as 125%, the plus of the new tab button no longer gets thicker at some window widths.
 
 ### Changed
 
