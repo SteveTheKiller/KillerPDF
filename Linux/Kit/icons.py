@@ -334,6 +334,24 @@ def addwindow(p):
 def wiredscreen(p):
     rect(p,0,1024,640,1792); rect(p,128,1536,512,1664,True); poly(p,[(128,1152),(512,1152),(512,1408),(384,1408),(384,1280),(256,1280),(256,1408),(128,1408)],True)
     rect(p,256,256,384,1024); rect(p,384,640,2048,768); rect(p,1920,768,2048,1792); rect(p,640,1664,1920,1792); rect(p,1024,384,1152,640); rect(p,640,256,1536,384)
+def bend(a,c,b,n=10): return [((1-t)**2*a[0]+2*t*(1-t)*c[0]+t*t*b[0],(1-t)**2*a[1]+2*t*(1-t)*c[1]+t*t*b[1]) for t in(i/n for i in range(n+1))]
+def openbook(p):
+    half=[(1920,128),(1920,1792),(1664,1792),(1664,1920)]+bend((1280,1920),(1090,1920),(960,1812))
+    poly(p,half+[(1920-x,y) for x,y in half[-2::-1]])
+    for m in(lambda q:q,lambda q:[(1920-x,y) for x,y in q]):
+        poly(p,m(bend((1280,1792),(1130,1792),(1024,1700))+bend((1024,446),(1140,512),(1280,512))+[(1536,512),(1536,1792)]),True)
+        poly(p,m([(1792,1664),(1664,1664),(1664,384)]+bend((1280,384),(1115,384),(986,256))+[(1792,256)]),True)
+def backtostart(p): arc(p,1024,1024,1024,-164.5,155); rect(p,0,1280,128,1792); rect(p,128,1280,512,1408)
+def barsheet(p):
+    poly(p,[(256,0),(256,2048),(1243,2048),(1792,1499),(1792,0)]); poly(p,[(384,128),(384,1920),(1152,1920),(1152,1408),(1664,1408),(1664,128)],True); poly(p,[(1280,1829),(1573,1536),(1280,1536)],True)
+    for x,y in((512,896),(896,640),(1280,1152)): rect(p,x,256,x+256,y)
+def laptopscreen(p):
+    rect(p,512,1664,1920,1792); rect(p,1920,768,2048,1792); rect(p,1280,640,2048,768); rect(p,512,1280,640,1664); box(p,128,512,1280,1280)
+    poly(p,[(128,597)]+circ(128,384,128,145,270,10)+circ(1280,384,128,-90,35,10)+[(1280,597)]); poly(p,[(133,384),(225,512),(1183,512),(1275,384)],True)
+def waves(p):
+    f=lambda y,i: y-192*(1-math.cos(math.pi*i/24))
+    for y,h in((1856,64),(1536,128),(1152,192),(768,256)): poly(p,[(2048*i/24,f(y,i)) for i in range(25)]+[(2048*i/24,f(y-h,i)) for i in range(24,-1,-1)])
+G.update({0xE736:openbook,0xE777:backtostart,0xE9F9:barsheet,0xEBC6:laptopscreen,0xEDA8:waves})
 G.update({0xE77B:person1,0xECA5:tilewall,0xE90A:quoted,0xE73A:ticked,0xE902:people3,0xE90F:spanner,0xF570:nocolor,0xE9A6:wholeview,0xF12B:tabfolder,0xF3B1:leave,
  0xE8AB:swaparrows,0xF7ED:addwindow,0xE839:wiredscreen})
 fb=FontBuilder(U,isTTF=True); order=['.notdef']+['u%X'%c for c in G]; fb.setupGlyphOrder(order); fb.setupCharacterMap({c:'u%X'%c for c in G})
