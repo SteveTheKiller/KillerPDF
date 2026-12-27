@@ -45,7 +45,9 @@ public sealed partial class MainWindow
             Grid.SetRow(part, row);
             RootGrid.Children.Add(part);
         }
-        _footerRow.ZIndex = -1;   // as in the Windows window, so the document's shadow lands on the footer
+        // As in the Windows window, so the document's shadow lands on the footer. The toolkit cuts a UserControl off at its own edge.
+        _footerRow.ZIndex = -1;
+        _documentPanes.ClipToBounds = Viewer.ClipToBounds = ViewerB.ClipToBounds = false;
         Grid.SetRowSpan(DragLayer, RootGrid.RowDefinitions.Count);
         RootGrid.Children.Add(DragLayer);   // a tab on its way to the other pane passes over everything
         StartTitleBar();
