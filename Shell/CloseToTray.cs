@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using System.Windows.Threading;
 
 // ============================================================
 // CLOSE TO SYSTEM TRAY
@@ -42,8 +43,8 @@ using System.Windows.Interop;
 //   6. Optional Attach arguments; apps that pass none behave exactly as before:
 //      canExit   asked before a tray Exit and when Windows ends the session; false keeps the app
 //                running (and cancels the session end), for unsaved work the user declined to lose.
-//      notifyIcon a test seam standing in for Shell_NotifyIcon (NIM_ADD, NIM_DELETE), so tests
-//                run without a real notification area icon.
+//      notifyIcon a test seam standing in for Shell_NotifyIcon (NIM_ADD, NIM_MODIFY, NIM_DELETE),
+//                so tests run without a real notification area icon.
 //      items     the app's own tiles on the icon's card, after Open.
 //      keepIcon  an app option that keeps the icon while the window is open too. Call
 //                RefreshIcon after that option changes and once after attaching.
@@ -141,6 +142,7 @@ namespace KillerFamily.Shell
             // The SDK embeds ApplicationIcon as icon group 32512.
             _icon = LoadImage(GetModuleHandle(null), new IntPtr(32512), 1, size, size, 0);
             window.Closed += WindowClosed;
+            _look.Tick += (_, _) => LookForIcon();
             // The user's next click or key after Exit ends the exit. A prompt the user turned down
             // leaves the window open, and the next close hides to the tray again. A close that is
             // still running (a fade's second pass) arrives without input and still closes, and
@@ -226,6 +228,7 @@ namespace KillerFamily.Shell
             _window.Activate();
             _window.Topmost = true;
             _window.Topmost = false;
+            Look(false);
             if (_keepIcon == null) HideIcon();
             else RefreshIcon();
         }
@@ -237,6 +240,48 @@ namespace KillerFamily.Shell
             if (_disposed || _exiting) return;
             if (_keepIcon?.Invoke() == true || !_window.IsVisible) ShowIcon();
             else HideIcon();
+            Look(!_window.IsVisible);
+        }
+
+        /// <summary>How often a hidden window's icon is looked for. Each look is one call to Windows.</summary>
+        internal static readonly TimeSpan LookEvery = TimeSpan.FromSeconds(10);
+
+        /// <summary>The looks in a row without an icon that bring the window back: half a minute, longer than Explorer takes
+        /// to restart.</summary>
+        internal const int LooksWithoutIcon = 3;
+
+        private readonly DispatcherTimer _look = new(DispatcherPriority.Background) { Interval = LookEvery };
+        private int _looksWithoutIcon;
+
+        /// <summary>Whether the icon is being looked for: only while the window is hidden, so an open window costs nothing.</summary>
+        internal bool Looking => _look.IsEnabled;
+
+        private void Look(bool on)
+        {
+            if (_look.IsEnabled == on) return;
+            _looksWithoutIcon = 0;
+            _look.IsEnabled = on;
+        }
+
+        /// <summary>A look at the icon that brings a hidden window back. Windows can lose it without a word, so one that is
+        /// gone is added again, and when that fails <see cref="LooksWithoutIcon"/> times in a row the window comes back.</summary>
+        internal void LookForIcon()
+        {
+            if (_disposed || _exiting) return;
+            if (_window.IsVisible) Look(false);
+            else if (HasIcon()) _looksWithoutIcon = 0;
+            else if (++_looksWithoutIcon == LooksWithoutIcon) ShowWindow();
+        }
+
+        /// <summary>Whether Windows has the icon, after adding again one that it lost.</summary>
+        private bool HasIcon()
+        {
+            // Windows only changes an icon that is there. A new taskbar is told to drop the old one first, in case it kept it.
+            var d = Data(NIF_TIP);
+            if (_iconShown && (_notifyIcon?.Invoke(NIM_MODIFY) ?? Shell_NotifyIcon(NIM_MODIFY, ref d))) return true;
+            HideIcon();
+            ShowIcon();
+            return _iconShown;
         }
 
         /// <summary>Call first in the main window's OnClosing override. With the option on, cancels
@@ -248,8 +293,10 @@ namespace KillerFamily.Shell
         {
             if (_exiting || _exitRequested || _disposed || e.Cancel || AppShuttingDown() || !_isEnabled()) return false;
             e.Cancel = true;
+            // A kept icon was added a while ago, so Windows is asked for it. A new one just told.
+            bool added = !_iconShown;
             ShowIcon();
-            if (_iconShown) _window.Hide();
+            if (added ? _iconShown : HasIcon()) { _window.Hide(); Look(true); }
             else ShowWindow();
             return true;
         }
@@ -297,7 +344,7 @@ namespace KillerFamily.Shell
                 else if (ev is WM_RBUTTONUP or WM_CONTEXTMENU) ShowMenu();
                 handled = true;
             }
-            else if (msg == (int)_taskbarCreated && _iconShown)
+            else if (msg == (int)_taskbarCreated && (_iconShown || Looking))
             {
                 _iconShown = false;   // Explorer restarted and dropped the icon
                 ShowIcon();
@@ -473,6 +520,7 @@ namespace KillerFamily.Shell
             if (_disposed) return;
             _disposed = true;
             s_open.Remove(this);
+            Look(false);
             HideIcon();
             if (_icon != IntPtr.Zero) DestroyIcon(_icon);
             _source.RemoveHook(WndProc);
