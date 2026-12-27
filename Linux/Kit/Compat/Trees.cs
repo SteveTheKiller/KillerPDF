@@ -170,6 +170,7 @@ public static class TreeExtensions
     /// <summary>Keeps what WPF tracks by itself: the modifiers, the last kind of input, and the window that has the keyboard.</summary>
     internal static void TrackInput()
     {
+        HeldKeys.Start();
         // Keys are read at the first element of their route, once each. A popup drawn in the window (a card, a menu)
         // starts its route at its own host, not at the window, so a TopLevel handler never saw keys pressed in one, and
         // a letter after Alt+Space still read as Alt+letter.
@@ -178,12 +179,12 @@ public static class TreeExtensions
         {
             Keyboard.Root = TopLevel.GetTopLevel(at) ?? Keyboard.Root;
             if (!First(e)) return;
-            Keyboard.Repeating = !Keyboard.Down.Add(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true;
+            Keyboard.Repeating = HeldKeys.Pressed(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true;
         }, RoutingStrategies.Tunnel, true);
         InputElement.KeyUpEvent.AddClassHandler<InputElement>((_, e) =>
         {
             if (!First(e)) return;
-            Keyboard.Down.Remove(e.Key); Keyboard.Modifiers = e.KeyModifiers;
+            HeldKeys.Released(e.Key); Keyboard.Modifiers = e.KeyModifiers;
         }, RoutingStrategies.Tunnel, true);
         InputElement.PointerPressedEvent.AddClassHandler<TopLevel>((top, e) => { Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = false; Keyboard.Root = top; PointerCapture.Remember(e); }, RoutingStrategies.Tunnel, true);
         // A button is down until it comes up again, also over something that asks for no mouse events.
