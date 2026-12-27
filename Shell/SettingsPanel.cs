@@ -422,7 +422,6 @@ namespace KillerPDF.Shell
         // the title bar, so the shrinking row clips it instead of squeezing the buttons, and the
         // document pane slides up over it. Freezing the content also keeps ToolbarGrid's size
         // steady, so the overflow reflow does not run on every frame.
-        private const int ToolbarSlideMs = 280;
         private long _toolbarSlideGeneration;
 
         private void AnimateToolbarRow(bool hide)
@@ -462,9 +461,9 @@ namespace KillerPDF.Shell
             row.Height = from;
 
             var anim = new DoubleAnimation(from, hide ? 0 : full,
-                Controls.Anim.Length(ToolbarSlideMs))
+                Controls.Anim.Length(Controls.Anim.FoldMs))
             {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
+                EasingFunction = Controls.Anim.FoldEase,
             };
             anim.Completed += (_, _) =>
             {

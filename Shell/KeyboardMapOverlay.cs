@@ -248,7 +248,7 @@ namespace KillerPDF.Shell
                         KbShowDetail(keyId);
                         if (KbMap[_kbLayer].ContainsKey(keyId))   // only keys with a binding lift; dummies stay put
                         {
-                            lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-3, Controls.Anim.Length(90)));
+                            lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-3, Controls.Anim.Length(Controls.Anim.LiftMs)));
                             KbMarqueeStart(act);   // a cut-off caption scrolls, marquee-style
                         }
                     };
@@ -256,7 +256,7 @@ namespace KillerPDF.Shell
                     {
                         _kbHoverAct = null; _kbHoverId = null;
                         _kbDetail?.Text = " ";
-                        lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Controls.Anim.Length(130)));
+                        lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Controls.Anim.Length(Controls.Anim.LowerMs)));
                         KbMarqueeStop(act);
                     };
                     _kbKeys[id] = (key, act, bar);

@@ -10,7 +10,7 @@ namespace KillerPDF
     // given back when the fade finishes; otherwise ShowDialog reported every OK as a cancel.
     internal static class WindowFx
     {
-        public const int FadeMs = 150;
+        public const int FadeMs = Controls.Anim.FadeMs;
 
         /// <summary>Fades a window in as it opens. It's clear from the moment it has a window of its own until it's laid out,
         /// so no frame shows it solid first; a window only drawn into a picture is never clear.</summary>

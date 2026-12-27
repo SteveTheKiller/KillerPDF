@@ -309,9 +309,8 @@ namespace KillerPDF.Shell
             {
                 From     = new GridLength(Math.Max(0, _sidebarCol.ActualWidth)),
                 To       = new GridLength(target),
-                Duration = Anim.Length(280),
-                Easing   = new System.Windows.Media.Animation.CubicEase
-                           { EasingMode = System.Windows.Media.Animation.EasingMode.EaseInOut },
+                Duration = Anim.Length(Anim.FoldMs),
+                Easing   = Anim.FoldEase,
             };
             anim.Completed += (_, _) =>
             {
