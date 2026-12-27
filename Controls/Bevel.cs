@@ -111,7 +111,7 @@ namespace KillerFamily.Theming
 
             // The edges as last built, and what they were built from: TextBlock makes a new TextLayout whenever its
             // text, size or width change, so a layout pass anywhere else in the window costs nothing here.
-            private (object? Layout, double Scale, object? Ink) _built;
+            private (object? Layout, double Scale, object? Ink, Avalonia.Point Corner) _built;
             private List<(Avalonia.Media.Geometry Edge, Avalonia.Media.IBrush Color)> _edges = [];
 
             private Rims(TextBlock text)
@@ -121,8 +121,24 @@ namespace KillerFamily.Theming
                 text.LayoutUpdated += (_, _) => { if (!_on) return; Stay(); if (!Equals(_built, Key())) InvalidateVisual(); };
             }
 
-            private (object? Layout, double Scale, object? Ink) Key() =>
-                (_text.TextLayout, TopLevel.GetTopLevel(_text)?.RenderScaling ?? 1, (_text.Foreground as Avalonia.Media.ISolidColorBrush)?.Color);
+            private (object? Layout, double Scale, object? Ink, Avalonia.Point Corner) Key()
+            {
+                double scale = TopLevel.GetTopLevel(_text)?.RenderScaling ?? 1;
+                return (_text.TextLayout, scale, (_text.Foreground as Avalonia.Media.ISolidColorBrush)?.Color, Corner(scale));
+            }
+
+            // Where TextBlock starts its text: behind the padding in whole pixels, and higher when there isn't room for all of it.
+            private Avalonia.Point Corner(double scale)
+            {
+                var padding = Avalonia.Layout.LayoutHelper.RoundLayoutThickness(_text.Padding, scale);
+                double over = Math.Max(0, _text.TextLayout.Height - _text.Bounds.Height);
+                return new(padding.Left, padding.Top - _text.VerticalAlignment switch
+                {
+                    Avalonia.Layout.VerticalAlignment.Center => over / 2,
+                    Avalonia.Layout.VerticalAlignment.Bottom => over,
+                    _ => 0,
+                });
+            }
 
             // The layer is a child of the text itself, so it hides, fades and is covered with it. The window's adorner
             // layer lies over everything: there the edges showed through cards and stayed after their card had closed.
@@ -165,11 +181,11 @@ namespace KillerFamily.Theming
                 double pixel = 1 / scale;
                 var down = Avalonia.Matrix.CreateTranslation(pixel, pixel);
                 var up = Avalonia.Matrix.CreateTranslation(-pixel, -pixel);
-                var padding = _text.Padding;
-                double top = padding.Top;
+                var corner = Corner(scale);
+                double top = corner.Y;
                 foreach (var line in _text.TextLayout.TextLines)
                 {
-                    double x = padding.Left + line.Start;
+                    double x = corner.X + line.Start;
                     foreach (var run in line.TextRuns)
                     {
                         if (run is Avalonia.Media.TextFormatting.ShapedTextRun shaped

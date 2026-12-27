@@ -216,6 +216,7 @@ namespace KillerPDF.Features.About
             try { (kind, package) = LinuxUpdate.DetectAside(); }
             finally { _asking = false; }
             if (!_host.Window.IsVisible) return true;
+            if (startup && _host.Window.OwnedWindows.Count > 0) return true;   // a dialog was opened meanwhile
             // After a swap that failed, an AppImage updates through the release page, as a tarball does.
             if (kind == LinuxInstall.AppImage && LinuxUpdate.AppImageAsset != null && !LinuxUpdate.FailedSwapTold && !LinuxUpdate.TakeFailedSwap()) return false;
             string heading = string.Format(_host.Loc("Str_About_StartupUpdateHeading"), AppInfo.DisplayName, tag);
