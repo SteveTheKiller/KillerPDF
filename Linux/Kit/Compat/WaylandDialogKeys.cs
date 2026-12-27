@@ -12,8 +12,7 @@ namespace KillerFamily.Compat;
 /// dialog blocks that window, so it gives the window the keyboard, and Avalonia 12 drops every key there and has no way to bring the dialog back.
 /// Here the blocked window never counts as the active one, and its keys go to the dialog on top, as on Windows. An input method, as for Chinese,
 /// also talks to the window with the keyboard, so that window tells it about the dialog's text box. Only for Wayland's windows.</summary>
-/// <remarks>Two limits. It was tried with ibus's own entry of characters by number, not with a real Chinese or Japanese engine. And the place where
-/// a list of characters opens is worked out (Place), so it can be off once somebody moved the dialog.</remarks>
+/// <remarks>Where a list of characters opens is worked out (Place), because Wayland tells nobody where a window is.</remarks>
 internal static class WaylandDialogKeys
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic, Open = BindingFlags.Instance | BindingFlags.Public;
@@ -27,6 +26,7 @@ internal static class WaylandDialogKeys
     private static readonly PropertyInfo? Deactivated = Type.GetType("Avalonia.Wayland.WindowBaseImpl, Avalonia.Wayland")?.GetProperty("Deactivated", Open);
     private static readonly PropertyInfo? Device = typeof(RawInputEventArgs).GetProperty("Device", Open);
     private static readonly FieldInfo? For = typeof(RawInputEventArgs).GetField("<Root>k__BackingField", Hidden);
+    private static readonly PropertyInfo? Spot = typeof(RawPointerEventArgs).GetProperty("Position", Open), Kind = typeof(RawPointerEventArgs).GetProperty("Type", Open);
     // A window's input method.
     private static readonly MethodInfo? Feature = Type.GetType("Avalonia.Wayland.WindowImpl, Avalonia.Wayland")?.GetMethod("TryGetFeature", Open, [typeof(Type)]);
     private static readonly FieldInfo? Box = Type.GetType("Avalonia.Wayland.WindowImpl+WaylandTextInputMethod, Avalonia.Wayland")?.GetField("_client", Hidden);
@@ -39,7 +39,8 @@ internal static class WaylandDialogKeys
     internal static string Missing => string.Join(", ", new (string Name, object? Part)[]
         { ("WindowBaseImpl.CurrentSink", Sink), ("WindowBaseImpl.InputRoot", Root), ("Sink.RawEventGrouper", Grouper), ("RawEventGrouper._eventCallback", Taker),
           ("WindowImpl._isActivated", OnTop), ("WindowBaseImpl.Activated", Activated), ("WindowBaseImpl.Deactivated", Deactivated),
-          ("RawInputEventArgs.Device", Device), ("RawInputEventArgs.Root", For), ("WindowImpl.TryGetFeature", Feature), ("WaylandTextInputMethod._client", Box),
+          ("RawInputEventArgs.Device", Device), ("RawInputEventArgs.Root", For), ("RawPointerEventArgs.Position", Spot), ("RawPointerEventArgs.Type", Kind),
+          ("WindowImpl.TryGetFeature", Feature), ("WaylandTextInputMethod._client", Box),
           ("WaylandTextInputMethod.SetClient", SetBox), ("WaylandTextInputMethod.SetOptions", SetKind), ("WaylandTextInputMethod.SetCursorRect", SetPlace),
           ("WaylandTextInputMethod.Reset", Reset) }
         .Where(part => part.Part == null).Select(part => part.Name));
@@ -69,12 +70,35 @@ internal static class WaylandDialogKeys
 
     private static void Tell(PropertyInfo? what, Avalonia.Controls.Window window) { if (window.PlatformImpl is { } shown) (what!.GetValue(shown) as Action)?.Invoke(); }
 
+    /// <summary>Where a dialog is in the window it blocks. A mouse that crosses from one to the other is at the same spot in both.</summary>
+    internal sealed class Offset
+    {
+        private const long Crossing = 100;   // milliseconds; after more the mouse was somewhere else in between
+        private (Avalonia.Point At, long Time)? _dialog, _window;
+
+        public Avalonia.Vector? Value { get; private set; }
+
+        public void Dialog(Avalonia.Point at, long time)
+        {
+            if (_window is { } last && time - last.Time <= Crossing) Value = last.At - at;
+            (_dialog, _window) = ((at, time), null);
+        }
+
+        public void Window(Avalonia.Point at, long time)
+        {
+            if (_dialog is { } last && time - last.Time <= Crossing) Value = at - last.At;
+            (_dialog, _window) = (null, (at, time));
+        }
+    }
+
     private sealed class Blocked
     {
         private readonly Avalonia.Controls.Window _window;
         private readonly Action? _activated, _deactivated;
         private Avalonia.Controls.Window? _instead;   // the dialog that counts as active while this window has the keyboard
         private TextInputMethodClient? _box;          // its text box, while the input method knows it through this window
+        private Avalonia.Controls.Window? _seen;      // the dialog whose place _offset has
+        private Offset _offset = new();
 
         public Blocked(Avalonia.Controls.Window window)
         {
@@ -88,9 +112,27 @@ internal static class WaylandDialogKeys
         /// <summary>A window that was hidden and shown again has a new queue.</summary>
         public void Listen()
         {
+            Watch();
             if (QueueOf(_window) is not { } queue || Taker!.GetValue(queue) is not Action<RawInputEventArgs> own || own.Target is Keys) return;
-            Taker.SetValue(queue, new Action<RawInputEventArgs>(new Keys(_window, own).Take));
+            Taker.SetValue(queue, new Action<RawInputEventArgs>(new Keys(_window, own, this).Take));
         }
+
+        private void Watch()
+        {
+            if (Over(_window) is not { } dialog || dialog == _seen) return;
+            (_seen, _offset) = (dialog, new Offset());
+            // The mouse as it comes in: after somebody dragged the dialog, its own mouse events stay away.
+            if (QueueOf(dialog) is not { } queue || Taker!.GetValue(queue) is not Action<RawInputEventArgs> own) return;
+            var its = _offset;
+            Taker.SetValue(queue, new Action<RawInputEventArgs>(e => { if (Moved(e) is { } at) its.Dialog(at, Environment.TickCount64); own(e); }));
+        }
+
+        /// <summary>The mouse is over this window.</summary>
+        public void Mouse(RawInputEventArgs e) { if (Moved(e) is not { } at) return; Watch(); if (_seen is { IsVisible: true }) _offset.Window(at, Environment.TickCount64); }
+
+        // The first report after a crossing has no time of its own, so the clock here is used.
+        private static Avalonia.Point? Moved(RawInputEventArgs e) =>
+            e is RawPointerEventArgs && Kind!.GetValue(e) is RawPointerEventType.Move ? (Avalonia.Point)Spot!.GetValue(e)! : null;
 
         private void Gained()
         {
@@ -150,21 +192,22 @@ internal static class WaylandDialogKeys
 
         private void StartOver(object? sender, EventArgs e) { if (Composer(_window) is { } composer) Reset!.Invoke(composer, null); }
 
-        // Where the list of characters opens. Wayland tells nobody where a window is, so this counts on the place GNOME gives a dialog,
-        // in the middle and a third of the way down.
+        // Where the list of characters opens: by the place the mouse gave away, or, before it crossed from one window to the other, by the
+        // place GNOME gives a dialog, in the middle and a third of the way down.
         private void Place(object? sender, EventArgs e)
         {
             if (_box is not { TextViewVisual: { } text } || _instead is not { } dialog || Composer(_window) is not { } composer
                 || Avalonia.VisualExtensions.TransformToVisual(text, dialog) is not { } to) return;
-            var by = new Avalonia.Vector((_window.Bounds.Width - dialog.Bounds.Width) / 2, (_window.Bounds.Height - dialog.Bounds.Height) / 3);
+            var by = _seen == dialog && _offset.Value is { } known ? known : new Avalonia.Vector((_window.Bounds.Width - dialog.Bounds.Width) / 2, (_window.Bounds.Height - dialog.Bounds.Height) / 3);
             SetPlace!.Invoke(composer, [_box.CursorRectangle.TransformToAABB(to).Translate(by)]);
         }
     }
 
-    private sealed class Keys(Avalonia.Controls.Window window, Action<RawInputEventArgs> own)
+    private sealed class Keys(Avalonia.Controls.Window window, Action<RawInputEventArgs> own, Blocked blocked)
     {
         public void Take(RawInputEventArgs args)
         {
+            blocked.Mouse(args);
             var dialog = Device!.GetValue(args) is IKeyboardDevice ? Over(window) : null;   // before the key can open one itself
             own(args);   // a blocked window only ends a held key here
             // A repeated key has a type of its own, and it belongs to the window that began it.

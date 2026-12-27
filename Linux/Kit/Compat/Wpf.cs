@@ -236,7 +236,8 @@ public class PasswordBox : TextBox
 {
     // Its own theme, not the text box's.
     protected override Type StyleKeyOverride => typeof(PasswordBox);
-    public PasswordBox() { PasswordChar = '●'; TextChanged += (_, _) => PasswordChanged?.Invoke(this, new RoutedEventArgs()); }
+    // No input method, as in WPF: one for Chinese would show the password's letters in its list of characters.
+    public PasswordBox() { PasswordChar = '●'; Avalonia.Input.InputMethod.SetIsInputMethodEnabled(this, false); TextChanged += (_, _) => PasswordChanged?.Invoke(this, new RoutedEventArgs()); }
     public string Password { get => Text ?? ""; set => Text = value; }
     public event RoutedEventHandler? PasswordChanged;
 }
