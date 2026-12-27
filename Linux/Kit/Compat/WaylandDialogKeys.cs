@@ -1,13 +1,19 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using Avalonia.Input;
 using Avalonia.Input.Raw;
+using Avalonia.Input.TextInput;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 
 namespace KillerFamily.Compat;
 
 /// <summary>Keeps the keyboard with an open dialog under Wayland when somebody clicks the window it blocks. The desktop doesn't know that the
 /// dialog blocks that window, so it gives the window the keyboard, and Avalonia 12 drops every key there and has no way to bring the dialog back.
-/// Here the blocked window never counts as the active one, and its keys go to the dialog on top, as on Windows. Only for Wayland's windows.</summary>
+/// Here the blocked window never counts as the active one, and its keys go to the dialog on top, as on Windows. An input method, as for Chinese,
+/// also talks to the window with the keyboard, so that window tells it about the dialog's text box. Only for Wayland's windows.</summary>
+/// <remarks>Two limits. It was tried with ibus's own entry of characters by number, not with a real Chinese or Japanese engine. And the place where
+/// a list of characters opens is worked out (Place), so it can be off once somebody moved the dialog.</remarks>
 internal static class WaylandDialogKeys
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic, Open = BindingFlags.Instance | BindingFlags.Public;
@@ -21,12 +27,21 @@ internal static class WaylandDialogKeys
     private static readonly PropertyInfo? Deactivated = Type.GetType("Avalonia.Wayland.WindowBaseImpl, Avalonia.Wayland")?.GetProperty("Deactivated", Open);
     private static readonly PropertyInfo? Device = typeof(RawInputEventArgs).GetProperty("Device", Open);
     private static readonly FieldInfo? For = typeof(RawInputEventArgs).GetField("<Root>k__BackingField", Hidden);
+    // A window's input method.
+    private static readonly MethodInfo? Feature = Type.GetType("Avalonia.Wayland.WindowImpl, Avalonia.Wayland")?.GetMethod("TryGetFeature", Open, [typeof(Type)]);
+    private static readonly FieldInfo? Box = Type.GetType("Avalonia.Wayland.WindowImpl+WaylandTextInputMethod, Avalonia.Wayland")?.GetField("_client", Hidden);
+    private static readonly MethodInfo? SetBox = Type.GetType("Avalonia.Wayland.WindowImpl+WaylandTextInputMethod, Avalonia.Wayland")?.GetMethod("SetClient", Open);
+    private static readonly MethodInfo? SetKind = Type.GetType("Avalonia.Wayland.WindowImpl+WaylandTextInputMethod, Avalonia.Wayland")?.GetMethod("SetOptions", Open);
+    private static readonly MethodInfo? SetPlace = Type.GetType("Avalonia.Wayland.WindowImpl+WaylandTextInputMethod, Avalonia.Wayland")?.GetMethod("SetCursorRect", Open);
+    private static readonly MethodInfo? Reset = Type.GetType("Avalonia.Wayland.WindowImpl+WaylandTextInputMethod, Avalonia.Wayland")?.GetMethod("Reset", Open);
 
     /// <summary>The parts of Avalonia this needs and can't find, empty when all are there. tests/LinuxDialogInput fails on any.</summary>
     internal static string Missing => string.Join(", ", new (string Name, object? Part)[]
         { ("WindowBaseImpl.CurrentSink", Sink), ("WindowBaseImpl.InputRoot", Root), ("Sink.RawEventGrouper", Grouper), ("RawEventGrouper._eventCallback", Taker),
           ("WindowImpl._isActivated", OnTop), ("WindowBaseImpl.Activated", Activated), ("WindowBaseImpl.Deactivated", Deactivated),
-          ("RawInputEventArgs.Device", Device), ("RawInputEventArgs.Root", For) }
+          ("RawInputEventArgs.Device", Device), ("RawInputEventArgs.Root", For), ("WindowImpl.TryGetFeature", Feature), ("WaylandTextInputMethod._client", Box),
+          ("WaylandTextInputMethod.SetClient", SetBox), ("WaylandTextInputMethod.SetOptions", SetKind), ("WaylandTextInputMethod.SetCursorRect", SetPlace),
+          ("WaylandTextInputMethod.Reset", Reset) }
         .Where(part => part.Part == null).Select(part => part.Name));
 
     private static readonly ConditionalWeakTable<object, Blocked> Known = [];
@@ -50,6 +65,7 @@ internal static class WaylandDialogKeys
 
     private static object? QueueOf(Avalonia.Controls.Window window) => window.PlatformImpl is { } shown && Sink!.GetValue(shown) is { } sink ? Grouper!.GetValue(sink) : null;
     private static bool HasKeyboard(Avalonia.Controls.Window window) => window.PlatformImpl is { } shown && OnTop!.GetValue(shown) is true;
+    private static object? Composer(Avalonia.Controls.Window? window) => window?.PlatformImpl is { } shown ? Feature!.Invoke(shown, [typeof(ITextInputMethodImpl)]) : null;
 
     private static void Tell(PropertyInfo? what, Avalonia.Controls.Window window) { if (window.PlatformImpl is { } shown) (what!.GetValue(shown) as Action)?.Invoke(); }
 
@@ -58,6 +74,7 @@ internal static class WaylandDialogKeys
         private readonly Avalonia.Controls.Window _window;
         private readonly Action? _activated, _deactivated;
         private Avalonia.Controls.Window? _instead;   // the dialog that counts as active while this window has the keyboard
+        private TextInputMethodClient? _box;          // its text box, while the input method knows it through this window
 
         public Blocked(Avalonia.Controls.Window window)
         {
@@ -81,7 +98,10 @@ internal static class WaylandDialogKeys
             Forget();
             _instead = dialog;
             dialog.Closed += Closed;
+            dialog.AddHandler(InputElement.GotFocusEvent, FocusMoved, RoutingStrategies.Bubble, true);
+            dialog.AddHandler(InputElement.LostFocusEvent, FocusMoved, RoutingStrategies.Bubble, true);
             if (!dialog.IsActive) Tell(Activated, dialog);
+            Compose();
         }
 
         private void Lost()
@@ -98,14 +118,54 @@ internal static class WaylandDialogKeys
             Dispatcher.UIThread.Post(() => { if (HasKeyboard(_window)) Gained(); });
         }
 
-        private void Forget() { if (_instead != null) _instead.Closed -= Closed; _instead = null; }
+        private void Forget()
+        {
+            if (_instead is not { } dialog) return;
+            _instead = null;
+            dialog.Closed -= Closed;
+            dialog.RemoveHandler(InputElement.GotFocusEvent, FocusMoved);
+            dialog.RemoveHandler(InputElement.LostFocusEvent, FocusMoved);
+            Compose();
+        }
+
+        // Avalonia tells the dialog's own input method about the new box right after this.
+        private void FocusMoved(object? sender, RoutedEventArgs e) => Dispatcher.UIThread.Post(Compose, DispatcherPriority.Input);
+
+        private void Compose()
+        {
+            var box = Composer(_instead) is { } its ? Box!.GetValue(its) as TextInputMethodClient : null;
+            if (box == _box || Composer(_window) is not { } composer) return;
+            if (_box != null) { _box.CursorRectangleChanged -= Place; _box.ResetRequested -= StartOver; }
+            _box = box;
+            if (box != null)
+            {
+                box.CursorRectangleChanged += Place;
+                box.ResetRequested += StartOver;
+                // The kind of box goes first: a password isn't composed.
+                if (_instead!.FocusManager?.GetFocusedElement() is Avalonia.StyledElement focused) SetKind!.Invoke(composer, [TextInputOptions.FromStyledElement(focused)]);
+            }
+            SetBox!.Invoke(composer, [box]);
+            Place(null, EventArgs.Empty);
+        }
+
+        private void StartOver(object? sender, EventArgs e) { if (Composer(_window) is { } composer) Reset!.Invoke(composer, null); }
+
+        // Where the list of characters opens. Wayland tells nobody where a window is, so this counts on the place GNOME gives a dialog,
+        // in the middle and a third of the way down.
+        private void Place(object? sender, EventArgs e)
+        {
+            if (_box is not { TextViewVisual: { } text } || _instead is not { } dialog || Composer(_window) is not { } composer
+                || Avalonia.VisualExtensions.TransformToVisual(text, dialog) is not { } to) return;
+            var by = new Avalonia.Vector((_window.Bounds.Width - dialog.Bounds.Width) / 2, (_window.Bounds.Height - dialog.Bounds.Height) / 3);
+            SetPlace!.Invoke(composer, [_box.CursorRectangle.TransformToAABB(to).Translate(by)]);
+        }
     }
 
     private sealed class Keys(Avalonia.Controls.Window window, Action<RawInputEventArgs> own)
     {
         public void Take(RawInputEventArgs args)
         {
-            var dialog = Device!.GetValue(args) is Avalonia.Input.IKeyboardDevice ? Over(window) : null;   // before the key can open one itself
+            var dialog = Device!.GetValue(args) is IKeyboardDevice ? Over(window) : null;   // before the key can open one itself
             own(args);   // a blocked window only ends a held key here
             // A repeated key has a type of its own, and it belongs to the window that began it.
             if (args is RawKeyEventArgs && args.GetType() != typeof(RawKeyEventArgs)) return;
