@@ -19,7 +19,7 @@ namespace KillerPDF.Shell
     // and ApplyFullScreen set ActiveViewer.Margin directly.
     public partial class MainWindow
     {
-        private Border DocPaneShadow => ActiveViewer.PaneShadowBorder;
+        private PaneShade DocPaneShadow => ActiveViewer.PaneShadowBorder;
         private Border DocPaneBorder => ActiveViewer.PaneCardBorder;
         private Grid DocPaneContent => ActiveViewer.ContentHost;
         // 7 bare uses in Tabs.cs and Viewport.cs. Note this is a SEPARATE member from the

@@ -17,7 +17,7 @@ namespace KillerPDF.Controls
     /// edge, #808080 then black on the right and along the foot, the shadow owning both foot
     /// corners, which are cut on the diagonal. No top edge: the tab hangs from the page.
     /// </remarks>
-    public sealed class RetroTabBorder : Border
+    public sealed class RetroTabBorder : Border, IOpenTab
     {
         public RetroTabBorder()
         {
@@ -25,6 +25,20 @@ namespace KillerPDF.Controls
             // foot is measured after every layout pass while the tab is shown.
             Loaded += (_, _) => { LayoutUpdated -= OnLayoutUpdated; LayoutUpdated += OnLayoutUpdated; OnLayoutUpdated(null, EventArgs.Empty); };
             Unloaded += (_, _) => LayoutUpdated -= OnLayoutUpdated;
+            PaneShade.Follow(this);
+        }
+
+        /// <summary>The open tab and its page are one piece, and the page's shadow (PaneShade) runs around both.</summary>
+        TabFace? IOpenTab.Face
+        {
+            get
+            {
+                CornerRadius r = CornerRadius;
+                double w = RenderSize.Width, h = RenderSize.Height, most = Math.Min(h / 2, w / 4);
+                bool open = Flares(out _, out _) && Background != null && Background is not SolidColorBrush { Color.A: 0 };
+                return !open || !(w > 0) || !(h > 0) ? null : new TabFace(new Point(0, h), new Point(w, h), new Point(0, 0), r.TopLeft, r.TopRight,
+                    FlareLeft ? Math.Min(r.TopLeft, most) : 0, FlareRight ? Math.Min(r.TopRight, most) : 0);
+            }
         }
 
         public static readonly DependencyProperty RetroBottomEdgesProperty = DependencyProperty.Register(

@@ -52,6 +52,9 @@ LINES = {
     'Controls/GrainTexture.cs': [(re.compile(r'new Binding\("ImageSource"\)'), 'new Binding(nameof(ImageBrush.Source))')],
     'Controls/RetroTabBorder.cs': [(re.compile(r'linear\.RelativeTransform\.Value\.IsIdentity && linear\.Transform\.Value\.IsIdentity'), 'linear.Transform == null'),
         (re.compile(r'linear\.(Start|End)Point\b(?!\.)'), r'linear.\1Point.Point')],
+    # Trash Polka's own shadow around the page, without a blur that is worked out again while the pages scroll (Platform/EdgeShadow.cs).
+    'Controls/PaneShade.cs': [(re.compile(r'_own\.Effect = own \? Shadow : null;'), 'EdgeShadow.SetFrom(_own, own ? Shadow : null);'),
+        (re.compile(r'private readonly Border _own'), 'private readonly Avalonia.Controls.Border _own'), (re.compile(r'\bServices\.GradientPoint\b'), 'GradientPoint')],
     # A link's peer is the toolkit's own, where this app's peer names stand for the WPF ones.
     'Controls/FooterLink.cs': [(re.compile(r'^using LinkPeer(?:Kind)? = .*'), ''), (re.compile(r'\bLinkPeerKind\b'), 'Avalonia.Automation.Peers.AutomationControlType'),
         (re.compile(r'\bLinkPeer\b'), 'Avalonia.Automation.Peers.AutomationPeer')],

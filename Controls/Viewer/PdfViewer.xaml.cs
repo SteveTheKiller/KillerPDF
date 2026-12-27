@@ -40,7 +40,6 @@ namespace KillerPDF.Controls
             InitializeComponent();
             // The window's monitor is only known once the viewer is on screen (PdfViewer.TabPlacement).
             Loaded += (_, _) => RefreshTabTuck();
-            InitializeRailShadow();
             InitializeReadingSurface();
             InitializeBarSeal();
             // A click on a field selects it again on its way down, so any other click leaves no field
@@ -113,7 +112,7 @@ namespace KillerPDF.Controls
         // and it fails SILENTLY, returning null rather than throwing. The window ctor assigns
         // _view.X from these instead, which works because those fields are forwarding properties
         // onto ViewerState.
-        internal Border PaneShadowBorder => PaneShadow;
+        internal PaneShade PaneShadowBorder => PaneShadow;
         internal Border PaneCardBorder => PaneBorder;
         internal Grid ContentHost => DocPaneContent;
         internal Canvas ContinuousHost => ContinuousPanel;

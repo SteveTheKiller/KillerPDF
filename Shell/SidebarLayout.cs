@@ -161,13 +161,10 @@ namespace KillerPDF.Shell
             Grid.SetRow(sbToggle, strip && !railFirst ? 1 : 0);
             ApplySidebarOrientation(strip);
             ApplyRailIconsEnd();
-            Dock? railEdge = RailEdge();
-            Viewer.SetRailShadowEdge(railEdge);
-            ViewerB.SetRailShadowEdge(railEdge);
 
             // The splitter's edge line follows its alignment at the content/rail boundary.
-            // The old SidebarShadow gradient is gone; DocPaneBorder casts a real PaneShadow
-            // on all four sides.
+            // The old SidebarShadow gradient is gone; the document card's own shadow (PaneShade)
+            // is on all four sides.
 
             // The DocTopAccent / DocBottomAccent repositioning was here. Those two 1px rules are
             // gone with the squared layout - the card carries its own border on all four sides now,
@@ -223,7 +220,7 @@ namespace KillerPDF.Shell
 
         // Document on the right (sidebar left) -> 4px inset on the right (8 until 1.9.7); mirrored when the sidebar
         // moves. With the sidebar at the top or bottom both sides are window edges, so both get the
-        // inset. Top and bottom stay 0: PaneShadow is Direction 270 and draws outside the element's
+        // inset. Top and bottom stay 0: the card's shadow draws outside the element's
         // bounds without taking layout space, so a bottom gap would be real padding lifting the
         // card off the footer, not room for the shadow (KillerShell's ResultsPane comment).
         //

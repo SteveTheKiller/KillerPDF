@@ -430,8 +430,7 @@ namespace KillerPDF.Controls
 
             var cr = strip ? CardCorners.AtTabBand(r, tabRadius, firstActive, lastActive, TabsAtBottom) : new CornerRadius(r);
             PaneBorder.CornerRadius = cr;
-            PaneShadow?.CornerRadius = cr;
-            RailPaneShadow?.CornerRadius = cr;
+            PaneShadow?.Corners = cr;
             // The content clip follows the corners, or it keeps rounding where the card just squared.
             ClipToCard(DocPaneContent);
         }
@@ -483,9 +482,6 @@ namespace KillerPDF.Controls
 
             PaneBorder?.SetResourceReference(Border.BackgroundProperty,
                     retro ? (paneActive ? "RetroDocumentFaceBrush" : "TabInactiveBrush") : "ContentPaneBrush");
-            PaneShadow?.SetResourceReference(Border.BackgroundProperty,
-                    retro ? (paneActive ? "RetroDocumentFaceBrush" : "TabInactiveBrush") : "ContentPaneBrush");
-
         }
 
         // ════════════════════════════════════════════════════════════════════════════════════════

@@ -17,7 +17,7 @@ namespace KillerPDF.Controls
     /// <see cref="Mark"/> tells a column of hosts which one is open. The page squares its top left corner while a tab
     /// level with its top is open, as it does for a first tab along the top.
     /// </summary>
-    public sealed class SideTabFace : Grid
+    public sealed class SideTabFace : Grid, IOpenTab
     {
         private const FrameworkPropertyMetadataOptions Inherit = FrameworkPropertyMetadataOptions.Inherits;
 
@@ -53,8 +53,7 @@ namespace KillerPDF.Controls
             "TopTabCorner", typeof(CornerRadius), typeof(SideTabFace), new PropertyMetadata(new CornerRadius(8, 8, 0, 0), OnChanged));
 
         private readonly Border _divider, _line;
-        private readonly Grid _shade = new(), _face = new(), _topEar, _bottomEar, _retroTab, _retroFoot;
-        private readonly PaneShade _caster = new() { Margin = new Thickness(0, 0, -24, 0) };
+        private readonly Grid _face = new(), _topEar, _bottomEar, _retroTab, _retroFoot;
         private readonly List<Border> _rounded = [];
         private readonly Border[] _joints = [PageInk(), Grain()];
         private readonly Border _retroFace, _retroJoint;
@@ -67,12 +66,6 @@ namespace KillerPDF.Controls
             _divider = new Border { Height = 1, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 1, 0), OpacityMask = Fade((0, 0), (0.75, 1)) };
             _divider.SetResourceReference(Border.BackgroundProperty, "PaneBorderBrush");
             Children.Add(_divider);
-
-            // The open tab's shadow, the one its page casts: above the tab, below it and to its left. The clip keeps it off
-            // the page, which the tab is one sheet with.
-            _shade.Children.Add(_caster);
-            _shade.SizeChanged += (_, _) => ClipShade();
-            Children.Add(_shade);
 
             // The open tab's face: the page's ink and grain, then its outline over them.
             _rounded.Add(PageInk());
@@ -127,6 +120,7 @@ namespace KillerPDF.Controls
 
             SetResourceReference(RetroProperty, "RetroTabJoinVisibility");
             SetResourceReference(TopTabCornerProperty, "TabCornerRadius");
+            PaneShade.Follow(this);
             Refresh();
         }
 
@@ -148,15 +142,15 @@ namespace KillerPDF.Controls
 
         private static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => (d as SideTabFace)?.Refresh();
 
-        // Level with the page's top, the tab's shadow fades out over the page's corner as the page's own fades in, and the
-        // two make one even edge above both. Further down there is only the page's side, which the tab's shadow runs up to.
-        private void ClipShade()
+        /// <summary>The open tab and its page are one piece, and the page's shadow (PaneShade) runs around both.</summary>
+        TabFace? IOpenTab.Face
         {
-            bool atTop = GetAtTop(this);
-            _caster.Margin = new Thickness(0, 0, atTop ? 1 : -24, 0);
-            double width = System.Math.Max(0, _shade.ActualWidth - 1), height = _shade.ActualHeight;
-            var beside = new RectangleGeometry(new Rect(-24, -24, width + 24, height + 48));
-            _shade.Clip = !atTop ? beside : new GeometryGroup { FillRule = FillRule.Nonzero, Children = { beside, new RectangleGeometry(new Rect(-24, -24, width + 48, 24)) } };
+            get
+            {
+                double w = this.ActualWidth, h = this.ActualHeight, corner = GetValue(TopTabCornerProperty) is CornerRadius radius ? radius.TopLeft : 0;
+                bool open = GetIsOpen(this) && GetValue(RetroProperty) is not Visibility.Visible && w > 0 && h > 0;
+                return open ? new TabFace(new Point(w, 0), new Point(w, h), new Point(0, 0), corner, corner, GetAtTop(this) ? 0 : 8, 8) : null;
+            }
         }
 
         private void Refresh()
@@ -165,13 +159,10 @@ namespace KillerPDF.Controls
             bool open = GetIsOpen(this), atTop = GetAtTop(this), retro = GetValue(RetroProperty) is Visibility.Visible;
             double corner = GetValue(TopTabCornerProperty) is CornerRadius radius ? radius.TopLeft : 0;
             foreach (var layer in _rounded) layer.CornerRadius = new CornerRadius(corner, 0, 0, corner);
-            _caster.Corners = new CornerRadius(corner, 0, 0, corner);
-            ClipShade();
             // Five units up and down is where a curve has left the page's line.
             foreach (var joint in _joints) joint.Margin = new Thickness(0, atTop ? 1 : -5, -1, -5);
 
             Show(_divider, !open && !retro && GetHasDivider(this));
-            Show(_shade, open && !retro);
             Show(_face, open && !retro);
             // The Windows 98 tab spreads over its neighbors. The others stay in order, so the shadow of the open one
             // lies under the icon and title of the tab below it.

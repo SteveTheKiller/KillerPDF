@@ -25,8 +25,6 @@ namespace KillerPDF.Shell
             _sidebarCol.Width = new GridLength(0);
             SidebarSplitter.Visibility = Visibility.Collapsed;   // it opens a sidebar beside the document, and would widen the rail
             Autohide.Fold(_sidebarSide, shown);
-            Viewer.SetRailShadowEdge(null);
-            ViewerB.SetRailShadowEdge(null);
             ContentPane.Margin = DocPaneInsetMargin();
         }
 
@@ -38,18 +36,8 @@ namespace KillerPDF.Shell
             _sidebarCol.Width = new GridLength(SbPx(SidebarRailSize));
             _sidebarCol.MinWidth = SbPx(SidebarRailSize);
             SidebarSplitter.Visibility = Visibility.Visible;
-            Dock? railEdge = RailEdge();
-            Viewer.SetRailShadowEdge(railEdge);
-            ViewerB.SetRailShadowEdge(railEdge);
             ContentPane.Margin = DocPaneInsetMargin();
         }
-
-        private Dock? RailEdge() => _sidebarSide switch
-        {
-            SidebarSide.Top => Dock.Top,
-            SidebarSide.Bottom => Dock.Bottom,
-            _ => null,
-        };
 
         private void ToggleRailAutohide()
         {

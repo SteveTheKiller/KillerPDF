@@ -57,6 +57,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - In the Hand tool, a click follows links, fills in forms and picks marks, and a double-click copies a word, so it works for reading without changing tools. App Settings chooses whether PDFs open with Select or Hand (#574).
 - On Windows and Linux, the file picker, the recent files and the lists of open documents show Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
 - The Light theme's accent colors are highlighter inks. Buttons, switches and selected rows are filled with the ink, headings, the open tab's name and the app's name stand on a marker stroke, and links, icons and small text are dark, so every accent is easy to read.
+- One soft shadow runs around the page and its open tab, and it is lighter in the Light theme.
 - The app icon is redrawn as a redacted page in a signed folder. On Windows, PDFs, EPUB books and DjVu documents that open with KillerPDF have new icons of their own.
 - On Linux, the arrow keys size and move the window after you pick Size or Move in the window's menu (Alt+Space), as on Windows. Before, only the mouse could. On Wayland, moving still takes the mouse.
 - On Linux, scrolling follows KDE's wheel setting, and drags start at the distance set on the desktop. The tray menu has pictures, and the KillerPDF name has the same raised lettering as on Windows.

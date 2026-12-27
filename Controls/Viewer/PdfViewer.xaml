@@ -562,23 +562,9 @@
              A pane with one tab collapses its strip, and the -1 then lifts that pane a pixel above
              the other one instead of tucking under anything. RebuildTabStrip owns both. -->
         <Grid x:Name="CardRow" Grid.Row="1">
-        <!-- Separate shadow caster keeps the pane content crisp while allowing each modern
-             theme to supply its intended elevation. 98SE sets PaneShadowOpacity to zero. -->
-        <!-- DynamicResource PaneShadowEffect, built per theme in ThemeManager (null on 98SE) -
-             the old app-level StaticResource effect froze with its startup opacity and 98SE's
-             zero never applied. -->
-        <Grid x:Name="PaneShadowClip" IsHitTestVisible="False">
-        <Border x:Name="PaneShadow" IsHitTestVisible="False" Margin="0,1,0,0"
-                Background="{DynamicResource ContentPaneBrush}"
-                CornerRadius="{DynamicResource RadCard}"
-                Effect="{DynamicResource PaneShadowEffect}"/>
-        </Grid>
-        <Grid x:Name="RailPaneShadowClip" IsHitTestVisible="False" Visibility="Collapsed">
-            <Border x:Name="RailPaneShadow" IsHitTestVisible="False"
-                    Visibility="{Binding Visibility, ElementName=PaneShadow}"
-                    Background="{DynamicResource ContentPaneBrush}"
-                    CornerRadius="{DynamicResource RadCard}"/>
-        </Grid>
+        <!-- One shadow around the card and the open tab (KillerUI's PaneShade), behind both. It is even on
+             every side, so it is the same beside a rail. 98SE and Windows contrast themes have none. -->
+        <local:PaneShade x:Name="PaneShadow" Corners="{DynamicResource RadCard}"/>
         <Border x:Name="PaneBorder" Panel.ZIndex="6"
                 Background="{DynamicResource ContentPaneBrush}"
                 local:ThemeMotif.Part="Window" local:ThemeMotif.BaseBrush="ContentPaneBrush"

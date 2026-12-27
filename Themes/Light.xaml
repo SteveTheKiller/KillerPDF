@@ -138,7 +138,7 @@
     <SolidColorBrush x:Key="AccentLogo"     Color="#24231C" po:Freeze="True"/>
     <SolidColorBrush x:Key="RadioAccent"    Color="#24231C" po:Freeze="True"/>
     <SolidColorBrush x:Key="SelectionAccent" Color="#24231C" po:Freeze="True"/>
-    <sys:Double x:Key="PaneShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.6</sys:Double>
+    <sys:Double x:Key="PaneShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.35</sys:Double>
     <sys:Double x:Key="EdgeShadowOpacity" xmlns:sys="clr-namespace:System;assembly=mscorlib">0.4</sys:Double>
     <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#FFB2B2B2" po:Freeze="True"/>
     <sys:Double x:Key="TitleBarHeight" xmlns:sys="clr-namespace:System;assembly=mscorlib">29</sys:Double>
