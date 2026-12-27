@@ -70,6 +70,9 @@ public sealed class PictureCardTests
         // Lower start in the Hidden drawer.
         Assert.Contains("clipboard, turns, changes, tools, layers, spares", grid);
         Assert.Contains("[\"\\uE77F\", \"\\uE790\", \"\\uEE6F\", \"\\uE799\", \"\\uE70E\", \"\\uE70D\"]", grid);
+        // The icon font has no mirror icons. The glyph stays the tile's name in a card the user has arranged.
+        Assert.Matches("new\\(\"\\\\uE8AB\", Loc\\(\"Str_Ctx_FlipHorizontal\"\\).*Drawing = IconDrawing\\.FlipHorizontal", grid);
+        Assert.Matches("new\\(\"\\\\uE8CB\", Loc\\(\"Str_Ctx_FlipVertical\"\\).*Drawing = IconDrawing\\.FlipVertical", grid);
         // Raise and Lower only reorder placed pictures.
         Assert.Contains("if (placed && _annotations.TryGetValue(picture.PageIndex", grid);
     }

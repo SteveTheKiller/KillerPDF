@@ -46,8 +46,8 @@ namespace KillerPDF.Shell
             ];
             CardTile[] changes =
             [
-                new("\uE8AB", Loc("Str_Ctx_FlipHorizontal"), null, () => FlipPicture(picture, placed, horizontal: true), false, canEdit),
-                new("\uE8CB", Loc("Str_Ctx_FlipVertical"), null, () => FlipPicture(picture, placed, horizontal: false), false, canEdit),
+                new("\uE8AB", Loc("Str_Ctx_FlipHorizontal"), null, () => FlipPicture(picture, placed, horizontal: true), false, canEdit) { Drawing = IconDrawing.FlipHorizontal },
+                new("\uE8CB", Loc("Str_Ctx_FlipVertical"), null, () => FlipPicture(picture, placed, horizontal: false), false, canEdit) { Drawing = IconDrawing.FlipVertical },
                 new("\uE8E5", Loc("Str_Ctx_ReplacePicture"), null, () => ReplacePicture(picture, placed), false, canEdit),
             ];
             CardTile[] tools =

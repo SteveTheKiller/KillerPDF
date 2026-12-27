@@ -199,6 +199,8 @@ namespace KillerPDF.Shell
             public IEnumerable<CardTile>[]? FlyoutTiles { get; init; }
             public bool? Checked { get; init; }
             public bool KeepsOpen { get; init; }
+            /// <summary>An icon the icon font doesn't have, in the glyph's place.</summary>
+            public KillerFamily.Controls.IconDrawing Drawing { get; init; }
             /// <summary>A spare tile's stable name: it starts in the Hidden drawer, is never locked, and its glyph may
             /// repeat one already on the card.</summary>
             public string? Id { get; init; }
@@ -258,6 +260,7 @@ namespace KillerPDF.Shell
                 FlyoutTiles = t.FlyoutTiles?.Select(g => (IReadOnlyList<KillerFamily.Controls.CardTile>)g.Select(KitTile).ToList()).ToList(),
                 Checked = t.Checked,
                 KeepsOpen = t.KeepsOpen,
+                Drawing = t.Drawing,
                 Id = t.Id,
             };
         }

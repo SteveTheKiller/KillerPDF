@@ -73,6 +73,10 @@ CUT['Shell/ToolMenuIcons.cs'] = [('        private static Binding InheritedForeg
 LINES['Shell/ToolMenuIcons.cs'] = [(re.compile(r'(\w+)\.SetBinding\(Border\.(\w+), InheritedForeground\(\)\);'),
     r'\1.Bind(Border.\2, \1.GetObservable(Avalonia.Controls.Documents.TextElement.ForegroundProperty));')]
 LINES['Shell/SidebarSide.cs'] = LINES['Shell/ToolMenuIcons.cs'] + [WINDOWS_PART]
+# A drawn icon has the text's color until it's given another. SetBinding here (Compat/Wpf.cs) sets a value, which that first
+# binding writes over once the card is up, so the glyph's color takes the binding's place.
+LINES['Controls/CardBuilder.cs'] = LINES.get('Controls/CardBuilder.cs', []) + [(re.compile(r'icon\.SetBinding\(Border\.BorderBrushProperty, new Binding\(nameof\(TextBlock\.Foreground\)\) \{ Source = glyph \}\);'),
+    'icon[!Border.BorderBrushProperty] = glyph[!TextBlock.ForegroundProperty];')]
 LINES['Shell/ToolSelection.cs'] = [(re.compile(r'\b(From|To)( +)= new GridLength\((.*)\),'), r'\1\2= \3,'), (re.compile(r'\bEasing( +)='), r'EasingFunction\1=')]
 CUT['Shell/SidebarLayout.cs'] = [('            _pageColumnTemplate ??= PageList.ItemTemplate;', '            ApplyPageThumbnailLayout();\n            ScrollViewer.SetVertical')]
 LINES['Shell/SidebarLayout.cs'] = [(re.compile(r'FindName\("(Sidebar|Doc|Sb)'), r'SidebarPart("\1'), (re.compile(r'is not Grid sbOuter'), 'is not Sidebar sbOuter'),
@@ -570,7 +574,10 @@ MATCHED = set()
 def translate(text, rel=''):
     if rel in KEEP:
         text = keep(text, KEEP[rel])
-    used = {a: 'ShapePath' if n == 'Path' else n for a, n in ALIAS.findall(text)}
+    # A kit file that names a Linux type of its own for an alias (#else using BorderBase = KillerFamily.Compat.DrawnBorder) keeps
+    # that name. Renamed to the Windows type's, it made every Border in the file the Linux type, and no card with tiles opened.
+    used = {a: 'ShapePath' if n == 'Path' else n for a, n in ALIAS.findall(text)
+            if not re.search(r'^using %s = KillerFamily\.' % a, text, re.M)}
     shapes = 'using System.Windows.Shapes;' in text and 'using System.IO;' not in text
     text = GRADIENT.sub(gradient, ALIAS.sub('', text))
     for first, after in CUT.get(rel, []):
