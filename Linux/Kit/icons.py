@@ -327,7 +327,15 @@ def tabfolder(p):
     poly(p,[(128,1664)]+circ(608,1487.5,176.5,90,39.6,8)+circ(608,1712.5,176.5,-39.6,-90,8)+[(128,1536)],True)
     poly(p,[(128,1408)]+circ(608,1640,232,270,313.6,8)+circ(928,1304,232,133.6,90,8)+[(1920,1536),(1920,384),(128,384)],True)
 def leave(p): line(p,(1088,192),(192,192),(192,1984),(1088,1984)); stroke(p,(704,1088),(1780,1088)); line(p,(1408,1536),(1855,1088),(1408,640),w=113)
-G.update({0xE77B:person1,0xECA5:tilewall,0xE90A:quoted,0xE73A:ticked,0xE902:people3,0xE90F:spanner,0xF570:nocolor,0xE9A6:wholeview,0xF12B:tabfolder,0xF3B1:leave})
+def swaparrows(p):
+    rect(p,0,1408,1880,1536); line(p,(1725,1245),(1952,1472),(1725,1699)); rect(p,168,512,2048,640); line(p,(323,349),(96,576),(323,803))
+def addwindow(p):
+    line(p,(192,448),(64,448),(64,1984),(1600,1984),(1600,1856)); line(p,(1344,192),(320,192),(320,1728),(1856,1728),(1856,704)); rect(p,1152,384,2048,512); rect(p,1536,0,1664,896)
+def wiredscreen(p):
+    rect(p,0,1024,640,1792); rect(p,128,1536,512,1664,True); poly(p,[(128,1152),(512,1152),(512,1408),(384,1408),(384,1280),(256,1280),(256,1408),(128,1408)],True)
+    rect(p,256,256,384,1024); rect(p,384,640,2048,768); rect(p,1920,768,2048,1792); rect(p,640,1664,1920,1792); rect(p,1024,384,1152,640); rect(p,640,256,1536,384)
+G.update({0xE77B:person1,0xECA5:tilewall,0xE90A:quoted,0xE73A:ticked,0xE902:people3,0xE90F:spanner,0xF570:nocolor,0xE9A6:wholeview,0xF12B:tabfolder,0xF3B1:leave,
+ 0xE8AB:swaparrows,0xF7ED:addwindow,0xE839:wiredscreen})
 fb=FontBuilder(U,isTTF=True); order=['.notdef']+['u%X'%c for c in G]; fb.setupGlyphOrder(order); fb.setupCharacterMap({c:'u%X'%c for c in G})
 gl={'.notdef':TTGlyphPen(None).glyph()}
 for c,f in G.items(): p=TTGlyphPen(None); f(p); gl['u%X'%c]=p.glyph()
