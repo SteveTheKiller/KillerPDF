@@ -129,10 +129,12 @@ namespace KillerPDF.Controls
 
         public static int Line(double unit) => Math.Max(1, Full(unit));
 
-        /// <param name="unit">Pixels for one unit, the display's scale and the app size together. At 1 the button is 20 by 18.</param>
+        /// <param name="unit">Pixels for one unit, the display's scale and the app size together. At 1 the button is 20 by 18, or
+        /// taller in a caption with tabs (TitleTabs.ClassicButton), and then the marks are larger with it. The lines aren't.</param>
         public static IReadOnlyList<(int Left, int Top, int Right, int Bottom)> Mark(char mark, int width, int height, double unit)
         {
             int line = Line(unit);
+            if (height > 18 * unit + 1) unit = height / 18.0;
             // A length at 100% in lines at this size, never a larger part of the button than it was.
             int Lines(double at100) => Math.Max(1, Full(at100 * unit / line));
             // Counted in lines too, so at 200% every mark stands where it does at 100%.
