@@ -74,6 +74,8 @@ namespace KillerPDF
         // Startup
         // ============================================================
 
+        static App() => KillerFamily.Controls.SelectedWords.DrawOverSelection();
+
         protected override void OnStartup(StartupEventArgs e)
         {
             StartedWithShift = Program.StartedWithShift;   // #513: read before WPF loaded
