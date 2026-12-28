@@ -386,6 +386,32 @@ namespace KillerPDF.Controls
         }
     }
 
+    /// <summary>
+    /// The raised edge of a Windows 98 page, two lines a side: white, then light gray at the top and left, black, then dark gray at
+    /// the right and foot. Lay it over the page, as large as the page, with the page's own line hidden or under it. It draws nothing
+    /// outside 98SE and takes no clicks. SideTabs has it already.
+    /// </summary>
+    public sealed class RaisedEdge : Grid
+    {
+        public RaisedEdge()
+        {
+            IsHitTestVisible = false;
+            this.SetResourceReference(UIElement.VisibilityProperty, "RetroTabJoinVisibility");
+            // The dark line of each pair comes last, because the corners they share are dark.
+            Line("BevelLightBrush", new Thickness(1, 1, 0, 0), 0);
+            Line("BevelOuterDarkBrush", new Thickness(0, 0, 1, 1), 0);
+            Line("BevelInnerLightBrush", new Thickness(1, 1, 0, 0), 1);
+            Line("BevelDarkBrush", new Thickness(0, 0, 1, 1), 1);
+        }
+
+        private void Line(string brush, Thickness sides, double inside)
+        {
+            var line = new Border { BorderThickness = sides, Margin = new Thickness(inside) };
+            line.SetResourceReference(Border.BorderBrushProperty, brush);
+            Children.Add(line);
+        }
+    }
+
     /// <summary>A tab whose page's shadow runs around it. Says where its face is, or null while it is closed.</summary>
     internal interface IOpenTab
     {

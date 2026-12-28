@@ -65,17 +65,9 @@ namespace KillerPDF.Controls
             _grain.SetResourceReference(Border.BackgroundProperty, "GrainTileBrush");
             _grain.SetResourceReference(OpacityProperty, "GrainOpacity");
 
-            // 98SE's raised page, in the same lines as its tabs.
-            var raised = new Grid { IsHitTestVisible = false };
-            raised.SetResourceReference(UIElement.VisibilityProperty,"RetroTabJoinVisibility");
-            raised.Children.Add(Edge("BevelLightBrush", new Thickness(1, 1, 0, 0), 0));
-            raised.Children.Add(Edge("BevelOuterDarkBrush", new Thickness(0, 0, 1, 1), 0));
-            raised.Children.Add(Edge("BevelInnerLightBrush", new Thickness(1, 1, 0, 0), 1));
-            raised.Children.Add(Edge("BevelDarkBrush", new Thickness(0, 0, 1, 1), 1));
-
             var layers = new Grid();
             layers.Children.Add(_grain);
-            layers.Children.Add(raised);
+            layers.Children.Add(new RaisedEdge());   // 98SE's, in the same lines as its tabs
             layers.Children.Add(_contents);
             _page.Child = layers;
 
@@ -214,13 +206,6 @@ namespace KillerPDF.Controls
                 return all;
             } };
 #endif
-        }
-
-        private static Border Edge(string brush, Thickness lines, double inside)
-        {
-            var edge = new Border { BorderThickness = lines, Margin = new Thickness(inside) };
-            edge.SetResourceReference(Border.BorderBrushProperty, brush);
-            return edge;
         }
 
         private static void OnTheme(DependencyObject d, DependencyPropertyChangedEventArgs e) => (d as SideTabs)?.Refresh();
