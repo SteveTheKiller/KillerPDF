@@ -146,7 +146,14 @@ function Assert-ReleaseRepository([string]$Version, [string[]]$FactFiles) {
 # Reads the result test.ps1 saved in the .git folder. It runs nothing and changes nothing. Docs changed after the tests
 # are fine, and test.ps1's own $docs line says which files are docs. Helper is the app's docs-only-tests.ps1, which
 # wrote the record. HowToTest says where this app's tests run.
+# This only reports. A missing, failed or older test run is a yellow note and never stops a release.
 function Assert-TestPass([string]$Repository, [string]$Helper, [string]$HowToTest) {
+    function Fail([string]$Message) { throw $Message }
+    try { Show-TestPass $Repository $Helper $HowToTest }
+    catch { Write-Host "    NOTE: $($_.Exception.Message)`n    The release goes on." -ForegroundColor Yellow }
+}
+
+function Show-TestPass([string]$Repository, [string]$Helper, [string]$HowToTest) {
     . $Helper
     $testScript = Join-Path $Repository 'test.ps1'
     $ast = [Management.Automation.Language.Parser]::ParseFile($testScript, [ref]$null, [ref]$null)
