@@ -1,6 +1,11 @@
 using KillerPdf.Engine.Authoring;
+using KillerPdf.Engine.Diagnostics;
 using KillerPdf.Engine.Documents;
 using KillerPdf.Engine.Editing;
+using KillerPdf.Engine.Fonts;
+using KillerPdf.Engine.Objects;
+using KillerPdf.Engine.Syntax;
+using KillerPdf.Engine.Writing;
 using Xunit;
 
 namespace KillerPdf.Engine.Tests.Documents;
@@ -140,4 +145,119 @@ public sealed class PdfTableOfContentsWriterTests
                 TitleGap = 22
             }));
     }
+
+    public enum Tagging { Ua1, Ua2, WithoutDocumentElement }
+
+    // A tagged document used to be refused, because its new pages had no place in the structure.
+    [Theory]
+    [InlineData(Tagging.Ua1, 16, 1)]
+    [InlineData(Tagging.Ua1, 400, 3)]
+    [InlineData(Tagging.Ua2, 16, 1)]
+    [InlineData(Tagging.WithoutDocumentElement, 16, 1)]
+    public void ATaggedDocumentKeepsItsPdfUaChecksAndReadsItsContentsFirst(Tagging tagging, double rowHeight, int contentsPages)
+    {
+        byte[] source = Tagged(tagging);
+        Assert.Empty(PdfUaValidator.Validate(PdfDocument.Open(source)).Failures);
+
+        PdfTableOfContentsWriteResult result = PdfTableOfContentsWriter.Write(PdfDocument.Open(source),
+            new PdfTableOfContentsWriteOptions { Title = "Contents", RowHeight = rowHeight });
+
+        PdfDocument output = PdfDocument.Open(result.Document);
+        Assert.Equal(contentsPages, result.InsertedPageCount);
+        Assert.Empty(PdfUaValidator.Validate(output).Failures);
+        int[] pages = [.. Enumerable.Range(0, contentsPages)];
+        Assert.Equal([contentsPages, contentsPages + 1, contentsPages + 1], pages
+            .SelectMany(page => PdfLinkReader.ReadPage(output, page)).Select(link => link.DestinationPageIndex!.Value));
+        Assert.Contains("Første", PdfStructuredExport.ToPlainText(output, pages));
+
+        var catalog = (PdfDictionary)output.Resolve((PdfIndirectReference)output.Trailer[Name("Root")]);
+        PdfObject root = catalog[Name("StructTreeRoot")];
+        PdfObject top = tagging == Tagging.WithoutDocumentElement ? root : Kids(output, root)[0];
+        PdfObject[] kids = Kids(output, top);
+        Assert.Equal(["TOC", "H1", "P", "P"], kids.Select(kid => Type(output, kid)));
+        PdfObject[] contents = Kids(output, kids[0]);
+        Assert.Equal(["Caption", "TOCI", "TOC", "TOCI"], contents.Select(kid => Type(output, kid)));
+        Assert.Equal(["TOCI"], Kids(output, contents[2]).Select(kid => Type(output, kid)));
+        PdfObject reference = Assert.Single(Kids(output, contents[1]));
+        Assert.Equal("Reference", Type(output, reference));
+        Assert.Equal("Link", Type(output, Assert.Single(Kids(output, reference))));
+    }
+
+    [Fact]
+    public void ATitleTheContentsFontCannotDrawIsStillReadAloud()
+    {
+        PdfTableOfContentsWriteResult result = PdfTableOfContentsWriter.Write(
+            PdfDocument.Open(Tagged(Tagging.Ua1, "\u4f60\u597d")));
+
+        PdfDocument output = PdfDocument.Open(result.Document);
+        Assert.Empty(PdfUaValidator.Validate(output).Failures);
+        Assert.Contains("\u4f60\u597d", PdfLinkReader.ReadPage(output, 0)[0].Description);
+        var catalog = (PdfDictionary)output.Resolve((PdfIndirectReference)output.Trailer[Name("Root")]);
+        PdfObject contents = Kids(output, Kids(output, catalog[Name("StructTreeRoot")])[0])[0];
+        PdfObject link = Kids(output, Kids(output, Kids(output, contents)[1])[0])[0];
+        var text = (PdfString)((PdfDictionary)Resolve(output, link))[Name("ActualText")];
+        Assert.Equal("\u4f60\u597d 2", PdfUnicodeEncoding.DecodeTextString(text.Bytes.Span, "ActualText"));
+    }
+
+    private static byte[] Tagged(Tagging tagging, string firstTitle = "Første")
+    {
+        TrueTypeFont font = PdfStandardFontSubstitutes.Find("Helvetica");
+        PdfContentStreamBuilder Page(PdfStructureType type, string text, string? second) 
+        {
+            var content = new PdfContentStreamBuilder().BeginMarkedContent(type, 0)
+                .BeginText().SetFont(font, 14).MoveText(60, 700).ShowUnicodeText(text).EndText().EndMarkedContent();
+            return second is null ? content : content.BeginMarkedContent(PdfStructureType.Paragraph, 1)
+                .BeginText().SetFont(font, 11).MoveText(60, 660).ShowUnicodeText(second).EndText().EndMarkedContent();
+        }
+        bool ua2 = tagging == Tagging.Ua2;
+        PdfDocumentBuilder builder = new PdfDocumentBuilder(ua2 ? PdfVersion.Pdf20 : PdfVersion.Pdf17)
+            .SetMetadata(new PdfDocumentMetadata { Language = "en-US", Title = "Report" })
+            .SetViewerPreferences(new PdfViewerPreferences { DisplayDocumentTitle = true })
+            .AddPage(612, 792, Page(PdfStructureType.Heading1, "Report", "First page."))
+            .AddPage(612, 792, Page(PdfStructureType.Paragraph, "Second page.", null))
+            .AddBookmark(firstTitle, 0).AddBookmark("Section", 1, level: 1).AddBookmark("Last", 1);
+        if (ua2) builder.EnablePdfUa2Conformance();
+        int level = 0;
+        if (tagging != Tagging.WithoutDocumentElement)
+        {
+            builder.AddStructureContainer(PdfStructureType.Document);
+            level = 1;
+        }
+        byte[] pdf = builder.AddStructureElement(PdfStructureType.Heading1, 0, 0, level)
+            .AddStructureElement(PdfStructureType.Paragraph, 0, 1, level)
+            .AddStructureElement(PdfStructureType.Paragraph, 1, 0, level).Build();
+        return ua2 ? pdf : DeclarePdfUa1(pdf);
+    }
+
+    private static byte[] DeclarePdfUa1(byte[] pdf)
+    {
+        PdfDocument document = PdfDocument.Open(pdf);
+        var reference = (PdfIndirectReference)document.Trailer[Name("Root")];
+        var catalog = ((PdfDictionary)document.Resolve(reference)).ToDictionary(item => item.Key, item => item.Value);
+        var update = new PdfIncrementalUpdateBuilder(document);
+        byte[] data = System.Text.Encoding.UTF8.GetBytes("<?xpacket begin=\"\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>"
+            + "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">"
+            + "<rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:pdfuaid=\"http://www.aiim.org/pdfua/ns/id/\">"
+            + "<dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">Report</rdf:li></rdf:Alt></dc:title><pdfuaid:part>1</pdfuaid:part>"
+            + "</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end=\"w\"?>");
+        catalog[Name("Metadata")] = update.AddObject(new PdfStream(new PdfDictionary([
+            new(Name("Type"), Name("Metadata")), new(Name("Subtype"), Name("XML")),
+            new(Name("Length"), new PdfInteger(data.Length))]), data));
+        update.ReplaceObject(reference.ObjectNumber, new PdfDictionary(catalog));
+        return update.Build();
+    }
+
+    private static PdfObject Resolve(PdfDocument document, PdfObject value) =>
+        value is PdfIndirectReference reference ? document.Resolve(reference) : value;
+
+    private static PdfObject[] Kids(PdfDocument document, PdfObject element)
+    {
+        PdfObject kids = ((PdfDictionary)Resolve(document, element))[Name("K")];
+        return Resolve(document, kids) is PdfArray array ? [.. array] : [kids];
+    }
+
+    private static string Type(PdfDocument document, PdfObject element) =>
+        ((PdfName)((PdfDictionary)Resolve(document, element))[Name("S")]).ValueAsLatin1();
+
+    private static PdfName Name(string value) => new(System.Text.Encoding.ASCII.GetBytes(value));
 }

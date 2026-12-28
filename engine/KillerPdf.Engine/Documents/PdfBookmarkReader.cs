@@ -183,9 +183,8 @@ public static class PdfBookmarkReader
         }
         if (resolved is not PdfArray array || array.Count < 2)
             return (null, named, null);
-        int? pageIndex = array[0] is PdfIndirectReference pageReference
-            && pages.TryGetValue((pageReference.ObjectNumber, pageReference.Generation), out int found)
-                ? found : null;
+        int? pageIndex = array[0] is PdfIndirectReference target
+            ? PdfStructureDestination.PageIndex(document, target, pages) : null;
         // A malformed view loses only the view: the item keeps its page and the rest of the outline stays readable.
         return (pageIndex, named, ReadView(document, array));
     }

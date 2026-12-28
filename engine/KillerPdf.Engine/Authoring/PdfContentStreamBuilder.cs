@@ -52,6 +52,8 @@ public sealed class PdfContentStreamBuilder
     internal IReadOnlyDictionary<PdfIndexedColorSpace, PdfName> IndexedColorSpaceResources => _indexedColorSpaces;
     internal IReadOnlyDictionary<PdfCalibratedColorSpace, PdfName> CalibratedColorSpaceResources => _calibratedColorSpaces;
     internal IReadOnlyCollection<int> MarkedContentIds => _markedContentIds;
+    /// <summary>The caller adds the structure for the marked content after the page is in its document.</summary>
+    internal bool StructureComesLater { get; init; }
     internal bool HasUntaggedContent => _hasUntaggedContent;
     internal bool HasColorOperators => _hasColorOperators;
 

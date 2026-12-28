@@ -244,7 +244,7 @@ public sealed partial class PdfDocumentBuilder
             content.LabColorSpaceResources.ToDictionary(entry => entry.Key, entry => entry.Value),
             content.IndexedColorSpaceResources.ToDictionary(entry => entry.Key, entry => entry.Value),
             content.CalibratedColorSpaceResources.ToDictionary(entry => entry.Key, entry => entry.Value), [],
-            [.. content.MarkedContentIds.Order()], content.HasUntaggedContent,
+            content.StructureComesLater ? [] : [.. content.MarkedContentIds.Order()], content.HasUntaggedContent,
             0, 1, new Dictionary<PdfPageBox, PageBoxDefinition>(), null, null, null, null));
         return this;
     }

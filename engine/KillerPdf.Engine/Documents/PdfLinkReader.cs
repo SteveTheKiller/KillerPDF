@@ -193,8 +193,7 @@ public sealed partial class PdfLinkReader
         if (resolved is not PdfArray array || array.Count == 0) return (null, named);
         int? pageIndex = array[0] switch
         {
-            PdfIndirectReference reference when pages.TryGetValue(
-                (reference.ObjectNumber, reference.Generation), out int found) => found,
+            PdfIndirectReference reference => PdfStructureDestination.PageIndex(document, reference, pages),
             PdfInteger integer when integer.Value >= 0 && integer.Value < pages.Count => (int)integer.Value,
             _ => null
         };

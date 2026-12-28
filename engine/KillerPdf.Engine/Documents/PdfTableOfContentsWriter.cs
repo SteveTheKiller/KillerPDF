@@ -1,5 +1,6 @@
 using KillerPdf.Engine.Authoring;
 using KillerPdf.Engine.Editing;
+using KillerPdf.Engine.Fonts;
 using KillerPdf.Engine.Objects;
 
 namespace KillerPdf.Engine.Documents;
@@ -31,14 +32,30 @@ public static class PdfTableOfContentsWriter
         var links = new List<LinkPlacement>();
         // A document's own page labels stay with their pages. Without any, pages are counted from the
         // front, so every one after the contents moves up by the pages inserted here.
-        bool labeled = PdfPageTree.Read(document).Catalog.ContainsKey(new PdfName("PageLabels"u8));
+        PdfDictionary catalog = PdfPageTree.Read(document).Catalog;
+        bool labeled = catalog.ContainsKey(new PdfName("PageLabels"u8));
+        // A tagged document gets tagged contents pages, whose fonts are embedded as its rules ask.
+        bool tagged = catalog.ContainsKey(new PdfName("StructTreeRoot"u8));
+        var rows = new List<PdfTableOfContentsRow>();
+        if (tagged) pageEditor.AllowUntaggedPageImports();
 
         for (int tocPageIndex = 0; tocPageIndex < pageCount; tocPageIndex++)
         {
-            var content = new PdfContentStreamBuilder();
-            DrawText(content, options.Title, options.LeftMargin,
-                pageHeight - options.TopMargin - options.TitleFontSize,
-                options.TitleFontSize, PdfStandardFont.HelveticaBold, null);
+            var content = new PdfContentStreamBuilder { StructureComesLater = tagged };
+            int marked = 0;
+            double titleBaseline = pageHeight - options.TopMargin - options.TitleFontSize;
+            if (tagged)
+            {
+                // The heading is said once. On the pages after the first it only repeats.
+                BeginText(content, options.LeftMargin, titleBaseline, options.TitleFontSize, PdfBookmarkStyle.Bold, null);
+                if (tocPageIndex == 0) content.BeginMarkedContent(PdfStructureType.Paragraph, marked++);
+                else content.BeginArtifact();
+                ShowText(content, EmbeddedFont(PdfBookmarkStyle.Bold), options.Title);
+                content.EndMarkedContent().EndText();
+            }
+            else
+                DrawText(content, options.Title, options.LeftMargin, titleBaseline,
+                    options.TitleFontSize, PdfStandardFont.HelveticaBold, null);
             int first = tocPageIndex * rowsPerPage;
             int last = Math.Min(plan.Entries.Count, first + rowsPerPage);
             for (int entryIndex = first; entryIndex < last; entryIndex++)
@@ -49,13 +66,38 @@ public static class PdfTableOfContentsWriter
                     - options.TitleFontSize - options.TitleGap
                     - row * options.RowHeight - options.EntryFontSize;
                 double left = options.LeftMargin + entry.Depth * options.IndentWidth;
-                string title = Latin1(entry.Title);
                 string label = labeled || entry.PageIndex is not { } target
-                    ? Latin1(entry.PageLabel ?? string.Empty)
+                    ? entry.PageLabel ?? string.Empty
                     : (target + pageCount + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                string title = tagged ? entry.Title : Latin1(entry.Title);
+                if (!tagged) label = Latin1(label);
                 int leaderCount = Math.Max(2, (int)((pageWidth
                     - options.RightMargin - left) / (options.EntryFontSize * 0.52))
                     - title.Length - label.Length - 2);
+                if (tagged)
+                {
+                    TrueTypeFont font = EmbeddedFont(entry.Style);
+                    var ids = new List<int> { marked };
+                    BeginText(content, left, baseline, options.EntryFontSize, entry.Style, entry.Color);
+                    PdfStructureType type = entry.PageIndex.HasValue ? PdfStructureType.Link : PdfStructureType.Paragraph;
+                    content.BeginMarkedContent(type, marked++);
+                    bool complete = ShowText(content, font, title);
+                    content.EndMarkedContent().BeginArtifact()
+                        .ShowUnicodeText(" " + new string('.', leaderCount) + " ").EndMarkedContent();
+                    if (label.Length > 0)
+                    {
+                        ids.Add(marked);
+                        content.BeginMarkedContent(type, marked++);
+                        complete &= ShowText(content, font, label);
+                        content.EndMarkedContent();
+                    }
+                    content.EndText();
+                    rows.Add(new PdfTableOfContentsRow(tocPageIndex, entry.Depth, ids,
+                        complete ? null : (title + " " + label).TrimEnd(),
+                        left, baseline - options.EntryFontSize * 0.2, pageWidth - options.RightMargin - left,
+                        options.RowHeight, entry.PageIndex + pageCount, entry.Destination, entry.Title));
+                    continue;
+                }
                 string line = string.Concat(title, " ", new string('.', leaderCount),
                     label.Length == 0 ? string.Empty : " " + label);
                 DrawText(content, line, left, baseline, options.EntryFontSize,
@@ -71,6 +113,9 @@ public static class PdfTableOfContentsWriter
         }
 
         byte[] pages = pageEditor.Build();
+        if (tagged)
+            return new PdfTableOfContentsWriteResult(PdfTableOfContentsStructure.Add(pages, pageCount, rows),
+                pageCount, plan.Entries.Count, plan.UnresolvedCount);
         if (links.Count == 0)
             return new PdfTableOfContentsWriteResult(pages, pageCount,
                 plan.Entries.Count, plan.UnresolvedCount);
@@ -91,6 +136,38 @@ public static class PdfTableOfContentsWriter
             .BeginText().SetFont(font, size).MoveText(x, y)
             .ShowLatin1Text(Latin1(text)).EndText();
     }
+
+    private static void BeginText(PdfContentStreamBuilder content,
+        double x, double y, double size, PdfBookmarkStyle style, PdfRgbColor? color)
+    {
+        PdfRgbColor value = color ?? new PdfRgbColor(0, 0, 0);
+        content.SetFillRgb(value.Red, value.Green, value.Blue)
+            .BeginText().SetFont(EmbeddedFont(style), size).MoveText(x, y);
+    }
+
+    // Draws a question mark for a character the font has no shape for, and says so by returning false.
+    private static bool ShowText(PdfContentStreamBuilder content, TrueTypeFont font, string text)
+    {
+        IReadOnlyList<FontGlyphMapping> glyphs = font.MapVisualText(text);
+        if (!PdfBidiText.HasRightToLeft(text) && glyphs.All(glyph => glyph.Glyph != 0))
+        {
+            content.ShowUnicodeText(text);
+            return true;
+        }
+        ushort missing = font.MapText("?")[0].Glyph;
+        foreach (FontGlyphMapping glyph in glyphs)
+            if (glyph.Glyph != 0) content.ShowGlyph(glyph.Glyph, glyph.UnicodeSequence);
+            else content.ShowGlyph(missing, "?");
+        return glyphs.All(glyph => glyph.Glyph != 0);
+    }
+
+    private static TrueTypeFont EmbeddedFont(PdfBookmarkStyle style) => PdfStandardFontSubstitutes.Find(Font(style) switch
+    {
+        PdfStandardFont.HelveticaBoldOblique => "Helvetica-BoldOblique",
+        PdfStandardFont.HelveticaBold => "Helvetica-Bold",
+        PdfStandardFont.HelveticaOblique => "Helvetica-Oblique",
+        _ => "Helvetica"
+    });
 
     private static PdfStandardFont Font(PdfBookmarkStyle style) => style switch
     {
