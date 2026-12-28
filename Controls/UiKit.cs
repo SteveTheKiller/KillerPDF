@@ -355,11 +355,16 @@ namespace KillerPDF
             root.AppendChild(innerLight);
             var template = new ControlTemplate(typeof(TextBox)) { VisualTree = root };
             AddCompactInputTrigger(template);
-            // A disabled field reads as off, like the dialogs' other disabled inputs.
+            AddDisabledTrigger(template);
+            return template;
+        }
+
+        // A disabled field reads as off, like the dialogs' other disabled inputs.
+        private static void AddDisabledTrigger(ControlTemplate template)
+        {
             var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
             disabled.Setters.Add(new Setter(UIElement.OpacityProperty, 0.4));
             template.Triggers.Add(disabled);
-            return template;
         }
 
         // Themed PasswordBox matching Field(): our border/fill, no OS white box or blue focus chrome.
@@ -423,6 +428,7 @@ namespace KillerPDF
             root.AppendChild(innerLight);
             var template = new ControlTemplate(typeof(PasswordBox)) { VisualTree = root };
             AddCompactInputTrigger(template);
+            AddDisabledTrigger(template);
             return template;
         }
 
