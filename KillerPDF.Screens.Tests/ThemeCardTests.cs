@@ -41,6 +41,26 @@ namespace KillerPDF.Screens.Tests
             Assert.True(Math.Min(free, beside) < 2, $"the card is {card.Width} wide, with {free} empty beside the names and {beside} beside the switch");
         }, width, height, language);
 
+        [Fact]
+        public Task TheFilmGrainStaysAsItWasLeftAfterARestart() => Phone.Run(phone =>
+        {
+            foreach (bool on in new[] { false, true })
+            {
+                Dialogs.Theme(phone.App);
+                phone.Settle();
+                phone.Tap(phone.App.Kit.W["Theme_FilmGrain"]);
+                Grain.IsOn = !on;   // what the last run of the app knew is gone, and only the settings are left
+                var again = new Window { Width = 360, Height = 720, Content = new AppView(phone.Host) };
+                try
+                {
+                    again.Show();
+                    phone.Settle();
+                    Assert.Equal(on, Grain.IsOn);
+                }
+                finally { again.Close(); }
+            }
+        });
+
         private static Rect Place(Phone phone, Control control) => phone.Bounds(control);
     }
 }
