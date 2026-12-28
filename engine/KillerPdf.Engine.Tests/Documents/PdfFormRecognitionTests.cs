@@ -684,6 +684,71 @@ public sealed class PdfFormRecognitionTests
         Assert.Contains("additional authoring choices", error.Message);
     }
 
+    private static string[] Names(double width, double height, (double X, double Y, double W, double H)[] boxes,
+        params (string Text, double X, double Y, double Size)[] texts)
+    {
+        var content = new PdfContentStreamBuilder();
+        foreach (var box in boxes) content.Rectangle(box.X, box.Y, box.W, box.H).Stroke();
+        foreach (var text in texts)
+            content.BeginText().SetFont(PdfStandardFont.Helvetica, text.Size)
+                .MoveText(text.X, text.Y).ShowLatin1Text(text.Text).EndText();
+        return [.. PdfFormRecognizer.Recognize(PdfDocument.Open(
+            new PdfDocumentBuilder().AddPage(width, height, content).Build())).Proposals.Select(item => item.SuggestedName)];
+    }
+
+    [Fact]
+    public void ALabelBesideAFieldWinsOverAHeadingAboveIt() =>
+        Assert.Equal(["full_name", "department"], Names(400, 300,
+            [(100, 200, 160, 20), (100, 170, 160, 20)],
+            ("New hire form", 60, 230, 20), ("Full name:", 20, 206, 12), ("Department:", 20, 176, 12)));
+
+    [Fact]
+    public void SideBySideCheckBoxesEachKeepTheirOwnLabel()
+    {
+        Assert.Equal(["laptop_issued", "badge_activated"], Names(400, 100,
+            [(20, 50, 12, 12), (125, 50, 12, 12)],
+            ("Laptop issued", 36, 52, 12), ("Badge activated", 141, 52, 12)));
+        // With the words in front of the boxes, nothing follows the last one.
+        Assert.Equal(["yes", "no"], Names(400, 100,
+            [(50, 50, 12, 12), (100, 50, 12, 12)], ("Yes", 26, 52, 12), ("No", 80, 52, 12)));
+        // A question in front of the boxes isn't the first one's label.
+        Assert.Equal(["laptop", "badge"], Names(400, 100,
+            [(70, 50, 12, 12), (130, 50, 12, 12)],
+            ("Issued:", 26, 52, 12), ("Laptop", 86, 52, 12), ("Badge", 146, 52, 12)));
+    }
+
+    [Fact]
+    public void SideBySideFieldsEachKeepTheirOwnLabel() =>
+        Assert.Equal(["name", "date"], Names(500, 100,
+            [(60, 50, 150, 20), (260, 50, 100, 20)], ("Name:", 20, 56, 12), ("Date:", 220, 56, 12)));
+
+    [Fact]
+    public void ALabelInItsOwnTableCellStillNamesTheNextCell() =>
+        Assert.Equal(["field_1_1", "city"], Names(400, 100,
+            [(20, 50, 60, 20), (80, 50, 150, 20)], ("City", 30, 56, 12)));
+
+    [Fact]
+    public void TheJsonReportSaysItsChoicesInWordsTooAndWhetherTheFieldsCanBeAdded()
+    {
+        var style = new PdfFormFieldAppearanceStyle { BorderStyle = PdfFormFieldBorderStyle.Dashed };
+        var review = new PdfFormRecognitionReview([new PdfFormFieldProposal("a", 0, new PdfContentBounds(0, 0.5, 20, 20),
+            PdfRecognizedFieldKind.CheckBox, 0.95, "a", suggestedAppearanceStyle: style)]);
+
+        using JsonDocument json = JsonDocument.Parse(review.ToJson(indented: true));
+
+        Assert.False(json.RootElement.GetProperty("isReadyToApply").GetBoolean());
+        Assert.True(json.RootElement.GetProperty("canAddFields").GetBoolean());
+        JsonElement proposal = json.RootElement.GetProperty("proposals")[0];
+        Assert.Equal(1, proposal.GetProperty("kind").GetInt32());
+        Assert.Equal("checkBox", proposal.GetProperty("kindName").GetString());
+        Assert.Equal("proposed", proposal.GetProperty("statusName").GetString());
+        Assert.Equal("left", proposal.GetProperty("suggestedAlignmentName").GetString());
+        Assert.Equal("visible", proposal.GetProperty("suggestedVisibilityName").GetString());
+        Assert.Equal("dashed", proposal.GetProperty("suggestedAppearanceStyle").GetProperty("borderStyleName").GetString());
+        Assert.Equal(0.95, proposal.GetProperty("confidence").GetDouble());
+        Assert.Contains("Can be added: yes", review.ToText());
+    }
+
     private static PdfFormFieldProposal Proposal(string id, int page, double confidence) =>
         new(id, page, new PdfContentBounds(0, 0, 100, 20),
             PdfRecognizedFieldKind.Text, confidence, id);

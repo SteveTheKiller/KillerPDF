@@ -1,8 +1,10 @@
 using KillerPdf.Engine.Editing;
 using KillerPdf.Engine.Authoring;
+using KillerPdf.Engine.Fonts;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace KillerPdf.Engine.Documents;
@@ -245,6 +247,14 @@ public static class PdfFormRecognizer
                     && Near(candidate.Bounds.Bottom, comb.Bottom) && Near(candidate.Bounds.Top, comb.Top)))
                 .Select(candidate => candidate.PathIndex));
 
+            // What a label on a row can't reach past: every box found here, and the fields already on the page.
+            PdfContentBounds[] boxes = [.. candidates.Select(candidate => candidate.Bounds)
+                .Concat(widgets.Select(widget => new PdfContentBounds(widget.Left - crop.Left, widget.Bottom - crop.Bottom,
+                    widget.Right - crop.Left, widget.Top - crop.Bottom)))];
+            PdfContentBounds[] squares = [.. candidates
+                .Where(candidate => candidate.Square && !consumed.Contains(candidate.PathIndex))
+                .Select(candidate => candidate.Bounds)];
+
             int sequence = 0;
             foreach ((int pathIndex, PdfContentBounds bounds, bool square) in candidates)
             {
@@ -252,7 +262,7 @@ public static class PdfFormRecognizer
                 {
                     PdfContentBounds comb = Union(cells);
                     sequence++;
-                    string? combLabel = FindLabel(content.Lines, comb, false,
+                    string? combLabel = FindLabel(content, boxes, squares, comb, false,
                         options.MaximumLabelDistance);
                     proposals.Add(new PdfFormFieldProposal(
                         $"page-{pageIndex + 1}-path-{pathIndex + 1}", pageIndex, Offset(comb, crop),
@@ -272,7 +282,7 @@ public static class PdfFormRecognizer
                 if (consumed.Contains(pathIndex)) continue;
                 var absoluteBounds = Offset(bounds, crop);
                 sequence++;
-                string? label = FindLabel(content.Lines, bounds, square,
+                string? label = FindLabel(content, boxes, squares, bounds, square,
                     options.MaximumLabelDistance);
                 string suggestedName = label is null
                     ? $"field_{pageIndex + 1}_{sequence}"
@@ -360,32 +370,80 @@ public static class PdfFormRecognizer
         left.Left < right.Right && left.Right > right.Left
         && left.Bottom < right.Top && left.Top > right.Bottom;
 
-    private static string? FindLabel(IReadOnlyList<PdfExtractedLine> lines,
-        PdfContentBounds field, bool square, double maximumDistance)
+    // Words on the field's own row name it before anything above it does, which may be a heading. A
+    // checkbox takes the words after it or in front of it, any other field the words in front of it.
+    private static string? FindLabel(PdfPageContent content, PdfContentBounds[] boxes,
+        PdfContentBounds[] squares, PdfContentBounds field, bool square, double maximumDistance)
     {
-        double centerY = (field.Bottom + field.Top) / 2;
-        return lines.Select(line =>
+        (string Text, double Distance)? before = Beside(content, boxes, field, after: false, maximumDistance);
+        if (square)
+        {
+            (string Text, double Distance)? after = Beside(content, boxes, field, after: true, maximumDistance);
+            if (before is not null && after is not null)
             {
-                PdfContentBounds text = line.BoundingBox;
-                double textCenterY = (text.Bottom + text.Top) / 2;
-                double? distance = text.Right <= field.Left
-                    && Math.Abs(textCenterY - centerY) <= Math.Max(field.Height, text.Height) / 2
-                        ? field.Left - text.Right
-                    : square && text.Left >= field.Right
-                        && Math.Abs(textCenterY - centerY) <= Math.Max(field.Height, text.Height) / 2
-                            ? text.Left - field.Right
-                        : text.Bottom >= field.Top
-                            && text.Left < field.Right && text.Right > field.Left
-                                ? text.Bottom - field.Top : null;
-                return (line, distance);
-            })
-            .Where(candidate => candidate.distance is >= 0
-                && candidate.distance <= maximumDistance
-                && !string.IsNullOrWhiteSpace(candidate.line.Text))
-            .OrderBy(candidate => candidate.distance)
-            .ThenBy(candidate => candidate.line.BoundingBox.Left)
-            .Select(candidate => candidate.line.Text.Trim().TrimEnd(':', '*'))
+                // Between two checkboxes the words could belong to either. When some follow the row's
+                // last checkbox, every one of them has its words after it.
+                PdfContentBounds[] row = [.. squares.Where(box => SameRow(box, field))];
+                bool follow = row.Length > 1
+                    ? Beside(content, boxes, row.MaxBy(box => box.Right), after: true, maximumDistance) is not null
+                    : after.Value.Distance < before.Value.Distance;
+                return follow ? after.Value.Text : before.Value.Text;
+            }
+            before ??= after;
+        }
+        if (before is not null) return before.Value.Text;
+        return content.Lines
+            .Where(line => line.BoundingBox.Bottom >= field.Top
+                && line.BoundingBox.Bottom - field.Top <= maximumDistance
+                && line.BoundingBox.Left < field.Right && line.BoundingBox.Right > field.Left)
+            .OrderBy(line => line.BoundingBox.Bottom).ThenBy(line => line.BoundingBox.Left)
+            .Select(line => LabelText(line.Text))
             .FirstOrDefault(text => text.Length > 0);
+    }
+
+    // The nearest words on the field's row, up to the next box, or all the words in it when the next
+    // box is a table cell that holds them.
+    private static (string Text, double Distance)? Beside(PdfPageContent content, PdfContentBounds[] boxes,
+        PdfContentBounds field, bool after, double maximumDistance)
+    {
+        (string Text, double Distance)? nearest = null;
+        foreach (PdfExtractedLine line in content.Lines)
+        {
+            if (!SameRow(line.BoundingBox, field) || string.IsNullOrWhiteSpace(line.Text)) continue;
+            PdfExtractedWord[] words = [.. content.Words
+                .Where(word => Holds(line.BoundingBox, word.BoundingBox) && !string.IsNullOrWhiteSpace(word.Text))
+                .OrderBy(word => word.BoundingBox.Left)];
+            double limit = after ? double.PositiveInfinity : double.NegativeInfinity;
+            foreach (PdfContentBounds box in boxes)
+            {
+                if (!SameRow(box, field) || (after ? box.Left < field.Right - 1 : box.Right > field.Left + 1)) continue;
+                bool cell = words.Any(word => Holds(box, word.BoundingBox));
+                limit = after ? Math.Min(limit, cell ? box.Right : box.Left) : Math.Max(limit, cell ? box.Left : box.Right);
+            }
+            PdfExtractedWord[] label = [.. words.Where(word => after
+                ? word.BoundingBox.Left >= field.Right - 1 && word.BoundingBox.Right <= limit + 1
+                : word.BoundingBox.Right <= field.Left + 1 && word.BoundingBox.Left >= limit - 1)];
+            if (label.Length == 0) continue;
+            double distance = Math.Max(0, after
+                ? label.Min(word => word.BoundingBox.Left) - field.Right
+                : field.Left - label.Max(word => word.BoundingBox.Right));
+            if (distance > maximumDistance || distance >= nearest?.Distance) continue;
+            string text = LabelText(label.Length == words.Length ? line.Text : string.Join(' ',
+                (PdfBidiText.HasRightToLeft(line.Text) ? label.Reverse() : label).Select(word => word.Text)));
+            if (text.Length > 0) nearest = (text, distance);
+        }
+        return nearest;
+    }
+
+    private static string LabelText(string text) => text.Trim().TrimEnd(':', '*');
+
+    private static bool SameRow(PdfContentBounds left, PdfContentBounds right) =>
+        Math.Abs(left.Bottom + left.Top - right.Bottom - right.Top) <= Math.Max(left.Height, right.Height);
+
+    private static bool Holds(PdfContentBounds box, PdfContentBounds text)
+    {
+        double x = (text.Left + text.Right) / 2, y = (text.Bottom + text.Top) / 2;
+        return x >= box.Left && x <= box.Right && y >= box.Bottom && y <= box.Top;
     }
 
     private static string NormalizeName(string label, int pageIndex, int sequence)
@@ -740,12 +798,6 @@ public sealed partial class PdfFormRecognitionReview
 {
     private static readonly PdfFormRecognitionCompactJsonContext CompactJson = new(
         new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
-    private static readonly PdfFormRecognitionIndentedJsonContext IndentedJson = new(
-        new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            WriteIndented = true
-        });
     private readonly PdfFormFieldProposal[] _proposals;
 
     /// <summary>Creates a review from untrusted recognition proposals.</summary>
@@ -770,11 +822,31 @@ public sealed partial class PdfFormRecognitionReview
     /// <summary>Exports ordered proposals and review decisions as stable JSON.</summary>
     public string ToJson(bool indented = false)
     {
-        var report = new PdfFormRecognitionJson(1, IsReadyToApply, _proposals);
-        return JsonSerializer.Serialize(report, indented
-            ? IndentedJson.PdfFormRecognitionJson
-            : CompactJson.PdfFormRecognitionJson);
+        var report = new PdfFormRecognitionJson(1, IsReadyToApply, CanAddFields, _proposals);
+        JsonNode node = JsonSerializer.SerializeToNode(report, CompactJson.PdfFormRecognitionJson)!;
+        foreach ((JsonNode? item, PdfFormFieldProposal proposal) in node["proposals"]!.AsArray().Zip(_proposals))
+        {
+            JsonObject entry = item!.AsObject();
+            AddName(entry, "kind", proposal.Kind);
+            AddName(entry, "status", proposal.Status);
+            AddName(entry, "suggestedAlignment", proposal.SuggestedAlignment);
+            AddName(entry, "suggestedVisibility", proposal.SuggestedVisibility);
+            if (entry["suggestedAppearanceStyle"] is JsonObject style && proposal.SuggestedAppearanceStyle is not null)
+                AddName(style, "borderStyle", proposal.SuggestedAppearanceStyle.BorderStyle);
+        }
+        using var output = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(output, new JsonWriterOptions { Indented = indented })) node.WriteTo(writer);
+        return Encoding.UTF8.GetString(output.GetBuffer(), 0, (int)output.Length);
+
+        // The number stays for programs that read it. The word stands beside it for people.
+        static void AddName<T>(JsonObject entry, string property, T value) where T : struct, Enum =>
+            entry.Insert(entry.IndexOf(property) + 1, property + "Name", JsonNamingPolicy.CamelCase.ConvertName(value.ToString()));
     }
+
+    // "Ready" means somebody decided on every proposal, which a new report never is. This says whether
+    // the fields could be added once they are accepted.
+    private bool CanAddFields => _proposals.Any(item => item.Status != PdfFormProposalStatus.Rejected)
+        && _proposals.All(item => item.Status == PdfFormProposalStatus.Rejected || CanAuthor(item));
 
     /// <summary>Formats ordered form proposals and their review decisions.</summary>
     public string ToText()
@@ -787,6 +859,7 @@ public sealed partial class PdfFormRecognitionReview
             .Append(", rejected ").AppendLine(_proposals.Count(item => item.Status == PdfFormProposalStatus.Rejected)
                 .ToString(CultureInfo.InvariantCulture));
         output.Append("Ready to apply: ").AppendLine(IsReadyToApply ? "yes" : "no");
+        output.Append("Can be added: ").AppendLine(CanAddFields ? "yes" : "no");
         foreach (PdfFormFieldProposal proposal in _proposals)
         {
             output.Append("  ").Append(proposal.Id).Append(": page ")
@@ -1242,14 +1315,9 @@ public sealed partial class PdfFormRecognitionReview
     }
 
     private sealed record PdfFormRecognitionJson(
-        int Version, bool IsReadyToApply, PdfFormFieldProposal[] Proposals);
+        int Version, bool IsReadyToApply, bool CanAddFields, PdfFormFieldProposal[] Proposals);
 
     [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
     [JsonSerializable(typeof(PdfFormRecognitionJson))]
     private sealed partial class PdfFormRecognitionCompactJsonContext : JsonSerializerContext;
-
-    [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-        WriteIndented = true)]
-    [JsonSerializable(typeof(PdfFormRecognitionJson))]
-    private sealed partial class PdfFormRecognitionIndentedJsonContext : JsonSerializerContext;
 }
