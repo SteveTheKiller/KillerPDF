@@ -16,12 +16,19 @@ namespace KillerPDF.Linux.Tests
         internal static readonly string Folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "killerpdf-linux-tests", Guid.NewGuid().ToString("N"))).FullName;
         private static readonly Lazy<Thread> Started = new(Start);
 
-        /// <summary>Runs a check on the app's thread.</summary>
+        /// <summary>Runs a check on the app's thread. It starts at 100%: a dialog without an owner takes the size the app said last,
+        /// which could be an earlier test's.</summary>
         internal static void Run(Action check)
         {
             _ = Started.Value;
-            Dispatcher.UIThread.Invoke(check);
+            Dispatcher.UIThread.Invoke(() =>
+            {
+                KillerFamily.Windowing.DialogScale.SetAppSize(_sizer ??= new KillerFamily.Compat.Window(), 1);
+                check();
+            });
         }
+
+        private static KillerFamily.Compat.Window? _sizer;
 
         /// <summary>Lets the app go on for a while: its timers, its layout and what it posts.</summary>
         internal static void Wait(int milliseconds)

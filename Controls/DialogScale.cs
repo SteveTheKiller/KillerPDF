@@ -16,7 +16,8 @@ using System.Windows.Media;
 //   dialog.ShowDialog();
 //
 // Call it once the dialog has its size, its limits, its content and its Owner, and before it is shown. One whose content isn't
-// the window's whole Content, or without an owner, names both: Apply(dialog, content, DialogScale.Of(window)).
+// the window's whole Content names it: Apply(dialog, content, DialogScale.Of(window)). One without an owner, such as a question
+// from the tray, takes the size that the app said last.
 //
 // Rules:
 //   - The content is scaled as one, and the window's size and limits grow with it.
@@ -71,14 +72,21 @@ namespace KillerFamily.Windowing
         }
 
         /// <summary>The main window says how large the app is drawn.</summary>
-        public static void SetAppSize(Window main, double scale) => AppSizes.GetValue(main, _ => new StrongBox<double>(1)).Value = scale;
+        public static void SetAppSize(Window main, double scale)
+        {
+            AppSizes.GetValue(main, _ => new StrongBox<double>(1)).Value = scale;
+            _last = scale;
+        }
 
-        /// <summary>The app size of a window, or of the nearest one up its owners that has one, else 1.</summary>
+        // For a dialog without an owner, such as a question asked from the tray.
+        private static double _last = 1;
+
+        /// <summary>The app size of a window, or of the nearest one up its owners that has one, else the one the app said last.</summary>
         public static double Of(Window? owner)
         {
             for (Window? window = owner; window != null; window = window.Owner as Window)
                 if (AppSizes.TryGetValue(window, out var size)) return size.Value;
-            return 1;
+            return _last;
         }
 
         /// <summary>The scale a dialog is drawn at, which its screen can hold below the app's.</summary>
@@ -135,7 +143,7 @@ namespace KillerFamily.Windowing
             Size screen = dialog.Screen(dialog.Window);
             double width = double.IsNaN(dialog.Width) || dialog.Shrinks ? dialog.MinWidth : dialog.Width;
             double height = double.IsNaN(dialog.Height) || dialog.Shrinks ? dialog.MinHeight : dialog.Height;
-            if (dialog.FollowsItsContent)
+            if (dialog.FollowsItsContent && CanMeasure(dialog.Content))
             {
                 Size natural = Natural(dialog);
                 width = Math.Max(width, Math.Min(natural.Width + Edge, dialog.MaxWidth));
@@ -209,7 +217,14 @@ namespace KillerFamily.Windowing
 
 #if NET48 || WINDOWS
         private static FrameworkElement Scalable(Window dialog, FrameworkElement content) => content;
+
+        private static bool CanMeasure(FrameworkElement content) => true;
 #else
+        /// <summary>On Linux text that is measured before it is in a window can stay black. The window's first layout, before it is
+        /// shown, looks at the dialog again.</summary>
+        private static bool CanMeasure(FrameworkElement content) => Avalonia.VisualTree.VisualExtensions.IsAttachedToVisualTree(content);
+
+
         /// <summary>On Linux only a grid takes a scale, so any other content goes into one.</summary>
         private static FrameworkElement Scalable(Window dialog, FrameworkElement content)
         {

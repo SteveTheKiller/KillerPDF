@@ -159,14 +159,17 @@ public sealed class DialogScaleTests
     [Fact]
     public void ADialogReadsTheSizeOfTheWindowItOpensOver() => RunSta(() =>
     {
-        var main = new Window();
-
-        Assert.Equal(1, DialogScale.Of(null));
-        Assert.Equal(1, DialogScale.Of(main));
-        DialogScale.SetAppSize(main, 1.5);
-        Assert.Equal(1.5, DialogScale.Of(main));
-        DialogScale.SetAppSize(main, .7);
-        Assert.Equal(.7, DialogScale.Of(main));
+        Window main = new(), other = new();
+        try
+        {
+            DialogScale.SetAppSize(main, 1.5);
+            DialogScale.SetAppSize(other, .7);
+            Assert.Equal(1.5, DialogScale.Of(main));
+            Assert.Equal(.7, DialogScale.Of(other));
+            // One without an owner takes the size the app said last.
+            Assert.Equal(.7, DialogScale.Of(null));
+        }
+        finally { DialogScale.SetAppSize(main, 1); }
     });
 
     private static void RunSta(Action action)
