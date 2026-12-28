@@ -173,7 +173,9 @@ def trigger(t,root,nm,classes=None):
         if s.tagName!='Setter': continue
         x=setter(s)
         if x is None: continue
-        tn=s.getAttribute('TargetName'); part=f' /template/ {nm[tn].replace(":","|")}#{tn}' if tn else ''
+        # The part is written by hand and has another name here, so nothing would answer to the rule.
+        if (tn:=s.getAttribute('TargetName')) in HAND_EL and f'Name="{tn}"' not in HAND_EL[tn]: hand['rules for '+tn]+=1; continue
+        part=f' /template/ {nm[tn].replace(":","|")}#{tn}' if tn else ''
         # A trigger that watches the part it changes: a row of a tree holds its children, so its own hover is not theirs.
         own=tn and t.getAttribute('SourceName')==tn
         groups.setdefault(root+(part+sel if own else sel+part),[]).append(x)
