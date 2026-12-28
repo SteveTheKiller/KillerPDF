@@ -678,7 +678,7 @@ namespace KillerPDF.Services
             bool sunken = combined["FooterCellLightThickness"] is Thickness { Top: > 0 };
             SetIfAbsent("FooterZoomHeight", sunken ? double.NaN : 20.0);
             SetIfAbsent("FooterZoomTextHeight", sunken ? 14.0 : 18.0);
-            SetIfAbsent("FooterZoomLineHeight", sunken ? 12.0 : 0.0);   // 98SE's font: its own line cut the foot off a "g" at some app sizes
+            SetIfAbsent("FooterZoomLineHeight", sunken ? 12.4 : 0.0);   // 98SE's font: its own line cut the foot off a "g" at some app sizes. Rounded to 12 at 100%.
             SetIfAbsent("FooterZoomMargin", sunken ? new Thickness(1, 0, 1, 0) : new Thickness(1, 2, 1, 2));
             SetIfAbsent("FooterZoomEdge", sunken ? new Thickness(1, 0, 1, 0) : new Thickness(1));            SetIfAbsent("FrameInnerDarkBrush", Transparent);
             SetIfAbsent("FrameInnerDarkThickness", new Thickness(0));

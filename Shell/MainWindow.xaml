@@ -1655,7 +1655,7 @@
             <RowDefinition Height="Auto"/>   <!-- 1: toolbar -->
             <RowDefinition Height="Auto"/>   <!-- 2: document tab strip (collapses when no PDF is open) -->
             <RowDefinition Height="*"/>      <!-- 3: document content -->
-            <RowDefinition Height="Auto"/>   <!-- 4: footer grows with accessible document controls -->
+            <RowDefinition Height="Auto"/>   <!-- 4: footer, as tall as SizeFooter makes it -->
         </Grid.RowDefinitions>
 
         <!-- Title bar -->
@@ -2852,23 +2852,24 @@
              Trash Polka: the footer carries the same Chrome ink as MainContentGrid above it, pinned to the
              window, so the art runs on under the status text instead of stopping at a flat black bar. -->
         <Border Grid.Row="4" x:Name="FooterBorder" Panel.ZIndex="-1"
-                MinHeight="24" Background="{DynamicResource FooterBackgroundBrush}" SizeChanged="FooterAnchor_SizeChanged"
+                Height="24" Background="{DynamicResource FooterBackgroundBrush}" SizeChanged="FooterAnchor_SizeChanged"
                 ctrl:ThemeMotif.Part="Chrome" ctrl:ThemeMotif.BaseBrush="FooterBackgroundBrush">
             <Grid>
-            <Grid Margin="{DynamicResource FooterPadding}">
+            <Border IsHitTestVisible="False"
+                    Opacity="{DynamicResource GrainOpacity}" Margin="-16,0">
+                <Border.Background>
+                    <ImageBrush x:Name="StatusGrainBrush" TileMode="Tile"
+                                ViewportUnits="Absolute" Viewport="0,0,256,256" Stretch="None"/>
+                </Border.Background>
+            </Border>
+            <!-- Everything that takes the app size, as one piece (SizeFooter). -->
+            <Grid x:Name="FooterParts" Margin="{DynamicResource FooterPadding}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Border Grid.ColumnSpan="4" IsHitTestVisible="False"
-                        Opacity="{DynamicResource GrainOpacity}" Margin="-16,0">
-                    <Border.Background>
-                        <ImageBrush x:Name="StatusGrainBrush" TileMode="Tile"
-                                    ViewportUnits="Absolute" Viewport="0,0,256,256" Stretch="None"/>
-                    </Border.Background>
-                </Border>
                 <Grid Grid.Column="0" Margin="{DynamicResource FooterCellMargin}">
                     <!-- Left-aligned + trimming so UpdateFooterFade's MaxWidth cap ellipsizes a long
                          status before it reaches the Install action (stretch + MaxWidth would center). -->
@@ -2880,15 +2881,11 @@
                                MouseLeftButtonUp="StatusText_Click"
                                HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"
                                VerticalAlignment="Center" Margin="{DynamicResource FooterStatusInset}"/>
-                    <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelDarkBrush}" BorderThickness="{DynamicResource FooterCellLightThickness}"/>
-                    <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelLightBrush}" BorderThickness="{DynamicResource FooterCellDarkThickness}"/>
+                    <kfc:FooterSunken/>
                 </Grid>
                 <Grid x:Name="FooterDocumentControls" Grid.Column="2"
                       HorizontalAlignment="Right" Margin="{DynamicResource FooterCellMargin}" SizeChanged="FooterAnchor_SizeChanged">
-                    <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelDarkBrush}"
-                            BorderThickness="{DynamicResource FooterCellLightThickness}" Panel.ZIndex="2"/>
-                    <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelLightBrush}"
-                            BorderThickness="{DynamicResource FooterCellDarkThickness}" Panel.ZIndex="2"/>
+                    <kfc:FooterSunken Panel.ZIndex="2"/>
                     <Grid x:Name="FooterToolsViewport">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <Button x:Name="FooterToolsPrevious" ctrl:SideArrow.Glyph="&#xE76B;" Style="{StaticResource FooterOverflowButton}"
@@ -3026,8 +3023,9 @@
         <!-- Bottom-right resize grip. The WPF CanResizeWithGrip dots land out in the transparent shadow
              margin, so this custom one sits at the visible content corner and forwards a corner resize
              to Windows on drag. In a right-to-left window it mirrors to the bottom-left corner, and Chrome
-             drags that corner and swaps the cursor to match. -->
-        <Canvas x:Name="ResizeGripDots" Grid.Row="4" Panel.ZIndex="50" Width="13" Height="13"
+             drags that corner and swaps the cursor to match. It grows with the footer (SizeFooter). -->
+        <Grid x:Name="FooterGrip" Grid.Row="4" Panel.ZIndex="50">
+        <Canvas x:Name="ResizeGripDots" Width="13" Height="13"
                 HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4"
                 Background="Transparent" Cursor="SizeNWSE"
                 MouseLeftButtonDown="ResizeGrip_MouseDown">
@@ -3054,6 +3052,7 @@
                 <Line X1="12.5" Y1="10.5" X2="10.5" Y2="12.5" Stroke="{DynamicResource BevelLightBrush}"/>
             </Canvas>
         </Canvas>
+        </Grid>
     </Grid>
 
 

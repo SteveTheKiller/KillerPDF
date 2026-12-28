@@ -7,7 +7,7 @@ namespace KillerPDF.Shell
 {
     /// <summary>
     /// APP-OWNED: KillerPDF's side of the kit app size (Shell/AppScale.cs). Only the chrome scales:
-    /// the title bar, the toolbar row, the sidebar, the footer document controls and both panes' tab strips. The
+    /// the title bar, the toolbar row, the sidebar, the footer and both panes' tab strips. The
     /// document pane is deliberately untouched, so the app size and the page zoom stay two separate
     /// controls. The sidebar column keeps its logical width across a change (SbPx), and the
     /// readout is held against the fit pipeline's status.
@@ -15,8 +15,8 @@ namespace KillerPDF.Shell
     public partial class MainWindow
     {
         // The kit's text-mode switch targets ScaleHost. KillerPDF has no single scaled element, so
-        // ScaleHost is the toolbar row, one of the five hosts; ApplyAppScaleTo below gives the
-        // others the same text mode and transform.
+        // ScaleHost is the toolbar row; ApplyAppScaleTo below gives the sidebar and the tab strips
+        // the same text mode and transform. The title bar and the footer grow the kit's way.
         private FrameworkElement ScaleHost => ToolbarRowBorder;
 
         /// <summary>The current app size, for dialogs that open at the window's scale.</summary>
@@ -35,6 +35,7 @@ namespace KillerPDF.Shell
         /// when the app size, the theme or the display's scale changes.</summary>
         private void SizeTitleBar()
         {
+            SizeFooter();   // at the same moments
             double tall = TryFindResource("TitleBarHeight") is double set && set > 0 ? set : 29;
             bool classic = Services.ThemeManager.Current == Services.Theme.SE98;
             double height = KillerFamily.Windowing.TitleBarSize.Grow(TitleBarParts, tall, _appScale, classic);
@@ -47,6 +48,17 @@ namespace KillerPDF.Shell
             if (IsLoaded) Dispatcher.BeginInvoke(new Action(Controls.ThemeMotif.Retune), System.Windows.Threading.DispatcherPriority.Loaded);
         }
 
+        /// <summary>The footer grows and shrinks with the app size as the title bar does. The border has the height, not its row: full
+        /// screen takes the row away and puts it back.</summary>
+        private void SizeFooter()
+        {
+            double tall = TryFindResource("FooterHeight") is double set && set > 0 ? set : 24;
+            double height = KillerFamily.Windowing.TitleBarSize.Footer(tall, _appScale, FooterParts, FooterGrip);
+            if (FooterBorder.Height == height) return;
+            FooterBorder.Height = height;
+            if (IsLoaded) Dispatcher.BeginInvoke(new Action(Controls.ThemeMotif.Retune), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
         partial void ApplyAppScaleTo(double scale, ref bool handled)
         {
             handled = true;
@@ -54,7 +66,7 @@ namespace KillerPDF.Shell
             // BOTH panes: each carries its own strip, and scaling only the focused one would leave
             // the other pane's tabs at the previous size.
             foreach (FrameworkElement host in new FrameworkElement[]
-                     { ToolbarRowBorder, SidebarOuterGrid, FooterDocumentControls,
+                     { ToolbarRowBorder, SidebarOuterGrid,
                        Viewer.TabStripBorderCtl, ViewerB.TabStripBorderCtl })
             {
                 host.LayoutTransform = t;

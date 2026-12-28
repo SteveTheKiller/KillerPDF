@@ -331,11 +331,12 @@ namespace KillerPDF.Shell
                 || FooterDocumentControls is null || FooterVersionCell is null) return;
             if (Viewer is null || FooterVersionCell.Parent is not FrameworkElement host || host.ActualWidth <= 0) return;
 
+            // The footer grows as one piece, so everything in it is in its own units. The window's width isn't.
             double fixedWidth = FooterVersionCell.DesiredSize.Width + 48;
             double margins = FooterDocumentControls.Margin.Left + FooterDocumentControls.Margin.Right;
             double widestTool = Math.Max(PageSizeLabel.DesiredSize.Width, ZoomBox.DesiredSize.Width);
             double minimumTools = widestTool + 48 + margins;
-            double minimumWindow = ActualWidth - host.ActualWidth + fixedWidth + minimumTools * _appScale;
+            double minimumWindow = ActualWidth + (fixedWidth + minimumTools - host.ActualWidth) * _appScale;
             if (Math.Abs(_footerMinimumWidth - minimumWindow) > .5)
             {
                 _footerMinimumWidth = minimumWindow;
@@ -349,7 +350,7 @@ namespace KillerPDF.Shell
                     }));
                 }
             }
-            double available = Math.Max(minimumTools, (host.ActualWidth - fixedWidth) / _appScale - margins);
+            double available = Math.Max(minimumTools, host.ActualWidth - fixedWidth - margins);
             if (Math.Abs(FooterDocumentControls.MaxWidth - available) > .5)
                 FooterDocumentControls.MaxWidth = available;
             UpdateFooterToolsOverflow();

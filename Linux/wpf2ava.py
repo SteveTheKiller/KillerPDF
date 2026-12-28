@@ -556,7 +556,7 @@ if __name__=='__main__':
     run('MainWindow.xaml footer',lambda:bar('FooterRow','FooterBorder'))
     run('MainWindow.xaml document panes',lambda:bar('DocumentPanes','ContentPane',tag='Grid'))
     run('MainWindow.xaml tab drag layer',lambda:sheet('TabDragSheet','DragLayer','Canvas'))
-    run('MainWindow.xaml frame and title bar',lambda:bar('WindowFrame','RootBorder',{'TitleBarBorder','ResizeGripDots'},{'ChromeButton','PageNavigationButton','ChromeCloseButton'}))
+    run('MainWindow.xaml frame and title bar',lambda:bar('WindowFrame','RootBorder',{'TitleBarBorder','FooterGrip'},{'ChromeButton','PageNavigationButton','ChromeCloseButton'}))
     run('PdfViewer.xaml',viewer)
     def picker():
         """The family's file picker, by the kit's own translator, with the shared styles only it uses."""

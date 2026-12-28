@@ -8,7 +8,7 @@ using static KillerPDF.Linux.Tests.LinuxApp;
 namespace KillerPDF.Linux.Tests;
 
 /// <summary>98SE's footer is as tall as in every other app of the family. The zoom box fills its sunken field from line to line and
-/// draws only its left and right side, because the field's own lines are its top and foot.</summary>
+/// draws only its left and right side, because the field's own lines are its top and foot. The footer takes the app size as a whole.</summary>
 public sealed class FooterHeightTests
 {
     [Fact]
@@ -28,10 +28,16 @@ public sealed class FooterHeightTests
             Rect On(string name) { Control c = Named(name); return new Rect(Assert.NotNull(c.TranslatePoint(default, window)), Assert.NotNull(c.TranslatePoint(new Point(c.Bounds.Width, c.Bounds.Height), window))); }
             Assert.Equal(24, Named("FooterBorder").Bounds.Height);
             Assert.Equal(new Thickness(1, 0, 1, 0), Edge());
+            double words = On("StatusText").Height, corner = On("FooterVersionCell").Width, grip = On("ResizeGripDots").Width;
             foreach (double size in new[] { 1, 0.7, 1.25, 1.5 })
             {
                 window.ApplyAppScale(size);
                 Wait(700);
+                // The whole footer grows and shrinks as one piece: its height, the words at both ends and the grip.
+                Assert.Equal(24 * size, Named("FooterBorder").Bounds.Height, 0.51);
+                Assert.Equal(words * size, On("StatusText").Height, 1.01 * size);
+                Assert.Equal(corner * size, On("FooterVersionCell").Width, 0.03 * corner * size);
+                Assert.Equal(grip * size, On("ResizeGripDots").Width, 0.51);
                 Rect field = On("FooterToolsViewport"), box = On("ZoomBox");   // the grid that fills the field, from line to line
                 Assert.Equal(field.Top, box.Top, 0.01);
                 Assert.Equal(field.Bottom, box.Bottom, 0.01);
