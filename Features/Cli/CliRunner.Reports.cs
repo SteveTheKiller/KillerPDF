@@ -13,16 +13,14 @@ namespace KillerPDF.Features
     internal static partial class CliRunner
     {
         // --print-production, --signatures, --layers, --portfolio, --comments and --navigation-audit
-        // share one shape: <in.pdf> [--json], a text report or JSON. --navigation-audit exits 3
-        // when it finds a problem, like --preflight. --comments prints what was written into the
-        // file, so it also reads --password and the gate holds it to the copy permission.
+        // share one shape: <in.pdf> [--json] [--password <p>], a text report or JSON. --navigation-audit
+        // exits 3 when it finds a problem, like --preflight. --comments prints what was written into the
+        // file, so the gate holds it to the copy permission.
         private static int CliDocumentReport(string command, List<string> pos, Dictionary<string, string> options, TextWriter con)
         {
-            // Comments print what was written into the file, so that report reads with --password.
-            bool comments = command == "--comments";
             if (pos.Count != 1)
             {
-                con.WriteLine($"Usage: KillerPDF.exe {command} <in.pdf> [--json]" + (comments ? " [--password <password>]" : ""));
+                con.WriteLine($"Usage: KillerPDF.exe {command} <in.pdf> [--json] [--password <password>]");
                 return 2;
             }
             string inPath = Path.GetFullPath(pos[0]);
@@ -31,11 +29,7 @@ namespace KillerPDF.Features
             try
             {
                 options.TryGetValue("--password", out string? password);
-                string? refusal = null;
-                PdfDocument? document = comments
-                    ? CliProtectionGate.OpenForReport(inPath, password, out refusal)
-                    : PdfEngineIntegration.OpenForReading(File.ReadAllBytes(inPath));
-                if (document is null)
+                if (CliProtectionGate.OpenForReport(inPath, password, out string? refusal) is not PdfDocument document)
                 {
                     con.WriteLine(refusal);
                     return 1;
@@ -83,7 +77,7 @@ namespace KillerPDF.Features
         {
             if (pos.Count != 2)
             {
-                con.WriteLine("Usage: KillerPDF.exe --compare-structure <original.pdf> <changed.pdf> [--json]");
+                con.WriteLine("Usage: KillerPDF.exe --compare-structure <original.pdf> <changed.pdf> [--json] [--password <password>]");
                 return 2;
             }
             string original = Path.GetFullPath(pos[0]), changed = Path.GetFullPath(pos[1]);
@@ -92,7 +86,9 @@ namespace KillerPDF.Features
             PdfStructuralComparison comparison;
             try
             {
-                comparison = PdfEngineIntegration.CompareStructure(original, null, changed, null);
+                options.TryGetValue("--password", out string? password);
+                comparison = PdfEngineIntegration.CompareStructure(original, CliProtectionGate.Held(original, password),
+                    changed, CliProtectionGate.Held(changed, password));
             }
             catch (Exception ex) when (ex is InvalidOperationException
                 or NotSupportedException or ArgumentException or FormatException)
@@ -193,12 +189,14 @@ namespace KillerPDF.Features
             }
             string inPath = Path.GetFullPath(pos[0]);
             if (!File.Exists(inPath)) { con.WriteLine($"Input not found: {inPath}"); return 2; }
+            options.TryGetValue("--password", out string? password);
             PdfSeparationPreview preview;
             try
             {
-                PdfPrintProductionReport production = PdfEngineIntegration.InspectPrintProduction(inPath, null);
+                OpenedProtection? held = CliProtectionGate.Held(inPath, password);
+                PdfPrintProductionReport production = PdfEngineIntegration.InspectPrintProduction(inPath, held);
                 preview = PdfEngineIntegration.CreateSeparationPreview(inPath,
-                    production.Colorants.Select(colorant => colorant.Name), null);
+                    production.Colorants.Select(colorant => colorant.Name), held);
             }
             catch (Exception ex) when (ex is InvalidOperationException
                 or NotSupportedException or ArgumentException or FormatException)
@@ -213,7 +211,6 @@ namespace KillerPDF.Features
             }
 
             string outDir = Path.GetFullPath(pos[1]);
-            options.TryGetValue("--password", out string? password);
             var (renderPath, rotations, _) = CliPrepareRenderSource(inPath, password, con);
             if (!TryReadDpi(options, 150, con, out double dpi)) return 2;
             using var session = PdfPageRenderSession.OpenEngineFirst(renderPath, dpi / 72.0, null);

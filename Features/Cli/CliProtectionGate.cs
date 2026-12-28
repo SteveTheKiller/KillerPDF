@@ -32,7 +32,8 @@ internal static class CliProtectionGate
     /// inks, layer names, signature state or the names of what it holds writes none of that, so
     /// document-info, search-text, signatures, layers, print-production, separations as a listing,
     /// preflight, accessibility, navigation-audit, compare-structure, portfolio and the attachment
-    /// listing stay free.</summary>
+    /// listing stay free of the limits. They still need the password that opens the file, because its
+    /// texts are ciphertext without one. An edit that takes no password says to decrypt the file first.</summary>
     internal static string? VerbRefusal(string command, IReadOnlyList<string> positionals,
         IReadOnlyDictionary<string, string> options)
     {
@@ -49,22 +50,49 @@ internal static class CliProtectionGate
                 or "--ocr" or "--straighten" or "--data-merge":
                 return OutputRefusal(input, password, PdfOutput.Printable);
             case "--separations":
-                return positionals.Count > 1 ? OutputRefusal(input, password, PdfOutput.Printable) : null;
+                return positionals.Count > 1 ? OutputRefusal(input, password, PdfOutput.Printable) : LockedRefusal(input, password);
             case "--export":
                 return OutputRefusal(input, password, options.TryGetValue("--layout", out string? layout)
                     && layout.Equals("images", StringComparison.OrdinalIgnoreCase) ? PdfOutput.Printable : PdfOutput.Data);
             case "--export-form-data" or "--scan-to-text" or "--comments" or "--measurements":
                 return OutputRefusal(input, password, PdfOutput.Data);
             case "--recognize-fields":
-                return positionals.Count == 1 ? OutputRefusal(input, password, PdfOutput.Data) : null;
+                return positionals.Count == 1 ? OutputRefusal(input, password, PdfOutput.Data)
+                    : LockedRefusal(input, null) is null ? null : EncryptedInputMessage;
             case "--attachments":
-                return positionals.Count > 1 ? OutputRefusal(input, password, PdfOutput.Data) : null;
+                return positionals.Count > 1 ? OutputRefusal(input, password, PdfOutput.Data) : LockedRefusal(input, password);
             case "--decrypt" or "--protect":
                 return RemovalRefusal(input, password);
+            case "--document-info" or "--search-text" or "--signatures" or "--layers" or "--print-production"
+                or "--preflight" or "--accessibility" or "--navigation-audit" or "--portfolio":
+                return LockedRefusal(input, password);
+            case "--compare-structure":
+                return positionals.Select(path => LockedRefusal(path, password)).FirstOrDefault(refusal => refusal is not null);
+            case "--rotate-pages" or "--delete-pages" or "--move-pages" or "--insert-blank" or "--duplicate-page"
+                or "--reverse-pages" or "--divide-spreads" or "--rasterize-region" or "--number-pages"
+                or "--auto-bookmarks" or "--set-layer" or "--add-attachment" or "--edit-attachment"
+                or "--portfolio-view" or "--repair-links" or "--toc" or "--page-labels" or "--initial-view"
+                or "--redact" or "--sign" or "--replace-text" or "--import-form-data" or "--xfa-to-acroform"
+                or "--flatten-forms" or "--set-metadata" or "--set-bookmarks" or "--add-comment"
+                or "--delete-comments" or "--crop":
+                return LockedRefusal(input, null) is null ? null : EncryptedInputMessage;
             default:
                 return null;
         }
     }
+
+    // A file that a password must open first. Its limits don't matter here.
+    private static string? LockedRefusal(string path, string? password)
+    {
+        if (!IsEncrypted(path)) return null;
+        PdfAccess access = PdfRestrictions.Read(Path.GetFullPath(path), password);
+        return access.Role == PdfAccessRole.Refused ? Message(access) : null;
+    }
+
+    /// <summary>What a reader is handed so that it reads a protected file with the password given, or
+    /// null for a plain file.</summary>
+    internal static OpenedProtection? Held(string path, string? password) =>
+        IsEncrypted(path) ? OpenedProtection.Capture(Path.GetFullPath(path), password) : null;
 
     private static bool IsEncrypted(string path) =>
         PdfRestrictions.ReadEncryptionState(Path.GetFullPath(path)) == PdfEncryptionState.Encrypted;

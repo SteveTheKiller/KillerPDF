@@ -263,10 +263,10 @@ namespace KillerPDF.Features
                         exitCode = CliDuplicatePage(positionals, con);
                         break;
                     case "--document-info":
-                        exitCode = CliDocumentInfo(positionals, con);
+                        exitCode = CliDocumentInfo(positionals, options, con);
                         break;
                     case "--search-text":
-                        exitCode = CliSearchText(positionals, con);
+                        exitCode = CliSearchText(positionals, options, con);
                         break;
                     case "--reverse-pages":
                         exitCode = CliReversePages(positionals, options, con);
@@ -480,9 +480,10 @@ namespace KillerPDF.Features
             "  killerpdf print <in.pdf> [--printer <name>] [--pages <range>] [--copies <n>]",
             "                                           [--duplex none|long|short] [--reverse]",
             "                                           print silently (default printer if none named)",
-            "  --password <p> works on preflight, decrypt, to-image, flatten, print, ocr, scan-to-text, fix-orientation,",
-            "                                           straighten, separations, attachments, export, comments, measurements,",
-            "                                           recognize-fields, macro and batch-render;",
+            "  --password <p> works on every command that reports on a PDF (document-info, search-text, preflight,",
+            "                                           accessibility, comments, signatures and so on) except pdfua, and on",
+            "                                           decrypt, optimize, to-image, flatten, print, ocr, scan-to-text,",
+            "                                           fix-orientation, straighten, export, macro and batch-render;",
             "                                           other commands read a PDF that opens with no password. On a PDF with",
             "                                           limits, new PDFs and page images need printing and copying allowed,",
             "                                           text and data need copying allowed, an edit-forbidden PDF gives up",
@@ -587,8 +588,9 @@ namespace KillerPDF.Features
             "                                           [--text <phrase>] [--terms <file>] [--rasterize] [--allow-missing] [--json] [--password <p>]",
             "                                           [--data <records.csv|.json|.xlsx>] records for Data Merge steps",
             "                                           run a macro; --macro --list shows the saved ones",
-            "  killerpdf document-info <in.pdf>                 print document details as JSON",
-            "  killerpdf search-text <in.pdf> <query>            print page hits as JSON; exit 3 when pages",
+            "  killerpdf document-info <in.pdf> [--password <p>]  print document details as JSON",
+            "  killerpdf search-text <in.pdf> <query> [--password <p>]",
+            "                                           print page hits as JSON; exit 3 when pages",
             "                                           could not be read (listed as unreadablePages)",
             "  killerpdf batch-resave <in> <out> [--log <f.csv>] [--quiet]",
             "                                           resave a file or tree through the standard",
@@ -1352,14 +1354,14 @@ namespace KillerPDF.Features
         }
 
         // ============================================================
-        // --accessibility <in.pdf> [--json]
+        // --accessibility <in.pdf> [--json] [--password <p>]
         // ============================================================
         private static int CliAccessibility(
             List<string> pos, Dictionary<string, string> options, TextWriter con)
         {
             if (pos.Count != 1)
             {
-                con.WriteLine("Usage: KillerPDF.exe --accessibility <in.pdf> [--json]");
+                con.WriteLine("Usage: KillerPDF.exe --accessibility <in.pdf> [--json] [--password <password>]");
                 return 2;
             }
             string inPath = Path.GetFullPath(pos[0]);
@@ -1368,8 +1370,9 @@ namespace KillerPDF.Features
             PdfAccessibilityReport report;
             try
             {
+                options.TryGetValue("--password", out string? password);
                 report = PdfAccessibilityInspector.Inspect(
-                    PdfEngineIntegration.OpenForReading(File.ReadAllBytes(inPath)));
+                    PdfEngineIntegration.OpenTabFile(inPath, CliProtectionGate.Held(inPath, password)));
             }
             catch (Exception ex) when (ex is InvalidOperationException
                 or NotSupportedException or ArgumentException or FormatException)
@@ -2378,15 +2381,17 @@ namespace KillerPDF.Features
             return 0;
         }
 
-        private static int CliDocumentInfo(List<string> pos, TextWriter con)
+        private static int CliDocumentInfo(List<string> pos, Dictionary<string, string> options, TextWriter con)
         {
             if (pos.Count != 1 || !File.Exists(pos[0]))
             {
-                con.WriteLine("Usage: KillerPDF.exe --document-info <in.pdf>");
+                con.WriteLine("Usage: KillerPDF.exe --document-info <in.pdf> [--password <password>]");
                 return 2;
             }
             string path = Path.GetFullPath(pos[0]);
-            PdfDocumentInformation info = PdfDocumentInformation.Read(PdfEngineIntegration.OpenForReading(File.ReadAllBytes(path)));
+            options.TryGetValue("--password", out string? password);
+            PdfDocumentInformation info = PdfDocumentInformation.Read(
+                PdfEngineIntegration.OpenTabFile(path, CliProtectionGate.Held(path, password)));
             con.WriteLine(JsonSerializer.Serialize(new
             {
                 path, info.PageCount, version = info.Version.ToString(), info.Title, info.Author,
@@ -2396,23 +2401,25 @@ namespace KillerPDF.Features
             return 0;
         }
 
-        private static int CliSearchText(List<string> pos, TextWriter con)
+        private static int CliSearchText(List<string> pos, Dictionary<string, string> options, TextWriter con)
         {
             if (pos.Count != 2 || !File.Exists(pos[0]) || string.IsNullOrWhiteSpace(pos[1]))
             {
-                con.WriteLine("Usage: KillerPDF.exe --search-text <in.pdf> <query>");
+                con.WriteLine("Usage: KillerPDF.exe --search-text <in.pdf> <query> [--password <password>]");
                 return 2;
             }
             string path = Path.GetFullPath(pos[0]);
+            options.TryGetValue("--password", out string? password);
+            OpenedProtection? held = CliProtectionGate.Held(path, password);
             // A script needs to tell "not found" from "could not read", so that gets its own exit code.
-            try { using (PdfContentDocument.Open(path, null)) { } }
+            try { using (PdfContentDocument.Open(path, held)) { } }
             catch (Exception ex)
             {
                 con.WriteLine("Could not read the document: " + FlattenBatchDetail(ex.Message));
                 return 1;
             }
             SearchResult found;
-            try { found = SearchService.Search(path, pos[1]); }
+            try { found = SearchService.Search(File.ReadAllBytes(path), held, pos[1], false, false, CancellationToken.None); }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 con.WriteLine("Could not read the document: " + FlattenBatchDetail(ex.Message));
