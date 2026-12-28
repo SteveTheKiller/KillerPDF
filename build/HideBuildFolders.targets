@@ -1,0 +1,21 @@
+<Project>
+  <!-- The compiler writes where the symbols (.pdb) and the source files were into every program it makes, and with them the
+       user's name on the computer that built it. A Release build of what ships names them from /KillerPDF and /obj instead.
+       The folder for obj is named by itself, because a build can put it outside the repository (build-appimage.ps1).
+       GitHub builds the NuGet package in a folder of its own, where the names have to fit the links to the source. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- What was compiled before this file last changed is compiled again. -->
+    <CustomAdditionalCompileInputs Include="$(MSBuildThisFileFullPath)" />
+  </ItemGroup>
+  <Target Name="HideBuildFolders" BeforeTargets="CoreCompile" Condition="'$(Configuration)' == 'Release' And '$(CI)' != 'true'">
+    <PropertyGroup>
+      <HiddenRepository>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</HiddenRepository>
+      <HiddenObj>$([System.IO.Path]::GetFullPath('$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))').TrimEnd('\/'))</HiddenObj>
+      <!-- In a PathMap a comma and an equals sign that belong to a folder's name are written twice. -->
+      <HiddenRepository>$(HiddenRepository.Replace(',', ',,').Replace('=', '=='))</HiddenRepository>
+      <HiddenObj>$(HiddenObj.Replace(',', ',,').Replace('=', '=='))</HiddenObj>
+      <PathMap Condition="'$(PathMap)' != ''">$(PathMap),</PathMap>
+      <PathMap>$(PathMap)$(HiddenObj)=/obj,$(HiddenRepository)=/KillerPDF</PathMap>
+    </PropertyGroup>
+  </Target>
+</Project>

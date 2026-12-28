@@ -1,0 +1,4 @@
+<Project>
+  <!-- For the vendored libraries, so that their own project files stay as they are. -->
+  <Import Project="..\build\HideBuildFolders.targets" />
+</Project>

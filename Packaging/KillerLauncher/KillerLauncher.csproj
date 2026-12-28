@@ -62,4 +62,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
+
+  <Import Project="..\..\build\HideBuildFolders.targets" />
 </Project>

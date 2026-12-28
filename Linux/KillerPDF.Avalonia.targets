@@ -84,7 +84,8 @@
   </ItemGroup>
   <!-- The WPF XAML is translated into gen before every build; nothing under gen is edited or committed. -->
   <ItemGroup>
-    <AvaloniaXaml Include="$(MSBuildThisFileDirectory)App.axaml" />
+    <!-- Without a Link the app would hold this file's full path on the computer that built it. -->
+    <AvaloniaXaml Include="$(MSBuildThisFileDirectory)App.axaml" Link="App.axaml" />
     <!-- What's new reads this version's notes from here. -->
     <EmbeddedResource Include="$(KpRoot)CHANGELOG.md" LogicalName="CHANGELOG.md" />
     <AvaloniaResource Include="$(KpRoot)Fonts\*.ttf" Link="Fonts\%(Filename)%(Extension)" />
