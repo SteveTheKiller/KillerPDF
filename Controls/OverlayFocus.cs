@@ -102,8 +102,8 @@ namespace KillerFamily.Accessibility
                 bool stranded = focused == null || focused == _window || Contains(entry.Overlay, focused) ||
                     (focused is UIElement u && !u.IsVisible);
                 if (!stranded) return;
-                if (CanRestore(entry.Previous)) Keyboard.Focus(entry.Previous);
-                // Nothing had the keyboard, as right after the start. A link keeps it when it is hidden, and its ring
+                if (entry.Previous != _window && CanRestore(entry.Previous)) Keyboard.Focus(entry.Previous);
+                // Nothing or the window itself had the keyboard, as right after the start. A link keeps it when it is hidden, and its ring
                 // would stay over the window. The window also remembers it, and would hand it the keyboard again.
                 else if (focused != null && focused != _window)
                 {
