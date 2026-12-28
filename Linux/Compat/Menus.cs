@@ -367,7 +367,7 @@ public static class MenuExtensions
             }
             return Avalonia.VisualExtensions.PointToClient(e, new PixelPoint((int)Math.Round(at.X), (int)Math.Round(at.Y)));
         }
-        public Style? FocusVisualStyle { get => null; set { } }
+        public Style? FocusVisualStyle { get => null; set => Wpf.SetNoRing(e, value is null); }
         public EventHook<DependencyPropertyChangedEventArgs> IsEnabledChanged
         {
             get => new(e, "enabled", handler =>

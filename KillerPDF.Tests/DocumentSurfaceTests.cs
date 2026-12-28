@@ -43,6 +43,11 @@ namespace KillerPDF.Tests
             public event Action? SelectionChanged { add { } remove { } }
         }
 
+        // A page is no Control, so the kit doesn't reach it, and Windows drew its dotted frame around the whole of it.
+        [Fact]
+        public void NoKeyPutsAFrameAroundTheWholePage() => OnSta(() =>
+            Assert.Same(KillerFamily.Accessibility.AccessibleControls.PaneFocusStyle, new DocumentSurface().FocusVisualStyle));
+
         [Fact]
         public void TabTraversalEntersAndLeavesTheReadingDocument() => OnSta(() =>
         {

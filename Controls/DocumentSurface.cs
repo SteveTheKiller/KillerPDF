@@ -55,6 +55,7 @@ namespace KillerPDF.Controls
         public DocumentSurface()
         {
             Focusable = true;
+            FocusVisualStyle = KillerFamily.Accessibility.AccessibleControls.PaneFocusStyle;   // no key puts a frame around the whole page
             System.Windows.Input.KeyboardNavigation.SetIsTabStop(this, true);
         }
 

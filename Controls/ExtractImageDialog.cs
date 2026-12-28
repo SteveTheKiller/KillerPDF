@@ -197,6 +197,7 @@ internal sealed class ExtractImageDialog : Window
         page.Children.Add(_overlay);
         _box.Stroke = R("PrimaryBrush");
         _pointer.Stroke = R("PrimaryBrush");
+        _marks.FocusVisualStyle = KillerFamily.Accessibility.AccessibleControls.PaneFocusStyle;   // its own pointer shows the keyboard
         _marks.Children.Add(_box);
         _marks.Children.Add(_pointer);
         System.Windows.Automation.AutomationProperties.SetName(_marks, L("Str_ExtractImage_Hint"));

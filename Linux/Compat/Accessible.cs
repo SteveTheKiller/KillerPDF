@@ -36,6 +36,9 @@ internal static class AccessibleControls
             Avalonia.Automation.Peers.ControlAutomationPeer.FromElement(control)?.RaisePropertyChangedEvent(AutomationElementIdentifiers.NameProperty, change.OldValue, change.NewValue));
     }
 
+    /// <summary>For a pane that this app draws itself: no frame except in high contrast.</summary>
+    internal static Style? PaneFocusStyle => null;
+
     private static readonly FuncTemplate<Avalonia.Controls.Control> RingTemplate = new(Ring);
 
     private static Avalonia.Controls.Control Ring()
@@ -43,14 +46,27 @@ internal static class AccessibleControls
         var ring = new FocusRing();
         ring.AttachedToVisualTree += (_, _) =>
         {
+            AdornerLayer.SetIsClipEnabled(ring, false);
+            var around = AdornerLayer.GetAdornedElement(ring) as Avalonia.Controls.Control;
+            // The same rule as on Windows: a pane has no frame around it, whatever key put the keyboard there.
+            ring.IsVisible = around == null || System.Windows.SystemParameters.HighContrast || !IsPane(around) && (AlwaysRinged(around) || !KillerFamily.Compat.Wpf.GetNoRing(around));
+            if (around != null && KillerFamily.Compat.Wpf.GetRing(around) is { } own) { ring.Inset = 0; ring.Margin = own; return; }
             // An icon-sized control has no room inside, so its ring goes just outside it.
-            var size = AdornerLayer.GetAdornedElement(ring)?.Bounds.Size ?? default;
+            var size = around?.Bounds.Size ?? default;
             ring.Inset = size.Width is > 0 and < 21 || size.Height is > 0 and < 21 ? -3 : 2;
             ring.Margin = new Avalonia.Thickness(ring.Inset);
-            AdornerLayer.SetIsClipEnabled(ring, false);
         };
         return ring;
     }
+
+    private static bool IsPane(Avalonia.Controls.Control control) =>
+        control is Avalonia.Controls.ScrollViewer or Avalonia.Controls.UserControl or Avalonia.Controls.TreeView or Avalonia.Controls.TabControl or ILogicalScrollable ||
+        control is SelectingItemsControl and not (Avalonia.Controls.ComboBox or Avalonia.Controls.MenuItem) ||
+        control.GetType() == typeof(Avalonia.Controls.ItemsControl);
+
+    private static bool AlwaysRinged(Avalonia.Controls.Control control) =>
+        control is Avalonia.Controls.Button or Avalonia.Controls.ListBoxItem or Avalonia.Controls.TreeViewItem or Avalonia.Controls.TabItem
+            or Avalonia.Controls.MenuItem or Avalonia.Controls.ComboBox or RangeBase;
 
     private static void Name(TemplatedControl control)
     {

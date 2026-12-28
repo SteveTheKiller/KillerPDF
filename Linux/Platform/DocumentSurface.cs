@@ -48,6 +48,7 @@ internal sealed class DocumentSurface : Border
     public DocumentSurface()
     {
         Focusable = true;
+        KillerFamily.Compat.Wpf.SetNoRing(this, true);   // no key puts a frame around the whole page
         foreach (var one in _spoken) { VisualChildren.Add(one); LogicalChildren.Add(one); }
         // Taking the focus is no reason to scroll the top of the document into view.
         AddHandler(RequestBringIntoViewEvent, (_, e) => { if (e.TargetObject == this || e.TargetObject is Spoken) e.Handled = true; });
