@@ -1442,12 +1442,14 @@ namespace KillerPDF.Shell
             {
                 if (!EnsureEditable()) return;
                 var completeMetadata = PdfEngineIntegration.CompleteDocumentMetadata(info, editedMetadata);
+                bool oldValuesGone = true;
                 try
                 {
                     SaveTempAndReload(
                         keepAnnotations: true,
                         finalizeSavedFile: target =>
-                            PdfEngineIntegration.ApplyDocumentMetadata(target, completeMetadata));
+                            oldValuesGone = PdfEngineIntegration.ApplyDocumentMetadata(target, completeMetadata)
+                                || PdfEngineIntegration.SaveDropsOldValues(target));
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
@@ -1455,7 +1457,7 @@ namespace KillerPDF.Shell
                         "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
-                SetStatus(Loc("Str_St_DocInfoUpdated"));
+                SetStatus(Loc(oldValuesGone ? "Str_St_DocInfoUpdated" : "Str_DocInfo_OldStay"));
             }
         }
 

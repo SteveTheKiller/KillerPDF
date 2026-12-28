@@ -253,6 +253,7 @@ Ces parties manqueront une fois les pages converties en images.</sys:String>
     <sys:String x:Key="Str_DocInfo_Producer">Producteur</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Enregistrer</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Annuler</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">Informations du document mises à jour. Les anciennes informations restent dans le fichier, car il est signé ou ne peut pas être réécrit.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Certaines informations de ce fichier n’ont pas pu être lues et apparaissent donc vides. Elles restent telles quelles, sauf si vous saisissez une valeur de remplacement.</sys:String>
     <sys:String x:Key="Str_KS_Find">Rechercher du texte</sys:String>
     <sys:String x:Key="Str_KS_Replace">Rechercher et remplacer</sys:String>

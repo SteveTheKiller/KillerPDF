@@ -248,6 +248,7 @@ Các phần đó sẽ bị thiếu sau khi các trang được chuyển thành �
     <sys:String x:Key="Str_DocInfo_Producer">Nhà sản xuất</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Lưu</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Hủy</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">Đã cập nhật thông tin tài liệu. Các chi tiết cũ vẫn còn trong tệp vì tệp đã được ký hoặc không thể ghi lại.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Một số chi tiết trong tệp này không đọc được nên hiển thị trống. Chúng được giữ nguyên trừ khi bạn nhập giá trị thay thế.</sys:String>
     <sys:String x:Key="Str_KS_Find">Tìm văn bản</sys:String>
     <sys:String x:Key="Str_KS_Replace">Tìm và thay thế</sys:String>

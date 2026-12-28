@@ -248,6 +248,7 @@
     <sys:String x:Key="Str_DocInfo_Producer">Производитель</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Сохранить</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Отменить</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">Обновлена информация о документе. Старые сведения остаются внутри файла, потому что он подписан или его нельзя перезаписать целиком.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Некоторые сведения в этом файле не удалось прочитать, поэтому они отображаются пустыми. Они останутся без изменений, пока вы не введете замену.</sys:String>
     <sys:String x:Key="Str_KS_Find">Найти текст</sys:String>
     <sys:String x:Key="Str_KS_Replace">Найти и заменить</sys:String>

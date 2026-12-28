@@ -248,6 +248,7 @@
     <sys:String x:Key="Str_DocInfo_Producer">Виробник PDF</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Зберегти</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Скасувати</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">Відомості про документ оновлено. Старі відомості залишаються всередині файлу, бо він підписаний або його не можна переписати.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Деякі відомості в цьому файлі не вдалося прочитати, тому вони відображаються порожніми. Вони залишаться без змін, доки ви не введете заміну.</sys:String>
     <sys:String x:Key="Str_KS_Find">Знайти текст</sys:String>
     <sys:String x:Key="Str_KS_Replace">Знайти й замінити</sys:String>

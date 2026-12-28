@@ -253,6 +253,7 @@ De delene mangler når sidene gjøres om til bilder.</sys:String>
     <sys:String x:Key="Str_DocInfo_Producer">Produsent</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Lagre</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Avbryt</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">Dokumentinfo er oppdatert. De gamle detaljene blir værende i filen, fordi den er signert eller ikke kan skrives på nytt.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Noen detaljer i denne filen kunne ikke leses, så de vises tomme. De beholdes som de er med mindre du skriver inn en erstatning.</sys:String>
     <sys:String x:Key="Str_KS_Find">Finn tekst</sys:String>
     <sys:String x:Key="Str_KS_Replace">Finn og erstatt</sys:String>

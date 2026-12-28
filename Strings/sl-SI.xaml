@@ -228,6 +228,7 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_DocInfo_Producer">Proizvajalec</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Shrani</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Prekliči</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">Informacije o dokumentu so posodobljene. Stare podrobnosti ostanejo v datoteki, ker je podpisana ali je ni mogoče znova zapisati.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Nekaterih podrobnosti v tej datoteki ni bilo mogoče prebrati, zato so prazne. Ostanejo, kakršne so, razen če vnesete nadomestilo.</sys:String>
     <sys:String x:Key="Str_KS_Find">Poišči besedilo</sys:String>
     <sys:String x:Key="Str_KS_Replace">Poišči in zamenjaj</sys:String>

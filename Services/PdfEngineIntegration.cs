@@ -1929,7 +1929,8 @@ internal static partial class PdfEngineIntegration
         PdfDocument source = PdfDocument.Open(original);
         byte[] result = PdfSignatureInvalidationWriter.ClearSignatureValues(source);
         if (result.AsSpan().SequenceEqual(original)) return;
-        ReplaceWithBuiltResult(path, result);
+        // While the file was signed, an edit had to leave what it removed in an earlier revision. That can go now.
+        ReplaceWithBuiltResult(path, PdfRevisionConsolidation.Consolidate(result));
     }
 
     /// <summary>Proportionally normalizes selected pages into a compatible dimension range.</summary>
@@ -2629,6 +2630,7 @@ internal static partial class PdfEngineIntegration
             "Subject" => !string.IsNullOrEmpty(edited.Subject),
             "Keywords" => !string.IsNullOrEmpty(edited.Keywords),
             "Creator" => !string.IsNullOrEmpty(edited.Creator),
+            "Producer" => !string.IsNullOrEmpty(edited.Producer),
             _ => false
         };
         return edited with
@@ -2641,8 +2643,11 @@ internal static partial class PdfEngineIntegration
         };
     }
 
-    /// <summary>Writes complete descriptive document metadata incrementally.</summary>
-    internal static void ApplyDocumentMetadata(string path, PdfDocumentMetadata metadata)
+    /// <summary>
+    /// Writes complete descriptive document metadata and folds the file into one revision, so the old values are not
+    /// left in it. False when they are, because the file is signed or can't be rewritten.
+    /// </summary>
+    internal static bool ApplyDocumentMetadata(string path, PdfDocumentMetadata metadata)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(metadata);
@@ -2663,9 +2668,15 @@ internal static partial class PdfEngineIntegration
                 PreservedInfoKeys = [.. metadata.PreservedInfoKeys.Append("Lang").Distinct(StringComparer.Ordinal)]
             });
         }
-        byte[] result = editor.Build();
+        bool oldValuesGone = PdfRevisionConsolidation.TryConsolidate(editor.Build(), null, out byte[] result);
         ReplaceWithBuiltResult(path, result);
+        return oldValuesGone;
     }
+
+    /// <summary>Whether saving this working copy from the window takes the old values out of the file. That save
+    /// clears the signatures first, so a signed file loses them too.</summary>
+    internal static bool SaveDropsOldValues(string path) => PdfRevisionConsolidation.TryConsolidate(
+        PdfSignatureInvalidationWriter.ClearSignatureValues(PdfDocument.Open(File.ReadAllBytes(path))), null, out _);
 
     /// <summary>Writes the document's initial viewer state as an incremental revision.</summary>
     internal static void ApplyInitialView(string path, PdfInitialView initialView)

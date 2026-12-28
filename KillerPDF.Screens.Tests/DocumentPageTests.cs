@@ -57,9 +57,57 @@ namespace KillerPDF.Screens.Tests
             Assert.Equal("New title", read.Title);
             Assert.Equal("Someone", read.Author);
             Assert.Equal("What it is about", read.Subject);
-            Assert.Equal("Test maker", read.Producer);
+            Assert.Equal("KillerPDF", read.Producer);
             Assert.True(phone.App.Reading.Changed);
         }, language: language);
+
+        // The old details must not stay readable in an earlier revision of the file. Only a signed file keeps
+        // them, because writing it again would break the signature, and then the phone says so.
+        [Theory]
+        [InlineData("plain")]
+        [InlineData("locked")]
+        [InlineData("signed")]
+        public Task OldDetailsLeaveTheFileUnlessItIsSigned(string kind) => Phone.Run(async phone =>
+        {
+            byte[] bytes = new PdfDocumentBuilder().AddBlankPage()
+                .SetMetadata(new PdfDocumentMetadata { Title = "GONEMARKER", Producer = "Test maker" }).Build();
+            if (kind == "locked")
+                bytes = KillerPdf.Engine.Writing.PdfDocumentEncryptionWriter.EncryptWithPasswords(KillerPdf.Engine.Documents.PdfDocument.Open(bytes),
+                    new PdfPasswordEncryptionOptions { UserPassword = "hunter2", OwnerPassword = "hunter2" });
+            if (kind == "signed")
+                bytes = KillerPdf.Engine.Signing.PdfDetachedSignatureWriter.Sign(KillerPdf.Engine.Documents.PdfDocument.Open(bytes),
+                    _ => [0x30, 0x00], new KillerPdf.Engine.Signing.PdfSignatureOptions { ReservedSignatureSize = 16 });
+            var disk = new Disk("Info.pdf", bytes, "key-info");
+            if (kind == "locked")
+            {
+                phone.Host.Next = disk.Picked;
+                phone.Settle();
+                phone.Tap(phone.App.Kit.W.Name("TT_Open"));
+                for (int i = 0; i < 200 && phone.Named("Password") is not TextBox; i++) { await Task.Delay(25); phone.Settle(); }
+                ((TextBox)phone.Named("Password")!).Text = "hunter2";
+                phone.Tap(phone.App.Kit.W["Btn_Open"]);
+                await phone.Done();
+            }
+            else await phone.Open(disk.Picked);
+            phone.Settle();
+            var w = phone.App.Kit.W;
+            FromTools(phone, w["DocInfo_Suffix"]);
+            var info = Assert.IsType<InfoPage>(phone.App.Front);
+            Box(phone, w["DocInfo_Title"]).Text = "New title";
+            phone.Settle();
+            phone.Tap(w["DocInfo_Save"]);
+            await info.Saving;
+            await phone.Done();
+            phone.Settle();
+            var file = phone.App.Reading!.File;
+            Assert.Equal("New title", PdfDocumentInformation.Read(file.Document).Title);
+            Assert.Equal(kind == "locked", file.Document.IsEncrypted);
+            // One revision ends once. The words of a locked file can't be searched, its revisions can be counted.
+            string text = System.Text.Encoding.Latin1.GetString(file.Bytes);
+            Assert.Equal(kind == "signed", text.Split("%%EOF").Length > 2);
+            Assert.Equal(kind == "signed", text.Contains("GONEMARKER"));
+            Assert.Equal(kind == "signed", phone.Shows(w["DocInfo_OldStay"]));
+        });
 
         [Fact]
         public Task ProtectWritesACopyThatNeedsThePassword() => Phone.Run(async phone =>

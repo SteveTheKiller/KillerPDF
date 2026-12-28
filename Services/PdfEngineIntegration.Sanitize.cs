@@ -11,6 +11,9 @@ namespace KillerPDF.Services;
 // The phone app compiles this file too, so it uses nothing but the engine.
 internal static partial class PdfEngineIntegration
 {
+    /// <summary>The program that wrote the file, which is KillerPDF once it saves new properties.</summary>
+    internal const string ProducerName = "KillerPDF";
+
     /// <summary>The kinds of hidden information removed after a redaction.</summary>
     internal sealed record SanitizeChoices(bool Comments, bool Attachments, bool FormFields,
         bool HiddenLayers, bool Scripts, bool Links, bool Bookmarks);

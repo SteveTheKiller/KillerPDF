@@ -249,6 +249,7 @@
     <sys:String x:Key="Str_DocInfo_Producer">उत्पादक</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">सहेजें</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">रद्द करें</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">दस्तावेज़ की जानकारी अपडेट की गई। पुराना विवरण फ़ाइल के अंदर बना रहता है, क्योंकि फ़ाइल हस्ताक्षरित है या उसे दोबारा लिखा नहीं जा सकता।</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">इस फ़ाइल का कुछ विवरण पढ़ा नहीं जा सका, इसलिए वह खाली दिख रहा है। जब तक आप उसकी जगह कुछ नहीं लिखते, वह जैसा है वैसा ही रहेगा।</sys:String>
     <sys:String x:Key="Str_KS_Find">टेक्स्ट खोजें</sys:String>
     <sys:String x:Key="Str_KS_Replace">खोजें और बदलें</sys:String>

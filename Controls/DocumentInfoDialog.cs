@@ -116,7 +116,7 @@ namespace KillerPDF
                 Subject = _subject.Text,
                 Keywords = _keywords.Text,
                 Creator = _creator.Text,
-                Producer = _info.Producer
+                Producer = Services.PdfEngineIntegration.ProducerName
             });
             Saved = true;
             Close();

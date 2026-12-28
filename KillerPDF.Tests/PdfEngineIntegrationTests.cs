@@ -2194,7 +2194,7 @@ public sealed class PdfEngineIntegrationTests
     }
 
     [Fact]
-    public void ApplyDocumentMetadata_WritesCompleteMetadataAndPreservesPrefix()
+    public void ApplyDocumentMetadata_WritesCompleteMetadataInOneRevision()
     {
         string path = Path.Combine(Path.GetTempPath(), $"killerpdf-metadata-{Guid.NewGuid():N}.pdf");
         try
@@ -2215,10 +2215,10 @@ public sealed class PdfEngineIntegrationTests
                 Trapped = PdfTrappedStatus.False
             };
 
-            PdfEngineIntegration.ApplyDocumentMetadata(path, metadata);
+            Assert.True(PdfEngineIntegration.ApplyDocumentMetadata(path, metadata));
 
             byte[] result = File.ReadAllBytes(path);
-            Assert.True(result.AsSpan(0, source.Length).SequenceEqual(source));
+            Assert.Equal(2, System.Text.Encoding.Latin1.GetString(result).Split("%%EOF").Length);
             var info = PdfDocumentInformation.Read(PdfDocument.Open(result));
             Assert.Equal(metadata.Title, info.Title);
             Assert.Equal(metadata.Author, info.Author);

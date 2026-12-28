@@ -440,6 +440,24 @@ public sealed class CliExitCodeTests : IDisposable
     }
 
     [Fact]
+    public void SetMetadataTakesTheOldValuesOutAndNamesTheProducer()
+    {
+        string source = Path.Combine(folder, "p.pdf"), first = Path.Combine(folder, "p1.pdf"), second = Path.Combine(folder, "p2.pdf");
+        File.WriteAllBytes(source, new KillerPdf.Engine.Authoring.PdfDocumentBuilder().AddBlankPage()
+            .SetMetadata(new KillerPdf.Engine.Authoring.PdfDocumentMetadata { Author = "OLDAUTHOR", Producer = "Skia/PDF m131" }).Build());
+
+        Assert.Equal(0, Run("--set-metadata", source, first, "--author", "Ann"));
+        Assert.Equal(0, Run("--set-metadata", first, second, "--producer", "My tool"));
+
+        var info = KillerPdf.Engine.Documents.PdfDocumentInformation.Read(Open(first));
+        Assert.Equal(("Ann", "KillerPDF"), (info.Author, info.Producer));
+        Assert.False(RemovedContentTests.Holds(File.ReadAllBytes(first), "OLDAUTHOR"));
+        Assert.False(RemovedContentTests.Holds(File.ReadAllBytes(first), "Skia"));
+        info = KillerPdf.Engine.Documents.PdfDocumentInformation.Read(Open(second));
+        Assert.Equal(("Ann", "My tool"), (info.Author, info.Producer));
+    }
+
+    [Fact]
     public void SetMetadataWithNothingToSetIsBadUsage()
     {
         Assert.Equal(2, Run("--set-metadata", Blank("n.pdf"), Path.Combine(folder, "n2.pdf")));

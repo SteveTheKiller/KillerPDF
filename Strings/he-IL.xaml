@@ -249,6 +249,7 @@
     <sys:String x:Key="Str_DocInfo_Producer">מפיק</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">שמירה</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">ביטול</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">פרטי המסמך עודכנו. הפרטים הישנים נשארים בתוך הקובץ, כי הוא חתום או שאי אפשר לכתוב אותו מחדש.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">לא ניתן היה לקרוא חלק מהפרטים בקובץ זה, ולכן הם מוצגים ריקים. הם יישארו כפי שהם, אלא אם תקליד להם תחליף.</sys:String>
     <sys:String x:Key="Str_KS_Find">חיפוש טקסט</sys:String>
     <sys:String x:Key="Str_KS_Replace">חיפוש והחלפה</sys:String>

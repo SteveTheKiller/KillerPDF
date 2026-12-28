@@ -420,8 +420,9 @@ Existing --command forms stay compatible.
                                            find form fields; with an output, add the text fields and check boxes
   killerpdf xfa-to-acroform &lt;in.pdf&gt; &lt;out.pdf&gt; [--flatten]   convert an XFA form to standard fields
   killerpdf flatten-forms &lt;in.pdf&gt; &lt;out.pdf&gt;      turn form fields into page content
-  killerpdf set-metadata &lt;in.pdf&gt; &lt;out.pdf&gt; [--title &lt;t&gt;] [--author &lt;a&gt;] [--subject &lt;s&gt;] [--keywords &lt;k&gt;] [--creator &lt;c&gt;]
-                                           change document properties; fields not named stay as they are
+  killerpdf set-metadata &lt;in.pdf&gt; &lt;out.pdf&gt; [--title &lt;t&gt;] [--author &lt;a&gt;] [--subject &lt;s&gt;] [--keywords &lt;k&gt;] [--creator &lt;c&gt;] [--producer &lt;p&gt;]
+                                           change document properties; fields not named stay as they are, but the
+                                           producer becomes KillerPDF. The old values leave the file unless it's signed
   killerpdf set-bookmarks &lt;in.pdf&gt; &lt;out.pdf&gt; &lt;bookmarks.json&gt; [--replace]
                                            import bookmarks from a bookmark data file
   killerpdf add-comment &lt;in.pdf&gt; &lt;out.pdf&gt; --page &lt;n&gt; --text &lt;t&gt; [--x &lt;pt&gt;] [--y &lt;pt&gt;] [--author &lt;name&gt;]

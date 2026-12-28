@@ -249,6 +249,7 @@ Bagian-bagian itu akan hilang setelah halaman-halaman tersebut diubah menjadi ga
     <sys:String x:Key="Str_DocInfo_Producer">Produser</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Simpan</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Batal</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">Info dokumen diperbarui. Detail lama tetap ada di dalam file, karena file ini ditandatangani atau tidak dapat ditulis ulang.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Beberapa detail di file ini tidak dapat dibaca, sehingga tampak kosong. Detail itu tetap seperti semula kecuali Anda mengetikkan penggantinya.</sys:String>
     <sys:String x:Key="Str_KS_Find">Cari Teks</sys:String>
     <sys:String x:Key="Str_KS_Replace">Cari dan ganti</sys:String>

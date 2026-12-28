@@ -1163,6 +1163,7 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_DocInfo_Producer">Üretici</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Kaydet</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">İptal</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">Belge bilgileri güncellendi. Dosya imzalı olduğu veya yeniden yazılamadığı için eski ayrıntılar dosyanın içinde kalıyor.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Bu dosyadaki bazı ayrıntılar okunamadığı için boş görünüyor. Yerine yeni bir değer yazmadığınız sürece olduğu gibi kalırlar.</sys:String>
     <sys:String x:Key="Str_LinkRemoveFailed">Bağlantı kaldırılamadı:</sys:String>
     <sys:String x:Key="Str_LinkBlocked">Engellenen bağlantı (desteklenmeyen tür):</sys:String>

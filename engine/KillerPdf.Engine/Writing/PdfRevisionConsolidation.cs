@@ -18,39 +18,57 @@ public static class PdfRevisionConsolidation
     /// Returns a single-revision rewrite of <paramref name="data"/> without unreachable objects, or
     /// <paramref name="data"/> itself when the document is signed or cannot be rewritten.
     /// </summary>
-    public static byte[] Consolidate(byte[] data)
+    public static byte[] Consolidate(byte[] data) =>
+        TryConsolidate(data, null, out byte[] consolidated) ? consolidated : data;
+
+    /// <summary>
+    /// Folds the revisions of a document into one, and tells whether that worked. An encrypted document needs the
+    /// password it was opened with, and stays encrypted.
+    /// </summary>
+    /// <param name="data">The edited document.</param>
+    /// <param name="password">The password that opens it, or null when it needs none.</param>
+    /// <param name="consolidated">The single revision, or <paramref name="data"/> when the result is false.</param>
+    /// <returns>False when the document is signed or cannot be rewritten, so what an edit removed is still in it.</returns>
+    public static bool TryConsolidate(byte[] data, string? password, out byte[] consolidated)
     {
         ArgumentNullException.ThrowIfNull(data);
+        consolidated = data;
         try
         {
-            PdfDocument document = PdfDocument.Open(data);
-            // A file that keeps its objects packed grows several times over when they are written out one by one.
-            if (document.CrossReferences.Values.Any(entry => entry.Type == PdfCrossReferenceEntryType.Compressed))
-            {
-                try
+            PdfDocument document = password is null ? PdfDocument.Open(data) : PdfDocument.Open(data, password);
+            // A file that keeps its objects packed grows several times over when they are written out one by one. It
+            // can still call itself older than PDF 1.5, which the packed form needs. Written out one by one it gets
+            // larger, but what the edit removed is gone.
+            bool[] forms = document.CrossReferences.Values.Any(entry => entry.Type == PdfCrossReferenceEntryType.Compressed)
+                ? [true, false] : [false];
+            // A reference to an object that is not in the file means null. It is written as null only when the strict
+            // rewrite refuses it.
+            foreach (bool dangling in new[] { false, true })
+                foreach (bool packed in forms)
                 {
-                    return Write(document, packed: true);
+                    try
+                    {
+                        consolidated = Write(document, packed, dangling);
+                        return true;
+                    }
+                    catch (Exception error) when (IsRefusal(error))
+                    {
+                        if (PdfRewriteRefusal.Matches(error)) return false;
+                    }
                 }
-                catch (Exception error) when (IsRefusal(error))
-                {
-                    // Such a file can still call itself older than PDF 1.5, which the packed form needs. Written out
-                    // one by one it gets larger, but what the edit removed is gone.
-                }
-            }
-            return Write(document, packed: false);
         }
         catch (Exception error) when (IsRefusal(error))
         {
-            // Signed files and graphs the writer cannot rewrite (some damaged or encrypted files) keep the
-            // incremental save, which still makes the edit itself.
-            return data;
+            // It cannot be opened for a rewrite. The incremental save still makes the edit itself.
         }
+        return false;
     }
 
-    private static byte[] Write(PdfDocument document, bool packed) =>
+    private static byte[] Write(PdfDocument document, bool packed, bool dangling) =>
         PdfDocumentWriter.Write(document, new PdfDocumentWriteOptions
         {
             PruneUnreachableObjects = true,
+            ReplaceDanglingReferences = dangling,
             CrossReferenceFormat = packed ? PdfCrossReferenceFormat.Stream : PdfCrossReferenceFormat.Table,
             UseObjectStreams = packed,
             CompressStructuralStreams = packed

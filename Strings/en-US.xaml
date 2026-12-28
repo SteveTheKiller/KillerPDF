@@ -255,6 +255,7 @@ Those parts will be missing once the pages are turned into images.</sys:String>
     <sys:String x:Key="Str_DocInfo_Producer">Producer</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Save</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Cancel</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">Document info updated. The old details stay inside the file, because it is signed or can't be rewritten.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Some details in this file could not be read, so they appear blank. They stay as they are unless you type a replacement.</sys:String>
     <sys:String x:Key="Str_KS_Find">Find Text</sys:String>
     <sys:String x:Key="Str_KS_Replace">Find and replace</sys:String>

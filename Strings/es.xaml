@@ -1185,6 +1185,7 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_DocInfo_Producer">Productor</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Guardar</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Cancelar</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">Información del documento actualizada. Los datos antiguos siguen dentro del archivo, porque está firmado o no se puede reescribir.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">No se pudieron leer algunos datos de este archivo, por lo que aparecen en blanco. Se conservan tal cual a menos que escriba un valor nuevo.</sys:String>
     <sys:String x:Key="Str_LinkRemoveFailed">No se pudo quitar el enlace:</sys:String>
     <sys:String x:Key="Str_LinkBlocked">Enlace bloqueado (tipo no compatible):</sys:String>

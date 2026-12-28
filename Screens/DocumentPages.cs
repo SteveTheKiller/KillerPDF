@@ -74,10 +74,17 @@ namespace KillerPDF.Screens
             var metadata = new PdfDocumentMetadata
             {
                 Title = Typed("Title"), Author = Typed("Author"), Subject = Typed("Subject"), Keywords = Typed("Keywords"), Creator = Typed("Creator"),
-                Producer = info.Producer, Language = info.Language, CreationDate = info.CreationDate, ModificationDate = DateTimeOffset.Now,
-                PreservedInfoKeys = [.. info.UnreadableKeys.Where(key => !Keys.Contains(key) || Typed(key) == null)],
+                Producer = Services.PdfEngineIntegration.ProducerName, Language = info.Language, CreationDate = info.CreationDate, ModificationDate = DateTimeOffset.Now,
+                PreservedInfoKeys = [.. info.UnreadableKeys.Where(key => key != "Producer" && (!Keys.Contains(key) || Typed(key) == null))],
             };
-            Saving = viewer.Change(file =>
+            Saving = Write(viewer, metadata);
+        }
+
+        // The old details leave the file with the change, so nobody can read them out of an earlier revision.
+        private async Task Write(DocumentView viewer, PdfDocumentMetadata metadata)
+        {
+            bool gone = true;
+            await viewer.Change(file =>
             {
                 var editor = new PdfIncrementalPageEditor(file.Document);
                 try { editor.SetMetadata(metadata); }
@@ -85,8 +92,10 @@ namespace KillerPDF.Screens
                 {
                     editor.SetMetadata(metadata with { Language = null, PreservedInfoKeys = [.. metadata.PreservedInfoKeys.Append("Lang").Distinct(StringComparer.Ordinal)] });
                 }
-                return editor.Build();
+                gone = PdfRevisionConsolidation.TryConsolidate(editor.Build(), file.Password, out byte[] bytes);
+                return bytes;
             });
+            if (!gone) App.Toast(W["DocInfo_OldStay"]);
         }
     }
 

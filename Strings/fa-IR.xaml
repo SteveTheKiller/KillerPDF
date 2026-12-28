@@ -249,6 +249,7 @@
     <sys:String x:Key="Str_DocInfo_Producer">تولیدکننده</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">ذخیره</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">لغو</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">اطلاعات سند به‌روزرسانی شد. جزئیات قدیمی داخل فایل می‌مانند، چون فایل امضا شده است یا نمی‌توان آن را بازنویسی کرد.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">برخی جزئیات این فایل خوانده نشد، بنابراین خالی نمایش داده می‌شوند. تا زمانی که جایگزینی تایپ نکنید، بدون تغییر می‌مانند.</sys:String>
     <sys:String x:Key="Str_KS_Find">یافتن متن</sys:String>
     <sys:String x:Key="Str_KS_Replace">یافتن و جایگزینی</sys:String>

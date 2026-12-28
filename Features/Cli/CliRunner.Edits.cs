@@ -10,11 +10,11 @@ namespace KillerPDF.Features
     // service calls as the windows that make these edits by hand.
     internal static partial class CliRunner
     {
-        // --set-metadata <in.pdf> <out.pdf> [--title t] [--author a] [--subject s] [--keywords k] [--creator c]
+        // --set-metadata <in.pdf> <out.pdf> [--title t] [--author a] [--subject s] [--keywords k] [--creator c] [--producer p]
         private static int CliSetMetadata(List<string> pos, Dictionary<string, string> options, TextWriter con)
         {
-            const string usage = "Usage: KillerPDF.exe --set-metadata <in.pdf> <out.pdf> [--title <text>] [--author <text>] [--subject <text>] [--keywords <text>] [--creator <text>]";
-            string[] fields = ["--title", "--author", "--subject", "--keywords", "--creator"];
+            const string usage = "Usage: KillerPDF.exe --set-metadata <in.pdf> <out.pdf> [--title <text>] [--author <text>] [--subject <text>] [--keywords <text>] [--creator <text>] [--producer <text>]";
+            string[] fields = ["--title", "--author", "--subject", "--keywords", "--creator", "--producer"];
             if (pos.Count != 2 || !fields.Any(options.ContainsKey)) { con.WriteLine(usage); return 2; }
             if (!CliInspectEditInput(pos[0], pos[1], out string source, out string output, out _, con)) return 2;
             PdfDocumentInformation info = PdfDocumentInformation.Read(
@@ -27,10 +27,13 @@ namespace KillerPDF.Features
                 Subject = Field("--subject", info.Subject),
                 Keywords = Field("--keywords", info.Keywords),
                 Creator = Field("--creator", info.Creator),
-                Producer = info.Producer
+                Producer = Field("--producer", PdfEngineIntegration.ProducerName)
             });
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.ApplyDocumentMetadata(path, metadata));
+            bool oldValuesGone = false;
+            CliWriteEditedCopy(source, output, path => oldValuesGone = PdfEngineIntegration.ApplyDocumentMetadata(path, metadata));
             con.WriteLine($"Updated metadata -> {output}");
+            if (!oldValuesGone)
+                con.WriteLine("Warning: the old values are still inside the file, because it is signed or can't be rewritten.");
             return 0;
         }
 

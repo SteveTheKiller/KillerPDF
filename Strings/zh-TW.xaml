@@ -1165,6 +1165,7 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_DocInfo_Producer">製作工具</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">儲存</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">取消</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">已更新文件資訊。由於檔案已簽署或無法重新寫入，舊的詳細資料仍保留在檔案中。</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">此檔案中的某些詳細資料無法讀取，因此顯示為空白。除非您輸入取代內容，否則它們將保持原樣。</sys:String>
     <sys:String x:Key="Str_LinkRemoveFailed">移除連結失敗:</sys:String>
     <sys:String x:Key="Str_LinkBlocked">已封鎖連結(不支援的類型):</sys:String>

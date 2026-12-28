@@ -72,7 +72,7 @@ namespace KillerPDF.Features
             "--regex", "--find", "--whole-pages", "--fill", "--overlay", "--sanitize",
             "--pfx", "--pfx-password", "--cert", "--reason", "--location", "--contact", "--timestamp-server", "--certify",
             "--appearance", "--appearance-text", "--scanned-look", "--scanner", "--review", "--keep-scanned",
-            "--author", "--subject", "--keywords", "--creator", "--x", "--y", "--box", "--paper",
+            "--author", "--subject", "--keywords", "--creator", "--producer", "--x", "--y", "--box", "--paper",
         ];
 
         /// <summary>
@@ -574,8 +574,9 @@ namespace KillerPDF.Features
             "                                           find form fields; with an output, add the text fields and check boxes",
             "  killerpdf xfa-to-acroform <in.pdf> <out.pdf> [--flatten]   convert an XFA form to standard fields",
             "  killerpdf flatten-forms <in.pdf> <out.pdf>      turn form fields into page content",
-            "  killerpdf set-metadata <in.pdf> <out.pdf> [--title <t>] [--author <a>] [--subject <s>] [--keywords <k>] [--creator <c>]",
-            "                                           change document properties; fields not named stay as they are",
+            "  killerpdf set-metadata <in.pdf> <out.pdf> [--title <t>] [--author <a>] [--subject <s>] [--keywords <k>] [--creator <c>] [--producer <p>]",
+            "                                           change document properties; fields not named stay as they are, but the",
+            "                                           producer becomes KillerPDF. The old values leave the file unless it's signed",
             "  killerpdf set-bookmarks <in.pdf> <out.pdf> <bookmarks.json> [--replace]",
             "                                           import bookmarks from a bookmark data file",
             "  killerpdf add-comment <in.pdf> <out.pdf> --page <n> --text <t> [--x <pt>] [--y <pt>] [--author <name>]",

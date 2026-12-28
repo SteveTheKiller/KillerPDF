@@ -248,6 +248,7 @@ Po převodu stránek na obrázky budou tyto části chybět.</sys:String>
     <sys:String x:Key="Str_DocInfo_Producer">Producent</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Uložit</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Zrušit</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">Informace o dokumentu aktualizovány. Staré údaje zůstávají uvnitř souboru, protože je podepsaný nebo ho nelze přepsat.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Některé údaje v tomto souboru se nepodařilo přečíst, proto se zobrazují prázdné. Zůstanou beze změny, pokud nezadáte náhradu.</sys:String>
     <sys:String x:Key="Str_KS_Find">Najít text</sys:String>
     <sys:String x:Key="Str_KS_Replace">Najít a nahradit</sys:String>

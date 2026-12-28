@@ -249,6 +249,7 @@
     <sys:String x:Key="Str_DocInfo_Producer">생성 프로그램</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">저장</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">취소</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">문서 정보가 업데이트되었습니다. 파일이 서명되었거나 다시 쓸 수 없어 이전 정보가 파일 안에 남아 있습니다.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">이 파일의 일부 정보를 읽을 수 없어 빈 칸으로 표시됩니다. 대체 값을 입력하지 않으면 그대로 유지됩니다.</sys:String>
     <sys:String x:Key="Str_KS_Find">텍스트 찾기</sys:String>
     <sys:String x:Key="Str_KS_Replace">찾기 및 바꾸기</sys:String>

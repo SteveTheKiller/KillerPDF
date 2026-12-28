@@ -1163,6 +1163,7 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_DocInfo_Producer">প্রযোজক</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">সংরক্ষণ</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">বাতিল</sys:String>
+    <sys:String x:Key="Str_DocInfo_OldStay">নথির তথ্য আপডেট করা হয়েছে। পুরোনো তথ্য ফাইলের ভেতরে থেকে যাচ্ছে, কারণ ফাইলটি স্বাক্ষরিত বা এটি নতুন করে লেখা যায় না।</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">এই ফাইলের কিছু তথ্য পড়া যায়নি, তাই সেগুলো ফাঁকা দেখাচ্ছে। আপনি বদলি কিছু না লিখলে সেগুলো যেমন আছে তেমনই থাকবে।</sys:String>
     <sys:String x:Key="Str_LinkRemoveFailed">লিঙ্ক সরানো যায়নি:</sys:String>
     <sys:String x:Key="Str_LinkBlocked">অবরুদ্ধ লিঙ্ক (অসমর্থিত ধরন):</sys:String>
