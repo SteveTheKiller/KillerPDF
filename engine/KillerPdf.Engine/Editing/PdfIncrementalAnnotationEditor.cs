@@ -1586,7 +1586,7 @@ public sealed class PdfIncrementalAnnotationEditor
             var entries = new List<(string Name, PdfObject Value)>
             {
                 ("Type", Name("StructElem")),
-                ("S", Name("Annot")),
+                ("S", Name(annotation.Definition is PendingLink ? "Link" : "Annot")),
                 ("P", documentElementReference),
                 ("Pg", pageReference),
                 ("Alt", UnicodeString(description)),
@@ -2624,10 +2624,12 @@ public sealed class PdfIncrementalAnnotationEditor
         }
         else
             AddPendingAnnotations();
-        var replacement = new PdfDictionary(PageDictionary(page)
-            .Where(entry => !entry.Key.Equals(AnnotsName))
-            .Append(new KeyValuePair<PdfName, PdfObject>(AnnotsName, new PdfArray(values))));
-        update.ReplaceObject(page.Reference.ObjectNumber, replacement);
+        var replacement = PageDictionary(page).ToDictionary(entry => entry.Key, entry => entry.Value);
+        replacement[AnnotsName] = new PdfArray(values);
+        // PDF/UA asks a tagged page with annotations to say that the Tab key follows its structure.
+        if (pending.Length > 0 && _tree.Catalog.ContainsKey(StructTreeRootName))
+            replacement.TryAdd(Name("Tabs"), Name("S"));
+        update.ReplaceObject(page.Reference.ObjectNumber, new PdfDictionary(replacement));
         replacedPages.Add(page.Index);
 
         void AddPendingAnnotations()

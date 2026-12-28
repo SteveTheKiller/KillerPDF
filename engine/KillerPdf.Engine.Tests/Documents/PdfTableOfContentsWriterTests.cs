@@ -219,6 +219,20 @@ public sealed class PdfTableOfContentsWriterTests
         Assert.Equal("Link", Type(output, Assert.Single(Kids(output, reference))));
     }
 
+    // The structure called an added link an ordinary annotation, which PDF/UA refuses.
+    [Theory]
+    [InlineData(Tagging.Ua1)]
+    [InlineData(Tagging.Ua2)]
+    public void ALinkAddedToATaggedDocumentKeepsItsPdfUaChecks(Tagging tagging)
+    {
+        PdfDocument source = PdfDocument.Open(Tagged(tagging));
+
+        byte[] output = new KillerPdf.Engine.Editing.PdfIncrementalAnnotationEditor(source)
+            .AddPageLink(0, 60, 600, 100, 20, 1, contents: "Go to the second page").Build();
+
+        Assert.Empty(PdfUaValidator.Validate(PdfDocument.Open(output)).Failures);
+    }
+
     [Fact]
     public void ATitleTheContentsFontCannotDrawIsStillReadAloud()
     {
