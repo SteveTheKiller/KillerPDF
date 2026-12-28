@@ -294,7 +294,7 @@ public sealed class DocumentTabLayoutTests
     {
         string source = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "Controls", "Viewer", "PdfViewer.Tabs.cs"))
             .Replace("\r\n", "\n", StringComparison.Ordinal);
-        int start = source.IndexOf("private void RemoveClosedTab(DocumentSession s)", StringComparison.Ordinal);   // from here to where the open tab's own path begins
+        int start = source.IndexOf("private void RemoveClosedTab(DocumentSession s,", StringComparison.Ordinal);   // from here to where the open tab's own path begins
         int focus = source.IndexOf("Host?.FocusViewer(this);", start, StringComparison.Ordinal);
         Assert.True(start >= 0 && focus > start);
         string inactiveClose = source[start..focus];

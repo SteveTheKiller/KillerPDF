@@ -1248,6 +1248,11 @@ Desteklenen bir boyuta ölçeklensin mi? Sayfaların görünümü ve oranları k
     <sys:String x:Key="Str_Btn_Open">Aç</sys:String>
     <sys:String x:Key="Str_Btn_Select">Klasör seç</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Değiştir</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">"{0}" diskte değişti.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Burada kaydedilmemiş değişiklikleriniz var. Dosyayı yeniden yüklerseniz kaybolurlar.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Yeniden Yükle</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Değişikliklerimi Koru</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} diskten yeniden yüklendi.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Kaydet</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Kaydetme</sys:String>
     <sys:String x:Key="Str_Col_Modified">değiştirilme</sys:String>

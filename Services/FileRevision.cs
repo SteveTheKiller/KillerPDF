@@ -52,6 +52,15 @@ namespace KillerPDF.Services
             return SameContent(approved, current.Value) || (current.Value.Sha256 is null && current == approved);
         }
 
+        /// <summary>
+        /// True when <paramref name="path"/> holds another version than the one read. A file that is gone, or that
+        /// another program is still writing, can't say what it holds, so it doesn't count as another version yet.
+        /// </summary>
+        internal static bool IsAnotherVersion(FileRevision? read, string path) =>
+            read is not null && Capture(path) is { Sha256: not null } current
+            && (read.Value.Sha256 is not null ? !SameContent(read, current)
+                : (read.Value.Length, read.Value.LastWriteUtc) != (current.Length, current.LastWriteUtc));
+
         private static bool SameContent(FileRevision? baseline, FileRevision current) =>
             current.Sha256 is not null && current.Sha256 == baseline?.Sha256;
     }

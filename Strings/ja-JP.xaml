@@ -1291,6 +1291,11 @@ Windows の設定 - 既定のアプリ を開きます。</sys:String>
     <sys:String x:Key="Str_Btn_Open">開く</sys:String>
     <sys:String x:Key="Str_Btn_Select">フォルダーを選択</sys:String>
     <sys:String x:Key="Str_Btn_Replace">置き換え</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">「{0}」がディスク上で変更されました。</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">ここには保存されていない変更があります。ファイルを再読み込みすると失われます。</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">再読み込み</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">自分の変更を残す</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} をディスクから再読み込みしました。</sys:String>
     <sys:String x:Key="Str_Btn_Save">保存</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">保存しない</sys:String>
     <sys:String x:Key="Str_Col_Modified">更新日</sys:String>

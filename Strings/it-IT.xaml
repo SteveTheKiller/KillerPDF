@@ -1313,6 +1313,11 @@ Vuoi ridimensionare la pagina a una dimensione supportata? La pagina manterrà i
     <sys:String x:Key="Str_Btn_Open">Apri</sys:String>
     <sys:String x:Key="Str_Btn_Select">Seleziona cartella</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Sostituisci</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">"{0}" è cambiato sul disco.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Qui hai modifiche non salvate. Se ricarichi il file, andranno perse.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Ricarica</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Mantieni le mie modifiche</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} ricaricato dal disco.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Salva</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Non salvare</sys:String>
     <sys:String x:Key="Str_Col_Modified">data modifica</sys:String>

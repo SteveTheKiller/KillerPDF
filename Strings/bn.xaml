@@ -1248,6 +1248,11 @@ Windows সেটিংস - ডিফল্ট অ্যাপ খুলবে�
     <sys:String x:Key="Str_Btn_Open">খুলুন</sys:String>
     <sys:String x:Key="Str_Btn_Select">ফোল্ডার নির্বাচন করুন</sys:String>
     <sys:String x:Key="Str_Btn_Replace">পরিবর্তন</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">"{0}" ডিস্কে পরিবর্তিত হয়েছে।</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">এখানে আপনার অসংরক্ষিত পরিবর্তন রয়েছে। ফাইলটি পুনরায় লোড করলে সেগুলো হারিয়ে যাবে।</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">পুনরায় লোড</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">আমার পরিবর্তন রাখুন</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} ডিস্ক থেকে পুনরায় লোড করা হয়েছে।</sys:String>
     <sys:String x:Key="Str_Btn_Save">সংরক্ষণ</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">সংরক্ষণ করবেন না</sys:String>
     <sys:String x:Key="Str_Col_Modified">পরিবর্তিত</sys:String>

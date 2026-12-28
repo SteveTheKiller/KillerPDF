@@ -283,6 +283,14 @@ namespace KillerPDF.Controls
             out ViewMode view, out int page, out double scrollH, out double scrollV, out double? trueZoom)
             => TryGetDocState(path, out fit, out zoom, out view, out page, out scrollH, out scrollV, out trueZoom);
 
+        /// <summary>Where the version this tab replaces was left, once.</summary>
+        internal KeptView? TakeKeptViewExt()
+        {
+            KeptView? kept = _active?.KeptView;
+            _active?.KeptView = null;
+            return kept;
+        }
+
         // ── Strip and render ─────────────────────────────────────────────────────────────────
         internal void InitTabStripExt() => InitTabStrip();
         internal void RebuildTabStripExt() => RebuildTabStrip();

@@ -1328,6 +1328,11 @@ Scale them to a supported size? The pages keep their look and proportions.</sys:
     <sys:String x:Key="Str_Btn_Open">Open</sys:String>
     <sys:String x:Key="Str_Btn_Select">Select folder</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Replace</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">"{0}" changed on disk.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">You have unsaved changes here. Reloading the file drops them.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Reload</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Keep My Changes</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">Reloaded {0} from disk.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Save</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Don't Save</sys:String>
     <sys:String x:Key="Str_Col_Modified">modified</sys:String>

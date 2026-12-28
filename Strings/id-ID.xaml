@@ -1292,6 +1292,11 @@ Skalakan ke ukuran yang didukung? Halaman tetap mempertahankan tampilan dan prop
     <sys:String x:Key="Str_Btn_Open">Buka</sys:String>
     <sys:String x:Key="Str_Btn_Select">Pilih folder</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Ganti</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">"{0}" berubah di disk.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Anda memiliki perubahan yang belum disimpan di sini. Memuat ulang file akan menghilangkannya.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Muat Ulang</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Pertahankan Perubahan Saya</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} dimuat ulang dari disk.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Simpan</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Jangan Simpan</sys:String>
     <sys:String x:Key="Str_Col_Modified">diubah</sys:String>

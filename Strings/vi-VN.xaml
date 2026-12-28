@@ -1291,6 +1291,11 @@ Thu phóng chúng về kích thước được hỗ trợ? Các trang vẫn gi�
     <sys:String x:Key="Str_Btn_Open">Mở</sys:String>
     <sys:String x:Key="Str_Btn_Select">Chọn thư mục</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Thay thế</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">"{0}" đã thay đổi trên đĩa.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Bạn có các thay đổi chưa lưu ở đây. Tải lại tệp sẽ làm mất chúng.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Tải lại</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Giữ thay đổi của tôi</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">Đã tải lại {0} từ đĩa.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Lưu</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Không lưu</sys:String>
     <sys:String x:Key="Str_Col_Modified">đã sửa đổi</sys:String>

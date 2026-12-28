@@ -1289,6 +1289,11 @@ Megnyílik a Windows Beállítások - Alapértelmezett alkalmazások.</sys:Strin
     <sys:String x:Key="Str_Btn_Open">Megnyitás</sys:String>
     <sys:String x:Key="Str_Btn_Select">Válasszon mappát</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Csere</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">A(z) „{0}” megváltozott a lemezen.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Itt nem mentett módosításai vannak. A fájl újratöltésével elvesznek.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Újratöltés</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Módosításaim megtartása</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">A(z) {0} újratöltve a lemezről.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Mentés</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Nincs mentés</sys:String>
     <sys:String x:Key="Str_Col_Modified">módosítva</sys:String>

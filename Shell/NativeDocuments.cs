@@ -141,7 +141,7 @@ public partial class MainWindow
         App.AddRecentFile(path);
         _publishedFile = null;
         _completeDocumentSource = null;
-        _loadedRevision = null;
+        _loadedRevision = _revisionsBeforeReading.Remove(path, out FileRevision? beforeReading) ? beforeReading : null;
         _suggestedName = null;
         FileNameLabel.Text = Path.GetFileName(path);
         _openedFromProtected = false;
@@ -162,7 +162,13 @@ public partial class MainWindow
         AcceptSavedCheckpoint();
         _viewMode = Enum.TryParse<ViewMode>(App.GetSetting("ViewMode"), out var preferredView)
             ? preferredView : ViewMode.Continuous;
-        BootstrapDocumentView(0, autoFit: true);
+        if (ActiveViewer.TakeKeptViewExt() is { } kept)
+        {
+            (_fitMode, _zoomLevel, _viewMode) = (kept.Fit, kept.Zoom, kept.View);
+            BootstrapDocumentView(Math.Clamp(kept.Page, 0, ActiveViewer.ReadPageCountExt - 1), autoFit: false, restoreFitMode: true,
+                restoreHorizontalOffset: kept.ScrollH, restoreVerticalOffset: kept.ScrollV, restoreTrueZoom: kept.TrueZoom);
+        }
+        else BootstrapDocumentView(0, autoFit: true);
         // A book still being paginated reports its pages so far as "340+"; FollowNativePagination corrects the count.
         string status = OpenedStatus(Path.GetFileName(path), opened);
         if (ActiveViewer.ProofPreferenceNoticeKeyExt is { } notice) status += " " + Loc(notice);

@@ -1276,6 +1276,11 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_Btn_Open">Öffnen</sys:String>
     <sys:String x:Key="Str_Btn_Select">Auswählen</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Ersetzen</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">„{0}“ wurde auf dem Datenträger geändert.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Sie haben hier ungespeicherte Änderungen. Beim Neuladen der Datei gehen sie verloren.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Neu laden</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Meine Änderungen behalten</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} wurde vom Datenträger neu geladen.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Speichern</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Nicht speichern</sys:String>
     <sys:String x:Key="Str_Col_Modified">geändert</sys:String>

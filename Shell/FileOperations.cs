@@ -43,6 +43,9 @@ namespace KillerPDF.Shell
         {
             // Recent gets the file once it has opened (FinishOpenFile, AdoptNativeDocument), so a
             // failed, refused or canceled open does not land there.
+            // Taken before anything is read. A file that changes while it opens then counts as changed, and a save asks,
+            // instead of the new version counting as the one on screen.
+            _revisionsBeforeReading[path] = Services.FileRevision.Capture(path);
             if (System.IO.Path.GetExtension(path).ToLowerInvariant() is ".djvu" or ".djv" or ".epub")
             {
                 OpenNativeFile(path);
@@ -56,9 +59,6 @@ namespace KillerPDF.Shell
             // Copy such files to a local temp via File.ReadAllBytes (which reads to EOF) and open
             // from there. `path` stays the user's real path for display and Save.
             string srcPath = path;
-            // Taken before anything is read. A file that changes while it opens then counts as changed, and a save asks,
-            // instead of the new version counting as the one on screen.
-            _revisionsBeforeReading[path] = Services.FileRevision.Capture(path);
             if (PdfImport.IsNetworkPath(path))
             {
                 try
@@ -318,7 +318,13 @@ namespace KillerPDF.Shell
                 ? preferredView : ViewMode.Continuous;
             FitMode? preferredFit = Enum.TryParse<FitMode>(App.GetSetting("DefaultFitMode"), out var savedFit)
                 && savedFit != FitMode.None ? savedFit : null;
-            if (TryGetDocState(displayPath, out var sfit, out var szoom, out var savedView, out var spage,
+            if (ActiveViewer.TakeKeptViewExt() is { } kept)   // a newer version of a file that was open
+            {
+                (_fitMode, _zoomLevel, _viewMode) = (kept.Fit, kept.Zoom, kept.View);
+                BootstrapDocumentView(Math.Clamp(kept.Page, 0, pageCount - 1), autoFit: false, restoreFitMode: true,
+                    restoreHorizontalOffset: kept.ScrollH, restoreVerticalOffset: kept.ScrollV, restoreTrueZoom: kept.TrueZoom);
+            }
+            else if (TryGetDocState(displayPath, out var sfit, out var szoom, out var savedView, out var spage,
                 out var scrollH, out var scrollV, out var trueZoom))
             {
                 _fitMode   = sfit;

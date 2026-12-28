@@ -1313,6 +1313,11 @@ Dimensioná-la para um tamanho aceito? A página mantém a aparência e as propo
     <sys:String x:Key="Str_Btn_Open">Abrir</sys:String>
     <sys:String x:Key="Str_Btn_Select">Selecionar pasta</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Substituir</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">“{0}” foi alterado no disco.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Você tem alterações não salvas aqui. Recarregar o arquivo as descarta.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Recarregar</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Manter minhas alterações</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} recarregado do disco.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Salvar</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Não salvar</sys:String>
     <sys:String x:Key="Str_Col_Modified">modificado</sys:String>

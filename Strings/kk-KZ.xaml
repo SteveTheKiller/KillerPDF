@@ -1151,6 +1151,11 @@ Windows параметрлері - Әдепкі қолданбалар ашыл�
     <sys:String x:Key="Str_Btn_Open">Ашу</sys:String>
     <sys:String x:Key="Str_Btn_Select">Қалтаны таңдау</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Ауыстыру</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">"{0}" дискіде өзгерді.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Мұнда сақталмаған өзгерістеріңіз бар. Файлды қайта жүктесеңіз, олар жоғалады.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Қайта жүктеу</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Өзгерістерімді қалдыру</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} дискіден қайта жүктелді.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Сақтау</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Сақтамау</sys:String>
     <sys:String x:Key="Str_Col_Modified">өзгертілген</sys:String>

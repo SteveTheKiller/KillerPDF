@@ -68,7 +68,8 @@ namespace KillerPDF.Controls
             public double? PreGridTrueZoom;
             public EditTool Tool = EditTool.Select;   // active editing tool, remembered per document
             public int PageIndex;
-            public int? LaunchPage;                    // #555: page a launch asked for, counted from 1, until the first layout shows it
+            public KeptView? KeptView;                 // where the version this tab replaces was left, until this one is up
+            public int? LaunchPage;                   // #555: page a launch asked for, counted from 1, until the first layout shows it
             public bool IsDirty;
             public bool CopyHoldsEdits;                // #499: a copy saved under a new name has every change made here so far
             public bool AsksBeforeClosing => IsDirty && !CopyHoldsEdits;
@@ -940,6 +941,12 @@ namespace KillerPDF.Controls
             if (_active != null) CaptureSessionState(_active);   // keep dirty / path current for the check
 
             var existing = FindOpenSession(path);
+            if (existing is { HasReadDocument: true } && Services.FileRevision.IsAnotherVersion(existing.LoadedRevision, path))
+            {
+                if (!existing.IsDirty || AsksToReload(existing)) return Reload(existing, path, page);
+                SwitchToTab(existing);
+                return new Services.TabOpen(false, _asyncOpenPending, System.Threading.Tasks.Task.FromResult(true));
+            }
             if (existing != null && !existing.IsDirty)
             {
                 if (!ReferenceEquals(existing, _active)) existing.LaunchPage = page;
@@ -954,8 +961,56 @@ namespace KillerPDF.Controls
                     existing.OpenCompletion?.Task ?? System.Threading.Tasks.Task.FromResult(existing.HasReadDocument));
             }
 
-            var target = BeginTabLoad(out var prev, out bool createdNew);
+            return LoadInNewTab(path, initialProof, page, keptView: null, out _);
+        }
+
+        /// <summary>Where somebody was in a document, for the newer version of its file that takes its tab.</summary>
+        internal sealed record KeptView(FitMode Fit, double Zoom, double? TrueZoom, ViewMode View, int Page, double ScrollH, double ScrollV);
+
+        // Keeping the changes is what Enter, Esc and closing the question answer.
+        private bool AsksToReload(DocumentSession s) => KillerDialog.ShowChoices(Host!.Window,
+            string.Format(Loc("Str_ChangedOnDisk"), System.IO.Path.GetFileName(s.OriginalFile)) + "\n\n" + Loc("Str_ReloadDropsChanges"),
+            [Loc("Str_Btn_KeepChanges"), Loc("Str_Btn_Reload")]) == 1;
+
+        // The new version opens beside the old one and takes its place once it is up. One that can't be opened, or whose
+        // password isn't given, leaves the old one as it was.
+        private Services.TabOpen Reload(DocumentSession old, string path, int? page = null)
+        {
+            // Read before the switch: a tab coming forward is at the top of its first page until it has been laid out.
+            bool inFront = ReferenceEquals(old, _active);
+            if (inFront) CaptureSessionState(old);
+            var view = new KeptView(old.Fit, old.ZoomLevel, inFront ? PersistableTrueZoomExt : null, old.View, old.PageIndex, old.ScrollH, old.ScrollV);
+            SwitchToTab(old);
+            var opened = LoadInNewTab(path, null, page, view, out DocumentSession target);
+            if (opened.TabLoading) _ = TakePlaceWhenLoaded();
+            else if (target.HasReadDocument && _sessions.Contains(target)) TakePlaceOf(old, target);
+            return opened;
+
+            async System.Threading.Tasks.Task TakePlaceWhenLoaded()
+            {
+                if (await opened.Completion! && _sessions.Contains(target)) TakePlaceOf(old, target);
+            }
+        }
+
+        private void TakePlaceOf(DocumentSession old, DocumentSession target)
+        {
+            if (_sessions.IndexOf(old) is >= 0 and int at)
+            {
+                _sessions.Move(_sessions.IndexOf(target), at);
+                _leaving.Add(old);
+                RemoveClosedTab(old, comesBack: false);
+            }
+            RebuildTabStrip();
+            if (ReferenceEquals(_active, target))
+                SetStatus(string.Format(Loc("Str_St_Reloaded"), System.IO.Path.GetFileName(target.OriginalFile)));
+        }
+
+        private Services.TabOpen LoadInNewTab(string path, KillerPdf.Engine.ColorManagement.PdfDocumentProofSettings? initialProof,
+            int? page, KeptView? keptView, out DocumentSession target)
+        {
+            target = BeginTabLoad(out var prev, out bool createdNew);
             target.LaunchPage = page;
+            target.KeptView = keptView;
             if (initialProof is not null)
             {
                 target.ProofView.Document.Proof = initialProof;
@@ -1150,7 +1205,7 @@ namespace KillerPDF.Controls
         internal void FinishClosingTabsExt() => FinishClosingTabs();
 
         // Runs when the fade is over, so it looks at the tabs again. A tab somebody went back to meanwhile stays.
-        private void RemoveClosedTab(DocumentSession s)
+        private void RemoveClosedTab(DocumentSession s, bool comesBack = true)
         {
             if (!_leaving.Remove(s) || !_sessions.Contains(s) || ReferenceEquals(s, _active)) return;
 
@@ -1160,8 +1215,11 @@ namespace KillerPDF.Controls
             s.NativeDoc?.Close();
             s.NativeDoc = null;
             _sessions.Remove(s);
-            App.ForgetClosedWindowFile(s.OriginalFile);
-            Services.ClosedTabs.Remember(s.OriginalFile ?? s.DeferredPath);
+            if (comesBack)
+            {
+                App.ForgetClosedWindowFile(s.OriginalFile);
+                Services.ClosedTabs.Remember(s.OriginalFile ?? s.DeferredPath);
+            }
             _renderLru.Remove(s);    // don't pin a closed tab's render cache in the LRU list
             s.RenderCache.Clear();
             s.RenderCacheSize.Clear();

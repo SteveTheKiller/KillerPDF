@@ -1302,6 +1302,11 @@ KillerPDF دو نسخه نصب‌شده ایجاد نمی‌کند.</sys:String>
     <sys:String x:Key="Str_Btn_Open">باز کردن</sys:String>
     <sys:String x:Key="Str_Btn_Select">انتخاب پوشه</sys:String>
     <sys:String x:Key="Str_Btn_Replace">جایگزینی</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">«{0}» روی دیسک تغییر کرده است.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">اینجا تغییرات ذخیره‌نشده دارید. با بارگذاری مجدد فایل از دست می‌روند.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">بارگذاری مجدد</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">نگه‌داشتن تغییرات من</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} از دیسک دوباره بارگذاری شد.</sys:String>
     <sys:String x:Key="Str_Btn_Save">ذخیره</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">ذخیره نکن</sys:String>
     <sys:String x:Key="Str_Col_Modified">تاریخ تغییر</sys:String>

@@ -1314,6 +1314,11 @@ Vill du skala den till en storlek som stöds? Sidan behåller sitt utseende och 
     <sys:String x:Key="Str_Btn_Open">Öppna</sys:String>
     <sys:String x:Key="Str_Btn_Select">Välj mapp</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Ersätt</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">"{0}" har ändrats på disken.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Du har osparade ändringar här. De försvinner om filen läses in igen.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Läs in igen</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Behåll mina ändringar</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">Läste in {0} från disken igen.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Spara</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Spara inte</sys:String>
     <sys:String x:Key="Str_Col_Modified">ändrad</sys:String>

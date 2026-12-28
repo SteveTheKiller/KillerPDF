@@ -1302,6 +1302,11 @@ KillerPDF לא ייצור שני עותקים מותקנים.</sys:String>
     <sys:String x:Key="Str_Btn_Open">פתיחה</sys:String>
     <sys:String x:Key="Str_Btn_Select">בחירת תיקייה</sys:String>
     <sys:String x:Key="Str_Btn_Replace">החלפה</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">"{0}" השתנה בדיסק.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">יש לך כאן שינויים שלא נשמרו. טעינה מחדש של הקובץ תמחק אותם.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">טעינה מחדש</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">שמירה על השינויים שלי</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} נטען מחדש מהדיסק.</sys:String>
     <sys:String x:Key="Str_Btn_Save">שמירה</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">לא לשמור</sys:String>
     <sys:String x:Key="Str_Col_Modified">תאריך שינוי</sys:String>

@@ -1253,6 +1253,11 @@ Změnit jejich velikost na podporovanou? Stránky si zachovají vzhled i proporc
     <sys:String x:Key="Str_Btn_Open">Otevřít</sys:String>
     <sys:String x:Key="Str_Btn_Select">Vybrat složku</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Nahradit</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">Soubor „{0}“ se na disku změnil.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Máte zde neuložené změny. Novým načtením souboru o ně přijdete.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Znovu načíst</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Ponechat mé změny</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">Soubor {0} byl znovu načten z disku.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Uložit</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Neukládat</sys:String>
     <sys:String x:Key="Str_Col_Modified">změněno</sys:String>

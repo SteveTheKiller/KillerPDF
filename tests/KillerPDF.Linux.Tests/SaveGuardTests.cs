@@ -73,9 +73,9 @@ namespace KillerPDF.Linux.Tests
             Assert.Empty(Answering(window, () => window.Drive("save", ""), _ => PhysicalKey.Escape));
         });
 
-        /// <summary>Runs something and answers every question it asks, by a key or, for null, by the accent button. Returns
-        /// what the questions said.</summary>
-        private static List<string> Answering(MainWindow window, Action run, Func<int, PhysicalKey?> answer)
+        /// <summary>Runs something and answers every question it asks, by a key or, for null, by its button named
+        /// <paramref name="button"/>. Returns what the questions said.</summary>
+        internal static List<string> Answering(MainWindow window, Action run, Func<int, PhysicalKey?> answer, string button = "Str_Btn_Replace")
         {
             List<string> asked = [];
             var seen = new Dictionary<Window, int>();
@@ -95,8 +95,8 @@ namespace KillerPDF.Linux.Tests
                 if (key is { } pressed) question.KeyPressQwerty(pressed, RawInputModifiers.None);
                 else
                 {
-                    string replace = (string)Avalonia.Application.Current!.FindResource("Str_Btn_Replace")!;
-                    question.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == replace)
+                    string label = (string)Avalonia.Application.Current!.FindResource(button)!;
+                    question.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == label)
                         .RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
                 }
             });
@@ -106,19 +106,19 @@ namespace KillerPDF.Linux.Tests
             return asked;
         }
 
-        private static byte[] Pdf(int pages, double width)
+        internal static byte[] Pdf(int pages, double width)
         {
             var builder = new PdfDocumentBuilder();
             for (int i = 0; i < pages; i++) builder.AddBlankPage(width, 792);
             return builder.Build();
         }
 
-        private static void With(string name, double width, Action<MainWindow, PdfViewer, string> check) => Run(() =>
+        internal static void With(string name, double width, Action<MainWindow, PdfViewer, string> check, int pages = 2) => Run(() =>
         {
             // Closing with a tab open would ask about it, and nobody is here to answer.
             App.SetSetting("RememberChoiceLocked", "1");
             string path = Path.Combine(Folder, "guard-" + name + ".pdf");
-            File.WriteAllBytes(path, Pdf(2, width));
+            File.WriteAllBytes(path, Pdf(pages, width));
             var window = new MainWindow([path]);
             window.Show();
             Wait(2000);

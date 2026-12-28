@@ -1302,6 +1302,11 @@ KillerPDF دو انسٹال شدہ نقلیں نہیں بنائے گا۔</sys:St
     <sys:String x:Key="Str_Btn_Open">کھولیں</sys:String>
     <sys:String x:Key="Str_Btn_Select">فولڈر منتخب کریں</sys:String>
     <sys:String x:Key="Str_Btn_Replace">تبدیل کریں</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">"{0}" ڈسک پر تبدیل ہو گئی۔</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">یہاں آپ کی غیر محفوظ تبدیلیاں ہیں۔ فائل دوبارہ لوڈ کرنے سے وہ ضائع ہو جائیں گی۔</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">دوبارہ لوڈ کریں</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">میری تبدیلیاں رکھیں</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} ڈسک سے دوبارہ لوڈ ہو گئی۔</sys:String>
     <sys:String x:Key="Str_Btn_Save">محفوظ کریں</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">محفوظ نہ کریں</sys:String>
     <sys:String x:Key="Str_Col_Modified">ترمیم کی تاریخ</sys:String>

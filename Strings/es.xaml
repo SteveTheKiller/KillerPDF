@@ -1270,6 +1270,11 @@ Abre Configuración de Windows - Aplicaciones predeterminadas.</sys:String>
     <sys:String x:Key="Str_Btn_Open">Abrir</sys:String>
     <sys:String x:Key="Str_Btn_Select">Seleccionar</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Reemplazar</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">«{0}» cambió en el disco.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Aquí tiene cambios sin guardar. Si recarga el archivo, se pierden.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Recargar</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Conservar mis cambios</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} se recargó desde el disco.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Guardar</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">No guardar</sys:String>
     <sys:String x:Key="Str_Col_Modified">modificado</sys:String>

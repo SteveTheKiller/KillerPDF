@@ -1292,6 +1292,11 @@ KillerPDF दो इंस्टॉल की गई प्रतियाँ �
     <sys:String x:Key="Str_Btn_Open">खोलें</sys:String>
     <sys:String x:Key="Str_Btn_Select">फ़ोल्डर चुनें</sys:String>
     <sys:String x:Key="Str_Btn_Replace">बदलें</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">"{0}" डिस्क पर बदल गई।</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">यहाँ आपके असहेजे बदलाव हैं। फ़ाइल को फिर लोड करने पर वे खो जाएँगे।</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">फिर लोड करें</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">मेरे बदलाव रखें</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} डिस्क से फिर से लोड की गई।</sys:String>
     <sys:String x:Key="Str_Btn_Save">सहेजें</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">न सहेजें</sys:String>
     <sys:String x:Key="Str_Col_Modified">संशोधित</sys:String>

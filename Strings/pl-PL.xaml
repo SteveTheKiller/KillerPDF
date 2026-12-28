@@ -1260,6 +1260,11 @@ Przeskalować je do obsługiwanego rozmiaru? Strony zachowują swój wygląd i p
     <sys:String x:Key="Str_Btn_Open">Otwórz</sys:String>
     <sys:String x:Key="Str_Btn_Select">Wybierz folder</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Zamień</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">Plik "{0}" zmienił się na dysku.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Masz tu niezapisane zmiany. Ponowne wczytanie pliku je usunie.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Wczytaj ponownie</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Zachowaj moje zmiany</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">Ponownie wczytano {0} z dysku.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Zapisz</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Nie zapisuj</sys:String>
     <sys:String x:Key="Str_Col_Modified">zmodyfikowany</sys:String>

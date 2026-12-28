@@ -1318,6 +1318,11 @@ KillerPDF не будет создавать две установленные �
     <sys:String x:Key="Str_Btn_Open">Открыть</sys:String>
     <sys:String x:Key="Str_Btn_Select">Выбрать папку</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Заменить</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">Файл "{0}" изменился на диске.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Здесь есть несохраненные изменения. Если загрузить файл заново, они пропадут.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Загрузить заново</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Оставить мои изменения</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">Файл {0} загружен заново с диска.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Сохранить</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Не сохранять</sys:String>
     <sys:String x:Key="Str_Col_Modified">изменено</sys:String>

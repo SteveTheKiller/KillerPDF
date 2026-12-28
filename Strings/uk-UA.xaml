@@ -1291,6 +1291,11 @@ KillerPDF не створюватиме двох установлених коп
     <sys:String x:Key="Str_Btn_Open">Відкрити</sys:String>
     <sys:String x:Key="Str_Btn_Select">Вибрати папку</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Замінити</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">Файл «{0}» змінився на диску.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Тут є незбережені зміни. Якщо завантажити файл знову, вони зникнуть.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Завантажити знову</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Залишити мої зміни</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">Файл {0} завантажено знову з диска.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Зберегти</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Не зберігати</sys:String>
     <sys:String x:Key="Str_Col_Modified">змінено</sys:String>

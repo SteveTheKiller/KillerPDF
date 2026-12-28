@@ -1313,6 +1313,11 @@ Vil du skalere den til en støttet størrelse? Siden beholder utseende og propor
     <sys:String x:Key="Str_Btn_Open">Åpne</sys:String>
     <sys:String x:Key="Str_Btn_Select">Velg mappe</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Erstatt</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">«{0}» ble endret på disken.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Du har ulagrede endringer her. De går tapt hvis filen lastes inn på nytt.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Last inn på nytt</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Behold endringene mine</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} ble lastet inn på nytt fra disken.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Lagre</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Ikke lagre</sys:String>
     <sys:String x:Key="Str_Col_Modified">endret</sys:String>

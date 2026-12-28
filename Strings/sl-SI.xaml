@@ -1197,6 +1197,11 @@ Ti deli bodo manjkali, ko bodo strani pretvorjene v slike.</sys:String>
     <sys:String x:Key="Str_Btn_Open">Odpri</sys:String>
     <sys:String x:Key="Str_Btn_Select">Izberi mapo</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Zamenjaj</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">Datoteka »{0}« se je na disku spremenila.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Tukaj imate neshranjene spremembe. Če datoteko znova naložite, bodo izgubljene.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Znova naloži</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Obdrži moje spremembe</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">Datoteka {0} je bila znova naložena z diska.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Shrani</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Ne shrani</sys:String>
     <sys:String x:Key="Str_Col_Modified">spremenjeno</sys:String>

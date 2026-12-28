@@ -1313,6 +1313,11 @@ La redimensionner à une taille prise en charge ? La page conserve son apparence
     <sys:String x:Key="Str_Btn_Open">Ouvrir</sys:String>
     <sys:String x:Key="Str_Btn_Select">Sélectionner un dossier</sys:String>
     <sys:String x:Key="Str_Btn_Replace">Remplacer</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">« {0} » a été modifié sur le disque.</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">Vous avez ici des modifications non enregistrées. Recharger le fichier les supprime.</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">Recharger</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">Garder mes modifications</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">{0} rechargé depuis le disque.</sys:String>
     <sys:String x:Key="Str_Btn_Save">Enregistrer</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">Ne pas enregistrer</sys:String>
     <sys:String x:Key="Str_Col_Modified">modifié</sys:String>

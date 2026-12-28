@@ -1250,6 +1250,11 @@ KillerPDF 不會建立兩個已安裝的複本。</sys:String>
     <sys:String x:Key="Str_Btn_Open">開啟</sys:String>
     <sys:String x:Key="Str_Btn_Select">選擇資料夾</sys:String>
     <sys:String x:Key="Str_Btn_Replace">取代</sys:String>
+    <sys:String x:Key="Str_ChangedOnDisk">「{0}」在磁碟上已被變更。</sys:String>
+    <sys:String x:Key="Str_ReloadDropsChanges">您在這裡有未儲存的變更。重新載入檔案會遺失這些變更。</sys:String>
+    <sys:String x:Key="Str_Btn_Reload">重新載入</sys:String>
+    <sys:String x:Key="Str_Btn_KeepChanges">保留我的變更</sys:String>
+    <sys:String x:Key="Str_St_Reloaded">已從磁碟重新載入 {0}。</sys:String>
     <sys:String x:Key="Str_Btn_Save">儲存</sys:String>
     <sys:String x:Key="Str_Btn_DontSave">不儲存</sys:String>
     <sys:String x:Key="Str_Col_Modified">修改時間</sys:String>
