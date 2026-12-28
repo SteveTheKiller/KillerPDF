@@ -209,32 +209,49 @@ namespace KillerFamily.Windowing
         {
             if (dialog.Fitting || dialog.OwnSize || dialog.Wanted <= 1 || !dialog.FollowsItsContent) return;
             double best = Best(dialog);
-            if (Math.Abs(best - dialog.Scale) > .002) Draw(dialog, best);
+            if (Math.Abs(best - dialog.Scale) <= .002) return;
+            Draw(dialog, best);
+#if !NET48 && !WINDOWS
+            bool opening = !dialog.Window.IsLoaded && dialog.Window.WindowStartupLocation != WindowStartupLocation.Manual;
+            dialog.Window.Dispatcher.BeginInvoke(new Action(() => Again(dialog, opening)));
+#endif
         }
+
+#if !NET48 && !WINDOWS
+        /// <summary>On Linux a window keeps the width it had when its layout began, whatever is set meanwhile. So it is told again
+        /// afterwards, and one that was just put in the middle stays there.</summary>
+        private static void Again(Dialog dialog, bool opening)
+        {
+            Window window = dialog.Window;
+            if (!window.IsVisible) return;
+            double was = window.ClientSize.Width;
+            Draw(dialog, dialog.Scale);
+            double over = was - window.Width;
+            if (opening && Math.Abs(over) >= 1) window.Position = window.Position.WithX(window.Position.X + (int)Math.Round(over / 2 * window.DesktopScaling));
+        }
+#endif
 
         private static Size RoomFor(Window dialog)
             => WorkAreaFit.Room(dialog.Owner as Window ?? dialog) ?? new Size(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height);
 
-#if NET48 || WINDOWS
-        private static FrameworkElement Scalable(Window dialog, FrameworkElement content) => content;
-
-        private static bool CanMeasure(FrameworkElement content) => true;
-#else
-        /// <summary>On Linux text that is measured before it is in a window can stay black. The window's first layout, before it is
-        /// shown, looks at the dialog again.</summary>
-        private static bool CanMeasure(FrameworkElement content) => Avalonia.VisualTree.VisualExtensions.IsAttachedToVisualTree(content);
-
-
-        /// <summary>On Linux only a grid takes a scale, so any other content goes into one.</summary>
+        /// <summary>A margin isn't scaled with what is inside it, and a card draws its shadow there, so the window's content goes into
+        /// a grid that is scaled instead. On Linux only a grid takes a scale at all.</summary>
         private static FrameworkElement Scalable(Window dialog, FrameworkElement content)
         {
-            if (content is Grid || !ReferenceEquals(dialog.Content, content)) return content;
+            if ((content is Grid && content.Margin == default) || !ReferenceEquals(dialog.Content, content)) return content;
             var scaled = new Grid();
             dialog.Content = null;
             scaled.Children.Add(content);
             dialog.Content = scaled;
             return scaled;
         }
+
+#if NET48 || WINDOWS
+        private static bool CanMeasure(FrameworkElement content) => true;
+#else
+        /// <summary>On Linux text that is measured before it is in a window can stay black. The window's first layout, before it is
+        /// shown, looks at the dialog again.</summary>
+        private static bool CanMeasure(FrameworkElement content) => Avalonia.VisualTree.VisualExtensions.IsAttachedToVisualTree(content);
 #endif
     }
 }

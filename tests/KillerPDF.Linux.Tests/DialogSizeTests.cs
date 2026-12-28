@@ -70,6 +70,34 @@ namespace KillerPDF.Linux.Tests
             Assert.True(wrong.Count == 0, string.Join("\n", wrong));
         });
 
+        // Flatten is too tall for the screen at 250%, so it is drawn smaller once its size is known. It still opens in the middle.
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2.5)]
+        public void ADialogOpensInTheMiddleOfTheMainWindow(double size) => Run(() =>
+        {
+            App.SetSetting("RememberChoiceLocked", "1"); App.SetSetting("WhatsNewSeen", "99"); App.SetSetting("AppScale", "1");
+            var real = WorkAreaFit.Monitors;
+            WorkAreaFit.Monitors = _ => [new(new PixelRect(0, 0, 1920, 1080), new PixelRect(0, 0, 1920, 1040), 1)];
+            var main = new Shell.MainWindow(Array.Empty<string>()) { Width = 1700, Height = 1000 };
+            main.Show();
+            main.Position = new PixelPoint(100, 20);
+            main.ApplyAppScale(size);
+            Wait(1000);
+            var dialog = new FlattenOptionsDialog(main);
+            dialog.Show(main);
+            Wait(700);
+            double middle = main.Position.X + main.Bounds.Width / 2, at = dialog.Position.X + dialog.Bounds.Width / 2;
+            string facts = $"dialog at {dialog.Position}, {dialog.Bounds.Size}, drawn {DialogScale.Drawn(dialog)}; main at {main.Position}, {main.Bounds.Size}";
+            double bottom = dialog.Position.Y + dialog.Bounds.Height;
+            dialog.Close();
+            main.ApplyAppScale(1);
+            main.Close();
+            WorkAreaFit.Monitors = real;
+            Assert.True(Math.Abs(middle - at) <= 2, facts);
+            Assert.True(bottom <= 1080, facts);
+        });
+
         private static string Page()
         {
             string path = Path.Combine(Folder, "dialog size.pdf");
