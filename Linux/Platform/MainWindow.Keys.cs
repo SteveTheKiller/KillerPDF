@@ -120,7 +120,7 @@ public sealed partial class MainWindow
 
     private void ReleaseKey(Key key)
     {
-        ShowHeldLayer(key, down: false);
+        ShowHeldLayer(key);
         if (key == _heldArrow) _heldArrow = Key.None;
         if (key == Key.Space) foreach (var pane in Panes) pane.SyncPanCursorExt();
     }

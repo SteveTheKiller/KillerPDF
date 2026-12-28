@@ -118,7 +118,7 @@ public static class ShellExtensions
         {
             get => new(e, "pkey", handler =>
             {
-                void On(object? s, KeyEventArgs a) { Keyboard.Modifiers = a.KeyModifiers; handler(s!, a); }
+                void On(object? s, KeyEventArgs a) { Keyboard.Modifiers = HeldKeys.With(a); handler(s!, a); }
                 e.AddHandler(InputElement.KeyDownEvent, On, RoutingStrategies.Tunnel); return () => e.RemoveHandler(InputElement.KeyDownEvent, On);
             });
             set { }
@@ -249,7 +249,7 @@ public static class ShellExtensions
     extension(Rect rect) { public bool IsEmpty => rect.Width <= 0 && rect.Height <= 0; public static Rect Empty => default; public bool IntersectsWith(Rect other) => rect.Intersects(other); }
     extension(SelectionMode) { /// <summary>Plain click replaces, Ctrl adds, Shift ranges: what Avalonia calls Multiple.</summary>
         public static SelectionMode Extended => SelectionMode.Multiple; }
-    extension(KeyEventArgs e) { public KeyboardDevice KeyboardDevice => KeyboardDevice.With(e.KeyModifiers); }
+    extension(KeyEventArgs e) { public KeyboardDevice KeyboardDevice => KeyboardDevice.With(HeldKeys.With(e)); }
     [System.Runtime.CompilerServices.UnsafeAccessor(System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "_owner")]
     private static extern ref ItemsControl Owner(Avalonia.Controls.Generators.ItemContainerGenerator generator);
     public static Avalonia.Controls.Control? ContainerFromIndex(this Avalonia.Controls.Generators.ItemContainerGenerator generator, int index) => Owner(generator).ContainerFromIndex(index);
@@ -486,7 +486,7 @@ public class Window : Avalonia.Controls.Window
     {
         // Gray smoothing, as on Windows. Left to itself X11 colors the edges of the letters.
         Avalonia.Media.TextOptions.SetTextRenderingMode(this, TextRenderingMode.Antialias);
-        AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = e.KeyModifiers; OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = HeldKeys.With(e); OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
         PositionChanged += (_, _) => KeepNormalBounds();
         Opened += (_, _) => FitScreen();
     }

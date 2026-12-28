@@ -36,7 +36,7 @@ public sealed partial class MainWindow
             e.Handled = staysOn || ShortcutTogglePolicy.SuppressWhenDisabled(e.Key, typing);
             return null;
         }
-        ShowHeldLayer(e.Key, down: true);
+        ShowHeldLayer(e.Key);
         var (key, modifiers, system, swallow) = TranslateShortcut(e.Key, e.KeyModifiers, Key.None);
         if (key == Key.System) key = system;
         bool moved = key != e.Key || modifiers != e.KeyModifiers;
@@ -47,21 +47,10 @@ public sealed partial class MainWindow
         return new KeyEventArgs { RoutedEvent = e.RoutedEvent, Source = e.Source, Key = key, KeyModifiers = modifiers };
     }
 
-    /// <summary>The map shows the keys of the Ctrl, Shift and Alt being held. A modifier's own press does not count itself yet, and its
-    /// release still does.</summary>
-    private void ShowHeldLayer(Key key, bool down)
+    /// <summary>The map shows the keys of the Ctrl, Shift and Alt being held.</summary>
+    private void ShowHeldLayer(Key key)
     {
-        KeyModifiers own = key switch
-        {
-            Key.LeftCtrl or Key.RightCtrl => KeyModifiers.Control,
-            Key.LeftShift or Key.RightShift => KeyModifiers.Shift,
-            Key.LeftAlt or Key.RightAlt => KeyModifiers.Alt,
-            _ => KeyModifiers.None,
-        };
-        if (own == KeyModifiers.None) return;
-        var held = System.Windows.Input.Keyboard.Modifiers;
-        System.Windows.Input.Keyboard.Modifiers = down ? held | own : held & ~own;
-        KbSyncLayerFromModifiers();
+        if (key is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt) KbSyncLayerFromModifiers();
     }
 
     private void ToggleShortcutsCard()
