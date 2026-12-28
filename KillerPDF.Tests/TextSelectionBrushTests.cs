@@ -70,7 +70,9 @@ public sealed class TextSelectionBrushTests
     [Fact]
     public void UiKitFieldDimsWhenDisabled()
     {
-        string body = MethodBody(File.ReadAllText(Path.Combine(RepoRoot(), "Controls", "UiKit.cs")), "private static ControlTemplate FieldTemplate(");
+        string source = File.ReadAllText(Path.Combine(RepoRoot(), "Controls", "UiKit.cs"));
+        Assert.Contains("AddDisabledTrigger(", MethodBody(source, "private static ControlTemplate FieldTemplate("));
+        string body = MethodBody(source, "private static void AddDisabledTrigger(");
         Assert.Matches(new Regex(@"new Trigger\s*\{\s*Property\s*=\s*UIElement\.IsEnabledProperty,\s*Value\s*=\s*false\s*\}"), body);
         Assert.Matches(new Regex(@"new Setter\(UIElement\.OpacityProperty,\s*0\.4\)"), body);
     }

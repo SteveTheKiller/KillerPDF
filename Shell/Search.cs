@@ -116,7 +116,6 @@ namespace KillerPDF.Shell
                         Height = 24,
                         FontFamily = UiKit.UiFont,
                         FontSize = 13,
-                        SelectionBrush = AccentBrush(),
                         BorderThickness = new Thickness(1),
                         Padding = new Thickness(6, 1, 6, 1),
                         VerticalContentAlignment = VerticalAlignment.Center

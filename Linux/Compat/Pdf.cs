@@ -66,6 +66,9 @@ namespace KillerFamily.Compat
             Avalonia.Input.InputMethod.SetIsInputMethodEnabled(this, false);   // its list of characters would show the password
         }
         public string Password { get => Text ?? ""; set => Text = value; }
+        public Avalonia.Media.IBrush? SelectionTextBrush { get => SelectionForegroundBrush; set => SelectionForegroundBrush = value; }
+        /// <summary>Kept, not drawn: this box takes the app's own selection, whose strength is in its color.</summary>
+        public double SelectionOpacity { get; set; } = 0.4;
         public event EventHandler<RoutedEventArgs>? PasswordChanged;
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs e) { base.OnPropertyChanged(e); if (e.Property == TextProperty) PasswordChanged?.Invoke(this, new()); }
         protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new Hidden(this);

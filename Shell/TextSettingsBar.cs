@@ -50,6 +50,7 @@ namespace KillerPDF.Shell
             tb.FontWeight = _textBold ? FontWeights.Bold : FontWeights.Normal;
             tb.FontStyle = _textItalic ? FontStyles.Italic : FontStyles.Normal;
             tb.TextDecorations = BuildDecorations(_textUnderline, _textStrike);
+            Controls.InkSelection.Follow(tb);
             ApplyLetterSpacing(tb, tb.Text, CanvasLetterSpacing(tb.Tag is int page ? page : PageList.SelectedIndex));
             tb.TextChanged -= ActiveTextBox_TextChanged;
             tb.TextChanged += ActiveTextBox_TextChanged;

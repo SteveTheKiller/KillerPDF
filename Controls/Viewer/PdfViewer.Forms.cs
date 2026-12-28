@@ -522,6 +522,7 @@ namespace KillerPDF.Controls
                             VerticalContentAlignment = VerticalAlignment.Center,
                             ToolTip          = string.IsNullOrEmpty(f.Label) ? null : f.Label,
                         };
+                        InkSelection.Follow(pb);
                         if (f.MaxLen > 0) pb.MaxLength = f.MaxLen;
                         string passwordKey = f.FieldName;
                         pb.GotFocus  += (_, _) => { _selectedFormFieldName = passwordKey; pb.SetResourceReference(Control.BorderBrushProperty, "HeaderLineBrush"); };
@@ -565,6 +566,7 @@ namespace KillerPDF.Controls
                                 ? VerticalAlignment.Top : VerticalAlignment.Center,
                             ToolTip          = string.IsNullOrEmpty(f.Label) ? null : f.Label,
                         };
+                        if (!f.IsComb) InkSelection.Follow(tb);
                         // The look the saved field already has, for when no style is given here.
                         if (SavedFormTextStyle(f) is { } savedStyle) _formSavedTextStyles[f.FieldName] = savedStyle;
                         else _formSavedTextStyles.Remove(f.FieldName);

@@ -1367,7 +1367,7 @@
                                              Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource UiFont}"
                                              FontSize="10" VerticalAlignment="Center"
                                              IsReadOnly="{TemplateBinding IsReadOnly}" Visibility="Hidden"
-                                             Focusable="True" SelectionBrush="Transparent">
+                                             Focusable="True" SelectionBrush="Transparent" SelectionTextBrush="{DynamicResource TextBrush}">
                                         <TextBox.Template>
                                             <ControlTemplate TargetType="TextBox">
                                                 <Grid x:Name="InputRoot">

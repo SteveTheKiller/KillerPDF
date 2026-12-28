@@ -35,6 +35,24 @@ namespace KillerPDF.Linux.Tests
             Leave(window, viewer);
         });
 
+        // The theme's letters for selected words are near white in the dark themes, on the page's own white.
+        [Fact]
+        public void SelectedWordsOnThePageKeepItsInk() => Run(() =>
+        {
+            var (window, viewer) = Open("selected-words");
+            viewer.BeginTextEditAtPosition(OnCanvas(viewer, 80, 604), 0);
+            Wait(300);
+            var box = viewer.ActiveTextBoxRef!;
+            box.SelectAll();
+            Wait(200);
+            if (Environment.GetEnvironmentVariable("KP_LINUX_PNG_DIR") is { Length: > 0 } folder)
+                Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(window)!.Save(Path.Combine(folder, "selected-words.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            var letters = Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(box.SelectionForegroundBrush);
+            Assert.Equal(((Avalonia.Media.ISolidColorBrush)box.Foreground!).Color, letters.Color);
+            Assert.InRange(box.SelectionBrush!.Opacity, 0.2, 0.5);
+            Leave(window, viewer);
+        });
+
         [Fact]
         public void ReplaceAllLeavesALineUnderARedactionMarkAlone() => Run(() =>
         {

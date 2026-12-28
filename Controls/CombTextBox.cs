@@ -79,6 +79,7 @@ internal sealed class CombTextBox : Grid
         _selectionBrush = Editor.SelectionBrush ?? SystemColors.HighlightBrush;
         Editor.CaretBrush = Brushes.Transparent;
         Editor.SelectionOpacity = 0;
+        Editor.SelectionTextBrush = Brushes.Transparent;   // the cells draw the letters, selected ones too
         _caret.Fill = _caretBrush;
         _blink.Tick += (_, _) => _caret.Visibility =
             _caret.Visibility == Visibility.Visible ? Visibility.Hidden : Visibility.Visible;
