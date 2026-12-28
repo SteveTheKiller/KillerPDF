@@ -106,6 +106,8 @@ namespace KillerPDF.Shell
             if (scale == 1.0 || !_appScaleSmoothText)
             {
                 ScaleHost.ClearValue(TextOptions.TextFormattingModeProperty);
+                // WPF hands a visual only a stated value, so clearing alone would leave the letters gray at 100%.
+                TextOptions.SetTextRenderingMode(ScaleHost, default);
                 ScaleHost.ClearValue(TextOptions.TextRenderingModeProperty);
             }
             else
