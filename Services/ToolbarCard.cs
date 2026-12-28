@@ -25,6 +25,7 @@ internal static class ToolbarCard
         "formfield" => "\uE70F",
         "rotateleft" => "\uE7AD",   // the tile flips it, as the menus do
         "upsidedown" => "\uE895",   // the tile draws its own in the glyph's place, as the menus do
+        "fullscreen" => "\uE740",   // so does this one
         _ => glyph,
     };
 

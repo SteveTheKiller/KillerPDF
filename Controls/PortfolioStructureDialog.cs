@@ -202,7 +202,7 @@ internal sealed class PortfolioStructureDialog : Window
     // A row's remove icon drops the row from what Save writes, as its Remove check box did.
     private static Button RemoveIcon(Action remove)
     {
-        Button button = DialogParts.IconAction("Str_Portfolio_Remove", 0xE711, (_, _) => remove());
+        Button button = DialogParts.IconAction("Str_Portfolio_Remove", 0xE74D, (_, _) => remove());
         button.HorizontalAlignment = HorizontalAlignment.Center;
         return button;
     }

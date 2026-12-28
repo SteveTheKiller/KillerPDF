@@ -207,6 +207,8 @@ namespace KillerPDF.Features
         public string? SpareId { get; init; }
         /// <summary>The glyph a customized card saved the tile under, when its icon has changed since (MainWindow.CardTile.Saved).</summary>
         public string? SavedGlyph { get; init; }
+        /// <summary>An icon the icon font doesn't have, in the glyph's place (MainWindow.CardTile.Drawing).</summary>
+        public KillerFamily.Controls.IconDrawing Drawing { get; init; }
     }
 
     /// <summary>An object card the viewer asks the host to open (IViewerHost.ShowObjectCard). Rows are tile groups,

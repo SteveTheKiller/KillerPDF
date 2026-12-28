@@ -87,7 +87,7 @@ internal sealed class PageLabelsDialog : Window
         TextBox start = Field((range?.StartNumber ?? 1).ToString(CultureInfo.CurrentCulture));
         LabelRow? row = null;
         // Removing a range drops it from what Save writes, as the old Remove check box did.
-        Button remove = DialogParts.IconAction("Str_Portfolio_Remove", 0xE711, (_, _) =>
+        Button remove = DialogParts.IconAction("Str_Portfolio_Remove", 0xE74D, (_, _) =>
         {
             _rows.Remove(row!);
             _rowsPanel.Children.Remove(grid);

@@ -69,9 +69,9 @@ internal sealed class MeasurementReportDialog : Window
                     "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         });
-        Button csv = DialogParts.IconAction("Str_MeasureReport_SaveCsv", 0xEDE1,
+        Button csv = DialogParts.IconAction("Str_MeasureReport_SaveCsv", 0xE9F9,
             (_, _) => Save("csv", "CSV|*.csv", () => PdfMeasurementReport.ToCsv(_results)));
-        Button json = DialogParts.IconAction("Str_MeasureReport_SaveJson", 0xE74E,
+        Button json = DialogParts.IconAction("Str_MeasureReport_SaveJson", 0xE943,
             (_, _) => Save("json", "JSON|*.json", () => PdfMeasurementReport.ToJson(_results)));
         copy.IsEnabled = csv.IsEnabled = json.IsEnabled = any;
         var close = UiKit.Make(L("Str_DocumentTools_Close"), accent: true);

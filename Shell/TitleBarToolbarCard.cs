@@ -54,7 +54,7 @@ namespace KillerPDF.Shell
                     {
                         if (target.IsEnabled) target.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, target));
                     })), unit.Glyph == TurnLeftGlyph, target.IsEnabled)
-                    { Drawing = unit.Glyph == TurnOverGlyph ? KillerFamily.Controls.IconDrawing.UpsideDown : KillerFamily.Controls.IconDrawing.None });
+                    { Drawing = DrawnInPlaceOf(unit.Glyph) });
             }
             CardTile[] bar =
             [

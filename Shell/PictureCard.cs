@@ -14,7 +14,7 @@ namespace KillerPDF.Shell
     // picture that is part of the page lifts it off the page into a placed picture, in the same Undo step.
     public partial class MainWindow
     {
-        private CardTile SavePictureTile(ImageAnnotation picture) => new("\uE74E", Loc("Str_Ctx_SavePicture"), null, () => SavePicture(picture), false, true);
+        private CardTile SavePictureTile(ImageAnnotation picture) => new("\uE792", Loc("Str_Ctx_SavePicture"), null, () => SavePicture(picture), false, true) { Saved = "\uE74E" };
 
         // placed: the picture is an ImageAnnotation on the page; otherwise it is the page's own picture under the
         // viewer's source selection.
@@ -54,7 +54,7 @@ namespace KillerPDF.Shell
             [
                 new("\uE790", Loc("Str_ColorCorrection"), null, () => CorrectPictureColor(picture, placed), false, canEdit),
                 new("\uEE6F", Loc("Str_Ctx_CopyText"), null, () => CopyPictureText(picture), false, true),
-                new("\uE799", Loc("Str_Ctx_ResetSize"), null, () => EditPicture(picture, placed, ResetPictureShape), false, canEdit && PictureOutOfShape(picture)),
+                new("\uE777", Loc("Str_Ctx_ResetSize"), null, () => EditPicture(picture, placed, ResetPictureShape), false, canEdit && PictureOutOfShape(picture)) { Saved = "\uE799" },
             ];
             // Raise and Lower only reorder placed pictures among the marks; a picture that is part of the page already
             // sits beneath every mark, and it leaves the page only for an edit.

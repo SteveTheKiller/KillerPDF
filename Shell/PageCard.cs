@@ -29,7 +29,7 @@ namespace KillerPDF.Shell
             menu.Items.Add(PageCardHeader(menu, page, selected, row));
             CardTile[] pageRow =
             [
-                new("\uE8C8", Loc("Str_Ctx_DuplicatePage"), null, () => DuplicatePage(page), false, true),
+                new("\uF413", Loc("Str_Ctx_DuplicatePage"), null, () => DuplicatePage(page), false, true) { Saved = "\uE8C8" },
                 new("\uF572", Loc("Str_Ctx_ExtractPages"), "AltShift:X", () => Split_Click(this, new RoutedEventArgs()), false, true) { Saved = "\uE8B1" },
                 new("\uE7C3", Loc("Str_Ctx_InsertBlank"), null, () => InsertBlankPage(page), false, true),
             ];
@@ -66,12 +66,12 @@ namespace KillerPDF.Shell
             fromPage.Items.Add(MakeMenuItem(Loc("Str_Pages_RasterizeRegion"), (_, _) => RasterizeRegion(page), glyph: "\uE91B"));
             fromPage.Items.Add(MakeMenuItem(Loc("Str_ExtractImage_Menu"), (_, _) => ExtractImage(page), glyph: "\uEB9F"));
             fromPage.Items.Add(MakeMenuItem(Loc("Str_TableExport_Title"), (_, _) => ExportTable(page), glyph: "\uE80A"));
-            fromPage.Items.Add(MakeMenuItem(Loc("Str_Paragraph_Title"), (_, _) => EditParagraph(page), GestureFor("AltShift:P"), "\uE8E4"));
+            fromPage.Items.Add(MakeMenuItem(Loc("Str_Paragraph_Title"), (_, _) => EditParagraph(page), GestureFor("AltShift:P"), "\uE933"));
 
             var move = MakeMenuItem(Loc("Str_Card_Move"), (_, _) => { });
             move.Items.Add(MakeMenuItem(Loc("Str_Lbl_MoveUp"), (s, e) => MoveUp_Click(s!, e), glyph: "\uE74A"));
             move.Items.Add(MakeMenuItem(Loc("Str_Lbl_MoveDown"), (s, e) => MoveDown_Click(s!, e), glyph: "\uE74B"));
-            move.Items.Add(MakeMenuItem(Loc("Str_Pages_Reverse"), (_, _) => ReversePageOrder(), glyph: "\uE8CB"));
+            move.Items.Add(MakeMenuItem(Loc("Str_Pages_Reverse"), (_, _) => ReversePageOrder(), glyph: "\uEC8F"));
 
             // The three submenus are tiles with a chevron; each opens its rows beside it.
             CardTile[] groupRow =
@@ -90,10 +90,10 @@ namespace KillerPDF.Shell
                 Spare("rasterize", new("\uE91B", Loc("Str_Pages_RasterizeRegion"), null, () => RasterizeRegion(page), false, true)),
                 Spare("extractimage", new("\uEB9F", Loc("Str_ExtractImage_Menu"), null, () => ExtractImage(page), false, true)),
                 Spare("exporttable", new("\uE80A", Loc("Str_TableExport_Title"), null, () => ExportTable(page), false, true)),
-                Spare("paragraph", new("\uE8E4", Loc("Str_Paragraph_Title"), "AltShift:P", () => EditParagraph(page), false, true)),
+                Spare("paragraph", new("\uE933", Loc("Str_Paragraph_Title"), "AltShift:P", () => EditParagraph(page), false, true)),
                 Spare("moveup", new("\uE74A", Loc("Str_Lbl_MoveUp"), null, () => MoveUp_Click(this, new RoutedEventArgs()), false, true)),
                 Spare("movedown", new("\uE74B", Loc("Str_Lbl_MoveDown"), null, () => MoveDown_Click(this, new RoutedEventArgs()), false, true)),
-                Spare("reverse", new("\uE8CB", Loc("Str_Pages_Reverse"), "AltShift:R", ReversePageOrder, false, true)),
+                Spare("reverse", new("\uEC8F", Loc("Str_Pages_Reverse"), "AltShift:R", ReversePageOrder, false, true)),
                 Spare("addblank", new("\uE7C3", Loc("Str_Ctx_AddBlankPage"), "AltShift:A", AddBlankPageAtEnd, false, true)),
                 Spare("compare", FlyoutTile("\uE89A", Loc("Str_TT_ComparePDFs"), "AltShift:V", BuildComparisonContextItem())),
             ];
@@ -266,7 +266,7 @@ namespace KillerPDF.Shell
                 FlyoutTiles = t.FlyoutTiles?.Select(g => (IReadOnlyList<KillerFamily.Controls.CardTile>)g.Select(KitTile).ToList()).ToList(),
                 Checked = t.Checked,
                 KeepsOpen = t.KeepsOpen,
-                Drawing = t.Drawing,
+                Drawing = t.Drawing == IconDrawing.None ? DrawnInPlaceOf(t.Glyph) : t.Drawing,
                 Id = t.Id ?? t.Saved,
             };
         }

@@ -102,7 +102,7 @@ namespace KillerPDF
             // --- Certificate recipients ----------------------------------------------------------
             // The recipient list's actions are icons on the choice's own line, beside the list they act on.
             _addFile = DialogParts.IconAction("Str_Protect_AddFile", 0xE8E5, (_, _) => AddCertificateFile());
-            _remove = DialogParts.IconAction("Str_Protect_Remove", 0xE711, (_, _) => RemoveRecipient());
+            _remove = DialogParts.IconAction("Str_Protect_Remove", 0xE74D, (_, _) => RemoveRecipient());
             var recipientHeader = new DockPanel();
             var recipientIcons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             recipientIcons.Children.Add(_addFile);

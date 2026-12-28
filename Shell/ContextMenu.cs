@@ -226,7 +226,7 @@ namespace KillerPDF.Shell
                     new("\ue80a", Loc("Str_TableExport_Title"), "AltShift:T", () => ExportTable(pageIdx), false, true),
                 ],
                 [
-                    new("\ue8c8", Loc("Str_Ctx_DuplicatePage"), null, () => DuplicatePage(pageIdx), false, true),
+                    new("\uf413", Loc("Str_Ctx_DuplicatePage"), null, () => DuplicatePage(pageIdx), false, true),
                     new("\ue74d", Loc("Str_Ctx_DeletePage"), null, () => DeletePages(pageIdx), false, true),
                 ],
             ];
@@ -253,7 +253,7 @@ namespace KillerPDF.Shell
             ];
             CardTile[] onPage =
             [
-                new("\uE8E4", Loc("Str_Paragraph_Title"), "AltShift:P", () => EditParagraph(pageIdx, pt), false, true),
+                new("\uE933", Loc("Str_Paragraph_Title"), "AltShift:P", () => EditParagraph(pageIdx, pt), false, true) { Saved = "\uE8E4" },
                 new("\uEE6F", Loc("Str_Ctx_OcrPage"), "CtrlShift:O", () => OcrPageToClipboard(pageIdx), false, true),
                 new("\uE75C", Loc("Str_Ctx_ClearPage"), null, () => ActiveViewer.ClearPageAnnotationsExt(pageIdx), false, canClearPage),
             ];
@@ -273,7 +273,7 @@ namespace KillerPDF.Shell
                 Spare("rasterize", new("\uE91B", Loc("Str_Pages_RasterizeRegion"), null, () => RasterizeRegion(pageIdx), false, true)),
                 Spare("extractimage", new("\uEB9F", Loc("Str_ExtractImage_Menu"), null, () => ExtractImage(pageIdx), false, true)),
                 Spare("exporttable", new("\uE80A", Loc("Str_TableExport_Title"), null, () => ExportTable(pageIdx), false, true)),
-                Spare("duplicate", new("\uE8C8", Loc("Str_Ctx_DuplicatePage"), null, () => DuplicatePage(pageIdx), false, true)),
+                Spare("duplicate", new("\uF413", Loc("Str_Ctx_DuplicatePage"), null, () => DuplicatePage(pageIdx), false, true)),
                 Spare("deletepage", new("\uE74D", Loc("Str_Ctx_DeletePage"), null, () => DeletePages(pageIdx), false, true)),
                 Spare("addblank", new("\uE7C3", Loc("Str_Ctx_AddBlankPage"), "AltShift:A", AddBlankPageAtEnd, false, true)),
             ];
@@ -412,7 +412,7 @@ namespace KillerPDF.Shell
         // the whole two-page viewport, so it belongs on both the page menu and the surrounding-canvas menu.
         private List<CardTile> ViewTiles()
         {
-            var tiles = new List<CardTile> { new("\uE740", Loc("Str_Ctx_FullScreen"), "F11", ToggleFullScreen, false, true) { Checked = _fullScreen } };
+            var tiles = new List<CardTile> { new("\uE740", Loc("Str_Ctx_FullScreen"), "F11", ToggleFullScreen, false, true) { Checked = _fullScreen, Drawing = IconDrawing.FourCorners } };
             if (_viewMode is ViewMode.TwoPage or ViewMode.TwoPageContinuous)
                 tiles.Add(new("\uE736", Loc("Str_View_BookMode"), "B", ToggleBookMode, false, true) { Checked = Controls.PdfViewer.BookMode });
             return tiles;
@@ -1068,7 +1068,7 @@ namespace KillerPDF.Shell
             // Spares in the Hidden drawer: the rarer page jobs, and document-wide tools that live on the toolbar.
             CardTile[] spares =
             [
-                Spare("reverse", new("\uE8CB", Loc("Str_Pages_Reverse"), "AltShift:R", ReversePageOrder, false, true)),
+                Spare("reverse", new("\uEC8F", Loc("Str_Pages_Reverse"), "AltShift:R", ReversePageOrder, false, true)),
                 Spare("dividespreads", new("\uEA3D", Loc("Str_Pages_DivideSpreads"), "AltShift:D", DivideSpreads, false, true)),
                 Spare("transform", new("\uE7C2", Loc("Str_Tf_Suffix"), "R", () => OpenTransformWindow(), false, true)),
                 Spare("color", new("\uE790", Loc("Str_ColorCorrection"), "E", () => OpenTransformWindow(TransformWindowMode.ColorCorrection), false, true)),
@@ -1132,11 +1132,8 @@ namespace KillerPDF.Shell
             };
             box.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding(nameof(MenuItem.Foreground)) { Source = item });
             icon.Children.Add(box);
-            icon.Children.Add(new Glyph
+            icon.Children.Add(new KillerFamily.Controls.DrawnIcon(IconDrawing.MoveArrows, 9)
             {
-                Text = "\uE7C2",
-                FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"),
-                FontSize = 9,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             });

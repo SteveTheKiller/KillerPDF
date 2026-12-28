@@ -74,16 +74,16 @@ internal sealed class MacroDialog : Window
 
         // List actions are icons beside the list they act on, named in their tooltips (and to screen readers).
         Button create = IconAction("Str_Lbl_New", 0xE710, (sender, _) => ShowStarterMenu((Button)sender));
-        Button duplicate = IconAction("Str_Macro_Duplicate", 0xE8C8, (_, _) => Duplicate());
+        Button duplicate = IconAction("Str_Macro_Duplicate", 0xF413, (_, _) => Duplicate());
         Button import = IconAction("Str_Exchange_Import", 0xE8B5, (_, _) => Import());
         Button export = IconAction("Str_ExportImg_Export", 0xEDE1, (_, _) => Export());
         Button delete = IconAction("Str_Ctx_BmDelete", 0xE74D, (_, _) => Delete());
         Button save = IconAction("Str_DocInfo_Save", 0xE74E, (_, _) => SaveCurrent());
         Button add = IconAction("Str_AutoBookmarks_Include", 0xE710, (_, _) => AddStep());
-        Button settings = IconAction("Str_Redact_Properties", 0xE713, (_, _) => EditStep());
+        Button settings = IconAction("Str_Redact_Properties", 0xE946, (_, _) => EditStep());
         Button up = IconAction("Str_Ctx_BmMoveUp", 0xE74A, (_, _) => MoveStep(-1));
         Button down = IconAction("Str_Ctx_BmMoveDown", 0xE74B, (_, _) => MoveStep(1));
-        Button remove = IconAction("Str_Portfolio_Remove", 0xE711, (_, _) => RemoveStep());
+        Button remove = IconAction("Str_Portfolio_Remove", 0xE738, (_, _) => RemoveStep());
         Button cancel = Button("Str_Btn_Cancel", (_, _) => Close());
         cancel.IsCancel = true;
         _run = Button("Str_Btn_Run", (_, _) => Run(), accent: true);

@@ -932,7 +932,7 @@ namespace KillerPDF.Shell
                 if (hasAny)
                 {
                     menu.Items.Add(new Separator());
-                    menu.Items.Add(MakeMenuItem(Loc("Str_Ctx_BmDeleteAll"), (_, _2) => DeleteAllBookmarks(), glyph: ""));
+                    menu.Items.Add(MakeMenuItem(Loc("Str_Ctx_BmDeleteAll"), (_, _2) => DeleteAllBookmarks(), glyph: "\uE74D"));   // its old glyph: ""));
                 }
             }
             menu.PlacementTarget = OutlineTree;

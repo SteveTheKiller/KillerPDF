@@ -44,7 +44,7 @@ internal sealed class ImageAssetPickerDialog : Window
             e.Handled = true;
         };
         // Import and Delete are icons on the library's heading, the way the Macros window lists its macros.
-        Button import = DialogParts.IconAction("Str_Sig_Import", 0xE710, (_, _) => Import());
+        Button import = DialogParts.IconAction("Str_Sig_Import", 0xE8B5, (_, _) => Import());
         _delete = DialogParts.IconAction("Str_Ctx_BmDelete", 0xE74D, (_, _) => Delete());
         DockPanel libraryHeader = DialogParts.Header(L("Str_Filter_Images"), import, _delete);
 

@@ -1878,7 +1878,7 @@
                     <Button x:Name="ToolRotateBtn" Style="{StaticResource ToolbarButton}" Click="ToolRotate_Click" ToolTip="{DynamicResource Str_TT_RotateTool}">
                         <Grid Width="16" Height="16">
                             <Border Width="14" Height="14" BorderBrush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            <a11y:Glyph Text="&#xE7C2;" FontFamily="Segoe MDL2 Assets" FontSize="9" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <kfc:DrawnIconHolder Drawing="MoveArrows" Size="9" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
                     </Button>
                     <Button x:Name="ToolColorCorrectionBtn" Content="&#xE790;" Style="{StaticResource ToolbarButton}" Click="ToolColorCorrection_Click" ToolTip="{DynamicResource Str_ColorCorrection}"/>
@@ -3013,8 +3013,10 @@
                     </RadioButton>
                     <Border Width="1" Height="14" Background="{DynamicResource CardBorderBrush}" Margin="5,0"/>
                     <StackPanel x:Name="FooterDisplayControls" Orientation="Horizontal">
-                        <Button x:Name="FullScreenRailBtn" Content="&#xE740;" Style="{StaticResource FooterNavButton}"
-                                Click="FullScreenRailBtn_Click" ToolTip="{DynamicResource Str_KS_FullScreen}"/>
+                        <Button x:Name="FullScreenRailBtn" Style="{StaticResource FooterNavButton}"
+                                Click="FullScreenRailBtn_Click" ToolTip="{DynamicResource Str_KS_FullScreen}">
+                            <kfc:DrawnIconHolder Drawing="FourCorners" Size="13"/>
+                        </Button>
                         <Button x:Name="DocInvertBtn" Content="&#xE708;" Click="DocInvertBtn_Click"
                                 MouseRightButtonUp="DocInvertBtn_RightClick" ToolTip="{DynamicResource Str_TT_DocInvert}">
                             <Button.Style>

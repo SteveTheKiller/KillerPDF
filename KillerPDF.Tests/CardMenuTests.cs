@@ -258,7 +258,7 @@ public sealed class CardMenuTests
         Assert.DoesNotContain("AppendViewItems", page);
         // Full Screen and Book layout show their state on the tile, as the checkable rows did.
         string view = Between(Read("Shell", "ContextMenu.cs"), "private List<CardTile> ViewTiles()", "return tiles;");
-        Assert.Contains("{ Checked = _fullScreen }", view);
+        Assert.Contains("{ Checked = _fullScreen, Drawing = IconDrawing.FourCorners }", view);   // the font's own is Poster's arrow
         Assert.Contains("{ Checked = Controls.PdfViewer.BookMode }", view);
 
         string ocr = Between(Read("Shell", "Ocr.cs"), "private void OcrMenu_Click(", "private static void SetBusyMessage(");

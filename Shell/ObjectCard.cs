@@ -42,7 +42,7 @@ namespace KillerPDF.Shell
         {
             CardTile tile = t.Flyout is { } rows
                 ? FlyoutTile(t.Glyph, t.Caption, t.Gesture, rows) with { Enabled = t.Enabled && rows.IsEnabled }
-                : new CardTile(t.Glyph, t.Caption, t.Gesture, t.Act, false, t.Enabled) { Checked = t.Checked, Saved = t.SavedGlyph };
+                : new CardTile(t.Glyph, t.Caption, t.Gesture, t.Act, false, t.Enabled) { Checked = t.Checked, Saved = t.SavedGlyph, Drawing = t.Drawing };
             return t.SpareId is { } id ? Spare(id, tile) : tile;
         }
     }

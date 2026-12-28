@@ -17,17 +17,31 @@ namespace KillerPDF.Shell
         private const char ButtonCaption = '~';
         private const string TurnLeftGlyph = "TurnLeft";
         private const string TurnOverGlyph = "TurnOver";
+        private const string FullScreenGlyph = "FullScreen";
 
         private static string MenuCommandCaption(string labelKey)
             => TileCaptions.ShortKeys.TryGetValue(labelKey, out string? shorter) ? Loc(shorter) : Loc(labelKey).TrimEnd('.', '…').TrimEnd();
 
         // The icon font has one turn arrow, so the left turn is that one flipped, as in the menus. It has nothing for half a turn,
-        // so that one is drawn.
+        // and its full screen icon is the arrow Poster and Bleed repair have too, so those two are drawn.
         private static string MenuCommandGlyph(MenuCommand command) => command.Id switch
         {
             "rotateleft" => TurnLeftGlyph,
             "upsidedown" => TurnOverGlyph,
+            "fullscreen" => FullScreenGlyph,
             _ => command.Glyph,
+        };
+
+        /// <summary>The icon the kit draws in this glyph's place, or None. The last three are only in the icon font of Windows 11, so
+        /// on Windows 10 they would be an empty box. Every tile and toolbar button asks here.</summary>
+        private static KillerFamily.Controls.IconDrawing DrawnInPlaceOf(string glyph) => glyph switch
+        {
+            TurnOverGlyph => KillerFamily.Controls.IconDrawing.UpsideDown,
+            FullScreenGlyph => KillerFamily.Controls.IconDrawing.FourCorners,
+            "\uE7C2" => KillerFamily.Controls.IconDrawing.MoveArrows,
+            "\uF012" => KillerFamily.Controls.IconDrawing.ZippedFolder,
+            "\uEDE0" => KillerFamily.Controls.IconDrawing.Strikethrough,
+            _ => KillerFamily.Controls.IconDrawing.None,
         };
 
         private List<ToolbarChoice> ToolbarChoices() =>

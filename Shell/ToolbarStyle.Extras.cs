@@ -202,15 +202,15 @@ namespace KillerPDF.Shell
                 }
                 return documents;
             }
-            if (glyph == TurnOverGlyph)
+            if (DrawnInPlaceOf(glyph) is var drawing and not KillerFamily.Controls.IconDrawing.None)
             {
-                var turned = new KillerFamily.Controls.DrawnIcon(KillerFamily.Controls.IconDrawing.UpsideDown, glyphSize)
+                var drawn = new KillerFamily.Controls.DrawnIcon(drawing, glyphSize)
                     { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-                turned.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding(nameof(Button.Foreground))
+                drawn.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding(nameof(Button.Foreground))
                 {
                     RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(Button), 1)
                 });
-                return turned;
+                return drawn;
             }
             if (glyph != TransformGlyph)
             {

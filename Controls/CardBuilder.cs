@@ -46,7 +46,11 @@ namespace KillerFamily.Controls
     /// <summary>One quick button on a card strip: an MDL2 glyph over a short caption. Tip is the
     /// full action name; Gesture, when the action has a shortcut, is added to the tooltip (the
     /// family shortcut rule).</summary>
-    public sealed record CardAction(string Glyph, string Caption, string Tip, string? Gesture, Action Run, bool Enabled = true);
+    public sealed record CardAction(string Glyph, string Caption, string Tip, string? Gesture, Action Run, bool Enabled = true)
+    {
+        /// <summary>An icon the kit draws in the glyph's place, as on a tile (CardTile.Drawing).</summary>
+        public IconDrawing Drawing { get; init; }
+    }
 
     /// <summary>The icons that Segoe MDL2 Assets doesn't have and the kit draws itself (DrawnIcon).</summary>
     public enum IconDrawing
@@ -86,6 +90,45 @@ namespace KillerFamily.Controls
         MoveArrows,
         /// <summary>Size: an arrow from corner to corner with a head at both ends. The font's own Size icon doesn't say resize.</summary>
         ResizeArrow,
+        /// <summary>Full screen: four corners that point outward. The font's own icon is an arrow like the one for Size, and the two
+        /// stand side by side on the window card.</summary>
+        FourCorners,
+        // Arranging, from AlignLeft to FitSize. The font's own icons for it are an empty page with two or three marks, which
+        // doesn't say what the button does.
+        /// <summary>Line up on the left: two bars that begin at a line.</summary>
+        AlignLeft,
+        /// <summary>Line up on the middle, across: two bars with a line down through both.</summary>
+        AlignCenter,
+        /// <summary>Line up on the right.</summary>
+        AlignRight,
+        /// <summary>Line up at the top: two bars that hang from a line.</summary>
+        AlignTop,
+        /// <summary>Line up on the middle, up and down: two bars with a line across both.</summary>
+        AlignMiddle,
+        /// <summary>Line up at the bottom.</summary>
+        AlignBottom,
+        /// <summary>Make equally high: two boxes and the measure of their height.</summary>
+        SameHeight,
+        /// <summary>Make equally wide: two boxes and the measure of their width.</summary>
+        SameWidth,
+        /// <summary>As high as what is in it: an arrow both ways between a line above and one below.</summary>
+        FitHeight,
+        /// <summary>The same space between all of them, across: two boxes between three lines.</summary>
+        SpreadAcross,
+        /// <summary>The same space between all of them, up and down.</summary>
+        SpreadDown,
+        /// <summary>More space between them, across: two arrows that push two lines apart.</summary>
+        MoreSpaceAcross,
+        /// <summary>Less space between them, across: two arrows that push at a line from both sides.</summary>
+        LessSpaceAcross,
+        /// <summary>More space between them, up and down.</summary>
+        MoreSpaceDown,
+        /// <summary>Less space between them, up and down.</summary>
+        LessSpaceDown,
+        /// <summary>Make equally large: two boxes that are the same.</summary>
+        SameSize,
+        /// <summary>As large as what is in it: a box with an arrow from corner to corner.</summary>
+        FitSize,
         /// <summary>A zip archive: a folder with a zipper.</summary>
         ZippedFolder,
         /// <summary>Text with a line through it.</summary>
@@ -410,6 +453,20 @@ namespace KillerFamily.Controls
                     Layer(() => Block(tip - line, near, line, head));
                     Layer(() => Figure(At(inset, box - inset - half), At(box - inset - half, inset), At(box - inset, inset + half), At(inset + half, box - inset)));
                 }
+                else if (_drawing == IconDrawing.FourCorners)
+                {
+                    int near = Whole(1), tip = box - near, arm = Whole(4);
+                    foreach (int column in new[] { near, tip - line })
+                        foreach (int row in new[] { near, tip - line })
+                        {
+                            Layer(() => Block(column == near ? near : tip - arm, row, arm, line));
+                            Layer(() => Block(column, row == near ? near : tip - arm, line, arm));
+                        }
+                }
+                else if (_drawing is >= IconDrawing.AlignLeft and <= IconDrawing.FitSize)
+                {
+                    foreach (var (column, row, across, tall2) in Arranged(_drawing, box, line)) Block(column, row, across, tall2);
+                }
                 else if (_drawing == IconDrawing.ZippedFolder && box < 16)
                 {
                     // Too few pixels for a pull and a tab: they would fill, and the folder would be darker than the icons beside it.
@@ -574,6 +631,116 @@ namespace KillerFamily.Controls
 #if NET48 || WINDOWS
             drawingContext.Pop();
 #endif
+        }
+
+        /// <summary>The rectangles of an arranging icon, in whole pixels of its box, none over another. Each is worked out lying on its
+        /// side or standing, whichever is simpler, and turned at the end.</summary>
+        private static IEnumerable<(int X, int Y, int Width, int Height)> Arranged(IconDrawing drawing, int box, int line)
+        {
+            // The picture is a line smaller than the box, so that a line can stand in its very middle.
+            int size = Math.Max(1, box - line - box % 2), center = (size - line) / 2;
+            int Near(double pixels) => (int)Math.Floor(pixels + 0.501);
+            // A part of the size that leaves as much on one side as on the other.
+            int Part(double part) => size - 2 * Near(size * (1 - part) / 2);
+            var ink = new bool[size, size];
+            void Fill(int x, int y, int wide, int high)
+            {
+                for (int down = Math.Max(0, y); down < Math.Min(size, y + high); down++)
+                    for (int across = Math.Max(0, x); across < Math.Min(size, x + wide); across++) ink[down, across] = true;
+            }
+            void Outline(int x, int y, int wide, int high)
+            {
+                Fill(x, y, wide, line);
+                Fill(x, y + high - line, wide, line);
+                Fill(x, y, line, high);
+                Fill(x + wide - line, y, line, high);
+            }
+            bool turned = drawing is IconDrawing.AlignTop or IconDrawing.AlignMiddle or IconDrawing.AlignBottom or IconDrawing.SameWidth or IconDrawing.FitHeight or IconDrawing.SpreadDown
+                or IconDrawing.MoreSpaceDown or IconDrawing.LessSpaceDown;
+            int bar = Near(box * 0.2), tall = Part(0.72), top = (size - tall) / 2;
+            if (drawing <= IconDrawing.AlignBottom)
+            {
+                int side = (drawing - IconDrawing.AlignLeft) % 3, first = (size - 2 * bar) / 3, room = size - 2 * line;
+                Fill(side * center, 0, line, size);
+                void Bar(int y, int length) => Fill(side == 0 ? 2 * line : side == 1 ? (size - length) / 2 : room - length, y, length, bar);
+                // Standing, the short one comes first.
+                Bar(first, turned ? Part(0.47) : room);
+                Bar(size - first - bar, turned ? room : Part(0.47));
+            }
+            else if (drawing is IconDrawing.SameHeight or IconDrawing.SameWidth)
+            {
+                int apart = Math.Max(2, Near(box * 0.1)), more = 2 * Math.Max(1, box / 16), second = Math.Max(bar, 2 * line + 1);
+                int measure = Math.Max(line, size - 2 * second - more - 2 * apart), from = size - measure;
+                Outline(0, top, second + more, tall);
+                Outline(second + more + apart, top, second, tall);
+                Fill(from, top, measure, line);
+                Fill(from, top + tall - line, measure, line);
+                Fill(from + (measure - line) / 2, top, line, tall);
+            }
+            else if (drawing is IconDrawing.SpreadAcross or IconDrawing.SpreadDown)
+            {
+                int post = Part(0.82), high = Part(0.47), apart = Math.Max(1, (center - 3 * line - 2) / 2);
+                foreach (int x in new[] { 0, center, size - line }) Fill(x, (size - post) / 2, line, post);
+                foreach (int x in new[] { line + apart, center + line + apart }) Outline(x, (size - high) / 2, center - line - 2 * apart, high);
+            }
+            else if (drawing == IconDrawing.SameSize)
+            {
+                int wide = (size - line - 2) / 2, high = Part(0.6);
+                Outline(0, (size - high) / 2, wide, high);
+                Outline(size - wide, (size - high) / 2, wide, high);
+            }
+            else if (drawing == IconDrawing.FitSize)
+            {
+                int begin = 2 * line, end = size - begin, head = Near(box * 0.22);
+                Outline(0, 0, size, size);
+                Fill(begin, begin, head, line);
+                Fill(begin, begin, line, head);
+                Fill(end - head, end - line, head, line);
+                Fill(end - line, end - head, line, head);
+                for (int step = begin; step <= end - line; step++) Fill(step, step, line, line);
+            }
+            else if (drawing is IconDrawing.LessSpaceAcross or IconDrawing.LessSpaceDown)
+            {
+                int right = center + line + 1, left = center - line - 1;
+                Fill(center, top, line, tall);
+                Fill(0, center, center - 1, line);
+                Fill(right, center, center - 1, line);
+                for (int step = 0; step < Near(box * 0.25); step++)
+                    foreach (int y in new[] { center - step, center + step })
+                    {
+                        Fill(left - step, y, line, line);
+                        Fill(right + step, y, line, line);
+                    }
+            }
+            else
+            {
+                int tip = line + 1, reach = size - 2 * tip, head = Near(box * 0.25), shaft = (reach - line - 2) / 2;
+                if (drawing == IconDrawing.FitHeight) (head, shaft) = (Math.Min(head, reach / 3), reach);
+                Fill(0, top, line, tall);
+                Fill(size - line, top, line, tall);
+                Fill(tip, center, shaft, line);
+                Fill(size - tip - shaft, center, shaft, line);
+                // The heads are steps of a line's thickness.
+                for (int step = 0; step < head; step++)
+                    foreach (int y in new[] { center - step, center + step })
+                    {
+                        Fill(tip + step, y, line, line);
+                        Fill(size - tip - line - step, y, line, line);
+                    }
+            }
+            // Rows that are alike become one row of rectangles.
+            bool At(int x, int y) => turned ? ink[x, y] : ink[y, x];
+            int margin = (box - size) / 2;
+            for (int y = 0, next; y < size; y = next)
+            {
+                for (next = y + 1; next < size && Enumerable.Range(0, size).All(x => At(x, next) == At(x, y)); next++) { }
+                for (int x = 0; x < size; x++)
+                {
+                    int begin = x;
+                    while (x < size && At(x, y)) x++;
+                    if (x > begin) yield return (margin + begin, margin + y, x - begin, next - y);
+                }
+            }
         }
 
         private static bool Pale(object? brush) => brush is SolidColorBrush { Color: var c } && 0.299 * c.R + 0.587 * c.G + 0.114 * c.B > 150;
@@ -816,6 +983,7 @@ namespace KillerFamily.Controls
                 if (!string.IsNullOrEmpty(a.Gesture)) AutomationProperties.SetAcceleratorKey(b, a.Gesture);
                 var run = a.Run;
                 b.Click += (_, _) => { Close(b); run(); };
+                if (a.Drawing != IconDrawing.None) ShowDrawing(b, a.Drawing);
                 grid.Children.Add(b);
             }
             // No inset: with the card's 7px padding and border, a tile's hover sits 8px from the edge (family rule).

@@ -221,7 +221,8 @@ namespace KillerPDF.Controls
             var open = new ViewerCardTile(GlyphText(0xE8A7), Loc("Str_Ctx_OpenLink"), null, () => FollowLinkTarget(target), true);
             ViewerCardTile copy = target is string uri && uri.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)
                 ? new(GlyphText(0xE8C8), Loc("Str_Ctx_CopyEmail"), null, () => TrySetClipboard(uri["mailto:".Length..]), true)
-                : new(GlyphText(0xE8C8), Loc("Str_Ctx_CopyLink"), null, () => { if (target is string address) TrySetClipboard(address); }, target is string);
+                : new(GlyphText(0xE8C8), Loc("Str_Ctx_CopyLink"), null, () => { if (target is string address) TrySetClipboard(address); }, target is string)
+                    { Drawing = KillerFamily.Controls.IconDrawing.CopyLink };
             var remove = new ViewerCardTile(GlyphText(0xE74D), Loc("Str_Ctx_RemoveLink"), null,
                 () => RemoveLinkAnnotation(pageIndex, annotIndex), annotIndex >= 0);
             return new ViewerObjectCard(pageIndex, "", "", [[open, copy, remove]]) { TilesOnly = true };

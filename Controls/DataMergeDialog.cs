@@ -42,8 +42,8 @@ internal sealed class DataMergeDialog : Window
         DockPanel header = DialogParts.Header(L("Str_DocumentTools_DataMerge"),
             Icon("Str_Merge_AddField", 0xE710, () => AddField()),
             Icon("Str_Merge_AddImage", 0xEB9F, () => AddImage()),
-            Icon("Str_Redact_Properties", 0xE713, EditSelected),
-            Icon("Str_Portfolio_Remove", 0xE711, RemoveSelected),
+            Icon("Str_Redact_Properties", 0xE946, EditSelected),
+            Icon("Str_Portfolio_Remove", 0xE74D, RemoveSelected),
             Icon("Str_Merge_LoadProfile", 0xE8B5, ImportProfile),
             Icon("Str_Merge_SaveProfile", 0xEDE1, ExportProfile));
         DockPanel.SetDock(header, Dock.Top); body.Children.Add(header);

@@ -539,7 +539,7 @@ namespace KillerPDF.Controls
                     _sessions.Any(z => z.HasReadDocument || z.DeferredPath != null)),
                 // #502: brings back the most recently closed tab, from any window.
                 new(GlyphText(0xE7A7), Loc("Str_Ctx_ReopenClosedTab"), "CtrlShift:T", ReopenClosedTab, Services.ClosedTabs.CanReopen),
-                new(GlyphText(0xE8B7), Loc("Str_Ctx_OpenContainingFolder"), null, () => OpenContainingFolder(sourcePath),
+                new(GlyphText(0xE838), Loc("Str_Ctx_OpenContainingFolder"), null, () => OpenContainingFolder(sourcePath),
                     !string.IsNullOrWhiteSpace(sourcePath) && System.IO.File.Exists(sourcePath)),
                 // Ctrl+Shift+N moves the active tab the same way; dragging a tab out of the window does too.
                 new(GlyphText(0xE8A7), Loc("Str_Ctx_MoveToNewWindow"), "CtrlShift:N", () => Host?.TearOutTab(this, s), movable),
