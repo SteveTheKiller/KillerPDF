@@ -5,7 +5,7 @@ namespace KillerFamily.Compat
     public sealed class SizeChangedInfo { internal static readonly SizeChangedInfo Any = new(); }
     public class DrawnElement : Avalonia.Controls.Control, Avalonia.Rendering.ICustomHitTest
     {
-        protected DrawnElement() => AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = e.KeyModifiers; OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
+        protected DrawnElement() => AddHandler(KeyDownEvent, (_, e) => { Keyboard.Modifiers = HeldKeys.With(e); OnPreviewKeyDown(e); }, RoutingStrategies.Tunnel);
         public sealed override void Render(Avalonia.Media.DrawingContext context) => OnRender(context);
         protected virtual void OnRender(DrawingContext dc) { }
 

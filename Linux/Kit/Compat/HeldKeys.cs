@@ -51,6 +51,21 @@ internal static class HeldKeys
         Unsure.Remove(key);
     }
 
+    /// <summary>The modifiers with this key counted. X11 and Wayland both send a key with the ones from before it, so Ctrl
+    /// went down without Ctrl, and came up still with it.</summary>
+    internal static KeyModifiers With(KeyEventArgs e)
+    {
+        var (own, twin) = e.Key switch
+        {
+            Key.LeftCtrl => (KeyModifiers.Control, Key.RightCtrl), Key.RightCtrl => (KeyModifiers.Control, Key.LeftCtrl),
+            Key.LeftShift => (KeyModifiers.Shift, Key.RightShift), Key.RightShift => (KeyModifiers.Shift, Key.LeftShift),
+            Key.LeftAlt => (KeyModifiers.Alt, Key.RightAlt), Key.RightAlt => (KeyModifiers.Alt, Key.LeftAlt),
+            Key.LWin => (KeyModifiers.Meta, Key.RWin), Key.RWin => (KeyModifiers.Meta, Key.LWin),
+            _ => (KeyModifiers.None, Key.None),
+        };
+        return e.RoutedEvent != InputElement.KeyUpEvent || Keyboard.Down.Contains(twin) ? e.KeyModifiers | own : e.KeyModifiers & ~own;
+    }
+
     private static void KeyboardMoved()
     {
         if (Keyboard.Down.Count == 0) return;

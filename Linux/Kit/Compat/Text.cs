@@ -55,7 +55,7 @@ namespace KillerFamily.Compat
             {
                 get => new(e, "pkeyup", handler =>
                 {
-                    void On(object? s, KeyEventArgs a) { Keyboard.Modifiers = a.KeyModifiers; handler(s!, a); }
+                    void On(object? s, KeyEventArgs a) { Keyboard.Modifiers = HeldKeys.With(a); handler(s!, a); }
                     e.AddHandler(InputElement.KeyUpEvent, On, RoutingStrategies.Tunnel); return () => e.RemoveHandler(InputElement.KeyUpEvent, On);
                 });
                 set { }

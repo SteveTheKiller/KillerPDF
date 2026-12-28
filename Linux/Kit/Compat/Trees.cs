@@ -179,12 +179,12 @@ public static class TreeExtensions
         {
             Keyboard.Root = TopLevel.GetTopLevel(at) ?? Keyboard.Root;
             if (!First(e)) return;
-            Keyboard.Repeating = HeldKeys.Pressed(e.Key); Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = true;
+            Keyboard.Repeating = HeldKeys.Pressed(e.Key); Keyboard.Modifiers = HeldKeys.With(e); Keyboard.UsedLast = true;
         }, RoutingStrategies.Tunnel, true);
         InputElement.KeyUpEvent.AddClassHandler<InputElement>((_, e) =>
         {
             if (!First(e)) return;
-            HeldKeys.Released(e.Key); Keyboard.Modifiers = e.KeyModifiers;
+            HeldKeys.Released(e.Key); Keyboard.Modifiers = HeldKeys.With(e);
         }, RoutingStrategies.Tunnel, true);
         InputElement.PointerPressedEvent.AddClassHandler<TopLevel>((top, e) => { Keyboard.Modifiers = e.KeyModifiers; Keyboard.UsedLast = false; Keyboard.Root = top; PointerCapture.Remember(e); }, RoutingStrategies.Tunnel, true);
         // A button is down until it comes up again, also over something that asks for no mouse events.
