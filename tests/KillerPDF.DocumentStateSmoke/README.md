@@ -8,13 +8,13 @@ It sends no operating-system input and does not attach to another application wi
 Build the runner with the engine assembly from the application being checked:
 
 ```powershell
-dotnet build tests/KillerPDF.DocumentStateSmoke/KillerPDF.DocumentStateSmoke.csproj -p:AppDirectory=C:/absolute/app-output -p:BaseIntermediateOutputPath=C:/Users/steve/scratch/document-state/obj/ -o C:/Users/steve/scratch/document-state/runner
+dotnet build tests/KillerPDF.DocumentStateSmoke/KillerPDF.DocumentStateSmoke.csproj -p:AppDirectory=C:/absolute/app-output -p:BaseIntermediateOutputPath=C:/scratch/document-state/obj/ -o C:/scratch/document-state/runner
 ```
 
 Run one case at a time, with a fresh output directory for each invocation:
 
 ```powershell
-dotnet C:/Users/steve/scratch/document-state/runner/KillerPDF.DocumentStateSmoke.dll C:/absolute/app-output/KillerPDF.dll C:/Users/steve/code/KillerPDF/App.xaml C:/Users/steve/scratch/document-state/redaction redaction --startup-smoke
+dotnet C:/scratch/document-state/runner/KillerPDF.DocumentStateSmoke.dll C:/absolute/app-output/KillerPDF.dll C:/absolute/KillerPDF/App.xaml C:/scratch/document-state/redaction redaction --startup-smoke
 ```
 
 Cases:

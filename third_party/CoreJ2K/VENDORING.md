@@ -22,8 +22,8 @@ in place.
 - License: BSD-3-Clause. The upstream `LICENSE` and `COPYRIGHT-JJ2000-5.1` are kept
   beside this file. The notice text also appears in `engine/THIRD-PARTY-NOTICES.txt`.
 
-A pristine, unmodified clone is kept outside this repository at
-`C:\Users\steve\code\CoreJ2K` and is used as the reference for future merges.
+A pristine, unmodified clone is kept beside this repository, in `..\CoreJ2K`, and
+is used as the reference for future merges.
 
 ## What was copied
 
@@ -82,7 +82,7 @@ decoded pixels identical while reducing JPEG 2000 entropy-decoding overhead.
 ## Keeping it in sync
 
 ```
-cd C:\Users\steve\code\CoreJ2K
+cd ..\CoreJ2K
 git fetch
 git log --oneline f5895ac7f8371d6cf1c23828516c66675e07a87a..origin/master
 git diff f5895ac7f8371d6cf1c23828516c66675e07a87a..origin/master -- CoreJ2K

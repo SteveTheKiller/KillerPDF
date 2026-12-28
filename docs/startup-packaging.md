@@ -90,6 +90,6 @@ non-reuse release attempt invalidates the earlier record until a new full dry ru
 Offline regression checks use fresh scratch directories and never publish:
 
 ```powershell
-powershell -NoProfile -File build/Test-ReleaseDryRun.ps1 -EvidenceRoot C:/Users/steve/scratch/kp-release-receipt-test
-pwsh -NoProfile -File build/Test-ReleaseOptions.ps1 -EvidenceRoot C:/Users/steve/scratch/kp-release-options-test
+powershell -NoProfile -File build/Test-ReleaseDryRun.ps1 -EvidenceRoot C:/scratch/kp-release-receipt-test
+pwsh -NoProfile -File build/Test-ReleaseOptions.ps1 -EvidenceRoot C:/scratch/kp-release-options-test
 ```

@@ -45,7 +45,7 @@ the Windows font folder instead of the substitute catalog, so they fail there.
 After a normal Debug build, use PowerShell 7 on .NET 10 with STA enabled:
 
 ```powershell
-pwsh -NoProfile -Sta -CommandWithArgs '& "build/Test-CrashDialog.ps1" -AssemblyPath "bin/Debug/net10.0-windows/KillerPDF.dll" -EvidenceDirectory "C:/Users/steve/scratch/kp-bench-render/crash-report-check"' --startup-smoke
+pwsh -NoProfile -Sta -CommandWithArgs '& "build/Test-CrashDialog.ps1" -AssemblyPath "bin/Debug/net10.0-windows/KillerPDF.dll" -EvidenceDirectory "C:/scratch/crash-report-check"' --startup-smoke
 ```
 
 Use a fresh evidence directory. The literal process argument `--startup-smoke`

@@ -38,7 +38,7 @@ Across the three normal collections 1.9.0 saves 40,964 inputs against 40,563 for
 - The damaged-file folder was included, but its batch only selects files with a `.pdf` extension, which covered 2 of its 80 inputs; both builds skipped both. The 80-input gate with a per-file timeout last ran on 2026-10-15 and produced no crashes or timeouts.
 - Two earlier series that day, on candidate commits `2a91dae` and `a8b4323`, produced the same per-file outcomes. Their regression timings were slower than this series, before later write-path changes; the committed run data is this final series.
 - Host load was not certified idle, and no cache flushing was performed. Peak working set is sampled every 200 ms.
-- The committed [run data](benchmark-freeze-20261028.csv) holds every pass. Full per-file logs remain outside the application repository at `C:\Users\steve\scratch\kp-bench-render\release-1.8.91-vs-1.9-freeze3-20261028`.
+- The committed [run data](benchmark-freeze-20261028.csv) holds every pass. Full per-file logs remain outside the application repository at `kp-bench-render\release-1.8.91-vs-1.9-freeze3-20261028`.
 
 ## Results
 
@@ -99,7 +99,7 @@ Batch resave now opens each file once instead of twice, and full rewrites alloca
 - In stress, 1.9.0 saves 66 inputs that 1.8.90 fails and loses none: 25,081 saved against 25,015. Across the three normal collections 1.9.0 saves 40,672 inputs against 40,563 for 1.8.90.
 - The damaged-file gate ran all 80 files for each build, alternating per file with a 30-second timeout. Both builds produced 78 skips and the same 2 failures, with no crashes or timeouts. The slowest run took 0.589 seconds.
 - Peak working set is the largest value sampled every 200 ms during a pass, so a spike shorter than that can be missed. One 1.8.90 regression pass peaked at 2,318.6 MB and the other four between 1,419.0 and 1,671.8 MB. All five 1.9.0 regression passes peaked between 689.6 and 691.7 MB.
-- The committed [follow-up run data](benchmark-followup.csv) holds every pass, with the source commit of each 1.9.0 build. Full per-file logs remain outside the application repository at `C:\Users\steve\scratch\kp-bench-render\release-1.8.90-vs-1.9-rerun-20261015` and, for the stress series, `C:\Users\steve\scratch\kp-bench-render\release-1.8.90-vs-1.9-stress-20261015`.
+- The committed [follow-up run data](benchmark-followup.csv) holds every pass, with the source commit of each 1.9.0 build. Full per-file logs remain outside the application repository at `kp-bench-render\release-1.8.90-vs-1.9-rerun-20261015` and, for the stress series, `kp-bench-render\release-1.8.90-vs-1.9-stress-20261015`.
 
 ## Builds and method
 
@@ -112,7 +112,7 @@ Batch resave now opens each file once instead of twice, and full rewrites alloca
 - The damaged-file gate ran after the timed passes, with the two builds alternating per file and a 30-second timeout for each run. It covered all 80 files, 160 runs in total.
 - No cache flushing. Memory was not measured. Host load was not certified idle: CPU samples around the resumed work ranged from 42% to 80%.
 - Input identity: file counts and byte totals match the recorded corpus identity for all four collections. After the series every input was rehashed against the published manifests: 16,696 of 16,696 regression entries, 552 of 552 standards entries (97 local standards files are not in the manifest), and 80 of 80 damaged-file entries matched. The private stress set has no published manifest and was verified by file count and byte total.
-- Full per-file logs remain outside the application repository at `C:\Users\steve\scratch\kp-bench-render\release-1.8.90-vs-1.9-alternating-20261013`. The resumed work is in its `resume-20261013` folder.
+- Full per-file logs remain outside the application repository at `kp-bench-render\release-1.8.90-vs-1.9-alternating-20261013`. The resumed work is in its `resume-20261013` folder.
 
 The committed [run data](benchmark-runs.csv) and [summary](benchmark-summary.csv) preserve the measurements for both builds. The 1.8.90 record is [KillerPDF 1.8.90](../1.8.90/CORPUS.md).
 

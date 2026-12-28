@@ -41,8 +41,8 @@ These timings come from separate release sessions. The 1.8.3 record used a frame
 - One warmup and five measured passes per normal collection, run sequentially.
 - All 80 damaged inputs tested individually with a 30-second timeout.
 - No other builds or test jobs ran during measured passes.
-- Full per-file logs remain outside the application repository at `C:\Users\steve\code\KillerPDF-Corpus-Work\baseline-v1.8.4-20260907`.
-- Extracted release payload remains outside the application repository at `C:\Users\steve\code\KillerPDF-Corpus-Work\release-1.8.4-payload-20260907`.
+- Full per-file logs remain outside the application repository at `KillerPDF-Corpus-Work\baseline-v1.8.4-20260907`.
+- Extracted release payload remains outside the application repository at `KillerPDF-Corpus-Work\release-1.8.4-payload-20260907`.
 
 The committed [run data](benchmark-runs.csv) and [summary](benchmark-summary.csv) preserve the release-level measurements. The comparison baseline is [KillerPDF 1.8.3](../1.8.3/CORPUS.md).
 

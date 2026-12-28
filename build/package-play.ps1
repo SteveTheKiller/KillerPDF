@@ -2,7 +2,7 @@
 # It is the app from package-android.ps1 with the same ID. release.ps1 does not call this, and it changes nothing
 # about the .apk.
 #
-#   .\build\package-play.ps1 -Version 2.0.2 -Upload 1 -OutputDir C:\Users\steve\scratch\kp-play-store\upload
+#   .\build\package-play.ps1 -Version 2.0.2 -Upload 1 -OutputDir C:\scratch\play-upload
 #
 # It builds a clean copy of the last commit, so changes that are not committed never get into the bundle.
 # Google Play takes every version code once, even from a test, so -Upload goes up by one for each file sent there

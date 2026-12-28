@@ -64,4 +64,4 @@ This measures opening and resaving. It does not establish rendering fidelity, ed
 - [Damaged-file status summary](fuzz-summary.csv)
 - [Outcome transition counts](outcome-transitions.csv)
 
-The complete local evidence is retained under `C:\Users\steve\scratch\kp-bench-render\release-1.9.1-20261031`, including individual-file logs, the input inventory, executable identity, and analysis.
+The complete local evidence is retained under `kp-bench-render\release-1.9.1-20261031`, including individual-file logs, the input inventory, executable identity, and analysis.

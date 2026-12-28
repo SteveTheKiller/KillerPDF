@@ -90,7 +90,7 @@ on a VM without installing a shared runtime; the command arguments are the same.
 From the development checkout, after building the app and this test project:
 
 ```powershell
-dotnet tests/KillerPDF.UiSmoke/bin/Debug/net10.0-windows/KillerPDF.UiSmoke.dll --verify-presets bin/Debug/net10.0-windows/KillerPDF.dll App.xaml C:/Users/steve/scratch/kp-bench-render/preset-selection-check --startup-smoke
+dotnet tests/KillerPDF.UiSmoke/bin/Debug/net10.0-windows/KillerPDF.UiSmoke.dll --verify-presets bin/Debug/net10.0-windows/KillerPDF.dll App.xaml C:/scratch/preset-selection-check --startup-smoke
 ```
 
 Use a fresh evidence directory. This mode loads the actual window resources and
