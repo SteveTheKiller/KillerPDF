@@ -401,6 +401,78 @@ public sealed class PdfImportRobustnessTests
         Assert.True(tree.Catalog.ContainsKey(Name("StructTreeRoot")));
     }
 
+    // The first page has a tagged link and a tagged drawing, and each has a key of its own in the ParentTree beside the page's.
+    // They used to be kept when the other page was taken alone, and pointed at the page left behind (issue 590).
+    [Theory]
+    [InlineData("second")]
+    [InlineData("first")]
+    [InlineData("one by one")]
+    [InlineData("together")]
+    [InlineData("first removed")]
+    public void TaggedLinksAndDrawingsStayBehindWithTheirPage(string mode)
+    {
+        PdfDocument source = PdfDocument.Open(Pdf(
+            "<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot 8 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /StructParents 0 /Annots [5 0 R] /Contents 6 0 R /Resources << /XObject << /X 15 0 R >> >> >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /StructParents 1 /Contents 7 0 R >>",
+            "<< /Type /Annot /Subtype /Link /Rect [10 10 90 30] /StructParent 2 /A << /S /URI /URI (https://example.com) >> >>",
+            Stream("", "/P << /MCID 0 >> BDC EMC /X Do"),
+            Stream("", "/P << /MCID 0 >> BDC EMC"),
+            "<< /Type /StructTreeRoot /K 9 0 R /ParentTree 10 0 R /ParentTreeNextKey 4 >>",
+            "<< /Type /StructElem /S /Document /P 8 0 R /K [11 0 R 12 0 R 13 0 R 14 0 R] >>",
+            "<< /Nums [0 [11 0 R] 1 [12 0 R] 2 13 0 R 3 [14 0 R]] >>",
+            "<< /Type /StructElem /S /P /P 9 0 R /Pg 3 0 R /K 0 >>",
+            "<< /Type /StructElem /S /P /P 9 0 R /Pg 4 0 R /K 0 >>",
+            "<< /Type /StructElem /S /Link /P 9 0 R /Pg 3 0 R /K << /Type /OBJR /Obj 5 0 R >> >>",
+            "<< /Type /StructElem /S /Figure /P 9 0 R /Pg 3 0 R /K << /Type /MCR /Stm 15 0 R /MCID 0 >> >>",
+            Stream("/Type /XObject /Subtype /Form /BBox [0 0 10 10] /StructParents 3", "/P << /MCID 0 >> BDC EMC")));
+
+        PdfIncrementalPageEditor editor = mode == "first removed" ? new(source) : new(Empty());
+        _ = mode switch
+        {
+            "second" => editor.AddImportedPage(source, 1),
+            "first" => editor.AddImportedPage(source, 0),
+            "one by one" => editor.AddImportedPage(source, 0).AddImportedPage(source, 1),
+            "together" => editor.AddImportedPages(source, [0, 1]),
+            _ => editor.RemovePage(0)
+        };
+        PdfPageTree output = PdfPageTree.Read(PdfDocument.Open(editor.Build()));
+
+        Assert.Equal(mode is "one by one" or "together" ? 2 : 1, output.Pages.Count);
+        PdfDocument saved = PdfDocument.Open(editor.Build());
+        PdfDictionary root = Resolve(saved, output.Catalog[Name("StructTreeRoot")]);
+        IReadOnlyList<PdfNumberTreeEntry> parents = PdfNumberTree.Read(saved, root[Name("ParentTree")]);
+        bool hasLink = mode is not ("second" or "first removed");
+        PdfObject Read(PdfObject value) => value is PdfIndirectReference reference ? saved.Resolve(reference.ObjectNumber) : value;
+        Assert.Equal(hasLink ? 1 : 0, parents.Count(entry => Read(entry.Value) is PdfDictionary));
+        // Nothing in the structure leads to a page that isn't in the file.
+        var pages = output.Pages.Select(page => page.Reference.ObjectNumber).ToHashSet();
+        var elements = parents.Select(entry => Read(entry.Value))
+            .SelectMany(value => value is PdfArray array ? array.Select(Read) : [value]).OfType<PdfDictionary>().ToArray();
+        Assert.Equal(hasLink ? (mode == "first" ? 3 : 4) : 1, elements.Length);
+        Assert.All(elements, element => Assert.Contains(((PdfIndirectReference)element[Name("Pg")]).ObjectNumber, pages));
+    }
+
+    private static string Stream(string entries, string content) =>
+        $"<< /Length {content.Length} {entries} >>\nstream\n{content}\nendstream";
+
+    private static byte[] Pdf(params string[] objects)
+    {
+        var text = new StringBuilder("%PDF-1.7\n");
+        var offsets = new List<int>();
+        for (int index = 0; index < objects.Length; index++)
+        {
+            offsets.Add(text.Length);
+            text.Append($"{index + 1} 0 obj\n{objects[index]}\nendobj\n");
+        }
+        int xref = text.Length;
+        text.Append($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (int offset in offsets) text.Append($"{offset:0000000000} 00000 n \n");
+        text.Append($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        return Encoding.ASCII.GetBytes(text.ToString());
+    }
+
     // 0.00-96880406 reads as a number in page content, so a layered source that holds it still imports.
     [Fact]
     public void ImportingAPageWithAStrayMinusInANumberFromALayeredSourceSucceeds()

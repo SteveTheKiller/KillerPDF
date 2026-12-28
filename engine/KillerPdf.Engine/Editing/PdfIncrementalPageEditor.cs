@@ -10359,8 +10359,13 @@ public sealed class PdfIncrementalPageEditor
                         "A removed page /StructParents value") is PdfInteger key
                             ? (long?)key.Value : null)
                 .Where(value => value.HasValue).Select(value => value!.Value).ToHashSet();
-            retainedParentEntries = [.. PdfNumberTree.Read(
-                document, parentTreeValue).Where(entry => !removedKeys.Contains(entry.Key))];
+            // Links, form fields and drawings on a removed page have keys of their own, and their elements lead back to that page.
+            retainedParentEntries = [.. PdfNumberTree.Read(document, parentTreeValue)
+                .Where(entry => !removedKeys.Contains(entry.Key) && !WentWithItsPage(entry.Value))
+                .Select(entry => ResolveCatalogValue(document, entry.Value, "A structure-tree ParentTree value") is PdfArray elements
+                    && elements.Any(WentWithItsPage)
+                        ? entry with { Value = new PdfArray(elements.Select(element => WentWithItsPage(element) ? PdfNull.Instance : element)) }
+                        : entry)];
             var numbers = new List<PdfObject>(retainedParentEntries.Count * 2);
             foreach (PdfNumberTreeEntry entry in retainedParentEntries.OrderBy(entry => entry.Key))
             {
@@ -10399,6 +10404,20 @@ public sealed class PdfIncrementalPageEditor
                     out PdfDictionary? recordedRoot)
                     ? recordedRoot
                     : root);
+
+        // An element the tree above no longer has, or never had, that belongs to a removed page.
+        bool WentWithItsPage(PdfObject value)
+        {
+            var (Value, FinalReference) = ResolveCatalogWithIdentity(document, value, "A structure-tree ParentTree value");
+            if (Value is not PdfDictionary element) return false;
+            if (FinalReference is PdfIndirectReference reference)
+            {
+                var identity = (reference.ObjectNumber, reference.Generation);
+                if (retainedStructureObjects.Contains(identity)) return false;
+                if (visited.Contains(identity)) return true;
+            }
+            return PageReference(element) is { } page && removedPages.Contains(page);
+        }
 
         PdfObject? Rewrite(PdfObject value,
             (int ObjectNumber, int Generation)? inheritedPage, bool isRoot = false)
