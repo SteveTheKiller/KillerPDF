@@ -126,6 +126,10 @@ namespace KillerPDF.Screens
         /// <summary>Whether a choice is on, for a screen reader. Everybody else sees it by its color.</summary>
         internal void SayOn(Control control, bool isOn) => AutomationProperties.SetItemStatus(control, isOn ? W[ChosenWord] : "");
 
+        /// <summary>The name of the chosen one, for a screen reader. Android gets only a control's name from Avalonia 12.2,
+        /// so it has to be said there.</summary>
+        internal string Chosen(string name) => name + ", " + W[ChosenWord];
+
         internal Tap IconButton(string icon, string name, Action action, double size = 20, double touch = Finger, string color = "TextBrush") =>
             Button(Icon(icon, size, color), name, action, touch);
 
@@ -157,7 +161,7 @@ namespace KillerPDF.Screens
             Grid.SetColumn(said, 1);
             var face = new Grid
             {
-                ColumnDefinitions = new("Auto,*"), ColumnSpacing = 10, Margin = new(18, 6),
+                ColumnDefinitions = new("Auto,*"), ColumnSpacing = 10, Margin = new(14, 6),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 Children = { Icon(icon, 19, ink), said },
             };
@@ -404,8 +408,7 @@ namespace KillerPDF.Screens
             var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Text(text) } };
             if (hint != null) words.Children.Add(Text(hint, 12.5, "DimTextBrush"));
             line.Children.Add(words);
-            // Android gets only a control's name from Avalonia 12.2, so the chosen row says it there.
-            var row = Button(line, isChosen ? text + ", " + W[ChosenWord] : text, action);
+            var row = Button(line, isChosen ? Chosen(text) : text, action);
             SayOn(row, isChosen);
             Stretch(row);
             return row;

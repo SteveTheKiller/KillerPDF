@@ -9,10 +9,11 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
+// The app's half of the kit's Kit/Dialogs.cs.
 namespace KillerPDF.Screens
 {
     /// <summary>Something that covers the whole screen, with a title and a way back at the top.</summary>
-    internal class Page : Surface
+    internal partial class Page : Surface
     {
         protected AppView App { get; }
         protected Kit K => App.Kit;
@@ -82,34 +83,6 @@ namespace KillerPDF.Screens
             return new DockPanel { Children = { top, under, scroll } };
         }
 
-        protected TextBlock Heading(string text)
-        {
-            var heading = K.Text(text, 14, "PrimaryBrush");
-            heading.Margin = new(0, 18, 0, 2);
-            AutomationProperties.SetHeadingLevel(heading, 2);
-            return heading;
-        }
-
-        /// <summary>One setting: what it is, what that means, and its control at the end.</summary>
-        protected Border Line(string title, string? hint, Control? control, Action? pressed = null)
-        {
-            var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { K.Text(title) } };
-            if (hint != null) { var small = K.Text(hint, 12.5, "DimTextBrush"); small.Margin = new(0, 2, 0, 0); words.Children.Add(small); }
-            var row = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 14, Children = { words } };
-            if (control != null) { Grid.SetColumn(control, 1); row.Children.Add(control); }
-            Control content = row;
-            if (pressed != null)
-            {
-                var tap = K.Button(row, title, pressed, 50);
-                tap.HorizontalAlignment = HorizontalAlignment.Stretch;
-                tap.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-                content = tap;
-            }
-            return new Border { Child = content, MinHeight = 52, Padding = new(0, 8), BorderBrush = K.P.Flat("MenuBorderBrush"), BorderThickness = new(0, 0, 0, 1) };
-        }
-
-        protected static WrapPanel Chips() => new() { ItemSpacing = 6, LineSpacing = 6 };
-
         private readonly List<Action> _picks = [];
 
         /// <summary>A setting with no picture of its own, as in KillerNotes: its value and a chevron at the end. A tap
@@ -152,148 +125,17 @@ namespace KillerPDF.Screens
         /// <summary>Shows again what every row from <see cref="Pick"/> is set to, after a change from somewhere else.</summary>
         protected void Picked() { foreach (var show in _picks) show(); }
 
-        /// <summary>Ready-made colors as solid tiles, each named by its color, and a last tile that opens the color
-        /// picker and shows a color that came from there.</summary>
-        protected WrapPanel Tiles(IReadOnlyList<(string Name, Color Color)> colors, Func<Color> now, Action<Color> chosen)
+        /// <summary>Ready-made colors, each named by its color, for something that always has one.</summary>
+        protected Grid Tiles(IReadOnlyList<(string Name, Color Color)> colors, Func<Color> now, Action<Color> chosen)
         {
-            var tiles = Chips();
+            var tiles = ColorTiles.Make(App, 5, colors, () => now(), color => { if (color is { } one) chosen(one); }, W.Short("Bar_MoreColors"));
             tiles.Margin = new(0, 6, 0, 0);
-            Border Face(Color color, bool isOn) => new()
-            {
-                Width = 34, Height = 34, CornerRadius = K.P.Corner(), Background = new SolidColorBrush(color),
-                // The ring is in the text's color, since the accent can be the tile's own.
-                BorderThickness = new(isOn ? 3 : 1), BorderBrush = K.P.Flat(isOn ? "TextBrush" : "DimTextBrush"),
-            };
-            void Fill()
-            {
-                tiles.Children.Clear();
-                var ink = now();
-                foreach (var (name, color) in colors)
-                    tiles.Children.Add(K.Button(Face(color, color == ink), name, () => { chosen(color); Fill(); }));
-                bool own = !colors.Any(c => c.Color == ink);
-                tiles.Children.Add(K.Button(own ? Face(ink, true) : K.Icon("theme", 22), W.Short("Bar_MoreColors"),
-                    () => ColorPicker.Show(App, now(), chosen, closed: Fill)));
-            }
-            Fill();
             return tiles;
         }
-
-        protected TextBlock Label(string key)
-        {
-            var label = K.Text(W[key], 12.5, "MutedTextBrush");
-            label.Margin = new(0, 12, 0, 0);
-            return label;
-        }
-
-        /// <summary>A field that is tapped instead of typed in.</summary>
-        protected Tap Choose(string label, string shown, Action action, string? heard = null, TextWrapping wrap = TextWrapping.NoWrap)
-        {
-            var row = new DockPanel();
-            var arrow = K.Icon("down", 11, "MutedTextBrush");
-            DockPanel.SetDock(arrow, Dock.Right);
-            row.Children.AddRange([arrow, K.Text(shown, 16, wrap: wrap)]);
-            var tap = K.Button(row, label + ", " + (heard ?? shown), action, 50);
-            (tap.HorizontalAlignment, tap.HorizontalContentAlignment, tap.Padding) = (HorizontalAlignment.Stretch, HorizontalAlignment.Stretch, new(12, 0));
-            (tap.BorderBrush, tap.BorderThickness) = (K.P["InputBorderBrush"], new(1));
-            tap.Colors(K.P["InputFieldBrush"], K.P["RowHoverBrush"]);
-            return tap;
-        }
-
-        protected Control Choice(string value) => new StackPanel
-        {
-            Orientation = Orientation.Horizontal, Spacing = 8,
-            Children = { K.Text(value, 15, "MutedTextBrush"), K.Icon("down", 11, "MutedTextBrush") },
-        };
-
-        /// <summary>The line under a field that says what is wrong with it.</summary>
-        protected TextBlock Wrong() => Dialogs.Wrong(K);
     }
 
-    /// <summary>A card in the middle of the screen. Touching beside it closes it.</summary>
-    internal sealed class Dialog : Panel
+    internal static partial class Dialogs
     {
-        internal Dialog(AppView app, Control content, bool scrolls = true, double width = 420)
-        {
-            var scrim = new Border { Background = new SolidColorBrush(Colors.Black, 0.55) };
-            scrim.Tapped += (_, _) => app.Close(this);
-            Children.Add(scrim);
-            var card = app.Kit.Card(scrolls ? new Scroller(content, new(Kit.CardPadding), new(app.Kit.CardCorner)) : content);
-            card.Margin = new(18 + app.Safe.Left, app.Safe.Top + 18, 18 + app.Safe.Right, app.Safe.Bottom + 18);
-            card.VerticalAlignment = VerticalAlignment.Center;
-            card.MaxWidth = width;
-            Children.Add(card);
-            Card = card;
-            KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Cycle);
-        }
-
-        internal Border Card { get; }
-    }
-
-    internal static class Dialogs
-    {
-        internal static ScrollViewer Scroll(Control inside) => new Scroller(inside);
-
-        internal static TextBlock Wrong(Kit k)
-        {
-            var wrong = k.Text("", 13.5, "WarnBrush");
-            wrong.IsVisible = false;
-            AutomationProperties.SetLiveSetting(wrong, AutomationLiveSetting.Assertive);
-            return wrong;
-        }
-
-        internal static void Say(this TextBlock wrong, string text) => (wrong.Text, wrong.IsVisible) = (text, true);
-
-        private static StackPanel Head(Kit k, string title, string? body)
-        {
-            var head = new StackPanel { Spacing = 8, Margin = new(4, 2, 4, 0) };
-            var text = k.Text(title, 18);
-            AutomationProperties.SetHeadingLevel(text, 1);
-            head.Children.Add(text);
-            if (!string.IsNullOrEmpty(body)) head.Children.Add(k.Text(body, 14.5, "MutedTextBrush"));
-            return head;
-        }
-
-        // Long answers take more than one line rather than being cut off.
-        internal static WrapPanel Answers(params Control[] buttons)
-        {
-            var row = new WrapPanel { ItemsAlignment = WrapPanelItemsAlignment.End, ItemSpacing = 4, Margin = new(0, 14, 0, 0) };
-            row.Children.AddRange(buttons);
-            return row;
-        }
-
-        // The answer that deletes is at the end of the card and Cancel at its start, so a thumb can't hit the wrong one.
-        private static Grid Apart(Tap cancel, Tap delete)
-        {
-            (cancel.HorizontalAlignment, delete.HorizontalAlignment) = (HorizontalAlignment.Left, HorizontalAlignment.Right);
-            Grid.SetColumn(delete, 1);
-            return new Grid { ColumnDefinitions = new("Auto,*"), ColumnSpacing = 24, Margin = new(0, 14, 0, 0), Children = { cancel, delete } };
-        }
-
-        internal static Tap Cancel(AppView app, Action action) => app.Kit.Act("x", app.Kit.W["Btn_Cancel"], action, "MutedTextBrush");
-
-        /// <summary>A question with answers of its own. Back means none of them.</summary>
-        internal static void Choose(AppView app, string title, string body, params (string Icon, string Text, string Color, Action Action)[] answers)
-        {
-            var content = Head(app.Kit, title, body);
-            var dialog = new Dialog(app, content);
-            content.Children.Add(Answers([.. answers.Select(a => app.Kit.Act(a.Icon, a.Text, () => { app.Close(dialog); a.Action(); }, a.Color))]));
-            app.Show(dialog);
-        }
-
-        /// <summary>A yes or no question. The other button and Back both mean no. A yes with the trash can deletes, and is red.</summary>
-        internal static Task<bool> Ask(AppView app, string title, string? body, string icon, string yes)
-        {
-            var done = new TaskCompletionSource<bool>();
-            var content = Head(app.Kit, title, body);
-            var dialog = new Dialog(app, content);
-            bool answer = false;
-            void Yes() { answer = true; app.Close(dialog); }
-            var cancel = Cancel(app, () => app.Close(dialog));
-            content.Children.Add(icon == "trash" ? Apart(cancel, app.Kit.Danger(icon, yes, Yes)) : Answers(cancel, app.Kit.Act(icon, yes, Yes)));
-            app.Show(dialog, () => done.TrySetResult(answer));
-            return done.Task;
-        }
-
         /// <summary>Something the person has to read, until it is closed.</summary>
         internal static Task Tell(AppView app, string title, string body)
         {
@@ -302,36 +144,6 @@ namespace KillerPDF.Screens
             var dialog = new Dialog(app, content);
             content.Children.Add(Answers(app.Kit.Act("tick", app.Kit.W["Btn_OK"], () => app.Close(dialog))));
             app.Show(dialog, () => done.TrySetResult());
-            return done.Task;
-        }
-
-        /// <summary>Asks for a line of text. Null when it was called off. Check returns what is wrong with
-        /// an answer, or null.</summary>
-        internal static Task<string?> Line(AppView app, string title, string text, string yes, Func<string, string?>? check = null)
-        {
-            var done = new TaskCompletionSource<string?>();
-            var k = app.Kit;
-            var content = Head(k, title, null);
-            var dialog = new Dialog(app, content);
-            var box = k.Box("");
-            box.Text = text;
-            AutomationProperties.SetName(box, title);
-            var wrong = Wrong(k);
-            string? answer = null;
-            void Accept()
-            {
-                string value = (box.Text ?? "").Trim();
-                if (check?.Invoke(value) is { } problem) { wrong.Say(problem); return; }
-                answer = value;
-                app.Close(dialog);
-            }
-            box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Accept(); } };
-            content.Children.Add(k.Field(box));
-            content.Children.Add(wrong);
-            content.Children.Add(Answers(Cancel(app, () => app.Close(dialog)), k.Act("tick", yes, Accept)));
-            app.Show(dialog, () => done.TrySetResult(answer));
-            box.SelectAll();
-            Kit.Focus(box);
             return done.Task;
         }
 
@@ -395,60 +207,6 @@ namespace KillerPDF.Screens
             app.Show(dialog, () => done.TrySetResult(answer));
             Kit.Focus(box);
             return done.Task;
-        }
-
-        /// <summary>A list to choose one from. Each choice closes the card and then does its work.</summary>
-        internal static void List(AppView app, string title, IEnumerable<(string Text, string? Icon, bool IsChosen, Action Action)> choices)
-        {
-            var content = Head(app.Kit, title, null);
-            var dialog = new Dialog(app, content);
-            var rows = new StackPanel();
-            foreach (var (text, icon, isChosen, action) in choices)
-            {
-                var row = app.Kit.Row(text, () => { app.Close(dialog); action(); }, icon, isChosen);
-                if (isChosen) row.Loaded += (_, _) => row.BringIntoView();
-                rows.Children.Add(row);
-            }
-            content.Children.Add(rows);
-            app.Show(dialog);
-        }
-
-        /// <summary>A card with the caller's own content below its title. What is beside the content stays
-        /// in sight while the content scrolls, and so is what is below it.</summary>
-        internal static Dialog Custom(AppView app, string title, Control content, string? body = null, Action? closed = null, Control? beside = null, Control? below = null, double width = 420)
-        {
-            var head = Head(app.Kit, title, body);
-            Panel all = head;
-            double room = Kit.CardPadding, corner = app.Kit.CardCorner;
-            if (below != null && beside == null)
-            {
-                DockPanel.SetDock(head, Dock.Top);
-                DockPanel.SetDock(below, Dock.Bottom);
-                head.Margin = new(4, 2, 4, 8);
-                all = new DockPanel { Children = { head, below, new Scroller(content, new(room, 0)) } };
-            }
-            else if (beside == null) head.Children.Add(content);
-            else
-            {
-                DockPanel.SetDock(head, Dock.Top);
-                head.Margin = new(4, 2, 4, 8);
-                // With something below them they end there and not at the edge of the card.
-                var (end, round) = below == null ? (room, corner) : (0, 0);
-                var edge = new Border { BorderBrush = app.Kit.P["MenuBorderBrush"], BorderThickness = new(1, 0, 0, 0), Child = new Scroller(beside, new(6, 0, room, end), new(0, 0, round, 0)) { Margin = new(0, 0, -room, -end) } };
-                Grid.SetColumn(edge, 1);
-                var both = new DockPanel { Children = { head } };
-                if (below != null)
-                {
-                    var foot = new Border { BorderBrush = app.Kit.P["MenuBorderBrush"], BorderThickness = new(0, 1, 0, 0), Margin = new(-room, 0), Padding = new(room, 4, room, 0), Child = below };
-                    DockPanel.SetDock(foot, Dock.Bottom);
-                    both.Children.Add(foot);
-                }
-                both.Children.Add(new Grid { ColumnDefinitions = new("*,Auto"), Children = { new Scroller(content, new(room, 0, 6, end), new(0, 0, 0, round)) { Margin = new(-room, 0, 0, -end) }, edge } });
-                all = both;
-            }
-            var dialog = new Dialog(app, all, scrolls: beside == null && below == null, width);
-            app.Show(dialog, closed);
-            return dialog;
         }
 
         /// <summary>The languages by the names they call themselves, with the round flags of the Windows app.</summary>
