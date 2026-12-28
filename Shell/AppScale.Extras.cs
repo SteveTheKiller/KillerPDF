@@ -7,7 +7,7 @@ namespace KillerPDF.Shell
 {
     /// <summary>
     /// APP-OWNED: KillerPDF's side of the kit app size (Shell/AppScale.cs). Only the chrome scales:
-    /// the toolbar row, the sidebar, the footer document controls and both panes' tab strips. The
+    /// the title bar, the toolbar row, the sidebar, the footer document controls and both panes' tab strips. The
     /// document pane is deliberately untouched, so the app size and the page zoom stay two separate
     /// controls. The sidebar column keeps its logical width across a change (SbPx), and the
     /// readout is held against the fit pipeline's status.
@@ -31,6 +31,22 @@ namespace KillerPDF.Shell
 
         private double _appScaleApplied = 1.0;
 
+        /// <summary>The title bar and everything in it grow with the app size as one piece, the kit's way (TitleBarSize). Called
+        /// when the app size, the theme or the display's scale changes.</summary>
+        private void SizeTitleBar()
+        {
+            double tall = TryFindResource("TitleBarHeight") is double set && set > 0 ? set : 29;
+            bool classic = Services.ThemeManager.Current == Services.Theme.SE98;
+            double height = KillerFamily.Windowing.TitleBarSize.Grow(TitleBarParts, tall, _appScale, classic);
+            // The buttons end where the bar does, also where whole pixels made it another height than the size alone. In 98SE
+            // their size is TitleBarSize's.
+            if (!classic && _appScale != 1) TitleBarParts.Resources["CaptionButtonHeight"] = height / _appScale;
+            if (TitleBarBorder.Height == height) return;
+            TitleBarBorder.Height = height;
+            // Trash Polka pins its ink to the window: a taller bar moves the surfaces under it, so they repaint.
+            if (IsLoaded) Dispatcher.BeginInvoke(new Action(Controls.ThemeMotif.Retune), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
         partial void ApplyAppScaleTo(double scale, ref bool handled)
         {
             handled = true;
@@ -53,6 +69,7 @@ namespace KillerPDF.Shell
                     TextOptions.SetTextRenderingMode(host, TextRenderingMode.Grayscale);
                 }
             }
+            SizeTitleBar();
             Viewer.RescaleRestrictionNotice();
             ViewerB.RescaleRestrictionNotice();
             Viewer.SetAppScale(scale);

@@ -98,8 +98,8 @@ public sealed class CrispPlusTests
     {
         static string Here([CallerFilePath] string file = "") => file;
         string window = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Here())!, "..", "Shell", "MainWindow.xaml"));
-        Assert.Equal(3, window.Split("<ctrl:CaptionMark ").Length - 1);
-        Assert.Contains("<ctrl:CaptionMark IsBox=\"True\" ", window[window.IndexOf("x:Name=\"MaximizeBtn\"", StringComparison.Ordinal)..]);
+        Assert.Equal(1, window.Split("<ctrl:CaptionMark ").Length - 1);          // the cards' X
+        Assert.Equal(2, window.Split("<ctrl:RetroCaptionFace ").Length - 1);     // the window's buttons, with the kit's marks
         Assert.DoesNotContain("M0,0h2v1h-2z", window);
     }
 

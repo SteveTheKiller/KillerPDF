@@ -43,6 +43,7 @@ namespace KillerPDF.Shell
         private Popup? _toolSearchPopup;
         private Border? _toolSearchCard;
         private StackPanel? _toolSearchList;
+        private ScrollViewer? _toolSearchScroll;
         private List<ToolSearchEntry> _toolSearchEntries = [];
         private readonly List<(Border Row, TextBlock Name, TextBlock Keys, ToolSearchEntry Entry)> _toolSearchRows = [];
         private int _toolSearchSelected = -1;
@@ -216,11 +217,10 @@ namespace KillerPDF.Shell
             _toolSearchHint.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
 
             _toolSearchList = new StackPanel();
-            var scroller = new ScrollViewer
+            var scroller = _toolSearchScroll = new ScrollViewer
             {
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-                MaxHeight = 440,
                 Focusable = false,
                 Margin = new Thickness(4),
                 Content = _toolSearchList,
@@ -357,6 +357,8 @@ namespace KillerPDF.Shell
             _toolSearchEntries = BuildToolSearchEntries();
             double captionHeight = TryFindResource("CaptionButtonHeight") is double height ? height : 32;
             _toolSearchBox.Height = Math.Min(24, captionHeight);
+            // The list grows with the title bar. One too tall for the screen would slide up over the box it hangs from.
+            _toolSearchScroll!.MaxHeight = Math.Max(120, Math.Min(440, SystemParameters.WorkArea.Height / _appScale - 90));
             _toolSearchInput.Text = "";
             RefreshToolSearchResults();
             // The box takes the magnifier's place, and the magnifier moves inside it.

@@ -235,9 +235,15 @@ LINES['Shell/ToolbarStyle.Extras.cs'] = [(re.compile(r'RenderTransformOrigin = n
 CUT['Controls/CustomizeToolbarDialog.cs'] = [('        list.PreviewMouseMove += (_, e) =>', '        // The lists sit in the family well')]
 LINES['Controls/CustomizeToolbarDialog.cs'] = [(re.compile(r'sealed class CustomizeToolbarDialog'), 'sealed partial class CustomizeToolbarDialog'), (re.compile(r'list\.AllowDrop = true;'), 'DragRows(list);'),
     (re.compile(r'!= Theme\.SE98'), '!= KillerPDF.Services.Theme.SE98')]
+# ContentControl is this toolkit's own base class here, which a button doesn't have, so 98SE's buttons found no mark to draw.
+LINES['Controls/RetroCaptionFace.cs'] = [(re.compile(r'TemplatedParent as ContentControl'), 'TemplatedParent as Avalonia.Controls.ContentControl')]
 # The tool search hands a command's key to this window's own handler (Platform/MainWindow.ToolSearch.cs).
 CUT['Shell/ToolSearch.cs'] = [('        // Runs a command from the shortcut table by handing', '        private static Key? ToolSearchKeyFor(')]
-LINES['Shell/ToolSearch.cs'] = [(re.compile(r'FindResource\("ChromeButton"\)'), '_windowFrame.FindResource("ChromeButton")'), (re.compile(r'^\s*LocationChanged \+='), '            PositionChanged +='),
+LINES['Shell/ToolSearch.cs'] = [(re.compile(r'FindResource\("ChromeButton"\)'), '_windowFrame.FindResource("ChromeButton")'),
+    # WPF draws a popup at the size of what it hangs from. The list grows with the box in the title bar.
+    (re.compile(r'^(\s*)StaysOpen = true,'), r'\1StaysOpen = true, InheritsTransform = true,'),
+    # The room for its shadow grows too, and this toolkit takes off only the plain width of it.
+    (re.compile(r'^(\s*)_toolSearchPopup\.IsOpen = true;'), r'\1_toolSearchPopup.HorizontalOffset = -_toolSearchCard!.Margin.Left * (_appScale - 1); _toolSearchPopup.IsOpen = true;'), (re.compile(r'^\s*LocationChanged \+='), '            PositionChanged +='),
     (re.compile(r'Reference\(VisibilityProperty'), 'Reference(UIElement.VisibilityProperty'), (re.compile(r'^\s*PreviewMouseDown \+='), '            this.PreviewMouseDown +='),
     (re.compile(r'e\.Key == Key\.System \? e\.SystemKey : e\.Key'), 'e.Key'), (re.compile(r'^\s*private \(Key Key, ModifierKeys Modifiers, Key SystemKey\)\? _syntheticShortcut;'), '')]
 # Closing asks what it asks on Windows, and nothing more once a logout was answered (Platform/SessionEnd.cs). There is no update

@@ -302,36 +302,20 @@
                     <ControlTemplate TargetType="Button">
                         <Grid>
                             <Border x:Name="Bd" Margin="{DynamicResource CaptionButtonMargin}"
-                                    Background="{TemplateBinding Background}"/>
-                            <Border x:Name="Face" Margin="{DynamicResource CaptionButtonMargin}"
-                                    Background="{DynamicResource CaptionButtonBrush}">
-                                <Grid>
-                                    <!-- The Win98 caption button edge, the kit ChromeButton's four 1px
-                                         layers (KillerUI Controls.xaml): white then #dfdfdf on the top
-                                         and left, black then #808080 on the bottom and right. It was a
-                                         single 2px white/#808080 pair here, with no black outer edge and
-                                         no two-tone bevel, so the buttons read faint and flat beside the
-                                         family's. The face size is unchanged. Zero on every other theme. -->
-                                    <Border x:Name="capLight" IsHitTestVisible="False"
-                                            BorderBrush="{DynamicResource BevelLightBrush}"
-                                            BorderThickness="{DynamicResource BevelLightThickness}"/>
-                                    <Border x:Name="capDark" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                            BorderBrush="{DynamicResource BevelDarkBrush}"
-                                            BorderThickness="{DynamicResource BevelDarkThickness}"/>
-                                    <Border x:Name="capInnerLight" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                            BorderBrush="{DynamicResource BevelInnerLightBrush}"
-                                            BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
-                                    <Border x:Name="capOuterDark" IsHitTestVisible="False"
-                                            BorderBrush="{DynamicResource BevelOuterDarkBrush}"
-                                            BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
-                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    <!-- Grain OVER the hover fill (family rule). Hover-only: at rest the
-                                         face is transparent and the window's own grain already shows, so a
-                                         permanent tile here would double the texture. -->
-                                    <Border x:Name="capGrain" IsHitTestVisible="False" Visibility="Collapsed"
-                                            Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-                                </Grid>
-                            </Border>
+                                    Background="{TemplateBinding Background}" Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
+                            <Border Margin="{DynamicResource CaptionButtonMargin}"
+                                    Background="{DynamicResource CaptionButtonBrush}" Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
+                            <!-- 98SE's gray face, raised edge and pixel marks, on whole pixels at every size of the bar (the kit's
+                                 RetroCaptionFace). A mark it draws takes the content's place. -->
+                            <ctrl:RetroCaptionFace x:Name="face" Margin="{DynamicResource CaptionButtonMargin}"
+                                                   Background="{DynamicResource CaptionButtonBrush}" BorderBrush="{TemplateBinding Foreground}"
+                                                   Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{DynamicResource CaptionButtonMargin}"/>
+                            <!-- Grain OVER the hover fill (family rule). Hover-only: at rest the
+                                 face is transparent and the window's own grain already shows, so a
+                                 permanent tile here would double the texture. -->
+                            <Border x:Name="capGrain" IsHitTestVisible="False" Visibility="Collapsed" Margin="{DynamicResource CaptionButtonMargin}"
+                                    Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -347,18 +331,12 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBg}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
-                                <Setter TargetName="capLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
-                                <Setter TargetName="capDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
-                                <Setter TargetName="capInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
-                                <Setter TargetName="capOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                                <Setter TargetName="face" Property="IsSunken" Value="True"/>
                             </Trigger>
                             <Trigger Property="snap:SnapLayouts.IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBg}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
-                                <Setter TargetName="capLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
-                                <Setter TargetName="capDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
-                                <Setter TargetName="capInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
-                                <Setter TargetName="capOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                                <Setter TargetName="face" Property="IsSunken" Value="True"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -381,35 +359,20 @@
                     <ControlTemplate TargetType="Button">
                         <Grid>
                             <Border x:Name="Bd" Margin="{DynamicResource CaptionButtonMargin}"
-                                    Background="{TemplateBinding Background}"
+                                    Background="{TemplateBinding Background}" Visibility="{DynamicResource CaptionFontGlyphVisibility}"
                                     CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
-                            <Border x:Name="Face" Margin="{DynamicResource CaptionButtonMargin}"
-                                    Background="{DynamicResource CaptionButtonBrush}"
+                            <!-- 98SE's button with its pixel X, as in ChromeButton. -->
+                            <ctrl:RetroCaptionFace x:Name="face" IsClose="True" Margin="{DynamicResource CaptionButtonMargin}"
+                                                   Background="{DynamicResource CaptionButtonBrush}" BorderBrush="{TemplateBinding Foreground}"
+                                                   Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
+                            <Border Margin="{DynamicResource CaptionButtonMargin}"
+                                    Background="{DynamicResource CaptionButtonBrush}" Visibility="{DynamicResource CaptionFontGlyphVisibility}"
                                     CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}">
                                 <Grid>
-                                    <!-- Same four-layer Win98 caption edge as ChromeButton. -->
-                                    <Border x:Name="capLight" IsHitTestVisible="False"
-                                            BorderBrush="{DynamicResource BevelLightBrush}"
-                                            BorderThickness="{DynamicResource BevelLightThickness}"/>
-                                    <Border x:Name="capDark" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                            BorderBrush="{DynamicResource BevelDarkBrush}"
-                                            BorderThickness="{DynamicResource BevelDarkThickness}"/>
-                                    <Border x:Name="capInnerLight" IsHitTestVisible="False" Margin="{DynamicResource BevelInnerMargin}"
-                                            BorderBrush="{DynamicResource BevelInnerLightBrush}"
-                                            BorderThickness="{DynamicResource BevelInnerLightThickness}"/>
-                                    <Border x:Name="capOuterDark" IsHitTestVisible="False"
-                                            BorderBrush="{DynamicResource BevelOuterDarkBrush}"
-                                            BorderThickness="{DynamicResource BevelOuterDarkThickness}"/>
                                     <TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10"
                                                FontWeight="{DynamicResource CaptionGlyphWeight}"
                                                Foreground="{TemplateBinding Foreground}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                                               Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
-                                    <!-- Win98's close X is pixel art, square 2px steps, not a smoothed diagonal. This is
-                                         its 8x7 glyph grown to 10x9 for the 20x18 button, on whole pixels at every scale. -->
-                                    <ctrl:CaptionMark Width="10" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                          Margin="0,0,0,1" Fill="{TemplateBinding Foreground}"
-                                          Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     <!-- Grain OVER the hover fill, hover-only - same as ChromeButton. -->
                                     <Border x:Name="capGrain" IsHitTestVisible="False" Visibility="Collapsed"
                                             CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
@@ -424,10 +387,7 @@
                                 <Setter TargetName="capGrain" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="capLight" Property="BorderBrush" Value="{DynamicResource BevelOuterDarkBrush}"/>
-                                <Setter TargetName="capDark" Property="BorderBrush" Value="{DynamicResource BevelInnerLightBrush}"/>
-                                <Setter TargetName="capInnerLight" Property="BorderBrush" Value="{DynamicResource BevelDarkBrush}"/>
-                                <Setter TargetName="capOuterDark" Property="BorderBrush" Value="{DynamicResource BevelLightBrush}"/>
+                                <Setter TargetName="face" Property="IsSunken" Value="True"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -1703,7 +1663,8 @@
                 CornerRadius="{DynamicResource TitleBarCornerRadius}">
             <Grid>
             <Border IsHitTestVisible="False" Opacity="{DynamicResource GrainOpacity}" Background="{StaticResource GrainBrushShared}"/>
-            <Grid>
+            <!-- Everything in the bar, which grows with the app size as one piece (AppScale.Extras.cs SizeTitleBar). -->
+            <Grid x:Name="TitleBarParts">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
@@ -1780,11 +1741,6 @@
                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                        FontWeight="{DynamicResource CaptionGlyphWeight}"
                                        Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
-                            <!-- Win98's 16x14 glyphs scaled by 1.25 to the 20x18 caption buttons. -->
-                            <Rectangle Width="8" Height="2" Fill="{DynamicResource CaptionGlyphBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4"
-                                       SnapsToDevicePixels="True"
-                                       Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
                         </Grid>
                     </Button>
                     <Button x:Name="MaximizeBtn" Click="MaximizeBtn_Click" Style="{StaticResource ChromeButton}" ToolTip="{DynamicResource Str_Sys_Maximize}"
@@ -1793,9 +1749,6 @@
                             <a11y:Glyph Text="&#xE922;" FontFamily="Segoe MDL2 Assets" FontSize="10"
                                        FontWeight="{DynamicResource CaptionGlyphWeight}"
                                        Visibility="{DynamicResource CaptionFontGlyphVisibility}"/>
-                            <ctrl:CaptionMark IsBox="True" Width="11" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Margin="0,0,0,1" Fill="{DynamicResource CaptionGlyphBrush}"
-                                  Visibility="{DynamicResource CaptionDrawnGlyphVisibility}"/>
                         </Grid>
                     </Button>
                     <Button Click="CloseBtn_Click" Style="{StaticResource ChromeCloseButton}" ToolTip="{DynamicResource Str_Sys_Close}"/>

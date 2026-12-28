@@ -61,7 +61,8 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         ThemeManager.ThemeChanged += OnThemeChanged;
         Closed += MainWindow_Closed;
         Activated += (_, _) => _lastUsed = ++_uses;
-        Opened += (_, _) => { OpenStartupTabs(files, tornOut); Controls.Anim.FadeIn(RootGrid); };
+        ScalingChanged += (_, _) => SizeTitleBar();
+        Opened += (_, _) => { SizeTitleBar(); OpenStartupTabs(files, tornOut); Controls.Anim.FadeIn(RootGrid); };
         SourceInitialized += (_, _) => KillerFamily.Windowing.WorkAreaFit.Fit(this);
     }
 
@@ -71,6 +72,7 @@ public sealed partial class MainWindow : Window, IViewerHost, ISearchHost
         ShareGrain();
         ToneToolbar();
         SizeTabBands();
+        SizeTitleBar();
         if (!_fullScreen) ContentPane.Margin = DocPaneInsetMargin();   // 98SE's pane reaches the frame
         SpaceWhatsNewNotes();
         ClipWhatsNewNotes();

@@ -556,10 +556,12 @@ namespace KillerPDF.Shell
                 }
             };
             Services.ThemeManager.ThemeChanged += OnThemeChanged;
+            DpiChanged += (_, _) => SizeTitleBar();
 
             Loaded += (_, _) =>
             {
                 RestoreWindowSettings();
+                SizeTitleBar();
                 ApplySidebarSide();   // place the sidebar on the saved side (default left)
                 if (App.GetSetting("SidebarCollapsed") == "1")
                 {

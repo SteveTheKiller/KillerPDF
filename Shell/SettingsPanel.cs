@@ -237,6 +237,7 @@ namespace KillerPDF.Shell
         {
             _appliedSquared = null;
             UpdateWindowChrome();
+            SizeTitleBar();
             // The 98SE pane reaches the frame while rounded themes retain a 4px outer gutter.
             // Reapply the saved sidebar side so switching away from 98SE restores that right edge.
             ApplySidebarSide();
