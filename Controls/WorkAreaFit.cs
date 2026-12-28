@@ -33,9 +33,10 @@ using System.Windows.Interop;
 //      restored any saved placement by then, the window has its HWND, and it is not yet shown.
 //   3. A window that restores a saved size but still opens CenterScreen passes
 //      keepMargin: false when a size was restored, so the user's size is not trimmed to 90%.
-//   4. Code that grows the window later (an app scale raising MinWidth) calls
-//      Fit(this, keepMargin: false) once the window has its HWND, instead of clamping to
-//      SystemParameters.WorkArea, which would drag a window on another monitor to the primary.
+//   4. An app size that raises the window's smallest size calls SetMinimum(this, width, height)
+//      each time the app size changes, from the constructor on. Other code that grows the window
+//      later calls Fit(this, keepMargin: false) once the window has its HWND, instead of clamping
+//      to SystemParameters.WorkArea, which would drag a window on another monitor to the primary.
 // ============================================================
 namespace KillerFamily.Windowing
 {
@@ -138,6 +139,48 @@ namespace KillerFamily.Windowing
         }
 
         /// <summary>
+        /// Sets a window's smallest size, which an app makes larger with its own size, so that what is in the window keeps its
+        /// room. It stops at the work area of the window's monitor, and a window that is smaller than it grows. Works from the
+        /// constructor on, in any window state.
+        /// </summary>
+        public static void SetMinimum(Window window, double minWidth, double minHeight)
+        {
+            Size? room = Room(window);
+            window.MinWidth = Math.Min(minWidth, room?.Width ?? minWidth);
+            window.MinHeight = Math.Min(minHeight, room?.Height ?? minHeight);
+            if (room is null)
+            {
+                // No handle yet, so no monitor. Fit alone doesn't touch one that opens maximized.
+                void Cut(object? sender, EventArgs e)
+                {
+                    window.SourceInitialized -= Cut;
+                    if (Room(window) is not { } known) return;
+                    if (window.MinWidth > known.Width) window.MinWidth = known.Width;
+                    if (window.MinHeight > known.Height) window.MinHeight = known.Height;
+                }
+                window.SourceInitialized += Cut;
+            }
+            if (window.WindowState != WindowState.Normal) return;
+            double width = window.ActualWidth > 0 ? window.ActualWidth : window.Width;
+            double height = window.ActualHeight > 0 ? window.ActualHeight : window.Height;
+            if (width < window.MinWidth) window.Width = window.MinWidth;
+            if (height < window.MinHeight) window.Height = window.MinHeight;
+            Fit(window, keepMargin: false);
+        }
+
+        /// <summary>The work area's size on the window's monitor, in whole DIPs, or null before the window has a handle.</summary>
+        private static Size? Room(Window window)
+        {
+            if (PresentationSource.FromVisual(window) is not HwndSource { CompositionTarget: { } target } source) return null;
+            IntPtr monitor = MonitorFromWindow(source.Handle, MONITOR_DEFAULTTONEAREST);
+            var info = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
+            if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return null;
+            double dipX = 1 / target.TransformToDevice.M11, dipY = 1 / target.TransformToDevice.M22;
+            if (MonitorDpi(monitor, out double dpiX, out double dpiY)) (dipX, dipY) = (96.0 / dpiX, 96.0 / dpiY);
+            return new Size(Math.Floor((info.rcWork.right - info.rcWork.left) * dipX), Math.Floor((info.rcWork.bottom - info.rcWork.top) * dipY));
+        }
+
+        /// <summary>
         /// The fitted rectangle for <paramref name="window"/> inside <paramref name="area"/>, both
         /// in DIPs. Pure, so the rules can be checked without a monitor of a particular size.
         /// </summary>
@@ -206,6 +249,9 @@ namespace KillerFamily.Windowing
 
         [DllImport("user32.dll")]
         private static extern bool GetWindowRect(IntPtr window, out RECT rect);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
 
         [DllImport("user32.dll")]
         private static extern IntPtr MonitorFromPoint(POINT point, uint flags);

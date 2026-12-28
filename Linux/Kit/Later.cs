@@ -216,6 +216,45 @@ namespace KillerFamily.Windowing
             }
         }
 
+        /// <summary>
+        /// Sets a window's smallest size, which an app makes larger with its own size, so that what is in the window keeps its
+        /// room. It stops at the size of the window's screen, and a window that is smaller than it grows. Works from the
+        /// constructor on.
+        /// </summary>
+        internal static void SetMinimum(Window window, double minWidth, double minHeight)
+        {
+            Set();
+            // Which screen it is on is known for certain only once it is open.
+            if (window.IsVisible) return;
+            void Opened(object? sender, EventArgs e) { window.Opened -= Opened; Cut(); }
+            window.Opened += Opened;
+
+            void Set()
+            {
+                var room = Room(window);
+                window.MinWidth = Math.Min(minWidth, room?.Width ?? minWidth);
+                window.MinHeight = Math.Min(minHeight, room?.Height ?? minHeight);
+                if (window.WindowState != WindowState.Normal) return;
+                double width = window.IsVisible ? window.ClientSize.Width : window.Width, height = window.IsVisible ? window.ClientSize.Height : window.Height;
+                if (width < window.MinWidth || width > room?.Width) window.Width = window.MinWidth;
+                if (height < window.MinHeight || height > room?.Height) window.Height = window.MinHeight;
+            }
+            void Cut() { if (Room(window) is { } room && (window.MinWidth > room.Width || window.MinHeight > room.Height)) Set(); }
+        }
+
+        private static Size? Room(Window window)
+        {
+            var screens = Monitors(window);
+            if (screens.Count > 0)
+            {
+                var on = screens.FirstOrDefault(s => s.Bounds.Contains(window.Position));
+                if (on.Scale <= 0) on = screens[0];
+                return new Size(Math.Floor(on.Work.Width / on.Scale), Math.Floor(on.Work.Height / on.Scale));
+            }
+            return (window.Screens.ScreenFromWindow(window) ?? window.Screens.Primary) is { } screen
+                ? new Size(Math.Floor(screen.WorkingArea.Width / screen.Scaling), Math.Floor(screen.WorkingArea.Height / screen.Scaling)) : null;
+        }
+
         private static void BringBack(Window window)
         {
             if (!window.IsVisible || window.WindowState != WindowState.Normal) return;
