@@ -139,39 +139,40 @@ namespace KillerPDF.Shell
         // dimmed: spacing evenly needs three marks, and everything but the Fit row needs two.
         private IEnumerable<CardTile>[] ArrangeTiles(int count)
         {
-            CardTile Tile(int glyph, string key, Services.AnnotationArrange.Action action)
-                => new(GlyphText(glyph), Loc(key), null, () => ArrangeSelection(action), false, Services.AnnotationArrange.Applies(action, count));
+            // The drawing is what shows. The glyph's code stays as the tile's name, so saved cards keep their places.
+            CardTile Tile(int glyph, string key, Services.AnnotationArrange.Action action, IconDrawing drawing)
+                => new(GlyphText(glyph), Loc(key), null, () => ArrangeSelection(action), false, Services.AnnotationArrange.Applies(action, count)) { Drawing = drawing };
             return
             [
                 [
-                    Tile(0xF59C, "Str_Arrange_AlignLeft", Services.AnnotationArrange.Action.AlignLeft),
-                    Tile(0xF5A9, "Str_Arrange_AlignCenter", Services.AnnotationArrange.Action.AlignCenter),
-                    Tile(0xF59D, "Str_Arrange_AlignRight", Services.AnnotationArrange.Action.AlignRight),
+                    Tile(0xF59C, "Str_Arrange_AlignLeft", Services.AnnotationArrange.Action.AlignLeft, IconDrawing.AlignLeft),
+                    Tile(0xF5A9, "Str_Arrange_AlignCenter", Services.AnnotationArrange.Action.AlignCenter, IconDrawing.AlignCenter),
+                    Tile(0xF59D, "Str_Arrange_AlignRight", Services.AnnotationArrange.Action.AlignRight, IconDrawing.AlignRight),
                 ],
                 [
-                    Tile(0xF59E, "Str_Arrange_AlignTop", Services.AnnotationArrange.Action.AlignTop),
-                    Tile(0xF5A0, "Str_Arrange_AlignMiddle", Services.AnnotationArrange.Action.AlignMiddle),
-                    Tile(0xF59F, "Str_Arrange_AlignBottom", Services.AnnotationArrange.Action.AlignBottom),
+                    Tile(0xF59E, "Str_Arrange_AlignTop", Services.AnnotationArrange.Action.AlignTop, IconDrawing.AlignTop),
+                    Tile(0xF5A0, "Str_Arrange_AlignMiddle", Services.AnnotationArrange.Action.AlignMiddle, IconDrawing.AlignMiddle),
+                    Tile(0xF59F, "Str_Arrange_AlignBottom", Services.AnnotationArrange.Action.AlignBottom, IconDrawing.AlignBottom),
                 ],
                 [
-                    Tile(0xF596, "Str_Arrange_DistributeHorizontally", Services.AnnotationArrange.Action.DistributeHorizontally),
-                    Tile(0xE7FD, "Str_Arrange_MoreHorizontalSpace", Services.AnnotationArrange.Action.MoreHorizontalSpace),
-                    Tile(0xE769, "Str_Arrange_LessHorizontalSpace", Services.AnnotationArrange.Action.LessHorizontalSpace),
+                    Tile(0xF596, "Str_Arrange_DistributeHorizontally", Services.AnnotationArrange.Action.DistributeHorizontally, IconDrawing.SpreadAcross),
+                    Tile(0xE7FD, "Str_Arrange_MoreHorizontalSpace", Services.AnnotationArrange.Action.MoreHorizontalSpace, IconDrawing.MoreSpaceAcross),
+                    Tile(0xE769, "Str_Arrange_LessHorizontalSpace", Services.AnnotationArrange.Action.LessHorizontalSpace, IconDrawing.LessSpaceAcross),
                 ],
                 [
-                    Tile(0xF590, "Str_Arrange_DistributeVertically", Services.AnnotationArrange.Action.DistributeVertically),
-                    Tile(0xE8CB, "Str_Arrange_MoreVerticalSpace", Services.AnnotationArrange.Action.MoreVerticalSpace),
-                    Tile(0xE76F, "Str_Arrange_LessVerticalSpace", Services.AnnotationArrange.Action.LessVerticalSpace),
+                    Tile(0xF590, "Str_Arrange_DistributeVertically", Services.AnnotationArrange.Action.DistributeVertically, IconDrawing.SpreadDown),
+                    Tile(0xE8CB, "Str_Arrange_MoreVerticalSpace", Services.AnnotationArrange.Action.MoreVerticalSpace, IconDrawing.MoreSpaceDown),
+                    Tile(0xE76F, "Str_Arrange_LessVerticalSpace", Services.AnnotationArrange.Action.LessVerticalSpace, IconDrawing.LessSpaceDown),
                 ],
                 [
-                    Tile(0xF58D, "Str_Arrange_SameWidth", Services.AnnotationArrange.Action.SameWidth),
-                    Tile(0xF57B, "Str_Arrange_SameHeight", Services.AnnotationArrange.Action.SameHeight),
-                    Tile(0xF0E2, "Str_Arrange_SameSize", Services.AnnotationArrange.Action.SameSize),
+                    Tile(0xF58D, "Str_Arrange_SameWidth", Services.AnnotationArrange.Action.SameWidth, IconDrawing.SameWidth),
+                    Tile(0xF57B, "Str_Arrange_SameHeight", Services.AnnotationArrange.Action.SameHeight, IconDrawing.SameHeight),
+                    Tile(0xF0E2, "Str_Arrange_SameSize", Services.AnnotationArrange.Action.SameSize, IconDrawing.SameSize),
                 ],
                 [
-                    Tile(0xE8AC, "Str_Arrange_FitWidth", Services.AnnotationArrange.Action.FitWidth) with { Drawing = IconDrawing.FitWidth },
-                    Tile(0xEE40, "Str_Arrange_FitHeight", Services.AnnotationArrange.Action.FitHeight),
-                    Tile(0xE9A6, "Str_Arrange_FitSize", Services.AnnotationArrange.Action.FitSize),
+                    Tile(0xE8AC, "Str_Arrange_FitWidth", Services.AnnotationArrange.Action.FitWidth, IconDrawing.FitWidth),
+                    Tile(0xEE40, "Str_Arrange_FitHeight", Services.AnnotationArrange.Action.FitHeight, IconDrawing.FitHeight),
+                    Tile(0xE9A6, "Str_Arrange_FitSize", Services.AnnotationArrange.Action.FitSize, IconDrawing.FitSize),
                 ],
             ];
         }

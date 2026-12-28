@@ -68,8 +68,6 @@ namespace KillerFamily.Controls
         ArcLine,
         /// <summary>Half a turn: a page whose letter stands on its head.</summary>
         UpsideDown,
-        /// <summary>As wide as what is in it: an arrow both ways between two edges.</summary>
-        FitWidth,
         /// <summary>Record: a red dot in a ring. The ring has the glyph's color, and the dot stays red in every theme.</summary>
         RecordDot,
         /// <summary>A map of blocks told apart by color: one filled, one half filled, and one empty.</summary>
@@ -111,7 +109,9 @@ namespace KillerFamily.Controls
         SameHeight,
         /// <summary>Make equally wide: two boxes and the measure of their width.</summary>
         SameWidth,
-        /// <summary>As high as what is in it: an arrow both ways between a line above and one below.</summary>
+        /// <summary>As wide as what is in it: an arrow both ways between two edges.</summary>
+        FitWidth,
+        /// <summary>As high as what is in it:an arrow both ways between a line above and one below.</summary>
         FitHeight,
         /// <summary>The same space between all of them, across: two boxes between three lines.</summary>
         SpreadAcross,
@@ -127,7 +127,7 @@ namespace KillerFamily.Controls
         LessSpaceDown,
         /// <summary>Make equally large: two boxes that are the same.</summary>
         SameSize,
-        /// <summary>As large as what is in it: a box with an arrow from corner to corner.</summary>
+        /// <summary>As large as what is in it: the arrows of FitWidth and FitHeight crossed, between four bars.</summary>
         FitSize,
         /// <summary>A zip archive: a folder with a zipper.</summary>
         ZippedFolder,
@@ -313,14 +313,6 @@ namespace KillerFamily.Controls
                     Figure(At(half - 3.6 * unit, high4), At(half - In(high4), high4), At(half - In(bar), bar), At(half + In(bar), bar), At(half + In(high4), high4), At(half + 3.6 * unit, high4),
                         At(half + 0.6 * unit, low), At(half - 0.6 * unit, low));
                     Figure(At(half - In(bar + line), bar + line), At(half + In(bar + line), bar + line), At(half, tip));
-                }
-                else if (_drawing == IconDrawing.FitWidth)
-                {
-                    int end = Whole(3), head = Whole(3), from = 2 * line, half = box / 2;
-                    Block(0, end, line, box - 2 * end);
-                    Block(box - line, end, line, box - 2 * end);
-                    Figure(At(from, half), At(from + head, half - head), At(from + head, half - line), At(box - from - head, half - line), At(box - from - head, half - head),
-                        At(box - from, half), At(box - from - head, half + head), At(box - from - head, half + line), At(from + head, half + line), At(from + head, half + head));
                 }
                 else if (_drawing == IconDrawing.RecordDot)
                 {
@@ -691,13 +683,22 @@ namespace KillerFamily.Controls
             }
             else if (drawing == IconDrawing.FitSize)
             {
-                int begin = 2 * line, end = size - begin, head = Near(box * 0.22);
-                Outline(0, 0, size, size);
-                Fill(begin, begin, head, line);
-                Fill(begin, begin, line, head);
-                Fill(end - head, end - line, head, line);
-                Fill(end - line, end - head, line, head);
-                for (int step = begin; step <= end - line; step++) Fill(step, step, line, line);
+                // The arrows reach the bars, and their heads stay short: larger ones meet, and the four look like a target.
+                int measure = Part(0.47), far = size - 2 * line, head = Math.Min(Near(box * 0.17), Math.Max(1, (center - 2 * line + 1) / 2));
+                foreach (int edge in new[] { 0, size - line })
+                {
+                    Fill(edge, (size - measure) / 2, line, measure);
+                    Fill((size - measure) / 2, edge, measure, line);
+                }
+                Fill(line, center, far, line);
+                Fill(center, line, line, far);
+                for (int step = 0; step < head; step++)
+                    foreach (int side in new[] { center - step, center + step })
+                        foreach (int at in new[] { line + step, far - step })
+                        {
+                            Fill(at, side, line, line);
+                            Fill(side, at, line, line);
+                        }
             }
             else if (drawing is IconDrawing.LessSpaceAcross or IconDrawing.LessSpaceDown)
             {
@@ -715,7 +716,7 @@ namespace KillerFamily.Controls
             else
             {
                 int tip = line + 1, reach = size - 2 * tip, head = Near(box * 0.25), shaft = (reach - line - 2) / 2;
-                if (drawing == IconDrawing.FitHeight) (head, shaft) = (Math.Min(head, reach / 3), reach);
+                if (drawing is IconDrawing.FitWidth or IconDrawing.FitHeight) (head, shaft) = (Math.Min(head, reach / 3), reach);
                 Fill(0, top, line, tall);
                 Fill(size - line, top, line, tall);
                 Fill(tip, center, shaft, line);

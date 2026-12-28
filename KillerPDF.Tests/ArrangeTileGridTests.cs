@@ -22,10 +22,11 @@ public sealed class ArrangeTileGridTests
         int end = source.IndexOf("\n        }", start, StringComparison.Ordinal);
         string body = source[start..end];
 
-        var tiles = Regex.Matches(body, @"Tile\(0x([0-9A-F]{4}), ""Str_Arrange_\w+"", Services\.AnnotationArrange\.Action\.(\w+)\)")
-            .Select(m => (Glyph: m.Groups[1].Value, Action: m.Groups[2].Value)).ToList();
+        var tiles = Regex.Matches(body, @"Tile\(0x([0-9A-F]{4}), ""Str_Arrange_\w+"", Services\.AnnotationArrange\.Action\.(\w+), IconDrawing\.(\w+)\)")
+            .Select(m => (Glyph: m.Groups[1].Value, Action: m.Groups[2].Value, Drawing: m.Groups[3].Value)).ToList();
         Assert.Equal(18, tiles.Count);
         Assert.Equal(tiles.Count, tiles.Select(t => t.Glyph).Distinct().Count());
+        Assert.Equal(tiles.Count, tiles.Select(t => t.Drawing).Distinct().Count());
         Assert.Equal(Enum.GetNames(typeof(KillerPDF.Services.AnnotationArrange.Action)).OrderBy(n => n),
             tiles.Select(t => t.Action).OrderBy(n => n));
 
