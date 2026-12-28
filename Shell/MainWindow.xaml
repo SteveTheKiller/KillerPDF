@@ -28,9 +28,6 @@
 
     <Window.Resources>
         <ResourceDictionary>
-        <ResourceDictionary.MergedDictionaries>
-            <ResourceDictionary Source="pack://application:,,,/Controls/OverlayScrollViewer.xaml"/>
-        </ResourceDictionary.MergedDictionaries>
         <!-- Brush keys come from Application.Resources (theme dicts) via DynamicResource.
              Only non-color styles live here. -->
 
@@ -3128,7 +3125,7 @@
                 </Border>
                 <!-- No rule on the top scroll cue: under the card's own edge it read as a doubled, too-thick top
                      (Steve 2026-11-26). The top fade now matches the bottom one. -->
-                <ScrollViewer x:Name="ShortcutScroll" Grid.Row="1" Style="{StaticResource OverlayScrollViewer}" BorderBrush="Transparent" Padding="4,14,18,18"
+                <ScrollViewer x:Name="ShortcutScroll" Grid.Row="1" Style="{StaticResource OverlayScrollViewer}" BorderBrush="Transparent" BorderThickness="0,1,0,0" Padding="4,14,18,18"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">

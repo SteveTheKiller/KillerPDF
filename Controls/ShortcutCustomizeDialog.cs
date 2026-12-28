@@ -98,9 +98,9 @@ internal sealed class ShortcutCustomizeDialog : Window
             Content = list,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            BorderBrush = Brushes.Transparent
+            BorderBrush = Brushes.Transparent,
+            BorderThickness = new Thickness(0, 1, 0, 0)
         };
-        // The style is merged into the main window's resources, not the application's.
         if (owner.TryFindResource("OverlayScrollViewer") is Style overlay) scroll.Style = overlay;
         body.Children.Add(ListPane(owner, scroll));
 
