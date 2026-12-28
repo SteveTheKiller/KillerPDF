@@ -44,6 +44,38 @@ namespace KillerPDF.Screens.Tests
             Assert.Null(phone.App.Hole);
         });
 
+        // A phone on its side has its camera on the left or on the right, whichever way the text runs.
+        [Theory]
+        [InlineData("EnUS", 48, 0)]
+        [InlineData("EnUS", 0, 48)]
+        [InlineData("Ar", 48, 0)]
+        [InlineData("Ar", 0, 48)]
+        public Task PagesAndCardsStayClearOfACameraAtTheSide(string language, double left, double right) => Phone.Run(async phone =>
+        {
+            var clear = new Rect(left, 0, 640 - left - right, 360);
+            phone.Host.Edges = new Thickness(left, 0, right, 0);
+            Options.Set("FullScreen", true);
+            await phone.Open(new Disk("Side.pdf", Fixtures.Sized(2), "key-side-" + language + left).Picked);
+            phone.App.ApplyFullScreen();
+            await phone.Done();
+            string wrong = "";
+            void Look(string what, Control control)
+            {
+                if (Place(phone, control) is var place && !clear.Contains(place)) wrong += $"{what} {place}\n";
+            }
+            phone.Picture($"side-document-{language}-{left}");
+            Look("the panel's button", phone.Find(phone.App.Kit.W.Name("TT_ExpandSidebar")));
+            var card = Dialogs.Custom(phone.App, "Wide", new Border { Width = 2000, Height = 40 }, width: 2000);
+            phone.Settle();
+            Look("a card", card.Card);
+            phone.App.Back();
+            phone.App.Show(new AboutPage(phone.App));
+            phone.Settle();
+            phone.Picture($"side-page-{language}-{left}");
+            Look("the way back", phone.Find(phone.App.Kit.W["Kb_Back"]));
+            Assert.True(wrong == "", wrong);
+        }, 640, 360, language);
+
         [Fact]
         public Task TheSidePanelsHeadGoesUpBesideTheCamera() => Phone.Run(async phone =>
         {

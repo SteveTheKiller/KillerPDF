@@ -25,6 +25,7 @@ namespace KillerPDF.Shell
         private TextBlock? _kbDetail;
         private TextBlock? _kbHoverAct;   // caption of the key under the mouse (marquee restart on layer switch)
         private string? _kbHoverId;
+        private string? _kbFocusId;   // the key with the keyboard's focus
         private readonly Dictionary<string, (Border Cap, TextBlock Act, Rectangle Bar)> _kbKeys = [];
         private readonly Dictionary<KbLayer, System.Windows.Controls.Primitives.ToggleButton> _kbLayerBtns = [];
 
@@ -161,6 +162,7 @@ namespace KillerPDF.Shell
             var host = ShortcutKeyboardHost;
             host.Children.Clear();
             _kbKeys.Clear();
+            _kbFocusId = null;
             _kbLayerBtns.Clear();
 
             // Layer captions row. It wraps, so seven layers with long key names (Strg+Alt+Umschalt) never run
@@ -229,7 +231,7 @@ namespace KillerPDF.Shell
                     inner.Children.Add(capText);
                     inner.Children.Add(actHost);
                     inner.Children.Add(bar);
-                    var key = new Border
+                    var key = new KeyCap
                     {
                         Width = U * w - 4, Height = 44, CornerRadius = new CornerRadius(0),
                         BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 4, 0),
@@ -255,9 +257,17 @@ namespace KillerPDF.Shell
                     key.MouseLeave += (_, _2) =>
                     {
                         _kbHoverAct = null; _kbHoverId = null;
-                        _kbDetail?.Text = " ";
+                        KbShowDetail(_kbFocusId ?? "");
                         lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Controls.Anim.Length(Controls.Anim.LowerMs)));
                         KbMarqueeStop(act);
+                    };
+                    // Tab stops on each lit key, and the line under the board says what it does, as under the mouse.
+                    key.GotKeyboardFocus += (_, _2) => { _kbFocusId = keyId; KbShowDetail(keyId); };
+                    key.LostKeyboardFocus += (_, _2) =>
+                    {
+                        _kbFocusId = null;
+                        KbShowDetail(_kbHoverId ?? "");
+                        key.Focusable = KbMap[_kbLayer].ContainsKey(keyId);
                     };
                     _kbKeys[id] = (key, act, bar);
                     r.Children.Add(key);
@@ -281,14 +291,36 @@ namespace KillerPDF.Shell
 
         private void KbShowDetail(string id)
         {
-            if (_kbDetail is null) return;
-            if (KbMap[_kbLayer].TryGetValue(id, out var b))
-            {
-                string section = TryFindResource(KbSectionKeyFor(b.Cat)) as string ?? b.Cat;
-                string label = TryFindResource(b.Label) as string ?? b.Label;
-                _kbDetail.Text = $"{section} :: {label}";
-            }
-            else _kbDetail.Text = " ";
+            _kbDetail?.Text = KbDetail(id) is { Length: > 0 } line ? line : " ";
+        }
+
+        /// <summary>What the key does on the layer that shows, or nothing for a dark key.</summary>
+        private string KbDetail(string id)
+        {
+            if (!KbMap[_kbLayer].TryGetValue(id, out var b)) return "";
+            string section = TryFindResource(KbSectionKeyFor(b.Cat)) as string ?? b.Cat;
+            string label = TryFindResource(b.Label) as string ?? b.Label;
+            return $"{section} :: {label}";
+        }
+
+        /// <summary>The key with the keys held for this layer, such as CTRL+O.</summary>
+        private string KbKeyName(string id)
+        {
+            string cap = KbCapResource(id) is { } resource ? Loc(resource) : id == "Space" ? Loc("Str_Key_SpaceDrag")
+                : KbRows.SelectMany(row => row).First(key => key.Id == id).Cap;
+            return _kbLayer == KbLayer.Base ? cap : $"{KbLayerCaption(_kbLayer)}+{cap}";
+        }
+
+        /// <summary>A key on the map. A plain Border never reaches a screen reader.</summary>
+        private sealed class KeyCap : Border
+        {
+#if WINDOWS
+            protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+                new System.Windows.Automation.Peers.FrameworkElementAutomationPeer(this);
+#else
+            protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+                new Avalonia.Automation.Peers.ControlAutomationPeer(this);
+#endif
         }
 
         // ── Caption marquee (hover a lit key whose caption is cut off) ─────────────────────────
@@ -374,7 +406,12 @@ namespace KillerPDF.Shell
                     Bar.Visibility = Visibility.Collapsed;
                     Act.Visibility = Visibility.Collapsed;
                 }
+                // The key with the focus keeps it when Shift changes the layer, or Shift+Tab would lose its place.
+                string spoken = KbDetail(kv.Key);
+                Cap.Focusable = spoken.Length > 0 || kv.Key == _kbFocusId;
+                System.Windows.Automation.AutomationProperties.SetName(Cap, spoken.Length > 0 ? $"{KbKeyName(kv.Key)}, {spoken}" : "");
             }
+            if (_kbFocusId is not null) KbShowDetail(_kbFocusId);
             // Modifier caps that define the layer glow accent; the layer captions follow suit.
             string[] allMods = ["Ctrl", "RCtrl", "Shift", "RShift", "Alt", "RAlt"];
             foreach (var m in allMods)
