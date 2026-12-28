@@ -69,7 +69,10 @@ public static class PdfTableOfContentsWriter
                 string label = labeled || entry.PageIndex is not { } target
                     ? entry.PageLabel ?? string.Empty
                     : (target + pageCount + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                string title = tagged ? entry.Title : Latin1(entry.Title);
+                // Fonts have no shape for a tab, and few have one for the wide spaces.
+                string title = string.Concat(entry.Title.Select(character =>
+                    char.IsWhiteSpace(character) || char.IsControl(character) ? ' ' : character));
+                if (!tagged) title = Latin1(title);
                 if (!tagged) label = Latin1(label);
                 int leaderCount = Math.Max(2, (int)((pageWidth
                     - options.RightMargin - left) / (options.EntryFontSize * 0.52))

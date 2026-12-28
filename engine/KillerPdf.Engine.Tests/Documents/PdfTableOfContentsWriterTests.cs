@@ -146,6 +146,20 @@ public sealed class PdfTableOfContentsWriterTests
             }));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ATabOrWideSpaceInABookmarkPrintsAsASpace(bool tagged)
+    {
+        const string title = "1\tFirst\u2003part";
+        byte[] source = tagged ? Tagged(Tagging.Ua1, title)
+            : new PdfDocumentBuilder().AddBlankPage().AddBookmark(title, 0).Build();
+
+        PdfTableOfContentsWriteResult result = PdfTableOfContentsWriter.Write(PdfDocument.Open(source));
+
+        Assert.Contains("1 First part", PdfStructuredExport.ToPlainText(PdfDocument.Open(result.Document), [0]));
+    }
+
     public enum Tagging { Ua1, Ua2, WithoutDocumentElement }
 
     // A tagged document used to be refused, because its new pages had no place in the structure.
