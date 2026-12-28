@@ -17,36 +17,21 @@
     <bugTrackerUrl>https://github.com/SteveTheKiller/KillerPDF/issues</bugTrackerUrl>
     <tags>pdf viewer editor annotate merge split sign ocr redact convert cli portable epub djvu</tags>
     <summary>Open-source PDF editor for Windows with text editing, OCR, annotations, redaction, signatures, forms, Office export and page organization, which also reads EPUB books and DjVu scans.</summary>
-    <description>PDF editor for Windows. View, annotate, OCR, merge, split, edit text, draw, sign, fill forms, redact, protect, convert, print, flatten, and open password-protected PDFs without an Adobe subscription or telemetry. It also reads EPUB books and DjVu scans and converts them to PDF.
+    <description>Free and open-source PDF editor for Windows, for everyone who works with PDFs and doesn't want an Adobe subscription. KillerPDF runs on its own engine, built from scratch for PDF 2.0 and modern PDF/A, and also reads EPUB books and DjVu scans and converts them to PDF.
 
-**Features:**
-
-- Rendering, text extraction, search, editing and document processing through KillerPDF's own PDF engine
-- Five view modes (Single, Continuous, Two-Page, Two-Page Continuous and Grid, with a book layout option for the two-page views), tabbed documents that restore their page, zoom and view mode, and a split pane (F10) for two documents side by side
-- Sidebar panels for pages, outline, comments, attachments, layers and signatures, dockable on any side of the window; tabs at the top or the bottom
-- EPUB books and DjVu scans open natively in tabs with thumbnails, outlines, search and copy, links in EPUB books, and convert to PDF
-- Color-managed viewing on standard monitors, a working CMYK profile, and printer proofing with ICC profiles
-- Edit a page's own text line by line or by paragraph, with font matching, or change matching text everywhere with Find and Replace
-- Text boxes, freehand drawing, lines, shapes, highlights, strikethrough, underline, stamps and images, with an RGB color picker and screen eyedropper
-- Calibrated Distance, Perimeter, Area and Angle measurements with units, snapping and a report
-- Built-in OCR, no cloud: OCR a page or region to the clipboard, make a searchable PDF, or convert a scan to real text; languages download on demand
-- Export to Word, Excel, PowerPoint, HTML, Markdown, text, JSON and page images, with reviewed table export to XLSX or CSV; convert Word and Excel files to PDF; scan through TWAIN
-- Permanent redaction by area, text search or sensitive-data pattern, with verification and optional sanitization
-- Protect copies with passwords, permissions or certificate recipients; restricted PDFs open read-only and unlock with the owner password
-- Form filling with live text, checkbox, radio, dropdown and comb fields; recognize fields, flatten forms, and exchange FDF and XFDF data
-- Digital signatures from a Windows certificate or .pfx file with RFC 3161 timestamps; verify signers, certificate chains and later changes
-- Compare two documents with the changes marked; merge, split, extract, reorder, rotate, reverse, straighten and divide scanned spreads
-- Correct a photographed page's perspective, adjust color and levels, crop with handles, and rasterize a region; select, move and resize the pictures in a PDF, or lift part of a scan out with Extract Image
-- Headers, footers, page numbers, watermarks and Bates batches; N-up, booklet and poster layouts; preflight, accessibility and print-production reports; Reduce File Size
-- Guided tasks, reusable macros, watched folders and data merge from CSV, JSON or XLSX
-- Full command line with scripting-friendly exit codes for merging, splitting, rendering, printing, OCR, redaction, export and batch work
-- Bookmark editing, table of contents generation, page labels, full-text search, and column-aware text selection
-- Undo and redo across annotations, page operations and document edits
-- Print with a real in-app preview (paper, scale, margins, pages per sheet, two-sided)
-- Optional File Explorer and Outlook PDF previews for installed copies
-- Fourteen themes and 49 looks, twenty-eight languages, interface scaling, custom shortcuts, and Search Tools (Ctrl+K)
-- Compact installer (per-user or machine-wide, uses the .NET 10 Desktop Runtime) or a self-contained portable download
-- GPLv3, local-only, no account, no telemetry
+- Edit a page's own text by line or paragraph, with font matching and Find and Replace
+- Add text boxes, drawings, shapes, highlights, stamps, and images, with undo and redo
+- Merge, split, extract, reorder, rotate, crop, and straighten pages
+- Fill in, recognize, and flatten forms, and sign with a Windows certificate or .pfx file
+- Redact for good by area, text, or sensitive-data pattern, and protect copies with passwords and permissions
+- Recognize text in scans on your own computer, with OCR languages downloaded when you ask for them
+- Export to Word, Excel, PowerPoint, HTML, Markdown, text, and images, and convert Word and Excel files to PDF
+- Compare two documents, measure drawings, and add page numbers, watermarks, and Bates numbers
+- Automate batch work with a command line, macros, watched folders, and data merge
+- Fourteen themes and twenty-eight languages
+- Also runs on Linux and Android
+- Installs for your account or for all users with the .NET 10 Desktop Runtime, or runs from a portable download with the runtime built in
+- GPLv3, no account, no telemetry. The only connection KillerPDF makes on its own is an update check, which can be turned off
     </description>
     <releaseNotes>https://github.com/SteveTheKiller/KillerPDF/releases/tag/vREPLACE_VERSION</releaseNotes>
     <dependencies>
