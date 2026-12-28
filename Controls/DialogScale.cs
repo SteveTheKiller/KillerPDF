@@ -233,8 +233,26 @@ namespace KillerFamily.Windowing
         }
 #endif
 
-        private static Size RoomFor(Window dialog)
-            => WorkAreaFit.Room(dialog.Owner as Window ?? dialog) ?? new Size(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height);
+        private static Size RoomFor(Window dialog) => RoomOf(dialog.Owner as Window ?? dialog);
+
+        private static Size RoomOf(Window? window)
+            => (window == null ? null : WorkAreaFit.Room(window)) ?? new Size(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height);
+
+        // ---- Tooltips ----
+        // A tooltip is a window of its own too, so every one is drawn at the app size of the window it belongs to, as far as the
+        // screen holds it. Nothing has to be called for it.
+        static DialogScale() => WatchTips();
+
+        /// <summary>The size a tooltip is drawn at, from what it takes at 100%.</summary>
+        private static double TipScale(Window? window, Func<Size> natural)
+        {
+            double scale = Of(window);
+            if (scale <= 1) return scale;
+            Size room = RoomOf(window), size = natural();
+            if (size.Width > 0) scale = Math.Min(scale, room.Width / size.Width);
+            if (size.Height > 0) scale = Math.Min(scale, room.Height / size.Height);
+            return Math.Max(1, scale);
+        }
 
         /// <summary>A margin isn't scaled with what is inside it, and a card draws its shadow there, so the window's content goes into
         /// a grid that is scaled instead. On Linux only a grid takes a scale at all.</summary>
@@ -250,10 +268,47 @@ namespace KillerFamily.Windowing
 
 #if NET48 || WINDOWS
         private static bool CanMeasure(FrameworkElement content) => true;
+
+        private static void WatchTips() => EventManager.RegisterClassHandler(typeof(ToolTip), ToolTip.OpenedEvent, new RoutedEventHandler((sender, _) =>
+        {
+            var tip = (ToolTip)sender;
+            tip.ClearValue(FrameworkElement.LayoutTransformProperty);
+            double scale = TipScale(tip.PlacementTarget is { } target ? Window.GetWindow(target) : null, () =>
+            {
+                tip.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                return tip.DesiredSize;
+            });
+            if (scale != 1) tip.LayoutTransform = new ScaleTransform(scale, scale);
+        }));
 #else
         /// <summary>On Linux text that is measured before it is in a window can stay black. The window's first layout, before it is
         /// shown, looks at the dialog again.</summary>
         private static bool CanMeasure(FrameworkElement content) => Avalonia.VisualTree.VisualExtensions.IsAttachedToVisualTree(content);
+
+        // Its template (Linux/Kit/ScrollBar.axaml.txt) holds everything in a part that takes a scale. The template comes with the
+        // first layout, and a tooltip that opens again still has it.
+        private static void WatchTips() => Avalonia.Controls.Primitives.Popup.ChildProperty.Changed.AddClassHandler<Avalonia.Controls.Primitives.Popup>((_, change) =>
+        {
+            if (change.NewValue is not Avalonia.Controls.ToolTip tip) return;
+            tip.TemplateApplied -= TipShown; tip.TemplateApplied += TipShown;
+            tip.AttachedToVisualTree -= TipShown; tip.AttachedToVisualTree += TipShown;
+        });
+
+        private static void TipShown(object? sender, EventArgs e)
+        {
+            var tip = (Avalonia.Controls.ToolTip)sender!;
+            Avalonia.Controls.LayoutTransformControl? host = null;
+            foreach (var part in Avalonia.VisualTree.VisualExtensions.GetVisualChildren(tip)) host ??= part as Avalonia.Controls.LayoutTransformControl;
+            if (host == null) return;
+            host.LayoutTransform = null;
+            var target = (tip.Parent as Avalonia.Controls.Primitives.Popup)?.PlacementTarget;
+            double scale = TipScale(target == null ? null : KillerFamily.Compat.ContextMenu.RootOf(target) as Window, () =>
+            {
+                host.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                return host.DesiredSize;
+            });
+            if (scale != 1) host.LayoutTransform = new Avalonia.Media.ScaleTransform(scale, scale);
+        }
 #endif
     }
 }
