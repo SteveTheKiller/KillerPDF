@@ -309,6 +309,26 @@ public sealed class PdfBookmarkReaderTests
             """{"schemaVersion":2,"bookmarks":[]}"""));
     }
 
+    [Theory]
+    [InlineData("""[{"title":"Cover","page":1}]""", "\"schemaVersion\": 1", "\"bookmarks\"")]
+    [InlineData("""{"bookmarks":[]}""", "\"schemaVersion\": 1")]
+    [InlineData("""{"schemaVersion":1}""", "\"bookmarks\"")]
+    [InlineData("""{"schemaVersion":1,"bookmarks":[{"title":"Cover","page":1}]}""", "Cover", "\"pageIndex\"")]
+    [InlineData("""{"schemaVersion":1,"bookmarks":[{"title":"Cover","pageIndex":7}]}""", "Cover", "\"pageIndex\"", "7")]
+    [InlineData("""{"schemaVersion":1,"bookmarks":[{"title":"A","pageIndex":0,"children":[{"pageIndex":0}]}]}""", "bookmarks[0].children[0]", "\"title\"")]
+    [InlineData("""{"schemaVersion":1,"bookmarks":[{"title":"A","pageIndex":0,"style":"loud"}]}""", "bookmarks[0].style")]
+    [InlineData("""{"schemaVersion":1,"bookmarks":[{"title":"A","pageIndex":"one"}]}""", "bookmarks[0].pageIndex")]
+    [InlineData("{\n\"schemaVersion\":1,\n\"bookmarks\":[}", "line 3")]
+    public void AWrongBookmarkFileSaysWhatIsWrongInIt(string json, params string[] named)
+    {
+        PdfDocument target = PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage().Build());
+
+        Exception refusal = Assert.ThrowsAny<Exception>(() => PdfBookmarkExchange.Import(target, json));
+
+        Assert.True(refusal is InvalidOperationException or NotSupportedException, refusal.ToString());
+        Assert.All(named, part => Assert.Contains(part, refusal.Message, StringComparison.Ordinal));
+    }
+
     [Fact]
     public void AMalformedNamedDestinationTreeCostsItsNamesNotTheOutline()
     {

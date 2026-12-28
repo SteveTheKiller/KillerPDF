@@ -27,37 +27,31 @@ public static partial class PdfBookmarkExchange
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(json);
-        PdfBookmarkExchangeDocument exchange;
-        try
-        {
-            exchange = JsonSerializer.Deserialize(
-                json, CompactJson.PdfBookmarkExchangeDocument)
-                ?? throw new InvalidOperationException("The bookmark JSON document is empty.");
-        }
-        catch (JsonException exception)
-        {
-            throw new InvalidOperationException("The bookmark JSON document is invalid.", exception);
-        }
+        PdfBookmarkExchangeDocument exchange = Read(json);
+        if (exchange.SchemaVersion == 0)
+            throw new InvalidOperationException("The bookmark file has no version. It starts with \"schemaVersion\": 1.");
         if (exchange.SchemaVersion != 1)
             throw new NotSupportedException(
                 $"Bookmark JSON schema version {exchange.SchemaVersion} is not supported.");
         if (exchange.Bookmarks is null)
-            throw new InvalidOperationException("The bookmark JSON document has no bookmark list.");
+            throw new InvalidOperationException("The bookmark file has no \"bookmarks\" list.");
 
         var editor = new PdfIncrementalPageEditor(document);
         if (replaceExisting) editor.ClearBookmarks();
-        Add(exchange.Bookmarks, 0);
+        Add(exchange.Bookmarks, 0, "bookmarks");
         return editor.Build();
 
-        void Add(IReadOnlyList<PdfBookmarkExchangeItem> bookmarks, int level)
+        void Add(IReadOnlyList<PdfBookmarkExchangeItem> bookmarks, int level, string list)
         {
-            foreach (PdfBookmarkExchangeItem bookmark in bookmarks)
+            for (int index = 0; index < bookmarks.Count; index++)
             {
+                PdfBookmarkExchangeItem bookmark = bookmarks[index];
+                string place = $"{list}[{index}]";
                 if (bookmark is null || string.IsNullOrWhiteSpace(bookmark.Title))
-                    throw new InvalidOperationException("Every imported bookmark needs a title.");
+                    throw new InvalidOperationException($"The bookmark at {place} has no \"title\".");
                 if (bookmark.PageIndex is not int pageIndex)
                     throw new InvalidOperationException(
-                        $"Bookmark '{bookmark.Title}' has no resolved page destination.");
+                        $"Bookmark '{bookmark.Title}' has no resolved page destination. Give its page in \"pageIndex\", where 0 is the first page.");
                 var options = new PdfBookmarkOptions
                 {
                     IsOpen = bookmark.IsOpen,
@@ -66,9 +60,36 @@ public static partial class PdfBookmarkExchange
                         bookmark.Color.Red, bookmark.Color.Green, bookmark.Color.Blue),
                     Destination = RestoreDestination(bookmark.Destination)
                 };
-                editor.AddBookmark(bookmark.Title, pageIndex, level, options);
-                Add(bookmark.Children ?? [], level + 1);
+                try { editor.AddBookmark(bookmark.Title, pageIndex, level, options); }
+                catch (ArgumentOutOfRangeException exception) when (exception.ParamName == nameof(pageIndex))
+                {
+                    throw new InvalidOperationException(
+                        $"Bookmark '{bookmark.Title}' has \"pageIndex\" {pageIndex}, which is no page of this PDF. The first page is 0.", exception);
+                }
+                Add(bookmark.Children ?? [], level + 1, place + ".children");
             }
+        }
+    }
+
+    private static PdfBookmarkExchangeDocument Read(string json)
+    {
+        try
+        {
+            using JsonDocument parsed = JsonDocument.Parse(json);
+            if (parsed.RootElement.ValueKind != JsonValueKind.Object)
+                throw new InvalidOperationException("The bookmark file must hold one object, "
+                    + "such as {\"schemaVersion\": 1, \"bookmarks\": [{\"title\": \"Cover\", \"pageIndex\": 0}]}.");
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidOperationException(
+                $"The bookmark file is not valid JSON at line {(exception.LineNumber ?? 0) + 1}.", exception);
+        }
+        try { return JsonSerializer.Deserialize(json, CompactJson.PdfBookmarkExchangeDocument)!; }
+        catch (JsonException exception)
+        {
+            string place = exception.Path?.TrimStart('$', '.') is { Length: > 0 } path ? path : "its start";
+            throw new InvalidOperationException($"The bookmark file has a value of the wrong kind at {place}.", exception);
         }
     }
 

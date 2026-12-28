@@ -168,6 +168,8 @@ namespace KillerPDF.Services
             if (_usesDefaultDataPath) OcrNativeBootstrap.EnsureReady();
             var engine = new TesseractEngine(_dataPath, _language, EngineMode.Default);
             engine.SetVariable("thresholding_method", SauvolaThreshold);
+            // It writes its own notes between a command's lines otherwise. On Windows it reads this name as "nul".
+            engine.SetVariable("debug_file", "/dev/null");
             return _engine = engine;
         }
 

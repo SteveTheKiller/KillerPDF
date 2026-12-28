@@ -40,6 +40,8 @@ namespace KillerPDF.Features
             if (pos.Count != 3)
             {
                 con.WriteLine("Usage: KillerPDF.exe --set-bookmarks <in.pdf> <out.pdf> <bookmarks.json> [--replace]");
+                con.WriteLine("  The file: {\"schemaVersion\": 1, \"bookmarks\": [{\"title\": \"Cover\", \"pageIndex\": 0, \"children\": []}]}");
+                con.WriteLine("  pageIndex 0 is the first page. isOpen, style (regular, italic or bold) and color may be left out.");
                 return 2;
             }
             if (!CliInspectEditInput(pos[0], pos[1], out string source, out string output, out _, con)) return 2;

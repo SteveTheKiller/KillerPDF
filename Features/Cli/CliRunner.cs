@@ -579,7 +579,10 @@ namespace KillerPDF.Features
             "                                           change document properties; fields not named stay as they are, but the",
             "                                           producer becomes KillerPDF. The old values leave the file unless it's signed",
             "  killerpdf set-bookmarks <in.pdf> <out.pdf> <bookmarks.json> [--replace]",
-            "                                           import bookmarks from a bookmark data file",
+            "                                           import bookmarks from a bookmark data file:",
+            "                                           {\"schemaVersion\": 1, \"bookmarks\": [{\"title\": \"Cover\",",
+            "                                           \"pageIndex\": 0, \"children\": []}]}, where pageIndex 0 is the",
+            "                                           first page; children are bookmarks of the same form",
             "  killerpdf add-comment <in.pdf> <out.pdf> --page <n> --text <t> [--x <pt>] [--y <pt>] [--author <name>]",
             "  killerpdf delete-comments <in.pdf> <out.pdf> [--pages <range>]",
             "  killerpdf crop <in.pdf> <out.pdf> --box <x,y,w,h> [--pages <range>] [--media]   or --clear",
@@ -2236,9 +2239,15 @@ namespace KillerPDF.Features
                     .ToDictionary(item => item.pageIndex, item => item.rotation));
 
             CliEnsureParentDir(outPath);
-            int reviewed = 0;
+            int reviewed = 0, reported = -1;
             var summary = OcrController.BuildScanTextPdf(source, outPath,
-                (i, n) => { if (i == 0 || i + 1 == n || (i + 1) % 10 == 0) con.WriteLine($"Page {i + 1}/{n}"); },
+                (i, n) =>
+                {
+                    // With --review the pages are gone through a second time to write them.
+                    if (i <= reported) return;
+                    reported = i;
+                    if (i == 0 || i + 1 == n || (i + 1) % 10 == 0) con.WriteLine($"Page {i + 1}/{n}");
+                },
                 lang, CancellationToken.None, keep,
                 reviewFolder is null ? null : words =>
                 {

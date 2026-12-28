@@ -127,7 +127,8 @@ public static partial class PdfAttachmentReader
     private static JsonSerializerOptions JsonOptions(bool indented) => new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        WriteIndented = indented
+        WriteIndented = indented,
+        Converters = { new JsonStringEnumConverter<PdfAssociatedFileRelationship>(JsonNamingPolicy.CamelCase) }
     };
 
     [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

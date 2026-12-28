@@ -123,6 +123,7 @@ public sealed class PdfAttachmentReaderTests
         JsonElement attachment = json.RootElement.GetProperty("attachments")[0];
         Assert.Equal("evidence.txt", attachment.GetProperty("fileName").GetString());
         Assert.Equal(payload.Length, attachment.GetProperty("byteCount").GetInt32());
+        Assert.Equal("data", attachment.GetProperty("relationship").GetString());
         Assert.DoesNotContain("private attachment payload", report, StringComparison.Ordinal);
         Assert.False(attachment.TryGetProperty("data", out _));
     }
