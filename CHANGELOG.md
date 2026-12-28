@@ -55,6 +55,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - With a Windows contrast theme, the name of a chosen option in the app's menus takes the contrast text color. It could be nearly invisible in the accent color. On Linux, letters no longer have colored edges.
 - On Windows, selected words in a text box can be read in the 98SE theme, where the selection hid them, and stand out more in the other themes. On Linux, they can be read in the dark themes, where the selection was so strong that it hid them. On both, selected words on a page and in a form keep their own color.
 - A second click on the theme or language icon, or on the file picker's sort button, closes its menu instead of opening it again. So does a second right-click on the sidebar's icons.
+- On Windows, closing About no longer leaves an empty focus frame over the window when one of its links had the keyboard.
 - On Windows and Linux, `--lang-file` loads a translation file that still has texts KillerPDF no longer uses, and says which ones it left out, instead of refusing the whole file. On Linux, KillerPDF starts with that option even when the system can't watch any more files for changes.
 - On Linux desktops without transparency effects, menus, tooltips and dialogs no longer have a white box around them. On every Linux desktop, the page area casts its shadow on the footer and the open tab curves out into the page, as on Windows.
 - On Linux, icon buttons in windows such as Customize Shortcuts and Comments no longer stand on a gray square.
