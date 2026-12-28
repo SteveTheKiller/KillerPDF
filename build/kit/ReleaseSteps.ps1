@@ -489,7 +489,9 @@ The push failed, and it isn't certain that $Tag stayed off GitHub. No release wa
 function New-GitHubRelease([string]$Name, [string]$Version, [string]$NotesFile, [string[]]$Assets) {
     $Tag = "v$Version"
     $started = $true
-    try { Invoke-Quiet { gh release create $Tag @Assets --title "$Name $Tag" --notes-file $NotesFile --verify-tag } }
+    $global:LASTEXITCODE = 0
+    # Not through Invoke-Quiet: gh shows its moving dots during the upload only when it writes straight to the window.
+    try { gh release create $Tag @Assets --title "$Name $Tag" --notes-file $NotesFile --verify-tag }
     catch [Management.Automation.CommandNotFoundException], [Management.Automation.ApplicationFailedException] {
         Write-Host "    gh could not start: $($_.Exception.Message)" -ForegroundColor Yellow
         $started = $false
