@@ -1,0 +1,72 @@
+<Project>
+  <!-- The compiler writes where the debug file (.pdb) and the source files are into every program, and with that the folders
+       and the user name of the computer that built it. In Release builds of what is shipped, "/_/" stands in for the
+       repository, and a build that still names it fails.
+
+       Each app imports this in Directory.Build.props, after its own list of what it ships. Test projects stay off the list,
+       because some of them find the repository by the path of their own source:
+
+         <PropertyGroup>
+           <ShippedProjects>;MyApp;MyApp.Engine;</ShippedProjects>
+         </PropertyGroup>
+         <Import Project="build\kit\BuildFolder.targets" />
+
+       GitHub's builds keep the real names, because the links from a package to its source depend on them. -->
+  <PropertyGroup>
+    <HideBuildFolder Condition="'$(Configuration)' == 'Release' And '$(CI)' != 'true' And $(ShippedProjects.Contains(';$(MSBuildProjectName);'))">true</HideBuildFolder>
+    <!-- Source Link writes the same folder into the .pdb file, and Costura packs the ones of the app's libraries into the app. -->
+    <EnableSourceLink Condition="'$(HideBuildFolder)' == 'true'">false</EnableSourceLink>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(HideBuildFolder)' == 'true'">
+    <!-- What was compiled before this file or the list changed is compiled again. -->
+    <CustomAdditionalCompileInputs Include="$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)..\..\Directory.Build.props" />
+  </ItemGroup>
+
+  <Target Name="HideBuildFolder" BeforeTargets="CoreCompile" Condition="'$(HideBuildFolder)' == 'true'">
+    <PropertyGroup>
+      <BuildFolderRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..', '..'))</BuildFolderRoot>
+      <!-- A build can keep obj outside the repository. -->
+      <BuildFolderObj>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</BuildFolderObj>
+      <PathMap Condition="'$(PathMap)' != ''">$(PathMap),</PathMap>
+      <!-- A comma or an equals sign in a folder's name is written twice here. -->
+      <PathMap>$(PathMap)$(BuildFolderObj.Replace(',', ',,').Replace('=', '=='))=/_/obj/,$(BuildFolderRoot.Replace(',', ',,').Replace('=', '=='))=/_/</PathMap>
+    </PropertyGroup>
+  </Target>
+
+  <!-- Fody and Avalonia write the program once more after the compiler, and put the full path back when the .pdb file lies beside
+       it. So the file is out of their way meanwhile. It has to return, because beside a finished build it marks one that was
+       never released (Shell\WhatsNew.cs). A build that ends in between leaves no .pdb, and the next one compiles again. -->
+  <Target Name="HidePdbFile" BeforeTargets="FodyTarget;CompileAvaloniaXaml" Condition="'$(HideBuildFolder)' == 'true'">
+    <Move SourceFiles="@(IntermediateAssembly->'%(RootDir)%(Directory)%(Filename).pdb')" DestinationFiles="@(IntermediateAssembly->'%(RootDir)%(Directory)%(Filename).pdb.kept')"
+          Condition="Exists('@(IntermediateAssembly->'%(RootDir)%(Directory)%(Filename).pdb')')" />
+  </Target>
+  <Target Name="ReturnPdbFile" AfterTargets="FodyTarget;CompileAvaloniaXaml" Condition="'$(HideBuildFolder)' == 'true'">
+    <Move SourceFiles="@(IntermediateAssembly->'%(RootDir)%(Directory)%(Filename).pdb.kept')" DestinationFiles="@(IntermediateAssembly->'%(RootDir)%(Directory)%(Filename).pdb')"
+          Condition="Exists('@(IntermediateAssembly->'%(RootDir)%(Directory)%(Filename).pdb.kept')')" />
+  </Target>
+
+  <UsingTask TaskName="FindBuildFolder" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Program ParameterType="System.String" Required="true" />
+      <Folders ParameterType="System.String[]" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        // One character for each byte, so that text in the program can be looked for in both ways it is written.
+        var bytes = System.Text.Encoding.GetEncoding(28591);
+        string program = bytes.GetString(System.IO.File.ReadAllBytes(Program));
+        foreach (string folder in Folders)
+            foreach (var writing in new System.Text.Encoding[] { System.Text.Encoding.UTF8, System.Text.Encoding.Unicode })
+                if (program.IndexOf(bytes.GetString(writing.GetBytes(folder)), System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    Log.LogError(System.IO.Path.GetFileName(Program) + " names the folder it was built in, " + folder + ". See build/kit/BuildFolder.targets.");
+                    return false;
+                }
+]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="CheckBuildFolder" BeforeTargets="CopyFilesToOutputDirectory" DependsOnTargets="HideBuildFolder" Condition="'$(HideBuildFolder)' == 'true'">
+    <FindBuildFolder Program="@(IntermediateAssembly->'%(FullPath)')" Folders="$(BuildFolderRoot);$(BuildFolderObj)" />
+  </Target>
+</Project>

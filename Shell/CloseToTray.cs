@@ -472,7 +472,7 @@ namespace KillerFamily.Shell
                 Thickness halo = menu.Template?.FindName("MenuRoot", menu) is FrameworkElement root ? root.Margin : new Thickness(22, 18, 22, 26);
                 // A right-to-left menu mirrors its template, so its halo's left margin shows on the right.
                 // With no PlacementTarget the offsets are plain screen pixels and WPF does not mirror them
-                // (measured on SN02, 2026-12-07); the direction only changes which side comes first.
+                // (measured); the direction only changes which side comes first.
                 bool rightToLeft = menu.FlowDirection == FlowDirection.RightToLeft;
                 if (rightToLeft) halo = new Thickness(halo.Right, halo.Top, halo.Left, halo.Bottom);
                 return Candidates(new Point(cursor.X, cursor.Y), popupSize, halo, scale, rightToLeft);

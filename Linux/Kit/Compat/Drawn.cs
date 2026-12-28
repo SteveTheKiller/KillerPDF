@@ -29,7 +29,7 @@ namespace KillerFamily.Compat
         protected EventHook<ContextMenuEventArgs> ContextMenuOpening { get => ((Avalonia.Controls.Control)this).ContextMenuOpening; set { } }
         public EventHook<RoutedEventArgs> GotKeyboardFocus { get => ((Avalonia.Controls.Control)this).GotKeyboardFocus; set { } }
         public object? TryFindResource(object key) => WpfExtensions.TryFindResource(this, key) ?? (Avalonia.Application.Current is { } app ? WpfExtensions.TryFindResource(app, key) : null);
-        protected Style? FocusVisualStyle { set { } }
+        protected Style? FocusVisualStyle { set => Wpf.SetNoRing(this, value is null); }
         protected new bool IsKeyboardFocusWithin => ((Avalonia.Controls.Control)this).IsKeyboardFocusWithin;
         protected bool IsMouseCaptured => ((Avalonia.Controls.Control)this).IsMouseCaptured;
         protected void CaptureMouse() => ((Avalonia.Controls.Control)this).CaptureMouse();

@@ -25,6 +25,7 @@ namespace KillerFamily.Accessibility
         private static readonly IMultiValueConverter RunsName = new RunsNameConverter();
         private static Style? _focusStyle;
         private static Style? _compactFocusStyle;
+        private static Style? _paneFocusStyle;
         private static DataTemplate? _glyphTemplate;
         private static readonly DependencyProperty OwnedNameProperty = DependencyProperty.RegisterAttached(
             "OwnedName", typeof(BindingBase), typeof(AccessibleControls));
@@ -128,9 +129,10 @@ namespace KillerFamily.Accessibility
             else HighContrastResources.PrepareCaption(control);
             // The focus adorner is shown by WPF for keyboard navigation, without changing layout.
             var focusSource = DependencyPropertyHelper.GetValueSource(control, FrameworkElement.FocusVisualStyleProperty);
-            if (control is not Window && control.Focusable &&
-                (control.FocusVisualStyle == null || focusSource.BaseValueSource is BaseValueSource.Default or BaseValueSource.DefaultStyle))
-                control.SetCurrentValue(Control.FocusVisualStyleProperty, IsCompact(control) ? CompactFocusStyle : FocusStyle);
+            bool unset = focusSource.BaseValueSource is BaseValueSource.Default or BaseValueSource.DefaultStyle;
+            if (control is not Window && control.Focusable && (control.FocusVisualStyle == null || unset))
+                control.SetCurrentValue(Control.FocusVisualStyleProperty,
+                    IsPane(control) || !unset && !AlwaysRinged(control) ? PaneFocusStyle : IsCompact(control) ? CompactFocusStyle : FocusStyle);
 
             // A group of radio buttons is one Tab stop, as everywhere else in Windows, and the arrow
             // keys move between its options. Menus and flyouts, which are not hosted in the window
@@ -308,6 +310,20 @@ namespace KillerFamily.Accessibility
             return template;
         }
 
+        /// <summary>What holds content rather than being one control: a page, document, note, list, table or tree. Nobody needs
+        /// a frame around it to know where they are, so it has none, whatever key put the keyboard there.</summary>
+        private static bool IsPane(FrameworkElement element) => element is ScrollViewer or RichTextBox or UserControl or Frame or
+            DocumentViewerBase or FlowDocumentScrollViewer or FlowDocumentReader or IScrollInfo or TreeView or TabControl ||
+            element is Selector and not ComboBox || element.GetType() == typeof(ItemsControl);
+
+        /// <summary>A control that a key press goes to keeps its ring even when a style sets none. Any other control's "none"
+        /// is meant: a drawn pane, or a field whose border shows the keyboard.</summary>
+        private static bool AlwaysRinged(Control control) =>
+            control is ButtonBase or ListBoxItem or TreeViewItem or TabItem or MenuItem or DataGridRow or DataGridCell or ComboBox or RangeBase;
+
+        /// <summary>For a pane that an app draws itself, such as a drawing canvas: no frame except in high contrast.</summary>
+        internal static Style PaneFocusStyle => _paneFocusStyle ??= BuildFocusStyle(2, contrastOnly: true);
+
         private static Style FocusStyle => _focusStyle ??= BuildFocusStyle(2);
 
         /// <summary>
@@ -323,13 +339,14 @@ namespace KillerFamily.Accessibility
         /// <summary>The family focus ring for a focusable element that is not a Control, such as a
         /// code-built appointment chip. Controls receive theirs automatically.</summary>
         internal static Style FocusStyleFor(FrameworkElement element) =>
-            IsCompact(element) ? CompactFocusStyle : FocusStyle;
+            IsPane(element) ? PaneFocusStyle : IsCompact(element) ? CompactFocusStyle : FocusStyle;
 
         private const double CompactSize = 21;
 
-        private static Style BuildFocusStyle(double inset)
+        private static Style BuildFocusStyle(double inset, bool contrastOnly = false)
         {
             var ring = new FrameworkElementFactory(typeof(FocusRing));
+            ring.SetValue(FocusRing.ContrastOnlyProperty, contrastOnly);
             ring.SetValue(FrameworkElement.MarginProperty, new Thickness(inset));
             ring.SetValue(FocusRing.InsetProperty, inset);
             var template = new ControlTemplate(typeof(Control)) { VisualTree = ring };
@@ -381,6 +398,18 @@ namespace KillerFamily.Accessibility
     {
         internal static readonly DependencyProperty InsetProperty = DependencyProperty.Register(
             nameof(Inset), typeof(double), typeof(FocusRing), new PropertyMetadata(0.0));
+
+#if NET48 || WINDOWS
+        /// <summary>A pane's ring: only high contrast draws it.</summary>
+        internal static readonly DependencyProperty ContrastOnlyProperty = DependencyProperty.Register(
+            nameof(ContrastOnly), typeof(bool), typeof(FocusRing), new PropertyMetadata(false));
+
+        internal bool ContrastOnly
+        {
+            get => GetValue(ContrastOnlyProperty) is true;
+            set => SetValue(ContrastOnlyProperty, value);
+        }
+#endif
 
         private const double MinimumContrast = 3;
         private double _radius;
@@ -511,6 +540,9 @@ namespace KillerFamily.Accessibility
         protected override void OnRender(DrawingContext dc)
         {
             if (Stroke == null) return;
+#if NET48 || WINDOWS
+            if (ContrastOnly && !SystemParameters.HighContrast && !HighContrastResources.GetIsActive(this)) return;
+#endif
             var dpi = VisualTreeHelper.GetDpi(this);
             // The ring's size in device pixels. A field on a zoomed page, or a control under the app's own
             // scale, sits inside a scale transform, so it is measured through the whole transform. Dividing

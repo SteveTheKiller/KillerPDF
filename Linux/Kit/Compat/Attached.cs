@@ -52,6 +52,11 @@ public sealed class Wpf : AvaloniaObject
     public static void SetRing(Avalonia.Controls.Control e, Thickness? v) => e.SetValue(RingProperty, v);
     public static Thickness? GetRing(Avalonia.Controls.Control e) => e.GetValue(RingProperty);
 
+    /// <summary>A control whose FocusVisualStyle is null, so it has no focus ring (Accessible.cs says which ones keep theirs).</summary>
+    public static readonly AttachedProperty<bool> NoRingProperty = AvaloniaProperty.RegisterAttached<Wpf, Avalonia.Controls.Control, bool>("NoRing");
+    public static void SetNoRing(Avalonia.Controls.Control e, bool v) => e.SetValue(NoRingProperty, v);
+    public static bool GetNoRing(Avalonia.Controls.Control e) => e.GetValue(NoRingProperty);
+
     /// <summary>A named element's theme references, "Property=Key" joined by semicolons. They go through the follower, so
     /// a value the code sets later stays, as it does in WPF; a plain DynamicResource would write over it at the next move.</summary>
     public static readonly AttachedProperty<string?> FollowProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, string?>("Follow");

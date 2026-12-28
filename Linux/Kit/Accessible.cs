@@ -73,7 +73,12 @@ internal static class AccessibleControls
         if (from >= 0) options[(from + step + options.Count) % options.Count].Focus(Avalonia.Input.NavigationMethod.Directional);
     }
 
-    internal static Style? FocusStyleFor(Avalonia.Controls.Control control) => null;
+    // Every control has the family ring here, so this only has to differ from null, which means none (Wpf.NoRing).
+    private static readonly Style FamilyRing = new Avalonia.Styling.Style();
+    internal static Style? FocusStyleFor(Avalonia.Controls.Control control) => FamilyRing;
+
+    /// <summary>For a pane that an app draws itself: no frame except in high contrast.</summary>
+    internal static Style? PaneFocusStyle => null;
 
     private static readonly FuncTemplate<Avalonia.Controls.Control> RingTemplate = new(Ring);
 
@@ -84,6 +89,8 @@ internal static class AccessibleControls
         {
             AdornerLayer.SetIsClipEnabled(ring, false);
             var around = AdornerLayer.GetAdornedElement(ring) as Avalonia.Controls.Control;
+            // The same rule as on Windows: a pane has no frame around it, whatever key put the keyboard there.
+            ring.IsVisible = around == null || System.Windows.SystemParameters.HighContrast || !IsPane(around) && (AlwaysRinged(around) || !KillerFamily.Compat.Wpf.GetNoRing(around));
             if (around != null && KillerFamily.Compat.Wpf.GetRing(around) is { } own) { ring.Inset = 0; ring.Margin = own; return; }
             // An icon-sized control has no room inside, so its ring goes just outside it.
             var size = around?.Bounds.Size ?? default;
@@ -91,6 +98,22 @@ internal static class AccessibleControls
             ring.Margin = new Avalonia.Thickness(ring.Inset);
         };
         return ring;
+    }
+
+    private static bool IsPane(Avalonia.Controls.Control control) =>
+        control is ScrollViewer or Avalonia.Controls.UserControl or TreeView or TabControl or ILogicalScrollable ||
+        control is SelectingItemsControl and not (Avalonia.Controls.ComboBox or Avalonia.Controls.MenuItem) ||
+        control.GetType() == typeof(ItemsControl) || Is(control, "DataGrid");
+
+    // Not every app has the package with the table in it, so its parts go by name.
+    private static bool AlwaysRinged(Avalonia.Controls.Control control) =>
+        control is Avalonia.Controls.Button or ListBoxItem or TreeViewItem or TabItem or Avalonia.Controls.MenuItem or Avalonia.Controls.ComboBox or RangeBase ||
+        Is(control, "DataGridRow") || Is(control, "DataGridCell");
+
+    private static bool Is(object control, string name)
+    {
+        for (var type = control.GetType(); type != null; type = type.BaseType) if (type.Name == name) return true;
+        return false;
     }
 
     private static void Name(ContentControl control)

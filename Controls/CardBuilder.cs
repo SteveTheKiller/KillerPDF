@@ -1291,7 +1291,7 @@ namespace KillerFamily.Controls
             TextOptions.SetTextFormattingMode(drawerClip, TextFormattingMode.Display);
             root.Children.Add(drawer);   // takes no room; keeps the drawer in the card's tree for resources and lookups
             // Keyboard focus never goes into the drawer. The drawer is a popup of its own, and focus inside it reads to
-            // WPF's menu code as focus leaving the menu, which shuts the card (SN01, 2026-11-21). So while the keyboard is
+            // WPF's menu code as focus leaving the menu, which shuts the card. So while the keyboard is
             // on Reset, a drawer tile or the X, focus waits on this sink on the card, named after that spot, and the
             // cursor draws the spot the way keyboard focus would.
             var sink = new Control { Width = 0, Height = 0, Focusable = true, IsTabStop = false, FocusVisualStyle = null };

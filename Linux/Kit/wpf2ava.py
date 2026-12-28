@@ -86,6 +86,7 @@ def val(v):
 def attr(tag,k,v):
     """One WPF attribute -> (name, value) or None when dropped."""
     if k.startswith('xmlns'): return None
+    if k=='FocusVisualStyle' and v=='{x:Null}': return 'c:Wpf.NoRing','True'
     if k.startswith(('kl:','snap:')) or k in DROP_ATTR or f'{k}@{tag}' in DROP_ATTR: dropped[k]+=1; return None
     # WPF's routed editing commands: the text field card fills its own tiles as it opens.
     if k=='Command' and v.startswith('ApplicationCommands.'): dropped['routed editing command']+=1; return None
@@ -123,6 +124,7 @@ def setter(s,of=''):
     # A focus style with a place of its own for the ring keeps the place; the kit draws the ring (Accessible.cs).
     for r in s.getElementsByTagName('a11y:FocusRing') if p=='FocusVisualStyle' else ():
         if r.getAttribute('Margin'): return El('Setter',{'Property':'c:Wpf.Ring','Value':r.getAttribute('Margin')})
+    if p=='FocusVisualStyle' and s.getAttribute('Value')=='{x:Null}': return El('Setter',{'Property':'c:Wpf.NoRing','Value':'True'})
     if p in DROP_ATTR or f'{p}@{of}' in DROP_ATTR or p=='ContextMenu' or s.getAttribute('Value')=='{Binding}' or p.startswith(('kl:','snap:','a11y:')): dropped['setter '+p]+=1; return None
     if 'kl:ComboDrop.' in s.getAttribute('Value'): return El('Setter',{'Property':'c:Wpf.Square','Value':'Top' if 'SquareTop' in s.getAttribute('Value') else 'Bottom'})
     if p=='AutomationProperties.Name' and 'ToolTip' in s.getAttribute('Value'): dropped['name read from tooltip']+=1; return None
