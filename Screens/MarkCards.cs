@@ -13,7 +13,8 @@ namespace KillerPDF.Screens
     {
         /// <summary>A box for text on a card, with Cancel and OK. Done with what was typed, unless it was
         /// called off or left empty.</summary>
-        internal static Task Ask(AppView app, string title, string name, string text, bool lines, int most, Action<string> done, params Control[] more)
+        /// <param name="delete">Takes away what the card is about, where that can be done.</param>
+        internal static Task Ask(AppView app, string title, string name, string text, bool lines, int most, Action<string> done, Action? delete = null)
         {
             var k = app.Kit;
             var finished = new TaskCompletionSource();
@@ -32,7 +33,8 @@ namespace KillerPDF.Screens
             }
             if (!lines) box.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Enter) { e.Handled = true; Accept(); } };
             var content = new StackPanel { Children = { k.Field(box) } };
-            content.Children.Add(Dialogs.Answers([.. more, Dialogs.Cancel(app, () => app.Close(dialog)), k.Act("tick", k.W["Btn_OK"], Accept)]));
+            Control[] answers = [Dialogs.Cancel(app, () => app.Close(dialog)), k.Act("tick", k.W["Btn_OK"], Accept)];
+            content.Children.Add(delete == null ? Dialogs.Answers(answers) : Dialogs.Apart(k.Danger("trash", k.W["Ctx_BmDelete"], () => { app.Close(dialog); delete(); }), answers));
             dialog = Dialogs.Custom(app, title, content, closed: () =>
             {
                 if (answer != null && (answer.Trim().Length > 0 || text.Length > 0)) done(answer);
@@ -58,13 +60,7 @@ namespace KillerPDF.Screens
         {
             string name = field.Tooltip.Length > 0 ? field.Tooltip : field.FieldName;
             bool lines = (field.Flags & (1 << 12)) != 0;
-            var k = app.Kit;
-            var remove = delete == null ? null : k.Act("trash", k.W["Ctx_BmDelete"], () =>
-            {
-                if (app.Front is Dialog open) app.Close(open);
-                delete();
-            }, "MutedTextBrush");
-            return Ask(app, name, name, field.Value, lines, field.MaximumLength, value => { if (value != field.Value) done(value); }, remove == null ? [] : [remove]);
+            return Ask(app, name, name, field.Value, lines, field.MaximumLength, value => { if (value != field.Value) done(value); }, delete);
         }
 
         /// <summary>One of a choice field's choices.</summary>
@@ -78,14 +74,8 @@ namespace KillerPDF.Screens
         /// <summary>A mark that is on the page: what it says, and Delete.</summary>
         internal static void Mark(AppView app, PdfCommentInfo mark, Action<string> said, Action delete)
         {
-            var k = app.Kit;
-            // The card is the one in front when its button is pressed.
-            var remove = k.Act("trash", k.W["Ctx_BmDelete"], () =>
-            {
-                if (app.Front is Dialog open) app.Close(open);
-                delete();
-            }, "MutedTextBrush");
-            _ = Ask(app, Called(k.W, mark.Subtype), k.W["Comments_Text"], mark.Contents, true, 0, text => { if (text != mark.Contents) said(text.Trim()); }, remove);
+            var w = app.Kit.W;
+            _ = Ask(app, Called(w, mark.Subtype), w["Comments_Text"], mark.Contents, true, 0, text => { if (text != mark.Contents) said(text.Trim()); }, delete);
         }
 
         /// <summary>What the desktop calls a kind of mark.</summary>

@@ -100,7 +100,7 @@ namespace KillerPDF.Screens
                 DrawInk();
             }
             Grain.IsOn = Options.Is(Grain.Setting, true);
-            return new Kit(palette, new Words(Settings.Get("Locale") ?? Words.For(Host.Region)), _ink) { Failed = Failed };
+            return new Kit(palette, new Words(Settings.Get("Locale") ?? Words.For(Host.Region)), _ink) { Failed = Failed, Told = Toast };
         }
 
         private void Failed(Exception problem)

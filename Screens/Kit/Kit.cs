@@ -5,7 +5,9 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
 using Avalonia.Input.TextInput;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
@@ -148,59 +150,35 @@ namespace KillerPDF.Screens
         {
             var tap = Button(Face(icon, text, 16, color, words), text, action);
             tap.Padding = new(14, 0);
+            if (!words) SaysItself(tap, text);
             return tap;
         }
 
-        /// <summary>The answer that deletes something: a wide button in the red of the Windows app's delete buttons, with its
-        /// word. In 98SE it is the raised gray button there, and only what is on it is red.</summary>
+        /// <summary>The answer that destroys something: its icon in red. Dialogs.Apart puts it alone on its side.</summary>
         internal Tap Danger(string icon, string text, Action action)
         {
-            var ink = new ImmutableSolidColorBrush(P.DangerFill == null ? P.DangerWords : Colors.White);
-            var said = Text(text, 16);
-            said.Foreground = ink;
-            Grid.SetColumn(said, 1);
-            var face = new Grid
-            {
-                ColumnDefinitions = new("Auto,*"), ColumnSpacing = 10, Margin = new(14, 6),
-                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-                Children = { Icon(icon, 19, ink), said },
-            };
-            var tap = Button(face, text, action);
-            tap.MinWidth = 140;
-            if (P.DangerFill is { } red)
-                tap.Colors(new ImmutableSolidColorBrush(red), new ImmutableSolidColorBrush(new Color(red.A, (byte)(red.R * 0.6), (byte)(red.G * 0.6), (byte)(red.B * 0.6))));
-            else
-            {
-                tap.Content = Raised(tap, face);
-                tap.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-                tap.VerticalContentAlignment = VerticalAlignment.Stretch;
-                tap.Colors(P["BackgroundBrush"], P["BackgroundBrush"]);
-            }
+            var tap = Button(Icon(icon, 21, new ImmutableSolidColorBrush(P.DangerWords)), text, action);
+            tap.Padding = new(14, 0);
+            SaysItself(tap, text);
             return tap;
         }
 
-        // Windows 98's button: two lines on each side, light above and on the left, dark below and on the right. Pressed, they
-        // swap and the face moves a step. The light stays on the left where text runs from right to left.
-        private Panel Raised(Tap tap, Control face)
+        // Holding an icon shows its word. The finger going up afterwards is not a tap.
+        private void SaysItself(Tap tap, string word)
         {
-            Border Edge(double inset, Thickness sides) => new() { Margin = new(inset), BorderThickness = sides, IsHitTestVisible = false, FlowDirection = FlowDirection.LeftToRight };
-            Thickness light = new(1, 1, 0, 0), dark = new(0, 0, 1, 1);
-            Border[] edges = [Edge(0, light), Edge(0, dark), Edge(1, light), Edge(1, dark)];
-            void Paint()
+            bool held = false;
+            tap.AddHandler(InputElement.PointerPressedEvent, (_, _) => held = false, RoutingStrategies.Tunnel, true);
+            tap.AddHandler(InputElement.HoldingEvent, (_, e) =>
             {
-                string[] names = tap.IsPressed
-                    ? ["BevelOuterDarkBrush", "BevelLightBrush", "BevelDarkBrush", "BevelInnerLightBrush"]
-                    : ["BevelLightBrush", "BevelOuterDarkBrush", "BevelInnerLightBrush", "BevelDarkBrush"];
-                for (int i = 0; i < edges.Length; i++) edges[i].BorderBrush = P[names[i]];
-                face.RenderTransform = tap.IsPressed ? new TranslateTransform(1, 1) : null;
-            }
-            Paint();
-            tap.PropertyChanged += (_, change) => { if (change.Property == Avalonia.Controls.Button.IsPressedProperty) Paint(); };
-            var panel = new Panel();
-            panel.Children.AddRange(edges);
-            panel.Children.Add(face);
-            return panel;
+                if (e.HoldingState != HoldingState.Started || Told == null) return;
+                held = true;
+                Told(word);
+            });
+            tap.AddHandler(InputElement.PointerReleasedEvent, (_, e) => { if (held) { e.Handled = true; e.Pointer.Capture(null); } }, RoutingStrategies.Tunnel, true);
         }
+
+        /// <summary>Shows the word of an icon that is held.</summary>
+        internal Action<string>? Told { get; init; }
 
         internal Tap Primary(string icon, string text, Action action, bool words = false)
         {

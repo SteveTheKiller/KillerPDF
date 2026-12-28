@@ -6,18 +6,18 @@ using Xunit;
 
 namespace KillerPDF.Screens.Tests
 {
-    /// <summary>A question that deletes something: a wide red button with its word at the end of the card, and Cancel at the start.</summary>
+    /// <summary>A question that destroys something: a red trash can alone at the start of the card, and the others at its end.</summary>
     public sealed class DeleteQuestionTests
     {
-        // The reds of the desktop's DangerButton (Controls/MarkerStroke.cs). 98SE's button is gray there, with red words.
+        // The red the desktop's themes write words in.
         [Theory]
-        [InlineData("Dark", "#D93A3A", "#FFFFFF")]
-        [InlineData("Light", "#A81C1C", "#FFFFFF")]
-        [InlineData("98SE", "#C0C0C0", "#A81C1C")]
-        [InlineData("Black", "#D93A3A", "#FFFFFF")]
-        [InlineData("TrashPolka", "#D93A3A", "#FFFFFF")]
-        [InlineData("Mourning", "#D93A3A", "#FFFFFF")]
-        public Task TheAnswerThatDeletesIsRedAndEnterDoesNotGiveIt(string theme, string face, string ink) => Phone.Run(async phone =>
+        [InlineData("Dark", "#FF6666")]
+        [InlineData("Light", "#A81C1C")]
+        [InlineData("98SE", "#A81C1C")]
+        [InlineData("Black", "#E04444")]
+        [InlineData("TrashPolka", "#E04444")]
+        [InlineData("Mourning", "#FF8A8A")]
+        public Task TheAnswerThatDeletesIsRedAndEnterDoesNotGiveIt(string theme, string ink) => Phone.Run(async phone =>
         {
             Settings.Set("Theme", theme);
             phone.App.Restyle();
@@ -29,16 +29,10 @@ namespace KillerPDF.Screens.Tests
             var asked = Dialogs.Ask(phone.App, w["Ctx_BmDeleteAll"], w["Bm_DeleteAllConfirm"], "trash", w["Ctx_BmDelete"]);
             phone.Settle();
             phone.Picture($"delete-{theme}");
-            Assert.Equal(Color.Parse(face), FaceOf(w["Ctx_BmDelete"]));
             Assert.Equal(Color.Parse(ink), IconOf(w["Ctx_BmDelete"]));
-            var word = Assert.Single(phone.Find(w["Ctx_BmDelete"]).GetVisualDescendants().OfType<TextBlock>());
-            Assert.Equal(w["Ctx_BmDelete"], word.Text);
-            Assert.Equal(Color.Parse(ink), ((ISolidColorBrush)word.Foreground!).Color);
+            Assert.Null(FaceOf(w["Ctx_BmDelete"]));
             Assert.Null(FaceOf(w["Btn_Cancel"]));
-            // 98SE's button is a raised gray one: light above and on the left, dark below and on the right.
-            string[] edges = theme == "98SE" ? ["#FFFFFF", "#000000", "#DFDFDF", "#808080"] : [];
-            Assert.Equal(edges.Select(Color.Parse), phone.Find(w["Ctx_BmDelete"]).GetVisualDescendants().OfType<Border>()
-                .Where(b => b.BorderThickness != default).Select(b => ((ISolidColorBrush)b.BorderBrush!).Color));
+            Assert.Empty(phone.Find(w["Ctx_BmDelete"]).GetVisualDescendants().OfType<TextBlock>());
             // Windows 98 has no soft shadows, and neither do 98SE's cards on the desktop.
             Assert.Equal(theme != "98SE", ((Dialog)phone.App.Front!).Card.BoxShadow.Count > 0);
 
@@ -56,7 +50,7 @@ namespace KillerPDF.Screens.Tests
             Assert.Equal(phone.App.Kit.P.Color("PrimaryBrush"), IconOf(w["Btn_OK"]));
         });
 
-        // A thumb that means one of the two answers can't reach the other, and every language's words fit in the button.
+        // A thumb that means one of the two answers can't reach the other, in every language.
         [Fact]
         public async Task CancelIsFarFromTheAnswerThatDeletesInEveryLanguage()
         {
@@ -71,15 +65,30 @@ namespace KillerPDF.Screens.Tests
                         Rect all = phone.Bounds(((Dialog)phone.App.Front!).Card), no = phone.Bounds(phone.Find(w["Btn_Cancel"])), yes = phone.Bounds(phone.Find(w[key]));
                         string where = $"{language} {key}: {no} {yes} in {all}";
                         bool turned = phone.App.FlowDirection == FlowDirection.RightToLeft;
-                        Assert.True(no.Width >= 48 && no.Height >= 48 && yes.Width >= 140 && yes.Height >= 48, where);
-                        Assert.True(turned ? all.Right - no.Right < 24 && yes.X - all.X < 24 : no.X - all.X < 24 && all.Right - yes.Right < 24, where);
-                        Assert.True((turned ? no.X - yes.Right : yes.X - no.Right) >= 24, where);
-                        var word = phone.Find(w[key]).GetVisualDescendants().OfType<TextBlock>().Single();
-                        Assert.True(word.TextLayout.TextLines.Count <= 2 && !word.TextLayout.TextLines.Any(l => l.HasOverflowed) && yes.Contains(phone.Bounds(word)), where + " " + phone.Bounds(word));
-                        if (key == "ClearAllData") phone.Picture($"delete-words-{language}");
+                        Assert.True(no.Width >= 48 && no.Height >= 48 && yes.Width >= 48 && yes.Height >= 48, where);
+                        Assert.True(turned ? all.Right - yes.Right < 24 && no.X - all.X < 24 : yes.X - all.X < 24 && all.Right - no.Right < 24, where);
+                        Assert.True((turned ? yes.X - no.Right : no.X - yes.Right) >= 100, where);
                         phone.App.Back();
                     }
                 }, language: language);
         }
+
+        // A document that is closed with changes: Don't save alone, then Cancel and Save.
+        [Theory]
+        [InlineData("Dark", "EnUS")]
+        [InlineData("98SE", "De")]
+        [InlineData("Light", "Ar")]
+        public Task DontSaveStandsAlone(string theme, string language) => Phone.Run(phone =>
+        {
+            Settings.Set("Theme", theme);
+            phone.App.Restyle();
+            phone.Settle();
+            var w = phone.App.Kit.W;
+            _ = Dialogs.Unsaved(phone.App, "Report.pdf");
+            phone.Settle();
+            phone.Picture($"unsaved-{theme}-{language}");
+            Rect dont = phone.Bounds(phone.Find(w["Btn_DontSave"])), cancel = phone.Bounds(phone.Find(w["Btn_Cancel"])), save = phone.Bounds(phone.Find(w["Btn_Save"]));
+            Assert.True(language == "Ar" ? dont.X - cancel.Right >= 100 && cancel.X >= save.Right : cancel.X - dont.Right >= 100 && save.X >= cancel.Right, $"{dont} {cancel} {save}");
+        }, language: language);
     }
 }

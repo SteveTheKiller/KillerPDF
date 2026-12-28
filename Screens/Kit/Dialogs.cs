@@ -1,9 +1,12 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 // What the pages of the phone apps are filled with, and the cards that ask something. The app's half of Page is the
 // frame around it, and its half of Dialogs are the questions only it asks.
@@ -121,17 +124,20 @@ namespace KillerPDF.Screens
             return row;
         }
 
-        // The answer that deletes is at the end of the card and Cancel at its start, so a thumb can't hit the wrong one.
-        private static Grid Apart(Tap cancel, Tap delete)
+        /// <summary>The answer that destroys something, alone at the start of the card, and the others together at its end. So a
+        /// thumb can't hit the wrong one.</summary>
+        internal static Grid Apart(Tap destroys, params Control[] others)
         {
-            (cancel.HorizontalAlignment, delete.HorizontalAlignment) = (HorizontalAlignment.Left, HorizontalAlignment.Right);
-            Grid.SetColumn(delete, 1);
-            return new Grid { ColumnDefinitions = new("Auto,*"), ColumnSpacing = 24, Margin = new(0, 14, 0, 0), Children = { cancel, delete } };
+            var end = Answers(others);
+            end.Margin = default;
+            Grid.SetColumn(end, 1);
+            return new Grid { ColumnDefinitions = new("Auto,*"), ColumnSpacing = 24, Margin = new(0, 14, 0, 0), Children = { destroys, end } };
         }
 
         internal static Tap Cancel(AppView app, Action action) => app.Kit.Act(Kit.CloseIcon, app.Kit.W["Btn_Cancel"], action, "MutedTextBrush");
 
-        /// <summary>A question with answers of its own. Back means none of them.</summary>
+        /// <summary>A question with answers of its own. Back means none of them. One with the trash can destroys something, and is
+        /// red and alone.</summary>
         internal static void Choose(AppView app, string title, string body, params (string Icon, string Text, string Color, Action Action)[] answers) => Choose(app, title, body, null, answers);
 
         /// <param name="closed">Whatever the answer was, and right before it does something.</param>
@@ -139,7 +145,15 @@ namespace KillerPDF.Screens
         {
             var content = Head(app.Kit, title, body);
             var dialog = new Dialog(app, content);
-            content.Children.Add(Answers([.. answers.Select(a => app.Kit.Act(a.Icon, a.Text, () => { app.Close(dialog); a.Action(); }, a.Color))]));
+            Tap? destroys = null;
+            var others = new List<Control>();
+            foreach (var (icon, text, color, action) in answers)
+            {
+                void Answer() { app.Close(dialog); action(); }
+                if (icon == "trash") destroys = app.Kit.Danger(icon, text, Answer);
+                else others.Add(app.Kit.Act(icon, text, Answer, color));
+            }
+            content.Children.Add(destroys == null ? Answers([.. others]) : Apart(destroys, [.. others]));
             app.Show(dialog, closed);
         }
 
@@ -152,7 +166,7 @@ namespace KillerPDF.Screens
             bool answer = false;
             void Yes() { answer = true; app.Close(dialog); }
             var cancel = Cancel(app, () => app.Close(dialog));
-            content.Children.Add(icon == "trash" ? Apart(cancel, app.Kit.Danger(icon, yes, Yes)) : Answers(cancel, app.Kit.Act(icon, yes, Yes)));
+            content.Children.Add(icon == "trash" ? Apart(app.Kit.Danger(icon, yes, Yes), cancel) : Answers(cancel, app.Kit.Act(icon, yes, Yes)));
             app.Show(dialog, () => done.TrySetResult(answer));
             return done.Task;
         }
@@ -241,6 +255,68 @@ namespace KillerPDF.Screens
             var dialog = new Dialog(app, all, scrolls: beside == null && below == null, width);
             app.Show(dialog, closed);
             return dialog;
+        }
+
+        /// <summary>The themes by name and, for those that have them, the accents as pills below each other at the end, as in
+        /// the Windows app. The card stays open while there are accents to choose from.</summary>
+        internal static void Theme(AppView app)
+        {
+            var (k, w) = (app.Kit, app.Kit.W);
+            Dialog dialog = null!;
+            void Again(string theme, string? accent)
+            {
+                Keep(app, "Theme", theme);
+                if (accent != null) Keep(app, Palette.AccentSetting(theme), accent);
+                app.Close(dialog);
+                app.Restyle();
+                if (Palette.HasAccents(theme)) Theme(app);
+            }
+            UniformGrid? pills = null;
+            if (Palette.HasAccents(k.P.Theme))
+            {
+                pills = new UniformGrid { Columns = 1, RowSpacing = 8, Width = 42 };
+                foreach (string accent in Palette.Accents)
+                {
+                    bool chosen = accent == k.P.Accent;
+                    string name = w[Kit.AccentWord + accent];
+                    // Each shows its accent the way a selection does.
+                    var face = new Palette(k.P.Theme, accent)["SelectionBg"];
+                    var pill = k.Button(new Control(), chosen ? k.Chosen(name) : name, () => Again(k.P.Theme, accent), 42);
+                    (pill.HorizontalAlignment, pill.VerticalAlignment) = (HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
+                    (pill.CornerRadius, pill.BorderThickness) = (new(k.P.Theme == "98SE" ? 0 : 14), new(3));
+                    pill.BorderBrush = chosen ? k.P.Flat("TextBrush") : Brushes.Transparent;
+                    pill.Colors(face, face);
+                    k.SayOn(pill, chosen);
+                    if (chosen) pill.Loaded += (_, _) => pill.BringIntoView();
+                    pills.Children.Add(pill);
+                }
+                // They fill the height of the card, and scroll where that is too low for them.
+                pills.Loaded += (_, _) =>
+                {
+                    if (pills.FindAncestorOfType<Scroller>() is not { } scroll) return;
+                    void Fit() => pills.MinHeight = Math.Max(0, scroll.Viewport.Height - scroll.Room);
+                    scroll.SizeChanged += (_, _) => Fit();
+                    Fit();
+                };
+            }
+            var all = new StackPanel();
+            foreach (string theme in Palette.Themes)
+            {
+                var colors = new Palette(theme, Kept(app, Palette.AccentSetting(theme)) ?? Palette.FirstAccent(theme));
+                var sample = new Border
+                {
+                    Width = 28, Height = 28, CornerRadius = new(14), Background = colors.Flat("PaneBrush"), BorderBrush = k.P.Flat("DimTextBrush"), BorderThickness = new(1),
+                    Child = new Ellipse { Width = 12, Height = 12, Fill = colors.Fill },
+                };
+                var row = k.Row(w[Kit.NameOf(theme)], () => Again(theme, null), isChosen: theme == k.P.Theme, before: sample);
+                if (theme == k.P.Theme) row.Loaded += (_, _) => row.BringIntoView();
+                all.Children.Add(row);
+            }
+            string words = w["Theme_FilmGrain"];
+            var grain = k.Switch(Grain.IsOn, words, on => { Keep(app, Grain.Setting, on ? "1" : "0"); Grain.Turn(app, on); });
+            Grid.SetColumn(grain, 1);
+            var line = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 14, Margin = new(8, 0, 4, 0), Children = { k.Text(words), grain } };
+            dialog = Custom(app, w[Kit.ThemeWord], all, beside: pills, below: line);
         }
     }
 }
