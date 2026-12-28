@@ -320,8 +320,7 @@ LINES['Controls/MergeFilesDialog.cs'] = [(re.compile(r'sealed class MergeFilesDi
     (re.compile(r'^\s*(?:DragLeave \+=|Drop \+= OnDrop|AllowDrop = true;|var tiles = new FrameworkElementFactory).*'), ''), (re.compile(r'AllowDrop = true, '), ''), (re.compile(r'\blayer\.Add\('), 'layer.Children.Add('),
     (re.compile(r'new ItemsPanelTemplate\(tiles\)'), 'new Avalonia.Controls.Templates.FuncTemplate<Avalonia.Controls.Panel?>(() => new WrapPanel())')]
 LINES['Controls/InsertPagesDialog.cs'] = [(re.compile(r'DocumentIcons\.DocumentIcon\(null\)'),'ShellIcons.Large("document.pdf", isFolder: false)')]
-# The selected text's opacity is part of its brush here.
-LINES['Controls/ProtectDocumentDialog.cs'] = [(re.compile(r'SelectionTextBrushProperty'), 'SelectionForegroundBrushProperty'), (re.compile(r'^\s*tb\.SetResourceReference\(TextBox\.SelectionOpacityProperty.*'), ''),
+LINES['Controls/ProtectDocumentDialog.cs'] = [
     # A choice's ring stands 3 px out to the left of its row, past the scroll area's edge.
     (re.compile(r'body\.Children\.Add\(scroll\);'), '((FrameworkElement)scroll.Content!).Margin = new Thickness(4, 0, 0, 0); body.Children.Add(scroll);')]
 # Enter goes past a read-only text to the dialog's own button on Windows; a box that takes lines keeps it here.
@@ -428,7 +427,7 @@ LINES['Services/AnnotationRotate.cs'] = [(re.compile(r'^(\s*private static strin
 LINES['Controls/Viewer/PdfViewer.Forms.cs'].append((re.compile(r'itemStyle\.Setters\.Add\(new Setter\('), 'itemStyle.Setters.Add(new Avalonia.Styling.Setter('))
 # An extension needs its receiver written out, and the wheel over a slider hooks the toolkit's own event.
 LINES['Controls/UiKit.cs'] = [(re.compile(r'(?<![.\w])(SetResourceReference|TryFindResource)\('), r'this.\1('), (re.compile(r'^(\s*)(MouseEnter|MouseLeave) \+='), r'\1this.\2 +='), (re.compile(r'= IsMouseOver;'), '= this.IsMouseOver;'),
-    (re.compile(r'^\s*FocusVisualStyle = null;'), ''), (re.compile(r'SelectionTextBrushProperty'), 'SelectionForegroundBrushProperty'), (re.compile(r'^\s*tb\.SetResourceReference\(TextBox\.SelectionOpacityProperty.*'), ''),
+    (re.compile(r'^\s*FocusVisualStyle = null;'), ''),
     (re.compile(r'^(\s*)EventManager\.RegisterClassHandler\(typeof\(Slider\), .*'), r'\1InputElement.PointerWheelChangedEvent.AddClassHandler<Slider>((s, e) => { var wheel = new MouseWheelEventArgs(e); SliderWheelAdjust(s, wheel); }, RoutingStrategies.Tunnel);'),
     (re.compile(r'^\s*new MouseWheelEventHandler\(SliderWheelAdjust\)\);'), '')]
 # The dialog card is shared. Its window plumbing is in Platform/DialogFrame.Linux.cs, and windows sized from a page come in with printing.
@@ -451,7 +450,7 @@ LINES['Controls/ToolOptionsBar.cs'] = [(re.compile(r'OnPropertyChanged\(Dependen
     (re.compile(r'^(\s*)(SetResourceReference|AddHandler)\('), r'\1this.\2('), (re.compile(r'\(PreviewMouseLeftButtonDownEvent'), '(UIElement.PreviewMouseLeftButtonDownEvent'), (re.compile(r'^\s*SnapsToDevicePixels = true;'), '')]
 LINES['Shell/ReplacementLayerBar.cs'] = [(re.compile(r'RoutedEventHandler changed ='), 'Action<object, RoutedEventArgs> changed =')]
 CLIPBOARD = (re.compile(r'(?<![.\w])Clipboard\.(?=[A-Z])'), 'KillerFamily.Compat.Clipboard.')   # a window has a Clipboard of its own here
-LINES['Shell/TextSettingsBar.cs'] = [CLIPBOARD, (re.compile(r'SelectionTextBrushProperty'), 'SelectionForegroundBrushProperty'), (re.compile(r'^\s*\w+\.SetResourceReference\(TextBox\.SelectionOpacityProperty.*'), '')]
+LINES['Shell/TextSettingsBar.cs'] = [CLIPBOARD]
 LINES['Controls/DocumentReportDialog.cs'] = LINES['Controls/MeasurementReportDialog.cs'] = LINES['Shell/KeyboardShortcuts.cs'] = LINES['Shell/AnnotationCard.cs'] = [CLIPBOARD]
 LINES['Controls/AccessibilityReviewDialog.cs'] = [CLIPBOARD, AUTOMATION_ID]
 LINES['Controls/FormRecognitionReviewDialog.cs'] = LINES['Controls/SeparationPreviewDialog.cs'] = [GRAIN_BRUSH]

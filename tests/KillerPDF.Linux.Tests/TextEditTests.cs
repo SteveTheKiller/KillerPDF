@@ -49,7 +49,7 @@ namespace KillerPDF.Linux.Tests
                 Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(window)!.Save(Path.Combine(folder, "selected-words.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             var letters = Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(box.SelectionForegroundBrush);
             Assert.Equal(((Avalonia.Media.ISolidColorBrush)box.Foreground!).Color, letters.Color);
-            Assert.InRange(box.SelectionBrush!.Opacity, 0.2, 0.5);
+            Assert.InRange(KillerFamily.Compat.Wpf.GetSelectionOpacity(box), 0.2, 0.5);
             Leave(window, viewer);
         });
 

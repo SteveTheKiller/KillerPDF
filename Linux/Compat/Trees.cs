@@ -73,11 +73,16 @@ public sealed class FrameworkElementFactory(Type type, string? name = null)
         (AvaloniaProperty To, AvaloniaProperty From)[] same = [
             (Avalonia.Controls.Presenters.TextPresenter.TextProperty, Avalonia.Controls.TextBox.TextProperty), (Avalonia.Controls.Presenters.TextPresenter.CaretIndexProperty, Avalonia.Controls.TextBox.CaretIndexProperty),
             (Avalonia.Controls.Presenters.TextPresenter.SelectionStartProperty, Avalonia.Controls.TextBox.SelectionStartProperty), (Avalonia.Controls.Presenters.TextPresenter.SelectionEndProperty, Avalonia.Controls.TextBox.SelectionEndProperty),
-            (Avalonia.Controls.Presenters.TextPresenter.SelectionBrushProperty, Avalonia.Controls.TextBox.SelectionBrushProperty), (Avalonia.Controls.Presenters.TextPresenter.CaretBrushProperty, Avalonia.Controls.TextBox.CaretBrushProperty),
+            (Avalonia.Controls.Presenters.TextPresenter.CaretBrushProperty, Avalonia.Controls.TextBox.CaretBrushProperty),
             (Avalonia.Controls.Presenters.TextPresenter.TextWrappingProperty, Avalonia.Controls.TextBox.TextWrappingProperty), (Avalonia.Controls.Presenters.TextPresenter.TextAlignmentProperty, Avalonia.Controls.TextBox.TextAlignmentProperty),
             (Avalonia.Controls.Presenters.TextPresenter.SelectionForegroundBrushProperty, Avalonia.Controls.TextBox.SelectionForegroundBrushProperty),
             (Avalonia.Controls.Presenters.TextPresenter.PasswordCharProperty, Avalonia.Controls.TextBox.PasswordCharProperty), (Avalonia.Controls.Presenters.TextPresenter.RevealPasswordProperty, Avalonia.Controls.TextBox.RevealPasswordProperty)];
         foreach (var (to, from) in same) text.Bind(to, new Avalonia.Data.TemplateBinding(from));
+        text.Bind(Avalonia.Controls.Presenters.TextPresenter.SelectionBrushProperty, new Avalonia.Data.MultiBinding
+        {
+            Converter = Wpf.SelectionFill,
+            Bindings = { owner.GetObservable(Avalonia.Controls.TextBox.SelectionBrushProperty).ToBinding(), owner.GetObservable(Wpf.SelectionOpacityProperty).ToBinding() }
+        });
         text.Bind(Avalonia.Layout.Layoutable.VerticalAlignmentProperty, new Avalonia.Data.TemplateBinding(Avalonia.Controls.TextBox.VerticalContentAlignmentProperty));
         if (host is KillerFamily.Controls.InputContentHost field) field.Hold(text, owner);
         else

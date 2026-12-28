@@ -210,7 +210,8 @@ public class TextBox : Avalonia.Controls.TextBox
     public TextBox() { FocusAdorner = NoAdorner; VerticalScrollBarVisibility = ScrollBarVisibility.Hidden; ScrollViewer.SetHorizontalScrollBarVisibility(this, ScrollBarVisibility.Hidden); }
     public int SelectionLength => Math.Abs(SelectionEnd - base.SelectionStart);
     public new int SelectionStart { get => Math.Min(base.SelectionStart, SelectionEnd); set => base.SelectionStart = value; }
-    public double SelectionOpacity { get => SelectionBrush?.Opacity ?? 0; set { if (SelectionBrush is { } brush) SelectionBrush = new SolidColorBrush((brush as ISolidColorBrush)?.Color ?? default, value); } }
+    public static readonly AttachedProperty<double> SelectionOpacityProperty = Wpf.SelectionOpacityProperty;
+    public double SelectionOpacity { get => Wpf.GetSelectionOpacity(this); set => Wpf.SetSelectionOpacity(this, value); }
     public static readonly StyledProperty<IBrush?> SelectionTextBrushProperty = SelectionForegroundBrushProperty;
     public IBrush? SelectionTextBrush { get => SelectionForegroundBrush; set => SelectionForegroundBrush = value; }
     /// <summary>Kept, not drawn: Avalonia's text box has no underline or strike of its own.</summary>

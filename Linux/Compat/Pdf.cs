@@ -67,8 +67,7 @@ namespace KillerFamily.Compat
         }
         public string Password { get => Text ?? ""; set => Text = value; }
         public Avalonia.Media.IBrush? SelectionTextBrush { get => SelectionForegroundBrush; set => SelectionForegroundBrush = value; }
-        /// <summary>Kept, not drawn: this box takes the app's own selection, whose strength is in its color.</summary>
-        public double SelectionOpacity { get; set; } = 0.4;
+        public double SelectionOpacity { get => KillerFamily.Compat.Wpf.GetSelectionOpacity(this); set => KillerFamily.Compat.Wpf.SetSelectionOpacity(this, value); }
         public event EventHandler<RoutedEventArgs>? PasswordChanged;
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs e) { base.OnPropertyChanged(e); if (e.Property == TextProperty) PasswordChanged?.Invoke(this, new()); }
         protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new Hidden(this);
