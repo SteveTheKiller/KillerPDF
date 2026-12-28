@@ -1455,14 +1455,11 @@ namespace KillerPDF.Shell
             {
                 if (!EnsureEditable()) return;
                 var completeMetadata = PdfEngineIntegration.CompleteDocumentMetadata(info, editedMetadata);
-                bool oldValuesGone = true;
                 try
                 {
                     SaveTempAndReload(
                         keepAnnotations: true,
-                        finalizeSavedFile: target =>
-                            oldValuesGone = PdfEngineIntegration.ApplyDocumentMetadata(target, completeMetadata)
-                                || PdfEngineIntegration.SaveDropsOldValues(target));
+                        finalizeSavedFile: target => PdfEngineIntegration.ApplyDocumentMetadata(target, completeMetadata));
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
@@ -1470,7 +1467,7 @@ namespace KillerPDF.Shell
                         "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
-                SetStatus(Loc(oldValuesGone ? "Str_St_DocInfoUpdated" : "Str_DocInfo_OldStay"));
+                SetStatus(Loc("Str_St_DocInfoUpdated"));
             }
         }
 
@@ -1739,6 +1736,7 @@ namespace KillerPDF.Shell
             try
             {
                 kept = PdfEngineIntegration.FillRestrictedForm(source, filled, ActiveViewer.SnapshotFormValuesForPrint(), protection);
+                _lastSaveKeptContent = PdfEngineIntegration.RestrictedFillLeftContent(source, filled, protection);
                 // Asked while the document is still open, so a no leaves the tab as it is.
                 if (!Services.FileRevision.IsStill(approved, destination)) approved = AskAgain(destination);
                 CloseEngineDocumentSession();
@@ -1773,7 +1771,7 @@ namespace KillerPDF.Shell
             }
             else RestoreReadOnlyOriginal(destination, destination, () => { }, protection);
             _loadedRevision = written;
-            SetStatus(WithFieldsThatKeptTheirValue(string.Format(Loc("Str_St_Saved"), System.IO.Path.GetFileName(destination)), kept));
+            SetStatus(WithNoteOnKeptContent(WithFieldsThatKeptTheirValue(string.Format(Loc("Str_St_Saved"), System.IO.Path.GetFileName(destination)), kept)));
 
             void CarryOverlays()
             {
@@ -1851,10 +1849,7 @@ namespace KillerPDF.Shell
                     _lastSaveSkippedPictures = PdfEngineBurn.SkippedPictures;
                     _lastSaveFlattenedMarkup = PdfEngineBurn.FlattenedMarkup;
                     PdfEngineIntegration.StripLinkAppearances(tempEdited);
-                    WriteFormValuesToDocument(tempEdited);
-                    WriteRedactionMarksToDocument(tempEdited);
-                    WriteMeasurementsToDocument(tempEdited);
-                    PdfEngineIntegration.ApplyPageRotations(tempEdited, finalRotations);
+                    WriteOpenStateInto(tempEdited, finalRotations);
                     var completeSource = CompleteDocumentSource.Capture(tempEdited);
                     // The working copy reopens before the destination changes: a failed reopen then
                     // leaves the file on disk untouched and the tab on its current document.
@@ -1891,10 +1886,7 @@ namespace KillerPDF.Shell
                     PdfEngineIntegration.RepairHarmlessSaveArtifacts(tempSaved);
                     PdfEngineIntegration.ClearInvalidatedSignatures(tempSaved);
                     PdfEngineIntegration.StripLinkAppearances(tempSaved);
-                    WriteFormValuesToDocument(tempSaved);
-                    WriteRedactionMarksToDocument(tempSaved);
-                    WriteMeasurementsToDocument(tempSaved);
-                    PdfEngineIntegration.ApplyPageRotations(tempSaved, finalRotations);
+                    WriteOpenStateInto(tempSaved, finalRotations);
                     var completeSource = CompleteDocumentSource.Capture(tempSaved);
                     keptProtection = PublishOver(saveTarget, approved, () => ProtectedDocumentFiles.Publish(tempSaved, saveTarget, publishUnder), out var written);
                     // Publish copied the finished bytes out, so the copy they were built in is done (#495).
@@ -1929,6 +1921,27 @@ namespace KillerPDF.Shell
         // The last save could not keep the markup editable and drew it into the pages, reported once with that save.
         private bool _lastSaveFlattenedMarkup;
 
+        // The last save had to leave replaced content in a signed or unwritable file, reported once with that save.
+        private bool _lastSaveKeptContent;
+
+        // What the open document holds beside its pages: answers in the form, marks, measurements and turned pages.
+        // An answer or mark this replaces leaves the file with it.
+        private void WriteOpenStateInto(string path, Dictionary<int, int> rotations) =>
+            _lastSaveKeptContent = PdfEngineIntegration.EditAndFinish(path, copy =>
+            {
+                WriteFormValuesToDocument(copy);
+                WriteRedactionMarksToDocument(copy);
+                WriteMeasurementsToDocument(copy);
+                PdfEngineIntegration.ApplyPageRotations(copy, rotations);
+            }) == PdfRemovalOutcome.StillInside;
+
+        private string WithNoteOnKeptContent(string status)
+        {
+            if (_lastSaveKeptContent) status += " " + Loc("Str_Removed_Stays");
+            _lastSaveKeptContent = false;
+            return status;
+        }
+
         // The tail of every save. A file that lost its protection says so and stops counting as
         // protected (#149), and a field that could not take a value is named with the save.
         private void ReportSaved(string path, bool keptProtection, string plainStatusKey)
@@ -1949,7 +1962,7 @@ namespace KillerPDF.Shell
             _lastSaveSkippedPictures = 0;
             if (_lastSaveFlattenedMarkup) status += " " + Loc("Str_Save_MarkupFlattened");
             _lastSaveFlattenedMarkup = false;
-            SetStatus(WithFieldsThatKeptTheirValue(status, viewer.FieldsThatKeptTheirValueRef));
+            SetStatus(WithNoteOnKeptContent(WithFieldsThatKeptTheirValue(status, viewer.FieldsThatKeptTheirValueRef)));
         }
 
         // A save names each field that shares its name with one that took the value and kept its own.
@@ -2085,6 +2098,7 @@ namespace KillerPDF.Shell
             catch (Exception ex) when (ex is not OutOfMemoryException) { sourceSigned = false; }
             if (sourceSigned && unchanged is not null)
             {
+                _lastSaveKeptContent = false;
                 try { SaveExactCopy(unchanged, dlg.FileName, openCopy, approved); }
                 catch (SaveStoppedException stopped) { if (stopped.SaveAs) SaveAsWithName(suggestedName, openCopy, removeProtection); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -2134,10 +2148,7 @@ namespace KillerPDF.Shell
                     _lastSaveSkippedPictures = PdfEngineBurn.SkippedPictures;
                     _lastSaveFlattenedMarkup = PdfEngineBurn.FlattenedMarkup;
                     PdfEngineIntegration.StripLinkAppearances(tempEdited);
-                    WriteFormValuesToDocument(tempEdited);
-                    WriteRedactionMarksToDocument(tempEdited);
-                    WriteMeasurementsToDocument(tempEdited);
-                    PdfEngineIntegration.ApplyPageRotations(tempEdited, finalRotations);
+                    WriteOpenStateInto(tempEdited, finalRotations);
                     var completeSource = CompleteDocumentSource.Capture(tempEdited);
                     // The working copy reopens before the destination changes: a failed reopen then
                     // leaves the file on disk untouched and the tab on its current document.
@@ -2177,10 +2188,7 @@ namespace KillerPDF.Shell
                     PdfEngineIntegration.RepairHarmlessSaveArtifacts(tempSaved);
                     PdfEngineIntegration.ClearInvalidatedSignatures(tempSaved);
                     PdfEngineIntegration.StripLinkAppearances(tempSaved);
-                    WriteFormValuesToDocument(tempSaved);
-                    WriteRedactionMarksToDocument(tempSaved);
-                    WriteMeasurementsToDocument(tempSaved);
-                    PdfEngineIntegration.ApplyPageRotations(tempSaved, finalRotations);
+                    WriteOpenStateInto(tempSaved, finalRotations);
                     var completeSource = CompleteDocumentSource.Capture(tempSaved);
                     keptProtection = PublishOver(dlg.FileName, approved, () => ProtectedDocumentFiles.Publish(tempSaved, dlg.FileName, publishUnder), out var written);
                     // Publish copied the finished bytes out, so the copy they were built in is done (#495).
@@ -2235,8 +2243,8 @@ namespace KillerPDF.Shell
             _loadedRevision = written;
             FileNameLabel.Text = System.IO.Path.GetFileName(outputPath);
             AcceptSavedCheckpoint();
-            SetStatus(WithFieldsThatKeptTheirValue(string.Format(Loc("Str_St_SavedTo"), System.IO.Path.GetFileName(outputPath)),
-                keptTheirValue ?? []));
+            SetStatus(WithNoteOnKeptContent(WithFieldsThatKeptTheirValue(
+                string.Format(Loc("Str_St_SavedTo"), System.IO.Path.GetFileName(outputPath)), keptTheirValue ?? [])));
         }
 
         private void SaveCopyAndOpen(string outputPath, Services.FileRevision? approved)
@@ -2256,10 +2264,10 @@ namespace KillerPDF.Shell
             var target = _isSplit && otherEmpty ? other : source;
             FocusPane(target);
             target.OpenInNewTabExt(outputPath, proof);
-            if (skippedPictures > 0)
-                SetStatus(Services.PicturesSkippedNote.Append(
+            if (skippedPictures > 0 || _lastSaveKeptContent)
+                SetStatus(WithNoteOnKeptContent(Services.PicturesSkippedNote.Append(
                     string.Format(Loc("Str_St_SavedTo"), System.IO.Path.GetFileName(outputPath)),
-                    skippedPictures, Loc("Str_Save_PicturesSkipped")));
+                    skippedPictures, Loc("Str_Save_PicturesSkipped"))));
         }
 
         private Dictionary<int, int> SnapshotPageRotations()

@@ -413,7 +413,9 @@ public static class PdfOverlayAnnotations
                 bytes = PdfEditablePageOverlayEditor.Remove(remaining, batches.Select(batch => batch.Overlay).ToArray());
                 extracted.InsertRange(0, batches.SelectMany(batch => batch.Records));
             }
-            return extracted.Count == 0 ? new(sourceBytes, []) : new(bytes, extracted.AsReadOnly());
+            // The save writes back what is still there, so a deleted box must not stay in this copy's past.
+            return extracted.Count == 0 ? new(sourceBytes, [])
+                : new(PdfRevisionConsolidation.Consolidate(bytes), extracted.AsReadOnly());
         }
         catch (Exception error) when (Unsupported(error)) { return new(sourceBytes, []); }
     }

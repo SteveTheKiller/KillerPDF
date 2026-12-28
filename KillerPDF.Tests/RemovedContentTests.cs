@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
+using System.Linq;
 using System.Text;
 using KillerPdf.Engine.Authoring;
 using KillerPdf.Engine.Documents;
 using KillerPdf.Engine.Editing;
+using KillerPdf.Engine.Objects;
 using KillerPdf.Engine.Signing;
 using KillerPdf.Engine.Writing;
 using KillerPDF.Services;
@@ -91,6 +93,172 @@ public sealed class RemovedContentTests : IDisposable
         Assert.Equal("New", PdfDocumentInformation.Read(PdfDocument.Open(File.ReadAllBytes(path))).Author);
     }
 
+    public static TheoryData<string, bool> Edits
+    {
+        get
+        {
+            var data = new TheoryData<string, bool>();
+            foreach (string kind in new[] { "attachment", "field", "field value", "imported value", "bookmark", "comment", "comment text", "page",
+                "picture", "shared picture", "line of text", "layer name", "link", "measurement", "flattened form", "replaced page" })
+                foreach (bool packed in new[] { false, true }) data.Add(kind, packed);
+            return data;
+        }
+    }
+
+    // Every edit goes through the call the window and the command line both use.
+    [Theory]
+    [MemberData(nameof(Edits))]
+    public void WhatAnEditTakesOutIsNotInTheFinishedFile(string kind, bool packed)
+    {
+        (byte[] source, Action<string> edit) = Case(kind);
+        if (packed) source = Packed(source);
+        Assert.True(Holds(source, Old), "The fixture has to hold what the edit takes out.");
+        string path = Write(source);
+
+        Assert.NotEqual(PdfRemovalOutcome.StillInside, PdfEngineIntegration.EditWorkingCopy(path, _ => { }, edit));
+
+        byte[] saved = File.ReadAllBytes(path);
+        Assert.False(Holds(saved, Old), "The finished file still holds it.");
+        Assert.True(saved.Length <= source.Length * 1.15 + 600, $"{source.Length} bytes became {saved.Length}.");
+        Assert.NotEmpty(PdfPageInformation.Read(PdfDocument.Open(saved)));
+    }
+
+    // Opening a file lifts its text boxes out so they can be edited, and saving writes the ones still there.
+    [Fact]
+    public void ALiftedTextBoxIsNotInTheCopyItWasLiftedFrom()
+    {
+        string path = Write(new PdfDocumentBuilder().AddBlankPage(200, 200).Build());
+        PdfEngineBurn.Burn(path, new Dictionary<int, List<PageAnnotation>>
+        {
+            [0] = [new TextAnnotation { PageIndex = 0, Position = new System.Windows.Point(10, 10), Width = 120, Height = 30,
+                Content = Old, FontName = "Segoe UI", FontSize = 12 }]
+        }, new Dictionary<int, (int w, int h)> { [0] = (200, 200) });
+        Assert.True(Holds(File.ReadAllBytes(path), Old));
+
+        OverlayExtraction lifted = PdfOverlayAnnotations.TakeEditableTail(File.ReadAllBytes(path));
+
+        Assert.Single(lifted.Records);
+        Assert.False(Holds(lifted.Bytes, Old));
+    }
+
+    [Fact]
+    public void ASignedFileKeepsWhatWasDeletedAndTheCallerIsTold()
+    {
+        byte[] signed = PdfDetachedSignatureWriter.Sign(PdfDocument.Open(Case("bookmark").Source),
+            _ => [0x30, 0x00], new PdfSignatureOptions { ReservedSignatureSize = 16 });
+        string path = Write(signed);
+
+        Assert.Equal(PdfRemovalOutcome.StillInside, PdfEngineIntegration.EditWorkingCopy(path, _ => { }, Case("bookmark").Edit));
+
+        Assert.True(File.ReadAllBytes(path).AsSpan(0, signed.Length).SequenceEqual(signed));
+        Assert.True(PdfEngineIntegration.SaveDropsRemovedContent(path));
+        PdfEngineIntegration.ClearInvalidatedSignatures(path);
+        Assert.False(Holds(File.ReadAllBytes(path), Old));
+    }
+
+    private static (byte[] Source, Action<string> Edit) Case(string kind)
+    {
+        PdfIncrementalPageEditor Pages() => new(PdfDocument.Open(new PdfDocumentBuilder().AddBlankPage().AddBlankPage().Build()));
+        static PdfDocument Read(string path) => PdfDocument.Open(File.ReadAllBytes(path));
+        static PdfContentStreamBuilder Words(string text) => new PdfContentStreamBuilder().BeginText()
+            .SetFont(PdfStandardFont.Helvetica, 12).MoveText(20, 100).ShowLatin1Text(text).EndText();
+        // The marker is the picture's own pixels: thirty bytes, ten pixels.
+        PdfImage picture = PdfImage.FromRgb(10, 1, Encoding.ASCII.GetBytes((Old + Old + Old)[..30]));
+        void RemovePicture(string path)
+        {
+            PdfDocument document = Read(path);
+            File.WriteAllBytes(path, PdfImagePlacementEditor.Remove(document, new PdfPageContentReader(document).ReadImagePlacements(0)[0]));
+        }
+        byte[] Commented(string text) => new PdfIncrementalAnnotationEditor(PdfDocument.Open(Pages().AddBlankPage().Build())).AddTextNote(0, 50, 50, text).Build();
+        byte[] Field() => Pages().AddTextField(0, "f", 20, 200, 200, 20, Old, defaultValue: "").Build();
+
+        switch (kind)
+        {
+            case "attachment":
+                return (Pages().AddAttachment("a.txt", Encoding.ASCII.GetBytes("x " + Old)).Build(), path =>
+                    PdfEngineIntegration.ApplyAttachmentEdits(path, [.. PdfAttachmentReader.Read(Read(path)).Select(item => new PdfEngineIntegration.AttachmentEditorItem(
+                        item.FileName, item.FileName, item.Description, item.MimeType, item.Relationship, 0, Remove: true, item.AttachmentKey))]));
+            case "field":
+                return (Field(), path => PdfEngineIntegration.RemoveFormField(path, "f"));
+            case "field value":
+                return (Field(), path => File.WriteAllBytes(path, new PdfIncrementalPageEditor(Read(path)).SetTextFieldValue("f", "new").Build()));
+            case "imported value":
+                return (Field(), path => PdfEngineIntegration.ApplyFormData(path, new PdfFormDataSet { Fields = [new PdfFormDataField { Name = "f", Values = ["new"] }] }));
+            case "bookmark":
+                return (Pages().AddBookmark(Old, 0).AddBookmark("kept", 1).Build(),
+                    path => PdfEngineIntegration.ReplaceBookmarks(path, [.. PdfBookmarkReader.Read(Read(path)).Skip(1)]));
+            case "comment":
+                return (Commented(Old), path => PdfEngineIntegration.ApplyCommentEdits(path, [new CommentRemoval(PdfCommentReader.Read(Read(path))[0])], null));
+            case "comment text":
+                return (Commented(Old), path => PdfEngineIntegration.ApplyCommentEdits(path, [new CommentTextEdit(PdfCommentReader.Read(Read(path))[0], "new")], null));
+            case "page":
+                byte[] two = new PdfDocumentBuilder().AddBlankPage().AddPage(200, 200, Words(Old)).Build();
+                return (new PdfIncrementalPageEditor(PdfDocument.Open(two)).AddBookmark("To it", 1).AddTextField(1, "f", 20, 20, 100, 20, Old).Build(),
+                    path => PdfEngineIntegration.RemovePages(path, [1]));
+            case "replaced page":
+                return (new PdfDocumentBuilder().AddBlankPage().AddPage(200, 200, Words(Old)).Build(), path =>
+                {
+                    string other = path + ".other.pdf";
+                    File.WriteAllBytes(other, new PdfDocumentBuilder().AddPage(200, 200, Words("new")).Build());
+                    PdfEngineIntegration.ReplacePage(path, 1, other);
+                });
+            case "picture":
+                return (new PdfDocumentBuilder().AddPage(200, 200, new PdfContentStreamBuilder().DrawImage(picture, 10, 10, 50, 50)).Build(), RemovePicture);
+            case "shared picture":
+                return (WithOneResourceList(picture), RemovePicture);
+            case "line of text":
+                return (new PdfDocumentBuilder().AddPage(200, 200, Words(Old)).Build(),
+                    path => Assert.Empty(PdfEngineIntegration.ReplaceTextLines(path,
+                        [new PdfTextLineEdit(0, new PdfContentBounds(0, 90, 200, 120), "new")])));
+            case "layer name":
+                return (PdfOptionalContentEditor.AddGroup(PdfDocument.Open(Pages().AddBlankPage().Build()), Old), path =>
+                {
+                    PdfOptionalContentGroupInfo layer = PdfOptionalContentReader.Read(Read(path)).Groups[0];
+                    PdfEngineIntegration.ApplyLayerEdits(path, [new PdfEngineIntegration.LayerEdit(layer.ObjectNumber, "new", true, false)]);
+                });
+            case "link":
+                return (new PdfIncrementalAnnotationEditor(PdfDocument.Open(Pages().AddBlankPage().Build())).AddUriLink(0, 10, 10, 50, 20, "https://example.com/" + Old).Build(),
+                    path => PdfEngineIntegration.RemoveAnnotation(path, 0, 0));
+            case "measurement":
+                return (new PdfIncrementalAnnotationEditor(PdfDocument.Open(Pages().AddBlankPage().Build())).AddLine(0, new PdfPoint(10, 10), new PdfPoint(90, 10),
+                    new PdfRgbColor(1, 0, 0), 1, 1, Old, measurement: new PdfMeasurementProfile("1 in = 10 ft", 10.0 / 72, "ft", 2)).Build(), path =>
+                {
+                    string lifted = path + ".lifted.pdf";
+                    Assert.Equal(1, PdfEngineIntegration.RemoveMeasurements(path, lifted));
+                    File.Copy(lifted, path, true);
+                });
+            default:
+                return (Pages().AddTextField(0, "f", 20, 200, 200, 20, "shown", fieldMetadata: new PdfFormFieldMetadata { Tooltip = Old }).Build(),
+                    path => File.WriteAllBytes(path, PdfFormFlattener.Flatten(Read(path))));
+        }
+    }
+
+    // Two pages that share one list of pictures, as some programs write it. The second page draws none of them.
+    private static byte[] WithOneResourceList(PdfImage picture)
+    {
+        PdfDocument document = PdfDocument.Open(new PdfDocumentBuilder().AddPage(200, 200, new PdfContentStreamBuilder().DrawImage(picture, 10, 10, 50, 50))
+            .AddBlankPage().Build());
+        PdfName resources = new("Resources"u8), mediaBox = new("MediaBox"u8), images = new("XObject"u8);
+        var pages = document.CrossReferences.Keys.Where(number => number > 0)
+            .Select(number => (Number: number, Page: document.Resolve(number) as PdfDictionary))
+            .Where(item => item.Page is not null && item.Page.ContainsKey(mediaBox) && item.Page.ContainsKey(resources)).ToArray();
+        Assert.Equal(2, pages.Length);
+        var update = new PdfIncrementalUpdateBuilder(document);
+        PdfIndirectReference shared = update.AddObject(pages.Select(item => item.Page![resources])
+            .First(value => value is PdfDictionary dictionary && dictionary.ContainsKey(images)));
+        foreach ((int number, PdfDictionary? page) in pages)
+            update.ReplaceObject(number, new PdfDictionary(page!.Where(entry => !entry.Key.Equals(resources))
+                .Append(new KeyValuePair<PdfName, PdfObject>(resources, shared))));
+        return PdfRevisionConsolidation.Consolidate(update.Build());
+    }
+
+    private string Write(byte[] source)
+    {
+        string path = Path.Combine(_folder, Guid.NewGuid().ToString("N") + ".pdf");
+        File.WriteAllBytes(path, source);
+        return path;
+    }
+
     private string Change(byte[] source, PdfDocumentMetadata edited)
     {
         string path = Path.Combine(_folder, Guid.NewGuid().ToString("N") + ".pdf");
@@ -128,33 +296,5 @@ public sealed class RemovedContentTests : IDisposable
         return text.Append($"xref\n0 {objects.Length + 1}\n{table}trailer\n<< /Size {objects.Length + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n{xref}\n%%EOF\n").ToString();
     }
 
-    /// <summary>The word in the raw bytes or in any stream that unpacks, in one and two byte letters or in hex.</summary>
-    internal static bool Holds(byte[] file, string word)
-    {
-        byte[] wide = Encoding.BigEndianUnicode.GetBytes(word);
-        byte[][] forms = [Encoding.Latin1.GetBytes(word), wide, Encoding.ASCII.GetBytes(Convert.ToHexString(wide)),
-            Encoding.ASCII.GetBytes(Convert.ToHexString(Encoding.Latin1.GetBytes(word)))];
-        if (In(file)) return true;
-        for (int at = 0; ;)
-        {
-            int next = file.AsSpan(at).IndexOf("stream"u8);
-            if (next < 0) return false;
-            at += next + "stream".Length;
-            int start = at;
-            while (start < file.Length && file[start] is (byte)'\r' or (byte)'\n') start++;
-            using var plain = new MemoryStream();
-            try
-            {
-                using var packed = new ZLibStream(new MemoryStream(file, start, file.Length - start), CompressionMode.Decompress);
-                packed.CopyTo(plain);
-            }
-            catch (InvalidDataException)
-            {
-                // Not a packed stream, or its end; what came out before that is searched.
-            }
-            if (In(plain.ToArray())) return true;
-        }
-
-        bool In(byte[] data) => Array.Exists(forms, form => data.AsSpan().IndexOf(form) >= 0);
-    }
+    internal static bool Holds(byte[] file, string word) => FileContent.Holds(file, word);
 }

@@ -1111,6 +1111,10 @@ internal static partial class PdfEngineIntegration
         return kept;
     }
 
+    /// <summary>Whether filling a signed or restricted file left an earlier answer in it. Such a file is never rewritten.</summary>
+    internal static bool RestrictedFillLeftContent(string sourcePath, string filledPath, OpenedProtection? protection) =>
+        PdfRevisionConsolidation.RemovedContent(OpenTabFile(sourcePath, protection), OpenTabFile(filledPath, protection));
+
     private static byte[] BuildFormValues(PdfDocument document, FormEdits edits, out IReadOnlyCollection<string> kept)
     {
         var fonts = new Dictionary<string, TrueTypeFont>(StringComparer.OrdinalIgnoreCase);
@@ -1871,7 +1875,8 @@ internal static partial class PdfEngineIntegration
         var editor = new PdfIncrementalAnnotationEditor(source);
         foreach (PdfMeasurementAnnotationInfo measurement in existing)
             editor.RemoveAnnotationAt(measurement.PageIndex, measurement.AnnotationIndex);
-        ReplaceWithBuiltResult(destinationPath, editor.Build());
+        // The save writes back the ones still there, so one deleted meanwhile must not stay in this copy's past.
+        ReplaceWithBuiltResult(destinationPath, PdfRevisionConsolidation.Consolidate(editor.Build()));
         return existing.Count;
     }
 
@@ -2643,11 +2648,8 @@ internal static partial class PdfEngineIntegration
         };
     }
 
-    /// <summary>
-    /// Writes complete descriptive document metadata and folds the file into one revision, so the old values are not
-    /// left in it. False when they are, because the file is signed or can't be rewritten.
-    /// </summary>
-    internal static bool ApplyDocumentMetadata(string path, PdfDocumentMetadata metadata)
+    /// <summary>Writes complete descriptive document metadata in place of the old values.</summary>
+    internal static void ApplyDocumentMetadata(string path, PdfDocumentMetadata metadata)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(metadata);
@@ -2668,15 +2670,8 @@ internal static partial class PdfEngineIntegration
                 PreservedInfoKeys = [.. metadata.PreservedInfoKeys.Append("Lang").Distinct(StringComparer.Ordinal)]
             });
         }
-        bool oldValuesGone = PdfRevisionConsolidation.TryConsolidate(editor.Build(), null, out byte[] result);
-        ReplaceWithBuiltResult(path, result);
-        return oldValuesGone;
+        ReplaceWithBuiltResult(path, PdfRevisionConsolidation.Consolidate(editor.Build()));
     }
-
-    /// <summary>Whether saving this working copy from the window takes the old values out of the file. That save
-    /// clears the signatures first, so a signed file loses them too.</summary>
-    internal static bool SaveDropsOldValues(string path) => PdfRevisionConsolidation.TryConsolidate(
-        PdfSignatureInvalidationWriter.ClearSignatureValues(PdfDocument.Open(File.ReadAllBytes(path))), null, out _);
 
     /// <summary>Writes the document's initial viewer state as an incremental revision.</summary>
     internal static void ApplyInitialView(string path, PdfInitialView initialView)

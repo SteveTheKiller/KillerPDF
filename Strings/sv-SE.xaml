@@ -254,7 +254,7 @@ De delarna saknas när sidorna görs om till bilder.</sys:String>
     <sys:String x:Key="Str_DocInfo_Producer">Producent</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Spara</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Avbryt</sys:String>
-    <sys:String x:Key="Str_DocInfo_OldStay">Dokumentinformationen har uppdaterats. De gamla uppgifterna finns kvar i filen, eftersom den är signerad eller inte kan skrivas om.</sys:String>
+    <sys:String x:Key="Str_Removed_Stays">Det du har tagit bort eller ändrat finns kvar i filen, eftersom filen är signerad eller inte kan skrivas om.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Vissa uppgifter i filen kunde inte läsas och visas därför tomma. De förblir oförändrade om du inte skriver in en ersättning.</sys:String>
     <sys:String x:Key="Str_KS_Find">Sök text</sys:String>
     <sys:String x:Key="Str_KS_Replace">Sök och ersätt</sys:String>

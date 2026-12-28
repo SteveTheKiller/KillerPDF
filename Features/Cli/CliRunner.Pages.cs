@@ -30,7 +30,7 @@ namespace KillerPDF.Features
             if (!CliPagesOption(options, pageCount, out List<int> pages, con)) return 2;
             if (pages.Count < 2) { con.WriteLine("Reversing needs at least two pages."); return 2; }
             IReadOnlyList<int> order = PdfEngineIntegration.PageOrderAfterReverse(pageCount, pages);
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.ReorderPages(path, order));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.ReorderPages(path, order));
             con.WriteLine($"Reversed the order of {Plural(pages.Count, "page", "pages")} -> {output}");
             return 0;
         }
@@ -82,7 +82,7 @@ namespace KillerPDF.Features
                 }
             }
 
-            CliWriteEditedCopy(source, output, path =>
+            CliWriteEditedCopy(con, source, output,path =>
             {
                 foreach (var group in turns.GroupBy(pair => pair.Value))
                     PdfEngineIntegration.RotatePages(path, [.. group.Select(pair => pair.Key)], group.Key, password);
@@ -157,7 +157,7 @@ namespace KillerPDF.Features
                 }
             }
             int[] changed = [.. replacements.Keys.OrderBy(index => index)];
-            CliWriteEditedCopy(renderPath, output, path =>
+            CliWriteEditedCopy(con, renderPath, output,path =>
             {
                 if (changed.Length == pageCount)
                     PdfEngineIntegration.ReplaceAllPagesAndCompact(path, [.. changed.Select(page => replacements[page])]);
@@ -204,7 +204,7 @@ namespace KillerPDF.Features
                 return 2;
             }
             PdfSpreadDivisionRequest[] requests = [.. pages.Select(page => new PdfSpreadDivisionRequest(page, direction, position))];
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.DivideSpreads(path, requests));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.DivideSpreads(path, requests));
             con.WriteLine($"Divided {Plural(pages.Count, "page", "pages")} into {pages.Count * 2} -> {output}");
             return 0;
         }
@@ -236,7 +236,7 @@ namespace KillerPDF.Features
                 return 2;
             }
             if (!TryReadDpi(options, 300, con, out double dpi)) return 2;
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.RasterizeRegion(path, pageNumber - 1, region, dpi));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.RasterizeRegion(path, pageNumber - 1, region, dpi));
             con.WriteLine($"Rasterized a {region.Right - region.Left:0.#} by {region.Top - region.Bottom:0.#} point box on page {pageNumber} at {dpi:0} dpi -> {output}");
             return 0;
         }

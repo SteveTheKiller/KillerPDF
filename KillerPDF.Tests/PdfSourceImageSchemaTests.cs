@@ -27,7 +27,7 @@ public sealed class PdfSourceImageSchemaTests
         OverlayExtraction extracted = PdfOverlayAnnotations.TakeEditableTail(saved);
         var restored = Assert.IsType<ImageAnnotation>(Assert.Single(extracted.Records).Annotation);
         Assert.Equal(imagePdf, Convert.FromBase64String(restored.ImageData));
-        Assert.True(extracted.Bytes.AsSpan(0, saved.Length).SequenceEqual(saved));
+        Assert.True(extracted.Bytes.Length < saved.Length, "The lifted picture is still in the file.");
         Assert.Empty(PdfCommentReader.Read(PdfDocument.Open(extracted.Bytes), true));
     }
 

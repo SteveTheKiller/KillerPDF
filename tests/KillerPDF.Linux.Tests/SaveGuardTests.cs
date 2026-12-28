@@ -115,12 +115,12 @@ namespace KillerPDF.Linux.Tests
             return builder.Build();
         }
 
-        internal static void With(string name, double width, Action<MainWindow, PdfViewer, string> check, int pages = 2) => Run(() =>
+        internal static void With(string name, double width, Action<MainWindow, PdfViewer, string> check, int pages = 2, byte[]? source = null) => Run(() =>
         {
             // Closing with a tab open would ask about it, and nobody is here to answer.
             App.SetSetting("RememberChoiceLocked", "1");
             string path = Path.Combine(Folder, "guard-" + name + ".pdf");
-            File.WriteAllBytes(path, Pdf(pages, width));
+            File.WriteAllBytes(path, source ?? Pdf(pages, width));
             var window = new MainWindow([path]);
             window.Show();
             Wait(2000);

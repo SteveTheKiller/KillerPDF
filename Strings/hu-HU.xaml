@@ -248,7 +248,7 @@ Ezek a részek hiányozni fognak, miután az oldalak képpé alakulnak.</sys:Str
     <sys:String x:Key="Str_DocInfo_Producer">Gyártó</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Mentés</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Mégse</sys:String>
-    <sys:String x:Key="Str_DocInfo_OldStay">Dokumentumadatok frissítve. A régi adatok a fájlban maradnak, mert a fájl alá van írva, vagy nem írható újra.</sys:String>
+    <sys:String x:Key="Str_Removed_Stays">Amit eltávolított vagy módosított, a fájlban marad, mert a fájl alá van írva, vagy nem írható újra.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">A fájl néhány adatát nem sikerült beolvasni, ezért üresen jelennek meg. Változatlanok maradnak, hacsak nem ír be helyettük újat.</sys:String>
     <sys:String x:Key="Str_KS_Find">Szöveg keresése</sys:String>
     <sys:String x:Key="Str_KS_Replace">Keresés és csere</sys:String>

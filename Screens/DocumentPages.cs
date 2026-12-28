@@ -80,11 +80,8 @@ namespace KillerPDF.Screens
             Saving = Write(viewer, metadata);
         }
 
-        // The old details leave the file with the change, so nobody can read them out of an earlier revision.
-        private async Task Write(DocumentView viewer, PdfDocumentMetadata metadata)
-        {
-            bool gone = true;
-            await viewer.Change(file =>
+        private static Task Write(DocumentView viewer, PdfDocumentMetadata metadata) =>
+            viewer.Change(file =>
             {
                 var editor = new PdfIncrementalPageEditor(file.Document);
                 try { editor.SetMetadata(metadata); }
@@ -92,11 +89,8 @@ namespace KillerPDF.Screens
                 {
                     editor.SetMetadata(metadata with { Language = null, PreservedInfoKeys = [.. metadata.PreservedInfoKeys.Append("Lang").Distinct(StringComparer.Ordinal)] });
                 }
-                gone = PdfRevisionConsolidation.TryConsolidate(editor.Build(), file.Password, out byte[] bytes);
-                return bytes;
+                return editor.Build();
             });
-            if (!gone) App.Toast(W["DocInfo_OldStay"]);
-        }
     }
 
     /// <summary>A page that writes a new file beside the open one, which stays as it is. Back while it works

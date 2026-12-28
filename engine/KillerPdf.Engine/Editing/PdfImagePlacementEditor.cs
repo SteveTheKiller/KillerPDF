@@ -115,7 +115,9 @@ public static class PdfImagePlacementEditor
         cancellationToken.ThrowIfCancellationRequested();
         byte[] result = editor.Build();
         cancellationToken.ThrowIfCancellationRequested();
-        return result;
+        PdfDocument edited = document.CaptureEncryption() is { } encryption
+            ? PdfDocument.OpenWithEncryption(result, encryption) : PdfDocument.Open(result);
+        return PdfContentRedaction.WithoutUndrawnImage(edited, result, imageValue, cancellationToken);
 
         PdfObject Resolve(PdfObject value)
         {

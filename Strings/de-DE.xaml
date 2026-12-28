@@ -1191,7 +1191,7 @@ Auf eine unterstützte Größe skalieren? Aussehen und Proportionen der Seite bl
     <sys:String x:Key="Str_DocInfo_Producer">Produzent</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Speichern</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Abbrechen</sys:String>
-    <sys:String x:Key="Str_DocInfo_OldStay">Dokumentinfo aktualisiert. Die alten Angaben bleiben in der Datei, weil sie signiert ist oder nicht neu geschrieben werden kann.</sys:String>
+    <sys:String x:Key="Str_Removed_Stays">Was Sie entfernt oder geändert haben, bleibt in der Datei, weil die Datei signiert ist oder nicht neu geschrieben werden kann.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Einige Angaben in dieser Datei konnten nicht gelesen werden und erscheinen daher leer. Sie bleiben unverändert, sofern Sie keinen Ersatz eingeben.</sys:String>
     <sys:String x:Key="Str_LinkRemoveFailed">Entfernen des Links fehlgeschlagen:</sys:String>
     <sys:String x:Key="Str_LinkBlocked">Blockierter Link (nicht unterstützter Typ):</sys:String>

@@ -212,7 +212,7 @@ public sealed class DamagedObjectTests : IDisposable
         ["Services/PdfAnnotationImageSource.cs"] = 2,        // a picture the app wrote
         ["Services/PdfDataMergeWorkflow.cs"] = 2,            // the mended template
         ["Services/PdfEngineBurn.cs"] = 5,                   // the saved copy
-        ["Services/PdfEngineIntegration.DamagedSave.cs"] = 9, // the members named above
+        ["Services/PdfEngineIntegration.DamagedSave.cs"] = 10, // the members named above, and the working copy a save would write
         ["Services/PdfEngineIntegration.Sanitize.cs"] = 2,   // run by ReadMendingDamage, and links the editor took out
         ["Services/PdfEngineIntegration.cs"] = 77,          // edits of a working copy
         ["Services/PdfImport.cs"] = 1,                       // hints an import does without

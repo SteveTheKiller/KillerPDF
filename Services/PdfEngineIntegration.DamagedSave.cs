@@ -123,13 +123,14 @@ internal static partial class PdfEngineIntegration
     /// Runs an edit on a working copy. When damage in the file stops it, <paramref name="restore"/> writes the copy
     /// again as it was, the copy is mended, and the edit runs once more. A signed, certified, usage-rights or
     /// encrypted file is never mended, so its edit fails as it did. The edit can run twice and must start afresh.
+    /// What the edit removed leaves the file with it, and the result tells when it could not.
     /// </summary>
-    internal static void EditWorkingCopy(string path, Action<string> restore, Action<string> edit)
+    internal static PdfRemovalOutcome EditWorkingCopy(string path, Action<string> restore, Action<string> edit)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(restore);
         ArgumentNullException.ThrowIfNull(edit);
-        try { edit(path); }
+        try { return EditAndFinish(path, edit); }
         catch (Exception error) when (IsParserDamage(error))
         {
             // The damage stays the reason the edit failed, even when the copy cannot be written again.
@@ -139,8 +140,32 @@ internal static partial class PdfEngineIntegration
                 System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
             }
             if (!TryMendWorkingCopy(path)) throw;
-            edit(path);
+            return EditAndFinish(path, edit);
         }
+    }
+
+    /// <summary>Runs an edit on a file and takes what it removed or replaced out of the file's earlier revisions, so
+    /// nobody can read it there. An edit that only added something leaves the file as it wrote it.</summary>
+    internal static PdfRemovalOutcome EditAndFinish(string path, Action<string> edit)
+    {
+        byte[] before = File.ReadAllBytes(path);
+        edit(path);
+        PdfRemovalOutcome outcome = PdfRevisionConsolidation.FinishEdit(before, File.ReadAllBytes(path), null, out byte[] finished);
+        if (outcome == PdfRemovalOutcome.Gone) ReplaceWithBuiltResult(path, finished);
+        return outcome;
+    }
+
+    /// <summary>Whether saving this working copy from the window takes out what an edit had to leave in it. That save
+    /// clears the signatures first, so a signed file loses it too.</summary>
+    internal static bool SaveDropsRemovedContent(string path)
+    {
+        try
+        {
+            return PdfRevisionConsolidation.TryConsolidate(PdfSignatureInvalidationWriter.ClearSignatureValues(
+                PdfDocument.Open(File.ReadAllBytes(path))), null, out _);
+        }
+        // The edit is done by now, so what stops this check only means the person is told.
+        catch (Exception error) when (error is not OutOfMemoryException) { return false; }
     }
 
     /// <summary>Runs work that builds something new from a user's PDF, and runs it once more on mended bytes when

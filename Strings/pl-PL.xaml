@@ -248,7 +248,7 @@ Tych części zabraknie po zamianie stron na obrazy.</sys:String>
     <sys:String x:Key="Str_DocInfo_Producer">Producent</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Zapisz</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Anuluj</sys:String>
-    <sys:String x:Key="Str_DocInfo_OldStay">Zaktualizowano informacje o dokumencie. Stare informacje pozostają w pliku, ponieważ jest podpisany lub nie można go zapisać od nowa.</sys:String>
+    <sys:String x:Key="Str_Removed_Stays">Usunięta lub zmieniona treść pozostaje w pliku, ponieważ plik jest podpisany lub nie można go zapisać od nowa.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Niektórych informacji w tym pliku nie udało się odczytać, więc są puste. Pozostaną bez zmian, dopóki nie wpiszesz zamiennika.</sys:String>
     <sys:String x:Key="Str_KS_Find">Znajdź tekst</sys:String>
     <sys:String x:Key="Str_KS_Replace">Znajdź i zamień</sys:String>

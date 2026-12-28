@@ -1,5 +1,6 @@
 using KillerPdf.Engine.CrossReference;
 using KillerPdf.Engine.Documents;
+using KillerPdf.Engine.Syntax;
 
 namespace KillerPdf.Engine.Writing;
 
@@ -12,7 +13,7 @@ namespace KillerPdf.Engine.Writing;
 /// an earlier %%EOF. A full rewrite drops objects nothing references any more. A signed document, or one
 /// with Reader usage rights, keeps its incremental form, because the rewrite would invalidate them.
 /// </remarks>
-public static class PdfRevisionConsolidation
+public static partial class PdfRevisionConsolidation
 {
     /// <summary>
     /// Returns a single-revision rewrite of <paramref name="data"/> without unreachable objects, or
@@ -35,10 +36,9 @@ public static class PdfRevisionConsolidation
         consolidated = data;
         try
         {
-            PdfDocument document = password is null ? PdfDocument.Open(data) : PdfDocument.Open(data, password);
-            // A file that keeps its objects packed grows several times over when they are written out one by one. It
-            // can still call itself older than PDF 1.5, which the packed form needs. Written out one by one it gets
-            // larger, but what the edit removed is gone.
+            PdfDocument document = Open(data, password);
+            // A file that keeps its objects packed grows several times over when they are written out one by one.
+            // That is only done when the packed form is refused: the file gets larger, but what the edit removed is gone.
             bool[] forms = document.CrossReferences.Values.Any(entry => entry.Type == PdfCrossReferenceEntryType.Compressed)
                 ? [true, false] : [false];
             // A reference to an object that is not in the file means null. It is written as null only when the strict
@@ -69,6 +69,8 @@ public static class PdfRevisionConsolidation
         {
             PruneUnreachableObjects = true,
             ReplaceDanglingReferences = dangling,
+            // A packed file can still call itself older than PDF 1.5, which that form needs.
+            TargetVersion = packed && document.Header.Version.CompareTo(new PdfVersion(1, 5)) < 0 ? new PdfVersion(1, 5) : null,
             CrossReferenceFormat = packed ? PdfCrossReferenceFormat.Stream : PdfCrossReferenceFormat.Table,
             UseObjectStreams = packed,
             CompressStructuralStreams = packed

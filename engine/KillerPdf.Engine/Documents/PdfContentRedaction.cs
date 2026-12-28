@@ -489,9 +489,9 @@ public static partial class PdfContentRedaction
             when (error.Report.Findings.All(finding => finding.Code == "RetainedSourceStream"))
         {
             // The original may only be listed in a resource dictionary that unredacted pages share.
-            PdfDocument? cleaned = DropUndrawnRetiredResources(edited, written, retiredStreams, cancellationToken);
+            byte[]? cleaned = DropUndrawnRetiredResources(edited, written, retiredStreams, cancellationToken);
             if (cleaned is null) throw;
-            output = PdfDocumentWriter.WriteWithReport(cleaned, writeOptions);
+            output = PdfDocumentWriter.WriteWithReport(PdfDocument.Open(cleaned), writeOptions);
             written = PdfDocument.Open(output.Data);
             VerifySurvivors(written, retired, cancellationToken);
             VerifyRetiredStreams(written, retiredStreams, retiredDescriptions, cancellationToken);

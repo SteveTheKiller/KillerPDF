@@ -12,6 +12,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using Microsoft.Win32;
 using KillerPDF.Services;
+using KillerPdf.Engine.Writing;
 
 namespace KillerPDF.Shell
 {
@@ -66,6 +67,7 @@ namespace KillerPDF.Shell
             var serializedPath = App.MakeTempFile("serialized");
             PdfWorkingDocument candidateDocument;
             Controls.RedactionMarkSnapshot? remappedMarks = null;
+            bool contentStays = false;
             // The working copies hold the whole document, including content an edit is removing, so a
             // failed preparation deletes them now instead of leaving them for session cleanup.
             try
@@ -97,7 +99,7 @@ namespace KillerPDF.Shell
                 // KillerPDF.Engine before PdfSharpCore reopens it. The callback owns atomic replacement
                 // of tempPath and runs only after the base save or repair path has completed.
                 if (finalizeSavedFile is not null)
-                    PdfEngineIntegration.EditWorkingCopy(tempPath,
+                    contentStays = PdfEngineIntegration.EditWorkingCopy(tempPath,
                         path => PdfEngineIntegration.CreateZeroRotationCopy(serializedPath, path),
                         path =>
                         {
@@ -105,7 +107,7 @@ namespace KillerPDF.Shell
                                 remappedMarks = RedactionPageEdit.Apply(path,
                                     ActiveViewer.CaptureRedactionMarksExt(), finalizeSavedFile);
                             else finalizeSavedFile(path);
-                        });
+                        }) == PdfRemovalOutcome.StillInside && !PdfEngineIntegration.SaveDropsRemovedContent(tempPath);
 
                 // PdfSharpCore sometimes saves a file where one object's xref offset points at the
                 // xref table itself (object N offset = xref table position). When PdfSharp then tries
@@ -171,6 +173,10 @@ namespace KillerPDF.Shell
             // Side state that belongs to the published document changes here, never in
             // finalizeSavedFile, which runs before the reopen that can still fail.
             onPublished?.Invoke();
+            // After the command's own message, which would cover it.
+            if (contentStays)
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,
+                    (Action)(() => SetStatus(Loc("Str_Removed_Stays"))));
             if (!preserveRenderedPages)
             {
                 _renderDims.Clear();

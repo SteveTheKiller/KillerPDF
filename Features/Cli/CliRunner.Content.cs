@@ -314,7 +314,7 @@ namespace KillerPDF.Features
                 return skippedTurned > 0 ? 3 : 0;
             }
             IReadOnlyList<int> failed = [];
-            CliWriteEditedCopy(source, output, path => failed = PdfEngineIntegration.ReplaceTextLines(path, edits));
+            CliWriteEditedCopy(con, source, output, path => failed = PdfEngineIntegration.ReplaceTextLines(path, edits));
             occurrences -= failed.Sum(index => matchCounts[index]);
             con.WriteLine($"Replaced {Plural(occurrences, "match", "matches")} on {Plural(edits.Count - failed.Count, "line", "lines")}.{turnedNote}"
                 + (failed.Count > 0 ? $" {Plural(failed.Count, "line", "lines")} could not be rewritten in the page content (on pages "
@@ -375,15 +375,15 @@ namespace KillerPDF.Features
                 con.WriteLine("Could not read the form data: " + ex.Message);
                 return 1;
             }
-            var (report, imported) = PdfEngineIntegration.ReadMendingDamage(File.ReadAllBytes(source), bytes =>
+            string report = string.Empty;
+            CliWriteEditedCopy(con, source, output, path =>
             {
-                PdfDocument document = PdfDocument.Open(bytes);
-                return (PdfFormDataImporter.CreateReport(document, data), PdfFormDataImporter.Apply(document, data,
+                PdfDocument document = PdfDocument.Open(File.ReadAllBytes(path));
+                report = PdfFormDataImporter.CreateReport(document, data).ToText();
+                File.WriteAllBytes(path, PdfFormDataImporter.Apply(document, data,
                     options.ContainsKey("--flatten") ? PdfFormDataImportOutputMode.Flattened : PdfFormDataImportOutputMode.Editable));
             });
-            con.WriteLine(report.ToText());
-            CliEnsureParentDir(output);
-            AtomicFileOutput.Write(output, imported);
+            con.WriteLine(report);
             con.WriteLine($"-> {output}");
             return 0;
         }
@@ -428,7 +428,7 @@ namespace KillerPDF.Features
             }
             int added = 0;
             var skipped = new Dictionary<PdfRecognizedFieldKind, int>();
-            CliWriteEditedCopy(source, output, path =>
+            CliWriteEditedCopy(con, source, output, path =>
             {
                 added = 0;
                 skipped.Clear();
@@ -477,11 +477,9 @@ namespace KillerPDF.Features
             if (!CliInspectEditInput(pos[0], pos[1], out string source, out string output, out _, con)) return 2;
             try
             {
-                byte[] converted = PdfEngineIntegration.ReadMendingDamage(File.ReadAllBytes(source), bytes =>
-                    PdfXfaAcroFormConverter.Convert(PdfDocument.Open(bytes),
-                        options.ContainsKey("--flatten") ? PdfXfaConversionMode.Flattened : PdfXfaConversionMode.Editable));
-                CliEnsureParentDir(output);
-                AtomicFileOutput.Write(output, converted);
+                CliWriteEditedCopy(con, source, output, path => File.WriteAllBytes(path,
+                    PdfXfaAcroFormConverter.Convert(PdfDocument.Open(File.ReadAllBytes(path)),
+                        options.ContainsKey("--flatten") ? PdfXfaConversionMode.Flattened : PdfXfaConversionMode.Editable)));
             }
             catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or FormatException)
             {
@@ -500,9 +498,8 @@ namespace KillerPDF.Features
                 return 2;
             }
             if (!CliInspectEditInput(pos[0], pos[1], out string source, out string output, out _, con)) return 2;
-            CliEnsureParentDir(output);
-            AtomicFileOutput.Write(output, PdfEngineIntegration.ReadMendingDamage(File.ReadAllBytes(source),
-                bytes => PdfFormFlattener.Flatten(PdfDocument.Open(bytes))));
+            CliWriteEditedCopy(con, source, output, path => File.WriteAllBytes(path,
+                PdfFormFlattener.Flatten(PdfDocument.Open(File.ReadAllBytes(path)))));
             con.WriteLine($"Flattened the form fields -> {output}");
             return 0;
         }

@@ -106,7 +106,7 @@ namespace KillerPDF.Screens.Tests
             string text = System.Text.Encoding.Latin1.GetString(file.Bytes);
             Assert.Equal(kind == "signed", text.Split("%%EOF").Length > 2);
             Assert.Equal(kind == "signed", text.Contains("GONEMARKER"));
-            Assert.Equal(kind == "signed", phone.Shows(w["DocInfo_OldStay"]));
+            Assert.Equal(kind == "signed", phone.Shows(w["Removed_Stays"]));
         });
 
         [Fact]

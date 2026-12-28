@@ -16,7 +16,7 @@ using KillerPdf.Engine.Writing;
 namespace KillerPdf.Engine.Editing;
 
 /// <summary>Edits an existing document's pages through a byte-preserving incremental revision.</summary>
-public sealed class PdfIncrementalPageEditor
+public sealed partial class PdfIncrementalPageEditor
 {
     /// <summary>After a build, the fields that share a name with one that took the new value and could
     /// not take it themselves, so each kept what it held.</summary>
@@ -2720,6 +2720,7 @@ public sealed class PdfIncrementalPageEditor
             ApplyRequiredVersionUpgrade(update);
         }
         byte[] result = update.Build(options);
+        if (_orderChanged) result = RemoveFieldsOfRemovedPages(result);
         if (_removedTaggedWidgets.Count != 0)
             result = RemoveTaggedWidgetStructure(result, _removedTaggedWidgets);
         if ((_authoredForms.Count != 0 || _taggedOverlays.Count != 0) && _tree.Catalog.ContainsKey(StructTreeRootName))
@@ -5693,6 +5694,7 @@ public sealed class PdfIncrementalPageEditor
             update.ReplaceObject(entry.Reference.ObjectNumber,
                 ReplaceMany(entry.Dictionary, replacements, removals));
         }
+        EmptyRemovedPages(update, newRoot);
     }
 
     private void AddImportedAcroForm(

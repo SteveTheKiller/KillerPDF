@@ -138,10 +138,7 @@ namespace KillerPDF.Shell
                     skippedPictures = PdfEngineBurn.SkippedPictures;
                     PdfEngineIntegration.StripLinkAppearances(copy);
                 }
-                WriteFormValuesToDocument(copy);
-                WriteRedactionMarksToDocument(copy);
-                WriteMeasurementsToDocument(copy);
-                PdfEngineIntegration.ApplyPageRotations(copy, rotations);
+                WriteOpenStateInto(copy, rotations);
                 return new SavedCopy(copy, skippedPictures);
             }
             catch { System.IO.File.Delete(copy); throw; }

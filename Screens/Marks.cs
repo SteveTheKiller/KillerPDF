@@ -230,8 +230,7 @@ namespace KillerPDF.Screens
         {
             var editor = new PdfIncrementalAnnotationEditor(file.Document);
             foreach (var mark in marks) editor.RemoveAnnotationAt(mark.PageIndex, mark.AnnotationIndex);
-            // As on Windows: what was taken out must not stay readable in an earlier revision of the file.
-            return KillerPdf.Engine.Writing.PdfRevisionConsolidation.Consolidate(editor.Build());
+            return editor.Build();
         }
 
         /// <summary>Takes out the comment a mark belongs to, with its marks on other pages.</summary>
@@ -248,7 +247,7 @@ namespace KillerPDF.Screens
                 if (author != null && text.Length > 0 && string.IsNullOrWhiteSpace(part.Contents) && string.IsNullOrWhiteSpace(part.Author))
                     editor.SetAnnotationAuthorAt(part.PageIndex, part.AnnotationIndex, author);
             }
-            return KillerPdf.Engine.Writing.PdfRevisionConsolidation.Consolidate(editor.Build());
+            return editor.Build();
         }
 
         private static IReadOnlyList<PdfCommentInfo> Whole(PdfFile file, PdfCommentInfo mark) =>

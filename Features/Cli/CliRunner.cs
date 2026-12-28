@@ -2295,7 +2295,7 @@ namespace KillerPDF.Features
             if (!CliInspectEditInput(pos[0], pos[3], out string source, out string output, out int pageCount, con)) return 2;
             List<int>? pages = CliParsePageRange(pos[1], pageCount, out string error);
             if (pages is null) { con.WriteLine(error); return 2; }
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.RotatePages(path, pages, degrees));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.RotatePages(path, pages, degrees));
             con.WriteLine($"Rotated {Plural(pages.Count, "page", "pages")} by {degrees} degrees -> {output}");
             return 0;
         }
@@ -2314,7 +2314,7 @@ namespace KillerPDF.Features
                 con.WriteLine(pages is null ? error : "A PDF must retain at least one page.");
                 return 2;
             }
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.RemovePages(path, pages));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.RemovePages(path, pages));
             con.WriteLine($"Deleted {Plural(pages.Count, "page", "pages")} -> {output}");
             return 0;
         }
@@ -2333,7 +2333,7 @@ namespace KillerPDF.Features
                 con.WriteLine(pages is null ? error : $"Position must be between 1 and {pageCount + 1}.");
                 return 2;
             }
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.MovePages(path, pages, position - 1));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.MovePages(path, pages, position - 1));
             con.WriteLine($"Moved {Plural(pages.Count, "page", "pages")} before position {position} -> {output}");
             return 0;
         }
@@ -2355,7 +2355,7 @@ namespace KillerPDF.Features
                     : "Width and height must be positive numbers.");
                 return 2;
             }
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.InsertBlankPage(path, position - 1, width, height));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.InsertBlankPage(path, position - 1, width, height));
             con.WriteLine($"Inserted a {width:0.##} x {height:0.##} point page at position {position} -> {output}");
             return 0;
         }
@@ -2373,7 +2373,7 @@ namespace KillerPDF.Features
                 con.WriteLine($"Page must be between 1 and {pageCount}.");
                 return 2;
             }
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.DuplicatePage(path, page - 1));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.DuplicatePage(path, page - 1));
             con.WriteLine($"Duplicated page {page} -> {output}");
             return 0;
         }
@@ -2455,13 +2455,15 @@ namespace KillerPDF.Features
                 con.WriteLine("Output file cannot also be the input.");
                 return false;
             }
+            PdfRemovalOutcome outcome = PdfRevisionConsolidation.FinishEdit(File.ReadAllBytes(inPath), data, null, out data);
             CliEnsureParentDir(outPath);
             AtomicFileOutput.Write(outPath, data);
+            CliWarnContentStays(outcome, con);
             return true;
         }
 
         // The edit runs again when damage in the file stops it, so it must not add to anything outside itself.
-        private static void CliWriteEditedCopy(string source, string output, Action<string> edit)
+        private static void CliWriteEditedCopy(TextWriter con, string source, string output, Action<string> edit)
         {
             CliEnsureParentDir(output);
             string temporary = Path.Combine(Path.GetDirectoryName(output)!,
@@ -2469,13 +2471,21 @@ namespace KillerPDF.Features
             try
             {
                 File.Copy(source, temporary);
-                PdfEngineIntegration.EditWorkingCopy(temporary, path => File.Copy(source, path, overwrite: true), edit);
+                PdfRemovalOutcome outcome = PdfEngineIntegration.EditWorkingCopy(temporary, path => File.Copy(source, path, overwrite: true), edit);
                 File.Move(temporary, output, overwrite: true);
+                CliWarnContentStays(outcome, con);
             }
             finally
             {
                 if (File.Exists(temporary)) File.Delete(temporary);
             }
+        }
+
+        // A signed file keeps its signed bytes, so what an edit takes out of it can still be read there.
+        private static void CliWarnContentStays(PdfRemovalOutcome outcome, TextWriter con)
+        {
+            if (outcome == PdfRemovalOutcome.StillInside)
+                con.WriteLine("Warning: what you removed or changed is still inside the file, because it is signed or can't be rewritten.");
         }
 
         private static double CliPositiveDouble(Dictionary<string, string> options, string name, double fallback)

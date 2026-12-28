@@ -248,7 +248,7 @@
     <sys:String x:Key="Str_DocInfo_Producer">生成ソフト</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">保存</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">キャンセル</sys:String>
-    <sys:String x:Key="Str_DocInfo_OldStay">ドキュメント情報を更新しました。ファイルが署名されているか、書き直せないため、以前の情報はファイル内に残ります。</sys:String>
+    <sys:String x:Key="Str_Removed_Stays">ファイルが署名されているか、書き直せないため、削除または変更した内容はファイル内に残ります。</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">このファイルの一部の情報は読み取れなかったため、空白で表示されています。置き換えの内容を入力しない限り、そのまま保持されます。</sys:String>
     <sys:String x:Key="Str_KS_Find">テキストを検索</sys:String>
     <sys:String x:Key="Str_KS_Replace">検索と置換</sys:String>

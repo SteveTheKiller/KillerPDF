@@ -31,7 +31,7 @@ namespace KillerPDF.Features
             bool removeUnsafe = options.ContainsKey("--unsafe"), removeUnresolved = options.ContainsKey("--unresolved");
             if (!removeUnsafe && !removeUnresolved) removeUnsafe = removeUnresolved = true;
             int before = PdfEngineIntegration.InspectNavigation(source, null).Count;
-            CliWriteEditedCopy(source, output, path =>
+            CliWriteEditedCopy(con, source, output,path =>
                 PdfEngineIntegration.RepairNavigationLinks(path, removeUnsafe, removeUnresolved));
             int after = PdfEngineIntegration.InspectNavigation(output, null).Count;
             con.WriteLine($"Navigation findings: {before} before, {after} after -> {output}");
@@ -65,7 +65,7 @@ namespace KillerPDF.Features
                 return 1;
             }
             int inserted = 0;
-            CliWriteEditedCopy(source, output, path =>
+            CliWriteEditedCopy(con, source, output,path =>
                 inserted = PdfEngineIntegration.InsertTableOfContents(path, title, depth).InsertedPageCount);
             con.WriteLine($"Inserted {inserted} contents pages -> {output}");
             return 0;
@@ -108,7 +108,7 @@ namespace KillerPDF.Features
                 con.WriteLine("The ranges must start at page 1 and each page may start only one range.");
                 return 2;
             }
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.ApplyPageLabels(path, ranges));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.ApplyPageLabels(path, ranges));
             con.WriteLine($"Set {ranges.Count} page-label ranges -> {output}");
             return 0;
         }
@@ -210,7 +210,7 @@ namespace KillerPDF.Features
                 PageLayout = layout, PageMode = panel, PageIndex = pageIndex, Destination = destination,
                 NamedDestination = named, ViewerPreferences = preferences
             };
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.ApplyInitialView(path, view));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.ApplyInitialView(path, view));
             con.WriteLine($"Set the initial view -> {output}");
             return 0;
         }
@@ -252,7 +252,7 @@ namespace KillerPDF.Features
                 if (value is not ("on" or "off")) { con.WriteLine($"{option} takes on or off."); return 2; }
                 set(value == "on");
             }
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.ApplyLayerEdits(path,
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.ApplyLayerEdits(path,
                 [new PdfEngineIntegration.LayerEdit(layer.ObjectNumber, name, visible, locked)]));
             con.WriteLine($"Layer \"{name}\" is {(visible ? "shown" : "hidden")} and {(locked ? "locked" : "unlocked")} -> {output}");
             return 0;
@@ -283,7 +283,7 @@ namespace KillerPDF.Features
             if (options.TryGetValue("--relationship", out string? relationshipRaw)
                 && !Enum.TryParse(relationshipRaw, ignoreCase: true, out relationship))
             { con.WriteLine("--relationship must be data, source, alternative, supplement or unspecified."); return 2; }
-            CliWriteEditedCopy(source, output, path =>
+            CliWriteEditedCopy(con, source, output,path =>
             {
                 var editor = new PdfIncrementalPageEditor(PdfDocument.Open(File.ReadAllBytes(path)));
                 foreach (string file in files)
@@ -349,7 +349,7 @@ namespace KillerPDF.Features
                 edited = edited with { Relationship = relationship };
             }
             if (edited == target) { con.WriteLine("Nothing to change: name --rename, --description, --mime, --relationship or --remove."); return 2; }
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.ApplyAttachmentEdits(path,
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.ApplyAttachmentEdits(path,
                 [.. items.Select(item => ReferenceEquals(item, target) ? edited : item)]));
             con.WriteLine((edited.Remove ? $"Removed {target.FileName}" : $"Updated {edited.FileName}") + $" -> {output}");
             return 0;
@@ -365,7 +365,7 @@ namespace KillerPDF.Features
             if (!CliInspectEditInput(pos[0], pos[1], out string source, out string output, out _, con)) return 2;
             if (options.ContainsKey("--clear"))
             {
-                CliWriteEditedCopy(source, output, PdfEngineIntegration.ClearPortfolioMetadata);
+                CliWriteEditedCopy(con, source, output,PdfEngineIntegration.ClearPortfolioMetadata);
                 con.WriteLine($"Removed the portfolio presentation -> {output}");
                 return 0;
             }
@@ -377,7 +377,7 @@ namespace KillerPDF.Features
             if (!string.IsNullOrWhiteSpace(initial) && !PdfEngineIntegration.ReadAttachmentEditorItems(source, null)
                     .Any(item => string.Equals(item.FileName, initial, StringComparison.Ordinal)))
             { con.WriteLine($"The document has no attachment named {initial}."); return 2; }
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.ApplyPortfolioPresentation(
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.ApplyPortfolioPresentation(
                 path, view.Value, string.IsNullOrWhiteSpace(initial) ? null : initial));
             con.WriteLine($"Set the portfolio to open in {viewRaw.ToLowerInvariant()} view -> {output}");
             return 0;

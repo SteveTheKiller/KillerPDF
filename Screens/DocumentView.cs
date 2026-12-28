@@ -8,6 +8,7 @@ using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
 using KillerPdf.Engine.Documents;
+using KillerPdf.Engine.Writing;
 
 namespace KillerPDF.Screens
 {
@@ -893,7 +894,22 @@ namespace KillerPDF.Screens
 
         /// <summary>Makes a change on another thread and shows the file it made. A change that makes nothing,
         /// such as an eraser that touched no mark, changes nothing.</summary>
-        internal Task Change(Func<PdfFile, byte[]?> change) => Marking = Changed(Marking, file => change(file) is { } bytes ? file.With(bytes) : null);
+        internal Task Change(Func<PdfFile, byte[]?> change) => Marking = Finished(Marking, change);
+
+        // What a change takes out leaves the file with it. A signed file keeps it, since writing it again would
+        // break the signature, and then the phone says so, after the change's own message.
+        private async Task Finished(Task before, Func<PdfFile, byte[]?> change)
+        {
+            var outcome = PdfRemovalOutcome.NothingRemoved;
+            await Changed(before, file =>
+            {
+                if (change(file) is not { } bytes) return null;
+                outcome = PdfRevisionConsolidation.FinishEdit(file.Bytes, bytes, file.Password, out byte[] finished);
+                return file.With(finished);
+            });
+            if (outcome == PdfRemovalOutcome.StillInside)
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => _app.Toast(_app.Kit.W["Removed_Stays"]), Avalonia.Threading.DispatcherPriority.Background);
+        }
 
         /// <summary>A change that makes a file opened another way, such as one with its password taken off.</summary>
         internal Task Replace(Func<PdfFile, PdfFile?> change) => Marking = Changed(Marking, change);

@@ -181,6 +181,8 @@ namespace KillerPDF.Features
             }
 
             con.WriteLine(options.ContainsKey("--json") ? report.ToJson(indented: true) : report.ToText());
+            if (result?.RemovedContentStays == true || result?.Outputs?.Any(item => item.RemovedContentStays) == true)
+                CliWarnContentStays(KillerPdf.Engine.Writing.PdfRemovalOutcome.StillInside, con);
             if (redacts && result?.Succeeded == true && redaction.Areas > 0)
                 con.WriteLine($"Redacted {Plural(redaction.Areas, "area", "areas")} on {Plural(redaction.Pages, "page", "pages")}"
                     + (redaction.Rasterized > 0 ? $", turning {Plural(redaction.Rasterized, "page", "pages")} into images." : "."));

@@ -520,6 +520,7 @@ internal static class LocalizedReports
                 : result.WasCanceled ? text.Loc("Str_Rep_Outcome_Canceled")
                 : Failure(result.FailedOperation, result.Error);
             text.Line(0, "Str_Rep_Macro_Input", result.InputIndex + 1, outcome);
+            if (result.RemovedContentStays) text.Line(1, "Str_Removed_Stays");
             if (result.Outputs is null) continue;
             foreach (PdfMacroOutput generated in result.Outputs)
             {
@@ -530,6 +531,7 @@ internal static class LocalizedReports
                 string line = text.Format("Str_Rep_KeyValue", name, state);
                 if (generated.RecordIndex is int record) text.Line(1, "Str_Rep_Record", record + 1, line);
                 else text.Raw(1, line);
+                if (generated.RemovedContentStays) text.Line(2, "Str_Removed_Stays");
             }
         }
         return text.ToString();

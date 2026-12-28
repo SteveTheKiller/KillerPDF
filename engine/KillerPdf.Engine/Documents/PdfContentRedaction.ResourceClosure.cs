@@ -226,13 +226,26 @@ public static partial class PdfContentRedaction
             ? walkedNumbers.Add(reference.ObjectNumber) : walkedObjects.Add(resolved);
     }
 
+    /// <summary>Takes a picture nothing draws any more out of the lists of resources, which would keep it in the
+    /// file. Returns the document as it is when something still draws it, or when that cannot be told.</summary>
+    internal static byte[] WithoutUndrawnImage(PdfDocument document, byte[] source, PdfObject image,
+        CancellationToken cancellationToken)
+    {
+        var numbers = new HashSet<int>();
+        CollectImageStreams(document, image, numbers);
+        if (numbers.Count == 0) return source;
+        try { return DropUndrawnRetiredResources(document, document, numbers, cancellationToken) ?? source; }
+        catch (Exception error) when (error is FormatException or NotSupportedException or InvalidDataException
+            or InvalidOperationException or Filters.PdfFilterException) { return source; }
+    }
+
     // Pages, form appearances and the AcroForm defaults can share one resource dictionary with a redacted
     // page, as LibreOffice exports do, and so still list an original image or form that nothing draws.
     // Those entries leave every XObject dictionary, so only what some page really draws stays reachable.
     // The caller verifies the result as strictly as any other, and gets null back when nothing was listed.
     // An entry that a form, pattern or glyph procedure of the written file still names stays, so a route
     // the walker misses ends in that verification's refusal instead of a silent deletion.
-    private static PdfDocument? DropUndrawnRetiredResources(PdfDocument document, PdfDocument written,
+    private static byte[]? DropUndrawnRetiredResources(PdfDocument document, PdfDocument written,
         HashSet<int> retired, CancellationToken cancellationToken)
     {
         PdfName xObjectName = Name("XObject");
@@ -268,7 +281,7 @@ public static partial class PdfContentRedaction
             update.ReplaceObject(number, changed);
             replaced = true;
         }
-        return replaced ? PdfDocument.Open(update.Build()) : null;
+        return replaced ? update.Build() : null;
 
         void Scan(PdfObject value, int depth)
         {

@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Linux\KillerPDF.Linux.csproj" />
+    <Compile Include="..\FileContent.cs" />
   </ItemGroup>
 
 </Project>

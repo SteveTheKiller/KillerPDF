@@ -2215,7 +2215,7 @@ public sealed class PdfEngineIntegrationTests
                 Trapped = PdfTrappedStatus.False
             };
 
-            Assert.True(PdfEngineIntegration.ApplyDocumentMetadata(path, metadata));
+            PdfEngineIntegration.ApplyDocumentMetadata(path, metadata);
 
             byte[] result = File.ReadAllBytes(path);
             Assert.Equal(2, System.Text.Encoding.Latin1.GetString(result).Split("%%EOF").Length);

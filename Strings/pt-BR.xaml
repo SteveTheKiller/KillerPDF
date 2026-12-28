@@ -253,7 +253,7 @@ Essas partes vão faltar quando as páginas forem convertidas em imagens.</sys:S
     <sys:String x:Key="Str_DocInfo_Producer">Produtor</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Salvar</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Cancelar</sys:String>
-    <sys:String x:Key="Str_DocInfo_OldStay">Informações do documento atualizadas. Os detalhes antigos continuam dentro do arquivo, porque ele está assinado ou não pode ser regravado.</sys:String>
+    <sys:String x:Key="Str_Removed_Stays">O que você removeu ou alterou continua dentro do arquivo, porque o arquivo está assinado ou não pode ser regravado.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Alguns detalhes deste arquivo não puderam ser lidos e aparecem em branco. Eles permanecem como estão, a menos que você digite um substituto.</sys:String>
     <sys:String x:Key="Str_KS_Find">Localizar texto</sys:String>
     <sys:String x:Key="Str_KS_Replace">Localizar e substituir</sys:String>

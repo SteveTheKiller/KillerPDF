@@ -375,7 +375,10 @@ public static class PdfMacroRunner
                     failedOperation = step.Operation;
                     current = operation(step, current, cancellationToken);
                 }
-                results.Add(new PdfMacroFileResult(index, current.ToArray(), null, false));
+                results.Add(new PdfMacroFileResult(index, Finish(source, current, out bool contentStays), null, false)
+                {
+                    RemovedContentStays = contentStays
+                });
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -504,6 +507,12 @@ public static class PdfMacroRunner
                         IReadOnlyList<PdfMacroOutput> generated = ContinueOutputs(
                             macro, stepIndex, result.Outputs.Select(output => output with
                             { Exports = [.. exports, .. output.Exports] }).ToArray(), values, operation, cancellationToken);
+                        generated = [.. generated.Select(output =>
+                        {
+                            if (!output.Succeeded) return output;
+                            byte[] made = Finish(source, output.Data!.Value, out bool stays);
+                            return output with { Data = made, RemovedContentStays = stays || output.RemovedContentStays };
+                        })];
                         results.Add(new PdfMacroFileResult(index, null,
                             generated.Any(output => output.Error is not null)
                                 ? "One or more generated documents failed." : null, false)
@@ -513,8 +522,9 @@ public static class PdfMacroRunner
                         goto NextInput;
                     }
                 }
-                results.Add(new PdfMacroFileResult(index, current.ToArray(), null, false)
+                results.Add(new PdfMacroFileResult(index, Finish(source, current, out bool contentStays), null, false)
                 {
+                    RemovedContentStays = contentStays,
                     OutputFileName = outputFileName,
                     Exports = exports.AsReadOnly()
                 });
@@ -537,6 +547,14 @@ public static class PdfMacroRunner
             index++;
         }
         return Array.AsReadOnly(results.ToArray());
+    }
+
+    // What the steps took out of the input leaves the finished file with them.
+    private static byte[] Finish(ReadOnlyMemory<byte> source, ReadOnlyMemory<byte> made, out bool contentStays)
+    {
+        contentStays = Writing.PdfRevisionConsolidation.FinishEdit(source.ToArray(), made.ToArray(), null,
+            out byte[] finished) == Writing.PdfRemovalOutcome.StillInside;
+        return finished;
     }
 
     private static IReadOnlyList<PdfMacroOutput> ContinueOutputs(PdfMacro macro, int completedStep,
@@ -575,6 +593,7 @@ public static class PdfMacroRunner
             else completed.Add(output with
             {
                 Data = result.Data,
+                RemovedContentStays = result.RemovedContentStays,
                 Exports = [.. output.Exports, .. result.Exports],
                 OutputFileName = result.OutputFileName ?? output.OutputFileName,
                 Error = result.Error,
@@ -755,6 +774,8 @@ public sealed record PdfMacroFileResult(int InputIndex, ReadOnlyMemory<byte>? Da
     public int? FailedStepIndex { get; init; }
     /// <summary>Gets the operation that failed, when execution reached a step.</summary>
     public PdfMacroOperation? FailedOperation { get; init; }
+    /// <summary>Gets whether content the steps removed is still in the file, because it is signed or can't be rewritten.</summary>
+    public bool RemovedContentStays { get; init; }
     /// <summary>Gets whether every step completed.</summary>
     public bool Succeeded => (Data.HasValue || Outputs is not null) && Error is null && !WasCanceled;
 }
@@ -769,6 +790,8 @@ public sealed record PdfMacroOutput(ReadOnlyMemory<byte>? Data, string? OutputFi
     public int? FailedStepIndex { get; init; }
     /// <summary>Gets the macro operation that failed.</summary>
     public PdfMacroOperation? FailedOperation { get; init; }
+    /// <summary>Gets whether content the steps removed is still in the file, because it is signed or can't be rewritten.</summary>
+    public bool RemovedContentStays { get; init; }
     /// <summary>Gets whether this generated document completed all remaining steps.</summary>
     public bool Succeeded => Data.HasValue && Error is null;
 }

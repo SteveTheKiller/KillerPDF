@@ -311,7 +311,7 @@ public sealed class LocalizedReportsTests
     public void MacroRun_EveryLineComesFromStrings()
     {
         var report = new PdfMacroRunReport(4, [
-            new PdfMacroFileResult(0, new byte[1], null, false) { OutputFileName = "Ausgabe.pdf" },
+            new PdfMacroFileResult(0, new byte[1], null, false) { OutputFileName = "Ausgabe.pdf", RemovedContentStays = true },
             new PdfMacroFileResult(1, null, "Schritt fehlgeschlagen", false) { FailedOperation = PdfMacroOperation.Rename },
             new PdfMacroFileResult(2, null, null, true),
             new PdfMacroFileResult(2, null, null, false)
@@ -327,7 +327,7 @@ public sealed class LocalizedReportsTests
         Assert.DoesNotContain("Rename", text);
         AssertNoEngineEnglish(text);
         foreach (string key in (string[])["Str_Rep_Macro_Summary", "Str_Rep_Macro_Input", "Str_Rep_Macro_SucceededOutput",
-                     "Str_Rep_Macro_FailedAt", "Str_Rep_Outcome_Canceled", "Str_Rep_Unnamed"])
+                     "Str_Rep_Macro_FailedAt", "Str_Rep_Outcome_Canceled", "Str_Rep_Unnamed", "Str_Removed_Stays"])
             AssertKey(key);
     }
 }

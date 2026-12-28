@@ -74,7 +74,7 @@ public sealed class PdfOverlayAnnotationTests
             Assert.Equal(pair.Text.HistoryId, restored.HistoryId);
             Assert.Equal(pair.Cover.HistoryId, restoredCover.HistoryId);
             Assert.Equal("Original comment", Assert.Single(PdfCommentReader.Read(PdfDocument.Open(extracted.Bytes), true)).Contents);
-            Assert.True(extracted.Bytes.AsSpan(0, saved.Length).SequenceEqual(saved));
+            Assert.False(FileContent.Holds(extracted.Bytes, "Hidden replacement"));
             byte[] pixels = new PdfPageRenderer(PdfDocument.Open(saved))
                 .Render(0, new PdfRenderOptions(200, 100)).Pixels.ToArray();
             File.WriteAllBytes(path, extracted.Bytes);
@@ -196,7 +196,7 @@ public sealed class PdfOverlayAnnotationTests
             Assert.True(ReplacementLayers.CanMove(cover));
             Assert.True(text.PairLinked && cover.PairLinked);
             Assert.Equal("Hidden replacement", text.Content);
-            Assert.True(extracted.Bytes.AsSpan(0, saved.Length).SequenceEqual(saved));
+            Assert.False(FileContent.Holds(extracted.Bytes, "Hidden replacement"));
         }
         finally { if (File.Exists(path)) File.Delete(path); }
     }
@@ -275,7 +275,7 @@ public sealed class PdfOverlayAnnotationTests
         Assert.Equal("Synthetic text", Assert.IsType<TextAnnotation>(Assert.Single(extraction.Records).Annotation).Content);
         Assert.Empty(PdfCommentReader.Read(PdfDocument.Open(extraction.Bytes), true));
         Assert.Equal("Synthetic text", Assert.Single(PdfCommentReader.Read(PdfDocument.Open(saved), true)).Contents);
-        Assert.Equal(saved, extraction.Bytes[..saved.Length]);
+        Assert.False(FileContent.Holds(extraction.Bytes, "Synthetic text"));
     }
 
     // Save writes pending redaction marks after the overlay tail, so they sit above it. A page

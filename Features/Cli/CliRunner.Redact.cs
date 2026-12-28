@@ -215,7 +215,7 @@ namespace KillerPDF.Features
             {
                 // Nothing to black out, but a requested cleanup of hidden information still
                 // happens, so a pipeline that trusts the exit code gets the document it asked for.
-                CliWriteEditedCopy(source, output, path =>
+                CliWriteEditedCopy(con, source, output,path =>
                 {
                     if (sanitize is not null) PdfEngineIntegration.SanitizeFile(path, sanitize);
                 });
@@ -241,7 +241,7 @@ namespace KillerPDF.Features
             IReadOnlyList<int>? missing = null;
             try
             {
-                CliWriteEditedCopy(source, output, path =>
+                CliWriteEditedCopy(con, source, output,path =>
                 {
                     result = PdfEngineIntegration.ApplyRedaction(path, regions, approved, acceptUnreadImages: pages =>
                     {

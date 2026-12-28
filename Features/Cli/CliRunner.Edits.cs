@@ -29,11 +29,8 @@ namespace KillerPDF.Features
                 Creator = Field("--creator", info.Creator),
                 Producer = Field("--producer", PdfEngineIntegration.ProducerName)
             });
-            bool oldValuesGone = false;
-            CliWriteEditedCopy(source, output, path => oldValuesGone = PdfEngineIntegration.ApplyDocumentMetadata(path, metadata));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.ApplyDocumentMetadata(path, metadata));
             con.WriteLine($"Updated metadata -> {output}");
-            if (!oldValuesGone)
-                con.WriteLine("Warning: the old values are still inside the file, because it is signed or can't be rewritten.");
             return 0;
         }
 
@@ -50,7 +47,7 @@ namespace KillerPDF.Features
             if (!File.Exists(dataPath)) { con.WriteLine($"Input not found: {dataPath}"); return 2; }
             string json = File.ReadAllText(dataPath);
             bool replace = options.ContainsKey("--replace");
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.ApplyBookmarkData(path, json, replace));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.ApplyBookmarkData(path, json, replace));
             con.WriteLine($"Imported bookmarks -> {output}");
             return 0;
         }
@@ -67,7 +64,7 @@ namespace KillerPDF.Features
             if (!CliPoint(options, "--x", out double? x, con) || !CliPoint(options, "--y", out double? y, con)) return 2;
             options.TryGetValue("--author", out string? author);
             var addition = new CommentAddition(page - 1, text, "KillerPDF-" + Guid.NewGuid().ToString("N"), null, x, y);
-            CliWriteEditedCopy(source, output, path => PdfEngineIntegration.ApplyCommentEdits(path, [addition], author));
+            CliWriteEditedCopy(con, source, output,path => PdfEngineIntegration.ApplyCommentEdits(path, [addition], author));
             con.WriteLine($"Added a comment on page {page} -> {output}");
             return 0;
         }
@@ -104,7 +101,7 @@ namespace KillerPDF.Features
                 added = replies.Length;
             }
             CommentEdit[] removals = [.. chosen.Select(comment => new CommentRemoval(comment))];
-            CliWriteEditedCopy(source, output, path =>
+            CliWriteEditedCopy(con, source, output,path =>
             {
                 if (removals.Length > 0) PdfEngineIntegration.ApplyCommentEdits(path, removals, null);
             });
@@ -145,7 +142,7 @@ namespace KillerPDF.Features
                     || crop.X + crop.Width <= 0 || crop.Y + crop.Height <= 0))
                 { con.WriteLine("--box does not overlap the page."); return 2; }
             }
-            CliWriteEditedCopy(source, output, path =>
+            CliWriteEditedCopy(con, source, output,path =>
             {
                 if (media) PdfEngineIntegration.ApplyMediaBoxes(path, pages, box!.Value);
                 else PdfEngineIntegration.ApplyCropBoxes(path, pages.ToDictionary(page => page, _ => box));

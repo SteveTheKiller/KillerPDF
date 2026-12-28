@@ -249,7 +249,7 @@
     <sys:String x:Key="Str_DocInfo_Producer">المنتج</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">حفظ</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">إلغاء</sys:String>
-    <sys:String x:Key="Str_DocInfo_OldStay">تم تحديث معلومات المستند. تبقى التفاصيل القديمة داخل الملف لأنه موقّع أو لا يمكن إعادة كتابته.</sys:String>
+    <sys:String x:Key="Str_Removed_Stays">يبقى ما أزلته أو غيّرته داخل الملف لأن الملف موقّع أو لا يمكن إعادة كتابته.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">تعذرت قراءة بعض التفاصيل في هذا الملف، لذلك تظهر فارغة. وتبقى كما هي ما لم تكتب بديلًا عنها.</sys:String>
     <sys:String x:Key="Str_KS_Find">بحث عن نص</sys:String>
     <sys:String x:Key="Str_KS_Replace">بحث واستبدال</sys:String>

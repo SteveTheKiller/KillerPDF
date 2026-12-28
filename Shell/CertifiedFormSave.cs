@@ -48,6 +48,7 @@ public partial class MainWindow
         {
             candidate = App.MakeTempFile("certified-form");
             IReadOnlyCollection<string> kept = PdfEngineIntegration.FillRestrictedForm(source, candidate, ActiveViewer.SnapshotFormValuesForPrint(), _protection);
+            _lastSaveKeptContent = PdfEngineIntegration.RestrictedFillLeftContent(source, candidate, _protection);
             // Validate the completed candidate before replacing the destination. The editor enforces
             // certification and logical-field locks while keeping the signed revision byte for byte.
             using (var reopened = PdfWorkingDocument.Open(candidate, _protection)) { }

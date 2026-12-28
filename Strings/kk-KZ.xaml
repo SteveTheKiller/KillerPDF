@@ -156,7 +156,7 @@
     <sys:String x:Key="Str_DocInfo_Producer">Өндіруші</sys:String>
     <sys:String x:Key="Str_DocInfo_Save">Сақтау</sys:String>
     <sys:String x:Key="Str_DocInfo_Cancel">Болдырмау</sys:String>
-    <sys:String x:Key="Str_DocInfo_OldStay">Құжат мәліметі жаңартылды. Ескі мәліметтер файл ішінде қалады, себебі файлға қол қойылған немесе оны қайта жазу мүмкін емес.</sys:String>
+    <sys:String x:Key="Str_Removed_Stays">Сіз жойған немесе өзгерткен мазмұн файл ішінде қалады, себебі файлға қол қойылған немесе оны қайта жазу мүмкін емес.</sys:String>
     <sys:String x:Key="Str_DocInfo_UnreadableKept">Осы файлдағы кейбір мәліметтерді оқу мүмкін болмады, сондықтан олар бос көрсетіледі. Ауыстыру мәтінін енгізбесеңіз, олар сол күйінде қалады.</sys:String>
     <sys:String x:Key="Str_KS_Find">Мәтінді табу</sys:String>
     <sys:String x:Key="Str_KS_Replace">Табу және ауыстыру</sys:String>
