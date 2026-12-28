@@ -1406,7 +1406,7 @@
                                     <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Margin="5,0,0,0"
                                              AutomationProperties.Name="{DynamicResource Str_TT_ZoomLevel}"
                                              Background="Transparent" BorderThickness="0"
-                                             Height="18" MinHeight="0" Padding="0"
+                                             Height="{DynamicResource FooterZoomTextHeight}" MinHeight="0" Padding="0"
                                              Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource UiFont}"
                                              FontSize="10" VerticalAlignment="Center"
                                              IsReadOnly="{TemplateBinding IsReadOnly}" Visibility="Hidden"
@@ -3036,7 +3036,7 @@
                     <!-- The margin holds the keyboard outline, which sits outside the short text field,
                          so the footer grows to fit it instead of cutting it off. -->
                     <ComboBox x:Name="ZoomBox" Width="78" MinWidth="70"
-                              Height="20" VerticalAlignment="Center" Margin="{DynamicResource FooterZoomMargin}"
+                              Height="{DynamicResource FooterZoomHeight}" VerticalAlignment="Center" Margin="{DynamicResource FooterZoomMargin}"
                               IsEditable="True" IsReadOnly="True"
                               Style="{StaticResource FooterZoomCombo}"
                               SelectionChanged="ZoomBox_SelectionChanged"
