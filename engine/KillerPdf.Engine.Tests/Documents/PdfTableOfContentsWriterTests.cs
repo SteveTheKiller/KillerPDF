@@ -160,6 +160,28 @@ public sealed class PdfTableOfContentsWriterTests
         Assert.Contains("1 First part", PdfStructuredExport.ToPlainText(PdfDocument.Open(result.Document), [0]));
     }
 
+    // Every letter outside Latin-1 used to print as a question mark.
+    [Theory]
+    [InlineData("Вступление", "Содержание")]
+    [InlineData("Příloha", "Obsah")]
+    [InlineData("Εισαγωγή", "Περιεχόμενα")]
+    [InlineData("\u05de\u05d1\u05d5\u05d0", "\u05ea\u05d5\u05db\u05df")]
+    public void AnUntaggedDocumentPrintsTitlesInOtherAlphabets(string bookmark, string heading)
+    {
+        byte[] source = new PdfDocumentBuilder().AddBlankPage().AddBookmark(bookmark, 0).AddBookmark("Plain", 0).Build();
+
+        PdfTableOfContentsWriteResult result = PdfTableOfContentsWriter.Write(PdfDocument.Open(source),
+            new PdfTableOfContentsWriteOptions { Title = heading });
+
+        PdfDocument output = PdfDocument.Open(result.Document);
+        string text = PdfStructuredExport.ToPlainText(output, [0]);
+        Assert.Contains(heading, text);
+        Assert.Contains(bookmark, text);
+        Assert.Contains("Plain", text);
+        Assert.DoesNotContain("?", text);
+        Assert.Equal(2, PdfLinkReader.ReadPage(output, 0).Count);
+    }
+
     public enum Tagging { Ua1, Ua2, WithoutDocumentElement }
 
     // A tagged document used to be refused, because its new pages had no place in the structure.

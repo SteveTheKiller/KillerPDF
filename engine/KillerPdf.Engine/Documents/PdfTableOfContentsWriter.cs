@@ -53,9 +53,15 @@ public static class PdfTableOfContentsWriter
                 ShowText(content, EmbeddedFont(PdfBookmarkStyle.Bold), options.Title);
                 content.EndMarkedContent().EndText();
             }
-            else
+            else if (IsLatin1(options.Title))
                 DrawText(content, options.Title, options.LeftMargin, titleBaseline,
                     options.TitleFontSize, PdfStandardFont.HelveticaBold, null);
+            else
+            {
+                BeginText(content, options.LeftMargin, titleBaseline, options.TitleFontSize, PdfBookmarkStyle.Bold, null);
+                ShowText(content, EmbeddedFont(PdfBookmarkStyle.Bold), options.Title);
+                content.EndText();
+            }
             int first = tocPageIndex * rowsPerPage;
             int last = Math.Min(plan.Entries.Count, first + rowsPerPage);
             for (int entryIndex = first; entryIndex < last; entryIndex++)
@@ -72,8 +78,6 @@ public static class PdfTableOfContentsWriter
                 // Fonts have no shape for a tab, and few have one for the wide spaces.
                 string title = string.Concat(entry.Title.Select(character =>
                     char.IsWhiteSpace(character) || char.IsControl(character) ? ' ' : character));
-                if (!tagged) title = Latin1(title);
-                if (!tagged) label = Latin1(label);
                 int leaderCount = Math.Max(2, (int)((pageWidth
                     - options.RightMargin - left) / (options.EntryFontSize * 0.52))
                     - title.Length - label.Length - 2);
@@ -101,10 +105,20 @@ public static class PdfTableOfContentsWriter
                         options.RowHeight, entry.PageIndex + pageCount, entry.Destination, entry.Title));
                     continue;
                 }
-                string line = string.Concat(title, " ", new string('.', leaderCount),
-                    label.Length == 0 ? string.Empty : " " + label);
-                DrawText(content, line, left, baseline, options.EntryFontSize,
-                    Font(entry.Style), entry.Color);
+                string leader = " " + new string('.', leaderCount) + (label.Length == 0 ? string.Empty : " ");
+                if (IsLatin1(title) && IsLatin1(label))
+                    DrawText(content, title + leader + label, left, baseline, options.EntryFontSize,
+                        Font(entry.Style), entry.Color);
+                else
+                {
+                    // In parts, so a title read from right to left keeps its page number at the end of the line.
+                    TrueTypeFont font = EmbeddedFont(entry.Style);
+                    BeginText(content, left, baseline, options.EntryFontSize, entry.Style, entry.Color);
+                    ShowText(content, font, title);
+                    content.ShowUnicodeText(leader);
+                    if (label.Length > 0) ShowText(content, font, label);
+                    content.EndText();
+                }
                 if (entry.PageIndex.HasValue)
                     links.Add(new LinkPlacement(tocPageIndex, left,
                         baseline - options.EntryFontSize * 0.2,
@@ -137,7 +151,7 @@ public static class PdfTableOfContentsWriter
         PdfRgbColor value = color ?? new PdfRgbColor(0, 0, 0);
         content.SetFillRgb(value.Red, value.Green, value.Blue)
             .BeginText().SetFont(font, size).MoveText(x, y)
-            .ShowLatin1Text(Latin1(text)).EndText();
+            .ShowLatin1Text(text).EndText();
     }
 
     private static void BeginText(PdfContentStreamBuilder content,
@@ -180,8 +194,8 @@ public static class PdfTableOfContentsWriter
         _ => PdfStandardFont.Helvetica
     };
 
-    private static string Latin1(string value) =>
-        new([.. value.Select(character => character <= 0xff ? character : '?')]);
+    // The built-in font has these letters and no others. Anything else needs the embedded one.
+    private static bool IsLatin1(string value) => value.All(character => character <= 0xff);
 
     // #512: with no explicit size the contents pages match the first page as it displays (crop box, physical
     // points, /Rotate applied), so an A4 or A6 document no longer gets Letter contents. A page too small for the
