@@ -386,6 +386,36 @@
     });
   }
   var englishTitle = document.title;
+  // What follows "KillerPDF | " in the tab: the front page, then the privacy page. The other pages use their menu names.
+  var TITLES = {
+    ar: ['محرر PDF مجاني', 'الخصوصية'],
+    bn: ['বিনামূল্যের PDF এডিটর', 'গোপনীয়তা'],
+    cs: ['Bezplatný editor PDF', 'Soukromí'],
+    de: ['Kostenloser PDF-Editor', 'Datenschutz'],
+    es: ['Editor de PDF gratuito', 'Privacidad'],
+    fa: ['ویرایشگر رایگان PDF', 'حریم خصوصی'],
+    fr: ['Éditeur de PDF gratuit', 'Confidentialité'],
+    he: ['עורך PDF חינמי', 'פרטיות'],
+    hi: ['मुफ़्त PDF संपादक', 'गोपनीयता'],
+    hu: ['Ingyenes PDF-szerkesztő', 'Adatvédelem'],
+    id: ['Editor PDF Gratis', 'Privasi'],
+    it: ['Editor PDF gratuito', 'Privacy'],
+    ja: ['無料の PDF エディター', 'プライバシー'],
+    kk: ['Тегін PDF редакторы', 'Құпиялық'],
+    ko: ['무료 PDF 편집기', '개인정보'],
+    nb: ['Gratis PDF-redigering', 'Personvern'],
+    pl: ['Darmowy edytor PDF', 'Prywatność'],
+    pt: ['Editor de PDF gratuito', 'Privacidade'],
+    ru: ['Бесплатный редактор PDF', 'Конфиденциальность'],
+    sl: ['Brezplačni urejevalnik PDF', 'Zasebnost'],
+    sv: ['Gratis PDF-redigerare', 'Integritet'],
+    tr: ['Ücretsiz PDF Düzenleyici', 'Gizlilik'],
+    uk: ['Безкоштовний редактор PDF', 'Конфіденційність'],
+    ur: ['مفت PDF ایڈیٹر', 'رازداری'],
+    vi: ['Trình chỉnh sửa PDF miễn phí', 'Quyền riêng tư'],
+    zh: ['免費 PDF 編輯器', '隱私權'],
+    'zh-cn': ['免费 PDF 编辑器', '隐私']
+  };
   function applyLang(lang) {
     if (LANGS.indexOf(lang) < 0) lang = 'en';
     // Arabic, Hebrew, Persian, Urdu, Hindi and Indonesian arrive in their own files the first time they are picked.
@@ -397,13 +427,14 @@
     // Right to left only where this page actually has the strings; untranslated pages stay left to right.
     root.setAttribute('dir', LANG_FILES.isRtl(lang) && I18N[lang] ? 'rtl' : 'ltr');
     var dict = (lang === 'en') ? EN : (I18N[lang] || {});
-    var pageName = window.location.pathname.split('/').pop();
-    var titleKey = pageName === 'help.html' ? 'nav_help' :
-      (pageName === 'technical.html' ? 'nav_tech' : (pageName === 'about.html' ? 'nav_about' :
-        (pageName === 'privacy.html' || pageName === 'privacy' ? 'pol_h' : null)));
-    if (lang === 'en') document.title = englishTitle;
-    else if (titleKey && dict[titleKey]) document.title = 'KillerPDF | ' + dict[titleKey];
-    else if (!pageName || pageName === 'index.html') document.title = 'KillerPDF';
+    // The site serves its pages with and without .html.
+    var pageName = window.location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
+    var titles = TITLES[lang] || [];
+    var pageTitle = { index: titles[0], privacy: titles[1], help: dict.nav_help, technical: dict.nav_tech, about: dict.nav_about }[pageName];
+    // The engine guide sets its own titles, in engine-docs.js.
+    if (document.body.hasAttribute('data-doc')) pageTitle = null;
+    else if (lang === 'en') document.title = englishTitle;
+    else if (pageTitle) document.title = 'KillerPDF | ' + pageTitle;
     document.querySelectorAll('[data-i18n]').forEach(function (n) {
       var k = n.getAttribute('data-i18n');
       n.innerHTML = normalizeCurrentFacts(k, (dict && dict[k] != null) ? dict[k] : EN[k]);

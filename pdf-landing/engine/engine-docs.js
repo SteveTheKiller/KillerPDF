@@ -416,7 +416,7 @@
       if (ui.titles && ui.titles[page.id]) page.title = ui.titles[page.id];
       if (ui.groups && ui.groups[page.group]) page.group = ui.groups[page.group];
     });
-    if (lang === 'sl' && ui.titles && ui.titles[docId]) document.title = docTitle(pageOf(docId));
+    document.title = docTitle(pageOf(docId));
     /* The tabs stay the same elements, since the dropdown and the corner measure them. */
     [].forEach.call(document.getElementById('docTabs').children, function (tab, n) { tab.textContent = pages[n].title; });
     var kicker = document.getElementById('devGuideTitle');
@@ -449,8 +449,8 @@
 
   function docTitle(page) {
     var ui = (L10N && L10N.ui) || {};
-    if (lang === 'sl' && ui.titles && ui.titles[page.id]) return ui.titles[page.id] + ' | The KillerPDF.Engine';
-    return page.id === 'overview' ? 'The KillerPDF.Engine developer guide' : page.en + ' | The KillerPDF.Engine';
+    if (page.id === 'overview') return 'KillerPDF | ' + ((ui.nav && ui.nav.engine) || 'Engine');
+    return 'KillerPDF Engine | ' + ((ui.titles && ui.titles[page.id]) || page.en);
   }
 
   /* The guide page a link points at, if it is one of ours in this folder. */
@@ -562,5 +562,5 @@
   loadSharedScript('../kp-i18n.js?v=40');
   loadSharedScript('../kp-i18n-load.js?v=9');
   loadSharedScript('../trash-polka.js?v=2');
-  loadSharedScript('../kp.js?v=31');
+  loadSharedScript('../kp.js?v=32');
 })(window);
