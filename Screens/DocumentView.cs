@@ -33,8 +33,11 @@ namespace KillerPDF.Screens
         /// <summary>Made in the app, such as a scan, and in no file until it is saved.</summary>
         internal bool Unsaved
         {
-            init { if (value) (_saved, Changed) = (null, true); }
+            init { if (value) (_saved, OnDisk, Changed) = (null, null, true); }
         }
+
+        /// <summary>The hash of the file as this document last read or wrote it, or null when it is in no file.</summary>
+        internal byte[]? OnDisk { get; private set; } = System.Security.Cryptography.SHA256.HashData(file.Bytes);
 
         /// <summary>The document as it is now. Each change opens it again with the change in it.</summary>
         internal PdfFile File { get; private set; } = file;
@@ -122,6 +125,7 @@ namespace KillerPDF.Screens
         internal void Kept(byte[] bytes)
         {
             _saved = bytes;
+            OnDisk = System.Security.Cryptography.SHA256.HashData(bytes);
             Changed = false;
         }
     }

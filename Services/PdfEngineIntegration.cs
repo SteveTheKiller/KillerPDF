@@ -3520,7 +3520,7 @@ internal static partial class PdfEngineIntegration
     /// first copied beside the destination so the final swap stays on one volume, which leaves
     /// the previous destination intact when the write fails partway.</summary>
     internal static void ReplaceFileAtomically(string finishedPath, string destinationPath)
-        => ReplaceFileAtomically(finishedPath, destinationPath, new AtomicFileOutput.FileOperations());
+        => ReplaceFileAtomically(finishedPath, destinationPath, AtomicFileOutput.CurrentOperations);
 
     internal static void ReplaceFileAtomically(string finishedPath, string destinationPath, AtomicFileOutput.FileOperations files)
     {

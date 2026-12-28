@@ -44,7 +44,7 @@ public sealed class DialogButtonRoleTests
         string source = Read("Controls", "KillerDialog.cs");
         Match choices = Regex.Match(source, @"public static int ShowChoices\(.*?return result;", RegexOptions.Singleline);
         Assert.True(choices.Success, "ShowChoices was not found.");
-        Assert.Contains("btn.IsDefault = i == accentIndex;", choices.Value);
+        Assert.Contains("btn.IsDefault = i == (enterIndex ?? accentIndex);", choices.Value);
         Assert.Contains("Key.Escape", choices.Value);
         Assert.Contains("win.Close();", choices.Value);
     }

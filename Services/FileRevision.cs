@@ -33,13 +33,26 @@ namespace KillerPDF.Services
         /// <summary>
         /// True when saving to <paramref name="path"/> would replace a version this document never
         /// saw. A missing destination is not a conflict; an unknown baseline over an existing file is.
+        /// The content decides: a backup or a virus scanner can give the same file a new date.
         /// </summary>
         internal static bool ConflictsWith(FileRevision? baseline, string path)
         {
             FileRevision? current = Capture(path);
-            return current is not null
-                ? current.Value.Sha256 is null || current != baseline
-                : File.Exists(path);
+            return current is not null ? !SameContent(baseline, current.Value) : File.Exists(path);
         }
+
+        /// <summary>
+        /// True when <paramref name="path"/> is still the version the user agreed to replace. A file another
+        /// program holds open can't be read, so there its size and date have to do.
+        /// </summary>
+        internal static bool IsStill(FileRevision? approved, string path)
+        {
+            FileRevision? current = Capture(path);
+            if (current is null) return !File.Exists(path);
+            return SameContent(approved, current.Value) || (current.Value.Sha256 is null && current == approved);
+        }
+
+        private static bool SameContent(FileRevision? baseline, FileRevision current) =>
+            current.Sha256 is not null && current.Sha256 == baseline?.Sha256;
     }
 }

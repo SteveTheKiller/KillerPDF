@@ -47,8 +47,56 @@ namespace KillerPDF.Screens.Tests
         {
             var disk = await OpenWritable(phone);
             disk.Bytes = [.. Three, .. new byte[50_000]];
-            await phone.App.Save();
+            var saving = phone.App.Save();
+            await Asked(phone);
+            phone.Tap(phone.App.Kit.W["Btn_Replace"]);
+            Assert.True(await saving);
             Assert.Equal(Three, disk.Bytes);
+        });
+
+        private static async Task Asked(Phone phone)
+        {
+            for (int i = 0; i < 100 && !phone.Shows(phone.App.Kit.W["Btn_Replace"]); i++) { await Task.Delay(20); phone.Settle(); }
+            Assert.True(phone.Shows(phone.App.Kit.W["Btn_Replace"]));
+        }
+
+        // Another app can write the file while it is open here. That version is never replaced unasked.
+        [Theory]
+        [InlineData("Btn_CancelDlg")]
+        [InlineData("KS_SaveAs")]
+        [InlineData("Btn_Replace")]
+        public Task AFileChangedByAnotherAppIsNotReplacedUnasked(string answer) => Phone.Run(async phone =>
+        {
+            var disk = await OpenWritable(phone);
+            byte[] theirs = Fixtures.Many(5);
+            disk.Bytes = theirs;
+            var copy = new Disk("Copy.pdf", [], "key-copy");
+            phone.Host.SaveTo = copy;
+            phone.App.Reading!.Changed = true;
+            var saving = phone.App.Save();
+            await Asked(phone);
+            phone.Picture("save-conflict");
+            phone.Tap(phone.App.Kit.W[answer]);
+            Assert.Equal(answer != "Btn_CancelDlg", await saving);
+            phone.Settle();
+            Assert.Equal(answer == "Btn_Replace" ? Three : theirs, disk.Bytes);
+            Assert.Equal(answer == "KS_SaveAs" ? Three : [], copy.Bytes);
+            Assert.Equal(answer == "Btn_CancelDlg", phone.App.Reading!.Changed);
+            // Once it was replaced, it is this document's file again, and nothing is asked.
+            if (answer != "Btn_Replace") return;
+            phone.App.Reading.Changed = true;
+            Assert.True(await phone.App.Save());
+        });
+
+        // Some apps let a file be written but not read again. Then there is nothing to compare with.
+        [Fact]
+        public Task AFileThatCanNoLongerBeReadIsWrittenAsBefore() => Phone.Run(async phone =>
+        {
+            var disk = await OpenWritable(phone);
+            disk.Unreadable = true;
+            Assert.True(await phone.App.Save());
+            Assert.Equal(1, disk.Writes);
+            phone.Host.Problems.Clear();
         });
 
         [Fact]
@@ -281,8 +329,10 @@ namespace KillerPDF.Screens.Tests
         internal byte[] Bytes { get; set; } = bytes;
         internal int Writes { get; private set; }
         internal bool Fails { get; set; }
+        internal bool Unreadable { get; set; }
 
-        internal Picked Picked => new(name, () => Task.FromResult<Stream>(new MemoryStream(Bytes, writable: false)), bookmark, Write);
+        internal Picked Picked => new(name, () => Unreadable ? throw new UnauthorizedAccessException("No permission to read.")
+            : Task.FromResult<Stream>(new MemoryStream(Bytes, writable: false)), bookmark, Write);
 
         // Like a content address opened for writing: it starts with what the file holds.
         private Task<Stream> Write()

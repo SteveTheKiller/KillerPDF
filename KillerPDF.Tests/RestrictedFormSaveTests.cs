@@ -17,11 +17,8 @@ public sealed class RestrictedFormSaveTests
     [Fact]
     public void TheConflictPromptsSaveAsButtonOpensSaveAs()
     {
-        string restricted = RestrictedSaveBranch();
-        Assert.Contains("SaveAs_Click(this, new RoutedEventArgs())", restricted);
-        Assert.Matches(@"== MessageBoxResult\.No\)\s*\{\s*SaveAs_Click", restricted);
-        // The old shape: the prompt's result compared straight to Yes, so Save As fell through to return.
-        Assert.DoesNotMatch(@"Loc\(""Str_Btn_CancelDlg""\)\) != MessageBoxResult\.Yes\)", restricted);
+        Assert.Matches(@"if \(!MayReplace\(.*\(\) => SaveAsWithName\(null\)\)\) return;", RestrictedSaveBranch());
+        Assert.Contains("if (answer == MessageBoxResult.No) saveAs();", Method("MayReplace"));
     }
 
     [Fact]

@@ -433,6 +433,11 @@ namespace KillerPDF.Screens
             // the person says instead.
             if (!copy && reading.Source.Write is { } write)
             {
+                switch (await MayReplace(reading, reading.Source))
+                {
+                    case null: return false;
+                    case false: return await Stored(copy: true, name);
+                }
                 try
                 {
                     await WriteTo(write, bytes);
@@ -448,6 +453,13 @@ namespace KillerPDF.Screens
                 }
             }
             if (await PickSaveTarget(name ?? reading.File.Name) is not { Write: { } into } target) return false;
+            // The copy can be put where the document came from, which may be newer by now.
+            if (target.Bookmark != null && target.Bookmark == reading.Source.Bookmark)
+                switch (await MayReplace(reading, target))
+                {
+                    case null: return false;
+                    case false: return await Stored(copy: true, name);
+                }
             try { await WriteTo(into, bytes); }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
@@ -456,6 +468,25 @@ namespace KillerPDF.Screens
             }
             Kept(reading, bytes, target);
             return true;
+        }
+
+        // Another app may have written the file since it was read here. True when it may be replaced, false for a copy
+        // elsewhere, null to leave everything as it is. A file that can't be read again can't be compared, and is
+        // written as asked.
+        private async Task<bool?> MayReplace(Reading reading, Picked file)
+        {
+            byte[] now;
+            try
+            {
+                await using var from = await file.Read();
+                now = await System.Security.Cryptography.SHA256.HashDataAsync(from);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Host.Log(ex);
+                return true;
+            }
+            return reading.OnDisk is { } seen && seen.AsSpan().SequenceEqual(now) ? true : await Dialogs.Changed(this, reading.File.Name);
         }
 
         // Android can hand over a file opened at its old length, so what is past the new end is cut off.

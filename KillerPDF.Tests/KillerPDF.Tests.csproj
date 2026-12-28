@@ -93,6 +93,7 @@
     <Compile Include="..\Services\OtherCopy.cs" Link="Services\OtherCopy.cs" />
     <Compile Include="..\Services\PublishedFileStamp.cs" Link="Services\PublishedFileStamp.cs" />
     <Compile Include="..\Services\FileRevision.cs" Link="Services\FileRevision.cs" />
+    <Compile Include="..\Services\GuardedSave.cs" Link="Services\GuardedSave.cs" />
     <Compile Include="..\Services\RenderFailureRecovery.cs" Link="Services\RenderFailureRecovery.cs" />
     <Compile Include="..\Services\DocumentTextModel.cs" Link="Services\DocumentTextModel.cs" />
     <Compile Include="..\Services\DocumentViewportState.cs" Link="Services\DocumentViewportState.cs" />

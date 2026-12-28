@@ -270,7 +270,8 @@ namespace KillerPDF
         /// <summary>
         /// Like <see cref="Show"/> but with a custom set of buttons. Returns the index of the clicked
         /// button, or -1 if the dialog was closed without a choice. The button at <paramref name="accentIndex"/>
-        /// is rendered as the primary (accent) action.
+        /// is rendered as the primary (accent) action. Enter picks it too, unless <paramref name="enterIndex"/>
+        /// names another, for a choice that can't be undone.
         /// </summary>
         public static int ShowChoices(
             Window? owner,
@@ -278,7 +279,8 @@ namespace KillerPDF
             string[] labels,
             int accentIndex = 0,
             string title = "KillerPDF",
-            bool fadeClose = true)
+            bool fadeClose = true,
+            int? enterIndex = null)
         {
             int result = -1;
 
@@ -316,8 +318,7 @@ namespace KillerPDF
             {
                 int idx = i;
                 var btn = Sized(UiKit.Make(labels[i], accent: i == accentIndex));
-                // Enter picks the accent choice.
-                btn.IsDefault = i == accentIndex;
+                btn.IsDefault = i == (enterIndex ?? accentIndex);
                 btn.Margin = new Thickness(8, 0, 0, 0);
                 btn.Click += (_, _2) => { result = idx; win.Close(); };
                 btnPanel.Children.Add(btn);
@@ -361,7 +362,7 @@ namespace KillerPDF
         /// <summary>
         /// The family prompt for closing with unsaved work: Save (the accent, at the right edge),
         /// Don't Save and Cancel. Returns Yes for Save, No for Don't Save and Cancel for Cancel or a
-        /// dialog closed without a choice.
+        /// dialog closed without a choice. With <paramref name="enterCancels"/>, Enter answers Cancel.
         /// </summary>
         public static MessageBoxResult AskToSave(
             Window? owner,
@@ -369,8 +370,10 @@ namespace KillerPDF
             string saveLabel,
             string dontSaveLabel,
             string cancelLabel,
-            bool fadeClose = true)
-            => ShowChoices(owner, message, [saveLabel, dontSaveLabel, cancelLabel], accentIndex: 0, fadeClose: fadeClose) switch
+            bool fadeClose = true,
+            bool enterCancels = false)
+            => ShowChoices(owner, message, [saveLabel, dontSaveLabel, cancelLabel], accentIndex: 0, fadeClose: fadeClose,
+                enterIndex: enterCancels ? 2 : null) switch
             {
                 0 => MessageBoxResult.Yes,
                 1 => MessageBoxResult.No,

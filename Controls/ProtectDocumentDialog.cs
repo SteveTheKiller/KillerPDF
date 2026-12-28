@@ -318,8 +318,8 @@ namespace KillerPDF
             bool print = _allowPrint.IsChecked == true;
             bool copy = _allowCopy.IsChecked == true;
             bool edit = _allowEdit.IsChecked == true;
-            if (!Services.OutputOverwrite.StillAsApproved(this, fullOutput, approved)) return;
-            int referenceRepairCount;
+            if (!Services.OutputOverwrite.StillAsApproved(this, fullOutput, ref approved)) return;
+            int referenceRepairCount = 0;
             Mouse.OverrideCursor = Cursors.Wait;
             try
             {
@@ -330,7 +330,8 @@ namespace KillerPDF
                     string owner = _ownerBox.Password.Length > 0
                         ? _ownerBox.Password
                         : Convert.ToBase64String(RandomNumberGenerator.GetBytes(24));
-                    referenceRepairCount = PdfEngineIntegration.ProtectWithPasswords(_sourcePdf, fullOutput,
+                    if (!Services.OutputOverwrite.Publish(this, fullOutput, approved, () =>
+                        referenceRepairCount = PdfEngineIntegration.ProtectWithPasswords(_sourcePdf, fullOutput,
                         new PdfPasswordEncryptionOptions
                         {
                             UserPassword = _passwordBox.Password,
@@ -342,11 +343,12 @@ namespace KillerPDF
                             AllowAnnotationModification = edit,
                             AllowFormFilling = edit,
                             AllowDocumentAssembly = edit
-                        }, signed).Count;
+                        }, signed).Count)) return;
                 }
                 else
                 {
-                    referenceRepairCount = PdfEngineIntegration.ProtectForRecipients(_sourcePdf, fullOutput,
+                    if (!Services.OutputOverwrite.Publish(this, fullOutput, approved, () =>
+                        referenceRepairCount = PdfEngineIntegration.ProtectForRecipients(_sourcePdf, fullOutput,
                         new PdfCertificateEncryptionOptions
                         {
                             Recipients = [.. _recipients],
@@ -357,7 +359,7 @@ namespace KillerPDF
                             AllowAnnotationModification = edit,
                             AllowFormFilling = edit,
                             AllowDocumentAssembly = edit
-                        }, signed).Count;
+                        }, signed).Count)) return;
                 }
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)

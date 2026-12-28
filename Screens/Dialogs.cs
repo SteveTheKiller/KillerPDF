@@ -179,6 +179,23 @@ namespace KillerPDF.Screens
             return done.Task;
         }
 
+        /// <summary>Another app changed the file since it was read. True replaces it, false saves a copy elsewhere,
+        /// and null, from Cancel or Back, leaves everything as it is.</summary>
+        internal static Task<bool?> Changed(AppView app, string document)
+        {
+            var done = new TaskCompletionSource<bool?>();
+            var k = app.Kit;
+            var content = Head(k, document, k.W.Of("Dlg_SaveConflict", document));
+            var dialog = new Dialog(app, content);
+            bool? answer = null;
+            content.Children.Add(Apart(
+                k.Danger("save", k.W["Btn_Replace"], () => { answer = true; app.Close(dialog); }),
+                Cancel(app, () => app.Close(dialog)),
+                k.Act("saveas", k.W["KS_SaveAs"], () => { answer = false; app.Close(dialog); })));
+            app.Show(dialog, () => done.TrySetResult(answer));
+            return done.Task;
+        }
+
         /// <summary>Asks for the password of a locked document. Null when the person called it off.</summary>
         internal static Task<string?> Password(AppView app, string document, bool wrong, string? why = null)
         {

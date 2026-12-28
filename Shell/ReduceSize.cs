@@ -28,6 +28,10 @@ namespace KillerPDF.Shell
                 FileName = System.IO.Path.GetFileNameWithoutExtension(seed) + "-reduced.pdf"
             };
             if (dlg.ShowDialog(this) != true) return;
+            // The same guard as Save As, for a copy put over a file another program may write meanwhile.
+            FileRevision? approved = FileRevision.Capture(dlg.FileName);
+            if (string.Equals(dlg.FileName, _originalFile, StringComparison.OrdinalIgnoreCase)
+                && !MayReplace(dlg.FileName, out approved, () => ReduceFileSize_Click(sender, e))) return;
             // The reduced copy is a new file, so a signed source or one with Reader usage rights loses them in it,
             // and WriteSavedCopyToTemp clears them before the optimizer runs. Say so before the file is touched.
             bool sourceSigned;
@@ -68,8 +72,16 @@ namespace KillerPDF.Shell
                 string output = dlg.FileName;
                 string working = App.MakeTempFile("reduced");
                 OpenedProtection protection = _protection;
-                var (before, after, resampled, repairs) = await Task.Run(
-                    () => ProtectedDocumentFiles.ReduceSize(source, output, working, images, ct, protection), ct);
+                Task<(long Before, long After, int Resampled, IReadOnlyList<PdfReferenceRepair> Repairs)> Reduce() => Task.Run(
+                    () => GuardedSave.Over(output, approved,
+                        () => ProtectedDocumentFiles.ReduceSize(source, output, working, images, ct, protection), out _), ct);
+                (long Before, long After, int Resampled, IReadOnlyList<PdfReferenceRepair> Repairs) reduced;
+                while (true)
+                {
+                    try { reduced = await Reduce(); break; }
+                    catch (FileChangedException) { approved = AskAgain(output); }
+                }
+                var (before, after, resampled, repairs) = reduced;
                 SetStatus(Services.PicturesSkippedNote.Append(string.Format(Loc("Str_Reduce_Done"), System.IO.Path.GetFileName(output),
                     Megabytes(before), Megabytes(after), resampled)
                     + (repairs.Count > 0 ? " " + Loc("Str_Save_ReferenceRepairs") : ""),
@@ -78,6 +90,11 @@ namespace KillerPDF.Shell
             catch (OperationCanceledException)
             {
                 SetStatus(Loc("Str_St_Canceled"));
+            }
+            catch (SaveStoppedException stopped)
+            {
+                SetStatus(Loc("Str_St_Canceled"));
+                if (stopped.SaveAs) _ = Dispatcher.BeginInvoke(() => ReduceFileSize_Click(sender, e));
             }
             catch (Exception ex)
             {

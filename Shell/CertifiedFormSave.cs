@@ -34,7 +34,7 @@ public partial class MainWindow
         catch (Exception error) when (error is not OutOfMemoryException) { return false; }
     }
 
-    private bool TrySaveCertifiedFormFill(string destination, bool openCopy = false, bool confirmOtherSignedTarget = false)
+    private bool TrySaveCertifiedFormFill(string destination, FileRevision? approved, bool openCopy = false, bool confirmOtherSignedTarget = false)
     {
         // The working bytes of a protected file are decrypted, so its save goes through the encryption.
         if (_protection.KeepsEncryption || !CanSaveCertifiedFormFill()) return false;
@@ -52,7 +52,7 @@ public partial class MainWindow
             // certification and logical-field locks while keeping the signed revision byte for byte.
             using (var reopened = PdfWorkingDocument.Open(candidate, _protection)) { }
             var complete = CompleteDocumentSource.Capture(candidate);
-            SaveExactCopy(candidate, destination, openCopy, kept);
+            SaveExactCopy(candidate, destination, openCopy, approved, kept);
             if (!openCopy)
             {
                 // The tab moves to the new complete copy; the one it replaces goes like every other save's (#495).
@@ -60,6 +60,10 @@ public partial class MainWindow
                 _completeDocumentSource = complete;
                 ReleaseSuperseded(_currentFile, previousComplete);
             }
+        }
+        catch (SaveStoppedException stopped)
+        {
+            if (stopped.SaveAs) SaveAsWithName(null, openCopy);
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {

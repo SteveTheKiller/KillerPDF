@@ -36,6 +36,9 @@ namespace KillerPDF.Shell
         private bool _restrictedFormFillable { get => ActiveViewer.RestrictedFormFillableRef; set => ActiveViewer.RestrictedFormFillableRef = value; }
         private Services.OpenedProtection _protection { get => ActiveViewer.ProtectionRef; set => ActiveViewer.ProtectionRef = value; }
 
+        // By path, because a protected file finishes opening in the background while another one may start.
+        private readonly Dictionary<string, Services.FileRevision?> _revisionsBeforeReading = [];
+
         private void OpenFile(string path)
         {
             // Recent gets the file once it has opened (FinishOpenFile, AdoptNativeDocument), so a
@@ -53,6 +56,9 @@ namespace KillerPDF.Shell
             // Copy such files to a local temp via File.ReadAllBytes (which reads to EOF) and open
             // from there. `path` stays the user's real path for display and Save.
             string srcPath = path;
+            // Taken before anything is read. A file that changes while it opens then counts as changed, and a save asks,
+            // instead of the new version counting as the one on screen.
+            _revisionsBeforeReading[path] = Services.FileRevision.Capture(path);
             if (PdfImport.IsNetworkPath(path))
             {
                 try
@@ -262,7 +268,8 @@ namespace KillerPDF.Shell
             // Only a real file the user opened, never a scan, import or blank document's name.
             if (!imported && System.IO.Path.IsPathFullyQualified(displayPath) && System.IO.File.Exists(displayPath))
                 App.AddRecentFile(displayPath);
-            _loadedRevision = imported ? null : Services.FileRevision.Capture(displayPath);
+            bool seen = _revisionsBeforeReading.Remove(displayPath, out Services.FileRevision? beforeReading);
+            _loadedRevision = imported ? null : seen ? beforeReading : Services.FileRevision.Capture(displayPath);
             _suggestedName = imported ? suggested ?? System.IO.Path.GetFileName(displayPath) : null;
             FileNameLabel.Text = _suggestedName ?? System.IO.Path.GetFileName(displayPath);
             _docStampSpec = null;
@@ -1662,7 +1669,49 @@ namespace KillerPDF.Shell
             && ActiveViewer.RedactionMarkCountExt == 0
             && _restrictedFormFillable;
 
-        private void SaveRestrictedFormFill(string destination)
+        // ---- The file on disk is newer than the one this tab read ----
+
+        /// <summary>A save that ended at the question about a changed file, which was left as it is.</summary>
+        private sealed class SaveStoppedException(bool saveAs) : Exception
+        {
+            internal bool SaveAs { get; } = saveAs;
+        }
+
+        private MessageBoxResult AskAboutChangedFile(string path) => KillerDialog.AskToSave(this,
+            string.Format(Loc("Str_Dlg_SaveConflict"), System.IO.Path.GetFileName(path)),
+            Loc("Str_Btn_Replace"), Loc("Str_KS_SaveAs"), Loc("Str_Btn_CancelDlg"), enterCancels: true);
+
+        // Another tab, pane or program may have saved over this tab's file since it was read. True when a save may go on,
+        // with the version it may replace. Save As, one of the three answers, runs what the caller hands over.
+        private bool MayReplace(string path, out Services.FileRevision? approved, Action saveAs)
+        {
+            approved = _loadedRevision;
+            if (!Services.FileRevision.ConflictsWith(_loadedRevision, path)) return true;
+            approved = Services.FileRevision.Capture(path);
+            MessageBoxResult answer = AskAboutChangedFile(path);
+            if (answer == MessageBoxResult.No) saveAs();
+            return answer == MessageBoxResult.Yes;
+        }
+
+        // Building the file and asking the other questions takes a while, and the file on disk can change meanwhile. So the
+        // last look is right before the swap, and a changed file is asked about there.
+        private T PublishOver<T>(string path, Services.FileRevision? approved, Func<T> publish, out Services.FileRevision? written)
+        {
+            while (true)
+            {
+                try { return Services.GuardedSave.Over(path, approved, publish, out written); }
+                catch (Services.FileChangedException) { approved = AskAgain(path); }
+            }
+        }
+
+        private Services.FileRevision? AskAgain(string path)
+        {
+            Services.FileRevision? approved = Services.FileRevision.Capture(path);
+            MessageBoxResult answer = AskAboutChangedFile(path);
+            return answer == MessageBoxResult.Yes ? approved : throw new SaveStoppedException(answer == MessageBoxResult.No);
+        }
+
+        private void SaveRestrictedFormFill(string destination, Services.FileRevision? approved)
         {
             CommitActiveTextBox();
             // A viewing copy has no encryption left, so the values go into the encrypted file behind it.
@@ -1680,17 +1729,21 @@ namespace KillerPDF.Shell
             var fontSizes = new Dictionary<string, double>(_formFontSizes);
             var textStyles = new Dictionary<string, Services.FormTextStyle>(_formTextStyles);
             IReadOnlyCollection<string> kept;
+            Services.FileRevision? written;
             try
             {
                 kept = PdfEngineIntegration.FillRestrictedForm(source, filled, ActiveViewer.SnapshotFormValuesForPrint(), protection);
+                // Asked while the document is still open, so a no leaves the tab as it is.
+                if (!Services.FileRevision.IsStill(approved, destination)) approved = AskAgain(destination);
                 CloseEngineDocumentSession();
                 _doc?.Close();
                 _doc = null;
-                PdfEngineIntegration.ReplaceFileAtomically(filled, destination);
+                PublishOver(destination, approved, () => { PdfEngineIntegration.ReplaceFileAtomically(filled, destination); return true; }, out written);
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
-                KillerDialog.Show(this, Loc("Str_Err_SaveFailed") + "\n" + ex.Message, "KillerPDF",
+                var stopped = ex as SaveStoppedException;
+                if (stopped is null) KillerDialog.Show(this, Loc("Str_Err_SaveFailed") + "\n" + ex.Message, "KillerPDF",
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 // Still read-only on the unchanged original, with the typed values kept.
                 if (_doc is null)
@@ -1703,6 +1756,7 @@ namespace KillerPDF.Shell
                     }
                     else RestoreReadOnlyOriginal(source, _originalFile ?? source, CarryOverlays, protection);
                 }
+                if (stopped is { SaveAs: true }) SaveAsWithName(null);
                 return;
             }
             // The saved values now live in the file, so it reopens read-only with nothing pending.
@@ -1712,7 +1766,7 @@ namespace KillerPDF.Shell
                 FinalizeAsyncOpen();
             }
             else RestoreReadOnlyOriginal(destination, destination, () => { }, protection);
-            _loadedRevision = Services.FileRevision.Capture(destination);
+            _loadedRevision = written;
             SetStatus(WithFieldsThatKeptTheirValue(string.Format(Loc("Str_St_Saved"), System.IO.Path.GetFileName(destination)), kept));
 
             void CarryOverlays()
@@ -1745,15 +1799,8 @@ namespace KillerPDF.Shell
             if (!removeProtection && CanSaveRestrictedFormFill() && !string.IsNullOrEmpty(_originalFile))
             {
                 // The same three answers as the regular save below: Save As opens the dialog.
-                if (Services.FileRevision.ConflictsWith(_loadedRevision, _originalFile!))
-                {
-                    var choice = KillerDialog.AskToSave(this,
-                        string.Format(Loc("Str_Dlg_SaveConflict"), System.IO.Path.GetFileName(_originalFile)),
-                        Loc("Str_Btn_Replace"), Loc("Str_KS_SaveAs"), Loc("Str_Btn_CancelDlg"));
-                    if (choice == MessageBoxResult.No) { SaveAs_Click(this, new RoutedEventArgs()); return; }
-                    if (choice != MessageBoxResult.Yes) return;
-                }
-                SaveRestrictedFormFill(_originalFile!);
+                if (!MayReplace(_originalFile!, out Services.FileRevision? mayReplace, () => SaveAsWithName(null))) return;
+                SaveRestrictedFormFill(_originalFile!, mayReplace);
                 return;
             }
             if (!EnsureEditable() || !EnsureProtectionReadable()) return;
@@ -1765,15 +1812,9 @@ namespace KillerPDF.Shell
             if (string.IsNullOrEmpty(_originalFile)) { SaveAsWithName(null, removeProtection: removeProtection); return; }
             // Another tab, pane or program may have saved over the file since this copy read it
             // (Ctrl+S, the menu, tab close and quit all land here), so never replace that silently.
-            if (Services.FileRevision.ConflictsWith(_loadedRevision, _originalFile!))
-            {
-                var conflict = KillerDialog.AskToSave(this,
-                    string.Format(Loc("Str_Dlg_SaveConflict"), System.IO.Path.GetFileName(_originalFile)),
-                    Loc("Str_Btn_Replace"), Loc("Str_KS_SaveAs"), Loc("Str_Btn_CancelDlg"));
-                if (conflict == MessageBoxResult.No) { SaveAsWithName(null, removeProtection: removeProtection); return; }
-                if (conflict != MessageBoxResult.Yes) return;
-            }
-            if (TrySaveCertifiedFormFill(_originalFile!)) return;
+            if (!MayReplace(_originalFile!, out Services.FileRevision? approved,
+                () => SaveAsWithName(null, removeProtection: removeProtection))) return;
+            if (TrySaveCertifiedFormFill(_originalFile!, approved)) return;
             if (!ConfirmSignatureRemoval(_originalFile!)) return;
             CommitActiveTextBox();
             OfferRescaleOutOfRangePages();   // Adobe page-size guard
@@ -1815,7 +1856,8 @@ namespace KillerPDF.Shell
                     var reopened = ReopenCleanWorkingCopy(ref tempClean);
                     // A failed publish leaves the tab on its current document, so the copy just
                     // reopened is closed here instead of holding its file until the app exits.
-                    try { keptProtection = ProtectedDocumentFiles.Publish(tempEdited, saveTarget, publishUnder); }
+                    Services.FileRevision? written;
+                    try { keptProtection = PublishOver(saveTarget, approved, () => ProtectedDocumentFiles.Publish(tempEdited, saveTarget, publishUnder), out written); }
                     catch
                     {
                         reopened.Close();
@@ -1828,7 +1870,7 @@ namespace KillerPDF.Shell
                     _completeDocumentSource = completeSource;
                     // Signing reads these bytes, since the working copy lacks what the save burned in.
                     _publishedFile = Services.PublishedFileStamp.Capture(saveTarget);
-                    _loadedRevision = Services.FileRevision.Capture(saveTarget);
+                    _loadedRevision = written;
                     _doc.Close();
                     _doc = reopened;
                     _currentFile = tempClean;
@@ -1848,14 +1890,14 @@ namespace KillerPDF.Shell
                     WriteMeasurementsToDocument(tempSaved);
                     PdfEngineIntegration.ApplyPageRotations(tempSaved, finalRotations);
                     var completeSource = CompleteDocumentSource.Capture(tempSaved);
-                    keptProtection = ProtectedDocumentFiles.Publish(tempSaved, saveTarget, publishUnder);
+                    keptProtection = PublishOver(saveTarget, approved, () => ProtectedDocumentFiles.Publish(tempSaved, saveTarget, publishUnder), out var written);
                     // Publish copied the finished bytes out, so the copy they were built in is done (#495).
                     DeleteWorkingCopy(tempSaved);
                     string? previousComplete = _completeDocumentSource?.Path;
                     _completeDocumentSource = completeSource;
                     // Signing reads these bytes, since the working copy lacks what the save burned in.
                     _publishedFile = Services.PublishedFileStamp.Capture(saveTarget);
-                    _loadedRevision = Services.FileRevision.Capture(saveTarget);
+                    _loadedRevision = written;
                     ReleaseSuperseded(_currentFile, previousComplete);
                 }
 
@@ -1866,6 +1908,11 @@ namespace KillerPDF.Shell
             {
                 _lastSaveSkippedPictures = 0;   // a failed save must not lend its count to the next one
                 _lastSaveFlattenedMarkup = false;
+                if (ex is SaveStoppedException stopped)
+                {
+                    if (stopped.SaveAs) SaveAsWithName(null, removeProtection: removeProtection);
+                    return;
+                }
                 KillerDialog.Show(this, Loc("Str_Err_SaveFailed") + "\n" + ex.Message, "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -2012,12 +2059,17 @@ namespace KillerPDF.Shell
                     System.IO.Path.GetFullPath(dlg.FileName), sourceCurrent, currentSource, originalSource);
                 return;
             }
+            // The file dialog asked about replacing the file that is there now. Over this tab's own file it can't say that
+            // the file is newer than the tab.
+            Services.FileRevision? approved = Services.FileRevision.Capture(dlg.FileName);
+            if (string.Equals(dlg.FileName, _originalFile, StringComparison.OrdinalIgnoreCase)
+                && !MayReplace(dlg.FileName, out approved, () => SaveAsWithName(suggestedName, openCopy, removeProtection))) return;
             if (restrictedFill)
             {
-                SaveRestrictedFormFill(dlg.FileName);
+                SaveRestrictedFormFill(dlg.FileName, approved);
                 return;
             }
-            if (TrySaveCertifiedFormFill(dlg.FileName, openCopy, confirmOtherSignedTarget: true)) return;
+            if (TrySaveCertifiedFormFill(dlg.FileName, approved, openCopy, confirmOtherSignedTarget: true)) return;
             // A signed document with no changes is copied byte for byte, so the copy keeps valid
             // signatures. Any rewrite clears them, so say so first even for a new file (BF-A005).
             // The working bytes of a protected file are decrypted, so they are never that copy.
@@ -2027,7 +2079,8 @@ namespace KillerPDF.Shell
             catch (Exception ex) when (ex is not OutOfMemoryException) { sourceSigned = false; }
             if (sourceSigned && unchanged is not null)
             {
-                try { SaveExactCopy(unchanged, dlg.FileName, openCopy); }
+                try { SaveExactCopy(unchanged, dlg.FileName, openCopy, approved); }
+                catch (SaveStoppedException stopped) { if (stopped.SaveAs) SaveAsWithName(suggestedName, openCopy, removeProtection); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     KillerDialog.Show(this, Loc("Str_Err_SaveFailed") + "\n" + ex.Message, "KillerPDF",
@@ -2043,7 +2096,8 @@ namespace KillerPDF.Shell
             if (!sourceSigned && !ConfirmSignatureRemoval(dlg.FileName)) return;
             if (openCopy)
             {
-                try { SaveCopyAndOpen(dlg.FileName); }
+                try { SaveCopyAndOpen(dlg.FileName, approved); }
+                catch (SaveStoppedException stopped) { if (stopped.SaveAs) SaveAsWithName(suggestedName, openCopy, removeProtection); }
                 catch (Exception ex)
                 {
                     KillerDialog.Show(this, Loc("Str_Err_SaveFailed") + "\n" + ex.Message,
@@ -2083,7 +2137,8 @@ namespace KillerPDF.Shell
                     // leaves the file on disk untouched and the tab on its current document.
                     string cleanBeforeReopen = tempClean;
                     var reopened = ReopenCleanWorkingCopy(ref tempClean);
-                    try { keptProtection = ProtectedDocumentFiles.Publish(tempEdited, dlg.FileName, publishUnder); }
+                    Services.FileRevision? written;
+                    try { keptProtection = PublishOver(dlg.FileName, approved, () => ProtectedDocumentFiles.Publish(tempEdited, dlg.FileName, publishUnder), out written); }
                     catch
                     {
                         reopened.Close();
@@ -2096,7 +2151,7 @@ namespace KillerPDF.Shell
                     _completeDocumentSource = completeSource;
                     // Signing reads these bytes, since the working copy lacks what the save burned in.
                     _publishedFile = Services.PublishedFileStamp.Capture(dlg.FileName);
-                    _loadedRevision = Services.FileRevision.Capture(dlg.FileName);
+                    _loadedRevision = written;
                     _doc.Close();
                     _doc = reopened;
                     _currentFile = tempClean;
@@ -2121,14 +2176,14 @@ namespace KillerPDF.Shell
                     WriteMeasurementsToDocument(tempSaved);
                     PdfEngineIntegration.ApplyPageRotations(tempSaved, finalRotations);
                     var completeSource = CompleteDocumentSource.Capture(tempSaved);
-                    keptProtection = ProtectedDocumentFiles.Publish(tempSaved, dlg.FileName, publishUnder);
+                    keptProtection = PublishOver(dlg.FileName, approved, () => ProtectedDocumentFiles.Publish(tempSaved, dlg.FileName, publishUnder), out var written);
                     // Publish copied the finished bytes out, so the copy they were built in is done (#495).
                     DeleteWorkingCopy(tempSaved);
                     string? previousComplete = _completeDocumentSource?.Path;
                     _completeDocumentSource = completeSource;
                     // Signing reads these bytes, since the working copy lacks what the save burned in.
                     _publishedFile = Services.PublishedFileStamp.Capture(dlg.FileName);
-                    _loadedRevision = Services.FileRevision.Capture(dlg.FileName);
+                    _loadedRevision = written;
                     ReleaseSuperseded(_currentFile, previousComplete);
                     _originalFile = dlg.FileName;
                     _suggestedName = null;
@@ -2141,16 +2196,21 @@ namespace KillerPDF.Shell
             {
                 _lastSaveSkippedPictures = 0;   // a failed save must not lend its count to the next one
                 _lastSaveFlattenedMarkup = false;
+                if (ex is SaveStoppedException stopped)
+                {
+                    if (stopped.SaveAs) SaveAsWithName(suggestedName, removeProtection: removeProtection);
+                    return;
+                }
                 KillerDialog.Show(this, Loc("Str_Err_SaveFailed") + "\n" + ex.Message, "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         // Publishes the exact bytes of an unchanged document, then treats the copy as this tab's
         // file (or opens it, for Save Copy). Nothing is rewritten, so signatures stay valid.
-        private void SaveExactCopy(string sourcePath, string outputPath, bool openCopy,
+        private void SaveExactCopy(string sourcePath, string outputPath, bool openCopy, Services.FileRevision? approved,
             IReadOnlyCollection<string>? keptTheirValue = null)
         {
-            PdfEngineIntegration.ReplaceFileAtomically(sourcePath, outputPath);
+            PublishOver(outputPath, approved, () => { PdfEngineIntegration.ReplaceFileAtomically(sourcePath, outputPath); return true; }, out var written);
             if (openCopy)
             {
                 var source = ActiveViewer;
@@ -2166,21 +2226,21 @@ namespace KillerPDF.Shell
             _originalFile = outputPath;
             _suggestedName = null;
             _publishedFile = Services.PublishedFileStamp.Capture(outputPath);
-            _loadedRevision = Services.FileRevision.Capture(outputPath);
+            _loadedRevision = written;
             FileNameLabel.Text = System.IO.Path.GetFileName(outputPath);
             AcceptSavedCheckpoint();
             SetStatus(WithFieldsThatKeptTheirValue(string.Format(Loc("Str_St_SavedTo"), System.IO.Path.GetFileName(outputPath)),
                 keptTheirValue ?? []));
         }
 
-        private void SaveCopyAndOpen(string outputPath)
+        private void SaveCopyAndOpen(string outputPath, Services.FileRevision? approved)
         {
             var source = ActiveViewer;
             var proof = source.DocumentProofView?.CaptureProof().Settings;
             SavedCopy copy = WriteSavedCopyToTemp();
             string snapshot = copy.Path;
             int skippedPictures = copy.SkippedPictures;
-            ProtectedDocumentFiles.Publish(snapshot, outputPath, _protection);
+            PublishOver(outputPath, approved, () => ProtectedDocumentFiles.Publish(snapshot, outputPath, _protection), out _);
             // This tab keeps its unsaved changes, but closing it would lose none of them: the copy has them all (#499).
             // A copy that had to leave pictures out does not.
             if (skippedPictures == 0 && source.ActiveSessionExt is { } copied) copied.CopyHoldsEdits = true;

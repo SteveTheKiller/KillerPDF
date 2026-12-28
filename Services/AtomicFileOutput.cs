@@ -6,6 +6,9 @@ internal static class AtomicFileOutput
 {
     private static readonly AsyncLocal<FileOperations?> CurrentFiles = new();
 
+    /// <summary>The operations a synchronous Write uses here: the scoped ones, or the file system's own.</summary>
+    internal static FileOperations CurrentOperations => CurrentFiles.Value ?? new FileOperations();
+
     /// <summary>Scopes filesystem operations for synchronous Write calls in the current async flow.</summary>
     internal static IDisposable UseFileOperations(FileOperations files)
     {
@@ -69,7 +72,7 @@ internal static class AtomicFileOutput
             flushToDisk: File.Exists(destination));
 
     internal static void Write(string destination, Action<Stream> write, CancellationToken cancellation = default)
-        => Write(destination, write, cancellation, CurrentFiles.Value ?? new FileOperations());
+        => Write(destination, write, cancellation, CurrentOperations);
 
     internal static void Write(string destination, Action<Stream> write, CancellationToken cancellation, FileOperations files)
         => Write(destination, write, cancellation, files, flushToDisk: true);
