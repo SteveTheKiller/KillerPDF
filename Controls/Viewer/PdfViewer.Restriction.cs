@@ -49,6 +49,7 @@ namespace KillerPDF.Controls
         internal void RescaleRestrictionNotice()
         {
             RescaleNativeNotice();
+            RescaleChangedNotice();
             if (_restrictionNotice is null) return;
             double scale = KillerFamily.Windowing.DialogScale.Of(Window.GetWindow(this));
             // The narrowest window at a large app size leaves the pane narrower than the notice at that scale; it is
@@ -105,14 +106,23 @@ namespace KillerPDF.Controls
                     System.Windows.Threading.DispatcherPriority.Background);
         }
 
-        // Drawn like the docked annotate bar (ToolOptionsBar): full width across the top of the pane, its fill,
-        // bottom edge, grain and 98SE lower edge, with 24px controls. A long translation wraps and the bar grows.
         private static (Border Bar, TextBlock Message, Button Unlock) BuildRestrictionNotice(
             Features.IViewerHost host, Action dismiss)
         {
+            var (bar, message, unlock) = BuildNoticeBar(host, "\uE72E", "Str_Restricted_EnterPassword", () => host.UnlockOwnerRestrictions(), dismiss);
+            message.SetResourceReference(TextBlock.TextProperty, "Str_Restricted_Notice");
+            AutomationProperties.SetLiveSetting(message, AutomationLiveSetting.Assertive);
+            return (bar, message, unlock);
+        }
+
+        // Drawn like the docked annotate bar (ToolOptionsBar): full width across the top of the pane, its fill,
+        // bottom edge, grain and 98SE lower edge, with 24px controls. A long translation wraps and the bar grows.
+        private static (Border Bar, TextBlock Message, Button Act) BuildNoticeBar(
+            Features.IViewerHost host, string glyph, string actionKey, Action action, Action dismiss)
+        {
             var lockGlyph = new Glyph
             {
-                Text = "\uE72E",
+                Text = glyph,
                 FontFamily = UiKit.IconFont,
                 FontSize = 14,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -128,18 +138,16 @@ namespace KillerPDF.Controls
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 4, 0, 4)
             };
-            message.SetResourceReference(TextBlock.TextProperty, "Str_Restricted_Notice");
             message.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-            AutomationProperties.SetLiveSetting(message, AutomationLiveSetting.Assertive);
 
-            var unlock = UiKit.Make(host.Loc("Str_Restricted_EnterPassword"), accent: true);
-            unlock.SetResourceReference(ContentControl.ContentProperty, "Str_Restricted_EnterPassword");
+            var unlock = UiKit.Make(host.Loc(actionKey), accent: true);
+            unlock.SetResourceReference(ContentControl.ContentProperty, actionKey);
             // Sized like the Redact bar's text buttons.
             unlock.Height = ToolOptionsControls.ControlHeight;
             unlock.Padding = new Thickness(10, 0, 10, 0);
             unlock.Margin = new Thickness(12, 0, 0, 0);
             unlock.VerticalAlignment = VerticalAlignment.Center;
-            unlock.Click += (_, _) => host.UnlockOwnerRestrictions();
+            unlock.Click += (_, _) => action();
 
             var close = new Button { Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             close.SetResourceReference(FrameworkElement.StyleProperty, "OverlayCloseButton");

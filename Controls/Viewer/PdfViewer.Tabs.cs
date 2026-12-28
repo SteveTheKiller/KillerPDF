@@ -86,6 +86,9 @@ namespace KillerPDF.Controls
             public TabLoadRollback? LoadRollback;
             public System.Threading.Tasks.TaskCompletionSource<bool>? OpenCompletion;
             public Services.FileRevision? LoadedRevision; // the version of OriginalFile this document last read or wrote
+            public readonly Services.ChangedFileLook DiskLook = new();
+            public Services.FileRevision? NewerOnDisk;    // what another program put there since
+            public string? DismissedOnDisk;               // the version whose notice was closed
             public double ScrollH;
             public double ScrollV;
             public int SearchPageCursor = -1;

@@ -91,6 +91,8 @@ namespace KillerPDF.Linux.Tests
                 }
                 seen[question] = 0;
                 asked.Add(string.Join(" ", question.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text)));
+                if (Environment.GetEnvironmentVariable("KP_LINUX_PNG_DIR") is { Length: > 0 } folder)
+                    question.CaptureRenderedFrame()?.Save(Path.Combine(folder, "asked-" + button + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
                 var key = answer(asked.Count - 1);
                 if (key is { } pressed) question.KeyPressQwerty(pressed, RawInputModifiers.None);
                 else

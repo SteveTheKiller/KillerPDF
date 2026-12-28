@@ -43,6 +43,7 @@ namespace KillerPDF.Controls
             Loaded += (_, _) => RefreshTabTuck();
             InitializeReadingSurface();
             InitializeBarSeal();
+            InitializeChangedNotice();
             // A click on a field selects it again on its way down, so any other click leaves no field
             // selected or holding the keyboard to catch the keys that follow.
             PreviewMouseLeftButtonDown += (_, _) =>
