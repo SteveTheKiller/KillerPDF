@@ -11,6 +11,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Security
 
 - A PDF made to cause harm can no longer crash KillerPDF or keep a page drawing forever with the color functions in it. A page whose functions ask for too much work shows without what they paint.
+- An EPUB, PDF form, Word or Excel file made to cause harm can no longer make KillerPDF hang or crash.
+- On Linux, other accounts on the same computer can no longer get at a PDF KillerPDF is working on, such as a protected one while it's optimized, or at the pages of a scan.
 - On Windows and Linux, editing a line or a paragraph, or replacing text, can no longer push words out from under a redaction mark you haven't applied yet. Text under a mark stays as it is until you remove the mark.
 - On Windows, an update takes the name of its signer from the same check that proved the signature, instead of reading the file a second time. It also refuses a checksum list that is far too long to be one.
 - On Android, Clear all Data also deletes the app's copy of the certificate file you signed with.
