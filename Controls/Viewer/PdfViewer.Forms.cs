@@ -506,6 +506,7 @@ namespace KillerPDF.Controls
                         // without exposing the text (BF-U006). The real value is still saved.
                         var pb = new PasswordBox
                         {
+                            Style            = null,   // the form's look, not the app's own password box
                             Tag              = FormOverlayTag,
                             Width            = f.Cw,
                             Height           = f.Ch,

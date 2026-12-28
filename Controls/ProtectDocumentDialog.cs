@@ -423,6 +423,7 @@ namespace KillerPDF
 
         private static PasswordBox Password() => new()
         {
+            Style = null,   // not the kit's style for every password box, which would add its own inset and dots
             Margin = new Thickness(Indent, 0, 0, 4),
             Background = R("BgCanvas"), Foreground = R("TextBrush"),
             BorderBrush = R("CardBorderBrush"), BorderThickness = new Thickness(1),

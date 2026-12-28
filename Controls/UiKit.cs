@@ -372,6 +372,7 @@ namespace KillerPDF
         {
             var pb = new PasswordBox
             {
+                Style           = null,   // its look is all here: the kit's style for every password box would move the text
                 FontFamily      = UiFont,
                 FontSize        = 12,
                 Background      = Brush("TextFieldBrush", Brush("BgCanvas")),
