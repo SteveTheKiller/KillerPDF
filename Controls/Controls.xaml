@@ -573,6 +573,8 @@
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource InputHoverBrush}"/></Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/></Trigger>
+                        <!-- Turned off, a field fades as the drop-down beside it does. -->
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -591,6 +593,60 @@
 
     <!-- Implicit TextBox style so the search inputs pick up the theme without per-box styling. -->
     <Style TargetType="TextBox" BasedOn="{StaticResource DarkTextBox}"/>
+
+    <!-- A password box is DarkTextBox's twin: the same fill, edge, ring, 98SE well and height. WPF's own box is white on
+         every theme. Change one and change the other: tests/PasswordField compares their pixels.
+         Courier New, because it draws the masking dot on the line's middle. The UI fonts draw it lower, and padding can't
+         lift it without the caret. The field shows nothing but dots. -->
+    <Style x:Key="DarkPasswordBox" TargetType="PasswordBox">
+        <Setter Property="Background" Value="{DynamicResource TextFieldBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="FontFamily" Value="Courier New"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource InputEdgeBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="6,0"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource TextSelectionBrush}"/>
+        <Setter Property="SelectionTextBrush" Value="{DynamicResource TextSelectionTextBrush}"/>
+        <Setter Property="SelectionOpacity" Value="{DynamicResource TextSelectionOpacity}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Grid x:Name="InputRoot" Tag="{DynamicResource UseDialogCaption}">
+                    <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource ControlCornerRadius}">
+                        <input:InputContentHost x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Border>
+                    <Border IsHitTestVisible="False"
+                            BorderBrush="{DynamicResource PaneBevelDarkBrush}"  BorderThickness="{DynamicResource InputBevelLightThickness}"/>
+                    <Border IsHitTestVisible="False"
+                            BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource InputBevelDarkThickness}"/>
+                    <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}"
+                            BorderBrush="{DynamicResource PaneBevelDark2Brush}" BorderThickness="{DynamicResource InputBevel2LightThickness}"/>
+                    <Border IsHitTestVisible="False" Margin="{DynamicResource PaneBevelInnerMargin}"
+                            BorderBrush="{DynamicResource PaneBevelLight2Brush}" BorderThickness="{DynamicResource InputBevel2DarkThickness}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Height" Value="NaN"><Setter TargetName="InputRoot" Property="MinHeight" Value="26"/></Trigger>
+                        <DataTrigger Binding="{Binding Tag, ElementName=InputRoot}" Value="True">
+                            <Setter TargetName="InputRoot" Property="MinHeight" Value="{DynamicResource CompactInputMinHeight}"/>
+                            <Setter TargetName="PART_ContentHost" Property="Margin" Value="0"/>
+                            <Setter TargetName="PART_ContentHost" Property="CompactPadding" Value="{DynamicResource CompactInputPadding}"/>
+                            <Setter TargetName="PART_ContentHost" Property="VerticalAlignment" Value="Center"/>
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource InputHoverBrush}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="PasswordBox" BasedOn="{StaticResource DarkPasswordBox}"/>
 
     <Style x:Key="DialogPickerTextBox" TargetType="TextBox" BasedOn="{StaticResource DarkTextBox}">
         <Setter Property="Height" Value="26"/>
