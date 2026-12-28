@@ -33,6 +33,15 @@ public sealed class Wpf : AvaloniaObject
     public static void SetOpaque(Visual e, object? v) => e.SetValue(OpaqueProperty, v);
     public static object? GetOpaque(Visual e) => e.GetValue(OpaqueProperty);
 
+    /// <summary>How strongly a text box's selection is drawn, 0 to 1. Avalonia has no such value and draws the brush as it is.</summary>
+    public static readonly AttachedProperty<double> SelectionOpacityProperty = AvaloniaProperty.RegisterAttached<Wpf, StyledElement, double>("SelectionOpacity", 1);
+    public static void SetSelectionOpacity(StyledElement e, double v) => e.SetValue(SelectionOpacityProperty, v);
+    public static double GetSelectionOpacity(StyledElement e) => e.GetValue(SelectionOpacityProperty);
+    /// <summary>What a text box's template draws its selection with: the box's brush at that strength.</summary>
+    public static readonly Avalonia.Data.Converters.IMultiValueConverter SelectionFill = new Avalonia.Data.Converters.FuncMultiValueConverter<object?, IBrush?>(from =>
+        from.ToArray() is not [IBrush brush, double strength] ? null
+            : strength < 1 && brush is ISolidColorBrush solid ? new Avalonia.Media.Immutable.ImmutableSolidColorBrush(solid.Color, solid.Opacity * strength) : brush);
+
     /// <summary>A border whose top or bottom corners go square, where an open list joins its box.</summary>
     public static readonly AttachedProperty<string?> SquareProperty = AvaloniaProperty.RegisterAttached<Wpf, Border, string?>("Square");
     public static void SetSquare(Border e, string? v) => e.SetValue(SquareProperty, v);
