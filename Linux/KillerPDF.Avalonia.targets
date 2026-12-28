@@ -88,8 +88,8 @@
     <!-- What's new reads this version's notes from here. -->
     <EmbeddedResource Include="$(KpRoot)CHANGELOG.md" LogicalName="CHANGELOG.md" />
     <AvaloniaResource Include="$(KpRoot)Fonts\*.ttf" Link="Fonts\%(Filename)%(Extension)" />
-    <!-- The kit's icons and this app's own in one font: see icons.py. -->
-    <AvaloniaResource Include="$(MSBuildThisFileDirectory)KillerIcons.ttf" Link="Fonts\KillerIcons.ttf" />
+    <!-- The kit's font, drawn by Kit/icons.py. A new icon goes there. -->
+    <AvaloniaResource Include="$(MSBuildThisFileDirectory)Kit\KillerIcons.ttf" Link="Fonts\KillerIcons.ttf" />
     <AvaloniaResource Include="$(KpRoot)Resources\open_hand.cur;$(KpRoot)Resources\closed_hand.cur;$(KpRoot)Resources\kp-icon.png;$(KpRoot)Resources\kp-icon.ico;$(KpRoot)Resources\app-icon-master.png" Link="Resources\%(Filename)%(Extension)" />
     <AvaloniaResource Include="$(KpRoot)Resources\icons\**\*.png" Link="Resources\icons\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
