@@ -60,7 +60,11 @@ namespace KillerFamily.Compat
     public class PasswordBox : Avalonia.Controls.TextBox
     {
         protected override Type StyleKeyOverride => typeof(Avalonia.Controls.TextBox);
-        public PasswordBox() => PasswordChar = '●';
+        public PasswordBox()
+        {
+            PasswordChar = '●';
+            Avalonia.Input.InputMethod.SetIsInputMethodEnabled(this, false);   // its list of characters would show the password
+        }
         public string Password { get => Text ?? ""; set => Text = value; }
         public event EventHandler<RoutedEventArgs>? PasswordChanged;
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs e) { base.OnPropertyChanged(e); if (e.Property == TextProperty) PasswordChanged?.Invoke(this, new()); }

@@ -206,6 +206,7 @@ public partial class App : Application
         IconTheme.Watch();   // the desktop's icon theme for the file window, which GNOME gives only through the portal
         LinuxUpdate.AppImageAsset = "KillerPDF-x86_64.AppImage";   // its name in the release's SHA256SUMS.txt (build/build-appimage.ps1)
         KillerFamily.Compat.TreeExtensions.TrackInput();
+        KillerFamily.Compat.SelectedText.Track();   // a closed list shows its choice in the new language
         KillerFamily.Accessibility.AccessibleControls.Initialize();
         foreach (string part in new[] { "Controls/Controls.xaml", "Controls/Picker.xaml", "AppStyles.xaml", "AppShared.xaml" }) Resources.MergedDictionaries.Add((IResourceProvider)AvaloniaXamlLoader.Load(new Uri("avares://KillerPDF/" + part)));
         Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary { Source = new Uri("pack://application:,,,/Strings/en-US.xaml") });
