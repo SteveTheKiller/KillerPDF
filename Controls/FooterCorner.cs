@@ -45,17 +45,10 @@ namespace KillerFamily.Controls
             HorizontalAlignment = HorizontalAlignment.Right;
             SetResourceReference(MarginProperty, "FooterCellMargin");
 
-            // The 98SE sunken cell; both borders are 0 thick on the other themes.
-            var dark = new Border { IsHitTestVisible = false };
-            dark.SetResourceReference(Border.BorderBrushProperty, "FooterBevelDarkBrush");
-            dark.SetResourceReference(Border.BorderThicknessProperty, "FooterCellLightThickness");
-            Panel.SetZIndex(dark, 2);
-            var light = new Border { IsHitTestVisible = false };
-            light.SetResourceReference(Border.BorderBrushProperty, "FooterBevelLightBrush");
-            light.SetResourceReference(Border.BorderThicknessProperty, "FooterCellDarkThickness");
-            Panel.SetZIndex(light, 2);
-            Children.Add(dark);
-            Children.Add(light);
+            // Over the texts, as 98SE's sunken cell.
+            var sunken = new FooterSunken();
+            Panel.SetZIndex(sunken, 2);
+            Children.Add(sunken);
 
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             row.SetResourceReference(MarginProperty, "FooterCornerPadding");
@@ -89,12 +82,12 @@ namespace KillerFamily.Controls
 
             Children.Add(row);
 
-            // 98SE's text is at full strength, on a gray that swallows a paler one. Its sunken cell tells the theme here.
+            // 98SE's text is at full strength, on a gray that swallows a paler one. Only that theme has sunken cells.
             TextBlock[] texts = [VersionText, PortableText, Copyright];
             double[]? usual = null;   // what the texts go back to, while 98SE is on
             LayoutUpdated += (_, _) =>
             {
-                bool classic = dark.BorderThickness.Left > 0;
+                bool classic = this.TryFindResource("FooterCellLightThickness") is Thickness { Left: > 0 };
                 if (classic == usual is not null) return;
                 double[]? back = usual;
                 usual = classic ? [FooterLink.GetRest(texts[0]), FooterLink.GetRest(texts[1]), FooterLink.GetRest(texts[2])] : null;
