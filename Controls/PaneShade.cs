@@ -422,6 +422,18 @@ namespace KillerPDF.Controls
                 line.BorderThickness = default;
                 line.BorderThickness = sides;
             }
+            InvalidateMeasure();
+        }
+
+        // The inner lines stand on whole pixels. WPF rounds their margins together, or in an older program not at all, and then a row
+        // of the page can show between the two dark lines.
+        protected override Size MeasureOverride(Size constraint)
+        {
+            double display = VisualTreeHelper.GetDpi(this).DpiScaleX, near = 1, far = 1;
+            if (UseLayoutRounding) (near, far) = (Math.Round(display) / display, Math.Ceiling(display - 0.5) / display);
+            foreach (Border line in Children)
+                if (line.Margin.Left > 0) line.Margin = new Thickness(near, near, far, far);
+            return base.MeasureOverride(constraint);
         }
 #endif
     }
