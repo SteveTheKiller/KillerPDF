@@ -74,7 +74,8 @@ namespace KillerPDF.Controls
         private double Snap(double at, double[] edges, double scale)
         {
             foreach (double edge in edges)
-                if (Math.Abs(at - edge) <= Near * scale) return Math.Floor(edge + 0.5) + Math.Round((at - edge) / scale) * _line;
+                // Half a line always goes the same way, so two lines beside each other never land on one row or leave one open.
+                if (Math.Abs(at - edge) <= Near * scale) return Math.Floor(edge + 0.5) + Math.Floor((at - edge) / scale + 0.500001) * _line;
             return Math.Floor(at + 0.5);
         }
 
@@ -97,6 +98,21 @@ namespace KillerPDF.Controls
     }
 
     /// <summary>
+    /// The band the tabs stand in. Off 100% its height isn't a whole number of pixels and its place is, so WPF cut everything off at
+    /// the band's foot, and with it 98SE's white line, which lies over the page's first rows. The sides are cut as before.
+    /// </summary>
+    public sealed class TabStripBand : Border
+    {
+#if NET48 || WINDOWS
+        protected override Geometry? GetLayoutClip(Size layoutSlotSize)
+        {
+            if (base.GetLayoutClip(layoutSlotSize) is not { Bounds: { IsEmpty: false } cut }) return null;
+            return new RectangleGeometry(new Rect(cut.X, cut.Y - 4, cut.Width, cut.Height + 8));
+        }
+#endif
+    }
+
+    /// <summary>
     /// One set of a 98SE tab's lines, or a piece of the line at the tabs' foot. A Border, but off 100% its lines are whole
     /// pixels and stay beside each other (<see cref="RetroGrid"/>).
     /// </summary>
@@ -106,6 +122,8 @@ namespace KillerPDF.Controls
 
         public RetroTabLines()
         {
+            // The strip's own snapping comes down to its lines. It would move a line that already stands on whole pixels up by a part of one.
+            SnapsToDevicePixels = false;
             // The tab can move without this being laid out again (the app size, the window).
             Loaded += (_, _) => { LayoutUpdated -= OnLayoutUpdated; LayoutUpdated += OnLayoutUpdated; OnLayoutUpdated(null, EventArgs.Empty); };
             Unloaded += (_, _) => LayoutUpdated -= OnLayoutUpdated;

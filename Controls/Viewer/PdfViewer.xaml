@@ -28,7 +28,7 @@
             <Rectangle x:Name="BarSealLine" Height="1" Visibility="Collapsed" SnapsToDevicePixels="True"
                        Fill="{DynamicResource PaneBorderBrush}"/>
         </Canvas>
-        <Border Grid.Row="0" x:Name="TabStripBorder" Panel.ZIndex="10"
+        <local:TabStripBand Grid.Row="0" x:Name="TabStripBorder" Panel.ZIndex="10"
                 Height="{DynamicResource TabBandHeight}"
                 Background="Transparent" Visibility="Collapsed"
                 SizeChanged="TabStripBorder_SizeChanged"
@@ -557,7 +557,7 @@
                     </ScrollViewer>
                 </DockPanel>
             </Grid>
-        </Border>
+        </local:TabStripBand>
 
         <!-- ── This pane's card ───────────────────────────────────────────────────────────
              Row 1. The -1 top margin tucks the card's top border up into the strip band so the

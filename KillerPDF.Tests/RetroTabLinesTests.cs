@@ -42,6 +42,38 @@ public sealed class RetroTabLinesTests
         }
     });
 
+    // The strip snaps what it holds to pixels (SnapsToDevicePixels). Done again to lines that already stand on whole pixels,
+    // that pushed the white line under the closed tabs up into the gray one.
+    [Theory]
+    [InlineData(0.98)]
+    [InlineData(1.04)]
+    [InlineData(1.1)]
+    [InlineData(1.6)]
+    [InlineData(1.8)]
+    public void TheWhiteLineUnderTheClosedTabsIsWholeInAStripThatSnaps(double scale) => OnSta(() =>
+    {
+        for (double at = 0; at < 1; at += 0.15)
+        {
+            var (picture, wide) = Draw(scale, at, snaps: true);
+            var runs = Runs(y => picture[y * wide + (int)(140 * scale)], picture.Length / wide);
+            Assert.True(runs.Count >= 3 && runs[0].Item1 == Strip && runs[1] == (Gray, 1) && runs[2] == (Colors.White, 1), $"{scale} and {at}: " + string.Join(" ", runs.Select(r => $"{r.Item1}x{r.Item2}")));
+        }
+    });
+
+    // The band's own height is no whole number of pixels here, so WPF gives it less than it asked for and cuts it there.
+    [Theory]
+    [InlineData(1.04)]
+    [InlineData(1.8)]
+    public void TheTabBandDoesNotCutTheLineUnderIt(double scale) => OnSta(() =>
+    {
+        var band = new TabStripBand { Height = 28, VerticalAlignment = VerticalAlignment.Top, LayoutTransform = new ScaleTransform(scale, scale), Child = new Grid() };
+        var root = new Grid { UseLayoutRounding = true, Children = { band }, RowDefinitions = { new RowDefinition { Height = new GridLength(Math.Floor(28 * scale)) }, new RowDefinition() } };
+        root.Measure(new Size(300, 100));
+        root.Arrange(new Rect(0, 0, 300, 100));
+        Geometry? cut = System.Windows.Controls.Primitives.LayoutInformation.GetLayoutClip(band);
+        Assert.True(cut == null || cut.Bounds.Bottom >= 30, $"cut at {cut?.Bounds}");
+    });
+
     // The page draws its two edge lines where they fall, between two pixels at an uneven app size. The open tab leaves nothing of them under itself.
     [Theory]
     [InlineData(0.98)]
@@ -89,7 +121,7 @@ public sealed class RetroTabLinesTests
         return runs;
     }
 
-    private static (Color[] Picture, int Wide) Draw(double scale, double at, bool open = false, bool breaks = false, bool gone = false)
+    private static (Color[] Picture, int Wide) Draw(double scale, double at, bool open = false, bool breaks = false, bool gone = false, bool snaps = false)
     {
         var card = new Border { Margin = new Thickness(10, 39, 10, 0), Height = 30 };
         if (open)
@@ -117,6 +149,7 @@ public sealed class RetroTabLinesTests
         if (open) gray.Visibility = white.Visibility = Visibility.Collapsed;
         var inside = new Grid { Width = 160, Height = open ? 69 : 41, Margin = new Thickness(at / scale, at / scale, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
             Children = { card, gray, white, tab } };
+        inside.SnapsToDevicePixels = snaps;
         inside.Resources["RetroTabJoinVisibility"] = Visibility.Visible;
         var root = new Border { Background = new SolidColorBrush(Strip), Child = new Grid { LayoutTransform = new ScaleTransform(scale, scale), Children = { inside } } };
         var parameters = new HwndSourceParameters("RetroTabLines", 300, 80) { ParentWindow = new IntPtr(-3), WindowStyle = 0 };   // a message window, which is never on screen
