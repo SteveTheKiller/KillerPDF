@@ -424,9 +424,10 @@ namespace KillerPDF.Controls
             }
             InvalidateMeasure();
         }
+#endif
 
-        // The inner lines stand on whole pixels. WPF rounds their margins together, or in an older program not at all, and then a row
-        // of the page can show between the two dark lines.
+        // The inner lines stand on whole pixels, the same ones on Windows and Linux, which round a margin each in their own way. WPF
+        // rounds the two together, or in an older program not at all, and then a row of the page can show between the two dark lines.
         protected override Size MeasureOverride(Size constraint)
         {
             double display = VisualTreeHelper.GetDpi(this).DpiScaleX, near = 1, far = 1;
@@ -435,7 +436,6 @@ namespace KillerPDF.Controls
                 if (line.Margin.Left > 0) line.Margin = new Thickness(near, near, far, far);
             return base.MeasureOverride(constraint);
         }
-#endif
     }
 
     /// <summary>A tab whose page's shadow runs around it. Says where its face is, or null while it is closed.</summary>
