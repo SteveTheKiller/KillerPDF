@@ -56,7 +56,7 @@ namespace KillerPDF.Screens.Tests
             Assert.Equal([OcrCatalog.LanguageDataUrl("deu", highQuality: false)], phone.Host.Downloaded);
             Assert.True(OcrLanguages.Has(phone.Host, "deu"));
             Assert.Contains("deu", OcrLanguages.Chosen(phone.App.Kit.W));
-            Assert.Equal(phone.App.Kit.W["Phone_Chosen"], Avalonia.Automation.AutomationProperties.GetItemStatus(phone.Find(OcrLanguages.NameOf("deu"))));
+            phone.Find(OcrLanguages.NameOf("deu") + ", " + phone.App.Kit.W["Phone_Chosen"]);
         });
 
         [Fact]
