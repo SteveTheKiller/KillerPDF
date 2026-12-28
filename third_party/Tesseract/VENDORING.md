@@ -19,7 +19,10 @@ instead.
 
 Both builds share `-G Ninja -DCMAKE_TOOLCHAIN_FILE=<ndk>/build/cmake/android.toolchain.cmake
 -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release
--DCMAKE_POSITION_INDEPENDENT_CODE=ON`.
+-DCMAKE_POSITION_INDEPENDENT_CODE=ON "-DCMAKE_C_FLAGS=-ffile-prefix-map=<work>=."
+"-DCMAKE_CXX_FLAGS=-ffile-prefix-map=<work>=."`. `<work>` is the full path, with forward slashes, of
+the folder that holds the sources and the build folders. Without the last two options, Tesseract's
+error messages name the folder it was built in, 72 times in each library.
 
 Leptonica is built as a static library without any picture formats, since pages reach Tesseract as
 raw gray pixels: `-DBUILD_SHARED_LIBS=OFF -DBUILD_PROG=OFF -DSW_BUILD=OFF -DENABLE_ZLIB=OFF
@@ -47,8 +50,13 @@ is aligned to `0x4000`). All twenty C functions the binding imports are exported
 
 | File | ABI | Size | Library SHA-256 |
 |---|---|---|---|
-| `android-arm64/libtesseract.so` | `arm64-v8a` | 5,468,768 | `CE20E3A604CA5D2B4AF02BF68BD188F313E0C1DF877B06FE0D5E53411FA3DCA0` |
-| `android-x64/libtesseract.so` | `x86_64` | 5,675,928 | `86DFC0CEE05843963138AEE21A08435AA6166918469F2A545DA8B2CFE0650D65` |
+| `android-arm64/libtesseract.so` | `arm64-v8a` | 5,465,952 | `115EF787B7A26923E51D8EC4B1EF8A82EAE2C7004A2E0A570564BEC60635432F` |
+| `android-x64/libtesseract.so` | `x86_64` | 5,673,112 | `D0E60A7D33904D6772884745DCC8EBCD02AC0086A706C2ECB624A42509084192` |
+
+Versions 2.0.0 and 2.0.1 had the same libraries built without the `-ffile-prefix-map` options. Built
+that way again, they came out the same except for the build ID, 20 bytes. With the options the
+exported symbols, sections and alignment are the same, and both libraries read seven sample pages to
+the same text, confidence and word boxes. Two different work folders gave the same files.
 
 ## Linux
 
