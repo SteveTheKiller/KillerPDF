@@ -90,12 +90,28 @@ public sealed class TabMotionTests
     {
         PdfViewer.DocumentSession open = viewer.ActiveSessionExt!;
         viewer.CloseTabExt(open);
-        Wait(30);
-        viewer.SwitchToTabExt(open);
+        Assert.Contains(open, viewer.SessionsRef);
+        viewer.SwitchToTabExt(open);   // at once: on a slow run a wait here outlasts the fade
         Wait(700);
         Assert.Contains(open, viewer.SessionsRef);
         Assert.Equal(1, Tab(viewer, open).Opacity);
         Assert.True(Tab(viewer, open).IsHitTestVisible);
+    });
+
+    // What was changed in it meanwhile was never asked about.
+    [Fact]
+    public void ATabSomebodyGoesBackToAndLeavesAgainStays() => With(3, (window, viewer) =>
+    {
+        PdfViewer.DocumentSession open = viewer.ActiveSessionExt!;
+        viewer.CloseTabExt(open);
+        viewer.SwitchToTabExt(open);
+        viewer.SwitchToTabExt(viewer.SessionsRef.First());
+        Assert.NotSame(open, viewer.ActiveSessionExt);
+        Wait(700);
+        Assert.Contains(open, viewer.SessionsRef);
+        viewer.CloseTabExt(open);
+        Wait(700);
+        Assert.DoesNotContain(open, viewer.SessionsRef);
     });
 
     [Fact]

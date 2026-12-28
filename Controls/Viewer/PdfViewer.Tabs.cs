@@ -1003,6 +1003,8 @@ namespace KillerPDF.Controls
         {
             bool changed = !ReferenceEquals(_active, s);
             _active = s;
+            // A tab that is opened again while it fades out isn't closing any more. Closing it once more asks once more.
+            if (s != null) _leaving.Remove(s);
             foreach (var t in _sessions) t.IsActive = ReferenceEquals(t, s);
             if (changed) ActiveSessionChanged?.Invoke();
         }
