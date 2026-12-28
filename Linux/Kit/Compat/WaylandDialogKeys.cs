@@ -70,24 +70,33 @@ internal static class WaylandDialogKeys
 
     private static void Tell(PropertyInfo? what, Avalonia.Controls.Window window) { if (window.PlatformImpl is { } shown) (what!.GetValue(shown) as Action)?.Invoke(); }
 
-    /// <summary>Where a dialog is in the window it blocks. A mouse that crosses from one to the other is at the same spot in both.</summary>
+    /// <summary>Where a dialog is in the window it blocks. A mouse that crosses from one to the other is at nearly the same spot in both: a fast
+    /// one is a step further on by then, so its last step tells how far to trust what it says.</summary>
     internal sealed class Offset
     {
         private const long Crossing = 100;   // milliseconds; after more the mouse was somewhere else in between
-        private (Avalonia.Point At, long Time)? _dialog, _window;
+        private const double Calm = 2, Unknown = 50;   // pixels
+        private (Avalonia.Point At, long Time, double Step)? _dialog, _window;
+        private (Avalonia.Vector By, double Off)? _value;
 
-        public Avalonia.Vector? Value { get; private set; }
+        /// <summary>What the mouse told, or the guess where it says nothing better.</summary>
+        public Avalonia.Vector Or(Avalonia.Vector guess) => _value is { } known && (known.By - guess).Length > known.Off ? known.By : guess;
 
-        public void Dialog(Avalonia.Point at, long time)
+        public void Dialog(Avalonia.Point at, long time) =>
+            (_dialog, _window) = (Next(_dialog, _window, at, time, crossed => crossed - at), null);
+
+        public void Window(Avalonia.Point at, long time) =>
+            (_dialog, _window) = (null, Next(_window, _dialog, at, time, crossed => at - crossed));
+
+        private (Avalonia.Point, long, double) Next((Avalonia.Point At, long Time, double Step)? here, (Avalonia.Point At, long Time, double Step)? there,
+            Avalonia.Point at, long time, Func<Avalonia.Point, Avalonia.Vector> by)
         {
-            if (_window is { } last && time - last.Time <= Crossing) Value = last.At - at;
-            (_dialog, _window) = ((at, time), null);
-        }
-
-        public void Window(Avalonia.Point at, long time)
-        {
-            if (_dialog is { } last && time - last.Time <= Crossing) Value = at - last.At;
-            (_dialog, _window) = (null, (at, time));
+            if (here is { } before) return (at, time, ((Avalonia.Vector)(at - before.At)).Length);
+            if (there is not { } last || time - last.Time > Crossing) return (at, time, Unknown);
+            // A flick may still gain speed, so it's off by up to two steps. Where it can't tell more than is known already, it changes nothing.
+            var found = (By: by(last.At), Off: Math.Max(Calm, 2 * last.Step));
+            if (_value is not { } known || found.Off < known.Off || (found.By - known.By).Length > found.Off + known.Off) _value = found;
+            return (at, time, last.Step);
         }
     }
 
@@ -192,13 +201,14 @@ internal static class WaylandDialogKeys
 
         private void StartOver(object? sender, EventArgs e) { if (Composer(_window) is { } composer) Reset!.Invoke(composer, null); }
 
-        // Where the list of characters opens: by the place the mouse gave away, or, before it crossed from one window to the other, by the
-        // place GNOME gives a dialog, in the middle and a third of the way down.
+        // Where the list of characters opens: by the place the mouse gave away, or, until that is known to be another one, by the place GNOME
+        // gives a dialog, in the middle and a third of the way down.
         private void Place(object? sender, EventArgs e)
         {
             if (_box is not { TextViewVisual: { } text } || _instead is not { } dialog || Composer(_window) is not { } composer
                 || Avalonia.VisualExtensions.TransformToVisual(text, dialog) is not { } to) return;
-            var by = _seen == dialog && _offset.Value is { } known ? known : new Avalonia.Vector((_window.Bounds.Width - dialog.Bounds.Width) / 2, (_window.Bounds.Height - dialog.Bounds.Height) / 3);
+            var by = new Avalonia.Vector((_window.Bounds.Width - dialog.Bounds.Width) / 2, (_window.Bounds.Height - dialog.Bounds.Height) / 3);
+            if (_seen == dialog) by = _offset.Or(by);
             SetPlace!.Invoke(composer, [_box.CursorRectangle.TransformToAABB(to).Translate(by)]);
         }
     }
