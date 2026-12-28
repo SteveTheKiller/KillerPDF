@@ -261,6 +261,14 @@ namespace KillerPDF.Screens
             return row;
         }
 
+        // The answer that deletes is at the end of the card and Cancel at its start, so a thumb can't hit the wrong one.
+        private static Grid Apart(Tap cancel, Tap delete)
+        {
+            (cancel.HorizontalAlignment, delete.HorizontalAlignment) = (HorizontalAlignment.Left, HorizontalAlignment.Right);
+            Grid.SetColumn(delete, 1);
+            return new Grid { ColumnDefinitions = new("Auto,*"), ColumnSpacing = 24, Margin = new(0, 14, 0, 0), Children = { cancel, delete } };
+        }
+
         internal static Tap Cancel(AppView app, Action action) => app.Kit.Act("x", app.Kit.W["Btn_Cancel"], action, "MutedTextBrush");
 
         /// <summary>A question with answers of its own. Back means none of them.</summary>
@@ -272,16 +280,16 @@ namespace KillerPDF.Screens
             app.Show(dialog);
         }
 
-        /// <summary>A yes or no question. The other button and Back both mean no.</summary>
+        /// <summary>A yes or no question. The other button and Back both mean no. A yes with the trash can deletes, and is red.</summary>
         internal static Task<bool> Ask(AppView app, string title, string? body, string icon, string yes)
         {
             var done = new TaskCompletionSource<bool>();
             var content = Head(app.Kit, title, body);
             var dialog = new Dialog(app, content);
             bool answer = false;
-            content.Children.Add(Answers(
-                Cancel(app, () => app.Close(dialog)),
-                app.Kit.Act(icon, yes, () => { answer = true; app.Close(dialog); })));
+            void Yes() { answer = true; app.Close(dialog); }
+            var cancel = Cancel(app, () => app.Close(dialog));
+            content.Children.Add(icon == "trash" ? Apart(cancel, app.Kit.Danger(icon, yes, Yes)) : Answers(cancel, app.Kit.Act(icon, yes, Yes)));
             app.Show(dialog, () => done.TrySetResult(answer));
             return done.Task;
         }

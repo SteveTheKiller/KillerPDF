@@ -213,7 +213,7 @@ namespace KillerPDF.Screens
 
         private async void Remove(TextStampKind kind)
         {
-            if (!await Dialogs.Ask(App, W["Ctx_BmDelete"], kind.Name, "trash", W["Btn_OK"])) return;
+            if (!await Dialogs.Ask(App, W["Ctx_BmDelete"], kind.Name, "trash", W["Ctx_BmDelete"])) return;
             var book = _store.Read();
             book.Templates.RemoveAll(t => t.Id == kind.Id);
             try { _store.Save(book); }
@@ -501,7 +501,7 @@ namespace KillerPDF.Screens
 
         private async void Remove()
         {
-            if (!await Dialogs.Ask(App, W["Ctx_BmDelete"], _was, "trash", W["Btn_OK"])) return;
+            if (!await Dialogs.Ask(App, W["Ctx_BmDelete"], _was, "trash", W["Ctx_BmDelete"])) return;
             var store = new TextStampStore(App.Host);
             var book = store.Read();
             book.Variables.RemoveAll(v => v.Name == _was);

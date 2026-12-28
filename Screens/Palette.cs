@@ -73,6 +73,16 @@ namespace KillerPDF.Screens
 
         internal Color FillColor => Color(HasInk ? "AccentFillBrush" : "PrimaryBrush");
 
+        /// <summary>The red words are in, on a pane.</summary>
+        internal Color DangerWords => _brushes.ContainsKey("DangerRed") ? Color("DangerRed") : Avalonia.Media.Color.FromRgb(0xE0, 0x44, 0x44);
+
+        /// <summary>The red of the button that deletes, with white on it, as in the Windows app (DangerButton in Controls/MarkerStroke.cs).
+        /// A theme whose red is a pale one for words has another red for that. Null in 98SE, where only the words are red.</summary>
+        internal Color? DangerFill => Theme == "98SE" ? null
+            : _brushes.ContainsKey("DangerFillBrush") ? Color("DangerFillBrush")
+            : _brushes.ContainsKey("DangerRed") && Contrast(Colors.White, Color("DangerRed")) >= 4.5 ? Color("DangerRed")
+            : Avalonia.Media.Color.FromRgb(0xD9, 0x3A, 0x3A);
+
         internal Color Color(string name) => Brush(name) switch
         {
             ISolidColorBrush solid => solid.Color,

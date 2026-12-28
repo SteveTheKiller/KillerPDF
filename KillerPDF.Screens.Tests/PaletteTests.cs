@@ -46,7 +46,7 @@ namespace KillerPDF.Screens.Tests
                           from accent in Palette.HasAccents(theme) ? Palette.Accents : [Palette.FirstAccent(theme)]
                           let palette = new Palette(theme, accent)
                           from name in names
-                          where !palette.Has(name)
+                          where !palette.Has(name) && (theme == "98SE" || !name.StartsWith("Bevel", StringComparison.Ordinal))   // Windows 98's raised button is only there
                           select $"{theme} {accent}: {name}";
             Assert.Empty(missing);
         }

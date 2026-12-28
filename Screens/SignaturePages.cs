@@ -74,7 +74,7 @@ namespace KillerPDF.Screens
 
         private async void Remove(Signature signature, int kind)
         {
-            if (!await Dialogs.Ask(App, W[kind == 0 ? "Sig_RemoveSignature" : "Sig_RemoveInitials"], null, "trash", W["Btn_OK"])) return;
+            if (!await Dialogs.Ask(App, W[kind == 0 ? "Sig_RemoveSignature" : "Sig_RemoveInitials"], null, "trash", W["Portfolio_Remove"])) return;
             var all = _store.All();
             all.RemoveAll(s => s.Id == signature.Id);
             try { _store.Save(all); }

@@ -87,7 +87,9 @@ namespace KillerPDF.Screens
         // Where text runs from right to left, directions turn around and everything else stays.
         private static readonly HashSet<string> Directions = ["left", "right", "back"];
 
-        internal Control Icon(string name, double size = 20, string color = "TextBrush")
+        internal Control Icon(string name, double size = 20, string color = "TextBrush") => Icon(name, size, P.Flat(color));
+
+        private static Viewbox Icon(string name, double size, IBrush color)
         {
             var icon = new Viewbox
             {
@@ -97,7 +99,7 @@ namespace KillerPDF.Screens
                 {
                     Width = 24,
                     Height = 24,
-                    Children = { new Avalonia.Controls.Shapes.Path { Data = Icons.Get(name), Stroke = P.Flat(color), StrokeThickness = name == "more" ? 2 : 1.6, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round } },
+                    Children = { new Avalonia.Controls.Shapes.Path { Data = Icons.Get(name), Stroke = color,StrokeThickness = name == "more" ? 2 : 1.6, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round } },
                 },
             };
             if (!Directions.Contains(name)) icon.FlowDirection = FlowDirection.LeftToRight;
@@ -132,6 +134,57 @@ namespace KillerPDF.Screens
             var tap = Button(Face(icon, text, 16, color, words), text, action);
             tap.Padding = new(14, 0);
             return tap;
+        }
+
+        /// <summary>The answer that deletes something: a wide button in the red of the Windows app's delete buttons, with its
+        /// word. In 98SE it is the raised gray button there, and only what is on it is red.</summary>
+        internal Tap Danger(string icon, string text, Action action)
+        {
+            var ink = new ImmutableSolidColorBrush(P.DangerFill == null ? P.DangerWords : Colors.White);
+            var said = Text(text, 16);
+            said.Foreground = ink;
+            Grid.SetColumn(said, 1);
+            var face = new Grid
+            {
+                ColumnDefinitions = new("Auto,*"), ColumnSpacing = 10, Margin = new(18, 6),   // long words take a second line
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Children = { Icon(icon, 19, ink), said },
+            };
+            var tap = Button(face, text, action);
+            tap.MinWidth = 140;
+            if (P.DangerFill is { } red)
+                tap.Colors(new ImmutableSolidColorBrush(red), new ImmutableSolidColorBrush(new Color(red.A, (byte)(red.R * 0.6), (byte)(red.G * 0.6), (byte)(red.B * 0.6))));
+            else
+            {
+                tap.Content = Raised(tap, face);
+                tap.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+                tap.VerticalContentAlignment = VerticalAlignment.Stretch;
+                tap.Colors(P["BackgroundBrush"], P["BackgroundBrush"]);
+            }
+            return tap;
+        }
+
+        // Windows 98's button: two lines on each side, light above and on the left, dark below and on the right. Pressed, they
+        // swap and the face moves a step. The light stays on the left where text runs from right to left.
+        private Panel Raised(Tap tap, Control face)
+        {
+            Border Edge(double inset, Thickness sides) => new() { Margin = new(inset), BorderThickness = sides, IsHitTestVisible = false, FlowDirection = FlowDirection.LeftToRight };
+            Thickness light = new(1, 1, 0, 0), dark = new(0, 0, 1, 1);
+            Border[] edges = [Edge(0, light), Edge(0, dark), Edge(1, light), Edge(1, dark)];
+            void Paint()
+            {
+                string[] names = tap.IsPressed
+                    ? ["BevelOuterDarkBrush", "BevelLightBrush", "BevelDarkBrush", "BevelInnerLightBrush"]
+                    : ["BevelLightBrush", "BevelOuterDarkBrush", "BevelInnerLightBrush", "BevelDarkBrush"];
+                for (int i = 0; i < edges.Length; i++) edges[i].BorderBrush = P[names[i]];
+                face.RenderTransform = tap.IsPressed ? new TranslateTransform(1, 1) : null;
+            }
+            Paint();
+            tap.PropertyChanged += (_, change) => { if (change.Property == Avalonia.Controls.Button.IsPressedProperty) Paint(); };
+            var panel = new Panel();
+            panel.Children.AddRange(edges);
+            panel.Children.Add(face);
+            return panel;
         }
 
         internal Tap Primary(string icon, string text, Action action, bool words = false)
@@ -359,7 +412,7 @@ namespace KillerPDF.Screens
                 BorderBrush = P["MenuBorderBrush"],
                 BorderThickness = new(1),
                 CornerRadius = new(Math.Min(9, P.Corner("PanelCornerRadius").TopLeft * 1.5)),
-                BoxShadow = BoxShadows.Parse("0 8 28 0 #B0000000"),
+                BoxShadow = P.Theme == "98SE" ? default : BoxShadows.Parse("0 8 28 0 #B0000000"),   // Windows 98 has none
                 Padding = new(CardPadding),
                 MaxWidth = 420,
             };
