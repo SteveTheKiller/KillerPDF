@@ -70,16 +70,7 @@ namespace KillerPDF.Shell
                        Viewer.TabStripBorderCtl, ViewerB.TabStripBorderCtl })
             {
                 host.LayoutTransform = t;
-                if (scale == 1.0)
-                {
-                    host.ClearValue(TextOptions.TextFormattingModeProperty);
-                    host.ClearValue(TextOptions.TextRenderingModeProperty);
-                }
-                else
-                {
-                    TextOptions.SetTextFormattingMode(host, TextFormattingMode.Ideal);
-                    TextOptions.SetTextRenderingMode(host, TextRenderingMode.Grayscale);
-                }
+                Controls.ScaledDialogFit.SmoothLetters(host, scale);
             }
             SizeTitleBar();
             Viewer.RescaleRestrictionNotice();
