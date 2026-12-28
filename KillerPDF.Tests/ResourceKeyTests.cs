@@ -17,6 +17,9 @@ public sealed class ResourceKeyTests
         new(@"Resources\.Add\(\s*""([A-Za-z0-9_]+)""", RegexOptions.Compiled),
     ];
 
+    // Without an answer the scroll shadows have no mask, which is what the kit's Controls.xaml means by them.
+    private static readonly string[] Optional = ["ScrollTopCueMask", "ScrollBottomCueMask"];
+
     [Fact]
     public void EveryResourceTheAppAsksForIsDefined()
     {
@@ -35,7 +38,7 @@ public sealed class ResourceKeyTests
             foreach (Match m in Used.Matches(text))
                 used.TryAdd(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value, Path.GetRelativePath(root, file));
         }
-        var missing = used.Where(u => !defined.Contains(u.Key)).Select(u => $"{u.Key} ({u.Value})").OrderBy(s => s).ToList();
+        var missing = used.Where(u => !defined.Contains(u.Key) && !Optional.Contains(u.Key)).Select(u => $"{u.Key} ({u.Value})").OrderBy(s => s).ToList();
         Assert.True(missing.Count == 0, "Undefined resource keys: " + string.Join(", ", missing));
     }
 
