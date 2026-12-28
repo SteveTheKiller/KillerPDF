@@ -52,6 +52,50 @@ namespace KillerFamily.Compat
         protected override void OnGotFocus(FocusChangedEventArgs e) { base.OnGotFocus(e); OnGotKeyboardFocus(new(null)); }
         protected override void OnLostFocus(FocusChangedEventArgs e) { base.OnLostFocus(e); OnLostKeyboardFocus(new(null)); }
     }
+
+    public enum ArrowWay { Up, Down, Left, Right }
+    /// <summary>The arrow on 98SE's scroll buttons (ScrollBar.axaml.txt), Marlett's on Windows: 1, 3 and 5 pixels at 100%. It fills the
+    /// button's 16 units and is drawn in whole pixels at any display scale and app size, so it's sharp at all of them.</summary>
+    public sealed class ScrollArrow : DrawnElement
+    {
+        public static readonly StyledProperty<IBrush?> FillProperty = AvaloniaProperty.Register<ScrollArrow, IBrush?>(nameof(Fill));
+        static ScrollArrow() => AffectsRender<ScrollArrow>(FillProperty);
+        public IBrush? Fill { get => GetValue(FillProperty); set => SetValue(FillProperty, value); }
+        public ArrowWay Way { get; set; }
+
+        private (double X, double Y, double Unit) _drawn;
+        public ScrollArrow()
+        {
+            IsHitTestVisible = false;
+            // The bar moves with the window's size without this being laid out again.
+            LayoutUpdated += (_, _) => { if (IsEffectivelyVisible && !At().Equals(_drawn)) InvalidateVisual(); };
+        }
+
+        /// <summary>Where this starts on the screen, in pixels, and how many of them one of its units is.</summary>
+        private (double X, double Y, double Unit) At()
+        {
+            if (TopLevel.GetTopLevel(this) is not { } top || Avalonia.VisualExtensions.TransformToVisual(this, top) is not { } there) return default;
+            double unit = Math.Abs(there.M11) * top.RenderScaling, way = there.M11 < 0 ? -1 : 1;
+            return (Math.Round(there.M31 * top.RenderScaling * way, 3), Math.Round(there.M32 * top.RenderScaling, 3), Math.Round(unit, 5));
+        }
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            _drawn = At();
+            var (x, y, unit) = _drawn;
+            if (!(unit > 0) || Fill == null) return;
+            // Pixels counted from the button's corner: the arrow's middle, its flat side, and how many rows it has.
+            int middle = (int)Math.Floor(7.5 * unit), rows = Math.Max(1, (int)Math.Round(3 * unit));
+            int flat = (int)Math.Round((Way switch { ArrowWay.Left => 9, ArrowWay.Right => 7, _ => 8 }) * unit);
+            double left = Math.Round(x) - x, top = Math.Round(y) - y;
+            for (int row = 0; row < rows; row++)
+            {
+                int half = rows - 1 - row, along = Way is ArrowWay.Up or ArrowWay.Left ? flat - 1 - row : flat + row;
+                var line = Way is ArrowWay.Up or ArrowWay.Down ? new Rect(middle - half, along, 2 * half + 1, 1) : new Rect(along, middle - half, 1, 2 * half + 1);
+                dc.DrawRectangle(Fill, null, new Rect((left + line.X) / unit, (top + line.Y) / unit, line.Width / unit, line.Height / unit));
+            }
+        }
+    }
 }
 namespace System.Windows.Input
 {

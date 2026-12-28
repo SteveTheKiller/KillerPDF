@@ -480,11 +480,15 @@ public class SharedDataGrid : Avalonia.Controls.DataGrid
         };
         Unloaded += (_, _) => KillerPDF.Services.ThemeManager.ThemeChanged -= FitColumns;
     }
-    // The header strip runs on over the scroll bar, in the table's own header look.
+    // The header strip runs on over the scroll bar, in the table's own header look. It shares the bar's column, so it takes no room
+    // for a title it doesn't have: that made the column wider than the bar, which then stood off the table's edge.
     protected override void OnApplyTemplate(Avalonia.Controls.Primitives.TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        if (ColumnHeaderTheme != null && e.NameScope.Find<DataGridColumnHeader>("PART_TopRightCornerHeader") is { } corner) corner.Theme = ColumnHeaderTheme;
+        if (ColumnHeaderTheme == null || e.NameScope.Find<DataGridColumnHeader>("PART_TopRightCornerHeader") is not { } corner) return;
+        corner.Theme = ColumnHeaderTheme;
+        corner.Padding = default;
+        corner.MinWidth = 0;
     }
     /// <summary>How far so many notches of the wheel move a table of this height. WheelNotch.Register sets it; an app that doesn't
     /// call that keeps Avalonia's 50 pixels a notch.</summary>
