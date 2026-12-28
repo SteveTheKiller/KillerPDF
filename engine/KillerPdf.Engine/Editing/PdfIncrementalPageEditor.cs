@@ -1799,7 +1799,7 @@ public sealed class PdfIncrementalPageEditor
         XDocument xmp;
         try
         {
-            xmp = XDocument.Parse(
+            xmp = BoundedXml.Parse(
                 new UTF8Encoding(false, true).GetString(decoded),
                 LoadOptions.PreserveWhitespace);
         }
@@ -19185,7 +19185,7 @@ public sealed class PdfIncrementalPageEditor
                 MaxCharactersInDocument = 32 * 1024 * 1024,
                 XmlResolver = null
             });
-            document = XDocument.Load(
+            document = BoundedXml.Load(
                 reader, LoadOptions.PreserveWhitespace);
         }
         catch (XmlException)

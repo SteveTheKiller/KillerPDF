@@ -107,7 +107,7 @@ public static class PdfXfaDatasets
             (int packetIndex, XDocument document, XElement datasets) =
                 DatasetDocument(info, preserveWhitespace: true);
             using var replacementInput = new MemoryStream(Write(data), writable: false);
-            XDocument replacement = XDocument.Load(replacementInput, LoadOptions.PreserveWhitespace);
+            XDocument replacement = BoundedXml.Load(replacementInput,LoadOptions.PreserveWhitespace);
             datasets.ReplaceWith(new XElement(replacement.Root!));
             return ReplacePacket(info, packetIndex, Serialize(document));
         }
@@ -225,7 +225,7 @@ public static class PdfXfaDatasets
             MaxCharactersInDocument = MaximumCharacters,
             IgnoreComments = false
         });
-        XDocument document = XDocument.Load(reader, preserveWhitespace
+        XDocument document = BoundedXml.Load(reader,preserveWhitespace
             ? LoadOptions.PreserveWhitespace : LoadOptions.None);
         XElement root = document.Root
             ?? throw new InvalidOperationException("The XFA packet has no root element.");

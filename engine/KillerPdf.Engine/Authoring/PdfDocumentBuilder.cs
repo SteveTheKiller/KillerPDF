@@ -5380,11 +5380,9 @@ public sealed partial class PdfDocumentBuilder
             throw new ArgumentException("A rich-text value cannot be empty.", nameof(value));
         try
         {
-            var document = new XmlDocument { XmlResolver = null };
-            document.LoadXml(value);
-            XmlElement? root = document.DocumentElement;
+            System.Xml.Linq.XName? root = BoundedXml.Parse(value).Root?.Name;
             if (root is null || root.LocalName != "body"
-                || root.NamespaceURI != "http://www.w3.org/1999/xhtml")
+                || root.NamespaceName != "http://www.w3.org/1999/xhtml")
                 throw new ArgumentException(
                     "A rich-text value must have an XHTML body root.", nameof(value));
         }

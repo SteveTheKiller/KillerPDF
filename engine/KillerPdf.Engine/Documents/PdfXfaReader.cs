@@ -74,7 +74,7 @@ public static class PdfXfaReader
             MaxCharactersInDocument = 16 * 1024 * 1024,
             IgnoreComments = true
         });
-        XDocument document = XDocument.Load(reader, LoadOptions.None);
+        XDocument document = BoundedXml.Load(reader);
         XElement root = document.Root
             ?? throw new InvalidOperationException("The XFA config packet has no root element.");
         XElement? dynamicRender = root.Descendants().FirstOrDefault(element =>

@@ -130,7 +130,7 @@ public static class PdfUaValidator
                 XmlResolver = null,
                 MaxCharactersInDocument = MaximumDecodedBytes
             }))
-                xmp = XDocument.Load(reader, LoadOptions.None);
+                xmp = BoundedXml.Load(reader);
             string? part = XmpValue(xmp, PdfUa + "part");
             DeclaredPart = int.TryParse(part, out int declared) ? declared : null;
             if (part is null)

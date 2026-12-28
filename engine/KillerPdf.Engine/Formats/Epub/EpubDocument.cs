@@ -285,7 +285,7 @@ public sealed partial class EpubDocument
                 DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 8 * 1024 * 1024,
                 MaxCharactersFromEntities = 1024
             });
-            return XDocument.Load(reader);
+            return BoundedXml.Load(reader, maximumDepth: 128);   // as in the chapters
         }
         catch (XmlException exception)
         {

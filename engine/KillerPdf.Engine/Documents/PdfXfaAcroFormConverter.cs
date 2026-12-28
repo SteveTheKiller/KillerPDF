@@ -174,7 +174,7 @@ public static class PdfXfaAcroFormConverter
             XmlResolver = null,
             MaxCharactersInDocument = 64 * 1024 * 1024
         });
-        XDocument document = XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+        XDocument document = BoundedXml.Load(reader,LoadOptions.PreserveWhitespace);
         XElement root = document.Root
             ?? throw new InvalidOperationException("The combined XDP stream has no root element.");
         XElement[] elements = [.. root.Elements()];

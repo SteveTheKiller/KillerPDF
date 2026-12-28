@@ -49,7 +49,9 @@ internal static class SvgSignatureImporter
             DtdProcessing = DtdProcessing.Prohibit,
             XmlResolver = null
         });
-        XDocument document = XDocument.Load(reader, LoadOptions.None);
+        XDocument document;
+        try { document = KillerPdf.Engine.BoundedXml.Load(reader, maximumDepth: MaxDepth + 1); }
+        catch (XmlException error) { throw new InvalidDataException("The SVG signature cannot be read or is nested too deeply to import.", error); }
         XElement root = document.Root
             ?? throw new InvalidDataException("The SVG document is empty.");
         if (root.Name.LocalName != "svg")

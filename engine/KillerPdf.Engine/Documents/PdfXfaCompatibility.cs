@@ -61,7 +61,7 @@ public static class PdfXfaCompatibility
             MaxCharactersInDocument = 64 * 1024 * 1024,
             IgnoreComments = true
         });
-        XDocument document = XDocument.Load(reader, LoadOptions.None);
+        XDocument document = BoundedXml.Load(reader);
         string[] layouts = [.. document.Descendants().Where(element =>
                 element.Name.LocalName.Equals("subform", StringComparison.OrdinalIgnoreCase))
             .Select(element => element.Attributes().FirstOrDefault(attribute =>

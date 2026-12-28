@@ -79,7 +79,7 @@ internal sealed record PdfXmpDocumentMetadata(
                 XmlResolver = null,
                 MaxCharactersInDocument = MaximumPacketBytes
             });
-            return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+            return BoundedXml.Load(reader,LoadOptions.PreserveWhitespace);
         }
         catch (XmlException error)
         {

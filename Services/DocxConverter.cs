@@ -2,7 +2,6 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
-using System.Xml;
 using System.Xml.Linq;
 using KillerPdf.Engine.Authoring;
 
@@ -1217,9 +1216,7 @@ internal static class OfficePackage
     {
         byte[]? bytes = Bytes(archive, path);
         if (bytes is null) return null;
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
-        using var reader = XmlReader.Create(new MemoryStream(bytes, writable: false), settings);
-        return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+        return KillerPdf.Engine.BoundedXml.Load(new MemoryStream(bytes, writable: false), LoadOptions.PreserveWhitespace);
     }
 
     internal static string Folder(string part)

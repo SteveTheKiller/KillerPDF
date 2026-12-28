@@ -149,7 +149,7 @@ internal static partial class PdfUa2Checks
                 XmlResolver = null,
                 MaxCharactersInDocument = MaximumDecodedBytes
             }))
-                xmp = XDocument.Load(reader, LoadOptions.None);
+                xmp = BoundedXml.Load(reader);
             (string? part, string? partPrefix) = XmpProperty(xmp, PdfUa + "part");
             (string? rev, string? revPrefix) = XmpProperty(xmp, PdfUa + "rev");
             if (part is null)

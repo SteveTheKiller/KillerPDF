@@ -32,7 +32,7 @@ internal static class PdfConformanceInspection
                 XmlResolver = null,
                 MaxCharactersInDocument = 64 * 1024 * 1024
             });
-            XDocument xmp = XDocument.Load(reader, LoadOptions.None);
+            XDocument xmp = BoundedXml.Load(reader);
             string? pdfAPart = Value(xmp, PdfA + "part");
             string? pdfUaPart = Value(xmp, PdfUa + "part");
             string? pdfXVersion = Value(xmp, PdfX + "GTS_PDFXVersion");

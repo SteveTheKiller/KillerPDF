@@ -404,6 +404,7 @@
     <Compile Include="..\Services\ScriptShaper.cs" Link="Services\ScriptShaper.cs" />
     <Compile Include="..\Services\OfficeFlowLayout.cs" Link="Services\OfficeFlowLayout.cs" />
     <Compile Include="..\Services\DocxConverter.cs" Link="Services\DocxConverter.cs" />
+    <Compile Include="..\engine\KillerPdf.Engine\BoundedXml.cs" Link="Services\BoundedXml.cs" />
     <Compile Include="..\Services\XlsxConverter.cs" Link="Services\XlsxConverter.cs" />
     <Compile Include="..\Services\OfficeConversion.cs" Link="Services\OfficeConversion.cs" />
     <Compile Include="..\Services\PreviewHandlerRegistration.cs" Link="Services\PreviewHandlerRegistration.cs" />

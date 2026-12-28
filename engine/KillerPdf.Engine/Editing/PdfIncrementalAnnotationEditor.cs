@@ -851,7 +851,7 @@ public sealed class PdfIncrementalAnnotationEditor
         XDocument xmp;
         try
         {
-            xmp = XDocument.Parse(
+            xmp = BoundedXml.Parse(
                 new UTF8Encoding(false, true).GetString(decoded),
                 LoadOptions.PreserveWhitespace);
         }

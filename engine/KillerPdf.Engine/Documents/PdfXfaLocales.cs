@@ -23,7 +23,7 @@ public static class PdfXfaLocales
             MaxCharactersInDocument = MaximumCharacters,
             IgnoreComments = true
         });
-        XDocument document = XDocument.Load(reader, LoadOptions.None);
+        XDocument document = BoundedXml.Load(reader);
         XElement root = document.Root
             ?? throw new InvalidOperationException("The XFA localeSet packet has no root element.");
         if (!root.Name.LocalName.Equals("localeSet", StringComparison.OrdinalIgnoreCase))

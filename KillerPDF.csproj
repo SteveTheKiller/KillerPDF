@@ -64,6 +64,8 @@
     <Compile Remove="Linux\**" />
     <Compile Remove="PreviewHandler\**" />
     <Compile Remove="validation\**" />
+    <!-- The depth limit for XML from a file. The engine keeps it internal, so the app compiles the same file. -->
+    <Compile Include="engine\KillerPdf.Engine\BoundedXml.cs" Link="Services\BoundedXml.cs" />
     <!-- The update handoff arguments are parsed by the launcher and produced by the app. -->
     <Compile Include="Packaging\KillerLauncher\UpdateRelaunchArguments.cs" Link="Services\UpdateRelaunchArguments.cs" />
     <EmbeddedResource Remove="engine\**" />

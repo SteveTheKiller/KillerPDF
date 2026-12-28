@@ -59,7 +59,7 @@ public static class PdfXfaImages
             MaxCharactersInDocument = 96 * 1024 * 1024,
             IgnoreComments = true
         });
-        XDocument document = XDocument.Load(reader, LoadOptions.None);
+        XDocument document = BoundedXml.Load(reader);
         return document.Root is null
             ? throw new InvalidOperationException("The XFA template packet has no root element.")
             : document;

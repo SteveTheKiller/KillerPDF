@@ -23,7 +23,7 @@ public static class PdfXfdfFormData
             MaxCharactersInDocument = MaximumCharacters,
             IgnoreComments = true
         });
-        XDocument document = XDocument.Load(reader, LoadOptions.None);
+        XDocument document = BoundedXml.Load(reader);
         XElement root = document.Root ?? throw new InvalidOperationException("The XFDF document has no root element.");
         if (root.Name.LocalName != "xfdf" || root.Name.NamespaceName != NamespaceName)
             throw new InvalidOperationException("The document is not an XFDF document.");
