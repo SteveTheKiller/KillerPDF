@@ -71,7 +71,7 @@ public sealed class WindowsPdfDisplayColorModeTests
     public void ADefaultProfileQueryThatFindsNoAssociationIsNoProfile()
     {
         // ColorProfileGetDisplayDefault reports a display without an association as
-        // HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND), 0x80070002 (observed on SN01).
+        // HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND), 0x80070002 (observed on a test machine).
         var result = WindowsPdfDisplayDiscovery.DefaultProfileResult(0, unchecked((int)0x80070002), null);
         Assert.Equal(PdfDisplayProfileStatus.NoProfile, result.Status);
         Assert.Null(result.FailureOperation);

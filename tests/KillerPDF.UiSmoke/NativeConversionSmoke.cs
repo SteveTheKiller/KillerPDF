@@ -140,8 +140,8 @@ internal static class NativeConversionSmoke
         try
         {
             // Admission precedes every visible operation and every input operation, including cleanup.
-            if (!new[] { "SN01", "SN02" }.Contains(Environment.MachineName, StringComparer.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Native conversion acceptance requires an exclusively owned SN01 or SN02.");
+            if (!TestMachine.IsMarked)
+                throw new InvalidOperationException("Native conversion acceptance requires a computer marked for tests.");
             admitted = true;
             if (app is null) throw new InvalidOperationException("Isolated WPF application absent.");
             if (File.Exists(native) || File.Exists(control) || File.Exists(output)) throw new InvalidOperationException("Use a fresh owned fixture folder.");

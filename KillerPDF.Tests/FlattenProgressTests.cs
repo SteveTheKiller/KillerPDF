@@ -6,7 +6,7 @@ using Xunit;
 
 namespace KillerPDF.Tests;
 
-// SN01 D12: Save Flattened on a 1,200-page file showed nothing for seconds, sat at page 0 while the
+// Save Flattened on a 1,200-page file showed nothing for seconds, sat at page 0 while the
 // whole file was read ahead of the first page, and took most of a minute to cancel. The flatten says
 // where it is before it reads anything, reads each page as it goes, and stops at a cancel.
 public sealed class FlattenProgressTests : IDisposable

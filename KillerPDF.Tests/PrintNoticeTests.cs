@@ -6,7 +6,7 @@ using Xunit;
 
 namespace KillerPDF.Tests;
 
-// SN01 M2: a wrong owner password at the print gate says it was wrong, on a file that forbids printing
+// A wrong owner password at the print gate says it was wrong, on a file that forbids printing
 // as on one that allows only low quality printing.
 public sealed class PrintNoticeTests : IDisposable
 {

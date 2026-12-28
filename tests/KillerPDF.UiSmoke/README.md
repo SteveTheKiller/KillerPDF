@@ -47,7 +47,8 @@ development uses the KillerPDF engine renderer. This tooling preserves that arch
 
 After building the app and this test project, run
 `--verify-native-reading APP_DLL APP_XAML OUTPUT_DIRECTORY --session-isolation`
-only on an exclusively owned SN01 or SN02 with an unlocked interactive desktop.
+only on a computer marked for tests with the file `%ProgramData%\killer-test-machine`,
+used by nothing else meanwhile, with an unlocked interactive desktop.
 Use a fresh evidence directory. The case opens an owned blank PDF through the public
 window entry, then an owned bitonal DjVu, and selects Single view. It waits for stable
 visible bounds and fully opaque ancestors before capturing the actual owned page region.
@@ -420,7 +421,7 @@ UI Automation, a guarded native click and native Space respectively. Each checks
 one close callback, the localized name and preservation of explicit caller margins
 in Dark and 98SE. Native variants require observed input at the owned target and
 released input afterward. Use the existing six-argument page-navigation invocation
-with `--session-isolation`, a fresh output directory and an owned SN01/SN02 session.
+with `--session-isolation`, a fresh output directory and a computer marked for tests.
 
 `--verify-page-navigation-dialog-buttons-theme` uses the same invocation to compare
 existing secondary and accent button renders with independent fresh classic
@@ -458,8 +459,8 @@ unchanged source bytes, and uses a fresh process and evidence directory.
 
 Build the app and this tool first. Use an owned, unlocked lab VM for every case
 below, a fresh output directory, and no other running test window. The signature
-keyboard case requires SN01 or SN02; the current Japanese clipboard case requires
-SN01. Pass arguments in this order:
+keyboard case and the Japanese clipboard case require a computer marked for tests.
+Pass arguments in this order:
 
 ```text
 KillerPDF.UiSmoke.exe MODE APP_DLL APP_XAML FRESH_OUTPUT --startup-smoke
@@ -544,7 +545,7 @@ return when widened. Both modes use only task-owned settings and synthetic files
 owned UI VM.
 
 `--verify-native-outlines APP_DLL APP_XAML OUTPUT --session-isolation` runs only on
-an exclusively owned SN01 or SN02. It checks an editable PDF outline control and a
+a computer marked for tests. It checks an editable PDF outline control and a
 two-chapter EPUB through public open, sidebar and selection providers. Owned screen
 captures verify chapter navigation, expansion and PDF/native document switching.
 The result distinguishes product failures from setup failures and records candidate
@@ -573,7 +574,7 @@ window reopening one editable multiline box. Both preserve the source and close
 owned windows. Search uses the public saved-file service; search UI is not covered.
 
 `--verify-native-font-weight APP_DLL APP_XAML OUTPUT --session-isolation` runs on
-an exclusively owned SN01 or SN02. It opens an EPUB with inherited Courier New bold
+a computer marked for tests. It opens an EPUB with inherited Courier New bold
 and an explicit normal span, checks native text placement and navigation, cancels
 conversion once, then saves through the actual paper and file controls. Independent
 PDF reading checks exact text, distinct bold/regular embedded faces, advances, known
@@ -582,7 +583,7 @@ the original. Monospaced native geometry alone does not certify bold screen ink;
 rendered appearance and the remaining typography matrix require separate checks.
 
 `--verify-proof-reopen APP_DLL APP_XAML OUTPUT --session-isolation` extends the
-Color Management workflow on an exclusively owned SN01 or SN02. It applies distinct
+Color Management workflow on a computer marked for tests. It applies distinct
 requested settings through the panel, checks them after reopening the panel, closes
 the PDF with Ctrl+W and reopens its unchanged source into a new logical owner. The
 public document session must restore the requested settings without rewriting the

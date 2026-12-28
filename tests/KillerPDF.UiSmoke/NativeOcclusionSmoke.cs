@@ -22,7 +22,7 @@ internal static class NativeOcclusionSmoke
 {
     internal static int Run(Window owner, string appPath, string folder)
     {
-        if (Environment.MachineName is not ("SN01" or "SN02"))
+        if (!TestMachine.IsMarked)
             throw new InvalidOperationException("Native occlusion acceptance requires an owned VM.");
         if (NativePresenterGate.Disabled(owner)) return NativePresenterGate.Skip(owner, folder, "verify-native-occlusion");
         Directory.CreateDirectory(folder);

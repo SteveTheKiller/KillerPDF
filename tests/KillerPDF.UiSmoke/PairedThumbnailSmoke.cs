@@ -20,8 +20,8 @@ internal static class PairedThumbnailSmoke
     internal static int Run(Window owner, string appPath, string appXaml, string folder)
     {
         // This guard precedes activation, opening documents, or injecting input.
-        if (!new[] { "SN01", "SN02" }.Contains(Environment.MachineName, StringComparer.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Paired thumbnail acceptance requires an owned SN01 or SN02 UI VM.");
+        if (!TestMachine.IsMarked)
+            throw new InvalidOperationException("Paired thumbnail acceptance requires a computer marked for tests.");
         Application app = Application.Current ?? throw new InvalidOperationException("Isolated application absent.");
         nint root = new WindowInteropHelper(owner).Handle;
         string stage = "fixture";

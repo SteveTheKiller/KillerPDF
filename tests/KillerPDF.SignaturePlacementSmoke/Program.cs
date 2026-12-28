@@ -32,8 +32,8 @@ internal static class Program
         try
         {
             bool native = args.Contains("--native-drag") || args.Contains("--native-click");
-            if (native && !new[] { "SN01", "SN02" }.Contains(Environment.MachineName))
-                throw new InvalidOperationException("Native signature acceptance requires an owned lab VM.");
+            if (native && !TestMachine.IsMarked)
+                throw new InvalidOperationException("Native signature acceptance requires a computer marked for tests.");
             string appPath = Path.GetFullPath(args[0]);
             AssemblyLoadContext.Default.Resolving += (_, name) => {
                 string path = Path.Combine(Path.GetDirectoryName(appPath)!, name.Name + ".dll");

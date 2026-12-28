@@ -180,7 +180,7 @@ public sealed class FileAssociationRegistryTests : IDisposable
     }
 
     // An elevated caller never reads per-user COM classes, so a per-user DelegateExecute verb fails there with
-    // "Class not registered" and nothing opens (checked on SN02). A per-user copy keeps the plain command line,
+    // "Class not registered" and nothing opens (checked on a test machine). A per-user copy keeps the plain command line,
     // and registering one clears a handler an earlier registration left behind.
     [Theory]
     [InlineData(@"Software\Classes\KillerPDF.pdf")]

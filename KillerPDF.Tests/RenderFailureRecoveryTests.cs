@@ -357,7 +357,7 @@ namespace KillerPDF.Tests
             Assert.Null(waiting.Take(document.RecoveredPath));
         }
 
-        // SN01 M4: with the recovered file the only tab, the open tabs list empties, and the restore
+        // With the recovered file the only tab, the open tabs list empties, and the restore
         // falls back to the last file, which reopened a clean tab of it beside the recovered one. The
         // last file and the remembered active tab let go of a recovered original too.
         [Fact]

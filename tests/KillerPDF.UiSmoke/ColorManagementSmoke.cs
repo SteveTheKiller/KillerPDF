@@ -23,7 +23,7 @@ internal static class ColorManagementSmoke
     internal static int Run(Window owner, string appPath, string folder, bool documentReopen = false, bool replacementReview = false,
         bool storageFailure = false, bool comparisonIsolation = false, bool nativeEpub = false, bool nativeDjvu = false)
     {
-        if (Environment.MachineName is not ("SN01" or "SN02")) throw new InvalidOperationException("Color controls require an owned VM.");
+        if (!TestMachine.IsMarked) throw new InvalidOperationException("Color controls require a computer marked for tests.");
         string engineHash = SelectedAssemblyIdentity.HashLoaded(typeof(PdfDocument).Assembly, appPath);
         string codecPath = Path.Combine(Path.GetDirectoryName(appPath)!, "openjp2.dll");
         string codecHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(codecPath)));

@@ -19,7 +19,7 @@ internal static class ProofRefinementSmoke
 {
     internal static int Run(Window owner, string appPath, string folder, bool nativePresenter = false)
     {
-        if (Environment.MachineName is not ("SN01" or "SN02"))
+        if (!TestMachine.IsMarked)
             throw new InvalidOperationException("Proof refinement requires an owned VM.");
         if (nativePresenter && NativePresenterGate.Disabled(owner)) return NativePresenterGate.Skip(owner, folder, "verify-proof-presenter-refinement");
         Directory.CreateDirectory(folder);

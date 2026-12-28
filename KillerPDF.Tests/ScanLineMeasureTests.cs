@@ -92,7 +92,7 @@ public sealed class ScanLineMeasureTests
         finally { File.Delete(path); }
     }
 
-    // SN01 D11: replacing "within" on the scan left the old word's bottom row of ink as a dotted line,
+    // Replacing "within" on the scan left the old word's bottom row of ink as a dotted line,
     // because the cover followed the recognizer's box, which stops above the ink. The cover reaches
     // every dark pixel of the word it replaces.
     // The cover's margin is a few canvas units, so the zoom decides how much of a short box it makes up.

@@ -47,7 +47,7 @@ The 38 stress inputs are encrypted PDFs that 1.9.2 refuses up front with "batch 
 
 ## Method and limits
 
-The run used SHREDDER after its processor upgrade: AMD Ryzen 7 5700X (8 cores, 16 threads), 31.9 GiB RAM, Windows 11 Pro build 26300 and .NET 10.0.15. Timings are not comparable with reports before 1.9.2, which ran on a Ryzen 5 3600; outcome counts are. The host was not certified idle, and caches were not flushed.
+The run used the Windows test PC after its processor upgrade: AMD Ryzen 7 5700X (8 cores, 16 threads), 31.9 GiB RAM, Windows 11 Pro build 26300 and .NET 10.0.15. Timings are not comparable with reports before 1.9.2, which ran on a Ryzen 5 3600; outcome counts are. The host was not certified idle, and caches were not flushed.
 
 Regression and standards received one warmup and five measured passes and stress two, alternating with 1.9.3. Render sets received one warmup and six measured passes, alternating with 1.9.3. Each damaged input was resaved alone with a 30-second limit. The commands were `KillerPDF.App.exe --batch-resave <collection> <output> --log <log.csv> --quiet` and `KillerPDF.App.exe --batch-render <set> <output> --size <px> --pages <n> --log <log.csv> --quiet`, run by a same-session alternating script rather than the corpus runner. Reports after this one use three measured passes.
 

@@ -6,7 +6,7 @@ namespace KillerPDF.Tests;
 // SOURCE PINS: OcrController asks the user for a file through a window dialog before it takes the snapshot, so it has no
 // headless seam; the controller and the host are read as text. The delivered Searchable PDF and Scan to Text files are
 // built from the snapshot the host writes, so the snapshot's skipped-picture count has to reach their success status.
-// Window check on SN02: 1. Place a picture copied from a PDF that cannot be read. 2. Run Make Searchable PDF, then
+// Window check: 1. Place a picture copied from a PDF that cannot be read. 2. Run Make Searchable PDF, then
 // Convert Scan to Text. 3. Each success status in the status bar ends with the skipped-picture note.
 public sealed class OcrSkippedPicturesTests
 {

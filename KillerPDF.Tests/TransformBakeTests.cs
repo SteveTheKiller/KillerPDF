@@ -46,7 +46,7 @@ public sealed class TransformBakeTests
         Assert.DoesNotContain("SkippedPictureRecords", burn);
     }
 
-    // SOURCE PIN: the Transform flow lives in the window, which this project does not compile. Window check on SN02:
+    // SOURCE PIN: the Transform flow lives in the window, which this project does not compile. Window check:
     // 1. Place a picture that cannot be read on a page that also has an ink stroke. 2. Transform that page (any angle).
     // 3. The status ends with the skipped-picture note and the page has no picture record after the reload.
     [Fact]

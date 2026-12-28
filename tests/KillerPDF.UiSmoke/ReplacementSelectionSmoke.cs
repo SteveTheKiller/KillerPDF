@@ -21,7 +21,7 @@ internal static class ReplacementSelectionSmoke
 
     internal static int Run(Window owner, string appPath, string appXaml, string folder)
     {
-        if (!new[] { "SN01", "SN02" }.Contains(Environment.MachineName, StringComparer.OrdinalIgnoreCase))
+        if (!TestMachine.IsMarked)
             throw new InvalidOperationException("Visible selection acceptance requires an owned UI VM.");
         Application app = Application.Current ?? throw new InvalidOperationException("Isolated application absent.");
         nint root = new WindowInteropHelper(owner).Handle;

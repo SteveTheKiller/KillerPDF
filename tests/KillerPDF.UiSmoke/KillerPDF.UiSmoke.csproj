@@ -16,5 +16,6 @@
     <PackageReference Include="FlaUI.UIA3" Version="5.0.0" />
     <PackageReference Include="System.Management" Version="11.0.1" />
     <Compile Include="..\..\PreviewHandler\ShellInterfaces.cs" Link="PreviewShellInterfaces.cs" />
+    <Compile Include="..\TestMachine.cs" />
   </ItemGroup>
 </Project>

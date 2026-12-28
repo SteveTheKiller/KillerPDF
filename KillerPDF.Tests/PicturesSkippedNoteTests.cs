@@ -40,7 +40,7 @@ public sealed class PicturesSkippedNoteTests
         finally { if (File.Exists(path)) File.Delete(path); }
     }
 
-    // SOURCE PINS: the save flow lives in the window, which this project does not compile. Window check on SN02:
+    // SOURCE PINS: the save flow lives in the window, which this project does not compile. Window check:
     // 1. Place a picture copied from a PDF that cannot be read and make the destination read-only. 2. Save: it
     // fails. 3. Delete the picture and make the destination writable. 4. Save: the status has no skipped-picture
     // note. 5. Repeat with the picture in place for Save a Copy, Save Flattened, Reduce Size and Divide Spreads:

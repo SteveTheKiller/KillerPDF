@@ -6,7 +6,7 @@ namespace KillerPDF.Tests;
 
 // SOURCE SCAN: the window does not compile in this project, so the shell is read as text. A saved copy written to a
 // temporary file burns the pictures on the page, and one it cannot read is left out. The count has to reach the
-// status of whatever output the copy feeds. Window check on SN02: 1. Place a picture copied from a PDF that cannot be
+// status of whatever output the copy feeds. Window check: 1. Place a picture copied from a PDF that cannot be
 // read. 2. Run Extract Pages, Sign, Export as a document, Export as images, a macro, Data Merge, a production layout
 // and a guided task. 3. Each result message ends with the skipped-picture note.
 public sealed class SavedCopyConsumerTests

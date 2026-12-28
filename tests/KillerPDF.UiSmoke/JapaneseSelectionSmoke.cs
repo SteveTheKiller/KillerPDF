@@ -22,8 +22,8 @@ internal static class JapaneseSelectionSmoke
 
     internal static int Run(Window owner, string appPath, string folder)
     {
-        if (!string.Equals(Environment.MachineName, "SN01", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Japanese native clipboard acceptance requires the owned SN01 UI VM.");
+        if (!TestMachine.IsMarked)
+            throw new InvalidOperationException("Japanese native clipboard acceptance requires a computer marked for tests.");
         string sample = Path.Combine(Path.GetDirectoryName(folder)!, "issue465-japanese.pdf");
         byte[] bytes = File.ReadAllBytes(sample);
         if (Convert.ToHexString(SHA256.HashData(bytes)) != SampleHash)

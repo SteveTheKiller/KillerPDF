@@ -3,7 +3,7 @@ using Xunit;
 
 namespace KillerPDF.Tests;
 
-// SN01 M5: at 250% app size the rail's icons ran up over its chevron, and a message such as "This
+// At 250% app size the rail's icons ran up over its chevron, and a message such as "This
 // paragraph cannot be edited" opened at 100%.
 public sealed class AppScaleFitTests
 {

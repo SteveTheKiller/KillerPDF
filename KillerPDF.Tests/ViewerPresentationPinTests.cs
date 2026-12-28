@@ -177,7 +177,7 @@ public sealed class ViewerPresentationPinTests
         return count;
     }
 
-    // #534 sitting on SHREDDER: turning HDR off and on again with the native page window up froze the window and then
+    // #534, on real HDR monitors: turning HDR off and on again with the native page window up froze the window and then
     // crashed inside the AMD driver (AMDXN64.DLL, 0xc0000005). The surface kept drawing through a factory and device made
     // for the old display. Before every frame the presenter now asks whether its surface is stale and builds a new one.
     [Fact]
@@ -197,7 +197,7 @@ public sealed class ViewerPresentationPinTests
         Assert.Contains("_factory = factory;", transport);
     }
 
-    // #534 sitting on SHREDDER: leaving full screen on a desktop that mixes display scales put the window back far too
+    // #534, on real HDR monitors: leaving full screen on a desktop that mixes display scales put the window back far too
     // big. Restoring Left, Top, Width and Height in WPF units is what went wrong; the native placement goes back instead.
     [Fact]
     public void LeavingFullScreenPutsBackTheNativeWindowPlacement()

@@ -14,8 +14,8 @@ internal static partial class Program
 {
     private static void ArchiveAsyncCancel(bool empty = false, bool closeOwner = false, bool cleanup = false, bool workingCopyFailure = false, bool noPages = false, bool repair = false, bool closePrevious = false)
     {
-        if (workingCopyFailure && Environment.MachineName is not ("SN01" or "SN02"))
-            throw new InvalidOperationException("The native working-copy fault belongs on a leased SN VM.");
+        if (workingCopyFailure && !TestMachine.IsMarked)
+            throw new InvalidOperationException("The native working-copy fault belongs on a computer marked for tests.");
         string previous = Path.Combine(Folder, "previous.pdf");
         byte[] original = new PdfDocumentBuilder().AddBlankPage(300, 500)
             .AddTextField(0, "keep", 20, 200, 150, 25, "KEEP").Build();

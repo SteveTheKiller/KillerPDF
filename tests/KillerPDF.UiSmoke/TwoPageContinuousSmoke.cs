@@ -415,7 +415,7 @@ internal static class TwoPageContinuousSmoke
     }
     private static void ToggleBookFromKeyboard(Window owner, ScrollViewer viewport)
     {
-        Require(new[] { "SN01", "SN02" }.Contains(Environment.MachineName, StringComparer.OrdinalIgnoreCase),
+        Require(TestMachine.IsMarked,
             "Physical keyboard acceptance requires an owned UI VM.");
         nint root = new WindowInteropHelper(owner).Handle;
         Require(GetWindowThreadProcessId(root, out uint process) != 0 && process == Environment.ProcessId,

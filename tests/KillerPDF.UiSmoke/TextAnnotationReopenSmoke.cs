@@ -97,8 +97,8 @@ public static class TextAnnotationReopenSmoke
         try
         {
             Stage("vm-guard");
-            if (!new[] { "SN01", "SN02" }.Contains(Environment.MachineName, StringComparer.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Physical input requires an exclusively owned SN01 or SN02.");
+            if (!TestMachine.IsMarked)
+                throw new InvalidOperationException("Physical input requires a computer marked for tests.");
             if (app is null) throw new InvalidOperationException("Isolated application absent.");
             app.DispatcherUnhandledException += dispatcherFailure;
             timer.Start();

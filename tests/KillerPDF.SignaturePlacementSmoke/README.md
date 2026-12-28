@@ -17,7 +17,7 @@ Run the built smoke executable with the application DLL path, scratch data direc
 - `--native-drag`: real pointer press, movement and release from picker to page.
 - `--native-click`: real pointer click on the picker, then click on the page.
 
-Native cases require an exclusive SN01 or SN02 lease and an unlocked interactive session.
+Native cases require a computer marked for tests with the file `%ProgramData%\killer-test-machine`, used by nothing else meanwhile, and an unlocked interactive session.
 They open the real window, save a rendered capture, and fail unless ink appears exactly once
 and the placement instruction disappears. Publish this host as self-contained when the guest
 has no shared .NET desktop runtime. Native cases must never run on the main PC.

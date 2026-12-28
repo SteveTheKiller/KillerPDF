@@ -21,7 +21,7 @@ internal static class SdrMonitorSmoke
 {
     internal static int Run(Window owner, string appPath, string folder)
     {
-        if (Environment.MachineName is not ("SN01" or "SN02"))
+        if (!TestMachine.IsMarked)
             throw new InvalidOperationException("Monitor UI acceptance requires an exclusively owned VM.");
         Directory.CreateDirectory(folder);
         string source = Path.Combine(folder, "monitor-red.pdf");

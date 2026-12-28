@@ -5,7 +5,7 @@ using Xunit;
 
 namespace KillerPDF.Tests;
 
-// SN01 M1: the owner password prompt before an export on a read-only tab asks for the export, not
+// The owner password prompt before an export on a read-only tab asks for the export, not
 // for editing, and the prompt that unlocks editing still says so.
 public sealed class UnlockPromptTests
 {

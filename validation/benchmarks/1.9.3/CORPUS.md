@@ -42,7 +42,7 @@ Against 1.9.2, measured in the same session, no input changed outcome in any col
 
 ## Method and limits
 
-The run used SHREDDER with its AMD Ryzen 7 5700X (8 cores, 16 threads), 31.9 GiB RAM, Windows 11 Pro build 26300 and .NET 10.0.15. Timings are not comparable with reports before 1.9.2, which ran on a Ryzen 5 3600. The host was not certified idle, and caches were not flushed.
+The run used the Windows test PC with its AMD Ryzen 7 5700X (8 cores, 16 threads), 31.9 GiB RAM, Windows 11 Pro build 26300 and .NET 10.0.15. Timings are not comparable with reports before 1.9.2, which ran on a Ryzen 5 3600. The host was not certified idle, and caches were not flushed.
 
 Before any measurement, the rules for "worse" were written down: any input or page 1.9.2 handled that 1.9.3 does not, any damaged-file crash or timeout, or a 1.9.3 median outside 1.9.2's range on the slow side, for time or for peak memory. Regression and standards received one warmup and five measured passes and stress two, alternating with 1.9.2; render sets received one warmup and six. The commands were `KillerPDF.App.exe --batch-resave` and `--batch-render` as in the 1.9.2 report, run by a same-session alternating script rather than the corpus runner. Reports after this one use three measured passes.
 

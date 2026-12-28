@@ -72,7 +72,7 @@ cp -a "@ROOT@/usr" %{buildroot}/
 EOF
 # The list of libraries has bars in it, so the substitutions use another separator.
 sed -i -e "s#@VERSION@#$version#" -e "s#@BUNDLED@#$bundled#" -e "s#@ICU@#${icu% or }#" -e "s#@ROOT@#$root#g" -e "s#@ID@#$id#g" "$top/SPECS/killerpdf.spec"
-rpmbuild --quiet -bb --define "_topdir $top" --define "_build_id_links none" "$top/SPECS/killerpdf.spec" > "$work/rpm.log" 2>&1 \
+rpmbuild --quiet -bb --define "_topdir $top" --define "_build_id_links none" --define "_buildhost localhost" "$top/SPECS/killerpdf.spec" > "$work/rpm.log" 2>&1 \
     || { cat "$work/rpm.log" >&2; exit 1; }
 mkdir -p "$(dirname "$out")"
 cp --no-preserve=all "$top/RPMS/x86_64/killerpdf-$version-1.x86_64.rpm" "$out"

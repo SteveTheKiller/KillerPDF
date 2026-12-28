@@ -6,7 +6,7 @@ namespace KillerPDF.Tests;
 // An EPUB or DjVu tab has no PDF working document, so view code that counts that document's pages, or waits for it,
 // skips books. The page badge ("12 / 1573" in the corner while scrolling) never showed for a book, and a move to a
 // monitor of another scale never redrew a book's pages. The viewer cannot be built without a window here, so these
-// pin the sites; the badge was checked on SN01.
+// pin the sites; the badge was checked on a test machine.
 public sealed class NativePageCountTests
 {
     [Fact]

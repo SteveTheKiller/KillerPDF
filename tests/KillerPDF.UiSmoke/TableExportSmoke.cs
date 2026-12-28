@@ -41,8 +41,8 @@ internal static class TableExportSmoke
         visibleNative |= windowSession && windowSessionCase == "--verify-proof-epub-storage";
         visibleNative |= windowSession && windowSessionCase == "--verify-proof-epub-replacement";
         visibleNative |= windowSession && windowSessionCase is "--verify-native-search-epub" or "--verify-proof-refinement" or "--verify-proof-presenter-refinement" or "--verify-proof-two-page" or "--verify-proof-continuous" or "--verify-proof-paired-continuous" or "--verify-proof-continuous-compositor" or "--verify-proof-epub-continuous" or "--verify-proof-epub-two-page" or "--verify-proof-epub-grid" or "--verify-proof-epub-continuous-unavailable" or "--verify-monitor-epub-continuous-unavailable" or "--verify-monitor-epub-continuous-device" or "--verify-monitor-epub-two-page-unavailable" or "--verify-monitor-epub-two-page-device" or "--verify-monitor-epub-grid-device" or "--verify-monitor-epub-two-page-refresh" or "--verify-monitor-epub-continuous-refresh" or "--verify-monitor-epub-paired-refresh";
-        if (visibleNative && !new[] { "SN01", "SN02" }.Contains(Environment.MachineName, StringComparer.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Visible native hint acceptance may run only on SN01 or SN02.");
+        if (visibleNative && !TestMachine.IsMarked)
+            throw new InvalidOperationException("Visible native hint acceptance may run only on a computer marked for tests.");
         if (!Environment.GetCommandLineArgs().Contains("--startup-smoke")
             && !(windowSession && Environment.GetCommandLineArgs().Contains("--session-isolation")))
             throw new InvalidOperationException("Startup smoke isolation is required.");

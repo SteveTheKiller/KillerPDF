@@ -53,7 +53,7 @@ There are 17,328 downloadable public inputs and 29,696 locally held inputs, incl
 
 ## Method and limits
 
-The run used the main Windows computer, SHREDDER: AMD Ryzen 5 3600 (6 cores, 12 logical processors), 31.9 GiB RAM, Windows 11 Pro build 26300, and .NET 10.0.14. Collections ran serially. Input hash verification finished during the stress warmup, before the measured stress passes. The host was not certified idle, and caches were not flushed.
+The run used the main Windows test PC: AMD Ryzen 5 3600 (6 cores, 12 logical processors), 31.9 GiB RAM, Windows 11 Pro build 26300, and .NET 10.0.14. Collections ran serially. Input hash verification finished during the stress warmup, before the measured stress passes. The host was not certified idle, and caches were not flushed.
 
 The normal command was `KillerPDF.App.exe --batch-resave <collection> <output> --log <log.csv> --quiet`. The safety gate invoked the same command separately for each damaged input and enforced its timeout. Generated output PDFs were removed after each pass; logs and fingerprints were retained outside the application repository.
 

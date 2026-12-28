@@ -154,7 +154,7 @@ namespace KillerPDF.Tests
             Assert.Equal("Bob", stranger.Text);
         });
 
-        // SN01 M3: a font size set in one box of a repeated field shows in every box of the name at
+        // A font size set in one box of a repeated field shows in every box of the name at
         // once, each at its own page's scale, as a typed value does.
         [Fact]
         public void AFontSizeShowsInEveryBoxOfTheFieldAtItsOwnScale() => OnSta(() =>

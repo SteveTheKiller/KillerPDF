@@ -6,7 +6,7 @@ using Xunit;
 
 namespace KillerPDF.Tests;
 
-// SN01 D13: dragging pages out of a limited tab dropped nothing and said nothing. A limit an owner
+// Dragging pages out of a limited tab dropped nothing and said nothing. A limit an owner
 // password can lift asks for it, a limit nothing can lift says so, and once the owner has lifted it,
 // by unlocking the tab or by the password asked for an output, the pages go.
 public sealed class PageDragGateTests : IDisposable

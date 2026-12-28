@@ -9,5 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\engine\KillerPdf.Engine\KillerPdf.Engine.csproj" />
+    <Compile Include="..\TestMachine.cs" />
   </ItemGroup>
 </Project>

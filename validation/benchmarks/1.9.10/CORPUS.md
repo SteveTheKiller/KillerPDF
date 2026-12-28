@@ -52,7 +52,7 @@ Against 1.9.9, measured in the same session, no input changed outcome in any col
 
 ## Method and limits
 
-The run used SHREDDER with its AMD Ryzen 7 5700X (8 cores, 16 threads), 31.9 GiB RAM, Windows 11 Pro build 26300 and .NET 10.0.15. The host was not certified idle, and caches were not flushed.
+The run used the Windows test PC with its AMD Ryzen 7 5700X (8 cores, 16 threads), 31.9 GiB RAM, Windows 11 Pro build 26300 and .NET 10.0.15. The host was not certified idle, and caches were not flushed.
 
 Before any measurement, the rules for "worse" were written down: any input or page 1.9.9 handled that 1.9.10 does not, any damaged-file crash or timeout, or a 1.9.10 median outside 1.9.9's range on the slow or heavy side, for time or for peak memory, which is then investigated. 1.9.9 and 1.9.10 were measured together with no warmup. Regression, standards and the render sets received three measured passes per build, rotating the build order each pass; stress received one pass per build; each damaged input ran alone with a 30-second limit, once per build. The four range flags were rechecked afterward with extra alternating passes, kept apart in the recheck CSV. The commands were `KillerPDF.App.exe --batch-resave` and `--batch-render` as in the 1.9.9 report. The CSVs carry both builds' passes from this session, marked by version, because the 1.9.9 figures above are this session's baseline rather than the 1.9.9 report's.
 

@@ -8,7 +8,7 @@ using Xunit;
 namespace KillerPDF.Tests;
 
 // Opening a PDF moves its editable overlay tail into the editing layer before the first page shows. That step read the
-// whole page tree again for every page, so a 10,000-page PDF sat on a blank window for about six minutes on SHREDDER
+// whole page tree again for every page, so a 10,000-page PDF sat on a blank window for about six minutes
 // and a 2,000-page one for about seven seconds. These pin that pages without KillerPDF overlays are no longer read
 // that way; a page that carries an overlay is still counted with its own page tree read.
 [Collection(nameof(PdfOverlayTailScaleTests))]

@@ -61,8 +61,8 @@ internal static class NativeOutlineSmoke
             hashes["engine"] = SelectedAssemblyIdentity.HashLoaded(engine, appPath);
             Write("binaries.json", new { hashes, engine.FullName, engine.Location, engine.ManifestModule.ModuleVersionId });
             Stage("vm-guard");
-            if (!new[] { "SN01", "SN02" }.Contains(Environment.MachineName, StringComparer.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Native outline acceptance requires an exclusively owned SN01 or SN02.");
+            if (!TestMachine.IsMarked)
+                throw new InvalidOperationException("Native outline acceptance requires a computer marked for tests.");
             if (app is null) throw new InvalidOperationException("Isolated application absent.");
             app.DispatcherUnhandledException += dispatcherFailure;
             timer.Start();

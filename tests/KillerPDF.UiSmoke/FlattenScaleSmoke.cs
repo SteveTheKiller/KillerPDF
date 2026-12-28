@@ -19,7 +19,7 @@ internal static class FlattenScaleSmoke
 {
     internal static int Run(Window owner, string appPath, string appXaml, string folder)
     {
-        if (!new[] { "SN01", "SN02" }.Contains(Environment.MachineName, StringComparer.OrdinalIgnoreCase))
+        if (!TestMachine.IsMarked)
             throw new InvalidOperationException("Visible dialog acceptance requires an owned UI VM.");
         Application app = Application.Current ?? throw new InvalidOperationException("Isolated application absent.");
         nint ownerHandle = new WindowInteropHelper(owner).Handle, dialogHandle = 0;

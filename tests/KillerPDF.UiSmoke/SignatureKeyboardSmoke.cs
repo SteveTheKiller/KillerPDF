@@ -24,7 +24,7 @@ internal static class SignatureKeyboardSmoke
 
     internal static int Run(Window owner, string appPath, string folder)
     {
-        if (!new[] { "SN01", "SN02" }.Contains(Environment.MachineName))
+        if (!TestMachine.IsMarked)
             throw new InvalidOperationException("Signature keyboard acceptance requires an owned lab VM.");
         Directory.CreateDirectory(folder);
         string source = Path.Combine(folder, "signature-keyboard.pdf");

@@ -23,7 +23,7 @@ internal static class ProofTwoPageSmoke
         bool unavailableProof = false, bool unavailableMonitor = false, bool deviceMonitor = false,
         bool refreshMonitor = false)
     {
-        if (Environment.MachineName is not ("SN01" or "SN02"))
+        if (!TestMachine.IsMarked)
             throw new InvalidOperationException("Two-page proof checks require an owned VM.");
         SelectedAssemblyIdentity.HashLoaded(typeof(PdfDocumentBuilder).Assembly, appPath);
         Directory.CreateDirectory(folder);

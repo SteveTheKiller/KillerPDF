@@ -69,7 +69,7 @@ public sealed class ReplacementMoveTests
         Assert.Empty(ReplacementLayers.MoveMembers([text], page));
     }
 
-    // SOURCE PIN, reproduced on SN02 with the reporter's PDF: after a layer toggle the keyboard stayed in the tool bar
+    // SOURCE PIN, reproduced on a test machine with the reporter's PDF: after a layer toggle the keyboard stayed in the tool bar
     // docked inside the viewer, so "focus is within the viewer" was already true, the hand-back did nothing and the
     // arrows changed the Font box. The hand-back asks about the page itself, and selecting a mark with a click gives
     // the page the keyboard.
@@ -86,7 +86,7 @@ public sealed class ReplacementMoveTests
         Assert.Contains("FocusReadingSurfaceExt();", press);
     }
 
-    // SOURCE PIN, traced on SN02 with DBG467 logging: with an automation client listening, the page's keyboard focus is
+    // SOURCE PIN, traced on a test machine with DBG467 logging: with an automation client listening, the page's keyboard focus is
     // the reading surface, and its reading-navigation early return took every arrow key before the nudge, so a selected
     // mark never moved. A selected mark or framed page text owns the arrows; reading navigation keeps them otherwise.
     [Fact]

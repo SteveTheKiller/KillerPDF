@@ -8,7 +8,7 @@ using Xunit;
 namespace KillerPDF.Tests;
 
 // Saving a long PDF marked up on every page read the whole page tree again for every page to count its annotations,
-// so a 3,000-page document with a highlight and a pen stroke per page took about 12 s to save on SHREDDER where 1.9.2
+// so a 3,000-page document with a highlight and a pen stroke per page took about 12 s to save where 1.9.2
 // took under a second. These pin that a save's work grows with the page count, not with its square, by measuring what
 // the work allocates on the test's own thread: rereading the page tree for every page allocates in proportion to
 // pages times pages, and the bytes allocated do not change when the machine is busy where a time budget does.

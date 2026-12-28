@@ -24,7 +24,7 @@ internal static class NativeFallbackRefinementSmoke
 
     internal static int Run(Window owner, string appPath, string folder)
     {
-        if (Environment.MachineName is not ("SN01" or "SN02"))
+        if (!TestMachine.IsMarked)
             throw new InvalidOperationException("Refinement acceptance requires an exclusively owned VM.");
         if (NativePresenterGate.Disabled(owner)) return NativePresenterGate.Skip(owner, folder, "verify-native-fallback-refinement");
         Directory.CreateDirectory(folder);

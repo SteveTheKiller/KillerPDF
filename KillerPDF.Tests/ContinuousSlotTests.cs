@@ -4,9 +4,9 @@ using Xunit;
 namespace KillerPDF.Tests;
 
 // Continuous view built a page image, an annotation overlay and their grid for every page before the first page showed:
-// about 1.6 s of a 10,000-page PDF's open on SN01, and WPF then measured all of them. A slot is now a sized placeholder
+// about 1.6 s of a 10,000-page PDF's open on a test machine, and WPF then measured all of them. A slot is now a sized placeholder
 // until the page is drawn, and a paginating book's new pages are added by the same builder. The viewer cannot be built
-// without a window here, so this pins the call sites; the open itself was measured on SN01.
+// without a window here, so this pins the call sites; the open itself was measured there.
 public sealed class ContinuousSlotTests
 {
     [Fact]

@@ -5,8 +5,8 @@ namespace KillerPDF.Tests;
 
 // Grid built a page's tile only when its bitmap arrived, in page order from page 2, at about 4.5 pages a second on the lab
 // VM. A jump to a page past the ones drawn so far found no tile to scroll to and was dropped: the page box said 1500 while
-// the grid stayed on its first row (a 2,000-page PDF, and War and Peace, on SN01). The viewer cannot be built without a
-// window here, so these pin the two halves of the fix; the jump itself was checked on SN01.
+// the grid stayed on its first row (a 2,000-page PDF, and War and Peace). The viewer cannot be built without a
+// window here, so these pin the two halves of the fix; the jump itself was checked on a test machine.
 public sealed class GridJumpTests
 {
     [Fact]
@@ -31,7 +31,7 @@ public sealed class GridJumpTests
         Assert.Contains("if (GridNeedsFillAroundCurrentPage()) FillGridAroundCurrentPage();", grid, StringComparison.Ordinal);
     }
 
-    // Grid drew and kept every page of the document: War and Peace at 98% held 3.7 to 4.2 GB on SN01 with two cores busy
+    // Grid drew and kept every page of the document: War and Peace at 98% held 3.7 to 4.2 GB with two cores busy
     // drawing pages nobody was looking at, and a typed jump was lost under that load. A pass draws the pages within two
     // screens of the current page and lets go of the bitmaps beyond four; a settled scroll fills in what it uncovers.
     [Fact]

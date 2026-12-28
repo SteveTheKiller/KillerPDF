@@ -17,7 +17,7 @@ internal static class ProofCopySmoke
 {
     internal static int Run(Window owner, string appPath, string folder, bool saveAs = false)
     {
-        if (Environment.MachineName is not ("SN01" or "SN02"))
+        if (!TestMachine.IsMarked)
             throw new InvalidOperationException("Proof copy acceptance requires an owned VM.");
         string engineHash = SelectedAssemblyIdentity.HashLoaded(typeof(PdfDocument).Assembly, appPath);
         string codecPath = Path.Combine(Path.GetDirectoryName(appPath)!, "openjp2.dll");

@@ -66,7 +66,7 @@ Against 2.0.0, measured in the same session, no input changed outcome, no render
 
 ## Method and limits
 
-The run used SHREDDER with its AMD Ryzen 7 5700X (8 cores, 16 threads), 31.9 GiB RAM, Windows 11 Pro build 26300 and .NET 10.0.16. Other work on the computer was paused for the measured passes, the host was not certified idle, and caches were not flushed.
+The run used the Windows test PC with its AMD Ryzen 7 5700X (8 cores, 16 threads), 31.9 GiB RAM, Windows 11 Pro build 26300 and .NET 10.0.16. Other work on the computer was paused for the measured passes, the host was not certified idle, and caches were not flushed.
 
 Before any measurement, the rules for "worse" were written down: any input or page 2.0.0 handled that 2.0.1 does not, any damaged-file crash or timeout, any changed image, or a 2.0.1 median outside 2.0.0's range on the slow or heavy side, for time or for peak memory, which is then rechecked and investigated. 2.0.0 and 2.0.1 were measured together with no warmup. Regression, standards and the render sets received three measured passes per build, rotating the build order each pass; stress received one pass per build; each damaged input ran alone with a 30-second limit, once per build. The six medians past 2.0.0's range were then rechecked with five more passes of each build in alternating order, kept apart in the recheck CSVs. The commands were `KillerPDF.App.exe --batch-resave` and `--batch-render` as in the 2.0.0 report; Lines rendered page 1 at 7020 pixels and Long page 1 at 1024 pixels.
 
