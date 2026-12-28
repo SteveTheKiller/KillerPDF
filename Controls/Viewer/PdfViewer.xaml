@@ -53,7 +53,7 @@
                 </Border>
                 <!-- The pane's outer gray perimeter continues beneath inactive tabs. The active
                      tab overlaps its segment and routes that same perimeter around its sides and top. -->
-                <local:RetroTabLines x:Name="RetroTabJoinLine" Height="1" VerticalAlignment="Bottom"
+                <local:RetroTabLines x:Name="RetroTabJoinLine" Height="1" BreaksAtTab="True" VerticalAlignment="Bottom"
                         Background="{DynamicResource PaneBorderBrush}"
                         Visibility="{DynamicResource RetroTabJoinVisibility}"
                         IsHitTestVisible="False"/>
@@ -339,6 +339,7 @@
                                             <Setter TargetName="tabHoverLine" Property="Visibility" Value="Visible"/>
                                         </MultiDataTrigger>
                                         <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter TargetName="tabBd" Property="JoinsPage" Value="True"/>
                                             <!-- 3px, matched by the card's corners at each end of the band
                                                  (CardCorners.AtTabBand); 98SE keeps its 2px. -->
                                             <Setter TargetName="tabBd" Property="CornerRadius" Value="{DynamicResource TabActiveCornerRadius}"/>

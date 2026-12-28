@@ -18,9 +18,12 @@ namespace KillerPDF.Controls
         private readonly double _scaleX, _scaleY, _left, _top;   // the drawn element's units in pixels
         private readonly double[] _columns, _rows;
         private readonly int _line;
+        private readonly bool _overCard;     // the first two rows are the card's
+        private readonly double _cardUnit;   // the card's units in pixels: it doesn't grow with the app size
 
-        private RetroGrid(Map map, double[] columns, double[] rows)
+        private RetroGrid(Map map, double[] columns, double[] rows, double cardUnit)
         {
+            (_overCard, _cardUnit) = (cardUnit > 0, cardUnit);
             (_scaleX, _scaleY, _left, _top, _columns, _rows) = (map.ScaleX, map.ScaleY, map.Left, map.Top, columns, rows);
             _line = Math.Max(1, (int)Math.Abs(map.ScaleX));   // one pixel up to 200%, as the card's own frame has it
         }
@@ -33,14 +36,16 @@ namespace KillerPDF.Controls
         {
             if (Pixels(element) is not { } map || Math.Abs(map.ScaleX - Math.Round(map.ScaleX)) < 0.001) return null;
             double[] columns = [], rows = [];
+            double cardUnit = 0;
             // The card comes first: a tab ends on the card's edge, not on a row of its own.
             foreach (FrameworkElement? edge in new[] { card, tab })
                 if (edge is { ActualWidth: > 0, ActualHeight: > 0 } && Pixels(edge) is { } at)
                 {
+                    if (ReferenceEquals(edge, card)) cardUnit = at.ScaleY;
                     columns = [.. columns, at.Left, at.Left + edge.ActualWidth * at.ScaleX];
                     rows = [.. rows, at.Top, at.Top + edge.ActualHeight * at.ScaleY];
                 }
-            return new RetroGrid(map, columns, rows);
+            return new RetroGrid(map, columns, rows, cardUnit);
         }
 
         /// <summary>An area in the element's units, moved onto whole pixels.</summary>
@@ -50,6 +55,21 @@ namespace KillerPDF.Controls
             double top = Snap(_top + area.Top * _scaleY, _rows, Math.Abs(_scaleY)), bottom = Snap(_top + area.Bottom * _scaleY, _rows, Math.Abs(_scaleY));
             return new Rect(new Point((left - _left) / _scaleX, (top - _top) / _scaleY), new Point((right - _left) / _scaleX, (bottom - _top) / _scaleY));
         }
+
+        /// <summary>The stretch from the foot of the open tab's face to where the page's own two edge lines end, on whole pixels and
+        /// inside the tab's sides, as the kit's TabSurfaceBorder has it. Null when the face covers them, and for tabs under the page.</summary>
+        internal Rect? OverPage(Rect face)
+        {
+            if (!_overCard || _scaleY <= 0) return null;
+            double foot = Snap(_top + face.Bottom * _scaleY, _rows, _scaleY), end = Math.Ceiling(Math.Round(_rows[0] + 2 * _cardUnit, 2));
+            if (end <= foot) return null;
+            Rect placed = Place(face);
+            double side = 2 * _line / Math.Abs(_scaleX);
+            return placed.Width <= 2 * side ? null : new Rect(placed.Left + side, (foot - _top) / _scaleY, placed.Width - 2 * side, (end - foot) / _scaleY);
+        }
+
+        /// <summary>Where the tab's sides are in the element's units, or null without a tab in the window.</summary>
+        internal (double Left, double Right)? TabSides => _columns.Length == 4 ? ((_columns[2] - _left) / _scaleX, (_columns[3] - _left) / _scaleX) : null;
 
         private double Snap(double at, double[] edges, double scale)
         {
@@ -98,6 +118,10 @@ namespace KillerPDF.Controls
             InvalidateVisual();
         }
 
+        /// <summary>Off 100%, the line at the tabs' foot leaves out the stretch under the open tab. The strip ends inside a pixel there,
+        /// so the tab can't cover all of it.</summary>
+        public bool BreaksAtTab { get; set; }
+
         private FrameworkElement? _tab, _card;
 
         private RetroGrid? Grid()
@@ -124,7 +148,12 @@ namespace KillerPDF.Controls
             {
                 if (brush != null && wide > 0 && high > 0) drawingContext.DrawRectangle(brush, null, _grid.Place(new Rect(x, y, wide, high)));
             }
-            Fill(Background, 0, 0, w, h);
+            if (BreaksAtTab && _grid.TabSides is var (from, to))
+            {
+                Fill(Background, 0, 0, Math.Min(from, w), h);
+                Fill(Background, Math.Max(to, 0), 0, w - Math.Max(to, 0), h);
+            }
+            else Fill(Background, 0, 0, w, h);
             Fill(BorderBrush, 0, 0, b.Left, h);
             Fill(BorderBrush, w - b.Right, 0, b.Right, h);
             Fill(BorderBrush, 0, 0, w, b.Top);

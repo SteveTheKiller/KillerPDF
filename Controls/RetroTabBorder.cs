@@ -103,6 +103,17 @@ namespace KillerPDF.Controls
             set => SetValue(PageEdgeLeftProperty, value);
         }
 
+        /// <summary>The open tab, which is one surface with the page under it.</summary>
+        public static readonly DependencyProperty JoinsPageProperty = DependencyProperty.Register(
+            nameof(JoinsPage), typeof(bool), typeof(RetroTabBorder),
+            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        public bool JoinsPage
+        {
+            get => GetValue(JoinsPageProperty) is true;
+            set => SetValue(JoinsPageProperty, value);
+        }
+
         protected override void OnRender(DrawingContext drawingContext)
         {
             _retro = Retro();
@@ -112,6 +123,8 @@ namespace KillerPDF.Controls
                 Thickness b = BorderThickness;
                 double w = RenderSize.Width, h = RenderSize.Height;
                 if (Background != null && w > b.Right) drawingContext.DrawRectangle(Background, null, _retro.Place(new Rect(0, 0, w - b.Right, h)));
+                // What the page's own two lines leave in their last row would show as a line under the open tab.
+                if (JoinsPage && Background != null && _retro.OverPage(new Rect(0, 0, w - b.Right, h)) is { } page) drawingContext.DrawRectangle(Background, null, page);
                 if (BorderBrush != null && b.Right > 0 && w > b.Right) drawingContext.DrawRectangle(BorderBrush, null, _retro.Place(new Rect(w - b.Right, 0, b.Right, h)));
             }
             else if (RetroBottomEdges || !DrawRoundedTop(drawingContext)) base.OnRender(drawingContext);

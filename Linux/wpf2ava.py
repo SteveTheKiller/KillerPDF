@@ -406,7 +406,7 @@ if __name__=='__main__':
         find(body)
         def prop(n,p):
             short=p.split('.')[-1]
-            return (P.get(p) or ('RetroTabBorder' if short in('FlareLeft','FlareRight','PageEdgeLeft') else 'Border'))+'.'+short+'Property'
+            return (P.get(p) or ('RetroTabBorder' if short in('FlareLeft','FlareRight','PageEdgeLeft','JoinsPage') else 'Border'))+'.'+short+'Property'
         def value(p,v):
             m=re.match(r'\{DynamicResource (\w+)\}$',v)
             if m: return 'new TemplateTriggers.Res("%s")'%m.group(1)
@@ -414,7 +414,7 @@ if __name__=='__main__':
             if short in('Margin','Padding','BorderThickness'): return 'new Thickness(%s)'%v
             if short=='CornerRadius': return 'new CornerRadius(%s)'%v
             if short=='Visibility': return 'Visibility.'+v
-            if short in('FlareLeft','FlareRight','PageEdgeLeft'): return v.lower()
+            if short in('FlareLeft','FlareRight','PageEdgeLeft','JoinsPage'): return v.lower()
             if short in('Opacity','MaxWidth'): return v+'d'
             if short=='Part': return 'MotifPart.'+v
             if short=='BaseBrush': return '"%s"'%v

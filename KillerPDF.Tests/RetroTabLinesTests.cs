@@ -42,6 +42,44 @@ public sealed class RetroTabLinesTests
         }
     });
 
+    // The page draws its two edge lines where they fall, between two pixels at an uneven app size. The open tab leaves nothing of them under itself.
+    [Theory]
+    [InlineData(0.98)]
+    [InlineData(1.1)]
+    [InlineData(1.24)]
+    [InlineData(1.4)]
+    public void TheOpenTabAndThePageAreOneSurface(double scale) => OnSta(() =>
+    {
+        for (double at = 0; at < 1; at += 0.15)
+        {
+            var (picture, wide) = Draw(scale, at, open: true);
+            var runs = Runs(y => picture[y * wide + (int)(60 * scale)], (int)(60 * scale));
+            Assert.True(runs.Count == 4 && runs[3].Item1 == Face, $"{scale} and {at}: " + string.Join(" ", runs.Select(r => $"{r.Item1}x{r.Item2}")));
+        }
+    });
+
+    // The strip ends inside a pixel at an uneven app size, so a gray line that ran on under the open tab showed there.
+    [Theory]
+    [InlineData(0.98)]
+    [InlineData(1.24)]
+    public void TheLineAtTheTabsFootStopsAtTheOpenTab(double scale) => OnSta(() =>
+    {
+        for (double at = 0; at < 1; at += 0.15)
+        {
+            var (picture, wide) = Draw(scale, at, breaks: true);
+            bool GrayAt(int x) => Enumerable.Range((int)(37 * scale), (int)(6 * scale)).Any(y => picture[y * wide + (int)(x * scale)] == Gray);
+            Assert.Equal((true, false, false, true), (GrayAt(15), GrayAt(23), GrayAt(115), GrayAt(140)));
+        }
+    });
+
+    // A tab that was just closed is no longer in the window. The line then runs all the way.
+    [Fact]
+    public void TheLineRunsOnWhenItsTabIsGone() => OnSta(() =>
+    {
+        var (picture, wide) = Draw(1.24, 0, breaks: true, gone: true);
+        Assert.All(new[] { 15, 23, 60, 115, 140 }, x => Assert.Contains(Enumerable.Range(45, 8), y => picture[y * wide + (int)(x * 1.24)] == Gray));
+    });
+
     private static List<(Color, int)> Runs(Func<int, Color> at, int count)
     {
         var runs = new List<(Color Color, int Long)>();
@@ -51,26 +89,40 @@ public sealed class RetroTabLinesTests
         return runs;
     }
 
-    private static (Color[] Picture, int Wide) Draw(double scale, double at)
+    private static (Color[] Picture, int Wide) Draw(double scale, double at, bool open = false, bool breaks = false, bool gone = false)
     {
         var card = new Border { Margin = new Thickness(10, 39, 10, 0), Height = 30 };
+        if (open)
+        {
+            (card.BorderBrush, card.BorderThickness, card.Background) = (new SolidColorBrush(Gray), new Thickness(0, 1, 0, 0), new SolidColorBrush(Face));
+            card.Child = new Border { BorderBrush = Brushes.White, BorderThickness = new Thickness(0, 1, 0, 0) };
+        }
         var lines = new Grid();
         lines.Children.Add(new RetroTabLines { BorderThickness = new Thickness(1, 1, 1, 0), BorderBrush = new SolidColorBrush(Gray) });
         lines.Children.Add(new RetroTabLines { Margin = new Thickness(1, 1, 0, 0), BorderThickness = new Thickness(1, 1, 0, 0), BorderBrush = Brushes.White });
-        // As an inactive tab: it ends on the card's edge, where the gray line begins.
-        var tab = new RetroTabBorder { Margin = new Thickness(20, 10, 40, 0), Height = 29, VerticalAlignment = VerticalAlignment.Top, Background = new SolidColorBrush(Face), Child = lines, FootEdge = card };
+        // An inactive tab ends on the card's edge, where the gray line begins. The open one runs on over the card's two lines.
+        var tab = new RetroTabBorder { Margin = new Thickness(20, 10, 40, 0), Height = open ? 31 : 29, VerticalAlignment = VerticalAlignment.Top, Background = new SolidColorBrush(Face), Child = lines, FootEdge = card, JoinsPage = open };
         var gray = new RetroTabLines { Height = 1, Margin = new Thickness(10, 39, 10, 0), VerticalAlignment = VerticalAlignment.Top, Background = new SolidColorBrush(Gray) };
         var white = new RetroTabLines { Height = 1, Margin = new Thickness(10, 40, 10, 0), VerticalAlignment = VerticalAlignment.Top, Background = Brushes.White };
         gray.Follow(tab, card);
         white.Follow(tab, card);
-        var inside = new Grid { Width = 160, Height = 41, Margin = new Thickness(at / scale, at / scale, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+        if (breaks) (gray.BreaksAtTab, tab.Opacity) = (true, 0);   // what lies under the tab
+        if (gone)
+        {
+            var closed = new RetroTabBorder { Width = 100, Height = 29 };
+            closed.Measure(new Size(200, 200));
+            closed.Arrange(new Rect(0, 0, 100, 29));
+            gray.Follow(closed, card);
+        }
+        if (open) gray.Visibility = white.Visibility = Visibility.Collapsed;
+        var inside = new Grid { Width = 160, Height = open ? 69 : 41, Margin = new Thickness(at / scale, at / scale, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
             Children = { card, gray, white, tab } };
         inside.Resources["RetroTabJoinVisibility"] = Visibility.Visible;
         var root = new Border { Background = new SolidColorBrush(Strip), Child = new Grid { LayoutTransform = new ScaleTransform(scale, scale), Children = { inside } } };
         var parameters = new HwndSourceParameters("RetroTabLines", 300, 80) { ParentWindow = new IntPtr(-3), WindowStyle = 0 };   // a message window, which is never on screen
         using var source = new HwndSource(parameters) { RootVisual = root };
         double dpi = source.CompositionTarget.TransformToDevice.M11;
-        int wide = (int)(170 * scale), high = (int)(41 * scale + at) + 4;
+        int wide = (int)(170 * scale), high = (int)((open ? 69 : 41) * scale + at) + 4;
         root.Measure(new Size(wide / dpi, high / dpi));
         root.Arrange(new Rect(0, 0, wide / dpi, high / dpi));
         root.UpdateLayout();
