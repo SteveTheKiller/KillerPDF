@@ -14,6 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - An EPUB, PDF form, Word or Excel file made to cause harm can no longer make KillerPDF hang or crash.
 - On Linux, other accounts on the same computer can no longer get at a PDF KillerPDF is working on, such as a protected one while it's optimized, or at the pages of a scan. (Thanks Mitch Ehricke, Anvil Point Security, for this and the entry above)
 - On Windows and Linux, editing a line or a paragraph, or replacing text, can no longer push words out from under a redaction mark you haven't applied yet. Text under a mark stays as it is until you remove the mark.
+- On Linux, a password box no longer opens an input method's list of characters, where the password could be read. One in Chinese or Japanese is pasted, as on Windows.
 - On Windows, an update takes the name of its signer from the same check that proved the signature, instead of reading the file a second time. It also refuses a checksum list that is far too long to be one.
 - On Android, Clear all Data also deletes the app's copy of the certificate file you signed with.
 
@@ -47,7 +48,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Screen readers announce messages such as why a PDF is read-only, and the results in dialogs such as Export table and Guided tasks. On Linux, they also name every control and button and read the page line by line. On Windows and Linux, Tab moves over the lit keys of the keyboard map (F1) and says what each one does, which took a mouse before.
 - On Windows, a fast spin of the mouse wheel scrolls pages, lists and dialogs the whole way, instead of losing turns while KillerPDF is busy.
 - On Windows and Linux, a window you made larger keeps that size when you close it maximized or minimized. On Linux, the window always fits the screen and comes back from the tray maximized or full screen as it was. On Windows, moving a maximized window with Win+Shift+an arrow key fits it to the monitor it lands on.
-- On Linux, a password box no longer opens an input method's list of characters, where the password could be read. One in Chinese or Japanese is pasted, as on Windows.
 - On Linux, menus open beside their buttons in Arabic, Hebrew, Persian and Urdu instead of off the edge of the window, and drop-downs open on the first click. Dragging a box over pages in the page list no longer makes the document jump.
 - On Linux, after you change the app size, moving the sidebar, picking another theme and leaving full screen work again, and a second window opens when the sidebar is at the top or bottom. The pictures for Top and Bottom on the sidebar's card are no longer swapped.
 - On Linux, picking Black while the desktop asks for high contrast saves it. The default viewer offer no longer mentions Windows Settings, and New Window in the dock icon's menu is in your language.
