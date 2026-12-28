@@ -193,7 +193,7 @@ function Start-Process {
         try
         {
             return UpdateImagePublication.Script(path, @"C:\Apps\KillerPDF.exe", elevated,
-                "https://example.invalid/releases", "KillerPDF");
+                "https://example.invalid/releases", "KillerPDF", originalHash: new string('C', 64));
         }
         finally { if (File.Exists(path + ".recovery.txt")) File.Delete(path + ".recovery.txt"); }
     }

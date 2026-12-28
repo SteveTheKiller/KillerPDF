@@ -146,7 +146,7 @@ public sealed class UpdateDownloadTests
         try
         {
             string download = Path.Combine(folder, "KillerPDF_update_x.exe");
-            var target = new UpdateService.UpdateTarget { Replace = @"C:\Tools\KillerPDF.exe" };
+            var target = new UpdateService.UpdateTarget { Replace = InstalledCopy(folder) };
             UpdateImagePublication.RememberVerified(download, new string('a', 64), new string('b', 40));
             string unelevated = UpdateService.PackageHelperScript(download, target.Replace!, target, elevate: false, 4242, 1);
             Assert.Contains("did not close within a minute", unelevated, StringComparison.Ordinal);
@@ -169,10 +169,10 @@ public sealed class UpdateDownloadTests
         try
         {
             string download = Path.Combine(folder, "KillerPDF_update_x.exe");
-            var target = new UpdateService.UpdateTarget { Replace = @"C:\Tools\KillerPDF.exe" };
+            var target = new UpdateService.UpdateTarget { Replace = InstalledCopy(folder) };
             UpdateImagePublication.RememberVerified(download, new string('a', 64), new string('b', 40));
             var platform = new UpdateService.Platform { IsElevated = () => appElevated, CanWrite = _ => !folderNeedsAdmin };
-            var start = UpdateService.PackageStart(download, @"C:\Tools\KillerPDF.exe", 4242, 1, target, platform);
+            var start = UpdateService.PackageStart(download, target.Replace!, 4242, 1, target, platform);
             string script = Decode(start.Arguments);
             // Admin rights come from runas only when the folder needs them; an elevated app's helper inherits them.
             Assert.Equal(folderNeedsAdmin ? "runas" : "", start.Verb ?? "");
@@ -227,6 +227,14 @@ public sealed class UpdateDownloadTests
     {
         string source = File.ReadAllText(Path.Combine(RepositoryRoot(), "Features", "About", "AboutController.cs"));
         Assert.Contains("_host.Alias        = BidiText.LeftToRight((char)0x201C + AppInfo.AkaName + (char)0x201D)", source, StringComparison.Ordinal);
+    }
+
+    // The helper records the hash of the copy it is about to replace, so there has to be one.
+    private static string InstalledCopy(string folder)
+    {
+        string path = Path.Combine(folder, "KillerPDF.exe");
+        File.WriteAllText(path, "inert installed image");
+        return path;
     }
 
     private static string NewFolder()

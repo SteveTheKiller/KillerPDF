@@ -20,7 +20,7 @@ public sealed class UpdateServiceTests
     [InlineData("v1.8.4", null)]
     [InlineData("v1.8.6", "v1.8.6")]
     [InlineData("v1.10.0", "v1.10.0")]
-    [InlineData("1.9.0", "v1.9.0")]
+    [InlineData("1.9.0", "1.9.0")]
     [InlineData("v1.8.6-enhanced", null)]
     [InlineData("v1.8.6-beta", null)]
     [InlineData("../v1.8.6", null)]
@@ -51,6 +51,26 @@ public sealed class UpdateServiceTests
         Assert.True(run.Relaunched, run.ToString());
         Assert.False(File.Exists(run.Download), run.ToString());
         Assert.Empty(Directory.GetFiles(run.Root, "KillerPDF-Portable.exe.new-*"));
+    }
+
+    // Setup and the update helper write the same folder, so the helper stands back while setup holds the install lock.
+    [Fact]
+    public void AnInstallThatIsRunningKeepsTheUpdateOutAndTheOldCopyReopens()
+    {
+        using var run = new HelperRun(StandIn, "$ops.VerifiedTargetThumb = { param($path, $signer) '" + new string('0', 40) + "' }", installing: true);
+        Assert.True(run.Exit == 1618, run.ToString());
+        Assert.Equal(HelperRun.Original, File.ReadAllBytes(run.Target));
+        Assert.True(run.Relaunched, run.ToString());
+        Assert.Contains("Another KillerTools install or update is running", File.ReadAllText(run.Download + ".recovery.txt"));
+    }
+
+    [Fact]
+    public void ACopyThatChangedBeforeTheHelperRanIsLeftAlone()
+    {
+        using var run = new HelperRun(StandIn, changed: true);
+        Assert.True(run.Exit == 1618, run.ToString());
+        Assert.Equal([.. HelperRun.Original, 1], File.ReadAllBytes(run.Target));
+        Assert.Contains("missing or changed", File.ReadAllText(run.Download + ".recovery.txt"));
     }
 
     [Fact]
@@ -108,7 +128,7 @@ public sealed class UpdateServiceTests
         internal int Exit { get; }
         internal bool Relaunched => File.Exists(Path.Combine(Root, "relaunched.txt"));
 
-        internal HelperRun(byte[] download, string? extraOverrides = null)
+        internal HelperRun(byte[] download, string? extraOverrides = null, bool installing = false, bool changed = false)
         {
             Directory.CreateDirectory(Root);
             File.WriteAllBytes(Target, Original);
@@ -119,6 +139,8 @@ public sealed class UpdateServiceTests
                 (extraOverrides is null ? "" : "\n" + extraOverrides);
             string script = UpdateImagePublication.Script(Download, Target, false,
                 "https://example.invalid/releases", "KillerPDF", overrides: overrides);
+            if (changed) File.WriteAllBytes(Target, [.. Original, 1]);
+            using var install = installing ? KillerFamily.Deployment.InstallerExitCodes.Acquire("KillerPDF", Root) : null;
             var start = new ProcessStartInfo(
                 Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
                 ImmutablePowerShell.Arguments(script))

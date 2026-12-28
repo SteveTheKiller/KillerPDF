@@ -79,49 +79,72 @@ namespace KillerPDF.Services
         /// <summary>Tests answer for GitHub with this. Null, always outside tests, is the network.</summary>
         internal static HttpMessageHandler? Handler { get; set; }
 
-        private static HttpClient NewClient(int timeoutSeconds)
+        private static HttpClient NewClient(int timeoutSeconds, bool followRedirects = true)
         {
 #if NETFRAMEWORK
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
 #endif
-            var http = Handler is null ? new HttpClient() : new HttpClient(Handler, disposeHandler: false);
+            var http = Handler is null ? new HttpClient(new HttpClientHandler { AllowAutoRedirect = followRedirects }) : new HttpClient(Handler, disposeHandler: false);
             http.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
             http.DefaultRequestHeaders.UserAgent.ParseAdd($"{AppInfo.DisplayName}-UpdateCheck");
             return http;
         }
 
         /// <summary>Asks GitHub for the latest release tag and returns it only when it is newer than
-        /// <paramref name="current"/>, as "v1.2.3". Null when there is nothing newer, or on any
+        /// <paramref name="current"/>, as its tag reads ("v1.2.3" or "1.2.3"). Null when there is nothing newer, or on any
         /// failure: with no internet this has to stay quiet. Times out fast.</summary>
         internal static async Task<string?> CheckAsync(Version? current)
         {
-            if (current is null) return null;
-            try
-            {
-                using var http = NewClient(4);
-                var json = await http.GetStringAsync(
-                    $"https://api.github.com/repos/{AppInfo.GitHubRepo}/releases/latest")
-                    .ConfigureAwait(false);
-                return NewerReleaseTag(json, current);
-            }
+            try { return await LatestAsync(current).ConfigureAwait(false); }
             catch { return null; }
         }
 
-        /// <summary>The release in GitHub's latest-release <paramref name="json"/>, as "v1.2.3",
-        /// when it is a published, stable vX.Y.Z release newer than <paramref name="current"/>
+        /// <summary>The same check for a caller that tells the user when it fails: throws when GitHub gave no answer.</summary>
+        internal static async Task<string?> LatestAsync(Version? current)
+        {
+            if (current is null) return null;
+            using (var http = NewClient(4))
+            {
+                http.MaxResponseContentBufferSize = 1024 * 1024;
+                using var answer = await http.GetAsync(new Uri($"https://api.github.com/repos/{AppInfo.GitHubRepo}/releases/latest")).ConfigureAwait(false);
+                if (answer.IsSuccessStatusCode)
+                    return NewerReleaseTag(await answer.Content.ReadAsStringAsync().ConfigureAwait(false), current);
+            }
+
+            // GitHub answers only 60 of these an hour for a whole network, so a busy office gets refused. The release page
+            // has no such limit, and it names the latest release in the address it leads to.
+            using (var http = NewClient(4, followRedirects: false))
+            using (var answer = await http.GetAsync(new Uri(ReleasesUrl), HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+            {
+                string release = $"https://github.com/{AppInfo.GitHubRepo}/releases/tag/", leads = answer.Headers.Location?.OriginalString ?? "";
+                if (!leads.StartsWith(release, StringComparison.OrdinalIgnoreCase))
+                    throw new HttpRequestException("GitHub refused the update check.");
+                return NewerTag(leads.Substring(release.Length), current);
+            }
+        }
+
+        /// <summary>The release's tag_name exactly as GitHub publishes it in the latest-release
+        /// <paramref name="json"/>, when it is a published, stable vX.Y.Z release newer than <paramref name="current"/>
         /// (KillerBench's release check). Null for anything else.</summary>
         internal static string? NewerReleaseTag(string json, Version current)
         {
             // The fields are read from the document's top level, not matched in its text: the release
             // notes in the same JSON can quote any of these names.
             if (!ReadReleaseFields(json, out string? tag, out bool unpublished) || unpublished || tag is null) return null;
+            return NewerTag(tag, current);
+        }
+
+        private static string? NewerTag(string tag, Version current)
+        {
             if (!Regex.IsMatch(tag, "^v?[0-9]+\\.[0-9]+\\.[0-9]+\\z")) return null;
             if (!Version.TryParse(tag.TrimStart('v'), out var latest))
                 return null;
 
             var cur = new Version(current.Major, current.Minor, current.Build < 0 ? 0 : current.Build);
             var lat = new Version(latest.Major, latest.Minor, latest.Build < 0 ? 0 : latest.Build);
-            return lat > cur ? $"v{lat.ToString(3)}" : null;
+            // The caller builds the download URL from this, so it must be the release's own spelling
+            // ("1.9.0" or "v1.9.0"), not a rebuilt one that may name a tag that does not exist.
+            return lat > cur ? tag : null;
         }
 
         /// <summary>Reads <c>tag_name</c>, <c>draft</c> and <c>prerelease</c> from the top-level object of a

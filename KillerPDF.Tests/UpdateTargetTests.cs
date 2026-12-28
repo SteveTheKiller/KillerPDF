@@ -108,6 +108,7 @@ public sealed class UpdateTargetTests
         {
             string download = Path.Combine(root, "KillerPDF_update_" + Guid.NewGuid().ToString("N") + ".exe");
             UpdateImagePublication.RememberVerified(download, new string('A', 64), new string('B', 40));
+            File.WriteAllText(Path.Combine(root, "KillerPDF-Portable.exe"), "inert installed image");
             string script = "$ErrorActionPreference = 'Stop'\n" + TrustedUpdate.Wait(4242, DateTime.UtcNow.Ticks) + "\n"
                 + UpdateService.LauncherWait(4243)
                 + UpdateImagePublication.Script(download, Path.Combine(root, "KillerPDF-Portable.exe"), false,

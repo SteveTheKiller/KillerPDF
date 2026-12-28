@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace KillerPDF.Services
@@ -31,7 +32,8 @@ namespace KillerPDF.Services
         /// <summary>The publication script. With <paramref name="showReport"/> a failure opens the recovery report.
         /// <paramref name="overrides"/> replaces individual operations and exists for checks only. A caller
         /// that has already emitted <see cref="Guard"/> ahead of this text passes <paramref name="guardEmitted"/>,
-        /// so the helper stays within the Windows command limit.</summary>
+        /// so the helper stays within the Windows command limit. That caller owns the lifecycle lease
+        /// and original-image validation; other callers acquire and validate in this script.</summary>
         internal static string Script(string download, string target, bool elevated,
             string releasesUrl, string displayName, string? version = null, string? hive = null,
             string? reopen = null, bool showReport = false, string? overrides = null, bool guardEmitted = false,
@@ -42,7 +44,13 @@ namespace KillerPDF.Services
             if (!VerifiedHashes.TryGetValue(download, out var verified))
                 throw new InvalidDataException("This update has no retained verification hash. Download retained at: " + download);
             string expected = verified.Hash;
-            string staged = target + ".new-" + Guid.NewGuid().ToString("N");
+            if (!guardEmitted && originalHash == null)
+            {
+                using var original = new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using var hash = SHA256.Create();
+                originalHash = BitConverter.ToString(hash.ComputeHash(original)).Replace("-", "");
+            }
+            string staged =target + ".new-" + Guid.NewGuid().ToString("N");
             string backup = target + ".old-" + Guid.NewGuid().ToString("N");
             string restore = target + ".restore-" + Guid.NewGuid().ToString("N");
             string report = download + ".recovery.txt";
@@ -62,6 +70,7 @@ namespace KillerPDF.Services
             Value(script, "Reopen", reopen ?? "");
             Value(script, "Signer", ReleaseIdentity.PublisherCommonName); Value(script, "Thumb", verified.Signer);
             Value(script, "OriginalHash", originalHash ?? ""); Value(script, "OriginalThumb", originalSigner ?? "");
+            Value(script, "LifecycleMutex", KillerFamily.Deployment.InstallerExitCodes.MutexName(displayName, Path.GetDirectoryName(target)!));
             script.AppendLine("IsInstaller = $false");
             script.AppendLine("Elevated = " + (elevated ? "$true" : "$false"));
             script.AppendLine("Unsafe = $false");
@@ -79,12 +88,29 @@ namespace KillerPDF.Services
             else if (!guardEmitted) script.AppendLine(Guard);
             script.AppendLine(Operations);
             if (overrides is not null) script.AppendLine(overrides);
+            // TrustedUpdate already owns this lease around its emitted guard and publication.
+            if (!guardEmitted)
+            {
+                script.AppendLine("$publicationLease=$null;$publicationLeaseOwned=$false;try {");
+                script.AppendLine("$publicationLease=New-Object Threading.Mutex($false,$plan.LifecycleMutex)");
+                script.AppendLine("try{$publicationLeaseOwned=$publicationLease.WaitOne(0)}catch [Threading.AbandonedMutexException]{$publicationLeaseOwned=$true}");
+                // Both refusals come after the app has closed for the update, so each one reopens
+                // whatever copy is installed, through the same Recover a failed publication uses.
+                // Neither has recorded the installed copy's certificate yet, and Recover refuses a
+                // copy it cannot identify, so CaptureOriginal records it first (an unsigned copy
+                // still fails there and is not started). A missing copy has nothing to reopen.
+                script.AppendLine("if(-not $publicationLeaseOwned){[IO.File]::AppendAllText($plan.Report,[Environment]::NewLine+'Another KillerTools install or update is running, so this update was not applied.');if($plan.ShowReport){try{& $ops.ShowReport $plan.Report}catch{}};if(& $ops.Exists $plan.Target){try{& $ops.CaptureOriginal $plan}catch{};try{& $ops.Recover $plan}catch{}};exit 1618}");
+                script.AppendLine("$originalImage=$null;$imageRefused=$false;try{$originalImage=& $ops.OpenImage $plan.Target;if((& $ops.HashStream $originalImage) -ne $plan.OriginalHash){throw 'The installed image changed before update publication.'}}catch{[IO.File]::AppendAllText($plan.Report,[Environment]::NewLine+'The original installation is missing or changed, so this update was not applied. '+$_.Exception.Message);if($plan.ShowReport){try{& $ops.ShowReport $plan.Report}catch{}};$imageRefused=$true}finally{if($null -ne $originalImage){$originalImage.Dispose()}}");
+                script.AppendLine("if($imageRefused){if(& $ops.Exists $plan.Target){try{& $ops.CaptureOriginal $plan}catch{};try{& $ops.Recover $plan}catch{}};exit 1618}");
+            }
             // Whatever the mode, a failed publication reopens the copy that is installed (after the
             // report, where one is shown): the user is not left with the app closed. The elevated
             // helper must not open a window as administrator, so it shows no report. The old version then runs without a message; the report stays beside the staged copy
             // in the installation folder, and the next update check offers the release again.
             script.AppendLine("if (Invoke-UpdateImagePublication $plan $ops) { exit 0 } else { if ($plan.ShowReport) { try { & $ops.ShowReport $plan.Report } catch { } }; "
                 + "if ((& $ops.Exists $plan.Target) -and -not $plan.Unsafe) { try { & $ops.Recover $plan } catch { } }; exit 1 }");
+            if (!guardEmitted)
+                script.AppendLine("}finally{if($null -ne $publicationLease){if($publicationLeaseOwned){$publicationLease.ReleaseMutex()};$publicationLease.Dispose()}}");
             return script.ToString();
         }
 
