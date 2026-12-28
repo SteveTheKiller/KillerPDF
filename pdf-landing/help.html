@@ -264,6 +264,7 @@ $ sudo zypper install killerpdf</code></pre><p data-i18n="ph_lin_2">You can also
 Existing --command forms stay compatible.
 
   killerpdf &lt;file.pdf&gt;                                    open in the app
+  killerpdf &lt;file.pdf&gt; --page &lt;n&gt;                         open at page n (also &lt;file.pdf&gt;#page=&lt;n&gt;)
   killerpdf version | -v                                print version
   killerpdf help | -h | /?                              this text
   killerpdf verify | /verify                            verify every installed payload file
@@ -326,9 +327,10 @@ Existing --command forms stay compatible.
   killerpdf print &lt;in.pdf&gt; [--printer &lt;name&gt;] [--pages &lt;range&gt;] [--copies &lt;n&gt;]
                                            [--duplex none|long|short] [--reverse]
                                            print silently (default printer if none named)
-  --password &lt;p&gt; works on preflight, decrypt, to-image, flatten, print, ocr, scan-to-text, fix-orientation,
-                                           straighten, separations, attachments, export, comments, measurements,
-                                           recognize-fields, macro and batch-render;
+  --password &lt;p&gt; works on every command that reports on a PDF (document-info, search-text, preflight,
+                                           accessibility, comments, signatures and so on) except pdfua, and on
+                                           decrypt, optimize, to-image, flatten, print, ocr, scan-to-text,
+                                           fix-orientation, straighten, export, macro and batch-render;
                                            other commands read a PDF that opens with no password. On a PDF with
                                            limits, new PDFs and page images need printing and copying allowed,
                                            text and data need copying allowed, an edit-forbidden PDF gives up
@@ -424,7 +426,10 @@ Existing --command forms stay compatible.
                                            change document properties; fields not named stay as they are, but the
                                            producer becomes KillerPDF. The old values leave the file unless it's signed
   killerpdf set-bookmarks &lt;in.pdf&gt; &lt;out.pdf&gt; &lt;bookmarks.json&gt; [--replace]
-                                           import bookmarks from a bookmark data file
+                                           import bookmarks from a bookmark data file:
+                                           {"schemaVersion": 1, "bookmarks": [{"title": "Cover",
+                                           "pageIndex": 0, "children": []}]}, where pageIndex 0 is the
+                                           first page; children are bookmarks of the same form
   killerpdf add-comment &lt;in.pdf&gt; &lt;out.pdf&gt; --page &lt;n&gt; --text &lt;t&gt; [--x &lt;pt&gt;] [--y &lt;pt&gt;] [--author &lt;name&gt;]
   killerpdf delete-comments &lt;in.pdf&gt; &lt;out.pdf&gt; [--pages &lt;range&gt;]
   killerpdf crop &lt;in.pdf&gt; &lt;out.pdf&gt; --box &lt;x,y,w,h&gt; [--pages &lt;range&gt;] [--media]   or --clear
@@ -433,8 +438,9 @@ Existing --command forms stay compatible.
                                            [--text &lt;phrase&gt;] [--terms &lt;file&gt;] [--rasterize] [--allow-missing] [--json] [--password &lt;p&gt;]
                                            [--data &lt;records.csv|.json|.xlsx&gt;] records for Data Merge steps
                                            run a macro; --macro --list shows the saved ones
-  killerpdf document-info &lt;in.pdf&gt;                 print document details as JSON
-  killerpdf search-text &lt;in.pdf&gt; &lt;query&gt;            print page hits as JSON; exit 3 when pages
+  killerpdf document-info &lt;in.pdf&gt; [--password &lt;p&gt;]  print document details as JSON
+  killerpdf search-text &lt;in.pdf&gt; &lt;query&gt; [--password &lt;p&gt;]
+                                           print page hits as JSON; exit 3 when pages
                                            could not be read (listed as unreadablePages)
   killerpdf batch-resave &lt;in&gt; &lt;out&gt; [--log &lt;f.csv&gt;] [--quiet]
                                            resave a file or tree through the standard
