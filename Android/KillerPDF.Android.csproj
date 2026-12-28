@@ -82,6 +82,8 @@
     <ApplicationDisplayVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\KillerPDF.csproj')), '(?&lt;=&lt;Version&gt;)[^&lt;]+'))</ApplicationDisplayVersion>
     <AndroidPackageFormat Condition="'$(AndroidPackageFormat)' == ''">apk</AndroidPackageFormat>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <!-- Otherwise the bundle for Google Play names the folder on this computer that each resource came from. -->
+    <AndroidAapt2LinkExtraArgs>$(AndroidAapt2LinkExtraArgs) --exclude-sources</AndroidAapt2LinkExtraArgs>
     <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == ''">$(LOCALAPPDATA)\Android\Sdk</AndroidSdkDirectory>
   </PropertyGroup>
 
