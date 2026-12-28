@@ -1,0 +1,7 @@
+<Project>
+  <!-- What people get. A release build of these doesn't name the folder it was built in (build/kit/BuildFolder.targets). -->
+  <PropertyGroup>
+    <ShippedProjects>;KillerPDF;KillerPdf.Engine;KillerPDF.PreviewHandler;KillerLauncher;KillerPDF.Linux;KillerPDF.Screens;KillerPDF.Android;CoreJ2K;NTwain;</ShippedProjects>
+  </PropertyGroup>
+  <Import Project="build\kit\BuildFolder.targets" />
+</Project>

@@ -44,5 +44,4 @@
     <Own Include="*.cs" />
   </ItemGroup>
   <Import Project="KillerPDF.Avalonia.targets" />
-  <Import Project="..\build\HideBuildFolders.targets" />
 </Project>

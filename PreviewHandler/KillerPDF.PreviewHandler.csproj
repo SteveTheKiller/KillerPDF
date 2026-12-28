@@ -32,6 +32,4 @@
     <Compile Include="..\Services\ProofPresetLibrary.cs" Link="Services\ProofPresetLibrary.cs" />
   </ItemGroup>
 
-  <Import Project="..\build\HideBuildFolders.targets" />
-
 </Project>

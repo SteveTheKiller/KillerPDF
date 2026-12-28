@@ -85,6 +85,4 @@
           Pack="true" PackagePath="third_party/openjpeg/" />
   </ItemGroup>
 
-  <Import Project="..\..\build\HideBuildFolders.targets" />
-
 </Project>

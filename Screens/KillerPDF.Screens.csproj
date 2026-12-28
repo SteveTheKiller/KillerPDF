@@ -88,6 +88,4 @@
     <InternalsVisibleTo Include="KillerPDF.Android" />
   </ItemGroup>
 
-  <Import Project="..\build\HideBuildFolders.targets" />
-
 </Project>

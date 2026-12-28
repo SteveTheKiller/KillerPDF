@@ -118,6 +118,4 @@
     <AndroidNativeLibrary Include="..\third_party\Tesseract\android-x64\libtesseract.so" Abi="x86_64" />
   </ItemGroup>
 
-  <Import Project="..\build\HideBuildFolders.targets" />
-
 </Project>
