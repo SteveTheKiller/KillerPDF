@@ -98,7 +98,7 @@ internal sealed class ViewerStampBurn
         ArgumentNullException.ThrowIfNull(spec);
         StampSpec copy = spec.Clone();
         Dictionary<int, int> turns = new(rotations);
-        string temp = Path.Combine(Path.GetTempPath(), $"killerpdf-stamped-{Guid.NewGuid():N}.pdf");
+        string temp = WorkingCopies.Create("stamped");
         byte[] bytes;
         try
         {

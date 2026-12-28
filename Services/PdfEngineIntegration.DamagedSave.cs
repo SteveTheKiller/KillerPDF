@@ -181,7 +181,7 @@ internal static partial class PdfEngineIntegration
     // The same array comes back when the file is protected or recovery cannot rewrite it.
     private static byte[] MendBytes(byte[] source)
     {
-        string path = Path.Combine(Path.GetTempPath(), "killerpdf_mend_" + Guid.NewGuid().ToString("N") + ".pdf");
+        string path = WorkingCopies.Create("mend");
         try
         {
             File.WriteAllBytes(path, source);

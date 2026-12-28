@@ -3492,7 +3492,7 @@ internal static partial class PdfEngineIntegration
         };
         PdfOptimizationResult optimized = PdfOptimizer.CreatePlan(document, settings).Apply();
         cancellationToken.ThrowIfCancellationRequested();
-        string finished = Path.Combine(Path.GetTempPath(), $"killerpdf-reduced-{Guid.NewGuid():N}.pdf");
+        string finished = WorkingCopies.Create("reduced");
         try
         {
             File.WriteAllBytes(finished, optimized.Data.ToArray());

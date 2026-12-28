@@ -55,11 +55,8 @@ internal static class PdfEngineBurn
         return options;
     }
 
-    /// <summary>Names the working file the watermark macro writes the document to. The app points this at
-    /// its session temp folder, whose files a crash cannot leave behind in the shared temp folder; the
-    /// default serves a host without one.</summary>
-    internal static Func<string, string> MacroTempFile { get; set; } =
-        tag => Path.Combine(Path.GetTempPath(), $"killerpdf_{tag}_{Guid.NewGuid():N}.pdf");
+    /// <summary>Names the working file the watermark macro writes the document to.</summary>
+    internal static Func<string, string> MacroTempFile { get; set; } = tag => WorkingCopies.Create(tag);
 
     internal static PdfMacroOperationResult ExecuteWatermarkMacro(PdfMacroStep step,
         ReadOnlyMemory<byte> source, IReadOnlyDictionary<string, string> values,

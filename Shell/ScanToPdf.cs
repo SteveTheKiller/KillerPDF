@@ -23,7 +23,7 @@ namespace KillerPDF.Shell
             }
 
             IntPtr window = new WindowInteropHelper(this).Handle;
-            string folder = Path.Combine(Path.GetTempPath(), string.Create(CultureInfo.InvariantCulture, $"KillerPDF-scan-{DateTime.Now:yyyyMMdd-HHmmss-fff}"));
+            string folder = "";
             TwainScanResult result;
             try
             {
@@ -43,6 +43,7 @@ namespace KillerPDF.Shell
                 App.SetSetting(ScanSourceSetting, chosen.Name);
                 App.SetSetting(ScanSettingsWindowSetting, dialog.ShowSettings ? "1" : "0");
                 SetStatus(Loc("Str_Scan_Scanning"));
+                folder = WorkingCopies.NewScanFolder();
                 result = await scan.ScanAsync(chosen, dialog.ShowSettings, folder);
             }
             catch (Exception ex)
@@ -77,7 +78,7 @@ namespace KillerPDF.Shell
             bool opened = false;
             try
             {
-                string tempPath = Path.Combine(Path.GetTempPath(), string.Create(CultureInfo.InvariantCulture, $"Scanned-{DateTime.Now:yyyyMMdd-HHmmss-fff}.pdf"));
+                string tempPath = App.MakeTempFile("scanned");
                 File.WriteAllBytes(tempPath, PdfEngineIntegration.MergeFiles(pages));
                 _doc = PdfWorkingDocument.Open(tempPath, null);
                 FinishOpenFile("Scanned.pdf", tempPath);

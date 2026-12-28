@@ -368,8 +368,7 @@ LINES['Shell/ScanToPdf.cs'] = [(re.compile(r'^(\s*)if \(!TwainScan\.ManagerInsta
     (re.compile(r'Loc\("Str_Scan_NoManager"\)'), 'TwainScan.Missing'), (re.compile(r'Loc\("Str_Scan_NoScanners"\)'), r'\g<0>.Replace("TWAIN", "SANE")'),
     (re.compile(r'sources = scan\.Sources;'), 'sources = await FindScanners(scan);'),
     (re.compile(r'App\.GetSetting\(ScanSettingsWindowSetting\) != "0"\)'), 'sources)'), (re.compile(r'^\s*App\.SetSetting\(ScanSettingsWindowSetting, .*'), ''),
-    (re.compile(r'await scan\.ScanAsync\(chosen, dialog\.ShowSettings, folder\)'), 'await ScanPages(scan, chosen, folder)'),
-    (re.compile(r'string tempPath = Path\.Combine\(.*'), 'string tempPath = App.MakeTempFile("scanned");')]
+    (re.compile(r'await scan\.ScanAsync\(chosen, dialog\.ShowSettings, folder\)'), 'await ScanPages(scan, chosen, folder)')]
 LINES['Features/Cli/CliRunner.Scan.cs'] = [EXE, (re.compile(r'(--scanner <name>\]) \[--show-settings\]'), r'\1 [--source <s>] [--mode <m>] [--resolution <dpi>]'),
     (re.compile(r'"  --show-settings opens the scanner.*'), '"  --source, --mode and --resolution take what --list shows; the rest are as last chosen in Scan to PDF.";'),
     # SANE has no settings window, so the command takes the scanner's choices itself (Platform/CommandLine.cs).

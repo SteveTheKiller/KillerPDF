@@ -312,6 +312,7 @@ static class Program
     {
         BindTextShaper();   // before anything looks for a font
         App.Args = args;
+        Services.WorkingCopies.Create = App.MakeTempFile;   // before a command writes its first copy
         KillerFamily.Deployment.StartupRegistration.IconName = "net.killerpdf.KillerPDF";   // the name every package installs the icon under
         Visual.ClipToBoundsProperty.OverrideDefaultValue<Avalonia.Controls.Button>(false);
         Visual.ClipToBoundsProperty.OverrideDefaultValue<UserControl>(false);   // the viewer's pane shadow falls outside it

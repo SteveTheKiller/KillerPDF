@@ -60,10 +60,10 @@ public sealed class InstallEntryPointSourceTests
     }
 
     [Fact]
-    public void TheAppWiresTheWatermarkMacroToItsSessionTempFolder()
+    public void BothAppsKeepWorkingCopiesInTheirSessionTempFolder()
     {
-        string source = File.ReadAllText(Path.Combine(RepositoryRoot(), "App.xaml.cs"));
-        Assert.Contains("PdfEngineBurn.MacroTempFile = MakeTempFile;", source, StringComparison.Ordinal);
+        Assert.Contains("WorkingCopies.Create = MakeTempFile;", File.ReadAllText(Path.Combine(RepositoryRoot(), "App.xaml.cs")), StringComparison.Ordinal);
+        Assert.Contains("WorkingCopies.Create = App.MakeTempFile;", File.ReadAllText(Path.Combine(RepositoryRoot(), "Linux", "App.cs")), StringComparison.Ordinal);
     }
 
     private static string RepositoryRoot()

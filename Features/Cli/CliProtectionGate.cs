@@ -115,7 +115,7 @@ internal static class CliProtectionGate
             refusal = Message(protection.Access);
             return null;
         }
-        string plain = Path.Combine(Path.GetTempPath(), "killerpdf_rewrite_" + Guid.NewGuid().ToString("N") + ".pdf");
+        string plain = WorkingCopies.Create("rewrite");
         try
         {
             protection.WriteViewingCopy(input, plain);
@@ -128,8 +128,8 @@ internal static class CliProtectionGate
     internal static byte[] SealRewrite(byte[] rewritten, OpenedProtection protection)
     {
         if (!protection.CanSeal) return rewritten;
-        string plain = Path.Combine(Path.GetTempPath(), "killerpdf_rewrite_" + Guid.NewGuid().ToString("N") + ".pdf");
-        string encrypted = plain + ".sealed";
+        string plain = WorkingCopies.Create("rewrite");
+        string encrypted = WorkingCopies.Create("sealed");
         try
         {
             File.WriteAllBytes(plain, rewritten);

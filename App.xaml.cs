@@ -83,7 +83,7 @@ namespace KillerPDF
                 Shutdown(Services.TrustedUpdate.Apply(e.Args));
                 return;
             }
-            Services.PdfEngineBurn.MacroTempFile = MakeTempFile;
+            Services.WorkingCopies.Create = MakeTempFile;
             KillerFamily.Accessibility.AccessibleControls.Initialize();
             KillerFamily.Theming.AccentShadow.Initialize();
             KillerFamily.Controls.WheelScroll.Register();   // Controls/WheelScroll.cs - the family wheel step
