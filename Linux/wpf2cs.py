@@ -427,7 +427,7 @@ LINES['Services/AnnotationRotate.cs'] = [(re.compile(r'^(\s*private static strin
 LINES['Controls/Viewer/PdfViewer.Forms.cs'].append((re.compile(r'itemStyle\.Setters\.Add\(new Setter\('), 'itemStyle.Setters.Add(new Avalonia.Styling.Setter('))
 # An extension needs its receiver written out, and the wheel over a slider hooks the toolkit's own event.
 LINES['Controls/UiKit.cs'] = [(re.compile(r'(?<![.\w])(SetResourceReference|TryFindResource)\('), r'this.\1('), (re.compile(r'^(\s*)(MouseEnter|MouseLeave) \+='), r'\1this.\2 +='), (re.compile(r'= IsMouseOver;'), '= this.IsMouseOver;'),
-    (re.compile(r'^\s*FocusVisualStyle = null;'), ''),
+    (re.compile(r'^(\s*)FocusVisualStyle = null;'), r'\1KillerFamily.Compat.Wpf.SetNoRing(this, true);'),
     (re.compile(r'^(\s*)EventManager\.RegisterClassHandler\(typeof\(Slider\), .*'), r'\1InputElement.PointerWheelChangedEvent.AddClassHandler<Slider>((s, e) => { var wheel = new MouseWheelEventArgs(e); SliderWheelAdjust(s, wheel); }, RoutingStrategies.Tunnel);'),
     (re.compile(r'^\s*new MouseWheelEventHandler\(SliderWheelAdjust\)\);'), '')]
 # The dialog card is shared. Its window plumbing is in Platform/DialogFrame.Linux.cs, and windows sized from a page come in with printing.
