@@ -6,6 +6,7 @@ global using Avalonia.Input;
 global using Avalonia.Interactivity;
 global using Avalonia.Media;
 global using KillerFamily.Compat;
+global using static System.Windows.Media.GlyphExtensions;
 global using Application = Avalonia.Application;
 global using BitmapSource = Avalonia.Media.Imaging.Bitmap;
 global using Brush = Avalonia.Media.IBrush;

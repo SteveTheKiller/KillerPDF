@@ -254,6 +254,8 @@ CUT['Shell/WindowChrome.cs'] = CUT.get('Shell/WindowChrome.cs', []) + [('       
 LINES['Shell/WindowChrome.cs'] = LINES.get('Shell/WindowChrome.cs', []) + [(re.compile(r'\b_tray\.HideInstead\('), '_tray.HideToTray(')]
 # A logout can end the window while it is in the tray, where the desktop has forgotten that it was maximized.
 LINES['Shell/MainWindow.xaml.cs'] = LINES.get('Shell/MainWindow.xaml.cs', []) + [
+    # The fonts that come with the app aren't among the system's here.
+    (re.compile(r'\[\.\. Fonts\.SystemFontFamilies'), '[.. Fonts.SystemFontFamilies.Concat(InstalledFontCatalog.BuiltIn.Select(name => new FontFamily(name)))'),
     (re.compile(r'Decide\(WindowState, _shownState,'), 'Decide(_tray.State, _tray.ShownState,'),
     (re.compile(r'ActualHeight\), RestoreBounds\);'), 'ActualHeight), _tray.NormalPlace);')]
 # What another launch hands over (Platform/SingleInstance.cs). Nothing here uninstalls the app, and bringing the window forward is in Platform/MainWindow.Startup.cs.

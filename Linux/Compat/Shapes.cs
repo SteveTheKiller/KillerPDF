@@ -161,11 +161,11 @@ namespace KillerFamily.Compat
         extension(Avalonia.Controls.Control e)
         {
             public bool IsKeyboardFocusWithin => e.IsKeyboardFocusWithin_();
-            public EventHook<EventArgs> GotKeyboardFocus
+            public EventHook<RoutedEventArgs> GotKeyboardFocus
             {
                 get => new(e, "keyfocus", handler =>
                 {
-                    void On(object? s, RoutedEventArgs a) => handler(s!, EventArgs.Empty);
+                    void On(object? s, RoutedEventArgs a) => handler(s!, a);
                     e.AddHandler(InputElement.GotFocusEvent, On); return () => e.RemoveHandler(InputElement.GotFocusEvent, On);
                 });
                 set { }
