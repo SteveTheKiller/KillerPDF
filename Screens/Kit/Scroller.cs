@@ -16,11 +16,11 @@ namespace KillerPDF.Screens
     {
         private readonly Border _top, _bottom;
 
-        /// <param name="inside">What scrolls.</param>
+        /// <param name="inside">What scrolls. It can be given later, as Content.</param>
         /// <param name="over">How far it reaches over the space around it, so that the shadow is at the edge of
         /// the card and not inside it. What scrolls stays where it was.</param>
         /// <param name="corners">The card's corners, where it reaches them.</param>
-        internal Scroller(Control inside, Thickness over = default, CornerRadius corners = default)
+        internal Scroller(Control? inside = null, Thickness over = default, CornerRadius corners = default)
         {
             VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
             Margin = new(-over.Left, -over.Top, -over.Right, -over.Bottom);

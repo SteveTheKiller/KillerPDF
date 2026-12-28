@@ -4,7 +4,7 @@ using M = Avalonia.Media;
 
 // Controls/TrashPolkaInk.cs draws the Trash Polka ink with the Windows app's drawing types. These are
 // the few of them it uses, under their own names and drawing with Avalonia, so that the same file draws
-// the same picture here and there is one copy of it.
+// the same picture here and there is one copy of it. WpfTypes.cs has the rest, for the flags and the grain.
 
 namespace KillerPDF.Services
 {
@@ -48,7 +48,8 @@ namespace System.Windows
 
 namespace System.Windows.Media
 {
-    internal readonly record struct Color(byte A, byte R, byte G, byte B)
+    // Public because Controls/SpokenColor.cs is, in the apps that say a color's name.
+    public readonly record struct Color(byte A, byte R, byte G, byte B)
     {
         public static Color FromArgb(byte a, byte r, byte g, byte b) => new(a, r, g, b);
         public static Color FromRgb(byte r, byte g, byte b) => new(255, r, g, b);

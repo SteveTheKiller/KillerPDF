@@ -13,7 +13,7 @@ namespace KillerPDF.Screens
     /// </summary>
     internal sealed class Ink
     {
-        /// <summary>The ground of an outlined button.</summary>
+        /// <summary>The ground of a button that lets the picture show through.</summary>
         internal const string Button = "Button";
 
         /// <summary>How much smaller than in a window on a monitor the pictures are drawn.</summary>
