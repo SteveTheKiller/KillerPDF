@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Free, open-source PDF editor for Windows, Linux, and Android that also reads EPUB books and DjVu scans. Installer or portable edition. No account, subscription, or telemetry. GPLv3.">
 <meta name="twitter:image" content="https://killerpdf.net/og-image.jpg">
 <script defer src="https://koya.thekiller.net/script.js" data-website-id="4036b11d-f6c0-4254-b448-933d3e38b0cb"></script>
-<link rel="stylesheet" href="kp.css?v=48">
+<link rel="stylesheet" href="kp.css?v=49">
 <link rel="stylesheet" href="landing-scale.css?v=1">
 <link rel="stylesheet" href="landing-phone.css?v=1">
 <link rel="stylesheet" href="landing-android.css?v=4">
@@ -226,6 +226,7 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 .package-commands .manager { color: var(--accent); font-weight: 700; }
 .package-commands .verb { color: var(--text2); }
 </style>
+<link rel="stylesheet" href="landing-tab-pick.css?v=1">
 </head>
 <body class="kp-tabbed" data-tabs="home">
 
@@ -677,7 +678,6 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
   }
   window.addEventListener('resize', groupEdges);
   window.addEventListener('load', groupEdges);
-  if (groupStrip) groupStrip.addEventListener('scroll', groupEdges, { passive: true });
   if (window.MutationObserver && groupStrip) new MutationObserver(groupEdges).observe(groupStrip, { childList: true, subtree: true, characterData: true });
   // Web fonts that land late resize the tabs without a scroll or resize event.
   if (window.ResizeObserver && groupStrip) { var groupRo = new ResizeObserver(groupEdges); groupRo.observe(groupStrip); groupTabs.forEach(function (t) { groupRo.observe(t); }); }
@@ -834,5 +834,6 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
   });
 })();
 </script>
+<script src="landing-tab-pick.js?v=1"></script>
 </body>
 </html>

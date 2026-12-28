@@ -1144,17 +1144,12 @@ html.kp-tabs-pending .content-inner { visibility: hidden; }
 html[data-theme] body .content .features2 .feature-stage,
 html[data-theme] body .content .features2 .feature-stage:hover { box-shadow: 0 12px 26px rgba(0,0,0,.26); transform: none; border-color: var(--tab-line); }
 
-/* Subpages: full-width pane (the outline became the strip), tabs sized to their labels on one row
-   that scrolls sideways like the app's own strip instead of wrapping. */
+/* Subpages: full-width pane (the outline became the strip), tabs sized to their labels on one row.
+   Tabs that don't all fit become a dropdown (landing-tab-pick.css). */
 html body.kp-tabbed .shell { grid-template-columns: minmax(0, 1fr) !important; }
 html body.kp-tabbed .content { margin: 8px 8px 0 8px !important; }
 .kp-tabbed .features2 { margin-top: 22px; }
-.kp-tabbed .features2 .tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-bottom: -1px; }
-.kp-tabbed .features2 .tabs::-webkit-scrollbar { display: none; }
-/* A strip wider than the page fades at whichever edge has more tabs past it (kp-tabs.js and the home page script set the classes). */
-.features2 .tabs.more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
-.features2 .tabs.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
-.features2 .tabs.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+.kp-tabbed .features2 .tabs { flex-wrap: nowrap; overflow: hidden; margin-bottom: -1px; }
 .kp-tabbed .features2 .tab { flex: 0 0 auto; min-width: 0; white-space: nowrap; padding: 8px 15px 10px 13px; }
 .kp-tabbed .features2 .tab.on { margin-bottom: 0; padding-bottom: 10px; }
 .kp-tabbed .features2 .feature-stage { background: var(--modal) var(--grain-img) repeat fixed; background-size: 256px 256px; border: 1px solid var(--tab-line); border-radius: 7px; }

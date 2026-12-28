@@ -1,0 +1,16 @@
+/* The dropdown that stands in for tabs that don't all fit in one row (landing-tab-pick.js; family copy, keep
+   every site's file identical). Load it after landing-tabs.css (kp.css on KillerPDF's site). It is the look of
+   .side-pick in landing-side-tabs.css: change both together. */
+.tab-pick { display: block; box-sizing: border-box; width: 100%; min-height: 46px; margin: 0 0 10px; padding: 10px 14px; padding-inline-end: 40px; appearance: none; -webkit-appearance: none; border: 1px solid var(--tab-line); border-radius: 7px; color: var(--text); font: 16px var(--kt-font-ui); text-overflow: ellipsis; cursor: pointer;
+  background: linear-gradient(45deg, transparent 50%, var(--accent) 50%) calc(100% - 21px) 50% / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, var(--accent) 50%) calc(100% - 15px) 50% / 6px 6px no-repeat, var(--modal); }
+.tab-pick[hidden] { display: none; }
+html[dir="rtl"] .tab-pick { background-position: 15px 50%, 21px 50%, 0 0; }
+.tab-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tab-pick option { background: var(--modal); color: var(--text); }
+
+/* The tabs it stands in for stay laid out, so the script can measure them, but take no room and no key. */
+.tabs-picked { visibility: hidden; height: 0 !important; margin: 0 !important; overflow: hidden !important; }
+/* No tab stands on the page's corners anymore. */
+html body .tabs-picked + :is(.feature-stage, .lin-term) { border-radius: 7px !important; }
+/* From 521px the Copy button stands beside the Linux tabs, over the box, so the dropdown leaves it that room. */
+@media (min-width: 521px) { .tab-pick:has(+ .lin-os) { width: calc(100% - 96px); } }

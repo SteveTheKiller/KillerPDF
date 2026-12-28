@@ -167,33 +167,20 @@
     }).join('');
   }
 
-  /* As in kp-tabs.js: the tab before the open one drops its divider, the stage squares its corner
-     under a first tab, and a strip wider than the page fades at the edge that has more tabs past it. */
+  /* As in kp-tabs.js: the tab before the open one drops its divider, and the stage squares its
+     corner under a first tab. Tabs that don't all fit become a dropdown (landing-tab-pick.js). */
   function markTabs() {
-    var strip = document.getElementById('docTabs');
-    var all = [].slice.call(strip.children), hit = strip.querySelector('.on');
+    var all = [].slice.call(document.getElementById('docTabs').children);
     all.forEach(function (tab, n) { tab.classList.toggle('before-on', !!all[n + 1] && all[n + 1].classList.contains('on')); });
     document.getElementById('docStage').classList.toggle('first-on', !!all[0] && all[0].classList.contains('on'));
-    if (!hit) return;
-    if (getComputedStyle(strip).direction === 'rtl') {
-      /* The rects are window pixels and the scroll position is page pixels; landing-scale.css sets how they relate. */
-      var sr = strip.getBoundingClientRect(), hr = hit.getBoundingClientRect();
-      var scale = parseFloat(getComputedStyle(strip).getPropertyValue('--ui-scale')) || 1;
-      strip.scrollLeft = Math.min(0, strip.scrollLeft + (hr.right - sr.right) / scale + 40);
-    } else strip.scrollLeft = Math.max(0, hit.offsetLeft - 40);
   }
 
   /* Also as in kp-tabs.js: the stage gets last-on while the last tab is open and reaches the stage's
      right edge, so that corner goes square like the first tab's. */
-  function fadeEdges() {
+  function lastCorner() {
     var strip = document.getElementById('docTabs'), stage = document.getElementById('docStage');
     function update() {
-      /* Right-to-left strips start at the right and scroll toward negative scrollLeft. */
       var rtl = getComputedStyle(strip).direction === 'rtl';
-      var max = strip.scrollWidth - strip.clientWidth, hiddenLeft = rtl ? max + strip.scrollLeft : strip.scrollLeft;
-      strip.classList.toggle('more-left', hiddenLeft > 2);
-      strip.classList.toggle('more-right', max - hiddenLeft > 2);
-      if (!stage) return;
       var all = strip.querySelectorAll('.tab'), last = all[all.length - 1], edge = false;
       if (last && last.classList.contains('on')) {
         var t = last.getBoundingClientRect(), b = stage.getBoundingClientRect();
@@ -201,7 +188,6 @@
       }
       stage.classList.toggle('last-on', edge);
     }
-    strip.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     window.addEventListener('load', update);
     if (window.MutationObserver) new MutationObserver(update).observe(strip, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
@@ -431,8 +417,8 @@
       if (ui.groups && ui.groups[page.group]) page.group = ui.groups[page.group];
     });
     if (lang === 'sl' && ui.titles && ui.titles[docId]) document.title = docTitle(pageOf(docId));
-    document.getElementById('docTabs').innerHTML = tabs();
-    markTabs();
+    /* The tabs stay the same elements, since the dropdown and the corner measure them. */
+    [].forEach.call(document.getElementById('docTabs').children, function (tab, n) { tab.textContent = pages[n].title; });
     var kicker = document.getElementById('devGuideTitle');
     if (kicker && ui.devguide) kicker.textContent = ui.devguide;
     if (ui.nav) {
@@ -531,8 +517,9 @@
     document.getElementById('engineDoc').setAttribute('data-panel', docId);
     loadDoc();
     if (!hash) {
-      var strip = document.getElementById('docTabs');
-      if (strip.getBoundingClientRect().top < 0) strip.scrollIntoView({ block: 'start' });
+      /* The tabs' section, which starts at the tabs or at the dropdown in their place. */
+      var guide = document.querySelector('.engine-tabs');
+      if (guide.getBoundingClientRect().top < 0) guide.scrollIntoView({ block: 'start' });
     }
   }
 
@@ -565,14 +552,13 @@
   document.body.classList.add('kp-tabbed');
   hero();
   markTabs();
-  fadeEdges();
-  /* Fonts and the hero change the strip's layout after this point, so bring the open tab into view again. */
-  window.addEventListener('load', markTabs);
+  lastCorner();
   window.addEventListener('hashchange', function () { follow(decodeURIComponent(location.hash.slice(1)), true); });
   if (history.replaceState) try { history.replaceState({ doc: docId }, ''); } catch (e) {}
   routeClicks();
   loadDoc();
   loadDocsL10n();
+  loadSharedScript('../landing-tab-pick.js?v=1');
   loadSharedScript('../kp-i18n.js?v=40');
   loadSharedScript('../kp-i18n-load.js?v=9');
   loadSharedScript('../trash-polka.js?v=2');

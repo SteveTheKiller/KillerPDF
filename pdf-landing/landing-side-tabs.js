@@ -44,6 +44,16 @@
     [].forEach.call(copy.querySelectorAll('.kbd, .chev'), function (x) { x.parentNode.removeChild(x); });
     return '\u00a0\u00a0\u00a0\u00a0' + copy.textContent.trim();
   }
+  /* A name too long for the narrowest phones is set smaller, so it still reads whole (landing-tab-pick.js does the same). */
+  var pen = document.createElement('canvas').getContext('2d');
+  function shrink() {
+    pick.style.fontSize = '';
+    if (!pick.clientWidth || pick.selectedIndex < 0) return;
+    var css = getComputedStyle(pick), room = pick.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    pen.font = css.font;
+    var wide = pen.measureText(pick.options[pick.selectedIndex].text.trim()).width;
+    if (room > 0 && wide > room) pick.style.fontSize = Math.max(11, Math.floor(parseFloat(css.fontSize) * room / wide * 10) / 10) + 'px';
+  }
   function sync() {
     entries.forEach(function (e, n) {
       var label = name(e);
@@ -52,8 +62,12 @@
       if (!e.part && e.tab.classList.contains('on') && entries[Math.max(pick.selectedIndex, 0)].tab !== e.tab) pick.selectedIndex = n;
     });
     tabs.forEach(function (t) { t.tabIndex = t.classList.contains('on') ? 0 : -1; });
+    shrink();
   }
   sync();
+  new ResizeObserver(shrink).observe(wrap);
+  pick.addEventListener('change', shrink);
+  document.fonts.ready.then(shrink);
   /* Picking a tab moves its class, and a language change rewrites the labels. */
   var watch = new MutationObserver(sync);
   watch.observe(strip, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
@@ -81,6 +95,7 @@
   new IntersectionObserver(function (seen) {
     if (!seen[seen.length - 1].isIntersecting) return;
     entries.forEach(function (e, n) { if (!e.part && e.tab.classList.contains('on')) pick.selectedIndex = n; });
+    shrink();
   }).observe(pick);
 
   tabs.forEach(function (t, n) {

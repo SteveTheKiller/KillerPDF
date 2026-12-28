@@ -12,20 +12,14 @@
   function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
   function kids(parent) { return [].slice.call(parent.children); }
 
-  /* A strip wider than the page gets more-left / more-right while tabs sit past that edge, so the
-     CSS can fade it and a phone shows there is more to scroll to.
-     The stage also gets last-on while the last tab is open and reaches the stage's right edge (a full
-     strip, or a phone strip scrolled to its end), so the corner under it goes square like the first tab's. */
-  function fadeEdges() {
+  /* The stage gets last-on while the last tab is open and reaches the stage's right edge (a full
+     strip), so the corner under it goes square like the first tab's. */
+  function lastCorner() {
     [].forEach.call(document.querySelectorAll('.features2 .tabs'), function (s) {
       var stage = s.parentNode.querySelector('.feature-stage');
+      if (!stage) return;
       function update() {
-        /* Right-to-left strips start at the right and scroll toward negative scrollLeft. */
         var rtl = getComputedStyle(s).direction === 'rtl';
-        var max = s.scrollWidth - s.clientWidth, hiddenLeft = rtl ? max + s.scrollLeft : s.scrollLeft;
-        s.classList.toggle('more-left', hiddenLeft > 2);
-        s.classList.toggle('more-right', max - hiddenLeft > 2);
-        if (!stage) return;
         var all = s.querySelectorAll('.tab'), last = all[all.length - 1], edge = false;
         if (last && last.classList.contains('on')) {
           var t = last.getBoundingClientRect(), b = stage.getBoundingClientRect();
@@ -33,7 +27,6 @@
         }
         stage.classList.toggle('last-on', edge);
       }
-      s.addEventListener('scroll', update, { passive: true });
       window.addEventListener('resize', update);
       window.addEventListener('load', update);
       /* A language change rewrites the labels and so the strip's width; picking a tab moves the on class. */
@@ -271,7 +264,7 @@
     dropSidebar();
     var tabs = [].slice.call(wrap.querySelectorAll('.tabs .tab'));
     var panels = [].slice.call(wrap.querySelectorAll('.feature-stage > [data-panel]'));
-    var stage = wrap.querySelector('.feature-stage'), strip = wrap.querySelector('.tabs');
+    var stage = wrap.querySelector('.feature-stage');
 
     function mark() {
       tabs.forEach(function (x, n) { x.classList.toggle('before-on', !!tabs[n + 1] && tabs[n + 1].classList.contains('on')); });
@@ -287,12 +280,6 @@
       if (!hit) return false;
       panels.forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-panel') === id); });
       mark();
-      if (getComputedStyle(strip).direction === 'rtl') {
-        /* The rects are window pixels and the scroll position is page pixels; landing-scale.css sets how they relate. */
-        var sr = strip.getBoundingClientRect(), hr = hit.getBoundingClientRect();
-        var scale = parseFloat(getComputedStyle(strip).getPropertyValue('--ui-scale')) || 1;
-        strip.scrollLeft = Math.min(0, strip.scrollLeft + (hr.right - sr.right) / scale + 40);
-      } else strip.scrollLeft = Math.max(0, hit.offsetLeft - 40);
       return true;
     }
     /* A hash names a tab, or anything inside a panel: pick that panel, open its card, show it. */
@@ -321,7 +308,7 @@
     var q = new URLSearchParams(location.search);
     var want = decodeURIComponent((location.hash || '').slice(1)) || q.get('cat');
     if (!follow(want, false)) pick(tabs[0].getAttribute('data-target'));
-    fadeEdges();
+    lastCorner();
     /* ?open=N shows the Nth topic of the shown Help tab. */
     var o = q.get('open');
     if (mode === 'help' && o !== null) {
