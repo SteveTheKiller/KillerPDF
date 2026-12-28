@@ -26,9 +26,9 @@
 <link rel="stylesheet" href="kp.css?v=49">
 <link rel="stylesheet" href="landing-scale.css?v=1">
 <link rel="stylesheet" href="landing-phone.css?v=1">
-<link rel="stylesheet" href="landing-android.css?v=4">
+<link rel="stylesheet" href="landing-android.css?v=5">
 <link rel="stylesheet" href="sums.css?v=6">
-<link rel="stylesheet" href="killersetup.css?v=1">
+<link rel="stylesheet" href="killersetup.css?v=2">
 <style>
 /* ---- Page-specific (landing) ---- */
 .content-inner { max-width: 1180px; margin: 0 auto; padding: 0 28px 50px; }
@@ -48,8 +48,11 @@
 .hero2 { --cta-w: 400px; }
 /* Side by side, the pitch column never gets narrower than its buttons, so no label wraps to two lines. */
 @media (min-width: 766px) { .hero2 { grid-template-columns: minmax(min(var(--cta-w), 100%), .95fr) minmax(0, 1.2fr); } }
-.hero2 .cta-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; max-width: var(--cta-w); }
-.hero2 .cta-row .download-btn, .hero2 .cta-row .gh-btn { display: flex; box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 10px 14px; font-size: 15px; }
+.hero2 .cta-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: var(--cta-w); }
+.hero2 .cta-row > :first-child { grid-column: 1 / -1; }
+@media (max-width: 560px) { .hero2 .cta-row { grid-template-columns: minmax(0, 1fr); } }
+.hero2 .cta-row .download-btn, .hero2 .cta-row .gh-btn { display: flex; box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 10px 6px; font-size: 15px; line-height: 1.25; }
+.hero2 .cta-row .gh-btn { gap: 6px; }
 /* Flat buttons: no shadow and no lift. */
 .download-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--btn); color: var(--btn-text); font-size: 15px; font-weight: 700; padding: 13px 24px; border: 0; border-radius: 6px; transition: filter 0.15s; }
 .download-btn:hover { filter: brightness(1.25); color: var(--btn-text); }
@@ -325,9 +328,9 @@ html[data-theme="light"] .engine-lockup { text-shadow: none; }
 </div>
 <div class="hero2-copy">
 <p class="tagline" data-i18n="pi19_tagline">View, edit, redact, OCR, convert, organize, compare, fill, sign, and batch process PDFs<br>locally, privately, and without an account.</p>
-<div class="kset-mark"><img src="brand/killersetup.png" alt="" width="50" height="50"><img class="kset-wm" src="brand/killersetup-logo-brand-dark.svg" alt="KillerSetup"></div>
 <div class="cta-row">
-<a href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-KillerPDF.exe" class="download-btn kset-get"><span><b data-i18n="kset_get">Download KillerSetup</b><small data-i18n="kset_for">For Windows, with KillerPDF selected</small></span></a>
+<a href="https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-KillerPDF.exe" class="download-btn kset-get"><img src="brand/killersetup.png?v=2" alt="" width="38" height="38"><span data-i18n="kset_get">Download KillerSetup</span></a>
+<p class="kset-note" data-i18n="kset_for">For Windows, with KillerPDF selected</p>
 <a href="https://github.com/SteveTheKiller/KillerPDF/releases/latest/download/KillerPDF-Portable.exe" class="gh-btn"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="portable_download">Download portable version</span></a>
 <a href="#grp-6" class="gh-btn kset-linux"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h3l-4 5-4-5h3V4zM5 18h14v2H5z"/></svg><span data-i18n="kset_linux">KillerSetup for Linux</span></a>
 <a href="#android" class="gh-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span data-i18n="and_get">Get it for Android</span></a>

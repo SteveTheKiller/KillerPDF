@@ -31,6 +31,10 @@
 .tech-sec code { overflow-wrap: anywhere; }
 @media (max-width: 892px) { .tech-grid { grid-template-columns: 1fr; } }
 .diagram { margin: 20px 0 6px; padding: 14px 16px; border: 1px solid var(--pane-border); border-radius: 10px; background: var(--modal); }
+/* Drawings and code boxes share one color in every theme, never the pane's own. */
+html[data-theme] body .content .tech-sec :is(.diagram, .codeblock) { background-color: color-mix(in srgb, var(--modal) 65%, #000); }
+html[data-theme="light"] body .content .tech-sec :is(.diagram, .codeblock) { background-color: var(--panel); }
+html[data-theme="trashpolka"] body .content .tech-sec :is(.diagram, .codeblock) { background-color: var(--sidebar); }
 .diagram svg { width: 100%; height: auto; display: block; }
 .diagram figcaption { font-size: 12.5px; line-height: 1.55; color: var(--muted); margin-top: 10px; }
 @media (min-width: 766px){ .shell { grid-template-columns: 268px 1fr; } .content { margin: 8px 8px 0 2px; } }
