@@ -185,6 +185,8 @@ namespace KillerFamily.Windowing
             if (scale == 1)
             {
                 dialog.Content.ClearValue(TextOptions.TextFormattingModeProperty);
+                // WPF hands a visual only a stated value, so clearing alone would leave the letters gray (Shell/AppScale.cs).
+                TextOptions.SetTextRenderingMode(dialog.Content, default);
                 dialog.Content.ClearValue(TextOptions.TextRenderingModeProperty);
             }
             else
