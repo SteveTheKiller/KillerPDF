@@ -12,6 +12,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using KillerPDF.Services;
 using KillerFamily.Accessibility;
+using KillerFamily.Windowing;
 
 namespace KillerPDF
 {
@@ -35,10 +36,6 @@ namespace KillerPDF
         // Carries the checkbox state of the last Show() call back to ShowWithCheckbox. Dialogs are
         // modal and UI-thread only, so a shared field is safe and avoids a duplicate dialog body.
         private static bool _lastCheckboxChecked;
-
-        // The app's scale of the window a dialog opens over, or of the nearest owner up its chain.
-        private static double OwnerScale(Window? owner) => Controls.ScaledDialogFit.OwnerScale<Window>(owner,
-            window => window is Shell.MainWindow main ? main.AppScale : null, window => window.Owner);
 
         // One even inset for every message box: the notice and text sit this far in from the left,
         // top and right, and the button row sits the same distance from the right and bottom edges.
@@ -263,7 +260,7 @@ namespace KillerPDF
             }
             contentGrid.Children.Add(root);
             // A message is drawn at the app's scale like the window it opens over, and grows to hold it.
-            Controls.DialogScale.Apply(win, contentGrid, OwnerScale(owner));
+            DialogScale.Apply(win, contentGrid, DialogScale.Of(owner));
             win.Content = DialogFrame.WrapContent(owner, contentGrid);
             win.ShowDialog();
             _lastCheckboxChecked = boxChecked;
@@ -355,7 +352,7 @@ namespace KillerPDF
                 });
             }
             contentGrid.Children.Add(root);
-            Controls.DialogScale.Apply(win, contentGrid, OwnerScale(owner));
+            DialogScale.Apply(win, contentGrid, DialogScale.Of(owner));
             win.Content = DialogFrame.WrapContent(owner, contentGrid);
             win.ShowDialog();
             return result;
@@ -552,7 +549,7 @@ namespace KillerPDF
                 });
             }
             contentGrid.Children.Add(root);
-            Controls.DialogScale.Apply(win, contentGrid, OwnerScale(owner));
+            DialogScale.Apply(win, contentGrid, DialogScale.Of(owner));
             win.Content = DialogFrame.WrapContent(owner, contentGrid);
             win.ShowDialog();
             return (choice, closeTabs, remember);
@@ -607,7 +604,7 @@ namespace KillerPDF
             // Enter anywhere in the field submits.
             pw.KeyDown += (_, e) => { if (e.Key == Key.Enter) { result = pw.Password; win.Close(); } };
 
-            win.Content = DialogFrame.Frame(win, owner, "KillerPDF", CloseCancel, body, scale: OwnerScale(owner));
+            win.Content = DialogFrame.Frame(win, owner, "KillerPDF", CloseCancel, body);
             win.Loaded += (_, _2) => pw.Focus();
             win.ShowDialog();
             return result;
@@ -689,7 +686,7 @@ namespace KillerPDF
             cancelBtn.Click += (_, _2) => CloseCancel();
             body.Children.Add(new Border { Padding = new Thickness(8), Child = UiKit.ButtonRow(okBtn, cancelBtn) });
 
-            win.Content = DialogFrame.Frame(win, owner, title, CloseCancel, body, scale: OwnerScale(owner));
+            win.Content = DialogFrame.Frame(win, owner, title, CloseCancel, body);
             win.Loaded += (_, _2) => { box.Focus(); box.SelectAll(); };
             win.ShowDialog();
             return result;
@@ -727,7 +724,7 @@ namespace KillerPDF
             cancelBtn.Click += (_, _2) => CloseCancel();
             body.Children.Add(new Border { Padding = new Thickness(8), Child = UiKit.ButtonRow(okBtn, cancelBtn) });
 
-            win.Content = DialogFrame.Frame(win, owner, title, CloseCancel, body, scale: OwnerScale(owner));
+            win.Content = DialogFrame.Frame(win, owner, title, CloseCancel, body);
             win.Loaded += (_, _2) => box.Focus();
             win.ShowDialog();
             return result;

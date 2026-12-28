@@ -18,7 +18,6 @@ internal sealed class LayerEditorDialog : Window
         Title = "KillerPDF - " + L("Str_DocumentTools_EditLayers");
         Width = 560;
         SizeToContent = SizeToContent.Height;
-        MaxHeight = 640;
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 

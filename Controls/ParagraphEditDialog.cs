@@ -87,7 +87,7 @@ internal sealed class ParagraphEditDialog : Window
         // opening size, which at a large scale fills the screen.
         DialogFrame.KeepDeclaredMinimum(this);
         Id(this, "ParagraphEditDialog");
-        var root = new DockPanel { LayoutTransform = new ScaleTransform(scale, scale) };
+        var root = new DockPanel();
 
         var sidebar = new Border { Width = 288, Background = Brushes.Transparent, Padding = new Thickness(16, 8, 0, 14) };
         DockPanel.SetDock(sidebar, Dock.Right);
@@ -222,7 +222,7 @@ internal sealed class ParagraphEditDialog : Window
         pageWrap.Child = pageGrid;
         pageColumn.Children.Add(UiKit.PaneWithShadow(pageWrap));
         root.Children.Add(pageColumn);
-        Content = DialogFrame.Frame(this, owner, Title, Close, root);
+        Content = DialogFrame.Frame(this, owner, Title, Close, root, ownSize: true);
         _candidateBox.SelectionChanged += (_, _) => SelectCandidate();
         _text.TextChanged += (_, _) => { if (!_setting) { _userEdited = true; Invalidate(); } };
         _alignment.SelectionChanged += (_, _) => { if (!_setting) { _userEdited = true; Invalidate(); } };

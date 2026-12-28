@@ -24,23 +24,4 @@ public sealed class AppScaleFitTests
     [Fact]
     public void IconsThatFitKeepTheirSize() =>
         Assert.Equal(1, ScaledDialogFit.RailScale(600, IconsHeight));
-
-    private sealed record Shown(double? Scale, Shown? Owner);
-
-    [Fact]
-    public void AMessageTakesTheScaleOfTheWindowItOpensOver()
-    {
-        var main = new Shown(2.5, null);
-        var dialog = new Shown(null, main);
-
-        Assert.Equal(2.5, ScaledDialogFit.OwnerScale(dialog, shown => shown.Scale, shown => shown.Owner));
-        Assert.Equal(2.5, ScaledDialogFit.OwnerScale(main, shown => shown.Scale, shown => shown.Owner));
-    }
-
-    [Fact]
-    public void AMessageWithNoScaledOwnerStaysAtFullSize()
-    {
-        Assert.Equal(1, ScaledDialogFit.OwnerScale<Shown>(null, shown => shown.Scale, shown => shown.Owner));
-        Assert.Equal(1, ScaledDialogFit.OwnerScale(new Shown(null, null), shown => shown.Scale, shown => shown.Owner));
-    }
 }

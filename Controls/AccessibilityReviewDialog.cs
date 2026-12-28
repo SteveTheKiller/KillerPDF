@@ -61,8 +61,7 @@ internal sealed class AccessibilityReviewDialog : Window
         // the opening size, which at a large scale is most of the screen.
         DialogFrame.KeepDeclaredMinimum(this);
         Id(this, "AccessibilityReviewDialog");
-        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8),
-            LayoutTransform = new ScaleTransform(scale, scale) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
 
         // Close alone on the footer row; everything else sits beside the problem it acts on.
         Button close = UiKit.Make(L("Str_DocumentTools_Close"), false);
@@ -145,7 +144,7 @@ internal sealed class AccessibilityReviewDialog : Window
         _detailScroll.SizeChanged += (_, _) => FitToViewport();
         Arrange(true);
         body.Children.Add(_columns);
-        Content = DialogFrame.Frame(this, owner, Title, Close, body);
+        Content = DialogFrame.Frame(this, owner, Title, Close, body, ownSize: true);
         _findings.SelectionChanged += async (_, _) => await SelectFinding();
         _input.TextChanged += (_, _) => UpdateButtons();
         Closing += (_, _) => { _closed = true; _preview?.Cancel(); };

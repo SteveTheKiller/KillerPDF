@@ -169,7 +169,7 @@ namespace KillerFamily.Windowing
         }
 
         /// <summary>The work area's size on the window's monitor, in whole DIPs, or null before the window has a handle.</summary>
-        private static Size? Room(Window window)
+        internal static Size? Room(Window window)
         {
             if (PresentationSource.FromVisual(window) is not HwndSource { CompositionTarget: { } target } source) return null;
             IntPtr monitor = MonitorFromWindow(source.Handle, MONITOR_DEFAULTTONEAREST);

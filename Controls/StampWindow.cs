@@ -219,7 +219,7 @@ namespace KillerPDF
             int columns = SystemParameters.WorkArea.Width < PageWindowLayout.OptionsWidth + 24 + 282 ? 1 : 2;
             var root = PageWindowLayout.Body(options, footer, previewColumn, out _, columns);
 
-            Content = DialogFrame.Frame(this, Owner, "KillerPDF - " + S("Str_Stamp_Suffix"), () => { Applied = false; Close(); }, root);
+            Content = DialogFrame.Frame(this, Owner, "KillerPDF - " + S("Str_Stamp_Suffix"), () => { Applied = false; Close(); }, root, ownSize: true);
             // Focus starts on the first setting, the Watermark switch; a checkbox leaves Enter to Apply.
             Loaded += (_, _2) => _wmEnable.Focus();
             // As tall as both open sections and the footer, resizable from every edge, remembered;

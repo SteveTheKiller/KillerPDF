@@ -326,6 +326,9 @@ LINES['Controls/ProtectDocumentDialog.cs'] = [(re.compile(r'SelectionTextBrushPr
     (re.compile(r'body\.Children\.Add\(scroll\);'), '((FrameworkElement)scroll.Content!).Margin = new Thickness(4, 0, 0, 0); body.Children.Add(scroll);')]
 # Enter goes past a read-only text to the dialog's own button on Windows; a box that takes lines keeps it here.
 LINES['Controls/ImportReviewDialog.cs'] = [(re.compile(r'^\s*text\.AcceptsReturn = true;'), '')]
+LINES['Controls/DialogScale.cs'] = [(re.compile(r'WorkAreaFit\.Fit\(dialog, keepMargin: false\);'), 'KillerPDF.DialogFrame.KeepOnScreen(dialog);'),
+    # Text that is measured before it is in a window stays black here. The window's first layout, before it is shown, measures it again.
+    (re.compile(r'if \(dialog\.FollowsItsContent\)'), 'if (dialog.FollowsItsContent && Avalonia.VisualTree.VisualExtensions.IsAttachedToVisualTree(dialog.Content))')]
 LINES['Controls/TableExportDialog.cs'] = [(re.compile(r', CanContentScroll = false'), ''), (re.compile(r'new ImageBrush\(grain\)'), 'new ImageBrush(grain as Avalonia.Media.IImageBrushSource)'),
     (re.compile(r'KillerFamily\.Windowing\.WorkAreaFit\.Fit\(this, keepMargin: false\);'), 'DialogFrame.KeepOnScreen(this);')]
 # Marking a row as selected adds it to the selection here. Asking the tree for it replaces the old one.

@@ -34,10 +34,6 @@ internal sealed class ExportDocumentDialog : Window
         AutomationProperties.SetAutomationId(this, "ExportDocumentDialog");
 
         var body = new StackPanel { Margin = new Thickness(8, 6, 8, 8) };
-        Window? scaleOwner = owner;
-        while (scaleOwner is not null && scaleOwner is not MainWindow) scaleOwner = scaleOwner.Owner;
-        double scale = scaleOwner is MainWindow main ? main.AppScale : 1;
-        body.LayoutTransform = new ScaleTransform(scale, scale);
         body.Children.Add(UiKit.GroupLabel(L("Str_ExportImg_Format")));
         _format = new ComboBox
         {

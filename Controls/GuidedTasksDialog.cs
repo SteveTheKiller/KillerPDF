@@ -46,7 +46,7 @@ internal sealed class GuidedTasksDialog : Window
         // the opening size, which at a large scale is most of the screen.
         DialogFrame.KeepDeclaredMinimum(this);
         Id(this, "GuidedTasksDialog", "Str_Guided_Title");
-        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8), LayoutTransform = new ScaleTransform(scale, scale) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
         _run = Button("Str_Btn_Run", "GuidedRun", true); _run.IsDefault = true;
         _cancel = Button("Str_Btn_Cancel", "GuidedCancel");
         _open = Button("Str_Btn_Open", "GuidedOpen"); _open.Visibility = Visibility.Collapsed;
@@ -102,7 +102,7 @@ internal sealed class GuidedTasksDialog : Window
         }
         footer.SizeChanged += (_, _) => FitMacro();
         confirmButtons.SizeChanged += (_, _) => FitMacro();
-        Content = DialogFrame.Frame(this, owner, Title, Close, body);
+        Content = DialogFrame.Frame(this, owner, Title, Close, body, ownSize: true);
         _choice.SelectionChanged += (_, _) => { _hint.Text = L(Hints[_choice.SelectedIndex]); ResetResult(); Update(); };
         _choice.SelectedIndex = 0;
         foreach (CheckBox option in new[] { _flatten, _ocr, _search })

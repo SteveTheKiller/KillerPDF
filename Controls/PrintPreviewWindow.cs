@@ -633,7 +633,7 @@ namespace KillerPDF
             _rootGrid = new Grid();
             _rootGrid.Children.Add(body);
             Content = DialogFrame.Frame(this, Owner, Title,
-                () => { DialogResult = false; Close(); }, _rootGrid, titleAccessory: BuildLayoutSwitch());
+                () => { DialogResult = false; Close(); }, _rootGrid, ownSize: true, titleAccessory: BuildLayoutSwitch());
         }
 
         // A labelled cell of the two-column grid; a spanning cell takes the whole row.

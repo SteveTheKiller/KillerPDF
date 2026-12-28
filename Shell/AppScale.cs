@@ -96,6 +96,7 @@ namespace KillerPDF.Shell
             EnsureAppScaleConfigured();
             scale = Math.Round(Math.Max(AppScaleMin, Math.Min(AppScaleMax, scale)), 3);
             _appScale = scale;
+            KillerFamily.Windowing.DialogScale.SetAppSize(this, scale);   // for the dialogs that open over it
 
             // The window runs Display + ClearType, which pixel-snaps glyphs for maximum crispness at
             // 1:1. Under a fractional scale those snapped stems land on partial device pixels and

@@ -50,8 +50,7 @@ namespace KillerPDF.Controls
         {
             RescaleNativeNotice();
             if (_restrictionNotice is null) return;
-            double scale = ScaledDialogFit.OwnerScale<Window>(Window.GetWindow(this),
-                window => window is Shell.MainWindow main ? main.AppScale : null, window => window.Owner);
+            double scale = KillerFamily.Windowing.DialogScale.Of(Window.GetWindow(this));
             // The narrowest window at a large app size leaves the pane narrower than the notice at that scale; it is
             // then drawn just small enough to fit, so its message and button stay whole.
             if (_restrictionMessage is not null) NoticePlacement.Fit(_restrictionNotice, _restrictionMessage, scale);

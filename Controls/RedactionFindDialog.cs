@@ -46,7 +46,6 @@ internal sealed class RedactionFindDialog : Window
         // numbers and short snippets, which never needed half a screen across (Steve, 2026-11-17).
         Width = 400;
         SizeToContent = SizeToContent.Height;
-        MaxHeight = Math.Max(420, SystemParameters.WorkArea.Height * 0.85);
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 

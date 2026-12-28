@@ -632,7 +632,7 @@ namespace KillerPDF
             int columns = SystemParameters.WorkArea.Width < PageWindowLayout.OptionsWidth + 24 + 282 ? 1 : 2;
             var root = PageWindowLayout.Body(options, footer, previewColumn, out _, columns);
 
-            Content = DialogFrame.Frame(this, Owner, "KillerPDF - " + toolName, Close, root);
+            Content = DialogFrame.Frame(this, Owner, "KillerPDF - " + toolName, Close, root, ownSize: true);
             // Color correction opens with focus on its first setting, Exposure, so Tab and the arrow keys
             // start there; a slider leaves Enter to Apply. Transform keeps today's open focus: its first
             // control is the 90-degree button, which would take Enter away from Apply.

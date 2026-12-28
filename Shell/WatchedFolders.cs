@@ -16,7 +16,7 @@ public partial class MainWindow
                     : new PdfMacroStep(step.Operation, new Dictionary<string, string>(step.Settings ?? new Dictionary<string, string>())
                     { ["language"] = step.Settings?.GetValueOrDefault("language") ?? CurrentOcrLanguageString(),
                         ["formAware"] = step.Settings?.GetValueOrDefault("formAware") ?? (OcrFormAware ? "true" : "false") }))))];
-            new WatchedFolderDialog(owner, App.GetFolderAutomation(), macros, _appScale).ShowDialog();
+            new WatchedFolderDialog(owner, App.GetFolderAutomation(), macros).ShowDialog();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException
             or ArgumentException or System.Text.Json.JsonException)

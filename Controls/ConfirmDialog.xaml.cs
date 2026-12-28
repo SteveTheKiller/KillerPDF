@@ -49,6 +49,15 @@ namespace KillerPDF.Controls
             };
         }
 
+        /// <summary>Shows it at the app's size, which it takes from the window it opens over.</summary>
+        public new bool? ShowDialog()
+        {
+            FitAppSize();
+            return base.ShowDialog();
+        }
+
+        internal void FitAppSize() => KillerFamily.Windowing.DialogScale.Apply(this);
+
         // Configurable variant. detail may contain newlines for multiple lines or a bullet list.
         // check1Label / check2Label opt in to up to two checkboxes, for a confirm that also carries
         // a choice; read them back via Check1Checked / Check2Checked after ShowDialog returns.

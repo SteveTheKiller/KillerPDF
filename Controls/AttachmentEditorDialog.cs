@@ -19,7 +19,6 @@ internal sealed class AttachmentEditorDialog : Window
         Title = "KillerPDF - " + L("Str_DocumentTools_EditAttachments");
         Width = 940;
         SizeToContent = SizeToContent.Height;
-        MaxHeight = 680;
         UseLayoutRounding = true;
         DialogFrame.Configure(this, owner);
 

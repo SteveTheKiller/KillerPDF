@@ -29,7 +29,7 @@ internal sealed class WatchedFolderDialog : Window
     private string _actionError = "";
 
     internal WatchedFolderDialog(Window owner, WatchedFolderService service,
-        IReadOnlyList<PdfMacro> macros, double scale)
+        IReadOnlyList<PdfMacro> macros)
     {
         _service = service;
         _filter.Text = "*.pdf";
@@ -42,8 +42,7 @@ internal sealed class WatchedFolderDialog : Window
         DialogFrame.Configure(this, owner, resizable: true);
         ContentRendered += (_, _) => { SizeToContent = SizeToContent.Manual; MaxHeight = double.PositiveInfinity; };
         AutomationProperties.SetAutomationId(this, "WatchedFolderDialog");
-        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8),
-            LayoutTransform = new ScaleTransform(Math.Clamp(scale, .7, 2.5), Math.Clamp(scale, .7, 2.5)) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
         // One footer row: whether the task runs on the left, Close on the right. Pause, Resume and Retry
         // are icons on the results they act on.
         _status.Margin = new Thickness(0);

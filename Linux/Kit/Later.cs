@@ -242,7 +242,8 @@ namespace KillerFamily.Windowing
             void Cut() { if (Room(window) is { } room && (window.MinWidth > room.Width || window.MinHeight > room.Height)) Set(); }
         }
 
-        private static Size? Room(Window window)
+        /// <summary>The size of the window's screen that no panel covers, in the app's units, or null when no screen is known.</summary>
+        internal static Size? Room(Window window)
         {
             var screens = Monitors(window);
             if (screens.Count > 0)

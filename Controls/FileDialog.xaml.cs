@@ -425,13 +425,21 @@ namespace KillerPDF.Controls
             _sortAsc = Services.ThemeManager.GetSetting(SortAscKey) is not string savedSortAsc
                 || savedSortAsc != "0";
 
+            double openedWidth = 0, openedHeight = 0;
+            Loaded += (_, _) => { openedWidth = ActualWidth; openedHeight = ActualHeight; };
             Closing += (_, _) =>
             {
                 try
                 {
                     var ci = System.Globalization.CultureInfo.InvariantCulture;
-                    Services.ThemeManager.SetSetting("FileDlgW", ActualWidth.ToString(ci));
-                    Services.ThemeManager.SetSetting("FileDlgH", ActualHeight.ToString(ci));
+                    // Kept as at 100%, so the picker doesn't grow at every opening. One that nobody resized may only have
+                    // been cut to the screen, and that isn't its size.
+                    double scale = KillerFamily.Windowing.DialogScale.Drawn(this);
+                    if (scale == 1 || Math.Abs(ActualWidth - openedWidth) >= 1 || Math.Abs(ActualHeight - openedHeight) >= 1)
+                    {
+                        Services.ThemeManager.SetSetting("FileDlgW", (ActualWidth / scale).ToString(ci));
+                        Services.ThemeManager.SetSetting("FileDlgH", (ActualHeight / scale).ToString(ci));
+                    }
                     Services.ThemeManager.SetSetting("FileDlgX", Left.ToString(ci));
                     Services.ThemeManager.SetSetting("FileDlgY", Top.ToString(ci));
                 }
@@ -474,6 +482,7 @@ namespace KillerPDF.Controls
                 AcceptButton.IsDefault = AcceptHighlightedFolder;
             }
             ConfigureImagePreview();
+            KillerFamily.Windowing.DialogScale.Apply(this, RootFade, KillerFamily.Windowing.DialogScale.Of(Owner), shrinks: true);
             // Extended, not Multiple: Extended is the Explorer behavior (plain click replaces the
             // selection, Ctrl adds, Shift ranges). Multiple toggles on every click, which feels
             // broken to anyone who has used a file dialog before.
@@ -1986,10 +1995,11 @@ namespace KillerPDF.Controls
             // An 8 band from the window's edge sat wholly in the 10 halo, so a drag had to start
             // out in the shadow, past the card's visible edge.
             Thickness halo = RootBorder.Margin;
-            bool left   = p.X <= halo.Left + ResizeGrabInside;
-            bool right  = p.X >= ActualWidth  - halo.Right - ResizeGrabInside;
-            bool top    = p.Y <= halo.Top + ResizeGrabInside;
-            bool bottom = p.Y >= ActualHeight - halo.Bottom - ResizeGrabInside;
+            double scale = KillerFamily.Windowing.DialogScale.Drawn(this);   // the halo and the border grow with the app size
+            bool left   = p.X <= (halo.Left + ResizeGrabInside) * scale;
+            bool right  = p.X >= ActualWidth  - (halo.Right + ResizeGrabInside) * scale;
+            bool top    = p.Y <= (halo.Top + ResizeGrabInside) * scale;
+            bool bottom = p.Y >= ActualHeight - (halo.Bottom + ResizeGrabInside) * scale;
 
             if (top && left)     return HTTOPLEFT;
             if (top && right)    return HTTOPRIGHT;

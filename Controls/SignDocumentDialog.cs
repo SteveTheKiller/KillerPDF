@@ -154,7 +154,7 @@ namespace KillerPDF
             // A work area narrower than the minimum window falls back to one narrow column, as Transform does.
             int columns = SystemParameters.WorkArea.Width < Layout.OptionsWidth + 24 + 282 ? 1 : 2;
             Content = DialogFrame.Frame(this, Owner, "KillerPDF - " + L("Str_Sign_TitleSuffix"),
-                () => { DialogResult = false; Close(); }, Layout.Body(options, footer, _placer, out _, columns));
+                () => { DialogResult = false; Close(); }, Layout.Body(options, footer, _placer, out _, columns), ownSize: true);
             DialogFrame.EnablePageSizing(this, "SignPage", _placer, fittedExtraWidth: _placer.FittedExtraWidth);
             KeyDown += (_, e) =>
             {

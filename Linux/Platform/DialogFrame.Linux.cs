@@ -68,7 +68,7 @@ internal static partial class DialogFrame
     /// <summary>A window around a page preview: it opens as tall as its options, at the size it was last left at, shrinks until
     /// only a few options show, and stays centered on its owner.</summary>
     internal static void EnablePageSizing(Window win, string windowType, Avalonia.Controls.Control preview,
-        double scale = 1, double previewFloor = KillerPDF.Controls.PageWindowSizing.PreviewFloor, Func<double>? fittedExtraWidth = null)
+        double previewFloor = KillerPDF.Controls.PageWindowSizing.PreviewFloor, Func<double>? fittedExtraWidth = null)
     {
         KeepDeclaredMinimum(win);
         PageWindows.AddOrUpdate(win, new object());
@@ -79,9 +79,13 @@ internal static partial class DialogFrame
             preview.IsVisible = false;
             content.InvalidateMeasure();
             content.Measure(Size.Infinity);
+            // The options and one page beside them have to fit on the screen, or the app size gives way.
+            double drawn = KillerFamily.Windowing.DialogScale.Drawn(win);
+            double scale = KillerFamily.Windowing.DialogScale.FitWidth(win, KillerPDF.Controls.PageWindowSizing.Minimum(content.DesiredSize, previewFloor, drawn).Width);
+            if (scale != drawn) { content.InvalidateMeasure(); content.Measure(Size.Infinity); }
             Size options = content.DesiredSize;
-            double optionsHeight = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(content).OfType<ScrollViewer>()
-                .FirstOrDefault(s => s.Name == KillerPDF.Controls.PageWindowLayout.OptionsScrollerName)?.DesiredSize.Height ?? 0;
+            double optionsHeight = (Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(content).OfType<ScrollViewer>()
+                .FirstOrDefault(s => s.Name == KillerPDF.Controls.PageWindowLayout.OptionsScrollerName)?.DesiredSize.Height ?? 0) * scale;
             preview.IsVisible = true;
             Size min = KillerPDF.Controls.PageWindowSizing.Minimum(options, previewFloor, scale), room = new(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height);
             double leastHeight = KillerPDF.Controls.PageWindowSizing.MinimumHeight(options.Height, optionsHeight, scale);
@@ -91,7 +95,7 @@ internal static partial class DialogFrame
             if (KeptSize(windowType) == null && fittedExtraWidth != null)
             {
                 content.InvalidateMeasure(); content.Measure(min); content.Arrange(new Rect(min));
-                if (fittedExtraWidth() is var extra && double.IsFinite(extra) && extra > 0) size = min.WithWidth(Math.Ceiling(min.Width + extra));
+                if (fittedExtraWidth() * scale is var extra && double.IsFinite(extra) && extra > 0) size = min.WithWidth(Math.Ceiling(min.Width + extra));
             }
             win.Width = Math.Clamp(size.Width, win.MinWidth, room.Width); win.Height = Math.Clamp(size.Height, win.MinHeight, room.Height);
             if (win.Owner is not Avalonia.Controls.Window owner) return;

@@ -68,8 +68,7 @@ internal sealed class TableExportDialog : Window
         // dialog wants (a large app scale on a short screen), the body is clipped at its bottom edge, and at a scale
         // such as 2.5 layout rounding pushed buttons flush with that edge half a pixel past it.
         double bodyScale = Math.Clamp(scale, 0.7, 2.5);
-        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8),
-            LayoutTransform = new ScaleTransform(bodyScale, bodyScale) };
+        var body = new DockPanel { Margin = new Thickness(8, 6, 8, 8) };
         _format = new ComboBox { ItemsSource = new[] { "XLSX", "CSV" }, SelectedIndex = 0,
             Style = UiKit.DarkComboStyle, MinWidth = 85 };
         AutomationProperties.SetName(_format, L("Str_ExportImg_Format"));
@@ -190,7 +189,7 @@ internal sealed class TableExportDialog : Window
         UseNarrowLayout((Width - 64) / bodyScale < NarrowBodyWidth);
         body.SizeChanged += (_, e) => UseNarrowLayout(e.NewSize.Width < NarrowBodyWidth);
         _side.SizeChanged += (_, e) => StackFooter(e.NewSize.Width);
-        Content = DialogFrame.Frame(this, owner, Title, Close, body);
+        Content = DialogFrame.Frame(this, owner, Title, Close, body, ownSize: true);
         // The window opens as tall as its content needs, then keeps a size of its own. Left to size its height to
         // its content, a window with edge resizing (WindowChrome) undoes a Width set after it is shown, so it could
         // not be given a narrower size at all.

@@ -461,7 +461,7 @@ namespace KillerPDF
         /// placement is saved on close. Double-clicking the title bar maximizes it.
         /// </summary>
         internal static void EnablePageSizing(Window win, string windowType, UIElement preview,
-            double scale = 1, double previewFloor = PageWindowSizing.PreviewFloor,
+            double previewFloor = PageWindowSizing.PreviewFloor,
             Func<double>? fittedExtraWidth = null)
         {
             PageWindows.AddOrUpdate(win, new object());
@@ -472,8 +472,12 @@ namespace KillerPDF
                 var shown = preview.Visibility;
                 preview.Visibility = Visibility.Collapsed;
                 content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                // The options and one page beside them have to fit on the screen, or the app size gives way.
+                double scale = DialogScale.FitWidth(win,
+                    PageWindowSizing.Minimum(content.DesiredSize, previewFloor, DialogScale.Drawn(win)).Width);
+                content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 Size optionsOnly = content.DesiredSize;
-                double optionsHeight = OptionsScroller(content)?.DesiredSize.Height ?? 0;
+                double optionsHeight = (OptionsScroller(content)?.DesiredSize.Height ?? 0) * scale;
                 preview.Visibility = shown;
 
                 // Opens as tall as the open options; drags shorter down to a slice of them, which then scroll.
@@ -491,7 +495,7 @@ namespace KillerPDF
                     {
                         content.Measure(min);
                         content.Arrange(new Rect(min));
-                        double extra = fittedExtraWidth();
+                        double extra = fittedExtraWidth() * scale;
                         if (double.IsFinite(extra) && extra > 0) win.Width = Math.Ceiling(min.Width + extra);
                     }
                     CenterOnOwner(win);
@@ -769,11 +773,12 @@ namespace KillerPDF
         }
 
         // Standard dialog: content is inset from the same five-layer frame used by KillerNotes.
-        // A scale other than 1 draws the framed card at the app's scale, title bar included, and
-        // grows the window with it; the halo around the card keeps its size.
+        // The framed card is drawn at the app size of the window it opens over, title bar included, and
+        // the window grows with it; the halo around the card keeps its size. A dialog that works out its own
+        // size, or keeps the one it was left at, passes ownSize.
         public static UIElement Frame(
             Window win, Window? owner, string title, Action onClose, UIElement body,
-            Thickness? haloMargin = null, double scale = 1, FrameworkElement? titleAccessory = null,
+            Thickness? haloMargin = null, bool ownSize = false, FrameworkElement? titleAccessory = null,
             string lead = "Killer", string icon = "kp-icon.ico")
         {
             win.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; onClose(); } };
@@ -805,7 +810,7 @@ namespace KillerPDF
             card.Child = grid;
             var framedContent = card.Child!;
             card.Child = null;
-            DialogScale.Apply(win, grid, scale);
+            DialogScale.Apply(win, grid, DialogScale.Of(owner), ownSize);
             return WrapContent(owner, framedContent, haloMargin);
         }
 
