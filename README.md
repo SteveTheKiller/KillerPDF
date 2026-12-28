@@ -1,5 +1,8 @@
 <p align="center">
-  <a href="https://killerpdf.net"><img src="docs/wordmark.png" height="180" alt="KillerPDF wordmark: a free, open-source PDF editor for Windows, Linux, and Android"></a>
+  <a href="https://killerpdf.net"><picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/wordmark-light.png">
+    <img src="docs/wordmark.png" height="180" alt="KillerPDF: Free Open-Source PDF Editor for Windows, Linux, and Android">
+  </picture></a>
 </p>
 
 # KillerPDF 2.0
