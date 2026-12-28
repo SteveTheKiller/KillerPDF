@@ -1336,7 +1336,7 @@
             <Setter Property="Background" Value="{DynamicResource FooterZoomClosedBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderThickness" Value="{DynamicResource FooterZoomEdge}"/>
             <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
             <Setter Property="FontSize" Value="10"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -1374,15 +1374,18 @@
                                         <TextBox.Template>
                                             <ControlTemplate TargetType="TextBox">
                                                 <Grid x:Name="InputRoot">
-                                                    <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Padding="0"/>
+                                                    <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Padding="0"
+                                                                  MinHeight="{DynamicResource FooterZoomLineHeight}"/>
                                                 </Grid>
                                             </ControlTemplate>
                                         </TextBox.Template>
                                     </TextBox>
-                                    <TextBlock Grid.Column="1" Text="&#xE70D;" FontFamily="Segoe MDL2 Assets"
-                                               FontSize="7" Foreground="{DynamicResource MutedTextBrush}"
-                                               VerticalAlignment="Center" HorizontalAlignment="Center"
-                                               IsHitTestVisible="False"/>
+                                    <!-- As tall as the words' box, so that the two stay on one line whatever the height of the whole. -->
+                                    <Grid Grid.Column="1" Height="{DynamicResource FooterZoomTextHeight}" IsHitTestVisible="False">
+                                        <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="7" Foreground="{DynamicResource MutedTextBrush}"
+                                                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    </Grid>
                                     <ToggleButton Grid.ColumnSpan="2" Style="{StaticResource DarkComboToggle}"
                                                   AutomationProperties.Name="{DynamicResource Str_TT_ZoomLevel}"
                                                   IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/>
@@ -2893,8 +2896,9 @@
                         <ScrollViewer x:Name="FooterToolsScroll" Grid.Column="1" HorizontalScrollBarVisibility="Hidden"
                                       VerticalScrollBarVisibility="Disabled" CanContentScroll="False" Focusable="False"
                                       Padding="0" BorderThickness="0" ScrollChanged="FooterToolsScroll_ScrollChanged">
+                    <!-- As tall as the footer's cell, so that 98SE's zoom box reaches its lines. The rest has its own height. -->
                     <StackPanel x:Name="FooterToolsPanel" Orientation="Horizontal" HorizontalAlignment="Right"
-                                VerticalAlignment="Center" Margin="{DynamicResource FooterCellPadding}">
+                                Margin="{DynamicResource FooterCellPadding}">
                     <Button x:Name="PageSizeLabel" Margin="4,0,5,0" MinWidth="90" Width="Auto" FlowDirection="LeftToRight"
                             ToolTip="{DynamicResource Str_Crop_Size}"
                             Style="{StaticResource FooterNavButton}" Click="PageSizeLabel_Click" Height="Auto"
@@ -2989,7 +2993,7 @@
                     <!-- The margin holds the keyboard outline, which sits outside the short text field,
                          so the footer grows to fit it instead of cutting it off. -->
                     <ComboBox x:Name="ZoomBox" Width="78" MinWidth="70"
-                              Height="{DynamicResource FooterZoomHeight}" VerticalAlignment="Center" Margin="{DynamicResource FooterZoomMargin}"
+                              Height="{DynamicResource FooterZoomHeight}" Margin="{DynamicResource FooterZoomMargin}"
                               IsEditable="True" IsReadOnly="True"
                               Style="{StaticResource FooterZoomCombo}"
                               SelectionChanged="ZoomBox_SelectionChanged"

@@ -24,6 +24,8 @@ public sealed class FooterZoomBoxLayoutTests
         Assert.Contains("Height=\"{DynamicResource FooterZoomTextHeight}\"", box.Value);
         Assert.Contains("MinHeight=\"0\"", box.Value);
         Assert.Contains("Padding=\"0\"", box.Value);
+        Match host = Regex.Match(window[(style + box.Index)..], @"<ScrollViewer x:Name=""PART_ContentHost""[^>]*>");
+        Assert.Contains("MinHeight=\"{DynamicResource FooterZoomLineHeight}\"", host.Value);
     }
 
     private static string FindRepositoryRoot()

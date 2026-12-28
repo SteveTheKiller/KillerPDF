@@ -673,13 +673,14 @@ namespace KillerPDF.Services
             SetIfAbsent("FooterCellPadding", new Thickness(0));
             SetIfAbsent("FooterCornerPadding", new Thickness(0));   // 98SE: 4,0,-2,0 keeps the copyright 8px from the grip
             SetIfAbsent("FooterPadding", new Thickness(0));
-            // Room above and below the zoom box for its keyboard outline. Where the footer's cells are sunken (98SE),
-            // the box is lower, so that it fits inside the cell and the footer keeps the family's 24.
-            double zoom = combined["FooterCellLightThickness"] is Thickness { Top: > 0 } ? 16 : 20;
-            SetIfAbsent("FooterZoomHeight", zoom);
-            SetIfAbsent("FooterZoomTextHeight", zoom - 2);
-            SetIfAbsent("FooterZoomMargin", new Thickness(1, 2, 1, 2));
-            SetIfAbsent("FrameInnerDarkBrush", Transparent);
+            // Room above and below the zoom box for its keyboard outline. Where the footer's cells are sunken (98SE), the box
+            // fills its cell, whose own lines are the box's top and foot, and draws only its two sides.
+            bool sunken = combined["FooterCellLightThickness"] is Thickness { Top: > 0 };
+            SetIfAbsent("FooterZoomHeight", sunken ? double.NaN : 20.0);
+            SetIfAbsent("FooterZoomTextHeight", sunken ? 14.0 : 18.0);
+            SetIfAbsent("FooterZoomLineHeight", sunken ? 12.0 : 0.0);   // 98SE's font: its own line cut the foot off a "g" at some app sizes
+            SetIfAbsent("FooterZoomMargin", sunken ? new Thickness(1, 0, 1, 0) : new Thickness(1, 2, 1, 2));
+            SetIfAbsent("FooterZoomEdge", sunken ? new Thickness(1, 0, 1, 0) : new Thickness(1));            SetIfAbsent("FrameInnerDarkBrush", Transparent);
             SetIfAbsent("FrameInnerDarkThickness", new Thickness(0));
             SetIfAbsent("FrameInnerLightBrush", Transparent);
             SetIfAbsent("FrameInnerLightThickness", new Thickness(0));
