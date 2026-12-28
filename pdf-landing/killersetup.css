@@ -1,16 +1,22 @@
-/* The KillerSetup download: the button with the box on it, the two quiet lines under it, and its part of the
+/* The KillerSetup download: the button with the box on it, the single files without it, and its part of the
    Linux tab. Family copy, keep every site's file identical. Load after the site's other stylesheets.
    The texts in every language are in killersetup.js. */
 .kset-get { justify-content: center; }
 /* Flat on the KillerMCP page too. */
 a.kset-get, a.kset-get:hover, a.kset-get:active, a.kset-get:focus-visible { box-shadow: none; transform: none; }
 .kset-get img { flex: none; width: 38px; height: 38px; }
-.kset-get > span { font-size: 17px; line-height: 1.2; color: inherit !important; }
-.hero2 .cta-row .kset-get { gap: 12px; min-height: 58px; }
-.kset-note { margin: 8px 0 12px; font-size: 13.5px; line-height: 1.4; color: var(--muted); text-align: start; }
-.hero2 .cta-row > .kset-note { grid-column: 1 / -1; margin: -2px 0 2px; }
+.kset-get b, .kset-get small { display: block; color: inherit !important; line-height: 1.25; text-align: start; }
+.kset-get b { font-size: 17px; font-weight: inherit; }
+/* killersetup.js writes this line. */
+.kset-get small { min-height: 1.25em; font-size: 13px; font-weight: 600; }
+.hero2 .cta-row .kset-get { gap: 12px; min-height: 62px; }
+.kset-get + .mcp-store { margin-top: 12px; }
 /* The other buttons stand in pairs. With an odd number of them, the first one takes the full row. */
-.hero2 .cta-row > .kset-note + :nth-last-child(odd) { grid-column: 1 / -1; }
+.hero2 .cta-row > .kset-get + :nth-last-child(odd) { grid-column: 1 / -1; }
+/* Three groups under the tagline: get it, other ways to install, and this version. */
+.hero2 .cta-row + .package-commands, .hero2 .kset-sums + .b-facts { margin-top: 30px; }
+.hero2 .kset-sums { margin-top: 2px; }
+.hero2 .b-facts + .b-links { margin-top: 4px; }
 /* Beside the Android button it has half the row, and the name still fits on one line. */
 .hero2 .cta-row .kset-linux { gap: 6px; padding-inline: 6px; }
 .kset-only { max-width: var(--cta-w, none); margin: 12px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
