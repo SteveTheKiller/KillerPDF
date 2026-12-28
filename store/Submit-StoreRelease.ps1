@@ -70,7 +70,7 @@ public static string Read(string target)
 '@
     }
     $secret = [KillerTools.StoreSecret]::Read('KillerTools.StoreClientSecret')
-    if (-not $secret) { throw 'The Store client secret is not in Credential Manager as KillerTools.StoreClientSecret. See the release notes in the harness for setup.' }
+    if (-not $secret) { throw 'The Store client secret is not in Credential Manager as KillerTools.StoreClientSecret.' }
     return $secret
 }
 
@@ -78,7 +78,7 @@ function Get-Setting([string]$Name) {
     if ($Name -eq 'KILLER_STORE_CLIENT_SECRET') { return Read-StoreSecret }
     $value =[Environment]::GetEnvironmentVariable($Name, 'Process')
     if (-not $value) { $value = [Environment]::GetEnvironmentVariable($Name, 'User') }
-    if (-not $value) { throw "Store credential $Name is not set. See the release notes in the harness for setup." }
+    if (-not $value) { throw "Store credential $Name is not set." }
     return $value
 }
 
@@ -115,6 +115,13 @@ function Invoke-Store([string]$Method, [string]$Path, $Body = $null) {
 }
 
 if ($PackageUrl -notmatch '^https://') { throw "PackageUrl must be an https URL: $PackageUrl" }
+
+# The script that updates the listings is kept outside the app. Looked up before signing in, so release.ps1's
+# preflight stops when it is missing, before anything is published.
+$listingScript = [Environment]::GetEnvironmentVariable('KILLER_STORE_LISTING_SCRIPT', 'Process')
+if (-not $listingScript) { $listingScript = [Environment]::GetEnvironmentVariable('KILLER_STORE_LISTING_SCRIPT', 'User') }
+if (-not $listingScript) { throw 'KILLER_STORE_LISTING_SCRIPT is not set. Set this user environment variable to the full path of StoreUpdate.ps1, then run this again.' }
+if (-not (Test-Path -LiteralPath $listingScript -PathType Leaf)) { throw "KILLER_STORE_LISTING_SCRIPT names a file that isn't there: $listingScript" }
 
 Write-Host "==> Signing in to the Microsoft Store submission API"
 $tenant = Get-Setting 'KILLER_STORE_TENANT_ID'
@@ -153,8 +160,6 @@ Write-Host "  Package ${packageId}: $existingPackageUrl"
 if ($PreflightOnly) { Write-Host "  Store preflight OK."; return }
 
 # Sync translated listings before submitting the installer, including newly added languages.
-$listingScript = Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'KillerHarness\scripts\StoreUpdate.ps1'
-if (-not (Test-Path -LiteralPath $listingScript)) { throw "Store listing updater is missing: $listingScript" }
 $listingArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $listingScript,
     '-App', 'KillerPDF', '-ListingsOnly', '-StoreProductId', $ProductId, '-StoreDirectory', $PSScriptRoot)
 if (-not $DryRun) { $listingArgs += '-DraftOnly' }
