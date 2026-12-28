@@ -2887,6 +2887,7 @@
          Without an answer there is no mask. -->
     <Style x:Key="ScrollTopCue" TargetType="Border" BasedOn="{StaticResource ScrollCueBase}">
         <Setter Property="OpacityMask" Value="{DynamicResource ScrollTopCueMask}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ScrollCueCorners}"/>
         <Setter Property="Height" Value="24"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="Background">
@@ -2906,6 +2907,7 @@
     </LinearGradientBrush>
     <Style x:Key="ScrollBottomCue" TargetType="Border" BasedOn="{StaticResource ScrollCueBase}">
         <Setter Property="OpacityMask" Value="{DynamicResource ScrollBottomCueMask}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ScrollCueCorners}"/>
         <Setter Property="Height" Value="28"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
         <Setter Property="Background" Value="{DynamicResource ScrollBottomCueBrush}"/>
@@ -2938,8 +2940,22 @@
     </Style>
 
     <!-- BareScrollViewer's layout (no corner block, the vertical bar runs through the corner)
-         with the four edge cues under the bars. -->
+         with the four edge cues under the bars.
+         The template finds its top and bottom cue by name from the viewer outward, so a style that
+         brings its own ScrollTopCue and ScrollBottomCue (OverlayScrollViewer) needs no template of
+         its own. Give the viewer room on every side out to its surface's edge and put the page's
+         breathing room on the content: a viewer inside a padded pane leaves its shadow short of the
+         edge. -->
     <Style x:Key="ShadowScrollViewer" TargetType="ScrollViewer">
+        <Style.Resources>
+            <!-- What the vertical scrollbar keeps clear of. A viewer that fills a card whose Close
+                 button floats over the corner answers it in its own resources, as 0,32,0,0. It is
+                 stated here so a list inside such a card keeps its whole scrollbar. -->
+            <Thickness x:Key="ScrollBarClearance">0</Thickness>
+            <!-- A viewer that reaches a card's round corners answers them the same way, as 0,0,5,5
+                 for the two at the foot of a card with a 6px corner and a 1px border. -->
+            <CornerRadius x:Key="ScrollCueCorners">0</CornerRadius>
+        </Style.Resources>
         <!-- The viewer draws no border of its own; BorderBrush and BorderThickness are the top
              cue's rule, none by default, so a host with no border above it can ask for one and
              give it a gradient on a gradient surface (the Shortcuts card). -->
@@ -2969,7 +2985,7 @@
                                                     Margin="{TemplateBinding Padding}"
                                                     CanContentScroll="{TemplateBinding CanContentScroll}"/>
                         </Border>
-                        <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource ScrollTopCue}"
+                        <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Style="{DynamicResource ScrollTopCue}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                             <Border.Visibility>
                                 <MultiBinding Converter="{StaticResource ScrollEdgeVisibility}" ConverterParameter="Start">
@@ -2978,7 +2994,7 @@
                                 </MultiBinding>
                             </Border.Visibility>
                         </Border>
-                        <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" Grid.ColumnSpan="2" Style="{StaticResource ScrollBottomCue}">
+                        <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" Grid.ColumnSpan="2" Style="{DynamicResource ScrollBottomCue}">
                             <Border.Visibility>
                                 <MultiBinding Converter="{StaticResource ScrollEdgeVisibility}" ConverterParameter="End">
                                     <Binding Path="VerticalOffset" RelativeSource="{RelativeSource TemplatedParent}"/>
@@ -3003,6 +3019,7 @@
                             </Border.Visibility>
                         </Border>
                         <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Panel.ZIndex="100"
+                                   Margin="{DynamicResource ScrollBarClearance}"
                                    Orientation="Vertical" Cursor="Arrow"
                                    Minimum="0" Maximum="{TemplateBinding ScrollableHeight}"
                                    ViewportSize="{TemplateBinding ViewportHeight}"
@@ -3018,6 +3035,37 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- What scrolls on a card or a settings page: ShadowScrollViewer with a softer shadow, as strong
+         on Light as on the dark themes. -->
+    <Style x:Key="OverlayScrollViewer" TargetType="ScrollViewer" BasedOn="{StaticResource ShadowScrollViewer}">
+        <Style.Resources>
+            <Style x:Key="ScrollTopCue" TargetType="Border" BasedOn="{StaticResource ScrollTopCue}">
+                <Setter Property="Opacity" Value="{DynamicResource EdgeFadeOpacity}"/>
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#50000000" Offset="0"/>
+                            <GradientStop Color="#22000000" Offset="0.35"/>
+                            <GradientStop Color="#00000000" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="ScrollBottomCue" TargetType="Border" BasedOn="{StaticResource ScrollBottomCue}">
+                <Setter Property="Opacity" Value="{DynamicResource EdgeFadeOpacity}"/>
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#00000000" Offset="0"/>
+                            <GradientStop Color="#22000000" Offset="0.65"/>
+                            <GradientStop Color="#50000000" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </Style.Resources>
     </Style>
 
     <!-- SHADOW DATA GRID: a table tool's DataGrid on ShadowScrollViewer's terms. The stock
