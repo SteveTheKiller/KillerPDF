@@ -2,11 +2,14 @@
    another site can take the file as it is. Load it after landing-tabs.css.
    Its small-screen rule asks how wide the page is in its own pixels, like landing-tabs.css. */
 .shell { container: page / inline-size; }
-.android { margin-top: 26px; --card-line: color-mix(in srgb, var(--text) 18%, var(--modal)); --phone-gap: 16px; }
+.android { margin-top: 26px; --tab-line: color-mix(in srgb, var(--text) 26%, var(--modal)); --card-line: color-mix(in srgb, var(--text) 18%, var(--modal)); --phone-gap: 16px; }
 html[data-theme] body.kp-tabbed .content .android > .feature-stage,
 html[data-theme] body.kp-tabbed .content .android > .feature-stage:hover {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px 40px; align-items: center;
-  min-height: 0; padding: 30px 28px; border: 1px solid var(--card-line); border-radius: 7px; box-shadow: 0 12px 26px rgba(0, 0, 0, .26); transform: none; }
+  min-height: 0; padding: 30px 28px; border: 1px solid var(--tab-line); border-radius: 7px; box-shadow: 0 12px 26px rgba(0, 0, 0, .26); transform: none; }
+/* The surface of the tabbed features under it, which landing-tabs.css gives only to those. No stronger than the rule there, so
+   that Trash Polka's ink still wins. */
+.kp-tabbed .android > .feature-stage { background: var(--modal) var(--grain-img) repeat fixed; background-size: 256px 256px; }
 .android-copy { min-width: 0; text-align: start; }
 .android-copy > .android-lead { margin: 0 0 18px; font-size: 16px; line-height: 1.6; color: var(--text2); }
 html .android .fx-list .feature-card,
