@@ -157,11 +157,10 @@ public sealed class DamagedSaveGuardTests : IDisposable
         Assert.True(PdfEngineIntegration.HasSignedSignatures(path));
     }
 
-    [Fact]
+    [CorpusFact("stress", "pdf-association")]
     public void HasSignedSignaturesAnswersOnARealSignedFileTheReaderRefuses()
     {
-        string path = CorpusFile("stress", "pdf-association", "poppler-gitlab", "poppler-782-0.pdf");
-        if (!File.Exists(path)) return;
+        string path = CorpusFiles.Find("stress", "pdf-association", "poppler-gitlab", "poppler-782-0.pdf");
 
         Assert.True(PdfEngineIntegration.HasSignedSignatures(path));
     }
@@ -264,15 +263,14 @@ public sealed class DamagedSaveGuardTests : IDisposable
         Assert.NotEmpty(new PdfPageContentReader(PdfDocument.Open(File.ReadAllBytes(path))).ReadInstructions(0));
     }
 
-    [Theory]
+    [CorpusTheory("stress", "pdf-association")]
     [InlineData("GHOSTSCRIPT", "GHOSTSCRIPT-697944-0.pdf")]
     [InlineData("pdf.js", "pdf.js-11231-0.pdf")]
     [InlineData("pdf.js", "pdf.js-7303-0.pdf")]
     [InlineData("poppler", "poppler-22485-0.pdf")]
     public void ARealFileThatReadsAsPlainTextPassesTheGuard(string folder, string name)
     {
-        string corpus = CorpusFile("stress", "pdf-association", folder, name);
-        if (!File.Exists(corpus)) return;
+        string corpus = CorpusFiles.Find("stress", "pdf-association", folder, name);
         byte[] source = File.ReadAllBytes(corpus);
         string path = Write(name, source);
 
@@ -332,11 +330,10 @@ public sealed class DamagedSaveGuardTests : IDisposable
         Assert.Equal(damaged, File.ReadAllBytes(path));
     }
 
-    [Fact]
+    [CorpusFact("stress", "pdf-association")]
     public void ARealLostTrailerFileStaysRefused()
     {
-        string corpus = CorpusFile("stress", "pdf-association", "GHOSTSCRIPT", "GHOSTSCRIPT-691661-1.pdf");
-        if (!File.Exists(corpus)) return;
+        string corpus = CorpusFiles.Find("stress", "pdf-association", "GHOSTSCRIPT", "GHOSTSCRIPT-691661-1.pdf");
         byte[] source = File.ReadAllBytes(corpus);
         string path = Write("lost.pdf", source);
 
@@ -430,11 +427,10 @@ public sealed class DamagedSaveGuardTests : IDisposable
         Assert.False(PdfEngineIntegration.HasSignedSignatures(path));
     }
 
-    [Fact]
+    [CorpusFact("regression", "pdfjs")]
     public void ThrowIfDamagedProtectedRefusesARealDamagedFormWithUsageRights()
     {
-        string path = CorpusFile("regression", "pdfjs", "test", "pdfs", "prefilled_f1040.pdf");
-        if (!File.Exists(path)) return;
+        string path = CorpusFiles.Find("regression", "pdfjs", "test", "pdfs", "prefilled_f1040.pdf");
 
         var refusal = Assert.Throws<DamagedSaveRefusedException>(
             () => PdfEngineIntegration.ThrowIfDamagedProtected(path));
@@ -492,11 +488,10 @@ public sealed class DamagedSaveGuardTests : IDisposable
         Assert.Throws<DamagedSaveRefusedException>(() => PdfEngineIntegration.RepairHarmlessSaveArtifacts(saved));
     }
 
-    [Fact]
+    [CorpusFact("regression", "pdfjs")]
     public void PrepareThrowawayCopyReadsARealDamagedFormWithUsageRights()
     {
-        string corpus = CorpusFile("regression", "pdfjs", "test", "pdfs", "prefilled_f1040.pdf");
-        if (!File.Exists(corpus)) return;
+        string corpus = CorpusFiles.Find("regression", "pdfjs", "test", "pdfs", "prefilled_f1040.pdf");
         string path = Write("form.pdf", File.ReadAllBytes(corpus));
         int pages = PdfPageInformation.Read(PdfDocument.OpenWithCompatibilityRecovery(File.ReadAllBytes(corpus))).Count;
 
@@ -545,9 +540,6 @@ public sealed class DamagedSaveGuardTests : IDisposable
 
     private const string LeftoverEncryptionObject =
         "<< /Filter /Standard /V 1 /R 2 /P -44 /O <00> /U <00> >>";
-
-    private static string CorpusFile(params string[] parts) =>
-        Path.Combine([@"C:\Users\steve\code\KillerPDF-Corpus\corpus", .. parts]);
 
     private static byte[] UnsignedFormPdf(string fields) => RawPdf($"/AcroForm << /Fields {fields} >>", "/Annots [6 0 R]",
         "null", "<< /Type /Annot /Subtype /Widget /FT /Tx /T (a) /Rect [0 0 0 0] /P 3 0 R >>");

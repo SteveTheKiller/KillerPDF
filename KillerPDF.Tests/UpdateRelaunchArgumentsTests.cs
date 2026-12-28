@@ -19,7 +19,7 @@ public sealed class UpdateRelaunchArgumentsTests
     [Fact]
     public void RelaunchWithAUnicodeFileRoundTrips()
     {
-        string file = @"C:\Users\steve\Documents\Custom & More\report é 日本.pdf";
+        string file = @"C:\Users\user\Documents\Custom & More\report é 日本.pdf";
         string[] args = UpdateRelaunchArguments.Encode(file).Split(' ');
 
         Assert.True(UpdateRelaunchArguments.Requested(args));

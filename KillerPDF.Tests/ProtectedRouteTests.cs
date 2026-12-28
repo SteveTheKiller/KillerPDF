@@ -61,11 +61,10 @@ public sealed class ProtectedRouteTests : IDisposable
         Assert.Equal([lost], leftOut);
     }
 
-    [Fact]
+    [CorpusFact("stress", "pdf-association")]
     public void ARealLostTrailerFileIsRefusedByEveryPageRoute()
     {
-        string corpus = CorpusFile("stress", "pdf-association", "GHOSTSCRIPT", "GHOSTSCRIPT-691661-1.pdf");
-        if (!File.Exists(corpus)) return;
+        string corpus = CorpusFiles.Find("stress", "pdf-association", "GHOSTSCRIPT", "GHOSTSCRIPT-691661-1.pdf");
         string healthy = Write("healthy.pdf", new PdfDocumentBuilder().AddBlankPage().Build());
 
         Assert.Equal(DamagedSaveRefusal.Encrypted, RefusalOf(() => PdfEngineIntegration.MergeFiles([healthy, corpus])));
@@ -172,11 +171,10 @@ public sealed class ProtectedRouteTests : IDisposable
         Assert.Equal(damaged, File.ReadAllBytes(source));
     }
 
-    [Fact]
+    [CorpusFact("regression", "pdfjs")]
     public void BothProtectMethodsRefuseTheDamagedUsageRightsFormWithTheSameMessage()
     {
-        string corpus = CorpusFile("regression", "pdfjs", "test", "pdfs", "prefilled_f1040.pdf");
-        if (!File.Exists(corpus)) return;
+        string corpus = CorpusFiles.Find("regression", "pdfjs", "test", "pdfs", "prefilled_f1040.pdf");
 
         var first = Assert.Throws<DamagedSaveRefusedException>(() => PdfEngineIntegration.ProtectWithPasswords(
             corpus, Path.Combine(_directory, "a.pdf"), Passwords(), allowSignatureInvalidation: true));
@@ -234,11 +232,10 @@ public sealed class ProtectedRouteTests : IDisposable
         Assert.Throws<DamagedSaveRefusedException>(() => PdfEngineIntegration.RepairHarmlessSaveArtifacts(saved));
     }
 
-    [Fact]
+    [CorpusFact("regression", "pdfjs")]
     public void APrintCopyAndAnExtractCopyOfTheRealDamagedUsageRightsFormAreProduced()
     {
-        string corpus = CorpusFile("regression", "pdfjs", "test", "pdfs", "prefilled_f1040.pdf");
-        if (!File.Exists(corpus)) return;
+        string corpus = CorpusFiles.Find("regression", "pdfjs", "test", "pdfs", "prefilled_f1040.pdf");
         string print = Write("print.pdf", File.ReadAllBytes(corpus));
         string saved = Write("saved.pdf", File.ReadAllBytes(corpus));
 
@@ -369,9 +366,6 @@ public sealed class ProtectedRouteTests : IDisposable
         Assert.ThrowsAny<Exception>(() => PdfDocument.Open(damaged));
         return damaged;
     }
-
-    private static string CorpusFile(params string[] parts) =>
-        Path.Combine([@"C:\Users\steve\code\KillerPDF-Corpus\corpus", .. parts]);
 
     private string Write(string name, byte[] bytes)
     {

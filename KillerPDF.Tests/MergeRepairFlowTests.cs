@@ -100,15 +100,14 @@ public sealed class MergeRepairFlowTests : IDisposable
         Assert.Equal(2, PdfPageInformation.Read(PdfDocument.Open(File.ReadAllBytes(target))).Count);
     }
 
-    [Theory]
+    [CorpusTheory("stress", "pdf-association")]
     [InlineData("poppler", "poppler-41005-0.pdf")]
     [InlineData("PDFBOX", "PDFBOX-3668-0.zip-8.pdf")]
     [InlineData("poppler-gitlab", "poppler-786-0.pdf")]
     [InlineData("GHOSTSCRIPT", "GHOSTSCRIPT-695207-0.pdf")]
     public void TheFourFilesTheReviewNamedPassTheCheckAndInsertEveryPage(string folder, string name)
     {
-        string path = CorpusFile("stress", "pdf-association", folder, name);
-        if (!File.Exists(path)) return;
+        string path = CorpusFiles.Find("stress", "pdf-association", folder, name);
         int pages = PdfPageInformation.Read(PdfDocument.OpenWithCompatibilityRecovery(File.ReadAllBytes(path))).Count;
         string target = Write("target.pdf", Plain());
 
@@ -234,14 +233,13 @@ public sealed class MergeRepairFlowTests : IDisposable
         Assert.Contains("Kept", new PdfPageContentReader(combined).Read(first ? 0 : 1).Text);
     }
 
-    [Theory]
+    [CorpusTheory("conformance", "preservation", "openpreserve-format-corpus")]
     [InlineData(true)]
     [InlineData(false)]
     public void ARealFileWithLeftoverStructureKeysKeepsItsPagesWhereverItSitsInTheCombine(bool first)
     {
-        string path = CorpusFile("conformance", "preservation", "openpreserve-format-corpus",
+        string path = CorpusFiles.Find("conformance", "preservation", "openpreserve-format-corpus",
             "jhove-errors", "PDF-HUL-34", "jcpe13896_am.pdf");
-        if (!File.Exists(path)) return;
         string plain = Write("plain.pdf", Plain());
         int pages = new PdfIncrementalPageEditor(PdfDocument.Open(File.ReadAllBytes(path))).PageCount;
         Assert.Equal(23, pages);   // 24 with the plain page beside it
@@ -274,7 +272,7 @@ public sealed class MergeRepairFlowTests : IDisposable
     [Fact]
     public void AWordInAFilePathIsNotADamagedOutline()
     {
-        const string path = @"C:\Users\steve\Bookmarks\bookmark-list.pdf";
+        const string path = @"C:\Users\user\Bookmarks\bookmark-list.pdf";
 
         Assert.False(PdfEngineIntegration.IsBookmarkGraphFailure(
             PdfEngineIntegration.WithImportSource(path, new InvalidOperationException("The page tree is damaged."))));
@@ -543,9 +541,6 @@ public sealed class MergeRepairFlowTests : IDisposable
         text.Append($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xrefOffset}\n%%EOF\n");
         return Encoding.Latin1.GetBytes(text.ToString());
     }
-
-    private static string CorpusFile(params string[] parts) =>
-        Path.Combine([@"C:\Users\steve\code\KillerPDF-Corpus\corpus", .. parts]);
 
     private string Write(string name, byte[] bytes)
     {

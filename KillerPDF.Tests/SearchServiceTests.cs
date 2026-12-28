@@ -191,21 +191,19 @@ namespace KillerPDF.Tests
             Assert.Equal("1, 2, 3, 4, 5, 6, 7, 8, 9, 10, ...", SearchService.SkippedPagesText(Enumerable.Range(0, 12)));
         }
 
-        [Fact]
+        [CorpusFact("regression", "arxiv-cc-2025-01-batch2")]
         public void Search_ArxivPaperWithAStrayMinusInANumber_ReadsEveryPage()
         {
-            string path = CorpusFile("arxiv-cc-2025-01-batch2", "2411.07303v2.pdf");
-            if (!System.IO.File.Exists(path)) return;
+            string path = CorpusFiles.Find("regression", "arxiv-cc-2025-01-batch2", "2411.07303v2.pdf");
             var result = SearchService.Search(path, "the");
             Assert.Equal(900, result.TotalHits);
             Assert.Empty(result.UnreadablePages);
         }
 
-        [Fact]
+        [CorpusFact("regression", "arxiv-cc-2025-01-08-to-14-batch3")]
         public void Search_ArxivPaperWithMeshShadings_ReadsEveryPage()
         {
-            string path = CorpusFile("arxiv-cc-2025-01-08-to-14-batch3", "2501.04289v1.pdf");
-            if (!System.IO.File.Exists(path)) return;
+            string path = CorpusFiles.Find("regression", "arxiv-cc-2025-01-08-to-14-batch3", "2501.04289v1.pdf");
             var result = SearchService.Search(path, "the");
             Assert.Equal(424, result.TotalHits);
             Assert.Empty(result.UnreadablePages);
@@ -268,9 +266,6 @@ namespace KillerPDF.Tests
 
         // A content stream the strict text reader refuses while a renderer would draw around it.
         private const string BadPage = "BT BT ET ET";
-
-        private static string CorpusFile(string batch, string name) =>
-            System.IO.Path.Combine(@"C:\Users\steve\code\KillerPDF-Corpus\corpus\regression", batch, name);
 
         private static string ReadSource(string relativePath, [System.Runtime.CompilerServices.CallerFilePath] string testFile = "") =>
             System.IO.File.ReadAllText(System.IO.Path.Combine(
