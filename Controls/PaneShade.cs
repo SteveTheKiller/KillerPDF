@@ -410,6 +410,20 @@ namespace KillerPDF.Controls
             line.SetResourceReference(Border.BorderBrushProperty, brush);
             Children.Add(line);
         }
+
+#if NET48 || WINDOWS
+        // WPF keeps a border's pens from the last monitor until its thickness changes.
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+        {
+            base.OnDpiChanged(oldDpi, newDpi);
+            foreach (Border line in Children)
+            {
+                Thickness sides = line.BorderThickness;
+                line.BorderThickness = default;
+                line.BorderThickness = sides;
+            }
+        }
+#endif
     }
 
     /// <summary>A tab whose page's shadow runs around it. Says where its face is, or null while it is closed.</summary>
