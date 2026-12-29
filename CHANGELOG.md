@@ -4,101 +4,52 @@ All notable changes to KillerPDF are documented here.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.2] - Unreleased
+## [2.0.2] - 2026-12-28
 
 2.0.2 lets you drag a visible signature into place on the page, certify or lock a PDF when you sign it, and redact tables without turning the page into an image.
 
 ### Security
 
-- A PDF made to cause harm can no longer crash KillerPDF or keep a page drawing forever with the color functions in it. A page whose functions ask for too much work shows without what they paint.
-- An EPUB, PDF form, Word or Excel file made to cause harm can no longer make KillerPDF hang or crash.
-- On Linux, other accounts on the same computer can no longer get at a PDF KillerPDF is working on, such as a protected one while it's optimized, or at the pages of a scan. (Thanks Mitch Ehricke, Anvil Point Security, for this and the entry above)
-- On Windows and Linux, editing a line or a paragraph, or replacing text, can no longer push words out from under a redaction mark you haven't applied yet. Text under a mark stays as it is until you remove the mark.
-- On Linux, a password box no longer opens an input method's list of characters, where the password could be read. One in Chinese or Japanese is pasted, as on Windows.
-- On Windows, an update takes the name of its signer from the same check that proved the signature, instead of reading the file a second time. It also refuses a checksum list that is far too long to be one.
-- On Android, Clear all Data also deletes the app's copy of the certificate file you signed with.
+- PDF, EPUB, Word and Excel files made to cause harm can no longer crash or hang KillerPDF.
+- On Linux, other accounts on the computer can't reach the PDFs and scans you're working on. (Thanks Mitch Ehricke, Anvil Point Security, for this and the entry above)
+- Editing text can no longer push words out from under a redaction mark you haven't applied yet.
+- On Linux, input methods no longer show what you type in a password box.
+- On Android, Clear all Data also deletes the app's copy of your signing certificate.
 
 ### Fixed
 
-- On Windows, setup and in-app updates no longer stop with "The requested installation folder is invalid" because of an extra, missing or changed file in KillerPDF's folder: your files stay and damaged KillerPDF files are replaced (#577). Setup also closes a KillerPDF that got stuck without a window, and says why when it can't install for everyone instead of showing only a number like 1618. After an update, KillerPDF opens again on a computer with both `HTTP_PROXY` and `http_proxy` set.
-- What you delete or change in a PDF, such as a page, a comment, a picture, an attachment, a bookmark, a form answer or the author's name, is gone from the file you save, where another program could still read it before. A signed PDF keeps it as long as it keeps its signature, and KillerPDF tells you so.
-- Changing a PDF's properties names KillerPDF as its producer, and `--producer` sets another name.
-- Saving no longer replaces a file that another program changed while KillerPDF was still working on the save, or that is newer than the open copy when you pick it again in Save As: KillerPDF asks first. The Android app asks too, which it never did. A file that only got a new date, for example from a backup, no longer counts as changed.
-- On Windows and Linux, opening a file again after another program changed it shows the new version, in the same tab and at the same page and zoom, instead of the old one. When the file changes while it's open, a bar over the page says so and offers Reload. With unsaved changes, KillerPDF asks first and keeps them unless you choose Reload.
-- Editing, moving or replacing text on a page no longer makes the file many times bigger or leaves the old words behind in it, where another program could read them. Deleting pages or comments keeps a compact PDF compact too (#586).
-- Extracting, splitting or merging pages of a tagged PDF, such as one saved by Excel, no longer fails because another page has a link in it, and a page you delete no longer stays hidden in the file because of its links (#590).
-- Inserting a table of contents works in a tagged PDF, which was refused before, and screen readers read it first. In a PDF/UA-2 document, bookmarks and links that lead to a heading instead of a page open the right page.
-- A link you add to a tagged PDF is tagged as a link, so an accessible document stays valid PDF/UA.
-- A table of contents prints titles in Central European letters, Cyrillic, Greek, Hebrew, Arabic, Hindi, Chinese, Japanese and Korean, which came out as question marks. If no font on the computer or phone has a character, KillerPDF names it. The page numbers line up at the right margin.
-- On Windows and Linux, when a page can't take the line you edited, your text goes on top of the old line instead of being lost.
-- On Windows, when KillerPDF is installed both for you and for everyone, uninstalling one copy leaves your settings, and the other copy's shortcuts and file types, alone. When setup or KillerPDF itself removes the second copy, its desktop icon opens the copy that stays instead of disappearing.
-- On Windows, uninstalling KillerPDF no longer leaves the program and its folder behind when the last message stays open for a while.
-- Opening a PDF always gets you a window, even when a KillerPDF that stopped responding is still running: the file opens in a window of its own, and the footer says so. When KillerPDF gets stuck after you close its last window, it ends by itself (#587).
-- Converting a Word or Excel file no longer leaves out Lao, Khmer, and Chinese and Japanese punctuation, or writes Arabic and Hebrew backwards. Arabic letters join, and the marks of Hindi, Thai, Lao and Khmer stand where they belong. If no font on the computer has a character, the app and the `convert-office` command name it.
-- An EPUB chapter with an emoji or with Chinese, Japanese or Korean text opens and converts to PDF. Before, one such character put a notice in place of the whole chapter. Emoji show in one color, on Linux only with a font that has them as outlines, such as Symbola. Chapters in Arabic, Hebrew, Hindi or Thai still get the notice.
-- PDFs from Aspose.Words, such as Vietnamese Word documents, show their words in their own font instead of wrong letters. A font whose table for searching and copying text can't be read still draws the page (#583).
-- Text on a page with a mesh gradient, a kind of shading some drawing programs write, can be read, searched and copied (#585) (Thanks @Claniel)
-- A PDF whose layers leave out an optional detail merges, inserts and extracts instead of stopping with a message about `/ViewState`. Merge PDFs lists an open document you haven't saved yet as "Untitled" or under its suggested name, instead of a temporary file's name.
-- A PDF opens however deep its pages are nested, instead of being refused past 256 levels, and long color functions draw. A damaged color or gradient no longer leaves the whole page blank: the rest shows, and the footer says in your language that part of the page is missing.
-- A damaged black and white scan no longer keeps its page loading for half a minute or forever, or shows one time and stays blank the next. An intact one no longer comes out blank in rare cases, when it was one of several pages KillerPDF read at once just after it started.
-- On Linux, a photo saved as a TIFF with JPEG compression becomes a PDF instead of being refused, and a fax saved as a TIFF is no longer garbled in some cases.
-- On Windows, the arrow keys keep turning pages after a click on the page, and Page Up and Page Down turn both pages in Two Page view instead of one. Once a menu, a list such as the footer's zoom levels, or a tooltip had opened, KillerPDF acted as if a screen reader was running and moved a reading position in the text instead (#582). With a real screen reader, Page Up and Page Down now turn both pages too.
-- Redacting text no longer asks to turn the page into an image because of a plain page background or a table's straight lines, frames and shaded rows, which are cut at the edge of the marked area. When a page still needs an image, the question and the `redact` command name what's in the way, and clearing an area for a stamp on Android asks too instead of failing (#576).
-- An intact signature is no longer called "Invalid" because its certificate isn't trusted, was revoked or isn't valid yet. The signatures panel, the report and the command line say which it is.
-- On the command line, `document-info`, `search-text` and every other command that reports on a PDF ask for the password when a PDF needs one, and take it with `--password`. Before, they printed unreadable characters as if they were the title or the text.
-- Recognize form fields names a field after the words beside it instead of a heading above it, and gives checkboxes next to each other their own names instead of one for both. `recognize-fields --json` says kinds and choices in words too, and whether the fields can be added.
-- On the command line, `set-bookmarks` says which part of a bookmark file is wrong, and its help shows the format. `attachments --json` gives an attachment's relationship as a word instead of a number, and `ocr`, `scan-to-text` and `fix-orientation` print each page once, without the text recognition's own notes in between.
-- On Android, touching a radio button in a form picks it. Before, nothing happened. In Arabic, Hebrew, Persian and Urdu, a phone on its side no longer has buttons under its camera. A tap that fails, for example because the phone is full, says what went wrong, and a screen reader says which item of a list is chosen.
-- On Windows and Linux, KillerPDF still finds a new version when GitHub refuses the check because too many came from the same network. On Windows, the portable version doesn't update while something else is installing to its folder.
-- On Linux, the update command KillerPDF shows works on a new Ubuntu, which has no curl, and openSUSE keeps finding the versions after it.
-- The file picker no longer downloads pictures that OneDrive keeps online on Windows, and no longer opens an error window over a very thin or very large picture on Linux. On both, phone photos are the right way up.
-- On Windows, the file picker lists your pinned folders and drives as soon as it opens. One slow network drive kept the list empty for 8 seconds and then left most of it out. On Linux, folders bookmarked in KDE, network drives wherever they are mounted, and shares opened in the file manager are listed too.
-- On Windows and Linux, Enter answers Cancel or No when KillerPDF asks before it deletes or replaces something you can't bring back, such as a macro, a certificate, all your data, or files a batch is about to overwrite. A frame marks that button.
-- On Windows and Linux, closing KillerPDF in the Trash Polka theme also ends the copy of it that draws the theme's pictures, instead of leaving it running without a window until it's done.
-- Screen readers announce messages such as why a PDF is read-only, and the results in dialogs such as Export table and Guided tasks. On Linux, they also name every control and button and read the page line by line. On Windows and Linux, Tab moves over the lit keys of the keyboard map (F1) and says what each one does, which took a mouse before.
-- On Windows, a fast spin of the mouse wheel scrolls pages, lists and dialogs the whole way, instead of losing turns while KillerPDF is busy.
-- On Windows and Linux, a window you made larger keeps that size when you close it maximized or minimized. On Linux, the window always fits the screen and comes back from the tray maximized or full screen as it was. On Windows, moving a maximized window with Win+Shift+an arrow key fits it to the monitor it lands on.
-- On Linux, menus open beside their buttons in Arabic, Hebrew, Persian and Urdu instead of off the edge of the window, and drop-downs open on the first click. Dragging a box over pages in the page list no longer makes the document jump.
-- On Linux, after you change the app size, moving the sidebar, picking another theme and leaving full screen work again, and a second window opens when the sidebar is at the top or bottom. The pictures for Top and Bottom on the sidebar's card are no longer swapped.
-- On Linux, picking Black while the desktop asks for high contrast saves it. The default viewer offer no longer mentions Windows Settings, and New Window in the dock icon's menu is in your language.
-- Longer messages keep their paragraphs and a visible signature's text its four lines, instead of running together. Small boxes in the signing and print windows no longer cut off the bottom of letters, and the word "Sign" on an empty signature field is large enough to read.
-- With a Windows contrast theme, the name of a chosen option in the app's menus takes the contrast text color. It could be nearly invisible in the accent color. On Linux, letters no longer have colored edges.
-- On Windows, selected words in a text box can be read in the 98SE theme, where the selection hid them, and stand out more in the other themes. On Linux, they can be read in the dark themes, where the selection was so strong that it hid them. On both, selected words on a page and in a form keep their own color.
-- A second click on the theme or language icon, or on the file picker's sort button, closes its menu instead of opening it again. So does a second right-click on the sidebar's icons.
-- On Windows and Linux, moving with the keyboard no longer draws a focus frame around the whole page, a list or a table. On Windows, closing About no longer leaves an empty one over the window.
-- On Windows and Linux, `--lang-file` loads a translation file that still has texts KillerPDF no longer uses, and says which ones it left out, instead of refusing the whole file. On Linux, KillerPDF starts with that option even when the system can't watch any more files for changes.
-- On Linux desktops without transparency effects, menus, tooltips and dialogs no longer have a white box around them. On every Linux desktop, the page area casts its shadow on the footer and the open tab curves out into the page, as on Windows.
-- On Linux, icon buttons in windows such as Customize Shortcuts and Comments no longer stand on a gray square.
-- The violet shortcut group is lighter in most dark themes, where it was hard to read. The red of delete buttons, errors and a card's X is lighter there too, and darker in Light and 98SE.
-- On Windows and Linux, the main button of a dialog is filled with the accent color, buttons that delete something or replace another file are red, and the others, such as Cancel, are solid gray without an outline. Every button stands out from what's behind it and changes under the mouse, in every theme.
-- On Windows and Linux, the 98SE theme's window border is even on every side, its footer is lower, and its tabs and window buttons are sharp at every app size. On Linux, its drop-downs, sliders and scroll arrows look like Windows 98's.
-- On Windows and Linux, no line runs between the open tab and the page or down through the tab's foot.
+- What you delete or change is gone from the saved file. Signed PDFs still hold it, and KillerPDF says so.
+- KillerPDF asks before saving over a file another program changed, and offers to reload it.
+- On Windows, setup and updates no longer stop with "The requested installation folder is invalid" (#577).
+- Uninstalling one of two installed copies leaves your settings and the other copy alone.
+- Opening a PDF always gets you a window, even when an earlier KillerPDF is stuck (#587).
+- Editing text or deleting pages no longer makes a PDF many times bigger (#586).
+- Splitting, extracting, merging and inserting a table of contents work in tagged PDFs (#590).
+- Tables of contents and converted Word and Excel files print Arabic, Hindi, Chinese, Japanese and Korean correctly.
+- More EPUB books, scans and damaged PDFs open and show their text (#583, #585) (Thanks @Claniel)
+- Redacting a table or a plain background no longer turns the page into an image (#576).
+- An intact signature is no longer called "Invalid" because its certificate isn't trusted.
+- On Windows, the arrow keys, Page Up and Page Down turn pages again after a click (#582).
+- Command line reports ask for a protected PDF's password, or take it with `--password`.
+- On Android, tapping a radio button in a form picks it.
+- Screen readers announce messages and results, and on Linux they name every control.
+- On Linux, menus, drop-downs, app size and right-to-left languages work as on Windows.
 
 ### Changed
 
-- In the Hand tool, a click follows links, fills in forms and picks marks, and a double-click copies a word, so it works for reading without changing tools. App Settings chooses whether PDFs open with Select or Hand (#574).
-- On Windows and Linux, the file picker, the recent files and the lists of open documents show Killer icons for folders, drives and common file types, drawn in pixels in the 98SE theme. A switch in the theme menu brings back your system's own.
-- On Windows and Linux, about 45 icons show better what they do, such as a trash can for Delete Pages, a black box for Redact, a broom for Clean up, and four corners for Full Screen. Right-click cards you arranged yourself keep their places. On Linux, the icons are now the same pictures as on Windows.
-- The Light theme's accent colors are highlighter inks. Buttons, switches and selected rows are filled with the ink, headings, the open tab's name and the app's name stand on a marker stroke, and links, icons and small text are dark, so every accent is easy to read. Text boxes and drop-downs are paler than the window around them.
-- On Android, the answer that deletes or doesn't save something is a red trash can alone at one side of the card, with the others at the far side, and holding an icon shows its word. In 98SE, menus and questions no longer have a shadow.
-- On Windows and Linux, the title bar and the footer grow and shrink with the app size, with everything in them, from the icon and the window's buttons to the version and the resize corner. So does every dialog and tooltip, as far as your screen has room for it. On Windows, letters are sharp again when you go back to 100%. In the 98SE theme, a maximized window shows Windows 98's Restore mark.
-- One soft shadow runs around the page and its open tab, and it is lighter in the Light theme.
-- The app icon is redrawn as a redacted page in a signed folder. On Windows, PDFs, EPUB books and DjVu documents that open with KillerPDF have new icons of their own. In a picture's menu, Flip Horizontal and Flip Vertical show a picture and its mirror image instead of arrows.
-- On Linux, the arrow keys size and move the window after you pick Size or Move in the window's menu (Alt+Space), as on Windows. Before, only the mouse could. On Wayland, moving still takes the mouse.
-- On Linux, scrolling follows KDE's wheel setting, and drags start at the distance set on the desktop. The tray menu has pictures, and the KillerPDF name has the same raised lettering as on Windows.
-- Film Grain works in the 98SE theme too. It's on the white areas, such as the sidebar and the text boxes, and the gray surfaces stay clean.
+- The Hand tool follows links, fills in forms and picks marks, and App Settings can make it the default (#574).
+- The app, its tools and its files have new icons, and the Light theme has highlighter accent colors.
+- Buttons that delete are red, and Enter answers Cancel when something can't be brought back.
+- The title bar, footer, dialogs and tooltips follow the app size.
 - German wording is clearer in several places (#579) (Thanks @Mr-Update)
-- The Trash Polka theme's name is translated in Arabic, Hebrew, Hindi, Indonesian, Persian and Urdu, and so are the other theme names in Persian.
 
 ### Added
 
-- A visible signature is dragged into place and resized on the page, and shows there as it will look before you sign. A handwritten signature you saved can go inside it, and its text, size and handwriting can be saved as a look for next time (#581).
-- Signing can certify a PDF and set what may still change: nothing, filling in forms and signing, or comments as well. A regular signature can lock the document instead, and the command line has `--certify` and `--lock` (#580).
-- On Windows and Linux, Customize Toolbar also lists the commands from the Open, Save and OCR menus and a page's right-click menu, such as Scan, Save As, OCR Region and Make Searchable PDF. Put any of them on the toolbar or in the More menu as a button of its own (#588).
-- App Settings sets the name on new comments and replies: your user name, another name, or no author at all. On Android, comments have no author until you set a name (#573).
-- On Windows and Linux, the sidebar's right-click card has Autohide rail: a collapsed sidebar's icons slide out of the window and come back over the page when the mouse rests at that edge.
-- On Windows and Linux, App Settings has an Animations switch. With it off, menus, the sidebar and dialogs appear at once. With it on, dialogs, Find and notices fade in as well, and a tab you close fades out before the others slide over.
-- On Android, About links to the privacy policy.
+- Drag a visible signature into place on the page, add your handwriting, and save its look (#581).
+- Signing can certify a PDF or lock it, and set what may still change (#580).
+- Customize Toolbar offers more commands, such as Scan, Save As and OCR Region (#588).
+- App Settings sets the author name on your comments (#573).
+- The sidebar's icons can hide by themselves, and App Settings can turn animations off.
 
 ## [2.0.1] - 2026-12-21
 
