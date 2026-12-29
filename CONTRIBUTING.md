@@ -85,20 +85,18 @@ The published application appears under:
 bin/Release/net10.0-windows/publish/
 ```
 
-The WPF application must be built and tested on Windows. Additional build information is maintained in the main [README](README.md#build-and-test).
+### Build and test
 
-Build and test the engine from the repository root:
-
-```powershell
-dotnet build engine\KillerPdf.Engine\KillerPdf.Engine.csproj -c Release
-dotnet test engine\KillerPdf.Engine.Tests\KillerPdf.Engine.Tests.csproj -c Release
-```
-
-Run the application tests with:
+The WPF application must be built and tested on Windows. From the repository root:
 
 ```powershell
-dotnet test KillerPDF.Tests\KillerPDF.Tests.csproj -c Release
+dotnet restore KillerPDF.csproj
+dotnet build KillerPDF.csproj -c Release
+dotnet test engine/KillerPdf.Engine.Tests/KillerPdf.Engine.Tests.csproj
+dotnet test KillerPDF.Tests/KillerPDF.Tests.csproj
 ```
+
+A few app tests open WPF windows. Run them on an unlocked desktop and follow the prerequisites in the [UI smoke guide](tests/KillerPDF.UiSmoke/README.md). Build and test one checkout at a time.
 
 Compiler warnings are treated as errors. A pull request should build cleanly.
 
