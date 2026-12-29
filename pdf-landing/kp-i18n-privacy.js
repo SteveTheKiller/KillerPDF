@@ -3,7 +3,6 @@
 (function () {
   var keys = ["pol_h", "pol_sub", "pol_1", "pol_date", "pol_dev_h", "pol_dev_1", "pol_dev_2", "pol_net_h", "pol_net_1", "pol_net_2",
     "pol_sec_h", "pol_sec_1", "pol_del_h", "pol_del_1", "pol_del_2", "pol_web_h", "pol_ask_h", "pol_ask_1"];
-  var contact = '<a href="about.html#contact">', github = '<a href="https://github.com/SteveTheKiller/KillerPDF/issues" target="_blank" rel="noopener">GitHub</a>';
   var texts = {
   "es": [
     "Política de privacidad",
@@ -23,7 +22,7 @@
     "El desarrollador no tiene ningún dato de la aplicación, así que allí no hay nada que eliminar.",
     "Este sitio web",
     "Preguntas",
-    "Escriba al desarrollador mediante los " + contact + "enlaces de contacto</a>, o pregunte en público en " + github + "."
+    "Escriba al desarrollador mediante los {contact}enlaces de contacto</a>, o pregunte en público en {github}."
   ],
   "fr": [
     "Politique de confidentialité",
@@ -43,7 +42,7 @@
     "Le développeur n'a aucune donnée provenant de l'application, il n'y a donc rien à supprimer chez lui.",
     "Ce site web",
     "Questions",
-    "Écrivez au développeur grâce aux " + contact + "liens de contact</a>, ou posez votre question publiquement sur " + github + "."
+    "Écrivez au développeur grâce aux {contact}liens de contact</a>, ou posez votre question publiquement sur {github}."
   ],
   "de": [
     "Datenschutzerklärung",
@@ -63,7 +62,7 @@
     "Der Entwickler hat keine Daten aus der App, also gibt es dort nichts zu löschen.",
     "Diese Website",
     "Fragen",
-    "Schreiben Sie dem Entwickler über die " + contact + "Kontaktlinks</a> oder fragen Sie öffentlich auf " + github + "."
+    "Schreiben Sie dem Entwickler über die {contact}Kontaktlinks</a> oder fragen Sie öffentlich auf {github}."
   ],
   "it": [
     "Informativa sulla privacy",
@@ -83,7 +82,7 @@
     "Lo sviluppatore non ha alcun dato dall'app, quindi lì non c'è nulla da eliminare.",
     "Questo sito web",
     "Domande",
-    "Scrivi allo sviluppatore tramite i " + contact + "link di contatto</a>, oppure chiedi pubblicamente su " + github + "."
+    "Scrivi allo sviluppatore tramite i {contact}link di contatto</a>, oppure chiedi pubblicamente su {github}."
   ],
   "pt": [
     "Política de privacidade",
@@ -103,7 +102,7 @@
     "O desenvolvedor não tem nenhum dado do aplicativo, então não há nada para excluir lá.",
     "Este site",
     "Perguntas",
-    "Escreva para o desenvolvedor pelos " + contact + "links de contato</a> ou pergunte publicamente no " + github + "."
+    "Escreva para o desenvolvedor pelos {contact}links de contato</a> ou pergunte publicamente no {github}."
   ],
   "nb": [
     "Personvernerklæring",
@@ -123,7 +122,7 @@
     "Utvikleren har ingen data fra appen, så det er ingenting å slette der.",
     "Dette nettstedet",
     "Spørsmål",
-    "Skriv til utvikleren via " + contact + "kontaktlenkene</a>, eller spør offentlig på " + github + "."
+    "Skriv til utvikleren via {contact}kontaktlenkene</a>, eller spør offentlig på {github}."
   ],
   "sv": [
     "Integritetspolicy",
@@ -143,7 +142,7 @@
     "Utvecklaren har inga data från appen, så där finns inget att ta bort.",
     "Den här webbplatsen",
     "Frågor",
-    "Skriv till utvecklaren via " + contact + "kontaktlänkarna</a>, eller fråga offentligt på " + github + "."
+    "Skriv till utvecklaren via {contact}kontaktlänkarna</a>, eller fråga offentligt på {github}."
   ],
   "pl": [
     "Polityka prywatności",
@@ -163,7 +162,7 @@
     "Twórca nie ma żadnych danych z aplikacji, więc nie ma tam czego usuwać.",
     "Ta witryna",
     "Pytania",
-    "Napisz do twórcy przez " + contact + "linki kontaktowe</a> albo zapytaj publicznie na " + github + "."
+    "Napisz do twórcy przez {contact}linki kontaktowe</a> albo zapytaj publicznie na {github}."
   ],
   "cs": [
     "Zásady ochrany soukromí",
@@ -183,7 +182,7 @@
     "Vývojář nemá z aplikace žádná data, takže u něj není co mazat.",
     "Tento web",
     "Dotazy",
-    "Napište vývojáři přes " + contact + "kontaktní odkazy</a>, nebo se zeptejte veřejně na " + github + "."
+    "Napište vývojáři přes {contact}kontaktní odkazy</a>, nebo se zeptejte veřejně na {github}."
   ],
   "hu": [
     "Adatvédelmi szabályzat",
@@ -203,7 +202,7 @@
     "A fejlesztőnek nincs semmilyen adata az alkalmazásból, így ott nincs mit törölni.",
     "Ez a webhely",
     "Kérdések",
-    "Írjon a fejlesztőnek a " + contact + "kapcsolati hivatkozásokon</a> keresztül, vagy kérdezzen nyilvánosan a " + github + " oldalán."
+    "Írjon a fejlesztőnek a {contact}kapcsolati hivatkozásokon</a> keresztül, vagy kérdezzen nyilvánosan a {github} oldalán."
   ],
   "sl": [
     "Pravilnik o zasebnosti",
@@ -223,7 +222,7 @@
     "Razvijalec nima nobenih podatkov iz aplikacije, zato pri njem ni ničesar za izbrisati.",
     "To spletno mesto",
     "Vprašanja",
-    "Pišite razvijalcu prek " + contact + "povezav za stik</a> ali javno vprašajte na " + github + "."
+    "Pišite razvijalcu prek {contact}povezav za stik</a> ali javno vprašajte na {github}."
   ],
   "tr": [
     "Gizlilik politikası",
@@ -243,7 +242,7 @@
     "Geliştiricide uygulamadan gelen hiçbir veri yoktur, bu yüzden orada silinecek bir şey de yoktur.",
     "Bu web sitesi",
     "Sorular",
-    "Geliştiriciye " + contact + "iletişim bağlantılarından</a> yazın veya " + github + " üzerinde herkese açık olarak sorun."
+    "Geliştiriciye {contact}iletişim bağlantılarından</a> yazın veya {github} üzerinde herkese açık olarak sorun."
   ],
   "ru": [
     "Политика конфиденциальности",
@@ -263,7 +262,7 @@
     "У разработчика нет никаких данных из приложения, поэтому удалять там нечего.",
     "Этот сайт",
     "Вопросы",
-    "Напишите разработчику по " + contact + "контактным ссылкам</a> или спросите публично на " + github + "."
+    "Напишите разработчику по {contact}контактным ссылкам</a> или спросите публично на {github}."
   ],
   "uk": [
     "Політика конфіденційності",
@@ -283,7 +282,7 @@
     "Розробник не має жодних даних із застосунку, тож видаляти там нічого.",
     "Цей сайт",
     "Запитання",
-    "Напишіть розробнику через " + contact + "контактні посилання</a> або запитайте публічно на " + github + "."
+    "Напишіть розробнику через {contact}контактні посилання</a> або запитайте публічно на {github}."
   ],
   "kk": [
     "Құпиялық саясаты",
@@ -303,7 +302,7 @@
     "Әзірлеушіде қолданбадан келген ешқандай дерек жоқ, сондықтан онда жоятын ештеңе жоқ.",
     "Бұл сайт",
     "Сұрақтар",
-    "Әзірлеушіге " + contact + "байланыс сілтемелері</a> арқылы жазыңыз немесе " + github + " сайтында ашық түрде сұраңыз."
+    "Әзірлеушіге {contact}байланыс сілтемелері</a> арқылы жазыңыз немесе {github} сайтында ашық түрде сұраңыз."
   ],
   "vi": [
     "Chính sách quyền riêng tư",
@@ -323,7 +322,7 @@
     "Nhà phát triển không có dữ liệu nào từ ứng dụng, nên không có gì để xóa ở đó.",
     "Trang web này",
     "Câu hỏi",
-    "Hãy viết cho nhà phát triển qua các " + contact + "liên kết liên hệ</a>, hoặc hỏi công khai trên " + github + "."
+    "Hãy viết cho nhà phát triển qua các {contact}liên kết liên hệ</a>, hoặc hỏi công khai trên {github}."
   ],
   "id": [
     "Kebijakan privasi",
@@ -343,7 +342,7 @@
     "Pengembang tidak memiliki data apa pun dari aplikasi, jadi tidak ada yang perlu dihapus di sana.",
     "Situs web ini",
     "Pertanyaan",
-    "Tulis kepada pengembang lewat " + contact + "tautan kontak</a>, atau bertanya secara terbuka di " + github + "."
+    "Tulis kepada pengembang lewat {contact}tautan kontak</a>, atau bertanya secara terbuka di {github}."
   ],
   "ja": [
     "プライバシーポリシー",
@@ -363,7 +362,7 @@
     "開発者はアプリのデータを一切持っていないため、開発者側で削除するものはありません。",
     "このウェブサイト",
     "お問い合わせ",
-    contact + "連絡先のリンク</a>から開発者に連絡するか、" + github + " で公開の質問をしてください。"
+    "{contact}連絡先のリンク</a>から開発者に連絡するか、{github} で公開の質問をしてください。"
   ],
   "ko": [
     "개인정보처리방침",
@@ -383,7 +382,7 @@
     "개발자는 앱에서 얻은 데이터가 전혀 없으므로 그쪽에서 삭제할 것이 없습니다.",
     "이 웹사이트",
     "문의",
-    contact + "연락처 링크</a>로 개발자에게 연락하거나 " + github + "에서 공개적으로 질문하세요."
+    "{contact}연락처 링크</a>로 개발자에게 연락하거나 {github}에서 공개적으로 질문하세요."
   ],
   "zh-cn": [
     "隐私政策",
@@ -403,7 +402,7 @@
     "开发者没有来自应用的任何数据，因此那里没有可删除的内容。",
     "本网站",
     "问题",
-    "请通过" + contact + "联系链接</a>写信给开发者，或在 " + github + " 上公开提问。"
+    "请通过{contact}联系链接</a>写信给开发者，或在 {github} 上公开提问。"
   ],
   "zh": [
     "隱私權政策",
@@ -423,7 +422,7 @@
     "開發者沒有來自應用程式的任何資料，因此那裡沒有可刪除的內容。",
     "本網站",
     "問題",
-    "請透過" + contact + "聯絡連結</a>寫信給開發者，或在 " + github + " 上公開提問。"
+    "請透過{contact}聯絡連結</a>寫信給開發者，或在 {github} 上公開提問。"
   ],
   "bn": [
     "গোপনীয়তা নীতি",
@@ -443,7 +442,7 @@
     "ডেভেলপারের কাছে অ্যাপ থেকে পাওয়া কোনো ডেটা নেই, তাই সেখানে মোছার কিছু নেই।",
     "এই ওয়েবসাইট",
     "প্রশ্ন",
-    contact + "যোগাযোগের লিঙ্ক</a> দিয়ে ডেভেলপারকে লিখুন, অথবা " + github + "-এ প্রকাশ্যে জিজ্ঞাসা করুন।"
+    "{contact}যোগাযোগের লিঙ্ক</a> দিয়ে ডেভেলপারকে লিখুন, অথবা {github}-এ প্রকাশ্যে জিজ্ঞাসা করুন।"
   ],
   "hi": [
     "गोपनीयता नीति",
@@ -463,7 +462,7 @@
     "डेवलपर के पास ऐप का कोई डेटा नहीं है, इसलिए वहाँ हटाने के लिए कुछ नहीं है।",
     "यह वेबसाइट",
     "सवाल",
-    contact + "संपर्क लिंक</a> से डेवलपर को लिखें, या " + github + " पर सार्वजनिक रूप से पूछें।"
+    "{contact}संपर्क लिंक</a> से डेवलपर को लिखें, या {github} पर सार्वजनिक रूप से पूछें।"
   ],
   "ar": [
     "سياسة الخصوصية",
@@ -483,7 +482,7 @@
     "لا يملك المطوّر أي بيانات من التطبيق، لذا لا يوجد لديه ما يُحذف.",
     "هذا الموقع",
     "الأسئلة",
-    "راسل المطوّر عبر " + contact + "روابط التواصل</a>، أو اسأل علنًا على " + github + "."
+    "راسل المطوّر عبر {contact}روابط التواصل</a>، أو اسأل علنًا على {github}."
   ],
   "he": [
     "מדיניות פרטיות",
@@ -503,7 +502,7 @@
     "למפתח אין שום נתונים מהאפליקציה, ולכן אין אצלו מה למחוק.",
     "האתר הזה",
     "שאלות",
-    "אפשר לכתוב למפתח דרך " + contact + "קישורי יצירת הקשר</a>, או לשאול בפומבי ב-" + github + "."
+    "אפשר לכתוב למפתח דרך {contact}קישורי יצירת הקשר</a>, או לשאול בפומבי ב-{github}."
   ],
   "fa": [
     "سیاست حریم خصوصی",
@@ -523,7 +522,7 @@
     "سازنده هیچ داده‌ای از برنامه ندارد، پس آنجا چیزی برای حذف نیست.",
     "این وب‌سایت",
     "پرسش‌ها",
-    "از راه " + contact + "پیوندهای تماس</a> به سازنده بنویسید، یا به‌صورت عمومی در " + github + " بپرسید."
+    "از راه {contact}پیوندهای تماس</a> به سازنده بنویسید، یا به‌صورت عمومی در {github} بپرسید."
   ],
   "ur": [
     "رازداری کی پالیسی",
@@ -543,12 +542,14 @@
     "ڈویلپر کے پاس ایپ کا کوئی ڈیٹا نہیں، اس لیے وہاں حذف کرنے کو کچھ نہیں۔",
     "یہ ویب سائٹ",
     "سوالات",
-    contact + "رابطے کے لنکس</a> کے ذریعے ڈویلپر کو لکھیں، یا " + github + " پر سب کے سامنے پوچھیں۔"
+    "{contact}رابطے کے لنکس</a> کے ذریعے ڈویلپر کو لکھیں، یا {github} پر سب کے سامنے پوچھیں۔"
   ]
   };
+  // release.ps1 reads the texts above, so they are plain sentences and the two links go in here.
+  var contact = '<a href="about.html#contact">', github = '<a href="https://github.com/SteveTheKiller/KillerPDF/issues" target="_blank" rel="noopener">GitHub</a>';
   function merge(locale) {
     if (!I18N[locale] || !texts[locale]) return;
-    keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i]; });
+    keys.forEach(function (key, i) { I18N[locale][key] = texts[locale][i].replace("{contact}", contact).replace("{github}", github); });
   }
   Object.keys(texts).forEach(merge);
   // A language that loads later gets its strings once its own file is in, before the page is translated.
