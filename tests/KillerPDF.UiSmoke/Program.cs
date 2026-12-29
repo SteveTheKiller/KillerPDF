@@ -434,7 +434,7 @@ internal static class Program
             specType.GetField("NumbersEnabled", Instance)!.SetValue(spec, true);
             specType.GetField("WmEnabled", Instance)!.SetValue(spec, true);
             Type stampType = assembly.GetType("KillerPDF.StampWindow", true)!;
-            var stamp = (System.Windows.Window)Activator.CreateInstance(stampType, [owner, bitmap, 612d, 792d, 1, 0, spec, null])!;
+            var stamp = (System.Windows.Window)Activator.CreateInstance(stampType, [owner, bitmap, null, 612d, 792d, 1, 0, spec, null])!;
             stamp.ContentRendered += (_, _) =>
             {
                 var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.FromElement(stamp);

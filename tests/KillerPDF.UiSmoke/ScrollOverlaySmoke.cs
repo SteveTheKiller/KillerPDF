@@ -374,12 +374,12 @@ internal static class ScrollOverlaySmoke
         { report.Add("FAIL rail right-click must be handled and keep the sidebar open"); failures++; }
         type.GetField("_isSplit", Members)!.SetValue(window, true);
         string copyPath = Path.Combine(folder, "redacted-copy.pdf");
-        type.GetMethod("SaveCopyAndOpen", Members)!.Invoke(window, [copyPath]);
+        type.GetMethod("SaveCopyAndOpen", Members)!.Invoke(window, [copyPath, null]);
         if (!ReferenceEquals(type.GetProperty("ActiveViewer", Members)!.GetValue(window), paneB)
             || !File.Exists(copyPath) || !File.ReadAllBytes(sourcePath).SequenceEqual(sourceBytes))
         { report.Add("FAIL saved copy must open in empty second pane and preserve source"); failures++; }
         string nextCopy = Path.Combine(folder, "another-copy.pdf");
-        type.GetMethod("SaveCopyAndOpen", Members)!.Invoke(window, [nextCopy]);
+        type.GetMethod("SaveCopyAndOpen", Members)!.Invoke(window, [nextCopy, null]);
         var sessions = (System.Collections.ICollection)paneType.GetProperty("SessionsRef", Members)!.GetValue(paneB)!;
         if (sessions.Count != 2 || !ReferenceEquals(type.GetProperty("ActiveViewer", Members)!.GetValue(window), paneB))
         { report.Add("FAIL occupied second pane must use a new tab"); failures++; }
@@ -399,7 +399,7 @@ internal static class ScrollOverlaySmoke
             openTab.Invoke(paneA, [editedPath, .. openTab.GetParameters().Skip(1).Select(_ => Type.Missing)]);
             object edited = activeSession.GetValue(paneA)!;
             markDirty.Invoke(window, [true]);
-            type.GetMethod("SaveCopyAndOpen", Members)!.Invoke(window, [Path.Combine(folder, name + " copy.pdf")]);
+            type.GetMethod("SaveCopyAndOpen", Members)!.Invoke(window, [Path.Combine(folder, name + " copy.pdf"), null]);
             if (comeBack) switchTo.Invoke(paneA, [edited]);
             if (editedAfterCopy) markDirty.Invoke(window, [true]);
             bool asked = ClosingAsks(() => closeTab.Invoke(paneA, [edited]));
@@ -466,7 +466,7 @@ internal static class ScrollOverlaySmoke
         Dispatcher.PushFrame(frame);
         timer.Stop();
         string correctedPath = Path.Combine(folder, "color-corrected.pdf");
-        type.GetMethod("SaveCopyAndOpen", Members)!.Invoke(window, [correctedPath]);
+        type.GetMethod("SaveCopyAndOpen", Members)!.Invoke(window, [correctedPath, null]);
         double savedBrightness = Brightness((BitmapSource)renderPage.Invoke(window, [0, 100, null])!);
         if (savedBrightness >= originalBrightness - 10)
         { report.Add("FAIL exposure must survive Apply, saving, and reopening the PDF"); failures++; }
