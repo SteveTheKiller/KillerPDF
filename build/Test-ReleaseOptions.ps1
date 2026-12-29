@@ -16,6 +16,7 @@ foreach($name in @('release.ps1','KillerPDF.csproj','CHANGELOG.md','README.md','
     Copy-Item -LiteralPath (Join-Path $repository $name) -Destination (Join-Path $root $name)
 }
 Get-ChildItem -LiteralPath (Join-Path $repository 'pdf-landing') -File|Where-Object{$_.Extension -in @('.html','.js')}|Copy-Item -Destination (Join-Path $root 'pdf-landing')
+Copy-Item -LiteralPath (Join-Path $repository 'pdf-landing/i18n') -Destination (Join-Path $root 'pdf-landing/i18n') -Recurse
 # The pages release.ps1 asks git for, because it rewrites them.
 $global:releaseFactPages=@('README.md','pdf-landing/kp-i18n.js','pdf-landing/engine/engine-site-facts.js')+@(Get-ChildItem -LiteralPath (Join-Path $root 'pdf-landing') -Filter '*.html'|ForEach-Object{"pdf-landing/$($_.Name)"})
 # Release metadata is fixture data, independent of the next development version.
@@ -30,7 +31,8 @@ Get-ChildItem -LiteralPath (Join-Path $repository 'Strings') -File -Filter '*.xa
 $publish=Join-Path $root 'bin/Release/net10.0-windows/publish'
 $payload=Join-Path $EvidenceRoot 'payload'
 [IO.Directory]::CreateDirectory($payload)|Out-Null
-foreach($name in @('KillerPDF.App.exe','KillerPDF.App.dll','KillerPdf.Engine.dll')){[IO.File]::WriteAllBytes((Join-Path $payload $name),[byte[]]@(1,2,3))}
+. (Join-Path $root 'build/payload-security.ps1')
+foreach($name in @('KillerPDF.App.exe','KillerPDF.App.dll','KillerPdf.Engine.dll')+$UnsignedThirdPartyFiles){[IO.File]::WriteAllBytes((Join-Path $payload $name),[byte[]]@(1,2,3))}
 $zip=Join-Path $EvidenceRoot 'payload.zip'
 [IO.Compression.ZipFile]::CreateFromDirectory($payload,$zip)
 $compiler=@(& dotnet --list-sdks|ForEach-Object{if($_ -match '^(?<version>[^ ]+) \[(?<root>.+)\]$'){Join-Path $Matches.root ($Matches.version+'/Roslyn/bincore/csc.dll')}})[-1]
@@ -70,7 +72,8 @@ function global:git {
     if($command -like 'symbolic-ref *'){return 'refs/remotes/origin/main'}
     if($command -eq 'rev-parse --abbrev-ref HEAD'){return 'main'}
     if($command -like 'rev-parse *'){return '1111111111111111111111111111111111111111'}
-    if($command -like 'ls-files -- README.md *'){return $global:releaseFactPages}
+    # PowerShell drops a lone -- on the way into a function.
+    if($command -like 'ls-files *README.md *'){return $global:releaseFactPages}
     if($command -match 'ls-files'){return 'engine/Fixture.cs'}
     if($command -like 'show -s *'){return 'A fixture commit'}
     if($command -like 'status *' -or $command -like 'fetch *' -or $command -like 'rev-list *' -or $command -like 'ls-remote --tags *' -or $command -like 'tag --list *'){return}
@@ -136,7 +139,7 @@ if($RequireStore){
     if(@($events|Where-Object{$_ -like 'wsl --exec gpg --batch --status-fd 1 --verify *'}).Count -ne 1){throw 'The reused SHA256SUMS.txt.sig was not verified.'}
     if(@($events|Where-Object{$_ -like '*--detach-sign*'}).Count){throw 'The reusable release signed SHA256SUMS.txt again.'}
     if(@($events|Where-Object{$_ -eq 'audit'}).Count -ne 3){throw 'Live dependency audits were not retained.'}
-    if(@($events|Where-Object{$_ -like 'signature *'}).Count -ne 12){throw 'Package and embedded signature checks were not retained.'}
+    if(@($events|Where-Object{$_ -like 'signature *'}).Count -ne 12+3*$UnsignedThirdPartyFiles.Count){throw 'Package and embedded signature checks were not retained.'}
     if(@($events|Where-Object{$_ -eq 'store-network'}).Count){throw 'The skipped Store was contacted.'}
     if($FailedTests){
         foreach($note in @('1 of 1 engine tests failed: A.Broken','The app tests have no saved result.','The website keeps its engine numbers.')){
