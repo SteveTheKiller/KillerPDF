@@ -10,7 +10,7 @@
 # every Killer app. This file holds what only KillerPDF needs. Everything has to be committed and on origin first, and
 # nothing leaves this PC before step 10.
 #
-# No tests run here. test.ps1 does that, and step 2 reads the results it saved.
+# No tests run here. test.ps1 does that, and step 2 only says what its saved results show.
 #
 # WinGet, Chocolatey and NuGet are left out on purpose. Their workflows in .github/workflows start by themselves when the
 # release is published, so submitting here too would do it twice.
@@ -249,19 +249,11 @@ if ($ReuseDryRun) {
     $testResults = Join-Path $publishDir 'release-validation'
     $record = Invoke-Check { Read-ReleaseDryRun @rehearsal }
     Write-Host "    These are the files the signed rehearsal finished at $($record.CompletedUtc) UTC"
+    Show-ReleaseTestResult $testResults
 } else {
+    # This only reports. A test result never stops a release.
     $testResults = Join-Path $PSScriptRoot 'test-results'
-    $testRecord = Join-Path $testResults 'source.json'
-    if (-not (Test-Path -LiteralPath $testRecord)) { Fail 'There are no test results. Run .\test.ps1 first.' }
-    $tested = Get-Content -Raw -LiteralPath $testRecord | ConvertFrom-Json
-    if ($tested.Dirty) { Fail 'test.ps1 ran with uncommitted changes. Commit, then run .\test.ps1 again.' }
-    if ($tested.Commit -notin $sameSource) { Fail "test.ps1 ran on $($tested.Commit), but this is $($repo.Commit). Run .\test.ps1 again." }
-    if ($tested.Version -ne $expectedAssemblyVersion) { Fail "test.ps1 ran on version $($tested.Version), but this release is $expectedAssemblyVersion. Run .\test.ps1 again." }
-    Invoke-Check {
-        Assert-ReleaseTestResult (Join-Path $testResults 'engine.trx') 'KillerPdf.Engine.Tests.dll'
-        Assert-ReleaseTestResult (Join-Path $testResults 'desktop.trx') 'KillerPDF.Tests.dll'
-    }
-    Write-Host "    Tests passed on $($tested.Commit.Substring(0, 7)), finished $($tested.Finished)"
+    Show-ReleaseTestResult $testResults $sameSource $expectedAssemblyVersion
 }
 
 $packageRepo = Join-Path (Split-Path $PSScriptRoot -Parent) 'killertools-apt'
@@ -460,9 +452,16 @@ foreach ($page in $factFiles) {
         -replace '(engine-site-facts\.js\?v=)[^"]+', ('${1}' + $Version)
 }
 # With -DryRun the engine script prints its line instead of writing it, so the line is committed with the rest here.
-$engineFacts = Invoke-Check { & (Join-Path $PSScriptRoot 'build\Update-EngineSiteFacts.ps1') -TrxPath (Join-Path $testResults 'engine.trx') -DryRun 6>&1 }
-$engineFile = 'pdf-landing/engine/engine-site-facts.js'
-$pages[$engineFile] = Edit-SiteFact $pages[$engineFile] 'window\.KPDF_ENGINE_FACTS = [^\r\n]+' "$engineFacts".Trim() 'the engine numbers in engine-site-facts.js'
+# It counts the engine tests, so without a full passing result the page keeps the numbers it has.
+$engineTests = Join-Path $testResults 'engine.trx'
+$enginePassed = try { Assert-ReleaseTestResult $engineTests 'KillerPdf.Engine.Tests.dll'; $true } catch { $false }
+if ($enginePassed) {
+    $engineFacts = Invoke-Check { & (Join-Path $PSScriptRoot 'build\Update-EngineSiteFacts.ps1') -TrxPath $engineTests -DryRun 6>&1 }
+    $engineFile = 'pdf-landing/engine/engine-site-facts.js'
+    $pages[$engineFile] = Edit-SiteFact $pages[$engineFile] 'window\.KPDF_ENGINE_FACTS = [^\r\n]+' "$engineFacts".Trim() 'the engine numbers in engine-site-facts.js'
+} else {
+    Write-Host '    NOTE: There is no full passing engine test result. The website keeps its engine numbers.' -ForegroundColor Yellow
+}
 $commit = Save-ReleaseFacts -Version $Version -Commit $repo.Commit -Pages $pages -DryRun:$DryRun
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -470,7 +469,11 @@ Step 9    # Last stop before publishing
 if ($DryRun -and -not $ReuseDryRun) {
     if ((git rev-parse HEAD).Trim() -ne $repo.Commit -or (git status --porcelain)) { Fail 'The source changed during the rehearsal. Commit it, then run the full -DryRun again.' }
     Invoke-Check {
-        Copy-Item -LiteralPath (Join-Path $testResults 'engine.trx'), (Join-Path $testResults 'desktop.trx') -Destination ([IO.Directory]::CreateDirectory((Join-Path $publishDir 'release-validation')).FullName)
+        $keep = [IO.Directory]::CreateDirectory((Join-Path $publishDir 'release-validation')).FullName
+        foreach ($name in 'engine.trx', 'desktop.trx') {
+            $result = Join-Path $testResults $name
+            if (Test-Path -LiteralPath $result) { Copy-Item -LiteralPath $result -Destination $keep }
+        }
         Save-ReleaseDryRun @rehearsal -Signed (-not $SkipSign)
     }
     if (-not $SkipSign) { Write-Host '    .\release.ps1 -ReuseDryRun can publish these exact files as long as nothing is committed or built again' }

@@ -1,5 +1,5 @@
 #Requires -Version 7
-param([Parameter(Mandatory)][string]$EvidenceRoot,[switch]$RequireStore,[switch]$Preview)
+param([Parameter(Mandatory)][string]$EvidenceRoot,[switch]$RequireStore,[switch]$Preview,[switch]$FailedTests)
 # Execute the real release entry point against synthetic packages. Only external command,
 # signing API and network boundaries are modeled. No actual publishing command can run.
 $ErrorActionPreference='Stop'
@@ -52,6 +52,12 @@ foreach($suite in @('engine','desktop')){
     $assembly=if($suite -eq 'engine'){'KillerPdf.Engine.Tests.dll'}else{'KillerPDF.Tests.dll'}
     $trx='<TestRun><TestDefinitions><UnitTest storage="C:/fixture/'+$assembly+'" /></TestDefinitions><Results><UnitTestResult outcome="Passed" /></Results><ResultSummary outcome="Completed"><Counters total="1" executed="1" passed="1" failed="0" notExecuted="0" /></ResultSummary></TestRun>'
     [IO.File]::WriteAllText((Join-Path $publish ('release-validation/'+$suite+'.trx')),$trx)
+}
+# -FailedTests: a failed engine test and no app tests at all must not stop the release.
+if($FailedTests){
+    $engineResult=Join-Path $publish 'release-validation/engine.trx'
+    [IO.File]::WriteAllText($engineResult,[IO.File]::ReadAllText($engineResult).Replace('<UnitTestResult outcome="Passed" />','<UnitTestResult testName="A.Broken" outcome="Failed" />'))
+    [IO.File]::Delete((Join-Path $publish 'release-validation/desktop.trx'))
 }
 . (Join-Path $root 'build/release-validation.ps1')
 $head='1111111111111111111111111111111111111111'
@@ -132,5 +138,12 @@ if($RequireStore){
     if(@($events|Where-Object{$_ -eq 'audit'}).Count -ne 3){throw 'Live dependency audits were not retained.'}
     if(@($events|Where-Object{$_ -like 'signature *'}).Count -ne 12){throw 'Package and embedded signature checks were not retained.'}
     if(@($events|Where-Object{$_ -eq 'store-network'}).Count){throw 'The skipped Store was contacted.'}
+    if($FailedTests){
+        foreach($note in @('1 of 1 engine tests failed: A.Broken','The app tests have no saved result.','The website keeps its engine numbers.')){
+            if(!$said.Contains($note)){throw "The release did not say: $note"}
+        }
+        Write-Output 'PASS failed and missing test results are noted and the release goes on.'
+        return
+    }
     Write-Output 'PASS reusable command skips tests and both Store calls, retaining audits, signatures, checksums and release flow. All publication boundaries were modeled.'
 }

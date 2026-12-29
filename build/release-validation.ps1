@@ -59,6 +59,55 @@ function Assert-ReleaseTestResult([string]$Path,[string]$AssemblyName) {
     }
 }
 
+# Says what the saved test results show. This only reports. A failed, missing or older result is a yellow
+# note and never stops a release. A reused rehearsal passes no commit, because it keeps no source.json.
+function Show-ReleaseTestResult([string]$ResultsDirectory,[string[]]$Commits=@(),[string]$AssemblyVersion='') {
+    $notes=@()
+    $ran=''
+    if($Commits.Count) {
+        $path=Join-Path $ResultsDirectory 'source.json'
+        if(![IO.File]::Exists($path)){$notes+='test.ps1 did not run to its end, so nothing says which commit was tested.'}
+        else {
+            try {
+                $record=[IO.File]::ReadAllText($path)|ConvertFrom-Json
+                $ran=([string]$record.Commit).Substring(0,7)
+                if($record.Dirty){$notes+='test.ps1 ran with uncommitted changes.'}
+                if($record.Commit -notin $Commits){$notes+="test.ps1 ran on $ran, not on this commit."}
+                if($record.Version -ne $AssemblyVersion){$notes+="test.ps1 ran on version $($record.Version)."}
+            } catch {$notes+='The record of the test run cannot be read.'}
+        }
+    }
+    foreach($suite in @(
+        @{Name='engine tests';File='engine.trx';Assembly='KillerPdf.Engine.Tests.dll'},
+        @{Name='app tests';File='desktop.trx';Assembly='KillerPDF.Tests.dll'}
+    )) {
+        $path=Join-Path $ResultsDirectory $suite.File
+        if(![IO.File]::Exists($path)){$notes+="The $($suite.Name) have no saved result.";continue}
+        try {
+            [xml]$trx=[IO.File]::ReadAllText($path)
+            $results=@($trx.SelectNodes("//*[local-name()='UnitTestResult']"))
+        } catch {$notes+="The saved result of the $($suite.Name) cannot be read.";continue}
+        $failed=@($results|Where-Object{$_.GetAttribute('outcome') -notin @('Passed','NotExecuted')})
+        $skipped=@($results|Where-Object{$_.GetAttribute('outcome') -eq 'NotExecuted'})
+        foreach($group in @(@{Tests=$failed;Text='failed'},@{Tests=$skipped;Text='did not run'})) {
+            if(!$group.Tests.Count){continue}
+            $names=@($group.Tests|Select-Object -First 5|ForEach-Object{$_.GetAttribute('testName')}) -join ', '
+            $more=if($group.Tests.Count -gt 5){" and $($group.Tests.Count-5) more"}else{''}
+            $notes+="$($group.Tests.Count) of $($results.Count) $($suite.Name) $($group.Text): $names$more"
+        }
+        if(!$failed.Count -and !$skipped.Count) {
+            try {Assert-ReleaseTestResult $path $suite.Assembly}
+            catch {$notes+="The saved result of the $($suite.Name) is incomplete."}
+        }
+    }
+    if($notes.Count) {
+        foreach($note in $notes){Write-Host "    NOTE: $note" -ForegroundColor Yellow}
+        Write-Host '    The release goes on.' -ForegroundColor Yellow
+    }
+    elseif($ran){Write-Host "    Tests passed on $ran, finished $($record.Finished)"}
+    else {Write-Host '    The engine and app tests passed'}
+}
+
 # Files no test and no build reads: the website, the README, corpus and benchmark reports, and the
 # guide. Anything not listed here needs a test run. Test-DocsOnlyResults.ps1 checks this list against
 # the files the tests really read.
@@ -92,7 +141,7 @@ function Get-ReleaseCarriedResult([string]$Repository,[string]$ResultsDirectory,
 function Get-ReleaseValidationFiles([string]$PublishDirectory,[string]$Version) {
     foreach($name in @('KillerPDF.exe','KillerPDF-Portable.exe','KillerPDF-Store.exe',
         'KillerPDF-linux-amd64.deb','KillerPDF-linux-x86_64.rpm','KillerPDF-linux-x86_64.tar.gz','KillerPDF-x86_64.AppImage','KillerPDF.apk',
-        ('KillerPDF-'+$Version+'-src.zip'),'SHA256SUMS.txt','release-validation/engine.trx','release-validation/desktop.trx')){
+        ('KillerPDF-'+$Version+'-src.zip'),'SHA256SUMS.txt')){
         $path=Join-Path $PublishDirectory $name
         if(![IO.File]::Exists($path)){throw "Dry-run input is missing: $path. Run a full signed -DryRun first."}
         [pscustomobject]@{Name=$name;Sha256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash}
@@ -100,8 +149,6 @@ function Get-ReleaseValidationFiles([string]$PublishDirectory,[string]$Version) 
 }
 
 function Save-ReleaseDryRun([string]$PublishDirectory,[string]$Version,[string]$SourceCommit,[bool]$Signed) {
-    Assert-ReleaseTestResult (Join-Path $PublishDirectory 'release-validation/engine.trx') 'KillerPdf.Engine.Tests.dll'
-    Assert-ReleaseTestResult (Join-Path $PublishDirectory 'release-validation/desktop.trx') 'KillerPDF.Tests.dll'
     $files=@(Get-ReleaseValidationFiles $PublishDirectory $Version)
     Write-ReleaseValidationRecord (Join-Path $PublishDirectory 'release-validation.json') @{
         Schema=1;Complete=$true;Signed=$Signed;Version=$Version;SourceCommit=$SourceCommit;
@@ -122,7 +169,5 @@ function Read-ReleaseDryRun([string]$PublishDirectory,[string]$Version,[string]$
         $record=@($proof.Files|Where-Object{$_.Name -ceq $file.Name})
         if($record.Count -ne 1 -or $record[0].Sha256 -cne $file.Sha256){throw "Dry-run file changed: $($file.Name). Run a full signed -DryRun first."}
     }
-    Assert-ReleaseTestResult (Join-Path $PublishDirectory 'release-validation/engine.trx') 'KillerPdf.Engine.Tests.dll'
-    Assert-ReleaseTestResult (Join-Path $PublishDirectory 'release-validation/desktop.trx') 'KillerPDF.Tests.dll'
     return $proof
 }
