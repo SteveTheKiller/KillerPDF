@@ -389,7 +389,7 @@ internal static class ScrollOverlaySmoke
         focus.Invoke(window, [paneA]);
         MethodInfo markDirty = type.GetMethod("MarkDirty", Members)!;
         MethodInfo switchTo = paneType.GetMethod("SwitchToTab", Members)!;
-        MethodInfo closeTab = paneType.GetMethod("CloseTab", Members)!;
+        MethodInfo closeTab = paneType.GetMethod("CloseTab", Members, null, [paneType.GetNestedType("DocumentSession", Members)!], null)!;
         PropertyInfo activeSession = paneType.GetProperty("ActiveSessionExt", Members)!;
         foreach ((string name, bool comeBack, bool editedAfterCopy) in new[]
             { ("closed behind its copy", false, false), ("closed after coming back", true, false), ("edited after the copy", true, true) })

@@ -291,9 +291,9 @@ internal static class Program
                 var tree = new List<string> { "pid=" + process.Id + "; client-apartment=" + Thread.CurrentThread.GetApartmentState() };
                 foreach (var root in automation.GetDesktop().FindAllChildren(automation.ConditionFactory.ByProcessId(process.Id)))
                 {
-                    tree.Add($"root {root.ControlType}; pid={root.Properties.ProcessId.ValueOrDefault}; id={root.AutomationId}; name={root.Name}; class={root.ClassName}");
+                    tree.Add($"root {root.ControlType}; pid={root.Properties.ProcessId.ValueOrDefault}; id={root.Properties.AutomationId.ValueOrDefault}; name={root.Properties.Name.ValueOrDefault}; class={root.Properties.ClassName.ValueOrDefault}");
                     foreach (var child in root.FindAllDescendants().Take(200))
-                        tree.Add($"  {child.ControlType}; pid={child.Properties.ProcessId.ValueOrDefault}; id={child.AutomationId}; name={child.Name}; class={child.ClassName}");
+                        tree.Add($"  {child.ControlType}; pid={child.Properties.ProcessId.ValueOrDefault}; id={child.Properties.AutomationId.ValueOrDefault}; name={child.Properties.Name.ValueOrDefault}; class={child.Properties.ClassName.ValueOrDefault}");
                 }
                 File.WriteAllLines(Path.Combine(folder, "uia-timeout-" + id + ".txt"), tree);
                 throw new TimeoutException("UI Automation element unavailable: " + id + ". " + ReadFailure(folder));
