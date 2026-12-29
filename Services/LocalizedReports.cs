@@ -521,6 +521,7 @@ internal static class LocalizedReports
                 : Failure(result.FailedOperation, result.Error);
             text.Line(0, "Str_Rep_Macro_Input", result.InputIndex + 1, outcome);
             if (result.RemovedContentStays) text.Line(1, "Str_Removed_Stays");
+            if (result.MissingCharacters.Count > 0) text.Raw(1, MissingCharacters(result.MissingCharacters, loc));
             if (result.Outputs is null) continue;
             foreach (PdfMacroOutput generated in result.Outputs)
             {
@@ -532,6 +533,7 @@ internal static class LocalizedReports
                 if (generated.RecordIndex is int record) text.Line(1, "Str_Rep_Record", record + 1, line);
                 else text.Raw(1, line);
                 if (generated.RemovedContentStays) text.Line(2, "Str_Removed_Stays");
+                if (generated.MissingCharacters.Count > 0) text.Raw(2, MissingCharacters(generated.MissingCharacters, loc));
             }
         }
         return text.ToString();
@@ -543,6 +545,16 @@ internal static class LocalizedReports
             // The error is the engine's account of this one input's failure.
             return string.IsNullOrWhiteSpace(error) ? failed : text.Format("Str_Rep_KeyValue", failed, OneLine(error));
         }
+    }
+
+    /// <summary>Says which characters no font here has. They come with their numbers: a computer that can't draw them in the PDF
+    /// often can't show them in the message either. A long list ends with how many more there are.</summary>
+    internal static string MissingCharacters(IReadOnlyCollection<Rune> missing, Func<string, string>? loc = null)
+    {
+        const int shown = 20;
+        string list = string.Join(", ", missing.Take(shown).Select(rune => $"{rune} (U+{rune.Value:X4})"));
+        if (missing.Count > shown) list += $", +{missing.Count - shown}";
+        return new Text(loc, null).Format("Str_Convert_MissingCharacters", list);
     }
 
     // ---- Shared --------------------------------------------------------------------------------------------------

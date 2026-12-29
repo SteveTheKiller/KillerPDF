@@ -250,6 +250,37 @@ public sealed class PdfEngineIntegrationTests
         }
     }
 
+    // Windows has a font for each of these. U+1FBFA belongs to no character yet, so no font has it.
+    [Theory]
+    [InlineData("目次", "第一章 はじめに", "")]
+    [InlineData("목차", "제1장 소개", "")]
+    [InlineData("جدول المحتويات", "الفصل الأول", "")]
+    [InlineData("विषय सूची", "पहला अध्याय", "")]
+    [InlineData("Contents", "Logo \U0001FBFA 天", "\U0001FBFA")]
+    public void AContentsPagePrintsEveryScriptThisComputerHasAFontFor(string heading, string title, string missing)
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"killerpdf-contents-script-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            File.WriteAllBytes(path, new PdfDocumentBuilder().AddBlankPage().AddBookmark(title, 0).Build());
+
+            PdfTableOfContentsWriteResult result = PdfEngineIntegration.InsertTableOfContents(path, heading, 6);
+
+            Assert.Equal(missing, string.Concat(result.MissingCharacters));
+            var letters = new PdfPageContentReader(PdfDocument.Open(File.ReadAllBytes(path))).Read(0).Letters;
+            string text = string.Concat(letters.Select(letter => letter.Value));
+            Assert.Equal(missing.Length > 0 ? 1 : 0, text.Count(character => character == '?'));
+            // Drawn order isn't reading order for Arabic, so the letters are counted.
+            string wanted = heading + title.Replace("\U0001FBFA", "?");
+            foreach (char character in wanted.Where(character => !char.IsWhiteSpace(character)).Distinct())
+                Assert.True(text.Count(found => found == character) >= wanted.Count(found => found == character), $"{character} in {text}");
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
     [Fact]
     public void LayerIntegration_RenamesAndUpdatesSavedState()
     {

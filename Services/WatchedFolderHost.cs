@@ -25,7 +25,7 @@ internal static class WatchedFolderHost
         new(PdfMacroOperation.ConvertColor, WorkingCmykProfiles.ConvertColor),
         new(PdfMacroOperation.Rename, PdfRenameMacro.Execute),
         new(PdfMacroOperation.Watermark, PdfEngineBurn.ExecuteWatermarkMacro),
-        new(PdfMacroOperation.Ocr, (step, bytes, _, token) => Recognize(step, bytes, storageDirectory, token))]);
+        new(PdfMacroOperation.Ocr, (step, bytes, _, token) => Recognize(step, bytes, storageDirectory, token))]) { Letters = ContentsLetters.Layout() };
 
     private static PdfMacroOperationResult Recognize(PdfMacroStep step, ReadOnlyMemory<byte> source,
         string storageDirectory, CancellationToken token)

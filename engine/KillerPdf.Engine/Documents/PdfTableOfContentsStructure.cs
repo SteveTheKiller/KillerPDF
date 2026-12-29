@@ -18,9 +18,9 @@ internal static class PdfTableOfContentsStructure
 {
     /// <summary>
     /// Adds the links and structure for the first <paramref name="pageCount"/> pages. The heading is
-    /// marked content 0 of page 0.
+    /// marked content 0 of page 0. <paramref name="headingText"/> says it when its letters can't be read in order.
     /// </summary>
-    internal static byte[] Add(byte[] pages, int pageCount, IReadOnlyList<PdfTableOfContentsRow> rows)
+    internal static byte[] Add(byte[] pages, int pageCount, IReadOnlyList<PdfTableOfContentsRow> rows, string? headingText)
     {
         PdfDocument document = PdfDocument.Open(pages);
         PdfPageTree tree = PdfPageTree.Read(document);
@@ -58,8 +58,9 @@ internal static class PdfTableOfContentsStructure
 
         PdfIndirectReference contents = update.ReserveObject();
         PdfIndirectReference caption = update.ReserveObject();
-        update.SetObject(caption, Element("Caption", contents,
-            ("Pg", tree.Pages[0].Reference), ("K", new PdfInteger(0))));
+        var captionEntries = new List<(string, PdfObject)> { ("Pg", tree.Pages[0].Reference), ("K", new PdfInteger(0)) };
+        if (headingText is not null) captionEntries.Add(("ActualText", UnicodeString(headingText)));
+        update.SetObject(caption, Element("Caption", contents, [.. captionEntries]));
         pageElements[0][0] = caption;
 
         var open = new Stack<(PdfIndirectReference Reference, PdfIndirectReference Parent, List<PdfObject> Kids)>();

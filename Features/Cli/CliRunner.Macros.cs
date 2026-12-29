@@ -116,7 +116,7 @@ namespace KillerPDF.Features
                     (step, data, _, token) => PdfDataMergeMacro.Execute(step, data,
                         mergePlan?.Merge.Records ?? throw new InvalidOperationException("Merge data has not been selected."),
                         token, PdfDataMergeWorkflow.LoadImage)),
-                new PdfMacroOperationRegistration(PdfMacroOperation.Rename, PdfRenameMacro.Execute)]);
+                new PdfMacroOperationRegistration(PdfMacroOperation.Rename, PdfRenameMacro.Execute)]) { Letters = ContentsLetters.Layout() };
 
             PdfMacroOperation[] unsupported = [.. macro.Steps.Select(step => step.Operation)
                 .Where(operation => !dispatcher.CanExecute(operation)).Distinct()];
@@ -183,6 +183,8 @@ namespace KillerPDF.Features
             con.WriteLine(options.ContainsKey("--json") ? report.ToJson(indented: true) : report.ToText());
             if (result?.RemovedContentStays == true || result?.Outputs?.Any(item => item.RemovedContentStays) == true)
                 CliWarnContentStays(KillerPdf.Engine.Writing.PdfRemovalOutcome.StillInside, con);
+            System.Text.Rune[] missing = [.. (result?.MissingCharacters ?? []).Union(result?.Outputs?.SelectMany(item => item.MissingCharacters) ?? [])];
+            if (missing.Length > 0) con.WriteLine("Warning: " + LocalizedReports.MissingCharacters(missing, CliText));
             if (redacts && result?.Succeeded == true && redaction.Areas > 0)
                 con.WriteLine($"Redacted {Plural(redaction.Areas, "area", "areas")} on {Plural(redaction.Pages, "page", "pages")}"
                     + (redaction.Rasterized > 0 ? $", turning {Plural(redaction.Rasterized, "page", "pages")} into images." : "."));

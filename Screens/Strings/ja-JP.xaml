@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="Str_Phone_Working">お待ちください</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">次の文字を含むフォントがこのスマートフォンにないため、PDF には入っていません: {0}</sys:String>
     <sys:String x:Key="Str_Phone_ShowPassword">パスワードを表示</sys:String>
     <sys:String x:Key="Str_Phone_HidePassword">パスワードを非表示</sys:String>
     <sys:String x:Key="Str_Phone_Chosen">選択済み</sys:String>

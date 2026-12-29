@@ -187,7 +187,7 @@ namespace KillerPDF.Features
             }
             if (!CliPublishOutput(inPath, outPath, pdf, con)) return 2;
             con.WriteLine($"Converted {Path.GetFileName(inPath)} -> {outPath}");
-            if (missing.Count > 0) con.WriteLine("Warning: " + string.Format(CliText("Str_Convert_MissingCharacters"), OfficeConversion.Listed(missing)));
+            if (missing.Count > 0) con.WriteLine("Warning: " + LocalizedReports.MissingCharacters(missing, CliText));
             return 0;
         }
 

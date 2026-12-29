@@ -64,10 +64,10 @@ namespace KillerPDF.Features
                 con.WriteLine("The document has no bookmarks to build a table of contents from. Add some with --auto-bookmarks first.");
                 return 1;
             }
-            int inserted = 0;
-            CliWriteEditedCopy(con, source, output,path =>
-                inserted = PdfEngineIntegration.InsertTableOfContents(path, title, depth).InsertedPageCount);
-            con.WriteLine($"Inserted {inserted} contents pages -> {output}");
+            PdfTableOfContentsWriteResult? contents = null;
+            CliWriteEditedCopy(con, source, output, path => contents = PdfEngineIntegration.InsertTableOfContents(path, title, depth));
+            con.WriteLine($"Inserted {contents?.InsertedPageCount ?? 0} contents pages -> {output}");
+            if (contents?.MissingCharacters is { Count: > 0 } missing) con.WriteLine("Warning: " + LocalizedReports.MissingCharacters(missing, CliText));
             return 0;
         }
 

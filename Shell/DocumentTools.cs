@@ -446,14 +446,15 @@ public partial class MainWindow
             if (!EnsureEditable()) return;
             UndoEntry? documentUndo = CaptureDocumentUndo();
             var annotationBackup = _annotations.ToDictionary(pair => pair.Key, pair => pair.Value);
+            IReadOnlyList<System.Text.Rune> missing = [];
             try
             {
                 PageAnnotationInsertion.Shift(_annotations, 0, insertedPages);
                 SaveTempAndReload(
                     keepAnnotations: true,
                     finalizeSavedFile: path =>
-                        PdfEngineIntegration.InsertTableOfContents(
-                            path, dialog.ContentsTitle, dialog.MaximumDepth),
+                        missing = PdfEngineIntegration.InsertTableOfContents(
+                            path, dialog.ContentsTitle, dialog.MaximumDepth).MissingCharacters,
                     remapRotations: rotations =>
                         PdfEngineIntegration.RemapRotationsAfterPageInsertion(
                             rotations, 0, insertedPages),
@@ -473,6 +474,8 @@ public partial class MainWindow
             }
             LoadOutlines();   // every bookmark now points past the new pages
             SetStatus(string.Format(Services.Counted.Loc("Str_DocumentTools_TocInserted", insertedPages), insertedPages));
+            if (missing.Count > 0)
+                KillerDialog.Show(this, LocalizedReports.MissingCharacters(missing), "KillerPDF", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {

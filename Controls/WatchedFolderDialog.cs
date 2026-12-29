@@ -268,7 +268,9 @@ internal sealed class WatchedFolderDialog : Window
                 + (job.ErrorCode is null ? "" : ": " + ErrorText(job.ErrorCode))
                 + (job.FailedStepIndex is int step && job.FailedOperation is PdfMacroOperation operation
                     ? "\n" + string.Format(L("Str_Watch_FailedStep"), step + 1, OperationName(operation)) : "")
-                + (string.IsNullOrEmpty(job.OutputPath) ? "" : "\n" + job.OutputPath)).ToArray();
+                + (string.IsNullOrEmpty(job.OutputPath) ? "" : "\n" + job.OutputPath)
+                + (string.IsNullOrEmpty(job.MissingCharacters) ? ""
+                    : "\n" + LocalizedReports.MissingCharacters([.. job.MissingCharacters.EnumerateRunes()]))).ToArray();
     }
 
     internal static string ErrorText(string? code) => L(code switch

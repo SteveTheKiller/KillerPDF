@@ -572,13 +572,17 @@ namespace KillerPDF.Screens
             async Task Run()
             {
                 int inserted = 0;
+                IReadOnlyList<System.Text.Rune> missing = [];
                 await viewer.Change(file =>
                 {
-                    var result = PdfTableOfContentsWriter.Write(file.Document, new PdfTableOfContentsWriteOptions { Title = title, MaximumDepth = depth });
-                    inserted = result.InsertedPageCount;
+                    var result = PdfTableOfContentsWriter.Write(file.Document, new PdfTableOfContentsWriteOptions
+                        { Title = title, MaximumDepth = depth, Letters = Services.ContentsLetters.Layout() });
+                    (inserted, missing) = (result.InsertedPageCount, result.MissingCharacters);
                     return result.Document;
                 });
-                if (inserted > 0) App.Toast(W.Of(inserted == 1 ? "DocumentTools_TocInserted_One" : "DocumentTools_TocInserted", inserted));
+                // One message at a time, and the pages can be seen.
+                if (inserted > 0 && missing.Count > 0) App.Toast(Services.LocalizedReports.MissingCharacters(missing, ReportPage.Words(W)));
+                else if (inserted > 0) App.Toast(W.Of(inserted == 1 ? "DocumentTools_TocInserted_One" : "DocumentTools_TocInserted", inserted));
                 viewer.GoTo(0);
             }
         }

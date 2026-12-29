@@ -286,7 +286,7 @@ public sealed class EpubEastAsianTextTests
     }
 
     // A face whose characters all have the same square, with a space of the same width.
-    private static TrueTypeFont Face(string characters, bool outlines = true, byte[]? cff = null, int padding = 0)
+    internal static TrueTypeFont Face(string characters, bool outlines = true, byte[]? cff = null, int padding = 0)
     {
         int[] scalars = [.. characters.EnumerateRunes().Select(rune => rune.Value).Append(' ').Distinct().Order()];
         byte[] cmap = new byte[28 + 12 * scalars.Length];

@@ -114,6 +114,20 @@ public sealed class CliConvertBookTests : IDisposable
         var (converted, said) = Run("--convert-office", word, pdf, "--overwrite");
         Assert.True(converted == 0, said);
         Assert.DoesNotContain("CIDFontType0C", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(pdf)));
+
+        // A contents page draws the font's letters as shapes, and the words can still be found.
+        string marked = Path.Combine(folder, "marked.pdf"), contents = Path.Combine(folder, "contents.pdf");
+        File.WriteAllBytes(marked, new KillerPdf.Engine.Authoring.PdfDocumentBuilder().AddBlankPage()
+            .AddBookmark("A \U0001FBFA", 0).AddBookmark("\U0001FBFB", 0).Build());
+        var (listed, told) = Run("--toc", marked, contents);
+        Assert.True(listed == 0, told);
+        Assert.Contains("Warning: No font on this computer has these characters", told, StringComparison.Ordinal);
+        Assert.Contains("(U+1FBFB)", told, StringComparison.Ordinal);
+        Assert.DoesNotContain("U+1FBFA", told, StringComparison.Ordinal);
+        byte[] made = File.ReadAllBytes(contents);
+        Assert.DoesNotContain("CIDFontType0C", System.Text.Encoding.Latin1.GetString(made));
+        Assert.Contains("\U0001FBFA", KillerPdf.Engine.Documents.PdfStructuredExport.ToPlainText(
+            KillerPdf.Engine.Documents.PdfDocument.Open(made), [0]), StringComparison.Ordinal);
     }
 
     [Fact]

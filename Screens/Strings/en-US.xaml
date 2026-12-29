@@ -4,6 +4,8 @@
     <!-- Texts only the phone app has. Everything else is the Windows app's, from Strings. Every language
          gets each one as soon as a screen shows it. -->
     <sys:String x:Key="Str_Phone_Working">One moment</sys:String>
+    <!-- The Windows app's sentence about a computer. -->
+    <sys:String x:Key="Str_Convert_MissingCharacters">No font on this phone has these characters, so the PDF is missing them: {0}</sys:String>
     <sys:String x:Key="Str_Phone_ShowPassword">Show password</sys:String>
     <sys:String x:Key="Str_Phone_HidePassword">Hide password</sys:String>
     <sys:String x:Key="Str_Phone_Chosen">Chosen</sys:String>

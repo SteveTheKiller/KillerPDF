@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using KillerPdf.Engine.Authoring;
 using KillerPdf.Engine.Fonts;
+using KillerPdf.Engine.Formats.Epub;
 
 namespace KillerPDF.Services;
 
@@ -183,7 +184,12 @@ internal sealed partial class OfficeFonts
     /// <summary>The characters left out because no installed font has them, each once, in the order they came up.</summary>
     internal IReadOnlyList<Rune> Missing => _missing;
 
-    private static readonly string[] Fallbacks = ["Calibri", "Arial", "Segoe UI", "Times New Roman", "Tahoma"];
+    /// <summary>True for a caller that can draw a font's letters as shapes. A character only a font with PostScript outlines has,
+    /// as Noto Sans CJK is on many Linux computers, then gets that font.</summary>
+    internal bool Shapes { get; init; }
+
+    // The last two are what a phone has.
+    private static readonly string[] Fallbacks = ["Calibri", "Arial", "Segoe UI", "Times New Roman", "Tahoma", "Roboto", "Noto Sans"];
     private readonly Dictionary<(string Family, bool Bold, bool Italic), TrueTypeFont?> _faces = [];
     private readonly Dictionary<(int Scalar, string Family, bool Bold, bool Italic), TrueTypeFont?> _covering = [];
     private readonly Dictionary<TrueTypeFont, OfficeFontMetrics> _metrics = [];
@@ -341,8 +347,42 @@ internal sealed partial class OfficeFonts
         if (found is null && Rune.GetUnicodeCategory(rune) != UnicodeCategory.PrivateUse)
             foreach (string family in InstalledFontCatalog.Everything)
                 if ((found = FaceWith(family, text, style)) is not null) break;
+        if (found is null && Shapes && Rune.GetUnicodeCategory(rune) != UnicodeCategory.PrivateUse)
+            foreach (string family in FontCoverage.FamiliesFor(text, context).Intersect(InstalledFontCatalog.PostScriptFamilies, StringComparer.OrdinalIgnoreCase)
+                .Union(InstalledFontCatalog.PostScriptFamilies, StringComparer.OrdinalIgnoreCase))
+                if ((found = PostScriptFace(family, style)) is not null && Draws(found, text)) break;
+                else found = null;
         _covering[key] = found;
         return found;
+    }
+
+    private readonly Dictionary<(string Family, bool Bold, bool Italic), TrueTypeFont?> _postScript = [];
+
+    private TrueTypeFont? PostScriptFace(string family, OfficeRunStyle style)
+    {
+        var key = (family, style.Bold, style.Italic);
+        if (_postScript.TryGetValue(key, out TrueTypeFont? cached)) return cached;
+        TrueTypeFont? font = null;
+        // The Asian ones have no italic face.
+        if ((InstalledFontCatalog.EpubFaceBytes(family, style.Bold ? 700 : 400, style.Italic ? EpubFontStyle.Italic : EpubFontStyle.Normal)
+            ?? InstalledFontCatalog.EpubFaceBytes(family, 400, EpubFontStyle.Normal)) is { } face)
+        {
+            try
+            {
+                TrueTypeFont loaded = TrueTypeFont.Load(face.Bytes);
+                if (PdfPlacedLetters.CanDraw(loaded))
+                {
+                    font = loaded;
+                    _shapers[loaded] = new Lazy<ScriptShaper?>(() => ScriptShaper.Open(new InstalledFontCatalog.FaceSource(face.Bytes, null, 0)));
+                }
+            }
+            catch (Exception ex) when (ex is FormatException or ArgumentException or NotSupportedException
+                or IndexOutOfRangeException or OverflowException)
+            {
+                font = null;
+            }
+        }
+        return _postScript[key] = font;
     }
 
     internal static double Width(string text, TrueTypeFont font, double size)

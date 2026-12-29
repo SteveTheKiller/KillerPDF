@@ -144,7 +144,10 @@ public sealed class WatchedFolderService : IDisposable
         lock (_gate) return new(_options, _paused,
             _jobs.Select(job => new WatchedFolderJob(job.Id, job.InputPath, job.OutputPath,
                 job.Status, job.Attempts, job.ErrorCode)
-                { FailedStepIndex = job.FailedStepIndex, FailedOperation = job.FailedOperation }).ToArray(), _errorCode);
+                {
+                    FailedStepIndex = job.FailedStepIndex, FailedOperation = job.FailedOperation,
+                    MissingCharacters = job.MissingCharacters
+                }).ToArray(), _errorCode);
     }
     public Task ReconcileAsync(CancellationToken cancellationToken = default)
     {
@@ -250,6 +253,7 @@ public sealed class WatchedFolderService : IDisposable
                 job.ErrorCode = null;
                 job.FailedStepIndex = null;
                 job.FailedOperation = null;
+                job.MissingCharacters = null;
                 job.Attempts++;
                 SaveState();
             }
@@ -287,6 +291,7 @@ public sealed class WatchedFolderService : IDisposable
             {
                 job.OutputPath = Path.Combine(_options.OutputFolder, outputName);
                 job.OutputHash = Convert.ToHexString(SHA256.HashData(data.Span));
+                job.MissingCharacters = result.MissingCharacters.Count == 0 ? null : string.Concat(result.MissingCharacters);
             }
             string temporary = Path.Combine(_options.OutputFolder, "." + Guid.NewGuid().ToString("N") + ".tmp");
             try
@@ -896,5 +901,6 @@ public sealed class WatchedFolderService : IDisposable
         public string? ErrorCode { get; set; }
         public int? FailedStepIndex { get; set; }
         public PdfMacroOperation? FailedOperation { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? MissingCharacters { get; set; }
     }
 }

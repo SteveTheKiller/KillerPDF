@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="Str_Phone_Working">רק רגע</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">אין בטלפון הזה גופן שכולל את התווים האלה, ולכן הם חסרים ב-PDF:‏ {0}</sys:String>
     <sys:String x:Key="Str_Phone_ShowPassword">הצגת הסיסמה</sys:String>
     <sys:String x:Key="Str_Phone_HidePassword">הסתרת הסיסמה</sys:String>
     <sys:String x:Key="Str_Phone_Chosen">נבחר</sys:String>

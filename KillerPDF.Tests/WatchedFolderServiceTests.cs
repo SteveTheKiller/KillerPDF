@@ -113,6 +113,27 @@ public sealed class WatchedFolderServiceTests
         Assert.Equal(150, page.Height);
     }
 
+    // Nobody watches this happen, so the list has to say it, also after the app was closed.
+    [Fact]
+    public async Task ACopyWithQuestionMarksForLettersWithoutAFontSaysSo()
+    {
+        using var fixture = new FolderFixture();
+        File.WriteAllBytes(Path.Combine(fixture.Input, "document.pdf"), new PdfDocumentBuilder().AddBlankPage().AddBookmark("\uE123", 0).Build());
+        using (var service = fixture.Create())
+        {
+            service.Configure(fixture.Options(new PdfMacro("Contents", [PdfNavigationMacro.TableOfContentsStep(), new(PdfMacroOperation.Save)])));
+            service.Resume();
+            await service.ReconcileAsync();
+            fixture.Clock.Advance(TimeSpan.FromSeconds(3));
+            await service.ReconcileAsync();
+        }
+
+        using var restarted = fixture.Create();
+        WatchedFolderJob job = Assert.Single(restarted.GetSnapshot().Jobs);
+        Assert.Equal(WatchedFolderJobStatus.Completed, job.Status);
+        Assert.Equal("\uE123", job.MissingCharacters);
+    }
+
     [Fact]
     public async Task CompletedJournalJobCannotClaimAFailedMacroStep()
     {

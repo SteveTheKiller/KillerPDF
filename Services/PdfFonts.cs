@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text;
+using KillerPdf.Engine.Fonts;
 
 namespace KillerPDF.Services
 {
@@ -52,6 +53,12 @@ namespace KillerPDF.Services
         /// <summary>Every family on this computer, for text in a script none of the usual ones covers. Asking them all reads
         /// every font file, so this comes last.</summary>
         internal static IEnumerable<string> Everything { get { EnsureIndexed(); return Families.Keys.Order(StringComparer.OrdinalIgnoreCase); } }
+
+        /// <summary>The families with PostScript outlines, whose letters are only drawn as shapes, and books are set in.</summary>
+        internal static IEnumerable<string> PostScriptFamilies
+        {
+            get { EnsureIndexed(); return PostScript.Select(face => face.Family).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase); }
+        }
 
         private static void EnsureIndexed()
         {
@@ -161,6 +168,7 @@ namespace KillerPDF.Services
             Add(Environment.ExpandEnvironmentVariables(@"%SystemRoot%\Fonts"));
             // Per-user installs (fonts installed without admin rights) live here.
             Add(Environment.ExpandEnvironmentVariables(@"%LOCALAPPDATA%\Microsoft\Windows\Fonts"));
+            if (OperatingSystem.IsAndroid()) Add("/system/fonts");
             return dirs;
         }
 
@@ -245,94 +253,7 @@ namespace KillerPDF.Services
             {
                 byte[] bytes = File.ReadAllBytes(face.Path);
                 (path, index) = (face.Path, face.FaceIndex);
-                return IsCollection(bytes) ? ExtractTtcFace(bytes, face.FaceIndex) : bytes;
-            }
-            catch { return null; }
-        }
-
-        // ── TrueType Collection -> standalone face ────────────────────────────────────────────
-        // A .ttc is one file holding several faces that SHARE table data: a 'ttcf' header, then one
-        // offset table per face, whose directory entries point at tables anywhere in the file. So a
-        // face is extracted by copying its tables out into a fresh sfnt with rewritten offsets - no
-        // glyph data is touched or re-encoded.
-
-        private static bool IsCollection(byte[] b) =>
-            b.Length >= 4 && b[0] == 0x74 && b[1] == 0x74 && b[2] == 0x63 && b[3] == 0x66;   // 'ttcf'
-
-        private static uint ReadU32(byte[] b, int p) =>
-            (uint)((b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3]);
-
-        private static ushort ReadU16(byte[] b, int p) => (ushort)((b[p] << 8) | b[p + 1]);
-
-        private static void WriteU32(byte[] b, int p, uint v)
-        {
-            b[p] = (byte)(v >> 24); b[p + 1] = (byte)(v >> 16); b[p + 2] = (byte)(v >> 8); b[p + 3] = (byte)v;
-        }
-
-        private static void WriteU16(byte[] b, int p, ushort v) { b[p] = (byte)(v >> 8); b[p + 1] = (byte)v; }
-
-        /// <summary>Rebuilds face <paramref name="faceIndex"/> of a TrueType Collection as a
-        /// standalone font file. Returns null if the collection is malformed or the index is out
-        /// of range, which sends the caller back to its own fallback.</summary>
-        private static byte[]? ExtractTtcFace(byte[] ttc, int faceIndex)
-        {
-            try
-            {
-                // ttcf header: tag(4) version(4) numFonts(4) then numFonts offsets(4 each)
-                if (ttc.Length < 12) return null;
-                uint numFonts = ReadU32(ttc, 8);
-                if (faceIndex < 0 || faceIndex >= numFonts) return null;
-                int offsetPos = 12 + faceIndex * 4;
-                if (offsetPos + 4 > ttc.Length) return null;
-                int tableDir = (int)ReadU32(ttc, offsetPos);
-                if (tableDir < 0 || tableDir + 12 > ttc.Length) return null;
-
-                uint sfntVersion = ReadU32(ttc, tableDir);
-                int numTables = ReadU16(ttc, tableDir + 4);
-                if (numTables <= 0 || numTables > 512) return null;
-                int entries = tableDir + 12;
-                if (entries + numTables * 16 > ttc.Length) return null;
-
-                // Lay the new file out: 12-byte header, the directory, then each table padded to a
-                // 4-byte boundary (required by the sfnt spec and assumed by table checksums).
-                int headerSize = 12 + numTables * 16;
-                int total = headerSize;
-                var tabs = new (uint tag, uint checksum, int srcOff, int len)[numTables];
-                for (int i = 0; i < numTables; i++)
-                {
-                    int e = entries + i * 16;
-                    uint tag = ReadU32(ttc, e);
-                    uint sum = ReadU32(ttc, e + 4);
-                    int off = (int)ReadU32(ttc, e + 8);
-                    int len = (int)ReadU32(ttc, e + 12);
-                    if (off < 0 || len < 0 || off + len > ttc.Length) return null;
-                    tabs[i] = (tag, sum, off, len);
-                    total += (len + 3) & ~3;
-                }
-
-                var outBytes = new byte[total];
-                WriteU32(outBytes, 0, sfntVersion);
-                WriteU16(outBytes, 4, (ushort)numTables);
-                // searchRange / entrySelector / rangeShift: derived, and some parsers do read them.
-                int pow2 = 1, sel = 0;
-                while (pow2 * 2 <= numTables) { pow2 *= 2; sel++; }
-                WriteU16(outBytes, 6, (ushort)(pow2 * 16));
-                WriteU16(outBytes, 8, (ushort)sel);
-                WriteU16(outBytes, 10, (ushort)(numTables * 16 - pow2 * 16));
-
-                int write = headerSize;
-                for (int i = 0; i < numTables; i++)
-                {
-                    var (tag, checksum, srcOff, len) = tabs[i];
-                    int e = 12 + i * 16;
-                    WriteU32(outBytes, e, tag);
-                    WriteU32(outBytes, e + 4, checksum);   // table data is copied verbatim, so it stands
-                    WriteU32(outBytes, e + 8, (uint)write);
-                    WriteU32(outBytes, e + 12, (uint)len);
-                    Buffer.BlockCopy(ttc, srcOff, outBytes, write, len);
-                    write += (len + 3) & ~3;              // the pad bytes stay zero
-                }
-                return outBytes;
+                return TrueTypeCollection.FaceCount(bytes) > 0 ? TrueTypeCollection.Face(bytes, face.FaceIndex) : bytes;
             }
             catch { return null; }
         }

@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="Str_Phone_Working">Одну минуту</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Ни в одном шрифте на этом телефоне нет этих символов, поэтому их нет в PDF: {0}</sys:String>
     <sys:String x:Key="Str_Phone_ShowPassword">Показать пароль</sys:String>
     <sys:String x:Key="Str_Phone_HidePassword">Скрыть пароль</sys:String>
     <sys:String x:Key="Str_Phone_Chosen">Выбрано</sys:String>

@@ -40,15 +40,6 @@ internal static class OfficeConversion
     // ever answer in an automation instance; the export is abandoned after this long.
     internal static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(5);
 
-    /// <summary>The characters with their numbers, for a message: a computer that can't draw them in the PDF often can't
-    /// show them in the message either. A long list ends with how many more there are.</summary>
-    internal static string Listed(IReadOnlyCollection<Rune> missing)
-    {
-        const int shown = 20;
-        string list = string.Join(", ", missing.Take(shown).Select(rune => $"{rune} (U+{rune.Value:X4})"));
-        return missing.Count > shown ? $"{list}, +{missing.Count - shown}" : list;
-    }
-
     /// <param name="missing">Receives the characters no installed font has, which the PDF is without. Word, Excel and
     /// LibreOffice, which convert the older formats, name none.</param>
     internal static byte[] ToPdf(string path, ICollection<Rune>? missing = null) => ToPdf(path, CreateApplication, DefaultTimeout, missing);

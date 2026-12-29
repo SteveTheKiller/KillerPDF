@@ -96,7 +96,7 @@ namespace KillerPDF.Screens
                 registrations.Add(new(PdfMacroOperation.Ocr, (_, source, _, token) => languages.Length == 0
                     ? throw new InvalidOperationException(app.Kit.W["Lbl_Ocr"] + " (" + app.Kit.W["Macro_NotAvailable"] + ")")
                     : Recognize(source, make(OcrLanguages.Folder(app.Host), languages), fonts, token)));
-            return new PdfMacroDispatcher(registrations);
+            return new PdfMacroDispatcher(registrations) { Letters = Services.ContentsLetters.Layout() };
         }
 
         /// <summary>The words asked for at the start of the run, one a line, as the desktop splits them.</summary>
@@ -761,6 +761,8 @@ namespace KillerPDF.Screens
                         await stream.WriteAsync(file.Data!.Value);
                         report.AppendLine(W.Of("Macro_Complete", file.OutputFileName!));
                     }
+                    if (result.RemovedContentStays) report.AppendLine(W["Removed_Stays"]);
+                    if (result.MissingCharacters.Count > 0) report.AppendLine(LocalizedReports.MissingCharacters(result.MissingCharacters, ReportPage.Words(W)));
                     if (Survivors(result, terms) is { } left) report.AppendLine(left);
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)

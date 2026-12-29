@@ -242,14 +242,20 @@ public sealed class PdfTableOfContentsWriterTests
         PdfDocument output = PdfDocument.Open(result.Document);
         Assert.Empty(PdfUaValidator.Validate(output).Failures);
         Assert.Contains("\u4f60\u597d", PdfLinkReader.ReadPage(output, 0)[0].Description);
+        Assert.Equal("\u4f60\u597d 2", ReadAloud(output));
+    }
+
+    /// <summary>The words the structure gives a screen reader for the first entry.</summary>
+    internal static string ReadAloud(PdfDocument output)
+    {
         var catalog = (PdfDictionary)output.Resolve((PdfIndirectReference)output.Trailer[Name("Root")]);
         PdfObject contents = Kids(output, Kids(output, catalog[Name("StructTreeRoot")])[0])[0];
         PdfObject link = Kids(output, Kids(output, Kids(output, contents)[1])[0])[0];
         var text = (PdfString)((PdfDictionary)Resolve(output, link))[Name("ActualText")];
-        Assert.Equal("\u4f60\u597d 2", PdfUnicodeEncoding.DecodeTextString(text.Bytes.Span, "ActualText"));
+        return PdfUnicodeEncoding.DecodeTextString(text.Bytes.Span, "ActualText");
     }
 
-    private static byte[] Tagged(Tagging tagging, string firstTitle = "Første")
+    internal static byte[] Tagged(Tagging tagging, string firstTitle = "Første")
     {
         TrueTypeFont font = PdfStandardFontSubstitutes.Find("Helvetica");
         PdfContentStreamBuilder Page(PdfStructureType type, string text, string? second) 

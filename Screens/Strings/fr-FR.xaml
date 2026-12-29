@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="Str_Phone_Working">Un instant</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Aucune police de ce téléphone ne contient ces caractères, ils manquent donc dans le PDF : {0}</sys:String>
     <sys:String x:Key="Str_Phone_ShowPassword">Afficher le mot de passe</sys:String>
     <sys:String x:Key="Str_Phone_HidePassword">Masquer le mot de passe</sys:String>
     <sys:String x:Key="Str_Phone_Chosen">Sélectionné</sys:String>

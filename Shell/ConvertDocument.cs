@@ -66,7 +66,7 @@ namespace KillerPDF.Shell
                 return;
             }
             if (missing.Count > 0)
-                KillerDialog.Show(this, string.Format(Loc("Str_Convert_MissingCharacters"), OfficeConversion.Listed(missing)), "KillerPDF",
+                KillerDialog.Show(this, LocalizedReports.MissingCharacters(missing), "KillerPDF",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }

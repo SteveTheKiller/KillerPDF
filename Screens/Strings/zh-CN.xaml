@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="Str_Phone_Working">请稍候</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">此手机上没有任何字体包含这些字符，因此 PDF 中缺少它们：{0}</sys:String>
     <sys:String x:Key="Str_Phone_ShowPassword">显示密码</sys:String>
     <sys:String x:Key="Str_Phone_HidePassword">隐藏密码</sys:String>
     <sys:String x:Key="Str_Phone_Chosen">已选择</sys:String>

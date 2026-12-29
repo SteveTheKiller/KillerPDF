@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="Str_Phone_Working">Бір сәт</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Бұл телефондағы ешбір қаріпте мына таңбалар жоқ, сондықтан олар PDF файлында жоқ: {0}</sys:String>
     <sys:String x:Key="Str_Phone_ShowPassword">Құпия сөзді көрсету</sys:String>
     <sys:String x:Key="Str_Phone_HidePassword">Құпия сөзді жасыру</sys:String>
     <sys:String x:Key="Str_Phone_Chosen">Таңдалған</sys:String>

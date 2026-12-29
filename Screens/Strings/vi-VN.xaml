@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="Str_Phone_Working">Chờ một chút</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Không phông chữ nào trên điện thoại này có các ký tự sau, nên chúng bị thiếu trong PDF: {0}</sys:String>
     <sys:String x:Key="Str_Phone_ShowPassword">Hiện mật khẩu</sys:String>
     <sys:String x:Key="Str_Phone_HidePassword">Ẩn mật khẩu</sys:String>
     <sys:String x:Key="Str_Phone_Chosen">Đã chọn</sys:String>

@@ -1,3 +1,4 @@
+using System.Text;
 using KillerPdf.Engine.Authoring;
 using KillerPdf.Engine.Editing;
 using KillerPdf.Engine.Fonts;
@@ -38,19 +39,32 @@ public static class PdfTableOfContentsWriter
         bool tagged = catalog.ContainsKey(new PdfName("StructTreeRoot"u8));
         var rows = new List<PdfTableOfContentsRow>();
         if (tagged) pageEditor.AllowUntaggedPageImports();
+        var missing = new List<Rune>();
+        var letterWriter = new PdfPlacedLetterWriter();
+        PdfPlacedLine? heading = Place(options.Title, options.TitleFontSize, PdfBookmarkStyle.Bold);
+        // Letters are drawn from left to right, so words the other way round are read from the structure.
+        bool headingReads = ReadsAsDrawn(options.Title) && heading is not { Missing.Count: > 0 };
 
         for (int tocPageIndex = 0; tocPageIndex < pageCount; tocPageIndex++)
         {
             var content = new PdfContentStreamBuilder { StructureComesLater = tagged };
             int marked = 0;
             double titleBaseline = pageHeight - options.TopMargin - options.TitleFontSize;
-            if (tagged)
+            // The heading is said once. On the pages after the first it only repeats.
+            if (heading is not null)
             {
-                // The heading is said once. On the pages after the first it only repeats.
+                content.SetFillRgb(0, 0, 0);
+                if (tagged && tocPageIndex == 0) content.BeginMarkedContent(PdfStructureType.Paragraph, marked++);
+                else if (tagged) content.BeginArtifact();
+                letterWriter.Draw(content, heading.Letters, options.LeftMargin, titleBaseline, options.TitleFontSize);
+                if (tagged) content.EndMarkedContent();
+            }
+            else if (tagged)
+            {
                 BeginText(content, options.LeftMargin, titleBaseline, options.TitleFontSize, PdfBookmarkStyle.Bold, null);
                 if (tocPageIndex == 0) content.BeginMarkedContent(PdfStructureType.Paragraph, marked++);
                 else content.BeginArtifact();
-                ShowText(content, EmbeddedFont(PdfBookmarkStyle.Bold), options.Title);
+                headingReads &= ShowText(content, EmbeddedFont(PdfBookmarkStyle.Bold), options.Title, missing);
                 content.EndMarkedContent().EndText();
             }
             else if (IsLatin1(options.Title))
@@ -59,7 +73,7 @@ public static class PdfTableOfContentsWriter
             else
             {
                 BeginText(content, options.LeftMargin, titleBaseline, options.TitleFontSize, PdfBookmarkStyle.Bold, null);
-                ShowText(content, EmbeddedFont(PdfBookmarkStyle.Bold), options.Title);
+                ShowText(content, EmbeddedFont(PdfBookmarkStyle.Bold), options.Title, missing);
                 content.EndText();
             }
             int first = tocPageIndex * rowsPerPage;
@@ -81,6 +95,49 @@ public static class PdfTableOfContentsWriter
                 int leaderCount = Math.Max(2, (int)((pageWidth
                     - options.RightMargin - left) / (options.EntryFontSize * 0.52))
                     - title.Length - label.Length - 2);
+                bool reads = ReadsAsDrawn(title) && ReadsAsDrawn(label);
+                PdfPlacedLine? placedTitle = Place(title, options.EntryFontSize, entry.Style);
+                PdfPlacedLine? placedLabel = Place(label, options.EntryFontSize, entry.Style);
+                if (placedTitle is not null || placedLabel is not null)
+                {
+                    TrueTypeFont font = EmbeddedFont(entry.Style);
+                    double size = options.EntryFontSize;
+                    double titleWidth = placedTitle?.Width ?? Width(font, title, size), labelWidth = placedLabel?.Width ?? Width(font, label, size);
+                    leaderCount = Math.Max(2, (int)((pageWidth - options.RightMargin - left - titleWidth - labelWidth
+                        - Width(font, "  ", size)) / Width(font, ".", size)));
+                    string dots = " " + new string('.', leaderCount) + " ";
+                    var ids = new List<int>();
+                    PdfRgbColor color = entry.Color ?? new PdfRgbColor(0, 0, 0);
+                    content.SetFillRgb(color.Red, color.Green, color.Blue);
+                    Part(title, placedTitle, left, isLeader: false);
+                    Part(dots, null, left + titleWidth, isLeader: true);
+                    if (label.Length > 0) Part(label, placedLabel, left + titleWidth + Width(font, dots, size), isLeader: false);
+                    if (tagged) AddRow(ids);
+                    else AddLink();
+                    continue;
+
+                    void Part(string text, PdfPlacedLine? placed, double x, bool isLeader)
+                    {
+                        if (tagged && isLeader) content.BeginArtifact();
+                        else if (tagged)
+                        {
+                            ids.Add(marked);
+                            content.BeginMarkedContent(entry.PageIndex.HasValue ? PdfStructureType.Link : PdfStructureType.Paragraph, marked++);
+                        }
+                        if (placed is not null)
+                        {
+                            letterWriter.Draw(content, placed.Letters, x, baseline, size);
+                            reads &= placed.Missing.Count == 0;
+                        }
+                        else
+                        {
+                            content.BeginText().SetFont(font, size).MoveText(x, baseline);
+                            reads &= ShowText(content, font, text, missing);
+                            content.EndText();
+                        }
+                        if (tagged) content.EndMarkedContent();
+                    }
+                }
                 if (tagged)
                 {
                     TrueTypeFont font = EmbeddedFont(entry.Style);
@@ -88,21 +145,18 @@ public static class PdfTableOfContentsWriter
                     BeginText(content, left, baseline, options.EntryFontSize, entry.Style, entry.Color);
                     PdfStructureType type = entry.PageIndex.HasValue ? PdfStructureType.Link : PdfStructureType.Paragraph;
                     content.BeginMarkedContent(type, marked++);
-                    bool complete = ShowText(content, font, title);
+                    reads &= ShowText(content, font, title, missing);
                     content.EndMarkedContent().BeginArtifact()
                         .ShowUnicodeText(" " + new string('.', leaderCount) + " ").EndMarkedContent();
                     if (label.Length > 0)
                     {
                         ids.Add(marked);
                         content.BeginMarkedContent(type, marked++);
-                        complete &= ShowText(content, font, label);
+                        reads &= ShowText(content, font, label, missing);
                         content.EndMarkedContent();
                     }
                     content.EndText();
-                    rows.Add(new PdfTableOfContentsRow(tocPageIndex, entry.Depth, ids,
-                        complete ? null : (title + " " + label).TrimEnd(),
-                        left, baseline - options.EntryFontSize * 0.2, pageWidth - options.RightMargin - left,
-                        options.RowHeight, entry.PageIndex + pageCount, entry.Destination, entry.Title));
+                    AddRow(ids);
                     continue;
                 }
                 string leader = " " + new string('.', leaderCount) + (label.Length == 0 ? string.Empty : " ");
@@ -114,36 +168,60 @@ public static class PdfTableOfContentsWriter
                     // In parts, so a title read from right to left keeps its page number at the end of the line.
                     TrueTypeFont font = EmbeddedFont(entry.Style);
                     BeginText(content, left, baseline, options.EntryFontSize, entry.Style, entry.Color);
-                    ShowText(content, font, title);
+                    ShowText(content, font, title, missing);
                     content.ShowUnicodeText(leader);
-                    if (label.Length > 0) ShowText(content, font, label);
+                    if (label.Length > 0) ShowText(content, font, label, missing);
                     content.EndText();
                 }
-                if (entry.PageIndex.HasValue)
-                    links.Add(new LinkPlacement(tocPageIndex, left,
-                        baseline - options.EntryFontSize * 0.2,
-                        pageWidth - options.RightMargin - left,
-                        options.RowHeight, entry.PageIndex.Value + pageCount,
-                        entry.Destination, entry.Title));
+                AddLink();
+
+                void AddRow(IReadOnlyList<int> ids) => rows.Add(new PdfTableOfContentsRow(tocPageIndex, entry.Depth, ids,
+                    reads ? null : (title + " " + label).TrimEnd(),
+                    left, baseline - options.EntryFontSize * 0.2, pageWidth - options.RightMargin - left,
+                    options.RowHeight, entry.PageIndex + pageCount, entry.Destination, entry.Title));
+
+                void AddLink()
+                {
+                    if (entry.PageIndex.HasValue)
+                        links.Add(new LinkPlacement(tocPageIndex, left,
+                            baseline - options.EntryFontSize * 0.2,
+                            pageWidth - options.RightMargin - left,
+                            options.RowHeight, entry.PageIndex.Value + pageCount,
+                            entry.Destination, entry.Title));
+                }
             }
             pageEditor.InsertPage(tocPageIndex, pageWidth, pageHeight, content);
         }
 
         byte[] pages = pageEditor.Build();
         if (tagged)
-            return new PdfTableOfContentsWriteResult(PdfTableOfContentsStructure.Add(pages, pageCount, rows),
-                pageCount, plan.Entries.Count, plan.UnresolvedCount);
+            return new PdfTableOfContentsWriteResult(PdfTableOfContentsStructure.Add(pages, pageCount, rows, headingReads ? null : options.Title),
+                pageCount, plan.Entries.Count, plan.UnresolvedCount) { MissingCharacters = missing };
         if (links.Count == 0)
             return new PdfTableOfContentsWriteResult(pages, pageCount,
-                plan.Entries.Count, plan.UnresolvedCount);
+                plan.Entries.Count, plan.UnresolvedCount) { MissingCharacters = missing };
         var annotations = new PdfIncrementalAnnotationEditor(PdfDocument.Open(pages));
         foreach (LinkPlacement link in links)
             annotations.AddPageLink(link.PageIndex, link.X, link.Y, link.Width,
                 link.Height, link.DestinationPageIndex, destination: link.Destination,
                 contents: link.Description);
         return new PdfTableOfContentsWriteResult(annotations.Build(), pageCount,
-            plan.Entries.Count, plan.UnresolvedCount);
+            plan.Entries.Count, plan.UnresolvedCount) { MissingCharacters = missing };
+
+        // The app is only asked for what the engine's own font can't draw.
+        PdfPlacedLine? Place(string text, double size, PdfBookmarkStyle style)
+        {
+            if (options.Letters is null || IsLatin1(text) || EmbeddedFont(style).MapText(text).All(glyph => glyph.Glyph != 0)) return null;
+            PdfPlacedLine? line = options.Letters(text, size, style.HasFlag(PdfBookmarkStyle.Bold), style.HasFlag(PdfBookmarkStyle.Italic));
+            foreach (Rune rune in line?.Missing ?? []) if (!missing.Contains(rune)) missing.Add(rune);
+            return line;
+        }
     }
+
+    private static bool ReadsAsDrawn(string text) => IsLatin1(text) || PdfBidiText.Levels(text, false).All(level => level % 2 == 0);
+
+    private static double Width(TrueTypeFont font, string text, double size) =>
+        font.MapText(text).Sum(glyph => font.GetPdfAdvanceWidth(glyph.Glyph)) * size / 1000d;
 
     private static void DrawText(PdfContentStreamBuilder content, string text,
         double x, double y, double size, PdfStandardFont font, PdfRgbColor? color)
@@ -163,7 +241,7 @@ public static class PdfTableOfContentsWriter
     }
 
     // Draws a question mark for a character the font has no shape for, and says so by returning false.
-    private static bool ShowText(PdfContentStreamBuilder content, TrueTypeFont font, string text)
+    private static bool ShowText(PdfContentStreamBuilder content, TrueTypeFont font, string text, List<Rune> missing)
     {
         IReadOnlyList<FontGlyphMapping> glyphs = font.MapVisualText(text);
         if (!PdfBidiText.HasRightToLeft(text) && glyphs.All(glyph => glyph.Glyph != 0))
@@ -171,10 +249,17 @@ public static class PdfTableOfContentsWriter
             content.ShowUnicodeText(text);
             return true;
         }
-        ushort missing = font.MapText("?")[0].Glyph;
+        ushort question = font.MapText("?")[0].Glyph;
         foreach (FontGlyphMapping glyph in glyphs)
-            if (glyph.Glyph != 0) content.ShowGlyph(glyph.Glyph, glyph.UnicodeSequence);
-            else content.ShowGlyph(missing, "?");
+        {
+            if (glyph.Glyph != 0)
+            {
+                content.ShowGlyph(glyph.Glyph, glyph.UnicodeSequence);
+                continue;
+            }
+            content.ShowGlyph(question, "?");
+            foreach (Rune rune in glyph.UnicodeSequence.EnumerateRunes()) if (!missing.Contains(rune)) missing.Add(rune);
+        }
         return glyphs.All(glyph => glyph.Glyph != 0);
     }
 
@@ -259,6 +344,9 @@ public sealed record PdfTableOfContentsWriteOptions
 {
     /// <summary>Gets the generated heading.</summary>
     public string Title { get; init; } = "Table of Contents";
+    /// <summary>Gets what chooses fonts for a heading or title with letters the engine's own font lacks. Without it, or where
+    /// it gives nothing, such a letter prints as a question mark.</summary>
+    public PdfLetterLayout? Letters { get; init; }
     /// <summary>Gets the maximum bookmark hierarchy depth.</summary>
     public int MaximumDepth { get; init; } = 6;
     /// <summary>Gets the generated page width in points, or null to match the document's first page.</summary>
@@ -287,4 +375,8 @@ public sealed record PdfTableOfContentsWriteOptions
 
 /// <summary>Reports the generated document and table-of-contents coverage.</summary>
 public sealed record PdfTableOfContentsWriteResult(
-    byte[] Document, int InsertedPageCount, int EntryCount, int UnresolvedCount);
+    byte[] Document, int InsertedPageCount, int EntryCount, int UnresolvedCount)
+{
+    /// <summary>Gets the characters no font had, each once. Question marks stand in their place.</summary>
+    public IReadOnlyList<Rune> MissingCharacters { get; init; } = [];
+}

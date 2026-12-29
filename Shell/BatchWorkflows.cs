@@ -95,6 +95,8 @@ public partial class MainWindow
                             bool written = WriteGeneratedMacroOutputs([new(data, Path.GetFileName(outputs[index]))
                                 { Exports = file.Exports }], plannedFiles[index], overwrite, report, token);
                             if (written) report.AppendLine(string.Format(Loc("Str_Macro_Complete"), outputs[index]));
+                            if (written && file.RemovedContentStays) report.AppendLine(Loc("Str_Removed_Stays"));
+                            if (written && file.MissingCharacters.Count > 0) report.AppendLine(Services.LocalizedReports.MissingCharacters(file.MissingCharacters));
                             if (written && MacroSurvivorNote(data) is { } survivors) report.AppendLine(survivors);
                         }
                         else report.AppendLine(Services.LocalizedReports.MacroRun(result, MacroOperationName));

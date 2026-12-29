@@ -619,7 +619,8 @@ internal static partial class PdfEngineIntegration
             PdfDocument.Open(File.ReadAllBytes(path)), new PdfTableOfContentsWriteOptions
             {
                 Title = title,
-                MaximumDepth = maximumDepth
+                MaximumDepth = maximumDepth,
+                Letters = ContentsLetters.Layout()
             });
         ReplaceWithBuiltResult(path, result.Document);
         return result;

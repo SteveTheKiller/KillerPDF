@@ -1,3 +1,4 @@
+using KillerPdf.Engine.Authoring;
 using KillerPdf.Engine.Diagnostics;
 using KillerPdf.Engine.Editing;
 using KillerPdf.Engine.Writing;
@@ -59,6 +60,9 @@ public sealed class PdfMacroDispatcher
 
     private readonly System.Collections.ObjectModel.ReadOnlyDictionary<PdfMacroOperation, PdfMacroOperationHandler> _handlers;
     private readonly IReadOnlyList<PdfMacroOperation> _supportedOperations;
+
+    /// <summary>Gets what gives a contents page fonts for letters the engine's own font lacks.</summary>
+    public PdfLetterLayout? Letters { get; init; }
 
     /// <summary>Creates a dispatcher with optional host-provided operation handlers.</summary>
     public PdfMacroDispatcher(IEnumerable<PdfMacroOperationRegistration>? registrations = null)
@@ -141,7 +145,7 @@ public sealed class PdfMacroDispatcher
             macro, inputs, previous, initialValues, Execute, cancellationToken);
     }
 
-    private static PdfMacroOperationResult ExecuteBuiltIn(PdfMacroStep step,
+    private PdfMacroOperationResult ExecuteBuiltIn(PdfMacroStep step,
         ReadOnlyMemory<byte> source, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -155,8 +159,8 @@ public sealed class PdfMacroDispatcher
                 PdfMacroOperation.GenerateBookmarks or
                 PdfMacroOperation.GenerateTableOfContents or
                 PdfMacroOperation.RemoveUnresolvedLinks or
-                PdfMacroOperation.SetPageLabels => Result(
-                    PdfNavigationMacro.Execute(step, source, cancellationToken)),
+                PdfMacroOperation.SetPageLabels =>
+                    PdfNavigationMacro.Run(step, source, Letters, cancellationToken),
             PdfMacroOperation.AuditAttachments or
                 PdfMacroOperation.RemoveAttachments or
                 PdfMacroOperation.EditAttachments => Result(

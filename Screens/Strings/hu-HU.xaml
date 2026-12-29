@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="Str_Phone_Working">Egy pillanat</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">Ezen a telefonon egyik betűtípus sem tartalmazza ezeket a karaktereket, ezért hiányoznak a PDF-ből: {0}</sys:String>
     <sys:String x:Key="Str_Phone_ShowPassword">Jelszó megjelenítése</sys:String>
     <sys:String x:Key="Str_Phone_HidePassword">Jelszó elrejtése</sys:String>
     <sys:String x:Key="Str_Phone_Chosen">Kiválasztva</sys:String>

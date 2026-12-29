@@ -69,12 +69,25 @@ public static partial class PdfNavigationMacro
 
     /// <summary>Executes one typed navigation macro step without external actions.</summary>
     public static ReadOnlyMemory<byte> Execute(PdfMacroStep step,
-        ReadOnlyMemory<byte> source, CancellationToken cancellationToken = default)
+        ReadOnlyMemory<byte> source, CancellationToken cancellationToken = default) => Run(step, source, null, cancellationToken).Data;
+
+    // The letters give a contents page fonts for what the engine's own one lacks.
+    internal static PdfMacroOperationResult Run(PdfMacroStep step, ReadOnlyMemory<byte> source,
+        PdfLetterLayout? letters, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(step);
         if (source.IsEmpty) throw new ArgumentException("The PDF source is empty.", nameof(source));
         PdfDocument document = PdfDocument.Open(source);
-        return step.Operation switch
+        if (step.Operation == PdfMacroOperation.GenerateTableOfContents)
+        {
+            PdfTableOfContentsWriteResult contents = PdfTableOfContentsWriter.Write(document, new PdfTableOfContentsWriteOptions
+            {
+                MaximumDepth = PositiveInteger(step, "maximumDepth", 256),
+                Letters = letters
+            });
+            return new PdfMacroOperationResult(contents.Document) { MissingCharacters = contents.MissingCharacters };
+        }
+        return new PdfMacroOperationResult(step.Operation switch
         {
             PdfMacroOperation.AuditNavigation => Audit(document, source),
             PdfMacroOperation.RemoveUnsafeLinks =>
@@ -83,15 +96,10 @@ public static partial class PdfNavigationMacro
                 PdfNavigationAudit.RemoveUnresolvedLinks(document),
             PdfMacroOperation.GenerateBookmarks => GenerateBookmarks(
                 document, HeadingOptions(step), cancellationToken),
-            PdfMacroOperation.GenerateTableOfContents => PdfTableOfContentsWriter.Write(
-                document, new PdfTableOfContentsWriteOptions
-                {
-                    MaximumDepth = PositiveInteger(step, "maximumDepth", 256)
-                }).Document,
             PdfMacroOperation.SetPageLabels => SetPageLabels(document, step),
             _ => throw new ArgumentException(
                 "The macro step is not a navigation operation.", nameof(step))
-        };
+        });
     }
 
     private static byte[] SetPageLabels(PdfDocument document, PdfMacroStep step)

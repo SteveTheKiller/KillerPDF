@@ -79,6 +79,29 @@ namespace KillerPDF.Screens.Tests
             Assert.True(phone.App.Reading!.File.Pages.Count > before);
         });
 
+        // The letters come from the system's fonts, and Arabic and Hindi ones are joined. U+1FBFA belongs to no character yet.
+        [Theory]
+        [InlineData("目次", "")]
+        [InlineData("목차", "")]
+        [InlineData("جدول المحتويات", "")]
+        [InlineData("विषय सूची", "")]
+        [InlineData("天 \U0001FBFA", "\U0001FBFA")]
+        public Task ATableOfContentsPrintsEveryScriptTheSystemHasAFontFor(string title, string missing) => Phone.Run(async phone =>
+        {
+            byte[] source = new PdfDocumentBuilder().AddBlankPage().AddBookmark(title, 0).Build();
+            var result = PdfTableOfContentsWriter.Write(PdfDocument.Open(source), new PdfTableOfContentsWriteOptions { Letters = Services.ContentsLetters.Layout() });
+
+            Assert.Equal(missing, string.Concat(result.MissingCharacters));
+            string text = string.Concat(new PdfPageContentReader(PdfDocument.Open(result.Document)).Read(0).Letters.Select(letter => letter.Value));
+            foreach (char letter in title.Replace("\U0001FBFA", "?").Where(letter => letter != ' ')) Assert.Contains(letter, text);
+
+            await Open(phone, source);
+            FromTools(phone, "DocumentTools_InsertToc");
+            await Assert.IsType<ContentsPage>(phone.App.Front).Insert();
+            var said = Assert.IsAssignableFrom<Avalonia.Controls.Control>(phone.App.ToastShown);
+            Assert.Equal(missing.Length > 0, Avalonia.Automation.AutomationProperties.GetName(said)!.Contains("No font on this phone"));
+        });
+
         [Fact]
         public Task NavigationAuditSaysWhenAllIsWell() => Phone.Run(async phone =>
         {

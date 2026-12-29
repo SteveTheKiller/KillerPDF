@@ -62,6 +62,8 @@
     <Compile Include="..\Services\ExternalLink.cs" LinkBase="Desktop" />
     <!-- Which form button actions are carried out, the same on every system. -->
     <Compile Include="..\Services\FormButtons.cs" LinkBase="Desktop" />
+    <!-- The system's fonts for a contents page in a script the engine's own font lacks. ScriptShaper.cs here joins the letters. -->
+    <Compile Include="..\Services\ContentsLetters.cs;..\Services\OfficeLayout.cs;..\Services\OfficeFonts.Letters.cs;..\Services\FontCoverage.cs;..\Services\CmapCoverage.cs;..\Services\PdfFonts.cs;..\Services\PdfFonts.Epub.cs;..\Services\InstalledFontMetadata.cs" LinkBase="Desktop" />
     <Compile Include="..\Linux\Compat\Tesseract.cs" Link="Ocr\Tesseract.cs" />
   </ItemGroup>
 

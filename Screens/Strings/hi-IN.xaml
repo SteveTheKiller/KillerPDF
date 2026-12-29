@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="Str_Phone_Working">एक क्षण</sys:String>
+    <sys:String x:Key="Str_Convert_MissingCharacters">इस फ़ोन के किसी फ़ॉन्ट में ये वर्ण नहीं हैं, इसलिए ये PDF में नहीं हैं: {0}</sys:String>
     <sys:String x:Key="Str_Phone_ShowPassword">पासवर्ड दिखाएँ</sys:String>
     <sys:String x:Key="Str_Phone_HidePassword">पासवर्ड छिपाएँ</sys:String>
     <sys:String x:Key="Str_Phone_Chosen">चयनित</sys:String>

@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.IO;
+using KillerPdf.Engine.Fonts;
 using KillerPdf.Engine.Formats.Epub;
 
 namespace KillerPDF.Services;
@@ -50,9 +51,9 @@ internal static partial class InstalledFontCatalog
             if (input.Length > 64L << 20) return null;
             byte[] bytes = new byte[checked((int)input.Length)];
             input.ReadExactly(bytes);
-            if (IsCollection(bytes))
+            if (TrueTypeCollection.FaceCount(bytes) > 0)
             {
-                var standalone = ExtractTtcFace(bytes, chosen.FaceIndex);
+                var standalone = TrueTypeCollection.Face(bytes, chosen.FaceIndex);
                 if (standalone is null) return null;
                 bytes = standalone;
             }

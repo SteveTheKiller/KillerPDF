@@ -294,6 +294,8 @@ public sealed record PdfMacroOperationResult(ReadOnlyMemory<byte> Data,
     public IReadOnlyList<PdfMacroOutput>? Outputs { get; init; }
     /// <summary>Gets a host-planned output file name supplied by an output operation.</summary>
     public string? OutputFileName { get; init; }
+    /// <summary>Gets the characters no font had, which the pages this step made show as question marks.</summary>
+    public IReadOnlyList<Rune> MissingCharacters { get; init; } = [];
 }
 
 /// <summary>Runs typed PDF macros with per-file isolation and cancellation.</summary>
@@ -485,6 +487,7 @@ public static class PdfMacroRunner
                 var values = new Dictionary<string, string>(seed, StringComparer.Ordinal);
                 string? outputFileName = null;
                 var exports = new List<PdfMacroExport>();
+                Rune[] missing = [];
                 foreach ((PdfMacroStep step, int stepIndex) in macro.Steps.Select(
                              (step, stepIndex) => (step, stepIndex)))
                 {
@@ -500,13 +503,14 @@ public static class PdfMacroRunner
                     current = result.Data.ToArray();
                     exports.AddRange(result.Exports.Select(export => export with { Data = export.Data.ToArray() }));
                     if (result.OutputFileName is not null) outputFileName = result.OutputFileName;
+                    missing = [.. missing.Union(result.MissingCharacters)];
                     foreach ((string name, string value) in CheckedValues(result.Values))
                         values[name] = value;
                     if (result.Outputs is not null)
                     {
                         IReadOnlyList<PdfMacroOutput> generated = ContinueOutputs(
                             macro, stepIndex, result.Outputs.Select(output => output with
-                            { Exports = [.. exports, .. output.Exports] }).ToArray(), values, operation, cancellationToken);
+                            { Exports = [.. exports, .. output.Exports], MissingCharacters = missing }).ToArray(), values, operation, cancellationToken);
                         generated = [.. generated.Select(output =>
                         {
                             if (!output.Succeeded) return output;
@@ -525,6 +529,7 @@ public static class PdfMacroRunner
                 results.Add(new PdfMacroFileResult(index, Finish(source, current, out bool contentStays), null, false)
                 {
                     RemovedContentStays = contentStays,
+                    MissingCharacters = missing,
                     OutputFileName = outputFileName,
                     Exports = exports.AsReadOnly()
                 });
@@ -588,12 +593,14 @@ public static class PdfMacroRunner
                 completed.AddRange(result.Outputs.Select(child => child with
                 {
                     Exports = [.. output.Exports, .. child.Exports],
+                    MissingCharacters = [.. output.MissingCharacters.Union(child.MissingCharacters)],
                     FailedStepIndex = child.FailedStepIndex + completedStep + 1
                 }));
             else completed.Add(output with
             {
                 Data = result.Data,
                 RemovedContentStays = result.RemovedContentStays,
+                MissingCharacters = [.. output.MissingCharacters.Union(result.MissingCharacters)],
                 Exports = [.. output.Exports, .. result.Exports],
                 OutputFileName = result.OutputFileName ?? output.OutputFileName,
                 Error = result.Error,
@@ -776,6 +783,8 @@ public sealed record PdfMacroFileResult(int InputIndex, ReadOnlyMemory<byte>? Da
     public PdfMacroOperation? FailedOperation { get; init; }
     /// <summary>Gets whether content the steps removed is still in the file, because it is signed or can't be rewritten.</summary>
     public bool RemovedContentStays { get; init; }
+    /// <summary>Gets the characters no font had, which pages the steps made show as question marks.</summary>
+    public IReadOnlyList<Rune> MissingCharacters { get; init; } = [];
     /// <summary>Gets whether every step completed.</summary>
     public bool Succeeded => (Data.HasValue || Outputs is not null) && Error is null && !WasCanceled;
 }
@@ -792,6 +801,8 @@ public sealed record PdfMacroOutput(ReadOnlyMemory<byte>? Data, string? OutputFi
     public PdfMacroOperation? FailedOperation { get; init; }
     /// <summary>Gets whether content the steps removed is still in the file, because it is signed or can't be rewritten.</summary>
     public bool RemovedContentStays { get; init; }
+    /// <summary>Gets the characters no font had, which pages the steps made show as question marks.</summary>
+    public IReadOnlyList<Rune> MissingCharacters { get; init; } = [];
     /// <summary>Gets whether this generated document completed all remaining steps.</summary>
     public bool Succeeded => Data.HasValue && Error is null;
 }

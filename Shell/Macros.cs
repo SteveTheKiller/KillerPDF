@@ -204,7 +204,7 @@ public partial class MainWindow
                 (step, source, _, token) => PdfDataMergeMacro.Execute(step, source,
                     mergeRecords ?? throw new InvalidOperationException("Merge data has not been selected."),
                     token, PdfDataMergeWorkflow.LoadImage)),
-            new PdfMacroOperationRegistration(PdfMacroOperation.Rename, PdfRenameMacro.Execute)]);
+            new PdfMacroOperationRegistration(PdfMacroOperation.Rename, PdfRenameMacro.Execute)]) { Letters = Services.ContentsLetters.Layout() };
     }
 
     // What the next macro run's Redact step removes: the words asked for at the start of the run
