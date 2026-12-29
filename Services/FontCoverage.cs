@@ -27,15 +27,15 @@ namespace KillerPDF.Services
         // itself falls back to, so a saved file looks like the editor did. Every entry is a family
         // that ships with Windows; missing ones are skipped harmlessly at lookup time.
         // The CJK chains then name the faces Linux systems carry, so text there lands on its own language's face and not on
-        // whichever installed font comes first by name.
+        // whichever installed font comes first by name. Phones have the last one of each too.
         private static readonly string[] ChainJapanese  = ["Yu Gothic UI", "Yu Gothic", "Meiryo", "MS Gothic", "Yu Mincho",
-            "Noto Sans CJK JP", "Source Han Sans JP", "IPAexGothic", "IPAGothic", "TakaoGothic", "VL Gothic", "Droid Sans Fallback"];
+            "Noto Sans CJK JP", "Source Han Sans JP", "IPAexGothic", "IPAGothic", "TakaoGothic", "VL Gothic", "Droid Sans Fallback", "Noto Serif CJK JP"];
         private static readonly string[] ChainSimplified = ["Microsoft YaHei", "DengXian", "SimSun", "SimSun-ExtB",
-            "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Zen Hei", "WenQuanYi Micro Hei", "Droid Sans Fallback"];
+            "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Zen Hei", "WenQuanYi Micro Hei", "Droid Sans Fallback", "Noto Serif CJK SC"];
         private static readonly string[] ChainTraditional = ["Microsoft JhengHei", "MingLiU", "PMingLiU", "MingLiU-ExtB",
-            "Noto Sans CJK TC", "Source Han Sans TC", "AR PL UMing TW", "WenQuanYi Zen Hei", "Droid Sans Fallback"];
+            "Noto Sans CJK TC", "Source Han Sans TC", "AR PL UMing TW", "WenQuanYi Zen Hei", "Droid Sans Fallback", "Noto Serif CJK TC"];
         private static readonly string[] ChainKorean    = ["Malgun Gothic", "Gulim",
-            "Noto Sans CJK KR", "Source Han Sans K", "NanumGothic", "UnDotum", "Droid Sans Fallback"];
+            "Noto Sans CJK KR", "Source Han Sans K", "NanumGothic", "UnDotum", "Droid Sans Fallback", "Noto Serif CJK KR"];
         private static readonly string[] ChainIndic     = ["Nirmala UI", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Gurmukhi",
             "Noto Sans Gujarati", "Noto Sans Oriya", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam",
             "Noto Sans Sinhala", "Lohit Devanagari", "Lohit Bengali", "Lohit Tamil"];

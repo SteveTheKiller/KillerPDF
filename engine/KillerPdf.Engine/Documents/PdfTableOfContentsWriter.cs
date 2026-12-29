@@ -92,19 +92,17 @@ public static class PdfTableOfContentsWriter
                 // Fonts have no shape for a tab, and few have one for the wide spaces.
                 string title = string.Concat(entry.Title.Select(character =>
                     char.IsWhiteSpace(character) || char.IsControl(character) ? ' ' : character));
-                int leaderCount = Math.Max(2, (int)((pageWidth
-                    - options.RightMargin - left) / (options.EntryFontSize * 0.52))
-                    - title.Length - label.Length - 2);
                 bool reads = ReadsAsDrawn(title) && ReadsAsDrawn(label);
                 PdfPlacedLine? placedTitle = Place(title, options.EntryFontSize, entry.Style);
                 PdfPlacedLine? placedLabel = Place(label, options.EntryFontSize, entry.Style);
+                // The dots reach to the page number at the right margin. The built-in font is as wide as the embedded one.
+                TrueTypeFont font = EmbeddedFont(entry.Style);
+                double size = options.EntryFontSize;
+                double titleWidth = placedTitle?.Width ?? Width(font, title, size), labelWidth = placedLabel?.Width ?? Width(font, label, size);
+                int leaderCount = Math.Max(2, (int)((pageWidth - options.RightMargin - left - titleWidth - labelWidth
+                    - Width(font, "  ", size)) / Width(font, ".", size)));
                 if (placedTitle is not null || placedLabel is not null)
                 {
-                    TrueTypeFont font = EmbeddedFont(entry.Style);
-                    double size = options.EntryFontSize;
-                    double titleWidth = placedTitle?.Width ?? Width(font, title, size), labelWidth = placedLabel?.Width ?? Width(font, label, size);
-                    leaderCount = Math.Max(2, (int)((pageWidth - options.RightMargin - left - titleWidth - labelWidth
-                        - Width(font, "  ", size)) / Width(font, ".", size)));
                     string dots = " " + new string('.', leaderCount) + " ";
                     var ids = new List<int>();
                     PdfRgbColor color = entry.Color ?? new PdfRgbColor(0, 0, 0);
@@ -140,7 +138,6 @@ public static class PdfTableOfContentsWriter
                 }
                 if (tagged)
                 {
-                    TrueTypeFont font = EmbeddedFont(entry.Style);
                     var ids = new List<int> { marked };
                     BeginText(content, left, baseline, options.EntryFontSize, entry.Style, entry.Color);
                     PdfStructureType type = entry.PageIndex.HasValue ? PdfStructureType.Link : PdfStructureType.Paragraph;
@@ -166,7 +163,6 @@ public static class PdfTableOfContentsWriter
                 else
                 {
                     // In parts, so a title read from right to left keeps its page number at the end of the line.
-                    TrueTypeFont font = EmbeddedFont(entry.Style);
                     BeginText(content, left, baseline, options.EntryFontSize, entry.Style, entry.Color);
                     ShowText(content, font, title, missing);
                     content.ShowUnicodeText(leader);

@@ -29,7 +29,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - Extracting, splitting or merging pages of a tagged PDF, such as one saved by Excel, no longer fails because another page has a link in it, and a page you delete no longer stays hidden in the file because of its links (#590).
 - Inserting a table of contents works in a tagged PDF, which was refused before, and screen readers read it first. In a PDF/UA-2 document, bookmarks and links that lead to a heading instead of a page open the right page.
 - A link you add to a tagged PDF is tagged as a link, so an accessible document stays valid PDF/UA.
-- A table of contents prints titles in Central European letters, Cyrillic, Greek, Hebrew, Arabic, Hindi, Chinese, Japanese and Korean, which came out as question marks. If no font on the computer or phone has a character, KillerPDF names it.
+- A table of contents prints titles in Central European letters, Cyrillic, Greek, Hebrew, Arabic, Hindi, Chinese, Japanese and Korean, which came out as question marks. If no font on the computer or phone has a character, KillerPDF names it. The page numbers line up at the right margin.
 - On Windows and Linux, when a page can't take the line you edited, your text goes on top of the old line instead of being lost.
 - On Windows, when KillerPDF is installed both for you and for everyone, uninstalling one copy leaves your settings, and the other copy's shortcuts and file types, alone. When setup or KillerPDF itself removes the second copy, its desktop icon opens the copy that stays instead of disappearing.
 - On Windows, uninstalling KillerPDF no longer leaves the program and its folder behind when the last message stays open for a while.

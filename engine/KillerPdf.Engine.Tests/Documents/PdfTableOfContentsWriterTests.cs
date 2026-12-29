@@ -12,6 +12,24 @@ namespace KillerPdf.Engine.Tests.Documents;
 
 public sealed class PdfTableOfContentsWriterTests
 {
+    // The dots fill the line, so the page numbers stand one below the other at the right margin.
+    [Theory]
+    [InlineData("Introduction")]
+    [InlineData("ill")]
+    [InlineData("WWWWWWWW MMMMMM")]
+    [InlineData("Глава первая")]
+    [InlineData("שלום")]
+    public void ThePageNumberStandsAtTheRightMargin(string title)
+    {
+        byte[] source = new PdfDocumentBuilder().AddBlankPage().AddBookmark(title, 0).Build();
+
+        byte[] written = PdfTableOfContentsWriter.Write(PdfDocument.Open(source), new PdfTableOfContentsWriteOptions()).Document;
+
+        PdfPageContent page = new PdfPageContentReader(PdfDocument.Open(written)).Read(0);
+        double end = page.Letters.Last(letter => letter.Value == "2").BoundingBox.Right;
+        Assert.InRange(end, page.Width - 54 - 5, page.Width - 54 + 0.5);
+    }
+
     [Fact]
     public void WriteInsertsStyledPaginatedContentsWithShiftedLinks()
     {
