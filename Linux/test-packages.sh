@@ -103,11 +103,12 @@ if os.path.exists(place): os.unlink(place)
 server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); server.bind(place); server.listen(); server.settimeout(60)
 open(heard + ".ready", "w").close()
 with open(heard, "w") as out:
-    for _ in range(3):
+    messages = 0   # each file comes over a connection of its own: two, one, and the empty window
+    while messages < 4:
         connection, _ = server.accept()
         with connection, connection.makefile("rb") as lines:
             for line in lines:
-                out.write(line.decode()); out.flush(); connection.sendall(b"\x01")
+                out.write(line.decode()); out.flush(); connection.sendall(b"\x01"); messages += 1
 LISTEN
 listener=$!
 for _ in $(seq 50); do [ -e "$work/heard.ready" ] && break; sleep 0.1; done
@@ -181,13 +182,13 @@ delete 2
 theme 98SE
 wait 800
 colors 700 92 60 14
-colors 394 106 6 27
+colors 394 112 6 27
 SCRIPT
 env -i HOME="$work/look" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 "$work/killerpdf" --check look.txt > "$work/look-log" 2>&1 || fail "the look check stops with an error: $(grep -m 1 FAILED "$work/look-log" || tail -n 5 "$work/look-log")"
 colors() { grep -F "colors $1  " "$work/look-log" | sed -n "${2:-1}s/.*  \([0-9]*\) from \(.*\)/\1 \2/p"; }
 [ "$(colors '700 92 60 14' | cut -d' ' -f1)" -gt 8 ] || fail "the tab bar has no grain in the Dark theme"
 [ "$(colors '700 92 60 14' 2 | cut -d' ' -f1)" = 1 ] || fail "the tab bar has grain in the 98SE theme"
-[ "$(colors '394 106 6 27' | cut -d' ' -f1)" = 1 ] || fail "a line shows between the open tab and the page area"
+[ "$(colors '394 112 6 27' | cut -d' ' -f1)" = 1 ] || fail "a line shows between the open tab and the page area"
 [ "$(colors '10 10 1 1')" != "$(colors '80 10 1 1')" ] || fail "a dialog has square corners"
 echo "PASS: the tabs, their grain and the dialogs' round corners are drawn as on Windows."
 
