@@ -43,7 +43,7 @@ Object.assign(I18N["ar"] = I18N["ar"] || {}, {
 "pa_28": "التواصل والروابط",
 "pa_29": "جرّبوا أيضًا...",
 "pa_30": "<a href=\"https://github.com/SteveTheKiller/KillerPDF\" target=\"_blank\" rel=\"noopener\">الشيفرة المصدرية على GitHub</a> · GPLv3 · جزء من <a href=\"https://killertools.net\" target=\"_blank\" rel=\"noopener\">killertools.net</a>",
-"pa_31": "<span id=\"verEgg\" title=\"انقرني\" data-en-title=\"click me\">v1.9.9</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
+"pa_31": "<span id=\"verEgg\" title=\"انقرني\" data-en-title=\"click me\">v2.0.2</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
 "release_185_rotation": "يدوّر الاختصار Ctrl+R الصفحات المحددة بمقدار 90 درجة في اتجاه عقارب الساعة. ويدوّرها الاختصار Ctrl+L بمقدار 90 درجة عكس اتجاه عقارب الساعة.",
 "ph195_tabs_move": "لنقل علامة تبويب إلى نافذة KillerPDF أخرى مفتوحة، اختاروا تلك النافذة من قائمة النقر الأيمن لعلامة التبويب أو اسحبوا علامة التبويب إليها. يعيد الأمر <b>إعادة فتح علامة التبويب المغلقة</b> (<code>Ctrl+Shift+T</code>) آخر علامة تبويب أغلقتموها، وكل استخدام يرجع علامة تبويب أبعد.",
 "ph195_sig_editor": "يفتح الأمر <b>إنشاء توقيع</b> محرّر التوقيع، الذي يُفتح أيضًا من أيقونة القلم في توقيع محفوظ ومن الأمر <b>تحرير</b> على توقيع موضوع. يضبط عرض القلم، وعتبة للتوقيعات الممسوحة ضوئيًا، وتنعيم الحواف، ولون الحبر.",

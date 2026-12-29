@@ -43,7 +43,7 @@ Object.assign(I18N["ur"] = I18N["ur"] || {}, {
 "pa_28": "رابطہ اور لنکس",
 "pa_29": "یہ بھی آزمائیں...",
 "pa_30": "<a href=\"https://github.com/SteveTheKiller/KillerPDF\" target=\"_blank\" rel=\"noopener\">GitHub پر سورس</a> · GPLv3 · <a href=\"https://killertools.net\" target=\"_blank\" rel=\"noopener\">killertools.net</a> کا حصہ",
-"pa_31": "<span id=\"verEgg\" title=\"click me\" data-en-title=\"click me\">v1.9.9</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
+"pa_31": "<span id=\"verEgg\" title=\"click me\" data-en-title=\"click me\">v2.0.2</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
 "release_185_rotation": "Ctrl+R منتخب صفحات کو 90° گھڑی کی سمت میں گھماتا ہے۔ Ctrl+L انہیں 90° گھڑی کی مخالف سمت میں گھماتا ہے۔",
 "ph195_tabs_move": "کسی ٹیب کو کھلی ہوئی دوسری KillerPDF ونڈو میں لے جانے کے لیے ٹیب کے رائٹ کلک مینو میں وہ ونڈو چنیں یا ٹیب کو اس پر گھسیٹ دیں۔ <b>بند ٹیب دوبارہ کھولیں</b> (<code>Ctrl+Shift+T</code>) آخری بند کیا ہوا ٹیب واپس لاتا ہے، اور ہر بار استعمال پر ایک ٹیب مزید پیچھے جاتا ہے۔",
 "ph195_sig_editor": "<b>دستخط بنائیں</b> دستخط کا ایڈیٹر کھولتا ہے، جو محفوظ شدہ دستخط کے پنسل آئیکن سے اور رکھے ہوئے دستخط کے <b>ترمیم</b> بٹن سے بھی کھلتا ہے۔ اس میں قلم کی موٹائی، اسکین شدہ دستخطوں کے لیے تھریشولڈ، کناروں کی نرمی اور سیاہی کا رنگ طے ہوتا ہے۔",

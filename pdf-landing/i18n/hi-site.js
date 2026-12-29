@@ -43,7 +43,7 @@ Object.assign(I18N["hi"] = I18N["hi"] || {}, {
 "pa_28": "संपर्क और लिंक",
 "pa_29": "ये भी आज़माएँ...",
 "pa_30": "<a href=\"https://github.com/SteveTheKiller/KillerPDF\" target=\"_blank\" rel=\"noopener\">GitHub पर सोर्स</a> · GPLv3 · <a href=\"https://killertools.net\" target=\"_blank\" rel=\"noopener\">killertools.net</a> का हिस्सा",
-"pa_31": "<span id=\"verEgg\" title=\"click me\" data-en-title=\"click me\">v1.9.9</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
+"pa_31": "<span id=\"verEgg\" title=\"click me\" data-en-title=\"click me\">v2.0.2</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
 "release_185_rotation": "Ctrl+R चुने हुए पृष्ठों को 90° दक्षिणावर्त घुमाता है। Ctrl+L उन्हें 90° वामावर्त घुमाता है।",
 "ph195_tabs_move": "किसी टैब को खुली हुई दूसरी KillerPDF विंडो में ले जाने के लिए, टैब के राइट-क्लिक मेनू में वह विंडो चुनें या टैब को उस पर खींचकर छोड़ें। <b>बंद किया गया टैब दोबारा खोलें</b> (<code>Ctrl+Shift+T</code>) आपका आख़िरी बंद किया टैब वापस लाता है, और हर बार उपयोग करने पर एक टैब और पीछे जाता है।",
 "ph195_sig_editor": "<b>हस्ताक्षर बनाएँ</b> हस्ताक्षर एडिटर खोलता है, जो सहेजे हुए हस्ताक्षर के पेंसिल आइकन से और लगाए गए हस्ताक्षर के <b>संपादित करें</b> से भी खुलता है। इसमें पेन की चौड़ाई, स्कैन किए हस्ताक्षरों की थ्रेशोल्ड, किनारों की फ़ेदरिंग और स्याही का रंग तय होता है।",

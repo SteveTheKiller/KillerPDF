@@ -43,7 +43,7 @@ Object.assign(I18N["fa"] = I18N["fa"] || {}, {
 "pa_28": "تماس و پیوندها",
 "pa_29": "این‌ها را هم امتحان کنید...",
 "pa_30": "<a href=\"https://github.com/SteveTheKiller/KillerPDF\" target=\"_blank\" rel=\"noopener\">کد منبع در GitHub</a> · GPLv3 · بخشی از <a href=\"https://killertools.net\" target=\"_blank\" rel=\"noopener\">killertools.net</a>",
-"pa_31": "<span id=\"verEgg\" title=\"click me\" data-en-title=\"click me\">v1.9.9</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
+"pa_31": "<span id=\"verEgg\" title=\"click me\" data-en-title=\"click me\">v2.0.2</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
 "release_185_rotation": "Ctrl+R صفحه‌های انتخاب‌شده را 90° در جهت عقربه‌های ساعت می‌چرخاند. Ctrl+L آن‌ها را 90° خلاف جهت عقربه‌های ساعت می‌چرخاند.",
 "ph195_tabs_move": "برای انتقال یک زبانه به پنجره دیگر KillerPDF، آن پنجره را از منوی راست‌کلیک زبانه انتخاب کنید یا زبانه را روی آن بکشید. <b>باز کردن دوباره زبانه بسته‌شده</b> (<code>Ctrl+Shift+T</code>) آخرین زبانه‌ای را که بسته‌اید برمی‌گرداند و هر بار استفاده یک زبانه عقب‌تر می‌رود.",
 "ph195_sig_editor": "<b>ایجاد امضا</b> ویرایشگر امضا را باز می‌کند که از مداد امضای ذخیره‌شده و از <b>ویرایش</b> روی امضای قرارداده‌شده هم باز می‌شود. این ویرایشگر ضخامت قلم، آستانه برای امضاهای اسکن‌شده، نرم‌سازی لبه‌ها و رنگ جوهر را تنظیم می‌کند.",

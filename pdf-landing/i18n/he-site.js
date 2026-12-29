@@ -43,7 +43,7 @@ Object.assign(I18N["he"] = I18N["he"] || {}, {
 "pa_28": "יצירת קשר וקישורים",
 "pa_29": "כדאי לנסות גם...",
 "pa_30": "<a href=\"https://github.com/SteveTheKiller/KillerPDF\" target=\"_blank\" rel=\"noopener\">קוד המקור ב-GitHub</a> · GPLv3 · חלק מ-<a href=\"https://killertools.net\" target=\"_blank\" rel=\"noopener\">killertools.net</a>",
-"pa_31": "<span id=\"verEgg\" title=\"לחץ עליי\" data-en-title=\"click me\">v1.9.9</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
+"pa_31": "<span id=\"verEgg\" title=\"לחץ עליי\" data-en-title=\"click me\">v2.0.2</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
 "release_185_rotation": "Ctrl+R מסובב את העמודים שנבחרו ב-90° עם כיוון השעון. Ctrl+L מסובב אותם ב-90° נגד כיוון השעון.",
 "ph195_tabs_move": "כדי להעביר לשונית לחלון KillerPDF פתוח אחר, בחר את החלון הזה בתפריט הלחיצה הימנית של הלשונית או גרור את הלשונית אליו. <b>פתיחה מחדש של לשונית שנסגרה</b> (<code>Ctrl+Shift+T</code>) מחזירה את הלשונית האחרונה שסגרת, וכל שימוש נוסף חוזר לשונית אחת אחורה.",
 "ph195_sig_editor": "<b>יצירת חתימה</b> פותחת את עורך החתימות, שנפתח גם מהעיפרון של חתימה שמורה וגם מהאפשרות <b>עריכה</b> בחתימה שכבר הונחה. הוא קובע את עובי העט, סף לחתימות סרוקות, ריכוך קצוות וצבע הדיו.",

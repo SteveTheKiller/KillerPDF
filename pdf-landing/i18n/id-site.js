@@ -43,7 +43,7 @@ Object.assign(I18N["id"] = I18N["id"] || {}, {
 "pa_28": "Kontak &amp; tautan",
 "pa_29": "Coba juga...",
 "pa_30": "<a href=\"https://github.com/SteveTheKiller/KillerPDF\" target=\"_blank\" rel=\"noopener\">Sumber di GitHub</a> · GPLv3 · Bagian dari <a href=\"https://killertools.net\" target=\"_blank\" rel=\"noopener\">killertools.net</a>",
-"pa_31": "<span id=\"verEgg\" title=\"click me\" data-en-title=\"click me\">v1.9.9</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
+"pa_31": "<span id=\"verEgg\" title=\"click me\" data-en-title=\"click me\">v2.0.2</span> · © 2026 <b><a href=\"https://thekiller.net\" target=\"_blank\" rel=\"noopener\">Steve the Killer</a></b>",
 "release_185_rotation": "Ctrl+R memutar halaman yang dipilih 90° searah jarum jam. Ctrl+L memutarnya 90° berlawanan arah jarum jam.",
 "ph195_tabs_move": "Untuk memindahkan tab ke jendela KillerPDF lain yang terbuka, pilih jendela itu pada menu klik kanan tab atau seret tab ke atasnya. <b>Buka Kembali Tab yang Ditutup</b> (<code>Ctrl+Shift+T</code>) memulihkan tab terakhir yang Anda tutup, dan setiap penggunaan mundur satu tab lagi.",
 "ph195_sig_editor": "<b>Buat Tanda Tangan</b> membuka editor tanda tangan, yang juga dapat dibuka dari ikon pensil pada tanda tangan tersimpan dan dari <b>Edit</b> pada tanda tangan yang sudah ditempatkan. Editor ini mengatur lebar pena, ambang untuk tanda tangan hasil pindaian, pelembutan tepi, dan warna tinta.",

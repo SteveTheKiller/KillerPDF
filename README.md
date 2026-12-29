@@ -48,6 +48,6 @@ Download [KillerPDF.apk](https://github.com/SteveTheKiller/KillerPDF/releases/la
 
 ## License
 
-[GPLv3](LICENSE) · [Source of this release](https://github.com/SteveTheKiller/KillerPDF/releases/download/v2.0.1/KillerPDF-2.0.1-src.zip)
+[GPLv3](LICENSE) · [Source of this release](https://github.com/SteveTheKiller/KillerPDF/releases/download/v2.0.2/KillerPDF-2.0.2-src.zip)
 
 Part of [killertools.net](https://killertools.net).
