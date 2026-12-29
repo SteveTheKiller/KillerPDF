@@ -13,8 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - PDF, EPUB, Word and Excel files made to cause harm can no longer crash or hang KillerPDF.
 - On Linux, other accounts on the computer can't reach the PDFs and scans you're working on. (Thanks Mitch Ehricke, Anvil Point Security, for this and the entry above)
 - Editing text can no longer push words out from under a redaction mark you haven't applied yet.
-- On Linux, input methods no longer show what you type in a password box.
-- On Android, Clear all Data also deletes the app's copy of your signing certificate.
+- Linux input methods no longer show passwords you type, and Clear all Data on Android also deletes your signing certificate's copy.
 
 ### Fixed
 
