@@ -151,7 +151,7 @@ function Assert-LandingTranslations([string]$Folder) {
     }
     $string = '(?:(?<quote>["''])(?<text>(?:(?!\k<quote>)[^\\]|\\.)*)\k<quote>)'
     $name = '(?m)^\s*["'']?(?<language>[a-z]{2}(?:-[a-z]{2})?)["'']?\s*:\s*'
-    foreach ($file in Get-ChildItem $Folder -Filter '*i18n*.js' | Where-Object Name -ne 'kp-i18n.js') {
+    foreach ($file in Get-ChildItem $Folder -Filter '*.js' | Where-Object { $_.Name -like '*i18n*.js' -or $_.Name -eq 'killersetup.js' } | Where-Object Name -ne 'kp-i18n.js') {
         $source = Get-Content -LiteralPath $file.FullName -Raw
         # The privacy files call Simplified Chinese zh and Traditional zht. Everywhere else they are zh-cn and zh.
         if ($file.Name -like 'privacy-*') { $source = $source -replace '(?m)^(\s*)zh:', '$1"zh-cn":' -replace '(?m)^(\s*)zht:', '$1zh:' }
